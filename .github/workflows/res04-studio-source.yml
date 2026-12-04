@@ -1,6 +1,9 @@
 name: RES-04 integrated Studio source qualification
 
 on:
+  push:
+    branches:
+      - 'resonance/res04-product-*'
   pull_request:
     branches:
       - resonance/res15-topic-projection-36f7022
@@ -22,12 +25,13 @@ jobs:
   windows-source:
     name: Windows / pinned FFmpeg / actual native Studio controls
     runs-on: windows-2022
-    timeout-minutes: 40
+    timeout-minutes: 60
     defaults:
       run:
         shell: pwsh
         working-directory: carr-library
     env:
+      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -48,7 +52,10 @@ jobs:
         id: dependencies
         run: |
           New-Item -ItemType Directory -Force studio-source-results | Out-Null
-          git rev-parse HEAD | Set-Content studio-source-results/tested-commit.txt
+          $tested = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $tested -ne $env:EXPECTED_SOURCE_SHA) { throw 'Unexpected source revision.' }
+          $tested | Set-Content studio-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content studio-source-results/source-tree.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $source = (Join-Path $PWD 'src') + ';' + $PWD
           "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
@@ -89,13 +96,31 @@ jobs:
         run: |
           python -c "from pathlib import Path; import os,shutil; from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256,file_sha256; p=Path(shutil.which('ffmpeg')).resolve(strict=True); assert p==Path(os.environ['CARR_FFMPEG']).resolve(strict=True); observed=file_sha256(p); assert observed==FFMPEG_WINDOWS_SHA256; print(p,observed)" 2>&1 | Tee-Object studio-source-results/selected-ffmpeg.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python scripts/ci_check.py --jobs 2 tests/packaging/test_native_effects_probe_origin.py tests/audio/test_studio_clip_output_settings.py tests/audio/test_res03_clip_scope.py tests/audio/test_recording_native_input.py tests/audio/test_res04_strict_completion_stop.py tests/audio/test_project_backup.py tests/audio/test_clips.py tests/ui/test_audio_clips.py tests/ui/test_res04_managed_controller_roundtrip.py 2>&1 | Tee-Object studio-source-results/strict-studio.txt
+          python scripts/ci_check.py --jobs 2 tests/packaging/test_native_effects_probe_origin.py tests/audio/test_studio_clip_output_settings.py tests/audio/test_res03_clip_scope.py tests/audio/test_recording_native_input.py tests/audio/test_res04_dshow_inventory_authority.py tests/audio/test_res04_strict_completion_stop.py tests/audio/test_project_backup.py tests/audio/test_clips.py tests/audio/test_res04_clip_directive_fields.py tests/audio/test_res04_clipboard_scope.py tests/audio/test_res04_implicit_clip_identity.py tests/audio/test_res04_monitor_header_bound.py tests/audio/test_recording_monitor.py tests/audio/test_res04_monitor_acquisition.py tests/ui/test_audio_clips.py tests/ui/test_res04_managed_controller_roundtrip.py 2>&1 | Tee-Object studio-source-results/strict-studio.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require native DSP and selective cache invalidation
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 20
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_denoise_alignment.py tests/audio/test_res04_limiter_file_native.py tests/audio/test_res04_master_blend.py tests/audio/test_res04_master_delayed_blend.py tests/audio/test_res04_short_voice_resample.py tests/audio/test_res04_dsp_cache_convergence.py tests/audio/test_master_cache_loudness.py tests/audio/test_res04_scene_native.py 2>&1 | Tee-Object studio-source-results/strict-dsp.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_denoise_alignment.py tests/audio/test_res04_limiter_file_native.py tests/audio/test_res04_master_blend.py tests/audio/test_res04_master_delayed_blend.py tests/audio/test_res04_short_voice_resample.py tests/audio/test_res04_dsp_cache_convergence.py tests/audio/test_master_cache_loudness.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_positioned_ducking_native.py tests/audio/test_res04_loudness_measurement.py tests/audio/test_res04_retained_lra.py 2>&1 | Tee-Object studio-source-results/strict-dsp.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require effect-chain edit, undo, preset and real signal contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_effect_editing.py tests/audio/test_master_effects.py tests/audio/test_extended_effects.py tests/audio/test_res04_effect_placement.py 2>&1 | Tee-Object studio-source-results/strict-effect-lifecycle.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require controlled recording pause, cancel and retained take contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_recording.py tests/audio/test_recording_controls.py tests/audio/test_recording_completion.py tests/audio/test_res04_recording_boundaries.py tests/audio/test_res04_recording_publication.py tests/audio/test_res04_recording_reopen.py 2>&1 | Tee-Object studio-source-results/strict-recording-lifecycle.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require master and stem export admission and shared player reopen
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_studio_pcm_reopen.py tests/audio/test_res04_scene_export_admission.py tests/audio/test_res04_scene_boundaries_native.py tests/audio/test_player.py 2>&1 | Tee-Object studio-source-results/strict-studio-player-reopen.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require exact-frame lossless conversion and actual processor ownership
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -103,6 +128,46 @@ jobs:
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py 2>&1 | Tee-Object studio-source-results/strict-converter.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual AAC presentation, chapter timing and retained MP3 boundaries
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res08_aac_mov_timescale.py tests/audio/test_res08_aac_cache_upgrade.py tests/audio/test_res08_aac_timescale.py tests/audio/test_res04_mp3_gapless.py tests/audio/test_res04_mp3_boundary.py 2>&1 | Tee-Object studio-source-results/strict-aac-mp3.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the exact public Piper runtime and three-speaker model
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        id: piper
+        timeout-minutes: 10
+        run: |
+          python -B scripts/prepare_piper_studio_runtime.py --destination (Join-Path $env:RUNNER_TEMP 'piper-studio-runtime') 2>&1 | Tee-Object studio-source-results/piper-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Render real Ukrainian Piper speech, reopen, edit and independently restore Studio
+        if: ${{ !cancelled() && steps.piper.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $runtime = Join-Path $env:RUNNER_TEMP 'piper-studio-runtime'
+          $result = Join-Path $env:RUNNER_TEMP 'piper-studio-result'
+          $python = python -c "import sys; print(sys.executable)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $programs = @($python, (Join-Path $runtime 'piper.exe'), $env:CARR_FFMPEG, (Join-Path (Split-Path $env:CARR_FFMPEG) 'ffprobe.exe'))
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline speech qualification requires enabled firewall profiles.' }
+            foreach ($program in $programs) {
+              if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A selected native qualification executable is missing.' }
+              $name = 'res04-piper-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+            }
+            $programs | ConvertTo-Json | Set-Content studio-source-results/piper-blocked-programs.json
+            python -B scripts/qualify_piper_studio.py --manifest (Join-Path $runtime 'manifest.json') --ffmpeg $env:CARR_FFMPEG --output $result 2>&1 | Tee-Object studio-source-results/piper-studio.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            if (Test-Path -LiteralPath (Join-Path $result 'result.json')) { Copy-Item -LiteralPath (Join-Path $result 'result.json') -Destination studio-source-results/piper-result.json }
+            if (Test-Path -LiteralPath (Join-Path $result 'failure.txt')) { Copy-Item -LiteralPath (Join-Path $result 'failure.txt') -Destination studio-source-results/piper-failure.txt }
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+          }
       - name: Exercise actual native clip and effect dialogs
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 5

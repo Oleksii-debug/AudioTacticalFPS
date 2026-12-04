@@ -619,7 +619,7 @@ class NativeSearchCenter:
         commands.Add(self.next_button, 0, wx.ALL, 5)
         commands.Add(self.cancel_button, 0, wx.ALL, 5)
         layout.Add(commands, 0, wx.EXPAND)
-        layout.Add(wx.StaticText(self.window, label=caption('Results — grouped by source library')),
+        layout.Add(wx.StaticText(self.window, label=caption('Search results with library and verification status')),
                    0, wx.LEFT | wx.RIGHT, 8)
         self.results = wx.ListBox(self.window, style=wx.LB_SINGLE, size=(-1, 130))
         self.results.SetName(caption('Search results with library and verification status'))
@@ -637,6 +637,9 @@ class NativeSearchCenter:
         for button in (self.context_button, self.quote_button, self.citation_button, self.save_button):
             actions.Add(button, 0, wx.ALL, 5)
         layout.Add(actions, 0, wx.EXPAND)
+        # Native MSAA/UIA name discovery follows the preceding static label.
+        layout.Add(wx.StaticText(self.window, label=caption('Search Center status')),
+                   0, wx.LEFT | wx.RIGHT, 8)
         self.status = wx.TextCtrl(self.window, style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 65))
         self.status.SetName(caption('Search Center status'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)

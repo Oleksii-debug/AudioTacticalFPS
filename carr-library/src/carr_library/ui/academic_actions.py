@@ -288,7 +288,7 @@ def export_bibliography(frame):
         try:
             if dialog.ShowModal() != wx.ID_OK:
                 return
-            path = Path(dialog.GetPath())
+            path = dialog.GetPath()
             index = dialog.GetFilterIndex()
             if not 0 <= index < 3:
                 raise ValueError('Choose a bibliography format.')
@@ -303,6 +303,7 @@ def export_bibliography(frame):
         approval = approve_export_destination(frame, path, private_root=library.root)
         if approval is None:
             return
+        path = approval.requested
         selected_scope()
 
         def export_cancelled():
@@ -340,7 +341,7 @@ def export_research_outline(frame):
         try:
             if dialog.ShowModal() != wx.ID_OK:
                 return
-            path = Path(dialog.GetPath())
+            path = dialog.GetPath()
         finally:
             dialog.Destroy()
         def selected_scope():
@@ -351,6 +352,7 @@ def export_research_outline(frame):
         approval = approve_export_destination(frame, path, private_root=library.root)
         if approval is None:
             return
+        path = approval.requested
         selected_scope()
 
         def export_cancelled():

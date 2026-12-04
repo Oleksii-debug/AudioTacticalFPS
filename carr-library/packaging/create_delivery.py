@@ -341,10 +341,14 @@ def verify_complete_archive(archive, manifest_bytes, expected_source_commit, *, 
 
 
 def _tree(commit):
+    # Provenance is a local read. A partial clone must not fetch missing
+    # objects, and no Git transport is authorized by delivery verification.
+    environment = dict(os.environ, GIT_NO_LAZY_FETCH='1',
+                       GIT_TERMINAL_PROMPT='0', GIT_ALLOW_PROTOCOL='')
     try:
         value = subprocess.check_output(
             ["git", "--no-replace-objects", "-C", str(HERE.parent.parent), "rev-parse", "--verify", commit + "^{tree}"],
-            stderr=subprocess.DEVNULL, text=True, timeout=5).strip()
+            stderr=subprocess.DEVNULL, text=True, timeout=5, env=environment).strip()
         return value if re.fullmatch("[0-9a-f]{40}", value) else None
     except (OSError, subprocess.SubprocessError):
         return None
@@ -381,10 +385,11 @@ def _cleanup(stage, identity, parent_fd):
         shutil.rmtree(stage)
 
 
-def _start_here(application_name, source_name, reused, *, local_setup=False, local_audio=False):
-    source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
-                   "Візьміть його разом з архівом програми.\n" if reused else "")
-    if local_setup:
+def _start_here(application_name, source_name, reused, *, setup=False,
+                local_setup=False, local_audio=False):
+    if local_setup and not setup:
+        source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
+                       "Візьміть його разом з архівом програми.\n" if reused else "")
         installation = (
             "3. У спільній папці повинні бути SetupOnThisPC.cmd та ocr-corresponding-source.tar. "
             "Запустіть SetupOnThisPC.cmd. Прочитайте запропоновані папку й завантаження та "
@@ -397,27 +402,50 @@ def _start_here(application_name, source_name, reused, *, local_setup=False, loc
         if local_audio:
             installation += ("Для окремого налаштування аудіо в установленій папці є "
                              "SetupLocalAudio.cmd; він покаже точний шлях підготовленого FFmpeg.\n\n")
-    else:
-        installation = (
-            "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
-            "Лише після розпакування обох архівів запустіть Install.cmd і дочекайтеся "
-            "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
-            "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
-            "використовуйте CheckInstallation.cmd.\n\n")
-    return ("Universal Research Library — встановлення у Windows x64\n\n"
+        return ("Universal Research Library — встановлення у Windows x64\n\n"
+                "1. Потрібні обидва ZIP-архіви:\n"
+                + application_name + "\n" + source_name + "\n" + source_note + "\n"
+                "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
+                "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
+                "утворити одну спільну папку Universal-Research-Library.\n\n"
+                + installation +
+                "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
+                "Цей приватний пакет призначений для локального встановлення.\n")
+    launcher = 'Setup.cmd' if setup else 'Install.cmd'
+    source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
+                   "Візьміть його разом з архівом програми.\n" if reused else "")
+    return ("Резонанс — встановлення у Windows x64\n\n"
             "1. Потрібні обидва ZIP-архіви:\n"
             + application_name + "\n" + source_name + "\n" + source_note + "\n"
             "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
             "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
             "утворити одну спільну папку Universal-Research-Library.\n\n"
-            + installation +
+            "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
+            "Лише після розпакування обох архівів запустіть " + launcher + " і дочекайтеся "
+            "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
+            + ("Якщо потрібні компоненти Microsoft, Setup спочатку запитає YES, а потім "
+               "відкриє офіційний інсталятор для перегляду ліцензії та дозволу Windows. "
+               "Після запиту перезапуску перезавантажте Windows і знову запустіть Setup.cmd.\n\n" if setup else "")
+            +
+            "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
+            "використовуйте CheckInstallation.cmd.\n\n"
+            "5. Початок роботи з програмою описано в START_UK.txt. Для додаткового комплекту "
+            "MusicGen-CPU відкрийте START_MUSICGEN_UK.txt у спільній папці програми.\n\n"
             "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
             "Цей приватний пакет призначений для локального встановлення.\n")
 
 
-def _start_here_complete(archive_name, *, local_setup=False, local_audio=False, native_launcher=False):
+def _start_here_complete(archive_name, *, setup=False, local_setup=False, local_audio=False, native_launcher=False):
     launch = "ResearchLibrary.exe" if native_launcher else "ResearchLibrary.cmd"
-    if local_setup:
+    if setup:
+        install = (
+            "3. У розпакованій папці Universal-Research-Library запустіть Setup.cmd "
+            "і дочекайтеся успішного завершення встановлення.\n\n"
+            "Якщо потрібні компоненти Microsoft, Setup спочатку запитає YES, а потім "
+            "відкриє офіційний інсталятор для перегляду ліцензії та дозволу Windows. "
+            "Після запиту перезапуску перезавантажте Windows і знову запустіть Setup.cmd.\n\n"
+            "4. Запускайте програму через " + launch + ".\n\n")
+    elif local_setup:
         install = (
             "3. Запустіть SetupOnThisPC.cmd у розпакованій папці Universal-Research-Library. "
             "Python уже є в комплекті. Майстер покаже нову папку встановлення та "
@@ -540,7 +568,7 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         if single_archive:
             archives = {"complete": verify_complete_archive(
                 stage / app_name, raw, expected_source_commit, cancelled=cancelled)}
-            archive_stamps = {stage / app_name: archives["complete"].pop("_verified_stamp")}
+            app_stamp = archives["complete"].pop("_verified_stamp")
             archives["complete"].update(path=app_name, reused=False)
         else:
             if companion is None:
@@ -549,12 +577,13 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
             archives = verify_archives(stage / app_name, companion, raw, expected_source_commit, cancelled=cancelled)
             if original_companion is not None and archives["sources"] != original_companion:
                 raise ValueError("Source companion changed during delivery creation.")
-            archive_stamps = {stage / app_name: archives["application"].pop("_verified_stamp"),
-                              companion: archives["sources"].pop("_verified_stamp")}
+            app_stamp = archives["application"].pop("_verified_stamp")
+            companion_stamp = archives["sources"].pop("_verified_stamp")
             archives["application"].update(path=app_name, reused=False)
             archives["sources"].update(path=str(companion) if source_companion is not None else source_name,
                                        reused=source_companion is not None)
-        local_setup = (data.get("bundled_python") is True
+        setup = "Setup.cmd" in data["files"]
+        local_setup = (not setup and data.get("bundled_python") is True
                        and {"SetupOnThisPC.cmd", "runtime/python.exe",
                             "tools/install-setup/setup_local_install.py",
                             "tools/install-setup/local-install-helper.lock.json"}.issubset(data["files"]))
@@ -567,7 +596,7 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         if single_archive:
             instructions = ("Extract the complete ZIP into a new destination. "
                             "All required corresponding sources are included. Only then run "
-                            + ("SetupOnThisPC.cmd" if local_setup else "Install.cmd") + ".")
+                            + ("Setup.cmd" if setup else "SetupOnThisPC.cmd" if local_setup else "Install.cmd") + ".")
         report = {"schema": 1, "kind": "private-local-complete-delivery" if single_archive else "private-local-delivery",
                   "source_commit": expected_source_commit,
                   "source_tree": _tree(expected_source_commit), "manifest_sha256": hashlib.sha256(raw).hexdigest(),
@@ -580,16 +609,18 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         report_raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         report_stamp = _write_verified_bytes(stage / "delivery-verification.json", report_raw, cancelled)
         instructions_text = (_start_here_complete(
-            app_name, local_setup=local_setup, local_audio=local_audio,
+            app_name, setup=setup, local_setup=local_setup, local_audio=local_audio,
             native_launcher=data.get("bundled_launcher") is True and "ResearchLibrary.exe" in data["files"])
             if single_archive else _start_here(
                 app_name, json.dumps(companion.name, ensure_ascii=False), source_companion is not None,
-                local_setup=local_setup, local_audio=local_audio))
+                setup=setup, local_setup=local_setup, local_audio=local_audio))
         instructions_raw = instructions_text.encode("utf-8")
         instructions_stamp = _write_verified_bytes(stage / "START_HERE_UK.txt", instructions_raw, cancelled)
         _check(cancelled)
         if (_read_manifest(bundle, cancelled) != raw
-                or any(_stamp(_plain(path)) != stamp for path, stamp in archive_stamps.items())
+                or ((_stamp(_plain(stage / app_name)) != app_stamp) if single_archive else
+                    (_stamp(_plain(companion)) != companion_stamp
+                     or _stamp(_plain(stage / app_name)) != app_stamp))
                 or _stamp(_plain(stage / "delivery-verification.json")) != report_stamp
                 or _stamp(_plain(stage / "START_HERE_UK.txt")) != instructions_stamp):
             raise ValueError("Delivery inputs changed before publication.")

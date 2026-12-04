@@ -1,0 +1,91 @@
+{
+  "build_tools": {
+    "packaging": "26.4",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0"
+  },
+  "compiler_cpu_affinity": [
+    0,
+    1
+  ],
+  "contents": "Existing first-party application wheel and launcher only; no external runtimes, models or owner packages.",
+  "files": [
+    {
+      "bytes": 2652295,
+      "path": "wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+      "sha256": "4623ca3ca58d2ad95fa8be2674bf6b23e969a1c841ea944413dd150bf829bebe"
+    },
+    {
+      "bytes": 14336,
+      "path": "native/ResearchLibrary.exe",
+      "sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950"
+    },
+    {
+      "bytes": 1545,
+      "path": "native/build-evidence.json",
+      "sha256": "786880ef49de6861fc0fde8c53e8f14af1b24e6e03d1e068b64aae436eddd30f"
+    }
+  ],
+  "installed_acceptance": "NOT_RUN",
+  "launcher_proof": {
+    "pe": {
+      "aslr": true,
+      "authenticode_signed": false,
+      "bytes": 14336,
+      "certificate_table_present": false,
+      "dep": true,
+      "embedded_as_invoker": true,
+      "file": "ResearchLibrary.exe",
+      "high_entropy_aslr": true,
+      "imports": [
+        "KERNEL32.dll",
+        "USER32.dll",
+        "SHELL32.dll"
+      ],
+      "machine": "x86_64",
+      "nvda_verified": false,
+      "reproducible_build_marker": true,
+      "schema": 1,
+      "sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+      "subsystem": "windows-gui",
+      "timestamp": 1215799725,
+      "windows_execution_verified": false
+    },
+    "release_status": "unsigned-private-candidate",
+    "schema": 1,
+    "source_sha256": {
+      "launcher.c": "76832fdb7cf75e7aabdce5dbe4c186aa17620ea1dde2c661de6598de2b304d87",
+      "launcher.manifest": "a1a68c930e5bd6380727f6fc88c49c4ba9b84dd8e688a48fb32857c58b6b1f1a",
+      "launcher.rc": "1b5c2ee4213d3967649d8f2bb469081bbc910f0614125968e668a79c072a3db2",
+      "launcher_core.h": "d6dcc488585e38acdc2d11ab014c18b0a38d3b23650b3eab1c3f2aa7310a0a1b",
+      "toolchain.lock.json": "8b54b661859effc9a0a4447da2636dbe5b4bf68918ac5d3ec1e2c163bb79bd50"
+    },
+    "target": "x86_64-windows-gnu",
+    "toolchain": {
+      "archive_bytes": 49086504,
+      "archive_sha256": "24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c",
+      "binary_sha256": "9df4f1d2eaa7c6ee7649d0e13853ad40deed5d94e643e9ff2a2bab52ffd9feee",
+      "primary_url": "https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz",
+      "version": "0.14.1"
+    }
+  },
+  "native_windows_execution": "NOT_RUN",
+  "new_rights_clearance": "NOT_CLAIMED",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "product_release_acceptance": "NOT_RUN",
+  "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+  "schema": "resonance-first-party-build/1",
+  "source_commit": "b81c6650763e5ed874e2201698c1acc3f22e32f0",
+  "source_tree": "729c8e101bbb9298140a2984b458275017e13d6e",
+  "status": "BUILD_AND_SOURCE_BINDING_PASS",
+  "unsigned": true,
+  "wheel_proof": {
+    "payload_files": 535,
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "required_runtime_files": 464,
+    "source_commit": "b81c6650763e5ed874e2201698c1acc3f22e32f0",
+    "source_tree": "729c8e101bbb9298140a2984b458275017e13d6e",
+    "wheel_sha256": "4623ca3ca58d2ad95fa8be2674bf6b23e969a1c841ea944413dd150bf829bebe"
+  }
+}

@@ -10,7 +10,17 @@ A successful installation does not certify every accessibility or model scenario
 Locally prepared native and audio components retain their original terms and
 are separate from the transferable archive.
 
-## Downloaded Resonance Windows archive
+## Application and Sources delivery
+
+When `START_HERE_UK.txt` names the two Application and Sources ZIP files, extract
+both into the same new folder so that they form one `Universal-Research-Library`
+directory. Open `Setup.cmd` there. It prepares the official Microsoft prerequisite
+when required, then installs the included program. If Windows requires a restart,
+restart it and open the same `Setup.cmd` again. After success, open
+`ResearchLibrary.exe` or `ResearchLibrary.cmd`. The full installed guide is
+`START_UK.txt`; local prerequisite details are in `LOCAL_NATIVE_SETUP.txt`.
+
+## Optional complete Windows archive
 
 For the complete `Resonance-Windows-<revision>.zip` delivery:
 
@@ -39,19 +49,25 @@ for the Ukrainian setup guide and the recorded installed path.
 ## Already prepared offline Windows package
 
 This separate route applies to a complete package whose supplemental native
-runtime has already been prepared locally. The downloaded transfer archive above
-must first go through `SetupOnThisPC.cmd`; running its inner `Install.cmd`
-directly does not perform that preparation.
+runtime has already been prepared locally. Follow the setup command named in the received `START_HERE_UK.txt`: the
+Application/Sources delivery uses `Setup.cmd`, and the optional complete archive
+uses `SetupOnThisPC.cmd`. Running an inner `Install.cmd` directly does not perform
+the prerequisite preparation.
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
 own Python runtime. Extract the complete package into a new folder, then open
-`Install.cmd`. Installation creates a local
+`Setup.cmd` when it is included. It checks the Microsoft runtime prerequisites,
+asks for explicit consent before acquiring a missing prerequisite, and then
+calls `Install.cmd`. If it reports that Windows needs a restart, restart and
+open `Setup.cmd` again. A package without that helper uses `Install.cmd` directly.
+Installation creates a local
 environment inside that folder and uses only included, hash-checked wheels.
 It does not contact a package index and does not require administrator access.
 The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
 launcher. Its manifest identifies whether Python is included.
 
-After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
+After installation, open `ResearchLibrary.exe` when included, or
+`ResearchLibrary.cmd`. The command launcher keeps its terminal visible if
 startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
 load before reporting success, then run the synthetic application self-test.
@@ -92,17 +108,33 @@ move existing data. The installer refuses to replace an existing environment.
 
 ## Optional local audio setup
 
-The normal **SetupOnThisPC.cmd** route already prepares FFmpeg after the same
-explicit confirmation and activates that verified local runtime automatically.
+The optional complete-archive **SetupOnThisPC.cmd** route prepares and
+automatically activates its verified FFmpeg runtime after explicit confirmation.
+For the ordinary Application/Sources route, or an installation prepared without
+audio, use the separate setup below.
 
-For an installation prepared without audio, run **SetupLocalAudio.cmd** from its
-installed bundle to review the pinned FFmpeg 9.1 FULL archive, its checksum and a
-new external destination. This separate route asks for confirmation and preserves
-the installation seal and library. It downloads no voices or models. After this
-separate preparation, choose the reported executable through
+The core transfer archive excludes the FFmpeg runtime. Choose **Tools → Set up
+local audio…**, also available through command search, to review the current
+pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
+external destination. Only explicit confirmation starts preparation. This flow
+keeps the installation seal and library unchanged and downloads no voices or
+models. After successful verification, choose the reported executable through
 **Audio Studio → Production → Choose FFmpeg executable** and retain the whole
 runtime directory with its notices. Existing configured runtimes can be selected
 through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+The same fixed helper can be opened as **SetupLocalAudio.cmd** in the application
+folder.
+
+Choose **Tools → Set up Ukrainian voices…** for the separate local Piper setup.
+After reviewing and confirming the download, use **Local engine profiles** to
+review and save the resulting `piper-manifest.json`. Reopen a reading or Studio
+window to load its registered voices. See [the Ukrainian voice setup guide](UKRAINIAN_VOICES_SETUP.txt).
+
+Choose **Tools → Set up local model…** to prepare the pinned local Qwen model,
+then **Tools → Start local model…** to open its reviewed `qwen-runtime.json`.
+Keep that server window open while using the explicitly configured local
+translation profile. Model preparation, server launch and provider registration
+remain separate choices. See [local model setup](LOCAL_MODEL_SETUP_EN.txt).
 
 ## Installation from a source checkout
 

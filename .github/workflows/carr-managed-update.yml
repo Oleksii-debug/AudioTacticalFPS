@@ -95,7 +95,7 @@ jobs:
       - name: Require source recovery, authority and publication regressions without skips
         timeout-minutes: 8
         run: |
-          & $env:CARR_MANAGED_PYTHON scripts/ci_check.py --jobs 3 tests/security/test_managed_installation.py tests/security/test_managed_registration.py tests/packaging/test_standard_installer.py tests/packaging/test_managed_launch_boundary.py tests/packaging/test_managed_update_native_policy.py tests/packaging/test_native_checks.py tests/packaging/test_windows_bundle.py tests/packaging/test_local_audio_setup.py 2>&1 | Tee-Object 'managed-update-results/strict-managed-contracts.txt'
+          & $env:CARR_MANAGED_PYTHON scripts/ci_check.py --jobs 3 tests/security/test_managed_installation.py tests/security/test_managed_registration.py tests/packaging/test_standard_installer.py tests/packaging/test_managed_launch_boundary.py tests/packaging/test_managed_update_native_policy.py tests/packaging/test_native_checks.py tests/packaging/test_windows_bundle.py tests/packaging/test_local_audio_setup.py tests/security/test_academic_managed_migration.py tests/storage/test_preserved_source_graph.py tests/security/test_managed_academic_migration.py tests/security/test_maintenance_ownership.py tests/security/test_managed_maintenance_entry.py tests/packaging/test_managed_maintenance_host.py tests/packaging/test_academic_migration_native_policy.py 2>&1 | Tee-Object 'managed-update-results/strict-managed-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Acquire the existing pinned compilers and original Python/native runtime
@@ -190,6 +190,13 @@ jobs:
           & $python -I -B -c "import carr_library,importlib.metadata as m,json,pathlib; p=pathlib.Path(carr_library.__file__).resolve(); assert 'site-packages' in p.parts; print(json.dumps({'installed_host':str(p),'version':m.version('universal-research-library')}))" | Tee-Object 'managed-update-results/installed-host.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Require current installed academic migration and ownership contracts
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:CARR_MANAGED_PYTHON -I -B scripts/ci_check.py --installed --jobs 3 tests/security/test_academic_managed_migration.py tests/storage/test_preserved_source_graph.py tests/security/test_managed_academic_migration.py tests/security/test_maintenance_ownership.py tests/security/test_managed_maintenance_entry.py tests/packaging/test_managed_maintenance_host.py tests/packaging/test_academic_migration_native_policy.py tests/ingest/test_writer_guard.py tests/operations/test_resources.py tests/operations/test_heavy_admission.py 2>&1 | Tee-Object 'managed-update-results/installed-academic-migration-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Require real A-to-B, full-wrapper rollback, Repair and Uninstall
         timeout-minutes: 32
         run: |
@@ -205,6 +212,56 @@ jobs:
             if ($result.$field -ne 'PASS') { throw ('Missing actual native evidence: ' + $field) }
           }
           if ($result.source_a -ne $env:CARR_MANAGED_SOURCE_A -or $result.source_b -ne $env:CARR_MANAGED_SOURCE_B -or $result.production_publisher -ne 'NOT_CONFIGURED' -or $result.authenticode -ne 'NOT_CLAIMED' -or $result.nvda -ne 'NOT_RUN') { throw 'Native acceptance has mismatched identity or unsupported claims.' }
+
+      - name: Require immutable installed A V5 data through the explicit V6 migration host
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $private = $env:CARR_MANAGED_PRIVATE
+          $setupA = Join-Path $private 'build-a/setup'
+          $setupB = Join-Path $private 'build-b/setup'
+          $sourceARepository = Join-Path $env:GITHUB_WORKSPACE 'source-a'
+          $report = Join-Path (Resolve-Path 'managed-update-results').Path 'native-academic'
+          $protected = @('scripts/windows_managed_academic_migration_smoke.py', 'scripts/windows_managed_update_smoke.py', 'scripts/windows_standard_installer_smoke.py', 'packaging/source_wheel.py', 'packaging/windows_installer/create_update_target.py', 'packaging/windows_installer/build_setup.py', 'packaging/windows_installer/managed_update.py', 'packaging/windows_installer/maintenance.py', 'packaging/install_windows.py', 'packaging/build_windows_bundle.py')
+          $proof = @{}
+          foreach ($path in $protected) {
+            $expected = (git rev-parse ($env:CARR_MANAGED_SOURCE_B + ':carr-library/' + $path)).Trim()
+            if ($LASTEXITCODE -ne 0) { throw ('Missing committed migration input: ' + $path) }
+            $actual = (git hash-object --no-filters -- $path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw ('Migration input differs from selected source: ' + $path) }
+            $proof[$path] = (Get-FileHash -Algorithm SHA256 $path).Hash
+          }
+          & $env:CARR_MANAGED_PYTHON -I -B -m py_compile scripts/windows_managed_academic_migration_smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $nativeCode = 0
+          try {
+            & $env:CARR_MANAGED_PYTHON -I -B -X utf8 scripts/windows_managed_academic_migration_smoke.py --setup-a (Join-Path $setupA 'compiled/ResonanceSetup.exe') --build-a (Join-Path $setupA 'setup-build.json') --prepared-b $setupB --source-a $env:CARR_MANAGED_SOURCE_A --source-b $env:CARR_MANAGED_SOURCE_B --source-a-repository $sourceARepository --work (Join-Path $private 'actual-academic-work') --report $report 2>&1 | Tee-Object 'managed-update-results/native-academic-migration.txt'
+            $nativeCode = $LASTEXITCODE
+          } finally {
+            foreach ($path in $protected) {
+              if ((Get-FileHash -Algorithm SHA256 $path).Hash -ne $proof[$path]) { throw ('Migration input changed during execution: ' + $path) }
+            }
+            $actualHead = (git rev-parse HEAD).Trim()
+            if ($LASTEXITCODE -ne 0 -or $actualHead -ne $env:CARR_MANAGED_SOURCE_B) { throw 'Native migration acceptance lost its exact checkout identity.' }
+          }
+          if ($nativeCode -ne 0) { exit $nativeCode }
+          $result = Get-Content (Join-Path $report 'managed-academic-migration.json') -Raw | ConvertFrom-Json
+          $criteria = @('immutable_installed_a_v5_source', 'actual_public_a_import', 'actual_public_a_v5_reference', 'reviewed_external_v6_host_and_target', 'actual_health_failure_and_v5_inverse', 'old_a_reopens_after_rollback', 'verified_preupdate_v5_snapshot', 'committed_v6_and_protected_anchor', 'explicit_recovery_on_both_sides', 'complete_catalog_and_original_preserved', 'fresh_v5_restore_then_normal_v6_open', 'complete_previous_a_retained', 'new_edition_refuses_inverse_without_data_loss', 'committed_recovery_preserves_new_edition', 'actual_standard_uninstall')
+          if ($result.schema -ne 'carr-managed-academic-native/1' -or $result.checks -ne 15 -or @($result.check_names).Count -ne 15 -or (@($result.check_names) -join "`n") -cne ($criteria -join "`n")) { throw 'Missing or reordered actual native migration criteria.' }
+          foreach ($field in @('status', 'actual_inno', 'actual_windows_vault', 'external_maintenance_cli', 'external_host_identity', 'protected_fixture_cleanup')) {
+            if ($result.$field -ne 'PASS') { throw ('Missing native migration evidence: ' + $field) }
+          }
+          if ($result.source_a -ne $env:CARR_MANAGED_SOURCE_A -or $result.source_b -ne $env:CARR_MANAGED_SOURCE_B -or $result.actual_source_schema -ne 5 -or $result.actual_target_schema -ne 6 -or $result.data_directory_retargeted -ne $false -or $result.data_migration -ne 'v5-to-v6-academic-edition') { throw 'The native migration source, target or data binding differs.' }
+          if ($result.migration_entry_scope -ne 'EXPLICIT_V6_EXTERNAL_HOST' -or $result.rollback_fault -ne 'CONTROLLED_REFUSAL_AFTER_SUCCESSFUL_NATIVE_HEALTH' -or $result.normal_installed_gui -ne 'SEPARATE_CURRENT_SCHEMA_GATE' -or $result.unmodified_v5_client_accepts_v6_target -ne 'NOT_CLAIMED' -or $result.production_publisher -ne 'NOT_CONFIGURED' -or $result.authenticode -ne 'NOT_CLAIMED' -or $result.nvda -ne 'NOT_RUN') { throw 'The migration probe has an unsupported scope or fault claim.' }
+          if ($result.new_data_refusal_scope -ne 'ACTUAL_INVERSE_LEAF_UNDER_HELD_NATIVE_OWNERS' -or $result.final_publication_edition -ne 'Друге, виправлене — owned native probe') { throw 'The new publication-edition refusal or preserved data proof is missing.' }
+          $elapsed = [double]$result.elapsed_seconds
+          if ($result.owned_operation_deadline_seconds -ne 660 -or [double]::IsNaN($elapsed) -or [double]::IsInfinity($elapsed) -or $elapsed -le 0 -or $elapsed -gt 660) { throw 'The native migration exceeded its finite owned deadline.' }
+          if ($result.source_a_wheel.source_commit -ne $env:CARR_MANAGED_SOURCE_A -or $result.source_b_wheel.source_commit -ne $env:CARR_MANAGED_SOURCE_B -or $result.source_a_wheel.payload_files -le 0 -or $result.source_b_wheel.payload_files -le 0) { throw 'The actual installed A/B wheel evidence is incomplete.' }
+          $parentHost = Get-Content (Join-Path $report 'external-host-identity.json') -Raw | ConvertFrom-Json
+          if ($parentHost.schema -ne 'carr-academic-parent-host/1' -or $parentHost.status -ne 'PASS' -or $parentHost.source_and_installed_unchanged -ne $true -or $parentHost.host_sha256 -cnotmatch '^[0-9a-f]{64}$' -or $parentHost.package_files -le 0 -or $result.external_host_proofs.Count -ne 4) { throw 'The migration parent host or exact proof count differs.' }
+          foreach ($identity in $result.external_host_proofs) {
+            if ($identity.schema -ne 'carr-maintenance-host-proof/1' -or $identity.source_and_installed_unchanged -ne $true -or $identity.host_sha256 -ne $parentHost.host_sha256 -or $identity.package_files -ne $parentHost.package_files) { throw 'The external migration host changed across operations.' }
+          }
 
       - name: Preserve text evidence only
         if: always()

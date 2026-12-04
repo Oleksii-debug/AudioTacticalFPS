@@ -1,0 +1,209 @@
+"""Small synthetic contracts for the bounded public product observer.
+
+Only model execution is replaced in the storage tests. Native neural execution
+belongs to the separate explicit Windows workflow step, never this unit suite.
+"""
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest import mock
+
+import product_diarization_probe as probe
+
+
+class ProductProbeContracts(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name).resolve()
+        self.pack = self.root / 'admitted'
+        self.pack.mkdir()
+        for relative, raw in (
+            (probe.admitted.EXE, b'SYNTHETIC EXECUTABLE; NEVER RUN'),
+            (probe.admitted.MODEL_FILE, b'SYNTHETIC MODEL; NEVER RUN'),
+            ('notices/license.txt', b'Synthetic fixture notice'),
+        ):
+            target = self.pack / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+        self.inventory = probe.admitted.inventory(self.pack)
+        self.private = self.root / 'library'
+        self.private.mkdir()
+        self.evidence = self.root / 'evidence'
+        self.evidence.mkdir()
+        self.media = self.root / 'public.wav'
+        self.media.write_bytes(b'SYNTHETIC HASH-BOUND PUBLIC MEDIA FIXTURE')
+
+    def reviewed(self):
+        return probe.materialize_runtime(self.pack, self.root / 'product', self.inventory,
+            platform='windows-x86_64', executable=probe.admitted.EXE)
+
+    def result(self, project, reviewed, *, empty=False):
+        revised = deepcopy(project)
+        rows = [] if empty else [dict(speaker='speaker_1', start_ms=0,
+                                       end_ms=project['duration_ms'])]
+        observation = dict(schema='res07-observation-v1', role='hypothesis',
+            origin='observed_output', media_sha256=project['source']['input_sha256'],
+            duration_ms=project['duration_ms'], text=None, cues=None, speakers=rows)
+        checksums = dict(reviewed.manifest.files)
+        revised['speaker_annotation'] = dict(mode='native_intervals',
+            scope='observed_intervals', media_sha256=observation['media_sha256'],
+            sha256=probe.subtitles._observation_digest(observation), observation=observation,
+            runtime=dict(engine=probe.native.ENGINE, protocol=probe.native.PROTOCOL,
+                model_id=probe.native.MODEL_ID, model_revision=probe.admitted.MODEL_REVISION,
+                manifest_sha256=reviewed.manifest.manifest_sha256,
+                executable_sha256=checksums[probe.admitted.EXE],
+                model_sha256=checksums[probe.admitted.MODEL_FILE],
+                decoded_sha256=observation['media_sha256'], rttm_sha256='1' * 64))
+        for cue in revised['cues']:
+            cue['speakers'] = [] if empty else ['speaker_1']
+        return probe.subtitles.validate_project(revised)
+
+    def test_independent_complete_pack_uses_real_product_inspection(self):
+        reviewed = self.reviewed()
+        reviewed.manifest.verify(require_complete=True, require_unlinked=True)
+        self.assertEqual(probe.admitted.inventory(self.pack), self.inventory)
+        self.assertEqual(set(dict(reviewed.manifest.files)),
+            {name for name, row in self.inventory.items() if row != {'kind': 'directory'}})
+        for name, row in self.inventory.items():
+            if row != {'kind': 'directory'}:
+                copied = reviewed.manifest.root / name
+                self.assertEqual(copied.read_bytes(), (self.pack / name).read_bytes())
+                self.assertFalse(copied.samefile(self.pack / name))
+        self.assertNotIn('fixture', reviewed.manifest.settings)
+
+    def test_source_change_is_refused_before_copy(self):
+        (self.pack / probe.admitted.MODEL_FILE).write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'source inventory changed'):
+            self.reviewed()
+        self.assertFalse((self.root / 'product').exists())
+
+    def test_containment_and_existing_destination_do_not_modify_source(self):
+        for target in (self.pack / 'nested', self.root):
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                probe.materialize_runtime(self.pack, target, self.inventory,
+                    platform='windows-x86_64', executable=probe.admitted.EXE)
+        target = self.root / 'existing'
+        target.mkdir()
+        with self.assertRaises(FileExistsError):
+            probe.materialize_runtime(self.pack, target, self.inventory,
+                platform='windows-x86_64', executable=probe.admitted.EXE)
+        self.assertEqual(probe.admitted.inventory(self.pack), self.inventory)
+
+    def test_saved_and_exported_project_preserves_native_provenance(self):
+        reviewed = self.reviewed()
+        def execute(project, media, manifest, **kwargs):
+            self.assertEqual(kwargs['expected_manifest_sha256'], reviewed.manifest.manifest_sha256)
+            self.assertEqual(kwargs['timeout'], 300)
+            self.assertEqual(media, self.media)
+            return self.result(project, reviewed)
+        with mock.patch.object(probe.native, 'diarize_project', side_effect=execute) as run:
+            report = probe.observe_case('speech', self.media, 5000, reviewed,
+                                        self.private, self.evidence)
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(report['status'], 'PASS')
+        self.assertTrue(report['synthetic_timed_text'])
+        self.assertEqual(report['asr_inference'], 'NOT_RUN')
+        self.assertEqual(report['save_reopen_export'], 'PASS')
+        export = self.evidence / 'speech/exports'
+        self.assertTrue(all((export / ('transcript.' + name)).is_file()
+                            for name in ('txt', 'srt', 'vtt', 'json')))
+        receipt = json.loads((export / 'edited-export.json').read_text('utf-8'))
+        self.assertFalse(receipt['inference_performed'])
+        self.assertEqual(receipt['speaker_labels'], 'project_edits_with_native_observation')
+
+    def test_empty_silence_round_trips_as_success(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe.native, 'diarize_project',
+                side_effect=lambda project, *a, **kw: self.result(project, reviewed, empty=True)):
+            report = probe.observe_case('quiet', self.media, 5000, reviewed,
+                                        self.private, self.evidence, silence=True)
+        self.assertEqual(report['intervals'], 0)
+        self.assertTrue(report['silence_no_intervals'])
+        self.assertEqual(report['status'], 'PASS')
+
+    def test_silence_false_positive_preserves_failed_case_evidence(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe.native, 'diarize_project',
+                side_effect=lambda project, *a, **kw: self.result(project, reviewed)):
+            with self.assertRaisesRegex(ValueError, 'control expectation failed'):
+                probe.observe_case('quiet', self.media, 5000, reviewed,
+                                   self.private, self.evidence, silence=True)
+        report = json.loads((self.evidence / 'quiet/case-report.json').read_text('utf-8'))
+        self.assertEqual(report['status'], 'FAIL')
+        self.assertEqual(report['functional_execution'], 'PASS')
+        self.assertFalse(report['silence_no_intervals'])
+
+    def test_mutation_of_callers_original_project_is_refused(self):
+        reviewed = self.reviewed()
+        def execute(project, *a, **kw):
+            result = self.result(project, reviewed)
+            project['cues'][0]['text'] = 'accidental mutation'
+            return result
+        with mock.patch.object(probe.native, 'diarize_project', side_effect=execute):
+            with self.assertRaisesRegex(ValueError, 'mutated its original'):
+                probe.observe_case('changed', self.media, 5000, reviewed,
+                                   self.private, self.evidence)
+
+    def source_responses(self, *, wrong=False):
+        entries = []
+        for module in (probe.native, probe.subtitles, probe.capture_process,
+                       probe.model_manifest, probe.native.media_worker):
+            path = Path(module.__file__).resolve()
+            raw = path.read_bytes()
+            checksum = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+            entries.append('100644 blob ' + ('0' * 40 if wrong else checksum) + '\t'
+                + 'carr-library/' + path.relative_to(probe.SOURCE).as_posix())
+        return [SimpleNamespace(stdout=b'a' * 40 + b'\n'),
+                SimpleNamespace(stdout=('\n'.join(entries) + '\n').encode())]
+
+    def test_source_identity_uses_exact_committed_blobs_and_source_mode(self):
+        with mock.patch.object(probe.shutil, 'which', return_value=str(self.root / 'git')), \
+                mock.patch.object(probe.capture_process, 'run_process',
+                    side_effect=self.source_responses()) as run:
+            result = probe.source_identity('a' * 40)
+        self.assertEqual(result['mode'], 'source')
+        self.assertIn('ls-tree', run.call_args_list[1].args[0])
+        self.assertIn('HEAD', run.call_args_list[1].args[0])
+        self.assertEqual(len(result['modules']), 5)
+
+    def test_changed_committed_module_is_refused(self):
+        with mock.patch.object(probe.shutil, 'which', return_value=str(self.root / 'git')), \
+                mock.patch.object(probe.capture_process, 'run_process',
+                    side_effect=self.source_responses(wrong=True)):
+            with self.assertRaisesRegex(ValueError, 'differ from'):
+                probe.source_identity('a' * 40)
+
+    def test_failed_native_attempt_retains_attempt_state_and_firewall_scope(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe, 'source_identity', return_value={'mode': 'source'}), \
+                mock.patch.object(probe.admitted, 'review_pack', return_value={}), \
+                mock.patch.object(probe.native, 'inspect_runtime', return_value=reviewed), \
+                mock.patch.object(probe.admitted, 'observe_firewall', return_value={'enforced': False}), \
+                mock.patch.object(probe, 'observe_cases', side_effect=RuntimeError('observed failure')):
+            with self.assertRaisesRegex(RuntimeError, 'observed failure'):
+                probe.qualify(self.root, self.evidence, '1' * 64, '2' * 64, 'a' * 40)
+        report = json.loads((self.evidence / 'product-report.json').read_text('utf-8'))
+        self.assertEqual(report['status'], 'FAIL')
+        self.assertEqual(report['native_inference'], 'ATTEMPTED')
+        self.assertEqual(report['os_network_isolation_scope'], 'ADMITTED_PRIMARY_EXECUTABLE_ONLY')
+        self.assertFalse(report['os_network_isolation'])
+
+    def test_primary_native_failure_survives_report_write_failure(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe, 'source_identity', return_value={'mode': 'source'}), \
+                mock.patch.object(probe.admitted, 'review_pack', return_value={}), \
+                mock.patch.object(probe.native, 'inspect_runtime', return_value=reviewed), \
+                mock.patch.object(probe.admitted, 'observe_firewall', return_value={'enforced': False}), \
+                mock.patch.object(probe, 'observe_cases', side_effect=RuntimeError('native primary')), \
+                mock.patch.object(probe.admitted, '_json', side_effect=OSError('diagnostic disk')):
+            with self.assertRaisesRegex(RuntimeError, 'native primary'):
+                probe.qualify(self.root, self.evidence, '1' * 64, '2' * 64, 'a' * 40)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -28,6 +28,7 @@ MAIN_COMMANDS = (
     ('library.epub_contents', 'Library', 'Read electronic book contents', 'Ctrl+Shift+O'),
     ('research.export_topic', 'Research', 'Export active topic', 'Ctrl+E'),
     ('research.search_notes', 'Research', 'Search saved research', 'Ctrl+Shift+F'),
+    ('research.search_edition', 'Research', 'Search selected edition', ''),
     ('research.edit_tags', 'Research', 'Edit tags for selected evidence', 'Ctrl+Shift+T'),
     ('research.view_tags', 'Research', 'View tags for selected evidence', ''),
     ('research.find_tag', 'Research', 'Find evidence by tag', 'Ctrl+Alt+T'),
@@ -41,6 +42,8 @@ MAIN_COMMANDS = (
     ('research.comparison', 'Research', 'Export source comparison matrix', ''),
     ('research.search_center', 'Research', 'Research Search Center', 'Ctrl+Alt+F'),
     ('academic.open', 'Academic', 'Academic library', 'Ctrl+Shift+B'),
+    # Preserve the historical fallback ID when the visible lookup caption grows.
+    ('menu.b87f2bacb014ce4bf6b70f0a', 'Academic', 'DOI or ISBN lookup and open-access sources', ''),
     ('academic.link_book', 'Academic', 'Add selected book to academic library', ''),
     ('bibliography.review_metadata', 'Bibliography', 'Review reference metadata for selected book', ''),
     ('bibliography.export', 'Bibliography', 'Export library or collection bibliography', ''),
@@ -53,6 +56,12 @@ MAIN_COMMANDS = (
     ('help.installation', 'Help', 'Check this installation', ''),
     ('commands.find', 'Options', 'Find a command', 'Ctrl+Shift+P'),
     ('options.keyboard', 'Options', 'Keyboard shortcuts', 'Ctrl+Alt+K'),
+)
+
+# Historical paths are migration aliases only. They never register or enable a
+# command: callers require the corresponding exact registered native item.
+LEGACY_MAIN_COMMAND_PATHS = (
+    ('Academic/DOI lookup and open-access sources', 'menu.b87f2bacb014ce4bf6b70f0a'),
 )
 
 READER_COMMANDS = (

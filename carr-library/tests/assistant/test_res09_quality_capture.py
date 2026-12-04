@@ -36,15 +36,15 @@ def test_frozen_corpus_through_real_capture_and_receipts(language, preamble):
             # literal line-ending spans without changing their receipts.
             references[source] = reference
             references[source + '\n'] = reference + '\n'
-            # Q024 is now captured as prose / exact ID / prose. Reference
+            # Q023/Q024 are captured as prose / exact ID / prose. Reference
             # substitutions remain synthetic controls, not model outputs.
-            token = ' A_B-09 '
-            if token in source and token in reference:
-                left, right = source.split(token)
-                ref_left, ref_right = reference.split(token)
-                references[left] = ref_left
-                references[right] = ref_right
-                references[right + '\n'] = ref_right + '\n'
+            for token in (' QX-17 ', ' A_B-09 '):
+                if token in source and token in reference:
+                    left, right = source.split(token)
+                    ref_left, ref_right = reference.split(token)
+                    references[left] = ref_left
+                    references[right] = ref_right
+                    references[right + '\n'] = ref_right + '\n'
     receipts = []
     for index, (part, remote) in enumerate(zip(parts, mask, strict=True)):
         output = references.get(part, 'Synthetic derivative\n') if remote else part

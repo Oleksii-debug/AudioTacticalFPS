@@ -423,6 +423,12 @@ def test_res02_ukrainian_text_inventory_is_bound_before_either_cli(tmp_path, mon
             engine.synthesize(malformed, rejected, voice=engine.voice_id, language='uk')
         assert not rejected.exists()
         assert target.read_bytes() == saved
+    for i, reserved in enumerate(('_', 'а^б', 'за́мок $')):
+        rejected = tmp_path / f'reserved-{i}.wav'
+        with pytest.raises(EngineUnavailable, match='reserved Piper sequence'):
+            engine.synthesize(reserved, rejected, voice=engine.voice_id, language='uk')
+        assert not rejected.exists()
+        assert target.read_bytes() == saved
     # The independent create-only contract must reject existing output even
     # for valid text, and never invoke either CLI a second time.
     with pytest.raises(FileExistsError):
@@ -431,7 +437,7 @@ def test_res02_ukrainian_text_inventory_is_bound_before_either_cli(tmp_path, mon
     assert not list(tmp_path.glob('.speech-*'))
     assert sent == ["за́мок, п'ять."]
     if cli == 'standalone':
-        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-5'
+        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-6'
 
 
 @pytest.mark.parametrize('cli,kind,source,error', [
@@ -453,7 +459,7 @@ def test_res02_marked_piper_request_rejected_without_child_or_output(tmp_path, m
     assert not target.exists()
     assert not list(tmp_path.glob('.speech-*'))
     if cli == 'standalone':
-        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-5'
+        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-6'
 
 
 def test_res02_marked_piper_espeak_keeps_python_worker_route(tmp_path, monkeypatch):

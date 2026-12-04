@@ -842,7 +842,8 @@ def _copy_sidecar(root, relative, target, identity, cancelled):
     if cancelled():
         raise InterruptedError('Library backup or restore cancelled.')
     with _backup_read_lease(root / relative, before) as incoming, \
-            (target.open('xb') if target is not None else nullcontext()) as output:
+            (file_jobs._close_stage_resource(target.open('xb'), label='Library sidecar stage')
+             if target is not None else nullcontext()) as output:
         if _identity(os.fstat(incoming.fileno())) != identity:
             raise RestoreError('sidecar changed before copying')
         if cancelled():
@@ -1003,7 +1004,7 @@ def _asset_manifest(entries):
 
 
 def _sync_file(path, data):
-    with path.open('xb') as stream:
+    with file_jobs._close_stage_resource(path.open('xb'), label='Library manifest stage') as stream:
         stream.write(data)
         stream.flush()
         os.fsync(stream.fileno())
@@ -1014,10 +1015,8 @@ def _sync_directory(path):
     # flushed; on POSIX also persist namespace changes before completion.
     if os.name != 'nt':
         fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
-        try:
+        with file_jobs._close_stage_resource(fd, label='Library directory descriptor', close=os.close):
             os.fsync(fd)
-        finally:
-            os.close(fd)
 
 
 def _database_digest(path, cancelled):
@@ -1112,8 +1111,314 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
         raise RestoreError('published library original inventory changed during verification')
 
 
+def _preserved_source_schema(app, version, expected=None):
+    """Check an exact historical source under the already-held writer owner.
+
+    Storage legitimately upgrades older supported schemas when a later version
+    is requested. A source-preserving snapshot must refuse those inputs before
+    constructing Storage; it never uses that migration behavior.
+    """
+    root = local_path(app.root, exists=True)
+    database = local_path(app.database, root=root, exists=True)
+    app._check_database_paths()
+    root_info = _plain(root, directory=True)
+    database_info = _plain(database)
+    identity = (str(root), str(database), root_info.st_dev, root_info.st_ino,
+                database_info.st_dev, database_info.st_ino)
+    if expected is not None and identity != expected:
+        raise RestoreError('The source root or database changed during the historical snapshot.')
+    with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True,
+                                 isolation_level=None, timeout=5)) as db:
+        db.execute('PRAGMA query_only=ON')
+        db.execute('BEGIN')
+        if (db.execute('PRAGMA user_version').fetchone()[0] != version
+                or schema_fingerprint(db) != expected_schema_fingerprint(version)):
+            raise RestoreError('The historical snapshot requires the exact observed source schema.')
+    current_root = _plain(local_path(app.root, exists=True), directory=True)
+    current_db = _plain(local_path(app.database, root=root, exists=True))
+    if (current_root.st_dev, current_root.st_ino, current_db.st_dev, current_db.st_ino) != identity[2:]:
+        raise RestoreError('The historical snapshot source changed during schema validation.')
+    return identity
+
+
+
+@contextmanager
+def _preserved_source_graph(app, source, expected_manifest_sha256, *,
+                            max_sidecar_files=MAX_SIDECAR_FILES,
+                            max_sidecar_bytes=MAX_SIDECAR_BYTES):
+    """Hold the existing complete-backup owners across an exact V5 handoff.
+
+    The maintenance caller already owns its native application writer and has
+    independently verified this exact backup. Only the checked V5-to-V6 index
+    transition may change the catalog; its typed catalog proof remains the
+    maintenance owner's responsibility. This context never migrates or restores.
+    Entry acquires only file owners; the caller must invoke the yielded check
+    after its observed-schema recovery and before each state-changing boundary.
+
+    The yielded zero-argument check executes no caller callback. It streams all
+    declared source bytes, compares complete typed pending rows, and preserves
+    the existing legacy-transcription snapshot normalization. Metadata remains
+    bounded by the selected manifest/producer limits; payloads and journal rows
+    are never collected as a complete in-memory graph.
+    """
+    from . import pending_backup as pending
+    from . import legacy_transcription as legacy_asr
+    from .backup_files import regular
+    from .ingest.catalog_asset_copy import catalog_inventory
+    from itertools import zip_longest
+    import threading
+
+    never = lambda: False
+    _sidecar_budget(max_sidecar_files, max_sidecar_bytes, never)
+    root = local_path(app.root, exists=True)
+    source = local_path(source, exists=True)
+    if source.is_relative_to(root) or root.is_relative_to(source):
+        raise RestoreError('The preserved snapshot must remain outside its live library.')
+    database = local_path(app.database, root=root, exists=True)
+    originals = local_path(app.assets_dir, root=root, exists=True)
+    if database != root / DATABASE or originals != root / ORIGINALS or Path(app.assets.root) != originals:
+        raise RestoreError('The preserved source paths differ from the current library owner.')
+    if optional_present(root / INCOMPLETE):
+        raise RestoreError('The live library restore is incomplete.')
+    def native_binding():
+        rows = []
+        for path, directory in ((root, True), (database, False),
+                                (originals, True), (source, True)):
+            info = regular(local_path(path, exists=True), directory=directory)
+            rows.append((str(path), info.st_dev, info.st_ino))
+        return tuple(rows)
+
+    binding = native_binding()
+
+    def bound():
+        if (local_path(app.root, exists=True) != root
+                or local_path(app.database, root=root, exists=True) != database
+                or local_path(app.assets_dir, root=root, exists=True) != originals
+                or Path(app.assets.root) != originals):
+            raise RestoreError('The preserved source owner changed.')
+        if native_binding() != binding or optional_present(root / INCOMPLETE):
+            raise RestoreError('The preserved source or backup identity changed.')
+
+    manifest = _read_manifest(source, expected_manifest_sha256,
+        max_sidecar_files=max_sidecar_files, max_sidecar_bytes=max_sidecar_bytes)
+    if manifest['schema_version'] != 5 or _legacy_state_layout(manifest):
+        raise RestoreError('The maintenance graph requires the verified current-format V5 snapshot.')
+    limits = manifest_capacity(manifest)
+    metadata = manifest.get('pending')
+    if metadata is not None and metadata['data_dir'] != str(root):
+        raise RestoreError('The pending snapshot belongs to another live library.')
+    expected_sidecars = {entry['path']: entry for entry in _manifest_sidecars(manifest)}
+    _, sidecar_subdirectory = _sidecar_layout(manifest)
+    active = False
+    owner = os.getpid(), threading.get_ident()
+
+    with _locked_sidecars(root, max_sidecar_files, cancelled=never) as check_projects, \
+            pending._pending_guards(app, never):
+        bound()
+        active = True
+
+        def check():
+            if not active or owner != (os.getpid(), threading.get_ident()):
+                raise RestoreError('The preserved graph check no longer owns its native guards.')
+            bound()
+            current_manifest = _read_manifest(source, expected_manifest_sha256,
+                max_sidecar_files=max_sidecar_files, max_sidecar_bytes=max_sidecar_bytes)
+            if current_manifest != manifest:
+                raise RestoreError('The independently verified backup manifest changed.')
+            tracked = {}
+
+            def hashed(path, entry=None, *, sidecar=None):
+                path = Path(path)
+                if sidecar is None:
+                    path = local_path(path, exists=True)
+                    info = regular(path)
+                else:
+                    info = _sidecar_info(root, sidecar)
+                stamp = _identity(info)
+                if entry is not None and info.st_size != entry['size_bytes']:
+                    raise RestoreError('Preserved graph payload size changed.')
+                previous = tracked.get(path)
+                if previous is not None:
+                    if previous[0] != stamp:
+                        raise RestoreError('Preserved graph payload identity changed.')
+                    checksum = previous[1]
+                else:
+                    checksum = sha256_file(path, expected_identity=file_identity(info))
+                    tracked[path] = (stamp, checksum, sidecar)
+                if entry is not None and checksum != entry['sha256']:
+                    raise RestoreError('Preserved graph payload checksum changed.')
+                return dict(size_bytes=info.st_size, sha256=checksum)
+
+            # Bind the archive again without constructing a second backup.
+            hashed(source / MANIFEST, dict(size_bytes=regular(source / MANIFEST).st_size,
+                                          sha256=expected_manifest_sha256))
+            hashed(source / DATABASE, manifest['database'])
+            if {path.name for path in (source / ORIGINALS).iterdir()} != {
+                    entry['filename'] for entry in manifest['assets']}:
+                raise RestoreError('The preserved backup original inventory changed.')
+            for entry in manifest['assets']:
+                hashed(source / ORIGINALS / entry['filename'], entry)
+            for entry in expected_sidecars.values():
+                hashed(source / sidecar_subdirectory / entry['path'], entry)
+            archived_pending = None
+            if metadata is not None:
+                archived_pending = pending._component_inventory(source / PENDING)
+                if set(archived_pending) != {entry['filename'] for entry in metadata['files']}:
+                    raise RestoreError('The preserved backup pending inventory changed.')
+                for entry in metadata['files']:
+                    hashed(source / PENDING / entry['filename'], entry)
+
+            inventory = _sidecar_inventory(root, max_sidecar_files, max_sidecar_bytes, never)
+            actual_sidecars = {}
+            for name in inventory:
+                actual_sidecars[name] = dict(path=name, **hashed(root / name, sidecar=name))
+            # capture_live creates this one inert archive in the backup without
+            # writing it into the live library. Reuse its exact producer schema.
+            legacy_inventory = legacy_asr._live_inventory(root, cancelled=never)
+            legacy_files = tuple(dict(filename=name, **hashed(root / name))
+                                 for name in legacy_inventory)
+            if legacy_files:
+                legacy_asr.validate_payload(list(legacy_files), lambda name: root / name, cancelled=never)
+            legacy_id = legacy_asr._manifest(list(legacy_files))[1] if legacy_files else None
+            legacy_snapshot = legacy_asr.LiveSnapshot(legacy_inventory, legacy_files, legacy_id)
+            for entry in legacy_asr.snapshot_entries(source / sidecar_subdirectory, legacy_snapshot):
+                if actual_sidecars.setdefault(entry['path'], entry) != entry:
+                    raise RestoreError('Conflicting preserved transcription state.')
+            if actual_sidecars != expected_sidecars:
+                raise RestoreError('Preserved typed sidecars were added, removed or changed.')
+
+            pending_inventory = pending._inventory(root)
+            expected_files = {entry['filename']: entry for entry in (metadata or {}).get('files', ())}
+            expected_records = {name for name in expected_files
+                                if name != 'imports.sqlite' and not name.startswith('originals/')}
+            if set(pending_inventory) != expected_records:
+                raise RestoreError('Preserved pending records were added or removed.')
+            for name in pending_inventory:
+                hashed(root / name, expected_files[name])
+            has_journal = optional_present(root / 'imports.sqlite')
+            if has_journal != ('imports.sqlite' in expected_files):
+                raise RestoreError('Preserved import journal presence changed.')
+
+            with ExitStack() as readers:
+                catalog = readers.enter_context(closing(pending._catalog(database, limits=limits)))
+                archive = readers.enter_context(closing(pending._catalog(source / DATABASE, limits=limits)))
+                if (catalog.execute('PRAGMA user_version').fetchone()[0] not in (5, 6)
+                        or archive.execute('PRAGMA user_version').fetchone()[0] != 5):
+                    raise RestoreError('The preserved graph is outside the exact V5-to-V6 transition.')
+                catalog_version = catalog.execute('PRAGMA data_version').fetchone()[0]
+                entries = catalog_inventory(catalog, include_all_workspaces=True,
+                    max_assets=limits['asset_count'], max_bytes=limits['assets'])
+                if _asset_manifest(entries) != manifest['assets']:
+                    raise RestoreError('The live catalog retained-source inventory changed.')
+
+                retained_names = {}
+                def retained(entry, source_path=None, *, required=False):
+                    candidates = [originals / (entry['sha256'] + suffix)
+                                  for suffix in sorted(set(SUFFIXES.values()))]
+                    present = tuple(path for path in candidates if optional_present(path))
+                    expected = originals / entry['filename']
+                    if present:
+                        if present != (expected,):
+                            raise RestoreError('A preserved retained original has a conflicting filename.')
+                        path = expected
+                    elif required or source_path is None:
+                        raise RestoreError('A preserved retained original is missing.')
+                    else:
+                        # This is the current live request's path, after exact
+                        # record-byte and typed-current-catalog validation.
+                        path = local_path(source_path, exists=True)
+                    retained_names[entry['sha256']] = present
+                    hashed(path, entry)
+
+                for entry in manifest['assets']:
+                    retained(entry, required=True)
+                jobs, journal = {}, None
+                if has_journal:
+                    journal_info = regular(local_path(root / 'imports.sqlite', exists=True))
+                    journal_stamp = _identity(journal_info)
+                    journal, jobs = pending._journal(root / 'imports.sqlite', catalog, never, limits=limits)
+                    readers.enter_context(closing(journal))
+                    journal_version = journal.execute('PRAGMA data_version').fetchone()[0]
+                    archived_journal, _ = pending._journal(source / PENDING / 'imports.sqlite',
+                                                          archive, never, limits=limits)
+                    readers.enter_context(closing(archived_journal))
+                    missing = object()
+                    for table, order in (('job', 'id'), ('checkpoint', 'job,ordinal')):
+                        query = 'SELECT * FROM ' + table + ' ORDER BY ' + order
+                        with closing(journal.execute(query)) as live_rows, \
+                                closing(archived_journal.execute(query)) as saved_rows:
+                            for live, saved in zip_longest(live_rows, saved_rows, fillvalue=missing):
+                                if (live is missing or saved is missing or len(live) != len(saved)
+                                        or any(type(a) is not type(b) or a != b for a, b in zip(live, saved))):
+                                    raise RestoreError('The preserved import journal logical rows changed.')
+                requests, batches, reviews = pending._records(root, str(root), catalog, pending_inventory)
+                pending._relations(requests, batches, reviews, jobs, journal)
+                assets = {entry['sha256']: entry for entry in (metadata or {}).get('assets', ())}
+                bindings = {(entry['filename'], entry['row_id']): entry
+                            for entry in (metadata or {}).get('sources', ())}
+                for job in jobs.values():
+                    retained(assets[job['asset']], required=True)
+                actual_bindings = set()
+                for name, row_id, source_path, expected, known, profile in pending._references(requests, batches):
+                    binding_key = name, row_id
+                    actual_bindings.add(binding_key)
+                    selected = bindings.get(binding_key)
+                    if selected is None or selected['source'] != source_path:
+                        raise RestoreError('Preserved pending source binding changed.')
+                    retained(assets[selected['asset_sha256']], source_path)
+                if actual_bindings != set(bindings):
+                    raise RestoreError('Preserved pending source bindings were removed.')
+                if has_journal:
+                    journal.execute('ROLLBACK')
+                    if (journal.execute('PRAGMA data_version').fetchone()[0] != journal_version
+                            or _identity(regular(root / 'imports.sqlite')) != journal_stamp):
+                        raise RestoreError('The live pending journal changed during graph comparison.')
+                catalog.execute('ROLLBACK')
+                if catalog.execute('PRAGMA data_version').fetchone()[0] != catalog_version:
+                    raise RestoreError('The live catalog changed during graph comparison.')
+                for checksum, names in retained_names.items():
+                    if tuple(originals / (checksum + suffix) for suffix in sorted(set(SUFFIXES.values()))
+                             if optional_present(originals / (checksum + suffix))) != names:
+                        raise RestoreError('The retained-source namespace changed during comparison.')
+
+            # All caller callbacks have already returned. Keep a final native
+            # identity/absence sweep under the same owners before returning.
+            if (inventory != _sidecar_inventory(root, max_sidecar_files, max_sidecar_bytes, never)
+                    or pending_inventory != pending._inventory(root)
+                    or legacy_inventory != legacy_asr._live_inventory(root, cancelled=never)
+                    or optional_present(root / 'imports.sqlite') != has_journal):
+                raise RestoreError('The preserved source graph changed during its final sweep.')
+            if (archived_pending is not None and
+                    pending._component_inventory(source / PENDING) != archived_pending):
+                raise RestoreError('The preserved backup pending files changed during comparison.')
+            if {path.name for path in (source / ORIGINALS).iterdir()} != {
+                    entry['filename'] for entry in manifest['assets']}:
+                raise RestoreError('The preserved backup originals changed during comparison.')
+            for path, (stamp, _, sidecar) in tracked.items():
+                info = (_sidecar_info(root, sidecar) if sidecar is not None
+                        else regular(local_path(path, exists=True)))
+                if _identity(info) != stamp:
+                    raise RestoreError('Preserved graph bytes changed after comparison.')
+            if _read_manifest(source, expected_manifest_sha256,
+                    max_sidecar_files=max_sidecar_files, max_sidecar_bytes=max_sidecar_bytes) != manifest:
+                raise RestoreError('The preserved backup manifest or declared namespace changed.')
+            check_projects()
+            bound()
+            return True
+
+        try:
+            # A killed migration can leave a hot catalog journal. The caller
+            # first recovers its observed exact schema under its existing writer,
+            # then explicitly checks before every inverse, health and anchor CAS.
+            # Acquiring these native guards must not open the live SQLite file.
+            yield check
+        finally:
+            # A retained closure can never run after these native owners exit.
+            active = False
+
 def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
-                  max_sidecar_bytes=MAX_SIDECAR_BYTES, capacity_profile=None, cancelled=lambda: False):
+                  max_sidecar_bytes=MAX_SIDECAR_BYTES, capacity_profile=None,
+                  source_schema_version=None, cancelled=lambda: False):
     """Back up every library to a fresh folder and return its manifest SHA256.
 
     The host's explicit Backup action authorizes all-workspace inclusion. The
@@ -1124,7 +1429,15 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
     Active audio jobs and other assistant executions are refused. The assistant
     can snapshot its own durable checkpoint using its actual native job guard.
     File and total-byte budgets are caller-controlled; audio is copied in chunks.
+    The explicit source_schema_version=5 option preserves an exact V5 source for
+    the reviewed academic-edition managed transition; defaults still use CURRENT.
     """
+    if (source_schema_version is not None and
+            (type(source_schema_version) is not int or source_schema_version != 5
+             or CURRENT_SCHEMA_VERSION != 6)):
+        raise RestoreError('Only an exact V5 source-preserving snapshot is supported.')
+    selected_schema = CURRENT_SCHEMA_VERSION if source_schema_version is None else source_schema_version
+    storage_options = {'require_existing_schema': True} if source_schema_version is not None else {}
     limits = capacity(capacity_profile)
     _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)
     destination = _destination(destination, app.root)
@@ -1132,11 +1445,17 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
         _plain(app.database)
         if optional_present(app.root / INCOMPLETE):
             raise RestoreError('the source library restore is incomplete')
+        source_identity = (_preserved_source_schema(app, selected_schema)
+                           if source_schema_version is not None else None)
         with TemporaryDirectory(prefix='.carr-library-backup-', dir=destination.parent) as tmp:
             stage = Path(tmp)
             inventory = _sidecar_inventory(app.root, max_sidecar_files, max_sidecar_bytes, cancelled)
             snapshot = stage / DATABASE
-            with closing(Storage(app.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
+            if source_identity is not None:
+                # Inventory callbacks precede this final, callback-free check;
+                # no older schema may reach Storage's legitimate upgrade path.
+                _preserved_source_schema(app, selected_schema, source_identity)
+            with closing(Storage(app.database, schema_version=selected_schema, **storage_options)) as storage:
                 if capacity_profile is not None:
                     import shutil
                     asset_total = storage.db.execute('SELECT coalesce(sum(size),0) FROM catalog_asset').fetchone()[0]
@@ -1150,7 +1469,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             size = _plain(snapshot).st_size
             if not 0 < size <= limits['database']:
                 raise RestoreError('database exceeds backup size limit')
-            with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:
+            with closing(Storage(snapshot, schema_version=selected_schema, **storage_options)) as snapshot_storage:
                 entries = copy_catalog_assets(snapshot_storage.db, app.assets, stage / ORIGINALS,
                     include_all_workspaces=True, max_assets=limits['asset_count'], max_bytes=limits['assets'],
                     cancelled=cancelled)
@@ -1217,7 +1536,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             if pending_roots(app.root, cancelled=cancelled) != roots:
                 raise RestoreError('Pending import roots changed during backup verification.')
             managed = capacity_profile is not None or pending is not None or any(not _reader_path(entry['path']) for entry in sidecars)
-            manifest = dict(version=6 if capacity_profile is not None else 5 if pending is not None else 4 if managed else 3 if sidecars else 2, kind='carr-library', schema_version=CURRENT_SCHEMA_VERSION,
+            manifest = dict(version=6 if capacity_profile is not None else 5 if pending is not None else 4 if managed else 3 if sidecars else 2, kind='carr-library', schema_version=selected_schema,
                 schema_fingerprint=fingerprint,
                 database=database_entry,
                 assets=_asset_manifest(entries))
@@ -1268,6 +1587,8 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             # Re-admit it after that walk and before publishing the completion marker.
             if pending is not None:
                 verify_published_pending(destination / PENDING, pending['files'], cancelled=cancelled)
+            if source_identity is not None:
+                _preserved_source_schema(app, selected_schema, source_identity)
             _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
                 dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), cancelled)
             _sync_directory(destination)
@@ -1395,7 +1716,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
             fields.add('pending')
     if (set(manifest) != fields
             or manifest['kind'] != 'carr-library'
-            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5)
+            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5, 6)
             or type(manifest['assets']) is not list or len(manifest['assets']) > limits['asset_count']):
         raise RestoreError('unsupported library manifest')
     if manifest['version'] >= 2:
@@ -1593,7 +1914,8 @@ def _copy_database(source, target, library_manifest, *, cancelled=lambda: False)
         raise RestoreError('database size mismatch')
     count = 0
     digest = sha256()
-    with verified_reader(source, expected_identity=file_identity(_plain(source))) as incoming, target.open('xb') as output:
+    with verified_reader(source, expected_identity=file_identity(_plain(source))) as incoming, \
+            file_jobs._close_stage_resource(target.open('xb'), label='Restored database stage') as output:
         while block := incoming.read(min(1024 * 1024, manifest['size_bytes'] + 1 - count)):
             if cancelled():
                 raise InterruptedError('Database restoration cancelled before publication.')

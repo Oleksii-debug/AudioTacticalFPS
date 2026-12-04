@@ -11,6 +11,7 @@ import math
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -37,6 +38,10 @@ LOOPBACK_SUITES = frozenset((
     'tests/assistant/test_res09_runtime_probe_wire.py',
     'tests/loopback/test_local_planning.py',
     'tests/loopback/test_translation_local_adapter.py',
+    'tests/loopback/test_translation_qwen_adapter.py',
+    'tests/packaging/test_local_model_setup.py',
+    'tests/packaging/test_local_translation_setup.py',
+    'tests/security/test_update_https.py',
 ))
 # Sampled live-file caps; each suite can retain at most this admitted prefix
 # per stream. Overshoot between polls is refused, never accepted as a pass.
@@ -324,10 +329,21 @@ raise SystemExit(status)
 
 
 def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
-    path = (ROOT / suite).resolve()
+    relative, separator, function = suite.partition('::')
+    if separator and re.fullmatch(r'test_[A-Za-z_][A-Za-z0-9_]*', function) is None:
+        print(f'FAIL: invalid required test-function selector: {suite}', flush=True)
+        return False
+    path = (ROOT / relative).resolve()
     if not path.is_relative_to(ROOT) or not path.exists():
         print(f'FAIL: missing or out-of-tree required suite: {suite}', flush=True)
         return False
+    if separator and (path.suffix != '.py' or not path.is_file()):
+        print(f'FAIL: a test-function selector requires an ordinary Python file: {suite}', flush=True)
+        return False
+    # Pytest expands all parameters of this explicitly selected function.
+    # Full modules, the strict child policy and the exact loopback allowlist
+    # retain their existing behavior and network admission.
+    target = str(path) + (separator + function if separator else '')
     if allow_loopback and suite not in LOOPBACK_SUITES:
         print('FAIL: numeric loopback is limited to explicit synthetic local HTTP fixtures.', flush=True)
         return False
@@ -369,7 +385,7 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
                 '-o', 'addopts=',
                 '-o', 'xfail_strict=true', '-o', f'faulthandler_timeout={diagnostic_seconds}', '-vv', '--durations=5', '--junitxml', str(report),
                 '--basetemp', str(Path(tmp) / 'pytest'),
-                '--', str(path),
+                '--', target,
             ], env=env)
             cases = list(ET.parse(report).iter('testcase'))
             failed = sum(any(c.find(tag) is not None for tag in ('failure', 'error')) for c in cases)
@@ -394,7 +410,7 @@ def main() -> int:
                         help='Only explicitly allowlisted synthetic fixtures may use numeric loopback TCP')
     parser.add_argument('--installed', action='store_true',
                         help='Use isolated installed packages and verify their Python bytes against this checkout')
-    parser.add_argument('suites', nargs='+', help='Explicit required test paths relative to carr-library')
+    parser.add_argument('suites', nargs='+', help='Explicit required paths, optionally file.py::test_function, relative to carr-library')
     args = parser.parse_args()
     runner = partial(run_suite, allow_loopback=args.allow_loopback, installed=args.installed)
     if args.jobs == 1:

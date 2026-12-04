@@ -468,3 +468,62 @@ def test_ordinary_math_and_independent_numbers(source, locale, expected):
     assert p.source == source
     assert p.text == expected
     assert validate_preview(p) is p
+
+
+@pytest.mark.parametrize('source,original,changed', [
+    ('42', spoken('en-US', numbers=True), spoken('uk-UA', numbers=True)),
+    ('42', spoken('uk-UA', numbers=True), spoken('uk-UA', numbers=True, number_style='digits')),
+    ('1.5', spoken('en-US', numbers=True), spoken('en-US', numbers=True, decimal_mark=',')),
+    ('2026-11-27', spoken('en-US', dates=True), spoken('en-US', dates=True, date_format='locale')),
+    ('# Heading 2\n', spoken(headings='read'), spoken(headings='skip')),
+    ('| A | B |\n| --- | --- |\n| 1 | 2 |\n', spoken(tables='read'), spoken(tables='skip')),
+    ('Text[^a]', spoken(footnotes='read'), spoken(footnotes='skip')),
+    ('```py\nx=2\n```\n', spoken(code='read'), spoken(code='skip')),
+])
+def test_preview_rejects_rebinding_enabled_rules_with_unchanged_digests(source, original, changed):
+    preview = prepare_speech(source, original)
+    assert preview.changed
+    assert validate_preview(preview) is preview
+    with pytest.raises(ValueError, match='selected rules'):
+        validate_preview(replace(preview, options=changed))
+
+
+@pytest.mark.parametrize('source,output,kind', [
+    ('Іван', 'Петро', 'number'),
+    ('42', 'forty-three', 'number'),
+    ('42', 'forty-two ', 'number'),
+    ('New York', 'London', 'number'),
+])
+def test_preview_rejects_forged_rule_output_with_consistent_spans_and_hashes(source, output, kind):
+    options = spoken(numbers=True)
+    forged = module.SpeechPreview(sha256(source.encode()).hexdigest(),
+        sha256(output.encode()).hexdigest(), source, output, options,
+        (SpeechEdit(0, len(source), source, output, kind),), ())
+    with pytest.raises(ValueError, match='selected rules'):
+        validate_preview(forged)
+
+
+def test_preview_rejects_omitted_enabled_edit_even_with_consistent_hashes():
+    source = '12 13'
+    complete = prepare_speech(source, spoken(numbers=True))
+    output = 'twelve 13'
+    forged = replace(complete, text=output, output_sha256=sha256(output.encode()).hexdigest(),
+                     edits=complete.edits[:1])
+    with pytest.raises(ValueError, match='selected rules'):
+        validate_preview(forged)
+
+
+def test_preview_rejects_removed_ambiguity_notice_even_without_text_change():
+    preview = prepare_speech('007', spoken(numbers=True))
+    assert preview.notices and not preview.changed
+    with pytest.raises(ValueError, match='selected rules'):
+        validate_preview(replace(preview, notices=()))
+
+
+def test_replay_preserves_original_mixed_passage_and_exact_finite_copy():
+    source = 'Ім’я, за́мок; New York 42.\r\n`12` 5 kg 😀'
+    preview = prepare_speech(source, spoken('uk-UA', numbers=True, units=True))
+    assert preview.source == source
+    assert preview.text == "Ім’я, за́мок; New York сорок два.\r\n`12` п'ять кілограмів 😀"
+    assert validate_preview(preview) is preview
+

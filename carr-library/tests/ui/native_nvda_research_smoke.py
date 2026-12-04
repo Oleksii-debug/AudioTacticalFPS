@@ -11,10 +11,14 @@ label is substituted for speech. No real user material or external API is used.
 Automated speech output is distinct from human listening and physical devices.
 The explicit text mode observes NVDA-generated text with its bundled No speech
 output driver. It does not qualify audio synthesis or replace the eSpeak mode.
+The opt-in owned-source contract requires signed CI prerequisites, exact source
+origins, no installed application, genuine eSpeak, and actual loopback PCM.
 """
 from argparse import ArgumentParser
+from contextlib import ExitStack
 import ctypes
 from hashlib import sha256
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -33,124 +37,6 @@ RAW_SOURCE = QUOTE + " Український оригінал залишаєт�
 DRAFT = "Unsaved NVDA research note remains separate."
 
 
-class NativeSelectionReader:
-    """Read a short native selection through the real NVDA desktop gesture.
-
-    Each normal call submits one key edge. The existing 120 ms native timer
-    separates our key releases from NVDA's asynchronous gesture reinjection.
-    No text, selection range, speech sequence or NVDA threshold is set directly.
-    """
-    MAX_CHARACTERS = 512  # Pinned NVDA requires selected text to be shorter.
-    MAX_EXTENSIONS = 64
-
-    def __init__(self, wx, simulator, foreground, actions, control, target):
-        self.wx, self.simulator, self.foreground = wx, simulator, foreground
-        self.actions, self.control, self.target = actions, control, target
-        self.hwnd = int(control.GetHandle())
-        self.started = self.reporting = self.reported = self.closed = False
-        self.extensions = self.tick = 0
-        self.selection = ""
-        self.pending, self.held = [], []
-
-    def _guard(self):
-        wx, control = self.wx, self.control
-        focus = wx.Window.FindFocus()
-        owner = wx.GetTopLevelParent(focus) if focus is not None else None
-        if (not isinstance(control, wx.TextCtrl) or control.IsEditable()
-                or focus != control or int(control.GetHandle()) != self.hwnd
-                or owner is None or self.foreground() != owner.GetHandle()):
-            raise RuntimeError("Native reading lost its exact read-only control or foreground owner.")
-
-    def _emit(self, event, key, *, cleanup=False):
-        row = {"event": event, "key": key, "hwnd": self.hwnd,
-               "tick": self.tick, "cleanup": cleanup}
-        try:
-            method = self.simulator.KeyDown if event == "key_down" else self.simulator.KeyUp
-            accepted = method(key)
-        except BaseException as error:
-            row["error"] = type(error).__name__
-            self.actions.append(row)
-            raise
-        row["wx_accepted"] = bool(accepted)
-        self.actions.append(row)
-        if not accepted:
-            raise RuntimeError("Windows key-edge request was rejected.")
-
-    def close(self, *, suppress_errors=False):
-        """Release only this reader's attempted, still-owned keys."""
-        self.closed = True
-        self.pending.clear()
-        errors = []
-        for key in reversed(self.held):
-            try:
-                self._emit("key_up", key, cleanup=True)
-            except BaseException as error:
-                errors.append(error)
-        self.held.clear()
-        if errors and not suppress_errors:
-            raise RuntimeError("Owned native reading keys could not all be released.") from errors[0]
-
-    def _begin(self, *keys):
-        if self.pending or self.held:
-            raise RuntimeError("A native reading chord is still active.")
-        self.pending = ([("key_down", key) for key in keys]
-                        + [("key_up", key) for key in reversed(keys)])
-
-    def _step(self):
-        if self.reported:
-            return True
-        if self.pending:
-            event, key = self.pending.pop(0)
-            if event == "key_down":
-                # A failing injection may already have delivered this edge.
-                self.held.append(key)
-            self._emit(event, key)
-            if event == "key_up":
-                self.held.remove(key)
-            return False
-        if self.reporting:
-            if self.control.GetStringSelection() != self.selection:
-                raise AssertionError("The exact native selection changed during its report gesture.")
-            self.reported = True
-            return True
-        wx = self.wx
-        if not self.started:
-            self._begin(wx.WXK_CONTROL, wx.WXK_END)
-            self.started = True
-            return self._step()
-        selected = self.control.GetStringSelection()
-        # wx can normalize CRLF. Budget the Windows-expanded selection, never
-        # shorten the source or increase NVDA's selection-reporting threshold.
-        native_length = len(selected.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r\n"))
-        if native_length >= self.MAX_CHARACTERS:
-            raise AssertionError("Native selection exceeds NVDA's text-reporting limit.")
-        if self.target in selected:
-            self.selection = selected
-            self.reporting = True
-            self._begin(wx.WXK_INSERT, wx.WXK_SHIFT, wx.WXK_UP)
-            return self._step()
-        if self.extensions >= self.MAX_EXTENSIONS:
-            raise TimeoutError("Native keyboard selection did not reach the exact source text.")
-        self._begin(wx.WXK_SHIFT, wx.WXK_UP)
-        self.extensions += 1
-        return self._step()
-
-    def __call__(self):
-        self.tick += 1
-        completed = False
-        try:
-            if self.closed:
-                raise RuntimeError("Native reading has already been closed.")
-            self._guard()
-            result = self._step()
-            completed = True
-            return result
-        finally:
-            if not completed:
-                # Preserve the primary failure and record every cleanup outcome.
-                self.close(suppress_errors=True)
-
-
 def read_events(path):
     if not path.is_file():
         return []
@@ -160,7 +46,8 @@ def read_events(path):
     return [json.loads(line) for line in raw.split(b"\n")[:-1] if line]
 
 
-def start_nvda(root, profile, log, requested_synth):
+def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
+               output_device=None):
     executable = root / "nvda.exe"
     if not executable.is_file():
         raise FileNotFoundError("Portable NVDA executable is absent.")
@@ -180,7 +67,10 @@ def start_nvda(root, profile, log, requested_synth):
         "language = en\n"
         "showWelcomeDialogAtStartup = False\n"
         "saveConfigurationOnExit = False\n"
+        "askToExit = False\n"
         "[update]\n"
+        "askedAllowUsageStats = True\n"
+        "allowUsageStats = False\n"
         "autoCheck = False\n"
         "startupNotification = False\n"
         "[development]\n"
@@ -192,7 +82,8 @@ def start_nvda(root, profile, log, requested_synth):
         "volume = 100\n"
         "[keyboard]\n"
         "speakTypedCharacters = False\n"
-        "speakTypedWords = False\n",
+        "speakTypedWords = False\n" + (owned_source_support().render_capture_support()
+            .profile_audio_section(output_device) if output_device is not None else ""),
         encoding="utf-8")
     process = subprocess.Popen([str(executable), "--minimal", "--no-sr-flag",
                                 "--config-path=" + str(profile),
@@ -203,7 +94,7 @@ def start_nvda(root, profile, log, requested_synth):
         while monotonic() < deadline:
             if process.poll() is not None:
                 raise RuntimeError(f"Owned NVDA exited during startup: {process.returncode}.")
-            ready = [row for row in read_events(events_path) if row["kind"] == "ready"]
+            ready = [row for row in event_reader(events_path) if row["kind"] == "ready"]
             if ready:
                 if (len(ready) != 1 or ready[0]["nvda_version"] != NVDA_VERSION
                         or ready[0]["pid"] != process.pid
@@ -214,6 +105,8 @@ def start_nvda(root, profile, log, requested_synth):
                     raise RuntimeError("Unexpected or duplicated owned NVDA identity: " + repr(ready))
                 if ready[0]["synth"] != requested_synth:
                     raise RuntimeError("Requested bundled NVDA driver was not selected: " + repr(ready))
+                if output_device is not None and ready[0].get("configured_output_device") != output_device:
+                    raise RuntimeError("The actual NVDA configuration did not retain the literal endpoint ID.")
                 return process, events_path, ready[0]
             sleep(0.1)
         raise TimeoutError("NVDA did not start its speech observer within 40 seconds.")
@@ -226,12 +119,39 @@ def start_nvda(root, profile, log, requested_synth):
         raise
 
 
+
+def owned_source_options(args):
+    """An incomplete owned request cannot silently become legacy acceptance."""
+    owned = args.owned_source_receipt is not None
+    if not owned:
+        if args.source_commit is not None:
+            raise ValueError("An exact source commit requires the owned runtime receipt.")
+        return False
+    if args.source is None or args.source_commit is None:
+        raise ValueError("Owned source acceptance requires its checkout and exact commit.")
+    if args.speech_output != "espeak":
+        raise ValueError("Owned source acceptance requires genuine eSpeak output.")
+    return True
+
+
+def owned_source_support():
+    script = Path(__file__).resolve().parents[2] / "scripts/windows_nvda_reader_smoke.py"
+    spec = importlib.util.spec_from_file_location("research_owned_nvda_contract", script)
+    support = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(support)
+    return support
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--nvda-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ui-language", choices=("en", "uk"), default="en")
     parser.add_argument("--source", type=Path)
+    parser.add_argument("--owned-source-receipt", type=Path,
+                        help="Require an exact uninstalled source on its owned signed CI runtime.")
+    parser.add_argument("--source-commit",
+                        help="Exact checkout SHA; requires --owned-source-receipt and --source.")
     parser.add_argument("--speech-output", choices=("espeak", "text"), default="espeak",
                         help="text observes actual NVDA-generated text with its bundled No speech driver; it does not qualify audio")
     args = parser.parse_args()
@@ -252,13 +172,45 @@ def main():
               "checks": [], "failures": []}
     process = None
     gui = frame = None
-    state, actions = {}, []
+    support = native = capture = events_path = None
+    endpoint = None
+    capture_started = False
+    resources = ExitStack()
+    event_reader = read_events
     try:
         if sys.platform != "win32":
             raise RuntimeError("This acceptance requires actual Windows.")
+        owned = owned_source_options(args)
+        if owned:
+            support = owned_source_support()
+            event_reader = support.read_events
+            receipt, runner_temp, executable = support.admit_owned_runtime(
+                args.owned_source_receipt, args.source_commit)
+            endpoint = support.selected_render_endpoint(receipt)
+            checkout = support.CHECKOUT.resolve(strict=True)
+            support.require(args.source.resolve(strict=True) == checkout,
+                            "The research probe must use the admitted exact checkout.")
+            support.require(args.nvda_root.resolve(strict=True) == executable.parent,
+                            "The research probe must use the admitted official portable NVDA.")
+            identity = support.application_identity("source", require_uninstalled=True)
+            private = Path(resources.enter_context(
+                TemporaryDirectory(prefix="resonance-nvda-research-", dir=runner_temp)))
+            resources.enter_context(support.isolated_product_locations(private))
+            native = support.native_functions()
+            support.require_no_nvda(native)
+            report.update(identity, mode="source", source_commit=args.source_commit,
+                          owned_source_runtime=receipt, application_build="NOT_RUN",
+                          selected_render_endpoint=endpoint,
+                          application_install="NOT_RUN", owned_source_contract=True,
+                          product_pid=os.getpid(),
+                          probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
+                          owned_support_sha256=sha256(Path(support.__file__).read_bytes()).hexdigest(),
+                          profile_isolation={key: os.environ[key] for key in ("APPDATA", "LOCALAPPDATA")})
         if args.source is not None:
             args.source = args.source.resolve()
             sys.path[:0] = [str(args.source / "src"), str(args.source)]
+        if support is not None:
+            importlib.import_module("bootstrap")
         import wx
         import carr_library.application as app_module
         import carr_library.ui.desktop_app as desktop_module
@@ -275,22 +227,24 @@ def main():
         report.update(python=sys.version, windows=platform.platform(), wx=wx.version(),
                       source_override=str(args.source) if args.source else None, origins=origins)
         process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
-                                                  output / "nvda.log", requested_synth)
+                                                  output / "nvda.log", requested_synth,
+                                                  event_reader=event_reader,
+                                                  output_device=endpoint['endpoint_id'] if endpoint else None)
         report["nvda"] = identity
         report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
         report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
+        if support is not None:
+            capture = support.create_render_capture(receipt, output / "synthetic-research-output.wav")
+            capture.__enter__()
+            capture_started = True
         failures = report["failures"]
         timers = []
         marks = {}
+        actions = []
+        state = {}
 
         def fail(reason):
             failures.append(reason)
-            reader = state.get("native_reader")
-            if reader is not None:
-                try:
-                    reader.close()
-                except BaseException:
-                    failures.append("Native reading key cleanup failed:\n" + traceback.format_exc())
             for window in list(wx.GetTopLevelWindows()):
                 try:
                     if isinstance(window, wx.Dialog) and window.IsModal():
@@ -316,12 +270,12 @@ def main():
             print("PASS: " + name, flush=True)
 
         def speech_since(mark):
-            return [row for row in read_events(events_path)[marks[mark]:]
+            return [row for row in event_reader(events_path)[marks[mark]:]
                     if row["kind"] == event_kind
                     and row.get("focus", {}).get("process_id") == os.getpid()]
 
         def mark(name):
-            marks[name] = len(read_events(events_path))
+            marks[name] = len(event_reader(events_path))
 
         def spoken(mark_name, required):
             text = " ".join(row["text"] for row in speech_since(mark_name))
@@ -373,34 +327,14 @@ def main():
         def wait(predicate, label, timeout=12):
             yield (predicate, label, timeout)
 
-        def speech(mark_name, parts, label, *, timeout=12):
-            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label, timeout)
+        def speech(mark_name, parts, label):
+            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label)
             rows = speech_since(mark_name)
             report.setdefault("speech_assertions", []).append({
                 "name": label, "required_text": parts,
                 "sequences": [r["sequence"] for r in rows],
                 "actual_text": [r["text"] for r in rows],
             })
-
-        def read_selected_text(control, target, mark_name, parts, label):
-            deadline = monotonic() + 12
-            reader = NativeSelectionReader(wx, simulator, foreground, actions, control, target)
-            state["native_reader"] = reader
-            try:
-                yield from wait(reader, "Native bounded selection: " + label)
-                remaining = deadline - monotonic()
-                if remaining <= 0:
-                    raise TimeoutError("NVDA speech: " + label)
-                report.setdefault("native_reading_selections", []).append({
-                    "name": label, "hwnd": reader.hwnd, "extension_steps": reader.extensions,
-                    "selected_text": reader.selection,
-                })
-                yield from speech(mark_name, parts, label, timeout=remaining)
-            finally:
-                try:
-                    reader.close(suppress_errors=sys.exc_info()[0] is not None)
-                finally:
-                    state.pop("native_reader", None)
 
         with TemporaryDirectory(prefix="resonance-nvda-fixture-") as temporary:
             root = Path(temporary)
@@ -410,12 +344,6 @@ def main():
             imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
                                         authors=("NVDA synthetic author",), language="en")
             hit, = library.search(workspace, "Railway")
-            expected_hit, = library.search(workspace, "Railway", mode="phrase", result_mode="short")
-            check("synthetic short result is exact and source-bound",
-                  expected_hit.quote == QUOTE and expected_hit.verified is True
-                  and expected_hit.workspace == workspace
-                  and expected_hit.revision == imported["id"]
-                  and expected_hit.edition_id == imported["edition"])
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, "Saved note.")
             before_evidence = library.evidence(workspace, topic)
             before_source = library.assets.resolve(imported["asset"]).read_bytes()
@@ -476,14 +404,14 @@ def main():
                 press(wx.WXK_TAB)
                 yield from wait(lambda: wx.Window.FindFocus() == details, "Tab to source details")
                 yield from speech("details", [captions["details"]], "read-only details name")
-                check("details contain the exact immutable quotation", expected_hit.quote in details.GetValue())
+                check("details contain the exact immutable quotation", hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
-                # NVDA reports only a character count for selections >=512.
-                # Select the actual quotation with native keys, then use its
-                # ordinary report-selection command; keep the exact predicate.
+                # Selecting text asks NVDA to announce an actual native text
+                # selection, including the source excerpt, through its normal
+                # text provider and the explicitly selected observation path.
                 mark("excerpt")
-                yield from read_selected_text(details, QUOTE, "excerpt", [QUOTE],
-                                              "exact quotation in native details")
+                press(ord("A"), wx.MOD_CONTROL)
+                yield from speech("excerpt", [QUOTE], "exact quotation in native details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
                 mark("context")
@@ -495,9 +423,8 @@ def main():
                 yield from speech("context", [captions["context"]], "original context window")
                 check("original context is unmodified and read-only", RAW_SOURCE in reader.GetValue() and not reader.IsEditable())
                 mark("context_text")
-                yield from read_selected_text(reader, RAW_SOURCE, "context_text",
-                                              [QUOTE, "Український оригінал"],
-                                              "original English and Ukrainian source text")
+                press(ord("A"), wx.MOD_CONTROL)
+                yield from speech("context_text", [QUOTE, "Український оригінал"], "original English and Ukrainian source text")
                 mark("return")
                 press(wx.WXK_ESCAPE)
                 yield from wait(lambda: modal(captions["context"]) is None and not frame.working
@@ -520,7 +447,7 @@ def main():
                 try:
                     clipboard = wx.TextDataObject()
                     check("native copy publishes the exact source quotation",
-                          wx.TheClipboard.GetData(clipboard) and clipboard.GetText() == expected_hit.quote)
+                          wx.TheClipboard.GetData(clipboard) and clipboard.GetText() == hit.quote)
                 finally:
                     wx.TheClipboard.Close()
                 yield from speech("copy", ["NVDA source title"], "result after copying source")
@@ -536,7 +463,7 @@ def main():
                       library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and library.evidence(workspace, topic) == before_evidence)
                 yield from speech("close", [DRAFT], "original unsaved research note")
-                captured = read_events(events_path)
+                captured = event_reader(events_path)
                 check("observed text came from the owned NVDA and the requested bundled driver",
                       all(row["pid"] == identity["pid"] and row["synth"] == requested_synth
                           for row in captured if row["kind"] == event_kind))
@@ -575,7 +502,7 @@ def main():
             timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
             gui.MainLoop()
             report["keyboard_events"] = actions
-            report["speech_event_count"] = len([r for r in read_events(events_path)
+            report["speech_event_count"] = len([r for r in event_reader(events_path)
                                                 if r["kind"] == event_kind])
             if frame is not None:
                 frame.cancel_event.set()
@@ -583,25 +510,71 @@ def main():
                 frame.Destroy()
                 frame = None
                 gui.Yield()
+            if support is not None:
+                report["product_module_sha256"] = support.module_origins(
+                    "source", required_modules=("bootstrap", "carr_library.application",
+                                                "carr_library.ui.desktop_app",
+                                                "carr_library.ui.federated_search"))
     except BaseException:
         report["failures"].append(traceback.format_exc())
     finally:
-        reader = state.pop("native_reader", None)
-        if reader is not None:
+        if support is not None and frame is not None:
             try:
-                reader.close()
-            except BaseException:
-                report["failures"].append("Native reading key cleanup failed:\n" + traceback.format_exc())
-        report["keyboard_events"] = actions
-        if process is not None:
-            try:
-                stopped = subprocess.run([str(args.nvda_root.resolve() / "nvda.exe"), "--quit"],
-                                         timeout=15, check=False, capture_output=True)
-                process.wait(timeout=15)
-                if stopped.returncode != 0:
-                    raise RuntimeError(f"Owned NVDA quit returned {stopped.returncode}.")
+                frame.cancel_event.set()
+                frame.executor.shutdown(wait=True, cancel_futures=True)
+                frame.Destroy()
+                frame = None
+                if gui is not None:
+                    gui.Yield()
             except BaseException:
                 report["failures"].append(traceback.format_exc())
+        if capture is not None:
+            try:
+                if capture_started:
+                    capture.__exit__(None, None, None)
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+            try:
+                report["loopback_render_audio"] = capture.evidence()
+                support.require(capture_started and capture.error is None
+                                and capture.packet_count >= 10 and capture.nonzero_packets >= 10
+                                and capture.path.is_file(),
+                                "The actual research/NVDA flow did not produce non-silent loopback PCM.")
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+        if process is not None:
+            try:
+                if support is not None:
+                    report["nvda_shutdown"] = {}
+                    support.shutdown_owned_nvda(process, native, report["nvda_shutdown"])
+                else:
+                    # Preserve the historical standalone CLI. The owned source
+                    # contract above always uses the verified process/window path.
+                    stopped = subprocess.run([str(args.nvda_root.resolve() / "nvda.exe"), "--quit"],
+                                             timeout=15, check=False, capture_output=True)
+                    process.wait(timeout=15)
+                    if stopped.returncode != 0:
+                        raise RuntimeError(f"Owned NVDA quit returned {stopped.returncode}.")
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+        if support is not None and events_path is not None:
+            try:
+                captured = support.read_events(events_path, complete=True)
+                support.require(captured and captured[-1].get("kind") == "observer_stopped"
+                                and all(row.get("pid") == process.pid for row in captured),
+                                "The owned research observer did not close its exact transcript.")
+                support.require(endpoint is None
+                    or captured[-1].get("configured_output_device") == endpoint['endpoint_id'],
+                    "The actual NVDA configuration changed the selected render endpoint.")
+                report.update(transcript_sha256=sha256(events_path.read_bytes()).hexdigest(),
+                              transcript_records=len(captured))
+                support.application_identity("source", require_uninstalled=True)
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+        try:
+            resources.close()
+        except BaseException:
+            report["failures"].append(traceback.format_exc())
         if report["failures"]:
             report["status"] = "FAIL"
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",

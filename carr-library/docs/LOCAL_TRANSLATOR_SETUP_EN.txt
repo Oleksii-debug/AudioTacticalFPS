@@ -1,0 +1,121 @@
+LOCAL HY-MT3-7B TRANSLATOR: ENGLISH ↔ UKRAINIAN
+
+Translation runs on your computer's CPU. You need an installed Resonance for
+Windows x64, two available CPU cores and at least 10 GiB of available RAM before
+starting the model. Preparation requires at least 12 GiB of free disk space.
+The original Q8_0 model is 8,725,748,608 bytes; with the small llama.cpp runtime,
+the download is approximately 8.8 GB.
+
+Setup keeps the main application environment unchanged. You do not need to
+install Python, run pip, type a technical model identifier or edit JSON.
+Translation works without internet after preparation.
+
+This is machine translation for subsequent editing. Before publication,
+compare meaning, names, ambiguous words and terminology with the original.
+Observed examples confused a mechanical spring with the season, construction
+cranes with birds, and a file attachment with a submission. The original is
+retained separately for that comparison. Editorial review is a user requirement;
+the application does not certify that an editor has reviewed or approved a result.
+
+1. PREPARE A SEPARATE TRANSLATOR FOLDER
+
+Open Tools > Set up local translator... . The same action appears in command
+search under "translator".
+
+In its separate window:
+- choose a new folder; Enter keeps the default:
+  %LOCALAPPDATA%\Resonance\runtimes\hy-mt3-7b-en-uk-q8
+- choose a stable local port; Enter keeps 18090;
+- if you already have the exact original assets, enter their folder;
+  otherwise press Enter to download them from their official sources;
+- review the licenses, size, destination and local endpoint;
+- enter YES to accept the terms and prepare the translator.
+  Any other answer cancels this action.
+
+Hy-MT3 is provided under Apache-2.0 and llama.cpp under MIT. Exact version
+references appear in tools\hymt3-setup\NOTICES.txt beside the application.
+The original model, runtime archive and license texts remain in the prepared
+folder. Each file is checked by size and SHA-256. An existing destination is
+never replaced.
+
+For preparation without internet, the original asset folder must contain:
+Hy-MT3-7B-Q8_0.gguf
+llama-b12774-bin-win-cpu-x64.zip
+README.md
+LICENSE.txt
+LICENSE
+
+These must be the exact originals from the revisions listed in NOTICES.txt.
+Do not rename a different model or license to these filenames. In original
+asset mode, a missing or changed file stops setup without an online fallback.
+
+Wait for PREPARED and the path to local-translator-runtime.json.
+This file describes the verified folder; you do not need to open or edit it.
+If setup says the profile is awaiting native and language review, preparation
+has not begun. That build's profile has not been accepted for use; the menu
+command alone does not mean qualification is complete.
+
+2. START THE TRANSLATOR
+
+Open Tools > Start local translator... . Enter selects
+local-translator-runtime.json from the default folder. If you prepared a
+different folder, enter the full path to its manifest. Confirm with YES.
+
+All files are checked before start. This can take time because the model is
+large. If less than 10 GiB of RAM is available, close other large applications
+and try again.
+
+Wait for Ready and the endpoint, for example:
+http://127.0.0.1:18090
+
+Keep this window open while translating. Ctrl+C or closing it stops its owned
+process. Use the same command to start again; the assets are not downloaded
+again.
+
+If the port is occupied, first stop your previous instance. Setup does not
+adopt an unknown server on that port. Use the exact endpoint shown by your
+own Ready window.
+
+3. ADD THE RESONANCE PROFILE
+
+Open Settings > AI and API connections... > Add profile.
+Select "Local English/Ukrainian translator (Hy-MT3)".
+
+Keep or change the friendly profile name. In "Address shown by your local
+translator", use the endpoint from Ready. The default is already filled:
+http://127.0.0.1:18090
+If you chose another port, change the endpoint to match Ready.
+Do not append /languages or /translate.
+
+No API key or technical model field is required. Save the profile.
+Opening these settings and saving a profile do not submit your text.
+
+4. TRANSLATE A FIRST PASSAGE
+
+Open your library, then Tools > Translate selected text... .
+Select your saved Hy-MT3 profile. Choose Fetch languages and approve discovery
+at the displayed local endpoint. Explicitly select English > Ukrainian or
+Ukrainian > English.
+
+Enter a translation title and text, or select a retained document in the
+dialog. The local profile's remote reservation is zero. Choose Preview,
+review the text, direction and endpoint, then Translate / resume and approve
+that task.
+
+Original and translated text are retained separately. Before publication,
+compare meaning, names, numbers, identifiers, ambiguous words and terminology
+with the original. Then use the dialog's existing save, reopen and export actions.
+
+Stopping an active request also stops its local process so it does not keep
+using resources. Before resuming the task, open Start local translator...
+again and wait for Ready. Completed task segments remain saved.
+An individual passage that exceeds the complete context allowance is refused
+before generation. Shorten it or split it while retaining the original.
+
+OTHER ENTRYPOINTS
+
+The installed program folder also contains SetupLocalTranslator.cmd and
+StartLocalTranslator.cmd. They open the same interactive helpers.
+
+The translator folder is separate from the application and your library.
+Reinstalling Resonance is not a command to delete that folder.

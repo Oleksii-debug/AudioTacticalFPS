@@ -1,0 +1,163 @@
+name: Resonance actual NVDA and installed keyboard workflows
+
+on:
+  push:
+    branches:
+      - resonance/windows-nvda-20261203
+      - resonance/full-product-20261203
+      - 'carr/v3-acceptance-*'
+    paths:
+      - carr-library/**
+      - .github/workflows/resonance-windows-nvda.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-native-nvda-${{ github.repository }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  contracts:
+    name: NVDA evidence admission and localized new-library handler
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Require evidence and real handler regressions
+        run: |
+          python -m pip install pytest==9.0.2
+          mkdir -p ci-results
+          python -B -m pytest -q tests/ui/test_nvda_probe_contracts.py tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus --junitxml=ci-results/nvda-contracts.xml
+      - name: Preserve contract results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: resonance-nvda-contracts-${{ github.sha }}
+          path: carr-library/ci-results/
+          if-no-files-found: error
+
+  windows-nvda:
+    name: Actual NVDA, installed desktop, English and Ukrainian
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Install the exact wheel and reviewed Windows full dependency lock
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force 'ci-results' | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($actual -ne '${{ github.sha }}') { throw 'Wrong checkout commit.' }
+          $actual | Set-Content -Encoding utf8 'ci-results/tested-commit.txt'
+          $runtime = Join-Path $env:RUNNER_TEMP 'resonance-nvda-installed'
+          python -m venv $runtime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $nvdaPython = Join-Path $runtime 'Scripts/python.exe'
+          "NVDA_PYTHON=$nvdaPython" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          & $nvdaPython -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheels = Join-Path $env:RUNNER_TEMP 'resonance-nvda-app-wheel'
+          New-Item -ItemType Directory $wheels | Out-Null
+          & $nvdaPython -m pip wheel --no-deps --no-build-isolation . --wheel-dir $wheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $nvdaPython -m pip install --no-deps --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $application = @(Get-ChildItem $wheels -Filter 'universal_research_library-*.whl')
+          if ($application.Count -ne 1) { throw 'Expected exactly one application wheel.' }
+          & $nvdaPython -m pip install --no-deps $application[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $nvdaPython -m pip check | Tee-Object 'ci-results/pip-check.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $nvdaPython -I -B -c "import importlib.metadata as m,json,pathlib,re; p=pathlib.Path('packaging/windows-semantic-cp311.lock'); pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',p.read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==55 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/installed-dependencies.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @{ source_commit=$actual; wheel=$application[0].Name; sha256=(Get-FileHash $application[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant() } | ConvertTo-Json | Set-Content -Encoding utf8 'ci-results/application-wheel.json'
+
+      - name: Prepare the hash-pinned official portable NVDA outside the product
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = Get-Content -Raw 'scripts/nvda-runtime.json' | ConvertFrom-Json
+          $asset = Join-Path $env:RUNNER_TEMP 'resonance-nvda-official.exe'
+          Invoke-WebRequest -Uri $pin.url -OutFile $asset
+          if ((Get-Item $asset).Length -ne $pin.bytes) { throw 'NVDA asset size differs from the official pin.' }
+          $digest = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($digest -ne $pin.sha256) { throw 'NVDA asset digest differs from the official pin.' }
+          $portable = Join-Path $env:RUNNER_TEMP 'resonance-nvda-portable'
+          $installLog = Join-Path (Get-Location) 'ci-results/nvda-portable-creation.log'
+          $created = Start-Process -FilePath $asset -ArgumentList @('--create-portable-silent', ('--portable-path="' + $portable + '"'), ('--log-file="' + $installLog + '"')) -PassThru -Wait
+          if ($created.ExitCode -ne 0) { throw "Portable NVDA creation exited $($created.ExitCode)." }
+          $executable = Join-Path $portable 'nvda.exe'
+          if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'The verified portable NVDA executable is absent.' }
+          "NVDA_EXE=$executable" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          @{ status='PASS'; version=$pin.version; url=$pin.url; bytes=$pin.bytes; sha256=$digest; use=$pin.use } | ConvertTo-Json | Set-Content -Encoding utf8 'ci-results/nvda-runtime-identity.json'
+
+      - name: Require actual English and Ukrainian NVDA speech and ordinary keyboard workflows
+        timeout-minutes: 9
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Hosted Windows has no audio endpoint for eSpeak's WavePlayer. Use
+          # NVDA's real OneCore driver explicitly; queued speech and keyboard
+          # acceptance remain separate from physical audio/listening quality.
+          & $env:NVDA_PYTHON -I -B -X utf8 scripts/windows_nvda_smoke.py --nvda-exe $env:NVDA_EXE --synthesizer oneCore --source-commit '${{ github.sha }}' --output (Join-Path (Get-Location) 'ci-results/nvda')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $receipt = Get-Content -Raw 'ci-results/nvda/result.json' | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.languages.Count -ne 2) { throw 'Both real NVDA language runs are required.' }
+          foreach ($language in $receipt.languages) {
+            if ($language.status -ne 'PASS' -or $language.actual_nvda_queued_speech -ne 'PASS' -or $language.native_keyboard -ne 'PASS' -or $language.ordinary_shutdown -ne 'PASS' -or $language.nvda_ordinary_exit -ne 'PASS') { throw 'A mandatory native gate did not pass.' }
+            if ($language.app_owned_job_identity -ne 'PASS' -or $language.app_launcher_pid -le 0 -or $language.app_pid -le 0 -or $language.nvda_runtime.target_pid -ne $language.app_pid) { throw 'The actual interpreter must belong to the owned launch job and match the NVDA target.' }
+          }
+
+      - name: Preserve only generated textual acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: resonance-actual-nvda-${{ github.sha }}
+          path: |
+            carr-library/ci-results/*.json
+            carr-library/ci-results/*.txt
+            carr-library/ci-results/*.log
+            carr-library/ci-results/nvda/result.json
+            carr-library/ci-results/nvda/*/result.json
+            carr-library/ci-results/nvda/*/app-identity.json
+            carr-library/ci-results/nvda/*/start.json
+            carr-library/ci-results/nvda/*/nvda-events.jsonl
+            carr-library/ci-results/nvda/*/*.log
+          if-no-files-found: error
+          retention-days: 30

@@ -2,9 +2,13 @@
 
 The source-only setup flow reuses this application's existing pinned FULL
 runtime and archive preparer. It does not replace the audio engine, its identity
-checks, the 17-package core lock, or the 53-package semantic lock.
+checks, the pinned core dependency lock, or the pinned semantic dependency lock.
 
-After installing the core application, run **SetupLocalAudio.cmd**. Review the
+After installing the core application, choose **Tools → Set up local audio…**
+or find **Set up local audio** through command search. In Ukrainian, use
+**Інструменти → Налаштувати локальне аудіо…**. This opens the verified shipped
+setup; the same **SetupLocalAudio.cmd** remains available in the application folder.
+Review the
 archive URL, exact SHA-256, download size and new external output directory.
 Only the exact confirmation **YES** starts preparation. Closing the prompt,
 entering any other answer, or running the Python helper without an action flag
@@ -47,7 +51,8 @@ actually used.
 
 Only the fixed publisher archive is requested, with a size/hash bound and
 reviewed HTTPS redirect hosts. Ambient proxy credentials and SSL key-log
-settings are not used. The desktop does not invoke this downloader. No user
+settings are not used. The desktop opens only the verified fixed setup command;
+the setup asks for its own confirmation before downloading. No user
 document, recording, credential or API profile is sent.
 
 Setup does not execute FFmpeg or claim native audio qualification. It does not

@@ -9,6 +9,8 @@ import threading
 
 from ..transcription_receipt import DEFAULT_SETTINGS, WHISPER_LANGUAGE_NAMES, validate_settings
 from ..transcription_service import TranscriptionService
+from .studio_dialog_language import accessible_caption
+from .transcription_labels import transcription_translator
 
 _CHOICES = {
     'output_mode': (('separate', 'Separate text for each input'),
@@ -39,7 +41,7 @@ _LABELS = {
 }
 
 
-def settings_from_controls(controls):
+def settings_from_controls(controls, *, translate=None):
     """Read native typed controls and apply the same 17-field service contract."""
     values = {}
     for name in DEFAULT_SETTINGS:
@@ -47,7 +49,10 @@ def settings_from_controls(controls):
         if name in _CHOICES:
             selection = control.GetSelection()
             if type(selection) is not int or not 0 <= selection < len(_CHOICES[name]):
-                raise ValueError('Choose a value for ' + _LABELS[name] + '.')
+                label = _LABELS[name] if translate is None else translate(_LABELS[name])
+                message = ('Choose a value for ' + label + '.' if translate is None else
+                           translate('Choose a value for {setting}.', setting=label))
+                raise ValueError(message)
             values[name] = _CHOICES[name][selection][0]
         else:
             values[name] = control.GetValue()
@@ -63,18 +68,24 @@ def apply_settings(controls, settings):
             controls[name].SetValue(value)
 
 
-def _error_text(error):
+def _error_text(error, translate=None):
+    def t(message, **values):
+        return translate(message, **values) if translate is not None else (
+            message.format(**values) if values else message)
     if isinstance(error, InterruptedError):
-        return 'Stopped. Prepared inputs and completed files remain available for review.'
+        return t('Stopped. Prepared inputs and completed files remain available for review.')
     if isinstance(error, OSError):
-        return 'A local file could not be accessed: ' + (error.strerror or 'check the selected files and available space.')
-    return ' '.join(str(error).split())[:500] or 'The local transcription operation could not complete.'
+        return t('A local file could not be accessed: {details}',
+                 details=error.strerror or t('check the selected files and available space.'))
+    # Service/worker details are external data, not translation keys.
+    return ' '.join(str(error).split())[:500] or t('The local transcription operation could not complete.')
 
 
 class TranscriptionSession:
     """Keep a modal alive until its owned operation has actually settled."""
     def __init__(self, frame, *, dispatch, changed, report, close, request_stop=lambda: None):
         self.frame, self.library = frame, frame.library
+        self.t = transcription_translator(frame)
         self.root = Path(self.library.root).absolute()
         self.dispatch, self.changed, self.report = dispatch, changed, report
         self.close_dialog, self.request_stop = close, request_stop
@@ -117,7 +128,7 @@ class TranscriptionSession:
             self._close()
             return False
         if self.busy or getattr(self.frame, 'working', False):
-            self.report('Finish or stop the current operation before starting another.')
+            self.report(self.t('Finish or stop the current operation before starting another.'))
             return False
         self.busy, self.operation_finished, self.kind = True, False, kind
         self.generation += 1
@@ -134,12 +145,13 @@ class TranscriptionSession:
                 return
             self.changed()
             if error is not None:
-                self.report(_error_text(error))
+                self.report(_error_text(error, self.t))
                 return
             try:
                 complete(result)
             except Exception as exc:
-                self.report('The operation returned; its result needs review. ' + _error_text(exc))
+                self.report(self.t('The operation returned; its result needs review. {details}',
+                                   details=_error_text(exc, self.t)))
 
         def perform():
             try:
@@ -167,7 +179,7 @@ class TranscriptionSession:
             self.busy, self.kind = False, None
             self.cancel.set()
             self.changed()
-            self.report('The local operation did not start.')
+            self.report(self.t('The local operation did not start.'))
             return False
         return True
 
@@ -175,11 +187,11 @@ class TranscriptionSession:
         if not self.busy or self.closed or self.operation_finished or self.cancel.is_set():
             return
         self.cancel.set()
-        notice = 'Stopping; waiting for the current worker and file checks to finish.'
+        notice = self.t('Stopping; waiting for the current worker and file checks to finish.')
         try:
             self.request_stop()
         except Exception as exc:
-            notice += ' Stop command needs review. ' + _error_text(exc)
+            notice += self.t(' Stop command needs review. {details}', details=_error_text(exc, self.t))
         progress = getattr(self.frame, 'operation_progress', None)
         if progress is not None:
             progress.request_cancel()
@@ -201,17 +213,18 @@ class TranscriptionDialog:
     def __init__(self, frame, *, service=None):
         import wx
         self.wx, self.frame = wx, frame
+        self.t = transcription_translator(frame)
         self.root = Path(frame.library.root).absolute()
         self.service = service or TranscriptionService(self.root)
         if Path(self.service.library_root).absolute() != self.root:
-            raise ValueError('Transcription must belong to the selected library.')
+            raise ValueError(self._t('Transcription must belong to the selected library.'))
         self.sources, self.manifest_path, self.current_job = (), '', None
         self.runtime_profile = None
         self.definition, self.summary, self.rows = None, None, ()
         self.pause_requested = False
-        self.dialog = wx.Dialog(frame, title='Local speech transcription', size=(960, 870),
+        self.dialog = wx.Dialog(frame, title=self._t('Local speech transcription'), size=(960, 870),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-        self.dialog.SetName('Local speech transcription workspace')
+        self.dialog.SetName(self._t('Local speech transcription workspace'))
         self.fields, self.buttons = {}, {}
         try:
             self._build()
@@ -223,6 +236,12 @@ class TranscriptionDialog:
             self.dialog.Destroy()
             raise
 
+    def _t(self, message, **values):
+        translate = getattr(self, 't', None)
+        if translate is None:
+            translate = transcription_translator(getattr(self, 'frame', None))
+        return translate(message, **values)
+
     def _build(self):
         from .transcription_setup import setup_label
         wx, dialog = self.wx, self.dialog
@@ -232,13 +251,14 @@ class TranscriptionDialog:
         content = wx.BoxSizer(wx.VERTICAL)
 
         def text(label, *, value='', readonly=False):
+            label = self._t(label)
             content.Add(wx.StaticText(body, label=label), 0, wx.ALL, 4)
             control = wx.TextCtrl(body, value=value, style=wx.TE_READONLY if readonly else 0)
-            control.SetName(label.replace('&', ''))
+            control.SetName(accessible_caption(label))
             content.Add(control, 0, wx.EXPAND | wx.ALL, 4)
             return control
 
-        self.title = text('Job t&itle', value='Local transcription')
+        self.title = text('Job t&itle', value=self._t('Local transcription'))
         self.title.SetMaxLength(200)
         self.manifest = text('Explicitly selected local runtime manifest', readonly=True)
         self.runtime_identity = text('Prepared runtime identity; exact match required at Start', readonly=True)
@@ -247,30 +267,30 @@ class TranscriptionDialog:
                             ('remove', '&Remove selected input'), ('manifest', 'Choose runtime &manifest...'),
                             ('profiles', 'Pic&k saved runtime...'), ('engine_settings', 'Engine settin&gs...'),
                             ('runtime_setup', setup_label(self.frame))):
-            button = wx.Button(body, label=label)
-            button.SetName(label.replace('&', '').replace('...', ''))
+            button = wx.Button(body, label=self._t(label))
+            button.SetName(accessible_caption(self._t(label)).replace('...', ''))
             self.buttons[name] = button
             row.Add(button, 0, wx.ALL, 3)
         content.Add(row, 0, wx.EXPAND)
         self.source_list = wx.ListBox(body, style=wx.LB_SINGLE, size=(-1, 90))
-        self.source_list.SetName('Selected sources; prepared jobs show retained relative input names')
+        self.source_list.SetName(self._t('Selected sources; prepared jobs show retained relative input names'))
         content.Add(self.source_list, 0, wx.EXPAND | wx.ALL, 4)
-        content.Add(wx.StaticText(body, label='Settings are frozen when Prepare succeeds. '
-                    'Translate speech supports English as its explicit target.'), 0, wx.ALL, 4)
+        content.Add(wx.StaticText(body, label=self._t('Settings are frozen when Prepare succeeds. '
+                    'Translate speech supports English as its explicit target.')), 0, wx.ALL, 4)
         grid = wx.FlexGridSizer(cols=2, vgap=5, hgap=10)
         grid.AddGrowableCol(1, 1)
         for name in DEFAULT_SETTINGS:
             if type(DEFAULT_SETTINGS[name]) is bool:
                 continue
-            grid.Add(wx.StaticText(body, label=_LABELS[name]), 0, wx.ALIGN_CENTER_VERTICAL)
+            grid.Add(wx.StaticText(body, label=self._t(_LABELS[name])), 0, wx.ALIGN_CENTER_VERTICAL)
             if name in _CHOICES:
-                field = wx.Choice(body, choices=[label for _, label in _CHOICES[name]])
+                field = wx.Choice(body, choices=[self._t(label) for _, label in _CHOICES[name]])
             elif name in ('beam_size', 'parallel_files'):
                 field = wx.SpinCtrl(body, min=1, max=10 if name == 'beam_size' else 20, initial=1)
             else:
                 field = wx.TextCtrl(body, value=str(DEFAULT_SETTINGS[name]))
                 field.SetMaxLength(64)
-            field.SetName(_LABELS[name])
+            field.SetName(self._t(_LABELS[name]))
             self.fields[name] = field
             grid.Add(field, 1, wx.EXPAND)
         content.Add(grid, 0, wx.EXPAND | wx.ALL, 6)
@@ -278,22 +298,22 @@ class TranscriptionDialog:
         for name in DEFAULT_SETTINGS:
             if type(DEFAULT_SETTINGS[name]) is not bool:
                 continue
-            field = wx.CheckBox(body, label=_LABELS[name])
-            field.SetName(_LABELS[name])
+            field = wx.CheckBox(body, label=self._t(_LABELS[name]))
+            field.SetName(self._t(_LABELS[name]))
             self.fields[name] = field
             boolean_grid.Add(field, 0, wx.ALL, 2)
         content.Add(boolean_grid, 0, wx.EXPAND | wx.ALL, 4)
         body.SetSizer(content)
         layout.Add(body, 1, wx.EXPAND | wx.ALL, 4)
         self.jobs_list = wx.ListBox(dialog, style=wx.LB_SINGLE, size=(-1, 70))
-        self.jobs_list.SetName('Saved local transcription jobs')
-        layout.Add(wx.StaticText(dialog, label='Saved jobs; review their frozen settings before starting'), 0, wx.ALL, 3)
+        self.jobs_list.SetName(self._t('Saved local transcription jobs'))
+        layout.Add(wx.StaticText(dialog, label=self._t('Saved jobs; review their frozen settings before starting')), 0, wx.ALL, 3)
         layout.Add(self.jobs_list, 0, wx.EXPAND | wx.ALL, 3)
         self.outputs = wx.ListBox(dialog, style=wx.LB_SINGLE, size=(-1, 75))
-        self.outputs.SetName('Outputs accepted after receipt and byte verification')
-        layout.Add(wx.StaticText(dialog, label='Verified outputs'), 0, wx.ALL, 3)
+        self.outputs.SetName(self._t('Outputs accepted after receipt and byte verification'))
+        layout.Add(wx.StaticText(dialog, label=self._t('Verified outputs')), 0, wx.ALL, 3)
         layout.Add(self.outputs, 0, wx.EXPAND | wx.ALL, 3)
-        status_label = 'Transcription operation status and measured progress'
+        status_label = self._t('Transcription operation status and measured progress')
         layout.Add(wx.StaticText(dialog, label=status_label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 4)
         self.status = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 65))
         self.status.SetName(status_label)
@@ -305,10 +325,12 @@ class TranscriptionDialog:
                 ('prepare', '&Prepare retained inputs'), ('start', '&Start prepared job'),
                 ('pause', 'Pa&use'), ('resume', 'R&esume'), ('stop', 'S&top'),
                 ('verify', 'Verify &outputs'), ('reading', 'Edit reading &copy'),
+                ('subtitles', 'Edit timed su&btitles...'),
+                ('subtitle_open', 'Open s&aved subtitle project...'),
                 ('export', 'E&xport verified outputs...'),
                 ('compare', 'Compare expected &words...'), ('close', 'C&lose')):
-            button = wx.Button(dialog, id=wx.ID_CLOSE if name == 'close' else wx.ID_ANY, label=label)
-            button.SetName(label.replace('&', ''))
+            button = wx.Button(dialog, id=wx.ID_CLOSE if name == 'close' else wx.ID_ANY, label=self._t(label))
+            button.SetName(accessible_caption(self._t(label)))
             self.buttons[name] = button
             buttons.Add(button, 0, wx.ALL, 3)
         layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 3)
@@ -323,7 +345,8 @@ class TranscriptionDialog:
             new=self.new, refresh=self.refresh, load=self.load, historical=self.historical,
             prepare=self.prepare, start=self.start, pause=self.pause, resume=self.resume,
             stop=lambda event: self.session.stop(), verify=self.verify, reading=self.reading,
-            export=self.export, compare=self.compare_words, close=self.close)
+            export=self.export, compare=self.compare_words, subtitles=self.subtitles,
+            subtitle_open=self.open_subtitles, close=self.close)
         for name, handler in handlers.items():
             self.buttons[name].Bind(self.wx.EVT_BUTTON, handler)
         self.jobs_list.Bind(self.wx.EVT_LISTBOX, lambda event: self.controls())
@@ -357,7 +380,7 @@ class TranscriptionDialog:
             self.buttons[name].Enable(idle)
         if 'runtime_setup' in self.buttons:
             self.buttons['runtime_setup'].Enable(editable)
-        for name in ('new', 'refresh', 'historical'):
+        for name in ('new', 'refresh', 'historical', 'subtitle_open'):
             self.buttons[name].Enable(idle)
         self.jobs_list.Enable(idle)
         self.buttons['load'].Enable(idle and self.jobs_list.GetSelection() >= 0)
@@ -365,6 +388,10 @@ class TranscriptionDialog:
         self.buttons['start'].Enable(idle and self.current_job is not None and bool(self.manifest_path))
         self.buttons['verify'].Enable(idle and self.current_job is not None)
         self.buttons['reading'].Enable(idle and self.summary is not None and self.outputs.GetSelection() >= 0)
+        selected = self.outputs.GetSelection()
+        self.buttons['subtitles'].Enable(idle and self.summary is not None
+            and 0 <= selected < len(self.summary['outputs'])
+            and self.summary['outputs'][selected]['format'] == 'json')
         self.buttons['export'].Enable(idle and self.summary is not None and bool(self.summary['outputs']))
         self.buttons['compare'].Enable(idle and self._selected_text_for_comparison() is not None)
         running = self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set()
@@ -375,34 +402,34 @@ class TranscriptionDialog:
     def add_paths(self, paths):
         self.session.guard()
         if self.session.busy or self.current_job is not None:
-            raise ValueError('Choose New job before changing prepared inputs.')
+            raise ValueError(self._t('Choose New job before changing prepared inputs.'))
         chosen = tuple(str(Path(path).absolute()) for path in paths)
         if len(self.sources) + len(chosen) > 1000:
-            raise ValueError('Choose no more than 1,000 file or folder selections.')
+            raise ValueError(self._t('Choose no more than 1,000 file or folder selections.'))
         self.sources += tuple(path for path in chosen if path not in self.sources)
         self.source_list.SetItems(list(self.sources))
         self.controls()
 
     def add_files(self, event=None):
-        picker = self.wx.FileDialog(self.dialog, 'Choose local audio or video inputs',
-            wildcard='Audio/video files|*.wav;*.mp3;*.m4a;*.mp4;*.flac;*.ogg;*.opus;*.aac;*.wma;*.webm;*.mkv;*.3gp;*.amr;*.m4b|All files (*.*)|*.*',
+        picker = self.wx.FileDialog(self.dialog, self._t('Choose local audio or video inputs'),
+            wildcard=self._t('Audio/video files|*.wav;*.mp3;*.m4a;*.mp4;*.flac;*.ogg;*.opus;*.aac;*.wma;*.webm;*.mkv;*.3gp;*.amr;*.m4b|All files (*.*)|*.*'),
             style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST | self.wx.FD_MULTIPLE)
         try:
             if picker.ShowModal() == self.wx.ID_OK:
                 self.add_paths(picker.GetPaths())
         except Exception as exc:
-            self.report(_error_text(exc))
+            self.report(_error_text(exc, self._t))
         finally:
             picker.Destroy()
 
     def add_folder(self, event=None):
-        picker = self.wx.DirDialog(self.dialog, 'Choose an explicit folder of local audio or video',
+        picker = self.wx.DirDialog(self.dialog, self._t('Choose an explicit folder of local audio or video'),
                                    style=self.wx.DD_DEFAULT_STYLE | self.wx.DD_DIR_MUST_EXIST)
         try:
             if picker.ShowModal() == self.wx.ID_OK:
                 self.add_paths((picker.GetPath(),))
         except Exception as exc:
-            self.report(_error_text(exc))
+            self.report(_error_text(exc, self._t))
         finally:
             picker.Destroy()
 
@@ -418,8 +445,8 @@ class TranscriptionDialog:
     def choose_manifest(self, event=None):
         if self.session.busy:
             return
-        picker = self.wx.FileDialog(self.dialog, 'Choose the reviewed local transcription runtime manifest',
-            wildcard='Runtime manifest (*.json)|*.json', style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)
+        picker = self.wx.FileDialog(self.dialog, self._t('Choose the reviewed local transcription runtime manifest'),
+            wildcard=self._t('Runtime manifest (*.json)|*.json'), style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)
         try:
             if picker.ShowModal() == self.wx.ID_OK:
                 self.session.guard()
@@ -427,9 +454,9 @@ class TranscriptionDialog:
                 self.runtime_profile = None
                 self.manifest.ChangeValue(self.manifest_path)
                 self.controls()
-                self.report('Selected a local manifest. Its entire inventory and exact job identity are checked before execution.')
+                self.report(self._t('Selected a local manifest. Its entire inventory and exact job identity are checked before execution.'))
         except Exception as exc:
-            self.report(_error_text(exc))
+            self.report(_error_text(exc, self._t))
         finally:
             picker.Destroy()
 
@@ -442,7 +469,7 @@ class TranscriptionDialog:
             identity, engine='supplied-whisper', cancelled=self.session.stopped)
         if (reviewed.manifest.manifest_sha256 != expected
                 or str(reviewed.manifest.path) != manifest_path):
-            raise ValueError('The saved runtime selection changed. Review and select it again.')
+            raise ValueError(self._t('The saved runtime selection changed. Review and select it again.'))
         return str(reviewed.manifest.path)
 
     def choose_profile(self, event=None):
@@ -454,16 +481,16 @@ class TranscriptionDialog:
             profiles = tuple(row for row in store.snapshot().profiles
                              if row.enabled and row.engine == 'supplied-whisper')
             if not profiles:
-                self.report('No enabled transcription runtime is registered. Use Engine settings to review an installed manifest.')
+                self.report(self._t('No enabled transcription runtime is registered. Use Engine settings to review an installed manifest.'))
                 return
-            picker = self.wx.SingleChoiceDialog(self.dialog, 'Choose a saved local transcription runtime',
-                'Saved transcription runtimes', [row.name for row in profiles])
+            picker = self.wx.SingleChoiceDialog(self.dialog, self._t('Choose a saved local transcription runtime'),
+                self._t('Saved transcription runtimes'), [row.name for row in profiles])
             try:
                 if picker.ShowModal() != self.wx.ID_OK:
                     return
                 index = picker.GetSelection()
                 if not 0 <= index < len(profiles):
-                    raise ValueError('Choose a saved transcription runtime.')
+                    raise ValueError(self._t('Choose a saved transcription runtime.'))
                 profile = profiles[index]
             finally:
                 picker.Destroy()
@@ -472,7 +499,7 @@ class TranscriptionDialog:
             def selected(reviewed):
                 values = None
                 if self.current_job is None:
-                    values = settings_from_controls(self.fields)
+                    values = settings_from_controls(self.fields, translate=self._t)
                     values['model'] = reviewed.manifest.settings['model']
                     values = validate_settings(values)
                 self.runtime_profile = (profile.id, reviewed.manifest.manifest_sha256)
@@ -482,12 +509,13 @@ class TranscriptionDialog:
                     apply_settings(self.fields, values)
                     self.runtime_identity.ChangeValue(reviewed.manifest.manifest_sha256)
                 self.controls()
-                self.report('Selected ' + profile.name + '. Prepare and Start recheck the local registration and all runtime files.')
-            self.session.submit('Verifying saved transcription runtime',
+                self.report(self._t('Selected {name}. Prepare and Start recheck the local registration and all runtime files.',
+                                    name=profile.name))
+            self.session.submit(self._t('Verifying saved transcription runtime'),
                 lambda: store.admit(profile.id, engine='supplied-whisper', cancelled=self.session.stopped),
                 selected, kind='review')
         except Exception as exc:
-            self.report(_error_text(exc))
+            self.report(_error_text(exc, self._t))
 
     def engine_settings(self, event=None):
         if self.session.busy:
@@ -498,14 +526,14 @@ class TranscriptionDialog:
             show_engine_settings(self.frame, parent=self.dialog)
             self.controls()
         except Exception as exc:
-            self.report(_error_text(exc))
+            self.report(_error_text(exc, self._t))
 
     def setup_runtime(self, event=None):
         from .transcription_setup import show_setup
         try:
             show_setup(self)
         except Exception as exc:
-            self.report(_error_text(exc))
+            self.report(_error_text(exc, self._t))
 
     def _selected_definition(self, identity, definition):
         self.session.guard()
@@ -514,11 +542,11 @@ class TranscriptionDialog:
         self.title.ChangeValue(definition['title'])
         apply_settings(self.fields, definition['settings'])
         self.runtime_identity.ChangeValue(definition['runtime_manifest_sha256'])
-        self.source_list.SetItems([row.get('path', row['relative']) + ' — ' + str(row['bytes']) + ' bytes'
-                                   for row in definition['inputs']])
+        self.source_list.SetItems([self._t('{path} — {bytes} bytes',
+            path=row.get('path', row['relative']), bytes=row['bytes']) for row in definition['inputs']])
         self.controls()
-        self.report('Prepared job: ' + str(len(definition['inputs'])) +
-                    ' retained inputs. Settings are read-only. Start verifies the explicitly selected runtime.')
+        self.report(self._t('Prepared job: {count} retained inputs. Settings are read-only. Start verifies the explicitly selected runtime.',
+                            count=len(definition['inputs'])))
 
     def new(self, event=None):
         if self.session.busy:
@@ -527,14 +555,14 @@ class TranscriptionDialog:
         self.current_job = self.definition = self.summary = None
         self.sources, self.manifest_path, self.pause_requested = (), '', False
         self.runtime_profile = None
-        self.title.ChangeValue('Local transcription')
+        self.title.ChangeValue(self._t('Local transcription'))
         self.manifest.ChangeValue('')
         self.runtime_identity.ChangeValue('')
         self.source_list.SetItems([])
         self.outputs.SetItems([])
         apply_settings(self.fields, dict(DEFAULT_SETTINGS))
         self.controls()
-        self.report('Choose inputs, a reviewed local runtime and settings, then Prepare. No worker has started.')
+        self.report(self._t('Choose inputs, a reviewed local runtime and settings, then Prepare. No worker has started.'))
 
     def historical(self, event=None):
         from .legacy_transcription import open_recovery
@@ -543,61 +571,61 @@ class TranscriptionDialog:
     def refresh(self, event=None):
         def loaded(rows):
             self.rows = tuple(rows)
-            self.jobs_list.SetItems([row['title'] + ' — ' + str(row['inputs']) + ' retained inputs — ' + row['id'][:8]
-                                     for row in self.rows])
+            self.jobs_list.SetItems([self._t('{title} — {count} retained inputs — {identity}',
+                title=row['title'], count=row['inputs'], identity=row['id'][:8]) for row in self.rows])
             self.controls()
-            self.report(str(len(rows)) + ' saved local jobs. Select a job and review its frozen settings.')
-        self.session.submit('Reading saved transcription jobs',
+            self.report(self._t('{count} saved local jobs. Select a job and review its frozen settings.', count=len(rows)))
+        self.session.submit(self._t('Reading saved transcription jobs'),
             lambda: self.service.jobs(cancelled=self.session.stopped), loaded, kind='list')
 
     def load(self, event=None):
         index = self.jobs_list.GetSelection()
         if not 0 <= index < len(self.rows):
-            self.report('Select a saved job first.')
+            self.report(self._t('Select a saved job first.'))
             return
         identity = self.rows[index]['id']
-        self.session.submit('Reviewing prepared transcription',
+        self.session.submit(self._t('Reviewing prepared transcription'),
             lambda: self.service.definition(identity, verify_inputs=False, cancelled=self.session.stopped),
             lambda definition: self._selected_definition(identity, definition), kind='review')
 
     def prepare(self, event=None):
         try:
             if self.current_job is not None:
-                raise ValueError('Choose New job before changing a prepared request.')
-            settings = settings_from_controls(self.fields)
+                raise ValueError(self._t('Choose New job before changing a prepared request.'))
+            settings = settings_from_controls(self.fields, translate=self._t)
             sources, manifest, title = tuple(self.sources), self.manifest_path, self.title.GetValue()
             profile = self.runtime_profile
             if not title.strip() or len(title) > 200 or any(ord(char) < 32 for char in title):
-                raise ValueError('Enter a nonempty job title of at most 200 characters.')
+                raise ValueError(self._t('Enter a nonempty job title of at most 200 characters.'))
             if not sources or not manifest:
-                raise ValueError('Choose explicit inputs and a reviewed local runtime first.')
+                raise ValueError(self._t('Choose explicit inputs and a reviewed local runtime first.'))
             def work():
                 selected_manifest = self._runtime_for(manifest, profile)
                 identity = self.service.prepare(sources, selected_manifest, settings, title=title,
                                                 cancelled=self.session.stopped)
                 return identity, self.service.definition(identity, verify_inputs=False,
                                                           cancelled=self.session.stopped)
-            self.session.submit('Retaining selected transcription inputs', work,
+            self.session.submit(self._t('Retaining selected transcription inputs'), work,
                 lambda result: self._selected_definition(*result), kind='prepare')
         except Exception as exc:
-            self.report(_error_text(exc))
+            self.report(_error_text(exc, self._t))
 
     def _verified(self, summary):
         self.summary = summary
-        self.outputs.SetItems([row['path'] + ' — ' + row['format'].upper() + ' — ' +
-                              str(row['bytes']) + ' bytes' for row in summary['outputs']])
+        self.outputs.SetItems([self._t('{path} — {format} — {bytes} bytes',
+            path=row['path'], format=row['format'].upper(), bytes=row['bytes']) for row in summary['outputs']])
         if summary['outputs']:
             self.outputs.SetSelection(0)
         self.controls()
-        notice = (' Historical results remain available; Start requires a newly checked local runtime.'
+        notice = (self._t(' Historical results remain available; Start requires a newly checked local runtime.')
                   if summary.get('historical') else '')
-        self.report('Verified ' + str(summary['output_count']) + ' outputs for ' +
-                    str(summary['input_count']) + ' retained inputs. Reading copies preserve these originals.' + notice)
+        self.report(self._t('Verified {outputs} outputs for {inputs} retained inputs. Reading copies preserve these originals.',
+                            outputs=summary['output_count'], inputs=summary['input_count']) + notice)
 
     def start(self, event=None):
         try:
             if self.current_job is None or not self.manifest_path:
-                raise ValueError('Review a prepared job and explicitly choose its runtime manifest.')
+                raise ValueError(self._t('Review a prepared job and explicitly choose its runtime manifest.'))
             identity, manifest = self.current_job, self.manifest_path
             profile = self.runtime_profile
             self.summary, self.pause_requested = None, False
@@ -613,15 +641,15 @@ class TranscriptionDialog:
                     self.wx.CallAfter(self._progress, generation, done, total, phase)
                 selected_manifest = self._runtime_for(manifest, profile)
                 return self.service.run(identity, selected_manifest, cancelled=self.session.stopped, progress=advanced)
-            self.session.submit('Running reviewed local transcription', run, self._verified,
+            self.session.submit(self._t('Running reviewed local transcription'), run, self._verified,
                 kind='run', total=len(self.definition['inputs']))
         except Exception as exc:
-            self.report(_error_text(exc))
+            self.report(_error_text(exc, self._t))
 
     def _progress(self, generation, done, total, phase):
         if (not self.session.closed and self.session.current()
                 and self.session.busy and generation == self.session.generation):
-            self.report(str(done) + '/' + str(total) + ' files: ' + str(phase))
+            self.report(self._t('{done}/{total} files: {phase}', done=done, total=total, phase=str(phase)))
 
     def _request_stop(self):
         if self.session.kind == 'run' and self.current_job is not None:
@@ -634,9 +662,9 @@ class TranscriptionDialog:
                 self.service.control(self.current_job, 'pause')
                 self.pause_requested = True
                 self.controls()
-                self.report('Pause requested. Progress will report when the worker reaches its checkpoint.')
+                self.report(self._t('Pause requested. Progress will report when the worker reaches its checkpoint.'))
             except Exception as exc:
-                self.report(_error_text(exc))
+                self.report(_error_text(exc, self._t))
 
     def resume(self, event=None):
         if self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set():
@@ -644,9 +672,9 @@ class TranscriptionDialog:
                 self.service.control(self.current_job, 'resume')
                 self.pause_requested = False
                 self.controls()
-                self.report('Resume requested for this running job.')
+                self.report(self._t('Resume requested for this running job.'))
             except Exception as exc:
-                self.report(_error_text(exc))
+                self.report(_error_text(exc, self._t))
 
     def verify(self, event=None):
         if self.current_job is None:
@@ -654,13 +682,13 @@ class TranscriptionDialog:
         identity = self.current_job
         self.summary = None
         self.outputs.SetItems([])
-        self.session.submit('Verifying completed transcription outputs',
+        self.session.submit(self._t('Verifying completed transcription outputs'),
             lambda: self.service.completed(identity, cancelled=self.session.stopped), self._verified, kind='verify')
 
     def reading(self, event=None):
         index = self.outputs.GetSelection()
         if self.current_job is None or self.summary is None or not 0 <= index < len(self.summary['outputs']):
-            self.report('Verify and select one output first.')
+            self.report(self._t('Verify and select one output first.'))
             return
         identity, relative = self.current_job, self.summary['outputs'][index]['path']
         def open_copy(project):
@@ -668,9 +696,51 @@ class TranscriptionDialog:
             from .narration_editor import open_narration_editor
             self.session.guard()
             open_narration_editor(self.dialog, NarrationStore(self.root), project, guard=self.session.guard)
-        self.session.submit('Opening a verified transcript as a reading copy',
+        self.session.submit(self._t('Opening a verified transcript as a reading copy'),
             lambda: self.service.reading_copy(identity, relative, cancelled=self.session.stopped),
             open_copy, kind='reading')
+
+    def open_subtitles(self, event=None):
+        if self.session.busy:
+            return
+        from ..transcription_subtitles import load_project
+        wx = self.wx
+        picker = wx.FileDialog(self.dialog, self._t('Open saved timed subtitle project'),
+            wildcard=self._t('JSON files (*.json)|*.json'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            path = Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
+        finally:
+            picker.Destroy()
+        if path is None:
+            return
+        def opened(result):
+            from .transcription_subtitle_editor import SubtitleDialog
+            self.session.guard()
+            project, digest = result
+            editor = SubtitleDialog(self.dialog, project, frame=self.frame,
+                private_root=self.root, guard=self.session.guard)
+            editor.controller.accept_open(path, (project, digest))
+            editor.show()
+        self.session.submit(self._t('Opening saved timed subtitles'),
+            lambda: load_project(path, cancelled=self.session.stopped), opened, kind='subtitles')
+
+    def subtitles(self, event=None):
+        index = self.outputs.GetSelection()
+        if (self.session.busy or self.current_job is None or self.summary is None
+                or not 0 <= index < len(self.summary['outputs'])
+                or self.summary['outputs'][index]['format'] != 'json'):
+            self.report(self._t('Verify and select one JSON transcript to edit timed subtitles.'))
+            return
+        from ..transcription_subtitles import from_verified
+        identity, relative = self.current_job, self.summary['outputs'][index]['path']
+        def opened(project):
+            from .transcription_subtitle_editor import open_subtitle_editor
+            self.session.guard()
+            open_subtitle_editor(self.dialog, project, frame=self.frame,
+                private_root=self.root, guard=self.session.guard)
+        self.session.submit(self._t('Opening timed transcript segments'),
+            lambda: from_verified(self.service, identity, relative, cancelled=self.session.stopped),
+            opened, kind='subtitles')
 
     def export(self, event=None):
         if self.session.busy or self.current_job is None or self.summary is None:
@@ -685,8 +755,8 @@ class TranscriptionDialog:
         if not formats:
             return
         wx = self.wx
-        chooser = wx.MultiChoiceDialog(self.dialog, 'Select the verified formats to copy',
-            'Export verified transcription', choices=[name.upper() for name in formats])
+        chooser = wx.MultiChoiceDialog(self.dialog, self._t('Select the verified formats to copy'),
+            self._t('Export verified transcription'), choices=[name.upper() for name in formats])
         try:
             chooser.SetSelections(tuple(range(len(formats))))
             if chooser.ShowModal() != wx.ID_OK:
@@ -695,9 +765,9 @@ class TranscriptionDialog:
         finally:
             chooser.Destroy()
         if not chosen:
-            self.report('Select at least one verified format to export.')
+            self.report(self._t('Select at least one verified format to export.'))
             return
-        folder = wx.DirDialog(self.dialog, 'Choose the parent folder for the transcription export',
+        folder = wx.DirDialog(self.dialog, self._t('Choose the parent folder for the transcription export'),
             style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
         try:
             if folder.ShowModal() != wx.ID_OK:
@@ -705,14 +775,14 @@ class TranscriptionDialog:
             parent = Path(folder.GetPath())
         finally:
             folder.Destroy()
-        name = NativeDialogs().text(self.dialog, 'Export verified transcription',
-            'Name of the new export folder', value='transcription-' + identity[:12])
+        name = NativeDialogs().text(self.dialog, self._t('Export verified transcription'),
+            self._t('Name of the new export folder'), value='transcription-' + identity[:12])
         if name is None:
             return
         try:
             filename_component(name)
         except ValueError as exc:
-            self.report(_error_text(exc))
+            self.report(_error_text(exc, self._t))
             return
 
         def copy_outputs():
@@ -724,13 +794,13 @@ class TranscriptionDialog:
 
         def published(result):
             if result.get('directory_sync_pending'):
-                self.report(f"Export moved to {result['path']}. Directory synchronization could not be confirmed. "
-                            "Keep this folder for verification.")
+                self.report(self._t('Export moved to {path}. Directory synchronization could not be confirmed. '
+                                    'Keep this folder for verification.', path=result['path']))
                 return
-            message = f"Exported {result['files']} verified files to {result['path']}."
+            message = self._t('Exported {files} verified files to {path}.', files=result['files'], path=result['path'])
             self.report(' '.join(filter(None, (message, result.get('cleanup_warning')))))
 
-        self.session.submit('Exporting verified transcription outputs', copy_outputs, published, kind='export')
+        self.session.submit(self._t('Exporting verified transcription outputs'), copy_outputs, published, kind='export')
 
     def _selected_text_for_comparison(self):
         index = self.outputs.GetSelection()
@@ -748,7 +818,7 @@ class TranscriptionDialog:
         from ..transcription_quality import review_recognized_words
 
         identity, dialogs = self.current_job, NativeDialogs()
-        expected = dialogs.text(self.dialog, 'Verify the spoken words', 'Expected verbatim words', multiline=True)
+        expected = dialogs.text(self.dialog, self._t('Verify the spoken words'), self._t('Expected verbatim words'), multiline=True)
         if expected is None:
             return
 
@@ -757,21 +827,21 @@ class TranscriptionDialog:
             return review_recognized_words(expected, transcript.original_text, cancelled=self.session.stopped)
 
         def present(report):
-            lines = [f"Expected words {report['reference_words']}. Recognized words {report['recognized_words']}."]
-            lines.append(f"Word error rate {report['word_error_rate']:.2%}. "
-                         f"Substitutions {report['substitutions']}, deletions {report['deletions']}, "
-                         f"insertions {report['insertions']}.")
-            lines.append('The error rate uses minimum word edits; the differences below are reading aids.')
+            lines = [self._t('Expected words {reference_words}. Recognized words {recognized_words}.', **report)]
+            lines.append(self._t('Word error rate {word_error_rate:.2%}. '
+                                'Substitutions {substitutions}, deletions {deletions}, insertions {insertions}.', **report))
+            lines.append(self._t('The error rate uses minimum word edits; the differences below are reading aids.'))
             if report['matches']:
-                lines.append('The normalized words match in order.')
+                lines.append(self._t('The normalized words match in order.'))
             for index, row in enumerate(report['differences'], 1):
-                lines.extend(('', f"Difference {index}, near expected word {row['expected_position']}.",
-                    'Expected. ' + (row['expected'] or 'No words in this interval.'),
-                    'Recognized. ' + (row['recognized'] or 'No words in this interval.')))
-            lines.extend(('', 'Listen to the audio to confirm pronunciation, stress and any apparent missing words.'))
-            dialogs.show(self.dialog, 'Word comparison with the verified transcript', '\n'.join(lines))
+                lines.extend(('', self._t('Difference {index}, near expected word {position}.',
+                                         index=index, position=row['expected_position']),
+                    self._t('Expected. {text}', text=row['expected'] or self._t('No words in this interval.')),
+                    self._t('Recognized. {text}', text=row['recognized'] or self._t('No words in this interval.'))))
+            lines.extend(('', self._t('Listen to the audio to confirm pronunciation, stress and any apparent missing words.')))
+            dialogs.show(self.dialog, self._t('Word comparison with the verified transcript'), '\n'.join(lines))
 
-        self.session.submit('Comparing expected words with the verified local transcript', compare, present,
+        self.session.submit(self._t('Comparing expected words with the verified local transcript'), compare, present,
                             kind='compare')
 
     def close(self, event=None):
@@ -784,8 +854,8 @@ class TranscriptionDialog:
             self.dialog.EndModal(self.wx.ID_CLOSE)
 
     def show(self, *, on_ready=None):
-        self.report('Local processing only. Prepare retains selected inputs; Start is a separate reviewed action. '
-                    'No runtime, model, provider or language is downloaded automatically.')
+        self.report(self._t('Local processing only. Prepare retains selected inputs; Start is a separate reviewed action. '
+                           'No runtime, model, provider or language is downloaded automatically.'))
         self.wx.CallAfter(self.refresh)
         if on_ready is not None:
             self.wx.CallAfter(on_ready, self)
@@ -818,12 +888,13 @@ def install_transcription_actions(frame):
     if existing is not None:
         return existing
     menu = next((frame.menu_bar.GetMenu(index) for index in range(frame.menu_bar.GetMenuCount())
-                 if frame.menu_bar.GetMenuLabel(index).replace('&', '').casefold() == 'tools'), None)
+                 if frame.menu_bar.GetMenuLabel(index).replace('&', '').casefold() in ('tools', 'інструменти')), None)
     if menu is None:
         raise ValueError('Install the shared Tools menu before local transcription.')
     actions = TranscriptionActions(frame)
-    item = menu.Append(wx.ID_ANY, 'Local speech &transcription...')
+    t = transcription_translator(frame)
+    item = menu.Append(wx.ID_ANY, t('Local speech &transcription...'))
     frame.Bind(wx.EVT_MENU, actions.open, item)
-    register_menu_command(frame, CommandSpec('transcription.local', 'Local speech transcription', 'main'), item)
+    register_menu_command(frame, CommandSpec('transcription.local', t('Local speech transcription'), 'main'), item)
     frame.transcription_actions = actions
     return actions

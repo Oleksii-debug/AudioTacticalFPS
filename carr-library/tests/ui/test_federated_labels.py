@@ -154,7 +154,9 @@ def test_native_form_labels_precede_each_control_without_changing_focus(monkeypa
         (view.filters['title'], 'Title contains'),
         (view.filters['language'], 'Language code (exact)'),
         (view.filters['edition'], 'Edition (exact)'),
+        (view.results, 'Search results with library and verification status'),
         (view.details, 'Selected source details, excerpt and verification status'),
+        (view.status, 'Search Center status'),
     )
     for control, label in fields:
         expected = module.search_caption(label, language)
@@ -288,6 +290,124 @@ def test_unverified_result_never_gets_verified_label():
     label = module.result_label(hit)
     assert 'Unknown edition' in label and 'Unverified extraction' in label
 
+
+
+def _provider_modal_callback_boundary(*, accept_close):
+    """Run the shipped callback against the documented MSW modal lifetime.
+
+    Only keyboard/provider and event-loop boundaries are controlled. The actual
+    NativeSearchCenter Escape and close handlers run; no native PASS is claimed.
+    """
+    import ast
+    from pathlib import Path
+    import traceback
+
+    path = Path(__file__).with_name('native_federated_provider_smoke.py')
+    source = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+    run = next(node for node in source.body if isinstance(node, ast.FunctionDef) and node.name == 'run')
+    callbacks = {node.name: node for node in ast.walk(run)
+                 if isinstance(node, ast.FunctionDef) and node.name in ('scenario', 'watchdog')}
+    assert set(callbacks) == {'scenario', 'watchdog'}
+
+    state = N(modal=True, exit_requested=False, callback_active=False, owner_enabled=False)
+    codes = []
+    report = {'checks': [], 'keyboard_events': []}
+    failures = []
+    wx = N(WXK_RETURN=13, WXK_TAB=9, WXK_ESCAPE=27, MOD_NONE=0, MOD_SHIFT=4, ID_CANCEL=5101)
+    view = NativeSearchCenter.__new__(NativeSearchCenter)
+    view.wx = wx
+    view._window_alive = True
+    view.controller = N(running=False, request_close=Mock(return_value=accept_close))
+    for name in ('query', 'results', 'details', 'status', 'close_button'):
+        setattr(view, name, N())
+    view.status.GetValue = lambda: 'Enter a search query.'
+    focus = [view.query]
+    wx.Window = N(FindFocus=lambda: focus[0])
+
+    def end_modal(code):
+        assert state.modal
+        assert code == wx.ID_CANCEL
+        state.exit_requested = True
+        codes.append(code)
+        # wx/msw/dialog.h IsModal tests m_modalData, whose tied lifetime ends
+        # only when ShowModal returns, not when EndModal requests ExitLoop.
+
+    view.window = N(GetHandle=lambda: 77, IsModal=lambda: state.modal, EndModal=end_modal)
+    tab_targets = iter(((wx.MOD_SHIFT, view.details), (wx.MOD_SHIFT, view.results),
+                        (wx.MOD_NONE, view.details), (wx.MOD_NONE, view.status),
+                        (wx.MOD_NONE, view.close_button)))
+
+    def press(key, modifiers=0):
+        report['keyboard_events'].append({'key': key, 'modifiers': modifiers})
+        if key == wx.WXK_RETURN:
+            focus[0] = view.status
+        elif key == wx.WXK_TAB:
+            expected_modifiers, destination = next(tab_targets)
+            assert modifiers == expected_modifiers
+            focus[0] = destination
+        elif key == wx.WXK_ESCAPE:
+            view._key(N(GetKeyCode=lambda: key))
+        else:
+            raise AssertionError('Unexpected native-key boundary.')
+
+    def pump(predicate):
+        if report['keyboard_events'] and report['keyboard_events'][-1]['key'] == wx.WXK_ESCAPE:
+            raise TimeoutError('A callback cannot wait for its own outer ShowModal to return.')
+        assert predicate()
+
+    def checked(message, condition):
+        assert condition, message
+        report['checks'].append(message)
+
+    namespace = dict(view=view, wx=wx, report=report, failures=failures,
+                     names={'initial': 'Initial status', 'error': 'Enter a search query.'},
+                     foreground=lambda: 77, pump=pump, press=press, checked=checked,
+                     observe_state=Mock(), traceback=traceback)
+    code = ast.Module(body=[callbacks['scenario'], callbacks['watchdog']], type_ignores=[])
+    exec(compile(code, str(path), 'exec'), namespace)
+
+    def run_callback():
+        state.callback_active = True
+        try:
+            namespace['scenario']()
+        finally:
+            state.callback_active = False
+
+    def unwind_modal():
+        assert not state.callback_active
+        assert state.exit_requested
+        state.modal = False
+        state.owner_enabled = True
+
+    return N(state=state, view=view, codes=codes, report=report, failures=failures,
+             run_callback=run_callback, watchdog=namespace['watchdog'], unwind_modal=unwind_modal)
+
+
+def test_native_provider_escape_callback_returns_before_msw_modal_unwind():
+    boundary = _provider_modal_callback_boundary(accept_close=True)
+    boundary.run_callback()
+    assert boundary.failures == []
+    boundary.view.controller.request_close.assert_called_once_with()
+    assert boundary.codes == [boundary.view.wx.ID_CANCEL]
+    assert boundary.report['keyboard_events'][-1] == {'key': 27, 'modifiers': 0}
+    assert boundary.state.modal and boundary.state.exit_requested
+    assert not boundary.state.owner_enabled
+    boundary.unwind_modal()
+    assert not boundary.state.modal and boundary.state.owner_enabled
+
+
+def test_native_provider_refused_escape_remains_failed_when_watchdog_cleans_up():
+    boundary = _provider_modal_callback_boundary(accept_close=False)
+    boundary.run_callback()
+    assert boundary.failures == []
+    boundary.view.controller.request_close.assert_called_once_with()
+    assert boundary.codes == [] and not boundary.state.exit_requested
+    assert boundary.state.modal and not boundary.state.owner_enabled
+    boundary.watchdog()
+    assert boundary.failures == ['The real Search Center modal exceeded its deadline.']
+    assert boundary.codes == [boundary.view.wx.ID_CANCEL]
+    boundary.unwind_modal()
+    assert boundary.failures  # Cleanup cannot turn refusal into acceptance.
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
 def test_native_checklist_accessible_roles_and_root_fallback(monkeypatch, language):

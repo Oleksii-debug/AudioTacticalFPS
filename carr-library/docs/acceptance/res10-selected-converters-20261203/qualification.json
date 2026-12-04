@@ -1,0 +1,183 @@
+{
+  "schema": "resonance-selected-converters-qualified-receiver/1",
+  "status": "DONE",
+  "scope": "Receive the exact two native-qualified converter fixes and their three regression test files.",
+  "qualified_source": "e25b6775d09f4a00a225313a19c27a1642f761b6",
+  "qualified_source_tree": "4bb0a40698c39af231cb830859d8ae63d2fc6150",
+  "receiver_base": "f8a81fa5d86843eec255e69a26ebe684b58564d5",
+  "receiver_base_tree": "077c4b671d2e3458d89e0e5b79715bb12506a018",
+  "base_file_admission": "All five receiver-base blobs equal the donor's pre-change f1c8c1b blobs; no incoming file change is overwritten.",
+  "qualified_files": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "before_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "qualified_blob": "67a42e8f200b3220d3d5d2b83f7ccd59c2f6b339"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/office_profile.py",
+      "before_blob": "f3c12d72f2035aeb0d28ff05ebecbc17531a042a",
+      "qualified_blob": "4cfa52c174ed16db4597a1380126224ae023ac2c"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_selection.py",
+      "before_blob": "17cf6582b634136d9738a016032ef900b1bce1bc",
+      "qualified_blob": "99a31379d3ebca0fc35491db199dac9c9be5d0c6"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_office_native.py",
+      "before_blob": "2024aca9b1a4e64a1e18d7c61f441d7b63cc7df6",
+      "qualified_blob": "a0dbfa8dfb4732cd2d3f9334200709a4f86960b5"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_office_profile.py",
+      "before_blob": "99d776fc412dcec322ddbdf721e6e6eaec08f0dc",
+      "qualified_blob": "dbe4b26edaee79b9e4516ed46e514a2b6b9619da"
+    }
+  ],
+  "workflow": {
+    "run_id": 47007476002,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47007476002",
+    "head_sha": "e25b6775d09f4a00a225313a19c27a1642f761b6",
+    "conclusion": "success",
+    "path": ".github/workflows/res10-selected-converters.yml",
+    "git_blob": "d5076051b99989cadbd4c0b0e8381a0f16f82fec"
+  },
+  "office": {
+    "job_id": 143916365629,
+    "conclusion": "success",
+    "started_utc": "2026-12-03T01:48:20Z",
+    "completed_utc": "2026-12-03T01:50:20Z",
+    "python": "3.11.18",
+    "runtime_version": "LibreOffice 26.8.3.1 861effc5289d539f15c4c18d1ba8579ffd78728b",
+    "runtime_entrypoint": "program/soffice.com",
+    "installer_sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94",
+    "installer_signature": "Valid; CN=The Document Foundation, O=The Document Foundation, L=Berlin, S=Berlin, C=DE",
+    "installed_origin": {
+      "declared_python_files": 451,
+      "status": "PASS"
+    },
+    "suites": [
+      {
+        "path": "tests/conversion/test_office_profile.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_seconds": 0.17
+      },
+      {
+        "path": "tests/conversion/test_office_native.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_seconds": 29.26
+      }
+    ],
+    "native_formats": [
+      "doc",
+      "ppt",
+      "xls",
+      "wpd",
+      "pdb"
+    ],
+    "additional_native_checks": [
+      "selected-family cancellation before profile cleanup",
+      "text budget leaves output empty",
+      "deep ASCII XLS uses the owned short profile",
+      "deep Unicode XLS uses the owned short profile",
+      "actual Windows DACL is protected and contains exactly three inheritable full-control ACEs: SYSTEM, Administrators and Owner Rights"
+    ],
+    "log_excerpt": "office-job-excerpt.log"
+  },
+  "calibre": {
+    "job_id": 143916366104,
+    "conclusion": "success",
+    "started_utc": "2026-12-03T02:00:16Z",
+    "completed_utc": "2026-12-03T02:02:55Z",
+    "python": "3.11.9",
+    "runtime_versions": {
+      "calibre": "9.19.0",
+      "pandoc": "3.14"
+    },
+    "installed_origin": {
+      "declared_python_files": 451,
+      "status": "PASS"
+    },
+    "source_and_installed_suites_each": [
+      {
+        "path": "tests/conversion/test_calibre_selection.py",
+        "passed": 74,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "tests/conversion/test_calibre_process_ownership.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "tests/conversion/test_selected_adapters.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "actual_installed": {
+      "status": "PASS",
+      "formats": [
+        ".azw",
+        ".azw3",
+        ".chm",
+        ".djvu",
+        ".lit",
+        ".mobi",
+        ".prc",
+        ".tcr"
+      ],
+      "native_conversions": 8,
+      "checks": 24,
+      "native_owners": 14,
+      "leases": 14,
+      "elapsed_seconds": 27.344,
+      "report_sha256": "da880c3dead35d90a2826b18d3045e318841672817800be0a7c5153b5f17e89d",
+      "hash_authority": "Actual native qualifier output; workflow reopened report and asserted exact formats, checks, owners and leases."
+    },
+    "log_excerpt": "calibre-job-excerpt.log"
+  },
+  "artifacts": [
+    {
+      "id": 15676721547,
+      "name": "res10-calibre-eight-47007476002",
+      "size_bytes": 22041,
+      "sha256": "0515e2e73ba6f84b2a969b49a93d4344948431d33495a3edac1976fc6d5ba6f7",
+      "digest_authority": "GitHub Actions artifact API and matching upload-job log",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47007476002/artifacts/15676721547",
+      "expires_at": "2026-12-17T02:02:52Z",
+      "head_sha": "e25b6775d09f4a00a225313a19c27a1642f761b6"
+    },
+    {
+      "id": 15676282212,
+      "name": "res10-office-native-47007476002",
+      "size_bytes": 1846159,
+      "sha256": "02b82b7cc66d9190e2e01d30da14eb3950226ad0f0480d249099e832ab43a36e",
+      "digest_authority": "GitHub Actions artifact API and matching upload-job log",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47007476002/artifacts/15676282212",
+      "expires_at": "2026-12-17T01:50:16Z",
+      "head_sha": "e25b6775d09f4a00a225313a19c27a1642f761b6"
+    }
+  ],
+  "evidence_audit": {
+    "decoded_job_logs": "READ",
+    "job_status_and_exact_head": "READ",
+    "artifact_metadata_and_upload_digest": "MATCH",
+    "artifact_zip_download": "COMPLETED",
+    "independent_zip_byte_hash_and_member_inspection": "NOT_RUN: execution environment unavailable; do not relabel the GitHub-recorded digest as a local recomputation."
+  },
+  "limits": [
+    "Source and installed repetition of the same cases is not an additional unique feature count.",
+    "This bounded receiver does not merge the donor ancestry, diagnostic helper, provisioner or workflow.",
+    "The receiver/final composed tree is not labelled as newly executed by the donor run; full candidate24 remains separately qualified.",
+    "The conversion-to-editable-reader native completion callback, Ukrainian voice setup, NVDA, physical devices and full installer are outside this component record.",
+    "Earlier Linux alpha runtime failures and historical run evidence are preserved."
+  ]
+}

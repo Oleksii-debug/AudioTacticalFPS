@@ -184,7 +184,63 @@ def test_selected_office_deep_output_keeps_profile_private(tmp_path, monkeypatch
     assert result.report['verified_for_quotation'] is False
     assert source.read_bytes() == before
     assert len(list(output.iterdir())) == 2
-    if os.name == 'nt' and sys.version_info >= (3, 13):
+    if os.name == 'nt':
         assert office_profile.short_profile_root() is not None
         assert private, 'This deep Windows gate must exercise the separate profile.'
     assert all(not profile.exists() for profile in private)
+
+
+def test_parent_owned_short_profile_has_actual_private_windows_acl(tmp_path):
+    """Read the actual native descriptor created by the selected interpreter."""
+    from carr_library.conversion import office_profile
+
+    root = office_profile.short_profile_root()
+    if os.name != 'nt':
+        assert root is None
+        return
+    assert root is not None, 'This required Windows gate needs private mkdir ACL support.'
+    import ctypes
+    from ctypes import wintypes
+    import re
+
+    advapi = ctypes.WinDLL('advapi32', use_last_error=True)
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    pointer = ctypes.c_void_p
+    advapi.GetNamedSecurityInfoW.argtypes = (
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+        ctypes.POINTER(pointer), ctypes.POINTER(pointer), ctypes.POINTER(pointer),
+        ctypes.POINTER(pointer), ctypes.POINTER(pointer))
+    advapi.GetNamedSecurityInfoW.restype = wintypes.DWORD
+    advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW.argtypes = (
+        pointer, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(pointer),
+        ctypes.POINTER(wintypes.ULONG))
+    advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW.restype = wintypes.BOOL
+    kernel.LocalFree.argtypes, kernel.LocalFree.restype = (pointer,), pointer
+    stage = tmp_path / ('p' * 100)
+    stage.mkdir()
+    with office_profile.separate_profile(root, stage) as receipt:
+        assert receipt is not None
+        path, identity = office_profile.admit_profile(receipt, stage)
+        descriptor, rendered = pointer(), pointer()
+        try:
+            error = advapi.GetNamedSecurityInfoW(str(path), 1, 4,
+                None, None, None, None, ctypes.byref(descriptor))
+            if error:
+                raise ctypes.WinError(error)
+            if not advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW(
+                    descriptor, 1, 4, ctypes.byref(rendered), None):
+                raise ctypes.WinError(ctypes.get_last_error())
+            sddl = ctypes.wstring_at(rendered)
+            # Protected DACL; only SYSTEM, administrators and the owner have
+            # inheritable full control. No Users/Everyone or inherited ACEs.
+            assert re.fullmatch(r'D:P(?:\([^()]+\)){3}', sddl), sddl
+            entries = re.findall(r'\(([^()]+)\)', sddl)
+            assert set(entries) == {
+                'A;OICI;FA;;;SY', 'A;OICI;FA;;;BA', 'A;OICI;FA;;;OW'}, sddl
+            assert path.stat().st_ino == identity[1]
+        finally:
+            if rendered.value:
+                assert not kernel.LocalFree(rendered)
+            if descriptor.value:
+                assert not kernel.LocalFree(descriptor)
+    assert not path.exists()

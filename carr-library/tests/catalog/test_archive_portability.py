@@ -107,7 +107,7 @@ def test_unknown_compression_rejected():
 def test_corrupt_member_crc_rejected():
     data = docx([('extra.xml', b'checksum-unique-marker')])
     corrupted = data.replace(b'checksum-unique-marker', b'Checksum-unique-marker')
-    with pytest.raises(ValueError, match='invalid or corrupt document archive'):
+    with pytest.raises(ValueError, match='archive size or CRC mismatch'):
         office.validate_office(corrupted, '.docx')
 
 

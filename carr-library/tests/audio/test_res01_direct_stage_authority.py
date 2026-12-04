@@ -6,7 +6,7 @@ import wave
 import pytest
 from carr_library.audio import kx47_voice_profile as adapter
 from carr_library.audio import openvoice_npz
-from test_openvoice_direct_semantics import toolkit, profile
+from tests.audio.test_openvoice_direct_semantics import toolkit, profile
 
 
 def pcm(path, value=100, rate=8000, channels=1, width=2):
@@ -134,3 +134,114 @@ def test_unchanged_staged_inputs_and_output_keep_receipt(toolkit,tmp_path,monkey
     if action=='transfer': assert result['inputs_sha256'][1]==sha256(source.read_bytes()).hexdigest()
     else: openvoice_npz.check_embedding(out,result['sha256'])
     assert not list(tmp_path.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('action,member', [('enroll', adapter._ENCODER),
+    ('transfer', adapter._ENCODER), ('transfer', adapter._CONVERTERS[0])])
+@pytest.mark.parametrize('mutation', ['rewrite', 'replace', 'remove'])
+def test_progress_cannot_substitute_staged_model(toolkit, tmp_path, monkeypatch, action, member, mutation):
+    called = []
+    def progress(message):
+        if message.startswith(('Creating', 'Transferring')):
+            path = next(tmp_path.glob('.kx47-*')) / 'models' / 'OpenVoiceV2' / member
+            if mutation == 'remove':
+                path.unlink()
+            elif mutation == 'replace':
+                substitute = path.with_suffix('.alternate')
+                substitute.write_bytes(b'changed model')
+                os.replace(substitute, path)
+            else:
+                path.write_bytes(b'changed model')
+    def child(*args, output, **kwargs):
+        called.append(True)
+        worker(action, output)
+    monkeypatch.setattr(adapter, 'run_engine', child)
+    call, out, recording, source = operation(toolkit, tmp_path, action, progress=progress)
+    original_models = toolkit[0] / 'Моделі' / 'OpenVoiceV2'
+    originals = {p.name: p.read_bytes() for p in original_models.iterdir()}
+    with pytest.raises((ValueError, RuntimeError), match='changed'):
+        call()
+    assert not called and not out.exists() and not list(tmp_path.glob('.kx47-*'))
+    assert {p.name: p.read_bytes() for p in original_models.iterdir()} == originals
+
+
+@pytest.mark.parametrize('action,member', [('enroll', adapter._ENCODER),
+    ('transfer', adapter._ENCODER), ('transfer', adapter._CONVERTERS[0])])
+@pytest.mark.parametrize('restore', [False, True])
+def test_staged_model_mutation_inside_child_blocks_publication(toolkit, tmp_path, monkeypatch, action, member, restore):
+    def child(*args, output, **kwargs):
+        path = output.parent / 'models' / 'OpenVoiceV2' / member
+        original = path.read_bytes()
+        path.write_bytes(original + b'x')
+        if restore:
+            path.write_bytes(original)
+        worker(action, output)
+    monkeypatch.setattr(adapter, 'run_engine', child)
+    call, out, _, _ = operation(toolkit, tmp_path, action)
+    if os.name == 'nt':
+        with pytest.raises(PermissionError) as denied:
+            call()
+        assert Path(denied.value.filename).name == member
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            call()
+    assert not out.exists() and not list(tmp_path.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('timing', ['progress', 'child'])
+@pytest.mark.parametrize('mutation', ['add-marker', 'remove-marker', 'add-preferred-converter'])
+def test_worker_cannot_select_unreviewed_model_inventory(toolkit, tmp_path, monkeypatch, timing, mutation):
+    original_models = toolkit[0] / 'Моделі' / 'OpenVoiceV2'
+    if mutation == 'remove-marker':
+        (original_models / adapter._OPTIMIZED).touch()
+    elif mutation == 'add-preferred-converter':
+        (original_models / adapter._CONVERTERS[0]).rename(original_models / adapter._CONVERTERS[1])
+    originals = {p.name: p.read_bytes() for p in original_models.iterdir()}
+    called = []
+    def change(directory):
+        if mutation == 'add-marker':
+            (directory / adapter._OPTIMIZED).touch()
+        elif mutation == 'remove-marker':
+            (directory / adapter._OPTIMIZED).unlink()
+        else:
+            (directory / adapter._CONVERTERS[0]).write_bytes(b'unreviewed higher priority model')
+    def progress(message):
+        if timing == 'progress' and message.startswith('Transferring'):
+            change(next(tmp_path.glob('.kx47-*')) / 'models' / 'OpenVoiceV2')
+    def child(*args, output, **kwargs):
+        called.append(True)
+        if timing == 'child':
+            change(output.parent / 'models' / 'OpenVoiceV2')
+        worker('transfer', output)
+    monkeypatch.setattr(adapter, 'run_engine', child)
+    call, out, _, _ = operation(toolkit, tmp_path, 'transfer', progress=progress)
+    if os.name == 'nt' and timing == 'child' and mutation == 'remove-marker':
+        with pytest.raises(PermissionError):
+            call()
+    else:
+        with pytest.raises((ValueError, RuntimeError), match='changed'):
+            call()
+    assert bool(called) == (timing == 'child')
+    assert not out.exists() and not list(tmp_path.glob('.kx47-*'))
+    assert {p.name: p.read_bytes() for p in original_models.iterdir()} == originals
+
+
+@pytest.mark.parametrize('optimized', [False, True])
+def test_reviewed_model_inventory_preserves_fallback_converter(toolkit, tmp_path, monkeypatch, optimized):
+    root, _, python = toolkit
+    directory = root / 'Моделі' / 'OpenVoiceV2'
+    (directory / adapter._CONVERTERS[0]).rename(directory / adapter._CONVERTERS[1])
+    if optimized:
+        (directory / adapter._OPTIMIZED).touch()
+    expected = adapter.openvoice_transfer_identity(root, python=python)
+    def child(*args, output, **kwargs):
+        staged = output.parent / 'models' / 'OpenVoiceV2'
+        assert (staged / adapter._OPTIMIZED).exists() is optimized
+        assert {p.name for p in staged.iterdir()} == {p.name for p in directory.iterdir()}
+        worker('transfer', output)
+    monkeypatch.setattr(adapter, 'run_engine', child)
+    call, out, _, _ = operation(toolkit, tmp_path, 'transfer', expected_runtime=expected)
+    result = call()
+    assert result['runtime_model'] == {
+        'weights': expected['weights'], 'offline_optimized': optimized}
+    assert out.exists() and not list(tmp_path.glob('.kx47-*'))

@@ -19,7 +19,8 @@ from ..data_paths import guard_data_directory
 from ..extract.page_ocr import Config, config_dict
 from ..ingest.worker import _invoke
 from .capabilities import CALIBRE_SUFFIXES, CONVERSION_SUFFIXES, IMAGES, capabilities
-from .models import ConversionBudget, ConversionError, ConversionResult, ConversionUnavailable, MAX_REPORT_BYTES
+from .models import (ConversionBudget, ConversionError, ConversionResult, ConversionUnavailable,
+                     MAX_REPORT_BYTES, MAX_TEXT_BYTES)
 
 
 def _check(cancelled):
@@ -35,6 +36,50 @@ def _hash(path, cancelled, expected=None):
             digest.update(block)
     _check(cancelled)
     return digest.hexdigest()
+
+
+def read_completed_text(result, *, max_bytes=MAX_TEXT_BYTES, cancelled=lambda: False):
+    """Open a completed derivative only while its report and text still agree.
+
+    The caller retains the actual ConversionResult returned by this operation.
+    A file picker or a report found beside arbitrary text grants no authority.
+    Reading the verified bytes does not approve their source fidelity.
+    """
+    _check(cancelled)
+    if (type(result) is not ConversionResult or type(result.report) is not dict
+            or type(max_bytes) is not int or not 1 <= max_bytes <= MAX_TEXT_BYTES):
+        raise ConversionError('Choose a completed reading document from this conversion.')
+    report = result.report
+    size = report.get('text_size')
+    if (report.get('schema') != 'carr-reading-derivative/1'
+            or report.get('verified_for_quotation') is not False
+            or type(size) is not int or not 0 < size <= max_bytes
+            or not isinstance(report.get('text_sha256'), str)
+            or not re.fullmatch('[0-9a-f]{64}', report['text_sha256'])):
+        raise ConversionError('This completed document exceeds the reading-copy budget or has invalid provenance.')
+    path, receipt = Path(result.path), Path(result.report_path)
+    if (not path.is_absolute() or path.suffix.casefold() != '.txt'
+            or receipt != path.with_name(path.name + '.provenance.json')):
+        raise ConversionError('The completed reading document and its report must remain together.')
+    checked_directory(path.parent)
+    expected = (json.dumps(report, ensure_ascii=False, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
+    text_info, receipt_info = regular_file(path), regular_file(receipt)
+    if (text_info.st_nlink != 1 or receipt_info.st_nlink != 1
+            or text_info.st_size != size or not 0 < len(expected) <= MAX_REPORT_BYTES
+            or receipt_info.st_size != len(expected)):
+        raise ConversionError('The completed reading document or its provenance report changed.')
+    # Keep both existing immutable-reader leases until their bytes are checked.
+    with verified_reader(receipt, expected_identity=file_identity(receipt_info)) as proof, \
+            verified_reader(path, expected_identity=file_identity(text_info)) as source:
+        if proof.read(len(expected) + 1) != expected:
+            raise ConversionError('The completed reading document or its provenance report changed.')
+        _check(cancelled)
+        raw = source.read(size + 1)
+        if len(raw) != size or sha256(raw).hexdigest() != report['text_sha256']:
+            raise ConversionError('The completed reading document or its provenance report changed.')
+        _check(cancelled)
+    _check(cancelled)
+    return raw.decode('utf-8', errors='strict')
 
 
 class ConversionService:

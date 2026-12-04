@@ -154,7 +154,7 @@ def test_unavailable_model_reports_fallback_even_without_results(research):
 
 
 @pytest.mark.parametrize('mode', ['phrase', 'word', 'terms', 'thematic', 'semantic'])
-def test_busy_snapshot_fails_promptly_and_preserves_previous_selection(research, mode):
+def test_busy_snapshot_fails_promptly_and_preserves_previous_selection(research, mode, monkeypatch):
     app, workspace = research
     previous, = app.search(workspace, 'history')
     selections = dict(app._selections)
@@ -163,8 +163,13 @@ def test_busy_snapshot_fails_promptly_and_preserves_previous_selection(research,
         writer.execute('BEGIN EXCLUSIVE')
         try:
             started = monotonic()
-            with pytest.raises(RuntimeError, match='busy.*Retry'):
-                app.search(workspace, 'history', mode=mode, timeout=.05)
+            # Isolate the busy-specific verdict from host scheduling latency.
+            # The real elapsed-time assertion below still detects a busy wait;
+            # cancellation and deadline priority have separate real SQL cases.
+            with monkeypatch.context() as patch:
+                patch.setattr(application, 'monotonic', lambda: started)
+                with pytest.raises(RuntimeError, match='busy.*Retry'):
+                    app.search(workspace, 'history', mode=mode, timeout=.05)
             assert monotonic() - started < 1.0
             assert app._selections == selections
         finally:

@@ -1,0 +1,315 @@
+"""Read-only host-path and byte binding for the external maintenance command."""
+from hashlib import sha256
+import importlib.util
+import os
+from pathlib import Path
+import shutil
+from types import SimpleNamespace
+import sys
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture
+def host():
+    spec = importlib.util.spec_from_file_location('actual_managed_host_entry',
+                ROOT / 'packaging/windows_installer/managed_update.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize('operation', ['existing', 'new-recovery'])
+def test_parent_alias_is_refused_before_host_loading(host, tmp_path, operation):
+    source = tmp_path / 'actual-host'
+    source.mkdir()
+    nested = source / 'child'
+    nested.mkdir()
+    selected = nested / '..' / ('new-recovery' if operation == 'new-recovery' else '.')
+    with pytest.raises(RuntimeError, match='parent aliases'):
+        host._owner(selected, allow_absent=operation == 'new-recovery')
+    assert not (source / 'new-recovery').exists()
+
+
+def test_only_absent_recovery_leaf_is_allowed_and_existing_identities_are_resolved(host, tmp_path):
+    existing = tmp_path / 'Existing Ω'
+    existing.mkdir()
+    before = existing.lstat()
+    selected = host._owner(existing)
+    assert selected == existing.resolve()
+    assert (selected.stat().st_dev, selected.stat().st_ino) == (before.st_dev, before.st_ino)
+    future = existing / 'new-recovery'
+    assert host._owner(future, allow_absent=True) == future
+    assert not future.exists()
+    with pytest.raises(RuntimeError, match='existing program'):
+        host._owner(future)
+
+
+@pytest.mark.parametrize('relation', ['host-inside-owner', 'owner-inside-host', 'equal'])
+def test_both_host_containment_directions_are_refused(host, tmp_path, relation):
+    outer = tmp_path / 'actual-tree'
+    inner = outer / 'child'
+    inner.mkdir(parents=True)
+    if relation == 'host-inside-owner':
+        selected, owner = inner, outer
+    elif relation == 'owner-inside-host':
+        selected, owner = outer, inner
+    else:
+        selected = owner = outer
+    with pytest.raises(RuntimeError, match='disjoint'):
+        host._outside(selected, (owner,))
+
+
+@pytest.mark.parametrize('interruption', [OSError, KeyboardInterrupt, SystemExit])
+def test_fdopen_transfer_failure_closes_the_actual_descriptor(host, tmp_path, monkeypatch, interruption):
+    path = tmp_path / 'actual-reviewed-file.py'
+    path.write_bytes(b'pass\n')
+    actual_open, opened = os.open, []
+    def record(*args, **kwargs):
+        fd = actual_open(*args, **kwargs)
+        opened.append(fd)
+        return fd
+    def interrupted(*args, **kwargs):
+        raise interruption('Transfer of the real owned descriptor failed.')
+    with monkeypatch.context() as patch:
+        patch.setattr(host.os, 'open', record)
+        patch.setattr(host.os, 'fdopen', interrupted)
+        with pytest.raises(interruption, match='descriptor'):
+            host._file(path)
+    assert len(opened) == 1
+    with pytest.raises(OSError):
+        os.fstat(opened[0])
+    assert path.read_bytes() == b'pass\n'
+
+
+def test_hardlinked_host_file_is_not_accepted_as_an_independent_helper(host, tmp_path):
+    original = tmp_path / 'original.py'
+    linked = tmp_path / 'linked.py'
+    original.write_bytes(b'pass\n')
+    os.link(original, linked)
+    with pytest.raises(RuntimeError, match='ordinary files'):
+        host._file(linked)
+    assert original.read_bytes() == linked.read_bytes() == b'pass\n'
+
+
+@pytest.fixture
+def inert_host(host, tmp_path, monkeypatch):
+    """Real inert files exercise the binder; no fake package is imported."""
+    project = tmp_path / 'reviewed-external-host'
+    here = project / 'packaging/windows_installer'
+    source = project / 'src/carr_library'
+    installed = tmp_path / 'external-environment/carr_library'
+    source.mkdir(parents=True)
+    here.mkdir(parents=True)
+    for name, raw in {
+        '__init__.py': b'"""Inert package identity fixture."""\n',
+        'installation_lease.py': b'pass # inert lease source\n',
+        'managed_installation.py': b'pass # inert protocol source\n',
+        'audio/windows_job.py': b'pass # inert job source\n',
+        'audio/cleanup.py': b'pass # inert cleanup source\n',
+        'audio/capture_types.py': b'pass # inert types source\n',
+        'notice.txt': b'Reviewed notice fixture.\n',
+    }.items():
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    (here / 'maintenance.py').write_bytes(b'pass # inert current helper\n')
+    (here / 'managed_update.py').write_bytes(b'pass # inert wrapper identity\n')
+    (project / 'packaging/install_windows.py').write_bytes(b'pass # inert verifier\n')
+    shutil.copytree(source, installed)
+    owners = tuple(tmp_path / name for name in ('program', 'research', 'recovery'))
+    for path in owners:
+        path.mkdir()
+    monkeypatch.setattr(host, 'HERE', here)
+    monkeypatch.setattr(host, 'PROJECT', project)
+    monkeypatch.setattr(host, '__file__', str(here / 'managed_update.py'))
+    # The file itself remains the actual interpreter; resolve a POSIX launcher
+    # alias so this portable binder test does not stand in for Windows execution.
+    monkeypatch.setattr(host.sys, 'executable', str(Path(sys.executable).resolve()))
+    monkeypatch.setattr(host.sys, '_base_executable',
+                       str(Path(getattr(sys, '_base_executable', sys.executable)).resolve()),
+                       raising=False)
+    monkeypatch.setattr(host.importlib.util, 'find_spec', lambda name:
+        SimpleNamespace(origin=str(installed / '__init__.py'),
+                        submodule_search_locations=[str(installed)]))
+    return host, source, installed, here, owners
+
+
+def test_host_requires_complete_installed_package_equality_before_loading_helpers(inert_host):
+    host, source, installed, here, owners = inert_host
+    selected, helpers, before = host._host(owners)
+    assert selected == installed.resolve()
+    assert before['package'] == host._inventory(source) == host._inventory(installed)
+    assert set(helpers) == {'maintenance.py', 'installation_lease.py', 'bundle_verifier.py',
+                           'managed_installation.py', 'windows_job.py', 'cleanup.py', 'capture_types.py'}
+    (installed / 'notice.txt').write_bytes(b'Replaced notice.\n')
+    with pytest.raises(RuntimeError, match='differs'):
+        host._host(owners)
+
+
+@pytest.mark.parametrize('change', ['extra', 'missing', 'override'])
+def test_extra_missing_and_adjacent_override_files_cannot_change_host_authority(inert_host, change):
+    host, source, installed, here, owners = inert_host
+    if change == 'extra':
+        (installed / 'foreign.py').write_bytes(b'pass\n')
+    elif change == 'missing':
+        (installed / 'notice.txt').unlink()
+    else:
+        (here / 'installation_lease.py').write_bytes((source / 'installation_lease.py').read_bytes())
+    with pytest.raises(RuntimeError, match='differs|override'):
+        host._host(owners)
+
+
+def test_real_current_namespaces_retain_exact_installed_package_authority(host):
+    import importlib
+    import carr_library
+    from carr_library.application import LibraryApp
+
+    package = Path(carr_library.__file__).resolve().parent
+    names = ('catalog', 'citations', 'extract', 'ingest', 'reader', 'research', 'search', 'storage')
+    actual = [importlib.import_module('carr_library.' + name) for name in names]
+    assert all(getattr(module, '__file__', None) is None for module in actual)
+    before = host._inventory(package)
+    assert LibraryApp.__module__ == 'carr_library.application'
+    assert host._loaded_origins(package, before) is None
+    assert host._inventory(package) == before
+
+
+@pytest.mark.parametrize('change', ['foreign-only', 'second-portion', 'duplicate-portion'])
+def test_real_namespace_cannot_gain_a_foreign_or_second_import_portion(
+        host, tmp_path, monkeypatch, change):
+    import importlib
+    import carr_library
+
+    namespace = importlib.import_module('carr_library.catalog')
+    package = Path(carr_library.__file__).resolve().parent
+    expected = package / 'catalog'
+    foreign = tmp_path / 'foreign-catalog'
+    foreign.mkdir()
+    values = ([str(foreign)] if change == 'foreign-only'
+              else [str(expected), str(foreign)] if change == 'second-portion'
+              else [str(expected), str(expected)])
+    before = host._inventory(package)
+    with monkeypatch.context() as patch:
+        patch.setattr(namespace, '__path__', values)
+        patch.setattr(namespace.__spec__, 'submodule_search_locations', values)
+        with pytest.raises(RuntimeError, match='namespace.*carr_library.catalog'):
+            host._loaded_origins(package, before)
+    assert host._loaded_origins(package, before) is None
+    assert host._inventory(package) == before
+
+
+def test_a_regular_current_module_cannot_drop_its_file_origin(host, monkeypatch):
+    import carr_library
+    from carr_library.ingest import writer_guard
+
+    package = Path(carr_library.__file__).resolve().parent
+    before = host._inventory(package)
+    assert writer_guard.__spec__.origin == writer_guard.__file__
+    with monkeypatch.context() as patch:
+        patch.setattr(writer_guard, '__file__', None)
+        with pytest.raises(RuntimeError, match='namespace.*carr_library.ingest.writer_guard'):
+            host._loaded_origins(package, before)
+    assert host._loaded_origins(package, before) is None
+
+
+def test_foreign_loaded_file_is_still_refused(host, tmp_path, monkeypatch):
+    from types import ModuleType
+    import carr_library
+
+    package = Path(carr_library.__file__).resolve().parent
+    before = host._inventory(package)
+    path = tmp_path / 'inert-foreign.py'
+    path.write_text('raise AssertionError("This file must never execute.")\n', encoding='utf-8')
+    foreign = ModuleType('carr_library.unreviewed_file')
+    foreign.__file__ = str(path)
+    with monkeypatch.context() as patch:
+        patch.setitem(sys.modules, foreign.__name__, foreign)
+        with pytest.raises(RuntimeError, match='another package root: carr_library.unreviewed_file'):
+            host._loaded_origins(package, before)
+    assert host._loaded_origins(package, before) is None
+
+
+def test_namespace_directory_must_belong_to_complete_reviewed_inventory(host):
+    import importlib
+    import carr_library
+
+    importlib.import_module('carr_library.catalog')
+    package = Path(carr_library.__file__).resolve().parent
+    before = host._inventory(package)
+    missing = {name: value for name, value in before.items() if not name.startswith('catalog/')}
+    assert len(missing) < len(before)
+    with pytest.raises(RuntimeError, match='namespace.*carr_library.catalog'):
+        host._loaded_origins(package, missing)
+    assert host._loaded_origins(package, before) is None
+
+
+@pytest.mark.parametrize('placement', ['source', 'installed'])
+def test_actual_wrapper_refuses_mutable_cache_inside_reviewed_host_before_helper_admission(
+        inert_host, monkeypatch, placement):
+    host, source, installed, here, owners = inert_host
+    cache = (source if placement == 'source' else installed) / 'not-created-transfer-cache'
+    source_before, installed_before = host._inventory(source), host._inventory(installed)
+    loads = []
+    def forbidden(*args, **kwargs):
+        loads.append(args)
+        pytest.fail('An overlapping mutable cache cannot reach helper or maintenance admission.')
+    # Only platform admission is modeled; path checks, actual file inventories
+    # and the real main/binder control flow execute on this portable fixture.
+    monkeypatch.setattr(host, 'os', SimpleNamespace(**{**vars(os), 'name': 'nt'}))
+    monkeypatch.setattr(host, 'sys', SimpleNamespace(
+        argv=[], flags=SimpleNamespace(isolated=True),
+        executable=str(Path(sys.executable).resolve()), prefix=sys.prefix,
+        base_prefix=sys.base_prefix, base_exec_prefix=sys.base_exec_prefix,
+        _base_executable=str(Path(getattr(sys, '_base_executable', sys.executable)).resolve()),
+        modules=sys.modules))
+    monkeypatch.setattr(host.importlib.util, 'spec_from_file_location', forbidden)
+    args = ['apply', '--program', str(owners[0]), '--data', str(owners[1]),
+            '--recovery', str(owners[2]), '--cache', str(cache)]
+    with pytest.raises(RuntimeError, match='disjoint'):
+        host.main(args)
+    assert not loads and not cache.exists()
+    assert host._inventory(source) == source_before
+    assert host._inventory(installed) == installed_before
+    assert all(not list(owner.iterdir()) for owner in owners)
+
+
+@pytest.mark.parametrize('borrowed', ['base-prefix', 'base-exec-prefix', 'base-executable'])
+def test_external_venv_cannot_borrow_a_runtime_from_the_changed_program(
+        inert_host, monkeypatch, borrowed):
+    host, source, installed, here, owners = inert_host
+    environment = installed.parent
+    launcher = environment / 'python.exe'
+    launcher.write_bytes(b'Inert external launcher identity.\n')
+    runtime = owners[0] / 'app/runtime'
+    runtime.mkdir(parents=True)
+    embedded = runtime / 'python.exe'
+    embedded.write_bytes(b'Inert embedded base runtime identity.\n')
+    before_source, before_installed = host._inventory(source), host._inventory(installed)
+    before_owners = {
+        str(path.relative_to(owner)): path.read_bytes()
+        for owner in owners for path in owner.rglob('*') if path.is_file()
+    }
+    loads = []
+    def forbidden(*args, **kwargs):
+        loads.append(args)
+        pytest.fail('A borrowed program runtime cannot reach package or helper admission.')
+    monkeypatch.setattr(host, 'sys', SimpleNamespace(
+        executable=str(launcher), prefix=str(environment),
+        base_prefix=str(runtime if borrowed == 'base-prefix' else environment),
+        base_exec_prefix=str(runtime if borrowed == 'base-exec-prefix' else environment),
+        _base_executable=str(embedded if borrowed == 'base-executable' else launcher)))
+    monkeypatch.setattr(host.importlib.util, 'find_spec', forbidden)
+    monkeypatch.setattr(host.importlib.util, 'spec_from_file_location', forbidden)
+    with pytest.raises(RuntimeError, match='disjoint'):
+        host._host(owners)
+    assert not loads
+    assert host._inventory(source) == before_source
+    assert host._inventory(installed) == before_installed
+    assert {
+        str(path.relative_to(owner)): path.read_bytes()
+        for owner in owners for path in owner.rglob('*') if path.is_file()
+    } == before_owners

@@ -734,22 +734,30 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
-def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
+class _ConflictingPlanReceipt(ValueError):
+    """A completed production names a different plan and must remain untouched."""
+
+
+def _verified_output(directory, run_key, cancelled, *, plan, book_source=None,
+                     reject_conflicting_plan=False):
     # Stop takes precedence over an ordinary invalid/missing completion receipt.
     # In particular, do not treat a cancelled check as permission to quarantine.
     check_cancelled(cancelled)
-    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan, book_source=book_source)
+    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan,
+        book_source=book_source, reject_conflicting_plan=reject_conflicting_plan)
     check_cancelled(cancelled)
     return result
 
 
-def _verify_output_snapshots(snapshots):
+def _verify_output_snapshots(snapshots, *, cancelled=lambda: False):
     # Reopen using the original identity and compare Windows native change
     # time as well as stat. Do not retain one descriptor per chapter.
     for path, identity, native_time in snapshots:
+        check_cancelled(cancelled)
         with verified_reader(path, expected_identity=identity) as stream:
             if stream_change_time(stream) != native_time:
                 raise RuntimeError('A completed production artifact changed during verification.')
+    check_cancelled(cancelled)
 
 
 def _stem_inventory_matches(plan, result, cancelled):
@@ -782,7 +790,49 @@ def _stem_inventory_matches(plan, result, cancelled):
                 or any(not isinstance(label, str) or not label.strip() for label in labels.values())
                 or len(set(labels.values())) != count):
             return False
+    # Current production receipts carry source and plan identity. Their labels
+    # are not arbitrary display strings: file order and track ownership come
+    # from the typed plan. Keep historical receipts without provenance
+    # compatible with the older count/one-to-one contract.
+    if 'plan_sha256' in result or 'source_sha256' in result:
+        if result.get('stem_labels') != _expected_stem_label_map(plan, roles, cancelled):
+            return False
     return True
+
+
+def _expected_stem_label_map(plan, used_roles, cancelled):
+    """Project the first-appearance export order without trusting a receipt."""
+    if not plan.export_stems:
+        return {}
+    role_names = [role.name for role in plan.roles if role.name in used_roles]
+    sound, music = _auxiliary_stem_labels(role_names)
+    ordered = {}
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        scene_labels = dict.fromkeys(role_names)
+        has_sound = False
+        for event in scene.events:
+            check_cancelled(cancelled)
+            has_sound = has_sound or isinstance(event, Sound)
+        if has_sound:
+            scene_labels[sound] = None
+        if scene.music is not None:
+            scene_labels[music] = None
+        tracks = set()
+        for clip in scene.clips:
+            check_cancelled(cancelled)
+            tracks.add(clip.track)
+        for track in ('sfx', 'ambience', 'music', 'microphone'):
+            if track in tracks:
+                label = 'Clip track: ' + track
+                while label in scene_labels:
+                    label = 'Clips / ' + label
+                scene_labels[label] = None
+        ordered.update(scene_labels)
+    suffix = ' (pre-master)' if plan.render_schema_version >= 3 else ''
+    check_cancelled(cancelled)
+    return {f'stem-{index:03d}.wav': label + suffix
+            for index, label in enumerate(ordered, 1)}
 
 
 def _fluid_midi_publication_names(plan, cancelled):
@@ -796,7 +846,8 @@ def _fluid_midi_publication_names(plan, cancelled):
     return names
 
 
-def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source=None):
+def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source=None,
+                             reject_conflicting_plan=False):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
@@ -811,6 +862,19 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
+            return None
+        # Historical receipts may omit provenance. A present identity must
+        # agree with the reviewed plan, not merely with the receipt's run key.
+        if 'plan_sha256' in result and result['plan_sha256'] != digest(plan.to_dict()):
+            if reject_conflicting_plan:
+                check_cancelled(cancelled)
+                _verify_output_snapshots(snapshots, cancelled=cancelled)
+                check_cancelled(cancelled)
+                raise _ConflictingPlanReceipt(
+                    'The completed production has a different typed-plan receipt.')
+            return None
+        if (('source_sha256' in result and result['source_sha256'] != plan.source_sha256)
+                or ('input_kind' in result and result['input_kind'] != plan.input_kind)):
             return None
         expected_output = 'master.' + plan.output_format
         if result.get('output_name') != expected_output:
@@ -901,12 +965,12 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         check_cancelled(cancelled)
         if remaining:
             return None
-        _verify_output_snapshots(snapshots)
+        _verify_output_snapshots(snapshots, cancelled=cancelled)
         check_cancelled(cancelled)
         if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
-    except InterruptedError:
+    except (InterruptedError, _ConflictingPlanReceipt):
         raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
@@ -1274,6 +1338,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
         run_settings['encoded_measurement_revision'] = ENCODED_MEASUREMENT_REVISION
         run_settings['encoded_peak_guard_revision'] = 1
     run_settings.update(audio.mp3_gapless_cache_identity(plan.output_format, plan.sample_rate))
+    if plan.output_format in ('m4a', 'm4b'):
+        run_settings['aac_mov_timing_revision'] = audio.AAC_MOV_TIMING_REVISION
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -1282,7 +1348,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
-        previous = _verified_output(output_dir, run_key, cancelled, plan=plan)
+        previous = _verified_output(output_dir, run_key, cancelled, plan=plan,
+                                    reject_conflicting_plan=True)
         if previous:
             source_guard()
             check_cancelled(cancelled)

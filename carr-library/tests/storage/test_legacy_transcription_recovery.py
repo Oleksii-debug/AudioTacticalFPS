@@ -19,6 +19,7 @@ from carr_library.transcription_service import TranscriptionService
 from carr_library.transcription_receipt import validate_settings
 from carr_library.transcription_state import read_definition
 from tests.storage.legacy_transcription_fixture import canonical_data, current_runtime, put, digest
+from .test_legacy_state_portability import historical_catalog_v5, assert_v5_snapshot
 
 
 def app_at(tmp_path):
@@ -28,12 +29,19 @@ def app_at(tmp_path):
     return app, workspace
 
 
+def historical_app_at(tmp_path):
+    with historical_catalog_v5():
+        return app_at(tmp_path)
+
+
 def tree(root):
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob('*') if p.is_file()}
 
 
 def common_backup(app, target, fixture):
-    create_backup(app, target)
+    with historical_catalog_v5():
+        create_backup(app, target)
+    assert_v5_snapshot(app, target)
     manifest_path = target / 'manifest.json'
     manifest = json.loads(manifest_path.read_bytes())
     if manifest.pop('pending', None) is not None:
@@ -134,7 +142,7 @@ def test_archived_asr_exception_does_not_admit_non_pcm_managed_audio(tmp_path):
 
 
 def test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime(tmp_path):
-    app, _ = app_at(tmp_path)
+    app, _ = historical_app_at(tmp_path)
     old = canonical_data(tmp_path / 'old-namespace', complete=True, empty=True)
     backup = tmp_path / 'common-v4'
     checksum, manifest = common_backup(app, backup, old)
@@ -208,7 +216,7 @@ def test_live_tampering_or_unregistered_files_cannot_publish_a_complete_backup(t
 
 
 def test_authenticated_archive_cannot_forge_the_source_receipt_binding(tmp_path):
-    app, _ = app_at(tmp_path)
+    app, _ = historical_app_at(tmp_path)
     saved = canonical_data(tmp_path / 'old', complete=True)
     saved.job['sources'][0]['sha256'] = '0' * 64
     from carr_library.legacy_transcription_values import fingerprint
@@ -302,8 +310,10 @@ def test_actual_other_process_canonical_lock_refuses_backup_without_copying(tmp_
     ready = tmp_path / 'ready'
     script = ("from filelock import FileLock;from pathlib import Path;import sys,time;"
               "lock=FileLock(sys.argv[1]);lock.acquire();Path(sys.argv[2]).write_bytes(b'ready');time.sleep(20)")
-    child = subprocess.Popen([sys.executable, '-B', '-c', script, str(saved.job_root / '.run.lock'), str(ready)],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    child = start_owned_process(
+        [sys.executable, '-B', '-c', script, str(saved.job_root / '.run.lock'), str(ready)],
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
         deadline = time.monotonic() + 8
         while not ready.exists():
@@ -315,16 +325,17 @@ def test_actual_other_process_canonical_lock_refuses_backup_without_copying(tmp_
             create_backup(app, tmp_path / 'refused')
         assert not (tmp_path / 'refused').exists()
     finally:
-        if child.poll() is None:
-            child.terminate()
-        child.wait(timeout=5)
-        child.stderr.close()
+        try:
+            stop_owned_process(child)
+        finally:
+            child.stderr.close()
+    assert child._carr_family_quiescent
     create_backup(app, tmp_path / 'allowed')
 
 
 @pytest.mark.parametrize('case', ['ordinary-large', 'too-large-source', 'too-large-total', 'empty-json', 'unknown-asr', 'too-deep'])
 def test_transcription_extension_does_not_raise_other_historical_limits(tmp_path, case):
-    app, _ = app_at(tmp_path)
+    app, _ = historical_app_at(tmp_path)
     saved = canonical_data(tmp_path / 'old')
     _, manifest = common_backup(app, tmp_path / 'archive', saved)
     source = next(row for row in manifest['sidecars'] if schema.is_input(row['filename']))
@@ -458,7 +469,7 @@ def test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_env
 
 @pytest.mark.parametrize('worker', ['worker', 'worker-history/' + '1' * 32 + '-' + '2' * 32])
 def test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion(tmp_path, worker):
-    app, _ = app_at(tmp_path)
+    app, _ = historical_app_at(tmp_path)
     old = canonical_data(tmp_path / 'old', complete=True)
     cache = old.job_root / worker / 'logs/cache/verified-v1/33' / ('3' * 64 + '.txt')
     cache.parent.mkdir(parents=True, exist_ok=True)

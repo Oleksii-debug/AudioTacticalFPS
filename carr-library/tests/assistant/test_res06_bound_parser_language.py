@@ -8,7 +8,7 @@ from carr_library.assistant import production as p
 from carr_library.assistant.local_tools import execute
 from carr_library.assistant.models import Plan, Scope, Step
 from carr_library.assistant.service import AssistantService
-from carr_library.audio.engines import VoiceRegistry
+from carr_library.audio.engines import Voice, VoiceRegistry
 from carr_library.audio.production import parse_script
 from carr_library.audio.models import ProductionPlan, FORMATS
 
@@ -26,10 +26,15 @@ class Catalogue:
 
     def voices(self, *, cancelled=lambda: False):
         self.reads += 1
-        rows = [SimpleNamespace(id=VOICE, languages=self.languages, available=True)]
+        return (Voice(id=VOICE, name=VOICE, engine=self.id,
+                      languages=self.languages, available=True),)
+
+    def legacy_sapi_voices(self, *, cancelled=lambda: False):
+        # Keep the legacy alias in its own engine-bound synthetic catalogue.
         if self.default:
-            rows.append(SimpleNamespace(id='sapi5:default', languages=(self.default,), available=True))
-        return tuple(rows)
+            return (Voice(id='sapi5:default', name='Legacy SAPI default', engine='sapi5',
+                          languages=(self.default,), available=True),)
+        return ()
 
 
 @pytest.fixture
@@ -50,7 +55,8 @@ def context(tmp_path, monkeypatch):
             {'name': master.name, 'size': len(data), 'sha256': sha256(data).hexdigest()}]}
 
     monkeypatch.setattr(p, 'resolve_ffmpeg', lambda _: Path('fixture-ffmpeg'))
-    adapter = p.LocalProduction(root, registry=VoiceRegistry([engine]), renderer=renderer)
+    registry = VoiceRegistry([engine, SimpleNamespace(id='sapi5', voices=engine.legacy_sapi_voices)])
+    adapter = p.LocalProduction(root, registry=registry, renderer=renderer)
     service = AssistantService(SimpleNamespace(root=root), production=adapter)
     scope = Scope(output_root=output, max_bytes=2*MIB)
     return SimpleNamespace(adapter=adapter, engine=engine, calls=calls, service=service,

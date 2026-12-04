@@ -1,0 +1,97 @@
+name: RES-07 public native Windows diarization
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: ['resonance/res07-product-final-20261203']
+    paths:
+      - '.github/workflows/res07-native-diarization.yml'
+      - 'carr-library/scripts/qualification/res07/native_diarization_probe.py'
+      - 'carr-library/scripts/qualification/res07/test_native_diarization_probe.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res07-native-diarization-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  public-native-diarization:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      RES07_SOURCE_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      DO_NOT_TRACK: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify the exact source and synthetic admission contracts
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne $env:RES07_SOURCE_SHA) { throw 'Checkout identity mismatch' }
+          python -B -m py_compile scripts/qualification/res07/native_diarization_probe.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s scripts/qualification/res07 -p test_native_diarization_probe.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Materialize exact public model, CPU runtime and attributed reference
+        id: prepare
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'
+          $evidence = Join-Path $env:RUNNER_TEMP 'res07-native-diar-evidence'
+          $output = python -B scripts/qualification/res07/native_diarization_probe.py prepare `
+            --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $prepared = ($output -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($prepared.manifest_sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Missing prepared identity' }
+          "manifest_sha256=$($prepared.manifest_sha256)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8
+          "executable=$($prepared.executable)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8
+      - name: Observe actual native CPU diarization with local bytes only
+        env:
+          RES07_MANIFEST_SHA: ${{ steps.prepare.outputs.manifest_sha256 }}
+          RES07_NATIVE_EXE: ${{ steps.prepare.outputs.executable }}
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'
+          $evidence = Join-Path $env:RUNNER_TEMP 'res07-native-diar-evidence'
+          $rule = 'RES07-Native-' + [Guid]::NewGuid().ToString('N')
+          $created = $false
+          $exitCode = 1
+          try {
+            try {
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound `
+                -Action Block -Program $env:RES07_NATIVE_EXE -Profile Any -Enabled True `
+                -ErrorAction Stop | Out-Null
+              $created = $true
+            } catch {
+              Write-Warning 'Per-program outbound rule unavailable; the report will not claim OS isolation.'
+            }
+            python -B scripts/qualification/res07/native_diarization_probe.py qualify `
+              --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `
+              --manifest-sha256 $env:RES07_MANIFEST_SHA --firewall-rule $rule
+            $exitCode = $LASTEXITCODE
+          } finally {
+            if ($created) {
+              Remove-NetFirewallRule -Name $rule -ErrorAction Stop
+            }
+          }
+          exit $exitCode
+      - name: Retain bounded public fixture observations, provenance and failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res07-native-diarization-${{ github.sha }}
+          path: ${{ runner.temp }}/res07-native-diar-evidence/
+          if-no-files-found: warn
+          retention-days: 14

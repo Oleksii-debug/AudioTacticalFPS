@@ -77,6 +77,7 @@ class AcademicController:
                     row = service.get(identity)
                     members.append(f'{row.title}\n{t("Authors")}: {"; ".join(row.authors) or t("Unknown")}\n'
                                    f'{t("Year")}: {row.year or t("Unknown")}\n'
+                                   f'{t("Publication edition")}: {row.edition or t("Not entered")}\n'
                                    f'DOI: {row.doi or t("Not entered")}\nISBN: {row.isbn or t("Not entered")}')
                 sections.append(t('Group {number}. Reason: {reason}', number=number, reason=group.reason) + '\n\n' + '\n\n'.join(members))
             if not groups:
@@ -120,7 +121,7 @@ class AcademicController:
     def from_book(self, edition_id):
         row = self.library.edition_metadata(self.workspace, edition_id)
         return {'title': row.title or '', 'authors': row.authors, 'item_type': 'book',
-                'edition_id': row.edition_id}
+                'edition': row.edition or '', 'edition_id': row.edition_id}
 
     def prepare_document(self, reference, *, cancelled=lambda: False):
         if reference.workspace != self.workspace or self.get(reference.id) != reference:
@@ -145,7 +146,8 @@ def reference_labels(rows, *, offset=0, translate=None):
         authors = '; '.join(row.authors) or t('Unknown author')
         year = row.year or t('Unknown year')
         state = t('Archived' if row.archived else status_names[row.reading_status])
-        result.append(f'{number}. {row.title} — {authors}; {year}; {state}')
+        edition = f'; {t("Publication edition")}: {row.edition}' if row.edition else ''
+        result.append(f'{number}. {row.title} — {authors}; {year}{edition}; {state}')
     return result
 
 
@@ -164,6 +166,7 @@ def reference_details(row, *, translate=None):
         ('Title', row.title), ('Authors', '\n'.join(row.authors) or t('Unknown')),
         ('Type', t(dict(ITEM_TYPES)[row.item_type])),
         ('Year', row.year or t('Unknown')),
+        ('Publication edition', row.edition),
         ('Journal or container', row.container_title), ('Publisher', row.publisher),
         ('Volume', row.volume), ('Issue', row.issue), ('Pages', row.pages),
         ('DOI', row.doi), ('ISBN', row.isbn), ('URL', row.url), ('Abstract', row.abstract),
@@ -190,7 +193,7 @@ def statistics_text(values, *, translate=None):
 
 
 def initial_fields(reference=None, initial=None):
-    values = dict(title='', authors=(), item_type='book', year='', container_title='',
+    values = dict(title='', authors=(), item_type='book', year='', edition='', container_title='',
                   publisher='', volume='', issue='', pages='', doi='', isbn='', url='',
                   abstract='', notes='', tags=(), reading_status='unread', priority='normal',
                   rating=0, progress=0, edition_id=None)
@@ -214,6 +217,8 @@ def form_values(raw, *, translate=None):
             values[field] = int(text)
     if not isinstance(values['year'], str):
         raise ValueError(t('Enter the publication year as printed, or leave it empty if unknown.'))
+    if not isinstance(values.get('edition', ''), str):
+        raise ValueError(t('Enter the publication edition as printed, or leave it empty if unknown.'))
     for field in ('authors', 'tags'):
         text = values[field]
         if not isinstance(text, str):
@@ -316,6 +321,7 @@ def _native_types():
             text(bibliography, 'authors', self._t('Authors, one per line, in publication order'), multiline=True)
             choice(bibliography, 'item_type', self._t('Publication type'), ITEM_TYPES)
             for key, caption in (('year', self._t('Publication year as printed; leave empty if unknown')),
+                                 ('edition', self._t('Publication edition as printed; leave empty if unknown')),
                                  ('container_title', self._t('Journal, proceedings or container title')),
                                  ('publisher', self._t('Publisher')), ('volume', self._t('Publication volume')),
                                  ('issue', self._t('Publication issue')), ('pages', self._t('Publication page range')),
@@ -489,7 +495,9 @@ def _native_types():
             for number, entry in enumerate(preview.entries, 1):
                 duplicate = self._t(' — possible duplicate') if entry.duplicate_ids or entry.duplicate_indices else ''
                 warning = self._t(' — review warning') if entry.warnings else ''
-                labels.append(f'{number}. {entry.title} — {"; ".join(entry.authors) or self._t("Unknown author")}{duplicate}{warning}')
+                edition = entry.fields.get('edition', '')
+                edition_label = f'; {self._t("Publication edition")}: {edition}' if edition else ''
+                labels.append(f'{number}. {entry.title} — {"; ".join(entry.authors) or self._t("Unknown author")}{edition_label}{duplicate}{warning}')
             layout.Add(wx.StaticText(self, label=t('References to import; Space selects or clears an entry')), 0, wx.LEFT | wx.RIGHT, 8)
             self.entries = wx.CheckListBox(self, choices=labels)
             self.entries.SetName(t('References to import; Space selects or clears an entry'))
@@ -545,14 +553,14 @@ def _native_types():
                 if value is not None and value != '' and value != ():
                     display = '\n'.join(value) if isinstance(value, (tuple, list)) else str(value)
                     captions = {'title': 'Title', 'authors': 'Authors', 'item_type': 'Type',
-                                'year': 'Year', 'container_title': 'Journal or container',
+                                'year': 'Year', 'edition': 'Publication edition', 'container_title': 'Journal or container',
                                 'publisher': 'Publisher', 'volume': 'Volume', 'issue': 'Issue',
                                 'pages': 'Pages', 'doi': 'DOI', 'isbn': 'ISBN', 'url': 'URL',
                                 'abstract': 'Abstract', 'reading_status': 'Reading status',
                                 'priority': 'Priority', 'rating': 'Rating', 'progress': 'Reading progress',
                                 'tags': 'Tags', 'notes': 'Personal research notes', 'edition_id': 'Local book'}
                     # Preserve the existing English field captions for compatibility.
-                    english = key.replace('_', ' ').capitalize()
+                    english = 'Publication edition' if key == 'edition' else key.replace('_', ' ').capitalize()
                     caption = self._t(captions.get(key, english))
                     lines.append((english if self._t('Title') == 'Title' else caption) + ':\n' + display)
             if entry.duplicate_ids:
@@ -1060,12 +1068,13 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 try:
                     if dialog.ShowModal() != wx.ID_OK:
                         return
-                    path = Path(dialog.GetPath())
+                    path = dialog.GetPath()
                 finally:
                     dialog.Destroy()
                 approval = approve_export_destination(self, path, private_root=self.controller.library.root)
                 if approval is None:
                     return
+                path = approval.requested
                 self.export_to(path, format=format, identity=identity, include_notes=include_notes,
                                approval=approval)
             except Exception as exc:

@@ -1,0 +1,50 @@
+{
+  "schema": "resonance-ceff-gate-and-pin-review/1",
+  "status": "PASS",
+  "scope": "Independent read-only review; no model, compilation, source test or native test execution",
+  "reviewed_commit": "ceff801c3840e216bcc3f6430404ade00b57e351",
+  "tree": "f14febdb7bd43f068ed6b7d180a0427f3b186ea8",
+  "compared_parent": "4399ffaea9446f964c3028019883a5b4d260f2bc",
+  "reviewed_files": {
+    ".github/workflows/carr-windows.yml": "265009cb041fb4694b12e6095c9c699c43476b2b",
+    ".github/workflows/resonance-composed-source.yml": "fcd09500135934ca44111f28f2b4911937a7dbd4",
+    "carr-library/scripts/current_calibre_acceptance.py": "a4328e28b60774229a8f6c3838d052d56384f213"
+  },
+  "source_selection": {
+    "windows": "Existing selectors retained; core/UI diarization, Nemo packaging and qualification probe added. Model-manifest tests remain in the existing source audio selection.",
+    "linux": "All five diarization/model-manifest/probe paths selected by the source ci_check.",
+    "composed": "Nine new ASR source selections; original offline and exact numeric-loopback boundary retained.",
+    "probe_path": "ci_check accepts existing files inside the project; scripts/qualification/res07/test_product_diarization_probe.py is valid and remains source-only."
+  },
+  "installed_selection": {
+    "interpreter": "The actual bundle .venv/Scripts/python.exe, -I -B.",
+    "pytest": "Explicit -o pythonpath= and --import-mode=importlib remain.",
+    "selected_additions": [
+      "tests/test_transcription_diarization.py",
+      "tests/ui/test_transcription_diarization.py",
+      "tests/packaging/test_nemo_diarization_package.py",
+      "tests/audio/test_model_manifest.py"
+    ],
+    "origin_assertions": [
+      "carr_library.transcription_diarization",
+      "carr_library.ui.transcription_diarization"
+    ],
+    "assertion_timing": "Both before and after pytest; every selected module must remain under the bundle .venv.",
+    "qualification_probe": "Not added to installed execution."
+  },
+  "calibre_pins": {
+    "carr_library.operations.broker": {
+      "pin": "a8c381bb7c2dc9a4665f7dda87279acb6d73fcf3",
+      "actual_source_blob": "a8c381bb7c2dc9a4665f7dda87279acb6d73fcf3",
+      "independent_content_hash_match": true
+    },
+    "carr_library.audio.model_manifest": {
+      "pin": "fb23c16969c7d149f9db6ba1ae4377ff76b4a2dc",
+      "actual_source_blob": "fb23c16969c7d149f9db6ba1ae4377ff76b4a2dc",
+      "independent_content_hash_match": true
+    }
+  },
+  "retained_calibre_guards": "Both source_snapshot and loaded_snapshot still compare actual Git blob identity; loaded origin must match selected source or installed purelib and installed imports cannot use checkout.",
+  "material_findings": [],
+  "execution_for_this_composed_commit": "NOT_RUN by this reviewer"
+}

@@ -63,6 +63,8 @@ class Reference:
     edition_id: str | None = None
     created_utc: str = ''
     updated_utc: str = ''
+    # Publication metadata, independent of the optional linked source identity.
+    edition: str = ''
 
 
 @dataclass(frozen=True)
@@ -106,11 +108,12 @@ class ImportResult:
 
 
 _DEFAULTS = dict(title='', authors=(), item_type='book', year='',
-    container_title='', publisher='', volume='', issue='', pages='', doi='',
+    container_title='', publisher='', edition='', volume='', issue='', pages='', doi='',
     isbn='', url='', abstract='', notes='', tags=(), reading_status='unread',
     priority='normal', rating=0, progress=0, archived=False, edition_id=None)
 _COLUMNS = ('workspace', 'id', *tuple(_DEFAULTS), 'created_utc', 'updated_utc', 'search_text')
 _SELECT = ','.join(_COLUMNS)
+_LEGACY_SELECT = ','.join("'' AS edition" if name == 'edition' else name for name in _COLUMNS)
 
 
 def _text(value, name, maximum=4000, *, multiline=False, required=False):
@@ -204,7 +207,7 @@ def _validate(values):
     result['tags'] = _strings(result['tags'], 'tags', item_maximum=512)
     if len(result['tags']) != len(set(result['tags'])):
         raise ValueError('A reference cannot contain the same tag twice.')
-    for name in ('container_title', 'publisher', 'volume', 'issue', 'pages'):
+    for name in ('container_title', 'publisher', 'edition', 'volume', 'issue', 'pages'):
         result[name] = _text(result[name], name)
     result['year'] = _text(result['year'], 'year', 32)
     result['abstract'] = _text(result['abstract'], 'abstract', 100000, multiline=True)
@@ -241,6 +244,10 @@ def _search_text(values):
         'volume', 'issue', 'pages', 'doi', 'isbn', 'url', 'abstract', 'notes')]
     content.extend(values['authors'])
     content.extend(values['tags'])
+    # An empty new field must not add a separator to the checked V4/V5 index.
+    # Migrating a reference leaves all its existing metadata bytes unchanged.
+    if values['edition']:
+        content.append(values['edition'])
     return '\n'.join(_fold(value) for value in content)
 
 
@@ -287,7 +294,14 @@ def _row_reference(row):
 
 def validate_academic_database(db):
     """Stream-check every row, including archived workspaces, before backup."""
-    for row in db.execute(f'SELECT {_SELECT} FROM academic_reference'):
+    version = db.execute('PRAGMA user_version').fetchone()[0]
+    if version not in (4, 5, 6):
+        raise ValueError('Unsupported academic reference schema version.')
+    # Storage validates the exact released schema before entering this checker.
+    # Historical snapshots have no edition column and must remain readable
+    # without modifying their layout, metadata or authenticated backup bytes.
+    columns = _LEGACY_SELECT if version in (4, 5) else _SELECT
+    for row in db.execute(f'SELECT {columns} FROM academic_reference'):
         _row_reference(row)
     if db.execute('''SELECT 1 FROM academic_reference a LEFT JOIN workspace w
             ON w.id=a.workspace LEFT JOIN catalog_edition e
@@ -629,7 +643,7 @@ _RIS_TYPES = {'BOOK': 'book', 'EBOOK': 'book', 'EDBOOK': 'book',
     'THES': 'thesis', 'RPRT': 'report', 'ELEC': 'webpage', 'GEN': 'other'}
 _RIS_TAG = re.compile(r'([A-Z][A-Z0-9])  -(?: (.*))?\Z')
 _RIS_HANDLED = frozenset(('TY', 'ER', 'TI', 'T1', 'AU', 'A1', 'PY', 'Y1', 'T2',
-    'JF', 'JO', 'PB', 'VL', 'IS', 'SP', 'EP', 'DO', 'SN', 'UR', 'AB', 'N2',
+    'JF', 'JO', 'PB', 'ET', 'VL', 'IS', 'SP', 'EP', 'DO', 'SN', 'UR', 'AB', 'N2',
     'N1', 'RN', 'KW', 'ID'))
 
 
@@ -759,7 +773,8 @@ def _parse_ris(text):
             result.append((dict(title=_one(record, 'title', 'primary_title'),
                 authors=tuple(_values(record, 'authors')), item_type=item_type, year=year,
                 container_title=publications[0] if publications else '',
-                publisher=_one(record, 'publisher'), volume=_one(record, 'volume'),
+                publisher=_one(record, 'publisher'), edition=_one(record, 'edition'),
+                volume=_one(record, 'volume'),
                 issue=_one(record, 'number'), pages=pages, doi=_one(record, 'doi'), isbn=isbn,
                 url=urls[0] if urls else '', abstract=_one(record, 'abstract', 'notes_abstract'),
                 notes='\n\n'.join(_values(record, 'notes', 'research_notes')),
@@ -773,7 +788,7 @@ _CSL_TYPES = {'book': 'book', 'article-journal': 'article', 'article-magazine': 
     'article-newspaper': 'article', 'article': 'article', 'paper-conference': 'article',
     'thesis': 'thesis', 'report': 'report', 'webpage': 'webpage', 'document': 'other'}
 _CSL_HANDLED = frozenset(('id', 'type', 'title', 'author', 'issued', 'container-title',
-    'publisher', 'volume', 'issue', 'page', 'DOI', 'ISBN', 'URL', 'abstract', 'note', 'keyword'))
+    'publisher', 'edition', 'volume', 'issue', 'page', 'DOI', 'ISBN', 'URL', 'abstract', 'note', 'keyword'))
 
 
 def _csl_authors(value, warnings):
@@ -868,13 +883,14 @@ def _parse_csl(text):
                 authors=_csl_authors(record.get('author', []), warnings),
                 item_type=_CSL_TYPES.get(kind, 'other'), year=_csl_year(record.get('issued'), warnings),
                 container_title=record.get('container-title', ''), publisher=record.get('publisher', ''),
+                edition=record.get('edition', ''),
                 volume=record.get('volume', ''), issue=record.get('issue', ''), pages=record.get('page', ''),
                 doi=record.get('DOI', ''), isbn=record.get('ISBN', ''), url=record.get('URL', ''),
                 abstract=record.get('abstract', ''), notes=record.get('note', ''),
                 tags=tuple(dict.fromkeys(part.strip() for part in keyword.split(';') if part.strip())))
-            # CSL permits numbers for volume, issue and page; preserve their
+            # CSL permits numbers for edition, volume, issue and page; preserve their
             # displayed representation without accepting boolean pseudo-numbers.
-            for field in ('volume', 'issue', 'pages'):
+            for field in ('edition', 'volume', 'issue', 'pages'):
                 if type(values[field]) is int:
                     values[field] = str(values[field])
             result.append((values, warnings))
@@ -898,6 +914,7 @@ def _csl_records(rows, include_notes):
             record['issued'] = ({'date-parts': [[int(row.year)]]}
                 if re.fullmatch(r'[0-9]{1,4}', row.year) else {'literal': row.year})
         for key, field in (('container-title', 'container_title'), ('publisher', 'publisher'),
+                ('edition', 'edition'),
                 ('volume', 'volume'), ('issue', 'issue'), ('page', 'pages'), ('DOI', 'doi'),
                 ('ISBN', 'isbn'), ('URL', 'url'), ('abstract', 'abstract')):
             if getattr(row, field):
@@ -920,7 +937,7 @@ def _export_ris(rows, include_notes):
         record = dict(type_of_reference=_TO_RIS[row.item_type], id=row.id,
                       title=row.title, authors=list(row.authors))
         for key, field in (('year', 'year'), ('secondary_title', 'container_title'),
-                ('publisher', 'publisher'), ('volume', 'volume'), ('number', 'issue'),
+                ('publisher', 'publisher'), ('edition', 'edition'), ('volume', 'volume'), ('number', 'issue'),
                 ('start_page', 'pages'), ('doi', 'doi'), ('issn', 'isbn')):
             if getattr(row, field):
                 record[key] = getattr(row, field)
@@ -958,7 +975,7 @@ def _export_bibtex(rows, include_notes):
         else:
             authors = ''
         for key_name, field in (('year', 'year'), ('journal' if row.item_type == 'article' else 'booktitle',
-                'container_title'), ('publisher', 'publisher'), ('volume', 'volume'), ('number', 'issue'),
+                'container_title'), ('publisher', 'publisher'), ('edition', 'edition'), ('volume', 'volume'), ('number', 'issue'),
                 ('pages', 'pages'), ('doi', 'doi'), ('isbn', 'isbn'), ('url', 'url'), ('abstract', 'abstract')):
             if getattr(row, field):
                 values.append((key_name, getattr(row, field)))
@@ -978,7 +995,7 @@ def _export_csv(rows, include_notes):
 
     output = io.StringIO(newline='')
     writer = csv.writer(output, lineterminator='\n')
-    text_fields = ('title', 'authors', 'item_type', 'year', 'container_title', 'publisher',
+    text_fields = ('title', 'authors', 'item_type', 'year', 'container_title', 'publisher', 'edition',
         'volume', 'issue', 'pages', 'doi', 'isbn', 'url', 'abstract', 'tags', 'reading_status', 'priority')
     writer.writerow(('text_encoding', *(name + '_json' for name in text_fields),
                      'rating', 'progress', 'archived', *(('notes_json',) if include_notes else ())))
@@ -998,6 +1015,7 @@ def _export_text(rows, include_notes):
         parts = [f'{number}. {row.title}', 'Authors: ' + ('; '.join(row.authors) or '(not entered)'),
                  f'Type: {row.item_type}; Year: {row.year or "(not entered)"}']
         for label, value in (('Publication', row.container_title), ('Publisher', row.publisher),
+                ('Edition', row.edition),
                 ('Volume', row.volume), ('Issue', row.issue), ('Bibliographic pages', row.pages),
                 ('DOI', row.doi), ('ISBN', row.isbn), ('URL', row.url)):
             if value:

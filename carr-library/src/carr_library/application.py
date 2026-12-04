@@ -358,6 +358,12 @@ class LibraryApp:
         return service_for(self).lookup(workspace, doi, online_allowed=online_allowed,
             providers=providers, unpaywall_email=unpaywall_email, cancelled=cancelled)
 
+    def lookup_isbn(self, workspace, isbn, *, online_allowed=False, cancelled=lambda: False):
+        """Search deposited Crossref ISBNs, retaining the existing DOI review authority."""
+        from .acquisition.service import service_for
+        return service_for(self).lookup_isbn(workspace, isbn, online_allowed=online_allowed,
+                                           cancelled=cancelled)
+
     def save_doi_reference(self, workspace, preview, *, cancelled=lambda: False):
         from .acquisition.service import service_for
         return service_for(self).save_reference(workspace, preview, cancelled=cancelled)
@@ -990,7 +996,7 @@ class LibraryApp:
         return selected, identity, locator, row['raw'], Metadata(*meta)
 
     def search(self, workspace, query, *, mode='phrase', collection=None, title=None,
-               author=None, language=None, edition=None, limit=100, timeout=60.0,
+               author=None, language=None, edition=None, edition_id=None, limit=100, timeout=60.0,
                cancelled=lambda: False, authorized_topic=None, on_status=None,
                result_mode=None):
         if mode not in ('word', 'phrase', 'terms', 'thematic', 'semantic', 'advanced'):
@@ -1005,12 +1011,19 @@ class LibraryApp:
             if authorized_topic is not None:
                 TopicTree(db, workspace)._visible(authorized_topic)
             catalog = Catalog(db, workspace)
+            if edition_id is not None:
+                # Edition labels need not be unique. An explicit stable ID is
+                # reauthorized inside this same read snapshot, never broadened
+                # to a title/year match or another library on failure.
+                get_edition(catalog, edition_id)
+                budget.check()
             views = browse_editions(catalog, collection=collection, title=title, author=author,
-                                    language=language, edition=edition, limit=500)
+                                    language=language, edition=edition, edition_id=edition_id, limit=500)
             budget.check()
             if len(views) == 500:
                 more = browse_editions(catalog, collection=collection, title=title, author=author,
-                    language=language, edition=edition, after=views[-1].edition_id, limit=1)
+                    language=language, edition=edition, edition_id=edition_id,
+                    after=views[-1].edition_id, limit=1)
                 budget.check()
                 if more:
                     raise ValueError('Narrow the search to at most 500 editions using filters.')
@@ -1040,7 +1053,7 @@ class LibraryApp:
         return tuple(results)
 
     def search_page(self, workspace, query, *, cursor=None, mode='phrase', collection=None,
-                    title=None, author=None, language=None, edition=None, limit=100,
+                    title=None, author=None, language=None, edition=None, edition_id=None, limit=100,
                     page_budget=500, character_budget=5_000_000, timeout=60.0,
                     cancelled=lambda: False, authorized_topic=None, on_status=None,
                     result_mode=None):
@@ -1057,11 +1070,18 @@ class LibraryApp:
         if on_status is not None and not callable(on_status):
             raise ValueError('Search status callback must be callable.')
         filters = dict(collection=collection, title=title, author=author, language=language, edition=edition)
+        if edition_id is not None:
+            # Keep existing unscoped continuation identities compatible while
+            # binding a selected source to every subsequent page.
+            filters['edition_id'] = edition_id
         options = dict(mode=mode, filters=filters, result_mode=result_mode, topic=authorized_topic)
         with self._search_read(workspace, timeout, cancelled, maximum=3600.0) as (db, budget):
             if authorized_topic is not None:
                 TopicTree(db, workspace)._visible(authorized_topic)
             from .catalog.read_views import _selection
+            if edition_id is not None:
+                get_edition(Catalog(db, workspace), edition_id)
+                budget.check()
             _selection(Catalog(db, workspace), **filters)
             binding = query_binding(self.root, self.database, workspace, query, options)
             previous = decode_cursor(cursor) if cursor is not None else None
@@ -1371,13 +1391,23 @@ class LibraryApp:
 
 
 
-def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
+def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60,
+                          _maintenance_schema=None):
     """Bind the current reader services without creating or migrating a library.
 
     Construction performs only local path and read-only schema checks. Explicit
     mutation methods on the returned application retain their ordinary writer
     guards; this helper does not grant permission to mutate anything.
+
+    The private V5 maintenance binding defers SQL validation until the existing
+    maintenance owner holds its real idle, writer and installation leases. This
+    permits that owner to recover a hot rollback journal without an early live
+    upgrade. Ordinary readers still require the exact current schema.
     """
+    if (_maintenance_schema is not None and
+            (type(_maintenance_schema) is not int or _maintenance_schema != 5
+             or CURRENT_SCHEMA_VERSION != 6)):
+        raise ValueError('Only the explicit V5-to-V6 maintenance binding is supported.')
     from .audio.jobs import checked_directory, regular_file
     from .backup_files import optional_present
     budget = _SearchBudget(timeout, cancelled)
@@ -1397,8 +1427,16 @@ def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
     app.semantic_ranker = app.semantic_cache = None
     app._selections = {}
     app._check_database_paths()
-    with app.read(budget=budget):
-        budget.check()
+    if _maintenance_schema is None:
+        with app.read(budget=budget):
+            budget.check()
+    else:
+        # No SQL is opened here. The transaction rechecks these exact native
+        # identities before its observed-schema Storage recovery and snapshot.
+        assets_identity = assets_dir.stat()
+        app._maintenance_schema_binding = (
+            5, root_identity, (original.st_dev, original.st_ino),
+            (assets_identity.st_dev, assets_identity.st_ino))
     current = regular_file(database)
     if (current.st_nlink != 1 or (current.st_dev, current.st_ino) !=
             (original.st_dev, original.st_ino)

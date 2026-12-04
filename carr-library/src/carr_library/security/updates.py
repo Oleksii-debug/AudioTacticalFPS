@@ -1,8 +1,9 @@
 """Offline TUF repository client: publisher trust is an independent input.
 
 python-tuf performs all role/signature/version/expiry/length/hash verification.
-This adapter has no network fetcher or production endpoint. A chosen local
-repository can only supply metadata and signed targets beneath its own folders.
+The default adapter has no network fetcher or production endpoint. A chosen
+local repository supplies objects only beneath its own folders. Explicit
+configured HTTPS transport reuses the same signed-release admission path.
 """
 from __future__ import annotations
 
@@ -143,6 +144,8 @@ def _release(info, policy):
         raise TrustError('Update belongs to a different product or channel.')
     if type(value['build']) is not int or value['build'] <= policy.current_build:
         raise TrustError('An update must advance the installed build; rollback packages are refused.')
+    if value['build'] > 2**53 - 1:
+        raise TrustError('Signed update build exceeds the supported protected sequence range.')
     if type(value['data_schema']) is not int or value['data_schema'] != policy.data_schema:
         raise TrustError('This update requires an unsupported data migration. Owner review is required.')
     if not isinstance(value['version'], str) or not re.fullmatch('[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}', value['version']):
@@ -320,7 +323,7 @@ class LocalRepositoryClient:
         self.metadata = directory(self.cache / 'metadata', create=True)
         self.downloads = directory(self.cache / 'downloads', create=True)
 
-    def _updater(self, repository, cancelled):
+    def _new_updater(self, metadata_url, target_url, fetcher):
         from tuf import __version__
         from tuf.ngclient import Updater
         from tuf.ngclient.config import UpdaterConfig
@@ -331,17 +334,30 @@ class LocalRepositoryClient:
             def _update_root_symlink(self):
                 """The explicit bootstrap and versioned history need no unversioned alias."""
 
+        _metadata_cache(self.metadata)
+        return BootstrapBoundUpdater(str(self.metadata), metadata_url, str(self.downloads), target_url,
+            fetcher=fetcher,
+            config=UpdaterConfig(max_root_rotations=32, max_delegations=0,
+                                 snapshot_max_length=2_000_000, targets_max_length=5_000_000),
+            bootstrap=self.policy.bootstrap)
+
+    def _updater(self, repository, cancelled):
         repository = directory(repository)
         directory(repository / 'metadata')
         directory(repository / 'targets')
         if self.cache.is_relative_to(repository) or repository.is_relative_to(self.cache):
             raise TrustError('Update cache and offline repository must be separate.')
-        _metadata_cache(self.metadata)
-        return BootstrapBoundUpdater(str(self.metadata), 'file:///metadata/', str(self.downloads), 'file:///targets/',
-            fetcher=_local_fetcher(repository, cancelled, max_target_bytes=self.policy.max_package_bytes),
-            config=UpdaterConfig(max_root_rotations=32, max_delegations=0,
-                                 snapshot_max_length=2_000_000, targets_max_length=5_000_000),
-            bootstrap=self.policy.bootstrap)
+        return self._new_updater('file:///metadata/', 'file:///targets/',
+            _local_fetcher(repository, cancelled, max_target_bytes=self.policy.max_package_bytes))
+
+    def _transfer_bytes(self, release):
+        return release.length
+
+    def _prepare_transfer(self, info, progress):
+        """Transport-specific admission only after the common signed review."""
+
+    def _finish_transfer(self):
+        """Optional cleanup after the verified package publication boundary."""
 
     def check(self, repository, target, *, cancelled=lambda: False):
         relative_path(target)
@@ -361,7 +377,7 @@ class LocalRepositoryClient:
             return release
 
     def download(self, repository, target, *, reviewed_sha256, reviewed_release=None,
-                 cancelled=lambda: False):
+                 cancelled=lambda: False, progress=None):
         """Refresh trust and bind the complete review when supplied.
 
         Digest-only callers explicitly approve package bytes, not the other
@@ -394,8 +410,10 @@ class LocalRepositoryClient:
                     _verify_download_bytes(destination, release, cancelled, expected=before)
                     return _verified_package(release, destination)
                 raise TrustError('Cached package is corrupt. Remove it explicitly before retrying.')
-            if shutil.disk_usage(self.cache).free < release.length + 16 * 1024**2:
+            if shutil.disk_usage(self.cache).free < self._transfer_bytes(release) + 16 * 1024**2:
                 raise TrustError('Not enough free space to prepare the update.')
+            self._prepare_transfer(info, progress)
+            _cancel(cancelled)
             with tempfile.TemporaryDirectory(prefix='.download-', dir=self.downloads) as tmp:
                 candidate = Path(tmp) / 'package.zip'
                 updater.download_target(info, str(candidate))
@@ -438,4 +456,6 @@ class LocalRepositoryClient:
             published = _verify_download_bytes(destination, release, lambda: False)
             if published[0] != admitted[0]:
                 raise TrustError('Published update package has a different file identity.')
-            return _verified_package(release, destination)
+            package = _verified_package(release, destination)
+            self._finish_transfer()
+            return package

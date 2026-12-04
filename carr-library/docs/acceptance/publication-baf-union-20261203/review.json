@@ -1,0 +1,197 @@
+{
+  "schema": "resonance.publication-union-review/1",
+  "status": "PASS_READ_ONLY",
+  "reviewer": "/root/ocr_integration",
+  "baseline": {
+    "commit": "baf8bb11a7844a1afe1276236477e238492513e2",
+    "tree": "b0b18df3ea4f64ee34900eaf9f1fbfae40b3adec"
+  },
+  "selected": {
+    "commit": "3592b283a2572a636c54029e2f67940268274171",
+    "tree": "4e337ad87f48755799bb77b09bbcb3d2304aaf5d",
+    "publication_blob": "daefa598e015ff5034eb4147e1a0ed73a11eeac0"
+  },
+  "compatibility": {
+    "status": "PASS_READ_ONLY",
+    "hunks": 7,
+    "baseline_sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+    "selected_sha256": "cf61b165333f5da09cbc0dba6f34d29edc120c8cea10de2f7e0c32130565d88e",
+    "entire_file_exact": true,
+    "workflow_original_233_lines_preserved": true,
+    "workflow_added_lines": 52,
+    "unchanged_dependencies": [
+      "audio/jobs.py",
+      "audio/ffmpeg.py",
+      "audio/models.py",
+      "research/export_file.py"
+    ],
+    "four_tests_absent_from_baseline": true
+  },
+  "review_scope": [
+    "Only _segments, _reviewed_dialogue_range, export_dialogue_line and verify changed.",
+    "PCM bytes are hashed and selected from the same held stream; complete WaveInfo and held identity are rechecked before copying.",
+    "Cancellation checks precede receipt settlement, without catching control exceptions or rewriting completed book bytes.",
+    "Existing canonical JSON comparison distinguishes bool/float provenance from integer sizes.",
+    "Exact new source test populations are18,34,67,20; total139."
+  ],
+  "tests": [
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_range_cancel.py",
+      "cases": 18
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_pcm_binding.py",
+      "cases": 34
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_publication_timeline.py",
+      "cases": 67
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_publication_verify_boundary.py",
+      "cases": 20
+    }
+  ],
+  "primary_source_ci": [
+    {
+      "pr": 1599,
+      "head": "d6121f86c6be554ef0b26bd96ba17a3e4c012160",
+      "run_id": 47076393415,
+      "job_id": 144148635406,
+      "status": "SUCCESS",
+      "python": "3.11.18",
+      "platform": "Ubuntu24.04",
+      "pytest_cases": 2680,
+      "new_cases": [
+        18,
+        34,
+        67
+      ],
+      "exact_head_checkout_observed": true,
+      "source_log_sha256": "7470afddd79b773396c19384424cc0aafed46613fec86dea699c95a91b41c9ec",
+      "native_scenarios": "Existing2- and12-chapter synthetic PCM tests also PASS; no real voice/listening/Windows claim",
+      "source_log_git_blob": "9c1cdd32876002183950b827500b24d5da37b4d7"
+    },
+    {
+      "pr": 1612,
+      "head": "d84124fb293362fa1a017103b86b69f8c52921e8",
+      "run_id": 47086072706,
+      "job_id": 144182343689,
+      "status": "SUCCESS",
+      "python": "3.11.18",
+      "platform": "Ubuntu24.04",
+      "pytest_cases": 2581,
+      "new_cases": [
+        20
+      ],
+      "exact_head_checkout_observed": true,
+      "source_log_sha256": "4ce64f6c2da7512003f923458bf00ac1ce95d716941b919d4d800e1c1b205419",
+      "native_scenarios": "Existing2- and12-chapter synthetic PCM tests also PASS; does not includePR1599's three new suites",
+      "source_log_git_blob": "4e30d895faf9f758f343f722c3d898b55068967b"
+    }
+  ],
+  "no_archived_projection_inheritance": true,
+  "combined_baf_union_execution": "NOT_RUN",
+  "source_installed_and_native_final_execution": "Separate final source union must run all4 new modules; no native promotion from these results",
+  "tree_elements": [
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "daefa598e015ff5034eb4147e1a0ed73a11eeac0"
+    },
+    {
+      "path": ".github/workflows/res03-source-audio.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ed8cf3f6a89bc8943b16017f2d9798895fe6df1"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_range_cancel.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e6d2e2e11bfe9d8eb0cb5a1fc0298f04a40ff26"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_pcm_binding.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f75d42a3e38b4e79079b25875e5c6be18319da77"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_publication_timeline.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0dba27a741aaa8b633c1d89c31f0af475a3fdd9"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_publication_verify_boundary.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f38a15b4c49e79c58e58cc93e869b412e7d5a09"
+    }
+  ],
+  "required_preimages": [
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "sha": "d257a7c7c2f2385a2b55206ef76b09670274021a"
+    },
+    {
+      "path": ".github/workflows/res03-source-audio.yml",
+      "sha": "63eb238515931d3f838ff15b97b92a39ead883d2"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_range_cancel.py",
+      "sha": null
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_pcm_binding.py",
+      "sha": null
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_publication_timeline.py",
+      "sha": null
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_publication_verify_boundary.py",
+      "sha": null
+    }
+  ],
+  "evaluator_only": {
+    "changed_from_baf": [
+      {
+        "path": "carr-library/scripts/qualification/res07/rttm_observation.py",
+        "before": "ed3e7ed109417df5fe0a21c7ce63bd6d3d4987e6",
+        "after": "3eab73b2dd9d6788e5c09e1a2e45928d4ed55f27"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res07/score_pcm_observation.py",
+        "before": "2f173b6947fdfe42064b0c619a482717d079c701",
+        "after": "767d98137f644a94b66dea0e1935eb0a3718d9ca"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res07/score_video_observation.py",
+        "before": "514dee40882a81f3d11eea5b00a43d21e9e73e7f",
+        "after": "4159890d7150546138284b8c2fcfd40abcc81708"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res07/test_rttm_observation.py",
+        "before": "c41791aa01bb7f7d67b5731a51c66bcbd44d1dd1",
+        "after": "20e0b8496692851e0c0a5daf5eb214b1919dee5a"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res07/test_score_video_observation.py",
+        "before": "1bbd610ddebdbceeb8af8fe343641cc9542022b4",
+        "after": "0bb7a8df1c8accd1553f4a3ec5c432782c8b67ac"
+      }
+    ],
+    "already_equal": {
+      "path": "carr-library/scripts/qualification/res07/score_observation.py",
+      "sha": "f7053d640c1fa8c3169824d524e55ae5fdb4bb49",
+      "equal": true
+    },
+    "production_modules_changed": false
+  },
+  "branch_or_source_mutation": "NONE",
+  "new_execution_or_trigger": "NONE"
+}

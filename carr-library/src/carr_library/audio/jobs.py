@@ -78,7 +78,7 @@ def verified_reader(path, *, expected_identity=None):
     before = file_identity(regular_file(path))
     if expected_identity is not None and before != expected_identity:
         raise RuntimeError('An audio input changed after it was validated. Restart the production.')
-    with _open_payload_file(Path(path)) as stream:
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
         if file_identity(os.fstat(stream.fileno())) != before:
             raise RuntimeError('An audio input changed while it was being opened.')
         native_before = stream_change_time(stream)
@@ -132,8 +132,8 @@ def _windows_descriptor(path, access, *, directory=False, share=0x7):
         os.set_inheritable(descriptor, False)
         return descriptor
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='Windows native descriptor', close=os.close):
+            raise
 
 
 def _open_posix_regular(path):
@@ -145,8 +145,8 @@ def _open_posix_regular(path):
             raise ValueError('Expected a regular local audio file.')
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='POSIX input descriptor', close=os.close):
+            raise
 
 
 def _open_json_file(path):
@@ -158,8 +158,8 @@ def _open_json_file(path):
     try:
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='JSON input descriptor', close=os.close):
+            raise
 
 
 def _open_payload_file(path):
@@ -177,8 +177,8 @@ def _open_payload_file(path):
     try:
         return os.fdopen(descriptor, 'rb')
     except BaseException:
-        os.close(descriptor)
-        raise
+        with _close_stage_resource(descriptor, label='Payload input descriptor', close=os.close):
+            raise
 
 
 def read_json_bytes(path, *, limit=65536):
@@ -199,7 +199,7 @@ def read_json_bytes(path, *, limit=65536):
             raise ValueError('JSON state cannot have hard-link aliases.')
         if before.st_size > limit:
             raise ValueError('Audio project manifest is too large.')
-        with _open_json_file(path) as stream:
+        with _close_stage_resource(_open_json_file(path), label='JSON snapshot reader') as stream:
             opened = os.fstat(stream.fileno())
             if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink > 1
                     or getattr(opened, 'st_file_attributes', 0) & 0x400):
@@ -262,10 +262,8 @@ def read_json(path, *, limit=65536):
 def _sync_directory(path):
     if os.name == 'posix':
         descriptor = os.open(path, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
-        try:
+        with _close_stage_resource(descriptor, label='Audio directory descriptor', close=os.close):
             os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
 
 
 def _json_bytes(value):
@@ -425,6 +423,27 @@ def _admit_json_stage(stage, owner, encoded):
     return _replacement_identity(info)
 
 
+@contextmanager
+def _close_stage_resource(resource, *, label, close=None):
+    """Close exactly once, preserving an earlier operation error on I/O failure."""
+    primary = None
+    try:
+        yield resource
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        try:
+            if close is None:
+                resource.close()
+            else:
+                close(resource)
+        except OSError as cleanup:
+            if primary is None:
+                raise
+            primary.add_note(f'{label} close also failed (errno={cleanup.errno}).')
+
+
 def atomic_json(path, value, *, guard=None, limit=None):
     """Publish JSON; an optional guard raises on revoked pre-commit authority."""
     if limit is not None and (type(limit) is not int or limit < 1):
@@ -451,17 +470,16 @@ def atomic_json(path, value, *, guard=None, limit=None):
     primary = None
     try:
         # Keep descriptor ownership outside fdopen, including when wrapping fails.
-        try:
+        with _close_stage_resource(descriptor, label='Staging descriptor', close=os.close):
             info = os.fstat(descriptor)
             owner = (info.st_dev, info.st_ino)
-            with os.fdopen(descriptor, 'wb', closefd=False) as stream:
+            with _close_stage_resource(os.fdopen(descriptor, 'wb', closefd=False),
+                    label='Staging stream') as stream:
                 if guard is not None:
                     guard()
                 stream.write(encoded)
                 stream.flush()
                 os.fsync(stream.fileno())
-        finally:
-            os.close(descriptor)
         if guard is not None:
             guard()
         admitted = _admit_json_stage(stage, owner, encoded)
@@ -483,14 +501,22 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False,
                       expected_stage_identity=None, expected_parent_identity=None):
     """Move a complete local stage atomically without replacing any destination.
 
-    Windows rename has no-replace semantics. Linux needs RENAME_NOREPLACE,
-    including for empty destination directories. No hardlink aliases remain
-    after a crash. A directory-sync error can occur after the move succeeds.
+    Windows rename refuses distinct existing targets, but same-file aliases
+    need explicit admission. Linux needs RENAME_NOREPLACE, including for empty
+    destination directories. A directory-sync error can occur after the move.
     """
     if not callable(cancelled):
         raise ValueError('An audio publication cancellation callback is required.')
     check_cancelled(cancelled)
     source, destination = Path(source), Path(destination)
+
+    def require_absent_destination():
+        try:
+            destination.lstat()
+        except FileNotFoundError:
+            return
+        raise FileExistsError(f'Audio output already exists: {destination}')
+
     def parent_identity(path):
         info = checked_directory(path).lstat()
         return info.st_dev, info.st_ino
@@ -499,6 +525,7 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False,
     destination_parent = parent_identity(destination.parent)
     if expected_parent_identity is not None and destination_parent != expected_parent_identity:
         raise ValueError('Publication parent changed before admission.')
+    require_absent_destination()
     directory = source.is_dir()
 
     def stage_identity():
@@ -523,11 +550,22 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False,
     # both parent directories afterwards, before exposing anything at the target.
     check_cancelled(cancelled)
     if (parent_identity(source.parent) != source_parent
-            or parent_identity(destination.parent) != destination_parent
-            or stage_identity() != admitted):
+            or parent_identity(destination.parent) != destination_parent):
+        raise ValueError('Publication paths changed before commit.')
+    require_absent_destination()
+    if stage_identity() != admitted:
         raise ValueError('Publication paths changed before commit.')
     if os.name == 'nt':
         os.rename(source, destination)
+        # Native same-file success can be a no-op. It cannot grant ownership
+        # of an existing destination or permission to remove either name.
+        try:
+            remaining = source.lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            if (remaining.st_dev, remaining.st_ino) == admitted[:2]:
+                raise FileExistsError(f'Audio publication did not move its stage: {destination}')
     elif sys.platform.startswith('linux'):
         library = ctypes.CDLL(None, use_errno=True)
         rename = getattr(library, 'renameat2', None)
@@ -596,10 +634,11 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
     primary = None
     try:
         # Keep descriptor ownership outside fdopen, including when wrapping fails.
-        try:
+        with _close_stage_resource(descriptor, label='Staging descriptor', close=os.close):
             info = os.fstat(descriptor)
             owner = (info.st_dev, info.st_ino)
-            with os.fdopen(descriptor, 'wb', closefd=False) as target:
+            with _close_stage_resource(os.fdopen(descriptor, 'wb', closefd=False),
+                    label='Staging stream') as target:
                 check_cancelled(cancelled)
                 with verified_reader(source, expected_identity=expected_identity) as stream:
                     expected_size = remaining = os.fstat(stream.fileno()).st_size
@@ -615,8 +654,6 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
                 os.fsync(target.fileno())
                 if os.fstat(target.fileno()).st_size != expected_size:
                     raise ValueError('Publication copy size changed during flush.')
-        finally:
-            os.close(descriptor)
         # Windows can defer the last-write timestamp until close. Bind the
         # closed path to our open descriptor before recording its full identity.
         info = regular_file(stage)
@@ -761,7 +798,7 @@ def project_lock(root, *, lock_name='.render.lock'):
     if path.is_symlink():
         raise ValueError('Unsafe render lock.')
     descriptor = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0), 0o600)
-    try:
+    with _close_stage_resource(descriptor, label='Project lock descriptor', close=os.close):
         info = os.fstat(descriptor)
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or getattr(info, 'st_file_attributes', 0) & 0x400:
             raise ValueError('Render lock must be a regular, unlinked local file.')
@@ -778,8 +815,6 @@ def project_lock(root, *, lock_name='.render.lock'):
         except OSError as exc:
             raise RuntimeError('Another render is already using this project. Try again when it finishes.') from exc
         yield root
-    finally:
-        os.close(descriptor)
 
 
 class ChunkCache:

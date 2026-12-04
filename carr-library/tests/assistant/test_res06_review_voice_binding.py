@@ -8,7 +8,7 @@ import pytest
 from carr_library.assistant.models import Plan, Scope, Step
 from carr_library.assistant.service import AssistantService
 from carr_library.assistant import production as p
-from carr_library.audio.engines import VoiceRegistry
+from carr_library.audio.engines import Voice, VoiceRegistry
 
 
 MIB = 1024 ** 2
@@ -16,7 +16,8 @@ VOICE = 'fixture:voice'
 
 
 def voice(identity=VOICE, languages=('uk', 'en'), available=True):
-    return SimpleNamespace(id=identity, languages=languages, available=available)
+    return Voice(id=identity, name=identity, engine='fixture',
+                 languages=languages, available=available)
 
 
 class Catalogue:
@@ -45,8 +46,8 @@ class ReviewService(AssistantService):
 
 
 def fixture_plan(*, selected=VOICE, events=(), clips=(), speech=True):
-    return SimpleNamespace(roles=(SimpleNamespace(name='Narrator', voice=selected),
-                                  SimpleNamespace(name='Unused', voice='fixture:unused')),
+    return SimpleNamespace(roles=(SimpleNamespace(name='Narrator', voice=selected, rate=0, pitch=0, volume=1),
+                                  SimpleNamespace(name='Unused', voice='fixture:unused', rate=0, pitch=0, volume=1)),
         synthesis_roles=frozenset({'Narrator'} if speech else ()),
         scenes=(SimpleNamespace(events=events, clips=clips),),
         source_sha256='f' * 64, input_kind='script')

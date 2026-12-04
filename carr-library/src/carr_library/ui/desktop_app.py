@@ -14,7 +14,8 @@ from ..application import LibraryApp
 from ..extract.document_formats import file_dialog_wildcard, supported_formats_text
 from ..catalog.read_views import active_collections
 from ..citations.anchors import format_citation
-from ..research.export_file import write_export, write_binary_export, export_completion
+from ..research.export_file import (write_export, write_binary_export, export_completion,
+                                    validate_export_path_syntax)
 from .export_destination import approve_export_destination
 from ..reader.source_file import prepare_source_file, launch_source_file
 from .source_launch import call_on_ui
@@ -116,6 +117,7 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.bound_library = frame.library
         self.bound_workspace,self.bound_topic = services.workspace,services.topic
         self.results = {}
+        self._selected_edition = None
         super().__init__(parent, services.search, services.load_context,
                          verified_copy=services.verified_copy)
         caption = self._caption
@@ -128,35 +130,67 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.filters = {}
         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=4)
         form.AddGrowableCol(1)
+        scope_labels = []
         self.collection_ids = [None]
+        collection_label = wx.StaticText(self, label=caption('Search collection'))
+        form.Add(collection_label)
         self.collection = wx.Choice(self, choices=[caption('All books in this library')])
         for identity, name in frame.library.collections(services.workspace):
             self.collection_ids.append(identity)
             self.collection.Append(caption('Collection: {name}', name=name))
         self.collection.SetSelection(0)
         self.collection.SetName(caption('Search collection'))
-        form.Add(wx.StaticText(self, label=caption('Search collection')))
         form.Add(self.collection, 0, wx.EXPAND)
+        scope_labels.append((collection_label, self.collection))
         for key, label in [('author', 'Author contains'), ('title', 'Title contains'),
                            ('language', 'Language code'), ('edition', 'Edition')]:
+            static_label = wx.StaticText(self, label=caption(label))
+            form.Add(static_label)
             control = wx.TextCtrl(self)
             control.SetName(caption(label))
             self.filters[key] = control
-            form.Add(wx.StaticText(self, label=caption(label)))
             form.Add(control, 0, wx.EXPAND)
+            scope_labels.append((static_label, control))
+        edition_label = wx.StaticText(self, label=caption('Selected edition for search'))
+        form.Add(edition_label)
+        self.edition_scope = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
+        self.edition_scope.SetName(caption('Selected edition for search'))
+        self.edition_scope.SetMinSize((-1, 62))
+        form.Add(self.edition_scope, 0, wx.EXPAND)
+        scope_labels.append((edition_label, self.edition_scope))
+        edition_filter_label = wx.StaticText(self, label=caption('Edition search filter'))
+        form.Add(edition_filter_label)
+        self.clear_edition = wx.Button(self, label=caption('Clear selected edition'))
+        self.clear_edition.SetName(caption('Clear selected edition'))
+        self.clear_edition.Bind(wx.EVT_BUTTON, self.clear_selected_edition)
+        form.Add(self.clear_edition, 0, wx.EXPAND)
+        scope_labels.append((edition_filter_label, self.clear_edition))
+        self._update_edition_scope()
         self.GetSizer().Insert(0, form, 0, wx.EXPAND | wx.ALL, 4)
         self.collection.MoveBeforeInTabOrder(self.query)
         previous = self.collection
         for control in self.filters.values():
             control.MoveAfterInTabOrder(previous)
             previous = control
-        self.query.MoveAfterInTabOrder(previous)
+        self.edition_scope.MoveAfterInTabOrder(previous)
+        self.clear_edition.MoveAfterInTabOrder(self.edition_scope)
+        self.query.MoveAfterInTabOrder(self.clear_edition)
         self.advanced_builder = wx.Button(self, label=caption('Build &advanced query'))
         self.advanced_builder.SetName(search_accessible_name(caption('Build &advanced query')))
         self.advanced_builder.Bind(wx.EVT_BUTTON, self.on_build_query)
         self.GetSizer().Insert(3, self.advanced_builder, 0, wx.ALL, 4)
         self.advanced_builder.MoveAfterInTabOrder(self.query)
         self.retrieval.MoveAfterInTabOrder(self.advanced_builder)
+        # MSAA follows native sibling order. Keep the associated labels next
+        # to fields after the deliberate keyboard-order moves above. Labels
+        # are not focusable, so this preserves the existing control sequence.
+        for static_label, control in (*scope_labels,
+                (self.field_labels['Search words or phrase'], self.query),
+                (self.field_labels['Search mode'], self.retrieval),
+                (self.field_labels['Result mode'], self.result_mode),
+                (self.field_labels['Selected result details'], self.details),
+                (self.field_labels['Search status'], self.status)):
+            static_label.MoveBeforeInTabOrder(control)
         save = wx.Button(self, label=caption('Save selected quotation to &topic'))
         save.SetName(search_accessible_name(caption('Save selected quotation to &topic')))
         save.Bind(wx.EVT_BUTTON, self.save_selected)
@@ -182,6 +216,52 @@ class DesktopSearchPanel(PagedSearchPanel):
             control.Bind(wx.EVT_CHOICE, self.on_options_changed)
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, self.on_options_changed)
+
+    def set_workspace(self, workspace):
+        if self.model.workspace != workspace:
+            self._selected_edition = None
+            self.results.clear()
+            self._navigation().reset()
+            self._paging_controls()
+        super().set_workspace(workspace)
+        if hasattr(self, 'edition_scope'):
+            self._update_edition_scope()
+
+    def _update_edition_scope(self):
+        from carr_library.ui.edition_search import edition_search_summary
+        from carr_library.ui.literal_static_text import set_literal_static_text
+        from carr_library.ui.accessible_edit_name import set_accessible_edit_name
+
+        selected = self._selected_edition
+        self.edition_scope.ChangeValue(edition_search_summary(selected, self._caption))
+        self.edition_scope.SetInsertionPoint(0)
+        self.clear_edition.Enable(selected is not None)
+        caption = (self._caption('Search words or phrase in selected edition: {title}',
+                                 title=selected.title or self._caption('Not specified'))
+                   if selected is not None else self._caption('Search words or phrase'))
+        set_literal_static_text(self.field_labels['Search words or phrase'], caption)
+        set_accessible_edit_name(self.query, caption)
+
+    def set_selected_edition(self, edition):
+        if (self.model.workspace != self.bound_workspace or
+                self.frame.library is not self.bound_library):
+            raise ValueError(self._caption('The library changed. Open its Search section again.'))
+        self._selected_edition = edition
+        self.on_options_changed()
+        self._update_edition_scope()
+        self.status.ChangeValue(self._caption(
+            'Search is limited to the selected edition. Other filters still apply. Enter a query and press Enter.'))
+        self.query.SetFocus()
+
+    def clear_selected_edition(self, event=None):
+        if self.frame.working:
+            self.frame.report(self._caption('An operation is already running. Wait or choose Cancel current operation.'))
+            return
+        self._selected_edition = None
+        self.on_options_changed()
+        self._update_edition_scope()
+        self.status.ChangeValue(self._caption('Selected edition cleared. Other search filters are unchanged.'))
+        self.query.SetFocus()
 
     def on_build_query(self, event=None):
         if self.frame.working:
@@ -289,6 +369,9 @@ class DesktopSearchPanel(PagedSearchPanel):
             self.collection.SetFocus()
             return
         options['collection'] = self.collection_ids[index]
+        selected_edition = getattr(self, '_selected_edition', None)
+        if selected_edition is not None:
+            options['edition_id'] = selected_edition.edition_id
         navigation = self._navigation()
         try:
             continuation = navigation.target(direction)
@@ -580,7 +663,8 @@ class DesktopSearchPanel(PagedSearchPanel):
 
 
 class DesktopFrame(WorkspaceFrame):
-    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en'):
+    def __init__(self, library, remember_data_dir=None, *, trust_controller=None,
+                 ui_language='en', remember_ui_language=None):
         if trust_controller is not None:
             from ..security.controller import TrustController
             if not isinstance(trust_controller, TrustController):
@@ -588,6 +672,7 @@ class DesktopFrame(WorkspaceFrame):
         self.trust_controller = trust_controller
         self.library = library
         self.remember_data_dir = remember_data_dir
+        self.remember_ui_language = remember_ui_language
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
         self.cancel_event = threading.Event()
         self.working = False
@@ -609,10 +694,10 @@ class DesktopFrame(WorkspaceFrame):
             self.status.SetValue('Вітаємо! Щоб почати, виберіть «Бібліотека», потім «Нова бібліотека». '
                                  'Ваші книжки залишаються на цьому комп’ютері.' if ui_language == 'uk' else
                                  'Welcome. Choose Library, New library to begin. All books stay on this computer.')
-        if getattr(library,'semantic_notice',None):
-            self.report(library.semantic_notice)
-        if keyboard.load_notice:
-            self.report(keyboard.load_notice)
+        startup_notices = tuple(filter(None, (getattr(library, 'semantic_notice', None),
+                                              keyboard.load_notice)))
+        if startup_notices:
+            self.report('\n'.join(startup_notices))
 
     def set_interface_language(self, language):
         from .menu_localization import UI_LANGUAGES, apply_menu_language, refresh_menu_labels
@@ -636,6 +721,7 @@ class DesktopFrame(WorkspaceFrame):
             'Choose English or Ukrainian.': 'Виберіть англійську або українську мову.',
             'Interface language': 'Мова інтерфейсу',
             'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+            'Could not save the interface language.': 'Не вдалося зберегти мову інтерфейсу.',
         })
         dialog = wx.SingleChoiceDialog(self, tr('Choose English or Ukrainian.'),
                                        tr('Interface language'), ('English', 'Українська'))
@@ -651,9 +737,28 @@ class DesktopFrame(WorkspaceFrame):
         if type(selection) is not int or not 0 <= selection < len(UI_LANGUAGES):
             self.report(tr('Choose one item from the list.'))
             return
-        self.set_interface_language(UI_LANGUAGES[selection])
-        self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
-                    'English menus are active for this session.')
+        language = UI_LANGUAGES[selection]
+        remember = getattr(self, 'remember_ui_language', None)
+        observed_write_error = False
+        if remember is not None:
+            try:
+                observed_write_error = remember(language) is True
+            except (OSError, ValueError, RuntimeError) as exc:
+                self.report(tr('Could not save the interface language.') + ' ' + str(exc))
+                return
+        self.set_interface_language(language)
+        if observed_write_error:
+            self.report('Вибрану мову підтверджено у налаштуваннях, але під час запису сталася помилка. '
+                        'Перевірте її після перезапуску.' if self.ui_language == 'uk' else
+                        'The selected language is present in settings, but saving reported an error. '
+                        'Verify it after restarting.')
+        elif remember is not None:
+            self.report('Українську мову інтерфейсу збережено для наступних запусків.'
+                        if self.ui_language == 'uk' else
+                        'English interface language is saved for future launches.')
+        else:
+            self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
+                        'English menus are active for this session.')
 
     def ocr_language_models(self, event):
         if self.working:
@@ -680,12 +785,13 @@ class DesktopFrame(WorkspaceFrame):
             ('Exit\tAlt+F4', lambda e: self.Close())]),
             ('&Research', [('Export active topic\tCtrl+E', self.export_topic),
                 ('Search saved research\tCtrl+Shift+F', lambda event: search_saved_research(self, event)),
+                ('Search selected edition', self.search_selected_edition),
                 ('Build advanced query\tCtrl+Alt+Q', self.build_advanced_query),
                 ('Edit selected evidence tags',self.edit_tags),
                 ('Save a topic search', self.save_query), ('Run a saved topic search', self.run_saved_query),
                 ('Refresh libraries and topics\tF5', self.refresh_scopes)]),
             ('&Academic', [('Academic library...\tCtrl+Shift+B', self.open_academic_library),
-                ('DOI lookup and open-access sources...', lambda event: show_acquisition_dialog(self)),
+                ('DOI or ISBN lookup and open-access sources...', lambda event: show_acquisition_dialog(self)),
                 ('Add selected book to academic library', self.add_selected_book_reference)]),
             ('&Help', [('Keyboard guide\tF1', self.help),
                 ('Document formats', lambda event: show_text(self, 'Document formats', supported_formats_text())),
@@ -730,6 +836,10 @@ class DesktopFrame(WorkspaceFrame):
         install_trust_actions(self)
         install_portable_sync_actions(self)
         install_incremental_backup(self)
+
+    def search_selected_edition(self, event=None):
+        from .edition_search import search_selected_edition
+        search_selected_edition(self)
 
     def build_advanced_query(self, event=None):
         if self.working:
@@ -1084,9 +1194,15 @@ class DesktopFrame(WorkspaceFrame):
             self.report(f'Library folder was not opened: {exc}')
 
     def new_library(self, event):
-        name = text_dialog(self, 'New library', 'Library name')
+        from .studio_dialog_language import dialog_translator
+        tr = dialog_translator(self, {
+            'New library': 'Нова бібліотека',
+            'Library name': 'Назва бібліотеки',
+            'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+        })
+        name = text_dialog(self, tr('New library'), tr('Library name'))
         if name is not None:
-            description = text_dialog(self, 'New library', 'Library description (optional)',
+            description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
                                       multiline=True)
             if description is None:
                 return
@@ -1332,7 +1448,7 @@ class DesktopFrame(WorkspaceFrame):
             try:
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                path = Path(dialog.GetPath())
+                path = validate_export_path_syntax(dialog.GetPath())
                 selected = dialog.GetFilterIndex()
                 if not 0 <= selected < len(formats):
                     raise ValueError('Choose an export format.')

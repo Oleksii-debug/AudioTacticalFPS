@@ -1,0 +1,361 @@
+RUN: required suite: tests/storage/test_legacy_transcription_recovery.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/legacy-lock-family-Linux/source-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 156 items
+
+tests/storage/test_legacy_transcription_recovery.py::test_live_canonical_sources_restore_only_as_inert_history_and_rebackup[pending] PASSED [  0%]
+tests/storage/test_legacy_transcription_recovery.py::test_live_canonical_sources_restore_only_as_inert_history_and_rebackup[complete] PASSED [  1%]
+tests/storage/test_legacy_transcription_recovery.py::test_opaque_archived_source_still_requires_its_inner_receipt_hash PASSED [  1%]
+tests/storage/test_legacy_transcription_recovery.py::test_archived_asr_exception_does_not_admit_non_pcm_managed_audio PASSED [  2%]
+tests/storage/test_legacy_transcription_recovery.py::test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime PASSED [  3%]
+tests/storage/test_legacy_transcription_recovery.py::test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion PASSED [  3%]
+tests/storage/test_legacy_transcription_recovery.py::test_live_tampering_or_unregistered_files_cannot_publish_a_complete_backup[source] PASSED [  4%]
+tests/storage/test_legacy_transcription_recovery.py::test_live_tampering_or_unregistered_files_cannot_publish_a_complete_backup[profile] PASSED [  5%]
+tests/storage/test_legacy_transcription_recovery.py::test_live_tampering_or_unregistered_files_cannot_publish_a_complete_backup[receipt] PASSED [  5%]
+tests/storage/test_legacy_transcription_recovery.py::test_live_tampering_or_unregistered_files_cannot_publish_a_complete_backup[unlisted] PASSED [  6%]
+tests/storage/test_legacy_transcription_recovery.py::test_authenticated_archive_cannot_forge_the_source_receipt_binding PASSED [  7%]
+tests/storage/test_legacy_transcription_recovery.py::test_current_preparation_refuses_missing_runtime_before_publishing_new_job PASSED [  7%]
+tests/storage/test_legacy_transcription_recovery.py::test_cancellation_during_original_materialization_removes_only_owned_stage PASSED [  8%]
+tests/storage/test_legacy_transcription_recovery.py::test_late_stop_after_actual_prepare_returns_created_job_and_inert_link PASSED [  8%]
+tests/storage/test_legacy_transcription_recovery.py::test_post_archive_move_sync_failure_retries_the_matching_durable_directory PASSED [  9%]
+tests/storage/test_legacy_transcription_recovery.py::test_actual_other_process_canonical_lock_refuses_backup_without_copying PASSED [ 10%]
+tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[ordinary-large] PASSED [ 10%]
+tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[too-large-source] PASSED [ 11%]
+tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[too-large-total] PASSED [ 12%]
+tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[empty-json] PASSED [ 12%]
+tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[unknown-asr] PASSED [ 13%]
+tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[too-deep] PASSED [ 14%]
+tests/storage/test_legacy_transcription_recovery.py::test_large_old_job_requires_an_explicit_current_size_subset_before_copy PASSED [ 14%]
+tests/storage/test_legacy_transcription_recovery.py::test_actual_prepare_commit_survives_a_following_definition_read_failure PASSED [ 15%]
+tests/storage/test_legacy_transcription_recovery.py::test_known_interrupted_archive_staging_never_hides_verified_jobs PASSED [ 16%]
+tests/storage/test_legacy_transcription_recovery.py::test_stale_running_label_is_retained_but_never_becomes_a_current_job PASSED [ 16%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3--cache.json-worker] PASSED [ 17%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3--cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 17%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3--receipt.json-worker] PASSED [ 18%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3--receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 19%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3--json-worker] PASSED [ 19%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3--json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 20%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3--txt-worker] PASSED [ 21%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3--txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 21%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-33/-cache.json-worker] PASSED [ 22%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 23%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-33/-receipt.json-worker] PASSED [ 23%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 24%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-33/-json-worker] PASSED [ 25%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 25%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-33/-txt-worker] PASSED [ 26%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 26%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/-cache.json-worker] PASSED [ 27%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 28%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/-receipt.json-worker] PASSED [ 28%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 29%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/-json-worker] PASSED [ 30%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 30%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/-txt-worker] PASSED [ 31%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 32%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/33/-cache.json-worker] PASSED [ 32%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 33%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/33/-receipt.json-worker] PASSED [ 33%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 34%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/33/-json-worker] PASSED [ 35%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 35%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/33/-txt-worker] PASSED [ 36%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v3-verified-v1/33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 37%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--cache.json-worker] PASSED [ 37%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 38%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--receipt.json-worker] PASSED [ 39%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 39%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--json-worker] PASSED [ 40%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 41%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--txt-worker] PASSED [ 41%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 42%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-cache.json-worker] PASSED [ 42%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 43%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-receipt.json-worker] PASSED [ 44%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 44%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-json-worker] PASSED [ 45%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 46%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-txt-worker] PASSED [ 46%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 47%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-cache.json-worker] PASSED [ 48%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 48%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-receipt.json-worker] PASSED [ 49%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 50%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-json-worker] PASSED [ 50%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 51%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-txt-worker] PASSED [ 51%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 52%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-cache.json-worker] PASSED [ 53%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 53%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-receipt.json-worker] PASSED [ 54%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 55%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-json-worker] PASSED [ 55%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 56%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-txt-worker] PASSED [ 57%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 57%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4--cache.json-worker] PASSED [ 58%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4--cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 58%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4--receipt.json-worker] PASSED [ 59%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4--receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 60%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4--json-worker] PASSED [ 60%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4--json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 61%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4--txt-worker] PASSED [ 62%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4--txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 62%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-33/-cache.json-worker] PASSED [ 63%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 64%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-33/-receipt.json-worker] PASSED [ 64%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 65%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-33/-json-worker] PASSED [ 66%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 66%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-33/-txt-worker] PASSED [ 67%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 67%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/-cache.json-worker] PASSED [ 68%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 69%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/-receipt.json-worker] PASSED [ 69%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 70%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/-json-worker] PASSED [ 71%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 71%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/-txt-worker] PASSED [ 72%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 73%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/33/-cache.json-worker] PASSED [ 73%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 74%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/33/-receipt.json-worker] PASSED [ 75%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 75%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/33/-json-worker] PASSED [ 76%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 76%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/33/-txt-worker] PASSED [ 77%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[root-v4-verified-v1/33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 78%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5--cache.json-worker] PASSED [ 78%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5--cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 79%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5--receipt.json-worker] PASSED [ 80%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5--receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 80%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5--json-worker] PASSED [ 81%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5--json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 82%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5--txt-worker] PASSED [ 82%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5--txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 83%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-33/-cache.json-worker] PASSED [ 83%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 84%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-33/-receipt.json-worker] PASSED [ 85%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 85%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-33/-json-worker] PASSED [ 86%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 87%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-33/-txt-worker] PASSED [ 87%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 88%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/-cache.json-worker] PASSED [ 89%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 89%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/-receipt.json-worker] PASSED [ 90%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 91%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/-json-worker] PASSED [ 91%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 92%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/-txt-worker] PASSED [ 92%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 93%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/33/-cache.json-worker] PASSED [ 94%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 94%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/33/-receipt.json-worker] PASSED [ 95%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 96%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/33/-json-worker] PASSED [ 96%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 97%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/33/-txt-worker] PASSED [ 98%]
+tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v5-verified-v1/33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [ 98%]
+tests/storage/test_legacy_transcription_recovery.py::test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion[worker] PASSED [ 99%]
+tests/storage/test_legacy_transcription_recovery.py::test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion[worker-history/11111111111111111111111111111111-22222222222222222222222222222222] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9xm0r3cc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.76s call     tests/storage/test_legacy_transcription_recovery.py::test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion
+0.60s call     tests/storage/test_legacy_transcription_recovery.py::test_live_canonical_sources_restore_only_as_inert_history_and_rebackup[complete]
+0.57s call     tests/storage/test_legacy_transcription_recovery.py::test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime
+0.48s call     tests/storage/test_legacy_transcription_recovery.py::test_actual_prepare_commit_survives_a_following_definition_read_failure
+0.40s call     tests/storage/test_legacy_transcription_recovery.py::test_live_canonical_sources_restore_only_as_inert_history_and_rebackup[pending]
+============================= 156 passed in 6.61s ==============================
+PASS: tests/storage/test_legacy_transcription_recovery.py: junit_passed=156, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.34
+RUN: required suite: tests/audio/test_owned_audio_processes.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/legacy-lock-family-Linux/source-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/audio/test_owned_audio_processes.py::test_process_liveness_probe_does_not_resurrect_a_reaped_child[before-open] PASSED [  3%]
+tests/audio/test_owned_audio_processes.py::test_process_liveness_probe_does_not_resurrect_a_reaped_child[during-read] PASSED [  7%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg] PASSED [ 11%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-identity] PASSED [ 14%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-speech] PASSED [ 18%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-stream] PASSED [ 22%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-ffmpeg] PASSED [ 25%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-identity] PASSED [ 29%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-speech] PASSED [ 33%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-stream] PASSED [ 37%]
+tests/audio/test_owned_audio_processes.py::test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible PASSED [ 40%]
+tests/audio/test_owned_audio_processes.py::test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock PASSED [ 44%]
+tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[KeyboardInterrupt] PASSED [ 48%]
+tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[SystemExit] PASSED [ 51%]
+tests/audio/test_owned_audio_processes.py::test_stop_defers_its_initial_interrupt_before_unwinding_native_resources[KeyboardInterrupt] PASSED [ 55%]
+tests/audio/test_owned_audio_processes.py::test_stop_defers_its_initial_interrupt_before_unwinding_native_resources[SystemExit] PASSED [ 59%]
+tests/audio/test_owned_audio_processes.py::test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early PASSED [ 62%]
+tests/audio/test_owned_audio_processes.py::test_stream_thread_admission_failure_reaps_actual_owned_child[construct] PASSED [ 66%]
+tests/audio/test_owned_audio_processes.py::test_stream_thread_admission_failure_reaps_actual_owned_child[start] PASSED [ 70%]
+tests/audio/test_owned_audio_processes.py::test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit[ffmpeg] PASSED [ 74%]
+tests/audio/test_owned_audio_processes.py::test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit[identity] PASSED [ 77%]
+tests/audio/test_owned_audio_processes.py::test_version_identity_keeps_combined_output_hash_and_failure_diagnostics PASSED [ 81%]
+tests/audio/test_owned_audio_processes.py::test_ffmpeg_retains_error_tail_while_speech_errors_remain_redacted PASSED [ 85%]
+tests/audio/test_owned_audio_processes.py::test_ffmpeg_duration_remains_owned_by_caller_cancellation PASSED [ 88%]
+tests/audio/test_owned_audio_processes.py::test_first_cleanup_status_interrupt_still_settles_an_event_only_owner[KeyboardInterrupt] PASSED [ 92%]
+tests/audio/test_owned_audio_processes.py::test_first_cleanup_status_interrupt_still_settles_an_event_only_owner[SystemExit] PASSED [ 96%]
+tests/audio/test_owned_audio_processes.py::test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-f7xtj20j/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.28s call     tests/audio/test_owned_audio_processes.py::test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock
+0.25s call     tests/audio/test_owned_audio_processes.py::test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early
+0.25s call     tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[SystemExit]
+0.25s call     tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[KeyboardInterrupt]
+0.12s call     tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg]
+============================== 27 passed in 2.03s ==============================
+PASS: tests/audio/test_owned_audio_processes.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.57
+RUN: required suite: tests/audio/test_omnivoice_cpu_runtime.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/legacy-lock-family-Linux/source-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 35 items
+
+tests/audio/test_omnivoice_cpu_runtime.py::test_complete_cpu_runtime_holds_the_declared_interpreter_and_catalog PASSED [  2%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_each_executable_and_source_boundary_refuses_same_length_mutation[runtime/python.exe] PASSED [  5%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_each_executable_and_source_boundary_refuses_same_length_mutation[\u0411\u0430\u0433\u0430\u0442\u043e\u043c\u043e\u0432\u043d\u0435 \u044f\u0434\u0440\u043e/Runtime/unified_model.py] PASSED [  8%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_each_executable_and_source_boundary_refuses_same_length_mutation[\u0411\u0430\u0433\u0430\u0442\u043e\u043c\u043e\u0432\u043d\u0435 \u044f\u0434\u0440\u043e/omnivoice_languages.tsv] PASSED [ 11%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_each_executable_and_source_boundary_refuses_same_length_mutation[\u0406\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u0438/OmniVoiceCPUAVX2/libomnivoice.dll] PASSED [ 14%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_each_executable_and_source_boundary_refuses_same_length_mutation[\u0406\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u0438/OmniVoiceCPUAVX2/libc++.dll] PASSED [ 17%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_each_executable_and_source_boundary_refuses_same_length_mutation[\u041c\u043e\u0434\u0435\u043b\u0456/GGUF/omnivoice-base-Q4_K_M.gguf] PASSED [ 20%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_each_executable_and_source_boundary_refuses_same_length_mutation[\u041c\u043e\u0434\u0435\u043b\u0456/GGUF/omnivoice-tokenizer-Q4_K_M.gguf] PASSED [ 22%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_each_executable_and_source_boundary_refuses_same_length_mutation[runtime/Lib/site-packages/reviewed.py] PASSED [ 25%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_complete_inventory_refuses_import_hooks_and_unlisted_directories[extra-pth] PASSED [ 28%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_complete_inventory_refuses_import_hooks_and_unlisted_directories[same-count-pth] PASSED [ 31%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_complete_inventory_refuses_import_hooks_and_unlisted_directories[empty-directory] PASSED [ 34%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_rehashed_foreign_manifest_cannot_authorize_modified_code PASSED [ 37%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_complete_runtime_refuses_hardlinked_code PASSED [ 40%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_cancelled_runtime_never_opens_an_input PASSED [ 42%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_long_file_hash_remains_cancellable_between_chunks PASSED [ 45%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_probe_refuses_missing_features_and_truthy_integer_aliases[AVX-False] PASSED [ 48%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_probe_refuses_missing_features_and_truthy_integer_aliases[AVX2-False] PASSED [ 51%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_probe_refuses_missing_features_and_truthy_integer_aliases[FMA3-False] PASSED [ 54%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_probe_refuses_missing_features_and_truthy_integer_aliases[FMA3-1] PASSED [ 57%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_probe_uses_fixed_isolated_prefix_and_existing_owned_run PASSED [ 60%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_manifest_path_rules_reject_aliases_before_file_admission[../escape] PASSED [ 62%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_manifest_path_rules_reject_aliases_before_file_admission[/absolute] PASSED [ 65%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_manifest_path_rules_reject_aliases_before_file_admission[runtime//python.exe] PASSED [ 68%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_manifest_path_rules_reject_aliases_before_file_admission[runtime\\python.exe] PASSED [ 71%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_manifest_path_rules_reject_aliases_before_file_admission[runtime/CON.txt] PASSED [ 74%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_manifest_path_rules_reject_aliases_before_file_admission[runtime/file\x00tail] PASSED [ 77%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_explicit_unknown_runtime_never_falls_back_to_a_local_interpreter PASSED [ 80%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry PASSED [ 82%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_runtime_cannot_be_relabelled_as_a_vulkan_profile[Vulkan0] PASSED [ 85%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_runtime_cannot_be_relabelled_as_a_vulkan_profile[Vulkan1] PASSED [ 88%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_profile_cannot_be_created_inside_the_immutable_runtime PASSED [ 91%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_profile_rechecks_extra_import_hook_before_any_owned_process PASSED [ 94%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_full_runtime_revalidation_is_sequential_and_keeps_output_readers PASSED [ 97%]
+tests/audio/test_omnivoice_cpu_runtime.py::test_registration_disabled_after_worker_still_refuses_output_publication PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-twjy1mnk/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.09s call     tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry
+0.06s call     tests/audio/test_omnivoice_cpu_runtime.py::test_full_runtime_revalidation_is_sequential_and_keeps_output_readers
+0.05s setup    tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry
+0.04s setup    tests/audio/test_omnivoice_cpu_runtime.py::test_cpu_profile_rechecks_extra_import_hook_before_any_owned_process
+0.04s setup    tests/audio/test_omnivoice_cpu_runtime.py::test_full_runtime_revalidation_is_sequential_and_keeps_output_readers
+============================== 35 passed in 0.66s ==============================
+PASS: tests/audio/test_omnivoice_cpu_runtime.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.17
+RUN: required suite: tests/packaging/test_omnivoice_cpu_setup.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/legacy-lock-family-Linux/source-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/packaging/test_omnivoice_cpu_setup.py::test_complete_local_package_is_published_only_after_exact_inventory_and_cpu_probe PASSED [  6%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_short_disk_refuses_before_staging_or_parent_creation PASSED [ 12%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_disk_reserve_is_protected_during_each_archive_copy PASSED [ 18%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_interactive_decline_does_not_request_paths_or_create_default_folders PASSED [ 25%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_interactive_enter_uses_the_safe_external_default_after_consent PASSED [ 31%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_missing_explicit_consent_never_reads_the_package_or_creates_parents PASSED [ 37%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_existing_destination_is_never_replaced PASSED [ 43%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_whole_archive_mutation_is_refused_before_output_parent_creation PASSED [ 50%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_even_a_rehashed_archive_requires_the_exact_ordinary_member_set[same-count-pth] PASSED [ 56%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_even_a_rehashed_archive_requires_the_exact_ordinary_member_set[missing-model] PASSED [ 62%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_even_a_rehashed_archive_requires_the_exact_ordinary_member_set[raw-backslash] PASSED [ 68%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_even_a_rehashed_archive_requires_the_exact_ordinary_member_set[raw-nul] PASSED [ 75%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_member_checksum_remains_mandatory_after_complete_archive_rehash PASSED [ 81%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_cancellation_after_copy_begins_does_not_publish_or_run_python PASSED [ 87%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_output_inside_the_running_application_is_refused_before_mutation PASSED [ 93%]
+tests/packaging/test_omnivoice_cpu_setup.py::test_interactive_cli_cannot_inherit_hidden_paths_or_approval PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-29qxhu46/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.22s call     tests/packaging/test_omnivoice_cpu_setup.py::test_interactive_enter_uses_the_safe_external_default_after_consent
+0.12s call     tests/packaging/test_omnivoice_cpu_setup.py::test_complete_local_package_is_published_only_after_exact_inventory_and_cpu_probe
+0.02s call     tests/packaging/test_omnivoice_cpu_setup.py::test_even_a_rehashed_archive_requires_the_exact_ordinary_member_set[raw-nul]
+0.01s call     tests/packaging/test_omnivoice_cpu_setup.py::test_member_checksum_remains_mandatory_after_complete_archive_rehash
+0.01s call     tests/packaging/test_omnivoice_cpu_setup.py::test_even_a_rehashed_archive_requires_the_exact_ordinary_member_set[missing-model]
+============================== 16 passed in 0.52s ==============================
+PASS: tests/packaging/test_omnivoice_cpu_setup.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.06
+RUN: required suite: tests/audio/test_kx47_omnivoice.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/legacy-lock-family-Linux/source-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/audio/test_kx47_omnivoice.py::test_omnivoice_registers_a_single_voice_and_routes_both_explicit_languages PASSED [  2%]
+tests/audio/test_kx47_omnivoice.py::test_omnivoice_rejects_runtime_mutation_and_does_not_publish_a_cancelled_take PASSED [  5%]
+tests/audio/test_kx47_omnivoice.py::test_omnivoice_retains_scene_voice_across_runtime_and_device_move PASSED [  8%]
+tests/audio/test_kx47_omnivoice.py::test_omnivoice_reads_previous_manifest_and_preserves_its_voice_id PASSED [ 11%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[wav-same-size] PASSED [ 13%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[wav-truncated] PASSED [ 16%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[wav-missing] PASSED [ 19%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[text-same-size] PASSED [ 22%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[text-truncated] PASSED [ 25%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[text-missing] PASSED [ 27%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[manifest-name] PASSED [ 30%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[manifest-license] PASSED [ 33%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[manifest-missing] PASSED [ 36%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[manifest-invalid] PASSED [ 38%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[coherent-reseal] PASSED [ 41%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[extra-file] PASSED [ 44%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_rejects_late_receipt_drift[extra-nested] PASSED [ 47%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_retains_intended_receipt[True-CPU] PASSED [ 50%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_retains_intended_receipt[True-Vulkan0] PASSED [ 52%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_retains_intended_receipt[False-CPU] PASSED [ 55%]
+tests/audio/test_kx47_omnivoice.py::test_prepared_omnivoice_stage_retains_intended_receipt[False-Vulkan0] PASSED [ 58%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[after-copy-sample.wav] PASSED [ 61%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[after-copy-sample.txt] PASSED [ 63%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[worker-sample.wav] PASSED [ 66%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[worker-sample.txt] PASSED [ 69%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[worker-restore-sample.wav] PASSED [ 72%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_staged_reference_substitution[worker-restore-sample.txt] PASSED [ 75%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[registry-readmission-0] PASSED [ 77%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[registry-readmission-0.5] PASSED [ 80%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[registry-readmission-1] PASSED [ 83%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[publication-0] PASSED [ 86%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[publication-0.5] PASSED [ 88%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_rejects_substituted_admitted_output[publication-1] PASSED [ 91%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_keeps_exact_unchanged_output[0] PASSED [ 94%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_keeps_exact_unchanged_output[0.5] PASSED [ 97%]
+tests/audio/test_kx47_omnivoice.py::test_synthesis_keeps_exact_unchanged_output[1] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-h8u6pm49/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.29s setup    tests/audio/test_kx47_omnivoice.py::test_omnivoice_rejects_runtime_mutation_and_does_not_publish_a_cancelled_take
+0.26s call     tests/audio/test_kx47_omnivoice.py::test_omnivoice_reads_previous_manifest_and_preserves_its_voice_id
+0.21s call     tests/audio/test_kx47_omnivoice.py::test_omnivoice_retains_scene_voice_across_runtime_and_device_move
+0.18s setup    tests/audio/test_kx47_omnivoice.py::test_omnivoice_reads_previous_manifest_and_preserves_its_voice_id
+0.16s call     tests/audio/test_kx47_omnivoice.py::test_omnivoice_registers_a_single_voice_and_routes_both_explicit_languages
+============================== 36 passed in 4.29s ==============================
+PASS: tests/audio/test_kx47_omnivoice.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.83
+Required suites complete: 5; passed=5; failed=0

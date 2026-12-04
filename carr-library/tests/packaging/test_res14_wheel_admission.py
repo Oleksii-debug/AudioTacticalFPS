@@ -62,6 +62,34 @@ def test_valid_metadata_keeps_multiple_dependencies_and_utf8_description(tmp_pat
     assert metadata.get_all('Requires-Dist') == ['first', 'second']
 
 
+@pytest.mark.parametrize('snapshot', [False, True])
+def test_vendored_metadata_does_not_replace_root_identity_or_dependencies(tmp_path, snapshot):
+    path = write_wheel(tmp_path, HEADER + b'Requires-Dist: root_dependency\n\n')
+    with ZipFile(path, 'a') as archive:
+        archive.writestr('sample_pkg/_vendor/other-9.0.dist-info/METADATA',
+                         b'Name: other\nVersion: 9.0\nRequires-Dist: vendored_dependency\n\n')
+        archive.writestr('sample_pkg/_vendor/sample_pkg-0.1.dist-info/METADATA',
+                         b'Name: sample-pkg\nVersion: 0.1\nRequires-Dist: obsolete_dependency\n\n')
+    name, version, metadata = builder.wheel_metadata(path, raw=path.read_bytes() if snapshot else None)
+    assert (name, str(version)) == ('sample-pkg', '1.0')
+    assert metadata.get_all('Requires-Dist') == ['root_dependency']
+
+
+@pytest.mark.parametrize('snapshot', [False, True])
+@pytest.mark.parametrize('conflict', [
+    'another-1.0.dist-info/METADATA',
+    'sample_pkg/_vendor/../../sample_pkg-1.0.dist-info/METADATA',
+])
+def test_vendored_metadata_does_not_hide_root_conflicts(tmp_path, snapshot, conflict):
+    path = write_wheel(tmp_path, HEADER + b'\n')
+    with ZipFile(path, 'a') as archive:
+        archive.writestr('sample_pkg/_vendor/other-9.0.dist-info/METADATA',
+                         b'Name: other\nVersion: 9.0\n\n')
+        archive.writestr(conflict, HEADER + b'\n')
+    with pytest.raises(ValueError, match='metadata'):
+        builder.wheel_metadata(path, raw=path.read_bytes() if snapshot else None)
+
+
 def test_oversized_lock_rejected(tmp_path):
     path = tmp_path / 'fixture.lock'
     path.write_bytes(PIN + b'#' + b'x' * (1024 * 1024))

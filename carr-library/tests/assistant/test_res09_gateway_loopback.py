@@ -7,7 +7,8 @@ from dataclasses import replace
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
-from threading import Thread
+from threading import Event, Thread
+from time import monotonic
 from types import SimpleNamespace
 
 import pytest
@@ -34,7 +35,10 @@ def endpoint(reply):
         def handle_one(self):
             body = self.rfile.read(int(self.headers.get('Content-Length', 0)))
             requests.append((self.command, self.path, dict(self.headers), body))
-            status, content_type, payload, length = reply(self.command, self.path, body)
+            response = reply(self.command, self.path, body)
+            if response is None:
+                return
+            status, content_type, payload, length = response
             self.send_response(status)
             self.send_header('Content-Type', content_type)
             self.send_header('Content-Length', str(length if length is not None else len(payload)))
@@ -153,3 +157,31 @@ def test_real_unsent_reservation_can_resume_once(tmp_path):
         raw=perform(g)
         assert_single_completed(g,raw)
         assert len(server.requests)==1
+
+
+def test_real_quiet_local_inference_stops_without_replaying_sent_request(tmp_path):
+    received, release = Event(), Event()
+
+    def quiet_reply(*args):
+        # A non-streaming model has accepted the request but has not emitted
+        # even the first response byte. No model or elapsed clock is mocked.
+        received.set()
+        release.wait(timeout=5)
+        return None
+
+    with endpoint(quiet_reply) as server:
+        g = gateway(tmp_path, server, LocalTranslationRequest('Привіт', 'uk', 'en'))
+        try:
+            started = monotonic()
+            with pytest.raises(ProviderError):
+                perform(g, cancelled=received.is_set)
+            assert received.is_set()
+            assert monotonic() - started < 2
+            rows = g.ledger.report('job')
+            assert len(rows) == 1 and rows[0]['state'] == 'uncertain'
+            assert rows[0]['estimate_micros'] == 0 and rows[0]['output_sha256'] is None
+            with pytest.raises(ProviderError):
+                perform(g)
+            assert len(server.requests) == 1 and g.ledger.report('job') == rows
+        finally:
+            release.set()

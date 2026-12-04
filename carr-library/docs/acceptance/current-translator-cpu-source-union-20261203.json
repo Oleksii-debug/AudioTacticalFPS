@@ -1,0 +1,60 @@
+{
+  "schema": "resonance.current-translator-cpu-source-union-root-review/1",
+  "base_tree": "fac2fd4bd3f24dd698c4df13a1191245f5d10dc1",
+  "composed_code_tree": "4fc8d325a21b98aab1e737cc201d96884fbe0cf0",
+  "source_files": 34,
+  "translator_graph": {
+    "blob": "2368f3c1ead925ca6dc43d71223654f75e651f21",
+    "files": 26,
+    "all_preimages_matched": true
+  },
+  "cpu_graph": {
+    "blob": "3641c66c13243c87dc8dc910b76d2d72d8cc3663",
+    "files": 19,
+    "overlapping_paths": 11,
+    "reviewed_by": [
+      "root",
+      "import_acceptance"
+    ]
+  },
+  "resolved_overlap": {
+    "path": "carr-library/tests/ui/test_engine_settings.py",
+    "cpu_declared_preimage": "ec158d3c81b8bd028bbb43e843e716f083610ab6",
+    "translator_corrected_preimage": "0d145cee009e843fbaabb626fc57046bdda84118",
+    "final_blob": "f25104d587066227f2363f76c6929a96c30aba98",
+    "independent_delta": "The translator correction adds the two missing IDs and changes 5 to 7 commands; the CPU final preserves both IDs, adds its own ID and changes the count to 8. All unrelated bytes and assertions are preserved."
+  },
+  "native_probes": {
+    "desktop_blob": "fe4e1554cdcb5bfc6766b8f8cad0827ce25e1d7b",
+    "checks": 23,
+    "cpu_check_names": [
+      "EN/UK native CPU voice setup command",
+      "complete shipped CPU voice setup inventory verified before dispatch",
+      "localized CPU voice command search"
+    ],
+    "launcher_blob": "4ee09fa8562a77ebb6b3e38e2d6af55d65417660",
+    "all_three_helper_flags_checks": 9,
+    "prior_native_translator_qwen_paths": "Preserved",
+    "execution": "NOT_RUN"
+  },
+  "fixed_inputs": {
+    "cpu_manifest_sha256": "6a7f4fc0d635ed75fef4a6ee21eab19fa12fa1928636712c5ae42ac7c942510b",
+    "all5002_rows_match_actual_original": true,
+    "translator_lock_sha256": "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51",
+    "translator_review_decision_sha256": "d3f49141bfb1ea39ce5b9463b430d183b85aa181fc80f6e9e0f0299db8befdae",
+    "compiled_helper_lock_binding": "PASS"
+  },
+  "full_tree_readback": {
+    "leaves": 3665,
+    "edits": 36,
+    "unexpected_changes": 0,
+    "truncated": false
+  },
+  "execution": {
+    "combined_source_tests": "NOT_RUN",
+    "installed_source_tests": "NOT_RUN",
+    "ordinary_cpu_profile_and_registry": "NOT_RUN",
+    "ordinary_translator_service": "NOT_RUN",
+    "final_installed_product": "NOT_RUN"
+  }
+}

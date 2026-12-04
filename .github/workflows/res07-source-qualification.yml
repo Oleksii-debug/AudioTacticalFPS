@@ -9,6 +9,19 @@ on:
       - 'carr-library/src/carr_library/**'
       - 'carr-library/scripts/prepare_supplied_asr.py'
       - 'carr-library/scripts/windows_transcription_smoke.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/packaging/source_wheel.py'
+      - 'carr-library/packaging/build_supplied_asr_companion.py'
+      - 'carr-library/packaging/supplied-asr-build-requirements.txt'
+      - 'carr-library/bootstrap/**'
+      - 'carr-library/tests/conftest.py'
+      - 'carr-library/tests/test_transcription*.py'
+      - 'carr-library/tests/test_supplied_asr*.py'
+      - 'carr-library/tests/assistant/test_res07_assistant_checkpoint.py'
+      - 'carr-library/tests/ui/test_res07_session_guards.py'
+      - 'carr-library/tests/packaging/test_source_wheel.py'
+      - 'carr-library/tests/packaging/test_ci_check.py'
+      - 'carr-library/tests/packaging/test_supplied_asr_companion.py'
       - 'carr-library/tests/storage/*transcription*.py'
       - 'carr-library/tests/assistant/*transcription*.py'
       - 'carr-library/tests/ui/*transcription*.py'
@@ -161,37 +174,194 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
+      - name: Record and verify exact source
+        run: |
+          mkdir -p ci-results/res07-source
+          git rev-parse HEAD | tee ci-results/res07-source/source-sha.txt
+          test "$(git rev-parse HEAD)" = "$RES07_SOURCE_SHA"
+          git rev-parse HEAD:carr-library | tee ci-results/res07-source/product-tree-sha.txt
+          python --version | tee ci-results/res07-source/python-version.txt
       - name: Install source-test dependencies, never the application
+        id: source_dependencies
         run: |
           python -m pip install pytest==9.0.2
           python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies']])"
-          git rev-parse HEAD
-          test "$(git rev-parse HEAD)" = "$RES07_SOURCE_SHA"
-          git rev-parse HEAD:carr-library
+          python -m pip check
+          python -m pip freeze --all > ci-results/res07-source/dependencies.txt
       - name: Exercise actual service, input identity, receipts and exports
         run: |
-          python -m pytest -q -rs tests/test_transcription_service.py tests/test_transcription_receipt.py tests/test_transcription_definition_metadata.py tests/test_res07_runtime_finalization.py tests/test_res07_input_batch.py tests/test_res07_input_control.py tests/test_res07_input_identity.py tests/test_res07_input_selection.py tests/test_res07_input_tree.py tests/test_res07_export_boundaries.py tests/test_res07_export_inventory.py tests/test_res07_receipt_cancel_admission.py tests/test_res07_receipt_namespace.py tests/test_res07_receipt_portability.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/service.xml tests/test_transcription_service.py tests/test_transcription_receipt.py tests/test_transcription_definition_metadata.py tests/test_res07_runtime_finalization.py tests/test_res07_input_batch.py tests/test_res07_input_control.py tests/test_res07_input_identity.py tests/test_res07_input_selection.py tests/test_res07_input_tree.py tests/test_res07_export_boundaries.py tests/test_res07_export_inventory.py tests/test_res07_receipt_cancel_admission.py tests/test_res07_receipt_namespace.py tests/test_res07_receipt_portability.py
       - name: Exercise integrated preparer, historical schema and saved CLI regressions
-        if: always()
+        if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
-          python -m pytest -q -rs tests/test_res07_legacy_timestamp_range.py tests/test_res07_legacy_schema_types.py tests/test_res07_preparer_admission.py tests/test_res07_preparer_publication.py tests/test_res07_cli_workflow.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/regressions.xml tests/test_res07_legacy_timestamp_range.py tests/test_res07_legacy_schema_types.py tests/test_res07_preparer_admission.py tests/test_res07_preparer_publication.py tests/test_res07_cli_workflow.py tests/test_transcription_cli.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_terminal_diagnostics.py tests/test_supplied_asr*.py
       - name: Verify smoke fixture and prepared definition authority (no inference)
-        if: always()
+        if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
-          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_product_smoke_input_binding.py scripts/qualification/res07/test_product_smoke_matrix.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/smoke-fixtures.xml -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_product_smoke_input_binding.py scripts/qualification/res07/test_product_smoke_matrix.py
       - name: Exercise actual backup and assistant recovery
-        if: always()
+        if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
-          python -m pytest -q -rs tests/storage/test_transcription_backup.py tests/storage/test_res12_transcription_admission.py tests/storage/test_res12_transcription_crash_links.py tests/assistant/test_transcription_tool.py tests/assistant/test_res07_assistant_checkpoint.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/recovery.xml tests/storage/test_transcription_backup.py tests/storage/test_res12_transcription_admission.py tests/storage/test_res12_transcription_crash_links.py tests/assistant/test_transcription_tool.py tests/assistant/test_res07_assistant_checkpoint.py
       - name: Exercise accessible presentation lifecycle (synthetic service)
+        if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
+        run: |
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/presentation.xml tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py
+      - name: Install declared companion build tooling
+        if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
+        id: companion_dependencies
+        run: |
+          python -m pip install -r packaging/supplied-asr-build-requirements.txt
+          python -m pip check
+      - name: Exercise companion packaging boundaries with synthetic wheels
+        if: ${{ !cancelled() && steps.companion_dependencies.outcome == 'success' }}
+        run: |
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/companion.xml tests/packaging/test_supplied_asr_companion.py tests/packaging/test_res14_wheel_admission.py
+      - name: Retain source contract evidence
         if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res07-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/ci-results/res07-source/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Independent of the pytest jobs: a test failure remains a failed workflow
+  # while native evidence is still collected. Failed prerequisites or workflow
+  # cancellation retain the normal GitHub success gate on all native steps.
+  native-installed:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES07_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact committed line endings before checkout
+        working-directory: ${{ github.workspace }}
         run: |
-          python -m pytest -q -rs tests/ui/test_res07_session_guards.py
-      - name: Prepare Windows native test dependencies
-        if: runner.os == 'Windows'
+          git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record and verify exact native source
         run: |
-          python -m pip install --only-binary=:all: wxPython==4.2.4 comtypes==1.5.0
-      - name: Exercise native Windows controls from exact source
-        if: runner.os == 'Windows'
+          mkdir -p ci-results/res07-native/wheels
+          git rev-parse HEAD | tee ci-results/res07-native/source-sha.txt
+          test "$(git rev-parse HEAD)" = "$RES07_SOURCE_SHA"
+          git rev-parse HEAD:carr-library | tee ci-results/res07-native/product-tree-sha.txt
+          python --version | tee ci-results/res07-native/python-version.txt
+      - name: Build and verify the exact development wheel
         run: |
-          python scripts/windows_transcription_smoke.py --native --source
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 packaging==26.4
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir ci-results/res07-native/wheels .
+          python -I -B - <<'PY'
+          import json, os, runpy
+          from pathlib import Path
+          wheels = list(Path('ci-results/res07-native/wheels').glob('*.whl'))
+          if len(wheels) != 1:
+              raise SystemExit('Exactly one application wheel is required.')
+          verify = runpy.run_path('packaging/source_wheel.py')['verify_application_wheel']
+          proof = verify(wheels[0], Path.cwd().parent, os.environ['RES07_SOURCE_SHA'])
+          proof['wheel_file'] = wheels[0].name
+          output = json.dumps(proof, sort_keys=True, indent=2) + '\n'
+          Path('ci-results/res07-native/wheel-source-proof.json').write_text(output, encoding='utf-8')
+          print(output, end='')
+          PY
+      - name: Prepare declared dependency wheels for offline installation
+        run: |
+          python -I -B - <<'PY'
+          import hashlib, json, os, subprocess, sys, tomllib
+          from pathlib import Path
+          wheelhouse = Path(os.environ['RUNNER_TEMP']) / 'res07-dependency-wheels'
+          wheelhouse.mkdir()
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = [*project['dependencies'], *project['optional-dependencies']['desktop']]
+          subprocess.check_call([sys.executable, '-m', 'pip', 'wheel',
+                                 '--wheel-dir', str(wheelhouse), *requirements])
+          wheels = sorted(wheelhouse.glob('*.whl'))
+          if not wheels:
+              raise SystemExit('Declared dependency wheels were not prepared.')
+          proof = {'requirements': requirements, 'wheels': [
+              {'file': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+              for path in wheels]}
+          Path('ci-results/res07-native/dependency-wheels.json').write_text(
+              json.dumps(proof, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print('Prepared', len(wheels), 'dependency wheels for offline installation.')
+          PY
+      - name: Install only verified local wheels without a package index
+        env:
+          PIP_NO_INDEX: '1'
+        run: |
+          python -I -B - <<'PY'
+          import hashlib, json, os, subprocess, sys
+          from pathlib import Path
+          results = Path('ci-results/res07-native')
+          proof = json.loads((results / 'wheel-source-proof.json').read_text(encoding='utf-8'))
+          wheel = results / 'wheels' / proof['wheel_file']
+          if hashlib.sha256(wheel.read_bytes()).hexdigest() != proof['wheel_sha256']:
+              raise SystemExit('The verified application wheel changed before installation.')
+          environment = Path(os.environ['RUNNER_TEMP']) / 'res07-installed-python'
+          subprocess.check_call([sys.executable, '-m', 'venv', str(environment)])
+          python = environment / 'Scripts/python.exe'
+          wheelhouse = Path(os.environ['RUNNER_TEMP']) / 'res07-dependency-wheels'
+          dependency_proof = json.loads((results / 'dependency-wheels.json').read_text(encoding='utf-8'))
+          dependencies = []
+          for row in dependency_proof['wheels']:
+              dependency = wheelhouse / row['file']
+              if hashlib.sha256(dependency.read_bytes()).hexdigest() != row['sha256']:
+                  raise SystemExit('A prepared dependency wheel changed before installation.')
+              dependencies.append(str(dependency))
+          subprocess.check_call([str(python), '-I', '-m', 'pip', 'install',
+                                 '--no-index', '--no-deps', *dependencies])
+          subprocess.check_call([str(python), '-I', '-m', 'pip', 'install', '--no-index', '--no-deps', str(wheel)])
+          subprocess.check_call([str(python), '-I', '-m', 'pip', 'check'])
+          with (results / 'installed-packages.json').open('w', encoding='utf-8') as stream:
+              subprocess.check_call([str(python), '-I', '-m', 'pip', 'list', '--format=json'], stdout=stream)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8', newline='\n') as stream:
+              stream.write('RES07_NATIVE_PYTHON=' + python.as_posix() + '\n')
+          PY
+      - name: Verify the isolated installed Python inventory before native execution
+        run: |
+          "$RES07_NATIVE_PYTHON" -I -B - <<'PY'
+          import importlib, json, runpy
+          from pathlib import Path
+          namespace = {}
+          exec(runpy.run_path('scripts/ci_check.py')['INSTALLED_IDENTITY'], namespace)
+          selected = {name: Path(importlib.import_module(name).__file__).resolve().parent
+                      for name in ('carr_library', 'bootstrap')}
+          checked = namespace['verify_packaged_python'](Path.cwd(), selected)
+          proof = {'verified_python_files': checked,
+                   'package_roots': {name: str(path) for name, path in selected.items()}}
+          output = json.dumps(proof, sort_keys=True, indent=2) + '\n'
+          Path('ci-results/res07-native/installed-source-proof.json').write_text(output, encoding='utf-8')
+          print(output, end='')
+          PY
+      - name: Exercise current native controls from the installed wheel
+        timeout-minutes: 3
+        run: |
+          set -o pipefail
+          "$RES07_NATIVE_PYTHON" -I -B scripts/windows_transcription_smoke.py --native --output ci-results/res07-native/native-transcription.json 2>&1 | tee ci-results/res07-native/native-transcription.txt
+      - name: Retain exact wheel and native verification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res07-native-installed-windows-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/ci-results/res07-native/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,4 +1,4 @@
-"""Parent-owned short private LibreOffice profile for Windows 3.13+.
+"""Parent-owned short private LibreOffice profile for supported Windows Python.
 
 The original snapshot and publication stay in the selected output directory.
 Only the runtime profile can be staged in a shorter, verified local temp root.
@@ -20,9 +20,14 @@ _PREFIX = 'r10p-'
 
 
 def short_profile_root():
-    # tempfile.mkdtemp uses mode 0o700; Windows honors that private ACL
-    # starting with Python 3.13. Do not relocate on older runtimes.
-    if os.name != 'nt' or sys.version_info < (3, 13):
+    # tempfile.mkdtemp uses mode 0o700. Windows private mkdir ACLs are
+    # supported by CPython 3.13 and the 3.12.4 / 3.11.10 backports.
+    # https://docs.python.org/3.11/library/os.html#os.mkdir
+    version = sys.version_info
+    private_mkdir = (version >= (3, 13)
+        or version[:2] == (3, 12) and version >= (3, 12, 4)
+        or version[:2] == (3, 11) and version >= (3, 11, 10))
+    if os.name != 'nt' or not private_mkdir:
         return None
     try:
         return checked_directory(guard_data_directory(tempfile.gettempdir(),

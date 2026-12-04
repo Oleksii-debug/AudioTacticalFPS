@@ -38,6 +38,31 @@ notebook and unsaved note.
 invalidates displayed result handles. Closing during an operation requests
 cancellation and waits for the worker to finish before destroying the dialog.
 
+### Search one exact edition
+
+In **Books and Collections**, select the source edition, then choose
+**Research → Search selected edition**. In the Ukrainian interface this is
+**Дослідження → Шукати у вибраному виданні**. Focus returns to the Search query.
+The named read-only **Selected edition for search** field states the selected
+title, authors, edition, language and volume. This selection uses the source's
+stable identity, so two sources with identical titles and edition labels remain
+separate. No year or edition is inferred from the query text.
+
+Enter the query and press Enter. Phrase, word, all-terms, advanced, thematic and
+semantic searches use the same explicit source scope. Collection and metadata
+filters still apply: an incompatible additional filter can produce no results.
+The selection remains in force when moving to the next page of results. Choose
+**Clear selected edition** to search the current filters across editions again;
+this keeps the typed query and returns focus to it. Opening another library or
+research topic starts a new unscoped Search panel.
+
+The command is also available in the existing command launcher and keyboard
+settings. It has no new default shortcut, preserving existing user assignments.
+Changing or clearing the selection invalidates old result pages. A source that
+is no longer authorized is an error, never a request to search other editions.
+Choosing an edition does not approve an OCR quotation or determine whether the
+source answers a question; the original source checks still apply.
+
 ## Saved topic searches
 
 Select a research topic, then open **Research → Manage saved topic searches…**.
@@ -78,6 +103,7 @@ for each selected library; `--search` requires at least one. The installed
 | `--result-mode` | `short` (default), `thematic` |
 | `--title`, `--author` | Literal catalog substring filters |
 | `--language`, `--edition` | Exact catalog filters |
+| `--edition-id` | Stable source edition ID, restricted to exactly one selected library; intersects the other filters |
 | `--limit-per-library` | 1–100; CLI default 20 |
 | `--model-dir`, `--model-manifest` | Supply both for the existing verified local model runtime |
 
@@ -87,6 +113,17 @@ identities. Extraction previews remain labelled unverified. Result references
 belong to the in-memory search session; JSON output does not create reusable
 copy/save handles for another process. The CLI currently uses the service's
 default 60-second cooperative search budget.
+
+For a source ID already obtained from a result's `edition_id`, restrict a new
+query to that exact source:
+
+```sh
+python -m carr_library --data-dir "./research-data" --search "railway" --workspace LIBRARY_ID --edition-id SOURCE_EDITION_ID --search-pages
+```
+
+Use the same `--edition-id` with every `--search-cursor` continuation. Adding,
+changing or removing it requires a new search; invalid, missing or foreign IDs
+are rejected explicitly.
 
 ## Service contract
 
@@ -115,6 +152,11 @@ The service also accepts `title`, `language`, `edition`, an optional `collection
 mapping from selected library IDs to their own active collection IDs, and an
 `on_status` callback receiving a library-labelled string. The current desktop
 and CLI expose the metadata filters; collection mappings are a service API.
+
+Both `LibraryApp.search`/`search_page` and `FederatedSearch.search`/`search_page`
+accept `edition_id="SOURCE_EDITION_ID"`. The ID is the canonical string from
+the source catalog. Federated use requires exactly one distinct library.
+Ordinary unscoped continuations keep their existing binding format.
 
 `context(hit)`, `preview(hit)`, `copy(hit, field="both")`, `topics(hit)` and
 `save_hit(hit, topic, note="")` accept exact handles from the latest completed

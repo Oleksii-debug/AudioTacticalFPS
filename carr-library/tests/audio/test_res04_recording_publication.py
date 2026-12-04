@@ -7,7 +7,7 @@ import wave
 import pytest
 from carr_library.audio import recording
 from carr_library.audio.capture_types import AudioError
-from test_res04_recording_reopen import mutate, RATES, VERSIONS, CHANNELS, IDENTITY
+from tests.audio.test_res04_recording_reopen import mutate, RATES, VERSIONS, CHANNELS, IDENTITY
 
 
 def prepared_capture(tmp_path, monkeypatch, version, rate, channels):

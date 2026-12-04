@@ -11,12 +11,14 @@ from threading import Event
 
 import pytest
 
+from carr_library import application as application_module, library_backup as backup_module
 from carr_library.application import LibraryApp
 from carr_library.assistant import AssistantService, Scope
 from carr_library.backup_historical import DIRECTORY as HISTORICAL
 from carr_library.library_backup import create_backup, restore_backup, verify_backup, INCOMPLETE
 from carr_library.reader.reading_desk import ReadingDesk
 from carr_library.reader.reading_state import ReadingState
+from carr_library.storage.schema_identity import schema_fingerprint
 
 
 def _seal(folder, manifest):
@@ -225,10 +227,23 @@ def test_interrupted_pending_publication_keeps_restore_incomplete(tmp_path, monk
 
 
 def _legacy(tmp_path, version):
-    app, workspace, source, batch = _planned(tmp_path)
-    folder = tmp_path / 'legacy'
-    create_backup(app, folder)
+    # Build genuine historical V5 catalog bytes, including the pending import.
+    # Only fixture construction selects V5; current restore/rebackup runs after
+    # these module-local defaults have been restored. Never relabel a V6 file.
+    with pytest.MonkeyPatch.context() as legacy_schema:
+        legacy_schema.setattr(application_module, 'CURRENT_SCHEMA_VERSION', 5)
+        legacy_schema.setattr(backup_module, 'CURRENT_SCHEMA_VERSION', 5)
+        app, workspace, source, batch = _planned(tmp_path)
+        folder = tmp_path / 'legacy'
+        create_backup(app, folder)
     manifest = json.loads((folder / 'manifest.json').read_bytes())
+    fingerprint = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'
+    assert manifest['schema_version'] == 5
+    assert manifest['schema_fingerprint'] == fingerprint
+    for database in (app.database, folder / 'library.sqlite'):
+        with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True)) as catalog:
+            assert catalog.execute('PRAGMA user_version').fetchone()[0] == 5
+            assert schema_fingerprint(catalog) == fingerprint
     manifest.pop('sidecars')
     shutil.rmtree(folder / 'sidecars')
     if version == 3:

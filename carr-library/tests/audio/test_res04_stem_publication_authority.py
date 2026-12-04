@@ -5,8 +5,8 @@ import wave
 
 import pytest
 from carr_library.audio import production
-from test_res03_stem_inventory import _plan, _receipt, _write, _verify
-from test_production_integrity import FFMPEG, render
+from tests.audio.test_res03_stem_inventory import _plan, _receipt, _write, _verify
+from tests.audio.test_production_integrity import FFMPEG, render
 
 
 @pytest.mark.parametrize('name', ['master.wav', 'stem-001.wav', 'stem-002.wav'])

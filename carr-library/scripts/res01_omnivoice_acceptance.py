@@ -31,8 +31,25 @@ def sha(path):
 def clean_source(repo):
     def git(*args):
         return subprocess.check_output(['git', '-C', str(repo), *args],
-                                       text=True, timeout=30).strip()
+                                       encoding='utf-8', errors='surrogateescape', timeout=30).strip()
+    # Git status alone trusts assume-unchanged and skip-worktree index flags.
+    # Do not attribute a local voice run to a commit when product files can
+    # differ from that commit without appearing in status.
+    flags = git('ls-files', '-v', '-z', '--', 'carr-library').split('\0')
+    require(not any(row and (row[0].islower() or row[0] == 'S') for row in flags),
+            'Product checkout has assume-unchanged or skip-worktree files.')
     require(not git('status', '--porcelain', '--untracked-files=no'), 'Tracked checkout is dirty.')
+    # Include ignored files: local Python/native modules can alter imports
+    # without appearing in normal Git status. Ordinary __pycache__ artifacts
+    # and non-code notes are not source changes.
+    names = git('ls-files', '--others', '-z', '--', 'carr-library/src',
+                'carr-library/scripts').split('\0')
+    for name in filter(None, names):
+        path = Path(name)
+        suffix = path.suffix.lower()
+        require(suffix not in {'.py', '.pyw', '.pyd', '.so', '.dll'}
+                and (suffix != '.pyc' or '__pycache__' in path.parts),
+                'Product checkout has untracked executable source or modules.')
     return git('rev-parse', 'HEAD')
 
 
@@ -455,7 +472,8 @@ def run(args):
 
     require(os.name == 'nt', 'This probe requires the reviewed Windows model package.')
     languages = tuple(args.languages)
-    require(len(set(languages)) == 2, 'Choose two different target languages.')
+    require(len(languages) == 2 and len(set(languages)) == 2, 'Choose two different target languages.')
+    require(set(languages) <= CASES.keys(), 'Choose target languages with a qualification fixture.')
     require(re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', args.reference_language),
             'Choose an explicit lowercase reference language code.')
     require(any(x != args.reference_language for x in languages), 'A target must be absent from the reference.')
@@ -493,9 +511,12 @@ def run(args):
     project.mkdir()
     (project / 'assets').mkdir()
     with omni._runtime(toolkit, lambda: False) as (_, _, interpreter_sha, declared):
+        require(args.reference_language in declared, 'Reference language absent from pinned catalogue.')
         require(set(languages) <= declared, 'Target language absent from pinned catalogue.')
         omni._reference(reference)
     preflight = {'status': 'PREFLIGHT_PASS', 'source_sha': source_sha, 'device_requested': args.device,
+                 'reference_language_attested': args.reference_language,
+                 'requested_languages': list(languages),
                  'declared_languages': sorted(declared), 'rendered_languages': [],
                  'runtime_hashes': dict(omni._ASSETS), 'interpreter_sha256': interpreter_sha,
                  'ffmpeg_sha256': ffmpeg_sha, 'inference': 'NOT_RUN'}

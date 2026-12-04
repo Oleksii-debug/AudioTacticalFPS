@@ -1,0 +1,348 @@
+{
+  "schema": "resonance.legacy-lock-family-source-recovery/1",
+  "status": "PASS_ORIGINAL_SOURCE_CASES",
+  "source_commit": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db",
+  "source_tree": "80182c86ac018523abbc5d6e4da88ef2b1b11843",
+  "source_file_count": 3705,
+  "original_workflow": {
+    "head": "cf7cabe2fad2d3e238fb83ec590a8a6c4ff449be",
+    "run": 47167548953,
+    "jobs": {
+      "windows": 144471681666,
+      "linux": 144471682228
+    },
+    "conclusion": "FAIL_PRESERVED",
+    "cause": "After all five strict ci_check modules returned zero with 270 JUnit passes, the outer collector regex rejected the actual literal prefix `collecting ... `."
+  },
+  "readback": {
+    "head": "eeafca17bb0df97652871e400fc70b2a5f438c6b",
+    "run": 47170633931,
+    "job": 144482710989,
+    "conclusion": "SUCCESS",
+    "workflow_blob": "c6bed612fc56e7668c180df8169916e698cc7b27",
+    "source_peer_blob": "a7420436e987f108dd2fca835d13fb4be27e3279",
+    "method": "No checkout, extraction, imported source or child process. Each original artifact metadata, whole ZIP length/SHA, finite member names, selected UTF-8 member bytes/SHA, and both complete source-snapshot byte strings were checked."
+  },
+  "artifacts": [
+    {
+      "artifact": 15756129810,
+      "bytes": 587292,
+      "linguistic_quality": "NOT_REVIEWED",
+      "new_inference": "NOT_RUN",
+      "original_head": "cf7cabe2fad2d3e238fb83ec590a8a6c4ff449be",
+      "original_result": "FAIL_PRESERVED",
+      "original_run": 47167548953,
+      "product_source": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db",
+      "readback_source": "eeafca17bb0df97652871e400fc70b2a5f438c6b",
+      "schema": "resonance.legacy-lock-source-artifact-readback/1",
+      "sha256": "1c95534be7a4a292ecf46831f3eb90a5876f855e9e72ad2fad1e2a239f53fb0b"
+    },
+    {
+      "artifact": 15755994834,
+      "bytes": 587123,
+      "linguistic_quality": "NOT_REVIEWED",
+      "new_inference": "NOT_RUN",
+      "original_head": "cf7cabe2fad2d3e238fb83ec590a8a6c4ff449be",
+      "original_result": "FAIL_PRESERVED",
+      "original_run": 47167548953,
+      "product_source": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db",
+      "readback_source": "eeafca17bb0df97652871e400fc70b2a5f438c6b",
+      "schema": "resonance.legacy-lock-source-artifact-readback/1",
+      "sha256": "c778eefd6597b08827af407b0e5cf6943d64ce492e6063a0c10f7335b5781d9b"
+    }
+  ],
+  "source_snapshots": [
+    {
+      "artifact": 15756129810,
+      "file_count": 3705,
+      "files": {
+        "source-after.json": {
+          "bytes": 907975,
+          "sha256": "766d0000714695c5ca26258ba091e9e1b874af2c3ad26fca261826d96d01c99e"
+        },
+        "source-before.json": {
+          "bytes": 907975,
+          "sha256": "766d0000714695c5ca26258ba091e9e1b874af2c3ad26fca261826d96d01c99e"
+        }
+      },
+      "product_source": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db"
+    },
+    {
+      "artifact": 15755994834,
+      "file_count": 3705,
+      "files": {
+        "source-after.json": {
+          "bytes": 907975,
+          "sha256": "766d0000714695c5ca26258ba091e9e1b874af2c3ad26fca261826d96d01c99e"
+        },
+        "source-before.json": {
+          "bytes": 907975,
+          "sha256": "766d0000714695c5ca26258ba091e9e1b874af2c3ad26fca261826d96d01c99e"
+        }
+      },
+      "product_source": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db"
+    }
+  ],
+  "corrections": {
+    "legacy_fixture": "3547811d0dc53d473d22ac70b6df0f4a925a3eaf",
+    "audio_adapter": "d82f7fcafa8208db9d9c99af3ab50a7c0d6daaab",
+    "cpu_runtime_tests": "8af0a089184f276c035c2a3dbd5134fb2f48681c"
+  },
+  "source_results": [
+    {
+      "artifact": 15756129810,
+      "platform": "win32",
+      "actual_command_status": "PASS",
+      "actual_command_returncode": 0,
+      "actual_command_elapsed_seconds": 70.078,
+      "venv_process_route": {
+        "actual_interpreter_pid": 7260,
+        "family_quiescent": true,
+        "owned_launcher_pid": 3076,
+        "redirector_child_observed": true
+      },
+      "source_origin_before": {
+        "application_installed": false,
+        "base_executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "base_prefix": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+        "bits": 64,
+        "executable": "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env\\Scripts\\python.exe",
+        "filelock": "3.29.0",
+        "implementation": "CPython",
+        "interpreter_pid": 7260,
+        "prefix": "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env",
+        "pytest": "9.0.2",
+        "pyvenv_cfg_sha256": "0c5abd8eb29da5dbff6893ffe339fc00e077e7d1a4a1bbf0fe36512fd6da9f71",
+        "version": "3.11.9"
+      },
+      "original_report_status": "FAIL",
+      "original_report_error": "ValueError: A complete module collection differs from its strict JUnit count.",
+      "source_result": {
+        "suites": {
+          "tests/storage/test_legacy_transcription_recovery.py": 156,
+          "tests/audio/test_owned_audio_processes.py": 27,
+          "tests/audio/test_omnivoice_cpu_runtime.py": 35,
+          "tests/packaging/test_omnivoice_cpu_setup.py": 16,
+          "tests/audio/test_kx47_omnivoice.py": 36
+        },
+        "passed_cases": 270,
+        "failed_cases": 0,
+        "skipped_cases": 0,
+        "required_node_executions": 1,
+        "required_node_status": "PASS",
+        "collected": [
+          156,
+          27,
+          35,
+          16,
+          36
+        ],
+        "old_collected": []
+      },
+      "replay": {
+        "method": "V8 reimplementation of the unchanged strict assertions and the one corrected Python regex over recovered original UTF-8 stdout; no product or Python suite re-execution",
+        "negative_original_mutations_refused": [
+          "wrong-count",
+          "missing-required-case",
+          "duplicate-required-case",
+          "failed-summary",
+          "truncated-module",
+          "false-installed-scope"
+        ]
+      },
+      "not_executed_after_original_parser_failure": [
+        "source-origin-after",
+        "source-dependency-record",
+        "dependency wheel after-readback"
+      ]
+    },
+    {
+      "artifact": 15755994834,
+      "platform": "linux",
+      "actual_command_status": "PASS",
+      "actual_command_returncode": 0,
+      "actual_command_elapsed_seconds": 17.129,
+      "venv_process_route": {
+        "actual_interpreter_pid": 2670,
+        "family_quiescent": true,
+        "owned_launcher_pid": 2670,
+        "redirector_child_observed": false
+      },
+      "source_origin_before": {
+        "application_installed": false,
+        "base_executable": "/opt/hostedtoolcache/Python/3.11.9/x64/bin/python3.11",
+        "base_prefix": "/opt/hostedtoolcache/Python/3.11.9/x64",
+        "bits": 64,
+        "executable": "/opt/hostedtoolcache/Python/3.11.9/x64/bin/python3.11",
+        "filelock": "3.29.0",
+        "implementation": "CPython",
+        "interpreter_pid": 2670,
+        "prefix": "/home/runner/work/_temp/legacy-lock-family-Linux/source-env",
+        "pytest": "9.0.2",
+        "pyvenv_cfg_sha256": "94a20c7183849194744c0d40905e411111f09d0f11367733b519a234ae949813",
+        "version": "3.11.9"
+      },
+      "original_report_status": "FAIL",
+      "original_report_error": "ValueError: A complete module collection differs from its strict JUnit count.",
+      "source_result": {
+        "suites": {
+          "tests/storage/test_legacy_transcription_recovery.py": 156,
+          "tests/audio/test_owned_audio_processes.py": 27,
+          "tests/audio/test_omnivoice_cpu_runtime.py": 35,
+          "tests/packaging/test_omnivoice_cpu_setup.py": 16,
+          "tests/audio/test_kx47_omnivoice.py": 36
+        },
+        "passed_cases": 270,
+        "failed_cases": 0,
+        "skipped_cases": 0,
+        "required_node_executions": 1,
+        "required_node_status": "PASS",
+        "collected": [
+          156,
+          27,
+          35,
+          16,
+          36
+        ],
+        "old_collected": []
+      },
+      "replay": {
+        "method": "V8 reimplementation of the unchanged strict assertions and the one corrected Python regex over recovered original UTF-8 stdout; no product or Python suite re-execution",
+        "negative_original_mutations_refused": [
+          "wrong-count",
+          "missing-required-case",
+          "duplicate-required-case",
+          "failed-summary",
+          "truncated-module",
+          "false-installed-scope"
+        ]
+      },
+      "not_executed_after_original_parser_failure": [
+        "source-origin-after",
+        "source-dependency-record",
+        "dependency wheel after-readback"
+      ]
+    }
+  ],
+  "reporting_parser": {
+    "path": "carr-library/scripts/qualify_legacy_lock_family.py",
+    "original_blob": "9c9408d7d7b64a18d009eeeb388288df9836d721",
+    "corrected_blob": "c65adc71d80e8000c9337af2b9295e40a4ddf7b8",
+    "change": "One regex accepts the optional exact `collecting ... ` prefix; all counts, whole-suite order, no-failure/skip/exit checks, required original node and source-only guard are unchanged.",
+    "source_review": "PASS: independently byte-reversed one-line delta and independently recovered both original stream sets.",
+    "exact_python_reexecution": "NOT_RUN",
+    "product_test_reexecution": "NOT_RUN",
+    "source_peer_blob": "58dc746b33ca3f5d304ec3247ed189436cb17ebf"
+  },
+  "evidence": [
+    {
+      "path": "windows/acceptance.json",
+      "bytes": 12218,
+      "sha256": "c14b138d533b15b2cdde7617e2401d9e4bd71359d62bb52835fe9bfd83fe307f",
+      "git_blob": "c506503e15242641c7a11b49e4c39280684a30ee",
+      "original_artifact": 15756129810
+    },
+    {
+      "path": "windows/commands.json",
+      "bytes": 8900,
+      "sha256": "090109cfe0204a3984dd7dbb2cc5cc7656aa8f17b8c28e55b45087278fab7f3b",
+      "git_blob": "9594b17682a28d1781d17c2f756bb7e5a5678574",
+      "original_artifact": 15756129810
+    },
+    {
+      "path": "windows/complete-required-suites.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "original_artifact": 15756129810
+    },
+    {
+      "path": "windows/complete-required-suites.stdout.txt",
+      "bytes": 55152,
+      "sha256": "f48aac7367bccdc8bf63bbc704f573699ef295d4c79ee07564d65a956b2e93f7",
+      "git_blob": "1d0d521431b69a6657f802ebccf7846a0eb7b14c",
+      "original_artifact": 15756129810
+    },
+    {
+      "path": "windows/source-origin-before.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "original_artifact": 15756129810
+    },
+    {
+      "path": "windows/source-origin-before.stdout.txt",
+      "bytes": 560,
+      "sha256": "b52509ffe8dc43ae7f3213d204f536815d5267e7b9d390ee1234ac8cfcc0dcb7",
+      "git_blob": "ac36fd075030a9487be33099acb4025ad47808e1",
+      "original_artifact": 15756129810
+    },
+    {
+      "path": "windows/original-job.log",
+      "bytes": 44326,
+      "sha256": "2bb06fe16f95836df666cc5707615c814cb91758404c443ef15a86383a3a26a8",
+      "git_blob": "0676ae494c14df9603b3b502a9ff989027d0b658"
+    },
+    {
+      "path": "linux/acceptance.json",
+      "bytes": 12206,
+      "sha256": "657e4a3a449714208b64393c063256daa26cec9c8b6ee4eea4088adcf91eb5f7",
+      "git_blob": "63d0a09b8c2f84e31c0a316ffbc8c5419b076477",
+      "original_artifact": 15755994834
+    },
+    {
+      "path": "linux/commands.json",
+      "bytes": 8962,
+      "sha256": "4e62d8a3bd5c5cdd2028645be90d1aa7724fb2000961162fcced3d2f7a0bbacc",
+      "git_blob": "756bdd35fc48f0097fd896d8ae948a1b174dee9e",
+      "original_artifact": 15755994834
+    },
+    {
+      "path": "linux/complete-required-suites.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "original_artifact": 15755994834
+    },
+    {
+      "path": "linux/complete-required-suites.stdout.txt",
+      "bytes": 54774,
+      "sha256": "55b3ad85a8979272a8885679b710f068428451d318b31115795eeeaab4c76a6f",
+      "git_blob": "adf6e08c21ce6f0f9d77888434852eb77a9c0613",
+      "original_artifact": 15755994834
+    },
+    {
+      "path": "linux/source-origin-before.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "original_artifact": 15755994834
+    },
+    {
+      "path": "linux/source-origin-before.stdout.txt",
+      "bytes": 527,
+      "sha256": "62c229ccc3368c5f8102baad46b73d6c6e8a95e70a2834f3c4e722e5c396759a",
+      "git_blob": "751fe8f31035d914e85054a3857e8643f57824a4",
+      "original_artifact": 15755994834
+    },
+    {
+      "path": "linux/original-job.log",
+      "bytes": 46810,
+      "sha256": "71a53595e696035918ef2e89635cf9225dc11cbf931b8f05c7dff05585313e7e",
+      "git_blob": "0d7e6580c79957f9cf13c2cd71224f638ea16f80"
+    },
+    {
+      "path": "artifact-readback-original-job.log",
+      "bytes": 186375,
+      "sha256": "b87d9467078cbc85b7e348ae456169af273a952051e0b334cd86b63ddf2a2130",
+      "git_blob": "58d0d598caae59f824b91edfe9467646e02e7d85"
+    }
+  ],
+  "limits": [
+    "The original GitHub workflow and both original acceptance.json files remain FAIL.",
+    "The strict runner consumed and removed its temporary JUnit files; this proof preserves its original strict JUnit result lines and complete stdout, not reconstructed XML.",
+    "Post-parser source-origin-after, source-dependency-record and dependency-wheel after-readback did not execute; they are not claimed.",
+    "The tracked product source before/after is independently byte-equal across all 3705 files on both operating systems.",
+    "This accepts only the five original source modules on CPython3.11.9; it adds no installed application, 55-package desktop, GUI/NVDA, model, inference, physical audio, listening or full-product claim."
+  ]
+}

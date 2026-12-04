@@ -46,13 +46,17 @@ def retained_markers_match(directory, plan, result, cancelled):
     """Reject stale/fabricated playback markers before reusing a completion.
 
     The caller has already checked the listed file sizes and hashes. For a
-    marked plan also bind chapter boundaries to the retained PCM containers,
-    rather than treating mutable receipt geometry as a measurement. Unmarked
-    historical completions incur no additional audio reads.
+    completion carrying chapter metadata also binds those boundaries to the
+    retained PCM containers, even when the plan has no playback markers.
+    Historical unmarked completions without chapter metadata keep their
+    previous contract.
     """
     check_cancelled(cancelled)
     if not plan.markers:
-        return 'playback_markers' not in result or result['playback_markers'] == []
+        if 'playback_markers' in result and result['playback_markers'] != []:
+            return False
+        if 'chapters' not in result:
+            return True
     try:
         chapters = result['chapters']
         frames = result['frames']
@@ -61,7 +65,7 @@ def retained_markers_match(directory, plan, result, cancelled):
         if (type(rate) is not int or rate != plan.sample_rate
                 or type(duration) not in (int, float) or duration != frames / rate):
             return False
-        if canonical(result['playback_markers']) != canonical(expected):
+        if plan.markers and canonical(result['playback_markers']) != canonical(expected):
             return False
         names = set()
         for record in result['files']:

@@ -14,6 +14,7 @@ import re
 import shutil
 import stat
 import tempfile
+import time
 import zipfile
 
 from ..native_file_metadata import stream_change_time
@@ -21,7 +22,7 @@ from ..reader.narration_text import NarrationDraft, decode_json
 from ..research.export_file import _filename
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
                    publish_noreplace, _sync_directory, verified_reader, sha256_file, _replacement_identity,
-                   _finish_owned_stage)
+                   _finish_owned_stage, _close_stage_resource)
 from .studio_document import document_output_settings
 
 
@@ -407,7 +408,7 @@ def _verify_written_snapshot(stage, owner, records, raw_manifest, *, cancelled):
     expected = {record['path']: (record['size'], record['sha256']) for record in records}
     expected['manifest.json'] = (len(raw_manifest), hashlib.sha256(raw_manifest).hexdigest())
     with verified_reader(stage, expected_identity=file_identity(info)) as stream, \
-            zipfile.ZipFile(stream, 'r') as archive:
+            _close_stage_resource(zipfile.ZipFile(stream, 'r'), label='Verified snapshot ZIP') as archive:
         entries = archive.infolist()
         if len(entries) != len(expected) or {entry.filename for entry in entries} != set(expected):
             raise ValueError('Written snapshot inventory changed before publication.')
@@ -419,7 +420,7 @@ def _verify_written_snapshot(stage, owner, records, raw_manifest, *, cancelled):
                     or stat.S_IFMT(entry.external_attr >> 16) not in (0, stat.S_IFREG)):
                 raise ValueError('Written snapshot entry changed before publication.')
             checksum, remaining = hashlib.sha256(), size
-            with archive.open(entry, 'r') as incoming:
+            with _close_stage_resource(archive.open(entry, 'r'), label='Verified snapshot member') as incoming:
                 while remaining:
                     check_cancelled(cancelled)
                     block = incoming.read(min(BLOCK, remaining))
@@ -501,16 +502,20 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
         primary = None
         try:
             # Keep ownership of the ZIP descriptor if wrapping the stream fails.
-            try:
+            with _close_stage_resource(fd, label='Staging descriptor', close=os.close):
                 info = os.fstat(fd)
                 owner = (info.st_dev, info.st_ino)
-                with os.fdopen(fd, 'w+b', closefd=False) as staged_stream:
-                    with zipfile.ZipFile(staged_stream, 'w', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+                with _close_stage_resource(os.fdopen(fd, 'w+b', closefd=False),
+                        label='Staging stream') as staged_stream:
+                    with _close_stage_resource(
+                        zipfile.ZipFile(staged_stream, 'w', compression=zipfile.ZIP_STORED, allowZip64=True),
+                        label='Snapshot archive') as archive:
                         for number, (name, path) in enumerate(sorted(paths.items()), 1):
                             check_cancelled(cancelled)
                             checksum, size = hashlib.sha256(), 0
                             with verified_reader(path, expected_identity=before[name]) as original, \
-                                    archive.open(name, 'w', force_zip64=True) as output:
+                                    _close_stage_resource(archive.open(name, 'w', force_zip64=True),
+                                                          label='Snapshot member') as output:
                                 if file_identity(os.fstat(original.fileno())) != before[name]:
                                     raise ValueError('A source file changed before the snapshot was read.')
                                 native_before = stream_change_time(original)
@@ -560,9 +565,14 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                         raw_manifest = _json(manifest)
                         if len(raw_manifest) > MANIFEST_BUDGET:
                             raise ValueError('Snapshot manifest exceeds its metadata budget.')
-                        archive.writestr('manifest.json', raw_manifest)
-            finally:
-                os.close(fd)
+                        # Write manifest through the same owned-member close boundary.
+                        info = zipfile.ZipInfo('manifest.json', date_time=time.localtime()[:6])
+                        info.compress_type = zipfile.ZIP_STORED
+                        info.external_attr = 0o600 << 16
+                        info.file_size = len(raw_manifest)
+                        with _close_stage_resource(archive.open(info, 'w'),
+                                                   label='Snapshot manifest') as output:
+                            output.write(raw_manifest)
             identity = _verify_written_snapshot(stage, owner, records, raw_manifest, cancelled=cancelled)
             check_cancelled(cancelled)
             if file_identity(_safe(target.parent, directory=True))[:2] != parent_identity:
@@ -602,7 +612,7 @@ def _archive_manifest(archive, *, byte_budget, file_budget, cancelled=lambda: Fa
     manifest_info = archive.getinfo('manifest.json')
     if manifest_info.file_size > MANIFEST_BUDGET:
         raise ValueError('Snapshot manifest exceeds its metadata budget.')
-    with archive.open(manifest_info) as stream:
+    with _close_stage_resource(archive.open(manifest_info), label='Restore manifest reader') as stream:
         raw = _read_exact_metadata(stream, manifest_info.file_size, cancelled=cancelled,
                                    message='Snapshot manifest size changed during reading.')
     check_cancelled(cancelled)
@@ -721,7 +731,7 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
         stage = Path(temporary) / 'project'
         stage.mkdir(mode=0o700)
         with verified_reader(source, expected_identity=source_identity) as snapshot_stream, \
-                zipfile.ZipFile(snapshot_stream, 'r') as archive:
+                _close_stage_resource(zipfile.ZipFile(snapshot_stream, 'r'), label='Restore snapshot ZIP') as archive:
             manifest, records = _archive_manifest(archive, byte_budget=byte_budget, file_budget=file_budget,
                                                   cancelled=cancelled)
             if shutil.disk_usage(target.parent).free < manifest['total_bytes'] + 1024 * 1024:
@@ -731,7 +741,8 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
                 path = stage.joinpath(*name.split('/'))
                 path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
                 checksum, size = hashlib.sha256(), 0
-                with archive.open(name) as incoming, path.open('xb') as output:
+                with _close_stage_resource(archive.open(name), label='Restore member reader') as incoming, \
+                        _close_stage_resource(path.open('xb'), label='Restore member writer') as output:
                     while block := incoming.read(BLOCK):
                         check_cancelled(cancelled)
                         size += len(block)
@@ -772,7 +783,8 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
         project['output_dir'] = str(output_root)
         relocated = _json(project)
         _safe(project_path)
-        project_path.write_bytes(relocated)
+        with _close_stage_resource(project_path.open('wb'), label='Restore relocated project') as stream:
+            stream.write(relocated)
         expected['studio/project.json'] = (len(relocated), hashlib.sha256(relocated).hexdigest())
         recovery_relocated = False
         if value is not None:
@@ -781,7 +793,8 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
                 value['project']['output_dir'] = str(output_root)
                 recovery_bytes = _json(value)
                 _safe(recovery)
-                recovery.write_bytes(recovery_bytes)
+                with _close_stage_resource(recovery.open('wb'), label='Restore relocated recovery') as stream:
+                    stream.write(recovery_bytes)
                 expected[recovery_name] = (len(recovery_bytes), hashlib.sha256(recovery_bytes).hexdigest())
                 recovery_relocated = True
         restored_manifest = {'kind': 'audio-studio-restored-snapshot', 'version': 1,
@@ -790,7 +803,7 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
                              'project_sha256': hashlib.sha256(relocated).hexdigest()}
         receipt_path = stage / 'restore-manifest.json'
         receipt_bytes = _json(restored_manifest)
-        with receipt_path.open('xb') as receipt:
+        with _close_stage_resource(receipt_path.open('xb'), label='Restore receipt writer') as receipt:
             receipt.write(receipt_bytes)
         expected['restore-manifest.json'] = (len(receipt_bytes), hashlib.sha256(receipt_bytes).hexdigest())
         changed_files = [project_path, receipt_path]
@@ -800,7 +813,7 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
             _safe(changed)
             # These are our newly written staging files, not original inputs.
             # Use update mode so Windows can durably flush the relocated state.
-            with changed.open('r+b') as stream:
+            with _close_stage_resource(changed.open('r+b'), label='Restore relocated file sync') as stream:
                 os.fsync(stream.fileno())
         stage_identity = _verify_restore_tree(Path(temporary), expected, cancelled=cancelled)
         if file_identity(_safe(target.parent, directory=True))[:2] != parent_id:

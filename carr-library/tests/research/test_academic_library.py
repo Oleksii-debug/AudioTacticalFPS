@@ -12,8 +12,7 @@ from carr_library.research.academic_library import (
     AcademicLibrary, normalize_doi, normalize_isbn,
     validate_academic_database,
 )
-from carr_library.storage.academic_schema import ACADEMIC_SCHEMA
-from carr_library.storage.revisions import SCHEMA_V3
+from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION, SCHEMAS
 
 
 @pytest.fixture
@@ -21,7 +20,7 @@ def db(tmp_path):
     connection = sqlite3.connect(tmp_path / 'academic.sqlite', isolation_level=None)
     connection.execute('PRAGMA foreign_keys=ON')
     connection.execute('PRAGMA recursive_triggers=ON')
-    connection.executescript(SCHEMA_V3 + ACADEMIC_SCHEMA + '\nPRAGMA user_version=4;')
+    connection.executescript(SCHEMAS[CURRENT_SCHEMA_VERSION])
     for identity in ('first', 'second'):
         connection.execute('INSERT INTO workspace VALUES(?)', (identity,))
         connection.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', (identity, identity))

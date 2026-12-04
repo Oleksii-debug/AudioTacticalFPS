@@ -134,12 +134,20 @@ class Catalog:
         self.db.execute('UPDATE catalog_collection SET archived=1 WHERE workspace=? AND id=?',
                         (self.workspace, collection))
 
-    def editions(self, collection=None):
+    def editions(self, collection=None, *, limit=None):
+        """Return catalog order, optionally bounded before rows enter Python."""
+        if limit is not None and (type(limit) is not int or not 1 <= limit <= 2**63 - 1):
+            raise ValueError('invalid catalog edition limit')
         if collection is not None:
             self._active_collection(collection)
-        rows = self.db.execute('''SELECT e.id,e.work,e.asset,w.title,e.language,e.edition,e.volume
+        sql = '''SELECT e.id,e.work,e.asset,w.title,e.language,e.edition,e.volume
             FROM catalog_edition e JOIN catalog_work w ON w.workspace=e.workspace AND w.id=e.work
             WHERE e.workspace=? AND (? IS NULL OR EXISTS (
                 SELECT 1 FROM catalog_membership m WHERE m.workspace=e.workspace AND m.edition=e.id AND m.collection=?))
-            ORDER BY e.id''', (self.workspace, collection, collection))
+            ORDER BY e.id'''
+        parameters = (self.workspace, collection, collection)
+        if limit is not None:
+            sql += ' LIMIT ?'
+            parameters += (limit,)
+        rows = self.db.execute(sql, parameters)
         return tuple(tuple(r) for r in rows)

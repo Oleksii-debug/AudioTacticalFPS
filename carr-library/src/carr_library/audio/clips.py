@@ -34,6 +34,7 @@ class ClipClipboard:
     clip: Clip
     source_identity: tuple
     source_sha256: str
+    scope: str | None = None
 
     def __post_init__(self):
         if (not isinstance(self.root, str) or not isinstance(self.clip, Clip)
@@ -128,6 +129,7 @@ class ClipEditor:
             raise ValueError('Choose Structured production script explicitly before editing clips.')
         self.root = checked_directory(project_dir)
         self.original = script
+        self.scope = scope
         self.title, self.voice, self.language, self.input_kind = title, voice, language, input_kind
         self.output_settings = validate_output_settings({} if output_settings is None else output_settings)
         self.fingerprint = script_fingerprint(script, title=title, voice=voice,
@@ -172,11 +174,77 @@ class ClipEditor:
                     return index
         raise ValueError('The clip directive no longer matches its parsed chapter.')
 
+    def _duration_line(self, scene_index):
+        start, end = self.ranges[scene_index]
+        for row in range(start, end):
+            line = self.lines[row].strip()
+            if line.startswith('[') and line.endswith(']'):
+                parts = shlex.split(line[1:-1], posix=True)
+                if len(parts) == 2 and parts[0] == 'duration':
+                    return row
+        return None
+
+    def _preserve_implicit_clip_ids(self, edits):
+        """Keep parser-derived IDs stable across this captured set of clip edits."""
+        def tokens(line):
+            value = line.strip()
+            if value.startswith('[') and value.endswith(']'):
+                parts = shlex.split(value[1:-1], posix=True)
+                if parts and parts[0] == 'clip':
+                    return parts
+            return ()
+
+        def implicit(parts):
+            return parts and not any(part.startswith('id=') for part in parts[2:])
+
+        # All existing replacements consume exactly one line; append is a
+        # zero-width insertion. Added clips already have explicit identities.
+        edits = list(edits)
+        changed = {start: index for index, (start, end, _) in enumerate(edits)
+                   if end == start + 1}
+        if not any(implicit(tokens(self.lines[row])) for row in changed):
+            return edits
+        shifted = False
+        for scene, (start, end) in zip(self.plan.scenes, self.ranges):
+            ordinal = 0
+            if not scene.clips:
+                continue
+            for row in range(start, end):
+                parts = tokens(self.lines[row])
+                if not parts:
+                    continue
+                clip = scene.clips[ordinal]
+                ordinal += 1
+                if not implicit(parts):
+                    continue
+                if row in changed:
+                    index = changed[row]
+                    _, _, replacement = edits[index]
+                    new = tokens(replacement[0]) if replacement else ()
+                    identity = 'id=' + clip.id
+                    if not shifted and new and identity in new[2:]:
+                        # In-place edit/split/crossfade keeps the original
+                        # implicit serial slot, including later spoken IDs.
+                        kept = '[' + shlex.join([*new[:2], *(p for p in new[2:] if p != identity)]) + ']'
+                        edits[index] = (row, row + 1,
+                            [kept + _line_ending(replacement[0]), *replacement[1:]])
+                        continue
+                    shifted = True
+                elif shifted:
+                    # A removed implicit slot would renumber this untouched
+                    # clip. Pin its captured identity without changing other
+                    # tokens, whitespace, or the original line ending.
+                    line = self.lines[row]
+                    close = line.rfind(']')
+                    edits.append((row, row + 1, [line[:close] + ' id=' + clip.id + line[close:]]))
+        return edits
+
     def _replace(self, edits):
         # Index edits are computed from one captured parse, never a refreshed UI
-        # list index. Preserve every unrelated source line and its line ending.
+        # list index. Preserve unrelated lines except when an implicit clip
+        # needs its existing ID pinned after a structural edit.
         lines = list(self.lines)
-        for start, end, replacement in sorted(edits, reverse=True):
+        for start, end, replacement in sorted(self._preserve_implicit_clip_ids(edits), reverse=True):
             lines[start:end] = replacement
         result = ''.join(lines)
         plan = parse_script(result, title=self.title, voice=self.voice, language=self.language)
@@ -214,12 +282,14 @@ class ClipEditor:
         source_sha = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
         root = checked_directory(self.root).stat()
         check_cancelled(cancelled)
-        return ClipClipboard(str(self.root), (root.st_dev, root.st_ino), clip, stamp, source_sha)
+        return ClipClipboard(str(self.root), (root.st_dev, root.st_ino), clip, stamp, source_sha,
+                             scope=self.scope)
 
     def _pasted(self, clipboard, *, start, cancelled):
         root = checked_directory(self.root).stat()
         if (not isinstance(clipboard, ClipClipboard) or clipboard.root != str(self.root)
-                or clipboard.root_identity != (root.st_dev, root.st_ino)):
+                or clipboard.root_identity != (root.st_dev, root.st_ino)
+                or clipboard.scope != self.scope):
             raise ValueError('Copy a retained clip in this project before pasting.')
         candidate = replace(clipboard.clip, id=uuid4().hex,
                             start=number(start, 0, MAX_CLIP_SECONDS, 'Pasted clip start'))
@@ -391,9 +461,7 @@ class ClipEditor:
                         ending = _line_ending(self.lines[line])
                         edits.append((line, line + 1, [clip_directive(changed) + ending]))
                     if scene.minimum_duration < extent:
-                        start, end = self.ranges[index]
-                        line = next((row for row in range(start, end)
-                                     if self.lines[row].strip().startswith('[duration ')), None)
+                        line = self._duration_line(index)
                         directive = '[duration ' + str(extent) + ']'
                         edits.append((line, line + 1, [directive + _line_ending(self.lines[line])])
                                      if line is not None else self._append(index, directive))
@@ -430,9 +498,7 @@ class ClipEditor:
                 index, scene = self._scene(request['scene_id'])
                 seconds = number(request.get('minimum_duration'), 0.000001,
                                  MAX_CLIP_SECONDS, 'Chapter minimum duration')
-                start, end = self.ranges[index]
-                line = next((row for row in range(start, end)
-                             if self.lines[row].strip().startswith('[duration ')), None)
+                line = self._duration_line(index)
                 directive = '[duration ' + str(seconds) + ']'
                 edit = (line, line + 1, [directive + _line_ending(self.lines[line])]) if line is not None else self._append(index, directive)
                 updated, selected = self._replace([edit]), None

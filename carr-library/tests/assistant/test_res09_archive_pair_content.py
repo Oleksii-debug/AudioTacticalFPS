@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_res09_archive_pair_cli import audit, args_for, pair
+from tests.assistant.test_res09_archive_pair_cli import audit, args_for, pair
 
 
 def stable_metadata(monkeypatch, paths):

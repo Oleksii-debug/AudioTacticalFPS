@@ -226,11 +226,11 @@ jobs:
           if (Test-Path -LiteralPath $work) { throw 'Research NVDA runtime must be new.' }
           New-Item -ItemType Directory -Path $work | Out-Null
           $portable = Join-Path $work 'portable'
-          $probe = (Resolve-Path 'tests/ui/native_nvda_research_smoke.py').Path
+          $probe = (Resolve-Path 'tests/nvda/native_nvda_research_smoke.py').Path
           $inputs = [ordered]@{}
           $expectedHelpers = [ordered]@{
-            'tests/ui/native_nvda_research_smoke.py' = '97c9954fb1906fa6a11349742de60c69d902a3b7'
-            'tests/ui/nvda_capture_plugin.py' = '81461ceb09294396ce7ccbc39954719a38c2ab31'
+            'tests/nvda/native_nvda_research_smoke.py' = '52374d81329ffb46072b7e714bf0e8692177c7c6'
+            'tests/nvda/nvda_capture_plugin.py' = '81461ceb09294396ce7ccbc39954719a38c2ab31'
           }
           $paths = @($expectedHelpers.Keys) + @('src/carr_library/application.py', 'src/carr_library/ui/desktop_app.py', 'src/carr_library/ui/federated_search.py')
           foreach ($relative in $paths) {
@@ -342,7 +342,7 @@ jobs:
           offline = json.loads((root / "firewall.json").read_text(encoding="utf-8-sig"))
           assert offline["status"] == "PASS" and offline["source_sha"] == os.environ["GITHUB_SHA"]
           assert executable in {pathlib.Path(path).resolve(strict=True) for path in offline["blocked_programs"]}
-          observer_hash = before["inputs"]["tests/ui/nvda_capture_plugin.py"]["sha256"]
+          observer_hash = before["inputs"]["tests/nvda/nvda_capture_plugin.py"]["sha256"]
           expected = (
               "dialog and search input", "selected source library", "unchecked source state",
               "checked source state", "source result identity", "read-only details name",

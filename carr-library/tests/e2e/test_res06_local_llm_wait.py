@@ -21,13 +21,14 @@ PAYLOAD = b'{"choices":[{"message":{"content":"synthetic"}}]}'
 def simulate(monkeypatch):
     state = SimpleNamespace(now=0.0, sent=0, responses=0, closed=0, polls=[])
 
-    def invoke(delay, *, local=True, adapter='openai-compatible',
+    def invoke(delay, *, local=True, adapter='openai-compatible', method='POST',
                cancel_at=None, status=200, broken_select=False):
         address = '127.0.0.1' if local else '93.184.216.34'
         endpoint = ('http://127.0.0.1:18089/v1' if local
                     else 'https://example.com/v1')
         profile = SimpleNamespace(local=local, provider=adapter, endpoint=endpoint)
-        route = '/translate' if adapter == api.LOCAL_TRANSLATION_PROVIDER else '/chat/completions'
+        route = ('/languages' if method == 'GET' else '/translate') if (
+            adapter == api.LOCAL_TRANSLATION_PROVIDER) else '/chat/completions'
         monkeypatch.setattr(api, 'monotonic', lambda: state.now)
         monkeypatch.setattr(api.socket, 'getaddrinfo', lambda *args, **kwargs: [
             (socket.AF_INET, socket.SOCK_STREAM, 6, '', (address, 18089))])
@@ -77,6 +78,10 @@ def simulate(monkeypatch):
             monkeypatch.setattr(api.ssl, 'SSLContext',
                                 lambda *args: Mock(wrap_socket=Mock(return_value=sock)))
         try:
+            if method == 'GET':
+                return api.DirectTransport().get(
+                    profile, route, {},
+                    cancelled=lambda: cancel_at is not None and state.now >= cancel_at)
             return api.DirectTransport().post(
                 profile, route, b'{}', {},
                 cancelled=lambda: cancel_at is not None and state.now >= cancel_at)
@@ -136,7 +141,7 @@ def test_late_http_error_is_not_a_completed_proposal(simulate):
 
 @pytest.mark.parametrize('options', [
     {'local': False},
-    {'adapter': api.LOCAL_TRANSLATION_PROVIDER},
+    {'adapter': api.LOCAL_TRANSLATION_PROVIDER, 'method': 'GET'},
 ])
 def test_other_routes_keep_original_short_io_timeout(simulate, options):
     state, invoke = simulate
@@ -145,3 +150,18 @@ def test_other_routes_keep_original_short_io_timeout(simulate, options):
     assert state.now == pytest.approx(30)
     assert not state.polls
     assert (state.sent, state.responses, state.closed) == (1, 1, 1)
+
+
+@pytest.mark.parametrize('delay', [31, 599, 600, 601])
+def test_local_translation_post_has_its_own_bounded_quiet_budget(simulate, delay):
+    state, invoke = simulate
+    if delay < 600:
+        assert invoke(delay, adapter=api.LOCAL_TRANSLATION_PROVIDER) == PAYLOAD
+        assert state.responses == 1
+    else:
+        with pytest.raises(api.ProviderError, match='total elapsed-time budget'):
+            invoke(delay, adapter=api.LOCAL_TRANSLATION_PROVIDER)
+        assert state.responses == 0
+    assert state.now == pytest.approx(min(delay, 600))
+    assert state.sent == state.closed == 1
+    assert state.polls and max(state.polls) <= 0.2

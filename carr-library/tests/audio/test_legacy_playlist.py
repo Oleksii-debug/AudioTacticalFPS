@@ -16,6 +16,7 @@ from carr_library.audio.playback_processing import PlaybackControls
 from carr_library.audio.backup import backup_project, restore_project
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
 from carr_library.ui.audio_studio import StudioController
+from tests.storage.backup_compat_fixture import academic_v5_snapshot
 
 
 def _encode(value):
@@ -192,6 +193,9 @@ def test_archived_queue_import_never_needs_old_absolute_root_or_source_device(tm
     archive = tmp_path / 'canonical backup'
     create_backup(app, archive)
     metadata = json.loads((archive / 'manifest.json').read_bytes())
+    # The archived format predates V6. Author a genuine V5 database only in
+    # this completed test backup; never relabel or downgrade the live library.
+    academic_v5_snapshot(archive, metadata)
     entries = []
     for name in (NAME, old['items'][0]['filename']):
         path = archive / name

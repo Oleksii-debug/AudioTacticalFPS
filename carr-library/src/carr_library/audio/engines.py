@@ -32,11 +32,13 @@ import wave
 from .model_manifest import (LocalModelManifest, ModelManifestError, digest_file,
                              local_path, offline_environment, read_json, _read_json_snapshot)
 from .dordiai_discovery import DISCOVERY_PROTOCOL, REQUIRED_HELPERS, parse_discovery
+from .dordiai_worker import admission as native_child_admission
 from .capture_process import start_owned_process, stop_owned_process
 from .models import speech_language
 
 
 ADAPTER_VERSION = 'local-speech-2'
+DORDIAI_ADAPTER_VERSION = 'dordiai-speech-3'
 MAX_TEXT = 8000  # per worker request; long books are scheduled as many requests
 MAX_LOG_BYTES = 1024 * 1024
 MAX_PCM_BYTES = 256 * 1024 * 1024  # per request, not total project duration
@@ -718,8 +720,8 @@ class PiperEngine:
         self._verify_assets(cancelled=cancelled)
         self._speaker_labels()
         _cancelled(cancelled)
-        # Old standalone Ukrainian PCM may also contain invalid combining marks.
-        adapter = ('piper-pcm-gain-5' if self.language.lower().replace('_', '-').split('-')[0] == 'uk'
+        # Old standalone Ukrainian PCM may also contain reserved sequence symbols.
+        adapter = ('piper-pcm-gain-6' if self.language.lower().replace('_', '-').split('-')[0] == 'uk'
                    else 'piper-pcm-gain-1')
         identity = {**self.manifest.cache_identity(), 'adapter': adapter,
                     'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
@@ -829,6 +831,7 @@ class DordiaiVoicesEngine:
         for filename in REQUIRED_HELPERS:
             relative = (self.runtime_root / filename).relative_to(self.manifest.root).as_posix()
             self.manifest.asset(relative)
+        self.native_child = native_child_admission(self.manifest, self.models, self.references)
         self.timeout = _number(timeout, .01, 86400, 'Speech timeout')
         self._profiles = {}
         self._voice_languages = {}
@@ -846,6 +849,10 @@ class DordiaiVoicesEngine:
             discovered = parse_discovery(raw)
         except (ValueError, UnicodeError) as exc:
             raise ModelManifestError('Invalid installed dordiai-voices discovery response.') from exc
+        if self.native_child is None:
+            discovered = tuple((key, name, tuple(code for code in codes if code != 'ru'))
+                               for key, name, codes in discovered)
+            discovered = tuple(row for row in discovered if row[2])
         if not discovered:
             raise EngineUnavailable('No installed dordiai-voices profile has compatible language resources. '
                                     'Install and verify the required engine and voice packs first.')
@@ -870,13 +877,13 @@ class DordiaiVoicesEngine:
         if voice not in self._profiles:
             raise EngineUnavailable('Choose an enabled profile from the installed dordiai-voices catalogue.')
         self.manifest.verify(require_complete=True, cancelled=cancelled)
-        return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION, 'voice': voice,
+        return {**self.manifest.cache_identity(), 'adapter': DORDIAI_ADAPTER_VERSION, 'voice': voice,
                 'protocol': 'nvda-worker-jsonl-pcm24k-v1', 'discovery': DISCOVERY_PROTOCOL}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
         _request(text, language, rate, pitch, volume)
-        self.cache_identity(voice, cancelled=cancelled)
+        identity = self.cache_identity(voice, cancelled=cancelled)
         code = language.lower().replace('_', '-').split('-')[0]
         if code not in self._voice_languages[voice]:
             raise EngineUnavailable('This dordiai-voices profile has no compatible installed resources '
@@ -889,6 +896,11 @@ class DordiaiVoicesEngine:
                    '--reference-model', str(self.models / 'Holos'),
                    '--references', str(self.references), '--reference-engine', 'holos',
                    '--preload-language', 'mixed']
+        if self.native_child is not None:
+            bridge = Path(__file__).with_name('dordiai_worker.py')
+            command = [str(self.binary), '-I', '-B', '-u', str(bridge), str(self.worker),
+                       json.dumps(self.native_child, ensure_ascii=True, sort_keys=True),
+                       *command[7:]]
         request = {'mode': 'reference', 'profile': self._profiles[voice], 'language': code,
                    'text': text, 'speed': 2 ** (rate / 10), 'stream': True,
                    'controls': {'pitch': round(50 + pitch * 3), 'timbre': 50, 'volume': round(volume * 100)},
@@ -904,6 +916,8 @@ class DordiaiVoicesEngine:
             _wave_info(temporary, cancelled=cancelled)
             if cancelled():
                 raise InterruptedError('Speech operation cancelled.')
+            if self.cache_identity(voice, cancelled=cancelled) != identity:
+                raise EngineUnavailable('The reviewed dordiai-voices runtime changed during synthesis.')
             _publish(temporary, target, cancelled=cancelled)
         return target
 
@@ -1030,6 +1044,12 @@ class DordiaiVoicesEngine:
                             break
                         if ('chunk' in row) == ('pcm' in row):
                             raise ValueError('Expected one dordiai-voices PCM response.')
+                        if (request.get('nativeProfile') is True
+                                and request.get('language') in {'en', 'ru'}
+                                and (row.get('engine') != 'profile'
+                                     or row.get('profile') != request.get('profile'))):
+                            raise EngineUnavailable('The selected native voice route did not produce this audio; '
+                                                    'fallback output was not accepted.')
                         data = row.get('chunk', row.get('pcm'))
                         if not isinstance(data, str):
                             raise ValueError('dordiai-voices PCM is not an encoded string.')
@@ -1081,10 +1101,24 @@ class VoiceRegistry:
         result, failures = [], []
         for engine in self.engines.values():
             try:
-                result.extend(_invoke(engine.voices, cancelled=cancelled))
+                # Stage a complete, engine-bound inventory before publishing it.
+                # A lazy adapter may fail after yielding some of its records.
+                staged, seen = [], set()
+                for voice in _invoke(engine.voices, cancelled=cancelled):
+                    _cancelled(cancelled)
+                    if (not isinstance(voice, Voice) or voice.engine != engine.id
+                            or not isinstance(voice.id, str)
+                            or not voice.id.startswith(engine.id + ':')
+                            or not voice.id.split(':', 1)[1].strip()
+                            or voice.id in seen):
+                        raise ValueError('The local engine returned an invalid voice identity.')
+                    seen.add(voice.id)
+                    staged.append(voice)
+                _cancelled(cancelled)
+                result.extend(staged)
             except InterruptedError:
                 raise
-            except (OSError, ValueError, RuntimeError, TimeoutError):
+            except (OSError, ValueError, RuntimeError, TimeoutError, TypeError):
                 failures.append({'engine': engine.id, 'available': False,
                                  'reason': 'The configured local engine could not enumerate usable voices.'})
         _cancelled(cancelled)
@@ -1106,7 +1140,14 @@ class VoiceRegistry:
             raise ValueError('Choose a local voice identifier from the voice registry.')
         key = voice.split(':', 1)[0]
         if key not in self.engines:
-            raise EngineUnavailable(f'The local {key} engine is not installed or configured. No substitute was used.')
+            reason = next((notice['reason'].strip() for notice in self.notices
+                           if isinstance(notice, dict) and notice.get('engine') == key
+                           and notice.get('available') is False
+                           and isinstance(notice.get('reason'), str) and notice['reason'].strip()), '')
+            message = f'The local {key} engine is not installed or configured.'
+            if reason:
+                message += ' ' + reason
+            raise EngineUnavailable(message + ' No substitute was used.')
         return self.engines[key]
 
     def segment_limit(self, voice, *, cancelled=lambda: False):

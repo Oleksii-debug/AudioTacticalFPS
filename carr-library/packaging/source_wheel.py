@@ -32,7 +32,8 @@ STANDARD_METADATA = {'METADATA', 'WHEEL', 'RECORD', 'entry_points.txt', 'top_lev
 
 
 def _git(repository, *arguments):
-    environment = dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0')
+    environment = dict(os.environ, GIT_NO_LAZY_FETCH='1',
+                       GIT_TERMINAL_PROMPT='0', GIT_ALLOW_PROTOCOL='')
     try:
         result = subprocess.run(['git', '--no-replace-objects', '-C', str(repository),
                                  *arguments], capture_output=True, check=True,

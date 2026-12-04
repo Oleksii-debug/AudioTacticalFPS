@@ -1,0 +1,62 @@
+{
+  "schema": "resonance.res12-retained-lease-root-review.v1",
+  "reviewer": "root",
+  "scope": "Eight source changes with bounded regression coverage; execution pending",
+  "base_tree": "792a7ccdfc150dd1634d7996620b969c1a5d0bf7",
+  "manifest_git_blob": "6d741cf3b7964424cb80750b090b7f2b19d280cf",
+  "manifest_sha256": "7bbca5e020c33e50d6250a81bad1a889ffba0d7fcb721f9794984ffb4f10ba9c",
+  "patch_git_blob": "b82b56765403309ca2b5a399c45f930afc7a81db",
+  "patch_sha256": "4331e4ee1920732b221fadc7fe22703e1e9205c6628c2b9e58a122982621ea7c",
+  "all8_candidate_sha256_and_current_tree_preimages": "PASS",
+  "exact_patch": [
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "hunks": 6,
+      "forward_reverse": "PASS"
+    },
+    {
+      "path": "carr-library/tests/test_res12_per_lease_release_race.py",
+      "full_new_file": "PASS"
+    },
+    {
+      "path": "carr-library/tests/test_res12_retained_lease_slots.py",
+      "full_new_file": "PASS"
+    },
+    {
+      "path": "carr-library/tests/test_res12_retained_legacy_leases.py",
+      "full_new_file": "PASS"
+    },
+    {
+      "path": "carr-library/tests/security/test_res12_retained_lease_maintenance.py",
+      "full_new_file": "PASS"
+    },
+    {
+      "path": "carr-library/tests/test_res12_resource_boundaries.py",
+      "hunks": 1,
+      "forward_reverse": "PASS"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "hunks": 2,
+      "forward_reverse": "PASS"
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "hunks": 1,
+      "forward_reverse": "PASS"
+    }
+  ],
+  "reviews": {
+    "production": "Independently compared to exact qualified1645 donor. Only legacy retain_path and separately bounded legacy inventory were added. Native slots and actual generation identity preserved.",
+    "new_portable": "Eight actual temporary-filesystem/native-close cases cover V1/V2 regular and hardlink late replacements, finite repeated work, independent legacy bounds and existing foreign bytes.",
+    "changed_existing": "Cancellation now asserts retained-empty and reacquirable leaf. Malformed V2 generation remains retained with admission refusal after releasing its native owner.",
+    "maintenance": "Two tests use actual current admission/writer ownership with existing synthetic package/registry fixture; current rollback/update/restore preserves runtime slots and original data.",
+    "calibre": "Only exact broker blob pin changed; other verifier bytes unchanged."
+  },
+  "boundaries": {
+    "source_review": "PASS",
+    "new_source_execution": "NOT_RUN",
+    "installed_product": "NOT_RUN",
+    "arbitrary_pre_v2_binary_after_v2": "NOT_ESTABLISHED"
+  }
+}

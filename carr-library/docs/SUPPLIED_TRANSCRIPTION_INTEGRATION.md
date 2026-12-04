@@ -127,3 +127,13 @@ Select a verified output and choose **Edit reading copy** to make corrections
 in the existing reading editor. Ctrl+F searches the current text, F3 selects
 the next match, and Ctrl+S saves the edited reading project. The accepted
 transcript remains available for verification and direct export.
+
+For timed changes, select a verified per-recording JSON output and choose
+**Edit timed subtitles**. The separate editor preserves cue identities, accepts
+text/time corrections and explicit speaker labels, supports search and bounded
+undo/redo, and saves an independent portable project. **Open saved subtitle
+project** reopens it without the original runtime. Export writes edited
+TXT/SRT/VTT/JSON and an exact file receipt into a new directory. Imported speaker
+intervals must bind to the same retained audio hash and duration; mixed cues
+preserve every intersecting label. This import is not automatic diarization or
+speaker-quality acceptance. See [the editing workflow](TRANSCRIPTION_SUBTITLES_UK.md).

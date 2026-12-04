@@ -117,17 +117,45 @@ prefix = manifest['settings']['models_dir'] + '/' + settings['model'] + '/'
 model = {name[len(prefix):]: checksum for name, checksum in manifest['files'].items() if name.startswith(prefix)}
 model_sha = digest(canonical(model).encode('utf-8'))
 mode = (Path(__file__).parent / 'behavior.txt').read_text(encoding='ascii')
+if mode == 'utf8_streams':
+    # This real isolated child has disk-backed pipes, as the Windows worker does.
+    # -I ignores PYTHONUTF8; the supervisor must select UTF-8 in its argv.
+    assert sys.flags.utf8_mode == 1
+    assert sys.stdout.encoding.lower().replace('_', '-') == 'utf-8'
+    assert sys.stderr.encoding.lower().replace('_', '-') == 'utf-8'
+    print('Синтетична перевірка стандартних потоків — UTF-8.', flush=True)
+    print('Синтетичний діагностичний потік — UTF-8.', file=sys.stderr, flush=True)
 protocol = 'supplied-whisper-v43-hardened-1'
 status = dict(protocol=protocol, run_id=config['run_id'], state='processing', done=0,
               failed=0, total=len(config['inputs']), active_files=[])
 write(job / 'job_status.json', status)
+if mode == 'signal_kill':
+    import signal
+    os.kill(os.getpid(), signal.SIGKILL)
+if mode == 'windows_terminate':
+    import ctypes
+    from ctypes import wintypes
+    assert os.name == 'nt'
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.GetCurrentProcess.argtypes = []
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    kernel.TerminateProcess.restype = wintypes.BOOL
+    # Deliberately stop only this synthetic child with a private DWORD code.
+    # This exercises actual native exit observation, not a guessed crash cause.
+    if not kernel.TerminateProcess(kernel.GetCurrentProcess(), 0xE0000042):
+        raise ctypes.WinError(ctypes.get_last_error())
+    raise AssertionError('The synthetic native termination unexpectedly returned.')
+if mode == 'diagnostic_limit':
+    sys.stderr.write('SYNTHETIC-CHILD-OUTPUT-NOT-FOR-RETENTION\n' * 8192)
+    sys.stderr.flush()
 if mode == 'held_status':
     deadline = time.monotonic() + 5
     while not (job / 'status-reader.flag').exists():
         if time.monotonic() >= deadline:
             raise RuntimeError('The synthetic status reader did not reach its barrier.')
         time.sleep(.01)
-if mode == 'wait':
+if mode in ('wait', 'diagnostic_limit'):
     while not (job / 'stop.flag').exists():
         time.sleep(.01)
     status['state'] = 'зупинено'
@@ -159,6 +187,16 @@ for format in ('txt', 'srt', 'vtt', 'json'):
     for number, indices in enumerate(groups):
         relative = 'output-' + str(number) + '.' + format
         data = ('Synthetic protocol text; не реальна транскрипція. ' + str(indices) + '\n').encode('utf-8')
+        if mode in ('timed_json', 'timed_json_edges', 'timed_json_empty') and format == 'json':
+            transcript = dict(text='Добрий день. Hello world.', duration=4.0,
+                segments=[dict(start=0.25, end=1.5, text='Добрий день.'),
+                          dict(start=2.0, end=3.75, text='Hello world.')])
+            if mode == 'timed_json_edges':
+                transcript['segments'][0]['end'] = 0.25
+                transcript['segments'][1]['end'] = 4.75
+            elif mode == 'timed_json_empty':
+                transcript.update(text='', duration=0.0, segments=[])
+            data = json.dumps(transcript, ensure_ascii=False).encode('utf-8')
         (root / relative).write_bytes(data)
         outputs.append(dict(path=relative, format=format, source_indexes=indices,
                             bytes=len(data), sha256=digest(data)))
@@ -478,6 +516,19 @@ def test_actual_child_exit_and_complete_receipt_accept_all_selected_formats(
     assert copied.source_location is None
 
 
+def test_supplied_python_uses_utf8_for_actual_redirected_streams(
+        prepared_environment, real_protocol_child, monkeypatch):
+    # An environment toggle cannot establish the protocol under isolated Python.
+    monkeypatch.setenv('PYTHONUTF8', '0')
+    app, manifest, source, settings = prepared_environment('utf8_streams')
+    identity = app.prepare([source], manifest, settings)
+    result = app.run(identity, manifest, timeout=10)
+    assert result['input_count'] == 1 and result['output_count'] == 1
+    assert read_json(app._job(identity) / 'execution.json')['exit_code'] == 0
+    assert app.completed(identity)['outputs'] == result['outputs']
+    assert source.read_bytes() == b'Synthetic retained input; no audio decoding is performed.'
+
+
 @pytest.mark.parametrize('mode', ['zero_only', 'nonzero', 'tamper'])
 def test_exit_zero_alone_or_partial_outputs_never_complete(prepared_environment, real_protocol_child, mode):
     app, manifest, source, settings = prepared_environment(mode)
@@ -485,7 +536,11 @@ def test_exit_zero_alone_or_partial_outputs_never_complete(prepared_environment,
     with pytest.raises((ValueError, RuntimeError, FileNotFoundError)):
         app.run(identity, manifest, timeout=10)
     state = read_json(app._job(identity) / 'execution.json')
-    assert state['state'] == 'failed' and state['exit_code'] is None
+    assert state['state'] == 'failed' and state['exit_code'] == (3 if mode == 'nonzero' else 0)
+    assert state['termination'] == dict(
+        phase='running' if mode == 'nonzero' else 'finalizing',
+        reason='worker_exit' if mode == 'nonzero' else 'finalization_error',
+        exit_observation='before_cleanup')
     assert read_definition(app._job(identity))['inputs'][0]['sha256'] == checksum(source.read_bytes())
     with pytest.raises((ValueError, FileNotFoundError)):
         app.completed(identity)

@@ -9,7 +9,7 @@ quotation, source review or verified printed-page label.
 
 - Create and edit book, article, thesis, report, webpage and other references.
   Fields include title, ordered authors, publication year, journal or collection
-  title, publisher, volume, issue, bibliographic page range, DOI, ISBN, URL and
+  title, publisher, publication edition, volume, issue, bibliographic page range, DOI, ISBN, URL and
   abstract. An optional document link must identify an existing edition in the
   same library.
 - Maintain a reading list using unread, reading, read and on-hold states; low,
@@ -26,12 +26,32 @@ quotation, source review or verified printed-page label.
   separately from conservative title/author/year suggestions. ISBN-10 and its
   equivalent ISBN-13 compare together. Different libraries remain separate.
   Nothing is automatically merged, deleted, replaced or linked to a source.
-- Preview RIS or CSL JSON, review warnings and duplicate suggestions, select
+- Preview RIS, BibTeX or CSL JSON, review warnings and duplicate suggestions, select
   records, and import the selected batch atomically. Duplicate status is checked
   again at commit. Skipping duplicates is an explicit caller option.
 - Export selected references or all active references as RIS, BibTeX, CSL JSON,
   CSV or readable text. Archive and restore records without losing their IDs.
   Optimistic edits reject an outdated form instead of overwriting newer notes.
+
+## Publication editions
+
+A bibliographic edition such as `2`, `2nd, revised` or `Друге, доповнене`
+is stored as literal single-line metadata. It is separate from the optional
+`edition_id` link to an imported source. Creating a reference from a selected
+book copies its current edition label; later catalog changes do not silently
+rewrite the saved reference. Editing this metadata does not change retained
+files or saved evidence.
+
+The reference editor, details and import preview expose the edition in English
+and Ukrainian. RIS `ET`, BibTeX `edition` and CSL JSON `edition` retain the
+value through import and export; CSV and readable text also retain it. CSL
+accepts a string or integer edition, without accepting booleans or objects as
+text. Conflicting single-valued RIS edition fields are rejected before writes.
+
+The citation workbench passes the edition to the selected CSL style. The style
+controls its displayed wording; the original metadata remains available.
+Changes to an edition invalidate a previously prepared bibliography preview,
+so exporting requires a fresh preview of the current references.
 
 ## Source integrity and privacy
 
@@ -86,9 +106,13 @@ date, identifiers and common bibliographic fields. Structured names become
 display names with a preview warning; export represents them as literal names
 without guessing name components. More precise publication dates are imported
 as their year, with a warning. Unsupported item types become `other` with an
-explicit warning. This is a documented interchange subset, not a CSL style
-processor or an automated APA/Chicago formatter. BibTeX import and word-processor
-plugins are not included in this implementation.
+explicit warning. BibTeX import supports edition metadata and the existing
+cross-reference rules; explicit child values retain precedence.
+
+The separate bibliography workbench uses the existing local CSL processor and
+can prepare a Word DOCX export. Native Word and Zotero integration have their
+own runtime acceptance requirements; producing an interchange file does not
+establish that those applications have been exercised.
 
 ## Persistence and service contract
 
@@ -101,12 +125,25 @@ including archived workspaces, and checks decoded fields, exact search-cache
 derivation, timestamps and document links. It is part of V4 integrity and backup
 validation; the service does not perform a migration itself.
 
+The host now uses schema V6. V4 and V5 definitions and historical fingerprints
+remain frozen. The explicit V5-to-V6 migration adds the bibliographic
+`edition` column with an empty default. Existing stored search indexes and
+timestamps remain unchanged for empty editions. New nonempty editions are
+included in metadata search. The chained V3-to-V6 upgrade remains transactional.
+
+Current backup manifests can identify schema V6. Historical backups are
+validated using their own original schema and are migrated only when the
+restored library is opened. Pending-import catalogs still require an exact
+canonical schema fingerprint. This schema change does not weaken the updater's
+strict schema equality rule; cross-schema managed update and rollback require
+separate integration work before release.
+
 `AcademicLibrary(db, workspace)` requires an active caller snapshot, foreign keys
 and an active workspace. Writes additionally require recursive triggers. It
 never commits the caller's transaction. The principal methods are:
 
 ```python
-reference = service.create(title="A title", authors=("An author",))
+reference = service.create(title="A title", authors=("An author",), edition="2")
 reference = service.update(reference.id, expected=reference, reading_status="reading")
 rows = service.list(query="methods", status="reading", limit=200, offset=0)
 preview = service.import_preview(data_bytes, format="csl-json")

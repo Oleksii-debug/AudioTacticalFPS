@@ -1,4 +1,8 @@
-"""Desktop launcher and installed-package diagnostic entrypoint."""
+"""Desktop launcher and installed-package diagnostic entrypoint.
+
+CLI JSON uses ASCII escapes so redirected legacy Windows pipes preserve every
+Unicode value after decoding, independently of the console's active code page.
+"""
 import argparse
 from dataclasses import asdict
 import json
@@ -99,8 +103,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Resonance — offline libraries, reading and audio')
     parser.add_argument('--version', action='version', version=__version__)
     parser.add_argument('--data-dir', type=Path, help='Private persistent data directory')
-    parser.add_argument('--ui-language', choices=('en', 'uk'), default='en',
-                        help='Language of the main desktop menus')
+    parser.add_argument('--ui-language', choices=('en', 'uk'),
+                        help='Desktop language for this launch; otherwise use the saved choice')
     parser.add_argument('--self-test', action='store_true', help='Check an isolated synthetic library and exit')
     parser.add_argument('--model-dir', type=Path, help='Verified local MiniLM model directory')
     parser.add_argument('--model-manifest', type=Path, help='Pinned model manifest outside the model directory')
@@ -145,6 +149,7 @@ def main(argv=None):
     parser.add_argument('--author', help='Source author filter for --search')
     parser.add_argument('--language', help='Exact language code filter for --search')
     parser.add_argument('--edition', help='Exact edition filter for --search')
+    parser.add_argument('--edition-id', help='Stable source edition ID within one --workspace for --search')
     parser.add_argument('--limit-per-library', type=int, default=20,
                         help='Maximum results from each selected library, 1 to 100')
     parser.add_argument('--search-pages', action='store_true',
@@ -166,9 +171,10 @@ def main(argv=None):
                      or args.verify_ocr_models is not None)
     operations = (args.self_test, bool(args.backup), bool(args.restore), args.document_formats,
                   args.list_libraries, args.search is not None, args.lookup_doi is not None,
+                  args.lookup_isbn is not None,
                   audio_requested(args), ocr_operation)
     if sum(bool(operation) for operation in operations) > 1:
-        parser.error('Choose one operation: desktop, self-test, backup, restore, document formats, list libraries, search, DOI lookup, audio, or OCR models.')
+        parser.error('Choose one operation: desktop, self-test, backup, restore, document formats, list libraries, search, DOI or ISBN lookup, audio, or OCR models.')
     validate_audio_arguments(args, parser)
     validate_arguments(parser, args)
     if (args.search_pages or args.search_cursor is not None or args.search_timeout is not None
@@ -187,8 +193,11 @@ def main(argv=None):
     args.ocr_profile = args.ocr_profile or 'fast'
     if args.search is not None and not args.workspaces:
         parser.error('--search requires at least one --workspace; use --list-libraries to find its ID.')
-    if args.workspaces and args.search is None and args.lookup_doi is None:
-        parser.error('--workspace is used with --search or --lookup-doi.')
+    if args.edition_id is not None and (args.search is None or not args.workspaces
+                                      or len(set(args.workspaces)) != 1):
+        parser.error('--edition-id requires --search and exactly one --workspace.')
+    if args.workspaces and args.search is None and args.lookup_doi is None and args.lookup_isbn is None:
+        parser.error('--workspace is used with --search, --lookup-doi or --lookup-isbn.')
     native_handle = None
     try:
         if args.document_formats:
@@ -219,10 +228,10 @@ def main(argv=None):
                 result = asdict(store.install(args.ocr_profile, args.install_ocr_models, selected))
             else:
                 result = store.select(args.ocr_profile, args.verify_ocr_models).fingerprint()
-            print(json.dumps(result, ensure_ascii=False, indent=2))
+            print(json.dumps(result, ensure_ascii=True, indent=2))
             return 0
         if args.self_test:
-            print(json.dumps(self_test(), ensure_ascii=False))
+            print(json.dumps(self_test(), ensure_ascii=True))
             return 0
         if args.restore:
             if not args.data_dir or not args.manifest_sha256:
@@ -258,11 +267,11 @@ def main(argv=None):
                 model_notice = f'Local semantic model unavailable: {exc}. Literal and thematic keyword search remain available.'
         app = LibraryApp(args.data_dir, semantic_ranker=ranker)
         app.semantic_notice = ' '.join(filter(None, (location_notice, model_notice)))
-        if args.lookup_doi is not None:
+        if args.lookup_doi is not None or args.lookup_isbn is not None:
             from .acquisition.cli import run
             return run(app, args)
         if args.list_libraries:
-            print(json.dumps([asdict(row) for row in app.workspaces()], ensure_ascii=False, indent=2))
+            print(json.dumps([asdict(row) for row in app.workspaces()], ensure_ascii=True, indent=2))
             return 0
         if args.search is not None:
             from .search.federated import FederatedSearch
@@ -272,6 +281,8 @@ def main(argv=None):
                 author=args.author, language=args.language, edition=args.edition,
                 limit_per_library=args.limit_per_library, on_status=notices.append,
                 timeout=args.search_timeout if args.search_timeout is not None else 60.0)
+            if args.edition_id is not None:
+                options['edition_id'] = args.edition_id
             page = None
             if args.search_pages or args.search_cursor is not None:
                 page = service.search_page(args.workspaces, args.search, **options,
@@ -294,7 +305,7 @@ def main(argv=None):
                     scanned_segments=page.scanned_segments,
                     ordering='Selected libraries in order; source windows in edition/segment order; '
                              'relevance is local to each bounded window.')
-            print(json.dumps(report, ensure_ascii=False, indent=2))
+            print(json.dumps(report, ensure_ascii=True, indent=2))
             return 0
         if args.backup:
             checksum = app.backup(args.backup, capacity_profile=args.backup_capacity_profile)
@@ -305,9 +316,20 @@ def main(argv=None):
         except ImportError as exc:
             raise RuntimeError('The desktop components are missing. Run the supplied installer or install the desktop extra.') from exc
         from .ui.desktop_app import DesktopFrame
-        from .preferences import remember_directory
+        from .preferences import (remember_directory, remember_interface_language,
+                                  selected_interface_language)
+        language = args.ui_language
+        if language is None:
+            try:
+                language = selected_interface_language() or 'en'
+            except (OSError, ValueError, RuntimeError) as exc:
+                language = 'en'
+                notice = ('Could not read the interface language: ' + str(exc)
+                          + '. Choose Tools, Interface language to save a new choice.')
+                app.semantic_notice = ' '.join(filter(None, (app.semantic_notice, notice)))
         desktop = wx.App(False)
-        frame = DesktopFrame(app, remember_data_dir=remember_directory, ui_language=args.ui_language)
+        frame = DesktopFrame(app, remember_data_dir=remember_directory,
+                             ui_language=language, remember_ui_language=remember_interface_language)
         frame.Show()
         desktop.MainLoop()
         return 0

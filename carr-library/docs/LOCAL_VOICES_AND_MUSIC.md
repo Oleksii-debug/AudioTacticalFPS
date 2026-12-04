@@ -93,12 +93,47 @@ large Unicode request. Cancel/drop requests are followed by terminating the
 owned process when necessary; partial audio is not published.
 
 The wrapper denies Python network and child-process audit events and removes
-host credential variables from the worker environment. A backend requiring its
-own subprocess currently fails explicitly. This is a trusted local-runtime
-integration, not a sandbox for malicious Python, native libraries or pickle
-files. Installed interpreter/system dependencies outside the manifest directory
-remain trusted software. Actual packaged dordiai-voices inference and native
-language/listening acceptance have not been executed by these protocol tests.
+host credential variables from the worker environment. Native English and
+Russian responses must identify both the selected profile and the native
+renderer on every PCM response. Missing renderer fields and baseline fallback
+audio are refused before publication. Earlier Dordiai cache identities are
+invalidated; unrelated speech adapters retain their existing identities.
+
+An installation reviewer can explicitly admit one native Russian child using
+this optional settings object. These example paths are synthetic slots, not an
+owner installation layout:
+
+```json
+{
+  "native_russian_process": {
+    "protocol": "pockettts-serve-pipe/1",
+    "executable": "runtime/models/native-demo/voice-child.exe",
+    "config": "runtime/models/native-demo/settings.json",
+    "profiles": "runtime/models/voices/fixture-profiles"
+  }
+}
+```
+
+Every file remains covered by the complete reviewed manifest. The executable
+and configuration must share a directory beneath this worker's models; the
+profile directory must be covered by the same manifest beneath its references.
+The fixed argument vector is executable, `serve-pipe --config`, selected config,
+`--profiles`, selected profile directory. Only that cwd, explicit pipes, a
+snapshot of the sanitized environment and the observed non-breakaway Windows
+flags are admitted. The executable/configuration hashes are rechecked at the
+actual launch. Shells, alternate arguments, environment overrides, additional
+children, session escape and other process APIs remain denied. Without this
+setting the Russian child route is not advertised. Selecting another native
+profile directory requires its own explicit reviewed manifest.
+
+The application's existing Windows Job or POSIX process group owns the entire
+worker family, including the admitted child. Cancellation, timeout, completion
+and failure still wait for family cleanup before releasing the operation.
+These Python hooks are a calling-protocol restriction, not an OS sandbox:
+reviewed native code can perform file or network syscalls. The separately
+installed interpreter, native dependencies and model resources remain trusted
+software. Synthetic process tests establish neither private neural inference,
+Windows voice quality, listening acceptance nor redistribution clearance.
 
 ## Model installation manifests
 

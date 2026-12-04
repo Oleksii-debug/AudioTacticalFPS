@@ -96,7 +96,7 @@ def test_legacy_pending_and_published_receipts_survive_restore_without_old_attem
     original = source.read_bytes()
     folder = tmp_path / 'queued-backup'
     digest = create_backup(app, folder)
-    assert verify_backup(folder, digest)['schema_version'] == 5
+    assert verify_backup(folder, digest)['schema_version'] == 6
     source.unlink()
     restored = LibraryApp(restore_backup(folder, tmp_path / 'restored', digest))
     rebound = worker.load_request(restored.root, planned['request_id'])

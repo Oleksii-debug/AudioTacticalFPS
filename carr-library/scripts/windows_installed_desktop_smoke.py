@@ -90,6 +90,248 @@ def installed_origins(root, report):
     report['source_sha256'] = hashes
 
 
+def voice_setup_menu(frame, wx, bundle, report):
+    """Use the real native menu; capture only the final external-window opener.
+
+    This proves command routing and verification of the actual shipped files.
+    The separate interactive console/consent/download are deliberately not run
+    by a desktop liveness probe, and are not claimed as native setup acceptance.
+    """
+    from carr_library.ui.keyboard_labels import command_label
+    command = 'engines.ukrainian_setup'
+    manager = frame.keyboard_commands
+    spec = manager.registry.get(command)
+    item = manager.bindings[command].item
+    launch, requests, languages = wx.LaunchDefaultApplication, [], []
+
+    def observe_launch(path):
+        require(Path(path) == bundle / 'SetupUkrainianVoices.cmd',
+                'The command attempted to open a different setup.')
+        requests.append(path)
+        return True
+
+    wx.LaunchDefaultApplication = observe_launch
+    try:
+        for language, caption, status in (
+                ('en', 'Set up Ukrainian voices', 'Opening Ukrainian voice setup.'),
+                ('uk', 'Налаштувати українські голоси', 'Відкриваємо налаштування українських голосів.')):
+            frame.set_interface_language(language)
+            require(item.IsEnabled() and caption in item.GetItemLabelText(),
+                    'The native setup menu is missing its current language or availability.')
+            require(command_label(language, spec) == caption,
+                    'The same setup command is missing from localized command search.')
+            before = len(requests)
+            event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+            require(frame.GetEventHandler().ProcessEvent(event), 'The native setup menu event was not handled.')
+            require(len(requests) == before + 1 and status in frame.status.GetValue(),
+                    'The real setup handler did not verify and dispatch the shipped launcher.')
+            languages.append(language)
+    finally:
+        wx.LaunchDefaultApplication = launch
+        frame.set_interface_language('uk')
+    report['ukrainian_voice_setup'] = dict(status='PASS', native_menu_languages=languages,
+        verified_launcher=str(bundle / 'SetupUkrainianVoices.cmd'), native_menu_invocations=len(requests),
+        external_window='NOT_RUN', interactive_consent='NOT_RUN', downloads='NOT_RUN', registration='NOT_RUN',
+        observation='Only the final OS file opener was captured; product admission and native menu routing ran.')
+    report['checks'].extend(['EN/UK native Ukrainian voice setup command',
+        'actual shipped setup inventory verified before dispatch', 'localized setup command search'])
+
+
+
+def local_model_menu(frame, wx, bundle, report):
+    """Dispatch both real native commands; intercept only the final file opener."""
+    from carr_library.ui.keyboard_labels import command_label
+    commands = (
+        ('engines.local_model_setup', 'SetupLocalModel.cmd',
+         'Set up local model', 'Налаштувати локальну модель',
+         'Opening local model setup.', 'Відкриваємо налаштування локальної моделі.'),
+        ('engines.local_model_start', 'StartLocalModel.cmd',
+         'Start local model', 'Запустити локальну модель',
+         'Opening local model start.', 'Відкриваємо запуск локальної моделі.'),
+    )
+    manager = frame.keyboard_commands
+    allowed = {bundle / row[1] for row in commands}
+    launch, requests = wx.LaunchDefaultApplication, []
+
+    def observe_launch(path):
+        selected = Path(path).resolve(strict=True)
+        require(selected in allowed, 'A model menu command attempted to open a different file.')
+        requests.append(selected)
+        return True
+
+    wx.LaunchDefaultApplication = observe_launch
+    try:
+        for language in ('en', 'uk'):
+            frame.set_interface_language(language)
+            for command, filename, english, ukrainian, en_status, uk_status in commands:
+                spec = manager.registry.get(command)
+                item = manager.bindings[command].item
+                caption, status = ((ukrainian, uk_status) if language == 'uk' else (english, en_status))
+                require(item.IsEnabled() and caption in item.GetItemLabelText(),
+                        'The native model command is missing its language or availability.')
+                require(command_label(language, spec) == caption,
+                        'The same model command is missing from localized command search.')
+                before = len(requests)
+                event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+                require(frame.GetEventHandler().ProcessEvent(event),
+                        'The native model menu event was not handled.')
+                require(len(requests) == before + 1 and requests[-1] == bundle / filename,
+                        'The real model handler did not dispatch its fixed shipped launcher.')
+                require(status in frame.status.GetValue(),
+                        'The model command did not explain its separate confirmation step.')
+    finally:
+        wx.LaunchDefaultApplication = launch
+        frame.set_interface_language('uk')
+    report['local_model_commands'] = dict(status='PASS', native_menu_languages=['en', 'uk'],
+        native_menu_invocations=len(requests), launchers=[row[1] for row in commands],
+        external_window='NOT_RUN', interactive_consent='NOT_RUN', downloads='NOT_RUN',
+        provider_registration='NOT_RUN', server_start='NOT_RUN', model_inference='NOT_RUN',
+        observation='Only the final OS file opener was captured; actual installed admission and native menu routing ran.')
+    report['checks'].extend(['EN/UK native local model setup and start commands',
+        'complete shipped model helper inventory verified before dispatch',
+        'localized local model command search'])
+
+
+def local_translator_menu(frame, wx, bundle, report):
+    """Dispatch both real native commands; intercept only the final file opener."""
+    from carr_library.ui.keyboard_labels import command_label
+    commands = (
+        ('engines.local_translator_setup', 'SetupLocalTranslator.cmd',
+         'Set up local translator', 'Налаштувати локальний перекладач',
+         'Opening local translator setup.', 'Відкриваємо налаштування локального перекладача.'),
+        ('engines.local_translator_start', 'StartLocalTranslator.cmd',
+         'Start local translator', 'Запустити локальний перекладач',
+         'Opening local translator start.', 'Відкриваємо запуск локального перекладача.'),
+    )
+    manager = frame.keyboard_commands
+    allowed = {bundle / row[1] for row in commands}
+    launch, requests = wx.LaunchDefaultApplication, []
+
+    def observe_launch(path):
+        selected = Path(path).resolve(strict=True)
+        require(selected in allowed, 'A translator menu command attempted to open a different file.')
+        requests.append(selected)
+        return True
+
+    wx.LaunchDefaultApplication = observe_launch
+    try:
+        for language in ('en', 'uk'):
+            frame.set_interface_language(language)
+            for command, filename, english, ukrainian, en_status, uk_status in commands:
+                spec = manager.registry.get(command)
+                item = manager.bindings[command].item
+                caption, status = ((ukrainian, uk_status) if language == 'uk' else (english, en_status))
+                require(item.IsEnabled() and caption in item.GetItemLabelText(),
+                        'The native translator command is missing its language or availability.')
+                require(command_label(language, spec) == caption,
+                        'The same translator command is missing from localized command search.')
+                before = len(requests)
+                event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+                require(frame.GetEventHandler().ProcessEvent(event),
+                        'The native translator menu event was not handled.')
+                require(len(requests) == before + 1 and requests[-1] == bundle / filename,
+                        'The real translator handler did not dispatch its fixed shipped launcher.')
+                require(status in frame.status.GetValue(),
+                        'The translator command did not explain its separate confirmation step.')
+    finally:
+        wx.LaunchDefaultApplication = launch
+        frame.set_interface_language('uk')
+    report['local_translator_commands'] = dict(status='PASS', native_menu_languages=['en', 'uk'],
+        native_menu_invocations=len(requests), launchers=[row[1] for row in commands],
+        external_window='NOT_RUN', interactive_consent='NOT_RUN', downloads='NOT_RUN',
+        provider_registration='NOT_RUN', server_start='NOT_RUN', model_inference='NOT_RUN',
+        observation='Only the final OS file opener was captured; actual installed admission and native menu routing ran.')
+    report['checks'].extend(['EN/UK native local translator setup and start commands',
+        'complete shipped translator helper inventory verified before dispatch',
+        'localized local translator command search'])
+
+
+def local_audio_menu(frame, wx, bundle, report):
+    """Observe fixed audio setup routing without accepting an external download."""
+    from carr_library.ui.keyboard_labels import command_label
+    command = 'engines.local_audio_setup'
+    manager = frame.keyboard_commands
+    spec, item = manager.registry.get(command), manager.bindings[command].item
+    launch, requests = wx.LaunchDefaultApplication, []
+
+    def observe_launch(path):
+        require(Path(path) == bundle / 'SetupLocalAudio.cmd',
+                'The audio command attempted to open a different setup.')
+        requests.append(path)
+        return True
+
+    wx.LaunchDefaultApplication = observe_launch
+    try:
+        for language, caption, status in (
+                ('en', 'Set up local audio', 'Opening local audio setup.'),
+                ('uk', 'Налаштувати локальне аудіо', 'Відкриваємо налаштування локального аудіо.')):
+            frame.set_interface_language(language)
+            require(item.IsEnabled() and caption in item.GetItemLabelText(),
+                    'The native audio setup command is missing its language or availability.')
+            require(command_label(language, spec) == caption,
+                    'The audio setup command is missing from localized command search.')
+            before = len(requests)
+            event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+            require(frame.GetEventHandler().ProcessEvent(event), 'The native audio menu event was not handled.')
+            require(len(requests) == before + 1 and status in frame.status.GetValue(),
+                    'The audio handler did not verify and dispatch the fixed shipped setup.')
+    finally:
+        wx.LaunchDefaultApplication = launch
+        frame.set_interface_language('uk')
+    report['local_audio_setup'] = dict(status='PASS', native_menu_languages=['en', 'uk'],
+        verified_launcher=str(bundle / 'SetupLocalAudio.cmd'), native_menu_invocations=len(requests),
+        external_window='NOT_RUN', interactive_consent='NOT_RUN', downloads='NOT_RUN',
+        runtime_selection='NOT_RUN', native_audio='NOT_RUN',
+        observation='Only the final OS file opener was captured; actual installed admission and native menu routing ran.')
+    report['checks'].extend(['EN/UK native local audio setup command',
+        'complete shipped audio setup inventory verified before dispatch',
+        'localized local audio command search'])
+
+
+def cpu_voice_menu(frame, wx, bundle, report):
+    """Use native EN/UK commands and installed admission, without accepting setup."""
+    from carr_library.ui.keyboard_labels import command_label
+    command = 'engines.cpu_voice_setup'
+    manager = frame.keyboard_commands
+    spec, item = manager.registry.get(command), manager.bindings[command].item
+    launch, requests = wx.LaunchDefaultApplication, []
+
+    def observe_launch(path):
+        require(Path(path) == bundle / 'SetupCpuVoice.cmd',
+                'The CPU voice command attempted to open a different setup.')
+        requests.append(path)
+        return True
+
+    wx.LaunchDefaultApplication = observe_launch
+    try:
+        for language, caption, status in (
+                ('en', 'Set up CPU voice cloning', 'Opening CPU voice setup.'),
+                ('uk', 'Налаштувати клонування голосу на CPU',
+                 'Відкриваємо налаштування клонування голосу на CPU.')):
+            frame.set_interface_language(language)
+            require(item.IsEnabled() and caption in item.GetItemLabelText(),
+                    'The CPU voice command is missing its language or availability.')
+            require(command_label(language, spec) == caption,
+                    'The CPU voice command is missing from localized command search.')
+            before = len(requests)
+            event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+            require(frame.GetEventHandler().ProcessEvent(event),
+                    'The native CPU voice menu event was not handled.')
+            require(len(requests) == before + 1 and status in frame.status.GetValue(),
+                    'The CPU voice handler did not verify and dispatch its fixed setup.')
+    finally:
+        wx.LaunchDefaultApplication = launch
+        frame.set_interface_language('uk')
+    report['cpu_voice_setup'] = dict(status='PASS', native_menu_languages=['en', 'uk'],
+        verified_launcher=str(bundle / 'SetupCpuVoice.cmd'), native_menu_invocations=len(requests),
+        external_window='NOT_RUN', interactive_consent='NOT_RUN', package_preparation='NOT_RUN',
+        voice_registration='NOT_RUN', model_inference='NOT_RUN',
+        observation='Only the final OS file opener was captured; installed admission and native menu routing ran.')
+    report['checks'].extend(['EN/UK native CPU voice setup command',
+        'complete shipped CPU voice setup inventory verified before dispatch',
+        'localized CPU voice command search'])
+
+
 def child(args, report):
     import ctypes
     from ctypes import wintypes
@@ -144,6 +386,11 @@ def child(args, report):
             window.update(owner_pid=owner.value, live_before_close=bool(native.IsWindow(window['hwnd'])))
             require(window['hwnd'] and window['live_before_close'] and owner.value == os.getpid(),
                     'The visible desktop must own a live native window in this child process.')
+            voice_setup_menu(frame, wx, args.bundle.resolve(strict=True), report)
+            local_model_menu(frame, wx, args.bundle.resolve(strict=True), report)
+            local_translator_menu(frame, wx, args.bundle.resolve(strict=True), report)
+            local_audio_menu(frame, wx, args.bundle.resolve(strict=True), report)
+            cpu_voice_menu(frame, wx, args.bundle.resolve(strict=True), report)
             installed_origins(root, report)
             state['shown'] = True
             report['checks'].extend(['real installed main entrypoint', 'actual wxMSW event loop',

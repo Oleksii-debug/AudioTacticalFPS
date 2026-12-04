@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 from collections.abc import Mapping
 from pathlib import Path
 import re
@@ -150,7 +151,10 @@ def wheel_metadata(path, *, raw=None):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
     expected = "-".join(path.name.split("-")[:2]) + ".dist-info/METADATA"
     with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
-        metadata = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
+        # The wheel's distribution identity lives directly below its root.
+        # Vendored packages may retain nested metadata as ordinary payload.
+        metadata = [n for n in archive.namelist()
+                    if n.count("/") == 1 and n.endswith(".dist-info/METADATA")]
         if metadata != [expected] or archive.getinfo(expected).file_size > 4 * 1024 * 1024:
             raise ValueError("invalid wheel metadata")
         reject_archive_aliases(archive, [expected], label="wheel metadata")
@@ -239,12 +243,15 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
     if (not isinstance(identities, dict) or not required <= identities.keys()
             or not identities.keys() <= allowed):
         raise ValueError("incomplete or unexpected native launcher source inventory")
+    # Source admission never authorizes fetching absent partial-clone blobs.
+    environment = dict(os.environ, GIT_NO_LAZY_FETCH='1',
+                       GIT_TERMINAL_PROMPT='0', GIT_ALLOW_PROTOCOL='')
     for name, expected in identities.items():
         try:
             source = subprocess.check_output([
                 "git", "--no-replace-objects", "-C", str(HERE.parent.parent), "show",
                 f"{source_commit}:carr-library/packaging/native-launcher/{name}"],
-                stderr=subprocess.PIPE, timeout=30)
+                stderr=subprocess.PIPE, timeout=30, env=environment)
         except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             raise ValueError("native launcher source commit cannot be verified locally") from None
         if hashlib.sha256(source).hexdigest() != expected:
@@ -845,7 +852,9 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd", "SetupOnThisPC.cmd"):
+                     "SetupLocalAudio.cmd", "SetupOnThisPC.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd",
+                     "SetupLocalModel.cmd", "StartLocalModel.cmd",
+                     "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -857,6 +866,59 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
+        # The prerequisite helper contains only first-party source. Microsoft's
+        # installer is acquired on the end user's machine after confirmation.
+        native_setup = staged / "tools" / "native-setup"
+        native_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_native.py"),
+                        native_setup / "setup_local_native.py")
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_SETUP.md"),
+                        staged / "LOCAL_NATIVE_SETUP.txt")
+        # Optional speech setup uses the installed controller, then prepares a
+        # new external runtime. Only reviewed source helpers/notices ship here;
+        # no model weights, downloaded wheels or automatic registrations.
+        speech_setup = staged / "tools" / "piper-setup"
+        (speech_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_piper.py", "prepare_native_runtime.py"):
+            shutil.copyfile(regular(HERE / name), speech_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            speech_setup / "native-runtime" / name)
+        speech_notices = speech_setup / "runtime-notices"
+        speech_notices.mkdir()
+        for source_notice in sorted((HERE / "runtime-notices").iterdir()):
+            shutil.copyfile(regular(source_notice), speech_notices / source_notice.name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES_SETUP.txt"),
+                        staged / "UKRAINIAN_VOICES_SETUP.txt")
+        # Only the explicit model controller and original notices ship here.
+        # Qwen weights/runtime download into a new external folder after consent.
+        model_setup = staged / "tools" / "qwen-setup"
+        model_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_model.py"), model_setup / "setup_local_model.py")
+        for name in ("source-lock.json", "LLAMA_LICENSE.txt", "LLVM_LICENSE.txt",
+                     "QWEN_LICENSE.txt", "QWEN_MODEL_CARD.md"):
+            shutil.copyfile(regular(HERE / "qwen-setup" / name), model_setup / name)
+        for name in ("LOCAL_MODEL_SETUP_UK.txt", "LOCAL_MODEL_SETUP_EN.txt"):
+            shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
+        # Explicit Hy-MT3 controller only; original model/runtime are acquired
+        # into a new external directory after the user's separate consent.
+        translator_setup = staged / "tools" / "hymt3-setup"
+        translator_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_translation.py"),
+                        translator_setup / "setup_local_translation.py")
+        for name in ("source-lock.json", "resonance_hymt3_protocol.py",
+                     "resonance_hymt3_bridge.py", "NOTICES.txt"):
+            shutil.copyfile(regular(HERE / "hymt3-setup" / name), translator_setup / name)
+        for name in ("LOCAL_TRANSLATOR_SETUP_UK.txt", "LOCAL_TRANSLATOR_SETUP_EN.txt"):
+            shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
+        # The CPU runtime is a separate fixed local package. Only its verifier,
+        # immutable inventory and first-use guide ship in the transferable core.
+        cpu_voice_setup = staged / "tools" / "omnivoice-cpu-setup"
+        cpu_voice_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_omnivoice_cpu.py"),
+                        cpu_voice_setup / "setup_omnivoice_cpu.py")
+        for name in ("omnivoice-cpu-runtime.json", "README_UK.txt"):
+            shutil.copyfile(regular(HERE / "omnivoice-cpu-setup" / name), cpu_voice_setup / name)
         # Only first-party setup source and reviewed pins travel here. The owner
         # acquires the helper wheel and C++ supplement directly on this PC.
         install_setup = staged / "tools" / "install-setup"
@@ -879,6 +941,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
+        shutil.copyfile(regular(HERE.parent / "docs" / "START_MUSICGEN_UK.md"),
+                        staged / "START_MUSICGEN_UK.txt")
         if spelling is not None:
             (staged / "spelling-component.json").write_bytes(spelling["manifest"])
             spelling_notice = staged / "notices" / "spelling"

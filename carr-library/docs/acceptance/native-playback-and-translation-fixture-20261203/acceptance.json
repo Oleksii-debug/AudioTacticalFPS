@@ -1,0 +1,345 @@
+{
+  "schema": "resonance.native-playback-diagnostic/1",
+  "controller_commit": "832fed020514f87cc56a00b6a1fb0c6a42ec0ace",
+  "run_id": 47193820258,
+  "job_id": 144566266775,
+  "overall_status": "FAIL",
+  "original_log": {
+    "blob": "393b26ba84a9c36598c8af30996df7fe5912e4e3",
+    "sha256": "c9b7afdb48d6aa54d1d394ab9d0292a63294d8e09b75f24d0b25c639295fe391",
+    "chars": 515043,
+    "bytes": 515057,
+    "cr": 3536,
+    "lf": 3732
+  },
+  "baseline": {
+    "source": "d0efe8259212fc55022754ab9bf0f1b025a64cf7",
+    "original_error": {
+      "type": "ResourceUnavailable",
+      "message": "Requested cpu_slots exceeds the saved cooperative resource policy.",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\_temp\\carr-native-baseline-python\\Lib\\site-packages\\carr_library\\ui\\live_reading.py\", line 371, in apply\n    result = future.result()\n             ^^^^^^^^^^^^^^^\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\concurrent\\futures\\_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\concurrent\\futures\\_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\concurrent\\futures\\thread.py\", line 58, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-native-baseline-python\\Lib\\site-packages\\carr_library\\reader\\live_speech.py\", line 443, in render_next\n    self._prepared_playback = prepare_playback(path, self.playback_controls,\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-native-baseline-python\\Lib\\site-packages\\carr_library\\audio\\playback_processing.py\", line 277, in prepare_playback\n    with coordinator.reserve(request, operation_id='playback-prepare:' + uuid4().hex,\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-native-baseline-python\\Lib\\site-packages\\carr_library\\operations\\broker.py\", line 528, in reserve\n    reason = self._reason(request, volumes, active, limits)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-native-baseline-python\\Lib\\site-packages\\carr_library\\operations\\broker.py\", line 446, in _reason\n    self._fits_policy(request, limits)\n  File \"D:\\a\\_temp\\carr-native-baseline-python\\Lib\\site-packages\\carr_library\\operations\\broker.py\", line 431, in _fits_policy\n    raise ResourceUnavailable(f'Requested {name} exceeds the saved cooperative resource policy.')\ncarr_library.operations.models.ResourceUnavailable: Requested cpu_slots exceeds the saved cooperative resource policy.\n"
+    },
+    "environment": {
+      "cpu_count": 2,
+      "default_cpu_slots": 1,
+      "default_audio_threads": 2
+    },
+    "expected_failure_reproduced": "PASS"
+  },
+  "candidate": {
+    "source": "fed8a0a6d1074e0bfd00c6337207b84e56a6281c",
+    "tree": "64175542e89a12a4077466d1680ee9d89379514a",
+    "native_probes": 32,
+    "passed": 31,
+    "failed": 1,
+    "outcomes": [
+      {
+        "id": "native_00",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_recording_smoke.py --ffmpeg $env:CARR_FFMPEG 2>&1 | Tee-Object 'ci-results/native-recording.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_01",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-book-batch.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_02",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_clip_editor_smoke.py 2>&1 | Tee-Object 'ci-results/native-clip-editor.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_03",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-live-reading.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_04",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_media_overlay_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-recorded-reading.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_05",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_playback_controls_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-playback-controls.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_06",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-media-conversion.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_07",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_publication_smoke.py 2>&1 | Tee-Object 'ci-results/native-audiobook-metadata.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_08",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_citation_styles_smoke.py 2>&1 | Tee-Object 'ci-results/citation-styles-native.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_09",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_assistant_schedule_smoke.py --output ci-results/native-schedule.json 2>&1 | Tee-Object 'ci-results/native-schedule.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_10",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_managed_queue_smoke.py --native --output ci-results/native-managed-queue.json 2>&1 | Tee-Object 'ci-results/native-managed-queue.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_11",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_legacy_playlist_smoke.py --native --output ci-results/native-legacy-queue.json 2>&1 | Tee-Object 'ci-results/native-legacy-queue.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_12",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_assistant_templates_smoke.py --output ci-results/native-templates.json 2>&1 | Tee-Object 'ci-results/native-templates.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_13",
+        "command": "& $env:CARR_PYTHON -I -B tests/ui/probe_large_source_import_native.py --native 2>&1 | Tee-Object 'ci-results/native-large-source.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_14",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_translation_smoke.py --output ci-results/translation-native.json 2>&1 | Tee-Object 'ci-results/translation-native.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_15",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_translation_smoke.py --local --output ci-results/translation-native-local.json 2>&1 | Tee-Object 'ci-results/translation-native-local.txt'",
+        "outcome": "failure",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_16",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_language_matrix_smoke.py 2>&1 | Tee-Object 'ci-results/language-matrix-native.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_17",
+        "command": "& $env:CARR_PYTHON -I tests/ui/native_import_center_smoke.py 2>&1 | Tee-Object 'ci-results/native-import-center.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_18",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'ci-results/native-v3-reading.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_19",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_ocr_languages_smoke.py 2>&1 | Tee-Object 'ci-results/native-ocr-languages.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_20",
+        "command": "& $env:CARR_PYTHON -I tests/ui/native_document_formats_smoke.py 2>&1 | Tee-Object 'ci-results/native-document-formats.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_21",
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_ocr_models_smoke.py 2>&1 | Tee-Object 'ci-results/native-ocr-models.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_22",
+        "command": "& $env:CARR_PYTHON -I tests/ui/probe_source_open_native.py 2>&1 | Tee-Object 'ci-results/native-desktop.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_23",
+        "command": "& $env:CARR_PYTHON -I tests/ui/native_evidence_pages_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-evidence-pages.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_24",
+        "command": "& $env:CARR_PYTHON -I tests/ui/native_academic_smoke.py 2>&1 | Tee-Object 'ci-results/native-academic-workflows.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_25",
+        "command": "& $env:CARR_PYTHON -I -B tests/ui/native_academic_comparison_smoke.py --require-windows 2>&1 | Tee-Object 'ci-results/native-academic.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_26",
+        "command": "& $env:CARR_PYTHON -I tests/ui/native_notebook_search_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-notebook-search.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_27",
+        "command": "& $env:CARR_PYTHON -I tests/ui/native_ebook_reader_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-ebook-reader.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_28",
+        "command": "& $env:CARR_PYTHON -I tests/ui/native_catalog_tools_smoke.py --native 2>&1 | Tee-Object 'ci-results/native-catalog-tools.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_29",
+        "command": "& $env:CARR_PYTHON -I tests/ui/probe_ebook_native.py 2>&1 | Tee-Object 'ci-results/native-ebook-contents.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_30",
+        "command": "& $env:CARR_PYTHON -I tests/ui/native_reading_desk_smoke.py 2>&1 | Tee-Object 'ci-results/native-reading-desk.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      },
+      {
+        "id": "native_31",
+        "command": "& $env:CARR_PYTHON -I tests/ui/probe_catalog_insights_native.py 2>&1 | Tee-Object 'ci-results/native-catalog-insights.txt'",
+        "outcome": "success",
+        "conclusion": "success"
+      }
+    ],
+    "actual_sapi_pcm": {
+      "status": "PASS",
+      "checks": [
+        "named read-only native source control",
+        "required live reading actions are present and all buttons have native names",
+        "native emoji and newline selection identifies exact source",
+        "native Unicode cursor roundtrip 0",
+        "native Unicode cursor roundtrip 7",
+        "native Unicode cursor roundtrip 8",
+        "native Unicode cursor roundtrip 11",
+        "native Unicode cursor roundtrip 38",
+        "native Unicode cursor roundtrip 78",
+        "native reading range includes whole book",
+        "actual installed English SAPI voice enumerated",
+        "voice enumeration requires explicit selection",
+        "unsupported SAPI pitch control stays disabled",
+        "independent playback pitch remains available for SAPI",
+        "actual native keyboard focus reaches selected voice",
+        "actual SAPI utterance became prepared PCM",
+        "actual prepared SAPI voice and requested English locale agree",
+        "measured PCM and exact spoken source digest",
+        "prepared excerpt highlights exact native source range",
+        "preparing does not start a device or advance cursor",
+        "actual SAPI PCM receives independent FFmpeg playback controls",
+        "stretched reader labels original-time mapping as estimated",
+        "preparation retains controlled PCM and keeps exact original source",
+        "stop retains only the last completed text cursor",
+        "stop releases private utterance PCM",
+        "stop releases independent playback PCM",
+        "book resume is exact source-bound",
+        "speech resource reservation is released",
+        "restored cursor uses exact native character position",
+        "where-am-I is exposed through named native status",
+        "native modal exits only after reader owners settle",
+        "immutable source remains byte-identical after the native workflow"
+      ],
+      "actual_sapi_pcm": {
+        "voice": {
+          "engine": "sapi5",
+          "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+          "voice_name": "Microsoft David Desktop",
+          "language": "en-US",
+          "advertised_languages": [
+            "en-US"
+          ]
+        },
+        "frames": 59988,
+        "sample_rate": 24000,
+        "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+        "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+        "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+        "controlled_frames": 39992
+      },
+      "native_controls": "EXECUTED",
+      "physical_playback": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "word_alignment": "NOT_CLAIMED",
+      "language_quality": "NOT_CLAIMED"
+    }
+  },
+  "source_and_installed_snapshots": [
+    {
+      "installed_files": 525,
+      "installed_python_files": 471,
+      "source_commit": "d0efe8259212fc55022754ab9bf0f1b025a64cf7",
+      "source_files": 3745,
+      "status": "PASS",
+      "unchanged_after": false
+    },
+    {
+      "installed_files": 525,
+      "installed_python_files": 471,
+      "source_commit": "d0efe8259212fc55022754ab9bf0f1b025a64cf7",
+      "source_files": 3745,
+      "status": "PASS",
+      "unchanged_after": true
+    },
+    {
+      "installed_files": 525,
+      "installed_python_files": 471,
+      "source_commit": "fed8a0a6d1074e0bfd00c6337207b84e56a6281c",
+      "source_files": 3755,
+      "status": "PASS",
+      "unchanged_after": false
+    },
+    {
+      "installed_files": 525,
+      "installed_python_files": 471,
+      "source_commit": "fed8a0a6d1074e0bfd00c6337207b84e56a6281c",
+      "source_files": 3755,
+      "status": "PASS",
+      "unchanged_after": true
+    }
+  ],
+  "only_candidate_failure": {
+    "id": "native_15",
+    "source_script_blob": "62d8411bf70fccebb92943cc675345557e06743f",
+    "script": "carr-library/scripts/windows_translation_smoke.py",
+    "assertion": "len(choices.GetItems()) == 6",
+    "line": 114,
+    "current_production_choices": 7,
+    "secondary_cleanup_error": "wxAssertionError: wxEventLoopBase::Exit(): Use ScheduleExit() on not running loop",
+    "secondary_line": 166,
+    "overall_step_timeout_minutes": 4,
+    "proposed_correction": "Keep all four old locale cases, add two actual Hy-MT3 cases, require seven current choices, unwind owned modal loops one at a time, and prove the original controlled failure is preserved after owner settlement."
+  },
+  "text_storage": {
+    "archive_created": true,
+    "text_files": 57,
+    "archive_bytes": 1443880,
+    "retention": "FAIL",
+    "reason": "Diagnostic GITHUB_TOKEN permission omitted actions:read; owner helper GET run returned403. Original full job log preserved independently in Git.",
+    "asset_created": false
+  },
+  "scope": "Installed current first-party code and native controls with existing smoke fixture boundaries; not physical keyboard, NVDA listening, final transfer ZIP, model inference, or whole-product acceptance."
+}

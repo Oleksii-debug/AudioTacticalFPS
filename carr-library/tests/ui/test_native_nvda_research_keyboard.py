@@ -9,7 +9,7 @@ import pytest
 
 
 _SPEC = importlib.util.spec_from_file_location(
-    "research_nvda_keyboard_probe", Path(__file__).with_name("native_nvda_research_smoke.py"))
+    "research_nvda_keyboard_probe", Path(__file__).resolve().parents[1] / "nvda/native_nvda_research_smoke.py")
 probe = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(probe)
 

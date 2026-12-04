@@ -61,6 +61,32 @@ _UK = {
     'All books in this library': 'Усі книжки цієї бібліотеки',
     'Collection: {name}': 'Колекція: {name}',
     'Search collection': 'Колекція для пошуку',
+    'Selected edition for search': 'Вибране видання для пошуку',
+    'Edition search filter': 'Обмеження пошуку за виданням',
+    'Clear selected edition': 'Зняти обмеження за вибраним виданням',
+    'Not specified': 'Не зазначено',
+    'All editions allowed by the current search filters. '
+    'To select one, choose it in Books and Collections, then Research, Search selected edition.':
+        'Усі видання, дозволені поточними фільтрами пошуку. '
+        'Щоб вибрати одне, позначте його в розділі «Книжки й колекції», '
+        'потім виберіть «Дослідження», «Шукати у вибраному виданні».',
+    '{title}\nAuthors: {authors}\nEdition: {edition}; language: {language}; volume: {volume}':
+        '{title}\nАвтори: {authors}\nВидання: {edition}; мова: {language}; том: {volume}',
+    'Search words or phrase in selected edition: {title}':
+        'Пошукові слова або фраза у вибраному виданні: {title}',
+    'Search is limited to the selected edition. Other filters still apply. Enter a query and press Enter.':
+        'Пошук обмежено вибраним виданням. Інші фільтри залишаються чинними. Введіть запит і натисніть Enter.',
+    'Selected edition cleared. Other search filters are unchanged.':
+        'Обмеження за вибраним виданням знято. Інші фільтри пошуку не змінено.',
+    'Select an edition in Books and Collections first.':
+        'Спочатку виберіть видання в розділі «Книжки й колекції».',
+    'Refresh Books and Collections before selecting an edition for search.':
+        'Оновіть розділ «Книжки й колекції» перед вибором видання для пошуку.',
+    'The selected edition changed. Refresh Books and Collections and select it again.':
+        'Вибране видання змінилося. Оновіть розділ «Книжки й колекції» та виберіть його знову.',
+    'The library or selected edition changed. Select it again.':
+        'Бібліотека або вибране видання змінилися. Повторіть вибір.',
+    'Edition search was not selected: {error}': 'Не вдалося вибрати видання для пошуку: {error}',
     'Language code': 'Код мови',
     'Save selected quotation to &topic': 'Зберегти вибрану цитату в темі (&T)',
     'Record independent review of selected PDF page': 'Записати незалежну перевірку вибраної сторінки PDF',

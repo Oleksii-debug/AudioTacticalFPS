@@ -146,3 +146,32 @@ def test_paging_flags_without_search_create_no_library(tmp_path, options):
     result = invoke(root, *options, expected=2)
     assert 'require --search' in result.stderr
     assert not root.exists()
+
+
+def test_cli_exact_edition_survives_reopen_and_never_uses_duplicate_label(tmp_path):
+    app = LibraryApp(tmp_path / 'edition selection')
+    workspace = app.create_workspace('Source comparison')
+    selected = app.add_text(workspace, 'Shared title',
+        'Railway selected first.\fRailway selected second.', edition='1924')
+    app.add_text(workspace, 'Shared title', 'Railway other source.', edition='1924')
+    pages = collect(app, [workspace], edition_id=selected['edition'], limit_per_library=1)
+    rows = [row for page in pages for group in page['libraries'] for row in group['results']]
+    assert len(rows) == 2 and {row['edition_id'] for row in rows} == {selected['edition']}
+    assert all('selected' in row['quote'] for row in rows)
+    result = json.loads(invoke(app.root, '--search', 'Railway', '--workspace', workspace,
+        '--edition-id', selected['edition']).stdout)
+    assert len(result['libraries'][0]['results']) == 2
+    foreign = app.create_workspace('Other workspace')
+    refused = invoke(app.root, '--search', 'Railway', '--workspace', foreign,
+        '--edition-id', selected['edition'], expected=1)
+    assert not refused.stdout.strip() and 'unknown edition' in refused.stderr
+
+
+def test_cli_exact_edition_requires_search_and_one_library_before_initialization(tmp_path):
+    root = tmp_path / 'must remain absent'
+    for arguments in (('--edition-id', 'chosen'),
+                      ('--search', 'Railway', '--workspace', 'first', '--workspace', 'second',
+                       '--edition-id', 'chosen')):
+        result = invoke(root, *arguments, expected=2)
+        assert '--edition-id requires --search and exactly one --workspace' in result.stderr
+        assert not root.exists()

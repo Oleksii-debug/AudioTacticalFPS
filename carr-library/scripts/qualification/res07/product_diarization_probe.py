@@ -1,0 +1,279 @@
+"""Observe the real product speaker service on fixed public inputs.
+
+Timed text is explicitly synthetic. This observes native speaker execution,
+portable project storage and exports; it does not perform or qualify ASR.
+"""
+from copy import deepcopy
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import sys
+import time
+from uuid import uuid4
+import wave
+
+SOURCE = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(SOURCE / 'src'))
+from carr_library import transcription_diarization as native
+from carr_library import transcription_subtitles as subtitles
+from carr_library.audio import capture_process, model_manifest
+from carr_library.audio.capture_types import AudioBudget
+from carr_library.audio.jobs import publish_new
+from carr_library.operations import ResourceBroker, ResourceLimits
+import native_diarization_probe as admitted
+
+SCHEMA = 'res07-native-product-diarization/1'
+MANIFEST = 'product-model-manifest.json'
+
+
+def source_identity(source_commit):
+    if re.fullmatch('[0-9a-f]{40}', source_commit) is None:
+        raise ValueError('Require the exact product source commit.')
+    git = shutil.which('git')
+    if git is None or not Path(git).is_absolute():
+        raise ValueError('The source observation requires the local Git checkout.')
+    result = capture_process.run_process([git, '-C', str(SOURCE), 'rev-parse', 'HEAD'],
+        owned_tree=True, budget=AudioBudget(timeout=10, max_log_bytes=4096))
+    if result.stdout.decode('ascii').strip() != source_commit:
+        raise ValueError('The product source checkout differs from the selected commit.')
+    modules = (native, subtitles, capture_process, model_manifest, native.media_worker)
+    paths, records = [], {}
+    for module in modules:
+        path = Path(module.__file__).resolve()
+        expected = SOURCE / 'src' / (module.__name__.replace('.', '/') + '.py')
+        if path != expected:
+            raise ValueError('A product module was substituted from outside the source checkout.')
+        relative = path.relative_to(SOURCE).as_posix()
+        raw = path.read_bytes()
+        records['carr-library/' + relative] = dict(sha256=hashlib.sha256(raw).hexdigest(),
+            git_blob=hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest())
+        paths.append(relative)
+    indexed = capture_process.run_process([git, '-C', str(SOURCE), 'ls-tree',
+        '-r', '--full-name', 'HEAD', '--', *paths], owned_tree=True,
+        budget=AudioBudget(timeout=10, max_log_bytes=16384)).stdout.decode('utf-8')
+    observed = {}
+    for line in indexed.splitlines():
+        details, path = line.split('\t', 1)
+        mode, kind, checksum = details.split()
+        if kind != 'blob' or mode not in ('100644', '100755'):
+            raise ValueError('The loaded product source has an invalid committed entry.')
+        observed[path] = checksum
+    if observed != {name: value['git_blob'] for name, value in records.items()}:
+        raise ValueError('The loaded product files differ from their checked-out source.')
+    return dict(commit=source_commit, mode='source', modules=records,
+        driver_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+
+
+def materialize_runtime(pack, target, inventory, *, platform, executable, libraries=None):
+    """Copy admitted ordinary inputs without altering the measured QA pack."""
+    pack, target = Path(pack).absolute(), Path(target).absolute()
+    admitted._ordinary(pack, directory=True)
+    admitted._ordinary(target.parent, directory=True)
+    if target.is_relative_to(pack) or pack.is_relative_to(target):
+        raise ValueError('Use an independent product runtime directory.')
+    if target.exists() or target.is_symlink():
+        raise FileExistsError('A new product runtime directory is required.')
+    if admitted.inventory(pack) != inventory:
+        raise ValueError('The admitted source inventory changed before product preparation.')
+    target.mkdir(mode=0o700)
+    files = {}
+    for name, row in sorted(inventory.items()):
+        relative = admitted._relative(name)
+        destination = target.joinpath(*relative.parts)
+        if row == {'kind': 'directory'}:
+            destination.mkdir(parents=True, exist_ok=True)
+        else:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            publish_new(pack.joinpath(*relative.parts), destination)
+            if admitted._digest(destination) != row['sha256'] or destination.stat().st_size != row['bytes']:
+                raise ValueError('An independently copied product asset changed.')
+            if os.name != 'nt':
+                destination.chmod(pack.joinpath(*relative.parts).stat().st_mode & 0o777)
+            files[name] = row['sha256']
+    settings = dict(protocol=native.PROTOCOL, executable=executable,
+                    model=admitted.MODEL_FILE, platform=platform)
+    if libraries is not None:
+        settings['libraries'] = libraries
+    value = dict(schema_version=1, engine=native.ENGINE, model_id=native.MODEL_ID,
+        revision=admitted.MODEL_REVISION, license=admitted.MODEL['license'],
+        license_accepted=True, trusted_weights=True, files=files, settings=settings)
+    manifest = target / MANIFEST
+    admitted._json(manifest, value)
+    reviewed = native.inspect_runtime(manifest)
+    if admitted.inventory(pack) != inventory:
+        raise ValueError('The admitted source pack changed during product preparation.')
+    return reviewed
+
+
+def synthetic_project(media, duration_ms, name):
+    """Make inert test text; no transcript or worker receipt is represented as real."""
+    checksum = admitted._digest(media)
+    cues = [dict(id=f'cue-{index + 1:06d}', start_ms=start, end_ms=end,
+        text='SYNTHETIC TIMED TEXT: ' + name + ' control cue ' + str(index + 1), speakers=[])
+        for index, (start, end) in enumerate(zip(
+            (0, duration_ms // 3, duration_ms * 2 // 3),
+            (duration_ms // 3, duration_ms * 2 // 3, duration_ms)))]
+    synthetic_sha = hashlib.sha256(b'SYNTHETIC PROJECT; NO ASR INFERENCE').hexdigest()
+    return subtitles.validate_project(dict(schema=subtitles.SCHEMA, id=uuid4().hex,
+        title='Synthetic timed text for actual native speaker service: ' + name,
+        duration_ms=duration_ms, source=dict(job_id='a' * 32, run_id='b' * 32,
+            completion_sha256=synthetic_sha, output_path='synthetic.json',
+            output_sha256=synthetic_sha, input_path='inputs/public/' + Path(media).name,
+            input_sha256=checksum,
+            original_cues_sha256=hashlib.sha256(subtitles._bytes(cues)).hexdigest()),
+        cues=cues, speaker_annotation=None))
+
+
+def observe_case(name, media, duration_ms, reviewed, private_root, evidence, *, silence=False):
+    case_dir = Path(evidence) / name
+    case_dir.mkdir()
+    project = synthetic_project(media, duration_ms, name)
+    original = deepcopy(project)
+    original_bytes = subtitles._bytes(original)
+    original_path = case_dir / 'original-project.json'
+    subtitles.save_project(original, original_path, private_root=private_root)
+    started = time.monotonic()
+    revised = native.diarize_project(project, media, reviewed.manifest.path,
+        expected_manifest_sha256=reviewed.manifest.manifest_sha256,
+        private_root=private_root, timeout=300)
+    elapsed = time.monotonic() - started
+    if project != original or subtitles._bytes(project) != original_bytes or original_path.read_bytes() != original_bytes:
+        raise ValueError('The product speaker operation mutated its original project.')
+    if admitted._digest(media) != original['source']['input_sha256']:
+        raise ValueError('The product operation changed the selected public recording.')
+    annotation = revised['speaker_annotation']
+    if annotation['mode'] != 'native_intervals' or annotation['runtime']['manifest_sha256'] != reviewed.manifest.manifest_sha256:
+        raise ValueError('The product did not retain the selected native provenance.')
+    speakers = annotation['observation']['speakers']
+    labels = sorted({row['speaker'] for row in speakers})
+    saved = subtitles.save_project(revised, case_dir / 'saved-project.json', private_root=private_root)
+    reopened, checksum = subtitles.load_project(case_dir / 'saved-project.json')
+    if reopened != revised or checksum != saved['sha256']:
+        raise ValueError('The actual speaker project did not round-trip through storage.')
+    result = subtitles.export_project(reopened, case_dir / 'exports', private_root=private_root)
+    receipt = json.loads((case_dir / 'exports/edited-export.json').read_text('utf-8'))
+    for row in receipt['outputs']:
+        path = case_dir / 'exports' / admitted._relative(row['path'])
+        if path.stat().st_size != row['bytes'] or admitted._digest(path) != row['sha256']:
+            raise ValueError('A saved product export differs from its exact receipt.')
+    if json.loads((case_dir / 'exports/subtitle-project.json').read_text('utf-8')) != revised:
+        raise ValueError('Portable native provenance was not retained in the export.')
+    expected = not speakers if silence else bool(speakers and any(cue['speakers'] for cue in revised['cues']))
+    report = dict(name=name, status='PASS' if expected else 'FAIL', functional_execution='PASS',
+        duration_ms=duration_ms, elapsed_seconds=elapsed,
+        media_sha256=original['source']['input_sha256'], project_sha256=saved['sha256'],
+        native_observation_sha256=annotation['sha256'], runtime=annotation['runtime'],
+        intervals=len(speakers), speakers=labels, export_files=result['files'],
+        input_project_unchanged=True, media_unchanged=True, save_reopen_export='PASS',
+        synthetic_timed_text=True, asr_inference='NOT_RUN',
+        silence_control=silence, silence_no_intervals=not speakers if silence else None)
+    admitted._json(case_dir / 'case-report.json', report)
+    if not expected:
+        raise ValueError('The public speech/silence control expectation failed; inspect the retained result.')
+    return report
+
+
+def observe_cases(reviewed, public_media, private_root, evidence):
+    private_root, evidence = Path(private_root), Path(evidence)
+    private_root.mkdir(mode=0o700)
+    evidence.mkdir(mode=0o700)
+    ResourceBroker.for_app(private_root, limits=ResourceLimits(cpu_slots=2,
+        memory_bytes=4 * 1024**3, disk_bytes=1024**3, min_free_disk_bytes=64 * 1024**2))
+    results = [observe_case('ami-public', public_media, admitted.DURATION_MS,
+                           reviewed, private_root, evidence)]
+    silence = evidence / 'silence-control.wav'
+    with wave.open(str(silence), 'wb') as output:
+        output.setnchannels(1)
+        output.setsampwidth(2)
+        output.setframerate(16000)
+        output.writeframes(b'\0\0' * 80000)
+    results.append(observe_case('silence-control', silence, 5000,
+                               reviewed, private_root, evidence, silence=True))
+    if ResourceBroker.for_app(private_root).snapshot()['leases']:
+        raise ValueError('The native product operation retained a shared resource lease.')
+    if list((private_root / 'runtime').glob('diarization-*')):
+        raise ValueError('The native product operation retained an incomplete work stage.')
+    return results
+
+
+def prepare(work, evidence, manifest_sha256, source_commit):
+    source_identity(source_commit)
+    meta = admitted.review_pack(work, manifest_sha256, source_commit)
+    reviewed = materialize_runtime(Path(work) / 'pack', Path(work) / 'product-pack',
+        meta['files'], platform='windows-x86_64', executable=admitted.EXE)
+    report = dict(schema=SCHEMA, phase='prepared', source_commit=source_commit,
+        qualification_manifest_sha256=manifest_sha256,
+        product_manifest_sha256=reviewed.manifest.manifest_sha256,
+        executable=str(reviewed.executable), native_inference='NOT_RUN', mode='source')
+    admitted._json(Path(evidence) / 'product-prepare-report.json', report)
+    return report
+
+
+def qualify(work, evidence, manifest_sha256, product_sha256, source_commit, firewall_rule=None):
+    work, evidence = Path(work), Path(evidence)
+    report = dict(schema=SCHEMA, status='FAIL', phase='preflight', source_commit=source_commit,
+        mode='source', synthetic_timed_text=True, asr_inference='NOT_RUN',
+        native_inference='NOT_RUN', listening='NOT_RUN', ukrainian_quality='NOT_RUN',
+        os_network_isolation=False, os_network_isolation_scope='ADMITTED_PRIMARY_EXECUTABLE_ONLY',
+        quality_gate='NOT_DEFINED', general_acceptance='NOT_CERTIFIED', cases=[])
+    started = time.monotonic()
+    try:
+        report['source'] = source_identity(source_commit)
+        meta = admitted.review_pack(work, manifest_sha256, source_commit)
+        reviewed = native.inspect_runtime(work / 'product-pack' / MANIFEST, expected_sha256=product_sha256)
+        report['product_manifest_sha256'] = reviewed.manifest.manifest_sha256
+        before = admitted.inventory(reviewed.manifest.root)
+        report['firewall_before'] = admitted.observe_firewall(firewall_rule, reviewed.executable)
+        report['phase'] = 'actual_product_operations'
+        report['native_inference'] = 'ATTEMPTED'
+        report['cases'] = observe_cases(reviewed, work / 'pack' / admitted.PCM_FILE,
+            work / 'product-library', evidence / 'product')
+        reviewed.manifest.verify(require_complete=True, require_unlinked=True)
+        if admitted.inventory(reviewed.manifest.root) != before or admitted.review_pack(work, manifest_sha256, source_commit) != meta:
+            raise ValueError('The measured or product native input inventory changed.')
+        report['firewall_after'] = admitted.observe_firewall(firewall_rule, reviewed.executable)
+        report['os_network_isolation'] = bool(report['firewall_before'].get('enforced') and
+                                               report['firewall_after'].get('enforced'))
+        report.update(status='PASS', phase='complete', native_inference='ACTUAL_NATIVE_MODEL',
+            original_qualification_pack_unchanged=True, product_runtime_unchanged=True,
+            scope='Actual source-loaded product service on one public English AMI crop and one synthetic silence control; timed text is synthetic, not ASR.')
+    except BaseException as error:
+        report.update(error_type=type(error).__name__, error=str(error)[:512])
+        raise
+    finally:
+        primary = sys.exc_info()[0] is not None
+        report['elapsed_total_seconds'] = time.monotonic() - started
+        try:
+            admitted._json(evidence / 'product-report.json', report)
+        except Exception:
+            if not primary:
+                raise
+    return report
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode', choices=('prepare', 'qualify'))
+    parser.add_argument('--work-dir', type=Path, required=True)
+    parser.add_argument('--evidence-dir', type=Path, required=True)
+    parser.add_argument('--manifest-sha256', required=True)
+    parser.add_argument('--source-commit', required=True)
+    parser.add_argument('--product-sha256')
+    parser.add_argument('--firewall-rule')
+    args = parser.parse_args()
+    if args.mode == 'prepare':
+        result = prepare(args.work_dir, args.evidence_dir, args.manifest_sha256, args.source_commit)
+    else:
+        if args.product_sha256 is None:
+            parser.error('qualify requires the exact --product-sha256 from preparation')
+        result = qualify(args.work_dir, args.evidence_dir, args.manifest_sha256,
+            args.product_sha256, args.source_commit, args.firewall_rule)
+    print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()

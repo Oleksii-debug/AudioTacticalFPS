@@ -60,11 +60,10 @@ def local_path(value, *, root=None, exists=False):
 
 def sync_directory(path):
     if os.name != 'nt':
+        from .audio.jobs import _close_stage_resource
         descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
-        try:
+        with _close_stage_resource(descriptor, label='Backup directory descriptor', close=os.close):
             os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
 
 
 def publish_tree(source, target, *, cancelled=lambda: False):

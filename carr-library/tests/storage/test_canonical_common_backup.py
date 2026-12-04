@@ -14,6 +14,15 @@ from carr_library.progress import decode_preferences, load_preferences
 from carr_library.reader.reading_desk import ReadingDesk
 from carr_library.reader.reading_state import ReadingState
 from .test_legacy_reading_backup import imported_history, canonical_session
+from .test_legacy_state_portability import historical_catalog_v5, assert_v5_snapshot
+
+
+@pytest.fixture
+def historical_imported_history(request):
+    # The explicitly imported fixture is resolved in this module even when
+    # ci_check runs only this file in a fresh pytest process.
+    with historical_catalog_v5():
+        return request.getfixturevalue('imported_history')
 
 
 def record(name, raw):
@@ -39,18 +48,20 @@ def canonical_preferences(**changes):
 
 
 def source_fixture(tmp_path, *, family='common', pending=False, reading=True):
-    app = LibraryApp(tmp_path / 'library')
-    workspace = app.create_workspace('Canonical source with exact history')
-    book = app.add_text(workspace, 'Reading source', 'First source.\fКиїв — друга частина.')
-    location = ReadingDesk(app, workspace, book['edition']).page(2).location
-    state = ReadingState(app.root)
-    state.remember(location)
-    bookmark = state.add_bookmark(location, 'Saved exact historical place')
-    source = tmp_path / 'queued.txt'
-    source.write_text('Queued canonical original.', encoding='utf-8')
-    batch = app.plan_import_batch(workspace, [source]) if pending else None
-    folder = tmp_path / 'canonical-backup'
-    create_backup(app, folder)
+    with historical_catalog_v5():
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Canonical source with exact history')
+        book = app.add_text(workspace, 'Reading source', 'First source.\fКиїв — друга частина.')
+        location = ReadingDesk(app, workspace, book['edition']).page(2).location
+        state = ReadingState(app.root)
+        state.remember(location)
+        bookmark = state.add_bookmark(location, 'Saved exact historical place')
+        source = tmp_path / 'queued.txt'
+        source.write_text('Queued canonical original.', encoding='utf-8')
+        batch = app.plan_import_batch(workspace, [source]) if pending else None
+        folder = tmp_path / 'canonical-backup'
+        create_backup(app, folder)
+    assert_v5_snapshot(app, folder)
     manifest = json.loads((folder / 'manifest.json').read_bytes())
     # This test transforms only the enclosing envelope of a real checked
     # database/originals/pending snapshot into the exact canonical wire format.
@@ -145,17 +156,19 @@ def test_empty_common_v4_inventory_is_a_valid_checked_snapshot(tmp_path):
 
 @pytest.mark.parametrize('forged_anchor', [False, True], ids=['exact-history', 'foreign-anchor'])
 def test_common_v4_keeps_nested_session_and_current_reading_history_bound_to_database(
-        imported_history, tmp_path, forged_anchor):
+        historical_imported_history, tmp_path, forged_anchor):
     from carr_library.reader.legacy_reading import (
         LegacyReadingStore, snapshot_session_files, validate_session_payload, project_from_snapshot,
     )
     from carr_library.reader.narration import NarrationStore
-    app, workspace, _, snapshot, project, _ = imported_history
-    path, raw, _ = canonical_session(app, snapshot)
-    relative = path.relative_to(app.root).as_posix()
-    app.update_metadata(workspace, snapshot.source_anchor.edition, title='Later metadata')
-    folder = tmp_path / 'common-history'
-    create_backup(app, folder)
+    with historical_catalog_v5():
+        app, workspace, _, snapshot, project, _ = historical_imported_history
+        path, raw, _ = canonical_session(app, snapshot)
+        relative = path.relative_to(app.root).as_posix()
+        app.update_metadata(workspace, snapshot.source_anchor.edition, title='Later metadata')
+        folder = tmp_path / 'common-history'
+        create_backup(app, folder)
+    assert_v5_snapshot(app, folder)
     manifest = json.loads((folder / 'manifest.json').read_bytes())
     entries = []
     for item in manifest['sidecars']:

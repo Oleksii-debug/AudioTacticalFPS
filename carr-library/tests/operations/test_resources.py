@@ -118,7 +118,7 @@ def test_exclusive_configured_gpus_and_device_ids(broker):
                 pytest.fail('Same capture device used concurrently.')
 
 
-def test_real_free_disk_and_same_volume_commitments(tmp_path):
+def test_real_free_disk_and_same_volume_commitments(tmp_path, monkeypatch):
     other = tmp_path / 'second-output'
     other.mkdir()
     free = shutil.disk_usage(tmp_path).free
@@ -129,10 +129,23 @@ def test_real_free_disk_and_same_volume_commitments(tmp_path):
         with pytest.raises(ResourceTimeout, match='actual free disk'):
             with broker.reserve(replace(request, disk_path=other), operation_id='disk-two', timeout=0):
                 pytest.fail('Two paths on one volume overcommitted free space.')
-    broker.configure(replace(broker.limits, min_free_disk_bytes=shutil.disk_usage(tmp_path).free + 1024 * 1024))
-    with pytest.raises(ResourceTimeout, match='actual free disk'):
-        with broker.reserve(ResourceRequest(disk_bytes=1, disk_path=tmp_path), operation_id='low-disk', timeout=0):
-            pytest.fail('The required free space floor was ignored.')
+    observed = shutil.disk_usage(tmp_path)
+    broker.configure(replace(broker.limits, min_free_disk_bytes=observed.free + 1024 * 1024))
+    observed_paths = []
+
+    def stable_disk_usage(path):
+        observed_paths.append(Path(path))
+        return observed
+
+    # Other concurrently qualified modules can free real runner disk between
+    # these two calls. Freeze only this boundary observation, not admission.
+    with monkeypatch.context() as patch:
+        patch.setattr(sys.modules[ResourceBroker.__module__], 'shutil',
+                      SimpleNamespace(disk_usage=stable_disk_usage))
+        with pytest.raises(ResourceTimeout, match='actual free disk'):
+            with broker.reserve(ResourceRequest(disk_bytes=1, disk_path=tmp_path), operation_id='low-disk', timeout=0):
+                pytest.fail('The required free space floor was ignored.')
+    assert observed_paths and all(path == tmp_path for path in observed_paths)
 
 
 def test_multiple_output_directories_are_admitted_as_one_atomic_request(broker, tmp_path):
@@ -307,7 +320,7 @@ def test_actual_process_contention_has_no_overlapping_admission(tmp_path):
         queue.close()
 
 
-def test_bad_live_metadata_stops_admission_and_unlock_recovers(broker):
+def test_bad_live_metadata_stops_admission_and_unlock_preserves_invalid_receipt(broker):
     context = broker.reserve(ResourceRequest(), operation_id='active', timeout=0)
     lease = context.__enter__()
     path = broker.leases_root / (lease.id + '.json')
@@ -316,7 +329,12 @@ def test_bad_live_metadata_stops_admission_and_unlock_recovers(broker):
         broker.snapshot()
     with pytest.raises(ResourceStateError):
         context.__exit__(None, None, None)
-    assert not broker.snapshot()['leases']
+    # V2 must retain an unreadable generation: without its inode binding,
+    # an unlocked replacement slot is not proof that the old owner stopped.
+    with pytest.raises(ResourceStateError):
+        broker.snapshot()
+    assert path.read_bytes() == b'{broken checkpoint'
+    assert not lease._lock.held
 
 
 def test_failed_publication_releases_native_lock(broker, monkeypatch):

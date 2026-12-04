@@ -1,7 +1,7 @@
 """Conservative exact literal spans for Markdown paragraphs.
 
 This is not a full Markdown parser. It protects matched equal-length backtick
-runs and a narrow uppercase underscore/number identifier form.
+runs and narrow uppercase underscore/number or short code/number identifiers.
 It does not recognize arbitrary identifiers or terminology.
 """
 import re
@@ -10,11 +10,12 @@ MAX_BACKTICK_RUNS = 20_000
 # Match Python str.splitlines(), including Unicode line and paragraph separators.
 LINE_BREAK_CHARACTERS = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
 MAX_IDENTIFIER_SPANS = 10_000
-# Reuse the narrow identifier contract from PR #934; do not capture
-# general hyphenated words, paths or filenames.
+# Retain #934's underscore form. The actual MADLAD run 47003707014
+# corrupted QX-17; protect short uppercase code/number labels as well.
+# Do not capture general hyphenated words, paths or filenames.
 _IDENTIFIER = re.compile(
-    r"(?<![^\s(\[{\"'«“‘])[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+-[0-9]+"
-    r"(?=$|[\s)\]}\"'»”’!,;?]|\.(?!\w)|:(?!/))"
+    r"(?<![^\s(\[{\"'«“‘])(?:[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+-[0-9]+|[A-Z]{2,6}-[0-9]{2,12})"
+    r"(?=$|[\s)\]}\"'»”’!,;?]|[.:](?=$|[\s)\]}\"'»”’]))"
 )
 
 
@@ -25,6 +26,38 @@ def _escape_prefix(value, start, check):
         if (start - prefix) % 1024 == 0:
             check()
     return prefix
+
+
+def _expand_whitespace(value, start, end, check):
+    left, right = start, end
+    while start and value[start - 1].isspace():
+        start -= 1
+        if (left - start) % 1024 == 0:
+            check()
+    while end < len(value) and value[end].isspace():
+        end += 1
+        if (end - right) % 1024 == 0:
+            check()
+    return start, end
+
+
+def _contains_line_break(value, start, end, check):
+    for offset in range(start, end, 1024):
+        if offset != start:
+            check()
+        chunk = value[offset:min(offset + 1024, end)]
+        if any(character in chunk for character in LINE_BREAK_CHARACTERS):
+            return True
+    return False
+
+
+def _gap_is_literal(gap, check):
+    for offset in range(0, len(gap), 1024):
+        if offset:
+            check()
+        if any(char.isalnum() for char in gap[offset:offset + 1024]):
+            return False
+    return True
 
 
 def backtick_run_links(value, *, check, run_limit, single_line=False,
@@ -49,8 +82,7 @@ def backtick_run_links(value, *, check, run_limit, single_line=False,
         check()
         start, end = runs[index]
         if single_line:
-            between = value[end:next_start]
-            if any(character in between for character in LINE_BREAK_CHARACTERS):
+            if _contains_line_break(value, end, next_start, check):
                 next_by_width.clear()
         width = end - start
         opening_width = width
@@ -89,10 +121,7 @@ def inline_parts(value, *, cancelled=lambda: False):
         start = _escape_prefix(value, runs[index][0], check)
         end = runs[closing][1]
         # Protect surrounding spacing from model trimming or insertion.
-        while start and value[start - 1].isspace():
-            start -= 1
-        while end < len(value) and value[end].isspace():
-            end += 1
+        start, end = _expand_whitespace(value, start, end, check)
         if ranges and start <= ranges[-1][1]:
             ranges[-1] = (ranges[-1][0], end)
         else:
@@ -111,10 +140,7 @@ def inline_parts(value, *, cancelled=lambda: False):
             continue
         if len(extra) >= MAX_IDENTIFIER_SPANS:
             raise ValueError('Choose a smaller Markdown paragraph within the identifier allowance.')
-        while start and value[start - 1].isspace():
-            start -= 1
-        while end < len(value) and value[end].isspace():
-            end += 1
+        start, end = _expand_whitespace(value, start, end, check)
         extra.append((start, end))
     check()
     if extra:
@@ -135,10 +161,10 @@ def inline_parts(value, *, cancelled=lambda: False):
             raise InterruptedError('Translation literal capture cancelled.')
         if cursor < start:
             gap = value[cursor:start]
-            result.append((not any(char.isalnum() for char in gap), gap))
+            result.append((_gap_is_literal(gap, check), gap))
         result.append((True, value[start:end]))
         cursor = end
     if cursor < len(value):
         gap = value[cursor:]
-        result.append((not any(char.isalnum() for char in gap), gap))
+        result.append((_gap_is_literal(gap, check), gap))
     return tuple(result)

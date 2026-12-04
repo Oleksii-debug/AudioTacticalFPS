@@ -1,0 +1,126 @@
+{
+  "schema": "resonance.res12-retained-lease-integration/1",
+  "status": "SOURCE_DRAFT_NOT_RUN",
+  "base_tree": "fc5aca51c8aeae6528c89639c2f6cd50ee6f5914",
+  "base_current_broker": "09a0116fa6150329110113c7c9afc7e73ad6c7ba",
+  "v2_donor": {
+    "pr": 1645,
+    "head": "8a8623366c44b1e65b653ee57f1e899067a5e459",
+    "broker": "275f9c1ce3664e991970af50f067668b39069917",
+    "prior_run": 47112288775,
+    "prior_linux_job": 144273902061,
+    "prior_windows_job": 144273902192,
+    "scope": "Prior V2 donor only, CPython 3.13 source hosts; its Windows run retained explicit POSIX skips. No inherited execution claim for this composition."
+  },
+  "changes": [
+    "Reuse donor V2 fixed retained slots, unique generation receipts and exact inode binding.",
+    "Keep all V1 native leaves after stale probing; no new UUID lock leaves are generated.",
+    "Bound legacy inventory independently at its original 8192 entries; add only the finite 4096 slot and 4096 generation rows.",
+    "Malformed V2 records remain untouched and refuse admission after descriptor release.",
+    "Use real coordinator/writer ownership in two existing-fixture managed transaction tests; no maintenance production changes."
+  ],
+  "cases": {
+    "new_legacy_portable": 8,
+    "new_maintenance_portable": 2,
+    "donor_per_lease": {
+      "linux": 4,
+      "windows_counterpart": 1,
+      "posix_only": 3
+    },
+    "donor_slots": {
+      "linux": 8,
+      "windows_counterparts": 6,
+      "posix_only": 2
+    }
+  },
+  "compatibility": {
+    "legacy_live_accounting": "Preserved; original V1 live receipts consume current limits.",
+    "legacy_stale_files": "Retained and bounded; original native descriptor is closed without a pathname unlink.",
+    "current_update": "Authored source tests exercise ordinary managed transaction/backup/recovery with retained owners.",
+    "failed_first_update": "Authored source test requires original V1 namespace and complete previous program/data restoration; no V2 reservation is published by maintenance.",
+    "arbitrary_old_binary_after_v2": "NOT_ESTABLISHED; old software that rejects slot-*.lock is not silently made compatible. No unlink, retarget or format masquerade."
+  },
+  "execution": {
+    "new_source": "NOT_RUN",
+    "native_windows_product": "NOT_RUN",
+    "installed_package": "NOT_RUN",
+    "old_binary_rollback_after_v2": "NOT_RUN"
+  },
+  "entries": [
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "old": "09a0116fa6150329110113c7c9afc7e73ad6c7ba",
+      "sha": "a821ff068a60d153bff45fc91f211ec45d449e72",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 32499,
+      "sha256": "5227868b38f53f1aa75ec9133fa5a6d78c869c6e76f82b52ffdf3f5a16363735"
+    },
+    {
+      "path": "carr-library/tests/test_res12_per_lease_release_race.py",
+      "old": null,
+      "sha": "1806157bec613b6c1656f606d8fd29aebf0a404b",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 3489,
+      "sha256": "ca89d05ef9ecfaade3afc889208bed7b12fce94cbc98b963a27e04354b1111d6"
+    },
+    {
+      "path": "carr-library/tests/test_res12_retained_lease_slots.py",
+      "old": null,
+      "sha": "e149eaeb0b3396e7da8949d92f3439f76f976c26",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 7603,
+      "sha256": "5232b3849325a14c87aa1d950bafc3d77b935a2d2a0020ea9c9637657149928c"
+    },
+    {
+      "path": "carr-library/tests/test_res12_retained_legacy_leases.py",
+      "old": null,
+      "sha": "4ae2abbda907ae2b82993a8f1a1e9178995d79dc",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 7627,
+      "sha256": "7a9efb1859dc0763dc6937338387e6399a1caf27a2b0bf776a9b16a3ecfce4e7"
+    },
+    {
+      "path": "carr-library/tests/security/test_res12_retained_lease_maintenance.py",
+      "old": null,
+      "sha": "50b887107424a8c7a8d8fbf3adbdbc8e61e5f0d2",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 4318,
+      "sha256": "94b660c3042f1add9843fd602de9b3d061a773bd3138f40a03d1fcd424744bdc"
+    },
+    {
+      "path": "carr-library/tests/test_res12_resource_boundaries.py",
+      "old": "611d259298fec37778377d92454f8a6073a0a044",
+      "sha": "a0b2e4ad5a128c2b2eb1baf50efa01da7158a93b",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 12146,
+      "sha256": "b47a81048b376a1466335975ce51e6f406ef1104beb4e31be94712bf13476f27"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "old": "c3a34e8ae8578d695ada2a31d06da9cbef4ac274",
+      "sha": "a4fc9f4b84c97a8b74b05eb6402da27611856e19",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 39269,
+      "sha256": "0cebf410a860a6ed87887337e6c9b6b4703ee9d7974e3b623ae4cbff35c27d75"
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "old": "845b0126894e0ac50f0e29fd053c9c6144a23fb9",
+      "sha": "f1595fc865c928ed66b877e7384537b638aad253",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 35324,
+      "sha256": "72df2b79661eb4752a9b8921d34864cc909a2a2d25dcc801417f430d84c9555b"
+    }
+  ],
+  "patch": {
+    "path": "carr-library/docs/acceptance/res12-retained-lease-integration-20261203/source.patch"
+  }
+}

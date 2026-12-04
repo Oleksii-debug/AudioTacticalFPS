@@ -47,3 +47,10 @@ BEGIN SELECT RAISE(ABORT,'academic reference already exists'); END;
 CREATE TRIGGER academic_reference_no_delete BEFORE DELETE ON academic_reference
 BEGIN SELECT RAISE(ABORT,'archive academic reference instead'); END;
 '''
+
+# Keep the released V4 definition above unchanged: historical backups bind its
+# exact schema fingerprint. Fresh V6 databases and live V5 upgrades execute this
+# same additive migration, preserving existing identities and source links.
+ACADEMIC_EDITION_SCHEMA = '''
+ALTER TABLE academic_reference ADD COLUMN edition TEXT NOT NULL DEFAULT '' CHECK(length(edition)<=4000);
+'''

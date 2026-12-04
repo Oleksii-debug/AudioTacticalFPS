@@ -24,6 +24,7 @@ on:
       - resonance/res15-receiver-da50068-mp3-fixture
       - resonance/res15-receiver-ab7562c-role-translation
       - resonance/res15-receiver-06a88e2-music-translation
+      - res09/madlad-finalization-20261203
 
   pull_request:
     branches:
@@ -43,7 +44,7 @@ concurrency:
 
 jobs:
   windows-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'resonance/res15-pr-'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-')))
     name: Windows / exact source / academic, translation, reader and production
     runs-on: windows-2022
     timeout-minutes: 90
@@ -319,7 +320,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 20
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res03_stem_inventory.py tests/audio/test_res03_stem_geometry.py tests/audio/test_res04_stem_publication_authority.py 2>&1 | Tee-Object res15-source-results/stem-geometry.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res03_stem_inventory.py tests/audio/test_res03_stem_geometry.py tests/audio/test_res04_stem_publication_authority.py tests/audio/test_res03_stem_routing.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_export_receipt_identity.py 2>&1 | Tee-Object res15-source-results/stem-geometry.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current office isolation and OCR orientation contracts
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -433,6 +434,20 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_marker_publication.py tests/ui/test_res13_studio_action_locale.py 2>&1 | Tee-Object res15-source-results/studio-marker-action.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current document admission, Studio navigation and cancellable local translation
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 18
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object res15-source-results/finalization.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res09_gateway_loopback.py 2>&1 | Tee-Object res15-source-results/translation-loopback.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native transcription close after worker entry
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -B scripts/windows_transcription_smoke.py --native --source 2>&1 | Tee-Object res15-source-results/transcription-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -443,7 +458,7 @@ jobs:
           retention-days: 7
 
   linux-retention:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'resonance/res15-pr-'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-')))
     name: Linux / exact retained source and POSIX permissions
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -518,6 +533,26 @@ jobs:
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_res12_snapshot_stage_ownership.py tests/operations/test_res12_resource_stage_ownership.py 2>&1 | tee res15-linux-results/recovery-stage-ownership.txt
+      - name: Current portable document, Studio and translation contracts
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python - <<'PYREQ'
+          import sys, tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(p['dependencies'])
+          for group in ('test', 'sync', 'trusted-client'):
+              reqs.extend(p['optional-dependencies'][group])
+          Path('res15-linux-results/finalization-requirements.txt').write_text('\n'.join(dict.fromkeys(reqs))+'\n')
+          PYREQ
+          python -m pip install -r res15-linux-results/finalization-requirements.txt
+          python -m pip check
+          python -m pip list --format=json > res15-linux-results/finalization-dependencies.json
+          PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | tee res15-linux-results/finalization.txt
+          python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res09_gateway_loopback.py 2>&1 | tee res15-linux-results/translation-loopback.txt
       - name: Preserve POSIX evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

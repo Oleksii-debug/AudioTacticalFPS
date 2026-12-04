@@ -39,7 +39,7 @@ def test_reference_display_localizes_only_ui_fields(language, heading, reading):
     assert '10.5555/test' in text and 'xi–xx' in text
     assert 'Not entered' in text and 'https://example.invalid/a' in text
     assert ui.reference_labels([row], offset=200, translate=t) == [
-        f'201. Book — Unknown; Автор {{name}}; Unknown; {reading}']
+        f'201. Book — Unknown; Автор {{name}}; Unknown; {t("Publication edition")}: Book; {reading}']
     assert f'{t("Edition")}: Book' in ui.book_link_labels([row], translate=t)[0]
     assert row.title == 'Book' and row.reading_status == 'reading'
 

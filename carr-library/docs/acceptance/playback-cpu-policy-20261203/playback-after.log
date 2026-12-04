@@ -1,0 +1,41 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/playback-budget-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 31 items
+
+tests/audio/test_playback_processing.py::test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[1-1] PASSED [  3%]
+tests/audio/test_playback_processing.py::test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[4-2] PASSED [  6%]
+tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[original] PASSED [  9%]
+tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[double-speed] PASSED [ 12%]
+tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[half-speed] PASSED [ 16%]
+tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[octave-up] PASSED [ 19%]
+tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[octave-down] PASSED [ 22%]
+tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[independent-combined] PASSED [ 25%]
+tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[1-0] PASSED [ 29%]
+tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[0.25-0] PASSED [ 32%]
+tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[0-0] PASSED [ 35%]
+tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[1--1] PASSED [ 38%]
+tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[1-1] PASSED [ 41%]
+tests/audio/test_playback_processing.py::test_short_recordings_stay_valid_bounded_pcm_with_independent_controls[1] PASSED [ 45%]
+tests/audio/test_playback_processing.py::test_short_recordings_stay_valid_bounded_pcm_with_independent_controls[17] PASSED [ 48%]
+tests/audio/test_playback_processing.py::test_short_recordings_stay_valid_bounded_pcm_with_independent_controls[79] PASSED [ 51%]
+tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[bool-speed] PASSED [ 54%]
+tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[zero-speed] PASSED [ 58%]
+tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[fast-speed] PASSED [ 61%]
+tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[nan-speed] PASSED [ 64%]
+tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[pitch] PASSED [ 67%]
+tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[loud] PASSED [ 70%]
+tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[negative-volume] PASSED [ 74%]
+tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[pan] PASSED [ 77%]
+tests/audio/test_playback_processing.py::test_source_position_mapping_is_inclusive_monotonic_and_rejects_outside_ranges PASSED [ 80%]
+tests/audio/test_playback_processing.py::test_pinned_derivative_cannot_be_discarded_before_player_release PASSED [ 83%]
+tests/audio/test_playback_processing.py::test_delayed_play_checks_pinned_pcm_before_a_native_action PASSED [ 87%]
+tests/audio/test_playback_processing.py::test_final_original_refusal_finishes_before_a_prepared_result_can_escape PASSED [ 90%]
+tests/audio/test_playback_processing.py::test_cancel_after_actual_native_processing_retains_no_private_derivative PASSED [ 93%]
+tests/audio/test_playback_processing.py::test_pending_owned_cleanup_keeps_inputs_stage_and_admission_until_quiescent PASSED [ 96%]
+tests/audio/test_playback_processing.py::test_byte_allowance_refuses_before_native_processing PASSED [100%]
+
+- generated xml file: /workspace/scratch/fc3f3d8214b3/audit/playback-after.xml -
+============================== 31 passed in 4.27s ==============================

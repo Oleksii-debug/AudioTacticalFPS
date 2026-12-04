@@ -79,6 +79,27 @@ deadline, not a promise about a model's speed.
     research-library transcription --data-dir D:\RestoredLibrary export JOB_ID --output D:\Exports\Subtitles --format srt
 
 `status` reports recorded metadata and never asserts completion.
+For new failed or cancelled runs, `execution.exit_code` retains the actual
+observed child result, including a negative POSIX signal result or a Windows
+32-bit result. It remains `null` when no exit was observed. The bounded
+`execution.termination` object explains the supervisor's decision:
+
+| Field | Meaning |
+|---|---|
+| `phase` | `prelaunch`, `launch`, `running` or `finalizing` |
+| `reason` | Preparation/launch/supervisor/finalization error, deadline or diagnostic-byte limit, observed worker failure, requested cancellation, or acknowledged worker stop |
+| `exit_observation` | `before_cleanup`, `after_cleanup` or `unavailable` |
+
+An exit first observed after cleanup does not establish that cleanup caused it.
+A negative exit does not diagnose memory exhaustion. Cancellation requested by
+the supervisor is distinct from an observed worker stop acknowledgement (130).
+A child can exit zero while receipt/runtime verification fails; that run stays
+failed and its outputs remain unavailable through completion APIs. Child
+stdout/stderr, transcript text, paths and exception messages are not retained
+in these diagnostic fields. A new Run archives the record, and typed backup
+and restore preserve it. Legacy records without `termination` remain readable;
+their missing exit observations are not reconstructed.
+
 `verify`, `outputs`, `read` and `export` invoke the current saved-completion
 verifier. It rehashes only current owned inputs/results and maps old absolute
 bindings lexically. The original inputs, runtime installation and model weights

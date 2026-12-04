@@ -305,8 +305,10 @@ def main():
                           archived_selection.id == archived.id and archived_selection.archived)
                     restore_action = academic.actions['archive']
                     check('native archive view exposes a restore action for the correct reference',
-                          restore_action.IsEnabled()
-                          and restore_action.GetLabel().replace('&', '') == 'Restore reference')
+                          academic.selected().id == archived.id
+                          and restore_action.IsEnabled()
+                          and restore_action.GetLabel().replace('&', '') == 'Restore reference'
+                          and 'Restore' in academic.actions['archive'].GetLabelText())
                     controller.archive(archived, archived=False)
                     academic.refresh()
                     check('restored reference returns with active metadata', not academic.selected().archived)

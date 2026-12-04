@@ -1,0 +1,822 @@
+diff --git a/carr-library/src/carr_library/operations/broker.py b/carr-library/src/carr_library/operations/broker.py
+--- a/carr-library/src/carr_library/operations/broker.py
++++ b/carr-library/src/carr_library/operations/broker.py
+@@ -22,7 +22,15 @@
+ 
+ 
+ _IDENTITY = re.compile(r'[0-9a-f]{32}')
++# V1 receipts were generated exclusively by uuid4 (version nibble 4).
++# V2 reserves nibble 8 and encodes a bounded slot in the first three digits;
++# the remaining random generation bits still identify a unique operation.
++_SLOT_GENERATION = re.compile(r'([0-9a-f]{3})[0-9a-f]{9}8[0-9a-f]{19}')
++_SLOT_LEAF = re.compile(r'slot-([0-9a-f]{3})\.lock')
++_MAX_SLOTS = 4096
+ _POLL_SECONDS = .05
++# Keep the pre-upgrade UUID inventory bound. The new protocol adds at most
++# one retained native leaf and one live generation receipt per bounded slot.
+ _MAX_RECORDS = 8192
+ _MAX_RECORD_BYTES = 32768
+ _PROCESS_ID, _PROCESS_TOKEN = os.getpid(), uuid4().hex
+@@ -46,6 +54,56 @@
+         raise ResourceStateError('Resource policy or lease is invalid; admission stopped.') from exc
+ 
+ 
++def _slot_generation(slot):
++    if type(slot) is not int or not 0 <= slot < _MAX_SLOTS:
++        raise ResourceStateError('Invalid native reservation slot.')
++    raw = uuid4().hex
++    return f'{slot:03x}' + raw[3:12] + '8' + raw[13:]
++
++
++def _slot_path(root, slot):
++    return root / f'slot-{slot:03x}.lock'
++
++
++def _slot_identity(path):
++    info = regular(path)
++    if info.st_size != 0:
++        raise ResourceStateError('A retained reservation slot contains unexpected data.')
++    return [info.st_dev, info.st_ino]
++
++
++def _validate_record(value, identity, *, slot=None):
++    expected = {'schema', 'id', 'operation_id', 'owner_pid', 'owner_token',
++                'created', 'request', 'disk_volumes'}
++    schema = 'carr-resource-lease/1'
++    if slot is not None:
++        expected |= {'slot', 'lock_identity'}
++        schema = 'carr-resource-lease/2'
++    if (not isinstance(value, dict) or set(value) != expected
++            or value['schema'] != schema or value['id'] != identity
++            or type(value['owner_pid']) is not int or value['owner_pid'] < 1
++            or not isinstance(value['owner_token'], str) or not _IDENTITY.fullmatch(value['owner_token'])
++            or type(value['created']) not in (int, float) or not 0 < value['created'] < 10 ** 12):
++        raise ResourceStateError('Invalid live resource reservation identity.')
++    if slot is not None and (type(value['slot']) is not int or value['slot'] != slot
++            or not isinstance(value['lock_identity'], list) or len(value['lock_identity']) != 2
++            or any(type(part) is not int or part < 0 for part in value['lock_identity'])):
++        raise ResourceStateError('Invalid retained reservation slot identity.')
++    try:
++        _token(value['operation_id'], 'operation identity')
++        request = ResourceRequest.from_dict(value['request'])
++        if any(not path.is_absolute() for path, _ in request.disks):
++            raise ValueError('A saved disk directory must be absolute.')
++        if (not isinstance(value['disk_volumes'], list)
++                or len(value['disk_volumes']) != len(request.disks)
++                or any(not isinstance(volume, str) or not re.fullmatch(r'[0-9]+', volume)
++                       for volume in value['disk_volumes'])):
++            raise ValueError('Invalid disk volume binding.')
++    except ValueError as exc:
++        raise ResourceStateError('Invalid live resource reservation request.') from exc
++    return value
++
++
+ def _check_stop(cancelled):
+     if cancelled():
+         raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+@@ -256,11 +314,12 @@
+         _check_stop(cancelled)
+         local_path(self.leases_root, exists=True)
+         _check_stop(cancelled)
+-        identities = set()
++        identities, slots, generations = set(), {}, {}
++        legacy_entries = 0
+         with os.scandir(self.leases_root) as entries:
+             for index, entry in enumerate(entries):
+                 _check_stop(cancelled)
+-                if index >= _MAX_RECORDS:
++                if index >= _MAX_RECORDS + 2 * _MAX_SLOTS:
+                     raise ResourceStateError('Resource lease inventory exceeds its safety limit.')
+                 path = self.leases_root / entry.name
+                 try:
+@@ -275,17 +334,77 @@
+                     regular(self.leases_root, directory=True)
+                 _check_stop(cancelled)
+                 if entry.name.startswith('.pending-'):
++                    legacy_entries += 1
++                    if legacy_entries > _MAX_RECORDS:
++                        raise ResourceStateError('Legacy resource inventory exceeds its safety limit.')
+                     # All publications in this private namespace hold _gate.
+                     path.unlink()
+                     continue
++                slot_leaf = _SLOT_LEAF.fullmatch(path.name)
++                if slot_leaf:
++                    slot = int(slot_leaf.group(1), 16)
++                    slots[slot] = path
++                    continue
+                 if path.suffix not in ('.json', '.lock') or not _IDENTITY.fullmatch(path.stem):
+                     raise ResourceStateError('Unexpected resource lease namespace entry.')
+-                identities.add(path.stem)
++                generation = _SLOT_GENERATION.fullmatch(path.stem)
++                if generation:
++                    if path.suffix != '.json':
++                        raise ResourceStateError('A retained reservation generation has an unexpected native lock.')
++                    slot = int(generation.group(1), 16)
++                    if slot in generations:
++                        raise ResourceStateError('Multiple generations claim the same native reservation slot.')
++                    generations[slot] = path
++                else:
++                    legacy_entries += 1
++                    if legacy_entries > _MAX_RECORDS:
++                        raise ResourceStateError('Legacy resource inventory exceeds its safety limit.')
++                    identities.add(path.stem)
++        if not generations.keys() <= slots.keys():
++            raise ResourceStateError('A retained resource reservation lost its native slot.')
+         result = []
++        # V2: a permanent bounded native leaf is never removed by release or
++        # stale recovery. The separate generation receipt retains the unique
++        # operation identity and binds the exact slot inode.
++        for slot, slot_path in sorted(slots.items()):
++            _check_stop(cancelled)
++            receipt = generations.get(slot)
++            value = None
++            before = _slot_identity(slot_path)
++            if receipt is not None:
++                value = _validate_record(_read(receipt), receipt.stem, slot=slot)
++                _check_stop(cancelled)
++                if value['lock_identity'] != before:
++                    raise ResourceStateError('A retained reservation slot was replaced.')
++            probe = NativeLock(slot_path, retain_path=True)
++            if probe.acquire():
++                with _close_stage_resource(probe, label='Stale retained resource lock',
++                                           close=lambda item: item.release()):
++                    _check_stop(cancelled)
++                    held = os.fstat(probe.lock._context.lock_file_fd)
++                    if [held.st_dev, held.st_ino] != before or _slot_identity(slot_path) != before:
++                        raise ResourceStateError('A retained reservation slot changed during recovery.')
++                    if receipt is not None:
++                        if _read(receipt) != value:
++                            raise ResourceStateError('A stale reservation generation changed during recovery.')
++                        _check_stop(cancelled)
++                        receipt.unlink()
++                continue
++            _check_stop(cancelled)
++            if value is None:
++                raise ResourceStateError('A live retained reservation slot has no valid generation record.')
++            if _slot_identity(slot_path) != before:
++                raise ResourceStateError('A retained reservation slot changed during admission.')
++            result.append(value)
++        # V1 live receipts still count toward the same resource limits. Keep
++        # their now-unowned empty native leaves instead of deleting by pathname:
++        # a late replacement after the final observation must survive closing.
++        # The legacy namespace retains its original finite inventory bound;
++        # all new reservations use V2 slots, so completed work adds no UUIDs.
+         for identity in sorted(identities):
+             _check_stop(cancelled)
+             path = self.leases_root / (identity + '.json')
+-            probe = NativeLock(path.with_suffix('.lock'))
++            probe = NativeLock(path.with_suffix('.lock'), retain_path=True)
+             if probe.acquire():
+                 with _close_stage_resource(probe, label='Stale resource lock',
+                                            close=lambda item: item.release()):
+@@ -299,26 +418,7 @@
+             if not os.path.lexists(path):
+                 raise ResourceStateError('A live resource lock has no valid reservation record.')
+             value = _read(path)
+-            expected = {'schema', 'id', 'operation_id', 'owner_pid', 'owner_token',
+-                        'created', 'request', 'disk_volumes'}
+-            if (not isinstance(value, dict) or set(value) != expected
+-                    or value['schema'] != 'carr-resource-lease/1' or value['id'] != identity
+-                    or type(value['owner_pid']) is not int or value['owner_pid'] < 1
+-                    or not isinstance(value['owner_token'], str) or not _IDENTITY.fullmatch(value['owner_token'])
+-                    or type(value['created']) not in (int, float) or not 0 < value['created'] < 10 ** 12):
+-                raise ResourceStateError('Invalid live resource reservation identity.')
+-            try:
+-                _token(value['operation_id'], 'operation identity')
+-                request = ResourceRequest.from_dict(value['request'])
+-                if any(not path.is_absolute() for path, _ in request.disks):
+-                    raise ValueError('A saved disk directory must be absolute.')
+-                if (not isinstance(value['disk_volumes'], list)
+-                        or len(value['disk_volumes']) != len(request.disks)
+-                        or any(not isinstance(volume, str) or not re.fullmatch(r'[0-9]+', volume)
+-                               for volume in value['disk_volumes'])):
+-                    raise ValueError('Invalid disk volume binding.')
+-            except ValueError as exc:
+-                raise ResourceStateError('Invalid live resource reservation request.') from exc
++            _validate_record(value, identity)
+             result.append(value)
+         _check_stop(cancelled)
+         return result
+@@ -427,14 +527,22 @@
+                         raise ResourceConflict('This operation already holds a resource reservation.')
+                     reason = self._reason(request, volumes, active, limits)
+                     if reason is None:
+-                        identity = uuid4().hex
+-                        record = {'schema': 'carr-resource-lease/1', 'id': identity, 'operation_id': operation_id,
+-                                  'owner_pid': os.getpid(), 'owner_token': _process_token(), 'created': time.time(),
+-                                  'request': request.to_dict(), 'disk_volumes': volumes}
+-                        lock = NativeLock(self.leases_root / (identity + '.lock'))
++                        used_slots = {item['slot'] for item in active if item['schema'] == 'carr-resource-lease/2'}
++                        slot = next((index for index in range(limits.max_leases)
++                                     if index not in used_slots), None)
++                        if slot is None:
++                            raise ResourceStateError('No unoccupied retained reservation slot.')
++                        identity = _slot_generation(slot)
++                        lock = NativeLock(_slot_path(self.leases_root, slot), retain_path=True)
+                         if not lock.acquire():
+-                            raise ResourceConflict('Reservation identity is already locked.')
++                            raise ResourceConflict('Reservation slot is already locked.')
+                         try:
++                            held = os.fstat(lock.lock._context.lock_file_fd)
++                            record = {'schema': 'carr-resource-lease/2', 'id': identity,
++                                      'slot': slot, 'lock_identity': [held.st_dev, held.st_ino],
++                                      'operation_id': operation_id, 'owner_pid': os.getpid(),
++                                      'owner_token': _process_token(), 'created': time.time(),
++                                      'request': request.to_dict(), 'disk_volumes': volumes}
+                             if cancelled():
+                                 raise ResourceCancelled('Resource admission was cancelled before publication.')
+                             atomic_json(self.leases_root / (identity + '.json'), record)
+diff --git a/carr-library/tests/test_res12_per_lease_release_race.py b/carr-library/tests/test_res12_per_lease_release_race.py
+--- /dev/null
++++ b/carr-library/tests/test_res12_per_lease_release_race.py
+@@ -0,0 +1,77 @@
++"""Release must preserve a foreign leaf even after the last path observation.
++
++Use the actual ResourceBroker and its pinned native FileLock backend, not a
++projection. The late replacement tests are deliberately red on the known
++pre-fix source. The repeated reservation control prevents unbounded retention.
++"""
++import os
++from pathlib import Path
++
++import pytest
++
++from carr_library.operations import _locks
++from carr_library.operations.broker import ResourceBroker
++from carr_library.operations.models import ResourceLimits, ResourceRequest, ResourceStateError
++
++
++@pytest.mark.skipif(os.name == 'nt', reason='POSIX permits rename of a held native lock leaf')
++@pytest.mark.parametrize('kind', ['regular', 'hardlink', 'symlink'])
++def test_late_per_lease_replacement_preserves_foreign_leaf(tmp_path, monkeypatch, kind):
++    broker = ResourceBroker(tmp_path / 'координатор')
++    payload = b'FOREIGN CONTENT MUST SURVIVE\n'
++    foreign = tmp_path / 'foreign.txt'
++    foreign.write_bytes(payload)
++    detached = tmp_path / 'detached-native-lock'
++    original = _locks.regular
++    replaced = False
++    expected_identity = None
++    manager = broker.reserve(ResourceRequest(), operation_id='render-race-fixture')
++    lease = manager.__enter__()
++    path = lease._lock.path
++
++    def swap_after_observation(value, **kwargs):
++        nonlocal replaced, expected_identity
++        info = original(value, **kwargs)
++        if Path(value) == path and not replaced:
++            replaced = True
++            path.rename(detached)
++            if kind == 'regular':
++                path.write_bytes(payload)
++            elif kind == 'hardlink':
++                os.link(foreign, path)
++            else:
++                path.symlink_to(foreign)
++            observed = path.lstat()
++            expected_identity = (observed.st_dev, observed.st_ino)
++        return info
++
++    monkeypatch.setattr(_locks, 'regular', swap_after_observation)
++    try:
++        manager.__exit__(None, None, None)
++    except ResourceStateError:
++        # A detected replacement may fail closed; neither outcome may delete
++        # or change the substituted object or retain the detached descriptor.
++        pass
++    assert replaced, 'fault injection never reached the per-lease release boundary'
++    assert not lease._lock.held
++    assert detached.read_bytes() == b''
++    assert foreign.read_bytes() == payload
++    assert os.path.lexists(path), 'late replacement was deleted by lease release'
++    observed = path.lstat()
++    assert (observed.st_dev, observed.st_ino) == expected_identity
++    assert path.read_bytes() == payload
++
++
++def test_repeated_reservations_keep_fresh_ids_and_bounded_lock_inventory(tmp_path):
++    broker = ResourceBroker(tmp_path / 'координатор', limits=ResourceLimits(max_leases=2))
++    identities = set()
++    for index in range(80):
++        with broker.reserve(ResourceRequest(), operation_id=f'repeat-{index}') as lease:
++            assert lease.id not in identities, 'a reservation generation must have a fresh identity'
++            identities.add(lease.id)
++            assert broker.snapshot()['leases'][0]['id'] == lease.id
++        assert broker.snapshot()['leases'] == []
++    # Fresh coordinator: permit the configured two reservation slots and
++    # one admission gate, but never one native lock leaf per generation.
++    locks = [path for path in broker.root.rglob('*.lock') if path.is_file()]
++    assert len(locks) <= 3, f'unbounded native lock leaves after sequential work: {len(locks)}'
+diff --git a/carr-library/tests/test_res12_retained_lease_slots.py b/carr-library/tests/test_res12_retained_lease_slots.py
+--- /dev/null
++++ b/carr-library/tests/test_res12_retained_lease_slots.py
+@@ -0,0 +1,171 @@
++"""Bounded retained native slots preserve unique generation receipts and fail closed."""
++import os
++from pathlib import Path
++import subprocess
++import sys
++import time
++from uuid import uuid4
++
++import pytest
++
++from carr_library.operations import broker
++from carr_library.operations._locks import NativeLock
++from carr_library.operations.models import ResourceLimits, ResourceRequest, ResourceStateError, ResourceTimeout
++
++
++def _broker(tmp_path):
++    return broker.ResourceBroker(tmp_path / 'координатор',
++                                 limits=ResourceLimits(cpu_slots=2, max_leases=2))
++
++
++def test_two_live_slots_and_new_generation_reuse(tmp_path):
++    owner = _broker(tmp_path)
++    with owner.reserve(ResourceRequest(), operation_id='render') as first:
++        with owner.reserve(ResourceRequest(), operation_id='ocr') as second:
++            assert first.id != second.id
++            assert first._lock.path != second._lock.path
++            assert {item['id'] for item in owner.snapshot()['leases']} == {first.id, second.id}
++            with pytest.raises(ResourceTimeout):
++                with owner.reserve(ResourceRequest(), operation_id='third', timeout=0):
++                    pytest.fail('A third operation cannot enter the two-slot policy.')
++        assert second._lock.path.exists()
++        with owner.reserve(ResourceRequest(), operation_id='translation') as third:
++            assert third._lock.path == second._lock.path
++            assert third.id not in (first.id, second.id)
++            assert third.record['slot'] == second.record['slot']
++            assert third.record['lock_identity'] == second.record['lock_identity']
++    assert owner.snapshot()['leases'] == []
++    assert len(list(owner.leases_root.glob('*.lock'))) == 2
++
++
++def test_crashed_generation_reaped_without_removing_slot(tmp_path):
++    owner = _broker(tmp_path)
++    child = '''import os, sys
++from carr_library.operations.broker import ResourceBroker
++from carr_library.operations.models import ResourceRequest
++b = ResourceBroker(sys.argv[1])
++with b.reserve(ResourceRequest(), operation_id="asr-crash"):
++    os._exit(23)
++'''
++    package_root = str(Path(broker.__file__).resolve().parents[2])
++    env = dict(os.environ, PYTHONPATH=package_root + os.pathsep + os.environ.get('PYTHONPATH', ''))
++    run = subprocess.run([sys.executable, '-c', child, str(owner.root)],
++                         env=env, capture_output=True, timeout=20)
++    assert run.returncode == 23, run.stderr.decode(errors='replace')
++    receipts = list(owner.leases_root.glob('*.json'))
++    assert len(receipts) == 1
++    old = broker._read(receipts[0])
++    path = owner.leases_root / f"slot-{old['slot']:03x}.lock"
++    inode = broker._slot_identity(path)
++    assert owner.snapshot()['leases'] == []
++    assert not receipts[0].exists()
++    assert broker._slot_identity(path) == inode
++    with owner.reserve(ResourceRequest(), operation_id='asr-crash') as fresh:
++        assert fresh.id != old['id']
++        assert fresh._lock.path == path
++        assert fresh.record['lock_identity'] == inode
++
++
++@pytest.mark.skipif(os.name == 'nt', reason='POSIX permits rename of a held native slot')
++@pytest.mark.parametrize('replace', [False, True], ids=['missing', 'empty-replacement'])
++def test_live_generation_cannot_be_reaped_after_slot_path_replacement(tmp_path, replace):
++    owner = _broker(tmp_path)
++    manager = owner.reserve(ResourceRequest(), operation_id='render')
++    lease = manager.__enter__()
++    path = lease._lock.path
++    receipt = owner.leases_root / (lease.id + '.json')
++    before = receipt.read_bytes()
++    detached = tmp_path / 'detached-native-slot'
++    path.rename(detached)
++    if replace:
++        path.touch()
++    try:
++        with pytest.raises(ResourceStateError):
++            owner.snapshot()
++        assert receipt.read_bytes() == before and lease._lock.held
++        with pytest.raises(ResourceStateError):
++            with owner.reserve(ResourceRequest(), operation_id='must-not-admit', timeout=0):
++                pytest.fail('A replaced slot cannot authorize another operation.')
++        assert receipt.read_bytes() == before
++    finally:
++        with pytest.raises(ResourceStateError):
++            manager.__exit__(None, None, None)
++    assert not lease._lock.held
++    assert detached.read_bytes() == b''
++    assert path.exists() is replace
++
++
++def test_duplicate_generation_receipts_are_not_deleted(tmp_path):
++    owner = _broker(tmp_path)
++    with owner.reserve(ResourceRequest(), operation_id='render') as lease:
++        duplicate_id = broker._slot_generation(lease.record['slot'])
++        duplicate = owner.leases_root / (duplicate_id + '.json')
++        broker.atomic_json(duplicate, dict(lease.record, id=duplicate_id))
++        before = duplicate.read_bytes()
++        try:
++            with pytest.raises(ResourceStateError, match='Multiple generations'):
++                owner.snapshot()
++            assert duplicate.read_bytes() == before
++            assert lease._lock.held
++        finally:
++            duplicate.unlink()
++    assert owner.snapshot()['leases'] == []
++
++
++def test_live_slot_without_record_fails_closed(tmp_path):
++    owner = _broker(tmp_path)
++    path = owner.leases_root / 'slot-000.lock'
++    lock = NativeLock(path, retain_path=True)
++    assert lock.acquire()
++    try:
++        with pytest.raises(ResourceStateError, match='no valid generation'):
++            owner.snapshot()
++        assert lock.held
++    finally:
++        lock.release()
++    assert owner.snapshot()['leases'] == []
++    assert path.exists()
++
++
++def test_v1_live_receipt_remains_visible_during_v2_admission(tmp_path):
++    owner = _broker(tmp_path)
++    identity = uuid4().hex
++    receipt = owner.leases_root / (identity + '.json')
++    lock = NativeLock(receipt.with_suffix('.lock'))
++    assert lock.acquire()
++    record = {'schema': 'carr-resource-lease/1', 'id': identity, 'operation_id': 'legacy',
++              'owner_pid': os.getpid(), 'owner_token': uuid4().hex, 'created': time.time(),
++              'request': ResourceRequest().to_dict(), 'disk_volumes': []}
++    broker.atomic_json(receipt, record)
++    try:
++        assert owner.snapshot()['leases'] == [record]
++        with owner.reserve(ResourceRequest(), operation_id='new-generation') as lease:
++            assert {item['id'] for item in owner.snapshot()['leases']} == {identity, lease.id}
++            assert lease.record['schema'] == 'carr-resource-lease/2'
++    finally:
++        lock.release()
++    assert owner.snapshot()['leases'] == []
++    assert not receipt.exists()
++
++
++def test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner(tmp_path):
++    owner = _broker(tmp_path)
++    first = owner.reserve(ResourceRequest(), operation_id='first')
++    first_lease = first.__enter__()
++    second = owner.reserve(ResourceRequest(), operation_id='second')
++    second_lease = second.__enter__()
++    first.__exit__(None, None, None)
++    try:
++        owner.configure(ResourceLimits(cpu_slots=2, max_leases=1))
++        assert owner.snapshot()['leases'][0]['id'] == second_lease.id
++        assert second_lease._lock.held
++        with pytest.raises(ResourceTimeout):
++            with owner.reserve(ResourceRequest(), operation_id='third', timeout=0):
++                pytest.fail('Shrunk policy must still count the older high slot.')
++    finally:
++        second.__exit__(None, None, None)
++    with owner.reserve(ResourceRequest(), operation_id='fresh') as fresh:
++        assert fresh._lock.path == first_lease._lock.path
++        assert fresh.id not in (first_lease.id, second_lease.id)
++    assert owner.snapshot()['leases'] == []
++    assert len(list(owner.leases_root.glob('*.lock'))) == 2
+diff --git a/carr-library/tests/test_res12_retained_legacy_leases.py b/carr-library/tests/test_res12_retained_legacy_leases.py
+--- /dev/null
++++ b/carr-library/tests/test_res12_retained_legacy_leases.py
+@@ -0,0 +1,175 @@
++"""Actual native close must preserve replacement bytes in both lease protocols.
++
++The late-close seam runs on Windows and POSIX: close the real descriptor first,
++then replace the now-unowned pathname before returning to the original caller.
++No native lock, acquisition, record publisher or resource accounting is mocked.
++"""
++from hashlib import sha256
++import os
++from pathlib import Path
++import time
++from uuid import uuid4
++
++import pytest
++
++from carr_library.operations import _locks, broker
++from carr_library.operations.models import (
++    ResourceLimits, ResourceRequest, ResourceStateError, ResourceTimeout,
++)
++
++
++def _owner(tmp_path):
++    return broker.ResourceBroker(tmp_path / 'координатор',
++                                 limits=ResourceLimits(cpu_slots=2, max_leases=2))
++
++
++def _stale_v1(owner, *, with_receipt=True):
++    identity = uuid4().hex
++    path = owner.leases_root / (identity + '.lock')
++    lock = _locks.NativeLock(path, retain_path=True)
++    assert lock.acquire()
++    try:
++        if with_receipt:
++            broker.atomic_json(path.with_suffix('.json'), {
++                'schema': 'carr-resource-lease/1', 'id': identity,
++                'operation_id': 'legacy-' + identity,
++                'owner_pid': os.getpid(), 'owner_token': uuid4().hex,
++                'created': time.time(), 'request': ResourceRequest().to_dict(),
++                'disk_volumes': [],
++            })
++    finally:
++        lock.release()
++    return path
++
++
++def _late_close(tmp_path, monkeypatch, *, legacy, kind):
++    owner = _owner(tmp_path)
++    manager, lease = None, None
++    if legacy:
++        path = _stale_v1(owner)
++    else:
++        manager = owner.reserve(ResourceRequest(), operation_id='current-generation')
++        lease = manager.__enter__()
++        assert lease.record['schema'] == 'carr-resource-lease/2'
++        path = lease._lock.path
++    payload = b'FOREIGN BYTES MUST SURVIVE THE REAL NATIVE CLOSE\n'
++    foreign = tmp_path / 'foreign.bin'
++    foreign.write_bytes(payload)
++    expected_hash = sha256(payload).hexdigest()
++    detached = tmp_path / 'original-empty-lock'
++    selected = {'fd': None if legacy else lease._lock.lock._context.lock_file_fd,
++                'swapped': False, 'identity': None, 'closed_lock': None}
++    acquire, close = _locks.NativeLock.acquire, os.close
++
++    def observed_acquire(lock):
++        acquired = acquire(lock)
++        if lock.path == path and acquired:
++            selected['fd'] = lock.lock._context.lock_file_fd
++            selected['closed_lock'] = lock
++        return acquired
++
++    def close_then_replace(descriptor):
++        target = descriptor == selected['fd']
++        result = close(descriptor)
++        if target:
++            # The real OS owner has ended, so rename is available on Windows too.
++            selected['fd'] = None
++            path.rename(detached)
++            if kind == 'regular':
++                path.write_bytes(payload)
++            else:
++                os.link(foreign, path)
++            info = path.lstat()
++            selected['identity'] = (info.st_dev, info.st_ino)
++            selected['swapped'] = True
++        return result
++
++    with monkeypatch.context() as fault:
++        fault.setattr(_locks.NativeLock, 'acquire', observed_acquire)
++        fault.setattr(_locks.os, 'close', close_then_replace)
++        if legacy:
++            assert owner.snapshot()['leases'] == []
++        else:
++            manager.__exit__(None, None, None)
++    assert selected['swapped'], 'The actual selected descriptor was not closed.'
++    assert detached.read_bytes() == b''
++    assert os.path.lexists(path), 'Native release deleted a late foreign replacement.'
++    info = path.lstat()
++    assert (info.st_dev, info.st_ino) == selected['identity']
++    assert sha256(path.read_bytes()).hexdigest() == expected_hash
++    assert sha256(foreign.read_bytes()).hexdigest() == expected_hash
++    if legacy:
++        assert not selected['closed_lock'].held
++        assert not path.with_suffix('.json').exists()
++    else:
++        assert lease._released and not lease._lock.held
++    with pytest.raises((ResourceStateError, ValueError)):
++        owner.snapshot()
++    assert path.read_bytes() == foreign.read_bytes() == payload
++
++
++@pytest.mark.parametrize('kind', ['regular', 'hardlink'])
++def test_stale_v1_close_preserves_late_foreign_replacement(tmp_path, monkeypatch, kind):
++    _late_close(tmp_path, monkeypatch, legacy=True, kind=kind)
++
++
++@pytest.mark.parametrize('kind', ['regular', 'hardlink'])
++def test_current_slot_close_preserves_late_foreign_replacement(tmp_path, monkeypatch, kind):
++    _late_close(tmp_path, monkeypatch, legacy=False, kind=kind)
++
++
++def test_retained_legacy_inventory_does_not_grow_with_new_work(tmp_path):
++    owner = _owner(tmp_path)
++    legacy = [_stale_v1(owner, with_receipt=value) for value in (False, True)]
++    before = {path.name: (path.stat().st_dev, path.stat().st_ino) for path in legacy}
++    assert owner.snapshot()['leases'] == []
++    generations = set()
++    for number in range(80):
++        with owner.reserve(ResourceRequest(), operation_id=f'new-{number}') as lease:
++            assert lease.record['schema'] == 'carr-resource-lease/2'
++            assert lease.id not in generations
++            generations.add(lease.id)
++        assert owner.snapshot()['leases'] == []
++    assert {path.name: (path.stat().st_dev, path.stat().st_ino) for path in legacy} == before
++    assert all(path.read_bytes() == b'' for path in legacy)
++    assert not list(owner.leases_root.glob('*.json'))
++    assert len(list(owner.leases_root.glob('*.lock'))) <= len(legacy) + owner.limits.max_leases
++    assert {path.name for path in owner.leases_root.glob('*.lock')
++            if broker._IDENTITY.fullmatch(path.stem)} == set(before)
++
++
++def test_original_legacy_budget_is_independent_of_fixed_slot_capacity(tmp_path, monkeypatch):
++    owner = _owner(tmp_path)
++    monkeypatch.setattr(broker, '_MAX_RECORDS', 2)
++    legacy = [_stale_v1(owner, with_receipt=False) for _ in range(2)]
++    with owner.reserve(ResourceRequest(), operation_id='first') as first:
++        with owner.reserve(ResourceRequest(), operation_id='second') as second:
++            assert {row['id'] for row in owner.snapshot()['leases']} == {first.id, second.id}
++            with pytest.raises(ResourceTimeout):
++                with owner.reserve(ResourceRequest(), operation_id='third', timeout=0):
++                    pytest.fail('The retained legacy inventory must not hide live V2 usage.')
++            excess = owner.leases_root / (uuid4().hex + '.lock')
++            excess.write_bytes(b'')
++            with pytest.raises(ResourceStateError, match='Legacy resource inventory'):
++                owner.snapshot()
++            assert all(path.read_bytes() == b'' for path in (*legacy, excess))
++            assert first._lock.held and second._lock.held
++    assert not first._lock.held and not second._lock.held
++
++
++@pytest.mark.parametrize('kind', ['regular', 'hardlink'])
++def test_foreign_legacy_bytes_are_never_reaped_or_promoted(tmp_path, kind):
++    owner = _owner(tmp_path)
++    foreign = tmp_path / 'unrelated-input.bin'
++    foreign.write_bytes(b'KEEP THIS ORIGINAL INPUT')
++    lock = owner.leases_root / (uuid4().hex + '.lock')
++    if kind == 'regular':
++        lock.write_bytes(foreign.read_bytes())
++    else:
++        os.link(foreign, lock)
++    before = (lock.lstat().st_dev, lock.lstat().st_ino, lock.read_bytes())
++    with pytest.raises((ResourceStateError, ValueError)):
++        owner.snapshot()
++    assert (lock.lstat().st_dev, lock.lstat().st_ino, lock.read_bytes()) == before
++    assert foreign.read_bytes() == before[2]
++    assert not list(owner.leases_root.glob('slot-*.lock'))
+diff --git a/carr-library/tests/security/test_res12_retained_lease_maintenance.py b/carr-library/tests/security/test_res12_retained_lease_maintenance.py
+--- /dev/null
++++ b/carr-library/tests/security/test_res12_retained_lease_maintenance.py
+@@ -0,0 +1,99 @@
++"""Managed transaction checks with the real retained resource coordinator.
++
++The existing signed-package/standard-setup fixture uses nonexecutable program
++bytes and synthetic registry records. Native admission and writer ownership,
++backup publication, transaction recovery, and filesystem identities are real.
++These checks do not execute an older application or claim native setup coverage.
++"""
++import json
++import os
++from pathlib import Path
++import time
++from uuid import uuid4
++
++import pytest
++
++from carr_library.application import LibraryApp
++from carr_library.library_backup import restore_backup
++from carr_library.operations import ResourceBroker, ResourceRequest
++from carr_library.operations._locks import NativeLock
++from carr_library.operations._state import atomic_json
++from carr_library.security._files import TrustError
++from carr_library.security.maintenance import _idle_library
++from tests.security.test_managed_installation import managed, _assert_original
++
++
++def _legacy(owner):
++    identity = uuid4().hex
++    path = owner.leases_root / (identity + '.lock')
++    lock = NativeLock(path, retain_path=True)
++    assert lock.acquire()
++    try:
++        atomic_json(path.with_suffix('.json'), {
++            'schema': 'carr-resource-lease/1', 'id': identity,
++            'operation_id': 'pre-upgrade-' + identity,
++            'owner_pid': os.getpid(), 'owner_token': uuid4().hex,
++            'created': time.time(), 'request': ResourceRequest().to_dict(),
++            'disk_volumes': [],
++        })
++    finally:
++        lock.release()
++    info = path.lstat()
++    return path, (info.st_dev, info.st_ino)
++
++
++def _slots(owner):
++    return {path.name: (path.lstat().st_dev, path.lstat().st_ino, path.read_bytes())
++            for path in owner.leases_root.glob('slot-*.lock')}
++
++
++def test_failed_first_update_retains_v1_namespace_and_original_program(managed):
++    d = managed
++    owner = ResourceBroker.for_app(d.app.root)
++    assert not _slots(owner)
++    legacy, identity = _legacy(owner)
++    d.tx.idle_lease = lambda: _idle_library(d.app, lambda: False)
++    d.adapter.failure = 'health'
++    with pytest.raises(TrustError):
++        d.tx.apply(d.package)
++    _assert_original(d)
++    assert d.adapter.started == 1
++    assert json.loads(d.tx.journal.read_bytes())['phase'] == 'rolled-back'
++    assert not _slots(owner), 'Maintenance must not publish a new V2 reservation.'
++    assert (legacy.lstat().st_dev, legacy.lstat().st_ino) == identity
++    assert legacy.read_bytes() == b'' and not legacy.with_suffix('.json').exists()
++    assert d.tx.recover() == 'rolled-back'
++    _assert_original(d)
++    assert not _slots(owner)
++    assert (legacy.lstat().st_dev, legacy.lstat().st_ino) == identity
++    assert owner.snapshot()['leases'] == []
++
++
++def test_current_update_and_detached_restore_preserve_retained_slots(managed, tmp_path):
++    d = managed
++    owner = ResourceBroker.for_app(d.app.root)
++    legacy, identity = _legacy(owner)
++    for number in range(3):
++        with owner.reserve(ResourceRequest(), operation_id=f'prior-current-work-{number}') as lease:
++            assert lease.record['schema'] == 'carr-resource-lease/2'
++    before = _slots(owner)
++    assert len(before) == 1 and all(row[2] == b'' for row in before.values())
++    d.tx.idle_lease = lambda: _idle_library(d.app, lambda: False)
++    result = d.tx.apply(d.package)
++    assert result['status'] == 'complete' and result['layout'] == 'standard-setup'
++    assert d.anchor.load().sequence == 2
++    assert (d.root / 'app/version.txt').read_text() == '3.2.0'
++    assert d.tx.recover() == 'complete'
++    assert _slots(owner) == before
++    assert (legacy.lstat().st_dev, legacy.lstat().st_ino) == identity
++    assert legacy.read_bytes() == b'' and owner.snapshot()['leases'] == []
++    assert not list(owner.leases_root.glob('*.json'))
++    restored_root = restore_backup(Path(result['backup']), tmp_path / 'detached-restored',
++                                   result['backup_sha256'])
++    assert not (restored_root / 'runtime/resources').exists()
++    restored = LibraryApp(restored_root)
++    assert restored.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
++    assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
++    with _idle_library(d.app, lambda: False):
++        assert owner.snapshot()['leases'] == []
++    assert _slots(owner) == before
+diff --git a/carr-library/tests/test_res12_resource_boundaries.py b/carr-library/tests/test_res12_resource_boundaries.py
+--- a/carr-library/tests/test_res12_resource_boundaries.py
++++ b/carr-library/tests/test_res12_resource_boundaries.py
+@@ -125,7 +125,13 @@
+     with pytest.raises(models.ResourceCancelled):
+         coordinator.snapshot(cancelled=lambda: stopped)
+     assert receipt.read_bytes() == b'{}'
+-    assert not receipt.with_suffix('.lock').exists()
++    # Cancellation closes the actual native owner but retains its empty leaf.
++    # Removing the pathname here would reintroduce the late-unlink race.
++    retained = receipt.with_suffix('.lock')
++    assert retained.read_bytes() == b''
++    probe = NativeLock(retained, retain_path=True)
++    assert probe.acquire(), 'The cancelled stale probe must release its native owner.'
++    probe.release()
+     assert coordinator.snapshot()['leases'] == []
+     assert not receipt.exists()
+ 
+diff --git a/carr-library/tests/operations/test_resources.py b/carr-library/tests/operations/test_resources.py
+--- a/carr-library/tests/operations/test_resources.py
++++ b/carr-library/tests/operations/test_resources.py
+@@ -320,7 +320,7 @@
+         queue.close()
+ 
+ 
+-def test_bad_live_metadata_stops_admission_and_unlock_recovers(broker):
++def test_bad_live_metadata_stops_admission_and_unlock_preserves_invalid_receipt(broker):
+     context = broker.reserve(ResourceRequest(), operation_id='active', timeout=0)
+     lease = context.__enter__()
+     path = broker.leases_root / (lease.id + '.json')
+@@ -329,7 +329,12 @@
+         broker.snapshot()
+     with pytest.raises(ResourceStateError):
+         context.__exit__(None, None, None)
+-    assert not broker.snapshot()['leases']
++    # V2 must retain an unreadable generation: without its inode binding,
++    # an unlocked replacement slot is not proof that the old owner stopped.
++    with pytest.raises(ResourceStateError):
++        broker.snapshot()
++    assert path.read_bytes() == b'{broken checkpoint'
++    assert not lease._lock.held
+ 
+ 
+ def test_failed_publication_releases_native_lock(broker, monkeypatch):
+diff --git a/carr-library/scripts/current_calibre_acceptance.py b/carr-library/scripts/current_calibre_acceptance.py
+--- a/carr-library/scripts/current_calibre_acceptance.py
++++ b/carr-library/scripts/current_calibre_acceptance.py
+@@ -124,7 +124,7 @@
+     },
+     "carr_library.operations.broker": {
+         "relative": "carr_library/operations/broker.py",
+-        "git_blob": "09a0116fa6150329110113c7c9afc7e73ad6c7ba"
++        "git_blob": "a821ff068a60d153bff45fc91f211ec45d449e72"
+     },
+     "carr_library.operations.models": {
+         "relative": "carr_library/operations/models.py",

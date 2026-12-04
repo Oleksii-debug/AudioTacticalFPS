@@ -44,9 +44,9 @@ def test_restore_marker_is_commit_boundary(tmp_path, monkeypatch, when):
             stopped = True
         return stopped
     monkeypatch.setattr(backup, 'local_path', lambda p, **k: Path(p))
-    monkeypatch.setattr(backup, '_plain', lambda *a, **k: None)
     monkeypatch.setattr(backup, '_destination', lambda p, s: Path(p))
-    monkeypatch.setattr(backup, '_read_manifest', lambda *a, **k: {})
+    database = dict(filename=backup.DATABASE, size_bytes=len(data), sha256=digest)
+    monkeypatch.setattr(backup, '_read_manifest', lambda *a, **k: {'database': database})
     def verify_contents(source, stage, manifest, **kwargs):
         nonlocal stopped
         (stage / backup.DATABASE).write_bytes((source / backup.DATABASE).read_bytes())

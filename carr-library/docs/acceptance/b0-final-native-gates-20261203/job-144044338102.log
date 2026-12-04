@@ -1,0 +1,768 @@
+﻿2026-12-03T08:15:48.9882718Z Current runner version: '2.338.2'
+2026-12-03T08:15:48.9917989Z ##[group]Runner Image Provisioner
+2026-12-03T08:15:48.9919630Z Hosted Compute Agent
+2026-12-03T08:15:48.9920693Z Version: 20261111.635
+2026-12-03T08:15:48.9921863Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T08:15:48.9923144Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T08:15:48.9924262Z Worker ID: {61d7c131-cdd2-4c69-b72f-859623db6cd4}
+2026-12-03T08:15:48.9925622Z Region: eastus
+2026-12-03T08:15:48.9926599Z Cloud: Azure
+2026-12-03T08:15:48.9927776Z ##[endgroup]
+2026-12-03T08:15:48.9930541Z ##[group]Operating System
+2026-12-03T08:15:48.9931820Z Ubuntu
+2026-12-03T08:15:48.9932809Z 24.04.5
+2026-12-03T08:15:48.9933886Z LTS
+2026-12-03T08:15:48.9934784Z ##[endgroup]
+2026-12-03T08:15:48.9935719Z ##[group]Runner Image
+2026-12-03T08:15:48.9936859Z Image: ubuntu-24.04
+2026-12-03T08:15:48.9937827Z Version: 20261129.29.1
+2026-12-03T08:15:48.9940372Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T08:15:48.9943397Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T08:15:48.9945235Z ##[endgroup]
+2026-12-03T08:15:48.9947301Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T08:15:48.9950487Z Contents: read
+2026-12-03T08:15:48.9951774Z Metadata: read
+2026-12-03T08:15:48.9952867Z ##[endgroup]
+2026-12-03T08:15:48.9955956Z Secret source: Actions
+2026-12-03T08:15:48.9957753Z Cache mode: write
+2026-12-03T08:15:48.9959910Z Prepare workflow directory
+2026-12-03T08:15:49.0576943Z Prepare all required actions
+2026-12-03T08:15:49.0682200Z Getting action download info
+2026-12-03T08:15:49.3273499Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T08:15:49.4710426Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T08:15:49.5623979Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T08:15:49.7374267Z Complete job name: source (ubuntu-24.04)
+2026-12-03T08:15:49.8396187Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T08:15:49.8397352Z with:
+2026-12-03T08:15:49.8397881Z   ref: b0a14fea4058672f2db1ae34dd012afae2da11de
+2026-12-03T08:15:49.8398536Z   persist-credentials: false
+2026-12-03T08:15:49.8399137Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T08:15:49.8403597Z   token: ***
+2026-12-03T08:15:49.8404079Z   ssh-strict: true
+2026-12-03T08:15:49.8404550Z   ssh-user: git
+2026-12-03T08:15:49.8405018Z   clean: true
+2026-12-03T08:15:49.8405503Z   sparse-checkout-cone-mode: true
+2026-12-03T08:15:49.8406072Z   fetch-depth: 1
+2026-12-03T08:15:49.8406540Z   fetch-tags: false
+2026-12-03T08:15:49.8407028Z   show-progress: true
+2026-12-03T08:15:49.8407521Z   lfs: false
+2026-12-03T08:15:49.8407971Z   submodules: false
+2026-12-03T08:15:49.8408502Z   set-safe-directory: true
+2026-12-03T08:15:49.8409060Z   allow-unsafe-pr-checkout: false
+2026-12-03T08:15:49.8410014Z env:
+2026-12-03T08:15:49.8410484Z   PYTHONUTF8: 1
+2026-12-03T08:15:49.8411015Z   PYTHONUNBUFFERED: 1
+2026-12-03T08:15:49.8411535Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:15:49.8412106Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T08:15:49.8412664Z   HF_HUB_OFFLINE: 1
+2026-12-03T08:15:49.8413144Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T08:15:49.8413661Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T08:15:49.8414175Z ##[endgroup]
+2026-12-03T08:15:50.1577219Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T08:15:50.1579366Z ##[group]Getting Git version info
+2026-12-03T08:15:50.1580592Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T08:15:50.1581831Z [command]/usr/bin/git version
+2026-12-03T08:15:50.1732717Z git version 2.56.1
+2026-12-03T08:15:50.1759328Z ##[endgroup]
+2026-12-03T08:15:50.1770315Z Temporarily overriding HOME='/home/runner/work/_temp/95e55416-a885-48e2-b71c-ee746e34e619' before making global git config changes
+2026-12-03T08:15:50.1773632Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T08:15:50.1776793Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T08:15:50.1834181Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T08:15:50.1837815Z ##[group]Determining repository object format
+2026-12-03T08:15:50.1839129Z ##[endgroup]
+2026-12-03T08:15:50.1840326Z ##[group]Initializing the repository
+2026-12-03T08:15:50.1844800Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T08:15:50.2001626Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T08:15:50.2003572Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T08:15:50.2005213Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T08:15:50.2006778Z hint: call:
+2026-12-03T08:15:50.2007666Z hint:
+2026-12-03T08:15:50.2008724Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T08:15:50.2010129Z hint:
+2026-12-03T08:15:50.2011269Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T08:15:50.2013174Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T08:15:50.2014730Z hint:
+2026-12-03T08:15:50.2015561Z hint: 	git branch -m <name>
+2026-12-03T08:15:50.2016493Z hint:
+2026-12-03T08:15:50.2017698Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T08:15:50.2020295Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T08:15:50.2023994Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T08:15:50.2112734Z ##[endgroup]
+2026-12-03T08:15:50.2114357Z ##[group]Disabling automatic garbage collection
+2026-12-03T08:15:50.2115783Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T08:15:50.2154018Z ##[endgroup]
+2026-12-03T08:15:50.2155590Z ##[group]Setting up auth
+2026-12-03T08:15:50.2156552Z Removing SSH command configuration
+2026-12-03T08:15:50.2161802Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T08:15:50.2206382Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T08:15:50.2642123Z Removing HTTP extra header
+2026-12-03T08:15:50.2649062Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T08:15:50.2695871Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T08:15:50.2947780Z Removing includeIf entries pointing to credentials config files
+2026-12-03T08:15:50.2954431Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T08:15:50.3001693Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T08:15:50.3270506Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-38aab5fc-268b-478b-95f8-90e9f3b09afe.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T08:15:50.3324853Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-38aab5fc-268b-478b-95f8-90e9f3b09afe.config
+2026-12-03T08:15:50.3372707Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-38aab5fc-268b-478b-95f8-90e9f3b09afe.config
+2026-12-03T08:15:50.3416455Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-38aab5fc-268b-478b-95f8-90e9f3b09afe.config
+2026-12-03T08:15:50.3463878Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-38aab5fc-268b-478b-95f8-90e9f3b09afe.config
+2026-12-03T08:15:50.3506896Z ##[endgroup]
+2026-12-03T08:15:50.3508948Z ##[group]Fetching the repository
+2026-12-03T08:15:50.3515793Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin b0a14fea4058672f2db1ae34dd012afae2da11de
+2026-12-03T08:15:52.0348150Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T08:15:52.0351661Z  * branch            b0a14fea4058672f2db1ae34dd012afae2da11de -> FETCH_HEAD
+2026-12-03T08:15:52.0358281Z [command]/usr/bin/git rev-parse --verify --quiet b0a14fea4058672f2db1ae34dd012afae2da11de^{object}
+2026-12-03T08:15:52.0398282Z b0a14fea4058672f2db1ae34dd012afae2da11de
+2026-12-03T08:15:52.0404806Z ##[endgroup]
+2026-12-03T08:15:52.0405998Z ##[group]Determining the checkout info
+2026-12-03T08:15:52.0406992Z ##[endgroup]
+2026-12-03T08:15:52.0410456Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T08:15:52.0486578Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T08:15:52.0533133Z ##[group]Checking out the ref
+2026-12-03T08:15:52.0536612Z [command]/usr/bin/git checkout --progress --force b0a14fea4058672f2db1ae34dd012afae2da11de
+2026-12-03T08:15:52.3406702Z Note: switching to 'b0a14fea4058672f2db1ae34dd012afae2da11de'.
+2026-12-03T08:15:52.3407692Z 
+2026-12-03T08:15:52.3408266Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T08:15:52.3409874Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T08:15:52.3411119Z state without impacting any branches by switching back to a branch.
+2026-12-03T08:15:52.3411787Z 
+2026-12-03T08:15:52.3412217Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T08:15:52.3413511Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T08:15:52.3414126Z 
+2026-12-03T08:15:52.3414387Z   git switch -c <new-branch-name>
+2026-12-03T08:15:52.3414794Z 
+2026-12-03T08:15:52.3415033Z Or undo this operation with:
+2026-12-03T08:15:52.3415470Z 
+2026-12-03T08:15:52.3415692Z   git switch -
+2026-12-03T08:15:52.3415976Z 
+2026-12-03T08:15:52.3416436Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T08:15:52.3417127Z 
+2026-12-03T08:15:52.3417867Z HEAD is now at b0a14fe Record current eighteen-direction evidence and preserved Windows model readiness failure
+2026-12-03T08:15:52.3430875Z ##[endgroup]
+2026-12-03T08:15:52.3489051Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T08:15:52.3527782Z b0a14fea4058672f2db1ae34dd012afae2da11de
+2026-12-03T08:15:52.3537355Z ##[group]Removing auth
+2026-12-03T08:15:52.3537823Z Removing SSH command configuration
+2026-12-03T08:15:52.3541525Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T08:15:52.3587325Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T08:15:52.3835958Z Removing HTTP extra header
+2026-12-03T08:15:52.3841127Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T08:15:52.3889026Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T08:15:52.4134538Z Removing includeIf entries pointing to credentials config files
+2026-12-03T08:15:52.4139383Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T08:15:52.4179256Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T08:15:52.4181094Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T08:15:52.4182200Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T08:15:52.4183113Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T08:15:52.4191459Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T08:15:52.4231227Z /home/runner/work/_temp/git-credentials-38aab5fc-268b-478b-95f8-90e9f3b09afe.config
+2026-12-03T08:15:52.4243441Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-38aab5fc\-268b\-478b\-95f8\-90e9f3b09afe\.config
+2026-12-03T08:15:52.4291039Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T08:15:52.4327750Z /home/runner/work/_temp/git-credentials-38aab5fc-268b-478b-95f8-90e9f3b09afe.config
+2026-12-03T08:15:52.4338587Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-38aab5fc\-268b\-478b\-95f8\-90e9f3b09afe\.config
+2026-12-03T08:15:52.4386512Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T08:15:52.4421924Z /github/runner_temp/git-credentials-38aab5fc-268b-478b-95f8-90e9f3b09afe.config
+2026-12-03T08:15:52.4430661Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-38aab5fc\-268b\-478b\-95f8\-90e9f3b09afe\.config
+2026-12-03T08:15:52.4482858Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T08:15:52.4526695Z /github/runner_temp/git-credentials-38aab5fc-268b-478b-95f8-90e9f3b09afe.config
+2026-12-03T08:15:52.4536397Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-38aab5fc\-268b\-478b\-95f8\-90e9f3b09afe\.config
+2026-12-03T08:15:52.4583507Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T08:15:52.4852917Z Removing credentials config '/home/runner/work/_temp/git-credentials-38aab5fc-268b-478b-95f8-90e9f3b09afe.config'
+2026-12-03T08:15:52.4864337Z ##[endgroup]
+2026-12-03T08:15:52.5134645Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T08:15:52.5135079Z with:
+2026-12-03T08:15:52.5135288Z   python-version: 3.11
+2026-12-03T08:15:52.5135525Z   check-latest: false
+2026-12-03T08:15:52.5137848Z   token: ***
+2026-12-03T08:15:52.5138194Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T08:15:52.5138625Z   update-environment: true
+2026-12-03T08:15:52.5138877Z   allow-prereleases: false
+2026-12-03T08:15:52.5139112Z   freethreaded: false
+2026-12-03T08:15:52.5139322Z env:
+2026-12-03T08:15:52.5139657Z   PYTHONUTF8: 1
+2026-12-03T08:15:52.5139875Z   PYTHONUNBUFFERED: 1
+2026-12-03T08:15:52.5140112Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:15:52.5140369Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T08:15:52.5140627Z   HF_HUB_OFFLINE: 1
+2026-12-03T08:15:52.5140850Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T08:15:52.5141088Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T08:15:52.5141318Z ##[endgroup]
+2026-12-03T08:15:52.6326500Z ##[group]Installed versions
+2026-12-03T08:15:52.6413758Z Successfully set up CPython (3.11.18)
+2026-12-03T08:15:52.6414635Z ##[endgroup]
+2026-12-03T08:15:52.6601192Z ##[group]Run set -euo pipefail
+2026-12-03T08:15:52.6601755Z [36;1mset -euo pipefail[0m
+2026-12-03T08:15:52.6602215Z [36;1mmkdir -p res14-https-results[0m
+2026-12-03T08:15:52.6602930Z [36;1mtest "$(git rev-parse HEAD)" = "b0a14fea4058672f2db1ae34dd012afae2da11de"[0m
+2026-12-03T08:15:52.6604072Z [36;1mgit rev-parse HEAD | tee res14-https-results/tested-commit.txt[0m
+2026-12-03T08:15:52.6605096Z [36;1mpython -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock[0m
+2026-12-03T08:15:52.6606075Z [36;1mpython -m pip install pytest==9.0.2 filelock==3.29.0[0m
+2026-12-03T08:15:52.6606677Z [36;1mpython -m pip check[0m
+2026-12-03T08:15:52.6607801Z [36;1mpython -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower() == 'universal-research-library' for d in m.distributions())"[0m
+2026-12-03T08:15:52.6689240Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T08:15:52.6690038Z env:
+2026-12-03T08:15:52.6690399Z   PYTHONUTF8: 1
+2026-12-03T08:15:52.6690749Z   PYTHONUNBUFFERED: 1
+2026-12-03T08:15:52.6691137Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:15:52.6691565Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T08:15:52.6691981Z   HF_HUB_OFFLINE: 1
+2026-12-03T08:15:52.6692339Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T08:15:52.6692719Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T08:15:52.6693206Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:15:52.6693930Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T08:15:52.6694645Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:15:52.6695291Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:15:52.6695941Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:15:52.6696589Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T08:15:52.6697137Z ##[endgroup]
+2026-12-03T08:15:52.6888046Z b0a14fea4058672f2db1ae34dd012afae2da11de
+2026-12-03T08:15:53.5600518Z Collecting cffi==2.1.1 (from -r packaging/trusted-client.lock (line 4))
+2026-12-03T08:15:53.6097362Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T08:15:53.8010450Z Collecting cryptography==50.0.2 (from -r packaging/trusted-client.lock (line 104))
+2026-12-03T08:15:53.8052871Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T08:15:53.8272921Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 271.7 MB/s  0:00:00
+2026-12-03T08:15:53.8421360Z Collecting pycparser==3.12 (from -r packaging/trusted-client.lock (line 163))
+2026-12-03T08:15:53.8457135Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T08:15:53.8591727Z Collecting securesystemslib==1.6.0 (from -r packaging/trusted-client.lock (line 165))
+2026-12-03T08:15:53.8629382Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T08:15:53.8686427Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.8/874.8 kB 188.0 MB/s  0:00:00
+2026-12-03T08:15:53.8807320Z Collecting tuf==7.0.1 (from -r packaging/trusted-client.lock (line 167))
+2026-12-03T08:15:53.8841253Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T08:15:53.9004205Z Collecting urllib3==2.8.0 (from -r packaging/trusted-client.lock (line 169))
+2026-12-03T08:15:53.9038643Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T08:15:53.9641697Z Installing collected packages: urllib3, securesystemslib, pycparser, tuf, cffi, cryptography
+2026-12-03T08:15:54.3661921Z 
+2026-12-03T08:15:54.3673593Z Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.12 securesystemslib-1.6.0 tuf-7.0.1 urllib3-2.8.0
+2026-12-03T08:15:54.7710808Z Collecting pytest==9.0.2
+2026-12-03T08:15:54.8180976Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T08:15:54.8406006Z Collecting filelock==3.29.0
+2026-12-03T08:15:54.8449013Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T08:15:54.8549308Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T08:15:54.8588927Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T08:15:54.8725770Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T08:15:54.8767031Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T08:15:54.8875988Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T08:15:54.8915895Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T08:15:54.9073283Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T08:15:54.9112932Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T08:15:54.9192546Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T08:15:54.9453510Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T08:15:54.9511368Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T08:15:54.9570361Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T08:15:54.9626214Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T08:15:54.9711187Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T08:15:54.9987417Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 52.7 MB/s  0:00:00
+2026-12-03T08:15:55.0643233Z Installing collected packages: pygments, pluggy, packaging, iniconfig, filelock, pytest
+2026-12-03T08:15:56.0731306Z 
+2026-12-03T08:15:56.0743190Z Successfully installed filelock-3.29.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2
+2026-12-03T08:15:56.3111221Z No broken requirements found.
+2026-12-03T08:15:56.3930007Z ##[group]Run set -euo pipefail
+2026-12-03T08:15:56.3930442Z [36;1mset -euo pipefail[0m
+2026-12-03T08:15:56.3932466Z [36;1mpython scripts/ci_check.py --jobs 2 tests/security/test_updates.py tests/security/test_res14_real_tuf_roles.py tests/security/test_res14_release_review_binding.py tests/security/test_res14_download_identity.py tests/security/test_res14_update_path_identity.py tests/security/test_res14_cached_metadata_limits.py tests/security/test_res14_update_commit_authority.py 2>&1 | tee res14-https-results/offline.txt[0m
+2026-12-03T08:15:56.3977902Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T08:15:56.3978375Z env:
+2026-12-03T08:15:56.3978646Z   PYTHONUTF8: 1
+2026-12-03T08:15:56.3978966Z   PYTHONUNBUFFERED: 1
+2026-12-03T08:15:56.3979302Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:15:56.3979939Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T08:15:56.3980306Z   HF_HUB_OFFLINE: 1
+2026-12-03T08:15:56.3980609Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T08:15:56.3980993Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T08:15:56.3981422Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:15:56.3982056Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T08:15:56.3982677Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:15:56.3983231Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:15:56.3983797Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:15:56.3984365Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T08:15:56.3984836Z ##[endgroup]
+2026-12-03T08:15:56.4705322Z RUN: required suite: tests/security/test_updates.py
+2026-12-03T08:15:56.4707774Z RUN: required suite: tests/security/test_res14_real_tuf_roles.py
+2026-12-03T08:15:57.5449076Z ============================= test session starts ==============================
+2026-12-03T08:15:57.5451466Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T08:15:57.5453259Z cachedir: .pytest_cache
+2026-12-03T08:15:57.5454554Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T08:15:57.5455932Z configfile: pyproject.toml
+2026-12-03T08:15:57.5456883Z collecting ... collected 31 items
+2026-12-03T08:15:57.5457677Z 
+2026-12-03T08:15:57.5459105Z tests/security/test_updates.py::test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_review PASSED [  3%]
+2026-12-03T08:15:57.5462401Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom0] PASSED [  6%]
+2026-12-03T08:15:57.5464984Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom1] PASSED [  9%]
+2026-12-03T08:15:57.5467525Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom2] PASSED [ 12%]
+2026-12-03T08:15:57.5469277Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom3] PASSED [ 16%]
+2026-12-03T08:15:57.5471161Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom4] PASSED [ 19%]
+2026-12-03T08:15:57.5472915Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom5] PASSED [ 22%]
+2026-12-03T08:15:57.5474638Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom6] PASSED [ 25%]
+2026-12-03T08:15:57.5476385Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom7] PASSED [ 29%]
+2026-12-03T08:15:57.5477930Z tests/security/test_updates.py::test_unknown_publisher_cannot_replace_bootstrap_even_with_matching_cache_name PASSED [ 32%]
+2026-12-03T08:15:57.5479786Z tests/security/test_updates.py::test_tuf_rejects_expired_and_rolled_back_timestamp PASSED [ 35%]
+2026-12-03T08:15:57.5481833Z tests/security/test_updates.py::test_tuf_rejects_mixed_metadata_and_tampered_target PASSED [ 38%]
+2026-12-03T08:15:57.5483434Z tests/security/test_updates.py::test_tuf_root_rotation_requires_previous_and_new_authority[True] PASSED [ 41%]
+2026-12-03T08:15:57.5485085Z tests/security/test_updates.py::test_tuf_root_rotation_requires_previous_and_new_authority[False] PASSED [ 45%]
+2026-12-03T08:15:57.5486956Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[https://example.invalid/targets/release.zip] PASSED [ 48%]
+2026-12-03T08:15:57.5488956Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file://host/metadata/root.json] PASSED [ 51%]
+2026-12-03T08:15:57.5491181Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/../../outside] PASSED [ 54%]
+2026-12-03T08:15:57.5493043Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/%2e%2e/outside] PASSED [ 58%]
+2026-12-03T08:15:57.5495134Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/a.zip?redirect=http://invalid] PASSED [ 61%]
+2026-12-03T08:15:57.5497160Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/a.zip#fragment] PASSED [ 64%]
+2026-12-03T08:15:57.5498275Z tests/security/test_updates.py::test_cancelled_download_leaves_no_published_package PASSED [ 67%]
+2026-12-03T08:15:57.5499076Z tests/security/test_updates.py::test_linked_repository_target_rejected PASSED [ 70%]
+2026-12-03T08:15:57.5500388Z tests/security/test_updates.py::test_fetcher_resource_cap_is_independent_of_signed_length PASSED [ 74%]
+2026-12-03T08:15:57.5502030Z tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom0-False] PASSED [ 77%]
+2026-12-03T08:15:57.5503476Z tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom0-True] PASSED [ 80%]
+2026-12-03T08:15:57.5504977Z tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom1-False] PASSED [ 83%]
+2026-12-03T08:15:57.5506620Z tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom1-True] PASSED [ 87%]
+2026-12-03T08:15:57.5508067Z tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom2-False] PASSED [ 90%]
+2026-12-03T08:15:57.5509643Z tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom2-True] PASSED [ 93%]
+2026-12-03T08:15:57.5510778Z tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom3-False] PASSED [ 96%]
+2026-12-03T08:15:57.5511799Z tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom3-True] PASSED [100%]
+2026-12-03T08:15:57.5512266Z 
+2026-12-03T08:15:57.5512497Z ------------- generated xml file: /tmp/carr-ci-693cvqzc/junit.xml --------------
+2026-12-03T08:15:57.5512994Z ============================= slowest 5 durations ==============================
+2026-12-03T08:15:57.5513620Z 0.11s call     tests/security/test_updates.py::test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_review
+2026-12-03T08:15:57.5514447Z 0.04s call     tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom1-True]
+2026-12-03T08:15:57.5515223Z 0.03s call     tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom2-True]
+2026-12-03T08:15:57.5515997Z 0.03s call     tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom0-True]
+2026-12-03T08:15:57.5516769Z 0.03s call     tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom3-True]
+2026-12-03T08:15:57.5517342Z ============================== 31 passed in 0.64s ==============================
+2026-12-03T08:15:57.5725392Z PASS: tests/security/test_updates.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.10
+2026-12-03T08:15:57.5728933Z RUN: required suite: tests/security/test_res14_release_review_binding.py
+2026-12-03T08:15:57.7097983Z ============================= test session starts ==============================
+2026-12-03T08:15:57.7099581Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T08:15:57.7100798Z cachedir: .pytest_cache
+2026-12-03T08:15:57.7101944Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T08:15:57.7102774Z configfile: pyproject.toml
+2026-12-03T08:15:57.7103107Z collecting ... collected 25 items
+2026-12-03T08:15:57.7103356Z 
+2026-12-03T08:15:57.7103975Z tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[root-fresh-cache] PASSED [  4%]
+2026-12-03T08:15:57.7105295Z tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[root-warm-cache] PASSED [  8%]
+2026-12-03T08:15:57.7106586Z tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[targets-fresh-cache] PASSED [ 12%]
+2026-12-03T08:15:57.7107879Z tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[targets-warm-cache] PASSED [ 16%]
+2026-12-03T08:15:57.7109286Z tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[snapshot-fresh-cache] PASSED [ 20%]
+2026-12-03T08:15:57.7110804Z tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[snapshot-warm-cache] PASSED [ 24%]
+2026-12-03T08:15:57.7111968Z tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[timestamp-fresh-cache] PASSED [ 28%]
+2026-12-03T08:15:57.7113113Z tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[timestamp-warm-cache] PASSED [ 32%]
+2026-12-03T08:15:57.7114220Z tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[targets-fresh-cache] PASSED [ 36%]
+2026-12-03T08:15:57.7115305Z tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[targets-warm-cache] PASSED [ 40%]
+2026-12-03T08:15:57.7116392Z tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[snapshot-fresh-cache] PASSED [ 44%]
+2026-12-03T08:15:57.7117481Z tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[snapshot-warm-cache] PASSED [ 48%]
+2026-12-03T08:15:57.7118798Z tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[timestamp-fresh-cache] PASSED [ 52%]
+2026-12-03T08:15:57.7120212Z tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[timestamp-warm-cache] PASSED [ 56%]
+2026-12-03T08:15:57.7121218Z tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[one-targets] PASSED [ 60%]
+2026-12-03T08:15:57.7122213Z tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[one-snapshot] PASSED [ 64%]
+2026-12-03T08:15:57.7123200Z tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[one-timestamp] PASSED [ 68%]
+2026-12-03T08:15:57.7124188Z tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[duplicate-targets] PASSED [ 72%]
+2026-12-03T08:15:57.7125216Z tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[duplicate-snapshot] PASSED [ 76%]
+2026-12-03T08:15:57.7126402Z tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[duplicate-timestamp] PASSED [ 80%]
+2026-12-03T08:15:57.7127413Z tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[two-targets] PASSED [ 84%]
+2026-12-03T08:15:57.7128372Z tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[two-snapshot] PASSED [ 88%]
+2026-12-03T08:15:57.7129337Z tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[two-timestamp] PASSED [ 92%]
+2026-12-03T08:15:57.7130538Z tests/security/test_res14_real_tuf_roles.py::test_higher_timestamp_does_not_authorize_role_version_rollback[targets] PASSED [ 96%]
+2026-12-03T08:15:57.7131443Z tests/security/test_res14_real_tuf_roles.py::test_higher_timestamp_does_not_authorize_role_version_rollback[snapshot] PASSED [100%]
+2026-12-03T08:15:57.7131934Z 
+2026-12-03T08:15:57.7132155Z ------------- generated xml file: /tmp/carr-ci-47rw9cwy/junit.xml --------------
+2026-12-03T08:15:57.7132609Z ============================= slowest 5 durations ==============================
+2026-12-03T08:15:57.7133274Z 0.09s call     tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[root-fresh-cache]
+2026-12-03T08:15:57.7134187Z 0.04s call     tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[two-snapshot]
+2026-12-03T08:15:57.7135091Z 0.03s call     tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[root-warm-cache]
+2026-12-03T08:15:57.7136002Z 0.03s call     tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[two-timestamp]
+2026-12-03T08:15:57.7136914Z 0.03s call     tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[snapshot-warm-cache]
+2026-12-03T08:15:57.7137568Z ============================== 25 passed in 0.79s ==============================
+2026-12-03T08:15:57.7390028Z PASS: tests/security/test_res14_real_tuf_roles.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.27
+2026-12-03T08:15:57.7394006Z RUN: required suite: tests/security/test_res14_download_identity.py
+2026-12-03T08:15:58.1254104Z ============================= test session starts ==============================
+2026-12-03T08:15:58.1255255Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T08:15:58.1256076Z cachedir: .pytest_cache
+2026-12-03T08:15:58.1256512Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T08:15:58.1257305Z configfile: pyproject.toml
+2026-12-03T08:15:58.1257616Z collecting ... collected 25 items
+2026-12-03T08:15:58.1257833Z 
+2026-12-03T08:15:58.1258451Z tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[build-3-False] PASSED [  4%]
+2026-12-03T08:15:58.1259879Z tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[build-3-True] PASSED [  8%]
+2026-12-03T08:15:58.1261112Z tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[version-2.1-False] PASSED [ 12%]
+2026-12-03T08:15:58.1262350Z tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[version-2.1-True] PASSED [ 16%]
+2026-12-03T08:15:58.1264007Z tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[source_commit-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-False] PASSED [ 20%]
+2026-12-03T08:15:58.1265941Z tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[source_commit-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-True] PASSED [ 24%]
+2026-12-03T08:15:58.1267551Z tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[notes-New unreviewed release notes.-False] PASSED [ 28%]
+2026-12-03T08:15:58.1268809Z tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[notes-New unreviewed release notes.-True] PASSED [ 32%]
+2026-12-03T08:15:58.1270329Z tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[target-renamed.zip-False] PASSED [ 36%]
+2026-12-03T08:15:58.1271466Z tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[target-renamed.zip-True] PASSED [ 40%]
+2026-12-03T08:15:58.1272463Z tests/security/test_res14_release_review_binding.py::test_exact_review_still_admits_original_bytes[False] PASSED [ 44%]
+2026-12-03T08:15:58.1273325Z tests/security/test_res14_release_review_binding.py::test_exact_review_still_admits_original_bytes[True] PASSED [ 48%]
+2026-12-03T08:15:58.1274289Z tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[product-different-product] PASSED [ 52%]
+2026-12-03T08:15:58.1275327Z tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[channel-beta] PASSED [ 56%]
+2026-12-03T08:15:58.1276315Z tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[data_schema--1] PASSED [ 60%]
+2026-12-03T08:15:58.1277328Z tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[target-other.zip] PASSED [ 64%]
+2026-12-03T08:15:58.1278256Z tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[length-1] PASSED [ 68%]
+2026-12-03T08:15:58.1279346Z tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[sha256-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 72%]
+2026-12-03T08:15:58.1280763Z tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[build-2.0] PASSED [ 76%]
+2026-12-03T08:15:58.1281763Z tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[data_schema-True] PASSED [ 80%]
+2026-12-03T08:15:58.1282646Z tests/security/test_res14_release_review_binding.py::test_controller_requires_a_typed_complete_release[None] PASSED [ 84%]
+2026-12-03T08:15:58.1283481Z tests/security/test_res14_release_review_binding.py::test_controller_requires_a_typed_complete_release[review1] PASSED [ 88%]
+2026-12-03T08:15:58.1284479Z tests/security/test_res14_release_review_binding.py::test_controller_requires_a_typed_complete_release[review2] PASSED [ 92%]
+2026-12-03T08:15:58.1285408Z tests/security/test_res14_release_review_binding.py::test_review_text_exposes_target_and_data_schema PASSED [ 96%]
+2026-12-03T08:15:58.1286237Z tests/security/test_res14_release_review_binding.py::test_explicit_legacy_digest_only_path_remains_compatible PASSED [100%]
+2026-12-03T08:15:58.1286702Z 
+2026-12-03T08:15:58.1286926Z ------------- generated xml file: /tmp/carr-ci-86o5_7hs/junit.xml --------------
+2026-12-03T08:15:58.1287385Z ============================= slowest 5 durations ==============================
+2026-12-03T08:15:58.1287979Z 0.02s call     tests/security/test_res14_release_review_binding.py::test_exact_review_still_admits_original_bytes[False]
+2026-12-03T08:15:58.1288775Z 0.00s call     tests/security/test_res14_release_review_binding.py::test_explicit_legacy_digest_only_path_remains_compatible
+2026-12-03T08:15:58.1289941Z 0.00s setup    tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[build-3-False]
+2026-12-03T08:15:58.1291061Z 0.00s setup    tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[version-2.1-True]
+2026-12-03T08:15:58.1292414Z 0.00s setup    tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[build-3-True]
+2026-12-03T08:15:58.1293457Z ============================== 25 passed in 0.15s ==============================
+2026-12-03T08:15:58.1339146Z PASS: tests/security/test_res14_release_review_binding.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56
+2026-12-03T08:15:58.1343344Z RUN: required suite: tests/security/test_res14_update_path_identity.py
+2026-12-03T08:15:58.3450896Z ============================= test session starts ==============================
+2026-12-03T08:15:58.3452049Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T08:15:58.3453028Z cachedir: .pytest_cache
+2026-12-03T08:15:58.3453758Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T08:15:58.3454611Z configfile: pyproject.toml
+2026-12-03T08:15:58.3455091Z collecting ... collected 27 items
+2026-12-03T08:15:58.3455422Z 
+2026-12-03T08:15:58.3456106Z tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[replace] PASSED [  3%]
+2026-12-03T08:15:58.3457668Z tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[same-replacement] PASSED [  7%]
+2026-12-03T08:15:58.3459752Z tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[overwrite] PASSED [ 11%]
+2026-12-03T08:15:58.3461264Z tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[restore-mtime] PASSED [ 14%]
+2026-12-03T08:15:58.3462759Z tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[grow] PASSED [ 18%]
+2026-12-03T08:15:58.3464214Z tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[truncate] PASSED [ 22%]
+2026-12-03T08:15:58.3465816Z tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[unlink] PASSED [ 25%]
+2026-12-03T08:15:58.3467218Z tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[link] PASSED [ 29%]
+2026-12-03T08:15:58.3468660Z tests/security/test_res14_download_identity.py::test_cached_length_gate_precedes_tuf PASSED [ 33%]
+2026-12-03T08:15:58.3499650Z tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[replace] PASSED [ 37%]
+2026-12-03T08:15:58.3501176Z tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[same-replacement] PASSED [ 40%]
+2026-12-03T08:15:58.3502666Z tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[overwrite] PASSED [ 44%]
+2026-12-03T08:15:58.3504904Z tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[restore-mtime] PASSED [ 48%]
+2026-12-03T08:15:58.3506338Z tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[grow] PASSED [ 51%]
+2026-12-03T08:15:58.3507717Z tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[truncate] PASSED [ 55%]
+2026-12-03T08:15:58.3509247Z tests/security/test_res14_download_identity.py::test_publication_final_flush_does_not_admit_substituted_stage[True] PASSED [ 59%]
+2026-12-03T08:15:58.3511227Z tests/security/test_res14_download_identity.py::test_publication_final_flush_does_not_admit_substituted_stage[False] PASSED [ 62%]
+2026-12-03T08:15:58.3512905Z tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[integrity] PASSED [ 66%]
+2026-12-03T08:15:58.3514660Z tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[trust] PASSED [ 70%]
+2026-12-03T08:15:58.3516779Z tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[cancel] PASSED [ 74%]
+2026-12-03T08:15:58.3518539Z tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[destination-exists] PASSED [ 77%]
+2026-12-03T08:15:58.3520334Z tests/security/test_res14_download_identity.py::test_no_receipt_for_changed_published_bytes PASSED [ 81%]
+2026-12-03T08:15:58.3521622Z tests/security/test_res14_download_identity.py::test_normal_publication_and_reuse PASSED [ 85%]
+2026-12-03T08:15:58.3522866Z tests/security/test_res14_download_identity.py::test_cancel_after_cache_verification PASSED [ 88%]
+2026-12-03T08:15:58.3523962Z tests/security/test_res14_download_identity.py::test_late_cancel_after_commit_preserves_receipt PASSED [ 92%]
+2026-12-03T08:15:58.3525247Z tests/security/test_res14_download_identity.py::test_failed_target_stream_creation_releases_descriptor[False] PASSED [ 96%]
+2026-12-03T08:15:58.3526713Z tests/security/test_res14_download_identity.py::test_failed_target_stream_creation_releases_descriptor[True] PASSED [100%]
+2026-12-03T08:15:58.3527567Z 
+2026-12-03T08:15:58.3527967Z ------------- generated xml file: /tmp/carr-ci-ptczqpt9/junit.xml --------------
+2026-12-03T08:15:58.3528757Z ============================= slowest 5 durations ==============================
+2026-12-03T08:15:58.3530084Z 0.01s call     tests/security/test_res14_download_identity.py::test_publication_final_flush_does_not_admit_substituted_stage[False]
+2026-12-03T08:15:58.3531456Z 0.01s call     tests/security/test_res14_download_identity.py::test_publication_final_flush_does_not_admit_substituted_stage[True]
+2026-12-03T08:15:58.3533072Z 0.01s call     tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[cancel]
+2026-12-03T08:15:58.3534654Z 0.01s call     tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[trust]
+2026-12-03T08:15:58.3536254Z 0.01s call     tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[integrity]
+2026-12-03T08:15:58.3537401Z ============================== 27 passed in 0.22s ==============================
+2026-12-03T08:15:58.3538519Z PASS: tests/security/test_res14_download_identity.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61
+2026-12-03T08:15:58.3539885Z RUN: required suite: tests/security/test_res14_cached_metadata_limits.py
+2026-12-03T08:15:58.8541369Z ============================= test session starts ==============================
+2026-12-03T08:15:58.8543418Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T08:15:58.8544942Z cachedir: .pytest_cache
+2026-12-03T08:15:58.8546071Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T08:15:58.8547754Z configfile: pyproject.toml
+2026-12-03T08:15:58.8548570Z collecting ... collected 31 items
+2026-12-03T08:15:58.8549132Z 
+2026-12-03T08:15:58.8550488Z tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-root.json-512000] PASSED [  3%]
+2026-12-03T08:15:58.8552316Z tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-timestamp.json-16384] PASSED [  6%]
+2026-12-03T08:15:58.8553366Z tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-snapshot.json-2000000] PASSED [  9%]
+2026-12-03T08:15:58.8554389Z tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-targets.json-5000000] PASSED [ 12%]
+2026-12-03T08:15:58.8556157Z tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-root_history/1.root.json-512000] PASSED [ 16%]
+2026-12-03T08:15:58.8557895Z tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-root.json-512000] PASSED [ 19%]
+2026-12-03T08:15:58.8559761Z tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-timestamp.json-16384] PASSED [ 22%]
+2026-12-03T08:15:58.8561681Z tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-snapshot.json-2000000] PASSED [ 25%]
+2026-12-03T08:15:58.8563104Z tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-targets.json-5000000] PASSED [ 29%]
+2026-12-03T08:15:58.8564557Z tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-root_history/1.root.json-512000] PASSED [ 32%]
+2026-12-03T08:15:58.8565982Z tests/security/test_res14_cached_metadata_limits.py::test_legacy_root_alias_limits[0-hardlink] PASSED [ 35%]
+2026-12-03T08:15:58.8567304Z tests/security/test_res14_cached_metadata_limits.py::test_legacy_root_alias_limits[0-symlink] PASSED [ 38%]
+2026-12-03T08:15:58.8568622Z tests/security/test_res14_cached_metadata_limits.py::test_legacy_root_alias_limits[1-hardlink] PASSED [ 41%]
+2026-12-03T08:15:58.8570141Z tests/security/test_res14_cached_metadata_limits.py::test_legacy_root_alias_limits[1-symlink] PASSED [ 45%]
+2026-12-03T08:15:58.8571448Z tests/security/test_res14_cached_metadata_limits.py::test_unencodable_target_path[\ud800] PASSED [ 48%]
+2026-12-03T08:15:58.8572729Z tests/security/test_res14_cached_metadata_limits.py::test_unencodable_target_path[\udfff] PASSED [ 51%]
+2026-12-03T08:15:58.8574007Z tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\ud800] PASSED [ 54%]
+2026-12-03T08:15:58.8575271Z tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\udfff] PASSED [ 58%]
+2026-12-03T08:15:58.8576536Z tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\x7f] PASSED [ 61%]
+2026-12-03T08:15:58.8577783Z tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\x85] PASSED [ 64%]
+2026-12-03T08:15:58.8578992Z tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\x9b] PASSED [ 67%]
+2026-12-03T08:15:58.8580342Z tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\x00] PASSED [ 70%]
+2026-12-03T08:15:58.8582111Z tests/security/test_res14_cached_metadata_limits.py::test_release_preserves_unicode[\u041e\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f\n\t\u0412\u0435\u0440\u0441\u0456\u044f 2] PASSED [ 74%]
+2026-12-03T08:15:58.8584244Z tests/security/test_res14_cached_metadata_limits.py::test_release_preserves_unicode[\u0645\u0631\u062d\u0628\u0627 \u0628\u0627\u0644\u0639\u0627\u0644\u0645] PASSED [ 77%]
+2026-12-03T08:15:58.8586022Z tests/security/test_res14_cached_metadata_limits.py::test_release_preserves_unicode[\u65e5\u672c\u8a9e \U0001f600] PASSED [ 80%]
+2026-12-03T08:15:58.8587408Z tests/security/test_res14_cached_metadata_limits.py::test_release_preserves_unicode[] PASSED [ 83%]
+2026-12-03T08:15:58.8588725Z tests/security/test_res14_cached_metadata_limits.py::test_metadata_contract_negative[build-1] PASSED [ 87%]
+2026-12-03T08:15:58.8590286Z tests/security/test_res14_cached_metadata_limits.py::test_metadata_contract_negative[data_schema-2] PASSED [ 90%]
+2026-12-03T08:15:58.8591082Z tests/security/test_res14_cached_metadata_limits.py::test_metadata_contract_negative[product-other] PASSED [ 93%]
+2026-12-03T08:15:58.8592005Z tests/security/test_res14_cached_metadata_limits.py::test_metadata_contract_negative[source_commit-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 96%]
+2026-12-03T08:15:58.8593366Z tests/security/test_res14_cached_metadata_limits.py::test_metadata_contract_negative[channel-beta] PASSED [100%]
+2026-12-03T08:15:58.8593814Z 
+2026-12-03T08:15:58.8594034Z ------------- generated xml file: /tmp/carr-ci-cl_bnh4z/junit.xml --------------
+2026-12-03T08:15:58.8594491Z ============================= slowest 5 durations ==============================
+2026-12-03T08:15:58.8595060Z 0.00s call     tests/security/test_res14_cached_metadata_limits.py::test_legacy_root_alias_limits[0-symlink]
+2026-12-03T08:15:58.8595843Z 0.00s call     tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-timestamp.json-16384]
+2026-12-03T08:15:58.8596817Z 0.00s call     tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-root_history/1.root.json-512000]
+2026-12-03T08:15:58.8597629Z 0.00s call     tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-snapshot.json-2000000]
+2026-12-03T08:15:58.8598367Z 0.00s call     tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-root.json-512000]
+2026-12-03T08:15:58.8598924Z ============================== 31 passed in 0.10s ==============================
+2026-12-03T08:15:58.8599843Z PASS: tests/security/test_res14_cached_metadata_limits.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.51
+2026-12-03T08:15:58.8600573Z RUN: required suite: tests/security/test_res14_update_commit_authority.py
+2026-12-03T08:15:59.4385004Z ============================= test session starts ==============================
+2026-12-03T08:15:59.4386470Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T08:15:59.4387679Z cachedir: .pytest_cache
+2026-12-03T08:15:59.4388539Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T08:15:59.4389782Z configfile: pyproject.toml
+2026-12-03T08:15:59.4390490Z collecting ... collected 55 items
+2026-12-03T08:15:59.4390883Z 
+2026-12-03T08:15:59.4391920Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[component-241-utf16] PASSED [  1%]
+2026-12-03T08:15:59.4393657Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[component-242-utf16] PASSED [  3%]
+2026-12-03T08:15:59.4395447Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[path-over-1024-utf16] PASSED [  5%]
+2026-12-03T08:15:59.4397063Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[depth-65] PASSED [  7%]
+2026-12-03T08:15:59.4398701Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[control-del] PASSED [  9%]
+2026-12-03T08:15:59.4400500Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[control-nel] PASSED [ 10%]
+2026-12-03T08:15:59.4402080Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[control-apc] PASSED [ 12%]
+2026-12-03T08:15:59.4403458Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[surrogate] PASSED [ 14%]
+2026-12-03T08:15:59.4404747Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[console-device] PASSED [ 16%]
+2026-12-03T08:15:59.4406427Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[superscript-device] PASSED [ 18%]
+2026-12-03T08:15:59.4407752Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[component-240-utf16] PASSED [ 20%]
+2026-12-03T08:15:59.4409297Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[component-240-ascii] PASSED [ 21%]
+2026-12-03T08:15:59.4411900Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[path-1024-utf16] PASSED [ 23%]
+2026-12-03T08:15:59.4413149Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[depth-64] PASSED [ 25%]
+2026-12-03T08:15:59.4414260Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[ukrainian] PASSED [ 27%]
+2026-12-03T08:15:59.4415261Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[nfd] PASSED [ 29%]
+2026-12-03T08:15:59.4416240Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[nfc] PASSED [ 30%]
+2026-12-03T08:15:59.4417422Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[japanese] PASSED [ 32%]
+2026-12-03T08:15:59.4418427Z tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[arabic] PASSED [ 34%]
+2026-12-03T08:15:59.4419842Z tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[component-241-utf16] PASSED [ 36%]
+2026-12-03T08:15:59.4421017Z tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[component-242-utf16] PASSED [ 38%]
+2026-12-03T08:15:59.4422265Z tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[path-over-1024-utf16] PASSED [ 40%]
+2026-12-03T08:15:59.4423308Z tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[depth-65] PASSED [ 41%]
+2026-12-03T08:15:59.4424275Z tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[control-del] PASSED [ 43%]
+2026-12-03T08:15:59.4425231Z tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[control-nel] PASSED [ 45%]
+2026-12-03T08:15:59.4426175Z tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[control-apc] PASSED [ 47%]
+2026-12-03T08:15:59.4427130Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-\xe9] PASSED [ 49%]
+2026-12-03T08:15:59.4428130Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-\u0457] PASSED [ 50%]
+2026-12-03T08:15:59.4429110Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-\uac00] PASSED [ 52%]
+2026-12-03T08:15:59.4430813Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-parent-\xe9] PASSED [ 54%]
+2026-12-03T08:15:59.4431931Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-parent-\u0457] PASSED [ 56%]
+2026-12-03T08:15:59.4432938Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-parent-\uac00] PASSED [ 58%]
+2026-12-03T08:15:59.4433913Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-parent-\xe9] PASSED [ 60%]
+2026-12-03T08:15:59.4434904Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-parent-\u0457] PASSED [ 61%]
+2026-12-03T08:15:59.4436141Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-parent-\uac00] PASSED [ 63%]
+2026-12-03T08:15:59.4437164Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-explicit-directory-\xe9] PASSED [ 65%]
+2026-12-03T08:15:59.4438211Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-explicit-directory-\u0457] PASSED [ 67%]
+2026-12-03T08:15:59.4439267Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-explicit-directory-\uac00] PASSED [ 69%]
+2026-12-03T08:15:59.4441187Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-\xe9] PASSED [ 70%]
+2026-12-03T08:15:59.4443013Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-\u0457] PASSED [ 72%]
+2026-12-03T08:15:59.4444792Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-\uac00] PASSED [ 74%]
+2026-12-03T08:15:59.4446752Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-parent-\xe9] PASSED [ 76%]
+2026-12-03T08:15:59.4448591Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-parent-\u0457] PASSED [ 78%]
+2026-12-03T08:15:59.4450631Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-parent-\uac00] PASSED [ 80%]
+2026-12-03T08:15:59.4452479Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-parent-\xe9] PASSED [ 81%]
+2026-12-03T08:15:59.4454329Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-parent-\u0457] PASSED [ 83%]
+2026-12-03T08:15:59.4456219Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-parent-\uac00] PASSED [ 85%]
+2026-12-03T08:15:59.4458182Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-explicit-directory-\xe9] PASSED [ 87%]
+2026-12-03T08:15:59.4460342Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-explicit-directory-\u0457] PASSED [ 89%]
+2026-12-03T08:15:59.4462294Z tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-explicit-directory-\uac00] PASSED [ 90%]
+2026-12-03T08:15:59.4464181Z tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[\u0434\u0430\u043d\u0456] PASSED [ 92%]
+2026-12-03T08:15:59.4465967Z tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[\xe9] PASSED [ 94%]
+2026-12-03T08:15:59.4467692Z tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[e\u0301] PASSED [ 96%]
+2026-12-03T08:15:59.4469661Z tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[\u65e5\u672c\u8a9e] PASSED [ 98%]
+2026-12-03T08:15:59.4471417Z tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[\U00010400] PASSED [100%]
+2026-12-03T08:15:59.4472345Z 
+2026-12-03T08:15:59.4472731Z ------------- generated xml file: /tmp/carr-ci-d38u7f70/junit.xml --------------
+2026-12-03T08:15:59.4473546Z ============================= slowest 5 durations ==============================
+2026-12-03T08:15:59.4474792Z 0.07s call     tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[component-241-utf16]
+2026-12-03T08:15:59.4477010Z 0.03s call     tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-parent-\uac00]
+2026-12-03T08:15:59.4479012Z 0.03s call     tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-\xe9]
+2026-12-03T08:15:59.4481039Z 0.02s call     tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[control-apc]
+2026-12-03T08:15:59.4482707Z 0.02s call     tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[control-nel]
+2026-12-03T08:15:59.4483962Z ============================== 55 passed in 0.88s ==============================
+2026-12-03T08:15:59.4676455Z PASS: tests/security/test_res14_update_path_identity.py: junit_passed=55, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.33
+2026-12-03T08:16:00.3625192Z ============================= test session starts ==============================
+2026-12-03T08:16:00.3626607Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T08:16:00.3628529Z cachedir: .pytest_cache
+2026-12-03T08:16:00.3629780Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T08:16:00.3630852Z configfile: pyproject.toml
+2026-12-03T08:16:00.3631532Z collecting ... collected 52 items
+2026-12-03T08:16:00.3632049Z 
+2026-12-03T08:16:00.3633221Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[entry-admit] PASSED [  1%]
+2026-12-03T08:16:00.3635820Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[idle-unpack] PASSED [  3%]
+2026-12-03T08:16:00.3638174Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[verify:A-unpack] PASSED [  5%]
+2026-12-03T08:16:00.3640918Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[unpack-verify:B] PASSED [  7%]
+2026-12-03T08:16:00.3642775Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[writer-phase:old-moved] PASSED [  9%]
+2026-12-03T08:16:00.3644669Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[phase:prepared-phase:old-moved] PASSED [ 11%]
+2026-12-03T08:16:00.3646090Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[phase:old-moved-phase:new-active] PASSED [ 13%]
+2026-12-03T08:16:00.3647197Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[phase:new-active-activate] PASSED [ 15%]
+2026-12-03T08:16:00.3648256Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[activate-health] PASSED [ 17%]
+2026-12-03T08:16:00.3649270Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[health-anchor-guard] PASSED [ 19%]
+2026-12-03T08:16:00.3650619Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[phase:health-checked-anchor-guard] PASSED [ 21%]
+2026-12-03T08:16:00.3651665Z tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[anchor-guard-anchor-committed] PASSED [ 23%]
+2026-12-03T08:16:00.3652614Z tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[entry-admit] PASSED [ 25%]
+2026-12-03T08:16:00.3653491Z tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[idle-unpack] PASSED [ 26%]
+2026-12-03T08:16:00.3654367Z tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[verify:A-unpack] PASSED [ 28%]
+2026-12-03T08:16:00.3655514Z tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[unpack-capture] PASSED [ 30%]
+2026-12-03T08:16:00.3656483Z tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[phase:prepared-phase:activating] PASSED [ 32%]
+2026-12-03T08:16:00.3657436Z tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[writer-activate] PASSED [ 34%]
+2026-12-03T08:16:00.3658361Z tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[phase:activating-activate] PASSED [ 36%]
+2026-12-03T08:16:00.3659307Z tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[health-anchor-guard] PASSED [ 38%]
+2026-12-03T08:16:00.3660566Z tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[phase:health-checked-anchor-guard] PASSED [ 40%]
+2026-12-03T08:16:00.3661584Z tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[anchor-guard-anchor-committed] PASSED [ 42%]
+2026-12-03T08:16:00.3662690Z tests/security/test_res14_update_commit_authority.py::test_cancellation_after_protected_commit_does_not_restore_A[portable] PASSED [ 44%]
+2026-12-03T08:16:00.3663624Z tests/security/test_res14_update_commit_authority.py::test_cancellation_after_protected_commit_does_not_restore_A[managed] PASSED [ 46%]
+2026-12-03T08:16:00.3664603Z tests/security/test_res14_update_commit_authority.py::test_terminal_journal_disagrees_with_protected_store[complete-portable] PASSED [ 48%]
+2026-12-03T08:16:00.3665564Z tests/security/test_res14_update_commit_authority.py::test_terminal_journal_disagrees_with_protected_store[complete-managed] PASSED [ 50%]
+2026-12-03T08:16:00.3666520Z tests/security/test_res14_update_commit_authority.py::test_terminal_journal_disagrees_with_protected_store[rolled-back-portable] PASSED [ 51%]
+2026-12-03T08:16:00.3667482Z tests/security/test_res14_update_commit_authority.py::test_terminal_journal_disagrees_with_protected_store[rolled-back-managed] PASSED [ 53%]
+2026-12-03T08:16:00.3668436Z tests/security/test_res14_update_commit_authority.py::test_misleading_terminal_record_does_not_admit_new_update[portable] PASSED [ 55%]
+2026-12-03T08:16:00.3669356Z tests/security/test_res14_update_commit_authority.py::test_misleading_terminal_record_does_not_admit_new_update[managed] PASSED [ 57%]
+2026-12-03T08:16:00.3670435Z tests/security/test_res14_update_commit_authority.py::test_pending_protected_commit_is_recovered_without_second_activation[portable] PASSED [ 59%]
+2026-12-03T08:16:00.3671420Z tests/security/test_res14_update_commit_authority.py::test_pending_protected_commit_is_recovered_without_second_activation[managed] PASSED [ 61%]
+2026-12-03T08:16:00.3672331Z tests/security/test_res14_update_commit_authority.py::test_valid_two_sequential_updates_keep_research[portable] PASSED [ 63%]
+2026-12-03T08:16:00.3673170Z tests/security/test_res14_update_commit_authority.py::test_valid_two_sequential_updates_keep_research[managed] PASSED [ 65%]
+2026-12-03T08:16:00.3674082Z tests/security/test_res14_update_commit_authority.py::test_self_consistent_reseal_cannot_change_captured_manifest[prior-after-backup] PASSED [ 67%]
+2026-12-03T08:16:00.3675083Z tests/security/test_res14_update_commit_authority.py::test_self_consistent_reseal_cannot_change_captured_manifest[stage-after-backup] PASSED [ 69%]
+2026-12-03T08:16:00.3676071Z tests/security/test_res14_update_commit_authority.py::test_self_consistent_reseal_cannot_change_captured_manifest[stage-after-rename] PASSED [ 71%]
+2026-12-03T08:16:00.3677043Z tests/security/test_res14_update_commit_authority.py::test_self_consistent_reseal_cannot_change_captured_manifest[new-after-health] PASSED [ 73%]
+2026-12-03T08:16:00.3677948Z tests/security/test_res14_update_commit_authority.py::test_rollback_refuses_resealed_previous_before_moving_B PASSED [ 75%]
+2026-12-03T08:16:00.3678811Z tests/security/test_res14_update_commit_authority.py::test_terminal_receipt_refuses_different_valid_program[portable] PASSED [ 76%]
+2026-12-03T08:16:00.3679943Z tests/security/test_res14_update_commit_authority.py::test_terminal_receipt_refuses_different_valid_program[managed] PASSED [ 78%]
+2026-12-03T08:16:00.3680855Z tests/security/test_res14_update_commit_authority.py::test_committed_pending_receipt_refuses_changed_candidate_before_health PASSED [ 80%]
+2026-12-03T08:16:00.3681842Z tests/security/test_res14_update_commit_authority.py::test_v2_journal_rejects_malformed_manifest_identity[candidate_manifest_sha256-True] PASSED [ 82%]
+2026-12-03T08:16:00.3683119Z tests/security/test_res14_update_commit_authority.py::test_v2_journal_rejects_malformed_manifest_identity[previous_manifest_sha256-fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff] PASSED [ 84%]
+2026-12-03T08:16:00.3684409Z tests/security/test_res14_update_commit_authority.py::test_v2_journal_rejects_malformed_manifest_identity[candidate_manifest_sha256-None] PASSED [ 86%]
+2026-12-03T08:16:00.3685367Z tests/security/test_res14_update_commit_authority.py::test_legacy_journal_remains_readable_without_new_identity_claim PASSED [ 88%]
+2026-12-03T08:16:00.3686545Z tests/security/test_res14_update_commit_authority.py::test_real_adapter_admits_exact_manifest_bytes_and_returns_digest PASSED [ 90%]
+2026-12-03T08:16:00.3688202Z tests/security/test_res14_update_commit_authority.py::test_real_adapter_refuses_manifest_replacement_inside_verifier PASSED [ 92%]
+2026-12-03T08:16:00.3690094Z tests/security/test_res14_update_commit_authority.py::test_legacy_adapter_without_manifest_result_remains_supported PASSED [ 94%]
+2026-12-03T08:16:00.3691179Z tests/security/test_res14_update_commit_authority.py::test_internal_legacy_rollback_contract_remains_compatible[stage] PASSED [ 96%]
+2026-12-03T08:16:00.3692085Z tests/security/test_res14_update_commit_authority.py::test_internal_legacy_rollback_contract_remains_compatible[failed] PASSED [ 98%]
+2026-12-03T08:16:00.3692991Z tests/security/test_res14_update_commit_authority.py::test_internal_legacy_rollback_contract_remains_compatible[previous] PASSED [100%]
+2026-12-03T08:16:00.3693508Z 
+2026-12-03T08:16:00.3693723Z ------------- generated xml file: /tmp/carr-ci-kx72zu7s/junit.xml --------------
+2026-12-03T08:16:00.3694193Z ============================= slowest 5 durations ==============================
+2026-12-03T08:16:00.3694815Z 0.03s call     tests/security/test_res14_update_commit_authority.py::test_valid_two_sequential_updates_keep_research[portable]
+2026-12-03T08:16:00.3695635Z 0.02s call     tests/security/test_res14_update_commit_authority.py::test_valid_two_sequential_updates_keep_research[managed]
+2026-12-03T08:16:00.3696515Z 0.02s call     tests/security/test_res14_update_commit_authority.py::test_pending_protected_commit_is_recovered_without_second_activation[managed]
+2026-12-03T08:16:00.3697496Z 0.02s call     tests/security/test_res14_update_commit_authority.py::test_v2_journal_rejects_malformed_manifest_identity[candidate_manifest_sha256-True]
+2026-12-03T08:16:00.3698486Z 0.01s call     tests/security/test_res14_update_commit_authority.py::test_pending_protected_commit_is_recovered_without_second_activation[portable]
+2026-12-03T08:16:00.3699174Z ============================== 52 passed in 1.09s ==============================
+2026-12-03T08:16:00.3911764Z PASS: tests/security/test_res14_update_commit_authority.py: junit_passed=52, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.53
+2026-12-03T08:16:00.3913813Z Required suites complete: 7; passed=7; failed=0
+2026-12-03T08:16:00.4065337Z ##[group]Run set -euo pipefail
+2026-12-03T08:16:00.4065723Z [36;1mset -euo pipefail[0m
+2026-12-03T08:16:00.4066426Z [36;1mpython scripts/ci_check.py --allow-loopback --jobs 1 tests/security/test_update_https.py 2>&1 | tee res14-https-results/tls.txt[0m
+2026-12-03T08:16:00.4067570Z [36;1mgrep -E '^PASS: tests/security/test_update_https.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0,' res14-https-results/tls.txt[0m
+2026-12-03T08:16:00.4110999Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T08:16:00.4111443Z env:
+2026-12-03T08:16:00.4111693Z   PYTHONUTF8: 1
+2026-12-03T08:16:00.4111969Z   PYTHONUNBUFFERED: 1
+2026-12-03T08:16:00.4112275Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:16:00.4112616Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T08:16:00.4112955Z   HF_HUB_OFFLINE: 1
+2026-12-03T08:16:00.4113328Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T08:16:00.4113641Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T08:16:00.4114052Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:16:00.4114651Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T08:16:00.4115239Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:16:00.4115752Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:16:00.4116272Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:16:00.4116793Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T08:16:00.4117237Z ##[endgroup]
+2026-12-03T08:16:00.4776220Z RUN: required suite: tests/security/test_update_https.py
+2026-12-03T08:16:18.3647488Z ============================= test session starts ==============================
+2026-12-03T08:16:18.3649868Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T08:16:18.3651429Z cachedir: .pytest_cache
+2026-12-03T08:16:18.3652511Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T08:16:18.3653882Z configfile: pyproject.toml
+2026-12-03T08:16:18.3654689Z collecting ... collected 24 items
+2026-12-03T08:16:18.3655227Z 
+2026-12-03T08:16:18.3656564Z tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[absent] PASSED [  4%]
+2026-12-03T08:16:18.3659748Z tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[empty-existing] PASSED [  8%]
+2026-12-03T08:16:18.3661809Z tests/security/test_update_https.py::test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache PASSED [ 12%]
+2026-12-03T08:16:18.3663669Z tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow] PASSED [ 16%]
+2026-12-03T08:16:18.3665665Z tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range] PASSED [ 20%]
+2026-12-03T08:16:18.3667643Z tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[redirect] PASSED [ 25%]
+2026-12-03T08:16:18.3669749Z tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[compressed] PASSED [ 29%]
+2026-12-03T08:16:18.3671503Z tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[tamper] PASSED [ 33%]
+2026-12-03T08:16:18.3673294Z tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[duplicate-encoding] PASSED [ 37%]
+2026-12-03T08:16:18.3675282Z tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-transfer] PASSED [ 41%]
+2026-12-03T08:16:18.3677056Z tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-range] PASSED [ 45%]
+2026-12-03T08:16:18.3678999Z tests/security/test_update_https.py::test_actual_tls_certificate_is_required_before_any_signed_metadata PASSED [ 50%]
+2026-12-03T08:16:18.3680822Z tests/security/test_update_https.py::test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site PASSED [ 54%]
+2026-12-03T08:16:18.3682587Z tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix PASSED [ 58%]
+2026-12-03T08:16:18.3684462Z tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[http://localhost/] PASSED [ 62%]
+2026-12-03T08:16:18.3686598Z tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://localhost/] PASSED [ 66%]
+2026-12-03T08:16:18.3688496Z tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/%2e/] PASSED [ 70%]
+2026-12-03T08:16:18.3690733Z tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/path/?secret=x] PASSED [ 75%]
+2026-12-03T08:16:18.3693912Z tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[***name.invalid/] PASSED [ 79%]
+2026-12-03T08:16:18.3696106Z tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/no-trailing-slash] PASSED [ 83%]
+2026-12-03T08:16:18.3698010Z tests/security/test_update_https.py::test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate PASSED [ 87%]
+2026-12-03T08:16:18.3699797Z tests/security/test_update_https.py::test_complete_review_refuses_changed_signed_notes_for_same_package PASSED [ 91%]
+2026-12-03T08:16:18.3701173Z tests/security/test_update_https.py::test_wrong_tuf_root_refuses_https_even_with_valid_tls PASSED [ 95%]
+2026-12-03T08:16:18.3702441Z tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix PASSED [100%]
+2026-12-03T08:16:18.3703157Z 
+2026-12-03T08:16:18.3703532Z ------------- generated xml file: /tmp/carr-ci-18q6c6ko/junit.xml --------------
+2026-12-03T08:16:18.3704331Z ============================= slowest 5 durations ==============================
+2026-12-03T08:16:18.3705607Z 2.45s call     tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range]
+2026-12-03T08:16:18.3707509Z 2.36s call     tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow]
+2026-12-03T08:16:18.3709131Z 1.67s call     tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix
+2026-12-03T08:16:18.3710926Z 1.22s call     tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix
+2026-12-03T08:16:18.3712306Z 1.13s call     tests/security/test_update_https.py::test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache
+2026-12-03T08:16:18.3713432Z ============================= 24 passed in 17.48s ==============================
+2026-12-03T08:16:18.3833562Z PASS: tests/security/test_update_https.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.91
+2026-12-03T08:16:18.3834575Z Required suites complete: 1; passed=1; failed=0
+2026-12-03T08:16:18.3956253Z PASS: tests/security/test_update_https.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.91
+2026-12-03T08:16:18.4034695Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T08:16:18.4035139Z with:
+2026-12-03T08:16:18.4035510Z   name: res14-https-source-ubuntu-24.04-b0a14fea4058672f2db1ae34dd012afae2da11de
+2026-12-03T08:16:18.4035986Z   path: carr-library/res14-https-results/
+2026-12-03T08:16:18.4036292Z   if-no-files-found: warn
+2026-12-03T08:16:18.4036531Z   retention-days: 7
+2026-12-03T08:16:18.4036757Z   compression-level: 6
+2026-12-03T08:16:18.4036985Z   overwrite: false
+2026-12-03T08:16:18.4037218Z   include-hidden-files: false
+2026-12-03T08:16:18.4037476Z   archive: true
+2026-12-03T08:16:18.4037680Z env:
+2026-12-03T08:16:18.4037873Z   PYTHONUTF8: 1
+2026-12-03T08:16:18.4038092Z   PYTHONUNBUFFERED: 1
+2026-12-03T08:16:18.4038338Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T08:16:18.4038610Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T08:16:18.4038882Z   HF_HUB_OFFLINE: 1
+2026-12-03T08:16:18.4039287Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T08:16:18.4039839Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T08:16:18.4040194Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:16:18.4040698Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T08:16:18.4041172Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:16:18.4041571Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:16:18.4041969Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T08:16:18.4042373Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T08:16:18.4042704Z ##[endgroup]
+2026-12-03T08:16:18.5580771Z With the provided path, there will be 3 files uploaded
+2026-12-03T08:16:18.5581631Z Artifact name is valid!
+2026-12-03T08:16:18.5582039Z Root directory input is valid!
+2026-12-03T08:16:18.7831350Z Uploading artifact: res14-https-source-ubuntu-24.04-b0a14fea4058672f2db1ae34dd012afae2da11de.zip
+2026-12-03T08:16:18.7873257Z Beginning upload of artifact content to blob storage
+2026-12-03T08:16:18.8650570Z Uploaded bytes 6262
+2026-12-03T08:16:18.8826167Z Finished uploading artifact content to blob storage!
+2026-12-03T08:16:18.8828276Z SHA256 digest of uploaded artifact is 08615db39668e65165f27d951d92558f09c1f55b6624908edeff7c33fd913922
+2026-12-03T08:16:18.8830505Z Finalizing artifact upload
+2026-12-03T08:16:19.2362045Z Artifact res14-https-source-ubuntu-24.04-b0a14fea4058672f2db1ae34dd012afae2da11de successfully finalized. Artifact ID 15698454498
+2026-12-03T08:16:19.2365397Z Artifact res14-https-source-ubuntu-24.04-b0a14fea4058672f2db1ae34dd012afae2da11de has been successfully uploaded! Final size is 6262 bytes. Artifact ID is 15698454498
+2026-12-03T08:16:19.2368241Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47045561266/artifacts/15698454498
+2026-12-03T08:16:19.2554553Z Post job cleanup.
+2026-12-03T08:16:19.3964799Z Post job cleanup.
+2026-12-03T08:16:19.4987972Z [command]/usr/bin/git version
+2026-12-03T08:16:19.5060078Z git version 2.56.1
+2026-12-03T08:16:19.5103302Z Temporarily overriding HOME='/home/runner/work/_temp/06ec3305-fc91-465d-81fc-f8e114923067' before making global git config changes
+2026-12-03T08:16:19.5105105Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T08:16:19.5106276Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T08:16:19.5139782Z Removing SSH command configuration
+2026-12-03T08:16:19.5140300Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T08:16:19.5191005Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T08:16:19.5466688Z Removing HTTP extra header
+2026-12-03T08:16:19.5476434Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T08:16:19.5516481Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T08:16:19.5809967Z Removing includeIf entries pointing to credentials config files
+2026-12-03T08:16:19.5818330Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T08:16:19.5870666Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T08:16:19.6365533Z Cleaning up orphan processes

@@ -1,0 +1,141 @@
+name: Resonance composed source closure
+
+on:
+  push:
+    branches: ['resonance/full-product-composition-20261203']
+    paths:
+      - 'carr-library/src/**'
+      - 'carr-library/tests/**'
+      - 'carr-library/packaging/**'
+      - 'carr-library/scripts/**'
+      - 'carr-library/pyproject.toml'
+      - '.github/workflows/resonance-composed-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-composed-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  composed-source:
+    name: Linux / changed composed source contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare declared source dependencies and attest the checkout
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p composed-source-results
+          git rev-parse HEAD > composed-source-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > composed-source-results/tested-tree.txt
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(project['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection', 'trusted-client'):
+              requirements.extend(project['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *requirements])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              '-r', 'packaging/supplied-asr-build-requirements.txt'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate must use the exact source application, not a preinstalled copy.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()),
+                  str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > composed-source-results/dependencies.json
+          python -m compileall -q src tests scripts packaging
+      - name: Require the changed offline composition contracts
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/packaging/test_ci_check.py \
+            tests/ui/test_nvda_probe_contracts.py \
+            tests/security/test_managed_installation.py \
+            tests/assistant/test_res06_local_director_piper.py \
+            tests/security/test_res14_download_identity.py \
+            tests/packaging/test_windows_bundle.py \
+            tests/packaging/test_ocr_language_detector_inventory.py \
+            tests/audio/test_res03_receipt_provenance.py \
+            tests/audio/test_res03_stem_inventory.py \
+            tests/audio/test_collection_import_modes.py \
+            tests/audio/test_res12_chunk_rollback_owner.py \
+            tests/audio/test_res12_chunk_rollback_primary.py \
+            tests/audio/test_res12_manifest_close.py \
+            tests/storage/test_res12_backup_writer_close.py \
+            tests/test_installed_setup.py \
+            tests/ui/test_engine_settings.py \
+            tests/e2e/test_desktop_preferences.py \
+            tests/ui/test_res13_interface_language_dialog.py \
+            tests/test_transcription_diarization.py \
+            tests/ui/test_transcription_diarization.py \
+            tests/packaging/test_nemo_diarization_package.py \
+            tests/test_transcription_subtitles.py \
+            tests/test_transcription_subtitle_safety.py \
+            tests/test_transcription_cli.py \
+            tests/ui/test_transcription_subtitle_editor.py \
+            tests/audio/test_model_manifest.py \
+            scripts/qualification/res07/test_product_diarization_probe.py \
+            tests/security/test_academic_managed_migration.py \
+            tests/storage/test_preserved_source_graph.py \
+            tests/security/test_managed_academic_migration.py \
+            tests/security/test_maintenance_ownership.py \
+            tests/security/test_managed_maintenance_entry.py \
+            tests/packaging/test_managed_maintenance_host.py \
+            tests/packaging/test_academic_migration_native_policy.py \
+            2>&1 | tee composed-source-results/offline-contracts.txt
+      - name: Require exact numeric-loopback helper and adapter contracts
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback \
+            tests/packaging/test_local_model_setup.py \
+            tests/loopback/test_translation_qwen_adapter.py \
+            tests/security/test_update_https.py \
+            2>&1 | tee composed-source-results/loopback-contracts.txt
+      - name: Preserve exact source evidence and original failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-composed-source-${{ github.sha }}
+          path: |
+            carr-library/composed-source-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7

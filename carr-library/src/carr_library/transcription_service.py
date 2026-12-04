@@ -29,7 +29,7 @@ from .transcription_receipt import PROTOCOL, validate_settings, verify_completio
 from .transcription_state import (
     DIRECTORY, SCHEMA, MAX_INPUTS, MAX_ENTRIES, MAX_JOB_BYTES, MAX_JSON_BYTES,
     MAX_LOG_BYTES, EXTENSIONS, JOB_ID, check_cancelled, regular, relative_path,
-    read_definition, validate_definition, content_hash, admit_input_path,
+    read_definition, validate_definition, content_hash, admit_input_path, validate_termination,
 )
 
 _STATES = frozenset(('queued', 'verifying', 'running', 'paused', 'cancelled', 'failed', 'complete'))
@@ -272,18 +272,30 @@ class TranscriptionService:
                 stream.flush()
                 os.fsync(stream.fileno())
 
-    def _state(self, job, state, run_id):
+    def _state(self, job, state, run_id, *, exit_code=None, termination=None):
         if state not in _STATES:
             raise ValueError('Invalid transcription operation state.')
-        atomic_json(job / 'execution.json', dict(schema=SCHEMA, state=state, run_id=run_id,
-                                                 exit_code=0 if state == 'complete' else None, updated=_now()))
+        value = dict(schema=SCHEMA, state=state, run_id=run_id,
+                     exit_code=0 if state == 'complete' else exit_code, updated=_now())
+        if termination is not None:
+            value['termination'] = validate_termination(termination, state=state, exit_code=exit_code)
+        elif exit_code is not None:
+            raise ValueError('An observed transcription exit needs its termination diagnostics.')
+        atomic_json(job / 'execution.json', value)
 
-    def _record_failed_run(self, job, run_id, error):
+    def _record_failed_run(self, job, run_id, error, *, phase='prelaunch', reason=None,
+                           exit_code=None, exit_observation='unavailable'):
         # Failure to persist a terminal record (for example a full disk) must
         # not replace the original failure or falsely certify completion.
         try:
-            self._state(job, 'cancelled' if isinstance(error, InterruptedError) else 'failed', run_id)
-        except Exception as state_error:
+            if reason is None:
+                reason = ('cancel_requested' if isinstance(error, (InterruptedError, KeyboardInterrupt))
+                          else {'prelaunch': 'prelaunch_error', 'launch': 'launch_error',
+                                'running': 'supervisor_error', 'finalizing': 'finalization_error'}[phase])
+            state = 'cancelled' if reason in ('cancel_requested', 'worker_stopped') else 'failed'
+            self._state(job, state, run_id, exit_code=exit_code,
+                        termination=dict(phase=phase, reason=reason, exit_observation=exit_observation))
+        except BaseException as state_error:
             error.add_note('Could not persist the terminal transcription state: ' + type(state_error).__name__)
 
     def _archive_execution(self, job):
@@ -341,6 +353,8 @@ class TranscriptionService:
                 check_cancelled(run_cancelled)
                 self._archive_execution(job)
                 run_id = uuid4().hex
+                phase, reason = 'prelaunch', None
+                exit_code, exit_observation = None, 'unavailable'
                 try:
                     self._state(job, 'verifying', run_id)
                     inputs = [dict(row, path=str(job / row['path']), root=str(job / row['root']))
@@ -374,15 +388,19 @@ class TranscriptionService:
                         # Release only at the launch boundary; the child owns execution.
                         preparation.close()
                         check_cancelled(run_cancelled)
-                        process = start_owned_process([str(runtime.interpreter), '-B', '-I', str(runtime.worker),
+                        phase = 'launch'
+                        process = start_owned_process([str(runtime.interpreter), '-B', '-I', '-X', 'utf8', str(runtime.worker),
                                                        '--job-dir', str(job)], stdout=output, stderr=output,
                                                       cwd=job, env=environment)
                         execution.callback(stop_owned_process, process)
+                        phase = 'running'
                         while True:
                             check_cancelled(cancelled)
                             if time.monotonic() - started >= timeout:
+                                reason = 'deadline_exceeded'
                                 raise TimeoutError('The local transcription exceeded its selected time budget.')
                             if os.fstat(output.fileno()).st_size > MAX_LOG_BYTES:
+                                reason = 'diagnostic_limit'
                                 raise RuntimeError('The transcription worker exceeded its diagnostic byte budget.')
                             status_path = job / 'job_status.json'
                             if status_path.exists():
@@ -408,15 +426,20 @@ class TranscriptionService:
                                         last_status = pair
                             exit_code = process.poll()
                             if exit_code is not None:
+                                exit_observation = 'before_cleanup'
                                 break
                             time.sleep(.05)
+                        if exit_code != 0:
+                            reason = 'worker_exit'
                         # Finish the entire owned family before accepting a receipt.
                         stop_owned_process(process)
                         if exit_code == 130 and (job / 'stop.flag').exists():
                             if regular(job / 'stop.flag').st_size == 0:
+                                reason = 'worker_stopped'
                                 raise InterruptedError('The supplied transcription worker acknowledged the requested stop.')
                         if exit_code != 0:
                             raise RuntimeError('The supplied transcription worker failed with exit code ' + str(exit_code) + '.')
+                        phase = 'finalizing'
                         # The child has exited, but the operation has not committed.
                         # Do not certify a changed runtime or model from an unchanged
                         # manifest alone. Reuse its exact complete inventory checker.
@@ -435,11 +458,39 @@ class TranscriptionService:
                         self._state(job, 'complete', run_id)
                         return verified
                     except BaseException as error:
+                        # Observe before requesting shutdown whenever possible.
+                        # A timeout/cancellation can race a natural child exit;
+                        # retain both facts without attributing a native cause.
+                        if process is not None and exit_code is None:
+                            try:
+                                exit_code = process.poll()
+                                if exit_code is not None:
+                                    exit_observation = 'before_cleanup'
+                            except BaseException as observation_error:
+                                error.add_note('Could not observe the transcription exit before cleanup: '
+                                               + type(observation_error).__name__)
                         try:
-                            if process is not None and process.poll() is None:
+                            if process is not None and exit_code is None:
                                 self.control(identity, 'stop')
-                        finally:
-                            self._record_failed_run(job, run_id, error)
+                        except BaseException as control_error:
+                            error.add_note('Could not persist the transcription stop request: '
+                                           + type(control_error).__name__)
+                        try:
+                            # The owned-family cleanup remains synchronous. Close
+                            # it before persisting the observed terminal result.
+                            execution.close()
+                        except BaseException as cleanup_error:
+                            error.add_note('Transcription cleanup also raised: ' + type(cleanup_error).__name__)
+                        if process is not None and exit_code is None:
+                            try:
+                                exit_code = process.poll()
+                                if exit_code is not None:
+                                    exit_observation = 'after_cleanup'
+                            except BaseException as observation_error:
+                                error.add_note('Could not observe the transcription exit after cleanup: '
+                                               + type(observation_error).__name__)
+                        self._record_failed_run(job, run_id, error, phase=phase, reason=reason,
+                                                exit_code=exit_code, exit_observation=exit_observation)
                         raise
 
     def completed(self, identity, *, cancelled=lambda: False):

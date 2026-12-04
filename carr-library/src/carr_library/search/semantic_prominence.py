@@ -1,5 +1,4 @@
 """Optional diagnostic query gate; no production relevance or citation verdict."""
-import math
 from statistics import median
 
 
@@ -19,6 +18,11 @@ def passes_prominence(scores, minimum):
     if minimum is None or minimum == 0:
         return True
     values = tuple(scores)
-    if any(type(s) not in (int, float) or not math.isfinite(s) for s in values):
+    # Cache admission permits a unit-norm tolerance of 1e-10 per vector.
+    # Allow their combined dot-product error plus floating-point roundoff.
+    # Bounded comparisons also reject NaN, infinity and enormous integers
+    # without converting those integers to float.
+    bound = 1.0 + 3e-10
+    if any(type(s) not in (int, float) or not -bound <= s <= bound for s in values):
         raise ValueError('Invalid semantic score.')
     return len(values) < 4 or max(values) - median(values) >= minimum

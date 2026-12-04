@@ -188,10 +188,18 @@ class ReadingDialog:
         self.accelerators = []
         self._accelerator_ids = []
         layout = wx.BoxSizer(wx.VERTICAL)
+        # Native edit accessibility derives its label from the preceding HWND.
+        # Keep each visible label immediately before its edit in creation order.
+        self.location_label = wx.StaticText(self.dialog)
+        self.location_label.SetLabelText(self._text('Current source location and verification status'))
+        layout.Add(self.location_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.location = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.location.SetName(self._text('Current source location and verification status'))
         self.location.SetMinSize((-1, 90))
         layout.Add(self.location, 0, wx.EXPAND | wx.ALL, 8)
+        self.text_label = wx.StaticText(self.dialog)
+        self.text_label.SetLabelText(self._text('Full source page or text segment'))
+        layout.Add(self.text_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.text = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.text.SetName(self._text('Full source page or text segment'))
         layout.Add(self.text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
@@ -226,6 +234,9 @@ class ReadingDialog:
         self._button(bookmarks, 'Read aloud from this source...', self.read_aloud,
                      command_id='reader.speak')
         layout.Add(bookmarks, 0, wx.EXPAND | wx.ALL, 4)
+        self.status_label = wx.StaticText(self.dialog)
+        self.status_label.SetLabelText(self._text('Reading operation status'))
+        layout.Add(self.status_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.status.SetName(self._text('Reading operation status'))
         self.status.SetMinSize((-1, 65))
@@ -404,6 +415,8 @@ class ReadingDialog:
         def show(page):
             self.location.ChangeValue(location_text(page, getattr(self, 'parent', None)))
             self.location.SetInsertionPoint(0)
+            self.status.ChangeValue(self._text('Current source location checked.'))
+            self.status.SetInsertionPoint(0)
             self.location.SetFocus()
         self._run('Checking current source location', self.controller.where, show)
 
@@ -427,6 +440,18 @@ class ReadingDialog:
         self.status.SetFocus()
 
     def manage_bookmarks(self, event=None):
+        def continue_after_modal(accepted):
+            # A nested modal can outlive the reader or its original scope.
+            # Recheck before another dialog or a new operation clears cancellation.
+            if self.closed:
+                return False
+            self.controller.check()
+            if not accepted:
+                self.status.ChangeValue(self._text('Bookmark management cancelled. No bookmark action was performed.'))
+                self.text.SetFocus()
+                return False
+            return True
+
         def choose(rows):
             if not rows:
                 shortcut = self.keyboard.shortcut('reader.bookmark_add') if hasattr(self, 'keyboard') else 'Ctrl+B'
@@ -438,22 +463,20 @@ class ReadingDialog:
                       label=item.label, kind=item.location.kind.replace('_', ' '),
                       index=item.location.index, revision=item.location.revision[:12]) for item in rows]
             index = self.dialogs.choose(self.dialog, self._text('Page bookmarks'), self._text('Choose a bookmark.'), labels)
-            if index is None:
-                self.text.SetFocus()
+            if not continue_after_modal(index is not None):
                 return
             item = _chosen(index, rows)
             action = self.dialogs.choose(self.dialog, self._text('Bookmark action'), item.label,
                                          tuple(self._text(label) for label in
                                                ('Open bookmark', 'Rename bookmark', 'Delete bookmark')))
-            if action is None:
-                self.text.SetFocus()
+            if not continue_after_modal(action is not None):
                 return
             _chosen(action, (0, 1, 2))
             if action == 0:
                 self._run('Opening bookmarked source', lambda: self.controller.open_bookmark(item), self._page)
             elif action == 1:
                 label = self.dialogs.text(self.dialog, self._text('Rename bookmark'), self._text('Bookmark name'), item.label)
-                if label is not None:
+                if continue_after_modal(label is not None):
                     self._run('Renaming bookmark', lambda: self.controller.rename_bookmark(item, label),
                               lambda _: self._message('Bookmark renamed.'))
             else:
@@ -464,7 +487,7 @@ class ReadingDialog:
                     accepted = confirmation.ShowModal() == self.wx.ID_YES
                 finally:
                     confirmation.Destroy()
-                if accepted:
+                if continue_after_modal(accepted):
                     self._run('Deleting bookmark', lambda: self.controller.delete_bookmark(item),
                               lambda _: self._message('Bookmark deleted. Source text is unchanged.'))
         self._run('Loading page bookmarks', self.controller.bookmarks, choose)

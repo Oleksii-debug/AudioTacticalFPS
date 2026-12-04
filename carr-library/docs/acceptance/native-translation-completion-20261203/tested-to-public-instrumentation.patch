@@ -1,0 +1,67 @@
+--- tested-private-625e9/windows_translation_candidate.py
++++ public/carr-library/scripts/windows_translation_smoke.py
+@@ -46,7 +46,7 @@
+                 endpoint = 'http://127.0.0.1:55123'
+                 deadline = monotonic() + 30
+                 phase, active, timer, errors = [0], [True], [None], []
+-                cleanup_timers, reported_phase = [], [None]
++                cleanup_timers = []
+                 checked = {}
+                 def owned_dialogs():
+                     rows = []
+@@ -73,9 +73,6 @@
+                     return depth
+                 def close_owned_modals():
+                     pending = [window for window in owned_dialogs() if window.IsModal()]
+-                    print('Native profile cleanup:', language, provider_index,
+-                          json.dumps([(type(window).__name__, modal_depth(window), window.GetTitle())
+-                                      for window in pending]), flush=True)
+                     if not pending:
+                         return
+                     # An outer modal loop is suspended while its child is active.
+@@ -103,10 +100,6 @@
+                                       and w.IsModal() and w.IsShown()), None)
+                         if outer is None:
+                             return
+-                        if reported_phase[0] != phase[0]:
+-                            print('Native profile phase:', language, provider_index,
+-                                  'controlled_failure=' + str(controlled_failure), phase[0], flush=True)
+-                            reported_phase[0] = phase[0]
+                         if phase[0] == 0:
+                             assert not (root / 'api-connections.json').exists()
+                             profiles = wx.FindWindowByName(label('Saved provider accounts'), outer)
+@@ -188,7 +181,6 @@
+                             click(outer, 'Cl&ose')
+                     except BaseException as exc:
+                         errors.append(type(exc).__name__ + ': ' + str(exc))
+-                        print('Native profile original failure:', json.dumps(errors[-1]), flush=True)
+                         active[0] = False
+                         timer[0].Stop()
+                         cleanup_timers.append(wx.CallLater(40, close_owned_modals))
+@@ -199,8 +191,6 @@
+                          patch.object(providers.DirectTransport, 'post', side_effect=AssertionError(
+                             'Opening or saving settings must not generate output.')) as post:
+                         api_connections.show_api_connections(host)
+-                        print('Native profile modal returned:', language, provider_index,
+-                              phase[0], json.dumps(errors), flush=True)
+                         assert not get.called and not post.called
+                     if errors or phase[0] != 6:
+                         wx.YieldIfNeeded()
+@@ -335,8 +325,6 @@
+         frame = Frame()
+         frame.Show()
+         native_profile_ui = None
+-        import faulthandler
+-        faulthandler.dump_traceback_later(35, repeat=True)
+         try:
+             if args.local:
+                 try:
+@@ -354,8 +342,6 @@
+             frame.executor.shutdown(wait=True, cancel_futures=True)
+             frame.Destroy()
+             raise
+-        finally:
+-            faulthandler.cancel_dump_traceback_later()
+         native_message_box, native_dir_dialog = wx.MessageBox, wx.DirDialog
+         def approve(message, title, *args, **kwargs):
+             approvals.append(title)

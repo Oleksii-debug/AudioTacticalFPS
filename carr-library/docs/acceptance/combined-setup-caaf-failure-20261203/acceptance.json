@@ -1,0 +1,199 @@
+{
+  "schema": "resonance.combined-setup-source-installed-failure/1",
+  "status": "FAIL_PRESERVED",
+  "product_source": "caafdd29d7881aa1936d11f427ce5c2b111b52be",
+  "product_tree": "e2610ed5e72017d185da8003bbdcaa13bf2bb850",
+  "workflow_source": "84f299230058f407e9d2c79b5b1b392990c99bee",
+  "original_run": 47157531540,
+  "jobs": {
+    "windows": 144435559846,
+    "linux": 144435560715
+  },
+  "interpreter": "Actual CPython 3.11.18 x64 on both OSes; Windows physical pinned prefix.",
+  "source_summary_per_os": {
+    "passed_cases": 271,
+    "failed_cases": 2,
+    "skipped_cases": 0,
+    "whole_modules": 8,
+    "passed_modules": 6,
+    "failed_modules": 2
+  },
+  "translator_source": {
+    "module": "tests/packaging/test_local_translation_setup.py",
+    "passed_cases": 32,
+    "failed_cases": 0,
+    "skipped_cases": 0,
+    "network": "explicit numeric loopback only"
+  },
+  "failed_cases": [
+    {
+      "module": "tests/audio/test_omnivoice_cpu_runtime.py",
+      "case": "test_complete_runtime_refuses_hardlinked_code",
+      "cause": "The real CPU runtime admitted an importable file with an independent hardlink; original test retained.",
+      "module_passed": 32,
+      "module_failed": 1
+    },
+    {
+      "module": "tests/packaging/test_windows_bundle.py",
+      "case": "test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle",
+      "cause": "The source packaging directory also contains the separate MusicGen companion CMD. The fixture's source inventory incorrectly required equality with main-application CMDs only.",
+      "module_passed": 27,
+      "module_failed": 1
+    }
+  ],
+  "other_complete_source_modules": {
+    "tests/test_installed_setup.py": 68,
+    "tests/ui/test_engine_settings.py": 27,
+    "tests/packaging/test_res14_staged_wheel_runtime.py": 53,
+    "tests/ui/test_api_connections_locale.py": 16,
+    "tests/packaging/test_omnivoice_cpu_setup.py": 16
+  },
+  "installed_suites": "NOT_RUN: qualification stopped after the complete source offline group failed; fresh wheel build/install does not constitute installed test acceptance.",
+  "source_readback": "All tracked source unchanged on both OSes.",
+  "evidence": "Original strict ci_check stdout and acceptance/command records; temporary JUnit consumed by the existing runner and not reconstructed.",
+  "readback": {
+    "workflow_source": "36bca64a393bcad487e29a56337ff481135bc329",
+    "run": 47159455782,
+    "job": 144442539892,
+    "status": "SUCCESS",
+    "method": "Bounded read-only Actions download with exact artifact/run/head/size/SHA, complete ZIP hash, six fixed UTF-8 texts per artifact; no extraction/execution/model operation.",
+    "artifacts": [
+      {
+        "artifact": 15751059256,
+        "bytes": 593447,
+        "linguistic_quality": "NOT_REVIEWED",
+        "new_inference": "NOT_RUN",
+        "original_head": "84f299230058f407e9d2c79b5b1b392990c99bee",
+        "original_result": "FAIL_PRESERVED",
+        "original_run": 47157531540,
+        "product_source": "caafdd29d7881aa1936d11f427ce5c2b111b52be",
+        "readback_source": "36bca64a393bcad487e29a56337ff481135bc329",
+        "schema": "resonance.setup-failure-artifact-readback/1",
+        "sha256": "8e33e4358e87cb06b3883dc6ef2c50044118c715f92793007a998fa789473b07"
+      },
+      {
+        "artifact": 15750674154,
+        "bytes": 593273,
+        "linguistic_quality": "NOT_REVIEWED",
+        "new_inference": "NOT_RUN",
+        "original_head": "84f299230058f407e9d2c79b5b1b392990c99bee",
+        "original_result": "FAIL_PRESERVED",
+        "original_run": 47157531540,
+        "product_source": "caafdd29d7881aa1936d11f427ce5c2b111b52be",
+        "readback_source": "36bca64a393bcad487e29a56337ff481135bc329",
+        "schema": "resonance.setup-failure-artifact-readback/1",
+        "sha256": "a45f768b4e9fc09739bedd927c027878e0fad4d956e04e54d047b0a9d6f795ae"
+      }
+    ],
+    "all12_text_hashes_independently_recomputed": true
+  },
+  "retained_original_texts": [
+    {
+      "platform": "windows",
+      "path": "acceptance.json",
+      "blob": "945f36bf07a6db2ba0fe0a7e0177ec4370f6df91",
+      "bytes": 19786,
+      "sha256": "cf2cf8623868d667b0c3322d99a2c2c62c52c23b7424bec78a4a5369779c12bc",
+      "artifact": 15751059256
+    },
+    {
+      "platform": "windows",
+      "path": "commands.json",
+      "blob": "b9eb227bee018602b831a6c8617106f0973cd01b",
+      "bytes": 16031,
+      "sha256": "62c3beb62caed78599555871601f7252d1b9661663cd2ae61f0e84b29f641d8c",
+      "artifact": 15751059256
+    },
+    {
+      "platform": "windows",
+      "path": "source-loopback-suites.stderr.txt",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifact": 15751059256
+    },
+    {
+      "platform": "windows",
+      "path": "source-loopback-suites.stdout.txt",
+      "blob": "4efa53991079a74e91169776dfe039287416d732",
+      "bytes": 6527,
+      "sha256": "224a6ccb4e485b792751097e45d70e2aa1456182608daf88792816c5a4ad626d",
+      "artifact": 15751059256
+    },
+    {
+      "platform": "windows",
+      "path": "source-offline-suites.stderr.txt",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifact": 15751059256
+    },
+    {
+      "platform": "windows",
+      "path": "source-offline-suites.stdout.txt",
+      "blob": "fcb5ac0d6875c199a069c1780362eb4f21d63a74",
+      "bytes": 50938,
+      "sha256": "922a2d48341618a09d187385804d7ce17d8d67c4eb78b238f8a8d0ff1be4c335",
+      "artifact": 15751059256
+    },
+    {
+      "platform": "linux",
+      "path": "acceptance.json",
+      "blob": "aefa0bc6e2e78422dc082d85609f00b9e53ef9c5",
+      "bytes": 19901,
+      "sha256": "dacdfabf0c9e58167e370323e2f7e46d4a66135b99c266d8b562f6410c595606",
+      "artifact": 15750674154
+    },
+    {
+      "platform": "linux",
+      "path": "commands.json",
+      "blob": "de106da580b2fb5cb416d3c4bb607ab0a55ff782",
+      "bytes": 16180,
+      "sha256": "cf6371dfcf247b986a2614e7de616ec265ecac001e55036b28e61b131f23d3fa",
+      "artifact": 15750674154
+    },
+    {
+      "platform": "linux",
+      "path": "source-loopback-suites.stderr.txt",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifact": 15750674154
+    },
+    {
+      "platform": "linux",
+      "path": "source-loopback-suites.stdout.txt",
+      "blob": "893f6476852eba893e63ba93afd04e49b05940b3",
+      "bytes": 6463,
+      "sha256": "a6c70684cb02aa4597e9d0d787af37f4d86eec264ed005fe17e720b397e1ffd1",
+      "artifact": 15750674154
+    },
+    {
+      "platform": "linux",
+      "path": "source-offline-suites.stdout.txt",
+      "blob": "d2d0bd6a46469c03d0ba380f99d657c76123f4ca",
+      "bytes": 50557,
+      "sha256": "c31e22c146dd27aeb20d6ce6343a5e9077ebaf2ae6482970cb010fe97c6fa1ed",
+      "artifact": 15750674154
+    },
+    {
+      "platform": "linux",
+      "path": "source-offline-suites.stderr.txt",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifact": 15750674154
+    }
+  ],
+  "corrections": {
+    "cpu_runtime": "98dc65388291654d73cf77a4cad95cbbda89f59a; source review/native owner, execution pending",
+    "bundle_fixture": "a54c44499b7aa6c3abd03913df95996b4ae29534; source review pending; all previous28 cases retained",
+    "failure_log": "0cd120f705327ddd91b8160314cc4d0b7a8ee1b6; bounded full-prefix chunks, source review pending"
+  },
+  "not_claimed": [
+    "Corrected source acceptance",
+    "Installed suite acceptance",
+    "Native model inference",
+    "Full installer/desktop/NVDA acceptance"
+  ]
+}

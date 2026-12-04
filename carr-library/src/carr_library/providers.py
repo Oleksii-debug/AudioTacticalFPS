@@ -38,8 +38,10 @@ MAX_RESPONSE = 128 * 1024 * 1024
 # Local chat proposals are text, not binary audio. Bound them before JSON decoding.
 MAX_LOCAL_LLM_RESPONSE = 4 * 1024 * 1024
 # CPU-only local models may need minutes before sending a non-streaming reply.
-# Keep this budget separate from remote and translation transports.
+# Keep these budgets separate from remote transports and language discovery.
 LOCAL_LLM_TOTAL_SECONDS = 300
+# A bounded 5000-character local translation can be slow on CPU-only models.
+LOCAL_TRANSLATION_TOTAL_SECONDS = 600
 _LOCAL_LLM_HEADER_POLL = 0.2
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
 CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
@@ -49,7 +51,9 @@ _LANGUAGE = re.compile(r'[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}')
 _ADVANCED_LANGUAGE = re.compile(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}')
 GOOGLE_TRANSLATION_PROVIDERS = ('google-translation-v2', 'google-translation-v3')
 LOCAL_TRANSLATION_PROVIDER = 'libretranslate-local'
-TRANSLATION_PROVIDERS = (*GOOGLE_TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER)
+QWEN_TRANSLATION_PROVIDER = 'qwen-local-translation'
+LOCAL_TRANSLATION_PROVIDERS = (LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER)
+TRANSLATION_PROVIDERS = (*GOOGLE_TRANSLATION_PROVIDERS, *LOCAL_TRANSLATION_PROVIDERS)
 
 
 class ProviderError(ValueError):
@@ -197,10 +201,14 @@ class ProviderProfile:
             google_v3_parent(self.endpoint)
             if self.capabilities != ('translation',) or self.model != 'general/nmt' or self.local:
                 raise ProviderError('Google Advanced v3 requires the NMT model, translation capability and an IAM/ADC OAuth token.')
-        if self.provider == LOCAL_TRANSLATION_PROVIDER and (
+        if self.provider in LOCAL_TRANSLATION_PROVIDERS and (
                 self.capabilities != ('translation',) or self.local is not True
                 or self.credential_ref is not None):
             raise ProviderError('The local translator requires explicit loopback translation without credentials.')
+        if self.provider == QWEN_TRANSLATION_PROVIDER:
+            from .assistant.translation_qwen import MODEL
+            if self.model != MODEL:
+                raise ProviderError('Select the reviewed Qwen 2.5 7B Q4_K_M model alias.')
         if type(self.local) is not bool:
             raise ProviderError('Invalid local-service setting.')
         if (not isinstance(self.endpoint, str) or not 1 <= len(self.endpoint) <= 2048
@@ -231,7 +239,7 @@ class ProviderProfile:
                 raise ProviderError('Local services require an explicit loopback IP address.')
         elif parts.scheme != 'https':
             raise ProviderError('Remote providers require HTTPS.')
-        if self.provider == LOCAL_TRANSLATION_PROVIDER and parts.path not in ('', '/'):
+        if self.provider in LOCAL_TRANSLATION_PROVIDERS and parts.path not in ('', '/'):
             raise ProviderError('Use the explicit local translator origin without a path prefix.')
         if self.provider == 'elevenlabs' and (
                 self.local or parts.hostname != 'api.elevenlabs.io' or port not in (None, 443)
@@ -430,7 +438,7 @@ class ProfileStore:
             return previous
 
     def _save_locked(self, profile, *, secret=None):
-        if profile.provider == LOCAL_TRANSLATION_PROVIDER and secret is not None:
+        if profile.provider in LOCAL_TRANSLATION_PROVIDERS and secret is not None:
             raise ProviderError('This local translator adapter does not accept or retrieve credentials.')
         profiles = {p.id: p for p in self.profiles()}
         previous = profiles.get(profile.id)
@@ -609,6 +617,35 @@ def _local_translation_wire(profile, request):
 
 
 @dataclass(frozen=True)
+class QwenTranslationRequest(GoogleTranslationRequest):
+    """New request identity; historical Google/LibreTranslate hashes are unchanged."""
+    def __post_init__(self):
+        if self.operation == 'languages':
+            if (self.text, self.source, self.target) != ('', 'auto', 'en'):
+                raise ProviderError('Qwen discovery sends only the selected model query.')
+        elif self.operation == 'text':
+            from .assistant.translation_qwen import wire
+            wire(self.text, self.source, self.target)
+        else:
+            raise ProviderError('Unsupported Qwen translation operation.')
+
+    def fingerprint(self, profile):
+        from .assistant.translation_qwen import PROTOCOL
+        route, body = _qwen_translation_wire(profile, self)
+        return _digest({'profile': profile.fingerprint, 'request': asdict(self),
+                        'protocol': PROTOCOL, 'route': route, 'body': body})
+
+
+def _qwen_translation_wire(profile, request):
+    from .assistant.translation_qwen import wire
+    if profile.provider != QWEN_TRANSLATION_PROVIDER or type(request) is not QwenTranslationRequest:
+        raise ProviderError('Use the exact typed request for the selected Qwen translator.')
+    if request.operation == 'languages':
+        return '/v1/models', {}
+    return '/completion', wire(request.text, request.source, request.target)
+
+
+@dataclass(frozen=True)
 class GoogleAdvancedTranslationRequest(GoogleTranslationRequest):
     """Distinct payload keeps every existing Basic v2 approval hash unchanged."""
     glossary: str = ''
@@ -652,6 +689,10 @@ def translation_request(profile, text='', source='auto', target='en', operation=
     """One version-aware factory for gateway, approvals and durable checkpoints."""
     if not isinstance(profile, ProviderProfile):
         raise ProviderError('Choose a typed Google Translation profile.')
+    if profile.provider == QWEN_TRANSLATION_PROVIDER:
+        if not isinstance(glossary, str) or glossary:
+            raise ProviderError('The reviewed Qwen translation protocol does not accept a glossary.')
+        return QwenTranslationRequest(text, source, target, operation)
     if profile.provider == LOCAL_TRANSLATION_PROVIDER:
         if not isinstance(glossary, str) or glossary:
             raise ProviderError('The reviewed local translation protocol does not accept a glossary.')
@@ -786,6 +827,16 @@ def decode_translation_response(request, raw, *, secret=None, profile=None):
         raise ProviderError('Invalid translation response.')
     if not 0 < len(raw) <= MAX_TRANSLATION_RESPONSE:
         raise ProviderError('Translation response exceeds its resource budget.')
+    if type(request) is QwenTranslationRequest:
+        if not isinstance(profile, ProviderProfile) or secret is not None:
+            raise ProviderError('Qwen translation requires its exact local profile without a credential.')
+        _qwen_translation_wire(profile, request)
+        from .assistant.translation_qwen import response as qwen_response
+        try:
+            return qwen_response(raw, operation=request.operation, text=request.text,
+                                 source=request.source, target=request.target)
+        except (ValueError, TypeError, KeyError, IndexError, UnicodeError, RecursionError):
+            raise ProviderError('Unsupported or incomplete Qwen translation; no result was accepted.') from None
     if type(request) is LocalTranslationRequest:
         if not isinstance(profile, ProviderProfile) or secret is not None:
             raise ProviderError('Local translation response needs its exact profile and no credential.')
@@ -880,18 +931,20 @@ class JobApproval:
     allow_loopback: bool = False
 
     def __post_init__(self):
-        if not isinstance(self.job_id, str) or not _ID.fullmatch(self.job_id):
+        if type(self.job_id) is not str or not _ID.fullmatch(self.job_id):
             raise ProviderError('Invalid job identity.')
-        if not re.fullmatch('[0-9a-f]{64}', self.profile_fingerprint):
+        if (type(self.profile_fingerprint) is not str
+                or not re.fullmatch('[0-9a-f]{64}', self.profile_fingerprint)):
             raise ProviderError('Approval must bind an exact provider profile.')
-        if not isinstance(self.request_hashes, tuple) or not self.request_hashes or any(
-                not isinstance(h, str) or not re.fullmatch('[0-9a-f]{64}', h) for h in self.request_hashes):
+        if type(self.request_hashes) is not tuple or not self.request_hashes or any(
+                type(h) is not str or not re.fullmatch('[0-9a-f]{64}', h) for h in self.request_hashes):
             raise ProviderError('Approval must bind the exact permitted task data.')
         if type(self.budget_micros) is not int or not 0 <= self.budget_micros <= 10**12:
             raise ProviderError('Invalid approved budget.')
         if type(self.max_calls) is not int or not 1 <= self.max_calls <= 100000:
             raise ProviderError('Invalid approved call count.')
-        if self.mode not in ('LOCAL_ONLY', 'APPROVED_REMOTE', 'HYBRID') or not re.fullmatch('[A-Z]{3}', self.currency):
+        if (type(self.mode) is not str or self.mode not in ('LOCAL_ONLY', 'APPROVED_REMOTE', 'HYBRID')
+                or type(self.currency) is not str or not re.fullmatch('[A-Z]{3}', self.currency)):
             raise ProviderError('Invalid network mode or budget currency.')
         if type(self.allow_loopback) is not bool:
             raise ProviderError('Loopback service authorization must be explicit.')
@@ -943,9 +996,9 @@ class BudgetLedger:
             yield
 
     def reserve(self, identity, approval, request_hash, estimate):
-        if not isinstance(identity, str) or not _ID.fullmatch(identity):
+        if type(identity) is not str or not _ID.fullmatch(identity):
             raise ProviderError('Invalid operation identity.')
-        if (type(approval) is not JobApproval or not isinstance(request_hash, str)
+        if (type(approval) is not JobApproval or type(request_hash) is not str
                 or not re.fullmatch('[0-9a-f]{64}', request_hash)
                 or request_hash not in approval.request_hashes):
             raise ProviderError('Reservation must bind an exact approved request hash.')
@@ -1019,7 +1072,7 @@ class BudgetLedger:
 
 
 def _response_budget(profile, route):
-    if profile.provider in GOOGLE_TRANSLATION_PROVIDERS or profile.provider == LOCAL_TRANSLATION_PROVIDER:
+    if profile.provider in TRANSLATION_PROVIDERS:
         return MAX_TRANSLATION_RESPONSE
     if profile.local and profile.provider == 'openai-compatible' and route == '/chat/completions':
         return MAX_LOCAL_LLM_RESPONSE
@@ -1053,7 +1106,7 @@ class DirectTransport:
         parts = urlsplit(profile.endpoint)
         port = parts.port or (443 if parts.scheme == 'https' else 80)
         google = profile.provider in GOOGLE_TRANSLATION_PROVIDERS
-        local_translation = profile.provider == LOCAL_TRANSLATION_PROVIDER
+        local_translation = profile.provider in LOCAL_TRANSLATION_PROVIDERS
         advanced = profile.provider == 'google-translation-v3'
         if advanced:
             expected = (':translateText' if method == 'POST' else
@@ -1066,7 +1119,9 @@ class DirectTransport:
             if method not in ('GET', 'POST') or route != expected or (method == 'GET' and payload is not None):
                 raise ProviderError('Invalid Google Basic v2 adapter route.')
         elif local_translation:
-            expected = '/translate' if method == 'POST' else '/languages'
+            expected = (('/completion' if method == 'POST' else '/v1/models')
+                        if profile.provider == QWEN_TRANSLATION_PROVIDER else
+                        '/translate' if method == 'POST' else '/languages')
             if (method not in ('GET', 'POST') or route != expected
                     or (method == 'GET' and payload is not None) or headers):
                 raise ProviderError('Invalid local translation route or forbidden credential header.')
@@ -1076,7 +1131,10 @@ class DirectTransport:
         host = parts.hostname
         local_llm = (profile.local and profile.provider == 'openai-compatible'
                      and route == '/chat/completions')
-        deadline = monotonic() + (LOCAL_LLM_TOTAL_SECONDS if local_llm else 120)
+        local_translation_post = local_translation and profile.local and method == 'POST'
+        total_seconds = (LOCAL_LLM_TOTAL_SECONDS if local_llm else
+                         LOCAL_TRANSLATION_TOTAL_SECONDS if local_translation_post else 120)
+        deadline = monotonic() + total_seconds
         sent = False
 
         def active(connection=None):
@@ -1119,7 +1177,7 @@ class DirectTransport:
                          'Accept': 'application/json' if google or local_translation or route.endswith('/completions') else 'audio/mpeg',
                          'Connection': 'close'})
             active(connection)
-            if local_llm and isinstance(connection.sock, socket.socket):
+            if (local_llm or local_translation_post) and isinstance(connection.sock, socket.socket):
                 # Preserve the ordinary 30-second connect/header/body I/O cap.
                 # Only the quiet interval before the first response bytes is
                 # longer; check cancellation and the total budget while waiting.
@@ -1254,6 +1312,7 @@ class ProviderGateway:
         if ((profile.provider == 'google-translation-v2' and type(request) is not GoogleTranslationRequest)
                 or (profile.provider == 'google-translation-v3' and type(request) is not GoogleAdvancedTranslationRequest)
                 or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) is not LocalTranslationRequest)
+                or (profile.provider == QWEN_TRANSLATION_PROVIDER and type(request) is not QwenTranslationRequest)
                 or (profile.provider not in TRANSLATION_PROVIDERS and isinstance(request, GoogleTranslationRequest))):
             raise ProviderError('Use the typed request for the selected provider adapter.')
         if isinstance(request, LocalPlanRequest) and (
@@ -1263,7 +1322,7 @@ class ProviderGateway:
                 or approval.budget_micros != 0 or approval.max_calls != 1
                 or type(estimated_micros) is not int or estimated_micros != 0):
             raise ProviderError('Authorize one JSON-object proposal from the selected local model only.')
-        if profile.provider == LOCAL_TRANSLATION_PROVIDER and (
+        if profile.provider in LOCAL_TRANSLATION_PROVIDERS and (
                 approval.mode != 'LOCAL_ONLY' or approval.budget_micros != 0
                 or type(estimated_micros) is not int or estimated_micros != 0):
             raise ProviderError('Approve the selected local translator with zero remote reservation in LOCAL ONLY mode.')
@@ -1274,7 +1333,9 @@ class ProviderGateway:
             raise ProviderError('LOCAL ONLY blocks every remote provider request.')
         if cancelled():
             raise ProviderError('Provider operation cancelled before transmission.')
-        if type(request) is LocalTranslationRequest:
+        if type(request) is QwenTranslationRequest:
+            route, body = _qwen_translation_wire(profile, request)
+        elif type(request) is LocalTranslationRequest:
             route, body = _local_translation_wire(profile, request)
         elif isinstance(request, GoogleAdvancedTranslationRequest):
             route, body = _advanced_wire(profile, request)

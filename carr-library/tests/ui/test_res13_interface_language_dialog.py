@@ -1,8 +1,24 @@
 """Locale chooser controls and modal settlement, with synthetic native wrappers."""
-from types import SimpleNamespace as NS
+import ast
+from importlib.resources import files
+from types import ModuleType, SimpleNamespace as NS
 
 import pytest
-from carr_library.ui import desktop_app
+
+# These tests have always used synthetic controls, not native wx events.
+# Extract the actual selected package's method so portable hosts do not need
+# wxPython merely to collect these existing modal-boundary regressions.
+_origin = files('carr_library').joinpath('ui/desktop_app.py')
+_tree = ast.parse(_origin.read_text(encoding='utf-8'))
+_frame = next(node for node in _tree.body if isinstance(node, ast.ClassDef)
+              and node.name == 'DesktopFrame')
+_method = next(node for node in _frame.body if isinstance(node, ast.FunctionDef)
+               and node.name == 'choose_interface_language')
+desktop_app = ModuleType('carr_library.ui._interface_chooser_contract')
+desktop_app.__package__ = 'carr_library.ui'
+exec(compile(ast.fix_missing_locations(ast.Module(body=[_method], type_ignores=[])),
+             str(_origin), 'exec'), vars(desktop_app))
+desktop_app.DesktopFrame = NS(choose_interface_language=desktop_app.choose_interface_language)
 
 
 class Button:
@@ -92,3 +108,63 @@ def test_exception_destroys_without_attempting_language_change(monkeypatch):
         desktop_app.DesktopFrame.choose_interface_language(owner)
     assert log == ['show', 'destroy']
     assert owner.ui_language == 'uk' and dialog.reads == 0
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('selection', [0, 1])
+def test_explicit_choice_is_saved_after_modal_settles_before_language_changes(monkeypatch, language, selection):
+    owner, dialog, log = setup(monkeypatch, language, selection)
+    target = ('en', 'uk')[selection]
+    def remember(value):
+        assert log == ['show', 'destroy']
+        log.append(('save', value))
+        return False
+    owner.remember_ui_language = remember
+    desktop_app.DesktopFrame.choose_interface_language(owner)
+    assert log[:4] == ['show', 'destroy', ('save', target), ('change', target)]
+    expected = ('Українську мову інтерфейсу збережено для наступних запусків.'
+                if target == 'uk' else 'English interface language is saved for future launches.')
+    assert log[4:] == [('report', expected)]
+    assert owner.ui_language == target
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_cancel_never_writes_the_persistent_choice(monkeypatch, language):
+    owner, dialog, log = setup(monkeypatch, language, 0, outcome=2)
+    def remember(value):
+        raise AssertionError('Cancellation must never save a language.')
+    owner.remember_ui_language = remember
+    desktop_app.DesktopFrame.choose_interface_language(owner)
+    assert log == ['show', 'destroy']
+    assert owner.ui_language == language
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('failure', [OSError, ValueError, RuntimeError])
+def test_failed_save_retains_current_interface_and_reports_in_current_language(monkeypatch, language, failure):
+    selection = 1 if language == 'en' else 0
+    owner, dialog, log = setup(monkeypatch, language, selection)
+    def remember(value):
+        assert log == ['show', 'destroy']
+        log.append(('save', value))
+        raise failure('synthetic preference failure')
+    owner.remember_ui_language = remember
+    desktop_app.DesktopFrame.choose_interface_language(owner)
+    assert owner.ui_language == language
+    assert log[:3] == ['show', 'destroy', ('save', ('en', 'uk')[selection])]
+    prefix = ('Не вдалося зберегти мову інтерфейсу.' if language == 'uk' else
+              'Could not save the interface language.')
+    assert log[3:] == [('report', prefix + ' synthetic preference failure')]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_observed_saved_choice_with_write_error_changes_ui_and_reports_warning(monkeypatch, language):
+    selection = 1 if language == 'en' else 0
+    owner, dialog, log = setup(monkeypatch, language, selection)
+    owner.remember_ui_language = lambda value: True
+    desktop_app.DesktopFrame.choose_interface_language(owner)
+    target = ('en', 'uk')[selection]
+    assert owner.ui_language == target
+    assert log[:3] == ['show', 'destroy', ('change', target)]
+    assert ('налаштуваннях' if target == 'uk' else 'present in settings') in log[3][1]
+    assert 'fsync' not in log[3][1]

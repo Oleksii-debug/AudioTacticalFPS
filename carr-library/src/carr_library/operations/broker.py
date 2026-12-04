@@ -9,9 +9,11 @@ import os
 from pathlib import Path
 import re
 import shutil
+import threading
 import time
 from uuid import uuid4
 
+from ..audio.jobs import _close_stage_resource
 from ._state import atomic_json, local_path, read_json, regular, sync_directory
 from ._locks import NativeLock
 from .models import (ResourceLimits, ResourceRequest, ResourceError, ResourceCancelled,
@@ -20,10 +22,20 @@ from .models import (ResourceLimits, ResourceRequest, ResourceError, ResourceCan
 
 
 _IDENTITY = re.compile(r'[0-9a-f]{32}')
+# V1 receipts were generated exclusively by uuid4 (version nibble 4).
+# V2 reserves nibble 8 and encodes a bounded slot in the first three digits;
+# the remaining random generation bits still identify a unique operation.
+_SLOT_GENERATION = re.compile(r'([0-9a-f]{3})[0-9a-f]{9}8[0-9a-f]{19}')
+_SLOT_LEAF = re.compile(r'slot-([0-9a-f]{3})\.lock')
+_MAX_SLOTS = 4096
 _POLL_SECONDS = .05
+# Keep the pre-upgrade UUID inventory bound. The new protocol adds at most
+# one retained native leaf and one live generation receipt per bounded slot.
 _MAX_RECORDS = 8192
 _MAX_RECORD_BYTES = 32768
 _PROCESS_ID, _PROCESS_TOKEN = os.getpid(), uuid4().hex
+# Nested current-owner snapshot validation may borrow only this thread's gate.
+_GATES = threading.local()
 
 
 def _process_token():
@@ -40,6 +52,56 @@ def _read(path):
         return read_json(path, limit=_MAX_RECORD_BYTES)
     except (ValueError, UnicodeError) as exc:
         raise ResourceStateError('Resource policy or lease is invalid; admission stopped.') from exc
+
+
+def _slot_generation(slot):
+    if type(slot) is not int or not 0 <= slot < _MAX_SLOTS:
+        raise ResourceStateError('Invalid native reservation slot.')
+    raw = uuid4().hex
+    return f'{slot:03x}' + raw[3:12] + '8' + raw[13:]
+
+
+def _slot_path(root, slot):
+    return root / f'slot-{slot:03x}.lock'
+
+
+def _slot_identity(path):
+    info = regular(path)
+    if info.st_size != 0:
+        raise ResourceStateError('A retained reservation slot contains unexpected data.')
+    return [info.st_dev, info.st_ino]
+
+
+def _validate_record(value, identity, *, slot=None):
+    expected = {'schema', 'id', 'operation_id', 'owner_pid', 'owner_token',
+                'created', 'request', 'disk_volumes'}
+    schema = 'carr-resource-lease/1'
+    if slot is not None:
+        expected |= {'slot', 'lock_identity'}
+        schema = 'carr-resource-lease/2'
+    if (not isinstance(value, dict) or set(value) != expected
+            or value['schema'] != schema or value['id'] != identity
+            or type(value['owner_pid']) is not int or value['owner_pid'] < 1
+            or not isinstance(value['owner_token'], str) or not _IDENTITY.fullmatch(value['owner_token'])
+            or type(value['created']) not in (int, float) or not 0 < value['created'] < 10 ** 12):
+        raise ResourceStateError('Invalid live resource reservation identity.')
+    if slot is not None and (type(value['slot']) is not int or value['slot'] != slot
+            or not isinstance(value['lock_identity'], list) or len(value['lock_identity']) != 2
+            or any(type(part) is not int or part < 0 for part in value['lock_identity'])):
+        raise ResourceStateError('Invalid retained reservation slot identity.')
+    try:
+        _token(value['operation_id'], 'operation identity')
+        request = ResourceRequest.from_dict(value['request'])
+        if any(not path.is_absolute() for path, _ in request.disks):
+            raise ValueError('A saved disk directory must be absolute.')
+        if (not isinstance(value['disk_volumes'], list)
+                or len(value['disk_volumes']) != len(request.disks)
+                or any(not isinstance(volume, str) or not re.fullmatch(r'[0-9]+', volume)
+                       for volume in value['disk_volumes'])):
+            raise ValueError('Invalid disk volume binding.')
+    except ValueError as exc:
+        raise ResourceStateError('Invalid live resource reservation request.') from exc
+    return value
 
 
 def _check_stop(cancelled):
@@ -78,7 +140,20 @@ class ResourceLease:
             return
         if self._pid != os.getpid():
             raise ResourceStateError('A child process cannot release its parent reservation.')
-        try:
+        attempted = False
+
+        def release_once(lock):
+            nonlocal attempted
+            if attempted:
+                return
+            attempted = True
+            try:
+                lock.release()
+            finally:
+                if not lock.held:
+                    self._released = True
+
+        with _close_stage_resource(self._lock, label='Resource reservation lock', close=release_once):
             try:
                 with self.broker._gate(time.monotonic() + 5, lambda: False):
                     path = self.broker.leases_root / (self.id + '.json')
@@ -90,14 +165,11 @@ class ResourceLease:
                         sync_directory(path.parent)
                     # Other callers must not observe a live lock after its
                     # corresponding record has been removed.
-                    self._lock.release()
+                    release_once(self._lock)
             except ResourceTimeout:
                 # Closing the native lock is sufficient to release ownership.
                 # The next admission reaps the now-unlocked stale metadata.
                 self.cleanup_pending = True
-        finally:
-            self._lock.release()
-            self._released = True
 
 
 class ResourceBroker:
@@ -175,7 +247,29 @@ class ResourceBroker:
 
     @contextmanager
     def _gate(self, deadline, cancelled):
-        lock = NativeLock(self.root / '.admission.lock')
+        path = self.root / '.admission.lock'
+        held = getattr(_GATES, 'held', None)
+        if held is None:
+            held = _GATES.held = {}
+        key = str(path)
+        previous = held.get(key)
+        if previous is not None and key in getattr(_GATES, 'borrowable', ()):
+            if cancelled():
+                raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+            lock, pid, root_identity = previous
+            current_root = regular(local_path(self.root, exists=True), directory=True)
+            current = regular(local_path(path, exists=True))
+            descriptor = lock.lock._context.lock_file_fd
+            opened = os.fstat(descriptor) if descriptor is not None else None
+            if (pid != os.getpid() or not lock.held
+                    or (current_root.st_dev, current_root.st_ino) != root_identity
+                    or opened is None
+                    or (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino)):
+                raise ResourceStateError('The retained admission root or native lock changed.')
+            yield
+            return
+        # This one fixed gate is reused across admissions; never unlink it on release.
+        lock = NativeLock(path, retain_path=True)
         attempted = False
         while True:
             if cancelled():
@@ -184,27 +278,48 @@ class ResourceBroker:
                 raise ResourceTimeout('Timed out waiting for the shared resource coordinator.')
             attempted = True
             if lock.acquire():
-                try:
-                    if cancelled():
-                        raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
-                    yield
-                finally:
-                    lock.release()
+                with _close_stage_resource(lock, label='Resource admission lock',
+                                           close=lambda item: item.release()):
+                    root_info = regular(local_path(self.root, exists=True), directory=True)
+                    held[key] = (lock, os.getpid(), (root_info.st_dev, root_info.st_ino))
+                    try:
+                        if cancelled():
+                            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+                        yield
+                    finally:
+                        del held[key]
                 return
             if time.monotonic() >= deadline:
                 raise ResourceTimeout('Timed out waiting for the shared resource coordinator.')
             time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
+
+    @contextmanager
+    def _maintenance_gate(self, deadline, cancelled):
+        """Borrow only a newly acquired maintenance owner's native admission."""
+        key = str(self.root / '.admission.lock')
+        permitted = getattr(_GATES, 'borrowable', None)
+        if permitted is None:
+            permitted = _GATES.borrowable = set()
+        if key in permitted:
+            raise ResourceConflict('Another maintenance operation owns this admission gate.')
+        with self._gate(deadline, cancelled):
+            permitted.add(key)
+            try:
+                yield
+            finally:
+                permitted.remove(key)
 
     def _active(self, *, cancelled=lambda: False):
         """Called under the coordinator lock; native lock ownership is decisive."""
         _check_stop(cancelled)
         local_path(self.leases_root, exists=True)
         _check_stop(cancelled)
-        identities = set()
+        identities, slots, generations = set(), {}, {}
+        legacy_entries = 0
         with os.scandir(self.leases_root) as entries:
             for index, entry in enumerate(entries):
                 _check_stop(cancelled)
-                if index >= _MAX_RECORDS:
+                if index >= _MAX_RECORDS + 2 * _MAX_SLOTS:
                     raise ResourceStateError('Resource lease inventory exceeds its safety limit.')
                 path = self.leases_root / entry.name
                 try:
@@ -219,51 +334,91 @@ class ResourceBroker:
                     regular(self.leases_root, directory=True)
                 _check_stop(cancelled)
                 if entry.name.startswith('.pending-'):
+                    legacy_entries += 1
+                    if legacy_entries > _MAX_RECORDS:
+                        raise ResourceStateError('Legacy resource inventory exceeds its safety limit.')
                     # All publications in this private namespace hold _gate.
                     path.unlink()
                     continue
+                slot_leaf = _SLOT_LEAF.fullmatch(path.name)
+                if slot_leaf:
+                    slot = int(slot_leaf.group(1), 16)
+                    slots[slot] = path
+                    continue
                 if path.suffix not in ('.json', '.lock') or not _IDENTITY.fullmatch(path.stem):
                     raise ResourceStateError('Unexpected resource lease namespace entry.')
-                identities.add(path.stem)
+                generation = _SLOT_GENERATION.fullmatch(path.stem)
+                if generation:
+                    if path.suffix != '.json':
+                        raise ResourceStateError('A retained reservation generation has an unexpected native lock.')
+                    slot = int(generation.group(1), 16)
+                    if slot in generations:
+                        raise ResourceStateError('Multiple generations claim the same native reservation slot.')
+                    generations[slot] = path
+                else:
+                    legacy_entries += 1
+                    if legacy_entries > _MAX_RECORDS:
+                        raise ResourceStateError('Legacy resource inventory exceeds its safety limit.')
+                    identities.add(path.stem)
+        if not generations.keys() <= slots.keys():
+            raise ResourceStateError('A retained resource reservation lost its native slot.')
         result = []
+        # V2: a permanent bounded native leaf is never removed by release or
+        # stale recovery. The separate generation receipt retains the unique
+        # operation identity and binds the exact slot inode.
+        for slot, slot_path in sorted(slots.items()):
+            _check_stop(cancelled)
+            receipt = generations.get(slot)
+            value = None
+            before = _slot_identity(slot_path)
+            if receipt is not None:
+                value = _validate_record(_read(receipt), receipt.stem, slot=slot)
+                _check_stop(cancelled)
+                if value['lock_identity'] != before:
+                    raise ResourceStateError('A retained reservation slot was replaced.')
+            probe = NativeLock(slot_path, retain_path=True)
+            if probe.acquire():
+                with _close_stage_resource(probe, label='Stale retained resource lock',
+                                           close=lambda item: item.release()):
+                    _check_stop(cancelled)
+                    held = os.fstat(probe.lock._context.lock_file_fd)
+                    if [held.st_dev, held.st_ino] != before or _slot_identity(slot_path) != before:
+                        raise ResourceStateError('A retained reservation slot changed during recovery.')
+                    if receipt is not None:
+                        if _read(receipt) != value:
+                            raise ResourceStateError('A stale reservation generation changed during recovery.')
+                        _check_stop(cancelled)
+                        receipt.unlink()
+                continue
+            _check_stop(cancelled)
+            if value is None:
+                raise ResourceStateError('A live retained reservation slot has no valid generation record.')
+            if _slot_identity(slot_path) != before:
+                raise ResourceStateError('A retained reservation slot changed during admission.')
+            result.append(value)
+        # V1 live receipts still count toward the same resource limits. Keep
+        # their now-unowned empty native leaves instead of deleting by pathname:
+        # a late replacement after the final observation must survive closing.
+        # The legacy namespace retains its original finite inventory bound;
+        # all new reservations use V2 slots, so completed work adds no UUIDs.
         for identity in sorted(identities):
             _check_stop(cancelled)
             path = self.leases_root / (identity + '.json')
-            probe = NativeLock(path.with_suffix('.lock'))
+            probe = NativeLock(path.with_suffix('.lock'), retain_path=True)
             if probe.acquire():
-                try:
+                with _close_stage_resource(probe, label='Stale resource lock',
+                                           close=lambda item: item.release()):
                     _check_stop(cancelled)
                     if os.path.lexists(path):
                         regular(path)
                         _check_stop(cancelled)
                         path.unlink()
-                finally:
-                    probe.release()
                 continue
             _check_stop(cancelled)
             if not os.path.lexists(path):
                 raise ResourceStateError('A live resource lock has no valid reservation record.')
             value = _read(path)
-            expected = {'schema', 'id', 'operation_id', 'owner_pid', 'owner_token',
-                        'created', 'request', 'disk_volumes'}
-            if (not isinstance(value, dict) or set(value) != expected
-                    or value['schema'] != 'carr-resource-lease/1' or value['id'] != identity
-                    or type(value['owner_pid']) is not int or value['owner_pid'] < 1
-                    or not isinstance(value['owner_token'], str) or not _IDENTITY.fullmatch(value['owner_token'])
-                    or type(value['created']) not in (int, float) or not 0 < value['created'] < 10 ** 12):
-                raise ResourceStateError('Invalid live resource reservation identity.')
-            try:
-                _token(value['operation_id'], 'operation identity')
-                request = ResourceRequest.from_dict(value['request'])
-                if any(not path.is_absolute() for path, _ in request.disks):
-                    raise ValueError('A saved disk directory must be absolute.')
-                if (not isinstance(value['disk_volumes'], list)
-                        or len(value['disk_volumes']) != len(request.disks)
-                        or any(not isinstance(volume, str) or not re.fullmatch(r'[0-9]+', volume)
-                               for volume in value['disk_volumes'])):
-                    raise ValueError('Invalid disk volume binding.')
-            except ValueError as exc:
-                raise ResourceStateError('Invalid live resource reservation request.') from exc
+            _validate_record(value, identity)
             result.append(value)
         _check_stop(cancelled)
         return result
@@ -355,45 +510,55 @@ class ResourceBroker:
             request = replace(request, disk_path=disks[0][0] if offset else None,
                               additional_disks=tuple(disks[offset:]))
         deadline, lease, attempted = time.monotonic() + timeout, None, False
-        while lease is None:
-            if cancelled():
-                raise ResourceCancelled('Resource admission was cancelled while waiting.')
-            if attempted and time.monotonic() >= deadline:
-                raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
-            attempted = True
-            with self._gate(deadline, cancelled):
-                limits, active = self.limits, self._active(cancelled=cancelled)
-                _check_stop(cancelled)
-                if any(item['operation_id'] == operation_id for item in active):
-                    raise ResourceConflict('This operation already holds a resource reservation.')
-                reason = self._reason(request, volumes, active, limits)
-                if reason is None:
-                    identity = uuid4().hex
-                    record = {'schema': 'carr-resource-lease/1', 'id': identity, 'operation_id': operation_id,
-                              'owner_pid': os.getpid(), 'owner_token': _process_token(), 'created': time.time(),
-                              'request': request.to_dict(), 'disk_volumes': volumes}
-                    lock = NativeLock(self.leases_root / (identity + '.lock'))
-                    if not lock.acquire():
-                        raise ResourceConflict('Reservation identity is already locked.')
-                    try:
-                        if cancelled():
-                            raise ResourceCancelled('Resource admission was cancelled before publication.')
-                        atomic_json(self.leases_root / (identity + '.json'), record)
-                        lease = ResourceLease(self, record, lock, cancelled, run_timeout)
-                    except BaseException:
-                        lock.release()
-                        raise
-            if lease is None:
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
                 if cancelled():
                     raise ResourceCancelled('Resource admission was cancelled while waiting.')
-                if time.monotonic() >= deadline:
-                    raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
-                time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
-        try:
+                if attempted and time.monotonic() >= deadline:
+                    raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+                attempted = True
+                with self._gate(deadline, cancelled):
+                    limits, active = self.limits, self._active(cancelled=cancelled)
+                    _check_stop(cancelled)
+                    if any(item['operation_id'] == operation_id for item in active):
+                        raise ResourceConflict('This operation already holds a resource reservation.')
+                    reason = self._reason(request, volumes, active, limits)
+                    if reason is None:
+                        used_slots = {item['slot'] for item in active if item['schema'] == 'carr-resource-lease/2'}
+                        slot = next((index for index in range(limits.max_leases)
+                                     if index not in used_slots), None)
+                        if slot is None:
+                            raise ResourceStateError('No unoccupied retained reservation slot.')
+                        identity = _slot_generation(slot)
+                        lock = NativeLock(_slot_path(self.leases_root, slot), retain_path=True)
+                        if not lock.acquire():
+                            raise ResourceConflict('Reservation slot is already locked.')
+                        try:
+                            held = os.fstat(lock.lock._context.lock_file_fd)
+                            record = {'schema': 'carr-resource-lease/2', 'id': identity,
+                                      'slot': slot, 'lock_identity': [held.st_dev, held.st_ino],
+                                      'operation_id': operation_id, 'owner_pid': os.getpid(),
+                                      'owner_token': _process_token(), 'created': time.time(),
+                                      'request': request.to_dict(), 'disk_volumes': volumes}
+                            if cancelled():
+                                raise ResourceCancelled('Resource admission was cancelled before publication.')
+                            atomic_json(self.leases_root / (identity + '.json'), record)
+                            lease = ResourceLease(self, record, lock, cancelled, run_timeout)
+                        except BaseException:
+                            with _close_stage_resource(lock, label='Unpublished resource lock',
+                                                       close=lambda item: item.release()):
+                                raise
+                if lease is None:
+                    if cancelled():
+                        raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                    if time.monotonic() >= deadline:
+                        raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
+                    time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
             lease.checkpoint()
             yield lease
-        finally:
-            lease.release()
 
     def snapshot(self, *, timeout=5, cancelled=lambda: False):
         with self._gate(time.monotonic() + _seconds(timeout, 'Snapshot timeout'), cancelled):

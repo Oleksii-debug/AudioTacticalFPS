@@ -44,3 +44,37 @@ def historical_backup(folder):
 def create_historical_backup(app, destination, **kwargs):
     create_backup(app, destination, **kwargs)
     return historical_backup(destination)
+
+
+def academic_v5_snapshot(folder, manifest):
+    """Author a released-layout test snapshot; never downgrade a live library.
+
+    The input is the actual completed backup's private database copy. Current V6 adds
+    only the bibliographic edition column. Only an empty column may be removed
+    from this test-owned complete copy, followed by full frozen V5 validation.
+    """
+    from contextlib import closing
+    from hashlib import file_digest
+    from carr_library.storage.revisions import Storage
+    from carr_library.storage.schema_identity import expected_schema_fingerprint
+
+    folder = Path(folder)
+    if manifest['schema_version'] in (3, 4, 5):
+        return  # An already released layout is left byte-exact.
+    assert manifest['schema_version'] == 6
+    path = folder / manifest['database']['filename']
+    assert path == folder / 'library.sqlite'
+    with closing(Storage(path, schema_version=6, require_existing_schema=True)) as storage:
+        storage.check()
+        with storage.transaction():
+            assert not storage.db.execute(
+                "SELECT 1 FROM academic_reference WHERE typeof(edition)<>'text' OR edition<>''").fetchone()
+            storage.db.execute('ALTER TABLE academic_reference DROP COLUMN edition')
+            storage.db.execute('PRAGMA user_version=5')
+            storage.schema_version = 5
+            storage._check()
+    with path.open('rb') as stream:
+        checksum = file_digest(stream, 'sha256').hexdigest()
+    manifest['schema_version'] = 5
+    manifest['schema_fingerprint'] = expected_schema_fingerprint(5)
+    manifest['database'].update(size_bytes=path.stat().st_size, sha256=checksum)

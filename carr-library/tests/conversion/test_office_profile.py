@@ -1,5 +1,6 @@
 """Private profile ownership and independent resource bounds."""
 from pathlib import Path
+from types import SimpleNamespace
 import time
 
 import pytest
@@ -113,3 +114,22 @@ def test_external_profile_is_included_in_total_entry_budget(roots, monkeypatch):
         (path / 'two').write_bytes(b'x')
         with pytest.raises(ConversionError, match='entry budget'):
             office._native_usage(stage, 100, time.monotonic() + 10, (path, identity))
+
+
+@pytest.mark.parametrize('platform,version,supported', [
+    ('nt', (3, 11, 9), False),
+    ('nt', (3, 11, 10), True),
+    ('nt', (3, 11, 18), True),
+    ('nt', (3, 12, 3), False),
+    ('nt', (3, 12, 4), True),
+    ('nt', (3, 13, 0), True),
+    ('posix', (3, 11, 18), False),
+])
+def test_short_profile_requires_the_actual_private_mkdir_capability(
+        tmp_path, monkeypatch, platform, version, supported):
+    # Replace only this module's capability inputs; retain real path guards.
+    root = tmp_path.resolve()
+    monkeypatch.setattr(office_profile, 'os', SimpleNamespace(name=platform))
+    monkeypatch.setattr(office_profile, 'sys', SimpleNamespace(version_info=version))
+    monkeypatch.setattr(office_profile.tempfile, 'gettempdir', lambda: str(root))
+    assert office_profile.short_profile_root() == (root if supported else None)

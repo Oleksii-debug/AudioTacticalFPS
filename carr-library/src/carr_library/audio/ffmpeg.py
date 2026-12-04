@@ -8,11 +8,9 @@ from __future__ import annotations
 from array import array
 from contextlib import ExitStack
 from dataclasses import dataclass
-import json
 import math
 import os
 from pathlib import Path
-import re
 import struct
 import subprocess
 import sys
@@ -21,6 +19,7 @@ import time
 
 from .jobs import (checked_directory, check_cancelled, file_identity, publish_noreplace,
                    regular_file, sha256_file, verified_reader)
+from .loudness_measurement import parse_loudnorm_input
 from .models import Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, number
 from .mp3_gapless import correct_ffmpeg_mp3_delay
 from .paths import filename_component
@@ -30,6 +29,9 @@ from .capture_process import native_audio_environment, start_owned_process, stop
 # Part of the scene-mix and completed-production cache identity. Increment when
 # a mixing algorithm changes, without invalidating expensive speech/music cues.
 MIX_REVISION = 2
+
+# Completed M4A/M4B exports only; reusable PCM chunks keep their identities.
+AAC_MOV_TIMING_REVISION = 1
 
 
 def limiter_cache_identity(effects):
@@ -686,16 +688,7 @@ def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
                          cancelled=cancelled, loglevel='info')
         check_cancelled(cancelled)
     check_cancelled(cancelled)
-    match = re.search(r'\{\s*"input_i".*?\}', log, re.DOTALL)
-    if not match:
-        raise RuntimeError('FFmpeg did not return a loudness measurement.')
-    data = json.loads(match.group())
-    # Silence is explicitly represented, not converted to a fabricated finite level.
-    def finite(key):
-        value = float(data[key])
-        return value if math.isfinite(value) else None
-    return {'integrated_lufs': finite('input_i'), 'true_peak_dbfs': finite('input_tp'),
-            'loudness_range_lu': finite('input_lra'), 'measurement': 'FFmpeg loudnorm input measurements'}
+    return {**parse_loudnorm_input(log), 'measurement': 'FFmpeg loudnorm input measurements'}
 
 
 def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, cancelled=lambda: False):
@@ -733,6 +726,9 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
                 args += ['-af', f'volume={gain_db:.8f}dB']
             if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
                 args += ['-b:a', '192k']
+            if format in ('m4a', 'm4b') and info.rate in SAMPLE_RATES:
+                # Preserve AAC edit-list and chapter times in source sample units.
+                args += ['-movie_timescale', str(info.rate)]
             if format == 'wma':
                 # WMAv2 cannot encode above 48 kHz; make its rate explicit at every
                 # accepted project rate instead of relying on encoder negotiation.

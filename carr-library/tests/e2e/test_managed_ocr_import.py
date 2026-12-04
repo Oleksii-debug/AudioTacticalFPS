@@ -30,6 +30,7 @@ from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.ingest import worker
 from carr_library.ingest.worker import load_request
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
+from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
 
 
 GROUND_TRUTH = 'Managed import evidence'
@@ -203,7 +204,10 @@ def test_real_managed_ocr_survives_v5_backup_review_publication_and_second_resto
     asset = sha256(original).hexdigest()
     backup = tmp_path / 'quarantined backup'
     digest = create_backup(app, backup)
-    assert verify_backup(backup, digest)['version'] == 5
+    backup_manifest = verify_backup(backup, digest)
+    # Backup format V5 retains pending-import state; its SQLite schema is current.
+    assert backup_manifest['version'] == 5
+    assert backup_manifest['schema_version'] == CURRENT_SCHEMA_VERSION
 
     # Neither the external source nor the original library may satisfy reads
     # after recovery. Managed models remain available in their separate store.
@@ -244,7 +248,7 @@ def test_real_managed_ocr_survives_v5_backup_review_publication_and_second_resto
     hit, = restored.search(workspace, 'Managed')
     assert hit.verified and restored.copy(workspace, hit.ref, hit.revision, 'quote') == 'Managed'
     with restored.read(workspace) as db:
-        assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+        assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
         assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
         assert db.execute('SELECT count(*) FROM source_page_review WHERE active=1').fetchone()[0] == 1
         receipt, = [tuple(row) for row in db.execute('SELECT * FROM import_publication')]
@@ -253,7 +257,9 @@ def test_real_managed_ocr_survives_v5_backup_review_publication_and_second_resto
 
     published_backup = tmp_path / 'published backup'
     published_digest = create_backup(restored, published_backup)
-    assert verify_backup(published_backup, published_digest)['version'] == 5
+    published_manifest = verify_backup(published_backup, published_digest)
+    assert published_manifest['version'] == 5
+    assert published_manifest['schema_version'] == CURRENT_SCHEMA_VERSION
     shutil.rmtree(restored.root)
     with monkeypatch.context() as passive:
         passive.setattr(worker, '_invoke', lambda *a, **k:

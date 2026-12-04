@@ -214,7 +214,12 @@ class EngineSettingsDialog:
         def saved(profile):
             self.reviewed = None
             self.refresh()
-            self.report(self._text('Registered {name}. Reload Studio voices or choose this saved transcription runtime.', name=profile.name))
+            if profile.engine in MUSIC_ENGINES:
+                self.report(self._text(
+                    'Registered {name}. To generate music, open Audio Studio > Production > Generate local audio, choose Music and the matching engine, then select this manifest: {path}',
+                    name=profile.name, path=profile.manifest_path))
+            else:
+                self.report(self._text('Registered {name}. Reload Studio voices or choose this saved transcription runtime.', name=profile.name))
         self.session.submit(self._text('Saving reviewed local engine registration'),
             lambda: self.store.register(reviewed.manifest.path, name=name,
                 expected_sha256=reviewed.manifest.manifest_sha256, cancelled=self.session.stopped),
@@ -286,6 +291,86 @@ def show_engine_settings(frame, *, parent=None):
     return EngineSettingsDialog(frame, parent=parent).show()
 
 
+def show_ukrainian_voice_setup(frame, event=None):
+    import wx
+    from ..installed_setup import open_ukrainian_voice_setup, SetupUnavailable
+
+    if getattr(frame, '_closing', False):
+        return
+    translate = engine_translator(frame)
+    if getattr(frame, 'working', False):
+        frame.report(translate('Finish or stop the current operation before starting another.'))
+        return
+    try:
+        open_ukrainian_voice_setup(wx.LaunchDefaultApplication)
+    except SetupUnavailable as error:
+        frame.report(translate(str(error)))
+    else:
+        frame.report(translate('Opening Ukrainian voice setup. Review its licenses and confirm there. '
+            'After preparation, use Local engine profiles to review and save piper-manifest.json.'))
+
+
+
+def _show_installed_command(frame, opener, message):
+    import wx
+    from ..installed_setup import SetupUnavailable
+
+    if getattr(frame, '_closing', False):
+        return
+    translate = engine_translator(frame)
+    if getattr(frame, 'working', False):
+        frame.report(translate('Finish or stop the current operation before starting another.'))
+        return
+    try:
+        opener(wx.LaunchDefaultApplication)
+    except SetupUnavailable as error:
+        frame.report(translate(str(error)))
+    else:
+        frame.report(translate(message))
+
+
+def show_local_model_setup(frame, event=None):
+    from ..installed_setup import open_local_model_setup
+
+    return _show_installed_command(frame, open_local_model_setup,
+        'Opening local model setup. Review the licenses and confirm the download in its window. Provider registration remains a separate choice.')
+
+
+def show_local_model_start(frame, event=None):
+    from ..installed_setup import open_local_model_start
+
+    return _show_installed_command(frame, open_local_model_start,
+        'Opening local model start. Select the prepared qwen-runtime.json and confirm there. Keep that window open while translating; close it to stop the server.')
+
+
+def show_local_audio_setup(frame, event=None):
+    from ..installed_setup import open_local_audio_setup
+
+    return _show_installed_command(frame, open_local_audio_setup,
+        'Opening local audio setup. Review the licenses and confirm the download in its window. After preparation, choose ffmpeg.exe in Audio Studio > Production.')
+
+
+def show_local_translator_setup(frame, event=None):
+    from ..installed_setup import open_local_translator_setup
+
+    return _show_installed_command(frame, open_local_translator_setup,
+        'Opening local translator setup. Review the Hy-MT3 licenses, choose a new folder and confirm the download or original asset folder there. Provider registration remains a separate choice.')
+
+
+def show_local_translator_start(frame, event=None):
+    from ..installed_setup import open_local_translator_start
+
+    return _show_installed_command(frame, open_local_translator_start,
+        'Opening local translator start. Select local-translator-runtime.json and confirm there. Keep its window open, then add Local English/Ukrainian translator (Hy-MT3) in AI and API connections using the shown address.')
+
+
+def show_cpu_voice_setup(frame, event=None):
+    from ..installed_setup import open_cpu_voice_setup
+
+    return _show_installed_command(frame, open_cpu_voice_setup,
+        'Opening CPU voice setup. Confirm the model terms, choose the supplied CPU package and a new external folder. Then register your permitted reference and profile in Audio Studio.')
+
+
 def install_engine_settings_actions(frame):
     import wx
     from .command_registry import CommandSpec
@@ -301,5 +386,18 @@ def install_engine_settings_actions(frame):
     item = menu.Append(wx.ID_ANY, 'Local engine &profiles...')
     frame.Bind(wx.EVT_MENU, action, item)
     register_menu_command(frame, CommandSpec('engines.local', 'Local engine profiles', 'main'), item)
+    setup = menu.Append(wx.ID_ANY, 'Set up &Ukrainian voices...')
+    frame.Bind(wx.EVT_MENU, lambda event: show_ukrainian_voice_setup(frame, event), setup)
+    register_menu_command(frame, CommandSpec('engines.ukrainian_setup', 'Set up Ukrainian voices', 'main'), setup)
+    for command, caption, label, handler in (
+            ('engines.local_audio_setup', 'Set up local audio', 'Set up local &audio...', show_local_audio_setup),
+            ('engines.local_model_setup', 'Set up local model', 'Set up local &model...', show_local_model_setup),
+            ('engines.local_model_start', 'Start local model', 'Start local mo&del...', show_local_model_start),
+            ('engines.local_translator_setup', 'Set up local translator', 'Set up local &translator...', show_local_translator_setup),
+            ('engines.local_translator_start', 'Start local translator', 'Start local trans&lator...', show_local_translator_start),
+            ('engines.cpu_voice_setup', 'Set up CPU voice cloning', 'Set up CPU &voice cloning...', show_cpu_voice_setup)):
+        item = menu.Append(wx.ID_ANY, label)
+        frame.Bind(wx.EVT_MENU, lambda event, handler=handler: handler(frame, event), item)
+        register_menu_command(frame, CommandSpec(command, caption, 'main'), item)
     frame.engine_settings_actions = action
     return action

@@ -24,7 +24,7 @@ from .transcription_receipt import (PROTOCOL, OUTPUT_SETTINGS_KEYS, DEFAULT_SETT
 from .transcription_state import (DIRECTORY, SCHEMA, MAX_INPUTS, MAX_ENTRIES,
     MAX_JOB_BYTES, MAX_JSON_BYTES, MAX_LOG_BYTES, EXTENSIONS, JOB_ID,
     check_cancelled, content_hash, relative_path, regular, read_definition,
-    validate_definition)
+    validate_definition, validate_termination)
 
 MAX_JOBS = 1000
 MAX_FILES = 100000
@@ -561,9 +561,14 @@ def _verify_file(path, entry, cancelled):
 
 
 def _execution(value):
-    _fields(value, ('schema', 'state', 'run_id', 'updated', 'exit_code'), 'execution record')
+    names = ('schema', 'state', 'run_id', 'updated', 'exit_code')
+    has_termination = type(value) is dict and 'termination' in value
+    _fields(value, names + (('termination',) if has_termination else ()), 'execution record')
     valid_exit = (type(value['exit_code']) is int and value['exit_code'] == 0
                   if value['state'] == 'complete' else value['exit_code'] is None)
+    if has_termination:
+        validate_termination(value['termination'], state=value['state'], exit_code=value['exit_code'])
+        valid_exit = True
     if (value['schema'] != SCHEMA
             or value['state'] not in ('queued', 'verifying', 'running', 'paused', 'cancelled', 'failed', 'complete')
             or type(value['run_id']) is not str or not JOB_ID.fullmatch(value['run_id'])

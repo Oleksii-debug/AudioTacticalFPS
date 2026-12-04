@@ -2,14 +2,18 @@
 
 Run after installing the real bundle and enforcing its outbound firewall rules.
 Only the two small CMD files are copied; no runtime or research data is copied.
+The optional model-helper gate exercises explicit decline through the installed
+CMD files and Python, without downloading or starting the model.
 """
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, TemporaryFile
+from time import monotonic, sleep
 
 
 LAUNCHERS = ('ResearchLibrary.cmd', 'CheckInstallation.cmd')
@@ -42,7 +46,192 @@ def _reports(output):
     return reports
 
 
-def exercise(bundle):
+MODEL_FILES = ('SetupLocalModel.cmd', 'StartLocalModel.cmd',
+    'tools/qwen-setup/setup_local_model.py', 'tools/qwen-setup/source-lock.json',
+    'tools/qwen-setup/LLAMA_LICENSE.txt', 'tools/qwen-setup/LLVM_LICENSE.txt',
+    'tools/qwen-setup/QWEN_LICENSE.txt', 'tools/qwen-setup/QWEN_MODEL_CARD.md')
+
+
+def _model_snapshot(bundle, names=MODEL_FILES):
+    manifest_path = bundle / 'bundle-manifest.json'
+    _require(manifest_path.stat().st_size <= 16 * 1024**2, 'The bundle manifest is too large.')
+    manifest = json.loads(manifest_path.read_bytes())
+    selected, remaining = {}, 8 * 1024**2
+    for name in names:
+        path = bundle / name
+        size = path.stat().st_size
+        _require(path.is_file() and not path.is_symlink() and 0 < size <= remaining,
+                 'A sealed model helper is missing or oversized: ' + name)
+        raw = path.read_bytes()
+        _require(len(raw) == size and sha256(raw).hexdigest() == manifest['files'].get(name),
+                 'A model helper differs from the sealed installation: ' + name)
+        selected[name] = raw
+        remaining -= size
+    return selected
+
+
+def _run_model_decline(cmd, bundle, name, input_text, environment, temporary):
+    # Use the product's existing owned family for CMD and its Python child.
+    # Keep input/output handles until the entire family is confirmed stopped.
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    with TemporaryFile(dir=temporary) as source, TemporaryFile(dir=temporary) as captured:
+        source.write(input_text.encode('utf-8'))
+        source.seek(0)
+        process = start_owned_process([str(cmd), '/d', '/c', '.\\' + name],
+            cwd=bundle, env=environment, stdin_file=source, stdout=captured, stderr=captured)
+        try:
+            deadline = monotonic() + 30
+            while process.poll() is None:
+                _require(os.fstat(captured.fileno()).st_size <= 65536,
+                         'The decline helper exceeded its output limit.')
+                if monotonic() >= deadline:
+                    raise TimeoutError('The model decline helper did not finish within 30 seconds.')
+                sleep(.05)
+            code = process.poll()
+        finally:
+            stop_owned_process(process)
+        captured.seek(0)
+        raw = captured.read(65537)
+        _require(len(raw) <= 65536, 'The decline helper exceeded its output limit.')
+        return code, raw.decode('utf-8', 'replace')
+
+
+def _model_declines(cmd, bundle):
+    import carr_library
+    environment = (bundle / '.venv').resolve(strict=True)
+    _require(Path(sys.prefix).resolve(strict=True) == environment
+             and Path(sys.base_prefix).resolve(strict=True) == (bundle / 'runtime').resolve(strict=True)
+             and Path(sys.executable).resolve(strict=True) == (environment / 'Scripts/python.exe').resolve(strict=True),
+             'Use the selected bundle installed Python for the model CMD decline gate.')
+    _require(Path(carr_library.__file__).resolve(strict=True).is_relative_to(environment / 'Lib/site-packages'),
+             'The model CMD gate imported a source checkout instead of the installed application.')
+    sealed = _model_snapshot(bundle)
+    marker = bundle / '.venv/.installation-complete'
+    marker_bytes = marker.read_bytes()
+    checks = []
+    with TemporaryDirectory(prefix='carr model decline ') as temporary:
+        root = Path(temporary)
+        selected = root / 'Selected model' / 'qwen-runtime.json'
+        selected.parent.mkdir()
+        selected.write_bytes(b'{"synthetic_decline_fixture":true}\n')
+        keep = root / 'keep.bin'
+        keep.write_bytes(b'Synthetic separate data; declining must keep these exact bytes.\0')
+        def snapshot():
+            return {path.relative_to(root).as_posix(): None if path.is_dir() else path.read_bytes()
+                    for path in root.rglob('*')}
+        before = snapshot()
+        child_environment = dict(os.environ, LOCALAPPDATA=str(root / 'Unused local data'),
+                                 APPDATA=str(root / 'Unused roaming data'))
+        for name, choice, prompt in (
+                ('SetupLocalModel.cmd', root / 'Uncreated model', 'Accept licenses and download? Enter YES:'),
+                ('StartLocalModel.cmd', selected, 'Start? Enter YES:')):
+            code, output = _run_model_decline(cmd, bundle, name, str(choice) + '\nNO\n\n',
+                                              child_environment, root)
+            _require(code == 0 and prompt in output,
+                     f'{name} did not reach and accept explicit decline: exit={code}; {output[-4000:]}')
+            _require(snapshot() == before, 'Declining a model helper changed the private test tree.')
+            _require(_model_snapshot(bundle) == sealed and marker.read_bytes() == marker_bytes,
+                     'Declining a model helper changed the sealed installation.')
+            checks.append(name + ': installed interactive decline left all selected files unchanged')
+    return checks
+
+
+
+TRANSLATOR_FILES = ('SetupLocalTranslator.cmd', 'StartLocalTranslator.cmd',
+    'tools/hymt3-setup/setup_local_translation.py', 'tools/hymt3-setup/source-lock.json',
+    'tools/hymt3-setup/resonance_hymt3_protocol.py',
+    'tools/hymt3-setup/resonance_hymt3_bridge.py', 'tools/hymt3-setup/NOTICES.txt')
+
+
+def _translator_declines(cmd, bundle):
+    import carr_library
+    environment = (bundle / '.venv').resolve(strict=True)
+    _require(Path(sys.prefix).resolve(strict=True) == environment
+             and Path(sys.base_prefix).resolve(strict=True) == (bundle / 'runtime').resolve(strict=True)
+             and Path(sys.executable).resolve(strict=True) == (environment / 'Scripts/python.exe').resolve(strict=True),
+             'Use the selected bundle installed Python for the translator CMD decline gate.')
+    _require(Path(carr_library.__file__).resolve(strict=True).is_relative_to(environment / 'Lib/site-packages'),
+             'The translator CMD gate imported a source checkout instead of the installed application.')
+    sealed = _model_snapshot(bundle, TRANSLATOR_FILES)
+    marker = bundle / '.venv/.installation-complete'
+    marker_bytes = marker.read_bytes()
+    checks = []
+    with TemporaryDirectory(prefix='carr translator decline ') as temporary:
+        root = Path(temporary)
+        selected = root / 'Selected translator' / 'local-translator-runtime.json'
+        selected.parent.mkdir()
+        # Start shows this endpoint before consent; no runtime/model is admitted.
+        selected.write_bytes(b'{"port":18090}\n')
+        keep = root / 'keep.bin'
+        keep.write_bytes(b'Separate retained data; no consent means no mutation.\0')
+
+        def snapshot():
+            return {path.relative_to(root).as_posix(): None if path.is_dir() else path.read_bytes()
+                    for path in root.rglob('*')}
+
+        before = snapshot()
+        child_environment = dict(os.environ, LOCALAPPDATA=str(root / 'Unused local data'),
+                                 APPDATA=str(root / 'Unused roaming data'))
+        cases = (
+            ('SetupLocalTranslator.cmd', str(root / 'Uncreated translator') + '\n\n\nNO\n\n',
+             'Accept licenses and prepare? Enter YES:'),
+            ('StartLocalTranslator.cmd', str(selected) + '\nNO\n\n', 'Start? Enter YES:'),
+        )
+        for name, answers, prompt in cases:
+            code, output = _run_model_decline(cmd, bundle, name, answers, child_environment, root)
+            _require(code == 0 and prompt in output,
+                     f'{name} did not reach explicit decline: exit={code}; {output[-4000:]}')
+            _require(snapshot() == before, 'Declining a translator changed its private test tree.')
+            _require(_model_snapshot(bundle, TRANSLATOR_FILES) == sealed and marker.read_bytes() == marker_bytes,
+                     'Declining a translator changed the sealed installation.')
+            checks.append(name + ': installed interactive decline left all selected files unchanged')
+    return checks
+
+CPU_VOICE_FILES = ('SetupCpuVoice.cmd',
+    'tools/omnivoice-cpu-setup/setup_omnivoice_cpu.py',
+    'tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json',
+    'tools/omnivoice-cpu-setup/README_UK.txt')
+
+
+def _cpu_voice_decline(cmd, bundle):
+    import carr_library
+    environment = (bundle / '.venv').resolve(strict=True)
+    _require(Path(sys.prefix).resolve(strict=True) == environment
+             and Path(sys.base_prefix).resolve(strict=True) == (bundle / 'runtime').resolve(strict=True)
+             and Path(sys.executable).resolve(strict=True) == (environment / 'Scripts/python.exe').resolve(strict=True),
+             'Use the selected installed Python for the CPU voice CMD decline gate.')
+    _require(Path(carr_library.__file__).resolve(strict=True).is_relative_to(environment / 'Lib/site-packages'),
+             'The CPU voice CMD gate imported source instead of the installed application.')
+    sealed = _model_snapshot(bundle, CPU_VOICE_FILES)
+    marker = bundle / '.venv/.installation-complete'
+    marker_bytes = marker.read_bytes()
+    with TemporaryDirectory(prefix='carr CPU voice decline ') as temporary:
+        root = Path(temporary)
+        keep = root / 'keep.bin'
+        keep.write_bytes(b'Separate retained data; no consent means no mutation.\0')
+
+        def snapshot():
+            return {path.relative_to(root).as_posix(): None if path.is_dir() else path.read_bytes()
+                    for path in root.rglob('*')}
+
+        before = snapshot()
+        child_environment = dict(os.environ, LOCALAPPDATA=str(root / 'Unused local data'),
+                                 APPDATA=str(root / 'Unused roaming data'))
+        code, output = _run_model_decline(cmd, bundle, 'SetupCpuVoice.cmd', 'NO\n\n',
+                                         child_environment, root)
+        _require(code == 0 and 'personal noncommercial use [yes/no]:' in output
+                 and 'Preparation was cancelled. No runtime was installed.' in output,
+                 f'CPU voice setup did not reach explicit decline: exit={code}; {output[-4000:]}')
+        _require('Path to the delivered OmniVoice CPU ZIP:' not in output,
+                 'CPU voice setup requested an asset before consent.')
+        _require(snapshot() == before, 'Declining CPU voice setup changed its private test tree.')
+        _require(_model_snapshot(bundle, CPU_VOICE_FILES) == sealed and marker.read_bytes() == marker_bytes,
+                 'Declining CPU voice setup changed the sealed installation.')
+    return ['SetupCpuVoice.cmd: installed interactive decline left all selected files unchanged']
+
+
+def exercise(bundle, *, local_model_helpers=False, local_translator_helpers=False,
+             cpu_voice_helper=False):
     system_root = os.environ.get('SystemRoot')
     _require(system_root, 'Windows did not provide SystemRoot.')
     cmd = Path(system_root) / 'System32' / 'cmd.exe'
@@ -97,25 +286,42 @@ def exercise(bundle):
                      'CheckInstallation.cmd did not complete its native dependency checks.')
         _require(marker.is_file(), 'The real installation completion marker disappeared.')
         checks.append(name + ': completed install passed')
+    if local_model_helpers:
+        checks.extend(_model_declines(cmd, bundle))
+    if local_translator_helpers:
+        checks.extend(_translator_declines(cmd, bundle))
+    if cpu_voice_helper:
+        checks.extend(_cpu_voice_decline(cmd, bundle))
     return checks
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle', type=Path, required=True)
+    parser.add_argument('--local-model-helpers', action='store_true',
+                        help='Also run both installed model CMD consent-decline paths; no downloads or inference')
+    parser.add_argument('--local-translator-helpers', action='store_true',
+                        help='Also run both installed translator CMD consent-decline paths; no model or network')
+    parser.add_argument('--cpu-voice-helper', action='store_true',
+                        help='Also run the installed CPU voice CMD consent-decline path; no package or model')
     arguments = parser.parse_args(argv)
     if sys.platform != 'win32':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Native Windows is required.',
                           'nvda': 'NOT_RUN'}, separators=(',', ':')), flush=True)
         return 77
     try:
-        checks = exercise(arguments.bundle)
+        checks = exercise(arguments.bundle, local_model_helpers=arguments.local_model_helpers,
+                          local_translator_helpers=arguments.local_translator_helpers,
+                          cpu_voice_helper=arguments.cpu_voice_helper)
     except Exception as error:
         print(json.dumps({'status': 'FAIL', 'error': str(error), 'nvda': 'NOT_RUN'},
                          separators=(',', ':')), flush=True)
         return 1
     print(json.dumps({'status': 'PASS', 'checks': len(checks), 'cases': checks,
-                      'nvda': 'NOT_RUN'}, separators=(',', ':')), flush=True)
+                      'local_model_helpers': 'DECLINE_CHECKED' if arguments.local_model_helpers else 'NOT_RUN',
+                      'local_translator_helpers': 'DECLINE_CHECKED' if arguments.local_translator_helpers else 'NOT_RUN',
+                      'cpu_voice_helper': 'DECLINE_CHECKED' if arguments.cpu_voice_helper else 'NOT_RUN',
+                      'model_inference': 'NOT_RUN', 'nvda': 'NOT_RUN'}, separators=(',', ':')), flush=True)
     return 0
 
 

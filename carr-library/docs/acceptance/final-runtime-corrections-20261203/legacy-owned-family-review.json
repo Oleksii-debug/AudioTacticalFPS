@@ -1,0 +1,34 @@
+{
+  "schema": "resonance.legacy-backup-owned-family-fixture-review/1",
+  "status": "PASS_SOURCE_REVIEW_ONLY",
+  "base_product": "5c855dcea6b536aba860f6406bc1a40c2091b66a",
+  "path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+  "before_blob": "a4cec2993295270273623338be4fcbe742b467f8",
+  "after_blob": "3547811d0dc53d473d22ac70b6df0f4a925a3eaf",
+  "before_sha256": "511ff6dea54eeafc6fc5b9339ec59ed5d1795a686362f47237bc5d75691a6043",
+  "after_sha256": "6f42e45e5b7d953c70971f0b287cfad4d1535c5c9c0bc51bce072db788d1832a",
+  "original_failure": {
+    "private_source": "ed21fbf3fc9e6db3e7a5afbcae89dbc68adb5ae3",
+    "run": 47161303040,
+    "job": 144449206898,
+    "proof_commit": "955177b2a5b39d64371b3498db8def5884db5019"
+  },
+  "findings": [
+    "All bytes outside the single existing real-process test are unchanged; all19 test functions and156 expanded cases retained.",
+    "The exact same FileLock child command,ready condition,eight-second readiness bound,held-lock refusal,no-copy assertion,and successful backup after cleanup are preserved.",
+    "Use existing start_owned_process and stop_owned_process instead of a direct launcher-only Popen terminate/wait.",
+    "Existing stop confirms native Windows Job close or the exact POSIX process-group quiescence before returning; explicit _carr_family_quiescent assertion added.",
+    "stderr is closed after owned-family cleanup in nested finally; no production lock,timeout,dependency,backup implementation or result changes."
+  ],
+  "reviewed_owned_api": {
+    "capture_process_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+    "windows_job_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+  },
+  "causality_limit": "Original failed log does not record the physical child PID. Missing explicit whole-family settlement is directly observed; the venv redirector cleanup race remains an evidence-supported diagnosis pending exact Windows3.11.9 venv execution.",
+  "required_execution": [
+    "Windows3.11.9 venv redirector as in original failure",
+    "Whole156-case recovery module on Windows and Linux",
+    "Relevant actual owned-process contracts"
+  ],
+  "execution": "NOT_RUN"
+}

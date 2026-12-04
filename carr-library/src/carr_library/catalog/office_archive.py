@@ -163,6 +163,74 @@ def _check_member(raw, archive, info, end_offset):
             raise ValueError('archive data descriptor mismatch')
 
 
+def _open_checked_archive(raw, max_members):
+    """Verify the bounded central record count before ZipFile creates ZipInfo objects.
+
+    Like the measured/snapshot archive admission checks, walk fixed-size record
+    headers. Document ZIPs may have comments and a prepended stub.
+    """
+    total = raw.seek(0, 2)
+    tail_start = max(0, total - 65557)  # EOCD + maximum ZIP comment
+    raw.seek(tail_start)
+    tail = raw.read()
+    end_index = tail.rfind(b'PK\x05\x06')
+    if end_index < 0 or end_index + 22 > len(tail):
+        raise ValueError('missing archive end record')
+    end = tail_start + end_index
+    _, disk, start_disk, disk_count, count, size, offset, comment = struct.unpack_from(
+        '<4s4H2IH', tail, end_index)
+    if end + 22 + comment != total:
+        raise ValueError('archive comment length mismatch')
+    legacy = (disk, start_disk, disk_count, count, size, offset)
+    directory_end = end
+    locator = b''
+    if end >= 20:
+        raw.seek(end - 20)
+        locator = raw.read(20)
+    if locator.startswith(b'PK\x06\x07'):
+        _, locator_disk, position, disks = struct.unpack('<4sIQI', locator)
+        directory_end = end - 76
+        if directory_end < 0 or locator_disk or disks != 1:
+            raise ValueError('invalid archive ZIP64 locator')
+        raw.seek(directory_end)
+        header = raw.read(56)
+        signature, record_size, _, _, disk, start_disk, disk_count, count, size, offset = struct.unpack(
+            '<4sQ2H2I4Q', header)
+        if signature != b'PK\x06\x06' or record_size != 44:
+            raise ValueError('invalid archive ZIP64 end record')
+        resolved = (disk, start_disk, disk_count, count, size, offset)
+        sentinels = (0xffff, 0xffff, 0xffff, 0xffff, 0xffffffff, 0xffffffff)
+        if any(old not in (new, sentinel) for old, new, sentinel in zip(legacy, resolved, sentinels)):
+            raise ValueError('conflicting archive ZIP64 end receipts')
+        if position != offset + size:
+            raise ValueError('archive ZIP64 locator offset mismatch')
+    elif any(value == sentinel for value, sentinel in zip(
+            legacy, (0xffff, 0xffff, 0xffff, 0xffff, 0xffffffff, 0xffffffff))):
+        raise ValueError('missing archive ZIP64 end record')
+    if disk or start_disk or disk_count != count:
+        raise ValueError('archive disk or member count mismatch')
+    if not 0 < count <= max_members:
+        raise ValueError('archive member limit')
+    start = directory_end - size
+    if not 0 <= offset <= start or size < 46 * count:
+        raise ValueError('invalid archive central directory extent')
+    raw.seek(start)
+    for _ in range(count):
+        if raw.tell() + 46 > directory_end:
+            raise ValueError('truncated archive central directory')
+        header = raw.read(46)
+        if len(header) != 46 or not header.startswith(b'PK\x01\x02'):
+            raise ValueError('invalid archive central record')
+        name, extra, comment, member_disk = struct.unpack_from('<4H', header, 28)
+        if member_disk or raw.tell() + name + extra + comment > directory_end:
+            raise ValueError('invalid archive central member extent or disk')
+        raw.seek(name + extra + comment, 1)
+    if raw.tell() != directory_end:
+        raise ValueError('archive central directory count mismatch')
+    raw.seek(0)
+    return zipfile.ZipFile(raw)
+
+
 def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
                     max_members=MAX_MEMBERS, max_member=MAX_MEMBER) -> str:
     """Check container structure, resource budget and member CRCs, not contents.
@@ -177,7 +245,7 @@ def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
         raise ValueError('unsupported archive or invalid limit')
     mime, required = FORMATS[suffix]
     try:
-        with BytesIO(data) as raw, zipfile.ZipFile(raw) as archive:
+        with BytesIO(data) as raw, _open_checked_archive(raw, max_members) as archive:
             members = archive.infolist()
             if not members or len(members) > max_members:
                 raise ValueError('archive member limit')

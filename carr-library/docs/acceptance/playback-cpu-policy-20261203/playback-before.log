@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/playback-budget-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 31 items / 29 deselected / 2 selected
+
+tests/audio/test_playback_processing.py::test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[1-1] FAILED [ 50%]
+tests/audio/test_playback_processing.py::test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[4-2] PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[1-1] _
+tests/audio/test_playback_processing.py:109: in test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls
+    value = module.prepare_playback(source,
+src/carr_library/audio/playback_processing.py:277: in prepare_playback
+    with coordinator.reserve(request, operation_id='playback-prepare:' + uuid4().hex,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/operations/broker.py:528: in reserve
+    reason = self._reason(request, volumes, active, limits)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/operations/broker.py:446: in _reason
+    self._fits_policy(request, limits)
+src/carr_library/operations/broker.py:431: in _fits_policy
+    raise ResourceUnavailable(f'Requested {name} exceeds the saved cooperative resource policy.')
+E   carr_library.operations.models.ResourceUnavailable: Requested cpu_slots exceeds the saved cooperative resource policy.
+- generated xml file: /workspace/scratch/fc3f3d8214b3/audit/playback-before.xml -
+=========================== short test summary info ============================
+FAILED tests/audio/test_playback_processing.py::test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[1-1] - carr_library.operations.models.ResourceUnavailable: Requested cpu_slots exceeds the saved cooperative resource policy.
+================== 1 failed, 1 passed, 29 deselected in 0.46s ==================

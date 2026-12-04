@@ -11,6 +11,8 @@ UK = {
     "Read aloud — {title}": "Читання вголос — {title}",
     "Read aloud": "Читання вголос",
     "Current source location and verification status": "Поточне місце в джерелі та стан перевірки",
+    "Current source location checked.": "Поточне місце в джерелі перевірено.",
+    "Bookmark management cancelled. No bookmark action was performed.": "Керування закладками скасовано. Жодної дії із закладками не виконано.",
     "Full source page or text segment": "Повна сторінка або фрагмент тексту джерела",
     "Previous source location": "Попереднє місце в джерелі",
     "Next source location": "Наступне місце в джерелі",

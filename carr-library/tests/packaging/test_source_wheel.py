@@ -359,9 +359,11 @@ def test_development_sbom_matches_reviewed_inventory_and_root_revision(
     assert len(document['components']) == count
     assert sum(row['ref'] == root['bom-ref'] for row in document['dependencies']) == 1
     assert raw.count(carr_library.__version__.encode()) == 3
-    # These exact reviewed snapshots preserve the accepted 18/55 inventories
-    # and dependency graph while binding the selected-wheel hashes and declared
-    # license provenance added by the reviewed RES-14 metadata updates.
+    # These exact reviewed snapshots include the accepted comtypes component
+    # and root edges, plus py3langid in the semantic profile. The historical
+    # 17/53-component development-version fixture predates those additions.
+    # Revision 6 also retains the accepted exact wheel-license declarations,
+    # their source evidence and the reviewed wxPython notice expression.
     # Pin the complete inventory, hashes, licenses and graph; no lock rebuild
     # or distribution-rights decision is performed by this test.
     assert _git_blob_identity(raw) == reviewed_blob

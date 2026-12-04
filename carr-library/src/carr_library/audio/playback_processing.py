@@ -4,7 +4,7 @@ Preparation never opens an audio device. The caller keeps its source authority
 and generation guard, then gives the pinned derivative to the current WavePlayer.
 """
 from contextlib import ExitStack
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from hashlib import sha256
 import math
@@ -229,6 +229,9 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
         raise TypeError('Use the current typed resource coordinator.')
     if coordinator.limits.memory_bytes <= 0:
         raise ValueError('Configure a positive declared memory allowance.')
+    # Worker threads are a ceiling; a smaller saved CPU policy remains binding.
+    # Use the same admitted count for the reservation and the native processor.
+    budget = replace(budget, threads=min(budget.threads, coordinator.limits.cpu_slots))
     if temporary_parent is not None:
         temporary_parent = checked_directory(temporary_parent)
     temporary = TemporaryDirectory(prefix='.carr-playback-', dir=temporary_parent)

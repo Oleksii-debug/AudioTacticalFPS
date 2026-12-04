@@ -9,6 +9,7 @@ from functools import lru_cache
 _MAX_ROWS = 100_000
 _MAX_DURATION = 7 * 24 * 3600 * 1000
 _MAX_SPEAKERS = 12
+_EVENT_POLL_ROWS = 256
 
 
 def _duration(value):
@@ -75,19 +76,25 @@ def review_cue_timing(reference, hypothesis, *, duration_ms, cancelled=lambda: F
                 max_absolute_boundary_error_ms=max(errors) if errors else None)
 
 
-def _events(rows):
+def _events(rows, cancelled):
     result = defaultdict(list)
-    for label, start, end in rows:
+    for index, (label, start, end) in enumerate(rows):
+        if index % _EVENT_POLL_ROWS == 0:
+            _check(cancelled)
         result[start].append((label, 1))
         result[end].append((label, -1))
+    _check(cancelled)
     return result
 
 
-def _update(active, events):
-    for label, delta in events:
+def _update(active, events, cancelled):
+    for index, (label, delta) in enumerate(events):
+        if index % _EVENT_POLL_ROWS == 0:
+            _check(cancelled)
         active[label] = active.get(label, 0) + delta
         if active[label] == 0:
             del active[label]
+    _check(cancelled)
 
 
 def _mapping(reference_labels, hypothesis_labels, overlap, cancelled):
@@ -130,7 +137,7 @@ def review_speaker_timing(reference, hypothesis, *, duration_ms, cancelled=lambd
     labels_h = sorted({label for label, _, _ in hyp})
     if max(len(labels_r), len(labels_h)) > _MAX_SPEAKERS:
         raise ValueError('This evaluation supports at most 12 speakers per annotation.')
-    re, he = _events(ref), _events(hyp)
+    re, he = _events(ref, cancelled), _events(hyp, cancelled)
     active_r, active_h, overlap = {}, {}, defaultdict(int)
     reference_time = hypothesis_time = missed = false_alarm = overlap_time = potential = 0
     previous = 0
@@ -149,8 +156,8 @@ def review_speaker_timing(reference, hypothesis, *, duration_ms, cancelled=lambd
             for r in active_r:
                 for h in active_h:
                     overlap[r, h] += elapsed
-        _update(active_r, re.get(end, ()))
-        _update(active_h, he.get(end, ()))
+        _update(active_r, re.get(end, ()), cancelled)
+        _update(active_h, he.get(end, ()), cancelled)
         previous = end
     correct, mapping = _mapping(labels_r, labels_h, overlap, cancelled)
     confusion = potential - correct

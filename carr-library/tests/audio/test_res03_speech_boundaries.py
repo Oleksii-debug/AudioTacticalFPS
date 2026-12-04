@@ -56,9 +56,10 @@ def _plan(*events):
     ('short', 7, None, None), ('1234567', 7, None, None),
     ('12345678', 7, None, 1), ('123456\r\n', 7, None, 2),
     ('123456\r\n', 7, 'take.wav', None), ('a\r\n', 7, None, None),
-    ('a' * 7000, None, None, None), ('a' * 7001, None, None, 1),
-    ('a' * 6999 + '\r\n', None, None, 2),
-    ('а' * 7001, None, 'take.wav', None),
+    pytest.param('a' * 7000, None, None, None, id='exact-default-limit'),
+    pytest.param('a' * 7001, None, None, 1, id='one-over-default-limit'),
+    pytest.param('a' * 6999 + '\r\n', None, None, 2, id='default-limit-crlf'),
+    pytest.param('а' * 7001, None, 'take.wav', None, id='retained-long-cyrillic-take'),
 ])
 def test_completed_revision_excludes_short_and_retained_takes(value, limit, take, expected):
     limits = {} if limit is None else {'Narrator': limit}
