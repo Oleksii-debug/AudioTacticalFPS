@@ -477,11 +477,13 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
             raise ValueError(error)
         if info.seconds + .04 < frame_count / sample_rate:
             raise ValueError('MusicGen returned a truncated chunk.')
-        _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
+        diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
               '-f', 'wav', '-i', raw, '-af', f'volume={gain:.8f},aresample={sample_rate},'
               f'apad=whole_len={frame_count},atrim=end_sample={frame_count}', '-ar', str(sample_rate),
               '-ac', '1', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
-             cancelled=cancelled, timeout=120, env=offline_environment())
+             cancelled=cancelled, timeout=120, env=offline_environment(), return_stderr=True)
+        if diagnostics:
+            raise EngineUnavailable('Local MusicGen chunk conversion reported an error.')
 
 
 # Reused public interfaces from PR103, adapted to this renderer's manifest,
@@ -1367,10 +1369,13 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 filters.append(f'afade=t=out:ss={frames - fade_out_frames}:ns={fade_out_frames}')
             try:
                 check_binary()
-                _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+                diagnostics = _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
                       '-f', 'wav', '-i', assembled, '-af', ','.join(filters), '-ar', str(sample_rate), '-ac', '1',
                       '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', faded],
-                     timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())
+                     timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment(),
+                     return_stderr=True)
+                if diagnostics:
+                    raise EngineUnavailable('Local music transition processing reported an error.')
                 check_binary()
                 if _wave_frames(faded) != info:
                     raise ValueError('Music transition processing changed the measured PCM geometry.')
