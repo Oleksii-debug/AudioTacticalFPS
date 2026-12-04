@@ -103,7 +103,7 @@ jobs:
               "carr-library/tests/qualification/test_gemma4_owner_controller.py": "92e1adaea506db86498cb4e15c7874b0b9da053f",
               "carr-library/tests/qualification/test_gemma4_exports.py": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
               "carr-library/tests/qualification/test_gemma4_session.py": "333e3f19b94e6fae81ddf183dff6e2614cfb4ce2",
-              "carr-library/tests/qualification/test_gemma4_native_pe.py": "dd01550dd014b6376091c02c98dcc4598505aca3",
+              "carr-library/tests/qualification/test_gemma4_native_pe.py": "11a8cef932e868e956618af350ff071e27f7e6c4",
               "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
               "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
               "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py": "26fe9b87a94e0692b56821fccfd3de5ab8235115",
@@ -136,7 +136,10 @@ jobs:
               return result
           old,new=leaves(base),leaves("HEAD")
           assert git("rev-parse","HEAD")==os.environ["GITHUB_SHA"]
-          assert git("rev-list","--parents","-n","1","HEAD").split()[1:]==[base]
+          assert git("rev-list","--parents","-n","1","HEAD").split()[1:]==["bc3a8a6714f6499947d72553040d1026389cf139"]
+          assert git("rev-list","--parents","-n","1","HEAD^").split()[1:]==[base]
+          assert set(git("diff","--name-only","HEAD^","HEAD").splitlines())=={
+              workflow,"carr-library/tests/qualification/test_gemma4_native_pe.py"}
           assert len(old)==3259 and len(new)==3300
           assert set(new)-set(old)=={*additions,workflow}
           assert all(new[path]==value for path,value in old.items())

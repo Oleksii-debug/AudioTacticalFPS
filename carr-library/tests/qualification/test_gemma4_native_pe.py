@@ -11,7 +11,7 @@ from pathlib import Path
 import struct
 import unittest
 
-SOURCE = Path(__file__).resolve().parents[2] / 'scripts/qualification/hymt3/inspect_native_pe.py'
+SOURCE = Path(__file__).resolve().parents[2] / 'scripts/qualification/gemma4/inspect_native_pe.py'
 SPEC = importlib.util.spec_from_file_location('_hymt_native_pe_data', SOURCE)
 assert SPEC is not None and SPEC.loader is not None
 pe = importlib.util.module_from_spec(SPEC)
