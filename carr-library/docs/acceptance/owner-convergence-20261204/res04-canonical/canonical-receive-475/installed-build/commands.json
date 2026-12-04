@@ -1,0 +1,57 @@
+[
+  {
+    "command": [
+      "git",
+      "archive",
+      "21263fa3fda9562397f880e95babb2e6794f4d21",
+      "carr-library"
+    ],
+    "cwd": "/tmp/resonance-received-res04-c7cc8b12-wpdhfrrs",
+    "extraction_root": "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7/source",
+    "format": "streamed tar, data filter"
+  },
+  {
+    "command": [
+      "/workspace/scratch/a5ad5a795848/resonance-venv/bin/python",
+      "-B",
+      "-m",
+      "venv",
+      "--system-site-packages",
+      "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7/venv"
+    ],
+    "cwd": "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7",
+    "log": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/installed-build/venv-create.log"
+  },
+  {
+    "command": [
+      "/workspace/scratch/a5ad5a795848/resonance-venv/bin/python",
+      "-B",
+      "-m",
+      "pip",
+      "wheel",
+      "--no-index",
+      "--no-deps",
+      "--no-build-isolation",
+      "--wheel-dir",
+      "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7/wheelhouse",
+      "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7/source/carr-library"
+    ],
+    "cwd": "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7",
+    "log": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/installed-build/wheel-build.log"
+  },
+  {
+    "command": [
+      "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7/venv/bin/python",
+      "-I",
+      "-B",
+      "-m",
+      "pip",
+      "install",
+      "--no-index",
+      "--no-deps",
+      "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7/wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl"
+    ],
+    "cwd": "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7",
+    "log": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/installed-build/wheel-install.log"
+  }
+]

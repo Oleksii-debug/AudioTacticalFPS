@@ -1,0 +1,140 @@
+From 21263fa3fda9562397f880e95babb2e6794f4d21 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 22:50:52 +0000
+Subject: [PATCH] Fix canonical consolidation receipt PCM bounds
+
+---
+ .github/workflows/carr-windows.yml            |  5 +-
+ .github/workflows/resonance-owner-install.yml |  4 +-
+ .../carr_library/audio/clip_consolidation.py  |  7 ++-
+ ...test_res04_consolidation_receipt_bounds.py | 47 +++++++++++++++++++
+ 4 files changed, 58 insertions(+), 5 deletions(-)
+ create mode 100644 carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py
+
+diff --git a/.github/workflows/carr-windows.yml b/.github/workflows/carr-windows.yml
+index 5bd7f9789..9d44c42fd 100644
+--- a/.github/workflows/carr-windows.yml
++++ b/.github/workflows/carr-windows.yml
+@@ -375,7 +375,7 @@ jobs:
+       - name: Require actual capture, clip rendering and synchronized publication recovery
+         timeout-minutes: 25
+         run: |
+-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/audio/test_publication.py tests/audio/test_clip_render.py tests/audio/test_master_effects.py tests/reader/test_media_overlay.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_batch.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py 2>&1 | Tee-Object 'ci-results/actual-capture-publication.txt'
++          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/audio/test_publication.py tests/audio/test_clip_render.py tests/audio/test_master_effects.py tests/reader/test_media_overlay.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_batch.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py 2>&1 | Tee-Object 'ci-results/actual-capture-publication.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+       - name: Exercise installed native capture, clip and audiobook controls
+@@ -1191,6 +1191,8 @@ jobs:
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           & (Join-Path $bundle 'runtime/python.exe') -I -B -c "import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after five unmasked embedded fixtures')" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-embedded-fixtures-seal.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++          & $installedPython -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py 2>&1 | Tee-Object 'ci-results/full-bundle-consolidation-contracts.txt'
++          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           & $installedPython -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           & (Join-Path $bundle 'runtime/python.exe') -I -B -c "import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after installed loopback and setup contracts')" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-local-translation-seal.txt'
+@@ -1551,6 +1553,7 @@ jobs:
+             tests/ui/test_media_conversion.py \
+             tests/audio/test_clip_input_ownership.py \
+             tests/audio/test_clip_consolidation.py \
++            tests/audio/test_res04_consolidation_receipt_bounds.py \
+             tests/ui/test_audio_effect_editing.py \
+             tests/audio/test_clip_render.py \
+             tests/ui/test_audio_clips.py \
+diff --git a/.github/workflows/resonance-owner-install.yml b/.github/workflows/resonance-owner-install.yml
+index 5631994ae..4cf2baf36 100644
+--- a/.github/workflows/resonance-owner-install.yml
++++ b/.github/workflows/resonance-owner-install.yml
+@@ -134,7 +134,7 @@ jobs:
+           $audio = Join-Path $env:RESONANCE_OWNER_WORK 'audio/runtime'
+           if (!(Test-Path -LiteralPath (Join-Path $audio 'ffmpeg.exe') -PathType Leaf)) { throw 'Verified owner audio is required for the native speech contracts.' }
+           $env:PATH = "$audio;$env:PATH"
+-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py 2>&1 | Tee-Object 'owner-install-results/source-sapi-contracts.txt'
++          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/audio/test_media_verification_coherence.py tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py 2>&1 | Tee-Object 'owner-install-results/source-sapi-contracts.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+       - name: Exercise installed native desktop and real local runtime with egress blocked
+@@ -254,7 +254,7 @@ jobs:
+             & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 openpyxl==3.1.5
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+             $env:PATH = "$audio;$env:PATH"
+-            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
++            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/audio/test_media_verification_coherence.py tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+             & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_res09_runtime_probe_wire.py 2>&1 | Tee-Object 'owner-install-results/installed-translation-loopback.txt'
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+diff --git a/carr-library/src/carr_library/audio/clip_consolidation.py b/carr-library/src/carr_library/audio/clip_consolidation.py
+index 085d47dd4..07a748de1 100644
+--- a/carr-library/src/carr_library/audio/clip_consolidation.py
++++ b/carr-library/src/carr_library/audio/clip_consolidation.py
+@@ -46,9 +46,12 @@ def _audio(value, *, output=False):
+     Clip('receipt', value['asset'])
+     _hash(value['sha256'])
+     if (type(value['bytes']) is not int or not 0 < value['bytes'] <= MAX_SOURCE_BYTES
+-            or type(value['sample_rate']) is not int or not 1 <= value['sample_rate'] <= 384000
++            or type(value['sample_rate']) is not int or not 8000 <= value['sample_rate'] <= 192000
+             or type(value['channels']) is not int or value['channels'] not in (1, 2)
+-            or type(value['frames']) is not int or not 0 < value['frames'] <= MAX_SOURCE_BYTES // 2):
++            or type(value['frames']) is not int or not 0 < value['frames'] <= MAX_SOURCE_BYTES // 2
++            # PCM16 needs two bytes per channel per frame, plus at least
++            # the 44-byte RIFF/WAVE header; RF64 or extra chunks only add bytes.
++            or value['bytes'] < 44 + value['frames'] * value['channels'] * 2):
+         raise ValueError('Consolidation PCM bounds are invalid.')
+     if output and (value['asset'] != value['sha256'] + '.wav' or value['channels'] != 2):
+         raise ValueError('Consolidated PCM must be an independent named stereo asset.')
+diff --git a/carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py b/carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py
+new file mode 100644
+index 000000000..0fe24637b
+--- /dev/null
++++ b/carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py
+@@ -0,0 +1,47 @@
++"""Inert consolidation receipt bounds must match the existing PCM16 reader."""
++from dataclasses import asdict
++
++import pytest
++
++from carr_library.audio.clip_consolidation import decode_receipt
++from carr_library.audio.models import Clip
++
++
++def receipt(*, rate=8000, channels=1, header=44):
++    frames = rate // 4
++    def source(asset):
++        return dict(asset=asset, bytes=header + frames * channels * 2,
++                    sha256='a'*64, sample_rate=rate, channels=channels, frames=frames)
++    return dict(schema='carr-clip-consolidation/1', clip_revision=2, sample_rate=8000,
++                processor=dict(binary_sha256='b'*64, version='ffmpeg fixture',
++                               version_sha256='c'*64),
++                inputs=[
++                    dict(clip=asdict(Clip('one', 'one.wav', start=0)), audio=source('one.wav')),
++                    dict(clip=asdict(Clip('two', 'two.wav', start=.25)), audio=source('two.wav')),
++                ],
++                output=dict(asset='d'*64 + '.wav', bytes=44 + 4000*4, sha256='d'*64,
++                            sample_rate=8000, channels=2, frames=4000))
++
++
++@pytest.mark.parametrize('rate', [8000, 11025, 44100, 96000, 192000])
++@pytest.mark.parametrize('channels', [1, 2])
++@pytest.mark.parametrize('header', [44, 80])
++def test_valid_pcm_bounds(rate, channels, header):
++    value = receipt(rate=rate, channels=channels, header=header)
++    assert decode_receipt(value) == value
++
++
++@pytest.mark.parametrize('rate', [4000, 7996, 192004, 384000])
++def test_refuse_rate_outside_actual_pcm_reader(rate):
++    with pytest.raises(ValueError, match='Consolidation PCM bounds'):
++        decode_receipt(receipt(rate=rate))
++
++
++@pytest.mark.parametrize('row', [0, 1, 'output'])
++@pytest.mark.parametrize('missing', [1, 44, 45])
++def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
++    value = receipt()
++    record = value['output'] if row == 'output' else value['inputs'][row]['audio']
++    record['bytes'] -= missing
++    with pytest.raises(ValueError, match='Consolidation PCM bounds'):
++        decode_receipt(value)
+-- 
+2.56.1
+

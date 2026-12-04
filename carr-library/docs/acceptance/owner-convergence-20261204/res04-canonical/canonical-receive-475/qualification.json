@@ -1,0 +1,398 @@
+{
+  "status": "DONE: narrow canonical receive and Linux source/installed qualification",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": {
+    "head": "21263fa3fda9562397f880e95babb2e6794f4d21",
+    "tree": "b27591ceaefd1b413d4cf67f357ab59836cacaaf",
+    "parent": "c7cc8b12d5bef5dcea38958646b07cdb648d3854",
+    "paths": {
+      ".github/workflows/carr-windows.yml": "9d44c42fd1b66f03234f874bbc2661d2b19d5a2c",
+      ".github/workflows/resonance-owner-install.yml": "4cf2baf361ed228ce0c53034b0f918943e36bfc9",
+      "carr-library/src/carr_library/audio/clip_consolidation.py": "07a748de1353f5835e5cc349b8b3459fade99cb8",
+      "carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py": "0fe24637bbc164ebf6c6819fa9523f02eb3658b0"
+    },
+    "status": ""
+  },
+  "accepted_donor": {
+    "head": "a84b10cf0ffa498ceba365faa0f4bb687b04253c",
+    "handoff_merge": "33685d453021ee06777c05a561ffc1ee5d3eab44",
+    "original_source_blob": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+    "received_source_blob": "07a748de1353f5835e5cc349b8b3459fade99cb8",
+    "received_33_case_test_blob": "0fe24637bbc164ebf6c6819fa9523f02eb3658b0",
+    "existing_24_case_module_blob": "c3f808c36d5f7a72c1e793258f7ad1970d014682"
+  },
+  "qualification": {
+    "baseline-source": {
+      "source_commit": "c7cc8b12d5bef5dcea38958646b07cdb648d3854",
+      "source_tree": "00ed63e972232d289f576cf15921e7f1f36074d2",
+      "source_state": "?? carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py\n",
+      "command": [
+        "/workspace/scratch/a5ad5a795848/resonance-venv/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "tests/audio/test_res04_consolidation_receipt_bounds.py"
+      ],
+      "cwd": "/tmp/resonance-received-res04-c7cc8b12-wpdhfrrs/carr-library",
+      "modules": [
+        {
+          "module": "tests/audio/test_res04_consolidation_receipt_bounds.py",
+          "cases": 33,
+          "passed": 20,
+          "failed": 13,
+          "skipped": 0,
+          "junit": {
+            "path": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/baseline-source/junit-test_res04_consolidation_receipt_bounds.xml",
+            "bytes": 13209,
+            "sha256": "67dbc760fa5eec57fdf7c00d4ec70f2c48211a606c8e6f951a0b50034960cf2e",
+            "cases": 33,
+            "passed": 20,
+            "failed": 13,
+            "skipped": 0
+          }
+        }
+      ],
+      "parent_cases": 33,
+      "parent_passed": 20,
+      "parent_failed": 13,
+      "skipped": 0,
+      "exit_code": 1,
+      "elapsed_seconds": 0.471,
+      "log": {
+        "path": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/baseline-source/strict.log",
+        "bytes": 15656,
+        "sha256": "9ac7443c53484f42074e329ca86e511ff5c60d6b20f07c160091ef0ac00278b3"
+      },
+      "installed_byte_guard_count": 0
+    },
+    "fixed-source": {
+      "source_commit": "21263fa3fda9562397f880e95babb2e6794f4d21",
+      "source_tree": "b27591ceaefd1b413d4cf67f357ab59836cacaaf",
+      "source_state": "",
+      "command": [
+        "/workspace/scratch/a5ad5a795848/resonance-venv/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "tests/audio/test_res04_consolidation_receipt_bounds.py",
+        "tests/audio/test_clip_consolidation.py"
+      ],
+      "cwd": "/tmp/resonance-received-res04-c7cc8b12-wpdhfrrs/carr-library",
+      "modules": [
+        {
+          "module": "tests/audio/test_clip_consolidation.py",
+          "cases": 24,
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "junit": {
+            "path": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/fixed-source/junit-test_clip_consolidation.xml",
+            "bytes": 3905,
+            "sha256": "ee92e5f0e473f50c057e3021dfa28ba64692c0e8d2ecbef68c008042ade31a1f",
+            "cases": 24,
+            "passed": 24,
+            "failed": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "module": "tests/audio/test_res04_consolidation_receipt_bounds.py",
+          "cases": 33,
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "junit": {
+            "path": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/fixed-source/junit-test_res04_consolidation_receipt_bounds.xml",
+            "bytes": 4804,
+            "sha256": "229fb7f9057bb292923268282ef148955a3915ed9b9ca6ab15d610e6dea4e0b7",
+            "cases": 33,
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "parent_cases": 57,
+      "parent_passed": 57,
+      "parent_failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "elapsed_seconds": 10.397,
+      "log": {
+        "path": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/fixed-source/strict.log",
+        "bytes": 9575,
+        "sha256": "b02f3585b7d53e532a90d44ebdb0ee46b49def447f52f11f192d92477b8c6449"
+      },
+      "installed_byte_guard_count": 0
+    },
+    "fixed-installed": {
+      "source_commit": "21263fa3fda9562397f880e95babb2e6794f4d21",
+      "source_tree": "b27591ceaefd1b413d4cf67f357ab59836cacaaf",
+      "source_state": "",
+      "command": [
+        "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7/venv/bin/python",
+        "-I",
+        "-B",
+        "scripts/ci_check.py",
+        "--installed",
+        "--jobs",
+        "2",
+        "tests/audio/test_res04_consolidation_receipt_bounds.py",
+        "tests/audio/test_clip_consolidation.py"
+      ],
+      "cwd": "/tmp/resonance-received-res04-c7cc8b12-wpdhfrrs/carr-library",
+      "modules": [
+        {
+          "module": "tests/audio/test_clip_consolidation.py",
+          "cases": 24,
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "junit": {
+            "path": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/fixed-installed/junit-test_clip_consolidation.xml",
+            "bytes": 3904,
+            "sha256": "a4e3757a4599a144105960587b825ba47ea0974323cb89c4726d0b8f2e77d04b",
+            "cases": 24,
+            "passed": 24,
+            "failed": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "module": "tests/audio/test_res04_consolidation_receipt_bounds.py",
+          "cases": 33,
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "junit": {
+            "path": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/fixed-installed/junit-test_res04_consolidation_receipt_bounds.xml",
+            "bytes": 4804,
+            "sha256": "034ec7f1c05ad90534ee071dffdc2ad3af903a83c377b08bae5a0a2fd2d88dea",
+            "cases": 33,
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0
+          }
+        }
+      ],
+      "parent_cases": 57,
+      "parent_passed": 57,
+      "parent_failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "elapsed_seconds": 9.538,
+      "log": {
+        "path": "/workspace/scratch/a5ad5a795848/evidence-res04-canonical-receive/fixed-installed/strict.log",
+        "bytes": 9770,
+        "sha256": "48e66d1941704b4d672521085deb33cd317dee1daab76a88cee3e5f1fcb0db22"
+      },
+      "installed_byte_guard_count": 2
+    }
+  },
+  "distinct_postfix_cases": 57,
+  "same_case_set_tested_in_two_modes": true,
+  "wheel": {
+    "path": "/tmp/resonance-res04-installed-21263fa3-2mmmg9q7/wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "bytes": 2737687,
+    "sha256": "91929dc1fb267e131cbd0b783182fae2c2e4dcb45a36b7be1b185374a0f5d4e4"
+  },
+  "installed_binding": {
+    "source_commit": "21263fa3fda9562397f880e95babb2e6794f4d21",
+    "source_tree": "b27591ceaefd1b413d4cf67f357ab59836cacaaf",
+    "wheel_sha256": "91929dc1fb267e131cbd0b783182fae2c2e4dcb45a36b7be1b185374a0f5d4e4",
+    "all_source_wheel_installed_python_bytes_match": true,
+    "exact_git_blob_matches": 475,
+    "package_python_counts": {
+      "carr_library": 460,
+      "bootstrap": 15
+    },
+    "total": 475,
+    "ordered_binding_sha256": "1fd2531b6b844b453f5f68b9195ec973d88a8b7a83f6931fa65f35cc5a76c175",
+    "binding_format": "Sorted UTF-8 lines: wheel path, SHA256 of Python bytes, Git source blob, separated by tabs, terminated by LF.",
+    "scope": "Declared package Python files. The unchanged strict installed runner repeats its complete source-byte identity guard before each module."
+  },
+  "workflow_scope": {
+    "base": "c7cc8b12d5bef5dcea38958646b07cdb648d3854",
+    "donor": "a84b10cf0ffa498ceba365faa0f4bb687b04253c",
+    "changed_workflows": {
+      ".github/workflows/resonance-owner-install.yml": {
+        "inverse_delta_restores_base": true,
+        "existing_source_gate_added_modules": [
+          "tests/audio/test_clip_consolidation.py",
+          "tests/audio/test_res04_consolidation_receipt_bounds.py"
+        ],
+        "existing_installed_gate_added_modules": [
+          "tests/audio/test_clip_consolidation.py",
+          "tests/audio/test_res04_consolidation_receipt_bounds.py"
+        ]
+      },
+      ".github/workflows/carr-windows.yml": {
+        "inverse_delta_restores_base": true,
+        "existing_source_gate_added_modules": [
+          "tests/audio/test_res04_consolidation_receipt_bounds.py"
+        ],
+        "existing_portable_gate_added_modules": [
+          "tests/audio/test_res04_consolidation_receipt_bounds.py"
+        ],
+        "existing_installed_step_new_offline_strict_call": [
+          "tests/audio/test_clip_consolidation.py",
+          "tests/audio/test_res04_consolidation_receipt_bounds.py"
+        ],
+        "installed_log": "ci-results/full-bundle-consolidation-contracts.txt"
+      }
+    },
+    "bulk_controller_unchanged": true,
+    "bulk_cases": {
+      "A": 6520,
+      "B": 117,
+      "total": 6637
+    },
+    "installed_python_files": 475,
+    "budgets_pins_triggers_preserved": true
+  },
+  "protected_owner_checkout": {
+    "head": "1ead7e24c56069363044f656d0416fc74c4e4d67",
+    "status": "",
+    "untouched": true
+  },
+  "environment_scope": "Linux CPython 3.12.16, actual FFmpeg 7.1.5. Fresh application venv uses system-site-packages and copied already-installed parent dependency RECORD files. Application installed only from the exact built wheel with --no-index --no-deps; no source-path injection. Detailed origins/dependencies are in installed-build/environment.json and dependency-transfer.json.",
+  "junit_capture": "Unchanged ci_check executed normally; a passive external inotify close-write observer copied its completed original JUnit XML before normal TemporaryDirectory cleanup. No runner or test monkeypatches.",
+  "limits": [
+    "This qualifies the two complete consolidation modules and 475-file package-byte identity; it does not assert a full-product test run.",
+    "6637 bulk count/controller and all existing workflow triggers, budgets, pins and selectors were preserved, not re-executed.",
+    "Native Windows execution of the newly wired gates is not claimed by these local Linux results.",
+    "No remote mutation, branch creation, workflow dispatch or merge was performed by this agent."
+  ],
+  "artifact_manifest": {
+    "baseline-source/command.json": {
+      "bytes": 1288,
+      "sha256": "aedd147af2c7b2a4888fd84bd0f8437e56239f0787675ac677a1917ae5ae5ddd"
+    },
+    "baseline-source/junit-test_res04_consolidation_receipt_bounds.xml": {
+      "bytes": 13209,
+      "sha256": "67dbc760fa5eec57fdf7c00d4ec70f2c48211a606c8e6f951a0b50034960cf2e"
+    },
+    "baseline-source/process.json": {
+      "bytes": 864,
+      "sha256": "e9a7529e383c9038d5bfb2ff3c3ad965d281513b2ab26fa51fb5c94decff75f8"
+    },
+    "baseline-source/strict.log": {
+      "bytes": 15656,
+      "sha256": "9ac7443c53484f42074e329ca86e511ff5c60d6b20f07c160091ef0ac00278b3"
+    },
+    "bind_installed.py": {
+      "bytes": 4102,
+      "sha256": "ddcc21775cb0824181f8c2fa9972c6d12da8246c3db683a33a4156429b378655"
+    },
+    "candidate-source-binding.json": {
+      "bytes": 611,
+      "sha256": "35a9165fe5ae6eb41e4eb9db14c2966cd416b2550206c33870e02c7a93977c92"
+    },
+    "canonical-res04.patch": {
+      "bytes": 19174,
+      "sha256": "61af1b6959f1ee45ad77cc996a5df63c1640751f63e2320935fcd53b38e26007"
+    },
+    "fixed-installed/command.json": {
+      "bytes": 1533,
+      "sha256": "f5afea515ed865af15353ea454c0df8f2cc72708f5b39e01b5ab9a9760442012"
+    },
+    "fixed-installed/junit-test_clip_consolidation.xml": {
+      "bytes": 3904,
+      "sha256": "a4e3757a4599a144105960587b825ba47ea0974323cb89c4726d0b8f2e77d04b"
+    },
+    "fixed-installed/junit-test_res04_consolidation_receipt_bounds.xml": {
+      "bytes": 4804,
+      "sha256": "034ec7f1c05ad90534ee071dffdc2ad3af903a83c377b08bae5a0a2fd2d88dea"
+    },
+    "fixed-installed/process.json": {
+      "bytes": 1116,
+      "sha256": "d2a453fc061c82fdacf3761dbcc3c7582f3cab44a9cbb5c6c2ab9974d047801f"
+    },
+    "fixed-installed/strict.log": {
+      "bytes": 9770,
+      "sha256": "48e66d1941704b4d672521085deb33cd317dee1daab76a88cee3e5f1fcb0db22"
+    },
+    "fixed-source/command.json": {
+      "bytes": 1497,
+      "sha256": "2c8d3da3ad6da2d87ffda028344b790c7647884e7407ed1e118436051ffad5b9"
+    },
+    "fixed-source/junit-test_clip_consolidation.xml": {
+      "bytes": 3905,
+      "sha256": "ee92e5f0e473f50c057e3021dfa28ba64692c0e8d2ecbef68c008042ade31a1f"
+    },
+    "fixed-source/junit-test_res04_consolidation_receipt_bounds.xml": {
+      "bytes": 4804,
+      "sha256": "229fb7f9057bb292923268282ef148955a3915ed9b9ca6ab15d610e6dea4e0b7"
+    },
+    "fixed-source/process.json": {
+      "bytes": 1108,
+      "sha256": "c3d5389eac84178e2ccb9d09d8e3d45a3529e2289a4bd591bb1a5d21c2469753"
+    },
+    "fixed-source/strict.log": {
+      "bytes": 9575,
+      "sha256": "b02f3585b7d53e532a90d44ebdb0ee46b49def447f52f11f192d92477b8c6449"
+    },
+    "installed-build/archive.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "installed-build/commands.json": {
+      "bytes": 1799,
+      "sha256": "12375dbf2f94b5afd33874224b6dfb5c3584877a769842e0d18dcb66e8ce49a3"
+    },
+    "installed-build/dependency-transfer.json": {
+      "bytes": 3291,
+      "sha256": "3478645f4884c1a5623c95a4d17c74aa28139bd2df70cc5204524d59a19b5972"
+    },
+    "installed-build/environment.json": {
+      "bytes": 2303,
+      "sha256": "964c97dd4de9b15d07339c3877755dd77f1f00d9411b301933170440acfbf684"
+    },
+    "installed-build/setup-state.json": {
+      "bytes": 864,
+      "sha256": "3e33b443757b023cce62700135b5156c3183244e94e593e2498a09c8c096f520"
+    },
+    "installed-build/venv-create.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "installed-build/wheel-build.log": {
+      "bytes": 751,
+      "sha256": "470e3958ee6c65f94bcad81777f4d20633824b65fb5daa877ff833d43776fb61"
+    },
+    "installed-build/wheel-install.log": {
+      "bytes": 198,
+      "sha256": "9451b387f9af96e351356f4baceaaf2e92f8b10204f2d7e6d28a4069ef490450"
+    },
+    "installed-python-binding-after.json": {
+      "bytes": 778,
+      "sha256": "3cfa7a7909bf1635578e5b568e479c2c4f83b7053a1b75b499faceb440ba6e12"
+    },
+    "installed-python-binding.json": {
+      "bytes": 778,
+      "sha256": "3cfa7a7909bf1635578e5b568e479c2c4f83b7053a1b75b499faceb440ba6e12"
+    },
+    "installed-python-files.json": {
+      "bytes": 143995,
+      "sha256": "609b2d4725f90ec8ba90011e8da4c172044e3fe62b13a87505f24ae15eed3d2e"
+    },
+    "prepare_installed.py": {
+      "bytes": 5267,
+      "sha256": "2d7d80b5a94b8819d3b05c17afffe7185d0774bf20d7d3d54d1ceaecd0530de5"
+    },
+    "run_strict_capture.py": {
+      "bytes": 5952,
+      "sha256": "cfbb0cef7f87a667c18b3a4a1f76b7f8f8c04940138b5cc2a973318136f7a813"
+    },
+    "setup-state.json": {
+      "bytes": 507,
+      "sha256": "fe06f2a2f15d5dad93c2a2778a800a43e40d32e4f448f8c5fef573d1b6b80906"
+    },
+    "workflow-delta-proof.json": {
+      "bytes": 1366,
+      "sha256": "d5eb8d0e12d190b5cd772b5ca009fa5c83deec52f17c317364df63170e16abec"
+    }
+  }
+}

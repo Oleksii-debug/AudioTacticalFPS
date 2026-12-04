@@ -1,0 +1,39 @@
+{
+  "base": "c7cc8b12d5bef5dcea38958646b07cdb648d3854",
+  "donor": "a84b10cf0ffa498ceba365faa0f4bb687b04253c",
+  "changed_workflows": {
+    ".github/workflows/resonance-owner-install.yml": {
+      "inverse_delta_restores_base": true,
+      "existing_source_gate_added_modules": [
+        "tests/audio/test_clip_consolidation.py",
+        "tests/audio/test_res04_consolidation_receipt_bounds.py"
+      ],
+      "existing_installed_gate_added_modules": [
+        "tests/audio/test_clip_consolidation.py",
+        "tests/audio/test_res04_consolidation_receipt_bounds.py"
+      ]
+    },
+    ".github/workflows/carr-windows.yml": {
+      "inverse_delta_restores_base": true,
+      "existing_source_gate_added_modules": [
+        "tests/audio/test_res04_consolidation_receipt_bounds.py"
+      ],
+      "existing_portable_gate_added_modules": [
+        "tests/audio/test_res04_consolidation_receipt_bounds.py"
+      ],
+      "existing_installed_step_new_offline_strict_call": [
+        "tests/audio/test_clip_consolidation.py",
+        "tests/audio/test_res04_consolidation_receipt_bounds.py"
+      ],
+      "installed_log": "ci-results/full-bundle-consolidation-contracts.txt"
+    }
+  },
+  "bulk_controller_unchanged": true,
+  "bulk_cases": {
+    "A": 6520,
+    "B": 117,
+    "total": 6637
+  },
+  "installed_python_files": 475,
+  "budgets_pins_triggers_preserved": true
+}
