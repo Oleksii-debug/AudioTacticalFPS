@@ -1,0 +1,204 @@
+{
+  "schema": "resonance-pinned-nvda-espeak-wasapi-feasibility/1",
+  "status": "SOURCE_CALLBACK_CAPABLE_WITH_OBSERVED_AUDIO_ENDPOINT_BLOCKER",
+  "nvda": {
+    "repository": "nvaccess/nvda",
+    "commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "version": "2026.3.2",
+    "sources": [
+      {
+        "path": "source/synthDrivers/espeak.py",
+        "git_blob": "dc5181a6302df702e5f07c4ad312c183caa60409",
+        "bytes": 11881,
+        "sha256": "dc1fbe14b019869a221608de837a3f9b2f2cfb9f6a7275b6a3775b9fa24e9553"
+      },
+      {
+        "path": "source/synthDrivers/_espeak.py",
+        "git_blob": "f8db2ffe793cf3338e629a2ca186e5021be63829",
+        "bytes": 12185,
+        "sha256": "fd0ccbae52a0f4dc7a89de7234d64ebf23a40b2085443cb391bca6955dbc92ba"
+      },
+      {
+        "path": "source/nvwave.py",
+        "git_blob": "9234b0fa6a12ea01e22d1988a2331ae7610560a5",
+        "bytes": 20520,
+        "sha256": "1b3c1aeedda07b02a02ecc537b3d29985e099fa832e29d50f0bda29e7aaf91db"
+      },
+      {
+        "path": "nvdaHelper/local/wasapi.cpp",
+        "git_blob": "6162ef8ed32f291940fca081d0a67fac8fd0d8dd",
+        "bytes": 26169,
+        "sha256": "10acce6270a54af7c76ca41373759743dae8698f59b39870e396d6c708f4e922"
+      },
+      {
+        "path": "source/config/configSpec.py",
+        "git_blob": "ba5f32de45285e9f06b4872e725a5c0afa9fbfcc",
+        "bytes": 24414,
+        "sha256": "e0a4d0e2e43dca502278a625cd5dbd53ea1e601cc62ed7fd972d3433c9c73f72"
+      },
+      {
+        "path": ".gitmodules",
+        "git_blob": "37b2c0c140a96c422d9493cdbf4018edbaa16f13",
+        "bytes": 1520,
+        "sha256": "d25e258ff2f7be0b537fba3d4517724b8c42d12b58a943d451ba5fca68773c09"
+      }
+    ]
+  },
+  "bundled_espeak": {
+    "repository": "nvaccess/espeak-ng",
+    "commit": "c6c19ba855410c788a0afbd9b517b9ae66f19986",
+    "gitlink_and_gitmodules_independently_verified": true,
+    "sources": [
+      {
+        "path": "src/include/espeak-ng/speak_lib.h",
+        "git_blob": "4391550af3dded7cf8965665df8ecfc5e175728e",
+        "bytes": 26122,
+        "sha256": "d41f77c85a1a22b4971d0e3c9159f2c6c92665c0e1e6328a31dc019ea3ff47ed"
+      },
+      {
+        "path": "src/libespeak-ng/wavegen.c",
+        "git_blob": "07e44f57812d8a95380340b36de34ff2d4dac540",
+        "bytes": 41115,
+        "sha256": "e5783faa4559aa8273fdff928f8cba8ecf00e45241c7d348fe50a9376a93edbd"
+      }
+    ]
+  },
+  "prior_silence_proof": "47048ff7cd98f6605d5011d7cc7dee57275e1ccf",
+  "findings": [
+    {
+      "path": "source/synthDrivers/espeak.py",
+      "lines": [
+        44,
+        54,
+        77,
+        87,
+        193,
+        197,
+        300,
+        304,
+        342,
+        346
+      ],
+      "fact": "Stock eSpeak declares both native index/done notifications, encodes IndexCommand as an SSML mark, forwards real engine callbacks to synthIndexReached/synthDoneSpeaking and passes volume to espeakVOLUME."
+    },
+    {
+      "path": "src/include/espeak-ng/speak_lib.h",
+      "lines": [
+        445,
+        446
+      ],
+      "fact": "The exact bundled engine API documents volume zero as silence; this changes output amplitude, not native audio endpoint admission."
+    },
+    {
+      "path": "source/synthDrivers/_espeak.py",
+      "lines": [
+        150,
+        198,
+        353,
+        392
+      ],
+      "fact": "Engine mark events become WavePlayer.feed onDone callbacks; end of synthesis calls player.idle then the done notification. Initialization always constructs the WASAPI WavePlayer at configured outputDevice before installing the callback and background thread."
+    },
+    {
+      "path": "source/nvwave.py",
+      "lines": [
+        204,
+        266,
+        268,
+        273,
+        293,
+        306,
+        313,
+        380
+      ],
+      "fact": "WavePlayer opens its output endpoint during construction and every feed; failures propagate at open. Actual native feed completion calls the registered index handler. Speech trimming follows the trimLeadingSilence setting."
+    },
+    {
+      "path": "source/config/configSpec.py",
+      "lines": [
+        51,
+        63,
+        67,
+        68
+      ],
+      "fact": "The pinned defaults are trimLeadingSilence=true, outputDevice=default, audioAwakeTime=30 and whiteNoiseVolume=0."
+    },
+    {
+      "path": "nvdaHelper/local/wasapi.cpp",
+      "lines": [
+        254,
+        314
+      ],
+      "fact": "The default device path calls GetDefaultAudioEndpoint(eRender,eConsole), then activates IAudioClient, initializes shared PCM conversion, render service and clock. There is no audio-device-free/null playback branch."
+    },
+    {
+      "path": "nvdaHelper/local/wasapi.cpp",
+      "lines": [
+        343,
+        367,
+        472,
+        495,
+        620,
+        634
+      ],
+      "fact": "An entirely trimmed silent chunk is deliberately represented by one silent frame, preserving normal device and callback accounting. Completion is based on the real audio clock; sync fires the final index callbacks."
+    },
+    {
+      "path": "source/synthDriverHandler.py",
+      "git_blob": "2834808f401b38fee3a3b489f5b82edcc7f4ab74",
+      "lines": [
+        364,
+        408,
+        490,
+        558
+      ],
+      "fact": "A preexisting eSpeak settings section loads the requested volume; actual setSynth can fall back when driver initialization fails, so configured driver alone is not evidence of active eSpeak."
+    }
+  ],
+  "official_api": {
+    "url": "https://learn.microsoft.com/en-us/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdeviceenumerator-getdefaultaudioendpoint",
+    "fact": "GetDefaultAudioEndpoint returns E_NOTFOUND when no device is available; the output endpoint is null on failure.",
+    "retrieved_primary_page": true
+  },
+  "actual_prior_run": {
+    "run": 47312407568,
+    "job": 144970811142,
+    "full_original23_blob": "c12daf3988b41225b7c674bcd0f986a8bb749fe4",
+    "path": "wizard/nvda.log",
+    "bytes": 33831,
+    "sha256": "d077629e4044c2981953ac722cd73e22587794618aac35d6386734fa8fffd2da",
+    "independently_rehashed": true,
+    "observed_lines": [
+      21,
+      37
+    ],
+    "waveplayer_open_time": "10:06:41.820",
+    "tone_initialization_error": "OSError: [WinError -2147023728] Element not found",
+    "hresult": "0x80070490",
+    "audio_session_error": "pycaw GetAudioSessionManager/GetSpeakers failed with the same HRESULT",
+    "active_synth_afterward": "silence",
+    "interpretation": "The original Windows session did not have a usable specified/default render endpoint. This is actual prior-run evidence, not a fresh-machine measurement."
+  },
+  "minimal_preflight": {
+    "profile": "Dedicated disposable wizard profile only, stock espeak, configured volume zero and standard trimming; existing prepared base profile may remain byte-exact.",
+    "stimulus": "Use naturally occurring actual NVDA startup/focus speech already observed before Setup; no extra window, speech request, fake callback or additional Setup query.",
+    "bound": "Keep existing 55-second startup wall-time bound and fail before Setup if genuine prerequisites do not occur.",
+    "admission": [
+      "Actual current NVDA process identity and driver name espeak, not merely configuration.",
+      "Live volume equals zero and driver declares real synthIndexReached plus synthDoneSpeaking.",
+      "Passively record outgoing IndexCommand integers and real synthIndexReached with same process/session/synth and sequence/monotonic ordering.",
+      "Require at least one real received index matching an earlier outgoing index; do not accept generated text alone.",
+      "Retain naturally observed synthDoneSpeaking and endpoint errors without injecting or substituting them."
+    ],
+    "guarantees": "A genuine matching index proves that stock synthesis and its actual audio completion path ran during preflight.",
+    "limitations": "This does not guarantee every later page completes within ten seconds; preserve that actual deadline and all existing required completion text. Zero-volume trimming reduces played silent frames but synthesis and scheduling still take measured time. The prior endpoint failure must not be ignored or treated as successful muted output.",
+    "endpoint_provisioning": "No driver/service/audio-device provisioning authorized or performed by this source review; root must choose a supported concrete environment solution if required."
+  },
+  "execution": {
+    "native_espeak_test": "NOT_RUN",
+    "setup_rerun": "NOT_RUN",
+    "source_modification": "NONE",
+    "notifications_injected": false
+  },
+  "conclusion": "Stock eSpeak is callback-capable and muted trimming preserves genuine callbacks, but volume zero does not remove the real WASAPI endpoint requirement. A profile-only continuation cannot be assumed to succeed on the previously observed endpoint-less session."
+}

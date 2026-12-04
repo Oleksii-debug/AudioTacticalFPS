@@ -1,0 +1,55 @@
+{
+  "schema": "resonance-owned-translator-terminal-exit-source/1",
+  "status": "SOURCE_ONLY_ACTUAL_33_PENDING",
+  "observed_original": {
+    "candidate": "84990a8479bd2db6305965628288345db866a6f9",
+    "run": 47312289046,
+    "job": 144970401333,
+    "diagnostics": "6528023fa2a4ab8972da1ae82d37e93240164714",
+    "raw": "1852a401abb5c11d94375f94cc6e578547cf0f9d",
+    "worker": "5c93766f09865d474a658e0a01130d6da88c2557",
+    "failure": "Secondary CPython buffered stdin lock fatal at interpreter finalization after terminal native failure; native cleanup_complete=true before exit. It does not explain or cure long translation timeout."
+  },
+  "worker": {
+    "original": "5c93766f09865d474a658e0a01130d6da88c2557",
+    "candidate": "2892b5e2ee6f43914248b7735ea9c34ea8638b1e",
+    "bytes": 36651,
+    "sha256": "b93b311dbe5950c8c9f1562dbb687317c4f91e8fa30b57e4db5bc30916e2a848",
+    "transforms": [
+      {
+        "before": "if __name__ == '__main__':\n    try:\n        main()\n    except BaseException:\n        try:\n            phase('failed')\n            # Native bodies remain in private owned diagnostics, never public errors.\n            print('{\"error\":\"The reviewed local translator could not start.\"}', flush=True)\n        except BaseException:\n            pass\n        raise SystemExit(1)\n",
+        "after": "def entry_point():\n    try:\n        main()\n    except BaseException:\n        try:\n            phase('failed')\n            # Native bodies remain in private owned diagnostics, never public errors.\n            print('{\"error\":\"The reviewed local translator could not start.\"}', flush=True)\n        except BaseException:\n            pass\n        # main() has unwound its native cleanup, listener and held-file contexts.\n        # Its daemon lease reader may still hold the buffered stdin lock while\n        # the parent pipe stays open; do not finalize Python around that reader.\n        os._exit(1)\n\n\nif __name__ == '__main__':\n    entry_point()\n"
+      }
+    ]
+  },
+  "tests": {
+    "original": "0c36568e4023400d840fa2af4e3f2ed14e2a5f75",
+    "candidate": "bdcc327b883b1c1e93478a665385b6a0c3c8b47e",
+    "bytes": 43656,
+    "sha256": "07492482193ee7d6a425260abea5ef92302246508c34224ba6a8d0fce2753d62",
+    "original_cases": 32,
+    "total_cases": 33,
+    "transforms": [
+      {
+        "before": "    def test_owned_job_refusal_occurs_before_any_native_process_creation(self):\n",
+        "after": "    def test_fatal_entry_flushes_error_after_cleanup_with_real_parent_pipe_open(self):\n        code = r'''\nimport importlib.util\nimport os\nfrom pathlib import Path\nimport sys\nimport threading\nfrom contextlib import ExitStack\nspec = importlib.util.spec_from_file_location(\"owned_worker_exit\", sys.argv[1])\nw = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(w)\nmarker = Path(sys.argv[2])\ndef finite_main():\n    startup = w.startup_line(sys.stdin.buffer)\n    if startup != {\"nonce\": \"a\" * 32, \"threads\": 2}:\n        raise AssertionError(\"exact startup lease\")\n    lease = threading.Thread(target=w.parent_lifetime, daemon=True)\n    lease.start()\n    lease.join(timeout=.2)\n    if not lease.is_alive():\n        raise AssertionError(\"parent pipe must remain open\")\n    def completed_cleanup():\n        with marker.open(\"xb\") as stream:\n            stream.write(b\"OWNED_CLEANUP_COMPLETED\\n\")\n            stream.flush()\n            os.fsync(stream.fileno())\n    with ExitStack() as held:\n        held.callback(completed_cleanup)\n        raise RuntimeError(\"finite terminal native failure\")\nw.main = finite_main\nw.entry_point()\nraise AssertionError(\"fatal entry must not return\")\n'''\n        with tempfile.TemporaryDirectory() as temporary:\n            marker = Path(temporary) / 'cleanup.txt'\n            process = subprocess.Popen(\n                [sys.executable, '-I', '-S', '-B', '-c', code,\n                 str(ROOT / 'worker.py'), str(marker)],\n                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)\n            try:\n                process.stdin.write(b'{\"nonce\":\"' + b'a' * 32 + b'\",\"threads\":2}\\n')\n                process.stdin.flush()\n                # Keep the real parent lease open until the child has exited.\n                returncode = process.wait(timeout=10)\n                self.assertFalse(process.stdin.closed)\n                stdout = process.stdout.read(16384)\n                stderr = process.stderr.read(16384)\n                self.assertEqual(marker.read_bytes(), b'OWNED_CLEANUP_COMPLETED\\n')\n                self.assertEqual(returncode, 1, stderr.decode('utf-8', errors='replace'))\n                self.assertEqual(json.loads(stdout),\n                    {'error': 'The reviewed local translator could not start.'})\n                self.assertIn(b'HYMT_STARTUP phase=failed ', stderr)\n                self.assertNotIn(b'Fatal Python error', stderr)\n                self.assertNotIn(b'_enter_buffered_busy', stderr)\n                self.assertNotIn(b'Traceback', stderr)\n            finally:\n                if process.poll() is None:\n                    process.kill()\n                    process.wait(timeout=5)\n                for stream in (process.stdin, process.stdout, process.stderr):\n                    if stream is not None:\n                        stream.close()\n\n    def test_owned_job_refusal_occurs_before_any_native_process_creation(self):\n"
+      }
+    ]
+  },
+  "checks": {
+    "whole_main_and_all_other_worker_functions_unchanged": true,
+    "original_32_test_bodies_unchanged": true,
+    "real_startup_pipe_and_real_daemon_lease_reader_in_regression": true,
+    "parent_stdin_stays_open_until_child_exits": true,
+    "real_ExitStack_cleanup_marker_fsynced_before_guard_exit": true,
+    "process_exit_one_and_fixed_error_flush_required": true,
+    "python_fatal_traceback_refused": true,
+    "no_model_acquisition_or_native_inference": true
+  },
+  "limits": [
+    "Entry_point is only the existing top-level error guard made callable; successful normal main return unchanged.",
+    "os._exit(1) is reached only after main() unwinds its complete native cleanup, listener, diagnostics sink and held file contexts.",
+    "Existing real-main native cleanup contracts remain in the original32; the new regression uses finite failing main to isolate the process/stdio boundary.",
+    "No actual source test result or model quality acceptance claimed."
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schema": "resonance-nvda-system-test-synth-final-root-peer/1",
+  "status": "CLEAR_FOR_ACTUAL128_FULL_NATIVE16",
+  "candidate": {
+    "commit": "542a48dfba4dac2da06086ebf1380cba4da22695",
+    "tree": "2c139080396c9a487ad931d79107b4be212b34ae",
+    "parent": "7923548ad1e3ec4dfda500d34fe426af972d2c12",
+    "branch": "resonance/standard-setup-rebuilt-native-20261204-764ac38",
+    "ref_mutated": false
+  },
+  "packet": "2abf1ed79b4afecb7d17dae04dbe343feb63bf21",
+  "complete_technical_peer": "a0a553aa849e32d9facbb20802560a8450c79c92",
+  "independent_four_case_peer": "b577694ec24fc73e5c27cf1b2d5e43c209ba63bc",
+  "technical_checks": {
+    "transforms": [
+      {
+        "kind": "helper",
+        "transforms": 13,
+        "forward_inverse": "EXACT",
+        "bytes": 71644,
+        "sha256": "6a54bf4596f091e2f39e85eee8605f1b9d41177b7a1e4a6c1a0de8430b958d5f"
+      },
+      {
+        "kind": "observer",
+        "transforms": 5,
+        "forward_inverse": "EXACT",
+        "bytes": 5418,
+        "sha256": "f254df5970db9e762249d4e8530a60444ea685ed74999536a601b2729555a74f"
+      },
+      {
+        "kind": "tests",
+        "transforms": 8,
+        "forward_inverse": "EXACT",
+        "bytes": 88564,
+        "sha256": "0869981de8537610123b44eea02afb69bfc5f15d4350901697cafb8014c2a9c0"
+      },
+      {
+        "kind": "workflow",
+        "transforms": 9,
+        "forward_inverse": "EXACT",
+        "bytes": 22729,
+        "sha256": "c33af2b588e37e03110a741e59f9ab3411bc44c4b34a771a2b094ccbc75c5907"
+      }
+    ],
+    "driver": {
+      "upstream": "994865f480671d1037ff8e2526063e5df74592a3",
+      "bytes": 4219,
+      "sha256": "2d6b90aa9abb85fd43687865094432b34370002b52ac2149d297b148a842a3a2",
+      "unchanged": true
+    },
+    "tree": {
+      "tree": "1c40c98e07cbfd05b2d208b118afefba2b7f54ed",
+      "leaves": 3275,
+      "base": "1312026b4818578174695af188da091fd07fc5eb",
+      "sole_parent": "7923548ad1e3ec4dfda500d34fe426af972d2c12",
+      "changes": [
+        ".github/workflows/resonance-standard-setup-nvda.yml",
+        "carr-library/scripts/qualification/setup_nvda_speech_spy.py",
+        "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+        "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "carr-library/tests/packaging/test_standard_setup_nvda.py"
+      ],
+      "all_application3258_exact": true,
+      "caller_pins": 21
+    },
+    "unchanged_query_bodies": true,
+    "methods": 53,
+    "source_gate": 128
+  },
+  "final_addendum": {
+    "license": {
+      "path": "carr-library/scripts/qualification/COPYING",
+      "bytes": 53408,
+      "sha256": "59380ebf6a0483ad98b1dcca4b4d236f1a6212dc42b9845faf0ff0627405c8c0",
+      "upstream_repository": "nvaccess/nvda",
+      "upstream_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+      "upstream_path": "copying.txt",
+      "upstream_blob": "014d8f7e9f95474cfa4e2705dee0486acf262700",
+      "scope": "Unchanged upstream license accompanying copied NVDA system-test driver994865",
+      "unchanged": true,
+      "sha": "014d8f7e9f95474cfa4e2705dee0486acf262700"
+    },
+    "workflow": "08eaab41a7c5655e6f75a7a670f625123973b64c",
+    "caller_forward_inverse": "EXACT",
+    "all_previously_reviewed_helper_observer53tests_driver_bytes_unchanged": true,
+    "full_tree": "2c139080396c9a487ad931d79107b4be212b34ae",
+    "leaves": 3276,
+    "base_leaves": 3274,
+    "exact_changes": [
+      ".github/workflows/resonance-standard-setup-nvda.yml",
+      "carr-library/scripts/qualification/COPYING",
+      "carr-library/scripts/qualification/setup_nvda_speech_spy.py",
+      "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+      "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "carr-library/tests/packaging/test_standard_setup_nvda.py"
+    ],
+    "all_other3270_mode_type_sha_exact": true,
+    "all3258APP_exact": true,
+    "caller_pins": 22,
+    "sole_parent": "7923548ad1e3ec4dfda500d34fe426af972d2c12"
+  },
+  "scope": "Declared native NVDA generated-speech integration using its exact upstream headless system-test synth. Actual voice/audio/human/Braille remain NOT_RUN. Passive observer never alters speech, indices or notifications. Complete128/16 required, unchanged bytes and both finished-page phrases.",
+  "decision": "Publish only exact7923548→542a48df CAS after fresh ref read; run full128/native16. Same accepted030553 Setup and original private inputs; no recompile or other application changes.",
+  "actual": {
+    "source128": "NOT_RUN",
+    "native16": "NOT_RUN"
+  }
+}

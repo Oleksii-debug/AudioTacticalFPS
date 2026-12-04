@@ -1,0 +1,88 @@
+{
+  "schema": "resonance-pinned-nvda-system-test-synth-root-peer/1",
+  "status": "TECHNICAL_SOURCE_CLEAR_PENDING_COPYING_SOURCE_INCLUSION",
+  "packet": "b39e995122a2fe71f1731ff51405f9a7fcf9d03f",
+  "candidate": {
+    "commit": "d9a4e0bf147669a49e2e60f0a9bbd859123e6dbf",
+    "tree": "1c40c98e07cbfd05b2d208b118afefba2b7f54ed",
+    "parent": "7923548ad1e3ec4dfda500d34fe426af972d2c12",
+    "branch": "resonance/standard-setup-rebuilt-native-20261204-764ac38",
+    "ref_mutated": false
+  },
+  "checks": {
+    "transforms": [
+      {
+        "kind": "helper",
+        "transforms": 13,
+        "forward_inverse": "EXACT",
+        "bytes": 71644,
+        "sha256": "6a54bf4596f091e2f39e85eee8605f1b9d41177b7a1e4a6c1a0de8430b958d5f"
+      },
+      {
+        "kind": "observer",
+        "transforms": 5,
+        "forward_inverse": "EXACT",
+        "bytes": 5418,
+        "sha256": "f254df5970db9e762249d4e8530a60444ea685ed74999536a601b2729555a74f"
+      },
+      {
+        "kind": "tests",
+        "transforms": 8,
+        "forward_inverse": "EXACT",
+        "bytes": 88564,
+        "sha256": "0869981de8537610123b44eea02afb69bfc5f15d4350901697cafb8014c2a9c0"
+      },
+      {
+        "kind": "workflow",
+        "transforms": 9,
+        "forward_inverse": "EXACT",
+        "bytes": 22729,
+        "sha256": "c33af2b588e37e03110a741e59f9ab3411bc44c4b34a771a2b094ccbc75c5907"
+      }
+    ],
+    "driver": {
+      "upstream": "994865f480671d1037ff8e2526063e5df74592a3",
+      "bytes": 4219,
+      "sha256": "2d6b90aa9abb85fd43687865094432b34370002b52ac2149d297b148a842a3a2",
+      "unchanged": true
+    },
+    "tree": {
+      "tree": "1c40c98e07cbfd05b2d208b118afefba2b7f54ed",
+      "leaves": 3275,
+      "base": "1312026b4818578174695af188da091fd07fc5eb",
+      "sole_parent": "7923548ad1e3ec4dfda500d34fe426af972d2c12",
+      "changes": [
+        ".github/workflows/resonance-standard-setup-nvda.yml",
+        "carr-library/scripts/qualification/setup_nvda_speech_spy.py",
+        "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+        "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "carr-library/tests/packaging/test_standard_setup_nvda.py"
+      ],
+      "all_application3258_exact": true,
+      "caller_pins": 21
+    },
+    "unchanged_query_bodies": true,
+    "methods": 53,
+    "source_gate": 128
+  },
+  "independent_focused_peer": "b577694ec24fc73e5c27cf1b2d5e43c209ba63bc",
+  "primary": {
+    "silence": "47048ff7cd98f6605d5011d7cc7dee57275e1ccf",
+    "audio_endpoint": "76215e10ffdc9495f94995bd33796e32e6623c3b",
+    "upstream_test_driver": "592fb900af9eafde1b7aaaddf3224f6f0b7a81f3"
+  },
+  "review": {
+    "source": "Root independently read whole upstream4219B testdriver, full passive observer/new profile and preflight helpers/live startup admission/full4 added tests and exact caller deltas.",
+    "root_cause": "Pinned silence does not deliver required index completion for SayAll traversal; earlier11ms focus transition alone did not establish cancellation. Pinned stock eSpeak needs an audio endpoint unavailable in original792. Upstream's own non-audio integration driver provides the relevant declared contract.",
+    "driver": "Exact upstream queue consumes actual NVDA-produced speech/index commands, respects cancellation, notifies only indexes actually encountered. No speech/text is replaced or manufactured by observer; no arbitrary callback bridge is inserted into silence.",
+    "scope": "GENERATED-SPEECH_INTEGRATION only. Voice playback, physical audio, human acceptance and Braille remain NOT_RUN.",
+    "startup": "Exact live NVDA PID/executable/version/profile/observer and test-synth name/module/source/notification support bound before anySetup. Within existing55s startup bound require an actual later same-PID/same-synth matching received index from an observed outgoing sequence; fallback refused and pair rederived from retained events.",
+    "gates": "All16 keys/gestures and both original query bodies plus every completion phrase/deadline unchanged; source53+75=128, zero skip. Four already-authored native logs retained under original archive bounds.",
+    "inputs": "Accepted030553 Setup/private input identities and compiled bytes unchanged. All3258 APP leaves unchanged; scratchpad sources checked byte-exact after owned shutdown."
+  },
+  "completion_note": "Preserve the upstream referenced COPYING with the copied qualification source before publication. This requires only one source-license file and caller/union pin binding; no additional native or unit gate.",
+  "execution": {
+    "source128": "NOT_RUN",
+    "native16": "NOT_RUN"
+  }
+}

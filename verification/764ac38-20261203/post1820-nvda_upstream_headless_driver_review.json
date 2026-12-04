@@ -1,0 +1,148 @@
+{
+  "schema": "resonance-pinned-nvda-official-headless-system-test-driver-review/1",
+  "status": "VIABLE_SOURCE_CONTRACT_PENDING_ACTUAL_PREFLIGHT",
+  "upstream": {
+    "repository": "nvaccess/nvda",
+    "commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "version": "2026.3.2",
+    "full_tree_untruncated": true,
+    "sources": [
+      {
+        "path": "tests/system/libraries/SystemTestSpy/speechSpySynthDriver.py",
+        "git_blob": "994865f480671d1037ff8e2526063e5df74592a3",
+        "bytes": 4219,
+        "sha256": "2d6b90aa9abb85fd43687865094432b34370002b52ac2149d297b148a842a3a2"
+      },
+      {
+        "path": "tests/system/libraries/SystemTestSpy/configManager.py",
+        "git_blob": "669f3b00b75cb01611b154997a8b52b8227c5c71",
+        "bytes": 4388,
+        "sha256": "c101658b39c651d0f5c03c267c848dc79e2852a247cf5c406f798ca98e8faacb"
+      },
+      {
+        "path": "tests/system/nvdaSettingsFiles/standard-dontShowWelcomeDialog.ini",
+        "git_blob": "c259ecf3a89c0885b82b8f04817eb28a52f777ba",
+        "bytes": 596,
+        "sha256": "47d12ef63fdb7775623019b46d57bacd9329da120907a48ab2af57c2e986b695"
+      },
+      {
+        "path": "tests/system/readme.md",
+        "git_blob": "7a42f09714184bb972553670ca6c089d39b8322c",
+        "bytes": 7752,
+        "sha256": "4ff3a97ed770761e14c80fca24cc9d358e4771fe26d87ad4f3b0a5be06c6dbc2"
+      },
+      {
+        "path": "tests/system/libraries/SystemTestSpy/speechSpyGlobalPlugin.py",
+        "git_blob": "48b6bfaa889050e9e0a8ce7efd684d7c98f783bd",
+        "bytes": 20955,
+        "sha256": "ec95c9eb3820f16575b5792093b2c69d5dac6a5ca9712ee7aca2681bccd1f232"
+      },
+      {
+        "path": "tests/system/libraries/NvdaLib.py",
+        "git_blob": "6fa805da8ec19283d0ea58d45f2d24c454d2f01d",
+        "bytes": 17192,
+        "sha256": "7a6e518d07b8f54103721d99fb726d922fd6a79de41e4c25548090572a2e9116"
+      }
+    ]
+  },
+  "prior_silence_blocker": "47048ff7cd98f6605d5011d7cc7dee57275e1ccf",
+  "espeak_real_endpoint_findings": "76215e10ffdc9495f94995bd33796e32e6623c3b",
+  "exact_driver": {
+    "upstream_path": "tests/system/libraries/SystemTestSpy/speechSpySynthDriver.py",
+    "blob": "994865f480671d1037ff8e2526063e5df74592a3",
+    "bytes": 4219,
+    "sha256": "2d6b90aa9abb85fd43687865094432b34370002b52ac2149d297b148a842a3a2",
+    "unchanged_copy_in_Audio_repository": true,
+    "readback_exact": true,
+    "target_profile_path": "scratchpad/synthDrivers/speechSpySynthDriver.py",
+    "profile_setting": "speech.synth = speechSpySynthDriver",
+    "actual_driver_name": "SpeechSpySynthDriver",
+    "supported_settings": [],
+    "supports_index_and_done_notifications": true,
+    "volume_setting": "NOT_SUPPORTED",
+    "audio_output": "NOT_PERFORMED"
+  },
+  "upstream_usage": [
+    {
+      "path": "tests/system/libraries/SystemTestSpy/configManager.py",
+      "fact": "NVDA's own setup copies this exact standalone synth driver into a disposable profile scratchpad and separately installs a Robot global plugin."
+    },
+    {
+      "path": "tests/system/nvdaSettingsFiles/standard-dontShowWelcomeDialog.ini",
+      "fact": "The upstream profile enables the scratchpad and selects speechSpySynthDriver."
+    },
+    {
+      "path": "tests/system/readme.md",
+      "fact": "The documented system tests launch a real NVDA process with a sandbox profile and use the synth to observe generated speech before subsequent real UI actions; installed-NVDA mode is explicitly supported."
+    }
+  ],
+  "direct_source_findings": [
+    {
+      "lines": [
+        13,
+        25
+      ],
+      "fact": "Driver imports only stdlib queue/threading/time and NVDA logging/synth/extensions/speech types. It has no Robot, XML-RPC, network, audio-device or audio-playback dependency."
+    },
+    {
+      "lines": [
+        35,
+        51,
+        87,
+        107
+      ],
+      "fact": "A daemon worker processes the queue, using a 0.3-second interruptible poll and an orderly cancel/continue/thread-join termination path."
+    },
+    {
+      "lines": [
+        57,
+        80,
+        109,
+        122
+      ],
+      "fact": "The declared driver implements the normal synth notification contract: it emits synthIndexReached only while processing an actual IndexCommand from the actual speech sequence, and emits done after the queue becomes empty. It does not add completion text or alter NVDA speech strings."
+    },
+    {
+      "lines": [
+        124,
+        138
+      ],
+      "fact": "Cancellation prevents further sequence processing and drains queued sequences; no callbacks are injected into the stock silence driver."
+    },
+    {
+      "lines": [
+        82,
+        85
+      ],
+      "fact": "post_speech is an extension notification for optional observers. The driver does not require the upstream Robot global plugin or any subscriber for its index/done path."
+    }
+  ],
+  "proposed_minimal_integration": {
+    "decision": "SOURCE_PROPOSAL_ONLY_ROOT_OWNS_EXECUTION",
+    "installed_app_or_portable_nvda_bytes_changed": false,
+    "copy_exact_upstream_driver_only": true,
+    "driver_license_header_retained": true,
+    "no_robot_or_remote_server_required": true,
+    "existing_passive_observer_remains_separate": true,
+    "profile_isolated_to_disposable_wizard_scope": true,
+    "require_actual_driver_identity": "SpeechSpySynthDriver",
+    "preserve_actual_screenreader_gestures_and_all_original_required_page_strings": true,
+    "preserve_actual_55s_startup_2s_readiness_10s_speech_bounds": true,
+    "proposed_preflight": "Within existing startup bound, passively correlate a real outgoing IndexCommand and the same driver/session's index notification; reject a silence/eSpeak/other fallback. No new speech query, fabricated callback, or replay is required.",
+    "additional_evidence": "Retain driver original Git/SHA identity, profile before/after bytes, actual outgoing/received indexes and naturally observed done notifications."
+  },
+  "acceptance_scope": {
+    "actual_nvda_UI_accessibility_and_generated_speech_manager_traversal": true,
+    "headless_upstream_test_driver": true,
+    "real_voice_synthesis": false,
+    "physical_audio_playback": "NOT_RUN",
+    "page_completion_or_installation": "NOT_CLAIMED_BY_SOURCE_REVIEW"
+  },
+  "risks_and_limits": [
+    "This is NVDA's upstream non-audio integration-test synthesizer, not eSpeak or a physical audio playback test.",
+    "Source review does not prove the actual native page test will pass; original child traversal and timing assertions remain required.",
+    "No change to original actual failure or missing cleanup conclusion is made."
+  ],
+  "source_review_only": true,
+  "no_native_or_setup_execution": true
+}

@@ -1,0 +1,507 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PENDING_NO_NEW_EXECUTION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": {
+    "commit": "542a48dfba4dac2da06086ebf1380cba4da22695",
+    "tree": "2c139080396c9a487ad931d79107b4be212b34ae",
+    "parent": "7923548ad1e3ec4dfda500d34fe426af972d2c12",
+    "branch": "resonance/standard-setup-rebuilt-native-20261204-764ac38",
+    "ref_mutated": false
+  },
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "all3258_leaves_unchanged": true
+  },
+  "original_failure": {
+    "commit": "7923548ad1e3ec4dfda500d34fe426af972d2c12",
+    "run": 47312407568,
+    "job": 144970811142,
+    "raw": "65d27e569d17a26df752f32be1adaaefd26f4bf8",
+    "full_original23": "c12daf3988b41225b7c674bcd0f986a8bb749fe4",
+    "replay14": "0bc02cb545c579da8798826562116613627e0088",
+    "observed": "Finished-page generated only heading; full-body phrase absent, followed by Finish focus. Cleanup separately failed required registry read before Finish completion.",
+    "preserved_unknowns": [
+      "Whether focus event interrupted speech is not established.",
+      "No AudioEndpointBuilder/Audiosrv state was recorded.",
+      "The exact missing cleanup registry value was not recorded."
+    ]
+  },
+  "primary_proofs": {
+    "silence_index_callback": "47048ff7cd98f6605d5011d7cc7dee57275e1ccf",
+    "espeak_wasapi_endpoint": "76215e10ffdc9495f94995bd33796e32e6623c3b",
+    "official_system_test_driver": "592fb900af9eafde1b7aaaddf3224f6f0b7a81f3"
+  },
+  "scope": "GENERATED-SPEECH_INTEGRATION: exact upstream NVDA system-test synth consumes actual native NVDA sequences and indices; passive observer never injects notifications or speech.",
+  "files": {
+    "helper": {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "base": "4af4b868ada5315cc70bb87d927482f6c20132b5",
+      "bytes": 71644,
+      "sha256": "6a54bf4596f091e2f39e85eee8605f1b9d41177b7a1e4a6c1a0de8430b958d5f",
+      "transforms": 13,
+      "sha": "14ca6c5046157bcea2e2f3008a14c1e2ea070e07",
+      "exact_transforms": [
+        {
+          "before": "import json\nimport os\n",
+          "after": "import json\nimport math\nimport os\n",
+          "purpose": "Validate finite retained callback timing."
+        },
+        {
+          "before": "WINDOW_OBSERVER_BLOB = \"cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38\"\n",
+          "after": "WINDOW_OBSERVER_BLOB = \"20733328fb80a8e8b2cff86b55e74c390aeaaedf\"\nSYSTEM_TEST_SYNTH = \"carr-library/scripts/qualification/setup_nvda_speech_spy.py\"\nSYSTEM_TEST_SYNTH_BLOB = \"994865f480671d1037ff8e2526063e5df74592a3\"\nWIZARD_SYNTH_MODULE = \"speechSpySynthDriver\"\nWIZARD_SYNTH = \"SpeechSpySynthDriver\"\n",
+          "purpose": "Bind exact unmodified upstream system-test driver and passive index observer."
+        },
+        {
+          "before": "def speech_match(rows, *, nvda_pid, setup_pid, hwnd, required, role=None, name=None):\n",
+          "after": "def wizard_configuration(base):\n    \"\"\"Derive only the disposable wizard profile; portable preparation stays exact.\"\"\"\n    before = \"\\tsynth = silence\\r\\n\"\n    scratchpad = \"\\tenableScratchpadDir = False\\r\\n\"\n    require(type(base) is str and base.count(before) == 1 and base.count(scratchpad) == 1\n            and WIZARD_SYNTH_MODULE not in base, \"The original dedicated NVDA profile changed.\")\n    return base.replace(before, \"\\tsynth = \" + WIZARD_SYNTH_MODULE + \"\\r\\n\").replace(\n        scratchpad, \"\\tenableScratchpadDir = True\\r\\n\")\n\n\ndef synth_preflight(rows, *, nvda_pid):\n    \"\"\"Require an actual completed stock index from this exact NVDA test-synth session.\"\"\"\n    def current(row):\n        return (type(row) is dict and row.get(\"pid\") == nvda_pid\n                and row.get(\"synth\") == WIZARD_SYNTH\n                and type(row.get(\"sequence\")) is int and row[\"sequence\"] > 0\n                and type(row.get(\"monotonic\")) in (int, float)\n                and math.isfinite(row[\"monotonic\"]) and row[\"monotonic\"] >= 0)\n    sent = {}\n    for row in rows:\n        if not current(row):\n            continue\n        if row.get(\"kind\") == \"synth_speech\":\n            indexes = row.get(\"indexes\")\n            if type(indexes) is list and all(type(index) is int and 1 <= index <= 9999 for index in indexes):\n                for index in indexes:\n                    sent[index] = row\n        elif row.get(\"kind\") == \"synth_index\":\n            index = row.get(\"index\")\n            if type(index) is not int or not 1 <= index <= 9999:\n                continue\n            before = sent.get(index)\n            if (before is not None and before[\"sequence\"] < row[\"sequence\"]\n                    and before[\"monotonic\"] <= row[\"monotonic\"]):\n                return {\"sent\": before, \"completed\": row}\n    return {}\n\n\ndef speech_match(rows, *, nvda_pid, setup_pid, hwnd, required, role=None, name=None):\n",
+          "purpose": "Derive exact scratchpad profile and admit actual ordered same-session callback completion."
+        },
+        {
+          "before": "                and row.get(\"pid\") == nvda_pid and row.get(\"synth\") == \"silence\"\n                and row.get(\"focus\", {}).get(\"process_id\") == setup_pid\n",
+          "after": "                and row.get(\"pid\") == nvda_pid and row.get(\"synth\") == WIZARD_SYNTH\n                and row.get(\"focus\", {}).get(\"process_id\") == setup_pid\n",
+          "purpose": "Bind focused generated speech to the exact declared upstream test synth."
+        },
+        {
+          "before": "                and row.get(\"pid\") == nvda_pid and row.get(\"synth\") == \"silence\"\n                and type(row.get(\"foreground\")) is dict\n",
+          "after": "                and row.get(\"pid\") == nvda_pid and row.get(\"synth\") == WIZARD_SYNTH\n                and type(row.get(\"foreground\")) is dict\n",
+          "purpose": "Bind whole-window generated speech to the same exact test synth."
+        },
+        {
+          "before": "    configuration = nvda[\"PROFILE\"].replace(\"enableScratchpadDir = False\", \"enableScratchpadDir = True\")\n",
+          "after": "    synth_source = shared[\"committed\"](args.qualification_root, args.qualification_commit, SYSTEM_TEST_SYNTH)\n    require(blob(synth_source) == SYSTEM_TEST_SYNTH_BLOB, \"The exact upstream system-test synth changed.\")\n    synth_path = profile / (\"scratchpad/synthDrivers/\" + WIZARD_SYNTH_MODULE + \".py\")\n    synth_path.parent.mkdir(parents=True)\n    synth_path.write_bytes(synth_source)\n    configuration = wizard_configuration(nvda[\"PROFILE\"])\n",
+          "purpose": "Copy only the exact upstream driver to the new scratchpad; original preparation remains unchanged."
+        },
+        {
+          "before": "              \"synthesizer\": \"silence\", \"observations\": [], \"authenticode_verified\": False,\n",
+          "after": "              \"synthesizer\": WIZARD_SYNTH, \"speech_scope\": \"GENERATED-SPEECH_INTEGRATION\",\n              \"observations\": [], \"authenticode_verified\": False,\n",
+          "purpose": "Truthfully identify generated-speech integration without claiming voice or audible output."
+        },
+        {
+          "before": "                          \"purpose\": \"Read-only pinned focus/foreground/generated-speech observer in an empty private scratchpad\"}\n",
+          "after": "                          \"purpose\": \"Read-only pinned focus/foreground/generated-speech and actual index-completion observer in an empty private scratchpad\"}\n    report[\"system_test_synth\"] = {\n        \"git_blob\": SYSTEM_TEST_SYNTH_BLOB, \"qualification_path\": SYSTEM_TEST_SYNTH,\n        \"upstream_repository\": \"nvaccess/nvda\",\n        \"upstream_commit\": \"4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42\",\n        \"upstream_path\": \"tests/system/libraries/SystemTestSpy/speechSpySynthDriver.py\",\n        \"module\": WIZARD_SYNTH_MODULE, \"name\": WIZARD_SYNTH, \"copied_path\": str(synth_path.resolve()),\n        \"source_unchanged\": True, \"scope\": \"GENERATED-SPEECH_INTEGRATION\",\n        \"voice_playback\": \"NOT_RUN\", \"audio_endpoint_required\": False,\n    }\n",
+          "purpose": "Record exact upstream driver provenance and passive observer scope."
+        },
+        {
+          "before": "                        \"Owned pinned NVDA did not become ready.\")\n",
+          "after": "                        \"Owned pinned NVDA did not become ready with a genuine stock index completion.\")\n",
+          "purpose": "Keep original55s startup bound and fail without actual index completion."
+        },
+        {
+          "before": "                            and rows[0][\"pid\"] == screen_reader.pid and rows[0][\"synth\"] == \"silence\"\n",
+          "after": "                            and rows[0][\"pid\"] == screen_reader.pid and rows[0][\"synth\"] == WIZARD_SYNTH\n                            and rows[0].get(\"synth_module\") == \"synthDrivers.\" + WIZARD_SYNTH_MODULE\n                            and Path(rows[0][\"synth_path\"]).resolve() == synth_path.resolve()\n                            and rows[0].get(\"index_notifications\") is True\n                            and rows[0].get(\"done_notifications\") is True\n",
+          "purpose": "Immediately refuse fallback or different source/module/notification authority."
+        },
+        {
+          "before": "                    report[\"nvda_ready\"] = rows[0]\n                    break\n",
+          "after": "                    report[\"nvda_ready\"] = rows[0]\n                    completed = synth_preflight(event_rows(events), nvda_pid=screen_reader.pid)\n                    if completed:\n                        report[\"synth_preflight\"] = completed\n                        break\n",
+          "purpose": "Require actual stock startup index completion within original bound before any Setup."
+        },
+        {
+          "before": "            verify_observations(report, nvda[\"read_log\"](work / \"nvda.log\"), event_rows(events))\n",
+          "after": "            verify_observations(report, nvda[\"read_log\"](work / \"nvda.log\"), event_rows(events))\n            require(synth_preflight(event_rows(events), nvda_pid=screen_reader.pid) == report[\"synth_preflight\"],\n                    \"The original live synth preflight no longer rederives from retained events.\")\n",
+          "purpose": "Rederive the exact actual startup index pair from all retained events."
+        },
+        {
+          "before": "        require((profile / \"nvda.ini\").read_bytes() == configuration.encode(\"utf-8\"),\n",
+          "after": "        require(synth_path.read_bytes() == synth_source and blob(plugin.read_bytes()) == WINDOW_OBSERVER_BLOB,\n                \"The exact disposable upstream synth or passive observer changed.\")\n        require((profile / \"nvda.ini\").read_bytes() == configuration.encode(\"utf-8\"),\n",
+          "purpose": "Require both original scratchpad source files remain byte-exact after owned shutdown."
+        }
+      ],
+      "forward_inverse_verified": true
+    },
+    "observer": {
+      "path": "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+      "base": "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38",
+      "bytes": 5418,
+      "sha256": "f254df5970db9e762249d4e8530a60444ea685ed74999536a601b2729555a74f",
+      "transforms": 5,
+      "sha": "20733328fb80a8e8b2cff86b55e74c390aeaaedf",
+      "exact_transforms": [
+        {
+          "before": "from speech.extensions import pre_speech\n",
+          "after": "from speech.commands import IndexCommand\nfrom speech.extensions import pre_speech\n",
+          "purpose": "Observe stock IndexCommand values without altering speech."
+        },
+        {
+          "before": "        synthDriverHandler.synthDoneSpeaking.register(self._done)\n",
+          "after": "        synthDriverHandler.synthDoneSpeaking.register(self._done)\n        synthDriverHandler.synthIndexReached.register(self._index)\n",
+          "purpose": "Passively subscribe to actual synth index completion."
+        },
+        {
+          "before": "                    synth=synth.name if synth is not None else None,\n",
+          "after": "                    synth=synth.name if synth is not None else None,\n                    synth_module=type(synth).__module__ if synth is not None else None,\n                    synth_path=(str(Path(sys.modules[type(synth).__module__].__file__).resolve())\n                                if synth is not None else None),\n                    index_notifications=(synth is not None and\n                        synthDriverHandler.synthIndexReached in synth.supportedNotifications),\n                    done_notifications=(synth is not None and\n                        synthDriverHandler.synthDoneSpeaking in synth.supportedNotifications),\n",
+          "purpose": "Record actual synth module/source path and declared notifications."
+        },
+        {
+          "before": "                    synth=synthDriverHandler.getSynth().name,\n                    focus=self._object(api.getFocusObject()),\n                    foreground=self._object(api.getForegroundObject()))\n\n    def _done",
+          "after": "                    synth=synthDriverHandler.getSynth().name,\n                    indexes=[item.index for item in speechSequence if isinstance(item, IndexCommand)],\n                    focus=self._object(api.getFocusObject()),\n                    foreground=self._object(api.getForegroundObject()))\n\n    def _index(self, synth, index):\n        self._write(\"synth_index\", synth=synth.name, index=index)\n\n    def _done",
+          "purpose": "Record outgoing actual indices and genuine completion without sending either."
+        },
+        {
+          "before": "        synthDriverHandler.synthDoneSpeaking.unregister(self._done)\n",
+          "after": "        synthDriverHandler.synthDoneSpeaking.unregister(self._done)\n        synthDriverHandler.synthIndexReached.unregister(self._index)\n",
+          "purpose": "Unregister passive completion observer on owned shutdown."
+        }
+      ],
+      "forward_inverse_verified": true
+    },
+    "tests": {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "base": "94d9c3e7433c468e8101d12a214ba3387e5638fa",
+      "bytes": 88564,
+      "sha256": "0869981de8537610123b44eea02afb69bfc5f15d4350901697cafb8014c2a9c0",
+      "transforms": 8,
+      "methods": 53,
+      "sha": "e5658a10d462d2c316c047e0d58b596d534de4d6",
+      "exact_transforms": [
+        {
+          "before": "row = {\"sequence\": 1, \"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"silence\",\n",
+          "after": "row = {\"sequence\": 1, \"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"SpeechSpySynthDriver\",\n",
+          "purpose": "Rebind only the original focused-speech fixture synth identity."
+        },
+        {
+          "before": "{\"role\": \"PANE\"}, {\"name\": \"Install another program\"}, {\"synth\": \"espeak\"}, {\"kind\": \"focus\"}, {\"text\": \"Cancel\"}",
+          "after": "{\"role\": \"PANE\"}, {\"name\": \"Install another program\"}, {\"synth\": \"silence\"}, {\"kind\": \"focus\"}, {\"text\": \"Cancel\"}",
+          "purpose": "Retain the original different-synth refusal."
+        },
+        {
+          "before": "append({\"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"silence\",\n                    \"text\": \"Select Destination Location Resonance\",",
+          "after": "append({\"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"SpeechSpySynthDriver\",\n                    \"text\": \"Select Destination Location Resonance\",",
+          "purpose": "Rebind only the focus synchronization fixture identity."
+        },
+        {
+          "before": "append({\"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"silence\",\n                    \"text\": spoken,",
+          "after": "append({\"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"SpeechSpySynthDriver\",\n                    \"text\": spoken,",
+          "purpose": "Rebind only the readonly summary fixture identity."
+        },
+        {
+          "before": "value = {\"sequence\": 1, \"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"silence\",\n",
+          "after": "value = {\"sequence\": 1, \"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"SpeechSpySynthDriver\",\n",
+          "purpose": "Rebind only the exact foreground fixture synth identity."
+        },
+        {
+          "before": "self.event(pid=78), self.event(synth=\"espeak\"), self.event(kind=\"focus\"),",
+          "after": "self.event(pid=78), self.event(synth=\"silence\"), self.event(kind=\"focus\"),",
+          "purpose": "Retain original different-synth foreground refusal."
+        },
+        {
+          "before": "\"synthDriverHandler\": SimpleNamespace(getSynth=lambda: SimpleNamespace(name=\"silence\"))}",
+          "after": "\"synthDriverHandler\": SimpleNamespace(getSynth=lambda: SimpleNamespace(name=\"SpeechSpySynthDriver\")),\n               \"IndexCommand\": type(\"IndexCommand\", (), {})}",
+          "purpose": "Provide actual read-only index type to the existing observer fixture."
+        },
+        {
+          "before": "\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "after": "\n\nclass GenuineSynthStartupContracts(unittest.TestCase):\n    \"\"\"Finite data/source controls; actual NVDA callbacks remain separate native evidence.\"\"\"\n\n    @staticmethod\n    def startup():\n        common = {\"pid\": 77, \"synth\": \"SpeechSpySynthDriver\"}\n        sent = {**common, \"sequence\": 4, \"monotonic\": 1.0, \"kind\": \"synth_speech\",\n                \"text\": \"Existing startup focus speech\", \"indexes\": [7]}\n        completed = {**common, \"sequence\": 5, \"monotonic\": 1.025, \"kind\": \"synth_index\", \"index\": 7}\n        return sent, completed\n\n    def test_only_disposable_wizard_profile_changes_and_original_preparation_stays_exact(self):\n        path = PROJECT / \"scripts/windows_installed_nvda_smoke.py\"\n        raw = path.read_bytes()\n        self.assertEqual(subject.blob(raw), subject.PINNED[\"scripts/windows_installed_nvda_smoke.py\"])\n        prepared = runpy.run_path(str(path))[\"PROFILE\"]\n        original = prepared.encode(\"utf-8\")\n        actual = subject.wizard_configuration(prepared)\n        self.assertEqual(prepared.encode(\"utf-8\"), original)\n        self.assertNotIn(\"\\n\", actual.replace(\"\\r\\n\", \"\"))\n        self.assertEqual(actual.count(\"\\tsynth = speechSpySynthDriver\\r\\n\"), 1)\n        self.assertNotIn(\"volume\", actual)\n        recovered = actual.replace(\"\\tsynth = speechSpySynthDriver\\r\\n\",\n                                   \"\\tsynth = silence\\r\\n\").replace(\n            \"\\tenableScratchpadDir = True\\r\\n\", \"\\tenableScratchpadDir = False\\r\\n\")\n        self.assertEqual(recovered.encode(\"utf-8\"), original)\n        for changed in (prepared.replace(\"synth = silence\", \"synth = auto\"),\n                        prepared + \"\\tsynth = silence\\r\\n\",\n                        prepared + \"\\tsynth = speechSpySynthDriver\\r\\n\",\n                        prepared.replace(\"enableScratchpadDir = False\", \"enableScratchpadDir = True\"),\n                        prepared.replace(\"\\r\\n\", \"\\n\"), None):\n            with self.subTest(changed=repr(changed)[:80]), self.assertRaises(AssertionError):\n                subject.wizard_configuration(changed)\n        self.assertEqual(path.read_bytes(), raw)\n        driver = (PROJECT.parent / subject.SYSTEM_TEST_SYNTH).read_bytes()\n        self.assertEqual(subject.blob(driver), \"994865f480671d1037ff8e2526063e5df74592a3\")\n        self.assertEqual(digest(driver), \"2d6b90aa9abb85fd43687865094432b34370002b52ac2149d297b148a842a3a2\")\n\n    def test_current_ordered_real_index_pair_is_required_without_manufacturing_completion(self):\n        sent, completed = self.startup()\n        original = copy.deepcopy([sent, completed])\n        self.assertEqual(subject.synth_preflight([sent, completed], nvda_pid=77),\n                         {\"sent\": sent, \"completed\": completed})\n        self.assertEqual([sent, completed], original)\n        refusals = [\n            [], [sent], [completed], [completed, sent],\n            [sent, {**completed, \"index\": 8}],\n            [sent, {**completed, \"index\": True}],\n            [{**sent, \"indexes\": [True]}, completed],\n            [{**sent, \"indexes\": [0]}, completed],\n            [{**sent, \"indexes\": [10000]}, completed],\n            [{**sent, \"indexes\": [7, \"8\"]}, completed],\n            [{**sent, \"indexes\": (7,)}, completed],\n            [sent, {**completed, \"kind\": \"synth_done\"}],\n            [{**sent, \"kind\": \"generated_speech\"}, completed],\n            [sent, {**completed, \"sequence\": sent[\"sequence\"]}],\n            [sent, {**completed, \"sequence\": True}],\n            [sent, {**completed, \"monotonic\": .5}],\n        ]\n        for position in (0, 1):\n            for changes in ({\"pid\": 78}, {\"synth\": \"silence\"}, {\"synth\": \"oneCore\"},\n                            {\"synth\": \"espeak\"}, {\"synth\": \"speechSpySynthDriver\"},\n                            {\"monotonic\": float(\"nan\")}, {\"monotonic\": float(\"inf\")},\n                            {\"monotonic\": True}):\n                rows = copy.deepcopy([sent, completed])\n                rows[position].update(changes)\n                refusals.append(rows)\n        for index, rows in enumerate(refusals):\n            with self.subTest(index=index):\n                self.assertEqual(subject.synth_preflight(rows, nvda_pid=77), {})\n        self.assertEqual(subject.synth_preflight([sent, completed], nvda_pid=78), {})\n\n    def test_exact_live_driver_identity_is_required_for_both_speech_matchers(self):\n        focused = StandardSetupNvdaContracts().speech()\n        window = ForegroundWindowQueryContracts.event()\n        focus_args = dict(nvda_pid=77, setup_pid=88, hwnd=99, required=(\"Install\",),\n                          role=\"BUTTON\", name=\"Install\")\n        window_args = dict(nvda_pid=77, setup_pid=88, root=101, required=(subject.PROGRESS,))\n        self.assertEqual(subject.speech_match([focused], **focus_args), [focused])\n        self.assertEqual(subject.window_speech_match([window], **window_args), [window])\n        for other in (\"silence\", \"espeak\", \"oneCore\", \"speechSpySynthDriver\", None):\n            with self.subTest(synth=other):\n                self.assertEqual(subject.speech_match([{**focused, \"synth\": other}], **focus_args), [])\n                self.assertEqual(subject.window_speech_match([{**window, \"synth\": other}], **window_args), [])\n\n    def test_passive_observer_retains_real_index_values_and_unregisters_without_speech_changes(self):\n        import ast\n        import threading\n        import time\n\n        class Action:\n            def __init__(self):\n                self.handlers = []\n            def register(self, handler):\n                self.handlers.append(handler)\n            def unregister(self, handler):\n                self.handlers.remove(handler)\n            def notify(self, **kwargs):\n                for handler in list(self.handlers):\n                    handler(**kwargs)\n\n        class IndexCommand:\n            def __init__(self, index):\n                self.index = index\n\n        stopped = []\n        class Base:\n            def terminate(self):\n                stopped.append(True)\n\n        raw = (PROJECT.parent / subject.WINDOW_OBSERVER).read_bytes()\n        self.assertEqual(subject.blob(raw), subject.WINDOW_OBSERVER_BLOB)\n        classes = [node for node in ast.parse(raw).body\n                   if isinstance(node, ast.ClassDef) and node.name == \"GlobalPlugin\"]\n        self.assertEqual(len(classes), 1)\n        startup, generated, outgoing, done, index_reached = (Action() for _ in range(5))\n        class SpeechSpySynthDriver:\n            __module__ = \"synthDrivers.speechSpySynthDriver\"\n            name = \"SpeechSpySynthDriver\"\n            supportedNotifications = {done, index_reached}\n        synth = SpeechSpySynthDriver()\n        obj = SimpleNamespace(name=\"Existing host focus\", role=SimpleNamespace(name=\"TERMINAL\"),\n            states=[SimpleNamespace(name=\"FOCUSED\")], processID=88, windowHandle=101,\n            appModule=SimpleNamespace(appName=\"finite-source-fixture\"))\n        driver_path = PROJECT.parent / subject.SYSTEM_TEST_SYNTH\n        with TemporaryDirectory() as directory:\n            env = {\n                \"__file__\": str(PROJECT.parent / subject.WINDOW_OBSERVER),\n                \"json\": json, \"os\": os, \"Path\": Path, \"threading\": threading, \"time\": time,\n                \"sys\": SimpleNamespace(executable=__import__(\"sys\").executable,\n                    modules={SpeechSpySynthDriver.__module__: SimpleNamespace(__file__=str(driver_path))}),\n                \"globalPluginHandler\": SimpleNamespace(GlobalPlugin=Base),\n                \"globalVars\": SimpleNamespace(appArgs=SimpleNamespace(configPath=directory)),\n                \"core\": SimpleNamespace(postNvdaStartup=startup),\n                \"pre_speech\": generated, \"IndexCommand\": IndexCommand,\n                \"versionInfo\": SimpleNamespace(version=\"finite-source-fixture\"),\n                \"synthDriverHandler\": SimpleNamespace(getSynth=lambda: synth,\n                    pre_synthSpeak=outgoing, synthDoneSpeaking=done, synthIndexReached=index_reached),\n                \"api\": SimpleNamespace(getFocusObject=lambda: obj, getForegroundObject=lambda: obj),\n            }\n            module = ast.fix_missing_locations(ast.Module(body=classes, type_ignores=[]))\n            exec(compile(module, \"<exact-passive-index-observer>\", \"exec\"), env)\n            observed = env[\"GlobalPlugin\"]()\n            actions = (startup, generated, outgoing, done, index_reached)\n            self.assertEqual([len(action.handlers) for action in actions], [1] * 5)\n            command = IndexCommand(7)\n            sequence = [\"Existing stock speech\", command]\n            startup.notify()\n            generated.notify(speechSequence=sequence, symbolLevel=None, priority=None)\n            outgoing.notify(speechSequence=sequence)\n            before_completion = subject.event_rows(Path(directory) / \"resonance-speech.jsonl\")\n            self.assertEqual(subject.synth_preflight(before_completion, nvda_pid=os.getpid()), {})\n            index_reached.notify(synth=synth, index=7)\n            done.notify(synth=synth)\n            rows = subject.event_rows(Path(directory) / \"resonance-speech.jsonl\")\n            completed = subject.synth_preflight(rows, nvda_pid=os.getpid())\n            self.assertEqual((completed[\"sent\"][\"indexes\"], completed[\"completed\"][\"index\"]), ([7], 7))\n            self.assertLess(completed[\"sent\"][\"sequence\"], completed[\"completed\"][\"sequence\"])\n            self.assertLessEqual(completed[\"sent\"][\"monotonic\"], completed[\"completed\"][\"monotonic\"])\n            ready = next(row for row in rows if row[\"kind\"] == \"ready\")\n            self.assertEqual(ready[\"synth\"], \"SpeechSpySynthDriver\")\n            self.assertEqual(ready[\"synth_module\"], \"synthDrivers.speechSpySynthDriver\")\n            self.assertEqual(ready[\"synth_path\"], str(driver_path.resolve()))\n            self.assertNotIn(\"synth_volume\", ready)\n            self.assertIs(ready[\"index_notifications\"], True)\n            self.assertIs(ready[\"done_notifications\"], True)\n            self.assertEqual(sequence, [\"Existing stock speech\", command])\n            self.assertEqual(command.index, 7)\n            observed.terminate()\n            self.assertTrue(observed._stream.closed)\n            self.assertEqual([action.handlers for action in actions], [[]] * 5)\n            self.assertEqual(stopped, [True])\n            self.assertEqual(subject.event_rows(Path(directory) / \"resonance-speech.jsonl\")[-1][\"kind\"],\n                             \"observer_stopped\")\n\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "purpose": "Append four finite profile/provenance/callback/passive-observer controls."
+        }
+      ],
+      "forward_inverse_verified": true
+    },
+    "workflow": {
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "base": "44d469677fecf39cc8f8be0b961be9af4f1c1b70",
+      "bytes": 22833,
+      "sha256": "44eb7f52ba35b5d398050eb986b95b858c58b73f10fcf92793fc52a39df6f3b7",
+      "transforms": 10,
+      "sha": "08eaab41a7c5655e6f75a7a670f625123973b64c",
+      "exact_transforms": [
+        {
+          "before": "      - name: Require all118 original contracts plus6 exact foreground-window observation controls\n",
+          "after": "      - name: Require all124 original contracts plus4 genuine upstream-synth startup controls\n",
+          "purpose": "Preserve the complete original suites and add four finite preflight controls."
+        },
+        {
+          "before": "\"carr-library/scripts/windows_setup_nvda_smoke.py\": \"4af4b868ada5315cc70bb87d927482f6c20132b5\"",
+          "after": "\"carr-library/scripts/windows_setup_nvda_smoke.py\": \"14ca6c5046157bcea2e2f3008a14c1e2ea070e07\"",
+          "purpose": "Bind exact callback-ready helper."
+        },
+        {
+          "before": "\"carr-library/tests/packaging/test_standard_setup_nvda.py\": \"94d9c3e7433c468e8101d12a214ba3387e5638fa\"",
+          "after": "\"carr-library/tests/packaging/test_standard_setup_nvda.py\": \"e5658a10d462d2c316c047e0d58b596d534de4d6\"",
+          "purpose": "Bind all53 original-plus-new contracts."
+        },
+        {
+          "before": "\"carr-library/scripts/qualification/setup_nvda_window_capture.py\": \"cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38\",",
+          "after": "\"carr-library/scripts/qualification/setup_nvda_window_capture.py\": \"20733328fb80a8e8b2cff86b55e74c390aeaaedf\",\n              \"carr-library/scripts/qualification/setup_nvda_speech_spy.py\": \"994865f480671d1037ff8e2526063e5df74592a3\",",
+          "purpose": "Bind passive observer and byte-exact pinned upstream system-test driver."
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^\") == \"14600402fc52365f2521784ff75b3992866b167a\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^\") == \"7923548ad1e3ec4dfda500d34fe426af972d2c12\"",
+          "purpose": "Require the exact current qualification parent."
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"ad60e24ee0dc0b077556e4dfae1e6381dd9337a5\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"1312026b4818578174695af188da091fd07fc5eb\"",
+          "purpose": "Require the exact current parent tree."
+        },
+        {
+          "before": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 49),",
+          "after": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 53),",
+          "purpose": "Require complete53 with no skip before acquisition."
+        },
+        {
+          "before": "assert sum(row[\"passed\"] for row in records) == 124",
+          "after": "assert sum(row[\"passed\"] for row in records) == 128",
+          "purpose": "Require all128 original-plus-additive source cases."
+        },
+        {
+          "before": "          for name in (\"nvda.log\", \"nvda-process.log\", \"uninstall-setup.log\",\n                       \"uninstall-process.log\", \"installed-check-process.log\",",
+          "after": "          for name in (\"nvda.log\", \"nvda-process.log\", \"cancel-process.log\", \"cancel-setup.log\",\n                       \"install-process.log\", \"install-setup.log\", \"uninstall-setup.log\",\n                       \"uninstall-process.log\", \"installed-check-process.log\",",
+          "purpose": "Retain four already-authored safe bounded native process and Setup logs."
+        },
+        {
+          "before": "              \"carr-library/scripts/qualification/setup_nvda_speech_spy.py\": \"994865f480671d1037ff8e2526063e5df74592a3\",\n",
+          "after": "              \"carr-library/scripts/qualification/setup_nvda_speech_spy.py\": \"994865f480671d1037ff8e2526063e5df74592a3\",\n              \"carr-library/scripts/qualification/COPYING\": \"014d8f7e9f95474cfa4e2705dee0486acf262700\",\n",
+          "purpose": "Bind the unchanged upstream NVDA license alongside the copied system-test driver."
+        }
+      ],
+      "forward_inverse_verified": true
+    },
+    "driver": {
+      "path": "carr-library/scripts/qualification/setup_nvda_speech_spy.py",
+      "sha": "994865f480671d1037ff8e2526063e5df74592a3",
+      "bytes": 4219,
+      "sha256": "2d6b90aa9abb85fd43687865094432b34370002b52ac2149d297b148a842a3a2",
+      "upstream_repository": "nvaccess/nvda",
+      "upstream_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+      "upstream_path": "tests/system/libraries/SystemTestSpy/speechSpySynthDriver.py",
+      "unchanged": true
+    },
+    "license": {
+      "path": "carr-library/scripts/qualification/COPYING",
+      "bytes": 53408,
+      "sha256": "59380ebf6a0483ad98b1dcca4b4d236f1a6212dc42b9845faf0ff0627405c8c0",
+      "upstream_repository": "nvaccess/nvda",
+      "upstream_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+      "upstream_path": "copying.txt",
+      "upstream_blob": "014d8f7e9f95474cfa4e2705dee0486acf262700",
+      "scope": "Unchanged upstream license accompanying copied NVDA system-test driver994865",
+      "unchanged": true,
+      "sha": "014d8f7e9f95474cfa4e2705dee0486acf262700"
+    }
+  },
+  "contracts": {
+    "original_methods": 49,
+    "original_behavioral_assertions_retained": true,
+    "updated_only_synth_fixture_identity_and_index_API": true,
+    "added_methods": 4,
+    "current_methods": 53,
+    "full_modules": [
+      53,
+      14,
+      12,
+      11,
+      6,
+      24,
+      8
+    ],
+    "full_case_count": 128,
+    "no_skips_required": true
+  },
+  "unchanged": {
+    "focused_query_full_body": true,
+    "foreground_query_full_body": true,
+    "all16_keys_and_actions": true,
+    "all_query_startup_install_job_bounds": true,
+    "completion_phrases": true,
+    "private_input_two_asset_authority": true,
+    "pinned_portable_and_original_preparation_profile": true,
+    "production_and_packaging": true
+  },
+  "genuine_preflight": {
+    "before_any_Setup": true,
+    "original_startup_bound_seconds": 55,
+    "live_module": "synthDrivers.speechSpySynthDriver",
+    "live_name": "SpeechSpySynthDriver",
+    "exact_source_path_required": true,
+    "declared_index_and_done_required": true,
+    "actual_outgoing_index_followed_by_matching_completion": true,
+    "finite_monotonic_and_order_checked": true,
+    "full_retained_pair_rederived": true,
+    "no_extra_keyboard_query": true
+  },
+  "evidence_retention": {
+    "added_existing_native_logs": [
+      "cancel-process.log",
+      "cancel-setup.log",
+      "install-process.log",
+      "install-setup.log"
+    ],
+    "existing_file_total_bounds_unchanged": true
+  },
+  "audio_listening": "NOT_RUN",
+  "voice_playback": "NOT_RUN",
+  "human_nvda_acceptance": "NOT_RUN",
+  "full_union": {
+    "base": "1312026b4818578174695af188da091fd07fc5eb",
+    "tree": "2c139080396c9a487ad931d79107b4be212b34ae",
+    "base_leaves": 3274,
+    "leaves": 3276,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "mode": "100644",
+        "type": "blob",
+        "before": "44d469677fecf39cc8f8be0b961be9af4f1c1b70",
+        "after": "08eaab41a7c5655e6f75a7a670f625123973b64c"
+      },
+      {
+        "path": "carr-library/scripts/qualification/COPYING",
+        "mode": "100644",
+        "type": "blob",
+        "before": null,
+        "after": "014d8f7e9f95474cfa4e2705dee0486acf262700"
+      },
+      {
+        "path": "carr-library/scripts/qualification/setup_nvda_speech_spy.py",
+        "mode": "100644",
+        "type": "blob",
+        "before": null,
+        "after": "994865f480671d1037ff8e2526063e5df74592a3"
+      },
+      {
+        "path": "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+        "mode": "100644",
+        "type": "blob",
+        "before": "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38",
+        "after": "20733328fb80a8e8b2cff86b55e74c390aeaaedf"
+      },
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "mode": "100644",
+        "type": "blob",
+        "before": "4af4b868ada5315cc70bb87d927482f6c20132b5",
+        "after": "14ca6c5046157bcea2e2f3008a14c1e2ea070e07"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "mode": "100644",
+        "type": "blob",
+        "before": "94d9c3e7433c468e8101d12a214ba3387e5638fa",
+        "after": "e5658a10d462d2c316c047e0d58b596d534de4d6"
+      }
+    ],
+    "all_other3270_exact": true,
+    "all3258_APP_exact": true,
+    "pins": [
+      {
+        "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+        "sha": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f"
+      },
+      {
+        "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+        "sha": "09f5183b17831999103db472617bca8ebb149a7d"
+      },
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "sha": "14ca6c5046157bcea2e2f3008a14c1e2ea070e07"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "sha": "e5658a10d462d2c316c047e0d58b596d534de4d6"
+      },
+      {
+        "path": "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+        "sha": "20733328fb80a8e8b2cff86b55e74c390aeaaedf"
+      },
+      {
+        "path": "carr-library/scripts/qualification/setup_nvda_speech_spy.py",
+        "sha": "994865f480671d1037ff8e2526063e5df74592a3"
+      },
+      {
+        "path": "carr-library/scripts/qualification/COPYING",
+        "sha": "014d8f7e9f95474cfa4e2705dee0486acf262700"
+      },
+      {
+        "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+        "sha": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3"
+      },
+      {
+        "path": "carr-library/scripts/read_setup_asset_bytes.py",
+        "sha": "267df4222b79fc6e9e975a62bb308dc1348e3445"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_private_assets.py",
+        "sha": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1"
+      },
+      {
+        "path": "carr-library/scripts/read_standard_setup_with_server_wait.py",
+        "sha": "bff707966c3667c5b241ae5df9343ec2e2bf2b36"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_waited_assets.py",
+        "sha": "780111756c27d52647f3fd845aba7c7470fb6d8d"
+      },
+      {
+        "path": "carr-library/scripts/observe_owner_publisher.py",
+        "sha": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "sha": "0eefac5232fcbb126aed709b217a21ee8805eb48"
+      },
+      {
+        "path": "carr-library/scripts/wait_owner_publisher.py",
+        "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd"
+      },
+      {
+        "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+        "sha": "b522f8f3aead468577110d6cba392d27e1a5fc67"
+      },
+      {
+        "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+        "sha": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+      },
+      {
+        "path": "carr-library/scripts/retain_standard_setup.py",
+        "sha": "6b47aa300106252ddb693b04cd9560151d440c9e"
+      },
+      {
+        "path": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+        "sha": "9e5e76b296f4221f057519fb0f29909c33321e5d"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_setup_owner_retention.py",
+        "sha": "abd0f24e19d72d4f50bcf176e5b02e65d6f54846"
+      },
+      {
+        "path": "carr-library/packaging/setup-nvda-owner-inputs.json",
+        "sha": "8e5521582aa2eb87b1cdee2048d4f5d1a343d160"
+      }
+    ],
+    "license_addendum_vs_unpublished_prior": [
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "before": "51f1460b22bf9787bd28ec986d9b31a69162645d",
+        "after": "08eaab41a7c5655e6f75a7a670f625123973b64c"
+      },
+      {
+        "path": "carr-library/scripts/qualification/COPYING",
+        "before": null,
+        "after": "014d8f7e9f95474cfa4e2705dee0486acf262700"
+      }
+    ]
+  },
+  "tests_executed": false,
+  "native_executed": false,
+  "license_addendum": {
+    "prior_packet": "b39e995122a2fe71f1731ff51405f9a7fcf9d03f",
+    "prior_unpublished_commit": "d9a4e0bf147669a49e2e60f0a9bbd859123e6dbf",
+    "prior_workflow": "51f1460b22bf9787bd28ec986d9b31a69162645d",
+    "single_workflow_transform": {
+      "before": "              \"carr-library/scripts/qualification/setup_nvda_speech_spy.py\": \"994865f480671d1037ff8e2526063e5df74592a3\",\n",
+      "after": "              \"carr-library/scripts/qualification/setup_nvda_speech_spy.py\": \"994865f480671d1037ff8e2526063e5df74592a3\",\n              \"carr-library/scripts/qualification/COPYING\": \"014d8f7e9f95474cfa4e2705dee0486acf262700\",\n",
+      "purpose": "Bind the unchanged upstream NVDA license alongside the copied system-test driver."
+    },
+    "all_helper_observer_driver_tests_unchanged": true,
+    "new_test_or_behavior_gate": false
+  },
+  "independent_focused_peer": "b577694ec24fc73e5c27cf1b2d5e43c209ba63bc"
+}

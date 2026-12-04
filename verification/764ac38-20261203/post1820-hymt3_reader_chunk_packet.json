@@ -1,0 +1,27 @@
+{
+  "schema": "resonance-hymt3-native-reader-chunk-framing/1",
+  "status": "UNBOUND_SOURCE_REVIEW",
+  "structure_packet": "653aac8c978a5bbe8c68db863237e107f88006d4",
+  "before": "9f9f8f24cbe97e2ffd8dd01166be91bdda70ed51",
+  "after": "d853ff2083af69d9182770ea68bb380f1f5691ce",
+  "bytes": 13571,
+  "sha256": "1a57145acb7043c89454d0cac766dc5bc6e78c46dcb45b56319d068bc5ed2ddd",
+  "transforms": [
+    {
+      "before": "              files, retained, selected = {}, {}, {}",
+      "after": "              files, retained, chunked, selected = {}, {}, {}, {}"
+    },
+    {
+      "before": "                      retained[entry.filename] = data.decode(\"utf-8-sig\")\n              require(sum(len(value.encode(\"utf-8\")) for value in retained.values())\n                      + len(json.dumps(selected, ensure_ascii=True).encode(\"ascii\")) <= 32 * 1024**2,",
+      "after": "                      original_text = data.decode(\"utf-8-sig\")\n                      if native_trace:\n                          pieces = [original_text[index:index + 4096]\n                                    for index in range(0, len(original_text), 4096)]\n                          require(\"\".join(pieces) == original_text and all(len(piece) <= 4096 for piece in pieces),\n                                  \"Native trace output framing changed the original text.\")\n                          chunked[entry.filename] = pieces\n                      else:\n                          retained[entry.filename] = original_text\n              require(sum(len(value.encode(\"utf-8\")) for value in retained.values())\n                      + sum(len(\"\".join(pieces).encode(\"utf-8\")) for pieces in chunked.values())\n                      + len(json.dumps(selected, ensure_ascii=True).encode(\"ascii\")) <= 32 * 1024**2,"
+    },
+    {
+      "before": "                  \"files\": files, \"retained_original_text\": retained,\n                  \"quality_and_diagnostic_file_presence\": evidence_presence,",
+      "after": "                  \"files\": files, \"retained_original_text\": retained,\n                  \"retained_original_text_chunks\": chunked,\n                  \"chunk_framing\": {\"characters_per_piece\": 4096, \"order\": \"JOIN_ARRAY_WITH_EMPTY_SEPARATOR\"},\n                  \"quality_and_diagnostic_file_presence\": evidence_presence,"
+    }
+  ],
+  "scope": "Only three already-selected native trace filenames are emitted as ordered4096-character text arrays; empty join reconstructs exact original decoded text.",
+  "all_original_guards_and_raw_selected_byte_bounds_unchanged": true,
+  "original_artifact_authority": "SIX_SLOTS_UNBOUND",
+  "new_execution": "NOT_RUN"
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "resonance-finished-page-primary-source-check/1",
+  "status": "SOURCE_FACTS_ONLY_ACTUAL_FAILURE_UNRESOLVED",
+  "version": "Inno Setup6.7.4",
+  "tag": "is-6_7_4",
+  "annotated_tag": "bd24eaa852bc9f73f45aee2daa815e8baf89d745",
+  "source_commit": "c2913c993858a781fcb455bac8b8949c1c366cb8",
+  "sources": [
+    {
+      "path": "Files/Default.isl",
+      "git_blob": "925f95f594dac5e5cc4eaa238d6007840bc3bd61",
+      "utf8_bytes": 21993,
+      "sha256": "42a5f6f7dbbddf26cc278f67db5d894235ce1d126a6856702e31bd02023a1316",
+      "url": "https://github.com/jrsoftware/issrc/blob/c2913c993858a781fcb455bac8b8949c1c366cb8/Files/Default.isl"
+    },
+    {
+      "path": "Projects/Src/Setup.MainForm.pas",
+      "git_blob": "5c4d2099bbb6c7fda8e757400768c9d2ecaa2b9b",
+      "utf8_bytes": 16094,
+      "sha256": "21bf46af4575b740420dbc9c2148defb7133009d1ba62240bcf9acf9e7cd6c53",
+      "url": "https://github.com/jrsoftware/issrc/blob/c2913c993858a781fcb455bac8b8949c1c366cb8/Projects/Src/Setup.MainForm.pas"
+    }
+  ],
+  "actual_failure": {
+    "qualification": "7923548ad1e3ec4dfda500d34fe426af972d2c12",
+    "run": 47312407568,
+    "job": 144970811142,
+    "primary": "NVDA did not read the exact owned wizard state: finished-page",
+    "cleanup": "WinError2 querying a required uninstall registry value, exact value unobserved"
+  },
+  "facts": {
+    "expected_title": "Completing the Resonance Setup Wizard",
+    "expected_finished_text_prefix": "Setup has finished installing Resonance",
+    "default_messages": "Pinned Default.isl has the exact two expected phrases after substituting AppName=Resonance; no evidence for relabeling either literal.",
+    "finish_order": "Pinned TMainForm.Finish calls SetStep(ssDone, True) immediately before TerminateApp. Official script events documentation independently defines ssDone before successful termination.",
+    "template": "Exact ec76 writes ModifyPath and NoModify at ssDone; same values also appear in its Registry section. Missing-value cause cannot be identified solely from these statements.",
+    "qualifier_order": "windows_setup_nvda_smoke.py asks finished-page before Finish button gesture. Query exception exits setup_process and its finally stops the owned native job before outer finally invokes complete registry().",
+    "retention_gap": "Current bound native artifact collection omits already-authored cancel-process.log/cancel-setup.log/install-process.log/install-setup.log; originals cannot be reconstructed from the later failure."
+  },
+  "inference": "Abort-before-Finish/ssDone is a possible explanation for incomplete required registry during cleanup, not evidence of successful installation or an identified missing value. Await complete original23 NVDA speech before changing behavior.",
+  "official_event_documentation": "https://jrsoftware.org/inno-setup/documentation/topic_scriptevents.htm",
+  "boundaries": {
+    "new_native_execution": "NONE",
+    "expected_phrase_change": "NONE",
+    "cleanup_relaxation": "NONE"
+  }
+}

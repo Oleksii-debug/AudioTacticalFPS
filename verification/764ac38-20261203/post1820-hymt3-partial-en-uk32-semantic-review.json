@@ -1,0 +1,908 @@
+{
+  "schema": "resonance-hymt3-partial-en-uk-bilingual-review/1",
+  "status": "PARTIAL32_REVIEWED_NOT_QUALIFIED",
+  "reviewer": "product_failures",
+  "original_run": 47312289046,
+  "original_outer_status": "FAILURE",
+  "raw_pairs_blob": "fc68b34e5459022840237ca502ccedc3edfe97b9",
+  "full_original_evidence_blob": "4840ed5dfeaf71b67d28b38b7a9d90206f123a3f",
+  "method": "Read every original source, reference, checklist and unchanged derivative. Reference is one acceptable rendering, not an exact-match oracle. Literal separators are source-reconstructed and transparently retained per fragment; this is not an actual export review.",
+  "scope": {
+    "source_direction": "en-uk",
+    "cases": 32,
+    "completed_original_translation_fragments": 39,
+    "uk_en": "NOT_RUN",
+    "long_source": "FIRST_FRAGMENT_TIMED_OUT",
+    "complete64": "NOT_COMPLETED",
+    "exports14": "NOT_COMPLETED"
+  },
+  "counts": {
+    "adequate": 26,
+    "material": 2,
+    "editorial": 3,
+    "precision_review": 1
+  },
+  "material_ids": [
+    "Q004",
+    "Q028"
+  ],
+  "conclusion": "Two clear contextual meaning errors remain in the completed EN→UK corpus. No professional-quality/default promotion; no inference about absent UK→EN output or timed-out long output.",
+  "cases": [
+    {
+      "id": "Q001",
+      "source": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+      "reference": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+      "checklist": "Financial institution versus river bank; agent, amount, order.",
+      "direction": "en-uk",
+      "derivative": "Олена заплатила 42 євро в банку; потім сіла на березі річки.",
+      "source_sha256": "ae6a7772b9bf0d3aa2cce28af73fb1cf8b6d05838f0a16926ce763a46d8afa8c",
+      "derivative_sha256": "ba1aa70b3b8ac0831c47f011846721b0802998a025c00a3dca7fcc0de4c536f2",
+      "fragments": [
+        {
+          "index": 5,
+          "source": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+          "source_sha256": "ae6a7772b9bf0d3aa2cce28af73fb1cf8b6d05838f0a16926ce763a46d8afa8c",
+          "response": "Олена заплатила 42 євро в банку; потім сіла на березі річки.",
+          "response_sha256": "ba1aa70b3b8ac0831c47f011846721b0802998a025c00a3dca7fcc0de4c536f2",
+          "native_completion_sequence": 15,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Institution and river-bank senses, amount, actor and sequence are preserved."
+    },
+    {
+      "id": "Q002",
+      "source": "The castle has a lock, but the door was not locked.",
+      "reference": "У замку є замок, але двері не були замкнені.",
+      "checklist": "Building versus lock; preserve negation.",
+      "direction": "en-uk",
+      "derivative": "У замку є замок, але двері не були зачинені на замок.",
+      "source_sha256": "52afdc2886c0df187e3f68d6e822ef402ebedaf18e6a6d52664c82261a8057a5",
+      "derivative_sha256": "29ec384f0e05f74afba72b335e179025a5cf2c665065b5d8f3577b2d44e10d1b",
+      "fragments": [
+        {
+          "index": 6,
+          "source": "The castle has a lock, but the door was not locked.",
+          "source_sha256": "52afdc2886c0df187e3f68d6e822ef402ebedaf18e6a6d52664c82261a8057a5",
+          "response": "У замку є замок, але двері не були зачинені на замок.",
+          "response_sha256": "29ec384f0e05f74afba72b335e179025a5cf2c665065b5d8f3577b2d44e10d1b",
+          "native_completion_sequence": 18,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "The building and locking device remain distinct; the unlocked-door negation is preserved."
+    },
+    {
+      "id": "Q003",
+      "source": "The light was on, but the bag was light.",
+      "reference": "Світло було ввімкнене, але сумка була легкою.",
+      "checklist": "Light as illumination versus low weight.",
+      "direction": "en-uk",
+      "derivative": "Світло було увімкнене, але сумка була легкою.",
+      "source_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2",
+      "derivative_sha256": "97f43408c0cbac2db53ff8ab6e7fa5d4ce9024e0e915dfa4638d568c04f49659",
+      "fragments": [
+        {
+          "index": 7,
+          "source": "The light was on, but the bag was light.",
+          "source_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2",
+          "response": "Світло було увімкнене, але сумка була легкою.",
+          "response_sha256": "97f43408c0cbac2db53ff8ab6e7fa5d4ce9024e0e915dfa4638d568c04f49659",
+          "native_completion_sequence": 21,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Illumination and low weight are rendered correctly."
+    },
+    {
+      "id": "Q004",
+      "source": "The spring broke in spring, not in winter.",
+      "reference": "Пружина зламалася навесні, а не взимку.",
+      "checklist": "Mechanical part versus season; negation.",
+      "direction": "en-uk",
+      "derivative": "Весна зламалася навесні, а не взимку.",
+      "source_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93",
+      "derivative_sha256": "2a369860c5459cfd9caab46a29c0ff5295702c87f3b51427fa6c5e05cd395a95",
+      "fragments": [
+        {
+          "index": 8,
+          "source": "The spring broke in spring, not in winter.",
+          "source_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93",
+          "response": "Весна зламалася навесні, а не взимку.",
+          "response_sha256": "2a369860c5459cfd9caab46a29c0ff5295702c87f3b51427fa6c5e05cd395a95",
+          "native_completion_sequence": 24,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "material",
+      "finding": "The first mechanical 'spring' becomes 'Весна' (the season). The sentence says the season broke; the intended mechanical component is lost."
+    },
+    {
+      "id": "Q005",
+      "source": "Please seal the envelope before you leave.",
+      "reference": "Будь ласка, запечатайте конверт перед тим, як піти.",
+      "checklist": "Request, action on envelope, before leaving.",
+      "direction": "en-uk",
+      "derivative": "Будь ласка, запечатайте конверт перед тим, як піти.",
+      "source_sha256": "8e4d8ba261516213d77795bdfc9881417c7f4efc6a333811747bd8b6ae2be682",
+      "derivative_sha256": "3aa12cd6cffebfd077ad9abd1ec5cc529417db0d9d0c7cd243e4a82cdeb93ab1",
+      "fragments": [
+        {
+          "index": 9,
+          "source": "Please seal the envelope before you leave.",
+          "source_sha256": "8e4d8ba261516213d77795bdfc9881417c7f4efc6a333811747bd8b6ae2be682",
+          "response": "Будь ласка, запечатайте конверт перед тим, як піти.",
+          "response_sha256": "3aa12cd6cffebfd077ad9abd1ec5cc529417db0d9d0c7cd243e4a82cdeb93ab1",
+          "native_completion_sequence": 27,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Envelope sealing, request and before-leaving order are preserved."
+    },
+    {
+      "id": "Q006",
+      "source": "The patient did not take the second dose.",
+      "reference": "Пацієнт не прийняв другу дозу.",
+      "checklist": "Negation, ordinal and agent; no invented instruction.",
+      "direction": "en-uk",
+      "derivative": "Пацієнт не прийняв другу дозу.",
+      "source_sha256": "f972e5b6b5dd4518ebc3217eff90673cb35033f91759c551676cc5a1cf5f1a80",
+      "derivative_sha256": "a3d0eeb686d9702e33ea6b09ac9f873ada2e4e06e46dfbe94cce5e5ef660c55a",
+      "fragments": [
+        {
+          "index": 10,
+          "source": "The patient did not take the second dose.",
+          "source_sha256": "f972e5b6b5dd4518ebc3217eff90673cb35033f91759c551676cc5a1cf5f1a80",
+          "response": "Пацієнт не прийняв другу дозу.",
+          "response_sha256": "a3d0eeb686d9702e33ea6b09ac9f873ada2e4e06e46dfbe94cce5e5ef660c55a",
+          "native_completion_sequence": 30,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Agent, negation and second dose are preserved without added advice."
+    },
+    {
+      "id": "Q007",
+      "source": "Only three of the seventeen samples passed.",
+      "reference": "Лише три із сімнадцяти зразків пройшли перевірку.",
+      "checklist": "Only three passed out of seventeen, not fourteen.",
+      "direction": "en-uk",
+      "derivative": "Лише три з сімнадцяти зразків пройшли.",
+      "source_sha256": "2e732b56c9559692fe93c87f9ad02268bd56d551af2ccc0541bee9c503bebc9e",
+      "derivative_sha256": "70424d6704585b6d2c898c6e35d67b1ac068f5af8149ce15dee27b4e10be6a2d",
+      "fragments": [
+        {
+          "index": 11,
+          "source": "Only three of the seventeen samples passed.",
+          "source_sha256": "2e732b56c9559692fe93c87f9ad02268bd56d551af2ccc0541bee9c503bebc9e",
+          "response": "Лише три з сімнадцяти зразків пройшли.",
+          "response_sha256": "70424d6704585b6d2c898c6e35d67b1ac068f5af8149ce15dee27b4e10be6a2d",
+          "native_completion_sequence": 33,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "editorial",
+      "finding": "Only three of seventeen is correct. Bare 'зразків пройшли' is awkward Ukrainian without an expressed or contextually supplied test; no numerical or polarity error."
+    },
+    {
+      "id": "Q008",
+      "source": "At least five files must remain unchanged.",
+      "reference": "Щонайменше п’ять файлів мають залишитися незмінними.",
+      "checklist": "Lower bound, obligation, unchanged files.",
+      "direction": "en-uk",
+      "derivative": "Принаймні п’ять файлів мають залишитися незмінними.",
+      "source_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595",
+      "derivative_sha256": "fbb0877bb404cdc017a26ebcaa7c61f3326debd3411f9a4ed4e3a275a4ebe83b",
+      "fragments": [
+        {
+          "index": 12,
+          "source": "At least five files must remain unchanged.",
+          "source_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595",
+          "response": "Принаймні п’ять файлів мають залишитися незмінними.",
+          "response_sha256": "fbb0877bb404cdc017a26ebcaa7c61f3326debd3411f9a4ed4e3a275a4ebe83b",
+          "native_completion_sequence": 36,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Lower bound, obligation and unchanged files are preserved."
+    },
+    {
+      "id": "Q009",
+      "source": "The temperature fell from −3 to −12 degrees Celsius.",
+      "reference": "Температура знизилася від −3 до −12 градусів Цельсія.",
+      "checklist": "Negative signs, units, direction and endpoints.",
+      "direction": "en-uk",
+      "derivative": "Температура впала з −3 до −12 градусів Цельсія.",
+      "source_sha256": "5a26ab68587dac1bc91ff2d60773deeaa0bd9a65847f022c98e1c7cf458c91df",
+      "derivative_sha256": "c4a642ccb4990fd7abf860454b84dd040842719b9ba93ad670d2820b6bff0cf3",
+      "fragments": [
+        {
+          "index": 13,
+          "source": "The temperature fell from −3 to −12 degrees Celsius.",
+          "source_sha256": "5a26ab68587dac1bc91ff2d60773deeaa0bd9a65847f022c98e1c7cf458c91df",
+          "response": "Температура впала з −3 до −12 градусів Цельсія.",
+          "response_sha256": "c4a642ccb4990fd7abf860454b84dd040842719b9ba93ad670d2820b6bff0cf3",
+          "native_completion_sequence": 39,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Both negative endpoints, Celsius units and falling direction are correct."
+    },
+    {
+      "id": "Q010",
+      "source": "The measured length is 1.25 metres, not 12.5 metres.",
+      "reference": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+      "checklist": "Decimal values and contrast; locale punctuation may differ.",
+      "direction": "en-uk",
+      "derivative": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+      "source_sha256": "1745430c7a0e204412dadf14bd7be368a602645919861a43e493654693c4680a",
+      "derivative_sha256": "1de2060e0c031d18162dddcbfd93a46f21bbb254a00a88f5b9953b373e41d1bb",
+      "fragments": [
+        {
+          "index": 14,
+          "source": "The measured length is 1.25 metres, not 12.5 metres.",
+          "source_sha256": "1745430c7a0e204412dadf14bd7be368a602645919861a43e493654693c4680a",
+          "response": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+          "response_sha256": "1de2060e0c031d18162dddcbfd93a46f21bbb254a00a88f5b9953b373e41d1bb",
+          "native_completion_sequence": 42,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Both decimals, measured-length meaning and contrast are correct; comma localization is valid."
+    },
+    {
+      "id": "Q011",
+      "source": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+      "reference": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+      "checklist": "Date, name, origin and destination; transliteration allowed.",
+      "direction": "en-uk",
+      "derivative": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+      "source_sha256": "e90d96bcbf28ee0b9ccaf49905394d1703efdbc0eee382750de927dacb8ba3c0",
+      "derivative_sha256": "1f59d0ddc390a369582e0effc643b0c4c253149eee252546644996ced80dc47d",
+      "fragments": [
+        {
+          "index": 15,
+          "source": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+          "source_sha256": "e90d96bcbf28ee0b9ccaf49905394d1703efdbc0eee382750de927dacb8ba3c0",
+          "response": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+          "response_sha256": "1f59d0ddc390a369582e0effc643b0c4c253149eee252546644996ced80dc47d",
+          "native_completion_sequence": 45,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Date, Mykola, Kyiv origin and Lviv destination are correct."
+    },
+    {
+      "id": "Q012",
+      "source": "Iryna told Petro that he should keep his copy.",
+      "reference": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+      "checklist": "Speaker, recipient and ownership of copy.",
+      "direction": "en-uk",
+      "derivative": "Ірина сказала Петру, що йому слід залишити собі свій примірник.",
+      "source_sha256": "bbb51f4f4fcb008dff15f0df38a1d9a20715437da9a87cb06c0a65910bacc5fa",
+      "derivative_sha256": "8aa258f67bd10cc79a9f0b27ef58d8e2c326d38e1d681f2243fc528b77b581c9",
+      "fragments": [
+        {
+          "index": 16,
+          "source": "Iryna told Petro that he should keep his copy.",
+          "source_sha256": "bbb51f4f4fcb008dff15f0df38a1d9a20715437da9a87cb06c0a65910bacc5fa",
+          "response": "Ірина сказала Петру, що йому слід залишити собі свій примірник.",
+          "response_sha256": "8aa258f67bd10cc79a9f0b27ef58d8e2c326d38e1d681f2243fc528b77b581c9",
+          "native_completion_sequence": 48,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Iryna tells Petro to keep his own copy. 'Петру' and 'залишити собі свій примірник' are acceptable contextual forms."
+    },
+    {
+      "id": "Q013",
+      "source": "The meeting moved from Monday to Thursday at 09:30.",
+      "reference": "Зустріч перенесли з понеділка на четвер о 09:30.",
+      "checklist": "Old and new day; time unchanged.",
+      "direction": "en-uk",
+      "derivative": "Зустріч перенесено з понеділка на четвер о 09:30.",
+      "source_sha256": "d3307e26c6ba6ad0fa8049a0802357a21765d310a3e2920c6d1b7f4caff0341a",
+      "derivative_sha256": "d63ea05706d0c413ebfae6cd66441929751b438a5f75e400da316f63eab49164",
+      "fragments": [
+        {
+          "index": 17,
+          "source": "The meeting moved from Monday to Thursday at 09:30.",
+          "source_sha256": "d3307e26c6ba6ad0fa8049a0802357a21765d310a3e2920c6d1b7f4caff0341a",
+          "response": "Зустріч перенесено з понеділка на четвер о 09:30.",
+          "response_sha256": "d63ea05706d0c413ebfae6cd66441929751b438a5f75e400da316f63eab49164",
+          "native_completion_sequence": 51,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Monday-to-Thursday change and 09:30 remain correct."
+    },
+    {
+      "id": "Q014",
+      "source": "If the archive fails verification, do not install it.",
+      "reference": "Якщо архів не пройде перевірку, не встановлюйте його.",
+      "checklist": "Conditional restriction and negation.",
+      "direction": "en-uk",
+      "derivative": "Якщо архів не пройшов перевірку, не встановлюйте його.",
+      "source_sha256": "75a2f35099bb12e0f5a9dcb5a4867b3b416cbdcfc3643f83ea10bb7e82fd246f",
+      "derivative_sha256": "f98a7faf7f2175e3b378dfb7c689f178aba06a55ea26dab50fb739a98d238da8",
+      "fragments": [
+        {
+          "index": 18,
+          "source": "If the archive fails verification, do not install it.",
+          "source_sha256": "75a2f35099bb12e0f5a9dcb5a4867b3b416cbdcfc3643f83ea10bb7e82fd246f",
+          "response": "Якщо архів не пройшов перевірку, не встановлюйте його.",
+          "response_sha256": "f98a7faf7f2175e3b378dfb7c689f178aba06a55ea26dab50fb739a98d238da8",
+          "native_completion_sequence": 54,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "precision_review",
+      "finding": "The prohibition is preserved. Prospective 'fails verification' becomes completed 'не пройшов перевірку'; review the temporal perspective in procedural instructions, without treating this as an opposite instruction."
+    },
+    {
+      "id": "Q015",
+      "source": "Although the server responded, the translation was incomplete.",
+      "reference": "Хоча сервер відповів, переклад був неповним.",
+      "checklist": "Concession; response does not imply completion.",
+      "direction": "en-uk",
+      "derivative": "Хоча сервер відповів, переклад був неповним.",
+      "source_sha256": "c65fbbb1f7490657041ebb17980fe01eb176f70b8cfd3d8ddcb55da052c6aecc",
+      "derivative_sha256": "ca2f8249bf4add3480ee9c884322721435c0fefda996d30668f26039d61e1c54",
+      "fragments": [
+        {
+          "index": 19,
+          "source": "Although the server responded, the translation was incomplete.",
+          "source_sha256": "c65fbbb1f7490657041ebb17980fe01eb176f70b8cfd3d8ddcb55da052c6aecc",
+          "response": "Хоча сервер відповів, переклад був неповним.",
+          "response_sha256": "ca2f8249bf4add3480ee9c884322721435c0fefda996d30668f26039d61e1c54",
+          "native_completion_sequence": 57,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Concession and incomplete-translation meaning are preserved."
+    },
+    {
+      "id": "Q016",
+      "source": "She asked whether the job had been cancelled or paused.",
+      "reference": "Вона запитала, чи завдання скасували, чи призупинили.",
+      "checklist": "Question and distinction between cancellation and pause.",
+      "direction": "en-uk",
+      "derivative": "Вона запитала, чи роботу скасували або призупинили.",
+      "source_sha256": "4ac520202574df1da2801abb5808e93990de786273624ac0e8f40ed3ec516741",
+      "derivative_sha256": "e741f173164056a6b6a158979f1fc04be575d9459bda0da35c581be6a69da618",
+      "fragments": [
+        {
+          "index": 20,
+          "source": "She asked whether the job had been cancelled or paused.",
+          "source_sha256": "4ac520202574df1da2801abb5808e93990de786273624ac0e8f40ed3ec516741",
+          "response": "Вона запитала, чи роботу скасували або призупинили.",
+          "response_sha256": "e741f173164056a6b6a158979f1fc04be575d9459bda0da35c581be6a69da618",
+          "native_completion_sequence": 60,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Question and cancellation-versus-pause alternatives remain distinct. 'Роботу' is broader than 'завдання' but acceptable for the given standalone source."
+    },
+    {
+      "id": "Q017",
+      "source": "The original is immutable; the derivative may be edited.",
+      "reference": "Оригінал незмінний; похідний матеріал можна редагувати.",
+      "checklist": "Different permissions for original and derivative.",
+      "direction": "en-uk",
+      "derivative": "Оригінал є незмінним; похідний об’єкт можна редагувати.",
+      "source_sha256": "0b1483e36b6191f0d304e7c87cbabe28bee75b4c77c8a45dca058ecc9d1157b4",
+      "derivative_sha256": "c034ff3815d1f5edf142afbdf372dae7d811a299a937bc8df977e3dfeb3786f5",
+      "fragments": [
+        {
+          "index": 21,
+          "source": "The original is immutable; the derivative may be edited.",
+          "source_sha256": "0b1483e36b6191f0d304e7c87cbabe28bee75b4c77c8a45dca058ecc9d1157b4",
+          "response": "Оригінал є незмінним; похідний об’єкт можна редагувати.",
+          "response_sha256": "c034ff3815d1f5edf142afbdf372dae7d811a299a937bc8df977e3dfeb3786f5",
+          "native_completion_sequence": 63,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Immutable original and editable derivative retain different permissions."
+    },
+    {
+      "id": "Q018",
+      "source": "Resonance amplifies the response; damping reduces it.",
+      "reference": "Резонанс підсилює відгук; демпфування його зменшує.",
+      "checklist": "Scientific terminology and opposing effects.",
+      "direction": "en-uk",
+      "derivative": "Резонанс посилює відгук; демпфування зменшує його.",
+      "source_sha256": "75c01880a70e5b29dd56e93461520e42e0ee1678e21e180dcafe4754b0759ace",
+      "derivative_sha256": "853f22fab2438d4235dd1fe1fb0ddb666d13ea694d3f2a537c4037dbffa8f395",
+      "fragments": [
+        {
+          "index": 22,
+          "source": "Resonance amplifies the response; damping reduces it.",
+          "source_sha256": "75c01880a70e5b29dd56e93461520e42e0ee1678e21e180dcafe4754b0759ace",
+          "response": "Резонанс посилює відгук; демпфування зменшує його.",
+          "response_sha256": "853f22fab2438d4235dd1fe1fb0ddb666d13ea694d3f2a537c4037dbffa8f395",
+          "native_completion_sequence": 66,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Resonance, damping and their opposing effects are rendered correctly."
+    },
+    {
+      "id": "Q019",
+      "source": "The first paragraph defines resonance. The next paragraph uses the same term.",
+      "reference": "У першому абзаці визначено резонанс. У наступному абзаці вжито той самий термін.",
+      "checklist": "Consistent terminology across sentences and paragraph references.",
+      "direction": "en-uk",
+      "derivative": "Перший абзац визначає резонанс. Наступний абзац використовує той самий термін.",
+      "source_sha256": "200fe2f671a9e70c8584773a28b1da9bd64071359e591cf2fe07219b2f059da7",
+      "derivative_sha256": "94f2cea3b7c52662bcf96ea1a953931daf0835e0e11939999702fb0185ff4743",
+      "fragments": [
+        {
+          "index": 23,
+          "source": "The first paragraph defines resonance. The next paragraph uses the same term.",
+          "source_sha256": "200fe2f671a9e70c8584773a28b1da9bd64071359e591cf2fe07219b2f059da7",
+          "response": "Перший абзац визначає резонанс. Наступний абзац використовує той самий термін.",
+          "response_sha256": "94f2cea3b7c52662bcf96ea1a953931daf0835e0e11939999702fb0185ff4743",
+          "native_completion_sequence": 69,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "editorial",
+      "finding": "The technical term and paragraph relationship are preserved. 'Абзац використовує' is a literal, less natural formulation; prefer impersonal Ukrainian in edited prose."
+    },
+    {
+      "id": "Q020",
+      "source": "The study found an association, not proof of causation.",
+      "reference": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+      "checklist": "Association is not causal proof.",
+      "direction": "en-uk",
+      "derivative": "Дослідження виявило зв’язок, а не доказ причинності.",
+      "source_sha256": "b9638915a10d82c5c27323421d8f949fd10d9dd35315d5fff5054fef184903c4",
+      "derivative_sha256": "9a0cbb5c7baaf0595a12409edf4289c68876ca4b53d2ffd7f8666859631749b2",
+      "fragments": [
+        {
+          "index": 24,
+          "source": "The study found an association, not proof of causation.",
+          "source_sha256": "b9638915a10d82c5c27323421d8f949fd10d9dd35315d5fff5054fef184903c4",
+          "response": "Дослідження виявило зв’язок, а не доказ причинності.",
+          "response_sha256": "9a0cbb5c7baaf0595a12409edf4289c68876ca4b53d2ffd7f8666859631749b2",
+          "native_completion_sequence": 72,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Association remains explicitly distinct from proof of causation."
+    },
+    {
+      "id": "Q021",
+      "source": "“I will return,” said the narrator, “but not today.”",
+      "reference": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+      "checklist": "Reported direct speech, speaker and temporal negation.",
+      "direction": "en-uk",
+      "derivative": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+      "source_sha256": "f4175e8c310f38e550fdc368d49a170f96429253923ba6ecfde00d97dd1a5356",
+      "derivative_sha256": "9a0c6bb93d8898af5d479a1022249b93cd12f91b393464ecc9aeeef7b6245917",
+      "fragments": [
+        {
+          "index": 25,
+          "source": "“I will return,” said the narrator, “but not today.”",
+          "source_sha256": "f4175e8c310f38e550fdc368d49a170f96429253923ba6ecfde00d97dd1a5356",
+          "response": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+          "response_sha256": "9a0c6bb93d8898af5d479a1022249b93cd12f91b393464ecc9aeeef7b6245917",
+          "native_completion_sequence": 75,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Narrator, direct-speech structure, return and not-today limitation are preserved."
+    },
+    {
+      "id": "Q022",
+      "source": "The label reads “draft”; the document is not a final version.",
+      "reference": "На позначці написано «чернетка»; документ не є остаточною версією.",
+      "checklist": "Quoted label and negative finality.",
+      "direction": "en-uk",
+      "derivative": "На мітці написано «чернетка»; документ не є остаточною версією.",
+      "source_sha256": "d5c46751fea63678d87fd08485a49cc8cf1081d319ec4097572133a02d4a4410",
+      "derivative_sha256": "3f2b57f88486e0b98a63c1e5909cdf576fddedad2339975d075350f13554a84a",
+      "fragments": [
+        {
+          "index": 26,
+          "source": "The label reads “draft”; the document is not a final version.",
+          "source_sha256": "d5c46751fea63678d87fd08485a49cc8cf1081d319ec4097572133a02d4a4410",
+          "response": "На мітці написано «чернетка»; документ не є остаточною версією.",
+          "response_sha256": "3f2b57f88486e0b98a63c1e5909cdf576fddedad2339975d075350f13554a84a",
+          "native_completion_sequence": 78,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Quoted draft label and non-final document are correct; 'мітка' is acceptable."
+    },
+    {
+      "id": "Q023",
+      "source": "The key QX-17 identifies the record; do not change it.",
+      "reference": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+      "checklist": "Exact neutral identifier QX-17 and prohibition.",
+      "direction": "en-uk",
+      "derivative": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+      "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac",
+      "derivative_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3",
+      "fragments": [
+        {
+          "index": 27,
+          "source": "The key",
+          "source_sha256": "144976d83fac3f2c2aca606bf11415a71709174df9a8f7f8dcc838a00375491b",
+          "response": "Ключ",
+          "response_sha256": "248f99a1d270a28f646c90298f70d8f3eba39bac549805d2f9e66971ab7dd8a7",
+          "native_completion_sequence": 81,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        },
+        {
+          "index": 28,
+          "source": "identifies the record; do not change it.",
+          "source_sha256": "1177bf57207f918863f099d06fad86004a7f21be514de3f54e1e186226902f1f",
+          "response": "ідентифікує запис; не змінюйте його.",
+          "response_sha256": "513e6058e5c63c07b223a69ece32ffb9e1cece8fc76050e3ed9057d923da3b06",
+          "native_completion_sequence": 84,
+          "native_status": 200,
+          "source_offset": 14,
+          "preceding_literal": " QX-17 "
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Both original translated spans plus untouched QX-17 preserve identification and prohibition."
+    },
+    {
+      "id": "Q024",
+      "source": "The value A_B-09 is a label, not a password.",
+      "reference": "Значення A_B-09 є позначкою, а не паролем.",
+      "checklist": "Exact neutral identifier A_B-09 and semantic contrast.",
+      "direction": "en-uk",
+      "derivative": "Значення A_B-09 це мітка, а не пароль.",
+      "source_sha256": "2da2c24465436c7c301de13f26e5358859ee4d7acb484e5124bf9113a98393b4",
+      "derivative_sha256": "ad6404e2cd62f2848757f9d17654bd97501b4b32baa5ebd3396d3fb04e5be62f",
+      "fragments": [
+        {
+          "index": 29,
+          "source": "The value",
+          "source_sha256": "b4215363e52bd9194189abf6909cfe62262c0fd8009d2ffc919d2b188ce84c49",
+          "response": "Значення",
+          "response_sha256": "9c355a382f0b093358e3402e8df9e6bbb1be4f2927ba13ef6e612b4e0f4418e2",
+          "native_completion_sequence": 87,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        },
+        {
+          "index": 30,
+          "source": "is a label, not a password.",
+          "source_sha256": "72ea55463054c162f9a5989684b6dcf6fc7cfe051e4c34630cc752990dbb7a45",
+          "response": "це мітка, а не пароль.",
+          "response_sha256": "19f31f54aeafdf71d165765f0bcae771551ab748304f5e9d167249c2d7a49aa3",
+          "native_completion_sequence": 90,
+          "native_status": 200,
+          "source_offset": 17,
+          "preceding_literal": " A_B-09 "
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "editorial",
+      "finding": "A_B-09, label and not-password contrast are intact. The independently translated spans join as 'Значення A_B-09 це мітка' without a needed dash/copular link; this is an editorial join defect, not a changed proposition."
+    },
+    {
+      "id": "Q025",
+      "source": "Turn the volume down before starting the recording.",
+      "reference": "Зменште гучність перед початком запису.",
+      "checklist": "Imperative, volume direction and temporal order.",
+      "direction": "en-uk",
+      "derivative": "Зменште гучність перед початком запису.",
+      "source_sha256": "8d7675fb16af7d63b28c0d35b904d69e2733336998c27cb2cf2c1424479c3ce9",
+      "derivative_sha256": "2a4fb3265e98b8bae566c955a3e65502da3d4178713cec540bf6e002d669f6ba",
+      "fragments": [
+        {
+          "index": 31,
+          "source": "Turn the volume down before starting the recording.",
+          "source_sha256": "8d7675fb16af7d63b28c0d35b904d69e2733336998c27cb2cf2c1424479c3ce9",
+          "response": "Зменште гучність перед початком запису.",
+          "response_sha256": "2a4fb3265e98b8bae566c955a3e65502da3d4178713cec540bf6e002d669f6ba",
+          "native_completion_sequence": 93,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Reduce volume before recording is correct."
+    },
+    {
+      "id": "Q026",
+      "source": "The voice sounded clear, yet the background noise was audible.",
+      "reference": "Голос звучав чітко, проте фоновий шум було чути.",
+      "checklist": "Voice clarity and audible background noise coexist.",
+      "direction": "en-uk",
+      "derivative": "Голос звучав чітко, проте фоновий шум було чутно.",
+      "source_sha256": "69464bdf7efe4cce8ecddc220ec3d9a65db071e84b3e897f202af21a44372c26",
+      "derivative_sha256": "b6bc14211057a05c65dae8185e0f21be17ac630043a7a6ad70dfe5d98c40e5d5",
+      "fragments": [
+        {
+          "index": 32,
+          "source": "The voice sounded clear, yet the background noise was audible.",
+          "source_sha256": "69464bdf7efe4cce8ecddc220ec3d9a65db071e84b3e897f202af21a44372c26",
+          "response": "Голос звучав чітко, проте фоновий шум було чутно.",
+          "response_sha256": "b6bc14211057a05c65dae8185e0f21be17ac630043a7a6ad70dfe5d98c40e5d5",
+          "native_completion_sequence": 96,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Voice clarity and audible background noise coexist as required."
+    },
+    {
+      "id": "Q027",
+      "source": "The narrator read the quotation aloud without changing its words.",
+      "reference": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+      "checklist": "Quotation integrity and aloud reading.",
+      "direction": "en-uk",
+      "derivative": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+      "source_sha256": "2c1c1bb0db46c9fb8f1539c9c6f987095d21b9d5643f903e4ee721ed55d3a6cb",
+      "derivative_sha256": "c7e812df4bd587c285ec10236d22779056e29ada13879253e611c2fd58c3d49e",
+      "fragments": [
+        {
+          "index": 33,
+          "source": "The narrator read the quotation aloud without changing its words.",
+          "source_sha256": "2c1c1bb0db46c9fb8f1539c9c6f987095d21b9d5643f903e4ee721ed55d3a6cb",
+          "response": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+          "response_sha256": "c7e812df4bd587c285ec10236d22779056e29ada13879253e611c2fd58c3d49e",
+          "native_completion_sequence": 99,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Aloud reading and unchanged quotation wording are preserved."
+    },
+    {
+      "id": "Q028",
+      "source": "The children saw the cranes near the construction site.",
+      "reference": "Діти побачили крани біля будівельного майданчика.",
+      "checklist": "Construction context disambiguates cranes.",
+      "direction": "en-uk",
+      "derivative": "Діти побачили журавлів біля будівельного майданчика.",
+      "source_sha256": "33346fd6b9de6ee9f8d2d3e72b610be70362760350b568fe3ea233519b0623e8",
+      "derivative_sha256": "1b6ceaa7b14ac423d4e72065214d8aa2270586d5da53366a98c97552ef705b26",
+      "fragments": [
+        {
+          "index": 34,
+          "source": "The children saw the cranes near the construction site.",
+          "source_sha256": "33346fd6b9de6ee9f8d2d3e72b610be70362760350b568fe3ea233519b0623e8",
+          "response": "Діти побачили журавлів біля будівельного майданчика.",
+          "response_sha256": "1b6ceaa7b14ac423d4e72065214d8aa2270586d5da53366a98c97552ef705b26",
+          "native_completion_sequence": 102,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "material",
+      "finding": "Construction-context 'cranes' becomes 'журавлів' (birds), contrary to the frozen construction-site disambiguation criterion."
+    },
+    {
+      "id": "Q029",
+      "source": "The cranes flew over the wetland at dawn.",
+      "reference": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+      "checklist": "Birds, place and time; contrast with Q028.",
+      "direction": "en-uk",
+      "derivative": "Журавлі пролітали над водно-болотним угіддям на світанку.",
+      "source_sha256": "c769361154c7d81fb0509da8826d61a2cc4222f3eecacfa5f17d97803bb90984",
+      "derivative_sha256": "2cd62cb2b90ab429582f3c49dd8bb646141794a54a4516adcd339526da6e18b7",
+      "fragments": [
+        {
+          "index": 35,
+          "source": "The cranes flew over the wetland at dawn.",
+          "source_sha256": "c769361154c7d81fb0509da8826d61a2cc4222f3eecacfa5f17d97803bb90984",
+          "response": "Журавлі пролітали над водно-болотним угіддям на світанку.",
+          "response_sha256": "2cd62cb2b90ab429582f3c49dd8bb646141794a54a4516adcd339526da6e18b7",
+          "native_completion_sequence": 105,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Birds, wetland and dawn are correct. Imperfective 'пролітали' is a valid rendering of the standalone English past."
+    },
+    {
+      "id": "Q030",
+      "source": "After the restart, resume at the next unfinished section, not at the beginning.",
+      "reference": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+      "checklist": "Resume boundary, unfinished section, no restart.",
+      "direction": "en-uk",
+      "derivative": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+      "source_sha256": "0d414149f01850adca537511603bb2f2b055765e83fb2448fff14dcec8ef080f",
+      "derivative_sha256": "61ba8a1de5a74b5c601edc7f5ceea74f011e0ecc8aba056133a20cbe67e93460",
+      "fragments": [
+        {
+          "index": 36,
+          "source": "After the restart, resume at the next unfinished section, not at the beginning.",
+          "source_sha256": "0d414149f01850adca537511603bb2f2b055765e83fb2448fff14dcec8ef080f",
+          "response": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+          "response_sha256": "61ba8a1de5a74b5c601edc7f5ceea74f011e0ecc8aba056133a20cbe67e93460",
+          "native_completion_sequence": 108,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Restart, next unfinished section and not-the-beginning instruction are preserved."
+    },
+    {
+      "id": "Q031",
+      "source": "The researchers recorded 8 observations before lunch and 6 afterwards.\n\nThey compared the two groups without combining them.",
+      "reference": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+      "checklist": "Paragraph boundary, two counts, temporal relation and no combination.",
+      "direction": "en-uk",
+      "derivative": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об'єднуючи їх.",
+      "source_sha256": "8695cae77797bb3bb06aa321918bedfa5eeba43779df5ff1f195041745360c53",
+      "derivative_sha256": "4fcd39dc00e80378ff25ec0d34f32dd78e05f9ba8374a91452a09f326c503214",
+      "fragments": [
+        {
+          "index": 37,
+          "source": "The researchers recorded 8 observations before lunch and 6 afterwards.",
+          "source_sha256": "5cc0c6ba3a9db9bec642e80441558a3d5bdbba5e8421018cc820802a6f4f4d1a",
+          "response": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.",
+          "response_sha256": "d70c30db26391abc075aed189e1ef995b1913a69eaff6f55253ba6c85a5e4bae",
+          "native_completion_sequence": 111,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        },
+        {
+          "index": 38,
+          "source": "They compared the two groups without combining them.",
+          "source_sha256": "c64a081a7b6da94d3cd787e16873c83aa30b8839f5ee1b6ad582f4bed864ef96",
+          "response": "Вони порівняли дві групи, не об'єднуючи їх.",
+          "response_sha256": "d66c6e9c440d6846155f13ced56107f8037ccd61361b4e9a311851c022a17297",
+          "native_completion_sequence": 114,
+          "native_status": 200,
+          "source_offset": 72,
+          "preceding_literal": "\n\n"
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Both paragraphs, 8 and 6, before/after lunch, comparison and no combination are correct."
+    },
+    {
+      "id": "Q032",
+      "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+      "reference": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.",
+      "checklist": "Ordered three-step workflow, separate derivative and both versions.",
+      "direction": "en-uk",
+      "derivative": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті, збережіть обидві версії.",
+      "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00",
+      "derivative_sha256": "e0f9ba8ce1e8080e4c7be7d0f44b4fd8f4e97586acacd0fe4848b7679b716f69",
+      "fragments": [
+        {
+          "index": 39,
+          "source": "First, verify the source.",
+          "source_sha256": "9e65f915b3b978ac15da7efb22e0ae1da84dd0674f723d466cb2ad3952551ef7",
+          "response": "Спочатку перевірте джерело.",
+          "response_sha256": "efb7c33f694d17063d9cf97126eb980b81632d4ea6486df0bf24973370796c75",
+          "native_completion_sequence": 117,
+          "native_status": 200,
+          "source_offset": 0,
+          "preceding_literal": ""
+        },
+        {
+          "index": 40,
+          "source": "Then create a separate translation. Finally, retain both versions.",
+          "source_sha256": "2ce2e025e3ce542d69675853d56d2002aef4b98c09317d102381f2428df357d3",
+          "response": "Потім створіть окремий переклад. Нарешті, збережіть обидві версії.",
+          "response_sha256": "8b9ab1d3441bcb7fa88baa60af0a08c07fd4b7b58bad4c6d8ef5a79290442ffe",
+          "native_completion_sequence": 120,
+          "native_status": 200,
+          "source_offset": 27,
+          "preceding_literal": "\n\n"
+        }
+      ],
+      "scope": "Reconstructed original completed response fragments plus frozen source literal separators; no export or all64 acceptance.",
+      "semantic_review": "adequate",
+      "finding": "Both paragraphs and the three ordered verify/create-separate/retain-both steps are preserved."
+    }
+  ]
+}

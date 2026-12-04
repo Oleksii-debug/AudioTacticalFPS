@@ -1,0 +1,344 @@
+{
+  "schema": "resonance-pinned-nvda-sayall-callback-source-review/1",
+  "status": "CONCRETE_SOURCE_BLOCKER_WITH_ACTUAL_TRACE",
+  "nvda": {
+    "repository": "nvaccess/nvda",
+    "commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "version": "2026.3.2",
+    "full_tree_untruncated": true,
+    "sources": [
+      {
+        "path": "source/globalCommands.py",
+        "git_blob": "e3bb3088a95fd6501dc26f569fd996b1a0ae6a04",
+        "bytes": 227362,
+        "sha256": "130cf24c36cc02b475e2e01a6901f6906b58aff366a1b62305e7da217827af29"
+      },
+      {
+        "path": "source/speech/sayAll.py",
+        "git_blob": "e2836df9fb029228e17b57b08cd06f3ac6e7620b",
+        "bytes": 15310,
+        "sha256": "9cbf10918468e7e0dfb58da7a3dc5da7d18efd4e83f116a5de763efe9f47d6c4"
+      },
+      {
+        "path": "source/eventHandler.py",
+        "git_blob": "38d809a0a6282ce9136936c0636a8606c3c47da1",
+        "bytes": 21234,
+        "sha256": "fc53de027a922fd191f57bbc68c6248efa9127762ff406893a4e32cf4c85483f"
+      },
+      {
+        "path": "source/speech/speech.py",
+        "git_blob": "e6d9a402326e736f5fb6e25186ddffd732458dde",
+        "bytes": 120176,
+        "sha256": "595a44b9a50ea2892320a4c1121d5c7a1c4d183260f51d4fe937baff06bf3dbc"
+      },
+      {
+        "path": "source/NVDAObjects/__init__.py",
+        "git_blob": "d2f9a04f62dc9a954fdf533e0d1f627001030871",
+        "bytes": 59544,
+        "sha256": "37dcdf9a18958d961dacf4fa6ba9028a6a3cb1a2ec5ec690bd06261eb5d3a325"
+      },
+      {
+        "path": "source/inputCore.py",
+        "git_blob": "f1f857adde4669866af8e28be1b2fb1128b7f2ef",
+        "bytes": 36187,
+        "sha256": "34b4355c30c079f16ab8632827eb66b7c909dbca9a92a806a94e93505a014fa0"
+      },
+      {
+        "path": "source/api.py",
+        "git_blob": "fadef80b0b99b44251db8e6a21e8224046336029",
+        "bytes": 20344,
+        "sha256": "d477849f065da53843050ed1b34d0b81ee75ba47ab8b54a512474830981aa748"
+      },
+      {
+        "path": "source/speech/manager.py",
+        "git_blob": "d6da8a675b3a43d0d38e5540a8c69d7e4870ad2f",
+        "bytes": 31879,
+        "sha256": "1becf8407b96e893f41899a8fb81d38764cb13a0ade8c96fc5fb33be631f9cf3"
+      },
+      {
+        "path": "source/synthDrivers/silence.py",
+        "git_blob": "d692f12828e2a64fc8abc1a93c6551e9afb1e3e5",
+        "bytes": 952,
+        "sha256": "8162f3e586ac190d3a3943bbc6b8b955f3e87ce31baaff9eb77004fc9d764a2a"
+      },
+      {
+        "path": "source/synthDriverHandler.py",
+        "git_blob": "2834808f401b38fee3a3b489f5b82edcc7f4ab74",
+        "bytes": 22254,
+        "sha256": "7455c370237521d7b084964886168a2bd98bf36ba65e6c84b3186790d947b9f0"
+      },
+      {
+        "path": "source/NVDAObjects/IAccessible/__init__.py",
+        "git_blob": "49f635710e6be76fa423b441a7c76169ea00cd80",
+        "bytes": 101639,
+        "sha256": "07614a4eb7c806b8696dddc5dccfe4859dec33b27b9c844472a34d1e02219554"
+      },
+      {
+        "path": "source/NVDAObjects/window/__init__.py",
+        "git_blob": "2c66a04c3518e83299c300ff7815f277e3d8bae6",
+        "bytes": 16953,
+        "sha256": "7faaa1d1ace849d198db08215319087c1fe94c2a94551f65771a288fa8da54fe"
+      },
+      {
+        "path": "source/IAccessibleHandler/internalWinEventHandler.py",
+        "git_blob": "573321dc0cbf974bcb98ccb075e562a19a723314",
+        "bytes": 10417,
+        "sha256": "09359846dcac7e9139a837b2d4088dd32e5c79130903a4870713d08635154490"
+      },
+      {
+        "path": "source/core.py",
+        "git_blob": "bf0778725212c642547668a80bcd447d25ba78b4",
+        "bytes": 39443,
+        "sha256": "ea7f391dcb07e4b7289a5116e8baf986f9630105b4a1800e370661f690b172c1"
+      }
+    ]
+  },
+  "actual": {
+    "full_original23_blob": "c12daf3988b41225b7c674bcd0f986a8bb749fe4",
+    "receipt_blob": "0bc02cb545c579da8798826562116613627e0088",
+    "independent_original_byte_checks": [
+      {
+        "path": "wizard/resonance-speech.jsonl",
+        "bytes": 54480,
+        "sha256": "8cbdef3f5c293954c129b9542990fb0cba1a920d62f1904eb24e67d6fd762d5e"
+      },
+      {
+        "path": "execution/nvda-run.json",
+        "bytes": 208398,
+        "sha256": "34bed87770e7a3384d116131cc970b8bb738bafc71223dbb3f745515cb1030ba"
+      },
+      {
+        "path": "wizard/nvda.log",
+        "bytes": 33831,
+        "sha256": "d077629e4044c2981953ac722cd73e22587794618aac35d6386734fa8fffd2da"
+      }
+    ],
+    "event_count": 86,
+    "selected_events": [
+      {
+        "sequence": 83,
+        "kind": "generated_speech",
+        "pid": 2272,
+        "monotonic": 663.6420805,
+        "text": "Setup - Resonance version 0.2.0.dev3 діалог Completing the Resonance Setup Wizard\r\n",
+        "commands": [
+          "CallbackCommand"
+        ],
+        "synth": "silence",
+        "focus": {
+          "name": "Cancel",
+          "role": "BUTTON",
+          "states": [
+            "FOCUSABLE",
+            "INVISIBLE"
+          ],
+          "process_id": 6872,
+          "window_handle": 197282,
+          "app_name": "resonancesetup-6556e370c7b1"
+        },
+        "foreground": {
+          "name": "Setup - Resonance version 0.2.0.dev3",
+          "role": "DIALOG",
+          "states": [
+            "FOCUSABLE"
+          ],
+          "process_id": 6872,
+          "window_handle": 262840,
+          "app_name": "resonancesetup-6556e370c7b1"
+        }
+      },
+      {
+        "sequence": 84,
+        "kind": "synth_speech",
+        "pid": 2272,
+        "monotonic": 663.6429638,
+        "text": "Setup - Resonance version 0.2.0 крапка dev 3   діалог   Completing the Resonance Setup Wizard  ",
+        "commands": [
+          "IndexCommand",
+          "LangChangeCommand",
+          "IndexCommand"
+        ],
+        "synth": "silence",
+        "focus": {
+          "name": "Cancel",
+          "role": "BUTTON",
+          "states": [
+            "FOCUSABLE",
+            "INVISIBLE"
+          ],
+          "process_id": 6872,
+          "window_handle": 197282,
+          "app_name": "resonancesetup-6556e370c7b1"
+        },
+        "foreground": {
+          "name": "Setup - Resonance version 0.2.0.dev3",
+          "role": "DIALOG",
+          "states": [
+            "FOCUSABLE"
+          ],
+          "process_id": 6872,
+          "window_handle": 262840,
+          "app_name": "resonancesetup-6556e370c7b1"
+        }
+      },
+      {
+        "sequence": 85,
+        "kind": "focus",
+        "pid": 2272,
+        "monotonic": 663.6529539,
+        "name": "Finish",
+        "role": "BUTTON",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED"
+        ],
+        "process_id": 6872,
+        "window_handle": 328278,
+        "app_name": "resonancesetup-6556e370c7b1",
+        "foreground": {
+          "name": "Setup - Resonance version 0.2.0.dev3",
+          "role": "DIALOG",
+          "states": [
+            "FOCUSABLE"
+          ],
+          "process_id": 6872,
+          "window_handle": 262840,
+          "app_name": "resonancesetup-6556e370c7b1"
+        }
+      },
+      {
+        "sequence": 86,
+        "kind": "generated_speech",
+        "pid": 2272,
+        "monotonic": 663.6535939,
+        "text": "Finish кнопка Alt+ f",
+        "commands": [
+          "CharacterModeCommand",
+          "CharacterModeCommand",
+          "FocusLossCancellableSpeechCommand"
+        ],
+        "synth": "silence",
+        "focus": {
+          "name": "Finish",
+          "role": "BUTTON",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED"
+          ],
+          "process_id": 6872,
+          "window_handle": 328278,
+          "app_name": "resonancesetup-6556e370c7b1"
+        },
+        "foreground": {
+          "name": "Setup - Resonance version 0.2.0.dev3",
+          "role": "DIALOG",
+          "states": [
+            "FOCUSABLE"
+          ],
+          "process_id": 6872,
+          "window_handle": 262840,
+          "app_name": "resonancesetup-6556e370c7b1"
+        }
+      }
+    ],
+    "focus_after_generated_root_seconds": 0.0108734,
+    "synth_done_event_count": 0,
+    "original_status": "FAIL",
+    "original_finished_page_failure": true,
+    "original_cleanup_pass": false
+  },
+  "observer": {
+    "git_blob": "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38",
+    "bytes": 4469,
+    "sha256": "7a140afa0b77be3b77006153b98012cb82ad0c5e40465779598a7ec5898e540d",
+    "passive_only": true,
+    "synth_notifications_injected": false
+  },
+  "findings": [
+    {
+      "source": "source/globalCommands.py",
+      "lines": [
+        3224,
+        3234
+      ],
+      "fact": "NVDA+B calls SayAllHandler.readObjects on the actual foreground object."
+    },
+    {
+      "source": "source/speech/sayAll.py",
+      "lines": [
+        97,
+        107
+      ],
+      "fact": "readObjects creates _ObjectsReader and calls next only once synchronously."
+    },
+    {
+      "source": "source/speech/sayAll.py",
+      "lines": [
+        163,
+        205
+      ],
+      "fact": "The root is yielded first; child traversal is advanced by CallbackCommand(self.next) supplied to speech.speakObject. stop clears the walker."
+    },
+    {
+      "source": "source/speech/manager.py",
+      "lines": [
+        192,
+        197,
+        332,
+        336,
+        427,
+        436,
+        590,
+        595,
+        670,
+        703
+      ],
+      "fact": "SpeechManager maps callbacks to IndexCommand, sends the utterance to the synth, and executes the mapped callback after genuine synthIndexReached notification is queued and validated."
+    },
+    {
+      "source": "source/synthDrivers/silence.py",
+      "lines": [
+        1,
+        36
+      ],
+      "fact": "The entire stock silence driver merely sets lastIndex for IndexCommand and clears it on cancel. It emits neither synthIndexReached nor synthDoneSpeaking and does not declare notifications."
+    },
+    {
+      "source": "source/synthDriverHandler.py",
+      "fact": "The full driver handler declares notification Actions and the default empty supportedNotifications; no lastIndex polling or legacy notification bridge is present."
+    },
+    {
+      "source": "source/core.py",
+      "fact": "The complete core source has no lastIndex polling bridge. The directly inspected speech manager likewise has no lastIndex polling."
+    },
+    {
+      "source": "source/NVDAObjects/__init__.py",
+      "lines": [
+        1204,
+        1206,
+        1365,
+        1372,
+        1382,
+        1388
+      ],
+      "fact": "The generic gainFocus handler reports focus, braille and vision; cancelSpeech is in event_foreground, not the generic gainFocus method."
+    },
+    {
+      "source": "source/speech/speech.py",
+      "lines": [
+        217,
+        233
+      ],
+      "fact": "Actual cancelSpeech stops SayAllHandler before canceling the speech manager, but the original passive trace has no cancellation event recording and therefore cannot establish that Finish focus canceled the read."
+    }
+  ],
+  "conclusion": {
+    "established": "The selected stock silence driver cannot advance the first NVDA+B object via the inspected genuine-index callback path. The original trace shows exactly the root utterance and no subsequent child traversal, consistent with this concrete source defect in the qualification setup.",
+    "not_established": "The later Finish focus event is not by itself proof of cancellation; no whole-repository claim that every focus path is noncanceling is made.",
+    "focus_only_fix_sufficient": false,
+    "next_required": "Use a real stock callback-capable synth only after verifying its audio-device and callback preconditions in the actual Windows environment; preserve the passive observer and original page speech requirements.",
+    "no_source_change": true,
+    "no_native_rerun": true,
+    "no_synthetic_notifications": true
+  }
+}

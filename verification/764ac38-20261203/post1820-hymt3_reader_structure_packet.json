@@ -1,0 +1,102 @@
+{
+  "schema": "resonance-hymt3-original-evidence-reader-structure/1",
+  "status": "UNBOUND_NOT_EXECUTABLE",
+  "path": ".github/workflows/resonance-inspect-hymt3-owner-native.yml",
+  "before": "ddb53f780ff9034ceff6281c6f3008cc348d221c",
+  "after": "9f9f8f24cbe97e2ffd8dd01166be91bdda70ed51",
+  "bytes": 12745,
+  "sha256": "bf18e3b15f42ef5145d9b7790bb175ef8e2836826b4443bbe8f7923575759b2c",
+  "transforms": [
+    {
+      "before": "name: Inspect the original Marian delivered Start failure",
+      "after": "name: Inspect the original Hy-MT3 installed owner evidence"
+    },
+    {
+      "before": "branches: [resonance/inspect-marian-native-start-failure-20261204-764ac38]",
+      "after": "branches: [resonance/inspect-hymt3-owner-native-20261204-764ac38]"
+    },
+    {
+      "before": "paths: [.github/workflows/resonance-inspect-marian-native-start-failure.yml]",
+      "after": "paths: [.github/workflows/resonance-inspect-hymt3-owner-native.yml]"
+    },
+    {
+      "before": "          ARTIFACT_ID = 15819847363\n          EXPECTED_SIZE = 2642722\n          EXPECTED_SHA = \"5e647eddfa4d503f8c8c3eabc55c2f24ee6983dc21edef4c5fe013ac524d7098\"\n          SOURCE = \"238deef21ecc19b9afc773c6509acf01c4a21bb8\"\n",
+      "after": "          ARTIFACT_ID = 0\n          EXPECTED_SIZE = 0\n          EXPECTED_SHA = \"ACTUAL_ARTIFACT_SHA256_NOT_BOUND\"\n          EXPECTED_FILES = 0\n          SOURCE = \"84990a8479bd2db6305965628288345db866a6f9\"\n          ORIGINAL_RUN = 47312289046\n          ORIGINAL_STATUS = \"UNBOUND\"\n          REQUIRED_SUFFIXES = ()\n"
+    },
+    {
+      "before": "          def kit_projection(value):\n              require(type(value) is dict, \"The original kit report is not a JSON object.\")\n              runtime = value.get(\"runtime\", {})\n              before, after = value.get(\"site_before\", {}), value.get(\"site_after\", {})\n              require(type(runtime) is dict and type(before) is dict and type(after) is dict,\n                      \"The original kit inventory shape differs.\")\n              return {\"original_fields\": {key: item for key, item in value.items()\n                          if key not in (\"runtime\", \"site_before\", \"site_after\")},\n                  \"selected_original_runtime_fields\": {key: item for key, item in runtime.items()\n                          if key != \"files\"},\n                  \"runtime_file_count\": len(runtime.get(\"files\", {})),\n                  \"site_before_after_equal\": before == after,\n                  \"selected_original_site_fields\": {key: after[key] for key in\n                          (\"schema\", \"status\", \"versions\", \"selected_wheels\") if key in after},\n                  \"site_file_count\": len(after.get(\"files\", {})),\n                  \"omitted_from_display_only\": [\"runtime.files\", \"site_before\", \"site_after\"]}\n          \n",
+      "after": "          def dependency_projection(value):\n              require(type(value) is dict and type(value.get(\"images\", {})) is dict,\n                      \"The original native dependency report is not a JSON object.\")\n              images = value.get(\"images\", {})\n              core = {\"msvcp140.dll\", \"msvcp140_1.dll\", \"vcruntime140.dll\", \"vcruntime140_1.dll\"}\n              return {\"original_fields\": {key: item for key, item in value.items() if key != \"images\"},\n                  \"original_image_count\": len(images),\n                  \"selected_original_core_provider_images\": {\n                      name: item for name, item in images.items() if name in core},\n                  \"omitted_native_image_names\": sorted(set(images) - core),\n                  \"omitted_from_display_only\": [\"images of original native binaries; whole file hash retained\"]}\n\n          def kit_projection(value):\n              require(type(value) is dict, \"The original kit report is not a JSON object.\")\n              result = {\"original_fields\": {key: item for key, item in value.items()\n                          if key != \"native_dependency_closure\"},\n                  \"omitted_from_display_only\": [\"native_dependency_closure.images of original native binaries\"]}\n              if \"native_dependency_closure\" in value:\n                  result[\"native_dependency_closure_projection\"] = dependency_projection(\n                      value[\"native_dependency_closure\"])\n              return result\n          \n"
+    },
+    {
+      "before": "                  and len(SOURCE) == 40 and all(char in \"0123456789abcdef\" for char in SOURCE),\n                  \"The actual Marian artifact authority has not been bound.\")",
+      "after": "                  and len(SOURCE) == 40 and all(char in \"0123456789abcdef\" for char in SOURCE)\n                  and type(EXPECTED_FILES) is int and 0 < EXPECTED_FILES <= 2000\n                  and type(ORIGINAL_RUN) is int and ORIGINAL_RUN > 0\n                  and ORIGINAL_STATUS in (\"SUCCESS\", \"FAILURE\")\n                  and type(REQUIRED_SUFFIXES) is tuple and 0 < len(REQUIRED_SUFFIXES) <= 12,\n                  \"The actual Hy-MT3 artifact authority has not been bound.\")"
+    },
+    {
+      "before": "                             or entry.filename.endswith(\"/native/qualification.json\") else None)",
+      "after": "                             or entry.filename.endswith(\"/native/qualification.json\")\n                             else dependency_projection if entry.filename == \"native-dependency-inspection.json\"\n                             or entry.filename.endswith(\"/native-dependency-inspection.json\") else None)"
+    },
+    {
+      "before": "                      require(len(data) <= 1024**2,\n                              \"The selected original native evidence exceeds its read-only output bound.\")",
+      "after": "                      native_trace = name.name in {\n                          \"native-live-before.json\", \"native-live-after.json\", \"native-live-failed.json\"}\n                      require(len(data) <= (26 * 1024**2 if native_trace else 1024**2),\n                              \"The selected original native evidence exceeds its read-only output bound.\")"
+    },
+    {
+      "before": "                      + len(json.dumps(selected, ensure_ascii=True).encode(\"ascii\")) <= 4 * 1024**2,",
+      "after": "                      + len(json.dumps(selected, ensure_ascii=True).encode(\"ascii\")) <= 32 * 1024**2,"
+    },
+    {
+      "before": "              require(len(files) == 246, \"The exact original failed native inventory differs.\")\n              required = (\"source/source-contracts.json\", \"source/worker-startup-contracts.json\", \"core/source-wheel-before.json\",\n                          \"conversion-inputs.json\", \"windows-capacity-before-inputs.json\",\n                          \"kit-build.json\", \"native/qualification.json\", \"control/installed-owner.log\")\n              for suffix in required:",
+      "after": "              require(len(files) == EXPECTED_FILES, \"The exact original Hy-MT3 inventory differs.\")\n              for suffix in REQUIRED_SUFFIXES:"
+    },
+    {
+      "before": "                  require(len(matches) == 1, \"An exact original failed native member is missing or ambiguous.\")",
+      "after": "                  require(len(matches) == 1, \"An exact original required native member is missing or ambiguous.\")"
+    },
+    {
+      "before": "                             \"native/setup-stdout.log\", \"native/setup-stderr.log\"):",
+      "after": "                             \"native/setup-stdout.log\", \"native/setup-stderr.log\",\n                             \"native/run/native-live-before.json\", \"native/run/native-live-after.json\",\n                             \"native/run/native-live-failed.json\", \"native-dependency-inspection.json\",\n                             \"official-native-input.json\", \"kit-build.json\", \"native/qualification.json\"):"
+    },
+    {
+      "before": "              print(\"MARIAN_NATIVE_EVIDENCE_JSON_BEGIN\", flush=True)",
+      "after": "              print(\"HYMT3_NATIVE_EVIDENCE_JSON_BEGIN\", flush=True)"
+    },
+    {
+      "before": "                  \"original_qualification_commit\": SOURCE, \"original_run\": 47288523673,\n                  \"original_status\": \"FAILURE\", \"new_native_execution\": \"NOT_RUN\",",
+      "after": "                  \"original_qualification_commit\": SOURCE, \"original_run\": ORIGINAL_RUN,\n                  \"original_status\": ORIGINAL_STATUS, \"new_native_execution\": \"NOT_RUN\","
+    },
+    {
+      "before": "              print(\"MARIAN_NATIVE_EVIDENCE_JSON_END\", flush=True)",
+      "after": "              print(\"HYMT3_NATIVE_EVIDENCE_JSON_END\", flush=True)"
+    }
+  ],
+  "original_reader_peer": "abfc2db91bb0b446e530ee9ef4b295c788d074cd",
+  "producer": {
+    "commit": "84990a8479bd2db6305965628288345db866a6f9",
+    "workflow": "dc7724f0ee7479f4f1f35dbcac68882910b8c816",
+    "run": 47312289046
+  },
+  "preserved": {
+    "network_auth_token_stripped_redirect": true,
+    "outer_exact_hash_size": true,
+    "all_member_crc_and_hash": true,
+    "archive_paths_modes_sizes": true,
+    "escaped_log_roundtrip": true,
+    "no_extraction_or_import": true
+  },
+  "changed_output_scope": {
+    "native_trace_only_max_bytes": 27262976,
+    "all_selected_utf8_plus_ascii_projections_max_bytes": 33554432,
+    "others_each_max_bytes": 1048576,
+    "reason": "Complete live native trace is a producer-bounded24MiB ring plus report; preserve all original requests/responses without projection or inference.",
+    "projection": "Retain all four actual CORE PE tables, full requirements and all other report fields; omit only redundant original native export tables from display with original complete member hashes and explicit omitted names."
+  },
+  "unbound": [
+    "ARTIFACT_ID",
+    "EXPECTED_SIZE",
+    "EXPECTED_SHA",
+    "EXPECTED_FILES",
+    "ORIGINAL_STATUS",
+    "REQUIRED_SUFFIXES"
+  ],
+  "execution": "NOT_RUN",
+  "tree_or_ref": "NOT_CREATED"
+}

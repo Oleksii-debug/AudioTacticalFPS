@@ -1,0 +1,60 @@
+{
+  "schema": "resonance-nvda-official-test-synth-focused-contract-independent-peer/1",
+  "status": "CLEAR_FOUR_CONTRACTS_AND_PASSIVE_OBSERVER_API",
+  "packet": "b39e995122a2fe71f1731ff51405f9a7fcf9d03f",
+  "helper": "14ca6c5046157bcea2e2f3008a14c1e2ea070e07",
+  "tests": "e5658a10d462d2c316c047e0d58b596d534de4d6",
+  "passive_observer": "20733328fb80a8e8b2cff86b55e74c390aeaaedf",
+  "exact_upstream_driver": "994865f480671d1037ff8e2526063e5df74592a3",
+  "primary_driver_review": "592fb900af9eafde1b7aaaddf3224f6f0b7a81f3",
+  "independent_checks": {
+    "result": [
+      {
+        "key": "tests",
+        "transforms": 8,
+        "bytes": 88564,
+        "sha256": "0869981de8537610123b44eea02afb69bfc5f15d4350901697cafb8014c2a9c0"
+      },
+      {
+        "key": "observer",
+        "transforms": 5,
+        "bytes": 5418,
+        "sha256": "f254df5970db9e762249d4e8530a60444ea685ed74999536a601b2729555a74f"
+      }
+    ],
+    "old_methods": 49,
+    "current_methods": 53,
+    "new_methods": [
+      "test_only_disposable_wizard_profile_changes_and_original_preparation_stays_exact",
+      "test_current_ordered_real_index_pair_is_required_without_manufacturing_completion",
+      "test_exact_live_driver_identity_is_required_for_both_speech_matchers",
+      "test_passive_observer_retains_real_index_values_and_unregisters_without_speech_changes"
+    ]
+  },
+  "full_four_new_methods_read": true,
+  "full_observer_read": true,
+  "helper_functions_read": [
+    "wizard_configuration",
+    "synth_preflight",
+    "event_rows",
+    "speech_match",
+    "window_speech_match"
+  ],
+  "meaningful_contracts": [
+    "The actual pinned original preparation PROFILE is read and preserved; only the dedicated wizard synth/scratchpad lines change, malformed/ambiguous originals refuse, exact upstream driver Git/SHA is checked.",
+    "The finite completion matcher refuses missing/out-of-order/foreign/wrong-type/nonfinite/time-regressed/unmatched indexes and does not mutate supplied rows.",
+    "Both existing focus and foreground-window speech selectors require the exact actual capitalized upstream driver identity and reject silence/real synth/filename-case substitutions.",
+    "The exact passive observer class runs against finite extension actions and real temporary output: all five register/unregister, real outgoing indexes are captured unchanged, no completion is accepted before a received index, source/module identity is retained, stream closes and base termination runs."
+  ],
+  "preserved_scope": {
+    "original49_method_order_and_behavioral_assertions_retained": true,
+    "current53_methods": true,
+    "full_source128_pending": true,
+    "actual_nvda_callbacks": "PENDING_NATIVE",
+    "no_audio_playback_or_voice_claim": true,
+    "source_fixtures_are_declared_finite_controls": true,
+    "full_helper_caller_tree_peer": "ROOT_OWNED"
+  },
+  "verdict": "No concrete fixture/API incompatibility found in this bounded independent review. Exact helper/profile/native behavior and original16 real observations remain gated by root's caller review and actual execution.",
+  "execution": "NOT_RUN_BY_PEER"
+}

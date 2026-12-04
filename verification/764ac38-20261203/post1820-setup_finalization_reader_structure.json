@@ -1,0 +1,102 @@
+{
+  "schema": "resonance-final-setup-five-input-reader-source/1",
+  "status": "SOURCE_ONLY_PENDING_NATIVE16_FINALIZATION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "metadata": {
+    "path": "carr-library/scripts/read_standard_setup_finalization_inputs.py",
+    "base": "bff707966c3667c5b241ae5df9343ec2e2bf2b36",
+    "sha": "bf810a7b61c77602e6af3ed167ff3b7e10d656fb",
+    "bytes": 14800,
+    "sha256": "9053304dc8163f96ff1da550506846c6eb95803adfbcb754b5ad14f6e34909c1",
+    "transforms": 14
+  },
+  "transforms": [
+    {
+      "before": "\"\"\"Read the exact retained Setup with observed, bounded anonymous quota waits.",
+      "after": "\"\"\"Read all five exact retained Setup assets for data-only final handoff."
+    },
+    {
+      "before": "STAGE = \"START\"\n",
+      "after": "EXTRA_ASSETS = {\n    \"sources\": {\n        \"id\": 831382233,\n        \"name\": \"Resonance-Sources-6556e370c7b1-setup-030553b7baaf.zip\",\n        \"bytes\": 313325084,\n        \"sha256\": \"2e5e6d4c18f4d731554578caad33f6376539cfc187c37d48953364d988ec11e3\"\n    },\n    \"guide_uk\": {\n        \"id\": 831383038,\n        \"name\": \"START_SETUP_UK.txt\",\n        \"bytes\": 1418,\n        \"sha256\": \"c2f48f1baffd2f0b1ffe7c089d437c00e13c8306e6e2f9d006f776e1a48e0909\"\n    },\n    \"guide_en\": {\n        \"id\": 831383207,\n        \"name\": \"START_SETUP_EN.txt\",\n        \"bytes\": 837,\n        \"sha256\": \"4c589a8d512f81028c22e8629c73c048e5ec68698b41244f69aa70df4fa2e638\"\n    }\n}\nSTAGE = \"START\"\n"
+    },
+    {
+      "before": "def transfer(reader, publisher, waiting, observer, admitted, token, output, report, changed,",
+      "after": "def finalization_contract(original, raw):\n    admitted, contract_sha = original.contract(raw)\n    require(set(admitted[\"files\"]) == {\"setup\", \"qualification\"}\n            and admitted[\"release\"][\"asset_count\"] == 5, \"finalization_original_pair\")\n    files = {key: dict(row) for key, row in admitted[\"files\"].items()}\n    for key, row in EXTRA_ASSETS.items():\n        require(key not in files and row[\"id\"] not in {item[\"id\"] for item in files.values()}\n                and row[\"name\"].casefold() not in {item[\"name\"].casefold() for item in files.values()},\n                \"finalization_asset_identity_collision\")\n        files[key] = dict(row)\n    require(len(files) == 5, \"finalization_complete_five\")\n    return {**admitted, \"release\": dict(admitted[\"release\"]), \"files\": files}, contract_sha\n\n\ndef transfer(reader, publisher, waiting, observer, admitted, token, output, report, changed,"
+    },
+    {
+      "before": "        for key in (\"setup\", \"qualification\"):",
+      "after": "        for key in (\"setup\", \"qualification\", \"sources\", \"guide_uk\", \"guide_en\"):"
+    },
+    {
+      "before": "    admitted, contract_sha = original.contract((root / original.CONTRACT).read_bytes())",
+      "after": "    admitted, contract_sha = finalization_contract(original, (root / original.CONTRACT).read_bytes())"
+    },
+    {
+      "before": "\"schema\": \"resonance-standard-setup-input-observation/1\"",
+      "after": "\"schema\": \"resonance-standard-setup-finalization-input-observation/1\""
+    },
+    {
+      "before": "        \"source_before\": before, \"records\": [], \"waits\": [], \"response_bodies_retained\": False,",
+      "after": "        \"source_before\": before, \"records\": [], \"waits\": [], \"response_bodies_retained\": False,\n        \"selected_asset_count\": 5, \"original_contract_asset_count\": 2,\n        \"source_pinned_extra_assets\": {key: dict(row) for key, row in EXTRA_ASSETS.items()},"
+    },
+    {
+      "before": "            require(original.contract((root / original.CONTRACT).read_bytes())[1] == contract_sha,\n                    \"contract_changed\")",
+      "after": "            current, current_sha = finalization_contract(original, (root / original.CONTRACT).read_bytes())\n            require(current_sha == contract_sha and current == admitted, \"contract_changed\")"
+    },
+    {
+      "before": "                \"release\": admitted[\"release\"], \"inputs\": rows,\n                \"anonymous_draft_asset_denial\": \"PASS\", \"setup_execution\": \"NOT_RUN\"}",
+      "after": "                \"release\": admitted[\"release\"], \"inputs\": rows,\n                \"purpose\": \"standard-setup-native-finalization\", \"selected_asset_count\": 5,\n                \"original_contract_asset_count\": 2,\n                \"source_pinned_extra_assets\": {key: dict(row) for key, row in EXTRA_ASSETS.items()},\n                \"anonymous_draft_asset_denial\": \"PASS\", \"setup_execution\": \"NOT_RUN\"}"
+    },
+    {
+      "before": "report[\"status\"] = \"PASS_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT\"",
+      "after": "report[\"status\"] = \"PASS_EXACT_PRIVATE_SETUP_FINALIZATION_INPUTS_WITH_SERVER_WAIT\""
+    },
+    {
+      "before": "        except BaseException as error:\n            report[\"status\"] = \"FAIL_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT\"",
+      "after": "        except BaseException as error:\n            report[\"status\"] = \"FAIL_EXACT_PRIVATE_SETUP_FINALIZATION_INPUTS_WITH_SERVER_WAIT\""
+    },
+    {
+      "before": "            except BaseException as error:\n                report[\"status\"] = \"FAIL_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT\"",
+      "after": "            except BaseException as error:\n                report[\"status\"] = \"FAIL_EXACT_PRIVATE_SETUP_FINALIZATION_INPUTS_WITH_SERVER_WAIT\""
+    },
+    {
+      "before": "print('{\"status\":\"EXACT_PRIVATE_SETUP_MATERIALIZED\",\"assets\":2,\"setup_execution\":\"NOT_RUN\"}')",
+      "after": "print('{\"status\":\"EXACT_PRIVATE_SETUP_FINALIZATION_INPUTS_MATERIALIZED\",\"assets\":5,\"setup_execution\":\"NOT_RUN\"}')"
+    },
+    {
+      "before": "\"status\": \"EXACT_PRIVATE_SETUP_MATERIALIZATION_FAILED\"",
+      "after": "\"status\": \"EXACT_PRIVATE_SETUP_FINALIZATION_INPUTS_MATERIALIZATION_FAILED\""
+    }
+  ],
+  "base": "bff707966c3667c5b241ae5df9343ec2e2bf2b36",
+  "additional_actual_assets": {
+    "sources": {
+      "id": 831382233,
+      "name": "Resonance-Sources-6556e370c7b1-setup-030553b7baaf.zip",
+      "bytes": 313325084,
+      "sha256": "2e5e6d4c18f4d731554578caad33f6376539cfc187c37d48953364d988ec11e3"
+    },
+    "guide_uk": {
+      "id": 831383038,
+      "name": "START_SETUP_UK.txt",
+      "bytes": 1418,
+      "sha256": "c2f48f1baffd2f0b1ffe7c089d437c00e13c8306e6e2f9d006f776e1a48e0909"
+    },
+    "guide_en": {
+      "id": 831383207,
+      "name": "START_SETUP_EN.txt",
+      "bytes": 837,
+      "sha256": "4c589a8d512f81028c22e8629c73c048e5ec68698b41244f69aa70df4fa2e638"
+    }
+  },
+  "original_contract": "8e5521582aa2eb87b1cdee2048d4f5d1a343d160",
+  "release": 468923566,
+  "original_two_asset_contract_unchanged": true,
+  "original_six_source_pins_unchanged": true,
+  "guard_download_wait_class_original": true,
+  "shared_active_deadline_seconds": 900,
+  "maximum_completed_server_wait_seconds": 3605,
+  "all_original_assets_preserved": true,
+  "no_setup_execution_or_publishing": true,
+  "tests": "Four focused five-asset controls being prepared; original8 clock/download contracts remain unchanged."
+}
