@@ -2,6 +2,9 @@
 from math import ceil
 
 _UK = {
+    "Registering the local OpenVoice profile": "Реєстрація локального профілю OpenVoice",
+    "Finding installed carrier voices": "Пошук установлених голосів-носіїв",
+    "Checking and registering the local OmniVoice GGUF profile": "Перевірка й реєстрація локального профілю OmniVoice GGUF",
     "Discovering installed local voices": "Пошук установлених локальних голосів",
     "Translating reading text to Unicode Braille locally": "Локальне перетворення тексту на шрифт Брайля Unicode",
     "Reviewing Ukrainian word stress": "Перевірка наголосів в українських словах",
