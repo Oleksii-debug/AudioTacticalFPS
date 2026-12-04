@@ -28,6 +28,9 @@ class CleanupOwner:
         self._callbacks = []
         self.quiescent_event = threading.Event()
         self.last_error = None
+        # Thread admission is a separate event: later cleanup retries may
+        # replace last_error, but must not erase the original interruption.
+        self.admission_error = None
 
     @property
     def quiescent(self):
@@ -90,14 +93,17 @@ def pending_cleanup(attempt, *, message, callbacks=()):
         owner.add_quiescent_callback(callback)
     with _RETAINED_LOCK:
         _RETAINED.add(owner)
-    worker = threading.Thread(target=owner._retry, name='audio-cleanup', daemon=True)
+    error = AudioCleanupPending(message, cleanup_owner=owner)
     try:
+        worker = threading.Thread(target=owner._retry, name='audio-cleanup', daemon=True)
         worker.start()
-    except Exception as exc:
-        # Retain the owner even if thread admission fails. Its public close()
-        # remains available for a bounded explicit retry.
+    except BaseException as exc:
+        # Construction/start can be interrupted before the caller receives its
+        # owner, including after the thread actually starts. Return this exact
+        # retained owner; its attempt lock serializes any explicit retry.
+        owner.admission_error = exc
         owner.last_error = exc
-    return AudioCleanupPending(message, cleanup_owner=owner)
+    return error
 
 
 @contextmanager
