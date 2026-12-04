@@ -1,0 +1,1332 @@
+{
+  "schema": "resonance.full-audio-original-failure/1",
+  "status": "FAIL",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 47302186140,
+  "attempt": 1,
+  "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50",
+  "product_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+  "product_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+  "complete_collection": 25348,
+  "actual_case_totals": {
+    "passed": 24746,
+    "failed": 7,
+    "skipped": 595
+  },
+  "summaries": [
+    {
+      "job": 144938244498,
+      "part": 0,
+      "failure": [
+        "_ test_stop_after_publication_before_assistant_receipt_reuses_output[cancel-cancelled] _",
+        "tests\\assistant\\test_res06_render_stop_contract.py:181: in test_stop_after_publication_before_assistant_receipt_reuses_output",
+        "    assert calls == [FIRST, SECOND] and len(published) == 1",
+        "E   AssertionError: assert ([] == ['The first chapter is complete.', 'The next chapter has a different sentence.']"
+      ],
+      "summary": "= 1 failed, 3090 passed, 78 skipped, 22179 deselected, 2 warnings, 3 subtests passed in 462.67s (0:07:42) ="
+    },
+    {
+      "job": 144938244538,
+      "part": 3,
+      "failure": [
+        "____ test_agent_stop_after_real_chapter_and_resume[24000-cancel-cancelled] ____",
+        "tests\\assistant\\test_res06_render_stop_contract.py:84: in test_agent_stop_after_real_chapter_and_resume",
+        "    assert stopped and calls == [FIRST], (report.status, report.message, calls)",
+        "E   AssertionError: ('cancelled', 'Audio production cancelled. Completed chunks are retained for resume.', [])"
+      ],
+      "summary": "= 1 failed, 3093 passed, 75 skipped, 22179 deselected, 1 warning in 438.02s (0:07:18) ="
+    },
+    {
+      "job": 144938244547,
+      "part": 6,
+      "failure": [
+        "______ test_agent_stop_after_real_chapter_and_resume[48000-pause-paused] ______",
+        "tests\\assistant\\test_res06_render_stop_contract.py:84: in test_agent_stop_after_real_chapter_and_resume",
+        "    assert stopped and calls == [FIRST], (report.status, report.message, calls)",
+        "E   AssertionError: ('paused', 'Audio production cancelled. Completed chunks are retained for resume.', [])"
+      ],
+      "summary": "= 1 failed, 3093 passed, 74 skipped, 22180 deselected, 2 warnings in 474.87s (0:07:54) ="
+    },
+    {
+      "job": 144938244551,
+      "part": 1,
+      "failure": [
+        "_ test_stop_after_publication_before_assistant_receipt_reuses_output[pause-paused] _",
+        "tests\\assistant\\test_res06_render_stop_contract.py:181: in test_stop_after_publication_before_assistant_receipt_reuses_output",
+        "    assert calls == [FIRST, SECOND] and len(published) == 1",
+        "E   AssertionError: assert ([] == ['The first chapter is complete.', 'The next chapter has a different sentence.']"
+      ],
+      "summary": "= 1 failed, 3091 passed, 77 skipped, 22179 deselected, 1 warning, 8 subtests passed in 661.33s (0:11:01) ="
+    },
+    {
+      "job": 144938244553,
+      "part": 2,
+      "failure": [
+        "____ test_native_studio_stop_exception_and_reopen_reuse_same_sealed_speech ____",
+        "tests\\assistant\\test_res06_render_stop_contract.py:222: in test_native_studio_stop_exception_and_reopen_reuse_same_sealed_speech",
+        "    assert stop and calls == [FIRST]",
+        "E   AssertionError: assert (['Chapter 1 is complete and saved.'] and [] == ['The first chapter is complete.']"
+      ],
+      "summary": "= 1 failed, 3094 passed, 74 skipped, 22179 deselected, 1 warning, 4 subtests passed in 671.40s (0:11:11) ="
+    },
+    {
+      "job": 144938244558,
+      "part": 5,
+      "failure": [
+        "____ test_agent_stop_after_real_chapter_and_resume[48000-cancel-cancelled] ____",
+        "tests\\assistant\\test_res06_render_stop_contract.py:84: in test_agent_stop_after_real_chapter_and_resume",
+        "    assert stopped and calls == [FIRST], (report.status, report.message, calls)",
+        "E   AssertionError: ('cancelled', 'Audio production cancelled. Completed chunks are retained for resume.', [])"
+      ],
+      "summary": "= 1 failed, 3094 passed, 73 skipped, 22180 deselected, 1 warning in 482.40s (0:08:02) ="
+    },
+    {
+      "job": 144938244570,
+      "part": 4,
+      "failure": [
+        "______ test_agent_stop_after_real_chapter_and_resume[24000-pause-paused] ______",
+        "tests\\assistant\\test_res06_render_stop_contract.py:84: in test_agent_stop_after_real_chapter_and_resume",
+        "    assert stopped and calls == [FIRST], (report.status, report.message, calls)",
+        "E   AssertionError: ('paused', 'Audio production cancelled. Completed chunks are retained for resume.', [])"
+      ],
+      "summary": "= 1 failed, 3095 passed, 72 skipped, 22180 deselected, 2 warnings, 4 subtests passed in 567.26s (0:09:27) ="
+    },
+    {
+      "job": 144938244599,
+      "part": 7,
+      "failure": [],
+      "summary": "= 3096 passed, 72 skipped, 22180 deselected, 2 warnings, 15 subtests passed in 465.60s (0:07:45) ="
+    }
+  ],
+  "findings": [
+    "Seven actual failures are the unchanged render-stop fixture tracing the registry while the admitted production route calls its engine.",
+    "Part 7 completed actual pytest and the installed self-test; its diagnostic close rejected genuine pytest 9.0.2 subtest reports as duplicate parent call phases.",
+    "The union failed closed on missing case verdict records. This run is not accepted and no later correction rewrites its results."
+  ],
+  "corrections": {
+    "fixture_source": "17486db7d82354205ee9e3411dfe5ce8b6bab245",
+    "candidate": "1eae3436afd9c7ea78c326e9651d53a6200c4a50",
+    "actual_retest": "PENDING"
+  },
+  "raw_job_logs": [
+    {
+      "job": 144936211365,
+      "name": "Windows / complete current audio collection authority",
+      "status": "completed",
+      "conclusion": "success",
+      "bytes": 3366209,
+      "sha256": "28b12859e49ffdf78fdc5e773d56ae1eacc3800ce76c3d98941cba4ce9bfe286",
+      "path": "carr-library/docs/acceptance/full-audio-9630-20261204/raw/job-144936211365.txt",
+      "blob": "8a6a9337206cc884fe3e4e32894dec37d86396e3"
+    },
+    {
+      "job": 144938244498,
+      "name": "Windows / original audio part 0 of eight",
+      "status": "completed",
+      "conclusion": "failure",
+      "bytes": 2029187,
+      "sha256": "91935c1cd44aa344b8d1b9a810bc2415906cffae83fd230aa3f8e81cdcf0579d",
+      "path": "carr-library/docs/acceptance/full-audio-9630-20261204/raw/job-144938244498.txt",
+      "blob": "fe42eef5c21883621d2b6519898e06e78bf2ea74"
+    },
+    {
+      "job": 144938244538,
+      "name": "Windows / original audio part 3 of eight",
+      "status": "completed",
+      "conclusion": "failure",
+      "bytes": 1982747,
+      "sha256": "9cc25204d36210d9a587bd0c62818b8366fbf3a8441b64fb7e7cf274d818b2e1",
+      "path": "carr-library/docs/acceptance/full-audio-9630-20261204/raw/job-144938244538.txt",
+      "blob": "95beac948c4dffc1e3c7456f655a51448a979613"
+    },
+    {
+      "job": 144938244547,
+      "name": "Windows / original audio part 6 of eight",
+      "status": "completed",
+      "conclusion": "failure",
+      "bytes": 2044849,
+      "sha256": "020231ea276a395bb70aaebab14959177ee66b359caf6f57dfc5f01d557c3770",
+      "path": "carr-library/docs/acceptance/full-audio-9630-20261204/raw/job-144938244547.txt",
+      "blob": "0375a7022eae029c7426135cd6ee6729f66b5688"
+    },
+    {
+      "job": 144938244551,
+      "name": "Windows / original audio part 1 of eight",
+      "status": "completed",
+      "conclusion": "failure",
+      "bytes": 2049500,
+      "sha256": "ae34ffbfbc6171bc98c932a61a99b71745535afdf2be7a6d58a6ea43f5dc0619",
+      "path": "carr-library/docs/acceptance/full-audio-9630-20261204/raw/job-144938244551.txt",
+      "blob": "a2caf51696b589ba8b04bd29796952ea67aac1dc"
+    },
+    {
+      "job": 144938244553,
+      "name": "Windows / original audio part 2 of eight",
+      "status": "completed",
+      "conclusion": "failure",
+      "bytes": 2021811,
+      "sha256": "ecba4bbb7ddd6d505f5a723bc3f83953b5f05d1a6d0d7b852cdf3f3ebe293141",
+      "path": "carr-library/docs/acceptance/full-audio-9630-20261204/raw/job-144938244553.txt",
+      "blob": "af7eb175e9e910562717bc35d84949418c802650"
+    },
+    {
+      "job": 144938244558,
+      "name": "Windows / original audio part 5 of eight",
+      "status": "completed",
+      "conclusion": "failure",
+      "bytes": 1995429,
+      "sha256": "aa52fe8c2b6863e340f512ba9d7af8fcfc155c756b8d3d3a07b2ee6e0018783e",
+      "path": "carr-library/docs/acceptance/full-audio-9630-20261204/raw/job-144938244558.txt",
+      "blob": "fb02da32b6aa376055a17eb5c74a1d5741314cc2"
+    },
+    {
+      "job": 144938244570,
+      "name": "Windows / original audio part 4 of eight",
+      "status": "completed",
+      "conclusion": "failure",
+      "bytes": 2002938,
+      "sha256": "25ffb050c6339bf768cd67bcd3481ca7cc7ac4f1e3b63b88815c6561e371e57f",
+      "path": "carr-library/docs/acceptance/full-audio-9630-20261204/raw/job-144938244570.txt",
+      "blob": "1e3f7959ce5caa3ba939135fa8e8d0456f2a868f"
+    },
+    {
+      "job": 144938244599,
+      "name": "Windows / original audio part 7 of eight",
+      "status": "completed",
+      "conclusion": "failure",
+      "bytes": 2068067,
+      "sha256": "ed1266c0e250f93dcf9f9d2dc837f359659099ebb5d1d298d9a42dbbcfd53d32",
+      "path": "carr-library/docs/acceptance/full-audio-9630-20261204/raw/job-144938244599.txt",
+      "blob": "8220da14b67ee2fff6f782bbe12dd4fe80cc1a0c"
+    },
+    {
+      "job": 144945359234,
+      "name": "Require every collected test exactly once across all eight original parts",
+      "status": "completed",
+      "conclusion": "failure",
+      "bytes": 60294,
+      "sha256": "799d45d5e74e7f58f464c2f2980c7afe5a7da690a4ffe5074cc508f6f7765696",
+      "path": "carr-library/docs/acceptance/full-audio-9630-20261204/raw/job-144945359234.txt",
+      "blob": "c2b75418474570a2da72f5f6669d0cabaf136e25"
+    }
+  ],
+  "artifact_metadata": [
+    {
+      "id": 15826825457,
+      "name": "canonical-audio-complete-union-9630ad6aa338417a4137e0677b31b82fad64af50-1",
+      "size_in_bytes": 1207,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15826825457",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15826825457/zip",
+      "expired": false,
+      "created_at": "2026-12-04T09:16:58Z",
+      "expires_at": "2026-12-18T09:16:57Z",
+      "updated_at": "2026-12-04T09:16:58Z",
+      "digest": "sha256:85cedc717325baffde0c6060fb70d9253a6f1726c4f63c64463875a88c82c208",
+      "workflow_run": {
+        "id": 47302186140,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/canonical-full-audio-final-20261204",
+        "head_sha": "9630ad6aa338417a4137e0677b31b82fad64af50"
+      }
+    },
+    {
+      "id": 15826491263,
+      "name": "canonical-audio-part-1-9630ad6aa338417a4137e0677b31b82fad64af50-1",
+      "size_in_bytes": 5407268,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15826491263",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15826491263/zip",
+      "expired": false,
+      "created_at": "2026-12-04T09:15:53Z",
+      "expires_at": "2026-12-18T09:15:51Z",
+      "updated_at": "2026-12-04T09:15:53Z",
+      "digest": "sha256:dad86a79d3e41348cb8600d56b9b8c38e504f99020929271196b370dd19fb149",
+      "workflow_run": {
+        "id": 47302186140,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/canonical-full-audio-final-20261204",
+        "head_sha": "9630ad6aa338417a4137e0677b31b82fad64af50"
+      }
+    },
+    {
+      "id": 15826290349,
+      "name": "canonical-audio-part-5-9630ad6aa338417a4137e0677b31b82fad64af50-1",
+      "size_in_bytes": 5206501,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15826290349",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15826290349/zip",
+      "expired": false,
+      "created_at": "2026-12-04T09:12:44Z",
+      "expires_at": "2026-12-18T09:12:43Z",
+      "updated_at": "2026-12-04T09:12:44Z",
+      "digest": "sha256:a9010a0f9861eb497f5142b1faa4587a95df173d5327f3c6bc155353890aa45d",
+      "workflow_run": {
+        "id": 47302186140,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/canonical-full-audio-final-20261204",
+        "head_sha": "9630ad6aa338417a4137e0677b31b82fad64af50"
+      }
+    },
+    {
+      "id": 15826245938,
+      "name": "canonical-audio-part-0-9630ad6aa338417a4137e0677b31b82fad64af50-1",
+      "size_in_bytes": 5331632,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15826245938",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15826245938/zip",
+      "expired": false,
+      "created_at": "2026-12-04T09:12:14Z",
+      "expires_at": "2026-12-18T09:12:13Z",
+      "updated_at": "2026-12-04T09:12:14Z",
+      "digest": "sha256:59b237c9e3c2cff8b0ef231c6f6ad896d01810afe8d99cc41a5683118ec454dd",
+      "workflow_run": {
+        "id": 47302186140,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/canonical-full-audio-final-20261204",
+        "head_sha": "9630ad6aa338417a4137e0677b31b82fad64af50"
+      }
+    },
+    {
+      "id": 15826185609,
+      "name": "canonical-audio-part-4-9630ad6aa338417a4137e0677b31b82fad64af50-1",
+      "size_in_bytes": 5232340,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15826185609",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15826185609/zip",
+      "expired": false,
+      "created_at": "2026-12-04T09:15:18Z",
+      "expires_at": "2026-12-18T09:15:17Z",
+      "updated_at": "2026-12-04T09:15:18Z",
+      "digest": "sha256:e88bef4b1def615d11eee25355227f5e3dfb046ea2abe2948d4fe528fbc5f0a3",
+      "workflow_run": {
+        "id": 47302186140,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/canonical-full-audio-final-20261204",
+        "head_sha": "9630ad6aa338417a4137e0677b31b82fad64af50"
+      }
+    },
+    {
+      "id": 15825758838,
+      "name": "canonical-audio-part-2-9630ad6aa338417a4137e0677b31b82fad64af50-1",
+      "size_in_bytes": 5299210,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15825758838",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15825758838/zip",
+      "expired": false,
+      "created_at": "2026-12-04T09:15:57Z",
+      "expires_at": "2026-12-18T09:15:56Z",
+      "updated_at": "2026-12-04T09:15:57Z",
+      "digest": "sha256:52523b67a915e50eed2229356167f52c9dd872562652152580711690375d4f22",
+      "workflow_run": {
+        "id": 47302186140,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/canonical-full-audio-final-20261204",
+        "head_sha": "9630ad6aa338417a4137e0677b31b82fad64af50"
+      }
+    },
+    {
+      "id": 15825549256,
+      "name": "canonical-audio-part-6-9630ad6aa338417a4137e0677b31b82fad64af50-1",
+      "size_in_bytes": 5394567,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15825549256",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15825549256/zip",
+      "expired": false,
+      "created_at": "2026-12-04T09:12:46Z",
+      "expires_at": "2026-12-18T09:12:45Z",
+      "updated_at": "2026-12-04T09:12:46Z",
+      "digest": "sha256:1e6d6863a0366b63b0059556331f78cbaf4d25e5daae4f54b01bc88606aa7e84",
+      "workflow_run": {
+        "id": 47302186140,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/canonical-full-audio-final-20261204",
+        "head_sha": "9630ad6aa338417a4137e0677b31b82fad64af50"
+      }
+    },
+    {
+      "id": 15824897939,
+      "name": "canonical-audio-part-7-9630ad6aa338417a4137e0677b31b82fad64af50-1",
+      "size_in_bytes": 5477525,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15824897939",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15824897939/zip",
+      "expired": false,
+      "created_at": "2026-12-04T09:12:29Z",
+      "expires_at": "2026-12-18T09:12:28Z",
+      "updated_at": "2026-12-04T09:12:29Z",
+      "digest": "sha256:75f5e3712d33016395870193f75db3128d7048ea91f357a65a53b76927dad6ee",
+      "workflow_run": {
+        "id": 47302186140,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/canonical-full-audio-final-20261204",
+        "head_sha": "9630ad6aa338417a4137e0677b31b82fad64af50"
+      }
+    },
+    {
+      "id": 15824539684,
+      "name": "canonical-audio-part-3-9630ad6aa338417a4137e0677b31b82fad64af50-1",
+      "size_in_bytes": 5165944,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15824539684",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15824539684/zip",
+      "expired": false,
+      "created_at": "2026-12-04T09:11:47Z",
+      "expires_at": "2026-12-18T09:11:47Z",
+      "updated_at": "2026-12-04T09:11:47Z",
+      "digest": "sha256:e84bcfc319487a48717fdaac62456a7189ef03dc09550b8d4b4ef55c64b1205b",
+      "workflow_run": {
+        "id": 47302186140,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/canonical-full-audio-final-20261204",
+        "head_sha": "9630ad6aa338417a4137e0677b31b82fad64af50"
+      }
+    },
+    {
+      "id": 15823549818,
+      "name": "canonical-audio-collection-9630ad6aa338417a4137e0677b31b82fad64af50-1",
+      "size_in_bytes": 6644855,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15823549818",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15823549818/zip",
+      "expired": false,
+      "created_at": "2026-12-04T09:02:13Z",
+      "expires_at": "2026-12-18T09:02:12Z",
+      "updated_at": "2026-12-04T09:02:13Z",
+      "digest": "sha256:954291dd147c5914eac7af391b34a1bee79cf003e24b5bd4934139b16983b3b8",
+      "workflow_run": {
+        "id": 47302186140,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/canonical-full-audio-final-20261204",
+        "head_sha": "9630ad6aa338417a4137e0677b31b82fad64af50"
+      }
+    }
+  ],
+  "original_retention_records": [
+    {
+      "job": 144936211365,
+      "records": [
+        {
+          "binding": {
+            "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+            "parts": 8,
+            "run_attempt": "1",
+            "run_id": "47302186140",
+            "selectors": [
+              "tests/assistant",
+              "tests/audio",
+              "tests/reader/test_narration_text.py",
+              "tests/ui/test_audio_studio.py",
+              "tests/ui/test_audio_playback_controls.py",
+              "tests/ui/test_api_connections.py",
+              "tests/e2e/test_provider_gateway.py",
+              "tests/e2e/test_provider_transport_boundaries.py",
+              "tests/e2e/test_provider_transport_contract.py",
+              "tests/e2e/test_provider_ledger_lifetime.py",
+              "tests/e2e/test_audio_cli.py"
+            ],
+            "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+            "source_files": 4143,
+            "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+            "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50"
+          },
+          "bytes": 6639661,
+          "errors": [],
+          "files": {
+            "dependencies-after.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "dependencies.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "ffmpeg-pin.json": {
+              "bytes": 206,
+              "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a"
+            },
+            "ffmpeg-preparation.json": {
+              "bytes": 7477,
+              "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+            },
+            "ffmpeg-version.txt": {
+              "bytes": 2400,
+              "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+            },
+            "installed-self-test.txt": {
+              "bytes": 272,
+              "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"
+            },
+            "invocation.json": {
+              "bytes": 953,
+              "sha256": "b9526cdc94a4e165f7e0fa7bca22b6f6ed695c7fd50e5f46bf1ab24b76e330e6"
+            },
+            "junit.xml": {
+              "bytes": 240,
+              "sha256": "f5cf3b6b0c7e310401d1f1f53909b4b1d8d6bd4ab9ef354101643cf066f08dbf"
+            },
+            "node-authority.json": {
+              "bytes": 3180163,
+              "sha256": "1ca75a1ba00c8b69b3f622c63cd4ad6fac2eded662e4bd6308e56d72b0f0ae79"
+            },
+            "pytest-exit.json": {
+              "bytes": 57,
+              "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49"
+            },
+            "pytest-stdout.txt": {
+              "bytes": 2426281,
+              "sha256": "de4e80f7ad557a7ff638e84d86fd2b7e49ac87c5bc0352655a7addda0d9162e3"
+            },
+            "qualification.json": {
+              "bytes": 1606,
+              "sha256": "11792802f93ec5683ee2a71db5d5166cae1d0d615f93f1b54d7a2c0b29c3bda5"
+            },
+            "session.json": {
+              "bytes": 98,
+              "sha256": "e8b665aacf362d2a6e5e2c30e7105d8c25e8921a1a234b9b60c10ffe9cbf46ae"
+            },
+            "source-after.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            },
+            "source-before.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            }
+          },
+          "label": "collect",
+          "model_or_native_payloads": false,
+          "raw_originals": "COMPLETE_IN_ARTIFACT",
+          "schema": "resonance.canonical-audio-partition/1"
+        }
+      ]
+    },
+    {
+      "job": 144938244498,
+      "records": [
+        {
+          "binding": {
+            "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+            "parts": 8,
+            "run_attempt": "1",
+            "run_id": "47302186140",
+            "selectors": [
+              "tests/assistant",
+              "tests/audio",
+              "tests/reader/test_narration_text.py",
+              "tests/ui/test_audio_studio.py",
+              "tests/ui/test_audio_playback_controls.py",
+              "tests/ui/test_api_connections.py",
+              "tests/e2e/test_provider_gateway.py",
+              "tests/e2e/test_provider_transport_boundaries.py",
+              "tests/e2e/test_provider_transport_contract.py",
+              "tests/e2e/test_provider_ledger_lifetime.py",
+              "tests/e2e/test_audio_cli.py"
+            ],
+            "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+            "source_files": 4143,
+            "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+            "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50"
+          },
+          "bytes": 5326445,
+          "errors": [],
+          "files": {
+            "dependencies-after.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "dependencies.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "ffmpeg-pin.json": {
+              "bytes": 206,
+              "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a"
+            },
+            "ffmpeg-preparation.json": {
+              "bytes": 7477,
+              "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+            },
+            "ffmpeg-version.txt": {
+              "bytes": 2400,
+              "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+            },
+            "invocation.json": {
+              "bytes": 926,
+              "sha256": "2e2578230633fc4f272ca03391345a63716d33f168d73dcaeda72358573bff6b"
+            },
+            "junit.xml": {
+              "bytes": 524558,
+              "sha256": "d836f94cf05e723fd8b0027d53dc48e578419641a3c7eb8b6b6ddb249a8c00dd"
+            },
+            "phase-reports.jsonl": {
+              "bytes": 2138376,
+              "sha256": "1695f491c297b455965f0dc0ea9b06fb2c0710d595832a2fa4208795b8169e18"
+            },
+            "pytest-exit.json": {
+              "bytes": 57,
+              "sha256": "f02cfa29245091b0bc4d24e5cff877101e731c64c3311614f7a219a0635b586e"
+            },
+            "pytest-stdout.txt": {
+              "bytes": 1232103,
+              "sha256": "5c859a77d0342964d1f3b0b9b0e5a267ccfc6028e74cf5240b3cd3f8316f4b9d"
+            },
+            "qualification.json": {
+              "bytes": 1542,
+              "sha256": "8062e277fced44688fe348eb6bf467983ca6f93f9a44f6c6256e10e564ab0f97"
+            },
+            "selected-nodes.json": {
+              "bytes": 398802,
+              "sha256": "d7e89b13dbdfbc014068b9fb194d71b616d043e5867c3088f8b8ae3aec8803db"
+            },
+            "session.json": {
+              "bytes": 90,
+              "sha256": "c07ea4d2576bbed24bd632e4f56124593a661876ab0ce1e45899631a981729c9"
+            },
+            "source-after.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            },
+            "source-before.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            }
+          },
+          "label": "part-0",
+          "model_or_native_payloads": false,
+          "raw_originals": "COMPLETE_IN_ARTIFACT",
+          "schema": "resonance.canonical-audio-partition/1"
+        }
+      ]
+    },
+    {
+      "job": 144938244538,
+      "records": [
+        {
+          "binding": {
+            "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+            "parts": 8,
+            "run_attempt": "1",
+            "run_id": "47302186140",
+            "selectors": [
+              "tests/assistant",
+              "tests/audio",
+              "tests/reader/test_narration_text.py",
+              "tests/ui/test_audio_studio.py",
+              "tests/ui/test_audio_playback_controls.py",
+              "tests/ui/test_api_connections.py",
+              "tests/e2e/test_provider_gateway.py",
+              "tests/e2e/test_provider_transport_boundaries.py",
+              "tests/e2e/test_provider_transport_contract.py",
+              "tests/e2e/test_provider_ledger_lifetime.py",
+              "tests/e2e/test_audio_cli.py"
+            ],
+            "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+            "source_files": 4143,
+            "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+            "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50"
+          },
+          "bytes": 5160757,
+          "errors": [],
+          "files": {
+            "dependencies-after.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "dependencies.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "ffmpeg-pin.json": {
+              "bytes": 206,
+              "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a"
+            },
+            "ffmpeg-preparation.json": {
+              "bytes": 7477,
+              "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+            },
+            "ffmpeg-version.txt": {
+              "bytes": 2400,
+              "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+            },
+            "invocation.json": {
+              "bytes": 926,
+              "sha256": "98e77bf39cfe972f8e43817dd678956b68527d11f4d58872af12763cdb049d09"
+            },
+            "junit.xml": {
+              "bytes": 499967,
+              "sha256": "88b4f2ed61cd309b69ecd6287de917a443d5e848572c0c877c520e633d255e7d"
+            },
+            "phase-reports.jsonl": {
+              "bytes": 2067006,
+              "sha256": "baefe50e98df11f0f104d2d58ffae7e43ac9779a0502e1637b980b02d9adb406"
+            },
+            "pytest-exit.json": {
+              "bytes": 57,
+              "sha256": "f02cfa29245091b0bc4d24e5cff877101e731c64c3311614f7a219a0635b586e"
+            },
+            "pytest-stdout.txt": {
+              "bytes": 1185654,
+              "sha256": "888a4d5bc03c31b952c20725b3f4287f2812ae93913fac5ce72113b1295ccde6"
+            },
+            "qualification.json": {
+              "bytes": 1542,
+              "sha256": "2164fbb45ca3c4d850a4b9efd2f951c8cfea7152a08043a4556504a361d3d1a2"
+            },
+            "selected-nodes.json": {
+              "bytes": 375524,
+              "sha256": "c7f5525530ece43273f988519c0012055e5e4b51562745d5b03292105b387470"
+            },
+            "session.json": {
+              "bytes": 90,
+              "sha256": "e72a2b7418c97f06335fb972ef1793ad1f4db33ab52ab630394e789ee82d9963"
+            },
+            "source-after.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            },
+            "source-before.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            }
+          },
+          "label": "part-3",
+          "model_or_native_payloads": false,
+          "raw_originals": "COMPLETE_IN_ARTIFACT",
+          "schema": "resonance.canonical-audio-partition/1"
+        }
+      ]
+    },
+    {
+      "job": 144938244547,
+      "records": [
+        {
+          "binding": {
+            "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+            "parts": 8,
+            "run_attempt": "1",
+            "run_id": "47302186140",
+            "selectors": [
+              "tests/assistant",
+              "tests/audio",
+              "tests/reader/test_narration_text.py",
+              "tests/ui/test_audio_studio.py",
+              "tests/ui/test_audio_playback_controls.py",
+              "tests/ui/test_api_connections.py",
+              "tests/e2e/test_provider_gateway.py",
+              "tests/e2e/test_provider_transport_boundaries.py",
+              "tests/e2e/test_provider_transport_contract.py",
+              "tests/e2e/test_provider_ledger_lifetime.py",
+              "tests/e2e/test_audio_cli.py"
+            ],
+            "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+            "source_files": 4143,
+            "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+            "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50"
+          },
+          "bytes": 5389380,
+          "errors": [],
+          "files": {
+            "dependencies-after.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "dependencies.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "ffmpeg-pin.json": {
+              "bytes": 206,
+              "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a"
+            },
+            "ffmpeg-preparation.json": {
+              "bytes": 7477,
+              "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+            },
+            "ffmpeg-version.txt": {
+              "bytes": 2400,
+              "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+            },
+            "invocation.json": {
+              "bytes": 926,
+              "sha256": "924ff8c5d55064333a279c9cc621553e3f6c0e5f44c183e85dccbc54f511f574"
+            },
+            "junit.xml": {
+              "bytes": 530483,
+              "sha256": "867dd5688f23f98d04481e6773ece88e5386d6bff4ec095dcc72091d6b9fb29a"
+            },
+            "phase-reports.jsonl": {
+              "bytes": 2170282,
+              "sha256": "c9082c0c0cd14c7c5e6b2a5b0f03704744996fff53418ebccd2b820a4d13537a"
+            },
+            "pytest-exit.json": {
+              "bytes": 57,
+              "sha256": "f02cfa29245091b0bc4d24e5cff877101e731c64c3311614f7a219a0635b586e"
+            },
+            "pytest-stdout.txt": {
+              "bytes": 1245672,
+              "sha256": "663bd52876ef90276563b3aeda85205d153e7ec9938338d0571ba56d0fc2c58e"
+            },
+            "qualification.json": {
+              "bytes": 1542,
+              "sha256": "aec3265b43b5c706a6a9d66167fb2e0b1481c8b94e18ad33ddf327469850113b"
+            },
+            "selected-nodes.json": {
+              "bytes": 410337,
+              "sha256": "89c9b5ca6e7844306ef6e25fc5e27e3e6f45461c871520621f7ac83f8de64374"
+            },
+            "session.json": {
+              "bytes": 90,
+              "sha256": "5373508f75cc11468f2c5a85137b66a279377a82bdbd436be777c24c00ec0148"
+            },
+            "source-after.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            },
+            "source-before.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            }
+          },
+          "label": "part-6",
+          "model_or_native_payloads": false,
+          "raw_originals": "COMPLETE_IN_ARTIFACT",
+          "schema": "resonance.canonical-audio-partition/1"
+        }
+      ]
+    },
+    {
+      "job": 144938244551,
+      "records": [
+        {
+          "binding": {
+            "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+            "parts": 8,
+            "run_attempt": "1",
+            "run_id": "47302186140",
+            "selectors": [
+              "tests/assistant",
+              "tests/audio",
+              "tests/reader/test_narration_text.py",
+              "tests/ui/test_audio_studio.py",
+              "tests/ui/test_audio_playback_controls.py",
+              "tests/ui/test_api_connections.py",
+              "tests/e2e/test_provider_gateway.py",
+              "tests/e2e/test_provider_transport_boundaries.py",
+              "tests/e2e/test_provider_transport_contract.py",
+              "tests/e2e/test_provider_ledger_lifetime.py",
+              "tests/e2e/test_audio_cli.py"
+            ],
+            "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+            "source_files": 4143,
+            "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+            "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50"
+          },
+          "bytes": 5402081,
+          "errors": [],
+          "files": {
+            "dependencies-after.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "dependencies.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "ffmpeg-pin.json": {
+              "bytes": 206,
+              "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a"
+            },
+            "ffmpeg-preparation.json": {
+              "bytes": 7477,
+              "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+            },
+            "ffmpeg-version.txt": {
+              "bytes": 2400,
+              "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+            },
+            "invocation.json": {
+              "bytes": 926,
+              "sha256": "ea2ea8a59144ee76b5cdef8590659d607a513c16371dc17471e50b40f70c57be"
+            },
+            "junit.xml": {
+              "bytes": 536574,
+              "sha256": "237ca93747ebead5d607586b0d843e7ce23d4d12030859577681f94b1ecbc1c0"
+            },
+            "phase-reports.jsonl": {
+              "bytes": 2171202,
+              "sha256": "ee83de58694bd0024dfdca90ce95b7796255d3d50c8571975ec6806287995b94"
+            },
+            "pytest-exit.json": {
+              "bytes": 57,
+              "sha256": "f02cfa29245091b0bc4d24e5cff877101e731c64c3311614f7a219a0635b586e"
+            },
+            "pytest-stdout.txt": {
+              "bytes": 1251655,
+              "sha256": "c598913d0e40d032740b5f2643fa2d67b0efce780175ff34d58c94b3fda21b84"
+            },
+            "qualification.json": {
+              "bytes": 1542,
+              "sha256": "335831fa3c939cefd85101acab48ca3075b0c44552902837cb3144fb64c48cb7"
+            },
+            "selected-nodes.json": {
+              "bytes": 410044,
+              "sha256": "bb372ac3f3d04e5573e2b4664528d81403301cf9e8a421a49d78df7670742440"
+            },
+            "session.json": {
+              "bytes": 90,
+              "sha256": "4cf43f286b720b6a8037edb7a6d0d32e639686ee5d1bc881773c1b895f3facdb"
+            },
+            "source-after.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            },
+            "source-before.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            }
+          },
+          "label": "part-1",
+          "model_or_native_payloads": false,
+          "raw_originals": "COMPLETE_IN_ARTIFACT",
+          "schema": "resonance.canonical-audio-partition/1"
+        }
+      ]
+    },
+    {
+      "job": 144938244553,
+      "records": [
+        {
+          "binding": {
+            "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+            "parts": 8,
+            "run_attempt": "1",
+            "run_id": "47302186140",
+            "selectors": [
+              "tests/assistant",
+              "tests/audio",
+              "tests/reader/test_narration_text.py",
+              "tests/ui/test_audio_studio.py",
+              "tests/ui/test_audio_playback_controls.py",
+              "tests/ui/test_api_connections.py",
+              "tests/e2e/test_provider_gateway.py",
+              "tests/e2e/test_provider_transport_boundaries.py",
+              "tests/e2e/test_provider_transport_contract.py",
+              "tests/e2e/test_provider_ledger_lifetime.py",
+              "tests/e2e/test_audio_cli.py"
+            ],
+            "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+            "source_files": 4143,
+            "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+            "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50"
+          },
+          "bytes": 5294023,
+          "errors": [],
+          "files": {
+            "dependencies-after.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "dependencies.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "ffmpeg-pin.json": {
+              "bytes": 206,
+              "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a"
+            },
+            "ffmpeg-preparation.json": {
+              "bytes": 7477,
+              "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+            },
+            "ffmpeg-version.txt": {
+              "bytes": 2400,
+              "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+            },
+            "invocation.json": {
+              "bytes": 926,
+              "sha256": "63ed45e286760d594eb57f97eebf5162f04bfb50aa23090d0bdf3d5f0a6a3314"
+            },
+            "junit.xml": {
+              "bytes": 517320,
+              "sha256": "e71c139eef40cc1aa9097222ebf150d591d9792a1b6e3ded91cba9f17ed3e911"
+            },
+            "phase-reports.jsonl": {
+              "bytes": 2126884,
+              "sha256": "4dc2c8163908b5788d2f443a8180d5bd204740957101e5b917b5c96d332aec94"
+            },
+            "pytest-exit.json": {
+              "bytes": 57,
+              "sha256": "f02cfa29245091b0bc4d24e5cff877101e731c64c3311614f7a219a0635b586e"
+            },
+            "pytest-stdout.txt": {
+              "bytes": 1221292,
+              "sha256": "37c60a6bbf14cae52ba58b5d6a988d3d4f0fbfbb718c8c565212f66b733f0fbf"
+            },
+            "qualification.json": {
+              "bytes": 1542,
+              "sha256": "890cb58bf1b39c7ef709049e3268f128f0bae6f53aad80443dbce1f6f107b0ca"
+            },
+            "selected-nodes.json": {
+              "bytes": 395921,
+              "sha256": "a8975193449b554ba4e75f36ad1b8c0e09077d32003c17de4859b37b03ceaa91"
+            },
+            "session.json": {
+              "bytes": 90,
+              "sha256": "4064a960df714f6340e619027c048d081e1759bde3d0f1e7551594e1bad2a0a7"
+            },
+            "source-after.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            },
+            "source-before.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            }
+          },
+          "label": "part-2",
+          "model_or_native_payloads": false,
+          "raw_originals": "COMPLETE_IN_ARTIFACT",
+          "schema": "resonance.canonical-audio-partition/1"
+        }
+      ]
+    },
+    {
+      "job": 144938244558,
+      "records": [
+        {
+          "binding": {
+            "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+            "parts": 8,
+            "run_attempt": "1",
+            "run_id": "47302186140",
+            "selectors": [
+              "tests/assistant",
+              "tests/audio",
+              "tests/reader/test_narration_text.py",
+              "tests/ui/test_audio_studio.py",
+              "tests/ui/test_audio_playback_controls.py",
+              "tests/ui/test_api_connections.py",
+              "tests/e2e/test_provider_gateway.py",
+              "tests/e2e/test_provider_transport_boundaries.py",
+              "tests/e2e/test_provider_transport_contract.py",
+              "tests/e2e/test_provider_ledger_lifetime.py",
+              "tests/e2e/test_audio_cli.py"
+            ],
+            "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+            "source_files": 4143,
+            "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+            "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50"
+          },
+          "bytes": 5201314,
+          "errors": [],
+          "files": {
+            "dependencies-after.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "dependencies.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "ffmpeg-pin.json": {
+              "bytes": 206,
+              "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a"
+            },
+            "ffmpeg-preparation.json": {
+              "bytes": 7477,
+              "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+            },
+            "ffmpeg-version.txt": {
+              "bytes": 2400,
+              "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+            },
+            "invocation.json": {
+              "bytes": 926,
+              "sha256": "5cfc15688d0181f93e5805f6ede5cc292b3727fa38da459300f4faf9b7bf9420"
+            },
+            "junit.xml": {
+              "bytes": 505621,
+              "sha256": "5fdc34ea4ba274cd37a9c5d043137cc0256bc574526e1d7822182d0e81784be9"
+            },
+            "phase-reports.jsonl": {
+              "bytes": 2083953,
+              "sha256": "2b829c9469da255bd66ceebf62510468f27fb7955ab62e92c496067ccf453b4b"
+            },
+            "pytest-exit.json": {
+              "bytes": 57,
+              "sha256": "f02cfa29245091b0bc4d24e5cff877101e731c64c3311614f7a219a0635b586e"
+            },
+            "pytest-stdout.txt": {
+              "bytes": 1197366,
+              "sha256": "3df46b7badefa1534036a0ec3d071b58320e197565ac66136f1463875aeb4771"
+            },
+            "qualification.json": {
+              "bytes": 1542,
+              "sha256": "72cb9e8f39596cdb7932e0785308838d7d1800a8cc9e4180868a0e5b0dab35a0"
+            },
+            "selected-nodes.json": {
+              "bytes": 381768,
+              "sha256": "d8b0ced5b0774fec971551b35beaaec055cd134c0636bd82ba91969920ea344c"
+            },
+            "session.json": {
+              "bytes": 90,
+              "sha256": "782e5f712b4f0897648b08e621e56b932db83644dc3e20143e54d2cdae617fc2"
+            },
+            "source-after.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            },
+            "source-before.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            }
+          },
+          "label": "part-5",
+          "model_or_native_payloads": false,
+          "raw_originals": "COMPLETE_IN_ARTIFACT",
+          "schema": "resonance.canonical-audio-partition/1"
+        }
+      ]
+    },
+    {
+      "job": 144938244570,
+      "records": [
+        {
+          "binding": {
+            "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+            "parts": 8,
+            "run_attempt": "1",
+            "run_id": "47302186140",
+            "selectors": [
+              "tests/assistant",
+              "tests/audio",
+              "tests/reader/test_narration_text.py",
+              "tests/ui/test_audio_studio.py",
+              "tests/ui/test_audio_playback_controls.py",
+              "tests/ui/test_api_connections.py",
+              "tests/e2e/test_provider_gateway.py",
+              "tests/e2e/test_provider_transport_boundaries.py",
+              "tests/e2e/test_provider_transport_contract.py",
+              "tests/e2e/test_provider_ledger_lifetime.py",
+              "tests/e2e/test_audio_cli.py"
+            ],
+            "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+            "source_files": 4143,
+            "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+            "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50"
+          },
+          "bytes": 5227153,
+          "errors": [],
+          "files": {
+            "dependencies-after.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "dependencies.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "ffmpeg-pin.json": {
+              "bytes": 206,
+              "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a"
+            },
+            "ffmpeg-preparation.json": {
+              "bytes": 7477,
+              "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+            },
+            "ffmpeg-version.txt": {
+              "bytes": 2400,
+              "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+            },
+            "invocation.json": {
+              "bytes": 926,
+              "sha256": "443dac100da50211f1aee660279d74cadedf9bb1d6f6b95080d2631ad4d445df"
+            },
+            "junit.xml": {
+              "bytes": 508658,
+              "sha256": "7745b3864f9cb41111b3ec3fe5019015ae64f46253a7b501c33ae68189755a78"
+            },
+            "phase-reports.jsonl": {
+              "bytes": 2096262,
+              "sha256": "cba93a27bc232ffa5a4205fa58236dae0c53ec74e34b43f5751c179d76f3260b"
+            },
+            "pytest-exit.json": {
+              "bytes": 57,
+              "sha256": "f02cfa29245091b0bc4d24e5cff877101e731c64c3311614f7a219a0635b586e"
+            },
+            "pytest-stdout.txt": {
+              "bytes": 1203973,
+              "sha256": "99c98886d70cd0a544266960e6ae3b2f0f1338c554d8837259e353e0d084ee07"
+            },
+            "qualification.json": {
+              "bytes": 1542,
+              "sha256": "f6ffbf6dbad17bd64032eabf028d54a2234ef6b0be0ce6eba23c8b5a69371bf1"
+            },
+            "selected-nodes.json": {
+              "bytes": 385654,
+              "sha256": "31c790bbf699b649e98d3593adfc8f57099f09d6ef2c548a0c82a0e8dd052ed9"
+            },
+            "session.json": {
+              "bytes": 90,
+              "sha256": "6fa59a50d3bec187599464caef01e4e233b1994ca8b2b4405d2590e95237cb4c"
+            },
+            "source-after.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            },
+            "source-before.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            }
+          },
+          "label": "part-4",
+          "model_or_native_payloads": false,
+          "raw_originals": "COMPLETE_IN_ARTIFACT",
+          "schema": "resonance.canonical-audio-partition/1"
+        }
+      ]
+    },
+    {
+      "job": 144938244599,
+      "records": [
+        {
+          "binding": {
+            "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+            "parts": 8,
+            "run_attempt": "1",
+            "run_id": "47302186140",
+            "selectors": [
+              "tests/assistant",
+              "tests/audio",
+              "tests/reader/test_narration_text.py",
+              "tests/ui/test_audio_studio.py",
+              "tests/ui/test_audio_playback_controls.py",
+              "tests/ui/test_api_connections.py",
+              "tests/e2e/test_provider_gateway.py",
+              "tests/e2e/test_provider_transport_boundaries.py",
+              "tests/e2e/test_provider_transport_contract.py",
+              "tests/e2e/test_provider_ledger_lifetime.py",
+              "tests/e2e/test_audio_cli.py"
+            ],
+            "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+            "source_files": 4143,
+            "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+            "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50"
+          },
+          "bytes": 5472057,
+          "errors": [],
+          "files": {
+            "dependencies-after.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "dependencies.json": {
+              "bytes": 1217,
+              "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+            },
+            "ffmpeg-pin.json": {
+              "bytes": 206,
+              "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a"
+            },
+            "ffmpeg-preparation.json": {
+              "bytes": 7477,
+              "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+            },
+            "ffmpeg-version.txt": {
+              "bytes": 2400,
+              "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+            },
+            "installed-self-test.txt": {
+              "bytes": 272,
+              "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"
+            },
+            "invocation.json": {
+              "bytes": 926,
+              "sha256": "b2268c5cf6b24bced5c4e69d41f403494325459650c30810ffcf15f639d93686"
+            },
+            "junit.xml": {
+              "bytes": 541176,
+              "sha256": "4fc176792f218b220e833774b8203a5bc07bcd028e20f0963940856521fa2772"
+            },
+            "phase-reports.jsonl": {
+              "bytes": 2207464,
+              "sha256": "8816c5b168c52cc1e78b2d74d947bb4b6ac1193dcca98793f35a9d2f71777601"
+            },
+            "pytest-exit.json": {
+              "bytes": 57,
+              "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49"
+            },
+            "pytest-stdout.txt": {
+              "bytes": 1268520,
+              "sha256": "98f7e76741543a9f71723ca2df2ddebddf0ad9f3d17be5e3d5732f3b9bf4b407"
+            },
+            "qualification.json": {
+              "bytes": 1563,
+              "sha256": "f189082463a35d721bc01c2b206ba03e5a1a5fe1e9d5f71052519ea2322b89cc"
+            },
+            "selected-nodes.json": {
+              "bytes": 421998,
+              "sha256": "fbac812090465574d741c6839ff17bb8f808faf3326f2855dab550ac533b0e60"
+            },
+            "session.json": {
+              "bytes": 90,
+              "sha256": "f2a1e3aa795eccb32e62bd33fa7c8a2e9d2e34b7a5cbe23e21c2669295ff9cba"
+            },
+            "source-after.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            },
+            "source-before.json": {
+              "bytes": 508737,
+              "sha256": "87343c715b5d72589921195938ea67e64e3ef30af87b0400aa77b7eea0ef07e8"
+            }
+          },
+          "label": "part-7",
+          "model_or_native_payloads": false,
+          "raw_originals": "COMPLETE_IN_ARTIFACT",
+          "schema": "resonance.canonical-audio-partition/1"
+        }
+      ]
+    },
+    {
+      "job": 144945359234,
+      "records": [
+        {
+          "binding": {
+            "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+            "parts": 8,
+            "run_attempt": "1",
+            "run_id": "47302186140",
+            "selectors": [
+              "tests/assistant",
+              "tests/audio",
+              "tests/reader/test_narration_text.py",
+              "tests/ui/test_audio_studio.py",
+              "tests/ui/test_audio_playback_controls.py",
+              "tests/ui/test_api_connections.py",
+              "tests/e2e/test_provider_gateway.py",
+              "tests/e2e/test_provider_transport_boundaries.py",
+              "tests/e2e/test_provider_transport_contract.py",
+              "tests/e2e/test_provider_ledger_lifetime.py",
+              "tests/e2e/test_audio_cli.py"
+            ],
+            "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+            "source_files": 4143,
+            "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+            "workflow_commit": "9630ad6aa338417a4137e0677b31b82fad64af50"
+          },
+          "bytes": 0,
+          "errors": [],
+          "files": {},
+          "label": "union",
+          "model_or_native_payloads": false,
+          "raw_originals": "COMPLETE_IN_ARTIFACT",
+          "schema": "resonance.canonical-audio-partition/1"
+        }
+      ]
+    }
+  ],
+  "retention_scope": "All ten complete provider job logs are stored byte-for-byte here. The partition file originals remain in their exact listed provider artifacts; this index does not claim their independent byte retrieval.",
+  "product_acceptance": "NOT_INFERRED"
+}
