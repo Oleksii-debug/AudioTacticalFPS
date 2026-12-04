@@ -62,7 +62,7 @@ jobs:
           New-Item -ItemType Directory -Path $evidence | Out-Null
           Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "SETUP_RUN_ROOT=$root"
           Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "SETUP_EVIDENCE=$evidence"
-      - name: Require all92 original contracts plus6 exact confirmation-selection controls
+      - name: Require all98 original contracts plus6 exact NVDA focus-synchronization controls
         shell: pwsh
         working-directory: qualification
         env:
@@ -87,8 +87,8 @@ jobs:
           expected = {
               "carr-library/scripts/prepare_setup_nvda_core.ps1": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
               "carr-library/scripts/qualify_setup_nvda_installed_identity.py": "09f5183b17831999103db472617bca8ebb149a7d",
-              "carr-library/scripts/windows_setup_nvda_smoke.py": "6e4a45c04852dc32ab63aea4765f4410b7c1dc30",
-              "carr-library/tests/packaging/test_standard_setup_nvda.py": "4d8f1e1851bdb5e14dace2f8125de5431cde0def",
+              "carr-library/scripts/windows_setup_nvda_smoke.py": "24c6b25b08bd8a51c699c83dd51e8bf6ef0d024a",
+              "carr-library/tests/packaging/test_standard_setup_nvda.py": "d4798b6ba3269bde96db5eb41308fd168ee0d187",
               "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
               "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
               "carr-library/tests/packaging/test_standard_setup_private_assets.py": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1",
@@ -101,8 +101,8 @@ jobs:
           }
           expected["carr-library/packaging/setup-nvda-owner-inputs.json"] = "f8d79f159d69d7bd659e5c52dc1488a2cc238064"
           workflow = ".github/workflows/resonance-standard-setup-nvda.yml"
-          assert git("rev-parse", "HEAD^") == "707d17808763a9102269fec66b72ed381f40b2d0"
-          assert git("rev-parse", "HEAD^^{tree}") == "2d2eccfbbde8d39afa65387dc82305638c1ba671"
+          assert git("rev-parse", "HEAD^") == "8f05b4e56afbd8e83faf0d2029f2197686d7cf09"
+          assert git("rev-parse", "HEAD^^{tree}") == "0c7936a12c497f5f884f1c5c1e950f7c4807cf4a"
           changed = git("diff", "--name-status", app, head, "--").splitlines()
           assert set(changed) == {"A\t" + name for name in [*expected, workflow]}, changed
           frozen = {
@@ -125,7 +125,7 @@ jobs:
                   compile(text, name, "exec")
           records = []
           for relative, pattern, count in (
-              ("carr-library/tests/packaging", "test_standard_setup_nvda.py", 23),
+              ("carr-library/tests/packaging", "test_standard_setup_nvda.py", 29),
               ("carr-library/tests/ui", "test_windows_installed_nvda_smoke.py", 14),
               ("carr-library/tests/packaging", "test_setup_owner_retention.py", 12),
               ("carr-library/tests/packaging", "test_standard_setup_private_assets.py", 11),

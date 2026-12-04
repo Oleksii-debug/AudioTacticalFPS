@@ -438,5 +438,150 @@ class ExitConfirmationSelectionContracts(unittest.TestCase):
 
 
 
+class NvdaFocusSynchronizationContracts(unittest.TestCase):
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.fixture_number = 0
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def fixture(self, *, initial=None, ready_after=None, reply_hwnd=200):
+        self.fixture_number += 1
+        work = self.root / str(self.fixture_number)
+        work.mkdir()
+        log, events = work / "nvda.log", work / "events.jsonl"
+        log.write_bytes(b"")
+        events.write_bytes(b"")
+        state = SimpleNamespace(now=10.0, sequence=0, foreground=100, hwnd=200,
+                                alive=True, ready_after=ready_after, ready_written=False,
+                                actions=[], on_sleep=lambda: None)
+        def append(row):
+            state.sequence += 1
+            with events.open("ab") as stream:
+                stream.write(encoded({"sequence": state.sequence, **row}))
+        def focus(pid=77, process_id=88, hwnd=200, states=("FOCUSED",), kind="focus"):
+            append({"kind": kind, "pid": pid, "process_id": process_id,
+                    "window_handle": hwnd, "states": list(states)})
+        if initial is None:
+            focus(hwnd=100, states=("FOCUSABLE",))
+        else:
+            for row in initial:
+                focus(**row)
+        def sleep(seconds):
+            state.now += seconds
+            if (state.ready_after is not None and not state.ready_written
+                    and state.now >= 10.0 + state.ready_after):
+                focus()
+                state.ready_written = True
+            state.on_sleep()
+        timing = SimpleNamespace(monotonic=lambda: state.now, sleep=sleep)
+        def foreground(root):
+            subject.require(root == 100 and state.foreground == root, "The wizard lost native foreground.")
+            return 88
+        def owned(root):
+            subject.require(root == 100 and state.alive, "The retained native process is not alive.")
+            return 88
+        def down(key):
+            state.actions.append(("down", key, state.now))
+            return True
+        def char(key):
+            state.actions.append(("query", key, state.now))
+            self.assertEqual(key, ord("B"))
+            with log.open("ab") as stream:
+                stream.write(b"Input: kb(desktop):NVDA+b\n")
+            append({"kind": "generated_speech", "pid": 77, "synth": "silence",
+                    "text": "Select Destination Location Resonance",
+                    "focus": {"process_id": 88, "window_handle": reply_hwnd}})
+            return True
+        def up(key):
+            state.actions.append(("up", key, state.now))
+            return True
+        wx = SimpleNamespace(WXK_INSERT=45, WXK_TAB=9)
+        observer = subject.Observer.__new__(subject.Observer)
+        observer.native = SimpleNamespace(foreground=foreground, focus=lambda root: state.hwnd, owned=owned)
+        observer.nvda_child = SimpleNamespace(pid=77)
+        observer.nvda_tools = {"read_log": lambda path: path.read_bytes()}
+        observer.log, observer.events = log, events
+        observer.last_query, observer.deadline = 0, 100.0
+        observer.simulator = SimpleNamespace(KeyDown=down, Char=char, KeyUp=up)
+        observer.report = {"observations": []}
+        observer.live = lambda: None
+        def query():
+            with patch.object(subject, "time", timing), patch.dict("sys.modules", {"wx": wx}):
+                observer.query(100, "destination-page", ("Select Destination Location", "Resonance"), window=True)
+        return observer, state, query
+
+    def test_dialog_to_edit_focus_settles_before_the_single_original_window_query(self):
+        observer, state, query = self.fixture(ready_after=.125)
+        query()
+        actions = [row for row in state.actions if row[0] == "query"]
+        self.assertEqual(len(actions), 1)
+        self.assertGreaterEqual(actions[0][2], 10.125)
+        self.assertLess(actions[0][2], 12.0)
+        self.assertEqual([row[0] for row in state.actions], ["down", "query", "up"])
+        self.assertEqual(len(observer.report["observations"]), 1)
+        self.assertEqual(observer.report["observations"][0]["hwnd"], 200)
+        self.assertEqual(observer.report["observations"][0]["generated_speech"][0]["focus"]["window_handle"], 200)
+
+    def test_wrong_or_stale_nvda_focus_cannot_authorize_any_keyboard_query(self):
+        variants = [
+            [{"pid": 78}],
+            [{"process_id": 89}],
+            [{"hwnd": 201}],
+            [{"states": ["FOCUSABLE"]}],
+            [{"kind": "generated_speech"}],
+            [{}, {"process_id": 89}],
+        ]
+        for initial in variants:
+            with self.subTest(initial=initial):
+                observer, state, query = self.fixture(initial=initial)
+                with self.assertRaisesRegex(AssertionError, "exact native focus did not settle"):
+                    query()
+                self.assertEqual(state.actions, [])
+                self.assertEqual(observer.report["observations"], [])
+                self.assertLessEqual(state.now, 12.026)
+
+    def test_foreground_native_focus_and_live_owner_are_rechecked_during_settling(self):
+        for field, value, message in (("foreground", 999, "lost native foreground"),
+                                      ("hwnd", 999, "Native focus changed"),
+                                      ("alive", False, "not alive")):
+            with self.subTest(field=field):
+                observer, state, query = self.fixture()
+                state.on_sleep = lambda: setattr(state, field, value)
+                with self.assertRaisesRegex(AssertionError, message):
+                    query()
+                self.assertEqual(state.actions, [])
+                self.assertEqual(observer.report["observations"], [])
+
+    def test_existing_query_spacing_remains_required_after_exact_focus_is_ready(self):
+        observer, state, query = self.fixture(initial=[{}])
+        observer.last_query = state.now
+        query()
+        action = next(row for row in state.actions if row[0] == "query")
+        self.assertGreaterEqual(action[2], 10.9)
+        self.assertLess(action[2], 12.0)
+        self.assertEqual(len(observer.report["observations"]), 1)
+
+    def test_focus_after_the_original_two_second_bound_does_not_trigger_a_late_query(self):
+        observer, state, query = self.fixture(ready_after=2.1)
+        with self.assertRaisesRegex(AssertionError, "exact native focus did not settle"):
+            query()
+        self.assertFalse(state.ready_written)
+        self.assertEqual(state.actions, [])
+        self.assertLessEqual(state.now, 12.026)
+
+    def test_root_window_speech_still_cannot_replace_the_exact_focused_child_receipt(self):
+        observer, state, query = self.fixture(initial=[{}], reply_hwnd=100)
+        with self.assertRaisesRegex(AssertionError, "exact owned wizard state: destination-page"):
+            query()
+        self.assertEqual([row[0] for row in state.actions], ["down", "query", "up"])
+        self.assertEqual(observer.report["observations"], [])
+        self.assertGreaterEqual(state.now, 20.0)
+        self.assertLessEqual(state.now, 20.026)
+
+
+
 if __name__ == "__main__":
     unittest.main()

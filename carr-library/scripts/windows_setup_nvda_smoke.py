@@ -452,7 +452,20 @@ class Observer:
         if hwnd is None:
             hwnd = self.native.focus(root)
         require(self.native.focus(root) == hwnd, "The target lacks actual native keyboard focus.")
-        self.wait(lambda: time.monotonic() - self.last_query >= .9, 2, "The prior NVDA query did not settle.")
+        def focus_ready():
+            self.native.foreground(root)
+            require(self.native.focus(root) == hwnd, "Native focus changed before the NVDA query.")
+            setup_pid = self.native.owned(root)
+            rows = [row for row in event_rows(self.events)
+                    if row.get("kind") == "focus" and row.get("pid") == self.nvda_child.pid]
+            if not rows:
+                return False
+            latest = rows[-1]
+            return (time.monotonic() - self.last_query >= .9
+                    and latest.get("process_id") == setup_pid
+                    and latest.get("window_handle") == hwnd
+                    and "FOCUSED" in latest.get("states", ()))
+        self.wait(focus_ready, 2, "The prior NVDA query or exact native focus did not settle.")
         start_log = len(self.nvda_tools["read_log"](self.log))
         start_events = len(event_rows(self.events))
         gesture = "nvda+b" if window else "nvda+tab"
