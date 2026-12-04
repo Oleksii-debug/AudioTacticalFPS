@@ -1,5 +1,5 @@
 """Native setup result and lifetime contracts; no ASR execution is simulated."""
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -25,6 +25,7 @@ def view(monkeypatch):
         manifest_path='previous.json', manifest=Field('previous.json'),
         runtime_identity=Field('old'), fields={}, sources=('selected.wav',),
         controls=Mock(), report=Mock(), start=Mock())
+    result._t = MethodType(dialog.TranscriptionDialog._t, result)
     result.applied = []
     monkeypatch.setattr(dialog, 'settings_from_controls',
         lambda fields: dict(DEFAULT_SETTINGS, language='uk'))

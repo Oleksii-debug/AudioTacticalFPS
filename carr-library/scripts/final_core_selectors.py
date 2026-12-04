@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = Path(__file__).with_name("final_core_windows_selectors.json")
 PLAN_BYTES = 30621
-PLAN_SHA256 = "b6926fbaa4614ad63aa2d98b302a5e25e99c74ba7c9559d515a41b13f1ae7bfd"
+PLAN_SHA256 = "466ccf1ee5397483fc97f950ca4c762c76a4e41d82695f0aeee77503da08c5d1"
 COUNTS = {"source": 105, "installed": 81, "installed_media": 19}
 SELECTOR = re.compile(r"(tests/[a-z0-9_/]+|scripts/qualification/res07/[a-z0-9_]+)\.py(?:::test_[A-Za-z_][A-Za-z0-9_]*)?")
 ROW = re.compile(r"^(PASS|FAIL): (.+): junit_passed=([0-9]+), failed=([0-9]+), skipped=([0-9]+), pytest_exit=(-?[0-9]+), elapsed_seconds=[0-9]+\.[0-9]{2}$")
