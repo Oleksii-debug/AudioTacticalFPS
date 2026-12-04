@@ -1,0 +1,141 @@
+name: MADLAD7 immutable model metadata inspection
+
+on:
+  push:
+    branches: ["resonance/madlad7-metadata-inspection-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.16"
+          architecture: x64
+      - name: Admit the exact two stdlib sources and complete unchanged application
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import ast, hashlib, os, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3, 12, 16)
+          root = pathlib.Path.cwd()
+          app = "48f08eea2b57d42e83d45493fda24c9df9db3898"
+          tree = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"
+          pins = {
+              "carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py": "15bdb509a6e5f5184ac085aec3258b1b9c271b9b",
+              "carr-library/tests/qualification/test_madlad7_metadata.py": "f1b2ec9dfb657f1294684325208abd22898e9b4c",
+          }
+          workflow = ".github/workflows/resonance-madlad7-metadata-inspection.yml"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)
+          def leaves(ref):
+              result = {}
+              for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):
+                  if not row:
+                      continue
+                  metadata, path = row.split(b"\t", 1)
+                  mode, kind, sha = metadata.decode("ascii").split()
+                  path = path.decode("utf-8")
+                  assert path not in result
+                  result[path] = (mode, kind, sha)
+              return result
+          assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+          assert git("rev-parse", app + "^{tree}").decode().strip() == tree
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [app]
+          before, after = leaves(app), leaves("HEAD")
+          assert len(before) == 3259 and len(after) == 3262
+          assert set(after) - set(before) == {*pins, workflow}
+          assert all(after[path] == value for path, value in before.items())
+          for path, expected in pins.items():
+              raw = (root / path).read_bytes()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+              assert after[path] == ("100644", "blob", expected) and actual == expected
+              ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 12))
+              compile(raw, path, "exec")
+          raw = (root / workflow).read_bytes()
+          assert after[workflow] == ("100644", "blob",
+              hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())
+          assert not git("status", "--porcelain=v1", "-z")
+          print("All3259 application leaves unchanged; exact3 additions admitted.")
+          PY
+      - name: Run all12 real metadata and transport contracts before acquisition
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import hashlib, json, os, pathlib, runpy, unittest
+          root = pathlib.Path.cwd()
+          names = ("carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py",
+                   "carr-library/tests/qualification/test_madlad7_metadata.py")
+          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+          values = runpy.run_path(str(root / names[1]), run_name="madlad7_metadata_contract_module")
+          suite = unittest.TestLoader().loadTestsFromTestCase(values["MetadataTests"])
+          assert suite.countTestCases() == 12
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+          passed = (result.wasSuccessful() and result.testsRun == 12 and not result.skipped
+                    and not result.expectedFailures and not result.unexpectedSuccesses and before == after)
+          report = dict(schema="resonance-madlad7-metadata-source/1", status="PASS" if passed else "FAIL",
+              tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
+              skipped=len(result.skipped), source_before=before, source_after=after,
+              model_acquisition="NOT_RUN", native_execution="NOT_RUN")
+          target = pathlib.Path(os.environ["RUNNER_TEMP"]) / "madlad7-metadata-source.json"
+          with target.open("x", encoding="utf-8", newline="\n") as output:
+              json.dump(report, output, sort_keys=True, indent=2)
+              output.write("\n")
+          assert passed, "All12 exact contracts and source identities are required."
+          PY
+          git diff --exit-code HEAD --
+      - name: Measure fixed immutable metadata and small Git files only
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd()
+          names = ("carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py",
+                   "carr-library/tests/qualification/test_madlad7_metadata.py")
+          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+          receipt = pathlib.Path(os.environ["RUNNER_TEMP"]) / "madlad7-metadata-inspection.json"
+          result = subprocess.run([sys.executable, "-I", "-B", str(root / names[0]),
+              "--output", str(receipt)], timeout=270, check=False)
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+          assert before == after
+          assert result.returncode == 0 and receipt.is_file()
+          raw = receipt.read_bytes()
+          assert 0 < len(raw) <= 256 * 1024
+          value = json.loads(raw.decode("utf-8"))
+          assert value["status"] == "IMMUTABLE_METADATA_ADMITTED_NO_MODEL_EXECUTION"
+          assert value["model_tensor_bytes_downloaded"] == 0
+          assert value["model_import"] == value["tokenizer_import"] == value["inference"] == "NOT_RUN"
+          assert len(value["assets"]) == 12 and len(value["input_contract"]["files"]) == 5
+          encoded = json.dumps(value, ensure_ascii=True, sort_keys=True).replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+          assert json.loads(encoded) == value
+          print("MADLAD7_METADATA_INSPECTION_BEGIN", flush=True)
+          for offset in range(0, len(encoded), 12000):
+              print(encoded[offset:offset+12000], flush=True)
+          print("MADLAD7_METADATA_INSPECTION_END", flush=True)
+          PY
+          git diff --exit-code HEAD --
+      - name: Retain bounded original metadata and source receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: madlad7-metadata-inspection-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/madlad7-metadata-source.json
+            ${{ runner.temp }}/madlad7-metadata-inspection.json
+          if-no-files-found: warn
+          retention-days: 14
