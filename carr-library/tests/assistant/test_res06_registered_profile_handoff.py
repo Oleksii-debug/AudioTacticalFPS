@@ -26,7 +26,10 @@ class FixtureEngine:
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         assert voice == VOICE and not cancelled()
-        return {'engine': self.id, 'voice': voice, 'revision': 'synthetic-only'}
+        # Mirror the real OmniVoice identity schema: no generic 'voice' key.
+        return {'engine': 'omnivoice', 'revision': 'synthetic-only',
+                'manifest_sha256': 'a' * 64, 'local_profile_id': 'a' * 32,
+                'adapter': 'kx47-omnivoice-4'}
 
     def synthesize(self, text, output, *, voice, language, rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
@@ -416,3 +419,32 @@ def test_handoff_admits_only_isolated_local_destination(tmp_path, probe, variant
         with pytest.raises((ValueError, FileNotFoundError)):
             probe.admit_handoff_paths(private, binary, output, repo)
     assert sorted(str(path.relative_to(root)) for path in root.rglob('*')) == before
+
+
+@pytest.mark.parametrize('variant', ['exact', 'missing', 'wrong-profile', 'wrong-manifest',
+    'wrong-adapter', 'extra-role', 'voice-only', 'empty', 'wrong-type'])
+def test_profile_identity_matches_registry_contract(probe, variant):
+    expected = FixtureEngine().cache_identity(VOICE)
+    result = {'engines': {'Narrator': dict(expected)}}
+    if variant == 'missing':
+        result.pop('engines')
+    elif variant == 'wrong-profile':
+        result['engines']['Narrator']['local_profile_id'] = 'b' * 32
+    elif variant == 'wrong-manifest':
+        result['engines']['Narrator']['manifest_sha256'] = 'b' * 64
+    elif variant == 'wrong-adapter':
+        result['engines']['Narrator']['adapter'] = 'unreviewed'
+    elif variant == 'extra-role':
+        result['engines']['Other'] = dict(expected)
+    elif variant == 'voice-only':
+        result['engines']['Narrator'] = {'voice': VOICE}
+    elif variant == 'empty':
+        expected = {}
+        result = {'engines': {'Narrator': {}}}
+    elif variant == 'wrong-type':
+        result['engines'] = []
+    if variant == 'exact':
+        probe.verify_profile_identity(result, expected)
+    else:
+        with pytest.raises(ValueError, match='profile'):
+            probe.verify_profile_identity(result, expected)
