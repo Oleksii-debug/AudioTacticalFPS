@@ -1,0 +1,109 @@
+{
+  "schema": "resonance.canonical-voice-policy-source-review/1",
+  "status": "PASS_SOURCE_ONLY",
+  "run": {
+    "id": 47291330980,
+    "attempt": 1,
+    "event": "push",
+    "head_sha": "489496ad1af9ac964065bbf418d71bcf8c8151d8",
+    "head_branch": "resonance/canonical-voice-policy-source-66fc619-20261204",
+    "path": ".github/workflows/resonance-canonical-voice-policy-source.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "job_id": 144900193613
+  },
+  "source": {
+    "commit": "66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b",
+    "tree": "0a99d955ab3a6bb0943582ef68e504b79b0c40a8",
+    "policy_blob": "24b9deccd9a3e61245e737d6eb169e182d8878ef",
+    "policy_sha256": "a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e",
+    "contract_blob": "aec6ad292721a7bc3860ab5f570dd177e2724365",
+    "contracts_sha256": "4023ca0253716694e374f0275a4eb0ccefa971b29d32a5013115335f433af94c"
+  },
+  "actual_engines": [
+    {
+      "version": "5.1.20348.5773",
+      "parsed_files": 2,
+      "syntax_errors": 0,
+      "source_cases": 6,
+      "failed": 0
+    },
+    {
+      "version": "7.6.10",
+      "parsed_files": 2,
+      "syntax_errors": 0,
+      "source_cases": 6,
+      "failed": 0
+    }
+  ],
+  "exact_case_names": [
+    "multi_buffer_readonly_hash_and_repeat",
+    "same_size_tail_change_is_refused_and_closed",
+    "exact_size_and_ordinary_admission_refuse",
+    "held_windows_share_refuses_write_and_rename",
+    "original_mixed_small_and_stream_final_sweep",
+    "final_sweep_keeps_primary_and_closes_remaining_stream"
+  ],
+  "original_job_log": {
+    "path": "job-144900193613.log",
+    "bytes": 57232,
+    "sha256": "a886ce9a000159b198ab6679b9906ba9f5f23d462ab07edb576e3684c45e6260",
+    "lines": 367,
+    "encoding": "UTF-8; original leading BOM and line endings preserved"
+  },
+  "original_records": [
+    {
+      "path": "raw/parser-ps5.txt",
+      "bytes": 877,
+      "sha256": "b906e47b8cacf52623891495c238f98cd0250f74c5d7f97b40f2f5274bbc7bbf"
+    },
+    {
+      "path": "raw/contracts-ps5.txt",
+      "bytes": 876,
+      "sha256": "e6732663f11478ab74f23a9ff1db32e6e9f9ff87aab9745443173537a1e7cdfc"
+    },
+    {
+      "path": "raw/contracts-ps5/result.json",
+      "bytes": 1566,
+      "sha256": "a7c7bc6d28f306e98b082851e6e377a88f4817f3132ecd2f153d04eeb6d556f9"
+    },
+    {
+      "path": "raw/parser-ps7.txt",
+      "bytes": 869,
+      "sha256": "99cb8f68d50b5cfa976c37a817796d76e686d72f655ae3bd452cc3aa1c6a08d0"
+    },
+    {
+      "path": "raw/contracts-ps7.txt",
+      "bytes": 868,
+      "sha256": "c043a8aab70b8c266a0e7633c2b7c8c026b0d624a2117faf72da3a59231e7b4d"
+    },
+    {
+      "path": "raw/contracts-ps7/result.json",
+      "bytes": 1129,
+      "sha256": "c1f728056051441627ce25f19fe1d8741fb8373990abe796667d3fdfa72ecff9"
+    },
+    {
+      "path": "raw/summary.json",
+      "bytes": 3226,
+      "sha256": "5b5864e1c3569119ee4b766e6371660a9fe0697a23d5d9e7382c4b86e5d71e2d"
+    }
+  ],
+  "original_total_bytes": 9411,
+  "verification": {
+    "complete_job_log_read": true,
+    "all_original_chunks_decoded": true,
+    "all_original_lengths_and_sha256_rechecked": true,
+    "parser_and_contract_stdout_match_receipts": true,
+    "summary_matches_both_original_contract_receipts": true,
+    "whole_source_and_tree_readbacks": true
+  },
+  "boundaries": {
+    "firewall_functions_executed": false,
+    "model_acquisition": false,
+    "application_install": "NOT_RUN",
+    "native_voice": "NOT_RUN",
+    "voice_result_consumer": "SOURCE_REVIEWED_ONLY",
+    "source_binding": "Original 5b core/Qwen binding remains; final 480-file producer binding is pending.",
+    "historical_6701_parser_receipt": "UNCHANGED_SEPARATE_EVIDENCE"
+  }
+}

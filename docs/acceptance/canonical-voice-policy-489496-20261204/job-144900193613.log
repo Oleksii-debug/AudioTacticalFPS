@@ -1,0 +1,366 @@
+﻿2026-12-04T07:42:09.9665168Z Current runner version: '2.338.2'
+2026-12-04T07:42:09.9684899Z ##[group]Runner Image Provisioner
+2026-12-04T07:42:09.9685510Z Hosted Compute Agent
+2026-12-04T07:42:09.9685930Z Version: 20261111.635
+2026-12-04T07:42:09.9686367Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T07:42:09.9686878Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T07:42:09.9687374Z Worker ID: {b5175813-2abc-4c12-b8a9-807ec2ad234e}
+2026-12-04T07:42:09.9687871Z Region: westus
+2026-12-04T07:42:09.9688242Z Cloud: Azure
+2026-12-04T07:42:09.9688617Z ##[endgroup]
+2026-12-04T07:42:09.9689547Z ##[group]Operating System
+2026-12-04T07:42:09.9690016Z Microsoft Windows Server 2022
+2026-12-04T07:42:09.9690445Z 10.0.20348
+2026-12-04T07:42:09.9690791Z Datacenter
+2026-12-04T07:42:09.9691176Z ##[endgroup]
+2026-12-04T07:42:09.9691565Z ##[group]Runner Image
+2026-12-04T07:42:09.9692000Z Image: windows-2022
+2026-12-04T07:42:09.9692411Z Version: 20261129.381.1
+2026-12-04T07:42:09.9693490Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T07:42:09.9694638Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T07:42:09.9695342Z ##[endgroup]
+2026-12-04T07:42:09.9696127Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T07:42:09.9697504Z Contents: read
+2026-12-04T07:42:09.9697919Z Metadata: read
+2026-12-04T07:42:09.9698330Z ##[endgroup]
+2026-12-04T07:42:09.9699867Z Secret source: Actions
+2026-12-04T07:42:09.9700535Z Cache mode: write
+2026-12-04T07:42:09.9701079Z Prepare workflow directory
+2026-12-04T07:42:10.0001929Z Prepare all required actions
+2026-12-04T07:42:10.0058274Z Getting action download info
+2026-12-04T07:42:10.3959310Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T07:42:10.5774254Z Complete job name: Actual Windows PowerShell 5 and PowerShell 7 held-file contracts
+2026-12-04T07:42:10.7040064Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T07:42:10.7040801Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T07:42:10.7175658Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T07:42:10.7176358Z ##[endgroup]
+2026-12-04T07:42:11.3988599Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T07:42:11.3989242Z with:
+2026-12-04T07:42:11.3989574Z   ref: 66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b
+2026-12-04T07:42:11.3990011Z   persist-credentials: false
+2026-12-04T07:42:11.3990364Z   fetch-depth: 1
+2026-12-04T07:42:11.3990698Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T07:42:11.3993977Z   token: ***
+2026-12-04T07:42:11.3994284Z   ssh-strict: true
+2026-12-04T07:42:11.3994591Z   ssh-user: git
+2026-12-04T07:42:11.3994877Z   clean: true
+2026-12-04T07:42:11.3995188Z   sparse-checkout-cone-mode: true
+2026-12-04T07:42:11.3995550Z   fetch-tags: false
+2026-12-04T07:42:11.3995855Z   show-progress: true
+2026-12-04T07:42:11.3996185Z   lfs: false
+2026-12-04T07:42:11.3996472Z   submodules: false
+2026-12-04T07:42:11.3996786Z   set-safe-directory: true
+2026-12-04T07:42:11.3997136Z   allow-unsafe-pr-checkout: false
+2026-12-04T07:42:11.3997489Z ##[endgroup]
+2026-12-04T07:42:11.5098360Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T07:42:11.5099716Z ##[group]Getting Git version info
+2026-12-04T07:42:11.5100254Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T07:42:11.5616514Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T07:42:11.5837187Z git version 2.56.1.windows.1
+2026-12-04T07:42:11.5868117Z ##[endgroup]
+2026-12-04T07:42:11.5875196Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\3faeb760-23d5-468e-8ca9-45ed4850c021\.gitconfig'
+2026-12-04T07:42:11.5890475Z Temporarily overriding HOME='D:\a\_temp\3faeb760-23d5-468e-8ca9-45ed4850c021' before making global git config changes
+2026-12-04T07:42:11.5891622Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T07:42:11.5898192Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T07:42:11.6114203Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T07:42:11.6117421Z ##[group]Determining repository object format
+2026-12-04T07:42:11.6118867Z ##[endgroup]
+2026-12-04T07:42:11.6119594Z ##[group]Initializing the repository
+2026-12-04T07:42:11.6125871Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T07:42:11.6771156Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T07:42:11.6799684Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T07:42:11.7331304Z ##[endgroup]
+2026-12-04T07:42:11.7332041Z ##[group]Disabling automatic garbage collection
+2026-12-04T07:42:11.7337760Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T07:42:11.7563867Z ##[endgroup]
+2026-12-04T07:42:11.7564671Z ##[group]Setting up auth
+2026-12-04T07:42:11.7565091Z Removing SSH command configuration
+2026-12-04T07:42:11.7571969Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T07:42:11.7797340Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T07:42:12.9969001Z Removing HTTP extra header
+2026-12-04T07:42:12.9977244Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T07:42:13.0204528Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T07:42:13.3846432Z Removing includeIf entries pointing to credentials config files
+2026-12-04T07:42:13.3857669Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T07:42:13.4087960Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T07:42:13.7930973Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-b14dc3ab-66ec-4657-a2f9-855d9cc5b3a3.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T07:42:13.8174087Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-b14dc3ab-66ec-4657-a2f9-855d9cc5b3a3.config
+2026-12-04T07:42:13.8401332Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-b14dc3ab-66ec-4657-a2f9-855d9cc5b3a3.config
+2026-12-04T07:42:13.8675859Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b14dc3ab-66ec-4657-a2f9-855d9cc5b3a3.config
+2026-12-04T07:42:13.8901653Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b14dc3ab-66ec-4657-a2f9-855d9cc5b3a3.config
+2026-12-04T07:42:13.9121150Z ##[endgroup]
+2026-12-04T07:42:13.9121585Z ##[group]Fetching the repository
+2026-12-04T07:42:13.9131490Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b
+2026-12-04T07:42:19.2583054Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T07:42:19.2583583Z  * branch            66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b -> FETCH_HEAD
+2026-12-04T07:42:19.2613056Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b^{object}
+2026-12-04T07:42:19.2874321Z 66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b
+2026-12-04T07:42:19.2893452Z ##[endgroup]
+2026-12-04T07:42:19.2893825Z ##[group]Determining the checkout info
+2026-12-04T07:42:19.2894317Z ##[endgroup]
+2026-12-04T07:42:19.2900575Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T07:42:19.3244487Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T07:42:19.3468442Z ##[group]Checking out the ref
+2026-12-04T07:42:19.3475105Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b
+2026-12-04T07:42:20.3731340Z Updating files:  93% (3881/4136)
+2026-12-04T07:42:20.3809864Z Updating files:  94% (3888/4136)
+2026-12-04T07:42:20.3883520Z Updating files:  95% (3930/4136)
+2026-12-04T07:42:20.3968282Z Updating files:  96% (3971/4136)
+2026-12-04T07:42:20.4033281Z Updating files:  97% (4012/4136)
+2026-12-04T07:42:20.4096415Z Updating files:  98% (4054/4136)
+2026-12-04T07:42:20.4169044Z Updating files:  99% (4095/4136)
+2026-12-04T07:42:20.4169478Z Updating files: 100% (4136/4136)
+2026-12-04T07:42:20.4169771Z Updating files: 100% (4136/4136), done.
+2026-12-04T07:42:20.4266276Z Note: switching to '66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b'.
+2026-12-04T07:42:20.4266717Z 
+2026-12-04T07:42:20.4266950Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T07:42:20.4267374Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T07:42:20.4267723Z state without impacting any branches by switching back to a branch.
+2026-12-04T07:42:20.4267934Z 
+2026-12-04T07:42:20.4268101Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T07:42:20.4268435Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T07:42:20.4268668Z 
+2026-12-04T07:42:20.4268801Z   git switch -c <new-branch-name>
+2026-12-04T07:42:20.4268943Z 
+2026-12-04T07:42:20.4269021Z Or undo this operation with:
+2026-12-04T07:42:20.4269146Z 
+2026-12-04T07:42:20.4270004Z   git switch -
+2026-12-04T07:42:20.4270121Z 
+2026-12-04T07:42:20.4270288Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T07:42:20.4270516Z 
+2026-12-04T07:42:20.4270713Z HEAD is now at 66fc619 Exercise the exact held executable-stream and mixed cleanup functions
+2026-12-04T07:42:20.4351504Z ##[endgroup]
+2026-12-04T07:42:20.4605754Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T07:42:20.4813738Z 66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b
+2026-12-04T07:42:20.4836732Z ##[group]Removing auth
+2026-12-04T07:42:20.4837048Z Removing SSH command configuration
+2026-12-04T07:42:20.4843181Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T07:42:20.5070173Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T07:42:20.8938450Z Removing HTTP extra header
+2026-12-04T07:42:20.8949506Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T07:42:20.9188340Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T07:42:21.2847251Z Removing includeIf entries pointing to credentials config files
+2026-12-04T07:42:21.2854790Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T07:42:21.3067336Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T07:42:21.3068305Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T07:42:21.3068832Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T07:42:21.3069419Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T07:42:21.3093653Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T07:42:21.3298599Z D:\a\_temp\git-credentials-b14dc3ab-66ec-4657-a2f9-855d9cc5b3a3.config
+2026-12-04T07:42:21.3324782Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-b14dc3ab\-66ec\-4657\-a2f9\-855d9cc5b3a3\.config
+2026-12-04T07:42:21.3553431Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T07:42:21.3791883Z D:\a\_temp\git-credentials-b14dc3ab-66ec-4657-a2f9-855d9cc5b3a3.config
+2026-12-04T07:42:21.3817644Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-b14dc3ab\-66ec\-4657\-a2f9\-855d9cc5b3a3\.config
+2026-12-04T07:42:21.4049748Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T07:42:21.4252279Z /github/runner_temp/git-credentials-b14dc3ab-66ec-4657-a2f9-855d9cc5b3a3.config
+2026-12-04T07:42:21.4284186Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b14dc3ab\-66ec\-4657\-a2f9\-855d9cc5b3a3\.config
+2026-12-04T07:42:21.4510182Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T07:42:21.4722809Z /github/runner_temp/git-credentials-b14dc3ab-66ec-4657-a2f9-855d9cc5b3a3.config
+2026-12-04T07:42:21.4746520Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b14dc3ab\-66ec\-4657\-a2f9\-855d9cc5b3a3\.config
+2026-12-04T07:42:21.4973315Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T07:42:21.8835617Z Removing credentials config 'D:\a\_temp\git-credentials-b14dc3ab-66ec-4657-a2f9-855d9cc5b3a3.config'
+2026-12-04T07:42:21.8845268Z ##[endgroup]
+2026-12-04T07:42:21.9041640Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T07:42:21.9042044Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T07:42:21.9042345Z [36;1m[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)[0m
+2026-12-04T07:42:21.9042750Z [36;1mif ((git rev-parse HEAD).Trim() -cne '66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b' -or[0m
+2026-12-04T07:42:21.9043321Z [36;1m    (git rev-parse 'HEAD^{tree}').Trim() -cne '0a99d955ab3a6bb0943582ef68e504b79b0c40a8') { throw 'Wrong exact policy source.' }[0m
+2026-12-04T07:42:21.9043895Z [36;1m$policy = Join-Path (Get-Location) '.github/scripts/invoke-canonical-receiver-offline.ps1'[0m
+2026-12-04T07:42:21.9044400Z [36;1m$contracts = Join-Path (Get-Location) '.github/scripts/test-canonical-receiver-voice-policy.ps1'[0m
+2026-12-04T07:42:21.9044872Z [36;1m$policySha = 'a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e'[0m
+2026-12-04T07:42:21.9045333Z [36;1m$contractsSha = '4023ca0253716694e374f0275a4eb0ccefa971b29d32a5013115335f433af94c'[0m
+2026-12-04T07:42:21.9045705Z [36;1mif ((Get-Item -LiteralPath $policy).Length -ne 50320 -or[0m
+2026-12-04T07:42:21.9046121Z [36;1m    (Get-FileHash -LiteralPath $policy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $policySha -or[0m
+2026-12-04T07:42:21.9046534Z [36;1m    (Get-Item -LiteralPath $contracts).Length -ne 12554 -or[0m
+2026-12-04T07:42:21.9047224Z [36;1m    (Get-FileHash -LiteralPath $contracts -Algorithm SHA256).Hash.ToLowerInvariant() -cne $contractsSha) { throw 'Reviewed source bytes changed.' }[0m
+2026-12-04T07:42:21.9047807Z [36;1m$output = Join-Path $env:RUNNER_TEMP 'canonical-voice-policy-source-results'[0m
+2026-12-04T07:42:21.9048247Z [36;1mif (Test-Path -LiteralPath $output) { throw 'Use one fresh fixed source output directory.' }[0m
+2026-12-04T07:42:21.9048613Z [36;1m$null = [IO.Directory]::CreateDirectory($output)[0m
+2026-12-04T07:42:21.9048853Z [36;1m$parserSource = @'[0m
+2026-12-04T07:42:21.9049107Z [36;1mparam([string]$Policy, [string]$Contracts, [int]$ExpectedMajor)[0m
+2026-12-04T07:42:21.9049393Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T07:42:21.9049754Z [36;1mif ($PSVersionTable.PSVersion.Major -ne $ExpectedMajor) { throw 'Wrong actual parser version.' }[0m
+2026-12-04T07:42:21.9050119Z [36;1mfunction Digest([byte[]]$Raw) {[0m
+2026-12-04T07:42:21.9050354Z [36;1m    $sha = [Security.Cryptography.SHA256]::Create()[0m
+2026-12-04T07:42:21.9050745Z [36;1m    try { return [BitConverter]::ToString($sha.ComputeHash($Raw)).Replace('-', '').ToLowerInvariant() }[0m
+2026-12-04T07:42:21.9051102Z [36;1m    finally { $sha.Dispose() }[0m
+2026-12-04T07:42:21.9051287Z [36;1m}[0m
+2026-12-04T07:42:21.9051450Z [36;1m$raw = [IO.File]::ReadAllBytes($Policy)[0m
+2026-12-04T07:42:21.9051699Z [36;1m$contractRaw = [IO.File]::ReadAllBytes($Contracts)[0m
+2026-12-04T07:42:21.9052142Z [36;1mif ($raw.Length -ne 50320 -or (Digest $raw) -cne 'a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e' -or[0m
+2026-12-04T07:42:21.9052949Z [36;1m    $contractRaw.Length -ne 12554 -or (Digest $contractRaw) -cne '4023ca0253716694e374f0275a4eb0ccefa971b29d32a5013115335f433af94c') { throw 'The parser did not receive the exact reviewed source.' }[0m
+2026-12-04T07:42:21.9053548Z [36;1m$tokens = $null; $errors = $null[0m
+2026-12-04T07:42:21.9053928Z [36;1m$ast = [System.Management.Automation.Language.Parser]::ParseFile($Policy, [ref]$tokens, [ref]$errors)[0m
+2026-12-04T07:42:21.9054488Z [36;1mif ($errors.Count -ne 0) { throw (($errors | ForEach-Object { $_.Message }) -join '; ') }[0m
+2026-12-04T07:42:21.9054864Z [36;1m$contractTokens = $null; $contractErrors = $null[0m
+2026-12-04T07:42:21.9055322Z [36;1m$null = [System.Management.Automation.Language.Parser]::ParseFile($Contracts, [ref]$contractTokens, [ref]$contractErrors)[0m
+2026-12-04T07:42:21.9055902Z [36;1mif ($contractErrors.Count -ne 0) { throw (($contractErrors | ForEach-Object { $_.Message }) -join '; ') }[0m
+2026-12-04T07:42:21.9057603Z [36;1m$functions = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) |[0m
+2026-12-04T07:42:21.9058136Z [36;1m    ForEach-Object { $_.Name } | Sort-Object)[0m
+2026-12-04T07:42:21.9058820Z [36;1mforeach ($name in @('Open-Held','Read-HeldBytes','Open-HeldStream','Read-HeldStream','Assert-ChildLineage','Get-RequiredPackagePolicy','Assert-Phase','Assert-ServerIntent','Remove-OwnedPolicy','Assert-Denial')) {[0m
+2026-12-04T07:42:21.9059639Z [36;1m    if ($name -cnotin $functions) { throw ('A required original policy boundary is missing: ' + $name) }[0m
+2026-12-04T07:42:21.9059979Z [36;1m}[0m
+2026-12-04T07:42:21.9060292Z [36;1mif ([Convert]::ToBase64String([IO.File]::ReadAllBytes($Policy)) -cne [Convert]::ToBase64String($raw) -or[0m
+2026-12-04T07:42:21.9060923Z [36;1m    [Convert]::ToBase64String([IO.File]::ReadAllBytes($Contracts)) -cne [Convert]::ToBase64String($contractRaw)) { throw 'Source changed while parsed.' }[0m
+2026-12-04T07:42:21.9061504Z [36;1m[ordered]@{ schema='resonance.receiver-voice-policy-parser/1'; status='PASS'[0m
+2026-12-04T07:42:21.9061876Z [36;1m    source_commit='66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b'[0m
+2026-12-04T07:42:21.9062197Z [36;1m    source_blob='24b9deccd9a3e61245e737d6eb169e182d8878ef'[0m
+2026-12-04T07:42:21.9062496Z [36;1m    contract_blob='aec6ad292721a7bc3860ab5f570dd177e2724365'[0m
+2026-12-04T07:42:21.9063271Z [36;1m    bytes=$raw.Length; sha256=(Digest $raw)[0m
+2026-12-04T07:42:21.9063623Z [36;1m    parser_version=$PSVersionTable.PSVersion.ToString(); parser_major=$ExpectedMajor[0m
+2026-12-04T07:42:21.9064028Z [36;1m    syntax_errors=0; functions=$functions; native_execution='NOT_RUN'[0m
+2026-12-04T07:42:21.9124535Z [36;1m    firewall_mutation='NOT_RUN'; model_acquisition=$false } | ConvertTo-Json -Depth 5 -Compress[0m
+2026-12-04T07:42:21.9124961Z [36;1m'@[0m
+2026-12-04T07:42:21.9125283Z [36;1m$parserFile = Join-Path $env:RUNNER_TEMP 'canonical-receiver-voice-policy-parser.ps1'[0m
+2026-12-04T07:42:21.9125804Z [36;1mif (Test-Path -LiteralPath $parserFile) { throw 'Never replace an existing parser helper.' }[0m
+2026-12-04T07:42:21.9126293Z [36;1m[IO.File]::WriteAllText($parserFile, $parserSource, [Text.UTF8Encoding]::new($true))[0m
+2026-12-04T07:42:21.9126619Z [36;1m$engines = @([0m
+2026-12-04T07:42:21.9126992Z [36;1m    [pscustomobject]@{major=5; path=(Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe')},[0m
+2026-12-04T07:42:21.9127502Z [36;1m    [pscustomobject]@{major=7; path=(Get-Command pwsh -CommandType Application).Source}[0m
+2026-12-04T07:42:21.9127808Z [36;1m)[0m
+2026-12-04T07:42:21.9128127Z [36;1m$expectedCases = @('multi_buffer_readonly_hash_and_repeat','same_size_tail_change_is_refused_and_closed',[0m
+2026-12-04T07:42:21.9128628Z [36;1m    'exact_size_and_ordinary_admission_refuse','held_windows_share_refuses_write_and_rename',[0m
+2026-12-04T07:42:21.9129126Z [36;1m    'original_mixed_small_and_stream_final_sweep','final_sweep_keeps_primary_and_closes_remaining_stream')[0m
+2026-12-04T07:42:21.9129560Z [36;1m$receipts = [System.Collections.Generic.List[object]]::new()[0m
+2026-12-04T07:42:21.9129834Z [36;1mforeach ($engine in $engines) {[0m
+2026-12-04T07:42:21.9130038Z [36;1m    $major = $engine.major[0m
+2026-12-04T07:42:21.9130544Z [36;1m    & $engine.path -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $parserFile -Policy $policy -Contracts $contracts -ExpectedMajor $major 2>&1 |[0m
+2026-12-04T07:42:21.9131130Z [36;1m        Tee-Object (Join-Path $output ('parser-ps' + $major + '.txt'))[0m
+2026-12-04T07:42:21.9131509Z [36;1m    if ($LASTEXITCODE -ne 0) { throw ('Original PowerShell parser failed: ' + $major) }[0m
+2026-12-04T07:42:21.9131863Z [36;1m    $caseWork = Join-Path $output ('contracts-ps' + $major)[0m
+2026-12-04T07:42:21.9133025Z [36;1m    & $engine.path -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $contracts -Policy $policy -PolicySha256 $policySha -Work $caseWork 2>&1 |[0m
+2026-12-04T07:42:21.9133645Z [36;1m        Tee-Object (Join-Path $output ('contracts-ps' + $major + '.txt'))[0m
+2026-12-04T07:42:21.9134075Z [36;1m    if ($LASTEXITCODE -ne 0) { throw ('Original held-file contracts failed: ' + $major) }[0m
+2026-12-04T07:42:21.9134423Z [36;1m    $reportPath = Join-Path $caseWork 'result.json'[0m
+2026-12-04T07:42:21.9134843Z [36;1m    if ((Get-Item -LiteralPath $reportPath).Length -gt 65536) { throw 'The source receipt exceeds its fixed bound.' }[0m
+2026-12-04T07:42:21.9135401Z [36;1m    $receipt = [IO.File]::ReadAllText($reportPath, [Text.UTF8Encoding]::new($false, $true)) | ConvertFrom-Json[0m
+2026-12-04T07:42:21.9135956Z [36;1m    if ($receipt.schema -cne 'resonance.canonical-voice-policy-source/1' -or $receipt.status -cne 'PASS' -or[0m
+2026-12-04T07:42:21.9136482Z [36;1m        $receipt.policy_sha256 -cne $policySha -or ([version]$receipt.powershell).Major -ne $major -or[0m
+2026-12-04T07:42:21.9136951Z [36;1m        $receipt.passed -ne 6 -or $receipt.failed -ne 0 -or @($receipt.cases).Count -ne 6 -or[0m
+2026-12-04T07:42:21.9137363Z [36;1m        @($receipt.cases | Where-Object { $_.status -cne 'PASS' }).Count -ne 0 -or[0m
+2026-12-04T07:42:21.9137732Z [36;1m        ($receipt.cases.name -join ',') -cne ($expectedCases -join ',') -or[0m
+2026-12-04T07:42:21.9138099Z [36;1m        $receipt.actual_function_source -cne 'EXACT_HELD_POLICY_AST' -or[0m
+2026-12-04T07:42:21.9138629Z [36;1m        $receipt.firewall_functions_executed -ne $false -or $receipt.native_voice -cne 'NOT_RUN' -or[0m
+2026-12-04T07:42:21.9139140Z [36;1m        $receipt.models -cne 'NONE') { throw ('The exact six actual source contracts did not pass: ' + $major) }[0m
+2026-12-04T07:42:21.9139514Z [36;1m    $receipts.Add($receipt)[0m
+2026-12-04T07:42:21.9139694Z [36;1m}[0m
+2026-12-04T07:42:21.9140009Z [36;1mif ((Get-FileHash -LiteralPath $policy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $policySha -or[0m
+2026-12-04T07:42:21.9140693Z [36;1m    (Get-FileHash -LiteralPath $contracts -Algorithm SHA256).Hash.ToLowerInvariant() -cne $contractsSha) { throw 'Source changed during the original contracts.' }[0m
+2026-12-04T07:42:21.9141196Z [36;1mgit diff --exit-code[0m
+2026-12-04T07:42:21.9141455Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Tracked policy source changed.' }[0m
+2026-12-04T07:42:21.9141870Z [36;1mif ((git status --porcelain --untracked-files=all)) { throw 'The original checkout changed.' }[0m
+2026-12-04T07:42:21.9142362Z [36;1m$summary = [ordered]@{schema='resonance.canonical-voice-policy-source-gate/1'; status='PASS'[0m
+2026-12-04T07:42:21.9142916Z [36;1m    source_commit='66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b'; source_tree='0a99d955ab3a6bb0943582ef68e504b79b0c40a8'[0m
+2026-12-04T07:42:21.9143461Z [36;1m    workflow_commit=$env:GITHUB_SHA; policy_sha256=$policySha; contracts_sha256=$contractsSha[0m
+2026-12-04T07:42:21.9143855Z [36;1m    actual_engines=$receipts.ToArray(); passed=12; failed=0[0m
+2026-12-04T07:42:21.9144234Z [36;1m    firewall_mutation='NOT_RUN'; application_install='NOT_RUN'; model_acquisition=$false}[0m
+2026-12-04T07:42:21.9144778Z [36;1m[IO.File]::WriteAllText((Join-Path $output 'summary.json'), ($summary | ConvertTo-Json -Depth 12), [Text.UTF8Encoding]::new($false))[0m
+2026-12-04T07:42:21.9145244Z [36;1m$summary | ConvertTo-Json -Depth 12 -Compress[0m
+2026-12-04T07:42:21.9175843Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T07:42:21.9176121Z ##[endgroup]
+2026-12-04T07:42:26.8588539Z {"schema":"resonance.receiver-voice-policy-parser/1","status":"PASS","source_commit":"66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b","source_blob":"24b9deccd9a3e61245e737d6eb169e182d8878ef","contract_blob":"aec6ad292721a7bc3860ab5f570dd177e2724365","bytes":50320,"sha256":"a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e","parser_version":"5.1.20348.5773","parser_major":5,"syntax_errors":0,"functions":["Assert-ChildLineage","Assert-Denial","Assert-Fields","Assert-FileDeclaration","Assert-Ordinary","Assert-Phase","Assert-ServerIntent","Decode-Json","Get-RequiredPackagePolicy","Hash-Bytes","Normalize-Policy","Open-Held","Open-HeldStream","Prefix-Pattern","Read-HeldBytes","Read-HeldStream","Read-ObservedJson","Read-PersistentProfiles","Remove-OwnedPolicy","Write-NewJson"],"native_execution":"NOT_RUN","firewall_mutation":"NOT_RUN","model_acquisition":false}
+2026-12-04T07:42:28.0810524Z {"schema":"resonance.canonical-voice-policy-source/1","status":"PASS","policy_sha256":"a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e","powershell":"5.1.20348.5773","cases":[{"name":"multi_buffer_readonly_hash_and_repeat","status":"PASS"},{"name":"same_size_tail_change_is_refused_and_closed","status":"PASS"},{"name":"exact_size_and_ordinary_admission_refuse","status":"PASS"},{"name":"held_windows_share_refuses_write_and_rename","status":"PASS"},{"name":"original_mixed_small_and_stream_final_sweep","status":"PASS"},{"name":"final_sweep_keeps_primary_and_closes_remaining_stream","status":"PASS"}],"passed":6,"failed":0,"policy_bytes":50320,"fixed_buffer_bytes":1048576,"fixture_bytes":1048613,"actual_function_source":"EXACT_HELD_POLICY_AST","firewall_functions_executed":false,"application_install":"NOT_RUN","models":"NONE","native_voice":"NOT_RUN"}
+2026-12-04T07:42:28.4736928Z {"schema":"resonance.receiver-voice-policy-parser/1","status":"PASS","source_commit":"66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b","source_blob":"24b9deccd9a3e61245e737d6eb169e182d8878ef","contract_blob":"aec6ad292721a7bc3860ab5f570dd177e2724365","bytes":50320,"sha256":"a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e","parser_version":"7.6.10","parser_major":7,"syntax_errors":0,"functions":["Assert-ChildLineage","Assert-Denial","Assert-Fields","Assert-FileDeclaration","Assert-Ordinary","Assert-Phase","Assert-ServerIntent","Decode-Json","Get-RequiredPackagePolicy","Hash-Bytes","Normalize-Policy","Open-Held","Open-HeldStream","Prefix-Pattern","Read-HeldBytes","Read-HeldStream","Read-ObservedJson","Read-PersistentProfiles","Remove-OwnedPolicy","Write-NewJson"],"native_execution":"NOT_RUN","firewall_mutation":"NOT_RUN","model_acquisition":false}
+2026-12-04T07:42:29.2768073Z {"schema":"resonance.canonical-voice-policy-source/1","status":"PASS","policy_sha256":"a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e","powershell":"7.6.10","cases":[{"name":"multi_buffer_readonly_hash_and_repeat","status":"PASS"},{"name":"same_size_tail_change_is_refused_and_closed","status":"PASS"},{"name":"exact_size_and_ordinary_admission_refuse","status":"PASS"},{"name":"held_windows_share_refuses_write_and_rename","status":"PASS"},{"name":"original_mixed_small_and_stream_final_sweep","status":"PASS"},{"name":"final_sweep_keeps_primary_and_closes_remaining_stream","status":"PASS"}],"passed":6,"failed":0,"policy_bytes":50320,"fixed_buffer_bytes":1048576,"fixture_bytes":1048613,"actual_function_source":"EXACT_HELD_POLICY_AST","firewall_functions_executed":false,"application_install":"NOT_RUN","models":"NONE","native_voice":"NOT_RUN"}
+2026-12-04T07:42:29.6082928Z {"schema":"resonance.canonical-voice-policy-source-gate/1","status":"PASS","source_commit":"66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b","source_tree":"0a99d955ab3a6bb0943582ef68e504b79b0c40a8","workflow_commit":"489496ad1af9ac964065bbf418d71bcf8c8151d8","policy_sha256":"a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e","contracts_sha256":"4023ca0253716694e374f0275a4eb0ccefa971b29d32a5013115335f433af94c","actual_engines":[{"schema":"resonance.canonical-voice-policy-source/1","status":"PASS","policy_sha256":"a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e","powershell":"5.1.20348.5773","cases":[{"name":"multi_buffer_readonly_hash_and_repeat","status":"PASS"},{"name":"same_size_tail_change_is_refused_and_closed","status":"PASS"},{"name":"exact_size_and_ordinary_admission_refuse","status":"PASS"},{"name":"held_windows_share_refuses_write_and_rename","status":"PASS"},{"name":"original_mixed_small_and_stream_final_sweep","status":"PASS"},{"name":"final_sweep_keeps_primary_and_closes_remaining_stream","status":"PASS"}],"passed":6,"failed":0,"policy_bytes":50320,"fixed_buffer_bytes":1048576,"fixture_bytes":1048613,"actual_function_source":"EXACT_HELD_POLICY_AST","firewall_functions_executed":false,"application_install":"NOT_RUN","models":"NONE","native_voice":"NOT_RUN"},{"schema":"resonance.canonical-voice-policy-source/1","status":"PASS","policy_sha256":"a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e","powershell":"7.6.10","cases":[{"name":"multi_buffer_readonly_hash_and_repeat","status":"PASS"},{"name":"same_size_tail_change_is_refused_and_closed","status":"PASS"},{"name":"exact_size_and_ordinary_admission_refuse","status":"PASS"},{"name":"held_windows_share_refuses_write_and_rename","status":"PASS"},{"name":"original_mixed_small_and_stream_final_sweep","status":"PASS"},{"name":"final_sweep_keeps_primary_and_closes_remaining_stream","status":"PASS"}],"passed":6,"failed":0,"policy_bytes":50320,"fixed_buffer_bytes":1048576,"fixture_bytes":1048613,"actual_function_source":"EXACT_HELD_POLICY_AST","firewall_functions_executed":false,"application_install":"NOT_RUN","models":"NONE","native_voice":"NOT_RUN"}],"passed":12,"failed":0,"firewall_mutation":"NOT_RUN","application_install":"NOT_RUN","model_acquisition":false}
+2026-12-04T07:42:29.6536964Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T07:42:29.6537508Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T07:42:29.6537803Z [36;1m[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)[0m
+2026-12-04T07:42:29.6538191Z [36;1m$root = Join-Path $env:RUNNER_TEMP 'canonical-voice-policy-source-results'[0m
+2026-12-04T07:42:29.6538593Z [36;1m$names = @('parser-ps5.txt','contracts-ps5.txt','contracts-ps5/result.json',[0m
+2026-12-04T07:42:29.6539014Z [36;1m    'parser-ps7.txt','contracts-ps7.txt','contracts-ps7/result.json','summary.json')[0m
+2026-12-04T07:42:29.6539394Z [36;1m$held = [System.Collections.Generic.List[object]]::new()[0m
+2026-12-04T07:42:29.6539704Z [36;1m$records = [System.Collections.Generic.List[object]]::new()[0m
+2026-12-04T07:42:29.6539965Z [36;1m[long]$total = 0[0m
+2026-12-04T07:42:29.6540157Z [36;1mfunction Digest([byte[]]$Raw) {[0m
+2026-12-04T07:42:29.6540448Z [36;1m    $hash = [Security.Cryptography.SHA256]::Create()[0m
+2026-12-04T07:42:29.6540859Z [36;1m    try { return [BitConverter]::ToString($hash.ComputeHash($Raw)).Replace('-', '').ToLowerInvariant() }[0m
+2026-12-04T07:42:29.6541245Z [36;1m    finally { $hash.Dispose() }[0m
+2026-12-04T07:42:29.6541438Z [36;1m}[0m
+2026-12-04T07:42:29.6541588Z [36;1mfunction Read-Exact($Row) {[0m
+2026-12-04T07:42:29.6541789Z [36;1m    $Row.stream.Position = 0[0m
+2026-12-04T07:42:29.6542128Z [36;1m    if ($Row.stream.Length -ne $Row.bytes) { throw 'The retained source record length changed.' }[0m
+2026-12-04T07:42:29.6542486Z [36;1m    $raw = [byte[]]::new([int]$Row.bytes)[0m
+2026-12-04T07:42:29.6542689Z [36;1m    $offset = 0[0m
+2026-12-04T07:42:29.6542874Z [36;1m    while ($offset -lt $raw.Length) {[0m
+2026-12-04T07:42:29.6543156Z [36;1m        $count = $Row.stream.Read($raw, $offset, $raw.Length - $offset)[0m
+2026-12-04T07:42:29.6543894Z [36;1m        if ($count -le 0) { throw 'The retained source bytes ended prematurely.' }[0m
+2026-12-04T07:42:29.6544331Z [36;1m        $offset += $count[0m
+2026-12-04T07:42:29.6544516Z [36;1m    }[0m
+2026-12-04T07:42:29.6544874Z [36;1m    if ($Row.stream.ReadByte() -ne -1 -or $Row.stream.Length -ne $Row.bytes) { throw 'The retained source record grew.' }[0m
+2026-12-04T07:42:29.6545300Z [36;1m    $after = Get-Item -LiteralPath $Row.path -Force[0m
+2026-12-04T07:42:29.6545688Z [36;1m    if ($after.PSIsContainer -or ($after.Attributes -band [IO.FileAttributes]::ReparsePoint) -or[0m
+2026-12-04T07:42:29.6546224Z [36;1m        $after.Length -ne $Row.bytes -or $after.CreationTimeUtc.Ticks -ne $Row.created -or[0m
+2026-12-04T07:42:29.6546702Z [36;1m        $after.LastWriteTimeUtc.Ticks -ne $Row.modified) { throw 'A retained source path changed.' }[0m
+2026-12-04T07:42:29.6547079Z [36;1m    return ,$raw[0m
+2026-12-04T07:42:29.6547253Z [36;1m}[0m
+2026-12-04T07:42:29.6547389Z [36;1mtry {[0m
+2026-12-04T07:42:29.6547545Z [36;1m    foreach ($name in $names) {[0m
+2026-12-04T07:42:29.6547760Z [36;1m        $path = Join-Path $root $name[0m
+2026-12-04T07:42:29.6548144Z [36;1m        if (-not (Test-Path -LiteralPath $path)) { Write-Output ('VOICE_POLICY_NOT_CREATED ' + $name); continue }[0m
+2026-12-04T07:42:29.6548547Z [36;1m        $info = Get-Item -LiteralPath $path -Force[0m
+2026-12-04T07:42:29.6548917Z [36;1m        if ($info.PSIsContainer -or ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) -or[0m
+2026-12-04T07:42:29.6549435Z [36;1m            $info.Length -lt 0 -or $info.Length -gt 1048576) { throw 'A fixed source record is not ordinary and bounded.' }[0m
+2026-12-04T07:42:29.6549821Z [36;1m        $parent = $info.Directory[0m
+2026-12-04T07:42:29.6550037Z [36;1m        while ($null -ne $parent) {[0m
+2026-12-04T07:42:29.6550493Z [36;1m            if (-not $parent.Exists -or ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'A source record parent changed.' }[0m
+2026-12-04T07:42:29.6550946Z [36;1m            $parent = $parent.Parent[0m
+2026-12-04T07:42:29.6552241Z [36;1m        }[0m
+2026-12-04T07:42:29.6552439Z [36;1m        $total += $info.Length[0m
+2026-12-04T07:42:29.6553202Z [36;1m        if ($total -gt 2097152) { throw 'The complete source record set exceeded its bound.' }[0m
+2026-12-04T07:42:29.6553696Z [36;1m        $stream = [IO.FileStream]::new($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read, 1)[0m
+2026-12-04T07:42:29.6554229Z [36;1m        $row = [pscustomobject]@{path=$info.FullName; bytes=$info.Length; created=$info.CreationTimeUtc.Ticks[0m
+2026-12-04T07:42:29.6554695Z [36;1m            modified=$info.LastWriteTimeUtc.Ticks; stream=$stream; sha256=$null}[0m
+2026-12-04T07:42:29.6554997Z [36;1m        $held.Add($row)[0m
+2026-12-04T07:42:29.6555189Z [36;1m        $raw = Read-Exact $row[0m
+2026-12-04T07:42:29.6555391Z [36;1m        $row.sha256 = Digest $raw[0m
+2026-12-04T07:42:29.6555660Z [36;1m        $count = [Math]::Max(1, [int][Math]::Ceiling($raw.Length / 3072.0))[0m
+2026-12-04T07:42:29.6556055Z [36;1m        $record = [ordered]@{path=$name; bytes=$raw.Length; sha256=$row.sha256; chunks=$count}[0m
+2026-12-04T07:42:29.6556374Z [36;1m        $records.Add($record)[0m
+2026-12-04T07:42:29.6556669Z [36;1m        Write-Output ('VOICE_POLICY_RAW ' + ($record | ConvertTo-Json -Compress))[0m
+2026-12-04T07:42:29.6556998Z [36;1m        for ($index = 0; $index -lt $count; $index++) {[0m
+2026-12-04T07:42:29.6557314Z [36;1m            $offset = $index * 3072; $length = [Math]::Min(3072, $raw.Length - $offset)[0m
+2026-12-04T07:42:29.6557757Z [36;1m            $chunk = [ordered]@{path=$name; index=$index; base64=[Convert]::ToBase64String($raw, $offset, $length)}[0m
+2026-12-04T07:42:29.6558222Z [36;1m            Write-Output ('VOICE_POLICY_CHUNK ' + ($chunk | ConvertTo-Json -Compress))[0m
+2026-12-04T07:42:29.6558514Z [36;1m        }[0m
+2026-12-04T07:42:29.6558660Z [36;1m    }[0m
+2026-12-04T07:42:29.6558814Z [36;1m    foreach ($row in $held) {[0m
+2026-12-04T07:42:29.6559189Z [36;1m        if ((Digest (Read-Exact $row)) -cne $row.sha256) { throw 'The same held source bytes changed after display.' }[0m
+2026-12-04T07:42:29.6559545Z [36;1m    }[0m
+2026-12-04T07:42:29.6559752Z [36;1m} finally { foreach ($row in $held) { $row.stream.Dispose() } }[0m
+2026-12-04T07:42:29.6560317Z [36;1mWrite-Output ('VOICE_POLICY_COMPLETE ' + ([ordered]@{records=$records.ToArray(); total_bytes=$total; native_voice='NOT_RUN'} | ConvertTo-Json -Depth 6 -Compress))[0m
+2026-12-04T07:42:29.6590854Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T07:42:29.6591128Z ##[endgroup]
+2026-12-04T07:42:30.0035285Z VOICE_POLICY_RAW {"path":"parser-ps5.txt","bytes":877,"sha256":"b906e47b8cacf52623891495c238f98cd0250f74c5d7f97b40f2f5274bbc7bbf","chunks":1}
+2026-12-04T07:42:30.0100064Z VOICE_POLICY_CHUNK {"path":"parser-ps5.txt","index":0,"base64":"eyJzY2hlbWEiOiJyZXNvbmFuY2UucmVjZWl2ZXItdm9pY2UtcG9saWN5LXBhcnNlci8xIiwic3RhdHVzIjoiUEFTUyIsInNvdXJjZV9jb21taXQiOiI2NmZjNjE5NjFiYjllMWRiYjFkNGI0ZTM5ZDNmZTVlZGFlOWYzODZiIiwic291cmNlX2Jsb2IiOiIyNGI5ZGVjY2Q5YTNlNjEyNDVlNzM3ZDZlYjE2OWUxODJkODg3OGVmIiwiY29udHJhY3RfYmxvYiI6ImFlYzZhZDI5MjcyMWE3YmMzODYwYWI1ZjU3MGRkMTc3ZTI3MjQzNjUiLCJieXRlcyI6NTAzMjAsInNoYTI1NiI6ImE3M2JhNmY5YzJhZWM2YzQxYTI0MWQ2MTg2MGM5YzIzYjJkNGU0NTFjNTJmZjYwYzk1NmYyZTg3N2NmYTRiMWUiLCJwYXJzZXJfdmVyc2lvbiI6IjUuMS4yMDM0OC41NzczIiwicGFyc2VyX21ham9yIjo1LCJzeW50YXhfZXJyb3JzIjowLCJmdW5jdGlvbnMiOlsiQXNzZXJ0LUNoaWxkTGluZWFnZSIsIkFzc2VydC1EZW5pYWwiLCJBc3NlcnQtRmllbGRzIiwiQXNzZXJ0LUZpbGVEZWNsYXJhdGlvbiIsIkFzc2VydC1PcmRpbmFyeSIsIkFzc2VydC1QaGFzZSIsIkFzc2VydC1TZXJ2ZXJJbnRlbnQiLCJEZWNvZGUtSnNvbiIsIkdldC1SZXF1aXJlZFBhY2thZ2VQb2xpY3kiLCJIYXNoLUJ5dGVzIiwiTm9ybWFsaXplLVBvbGljeSIsIk9wZW4tSGVsZCIsIk9wZW4tSGVsZFN0cmVhbSIsIlByZWZpeC1QYXR0ZXJuIiwiUmVhZC1IZWxkQnl0ZXMiLCJSZWFkLUhlbGRTdHJlYW0iLCJSZWFkLU9ic2VydmVkSnNvbiIsIlJlYWQtUGVyc2lzdGVudFByb2ZpbGVzIiwiUmVtb3ZlLU93bmVkUG9saWN5IiwiV3JpdGUtTmV3SnNvbiJdLCJuYXRpdmVfZXhlY3V0aW9uIjoiTk9UX1JVTiIsImZpcmV3YWxsX211dGF0aW9uIjoiTk9UX1JVTiIsIm1vZGVsX2FjcXVpc2l0aW9uIjpmYWxzZX0NCg=="}
+2026-12-04T07:42:30.0114856Z VOICE_POLICY_RAW {"path":"contracts-ps5.txt","bytes":876,"sha256":"e6732663f11478ab74f23a9ff1db32e6e9f9ff87aab9745443173537a1e7cdfc","chunks":1}
+2026-12-04T07:42:30.0128952Z VOICE_POLICY_CHUNK {"path":"contracts-ps5.txt","index":0,"base64":"eyJzY2hlbWEiOiJyZXNvbmFuY2UuY2Fub25pY2FsLXZvaWNlLXBvbGljeS1zb3VyY2UvMSIsInN0YXR1cyI6IlBBU1MiLCJwb2xpY3lfc2hhMjU2IjoiYTczYmE2ZjljMmFlYzZjNDFhMjQxZDYxODYwYzljMjNiMmQ0ZTQ1MWM1MmZmNjBjOTU2ZjJlODc3Y2ZhNGIxZSIsInBvd2Vyc2hlbGwiOiI1LjEuMjAzNDguNTc3MyIsImNhc2VzIjpbeyJuYW1lIjoibXVsdGlfYnVmZmVyX3JlYWRvbmx5X2hhc2hfYW5kX3JlcGVhdCIsInN0YXR1cyI6IlBBU1MifSx7Im5hbWUiOiJzYW1lX3NpemVfdGFpbF9jaGFuZ2VfaXNfcmVmdXNlZF9hbmRfY2xvc2VkIiwic3RhdHVzIjoiUEFTUyJ9LHsibmFtZSI6ImV4YWN0X3NpemVfYW5kX29yZGluYXJ5X2FkbWlzc2lvbl9yZWZ1c2UiLCJzdGF0dXMiOiJQQVNTIn0seyJuYW1lIjoiaGVsZF93aW5kb3dzX3NoYXJlX3JlZnVzZXNfd3JpdGVfYW5kX3JlbmFtZSIsInN0YXR1cyI6IlBBU1MifSx7Im5hbWUiOiJvcmlnaW5hbF9taXhlZF9zbWFsbF9hbmRfc3RyZWFtX2ZpbmFsX3N3ZWVwIiwic3RhdHVzIjoiUEFTUyJ9LHsibmFtZSI6ImZpbmFsX3N3ZWVwX2tlZXBzX3ByaW1hcnlfYW5kX2Nsb3Nlc19yZW1haW5pbmdfc3RyZWFtIiwic3RhdHVzIjoiUEFTUyJ9XSwicGFzc2VkIjo2LCJmYWlsZWQiOjAsInBvbGljeV9ieXRlcyI6NTAzMjAsImZpeGVkX2J1ZmZlcl9ieXRlcyI6MTA0ODU3NiwiZml4dHVyZV9ieXRlcyI6MTA0ODYxMywiYWN0dWFsX2Z1bmN0aW9uX3NvdXJjZSI6IkVYQUNUX0hFTERfUE9MSUNZX0FTVCIsImZpcmV3YWxsX2Z1bmN0aW9uc19leGVjdXRlZCI6ZmFsc2UsImFwcGxpY2F0aW9uX2luc3RhbGwiOiJOT1RfUlVOIiwibW9kZWxzIjoiTk9ORSIsIm5hdGl2ZV92b2ljZSI6Ik5PVF9SVU4ifQ0K"}
+2026-12-04T07:42:30.0143447Z VOICE_POLICY_RAW {"path":"contracts-ps5/result.json","bytes":1566,"sha256":"a7c7bc6d28f306e98b082851e6e377a88f4817f3132ecd2f153d04eeb6d556f9","chunks":1}
+2026-12-04T07:42:30.0218676Z VOICE_POLICY_CHUNK {"path":"contracts-ps5/result.json","index":0,"base64":"ew0KICAgICJzY2hlbWEiOiAgInJlc29uYW5jZS5jYW5vbmljYWwtdm9pY2UtcG9saWN5LXNvdXJjZS8xIiwNCiAgICAic3RhdHVzIjogICJQQVNTIiwNCiAgICAicG9saWN5X3NoYTI1NiI6ICAiYTczYmE2ZjljMmFlYzZjNDFhMjQxZDYxODYwYzljMjNiMmQ0ZTQ1MWM1MmZmNjBjOTU2ZjJlODc3Y2ZhNGIxZSIsDQogICAgInBvd2Vyc2hlbGwiOiAgIjUuMS4yMDM0OC41NzczIiwNCiAgICAiY2FzZXMiOiAgWw0KICAgICAgICAgICAgICAgICAgew0KICAgICAgICAgICAgICAgICAgICAgICJuYW1lIjogICJtdWx0aV9idWZmZXJfcmVhZG9ubHlfaGFzaF9hbmRfcmVwZWF0IiwNCiAgICAgICAgICAgICAgICAgICAgICAic3RhdHVzIjogICJQQVNTIg0KICAgICAgICAgICAgICAgICAgfSwNCiAgICAgICAgICAgICAgICAgIHsNCiAgICAgICAgICAgICAgICAgICAgICAibmFtZSI6ICAic2FtZV9zaXplX3RhaWxfY2hhbmdlX2lzX3JlZnVzZWRfYW5kX2Nsb3NlZCIsDQogICAgICAgICAgICAgICAgICAgICAgInN0YXR1cyI6ICAiUEFTUyINCiAgICAgICAgICAgICAgICAgIH0sDQogICAgICAgICAgICAgICAgICB7DQogICAgICAgICAgICAgICAgICAgICAgIm5hbWUiOiAgImV4YWN0X3NpemVfYW5kX29yZGluYXJ5X2FkbWlzc2lvbl9yZWZ1c2UiLA0KICAgICAgICAgICAgICAgICAgICAgICJzdGF0dXMiOiAgIlBBU1MiDQogICAgICAgICAgICAgICAgICB9LA0KICAgICAgICAgICAgICAgICAgew0KICAgICAgICAgICAgICAgICAgICAgICJuYW1lIjogICJoZWxkX3dpbmRvd3Nfc2hhcmVfcmVmdXNlc193cml0ZV9hbmRfcmVuYW1lIiwNCiAgICAgICAgICAgICAgICAgICAgICAic3RhdHVzIjogICJQQVNTIg0KICAgICAgICAgICAgICAgICAgfSwNCiAgICAgICAgICAgICAgICAgIHsNCiAgICAgICAgICAgICAgICAgICAgICAibmFtZSI6ICAib3JpZ2luYWxfbWl4ZWRfc21hbGxfYW5kX3N0cmVhbV9maW5hbF9zd2VlcCIsDQogICAgICAgICAgICAgICAgICAgICAgInN0YXR1cyI6ICAiUEFTUyINCiAgICAgICAgICAgICAgICAgIH0sDQogICAgICAgICAgICAgICAgICB7DQogICAgICAgICAgICAgICAgICAgICAgIm5hbWUiOiAgImZpbmFsX3N3ZWVwX2tlZXBzX3ByaW1hcnlfYW5kX2Nsb3Nlc19yZW1haW5pbmdfc3RyZWFtIiwNCiAgICAgICAgICAgICAgICAgICAgICAic3RhdHVzIjogICJQQVNTIg0KICAgICAgICAgICAgICAgICAgfQ0KICAgICAgICAgICAgICBdLA0KICAgICJwYXNzZWQiOiAgNiwNCiAgICAiZmFpbGVkIjogIDAsDQogICAgInBvbGljeV9ieXRlcyI6ICA1MDMyMCwNCiAgICAiZml4ZWRfYnVmZmVyX2J5dGVzIjogIDEwNDg1NzYsDQogICAgImZpeHR1cmVfYnl0ZXMiOiAgMTA0ODYxMywNCiAgICAiYWN0dWFsX2Z1bmN0aW9uX3NvdXJjZSI6ICAiRVhBQ1RfSEVMRF9QT0xJQ1lfQVNUIiwNCiAgICAiZmlyZXdhbGxfZnVuY3Rpb25zX2V4ZWN1dGVkIjogIGZhbHNlLA0KICAgICJhcHBsaWNhdGlvbl9pbnN0YWxsIjogICJOT1RfUlVOIiwNCiAgICAibW9kZWxzIjogICJOT05FIiwNCiAgICAibmF0aXZlX3ZvaWNlIjogICJOT1RfUlVOIg0KfQ0K"}
+2026-12-04T07:42:30.0284770Z VOICE_POLICY_RAW {"path":"parser-ps7.txt","bytes":869,"sha256":"99cb8f68d50b5cfa976c37a817796d76e686d72f655ae3bd452cc3aa1c6a08d0","chunks":1}
+2026-12-04T07:42:30.0305807Z VOICE_POLICY_CHUNK {"path":"parser-ps7.txt","index":0,"base64":"eyJzY2hlbWEiOiJyZXNvbmFuY2UucmVjZWl2ZXItdm9pY2UtcG9saWN5LXBhcnNlci8xIiwic3RhdHVzIjoiUEFTUyIsInNvdXJjZV9jb21taXQiOiI2NmZjNjE5NjFiYjllMWRiYjFkNGI0ZTM5ZDNmZTVlZGFlOWYzODZiIiwic291cmNlX2Jsb2IiOiIyNGI5ZGVjY2Q5YTNlNjEyNDVlNzM3ZDZlYjE2OWUxODJkODg3OGVmIiwiY29udHJhY3RfYmxvYiI6ImFlYzZhZDI5MjcyMWE3YmMzODYwYWI1ZjU3MGRkMTc3ZTI3MjQzNjUiLCJieXRlcyI6NTAzMjAsInNoYTI1NiI6ImE3M2JhNmY5YzJhZWM2YzQxYTI0MWQ2MTg2MGM5YzIzYjJkNGU0NTFjNTJmZjYwYzk1NmYyZTg3N2NmYTRiMWUiLCJwYXJzZXJfdmVyc2lvbiI6IjcuNi4xMCIsInBhcnNlcl9tYWpvciI6Nywic3ludGF4X2Vycm9ycyI6MCwiZnVuY3Rpb25zIjpbIkFzc2VydC1DaGlsZExpbmVhZ2UiLCJBc3NlcnQtRGVuaWFsIiwiQXNzZXJ0LUZpZWxkcyIsIkFzc2VydC1GaWxlRGVjbGFyYXRpb24iLCJBc3NlcnQtT3JkaW5hcnkiLCJBc3NlcnQtUGhhc2UiLCJBc3NlcnQtU2VydmVySW50ZW50IiwiRGVjb2RlLUpzb24iLCJHZXQtUmVxdWlyZWRQYWNrYWdlUG9saWN5IiwiSGFzaC1CeXRlcyIsIk5vcm1hbGl6ZS1Qb2xpY3kiLCJPcGVuLUhlbGQiLCJPcGVuLUhlbGRTdHJlYW0iLCJQcmVmaXgtUGF0dGVybiIsIlJlYWQtSGVsZEJ5dGVzIiwiUmVhZC1IZWxkU3RyZWFtIiwiUmVhZC1PYnNlcnZlZEpzb24iLCJSZWFkLVBlcnNpc3RlbnRQcm9maWxlcyIsIlJlbW92ZS1Pd25lZFBvbGljeSIsIldyaXRlLU5ld0pzb24iXSwibmF0aXZlX2V4ZWN1dGlvbiI6Ik5PVF9SVU4iLCJmaXJld2FsbF9tdXRhdGlvbiI6Ik5PVF9SVU4iLCJtb2RlbF9hY3F1aXNpdGlvbiI6ZmFsc2V9DQo="}
+2026-12-04T07:42:30.0331744Z VOICE_POLICY_RAW {"path":"contracts-ps7.txt","bytes":868,"sha256":"c043a8aab70b8c266a0e7633c2b7c8c026b0d624a2117faf72da3a59231e7b4d","chunks":1}
+2026-12-04T07:42:30.0356635Z VOICE_POLICY_CHUNK {"path":"contracts-ps7.txt","index":0,"base64":"eyJzY2hlbWEiOiJyZXNvbmFuY2UuY2Fub25pY2FsLXZvaWNlLXBvbGljeS1zb3VyY2UvMSIsInN0YXR1cyI6IlBBU1MiLCJwb2xpY3lfc2hhMjU2IjoiYTczYmE2ZjljMmFlYzZjNDFhMjQxZDYxODYwYzljMjNiMmQ0ZTQ1MWM1MmZmNjBjOTU2ZjJlODc3Y2ZhNGIxZSIsInBvd2Vyc2hlbGwiOiI3LjYuMTAiLCJjYXNlcyI6W3sibmFtZSI6Im11bHRpX2J1ZmZlcl9yZWFkb25seV9oYXNoX2FuZF9yZXBlYXQiLCJzdGF0dXMiOiJQQVNTIn0seyJuYW1lIjoic2FtZV9zaXplX3RhaWxfY2hhbmdlX2lzX3JlZnVzZWRfYW5kX2Nsb3NlZCIsInN0YXR1cyI6IlBBU1MifSx7Im5hbWUiOiJleGFjdF9zaXplX2FuZF9vcmRpbmFyeV9hZG1pc3Npb25fcmVmdXNlIiwic3RhdHVzIjoiUEFTUyJ9LHsibmFtZSI6ImhlbGRfd2luZG93c19zaGFyZV9yZWZ1c2VzX3dyaXRlX2FuZF9yZW5hbWUiLCJzdGF0dXMiOiJQQVNTIn0seyJuYW1lIjoib3JpZ2luYWxfbWl4ZWRfc21hbGxfYW5kX3N0cmVhbV9maW5hbF9zd2VlcCIsInN0YXR1cyI6IlBBU1MifSx7Im5hbWUiOiJmaW5hbF9zd2VlcF9rZWVwc19wcmltYXJ5X2FuZF9jbG9zZXNfcmVtYWluaW5nX3N0cmVhbSIsInN0YXR1cyI6IlBBU1MifV0sInBhc3NlZCI6NiwiZmFpbGVkIjowLCJwb2xpY3lfYnl0ZXMiOjUwMzIwLCJmaXhlZF9idWZmZXJfYnl0ZXMiOjEwNDg1NzYsImZpeHR1cmVfYnl0ZXMiOjEwNDg2MTMsImFjdHVhbF9mdW5jdGlvbl9zb3VyY2UiOiJFWEFDVF9IRUxEX1BPTElDWV9BU1QiLCJmaXJld2FsbF9mdW5jdGlvbnNfZXhlY3V0ZWQiOmZhbHNlLCJhcHBsaWNhdGlvbl9pbnN0YWxsIjoiTk9UX1JVTiIsIm1vZGVscyI6Ik5PTkUiLCJuYXRpdmVfdm9pY2UiOiJOT1RfUlVOIn0NCg=="}
+2026-12-04T07:42:30.0381730Z VOICE_POLICY_RAW {"path":"contracts-ps7/result.json","bytes":1129,"sha256":"c1f728056051441627ce25f19fe1d8741fb8373990abe796667d3fdfa72ecff9","chunks":1}
+2026-12-04T07:42:30.0421866Z VOICE_POLICY_CHUNK {"path":"contracts-ps7/result.json","index":0,"base64":"ew0KICAic2NoZW1hIjogInJlc29uYW5jZS5jYW5vbmljYWwtdm9pY2UtcG9saWN5LXNvdXJjZS8xIiwNCiAgInN0YXR1cyI6ICJQQVNTIiwNCiAgInBvbGljeV9zaGEyNTYiOiAiYTczYmE2ZjljMmFlYzZjNDFhMjQxZDYxODYwYzljMjNiMmQ0ZTQ1MWM1MmZmNjBjOTU2ZjJlODc3Y2ZhNGIxZSIsDQogICJwb3dlcnNoZWxsIjogIjcuNi4xMCIsDQogICJjYXNlcyI6IFsNCiAgICB7DQogICAgICAibmFtZSI6ICJtdWx0aV9idWZmZXJfcmVhZG9ubHlfaGFzaF9hbmRfcmVwZWF0IiwNCiAgICAgICJzdGF0dXMiOiAiUEFTUyINCiAgICB9LA0KICAgIHsNCiAgICAgICJuYW1lIjogInNhbWVfc2l6ZV90YWlsX2NoYW5nZV9pc19yZWZ1c2VkX2FuZF9jbG9zZWQiLA0KICAgICAgInN0YXR1cyI6ICJQQVNTIg0KICAgIH0sDQogICAgew0KICAgICAgIm5hbWUiOiAiZXhhY3Rfc2l6ZV9hbmRfb3JkaW5hcnlfYWRtaXNzaW9uX3JlZnVzZSIsDQogICAgICAic3RhdHVzIjogIlBBU1MiDQogICAgfSwNCiAgICB7DQogICAgICAibmFtZSI6ICJoZWxkX3dpbmRvd3Nfc2hhcmVfcmVmdXNlc193cml0ZV9hbmRfcmVuYW1lIiwNCiAgICAgICJzdGF0dXMiOiAiUEFTUyINCiAgICB9LA0KICAgIHsNCiAgICAgICJuYW1lIjogIm9yaWdpbmFsX21peGVkX3NtYWxsX2FuZF9zdHJlYW1fZmluYWxfc3dlZXAiLA0KICAgICAgInN0YXR1cyI6ICJQQVNTIg0KICAgIH0sDQogICAgew0KICAgICAgIm5hbWUiOiAiZmluYWxfc3dlZXBfa2VlcHNfcHJpbWFyeV9hbmRfY2xvc2VzX3JlbWFpbmluZ19zdHJlYW0iLA0KICAgICAgInN0YXR1cyI6ICJQQVNTIg0KICAgIH0NCiAgXSwNCiAgInBhc3NlZCI6IDYsDQogICJmYWlsZWQiOiAwLA0KICAicG9saWN5X2J5dGVzIjogNTAzMjAsDQogICJmaXhlZF9idWZmZXJfYnl0ZXMiOiAxMDQ4NTc2LA0KICAiZml4dHVyZV9ieXRlcyI6IDEwNDg2MTMsDQogICJhY3R1YWxfZnVuY3Rpb25fc291cmNlIjogIkVYQUNUX0hFTERfUE9MSUNZX0FTVCIsDQogICJmaXJld2FsbF9mdW5jdGlvbnNfZXhlY3V0ZWQiOiBmYWxzZSwNCiAgImFwcGxpY2F0aW9uX2luc3RhbGwiOiAiTk9UX1JVTiIsDQogICJtb2RlbHMiOiAiTk9ORSIsDQogICJuYXRpdmVfdm9pY2UiOiAiTk9UX1JVTiINCn0NCg=="}
+2026-12-04T07:42:30.0459655Z VOICE_POLICY_RAW {"path":"summary.json","bytes":3226,"sha256":"5b5864e1c3569119ee4b766e6371660a9fe0697a23d5d9e7382c4b86e5d71e2d","chunks":2}
+2026-12-04T07:42:30.0597759Z VOICE_POLICY_CHUNK {"path":"summary.json","index":0,"base64":"ew0KICAic2NoZW1hIjogInJlc29uYW5jZS5jYW5vbmljYWwtdm9pY2UtcG9saWN5LXNvdXJjZS1nYXRlLzEiLA0KICAic3RhdHVzIjogIlBBU1MiLA0KICAic291cmNlX2NvbW1pdCI6ICI2NmZjNjE5NjFiYjllMWRiYjFkNGI0ZTM5ZDNmZTVlZGFlOWYzODZiIiwNCiAgInNvdXJjZV90cmVlIjogIjBhOTlkOTU1YWIzYTZiYjA5NDM1ODJlZjY4ZTUwNGI3OWIwYzQwYTgiLA0KICAid29ya2Zsb3dfY29tbWl0IjogIjQ4OTQ5NmFkMWFmOWFjOTY0MDY1YmJmNDE4ZDcxYmNmOGM4MTUxZDgiLA0KICAicG9saWN5X3NoYTI1NiI6ICJhNzNiYTZmOWMyYWVjNmM0MWEyNDFkNjE4NjBjOWMyM2IyZDRlNDUxYzUyZmY2MGM5NTZmMmU4NzdjZmE0YjFlIiwNCiAgImNvbnRyYWN0c19zaGEyNTYiOiAiNDAyM2NhMDI1MzcxNjY5NGUzNzRmMDI3NWE0ZWIwY2NlZmE5NzFiMjlkMzJhNTAxMzExNTMzNWY0MzNhZjk0YyIsDQogICJhY3R1YWxfZW5naW5lcyI6IFsNCiAgICB7DQogICAgICAic2NoZW1hIjogInJlc29uYW5jZS5jYW5vbmljYWwtdm9pY2UtcG9saWN5LXNvdXJjZS8xIiwNCiAgICAgICJzdGF0dXMiOiAiUEFTUyIsDQogICAgICAicG9saWN5X3NoYTI1NiI6ICJhNzNiYTZmOWMyYWVjNmM0MWEyNDFkNjE4NjBjOWMyM2IyZDRlNDUxYzUyZmY2MGM5NTZmMmU4NzdjZmE0YjFlIiwNCiAgICAgICJwb3dlcnNoZWxsIjogIjUuMS4yMDM0OC41NzczIiwNCiAgICAgICJjYXNlcyI6IFsNCiAgICAgICAgew0KICAgICAgICAgICJuYW1lIjogIm11bHRpX2J1ZmZlcl9yZWFkb25seV9oYXNoX2FuZF9yZXBlYXQiLA0KICAgICAgICAgICJzdGF0dXMiOiAiUEFTUyINCiAgICAgICAgfSwNCiAgICAgICAgew0KICAgICAgICAgICJuYW1lIjogInNhbWVfc2l6ZV90YWlsX2NoYW5nZV9pc19yZWZ1c2VkX2FuZF9jbG9zZWQiLA0KICAgICAgICAgICJzdGF0dXMiOiAiUEFTUyINCiAgICAgICAgfSwNCiAgICAgICAgew0KICAgICAgICAgICJuYW1lIjogImV4YWN0X3NpemVfYW5kX29yZGluYXJ5X2FkbWlzc2lvbl9yZWZ1c2UiLA0KICAgICAgICAgICJzdGF0dXMiOiAiUEFTUyINCiAgICAgICAgfSwNCiAgICAgICAgew0KICAgICAgICAgICJuYW1lIjogImhlbGRfd2luZG93c19zaGFyZV9yZWZ1c2VzX3dyaXRlX2FuZF9yZW5hbWUiLA0KICAgICAgICAgICJzdGF0dXMiOiAiUEFTUyINCiAgICAgICAgfSwNCiAgICAgICAgew0KICAgICAgICAgICJuYW1lIjogIm9yaWdpbmFsX21peGVkX3NtYWxsX2FuZF9zdHJlYW1fZmluYWxfc3dlZXAiLA0KICAgICAgICAgICJzdGF0dXMiOiAiUEFTUyINCiAgICAgICAgfSwNCiAgICAgICAgew0KICAgICAgICAgICJuYW1lIjogImZpbmFsX3N3ZWVwX2tlZXBzX3ByaW1hcnlfYW5kX2Nsb3Nlc19yZW1haW5pbmdfc3RyZWFtIiwNCiAgICAgICAgICAic3RhdHVzIjogIlBBU1MiDQogICAgICAgIH0NCiAgICAgIF0sDQogICAgICAicGFzc2VkIjogNiwNCiAgICAgICJmYWlsZWQiOiAwLA0KICAgICAgInBvbGljeV9ieXRlcyI6IDUwMzIwLA0KICAgICAgImZpeGVkX2J1ZmZlcl9ieXRlcyI6IDEwNDg1NzYsDQogICAgICAiZml4dHVyZV9ieXRlcyI6IDEwNDg2MTMsDQogICAgICAiYWN0dWFsX2Z1bmN0aW9uX3NvdXJjZSI6ICJFWEFDVF9IRUxEX1BPTElDWV9BU1QiLA0KICAgICAgImZpcmV3YWxsX2Z1bmN0aW9uc19leGVjdXRlZCI6IGZhbHNlLA0KICAgICAgImFwcGxpY2F0aW9uX2luc3RhbGwiOiAiTk9UX1JVTiIsDQogICAgICAibW9kZWxzIjogIk5PTkUiLA0KICAgICAgIm5hdGl2ZV92b2ljZSI6ICJOT1RfUlVOIg0KICAgIH0sDQogICAgew0KICAgICAgInNjaGVtYSI6ICJyZXNvbmFuY2UuY2Fub25pY2FsLXZvaWNlLXBvbGljeS1zb3VyY2UvMSIsDQogICAgICAic3RhdHVzIjogIlBBU1MiLA0KICAgICAgInBvbGljeV9zaGEyNTYiOiAiYTczYmE2ZjljMmFlYzZjNDFhMjQxZDYxODYwYzljMjNiMmQ0ZTQ1MWM1MmZmNjBjOTU2ZjJlODc3Y2ZhNGIxZSIsDQogICAgICAicG93ZXJzaGVsbCI6ICI3LjYuMTAiLA0KICAgICAgImNhc2VzIjogWw0KICAgICAgICB7DQogICAgICAgICAgIm5hbWUiOiAibXVsdGlfYnVmZmVyX3JlYWRvbmx5X2hhc2hfYW5kX3JlcGVhdCIsDQogICAgICAgICAgInN0YXR1cyI6ICJQQVNTIg0KICAgICAgICB9LA0KICAgICAgICB7DQogICAgICAgICAgIm5hbWUiOiAic2FtZV9zaXplX3RhaWxfY2hhbmdlX2lzX3JlZnVzZWRfYW5kX2Nsb3NlZCIsDQogICAgICAgICAgInN0YXR1cyI6ICJQQVNTIg0KICAgICAgICB9LA0KICAgICAgICB7DQogICAgICAgICAgIm5hbWUiOiAiZXhhY3Rfc2l6ZV9hbmRfb3JkaW5hcnlfYWRtaXNzaW9uX3JlZnVzZSIsDQogICAgICAgICAgInN0YXR1cyI6ICJQQVNTIg0KICAgICAgICB9LA0KICAgICAgICB7DQogICAgICAgICAgIm5hbWUiOiAiaGVsZF93aW5kb3dzX3NoYXJlX3JlZnVzZXNfd3JpdGVfYW5kX3JlbmFtZSIsDQogICAgICAgICAgInN0YXR1cyI6ICJQQVNTIg0KICAgICAgICB9LA0KICAgICAgICB7DQogICAgICAgICAgIm5hbWUiOiAib3JpZ2luYWxfbWl4ZWRfc21hbGxfYW5kX3N0cmVhbV9maW5hbF9zd2VlcCIsDQogICAgICAgICAgInN0YXR1cyI6ICJQQVNTIg0KICAgICAgICB9LA0KICAgICAgICB7DQogICAgICAgICAgIm5hbWUiOiAiZmluYWxfc3dlZXBfa2VlcHNfcHJpbWFyeV9hbmRfY2xvc2VzX3JlbWFpbmluZ19zdHJlYW0iLA0KICAgICAgICAgICJzdGF0dXMiOiAiUEFTUyINCiAgICAgICAgfQ0KICAgICAgXSwNCiAgICAgICJwYXNzZWQiOiA2LA0KICAgICAgImZhaWxlZCI6IDAsDQogICAgICAicG9saWN5X2J5dGVzIjogNTAzMjAsDQogICAgICAiZml4ZWRfYnVmZmVyX2J5dGVzIjogMTA0ODU3NiwNCiAgICAgICJmaXh0dXJlX2J5dGVzIjogMTA0ODYxMywNCiAgICAgICJhY3R1YWxfZnVuY3Rpb25fc291cmNlIjogIkVYQUNUX0hFTERfUE9MSUNZX0FTVCIsDQogICAgICAiZmlyZXdhbGxfZnVuY3Rpb25zX2V4ZWN1dGVkIjogZmFsc2UsDQogICAgICAiYXBwbGljYXRpb25faW5zdGFsbCI6ICJOT1RfUlVOIiwNCiAgICAgICJtb2RlbHMiOiAiTk9ORSIsDQogICAgICAibmF0aXZlX3ZvaWNlIjogIk5PVF9S"}
+2026-12-04T07:42:30.0733144Z VOICE_POLICY_CHUNK {"path":"summary.json","index":1,"base64":"VU4iDQogICAgfQ0KICBdLA0KICAicGFzc2VkIjogMTIsDQogICJmYWlsZWQiOiAwLA0KICAiZmlyZXdhbGxfbXV0YXRpb24iOiAiTk9UX1JVTiIsDQogICJhcHBsaWNhdGlvbl9pbnN0YWxsIjogIk5PVF9SVU4iLA0KICAibW9kZWxfYWNxdWlzaXRpb24iOiBmYWxzZQ0KfQ=="}
+2026-12-04T07:42:30.0736787Z VOICE_POLICY_COMPLETE {"records":[{"path":"parser-ps5.txt","bytes":877,"sha256":"b906e47b8cacf52623891495c238f98cd0250f74c5d7f97b40f2f5274bbc7bbf","chunks":1},{"path":"contracts-ps5.txt","bytes":876,"sha256":"e6732663f11478ab74f23a9ff1db32e6e9f9ff87aab9745443173537a1e7cdfc","chunks":1},{"path":"contracts-ps5/result.json","bytes":1566,"sha256":"a7c7bc6d28f306e98b082851e6e377a88f4817f3132ecd2f153d04eeb6d556f9","chunks":1},{"path":"parser-ps7.txt","bytes":869,"sha256":"99cb8f68d50b5cfa976c37a817796d76e686d72f655ae3bd452cc3aa1c6a08d0","chunks":1},{"path":"contracts-ps7.txt","bytes":868,"sha256":"c043a8aab70b8c266a0e7633c2b7c8c026b0d624a2117faf72da3a59231e7b4d","chunks":1},{"path":"contracts-ps7/result.json","bytes":1129,"sha256":"c1f728056051441627ce25f19fe1d8741fb8373990abe796667d3fdfa72ecff9","chunks":1},{"path":"summary.json","bytes":3226,"sha256":"5b5864e1c3569119ee4b766e6371660a9fe0697a23d5d9e7382c4b86e5d71e2d","chunks":2}],"total_bytes":9411,"native_voice":"NOT_RUN"}
+2026-12-04T07:42:30.0893606Z Post job cleanup.
+2026-12-04T07:42:30.2154304Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T07:42:30.2373793Z git version 2.56.1.windows.1
+2026-12-04T07:42:30.2409997Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\394382e4-df31-42b1-8306-e34bffbb65c0\.gitconfig'
+2026-12-04T07:42:30.2424852Z Temporarily overriding HOME='D:\a\_temp\394382e4-df31-42b1-8306-e34bffbb65c0' before making global git config changes
+2026-12-04T07:42:30.2425872Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T07:42:30.2433625Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T07:42:30.2659771Z Removing SSH command configuration
+2026-12-04T07:42:30.2667413Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T07:42:30.2895666Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T07:42:30.6769800Z Removing HTTP extra header
+2026-12-04T07:42:30.6777986Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T07:42:30.7006853Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T07:42:31.0831326Z Removing includeIf entries pointing to credentials config files
+2026-12-04T07:42:31.0841936Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T07:42:31.1086332Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T07:42:31.5038563Z Cleaning up orphan processes
