@@ -1,10 +1,10 @@
-name: OmniVoice integrated product source acceptance
+name: OmniVoice whole-pool product source acceptance
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - verification/res11-omnivoice-integrated-source-20261204
+      - verification/res11-omnivoice-whole-pool-source-20261204
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRODUCT_SHA: 'f41cb74ed08565e1a437fc000e55528c6d51e7bd'
+  PRODUCT_SHA: '55322328b7824457b1ae0cc0ab18bf90850d2daa'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
   PYTHONUNBUFFERED: '1'
@@ -63,7 +63,7 @@ jobs:
       - name: Check out the immutable composed product
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 'f41cb74ed08565e1a437fc000e55528c6d51e7bd'
+          ref: '55322328b7824457b1ae0cc0ab18bf90850d2daa'
           path: product
           fetch-depth: 1
           persist-credentials: false
