@@ -638,11 +638,13 @@ def run_native(*, source=False):
             expected_mode = inference_mode
 
             def detect(project_arg, media, manifest, *, expected_manifest_sha256, private_root, cancelled,
-                       ffmpeg=None, inference_mode='streaming'):
+                       ffmpeg=None, inference_mode='streaming', progress=None):
                 if (project_arg != project or media != media_path or manifest != manifest_path
                         or expected_manifest_sha256 != 'a' * 64 or private_root != root
-                        or ffmpeg != ffmpeg_path or inference_mode != expected_mode):
+                        or ffmpeg != ffmpeg_path or inference_mode != expected_mode or not callable(progress)):
                     raise AssertionError('Native speaker action did not retain its reviewed inputs.')
+                progress('verifying')
+                progress('decoding')
                 entered.set()
                 try:
                     while not release.wait(.01):
@@ -723,6 +725,13 @@ def run_native(*, source=False):
                                                      + view.status.GetValue())
                             schedule_speaker()
                             return
+                        phase_label = ('Локальне декодування запису' if language == 'uk'
+                                       else 'Decoding the recording locally')
+                        if view.status.GetValue() != phase_label:
+                            schedule_speaker()
+                            return
+                        check(language + ' native speaker status exposes the current local phase',
+                              view.status.GetValue() == phase_label and not view.status.IsEditable())
                         check(language + ' native running speaker operation freezes selections and permits Stop',
                               view.session.busy and view.buttons['stop'].IsEnabled()
                               and not view.buttons['start'].IsEnabled()

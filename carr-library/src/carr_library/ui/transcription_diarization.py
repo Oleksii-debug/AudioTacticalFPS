@@ -38,6 +38,9 @@ _UK = {
     'JSON files (*.json)|*.json': 'Файли JSON (*.json)|*.json',
     'Reviewing local speaker model': 'Перевірка локальної моделі мовців',
     'Detecting speakers in the original recording': 'Розрізнення мовців у початковому записі',
+    'Verifying original recording and local speaker runtime': 'Перевірка початкового запису та локального рушія мовців',
+    'Decoding the recording locally': 'Локальне декодування запису',
+    'Validating detected speaker intervals': 'Перевірка виявлених інтервалів мовців',
     'Choose a local speaker runtime manifest first.': 'Спочатку виберіть маніфест локального рушія мовців.',
     'Choose the original recording first.': 'Спочатку виберіть початковий запис.',
     'Review the selected speaker model before starting.': 'Перед запуском перевірте вибрану модель мовців.',
@@ -45,6 +48,14 @@ _UK = {
     'Model: {model}\nRevision: {revision}\nLicense: {license}\nLocal files verified. Detection supports up to eight speaker labels.': 'Модель: {model}\nРевізія: {revision}\nЛіцензія: {license}\nЛокальні файли перевірено. Підтримується до восьми позначень мовців.',
     'Model verified. Start detection when the original recording is selected.': 'Модель перевірено. Виберіть початковий запис і запустіть розрізнення.',
     'The speaker result belongs to a different subtitle project.': 'Результат розрізнення мовців належить іншому проєкту субтитрів.',
+}
+
+
+_PHASE_MESSAGES = {
+    'verifying': 'Verifying original recording and local speaker runtime',
+    'decoding': 'Decoding the recording locally',
+    'detecting_speakers': 'Detecting speakers in the original recording',
+    'validating_speakers': 'Validating detected speaker intervals',
 }
 
 
@@ -174,6 +185,15 @@ class DiarizationDialog:
             self.status.ChangeValue(str(message))
             self.status.SetInsertionPoint(0)
 
+    def _progress(self, generation, phase):
+        session = self.session
+        if (session.closed or not session.busy or session.operation_finished
+                or session.kind != 'diarization' or generation != session.generation
+                or session.stopped()):
+            return
+        if type(phase) is str and phase in _PHASE_MESSAGES:
+            self.report(self.t(_PHASE_MESSAGES[phase]))
+
     def controls(self):
         if not hasattr(self, 'session') or self.session.closed:
             return
@@ -285,12 +305,19 @@ class DiarizationDialog:
                 self.session.closed = True
                 self.dialog.EndModal(self.wx.ID_OK)
 
-            self.session.submit(self.t('Detecting speakers in the original recording'),
-                lambda: diarization.diarize_project(project, Path(media), reviewed.manifest.path,
+            def run():
+                generation = self.session.generation
+
+                def advanced(phase):
+                    self.session.dispatch(self._progress, generation, phase)
+
+                return diarization.diarize_project(project, Path(media), reviewed.manifest.path,
                     expected_manifest_sha256=reviewed.manifest.manifest_sha256,
                     private_root=self.private_root, cancelled=self.session.stopped,
-                    ffmpeg=ffmpeg, inference_mode=inference_mode),
-                completed, kind='diarization')
+                    ffmpeg=ffmpeg, inference_mode=inference_mode, progress=advanced)
+
+            self.session.submit(self.t('Detecting speakers in the original recording'),
+                run, completed, kind='diarization')
         except Exception as error:
             self.report(_speaker_error(error, self.t))
 

@@ -420,3 +420,81 @@ def test_long_project_cannot_request_full_attention(project, tmp_path, monkeypat
     assert not view.buttons['start'].enabled
     view.start()
     assert not runner.called and not frame.calls
+
+
+@pytest.mark.parametrize('language,expected', [
+    ('en', ['Verifying original recording and local speaker runtime',
+            'Decoding the recording locally', 'Detecting speakers in the original recording',
+            'Validating detected speaker intervals']),
+    ('uk', ['Перевірка початкового запису та локального рушія мовців',
+            'Локальне декодування запису', 'Розрізнення мовців у початковому записі',
+            'Перевірка виявлених інтервалів мовців'])])
+def test_speaker_progress_is_dispatched_and_localized(project, tmp_path, monkeypatch, language, expected):
+    view, frame, pump = dialog_fixture(project, tmp_path, language=language)
+    admit(view, tmp_path)
+
+    def running(*args, progress, **kwargs):
+        for phase, label in zip(('verifying', 'decoding', 'detecting_speakers', 'validating_speakers'), expected):
+            before = view.status.GetValue()
+            progress(phase)
+            assert view.status.GetValue() == before  # worker must not mutate native controls
+            pump()
+            assert view.status.GetValue() == label
+        return deepcopy(project)
+
+    monkeypatch.setattr(ui.diarization, 'diarize_project', running)
+    view.start()
+    frame.finish()
+    pump()
+    assert view.result == project
+
+
+@pytest.mark.parametrize('state', ['stale', 'cancelled', 'settled', 'closed', 'other-operation',
+                                  'wrong-library', 'frame-cancelled', 'unknown-phase', 'invalid-phase', 'idle'])
+def test_speaker_progress_cannot_overwrite_current_status(project, tmp_path, monkeypatch, state):
+    view, frame, pump = dialog_fixture(project, tmp_path)
+    admit(view, tmp_path)
+    monkeypatch.setattr(ui.diarization, 'diarize_project', Mock(return_value=deepcopy(project)))
+    view.start()
+    session = view.session
+    generation, phase = session.generation, 'validating_speakers'
+    if state == 'stale':
+        generation -= 1
+    elif state == 'cancelled':
+        view.stop()
+    elif state == 'settled':
+        session.operation_finished = True
+    elif state == 'closed':
+        session.closed = True
+    elif state == 'other-operation':
+        session.kind = 'diarization_review'
+    elif state == 'wrong-library':
+        frame.library = SimpleNamespace(root=tmp_path / 'other-library')
+    elif state == 'frame-cancelled':
+        frame.cancel_event.set()
+    elif state == 'unknown-phase':
+        phase = 'unrecognized phase'
+    elif state == 'invalid-phase':
+        phase = ['verifying']
+    else:
+        session.busy = False
+    view.status.ChangeValue('Keep current status')
+    view._progress(generation, phase)
+    assert view.status.GetValue() == 'Keep current status'
+
+
+def test_late_queued_speaker_progress_preserves_worker_failure(project, tmp_path, monkeypatch):
+    view, frame, pump = dialog_fixture(project, tmp_path)
+    admit(view, tmp_path)
+
+    def running(*args, progress, **kwargs):
+        progress('validating_speakers')
+        raise ValueError('Synthetic speaker failure')
+
+    monkeypatch.setattr(ui.diarization, 'diarize_project', running)
+    view.start()
+    frame.finish()
+    assert 'Synthetic speaker failure' in view.status.GetValue()
+    pump()
+    assert 'Synthetic speaker failure' in view.status.GetValue()
+    assert view.result is None and not view.session.busy
