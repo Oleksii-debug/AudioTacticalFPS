@@ -1,6 +1,6 @@
 # Current 75ff full320 original-report collector
 
-Status: **NOT_ACCEPTED / UNBOUND**. This is an unreferenced preparation candidate. It has not collected the new originals, run tests, built the application or installed anything.
+Status: **ARTIFACT_PINS_BOUND / ORIGINALS_NOT_YET_COLLECTED**. This is an unreferenced preparation candidate. The exact full320 source run and both original jobs are completed SUCCESS. This collector has not run its contracts or collected the fourteen phase originals. Root full320 acceptance, a new application build and installation remain pending.
 
 ## Fixed source qualification
 
@@ -11,9 +11,9 @@ The product authority is `75ffb29717a42551e1d248a17be595ac572446fc`, tree `91200
 | Platform | Exact job | Original artifact | Bytes | SHA-256 |
 | --- | --- | --- | --- | --- |
 | Linux | 144919148420 | 15822218131 | 37128811 | 35d8bce16369d6551de0b585eb0266c3899ca84d6c62168fa9afd2a1d982addf |
-| Windows | 144919148938 | UNBOUND | UNBOUND | UNBOUND |
+| Windows | 144919148938 | 15824496723 | 369348 | 3485f912a724142bad558a7c33c25ef0a789d03eda40d95ed4a0f0560ec34de8 |
 
-The Linux artifact is named `composed-source-ubuntu-24.04-b8e604298f47af384e2352a958a7f6557e36c13a-1`. The prospective Windows name is `composed-source-windows-2022-b8e604298f47af384e2352a958a7f6557e36c13a-1`; a derived name is not an artifact identity or successful result. Windows remained in progress when this candidate was prepared. The actual Windows artifact ID, byte count and SHA-256 must be bound from the terminal original run before publication or collection.
+The Linux artifact is named `composed-source-ubuntu-24.04-b8e604298f47af384e2352a958a7f6557e36c13a-1`. The Windows artifact is named `composed-source-windows-2022-b8e604298f47af384e2352a958a7f6557e36c13a-1`. Fresh run, attempt-specific jobs and artifact metadata independently bind both exact IDs, names, byte counts, SHA-256 digests and unexpired owners to the terminal successful push. The earlier unbound preparation is preserved at `34ac51aeba0842ec77dc9d1f65c1a4988dc5053d`; this successor binds only its three Windows artifact fields and updates this document.
 
 ## Preserved collection contract
 
@@ -31,4 +31,4 @@ Output remains `RUNNER_TEMP/composed-source-originals`, schema `resonance-compos
 
 The new workflow is `.github/workflows/res11-provider-originals.yml`, proposed literal branch `verification/res11-provider-source-originals-20261204`. It preserves the original contents-read/actions-read permissions, Ubuntu 24.04 host, five-minute job, pinned checkout and upload actions, ten complete inert contracts before the reader, original artifact retention and source cleanliness checks. The inherited local-voice collector workflow is unchanged.
 
-Publication requires root review, real terminal Windows artifact pins and a fresh trigger audit. This collector does not rerun the full320 tests, change qualification budgets, acquire models, invoke native code, assemble an installer or publish a private package. Existing private runner, ASR and owned audio cleanup limitations remain separate and unresolved.
+Publication requires root review and a fresh trigger audit. The fourteen original phase reports and their complete root acceptance are still pending. This collector does not rerun the full320 tests, change qualification budgets, acquire models, invoke native code, assemble an installer or publish a private package. Existing private runner, ASR and owned audio cleanup limitations remain separate and unresolved.
