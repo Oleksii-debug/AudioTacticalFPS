@@ -140,14 +140,18 @@ def run_native(args, context, proof):
             real_transaction = panel.transaction
             store = NarrationStore(library.root)
 
-            for fail_commit in (False, True):
+            for fail_commit, cross_draft in ((False, False), (True, False), (False, True)):
                 entered, release = Event(), Event()
                 releases.append(release)
                 previous_note = library.evidence(workspace, topic)[0].note
                 wanted_note = 'Failed note remains editable' if fail_commit else 'Committed native note — 🚂'
+                if cross_draft:
+                    wanted_note = 'Native baseline before cross-draft edit — Україна.'
+                cross_note = 'Newer native note edit — збережи мене.'
                 panel.note.SetValue(wanted_note)
                 reading = new_project('Immutable reading original', title='Native Save All')
-                state = {'alive': True, 'phase': 0}
+                state = {'alive': True, 'phase': 0, 'summaries': [], 'text_events': [],
+                         'probe': None, 'text_handler': None, 'verification_reads': 0}
                 deadline = monotonic() + 12
 
                 @contextmanager
@@ -163,7 +167,8 @@ def run_native(args, context, proof):
 
                 def ready(dialog, controller, controls, *, state=state, fail_commit=fail_commit,
                           entered=entered, release=release, previous_note=previous_note,
-                          wanted_note=wanted_note, reading=reading, deadline=deadline):
+                          wanted_note=wanted_note, reading=reading, deadline=deadline,
+                          cross_draft=cross_draft, cross_note=cross_note):
                     def fail():
                         release.set()
                         if state['alive'] and dialog.IsModal():
@@ -195,6 +200,33 @@ def run_native(args, context, proof):
                                 state['phase'] = 2
                                 dialog.Close()
                                 return
+                            elif state['phase'] == 1 and not coordinator.busy and cross_draft:
+                                check('cross-draft verification dispatches an actual native text event',
+                                      bool(state['text_events']) and all(state['text_events']))
+                                check('cross-draft edit retains the confirmed note baseline',
+                                      panel.note.GetValue() == cross_note and panel._dirty()
+                                      and library.evidence(workspace, topic)[0].note == wanted_note)
+                                check('cross-draft Save All reports the actual unsaved note',
+                                      len(state['summaries']) == 1 and not state['summaries'][0].complete
+                                      and any(label == coordinator.participants['research.note'].label
+                                              for label, _ in state['summaries'][0].remaining))
+                                check('cross-draft edit cancels the real pending native Close',
+                                      dialog.IsModal() and not getattr(dialog, '_save_close_pending', False)
+                                      and not frame._closing)
+                                check('cross-draft edit preserves the other durable reading draft',
+                                      store.load(reading.id)[0].current_text == 'Native reading derivative')
+                                state['phase'] = 2
+                                click(controls['save_all'])
+                                check('explicit second native Save All owns the retained edit',
+                                      coordinator.after_current(state['summaries'].append))
+                            elif state['phase'] == 2 and not coordinator.busy and cross_draft:
+                                check('explicit second save commits the newer native note',
+                                      len(state['summaries']) == 2 and state['summaries'][1].complete
+                                      and library.evidence(workspace, topic)[0].note == cross_note
+                                      and panel.note.GetValue() == cross_note and not panel._dirty())
+                                state['phase'] = 3
+                                click(controls['close'])
+                                return
                             timers.append(wx.CallLater(25, poll))
                         except Exception:
                             failures.append(traceback.format_exc())
@@ -204,15 +236,49 @@ def run_native(args, context, proof):
                         check('reading editor shares the main Save All coordinator',
                               dialog._save_coordinator is coordinator)
                         controls['editor'].SetValue('Native reading derivative')
+                        if cross_draft:
+                            # Inject only the reentry timing. Both participants,
+                            # writes, controls, text event and Close are real.
+                            participant = coordinator.participants[f'reading.{id(dialog)}']
+                            original_dirty = participant.dirty
+                            state['probe'] = (participant, original_dirty)
+
+                            def text_changed(event):
+                                if event.GetString() == cross_note:
+                                    state['text_events'].append(event.GetEventObject() is panel.note)
+                                event.Skip()
+
+                            state['text_handler'] = text_changed
+                            panel.note.Bind(wx.EVT_TEXT, text_changed)
+
+                            def cross_dirty():
+                                state['verification_reads'] += 1
+                                if state['verification_reads'] == 2:
+                                    # The note and reading copy have both saved;
+                                    # the forward final scan already saw the note.
+                                    panel.note.SetValue(cross_note)
+                                return original_dirty()
+
+                            participant.dirty = cross_dirty
                         click(controls['save_all'])
+                        if cross_draft:
+                            check('native cross-draft save exposes its real completion receipt',
+                                  coordinator.after_current(state['summaries'].append))
                         timers.append(wx.CallLater(25, poll))
                     except Exception:
                         failures.append(traceback.format_exc())
                         fail()
 
-                result = open_narration_editor(frame, store, reading, on_ready=ready)
-                state['alive'] = False
-                release.set()
+                try:
+                    result = open_narration_editor(frame, store, reading, on_ready=ready)
+                finally:
+                    state['alive'] = False
+                    release.set()
+                    if state['probe'] is not None:
+                        participant, original_dirty = state['probe']
+                        participant.dirty = original_dirty
+                    if state['text_handler'] is not None:
+                        panel.note.Unbind(wx.EVT_TEXT, handler=state['text_handler'])
                 pump(lambda: not frame.working)
                 if failures:
                     raise AssertionError('\n'.join(failures))
@@ -220,8 +286,9 @@ def run_native(args, context, proof):
                       result.current_text == 'Native reading derivative'
                       and store.load(reading.id)[0].current_text == result.current_text)
                 if not fail_commit:
-                    check('successful pending close follows both durable writes',
-                          library.evidence(workspace, topic)[0].note == wanted_note
+                    check('explicit native close follows the retained-edit commit' if cross_draft else
+                          'successful pending close follows both durable writes',
+                          library.evidence(workspace, topic)[0].note == (cross_note if cross_draft else wanted_note)
                           and not coordinator.busy)
                 check('closed reading editor unregisters its save participant',
                       set(coordinator.participants) == {'research.note'})
