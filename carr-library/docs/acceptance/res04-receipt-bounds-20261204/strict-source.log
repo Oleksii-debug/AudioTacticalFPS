@@ -1,0 +1,94 @@
+RUN: required suite: tests/audio/test_res04_consolidation_receipt_bounds.py
+RUN: required suite: tests/audio/test_clip_consolidation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/a5ad5a795848/resonance-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-pr2157-a84b10cf-cxj8r_f1/carr-library
+configfile: pyproject.toml
+collecting ... collected 33 items
+
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-8000] PASSED [  3%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-11025] PASSED [  6%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-44100] PASSED [  9%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-96000] PASSED [ 12%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-192000] PASSED [ 15%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-8000] PASSED [ 18%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-11025] PASSED [ 21%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-44100] PASSED [ 24%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-96000] PASSED [ 27%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-192000] PASSED [ 30%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-8000] PASSED [ 33%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-11025] PASSED [ 36%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-44100] PASSED [ 39%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-96000] PASSED [ 42%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-192000] PASSED [ 45%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-8000] PASSED [ 48%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-11025] PASSED [ 51%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-44100] PASSED [ 54%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-96000] PASSED [ 57%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-192000] PASSED [ 60%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[4000] PASSED [ 63%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[7996] PASSED [ 66%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[192004] PASSED [ 69%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[384000] PASSED [ 72%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-0] PASSED [ 75%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-1] PASSED [ 78%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-output] PASSED [ 81%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-0] PASSED [ 84%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-1] PASSED [ 87%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-output] PASSED [ 90%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-0] PASSED [ 93%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-1] PASSED [ 96%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-output] PASSED [100%]
+
+- generated xml file: /tmp/resonance-pr2157-reports-_1_rkup6/carr-ci-ahdcbngm/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s setup    tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[7996]
+0.00s setup    tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-8000]
+0.00s call     tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-8000]
+0.00s setup    tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-96000]
+0.00s call     tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-96000]
+============================== 33 passed in 0.13s ==============================
+PASS: tests/audio/test_res04_consolidation_receipt_bounds.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/a5ad5a795848/resonance-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-pr2157-a84b10cf-cxj8r_f1/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/audio/test_clip_consolidation.py::test_actual_different_rates_and_processing_bake_exact_ordered_pcm PASSED [  4%]
+tests/audio/test_clip_consolidation.py::test_existing_receipt_reuses_verified_pcm_without_repeating_native_processing PASSED [  8%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[timeline-gap] PASSED [ 12%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[timeline-overlap] PASSED [ 16%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[different-track] PASSED [ 20%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[same-identity] PASSED [ 25%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[unsupported-rate] PASSED [ 29%]
+tests/audio/test_clip_consolidation.py::test_cancellation_during_second_native_step_keeps_both_originals_and_no_receipt PASSED [ 33%]
+tests/audio/test_clip_consolidation.py::test_final_original_reader_refusal_prevents_asset_and_receipt_publication PASSED [ 37%]
+tests/audio/test_clip_consolidation.py::test_post_move_flush_failure_is_retried_before_completed_recipe_is_acknowledged[asset] PASSED [ 41%]
+tests/audio/test_clip_consolidation.py::test_post_move_flush_failure_is_retried_before_completed_recipe_is_acknowledged[receipt] PASSED [ 45%]
+tests/audio/test_clip_consolidation.py::test_changed_source_or_completed_output_is_never_reused_as_verified PASSED [ 50%]
+tests/audio/test_clip_consolidation.py::test_current_controller_uses_existing_undo_and_rejects_late_acceptance PASSED [ 54%]
+tests/audio/test_clip_consolidation.py::test_actual_full_render_preserves_adjacent_timeline_without_speech PASSED [ 58%]
+tests/audio/test_clip_consolidation.py::test_provenance_and_both_sources_survive_snapshots_with_offline_revalidation[project] PASSED [ 62%]
+tests/audio/test_clip_consolidation.py::test_provenance_and_both_sources_survive_snapshots_with_offline_revalidation[library] PASSED [ 66%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[source-path] PASSED [ 70%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[frame-count] PASSED [ 75%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[processor-field] PASSED [ 79%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[boolean-rate] PASSED [ 83%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[receipt-name] PASSED [ 87%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[unknown-field] PASSED [ 91%]
+tests/audio/test_clip_consolidation.py::test_resource_wait_revalidates_original_before_any_native_clip_processing PASSED [ 95%]
+tests/audio/test_clip_consolidation.py::test_previous_clip_dsp_receipt_remains_readable_without_becoming_current_recipe PASSED [100%]
+
+- generated xml file: /tmp/resonance-pr2157-reports-_1_rkup6/carr-ci-_m2aoctv/junit.xml -
+============================= slowest 5 durations ==============================
+1.37s call     tests/audio/test_clip_consolidation.py::test_actual_full_render_preserves_adjacent_timeline_without_speech
+0.85s call     tests/audio/test_clip_consolidation.py::test_post_move_flush_failure_is_retried_before_completed_recipe_is_acknowledged[asset]
+0.74s call     tests/audio/test_clip_consolidation.py::test_provenance_and_both_sources_survive_snapshots_with_offline_revalidation[project]
+0.64s call     tests/audio/test_clip_consolidation.py::test_previous_clip_dsp_receipt_remains_readable_without_becoming_current_recipe
+0.61s call     tests/audio/test_clip_consolidation.py::test_post_move_flush_failure_is_retried_before_completed_recipe_is_acknowledged[receipt]
+============================== 24 passed in 9.03s ==============================
+PASS: tests/audio/test_clip_consolidation.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.55
+Required suites complete: 2; passed=2; failed=0

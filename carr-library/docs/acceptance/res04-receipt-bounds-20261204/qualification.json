@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-04T22:35:51.066565+00:00",
+  "status": "DONE: exact full-source module qualification and narrow review PASS",
+  "pull_request": 2157,
+  "pull_request_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2157",
+  "head": "a84b10cf0ffa498ceba365faa0f4bb687b04253c",
+  "tree": "29cea47513486318388000055c7b8510052c1518",
+  "source_binding": {
+    "filename": "source-binding.json",
+    "bytes": 538,
+    "sha256": "0460ccf72d6aa84ed556d4a44e4651b6a7d688c38ef26ebc565e4f44be98a483"
+  },
+  "blobs": {
+    "carr-library/src/carr_library/audio/clip_consolidation.py": "07a748de1353f5835e5cc349b8b3459fade99cb8",
+    "carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py": "0fe24637bbc164ebf6c6819fa9523f02eb3658b0",
+    "carr-library/tests/audio/test_clip_consolidation.py": "c3f808c36d5f7a72c1e793258f7ad1970d014682",
+    ".github/workflows/res04-studio-source.yml": "0b457c36b8c39531c6f809c0bfdd490c68cc2886",
+    "carr-library/scripts/ci_check.py": "ab2903749c2d669a324213fa2fcf72b37486cc2a"
+  },
+  "checkout": {
+    "path": "/tmp/resonance-pr2157-a84b10cf-cxj8r_f1",
+    "sparse_paths": [
+      "carr-library/bootstrap",
+      "carr-library/packaging",
+      "carr-library/scripts",
+      "carr-library/src",
+      "carr-library/tests"
+    ],
+    "source_and_tests_unmodified": true,
+    "owner_checkout_unmodified": true
+  },
+  "execution": {
+    "command": [
+      "/workspace/scratch/a5ad5a795848/resonance-venv/bin/python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "2",
+      "tests/audio/test_res04_consolidation_receipt_bounds.py",
+      "tests/audio/test_clip_consolidation.py"
+    ],
+    "cwd": "/tmp/resonance-pr2157-a84b10cf-cxj8r_f1/carr-library",
+    "TMPDIR": "/tmp/resonance-pr2157-reports-_1_rkup6",
+    "runtime": "Linux CPython 3.12.16; existing root venv; actual /usr/bin/ffmpeg 7.1.5-0+deb13u1",
+    "exit_code": 0,
+    "elapsed_seconds": 9.688,
+    "complete_modules": [
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_res04_consolidation_receipt_bounds.py",
+        "junit_parent_passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_clip_consolidation.py",
+        "junit_parent_passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "aggregate": {
+      "junit_parent_passed": 57,
+      "failed": 0,
+      "skipped": 0
+    },
+    "raw_log": {
+      "filename": "strict-source.log",
+      "bytes": 9598,
+      "sha256": "cb77f9b4337f8093d6341e786094dbc5c131cad5811b119d1c4bd2b5f343e1b2"
+    },
+    "process_receipt": {
+      "filename": "process.json",
+      "bytes": 1414,
+      "sha256": "30f3809283f917fc7144e7dde52ba393d639617145eaa32a20da862b4ab7f13a"
+    },
+    "original_junit_reports": [
+      {
+        "filename": "junit-test_res04_consolidation_receipt_bounds.xml",
+        "bytes": 4804,
+        "sha256": "781767a4580f7bb5101a47f7e22edc6be9e39a25788e9147e5ae70a7b3e0da87",
+        "testcases": 33,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "filename": "junit-test_clip_consolidation.xml",
+        "bytes": 3904,
+        "sha256": "9cf6fecadb738a268b566285415e3ead04b88c71b51c3c7b2e344f5242c6b0b6",
+        "testcases": 24,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "junit_retention": "Passive inotify close-write observer copies original XML outside the checkout; runner, tests, report contents and cleanup remain unchanged.",
+    "junit_observer_errors": [],
+    "ffmpeg": {
+      "path": "/usr/bin/ffmpeg",
+      "bytes": 366984,
+      "sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+      "version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+    }
+  },
+  "review": {
+    "verdict": "PASS; no blocking findings in the narrow change.",
+    "observations": [
+      "Existing exact-type and maximum-size checks short-circuit before the new PCM byte arithmetic.",
+      "8000 through 192000 Hz matches the default wav_info PCM16 reader contract.",
+      "Minimum 44-byte RIFF header plus frames times channels times 2 is a necessary lower bound for retained PCM16; RF64 and additional chunks can only require more bytes.",
+      "The pure receipt decoder rejects impossible metadata before retained source assets are opened. Actual retained-byte verification remains unchanged.",
+      "No DSP revision, receipt schema, cleanup, runtime activation or publication changes."
+    ],
+    "preimage_compatibility": {
+      "author_base": {
+        "commit": "d7fecbbf68d4857ca2956ec44414e25935139dd6",
+        "preimage_blob": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+        "exact_preimage_match": true
+      },
+      "fetched_handoff": {
+        "commit": "bcf24e310c96042f811f187e95e07ad8c6271151",
+        "preimage_blob": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+        "exact_preimage_match": true
+      },
+      "fetched_canonical": {
+        "commit": "be0fe100701518015299035cfa6b3948f691b40e",
+        "preimage_blob": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+        "exact_preimage_match": true
+      },
+      "owner_candidate": {
+        "commit": "1ead7e24c56069363044f656d0416fc74c4e4d67",
+        "preimage_blob": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+        "exact_preimage_match": true
+      }
+    },
+    "diff_check": "PASS",
+    "workflow_delta": "One original regression-module selector added to the existing RES-04 Studio source gate."
+  },
+  "limits": [
+    "The 33-case bounds module runs the real repository decoder; the 24-case existing consolidation module also exercises actual FFmpeg processing, reuse, cancellation, snapshots and original-byte retention.",
+    "Original author copied-definition baseline evidence remains separate; this audit did not edit or rerun a baseline source.",
+    "These are the two requested complete source modules on exact a84b10cf, not a full Studio, installed, Windows, physical-device, listening or NVDA acceptance.",
+    "No new tests, source edits, remote writes or merge were performed."
+  ]
+}
