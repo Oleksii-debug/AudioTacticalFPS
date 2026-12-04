@@ -1,0 +1,232 @@
+{
+  "schema": "resonance-native-standard-installer-evidence-checkpoint/1",
+  "status": "DONE_NATIVE_JOB_ONLY",
+  "source": {
+    "commit": "816536c0bd69af53e38300d38fb120150e289d31",
+    "tree": "fb8accd0caf88d33b7f58ec0cd471ec609b3617b",
+    "product_tree": "18fb254fbd9efaf4dafdb5c7e7463d0be1d8214e",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16"
+  },
+  "parent_evidence_commit": "da3eec1efe599d6ff69c6a2c42b8eb2ef162039e",
+  "native_job": {
+    "run_id": 47223651651,
+    "attempt": 1,
+    "job_id": 144672207335,
+    "status": "completed",
+    "conclusion": "success",
+    "completed_at": "2026-12-03T23:56:36Z"
+  },
+  "separate_counts": {
+    "installed_semantic_and_ocr_source": {
+      "complete": 3,
+      "required": 3,
+      "unique_passed_node_ids": 42,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        {
+          "module": "tests/e2e/test_semantic_runtime.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.33
+        },
+        {
+          "module": "tests/extract/test_ocr_language_detection.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.2
+        },
+        {
+          "module": "tests/packaging/test_ocr_language_detector_inventory.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.19
+        }
+      ]
+    },
+    "musicgen_acquisition_contracts": {
+      "tests": 9,
+      "status": "PASS",
+      "source": "Exact log says Ran 9 tests in 0.544s followed by OK"
+    },
+    "prestandard_ukrainian_voice_phases": 15,
+    "installed_desktop_checks": 14,
+    "no_sum_across_cohorts": true
+  },
+  "standard_installation": {
+    "status": "PASS",
+    "actual_install": true,
+    "actual_repair": true,
+    "actual_uninstall": true,
+    "populated_library_bytes_preserved": true,
+    "ordinary_exe_launch": true,
+    "saved_ukrainian_restart": true,
+    "actual_installed_nvda": "PASS",
+    "nvda_languages": [
+      "en",
+      "uk"
+    ],
+    "installed_ukrainian_voices": 3,
+    "actual_installed_musicgen": "PASS",
+    "evidence_basis": "Actual emitted standard/delivery receipts and successful producer verification; detailed inner qualification bytes not independently downloaded by this append."
+  },
+  "musicgen": {
+    "direct_printed_verdict": "PASS",
+    "qualification_sha256": "42df674d979ffab1187afa212abff7c15f611fa0e4bdbe6938349b00db1b128b",
+    "producer_gate_verified_fields": {
+      "schema": "res05-standard-installed-musicgen/1",
+      "status": "PASS",
+      "standard_installed_product": "PASS",
+      "actual_native_setup": "PASS",
+      "restarted_saved_profile_generation": "PASS",
+      "native_ffmpeg_picker": "PASS",
+      "owned_egress_cleanup": "PASS",
+      "setup_exit": 0,
+      "generation_exit": 0,
+      "native_runtime_admission": "system32",
+      "private_native_directory": null,
+      "selected_profile_name": "Music",
+      "actual_neural_seconds": 2,
+      "worker_launches": 1,
+      "setup_executable_launches": 0,
+      "native_program_egress": "ENFORCED",
+      "configured_native_programs": 5,
+      "actual_python_denial_probes": 3,
+      "selected_archive_absent_before_restart": true,
+      "observations": [
+        "setup.json",
+        "generation.json",
+        "egress.json",
+        "setup.log",
+        "generation.log"
+      ]
+    },
+    "evidence_basis": "Completed successful standard lifecycle and delivery gate; emitted standard receipt explicitly reports PASS. Detailed inner MusicGen qualification JSON was hash-checked by producer but not printed in this outer log.",
+    "original_inner_json_download": "NOT_RUN_BY_THIS_REVIEW",
+    "pcm_values": null,
+    "worker_pid": null,
+    "physical_keyboard": "NOT_RUN",
+    "musicgen_nvda": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "multi_hour_neural_generation": "NOT_RUN",
+    "native_syscall_trace": "NOT_MEASURED"
+  },
+  "primary_artifact": {
+    "id": 15785453879,
+    "name": "Resonance-Windows-complete-816536c0bd69af53e38300d38fb120150e289d31",
+    "bytes": 664927219,
+    "sha256": "1688ba8a7b0437dbf281fd606b9bca65a6fe7d96b4686efb54f94bf627ae7f91",
+    "producer_file_count": 9,
+    "producer_names": [
+      "ResonanceSetup.exe",
+      "START_HERE_UK.txt",
+      "setup-build.json",
+      "standard-installer-qualification.json",
+      "standard-ukrainian-voice-qualification.json",
+      "standard-nvda-qualification.json",
+      "standard-musicgen-qualification.json",
+      "core-installation-qualification.json",
+      "standard-delivery-verification.json"
+    ],
+    "independent_downloaded_member_verification": "NOT_RUN"
+  },
+  "manifest_domains": {
+    "observed_transferred_candidate": "108767405968bccae698417d905fa29d3805bec1bf927c92dd2514782e0e7cf2",
+    "locally_prepared_manifest": "cc40eb39654f280aaf5d6015868ecefabbfc9af1ba79aa5415ccf8b58b1b99b3",
+    "semantic_model_manifest": "33d54752e4b5b8e6566901b4b5899e5aaff880a9f0ec547557d1db8ff30655aa",
+    "receiver_qualified_final_CORE_M": null,
+    "observed_candidate_is_not_final_qualification": true
+  },
+  "receipt_preservation": {
+    "outer_log": "Original decoded API body; BOM and CRLF preserved by original Git blob",
+    "emitted_json": "GitHub timestamps and ANSI removed, no extra trailing newline; these are emitted JSON, not independently read artifact member bytes",
+    "raw_log_redownloaded_by_this_append": false
+  },
+  "prepared_receiver": {
+    "status": "PREPARED_NOT_PUBLISHED_NOT_EXECUTED",
+    "candidate_commit": "9ef80a55596f261f8967287c8e9239ab12eb1f16",
+    "candidate_tree": "a7c377ce81d693daccb9a8501c4d96ec41a22bd7",
+    "source_proof": "f896d91773cc61355a78080ffcdad9d599460e81",
+    "independent_source_review": "80e20370c334b77ec03695f694e4d88f692406a3",
+    "wrapper": "516a7241dadb37f6bc9a8a9e057b9335ad011eb1",
+    "workflow": "38a8e1dde868065bfd5b59b2a23f606c7f47769a",
+    "acceptance_guards": "UNCHANGED",
+    "activation": "Only after all four exact-source public workflow runs SUCCESS, including completed CARR integrated job"
+  },
+  "files": [
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-native-installer-outcome.json",
+      "blob": "25af73681473a97fb89b78696ebb39486c6422e4"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-native-installer-original.log",
+      "blob": "c08be0cb114f9a5c57db78d17c56514a0f16e504"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-native-terminal-jobs.json",
+      "blob": "5fb48bf675ceaf995fa8d2a835da6c071889bd09"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-native-artifact-metadata.json",
+      "blob": "a0ed4dc060e661851c52d9e29995390844e50e54"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-standard-installer-emitted.json",
+      "blob": "fd16d807b87d7812c65f20ca0ed51b2bd8432502"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-standard-delivery-emitted.json",
+      "blob": "d99905e512d70a9d0ae16e05dbb02f95ca1f0ff5"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-core-installation-emitted.json",
+      "blob": "de3a257ac64c5356b032907bd5e15265c34d1608"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-musicgen-acquisition-emitted.json",
+      "blob": "92c030dcb8dc0e3e75c69f68268b095ebd7f68a4"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-installed-desktop-emitted.json",
+      "blob": "6217b5c9452715dd4a65c7651d4949a4e1127731"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-receiver-actual-binding-source-proof.json",
+      "blob": "f896d91773cc61355a78080ffcdad9d599460e81"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-receiver-actual-binding-independent-review.json",
+      "blob": "80e20370c334b77ec03695f694e4d88f692406a3"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-receiver-actual-binding-wrapper.py",
+      "blob": "516a7241dadb37f6bc9a8a9e057b9335ad011eb1"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-receiver-actual-binding-workflow.yml",
+      "blob": "38a8e1dde868065bfd5b59b2a23f606c7f47769a"
+    },
+    {
+      "path": "carr-library/acceptance/whole-product-20261203-0f16/final-8165-receiver-artifact-original-api.json",
+      "blob": "4db626269b618ad71701bb56ef01461a3692de55"
+    }
+  ],
+  "limits": {
+    "full_integrated_Windows": "IN_PROGRESS",
+    "whole_product": "NOT_QUALIFIED",
+    "receiver_execution": "NOT_RUN",
+    "final_CORE_manifest_M": null,
+    "private_join_77_15": "UNBOUND",
+    "owner_assembly": "NOT_RUN",
+    "authenticode_verified": false,
+    "physical_keyboard_audio_braille": "NOT_RUN",
+    "new_execution_by_this_append": false,
+    "product_or_private_ref_changes": false
+  }
+}

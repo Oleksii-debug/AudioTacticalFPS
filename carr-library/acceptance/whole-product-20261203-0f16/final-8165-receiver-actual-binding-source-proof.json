@@ -1,0 +1,46 @@
+{
+  "schema": "res02-actual-artifact-receiver-source-binding/1",
+  "status": "PREPARED_NOT_PUBLISHED_NOT_EXECUTED",
+  "source_commit": "816536c0bd69af53e38300d38fb120150e289d31",
+  "source_tree": "fb8accd0caf88d33b7f58ec0cd471ec609b3617b",
+  "product_tree": "18fb254fbd9efaf4dafdb5c7e7463d0be1d8214e",
+  "candidate_commit": "9ef80a55596f261f8967287c8e9239ab12eb1f16",
+  "candidate_tree": "a7c377ce81d693daccb9a8501c4d96ec41a22bd7",
+  "parent": "816536c0bd69af53e38300d38fb120150e289d31",
+  "branch": "diagnostics/res02-final-artifact-receiver-20261203-0f16",
+  "artifact_binding": {
+    "id": 15785453879,
+    "bytes": 664927219,
+    "sha256": "1688ba8a7b0437dbf281fd606b9bca65a6fe7d96b4686efb54f94bf627ae7f91",
+    "carr_run_attempt": 1
+  },
+  "original_observation": "4db626269b618ad71701bb56ef01461a3692de55",
+  "observed_carr_status": "in_progress",
+  "observed_carr_conclusion": null,
+  "offline_receiver": "6da4ebb4eee858158e4043b9310278b4255936da",
+  "wrapper_before": "fc69498af50ccb1ba17eaf0b737edb753283f611",
+  "wrapper": "516a7241dadb37f6bc9a8a9e057b9335ad011eb1",
+  "workflow_before": "4229c213f47a0a4cbf79c8d19b3883391d7d056d",
+  "workflow": "38a8e1dde868065bfd5b59b2a23f606c7f47769a",
+  "entries": [
+    {
+      "path": ".github/scripts/res02_receive_final_artifact.py",
+      "sha": "516a7241dadb37f6bc9a8a9e057b9335ad011eb1",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/res02-final-artifact-receiver.yml",
+      "sha": "38a8e1dde868065bfd5b59b2a23f606c7f47769a",
+      "type": "blob",
+      "mode": "100644"
+    }
+  ],
+  "wrapper_reverse_equal": true,
+  "workflow_reverse_equal": true,
+  "change_scope": "One actual artifact dictionary and one wrapper source pin; all acceptance, source/run identities, timeouts and download guards unchanged.",
+  "activation_condition": "All four exact-source public workflow runs SUCCESS, including completed CARR integrated job; no mixed attempts.",
+  "core_manifest_sha256": null,
+  "private_join": null,
+  "owner_bundle": null
+}

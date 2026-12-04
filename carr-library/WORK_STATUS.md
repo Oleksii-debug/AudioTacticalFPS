@@ -588,3 +588,14 @@ Source union NVDA не є сумою повторених EN/UK виконань
 Поточний набір п'яти окремих scope — NVDA (attempt 2), українські голоси, editions, native commands та portable contracts — має PASS. [Короткий індекс і всі оригінали](acceptance/whole-product-20261203-0f16/final-8165-nvda-attempt2-checkpoint.json); [індекс п'яти scope з точними спробами](acceptance/whole-product-20261203-0f16/final-8165-five-scopes-current-attempts.json). Попередні NVDA attempt 1 FAIL та його індекс `78154ed9` залишаються незмінними; цей новий результат їх не переписує.
 
 Повне CARR/інтегроване Windows-приймання і стандартний інсталятор — окремі обов'язкові gates. Загальний продукт ще не кваліфіковано; фінальний CORE M залишається None, private join 77/15 — UNBOUND, owner assembly — NOT_RUN.
+
+
+## 8165 — стандартний Windows-інсталятор: DONE; повне інтегроване приймання триває
+
+Native job `144672207335` у CARR `47223651651`, attempt 1, завершився SUCCESS на незмінному source `816536c0bd69af53e38300d38fb120150e289d31`. Окремі результати: 42 source cases у трьох повних semantic/OCR модулях; 9 acquisition contracts; 15 prestandard voice phases; 14 installed desktop checks. Ці різні групи не сумуються в один показник.
+
+Фактично пройшли встановлення, repair і uninstall зі збереженням бібліотеки, звичайний запуск EXE й повторний запуск українською, встановлені EN/UK NVDA, три українські голоси та MusicGen setup/генерація зі збереженого профілю після перезапуску. MusicGen producer підтвердив 2 секунди нейронної генерації, один owned worker і чинні egress guards; точні PCM values та worker PID у зовнішньому журналі не надруковані й тут не вигадуються.
+
+Збережений дев'ятифайловий primary artifact `15785453879` має 664927219 bytes і SHA256 `1688ba8a7b0437dbf281fd606b9bca65a6fe7d96b4686efb54f94bf627ae7f91`. [Native outcome, окремі підрахунки та всі оригінали](acceptance/whole-product-20261203-0f16/final-8165-native-standard-checkpoint.json). Витягнуті stdout JSON збережені як **emitted**, а не як перевірені bytes ZIP members.
+
+Надрукований transferred manifest `108767405968bccae698417d905fa29d3805bec1bf927c92dd2514782e0e7cf2` — receiver-unverified кандидат. [Receiver preparation та незалежний source review](acceptance/whole-product-20261203-0f16/final-8165-receiver-actual-binding-independent-review.json): candidate `9ef80a55` підготовлено, але ще не опубліковано й не виконано; guards незмінні. Його запуск можливий лише після SUCCESS усіх чотирьох exact-source workflow runs, включно з CARR integrated. Фінальний qualified CORE M лишається None; private join 77/15 — UNBOUND, owner assembly — NOT_RUN; загальний product PASS не встановлено.

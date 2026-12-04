@@ -1,0 +1,155 @@
+{
+  "schema": "res02-bound-artifact-receiver-independent-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "source": {
+    "commit": "816536c0bd69af53e38300d38fb120150e289d31",
+    "tree": "fb8accd0caf88d33b7f58ec0cd471ec609b3617b",
+    "product_tree": "18fb254fbd9efaf4dafdb5c7e7463d0be1d8214e",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16"
+  },
+  "candidate": {
+    "commit": "9ef80a55596f261f8967287c8e9239ab12eb1f16",
+    "tree": "a7c377ce81d693daccb9a8501c4d96ec41a22bd7",
+    "parent": "816536c0bd69af53e38300d38fb120150e289d31",
+    "publication": "NOT_PERFORMED_BY_REVIEWER"
+  },
+  "inputs": {
+    "wrapper_before": {
+      "blob": "fc69498af50ccb1ba17eaf0b737edb753283f611",
+      "bytes": 21727,
+      "sha256": "ff4e26b54d976f33dffe2a695aa5bffd3f9ff169a2d67fcb2789748361d99af0"
+    },
+    "wrapper_after": {
+      "blob": "516a7241dadb37f6bc9a8a9e057b9335ad011eb1",
+      "bytes": 21881,
+      "sha256": "4cc0808027542564f8fcf2a0b440fb21b27b4ec2ff4707d6461ad1737da5d721"
+    },
+    "workflow_before": {
+      "blob": "4229c213f47a0a4cbf79c8d19b3883391d7d056d",
+      "bytes": 2698,
+      "sha256": "e0ef0b9138b0a6ee17fc548507567219345fbbc393de0bca8c3d85e546eeaa05"
+    },
+    "workflow_after": {
+      "blob": "38a8e1dde868065bfd5b59b2a23f606c7f47769a",
+      "bytes": 2698,
+      "sha256": "c617fb27768be3d5bd9c67e43e3f0024c004079d9b71f0abff3033fcc4e9c3bf"
+    },
+    "offline": {
+      "blob": "6da4ebb4eee858158e4043b9310278b4255936da",
+      "bytes": 76217,
+      "sha256": "81fefb5fc61656bdb8382589fd00646b950e5d4e2ca4c70ae53e83d1f96e2f66"
+    },
+    "author_proof": {
+      "blob": "f896d91773cc61355a78080ffcdad9d599460e81",
+      "bytes": 2031,
+      "sha256": "577d6c236d58cbd5815c973d5f31744e1ca3854d021916b0bf8e11b74cf3cc82"
+    },
+    "original_api": {
+      "blob": "4db626269b618ad71701bb56ef01461a3692de55",
+      "bytes": 18919,
+      "sha256": "4c6336be75e415cc5a020a892ee155fd3ce4d69e9adb2b18557c1d89b39810e6"
+    }
+  },
+  "author_proof": "f896d91773cc61355a78080ffcdad9d599460e81",
+  "original_artifact_and_run_response": "4db626269b618ad71701bb56ef01461a3692de55",
+  "exact_delta": {
+    "wrapper": "Only ARTIFACT_BINDING=None becomes the independently observed four-field artifact dictionary.",
+    "wrapper_reverse_equal": true,
+    "workflow": "Only the exact wrapper Git blob pin changes.",
+    "workflow_reverse_equal": true,
+    "offline_receiver": "Byte-identical 6da4ebb4eee858158e4043b9310278b4255936da; PRIVATE_JOIN_APPROVAL remains None."
+  },
+  "complete_tree": {
+    "source_truncated": false,
+    "candidate_truncated": false,
+    "source_entries": 3323,
+    "candidate_entries": 3326,
+    "source_leaves": 3189,
+    "candidate_leaves": 3191,
+    "changed": [
+      {
+        "path": ".github/scripts/res02_receive_final_artifact.py",
+        "before": null,
+        "after": {
+          "sha": "516a7241dadb37f6bc9a8a9e057b9335ad011eb1",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": ".github/workflows/res02-final-artifact-receiver.yml",
+        "before": null,
+        "after": {
+          "sha": "38a8e1dde868065bfd5b59b2a23f606c7f47769a",
+          "mode": "100644",
+          "type": "blob"
+        }
+      }
+    ],
+    "all_3189_source_leaves_unchanged": true,
+    "product_tree_unchanged": true,
+    "API_reads": "Independently read candidate Git commit and both complete recursive trees."
+  },
+  "artifact_metadata": {
+    "binding": {
+      "id": 15785453879,
+      "bytes": 664927219,
+      "sha256": "1688ba8a7b0437dbf281fd606b9bca65a6fe7d96b4686efb54f94bf627ae7f91",
+      "carr_run_attempt": 1
+    },
+    "matching_records": 1,
+    "observed_name": "Resonance-Windows-complete-816536c0bd69af53e38300d38fb120150e289d31",
+    "observed_run": 47223651651,
+    "observed_attempt": 1,
+    "observed_source": "816536c0bd69af53e38300d38fb120150e289d31",
+    "observed_branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "expired": false,
+    "metadata_comparison": "Independently parsed the retained original API response; exact id/bytes/digest/name/source/run/attempt agreement.",
+    "observed_run_status": "in_progress",
+    "observed_run_conclusion": null
+  },
+  "acceptance_preserved": {
+    "exact_public_workflows": 4,
+    "required_job_counts": {
+      "carr": 4,
+      "nvda": 2,
+      "voices": 1,
+      "editions": 1
+    },
+    "exact_job_inventory_and_current_attempt": true,
+    "newer_failed_attempt_cannot_be_hidden": true,
+    "current_workflow_attempts_may_differ": "CARR1/NVDA2/voices1/editions1; all jobs within each workflow must match that workflow's current attempt.",
+    "artifact_producer_attempt_fixed": 1,
+    "public_gates_before_artifact_download": "execute returns PUBLIC_GATES_NOT_COMPLETE (3) before artifact API/binary GET unless all four workflow_gate results PASS.",
+    "source_tree_workflow_blob_guards_unchanged": true,
+    "transport_ee7_unchanged": true,
+    "API_authentication_and_unauthenticated_redirect_boundary_unchanged": true,
+    "four_workflow_ids_unchanged": {
+      "carr": 47223651651,
+      "nvda": 47223651735,
+      "voices": 47223651659,
+      "editions": 47223651722
+    },
+    "core_archive_members": 9,
+    "offline_member_receipt_and_origin_guards_unchanged": true,
+    "actual_M_only_after_successful_exact_offline_receipt_chain": true,
+    "M_currently": null,
+    "private_join_approval": null,
+    "whole_product_readiness": "NOT_ESTABLISHED_BY_THIS_SOURCE_REVIEW"
+  },
+  "validation_limits": {
+    "new_tests": "NOT_RUN",
+    "compile": "NOT_REPEATED",
+    "receiver_execution": "NOT_RUN",
+    "artifact_payload_download": "NOT_RUN",
+    "payload_execution": "NOT_RUN",
+    "current_workflow_jobs_not_repolled": true,
+    "refs_or_dispatch_by_reviewer": "NONE",
+    "preserved_prior_source_reviews": [
+      "e02f308e177dbf86c4dbee2148cfe7dca1b894d5",
+      "28cc54c7b3d9a364c141e4472870d6ef3b24707c"
+    ]
+  },
+  "blockers": []
+}
