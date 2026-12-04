@@ -189,8 +189,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $reader = 'carr-library/scripts/read_installed_bulk_original.py'
           $observed = (git hash-object -- $reader).Trim()
-          if ($LASTEXITCODE -ne 0 -or $observed -ne '5706592f5c9b4b6724938988b351fecdba4ab544') { throw 'The reviewed original-artifact reader changed.' }
-          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '718d3bd8550baeb13f7808577c35d72f2971f99ff71bc012d06a7418a56ed43d') { throw 'The original-artifact reader digest changed.' }
+          if ($LASTEXITCODE -ne 0 -or $observed -ne '560e46d7bf20dfe51b8287be2ccd7d9d170473e0') { throw 'The reviewed original-artifact reader changed.' }
+          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '5476737dcecc851091faaab1173a24495f0e1d9513c181046e73917a184c260d') { throw 'The original-artifact reader digest changed.' }
           & $env:CARR_CONTROLLER_PYTHON -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-M-console.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

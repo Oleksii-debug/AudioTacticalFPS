@@ -23,8 +23,8 @@ ARTIFACT = 15853475331
 ARTIFACT_NAME = "carr-windows-" + SOURCE + "-1"
 ZIP_BYTES = 1194075
 ZIP_SHA256 = "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18"
-TRANSPORT_GIT = "9817a586e34de43caef56dc44f9202d6779bc4d8"
-TRANSPORT_SHA256 = "e083965f922d2883b9eda460d547264377dacd38f84f44d555a86b38ed9a14c2"
+TRANSPORT_GIT = "46d39057694bcd4e33a266654992d9f4934c5c6c"
+TRANSPORT_SHA256 = "9288d5d94682b6d6d4d202ff7099c7bbbea74c0a7c62a4be711612ee8faf24af"
 TARGETS = (
     "installed-bulk-workers/A/failure.json",
     "installed-bulk-workers/A/junit.xml",
@@ -84,7 +84,7 @@ def main():
         require(os.environ.get("GITHUB_REPOSITORY") == REPOSITORY, "Reader repository mismatch")
         transport_path = root / "carr-library/scripts/retain_owner_release.py"
         transport_bytes = transport_path.read_bytes()
-        require(len(transport_bytes) == 28708 and git_blob(transport_bytes) == TRANSPORT_GIT
+        require(len(transport_bytes) == 28797 and git_blob(transport_bytes) == TRANSPORT_GIT
                 and hashlib.sha256(transport_bytes).hexdigest() == TRANSPORT_SHA256,
                 "Reviewed read-only transport bytes changed")
         spec = importlib.util.spec_from_file_location("retained_original_transport", transport_path)

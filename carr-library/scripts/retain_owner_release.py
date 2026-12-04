@@ -183,7 +183,7 @@ class Client:
         for _ in range(6):
             connection, target, headers = self.connect(
                 url, authorized=authorized, deadline=deadline)
-            headers["Accept"] = "application/octet-stream"
+            headers["Accept"] = "application/vnd.github+json" if urlsplit(url).hostname.lower() == "api.github.com" else "application/octet-stream"
             try:
                 connection.request("GET", target, headers=headers)
                 response = connection.getresponse()
