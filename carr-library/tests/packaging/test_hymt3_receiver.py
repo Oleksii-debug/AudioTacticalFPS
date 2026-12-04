@@ -543,6 +543,83 @@ class ReceiverOracles(unittest.TestCase):
             finally:
                 output.close()
 
+        # Exercise the actual five new post-settlement raw-file reads. Only the
+        # owned command boundary is inert; real ordinary files and the retained
+        # receiver reader must keep its read error across close and framing.
+        for selected in ('metadata/gguf.json', 'readiness/loaded-tokens-after.stdout.log'):
+            with self.subTest(reader=selected), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                evidence, destination = root / 'evidence', root / 'native'
+                evidence.mkdir()
+                report = {}
+                first = OSError('original native metadata or snapshot read')
+                close_error = OSError('later retained native reader close')
+                frame_error = OSError('later parent evidence framing')
+                state = {'armed': False, 'closes': 0}
+                target = destination / selected
+                original_open = Path.open
+                class BrokenReader:
+                    def __init__(self, stream):
+                        self.stream = stream
+                    def read(self, count):
+                        raise first
+                    def close(self):
+                        state['closes'] += 1
+                        self.stream.close()
+                        raise close_error
+                    def __enter__(self):
+                        return self
+                    def __exit__(self, *args):
+                        self.close()
+                def opened(path, mode='r', *args, **kwargs):
+                    stream = original_open(path, mode, *args, **kwargs)
+                    if path == target and mode == 'rb' and state['armed']:
+                        state['stream'] = stream
+                        return BrokenReader(stream)
+                    return stream
+                originals = {
+                    'qualification.json': b'{}',
+                    'provenance.json': b'{}',
+                    'probe/runtime-evidence.json': b'{}',
+                    'metadata/gguf.json': b'{"explicit":"inert boundary"}',
+                    **{f'readiness/{stem}.{kind}.log': b'original retained snapshot'
+                       for stem in ('loaded-tokens', 'loaded-tokens-after')
+                       for kind in ('stderr', 'stdout')}}
+                def completed(argv, folder, label, seconds, *, env, record):
+                    self.assertEqual(folder, evidence)
+                    self.assertEqual(label, 'native-command')
+                    self.assertEqual(seconds, owner.TOTAL_SECONDS + 60)
+                    record.update(pid=41, returncode=0, status='PASS', owned_family_settled=True)
+                    for relative, raw in originals.items():
+                        path = destination / relative
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(raw)
+                    return record
+                def inventory(folder, lock):
+                    self.assertEqual(folder, destination)
+                    self.assertTrue(report['native_process']['owned_family_settled'])
+                    state['armed'] = True
+                    return {path: dict(bytes=len(raw), sha256=subject.digest(raw))
+                            for path, raw in originals.items()}
+                with patch.object(subject, 'finalize'), patch.object(subject, 'runtime', return_value={}), \
+                        patch.object(subject, 'os', SimpleNamespace(name='nt')), \
+                        patch.object(owner, 'run_command', side_effect=completed), \
+                        patch.object(owner, 'collect_evidence', side_effect=inventory), \
+                        patch.object(Path, 'open', opened), \
+                        patch.object(subject, 'native_contract') as admission, \
+                        patch.object(subject, 'retain_native_originals', side_effect=frame_error) as framing:
+                    with self.assertRaises(OSError) as caught:
+                        subject.run_native(product, evidence, destination, {}, owner, report)
+                self.assertIs(caught.exception, first)
+                self.assertEqual(state['closes'], 1)
+                self.assertTrue(state['stream'].closed)
+                self.assertTrue(report['native_process']['owned_family_settled'])
+                admission.assert_not_called()
+                framing.assert_called_once()
+                for message in ('later retained native reader close', 'later parent evidence framing'):
+                    self.assertTrue(any(message in note for note in first.__notes__))
+
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

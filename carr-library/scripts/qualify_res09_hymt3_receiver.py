@@ -787,8 +787,8 @@ def run_native(product, evidence, destination, manifest, owner, report):
         provenance = owner.models.decode(owner.bounded_read(destination / 'provenance.json'))
         probe = owner.models.decode(owner.bounded_read(destination / 'probe/runtime-evidence.json'))
         files = owner.collect_evidence(destination, lock)
-        metadata_raw = owner.bounded_read(destination / 'metadata/gguf.json')
-        snapshots = {f'readiness/{stem}.{kind}.log': owner.bounded_read(
+        metadata_raw = read(destination / 'metadata/gguf.json', owner.MAX_EVIDENCE_FILE)
+        snapshots = {f'readiness/{stem}.{kind}.log': read(
             destination / 'readiness' / (stem + '.' + kind + '.log'), owner.MAX_LOG)
             for stem in ('loaded-tokens', 'loaded-tokens-after') for kind in ('stderr', 'stdout')}
         native_contract(qualification, provenance, files, probe, lock, metadata_raw, snapshots, model=owner.gguf)
