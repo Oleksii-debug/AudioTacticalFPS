@@ -380,7 +380,7 @@ def wire(adapter, text, source, target):
     # The explicit first ID prevents duplicate automatic BOS independently of
     # original GGUF add_bos metadata. Check actual loaded control IDs first.
     return {"model": MODEL_ID, "prompt": [BOS, instruction, ASSISTANT], "stream": False,
-        "temperature": 0.7, "seed": 42, "top_k": 20, "top_p": 0.6, "min_p": 0.0,
+        "temperature": 0.0, "seed": 42, "top_k": 20, "top_p": 0.6, "min_p": 0.0,
         "repeat_penalty": 1.05, "repeat_last_n": -1, "samplers": list(SAMPLERS),
         "n_predict": MAX_OUTPUT, "cache_prompt": True, "ignore_eos": False,
         "stop": [SECOND_STOP], "preserved_tokens": [SECOND_STOP],
@@ -407,7 +407,7 @@ def validated_response(adapter, raw, body, source):
         counts[1] <= MAX_OUTPUT and sum(counts) <= CONTEXT, "Trial token bound changed.")
     settings = value["generation_settings"]
     expected = {"max_tokens": MAX_OUTPUT, "n_predict": MAX_OUTPUT, "seed": 42, "top_k": 20,
-        "temperature": 0.7, "top_p": 0.6, "min_p": 0.0, "repeat_penalty": 1.05,
+        "temperature": 0.0, "top_p": 0.6, "min_p": 0.0, "repeat_penalty": 1.05,
         "repeat_last_n": CONTEXT, "samplers": list(SAMPLERS), "preserved_tokens": [SECOND_EOS],
         "ignore_eos": False, "stream": False, "stop": [SECOND_STOP]}
     require(type(settings) is dict, "Missing trial generation settings.")
@@ -493,7 +493,7 @@ def run(product, work):
     state.mkdir()
     report = {"schema": "hymt3-local-quality-trial/1", "status": "FAIL", "source": PRODUCT,
         "source_tree": PRODUCT_TREE, "model_repository": MODEL_REPOSITORY, "model_revision": MODEL_REVISION,
-        "model_sha256": MODEL_SHA256, "model_bytes": MODEL_BYTES, "wire_protocol": "hymt3-b6100-native-official-template/1",
+        "model_sha256": MODEL_SHA256, "model_bytes": MODEL_BYTES, "wire_protocol": "hymt3-b6100-native-greedy/1",
         "product_admission": False, "installed_product": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED",
         "human_review": "NOT_RUN", "loaded_weight_values": "NOT_ATTESTED", "cases": [], "owned_cleanup": "NOT_RUN", "native_bytes_unchanged": False}
     child = None

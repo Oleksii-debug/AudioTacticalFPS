@@ -37,7 +37,7 @@ class TrialContracts(unittest.TestCase):
             "stop_type": "eos", "stopping_word": "", "truncated": False,
             "tokens_evaluated": 100, "tokens_predicted": 12,
             "generation_settings": {"max_tokens": 4096, "n_predict": 4096,
-                "seed": 42, "top_k": 20, "temperature": 0.699999988079071,
+                "seed": 42, "top_k": 20, "temperature": 0.0,
                 "top_p": 0.600000023841858, "min_p": 0.0, "repeat_penalty": 1.049999952316284,
                 "repeat_last_n": 8192, "samplers": ["penalties","temperature","top_k","top_p"],
                 "preserved_tokens": [127967],
@@ -61,6 +61,7 @@ class TrialContracts(unittest.TestCase):
                 self.assertNotIn(row[2 if field == 1 else 1], instruction)
                 self.assertNotIn("json_schema", body)
                 self.assertNotIn("grammar", body)
+                self.assertEqual(body["temperature"], 0.0)
                 self.assertEqual(body["preserved_tokens"], ["<|extra_5|>"])
                 self.assertEqual(body["samplers"], ["penalties","temperature","top_k","top_p"])
 
@@ -101,7 +102,7 @@ class TrialContracts(unittest.TestCase):
     def test_generation_setting_changes_and_boolean_numbers_are_refused(self):
         body = self.body()
         for key, value in (("n_predict",512), ("max_tokens",512), ("seed",True),
-                ("top_k",1), ("temperature",0), ("top_p",1.0), ("min_p",True),
+                ("top_k",1), ("temperature",0.7), ("top_p",1.0), ("min_p",True),
                 ("repeat_penalty",1.2), ("repeat_last_n",64), ("samplers",["top_k","temperature","top_p","penalties"]),
                 ("preserved_tokens",[]), ("ignore_eos",True), ("stream",True), ("stop",["x"])):
             row = self.response(body)
