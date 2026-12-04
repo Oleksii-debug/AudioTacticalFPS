@@ -30,6 +30,11 @@ from .capture_process import native_audio_environment, start_owned_process, stop
 # a mixing algorithm changes, without invalidating expensive speech/music cues.
 MIX_REVISION = 2
 
+
+def generated_music_mix_identity(enabled):
+    """Version only scene mixes with a generated music envelope."""
+    return {'generated_music_filter_revision': 2} if enabled else {}
+
 # Completed M4A/M4B exports only; reusable PCM chunks keep their identities.
 AAC_MOV_TIMING_REVISION = 1
 
@@ -646,19 +651,22 @@ def mix_scene(voices, music, output, *, ffmpeg, music_gain=0.15, cancelled=lambd
                 fade = min(0.25, info.seconds / 2)
                 # The sidechain filter can stop at the shorter queued block stream
                 # when a stereo WAV and mono WAV arrive in different decoder block
-                # sizes. Normalize both inputs to equal sample blocks and trim the
-                # padded tail back to the exact measured narration duration.
+                # sizes. Keep both inputs alive for one complete trailing silent
+                # block beyond the measured scene, then trim the mixed output.
+                # This also separates exact-block media EOF from filter drain.
                 graph = (f'[0:a]aformat=sample_fmts=fltp:channel_layouts=stereo,'
-                         'asetnsamples=n=1024:p=1,asplit=2[v][side];'
+                         'apad=pad_len=1024,asetnsamples=n=1024:p=1,asplit=2[v][side];'
                          '[1:a]aformat=sample_fmts=fltp:channel_layouts=stereo,'
                          f'volume={music_gain:.9f},afade=t=in:d={fade:.9f},'
                          f'afade=t=out:st={max(0, info.seconds-fade):.9f}:d={fade:.9f},'
-                         'asetnsamples=n=1024:p=1[bed];'
+                         'apad=pad_len=1024,asetnsamples=n=1024:p=1[bed];'
                          '[bed][side]sidechaincompress=threshold=0.035:ratio=8:attack=10:release=200[ducked];'
                          f'[v][ducked]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1,'
                          f'atrim=end_sample={info.frames}[out]')
             check_cancelled(cancelled)
-            run_ffmpeg(ffmpeg, [*args, '-filter_complex', graph, '-map', '[out]', *_wav_arguments(target, info.rate)], cancelled=cancelled)
+            # Retain the same worker configuration on both generated-bed routes.
+            filter_threads = ['-filter_complex_threads', '1'] if music is not None else []
+            run_ffmpeg(ffmpeg, [*args, *filter_threads, '-filter_complex', graph, '-map', '[out]', *_wav_arguments(target, info.rate)], cancelled=cancelled)
             check_cancelled(cancelled)
             result = wav_info(target)
             check_cancelled(cancelled)

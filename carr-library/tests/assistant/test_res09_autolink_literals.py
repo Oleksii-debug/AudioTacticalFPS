@@ -250,7 +250,10 @@ def test_inline_mixed_lossless():
         assert ''.join(part for _, part in literals.inline_parts(value)) == value
 
 
-@pytest.mark.parametrize('url', ['https://example.invalid/path?n=42', 'mailto:editor@example.invalid'])
+@pytest.mark.parametrize('url', [
+    'https://example.invalid/path?n=42', 'mailto:editor@example.invalid',
+    '<https://example.invalid/a(b)?n=42>', '<mailto:editor@example.invalid>',
+])
 def test_inline_structure_preserves_destinations_and_old_receipt_numbering(url):
     from carr_library.assistant.translation_structure import (
         capture_text, parts_and_mask, section_results, source_text)
@@ -273,3 +276,75 @@ def test_inline_structure_preserves_destinations_and_old_receipt_numbering(url):
     rows = section_results(document, receipts)[0]['sections']
     assert source_text(document) == value == ''.join(row['text'] for row in rows)
     assert ''.join(row['translated'] for row in rows) == f'Читайте [статтю]({url}) зараз.'
+
+
+@pytest.mark.parametrize('url', [
+    'https://example.invalid/path?n=42#part',
+    'HTTP://example.invalid/українська',
+    'mailto:editor@example.invalid',
+    'https://example.invalid/a(b)',
+    'https://example.invalid/a(b(c))',
+    'https://example.invalid/%28x%29',
+])
+@pytest.mark.parametrize('label', ['Read more', 'Докладніше'])
+def test_angle_destination_preserves_markers(url, label):
+    value = f'Before [{label}](<{url}>) after.'
+    parts = literals.inline_parts(value)
+    assert parts == ((False, 'Before'), (True, ' ['), (False, label),
+                     (True, f'](<{url}>) '), (False, 'after.'))
+    assert ''.join(part if literal else 'X' for literal, part in parts) == f'X [X](<{url}>) X'
+
+
+@pytest.mark.parametrize('value,expected', [
+    (r'Before \[label](<https://a.invalid>) after.',
+     ((False, r'Before \[label]('), (True, '<https://a.invalid>'), (False, ') after.'))),
+    ('Before ![label](<https://a.invalid>) after.',
+     ((False, 'Before ![label]('), (True, '<https://a.invalid>'), (False, ') after.'))),
+    ('Before [label](<https://a.invalid> "title") after.',
+     ((False, 'Before [label]('), (True, '<https://a.invalid> '), (False, '"title") after.'))),
+    ('Before [label](<https://a.invalid> after.',
+     ((False, 'Before [label]('), (True, '<https://a.invalid> '), (False, 'after.'))),
+    ('Before [label](<https://a.invalid >) after.',
+     ((False, 'Before [label](<https://a.invalid >) after.'),)),
+    ('Before [label](<https://>) after.',
+     ((False, 'Before [label](<https://>) after.'),)),
+])
+def test_angle_unsupported_syntax_retains_previous_policy(value, expected):
+    assert literals.inline_parts(value) == expected
+
+
+def test_angle_code_precedence_and_even_escape():
+    value = r'Before `[code](<https://a.invalid>)` \\[ label ](<https://b.invalid/a(b)>) after.'
+    assert literals.inline_parts(value) == (
+        (False, 'Before'), (True, r' `[code](<https://a.invalid>)` \\[ '),
+        (False, 'label'), (True, ' ](<https://b.invalid/a(b)>) '), (False, 'after.'))
+
+
+def test_angle_and_plain_links_share_limit(monkeypatch):
+    monkeypatch.setattr(literals, 'MAX_INLINE_LINK_SPANS', 1)
+    with pytest.raises(ValueError, match='inline link allowance'):
+        literals.inline_parts('[one](<https://a.invalid>) [two](https://b.invalid)')
+
+
+@pytest.mark.parametrize('suffix', ['>)', '>', ''])
+def test_angle_long_destination_cancels(suffix):
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 24
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('[label](<https://' + 'x'*65536 + suffix, cancelled=stop)
+    assert calls == 24
+
+
+def test_angle_mixed_roundtrip():
+    rng = random.Random(9014)
+    fragments = ['text', 'текст', '[label](<https://a.invalid/a(b)>)',
+                 '[label](https://a.invalid)', '<a@b>', '[', ']', '(', ')',
+                 '[label](<https://broken', ' ', '\n', '\\', 'QX-17', '`code`']
+    for _ in range(1000):
+        value = ''.join(rng.choices(fragments, k=rng.randrange(1, 50)))
+        assert ''.join(part for _, part in literals.inline_parts(value)) == value

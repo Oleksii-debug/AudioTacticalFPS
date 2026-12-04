@@ -12,6 +12,12 @@ from .models import Clip, MAX_SCENE_CLIPS, SAMPLE_RATES, number
 
 
 CLIP_MIX_REVISION = 2
+POSITIONED_MUSIC_MIX_REVISION = 1
+
+
+def positioned_music_mix_identity(enabled):
+    """Version only positioned scene mixes containing a generated bed."""
+    return {'positioned_music_mix_revision': POSITIONED_MUSIC_MIX_REVISION} if enabled else {}
 
 
 @dataclass(frozen=True)
@@ -114,11 +120,13 @@ def process_clip(source, output, clip, *, ffmpeg, sample_rate, cancelled=lambda:
 
 
 def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
-               duck=True, cancelled=lambda: False):
+               duck=True, fade_music=False, cancelled=lambda: False):
     """Mix bounded (PCM path, start sample, track) rows on one fixed timeline."""
     check_cancelled(cancelled)
     if type(duck) is not bool:
         raise ValueError('Choose an explicit boolean for background ducking.')
+    if type(fade_music) is not bool:
+        raise ValueError('Choose an explicit boolean for generated music fades.')
     if music is not None:
         number(music_gain, 0, .8, 'Music gain')
     rows = []
@@ -153,14 +161,25 @@ def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
             args = ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(core)]
             graphs, foreground, backgrounds = [], ['foreground0'], []
 
-            def normalized(index, label, *, start=0, gain=None):
+            def normalized(index, label, *, start=0, gain=None, fades=False):
                 chain = f'[{index}:a]'
+                if fades:
+                    chain += 'aformat=sample_fmts=fltp:channel_layouts=stereo,'
                 if gain is not None:
                     chain += f'volume={gain:.12f},'
+                if fades:
+                    fade = min(0.25, info.seconds / 2)
+                    chain += (f'afade=t=in:d={fade:.9f},'
+                              f'afade=t=out:st={max(0, info.seconds-fade):.9f}:d={fade:.9f},')
                 if start:
                     chain += f'adelay=delays={start}S:all=1,'
                 chain += (f'apad=whole_len={info.frames},atrim=end_sample={info.frames},'
-                          'aformat=sample_fmts=fltp:channel_layouts=stereo,asetnsamples=n=1024:p=1')
+                          'aformat=sample_fmts=fltp:channel_layouts=stereo,')
+                # All streams on the generated-bed route have the same finite
+                # silent drain block. Dry stems and unrelated mixes stay unchanged.
+                if fade_music and music is not None:
+                    chain += 'apad=pad_len=1024,'
+                chain += 'asetnsamples=n=1024:p=1'
                 graphs.append(chain + '[' + label + ']')
 
             normalized(0, foreground[0])
@@ -192,7 +211,7 @@ def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
                     raise ValueError('Generated music must match the chapter sample timeline.')
                 inputs.append((music, identity))
                 args.extend(('-protocol_whitelist', 'file', '-f', 'wav', '-i', str(music)))
-                normalized(len(inputs) - 1, 'generated', gain=music_gain)
+                normalized(len(inputs) - 1, 'generated', gain=music_gain, fades=fade_music)
                 backgrounds.append('generated')
 
             def combine(labels, result):
@@ -216,7 +235,10 @@ def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
             graphs.append(f'[mixed]alimiter=limit=0.95:level=0:latency=1,apad=whole_len={info.frames},'
                           f'atrim=end_sample={info.frames}[out]')
             check_cancelled(cancelled)
-            audio.run_ffmpeg(ffmpeg, [*args, '-filter_complex', ';'.join(graphs), '-map', '[out]',
+            # Keep the generated envelope on the same filter worker setting
+            # as the clip-free route while qualifying the silent drain block.
+            filter_threads = ['-filter_complex_threads', '1'] if fade_music and music is not None else []
+            audio.run_ffmpeg(ffmpeg, [*args, *filter_threads, '-filter_complex', ';'.join(graphs), '-map', '[out]',
                 *audio._wav_arguments(target, info.rate)], cancelled=cancelled)
             check_cancelled(cancelled)
             actual = audio.wav_info(target)

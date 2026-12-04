@@ -53,3 +53,52 @@ def test_admission_regression_is_selected_on_both_platforms():
     assert len(commands) == 2
     assert sum('Tee-Object' in line for line in commands) == 1
     assert sum('| tee ' in line for line in commands) == 1
+
+
+# Current merged-lane regressions must remain in both exact-source jobs.
+PORTABLE_CURRENT = (
+    'tests/reader/test_utterance_boundaries.py',
+    'tests/test_res07_numeric_admission.py',
+    'tests/search/test_res11_exact_edition_holdout.py',
+    'tests/extract/test_ocr_page_coverage.py',
+)
+TLS_CURRENT = 'tests/security/test_update_https.py'
+
+
+@pytest.mark.parametrize('job', ['windows-source', 'linux-retention'])
+def test_current_cross_module_selection_and_loopback_scope(job):
+    source = WORKFLOW.read_text(encoding='utf-8')
+    section = source.split('  ' + job + ':\n', 1)[1]
+    section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
+    commands = [line.split() for line in section.splitlines()
+                if 'python -B scripts/ci_check.py ' in line]
+    for selector in (*PORTABLE_CURRENT, TLS_CURRENT):
+        selected = [cmd for cmd in commands if selector in cmd]
+        assert len(selected) == 1, selector
+        command, = selected
+        assert command.count(selector) == 1
+        assert ('--allow-loopback' in command) == (selector == TLS_CURRENT)
+        if selector == TLS_CURRENT:
+            assert [arg for arg in command if arg.startswith('tests/')] == [selector]
+
+
+# The Windows handoff uses the already pinned FFmpeg; the POSIX retention
+# job has no corresponding pinned binary setup. No loopback allowance needed.
+TRUST_CURRENT = 'tests/security/test_trust_file_boundaries.py'
+PROFILE_CURRENT = 'tests/assistant/test_res06_registered_profile_handoff.py'
+
+
+@pytest.mark.parametrize('job', ['windows-source', 'linux-retention'])
+def test_current_trust_and_profile_selection(job):
+    source = WORKFLOW.read_text(encoding='utf-8')
+    section = source.split('  ' + job + ':\n', 1)[1]
+    section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
+    commands = [line.split() for line in section.splitlines()
+                if 'python -B scripts/ci_check.py ' in line]
+    for selector, expected in ((TRUST_CURRENT, 1),
+                               (PROFILE_CURRENT, int(job == 'windows-source'))):
+        selected = [cmd for cmd in commands if selector in cmd]
+        assert len(selected) == expected, selector
+        for command in selected:
+            assert command.count(selector) == 1
+            assert '--allow-loopback' not in command
