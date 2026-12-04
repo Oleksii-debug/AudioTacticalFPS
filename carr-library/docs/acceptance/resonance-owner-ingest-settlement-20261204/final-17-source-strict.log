@@ -1,0 +1,578 @@
+RUN: required suite: tests/ingest/test_res12_catalog_acknowledgement.py
+RUN: required suite: tests/ingest/test_res12_catalog_postcheck.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-None-healthy] PASSED [  8%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-None-corrupt-index] PASSED [ 16%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-healthy] PASSED [ 25%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-corrupt-index] PASSED [ 33%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-healthy] PASSED [ 41%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-corrupt-index] PASSED [ 50%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-None-healthy] PASSED [ 58%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-None-corrupt-index] PASSED [ 66%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-healthy] PASSED [ 75%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-corrupt-index] PASSED [ 83%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-healthy] PASSED [ 91%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-corrupt-index] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-dy7ifz_9/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-healthy]
+0.02s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-healthy]
+0.01s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-healthy]
+0.01s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-corrupt-index]
+0.01s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-corrupt-index]
+============================== 12 passed in 0.31s ==============================
+PASS: tests/ingest/test_res12_catalog_postcheck.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.52
+RUN: required suite: tests/ingest/test_res12_catalog_publication_recovery.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 40 items
+
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-ordinary] PASSED [  2%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-streamed] PASSED [  5%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-file-pdf] PASSED [  7%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-ordinary] PASSED [ 10%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-streamed] PASSED [ 12%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-file-pdf] PASSED [ 15%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-ordinary] PASSED [ 17%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-streamed] PASSED [ 20%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-file-pdf] PASSED [ 22%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-ordinary] PASSED [ 25%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-streamed] PASSED [ 27%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-file-pdf] PASSED [ 30%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-ordinary] PASSED [ 32%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-streamed] PASSED [ 35%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-file-pdf] PASSED [ 37%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-ordinary] PASSED [ 40%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-streamed] PASSED [ 42%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-file-pdf] PASSED [ 45%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-ordinary] PASSED [ 47%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-streamed] PASSED [ 50%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-file-pdf] PASSED [ 52%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-ordinary] PASSED [ 55%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-streamed] PASSED [ 57%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-file-pdf] PASSED [ 60%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-ordinary] PASSED [ 62%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-streamed] PASSED [ 65%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-file-pdf] PASSED [ 67%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_ordinary_settlement_rereads_journal_after_outer_rollback PASSED [ 70%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-ordinary] PASSED [ 72%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-streamed] PASSED [ 75%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-file-pdf] PASSED [ 77%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-ordinary] PASSED [ 80%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-streamed] PASSED [ 82%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-file-pdf] PASSED [ 85%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-ordinary] PASSED [ 87%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-streamed] PASSED [ 90%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-file-pdf] PASSED [ 92%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-ordinary] PASSED [ 95%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-streamed] PASSED [ 97%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-bg08oss0/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.69s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-file-pdf]
+0.57s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-file-pdf]
+0.41s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-file-pdf]
+0.41s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-file-pdf]
+0.39s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-file-pdf]
+============================== 40 passed in 5.57s ==============================
+PASS: tests/ingest/test_res12_catalog_acknowledgement.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.85
+RUN: required suite: tests/ingest/test_res12_terminal_receipt.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 51 items
+
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-io-ordinary] PASSED [  1%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-io-streamed] PASSED [  3%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-io-file-pdf] PASSED [  5%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-ordinary] PASSED [  7%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-streamed] PASSED [  9%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-file-pdf] PASSED [ 11%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-io-ordinary] PASSED [ 13%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-io-streamed] PASSED [ 15%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-io-file-pdf] PASSED [ 17%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-stop-ordinary] PASSED [ 19%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-stop-streamed] PASSED [ 21%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-stop-file-pdf] PASSED [ 23%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[io-ordinary] PASSED [ 25%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[io-streamed] PASSED [ 27%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[io-file-pdf] PASSED [ 29%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[stop-ordinary] PASSED [ 31%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[stop-streamed] PASSED [ 33%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[stop-file-pdf] PASSED [ 35%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[checkpoint-ordinary] PASSED [ 37%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[checkpoint-streamed] PASSED [ 39%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[checkpoint-file-pdf] PASSED [ 41%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[identity-ordinary] PASSED [ 43%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[identity-streamed] PASSED [ 45%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[identity-file-pdf] PASSED [ 47%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[index-ordinary] PASSED [ 49%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[index-streamed] PASSED [ 50%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[index-file-pdf] PASSED [ 52%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[open-ordinary] PASSED [ 54%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[open-streamed] PASSED [ 56%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[open-file-pdf] PASSED [ 58%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[invalidated-ordinary] PASSED [ 60%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[invalidated-streamed] PASSED [ 62%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[invalidated-file-pdf] PASSED [ 64%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[closed-ordinary] PASSED [ 66%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[closed-streamed] PASSED [ 68%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[closed-file-pdf] PASSED [ 70%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows[ordinary] PASSED [ 72%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows[streamed] PASSED [ 74%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows[file-pdf] PASSED [ 76%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[before-ordinary] PASSED [ 78%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[before-streamed] PASSED [ 80%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[before-file-pdf] PASSED [ 82%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[after-ordinary] PASSED [ 84%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[after-streamed] PASSED [ 86%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[after-file-pdf] PASSED [ 88%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[io-ordinary] PASSED [ 90%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[io-streamed] PASSED [ 92%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[io-file-pdf] PASSED [ 94%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[stop-ordinary] PASSED [ 96%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[stop-streamed] PASSED [ 98%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[stop-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-cemjnk9e/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.49s call     tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-io-file-pdf]
+0.43s call     tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[stop-file-pdf]
+0.42s call     tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-file-pdf]
+0.42s call     tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[stop-file-pdf]
+0.41s call     tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[io-file-pdf]
+============================== 51 passed in 5.28s ==============================
+PASS: tests/ingest/test_res12_catalog_publication_recovery.py: junit_passed=51, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.53
+RUN: required suite: tests/ingest/test_res12_sqlite_commit_death.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-io-ordinary] PASSED [  4%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-io-streamed] PASSED [  8%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-io-file-pdf] PASSED [ 12%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-stop-ordinary] PASSED [ 16%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-stop-streamed] PASSED [ 20%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-stop-file-pdf] PASSED [ 25%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-io-ordinary] PASSED [ 29%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-io-streamed] PASSED [ 33%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-io-file-pdf] PASSED [ 37%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-stop-ordinary] PASSED [ 41%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-stop-streamed] PASSED [ 45%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-stop-file-pdf] PASSED [ 50%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-ordinary] PASSED [ 54%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-streamed] PASSED [ 58%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-file-pdf] PASSED [ 62%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-ordinary] PASSED [ 66%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-streamed] PASSED [ 70%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-file-pdf] PASSED [ 75%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-ordinary] PASSED [ 79%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-streamed] PASSED [ 83%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-file-pdf] PASSED [ 87%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-ordinary] PASSED [ 91%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-streamed] PASSED [ 95%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-56qhdru8/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.72s call     tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-file-pdf]
+0.66s call     tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-file-pdf]
+0.62s call     tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-file-pdf]
+0.52s call     tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-file-pdf]
+0.41s call     tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-stop-file-pdf]
+============================== 24 passed in 4.42s ==============================
+PASS: tests/ingest/test_res12_terminal_receipt.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.71
+RUN: required suite: tests/ingest/test_res12_ingest_journal_owners.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-before-begin-after] PASSED [  4%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-before-body] PASSED [  8%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-before-commit-before] PASSED [ 13%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-after-begin-after] PASSED [ 17%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-after-body] PASSED [ 21%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-after-commit-before] PASSED [ 26%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-before-begin-after] PASSED [ 30%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-before-body] PASSED [ 34%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-before-commit-before] PASSED [ 39%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-after-begin-after] PASSED [ 43%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-after-body] PASSED [ 47%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-after-commit-before] PASSED [ 52%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_unacquired_journal_begin[sqlite] PASSED [ 56%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_unacquired_journal_begin[io] PASSED [ 60%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_nested_journal_acquisition_retains_caller PASSED [ 65%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_after_actual_journal_commit_does_not_rollback[sqlite] PASSED [ 69%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_after_actual_journal_commit_does_not_rollback[io] PASSED [ 73%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_checkpoint_rollback_failure_retains_first_durable_part[ordinary] PASSED [ 78%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_checkpoint_rollback_failure_retains_first_durable_part[streamed] PASSED [ 82%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[io-ordinary] PASSED [ 86%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[io-streamed] PASSED [ 91%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[stop-ordinary] PASSED [ 95%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[stop-streamed] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-_eoopea8/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ingest/test_res12_ingest_journal_owners.py::test_checkpoint_rollback_failure_retains_first_durable_part[ordinary]
+0.01s call     tests/ingest/test_res12_ingest_journal_owners.py::test_checkpoint_rollback_failure_retains_first_durable_part[streamed]
+0.01s call     tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[io-streamed]
+0.01s call     tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[stop-streamed]
+0.01s call     tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[io-ordinary]
+============================== 23 passed in 0.18s ==============================
+PASS: tests/ingest/test_res12_ingest_journal_owners.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.43
+RUN: required suite: tests/storage/test_res12_storage_transaction_owners.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-ordinary] PASSED [  6%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-streamed] PASSED [ 13%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-file-pdf] PASSED [ 20%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-ordinary] PASSED [ 26%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-streamed] PASSED [ 33%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-file-pdf] PASSED [ 40%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-ordinary] PASSED [ 46%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-streamed] PASSED [ 53%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-file-pdf] PASSED [ 60%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[io-ordinary] PASSED [ 66%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[io-streamed] PASSED [ 73%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[io-file-pdf] PASSED [ 80%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-ordinary] PASSED [ 86%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-streamed] PASSED [ 93%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-pkmf57zd/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.00s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-file-pdf]
+0.85s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-file-pdf]
+0.75s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-file-pdf]
+0.30s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-ordinary]
+0.29s call     tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-file-pdf]
+============================== 15 passed in 4.72s ==============================
+PASS: tests/ingest/test_res12_sqlite_commit_death.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.99
+RUN: required suite: tests/storage/test_res12_revision_savepoint_owners.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-row-factory] PASSED [  8%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-pragma] PASSED [ 16%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-schema] PASSED [ 25%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-row-factory] PASSED [ 33%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-pragma] PASSED [ 41%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-schema] PASSED [ 50%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[sqlite-body] PASSED [ 58%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[sqlite-commit] PASSED [ 66%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[io-body] PASSED [ 75%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[io-commit] PASSED [ 83%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_nested_begin_does_not_rollback_outer_transaction PASSED [ 91%]
+tests/storage/test_res12_storage_transaction_owners.py::test_normal_body_error_rolls_back_without_cleanup_note PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-uk9wfjb3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-row-factory]
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-schema]
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-pragma]
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-schema]
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-pragma]
+============================== 12 passed in 0.11s ==============================
+PASS: tests/storage/test_res12_storage_transaction_owners.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.33
+RUN: required suite: tests/ingest/test_pipeline.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-before-sqlite] PASSED [  7%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-before-io] PASSED [ 14%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-after-sqlite] PASSED [ 21%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-after-io] PASSED [ 28%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-before-sqlite] PASSED [ 35%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-before-io] PASSED [ 42%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-after-sqlite] PASSED [ 50%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-after-io] PASSED [ 57%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-before-sqlite] PASSED [ 64%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-before-io] PASSED [ 71%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-after-sqlite] PASSED [ 78%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-after-io] PASSED [ 85%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_normal_stop_keeps_caller_transaction_usable PASSED [ 92%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_failed_outer_rollback_and_close_block_publication PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-gdbd9vy7/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-after-io]
+0.01s call     tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-before-sqlite]
+0.00s call     tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-after-sqlite]
+0.00s call     tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-before-sqlite]
+0.00s call     tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-before-io]
+============================== 14 passed in 0.14s ==============================
+PASS: tests/storage/test_res12_revision_savepoint_owners.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.32
+RUN: required suite: tests/ingest/test_streamed_ingest.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/ingest/test_streamed_ingest.py::test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments PASSED [ 10%]
+tests/ingest/test_streamed_ingest.py::test_cancel_preserves_checkpoints_and_retry_revalidates_everything PASSED [ 20%]
+tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[text] PASSED [ 30%]
+tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[offset] PASSED [ 40%]
+tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[extra] PASSED [ 50%]
+tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[sequence] PASSED [ 60%]
+tests/ingest/test_streamed_ingest.py::test_changed_source_and_configuration_do_not_retarget_a_partial_job PASSED [ 70%]
+tests/ingest/test_streamed_ingest.py::test_real_publication_failure_preserves_resumable_checkpoints PASSED [ 80%]
+tests/ingest/test_streamed_ingest.py::test_cross_database_crash_after_commit_recovers_without_republishing PASSED [ 90%]
+tests/ingest/test_streamed_ingest.py::test_new_active_revision_is_never_overwritten_by_stale_streamed_work PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zn7sphpz/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ingest/test_streamed_ingest.py::test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments
+0.01s call     tests/ingest/test_streamed_ingest.py::test_cross_database_crash_after_commit_recovers_without_republishing
+0.01s call     tests/ingest/test_streamed_ingest.py::test_cancel_preserves_checkpoints_and_retry_revalidates_everything
+0.01s setup    tests/ingest/test_streamed_ingest.py::test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments
+0.01s call     tests/ingest/test_streamed_ingest.py::test_real_publication_failure_preserves_resumable_checkpoints
+============================== 10 passed in 0.20s ==============================
+PASS: tests/ingest/test_streamed_ingest.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.41
+RUN: required suite: tests/ingest/test_application_atomic_gate.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ingest/test_pipeline.py::test_resume_dedup_exact_text_and_isolation PASSED [ 11%]
+tests/ingest/test_pipeline.py::test_cancel_and_retry PASSED              [ 22%]
+tests/ingest/test_pipeline.py::test_changed_original_rejected PASSED     [ 33%]
+tests/ingest/test_pipeline.py::test_failure_before_commit_and_recovery PASSED [ 44%]
+tests/ingest/test_pipeline.py::test_crash_after_storage_commit PASSED    [ 55%]
+tests/ingest/test_pipeline.py::test_checkpoint_tamper PASSED             [ 66%]
+tests/ingest/test_pipeline.py::test_pdf_native_and_quarantine PASSED     [ 77%]
+tests/ingest/test_pipeline.py::test_stale_job_cannot_replace_new_revision PASSED [ 88%]
+tests/ingest/test_pipeline.py::test_invalid_path_and_mismatched_extension PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-hw0qywm5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.65s call     tests/ingest/test_pipeline.py::test_pdf_native_and_quarantine
+0.01s call     tests/ingest/test_pipeline.py::test_resume_dedup_exact_text_and_isolation
+0.00s call     tests/ingest/test_pipeline.py::test_stale_job_cannot_replace_new_revision
+0.00s call     tests/ingest/test_pipeline.py::test_cancel_and_retry
+0.00s setup    tests/ingest/test_pipeline.py::test_resume_dedup_exact_text_and_isolation
+============================== 9 passed in 0.79s ===============================
+PASS: tests/ingest/test_pipeline.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.09
+RUN: required suite: tests/ingest/test_import_replay_identity.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/ingest/test_application_atomic_gate.py::test_gate_failure_is_invisible_and_retry_restore_preserves_quote PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9p9q7ca_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.15s call     tests/ingest/test_application_atomic_gate.py::test_gate_failure_is_invisible_and_retry_restore_preserves_quote
+0.00s setup    tests/ingest/test_application_atomic_gate.py::test_gate_failure_is_invisible_and_retry_restore_preserves_quote
+0.00s teardown tests/ingest/test_application_atomic_gate.py::test_gate_failure_is_invisible_and_retry_restore_preserves_quote
+============================== 1 passed in 0.75s ===============================
+PASS: tests/ingest/test_application_atomic_gate.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.01
+RUN: required suite: tests/ingest/test_terminal_replay_registration.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/ingest/test_terminal_replay_registration.py::test_terminal_replay_registration_is_invisible_until_accepted[txt] PASSED [  6%]
+tests/ingest/test_terminal_replay_registration.py::test_terminal_replay_registration_is_invisible_until_accepted[pdf] PASSED [ 12%]
+tests/ingest/test_terminal_replay_registration.py::test_superseded_replay_uses_current_metadata_without_reactivating_old_source[txt] PASSED [ 18%]
+tests/ingest/test_terminal_replay_registration.py::test_superseded_replay_uses_current_metadata_without_reactivating_old_source[pdf] PASSED [ 25%]
+tests/ingest/test_terminal_replay_registration.py::test_cancelled_completed_replay_does_not_add_memberships[txt] PASSED [ 31%]
+tests/ingest/test_terminal_replay_registration.py::test_cancelled_completed_replay_does_not_add_memberships[pdf] PASSED [ 37%]
+tests/ingest/test_terminal_replay_registration.py::test_replay_rejects_rehashed_checkpoint_text_before_registration[txt] PASSED [ 43%]
+tests/ingest/test_terminal_replay_registration.py::test_replay_rejects_rehashed_checkpoint_text_before_registration[pdf] PASSED [ 50%]
+tests/ingest/test_terminal_replay_registration.py::test_forged_terminal_journal_without_published_source_does_not_register[complete] PASSED [ 56%]
+tests/ingest/test_terminal_replay_registration.py::test_forged_terminal_journal_without_published_source_does_not_register[superseded] PASSED [ 62%]
+tests/ingest/test_terminal_replay_registration.py::test_cancellation_after_committed_fresh_import_keeps_success[txt] PASSED [ 68%]
+tests/ingest/test_terminal_replay_registration.py::test_cancellation_after_committed_fresh_import_keeps_success[pdf] PASSED [ 75%]
+tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[txt-complete] PASSED [ 81%]
+tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[txt-superseded] PASSED [ 87%]
+tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[pdf-complete] PASSED [ 93%]
+tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[pdf-superseded] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ki1neuot/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.36s call     tests/ingest/test_terminal_replay_registration.py::test_superseded_replay_uses_current_metadata_without_reactivating_old_source[pdf]
+0.36s setup    tests/ingest/test_terminal_replay_registration.py::test_superseded_replay_uses_current_metadata_without_reactivating_old_source[pdf]
+0.35s setup    tests/ingest/test_terminal_replay_registration.py::test_terminal_replay_registration_is_invisible_until_accepted[pdf]
+0.34s setup    tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[pdf-superseded]
+0.31s call     tests/ingest/test_terminal_replay_registration.py::test_terminal_replay_registration_is_invisible_until_accepted[pdf]
+============================== 16 passed in 3.66s ==============================
+PASS: tests/ingest/test_terminal_replay_registration.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.94
+RUN: required suite: tests/ingest/test_import_roundtrip.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/ingest/test_import_roundtrip.py::test_real_txt_import_resume_backup_and_historical_text PASSED [ 25%]
+tests/ingest/test_import_roundtrip.py::test_real_pdf_import_roundtrip PASSED [ 50%]
+tests/ingest/test_import_roundtrip.py::test_changed_source_cannot_enter_backup PASSED [ 75%]
+tests/ingest/test_import_roundtrip.py::test_real_ocr_candidate_quarantined_and_excluded_from_backup PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-cjxoqj82/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.41s call     tests/ingest/test_import_roundtrip.py::test_real_ocr_candidate_quarantined_and_excluded_from_backup
+0.08s call     tests/ingest/test_import_roundtrip.py::test_real_pdf_import_roundtrip
+0.06s call     tests/ingest/test_import_roundtrip.py::test_real_txt_import_resume_backup_and_historical_text
+0.01s call     tests/ingest/test_import_roundtrip.py::test_changed_source_cannot_enter_backup
+0.00s setup    tests/ingest/test_import_roundtrip.py::test_real_txt_import_resume_backup_and_historical_text
+============================== 4 passed in 0.75s ===============================
+PASS: tests/ingest/test_import_roundtrip.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.09
+RUN: required suite: tests/storage/test_revisions.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/storage/test_revisions.py::test_active_and_history PASSED          [ 20%]
+tests/storage/test_revisions.py::test_interrupted_publish PASSED         [ 40%]
+tests/storage/test_revisions.py::test_stale_index_and_backup PASSED      [ 60%]
+tests/storage/test_revisions.py::test_schema_and_injection PASSED        [ 80%]
+tests/storage/test_revisions.py::test_reader_atomic_visibility PASSED    [100%]
+
+------------- generated xml file: /tmp/carr-ci-s2gwr0bt/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/storage/test_revisions.py::test_interrupted_publish
+0.01s call     tests/storage/test_revisions.py::test_stale_index_and_backup
+0.00s call     tests/storage/test_revisions.py::test_active_and_history
+0.00s call     tests/storage/test_revisions.py::test_reader_atomic_visibility
+0.00s call     tests/storage/test_revisions.py::test_schema_and_injection
+============================== 5 passed in 0.10s ===============================
+PASS: tests/storage/test_revisions.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.39
+RUN: required suite: tests/storage/test_atomic_v2.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/storage/test_atomic_v2.py::AtomicV2::test_historical_snapshot PASSED [ 14%]
+tests/storage/test_atomic_v2.py::AtomicV2::test_legacy_explicit_no_live_upgrade PASSED [ 28%]
+tests/storage/test_atomic_v2.py::AtomicV2::test_outer_rollback_and_visibility PASSED [ 42%]
+tests/storage/test_atomic_v2.py::AtomicV2::test_pragma_guard_and_backup_in_transaction PASSED [ 57%]
+tests/storage/test_atomic_v2.py::AtomicV2::test_stage_failure_and_commit PASSED [ 71%]
+tests/storage/test_atomic_v2.py::AtomicV2::test_stage_requires_transaction PASSED [ 85%]
+tests/storage/test_atomic_v2.py::AtomicV2::test_wrong_binding 
+tests/storage/test_atomic_v2.py::AtomicV2::test_wrong_binding PASSED     [100%]
+
+------------- generated xml file: /tmp/carr-ci-_a55qfqk/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/storage/test_atomic_v2.py::AtomicV2::test_historical_snapshot
+0.01s call     tests/storage/test_atomic_v2.py::AtomicV2::test_legacy_explicit_no_live_upgrade
+0.00s call     tests/storage/test_atomic_v2.py::AtomicV2::test_outer_rollback_and_visibility
+0.00s call     tests/storage/test_atomic_v2.py::AtomicV2::test_wrong_binding
+0.00s call     tests/storage/test_atomic_v2.py::AtomicV2::test_stage_failure_and_commit
+===================== 7 passed, 3 subtests passed in 0.12s =====================
+PASS: tests/storage/test_atomic_v2.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.44
+RUN: required suite: tests/storage/test_catalog_composition.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/ingest/test_import_replay_identity.py::test_registration_failure_rolls_back_then_replay_adds_only_membership[txt] PASSED [  4%]
+tests/ingest/test_import_replay_identity.py::test_registration_failure_rolls_back_then_replay_adds_only_membership[pdf] PASSED [  8%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed0] PASSED [ 12%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed1] PASSED [ 16%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed2] PASSED [ 20%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed3] PASSED [ 25%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed0] PASSED [ 29%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed1] PASSED [ 33%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed2] PASSED [ 37%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed3] PASSED [ 41%]
+tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[txt-False] PASSED [ 45%]
+tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[txt-True] PASSED [ 50%]
+tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[pdf-False] PASSED [ 54%]
+tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[pdf-True] PASSED [ 58%]
+tests/ingest/test_import_replay_identity.py::test_replay_rejects_checkpoint_text_that_differs_from_sealed_source[txt] PASSED [ 62%]
+tests/ingest/test_import_replay_identity.py::test_replay_rejects_checkpoint_text_that_differs_from_sealed_source[pdf] PASSED [ 66%]
+tests/ingest/test_import_replay_identity.py::test_replay_rechecks_active_revision_before_registering[txt] PASSED [ 70%]
+tests/ingest/test_import_replay_identity.py::test_replay_rechecks_active_revision_before_registering[pdf] PASSED [ 75%]
+tests/ingest/test_import_replay_identity.py::test_cancelled_replay_does_not_add_membership[txt] PASSED [ 79%]
+tests/ingest/test_import_replay_identity.py::test_cancelled_replay_does_not_add_membership[pdf] PASSED [ 83%]
+tests/ingest/test_import_replay_identity.py::test_replay_cancelled_after_registration_rolls_back_uncommitted_membership[txt] PASSED [ 87%]
+tests/ingest/test_import_replay_identity.py::test_replay_cancelled_after_registration_rolls_back_uncommitted_membership[pdf] PASSED [ 91%]
+tests/ingest/test_import_replay_identity.py::test_fresh_post_commit_cancellation_returns_committed_source[txt] PASSED [ 95%]
+tests/ingest/test_import_replay_identity.py::test_fresh_post_commit_cancellation_returns_committed_source[pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-_9ev5oyu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.41s call     tests/ingest/test_import_replay_identity.py::test_replay_cancelled_after_registration_rolls_back_uncommitted_membership[pdf]
+0.41s setup    tests/ingest/test_import_replay_identity.py::test_registration_failure_rolls_back_then_replay_adds_only_membership[pdf]
+0.32s setup    tests/ingest/test_import_replay_identity.py::test_replay_cancelled_after_registration_rolls_back_uncommitted_membership[pdf]
+0.29s setup    tests/ingest/test_import_replay_identity.py::test_cancelled_replay_does_not_add_membership[pdf]
+0.29s setup    tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed1]
+============================== 24 passed in 6.12s ==============================
+PASS: tests/ingest/test_import_replay_identity.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.55
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/owner-d38-validation/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/storage/test_catalog_composition.py::CatalogComposition::test_catalog_conflict_preserves_previous_revision PASSED [ 20%]
+tests/storage/test_catalog_composition.py::CatalogComposition::test_outer_rollback_on_invalid_second_revision PASSED [ 40%]
+tests/storage/test_catalog_composition.py::CatalogComposition::test_scope_and_dedup_retry PASSED [ 60%]
+tests/storage/test_catalog_composition.py::CatalogComposition::test_second_connection_cannot_see_staged_import PASSED [ 80%]
+tests/storage/test_catalog_composition.py::CatalogComposition::test_snapshot_and_membership_removal_preserve_history PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-npj5shdu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/storage/test_catalog_composition.py::CatalogComposition::test_catalog_conflict_preserves_previous_revision
+0.01s call     tests/storage/test_catalog_composition.py::CatalogComposition::test_outer_rollback_on_invalid_second_revision
+0.01s call     tests/storage/test_catalog_composition.py::CatalogComposition::test_snapshot_and_membership_removal_preserve_history
+0.00s call     tests/storage/test_catalog_composition.py::CatalogComposition::test_scope_and_dedup_retry
+0.00s call     tests/storage/test_catalog_composition.py::CatalogComposition::test_second_connection_cannot_see_staged_import
+============================== 5 passed in 0.10s ===============================
+PASS: tests/storage/test_catalog_composition.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+Required suites complete: 17; passed=17; failed=0

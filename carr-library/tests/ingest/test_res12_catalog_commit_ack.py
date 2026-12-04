@@ -168,9 +168,11 @@ def test_catalog_commit_ack_preserves_durable_outcome(
                         'FROM source_metadata WHERE workspace=? AND edition=? AND revision=?',
                         ('A', 'edition', job)).fetchone()
                     assert tuple(metadata) == ('Synthetic author', 'Exact retained source', None, None)
-                # The original failure remains visible, but committed source
-                # must not be reported as a failed or cancelled import.
-                assert caught is primary
+                # The exact committed source returns a verified receipt from
+                # this attempt without a false failed or cancelled outcome.
+                assert caught is None
+                assert result['state'] == expected and result['publication_recovered'] is True
+                assert result['completed'] == result['total'] and result['error'] is None
                 assert ingest.inspect('A', job)['state'] == expected
             else:
                 assert graph == empty_graph
@@ -315,11 +317,17 @@ def test_catalog_ack_late_cancel_or_unavailable_handle(tmp_path, monkeypatch, ro
             assert ingest.run('A', job, tmp_path, source.name, max_steps=2)['state'] == 'pending'
             checkpoints = _checkpoints(ingest, job)
             armed = True
-            _, caught = _capture(lambda: ingest.run('A', job, tmp_path, source.name,
-                                                    cancelled=lambda: cancelled))
-            assert fired and caught is primary
+            result, caught = _capture(lambda: ingest.run('A', job, tmp_path, source.name,
+                                                         cancelled=lambda: cancelled))
+            assert fired
             assert cancelled is (fault == 'late-cancel')
             expected = 'complete' if fault == 'late-cancel' else 'pending'
+            if fault == 'late-cancel':
+                assert caught is None
+                assert result['state'] == expected and result['publication_recovered'] is True
+                assert result['completed'] == result['total'] and result['error'] is None
+            else:
+                assert caught is primary
             assert ingest.inspect('A', job)['state'] == expected
             assert _checkpoints(ingest, job) == checkpoints
             assert source.read_bytes() == original
