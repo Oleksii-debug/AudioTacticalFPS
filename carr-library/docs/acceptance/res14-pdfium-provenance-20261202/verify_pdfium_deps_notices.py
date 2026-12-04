@@ -24,6 +24,11 @@ ROWS = {
     "zlib.txt": ("chromium/src/third_party/zlib.git", "8b3aa8a1cd7585c0c4c67351481227b046a662a0", "zlib.h", "zlib"),
 }
 LIMIT = 1024 * 1024
+# Independently observed source blobs at the same immutable revisions.
+SOURCE_BLOBS = {
+    "fast_float.txt": "2fb2a37ad7fda521092c8b7b16911176c3f8a81b",
+    "icu.txt": "5a2eda629500c36c75377c1d693d8b584fcf40e6",
+}
 
 
 def project(data, method):
@@ -62,8 +67,13 @@ def audit(raw, deps, sources):
         if name in sources:
             data = sources[name]
             v.require(0 < len(data) <= LIMIT, "invalid dependency source size")
-            row.update(source_blob=v.blob(data), source_sha256=hashlib.sha256(data).hexdigest(),
+            identity = v.blob(data)
+            row.update(source_blob=identity, source_sha256=hashlib.sha256(data).hexdigest(),
                        match=match(project(data, method), notice))
+            if name in SOURCE_BLOBS:
+                row["expected_source_blob"] = SOURCE_BLOBS[name]
+                if identity != SOURCE_BLOBS[name]:
+                    row["match"] = "MISMATCH"
         result[name] = row
     return {"candidate_source": v.SOURCE, "deps_blob": DEPS_BLOB, "notices": result,
             "historical_build_source": "NOT_ESTABLISHED", "native_dependency_graph": "NOT_ESTABLISHED",
@@ -80,11 +90,17 @@ def fetch(url, target, limit):
 def download(root):
     deps = fetch("https://raw.githubusercontent.com/chromium/pdfium/" + v.SOURCE + "/DEPS", root / "DEPS", LIMIT)
     v.require(v.blob(deps) == DEPS_BLOB, "candidate DEPS identity mismatch")
-    sources = {}
+    sources, failures = {}, {}
     for name, (repo, rev, path, _) in ROWS.items():
-        encoded = fetch(ORIGIN + repo + "/+/" + rev + "/" + path + "?format=TEXT", root / name, 2 * LIMIT)
-        sources[name] = base64.b64decode(b"".join(encoded.split()), validate=True)
-    return deps, sources
+        try:
+            # DEPS uses clone URLs; Gitiles uses the repository path without .git.
+            encoded = fetch(ORIGIN + repo.removesuffix(".git") + "/+/" + rev + "/" + path + "?format=TEXT", root / name, 2 * LIMIT)
+            sources[name] = base64.b64decode(b"".join(encoded.split()), validate=True)
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            # Preserve other independently retrievable notices. Never report a
+            # failed fetch as a match or include potentially private error text.
+            failures[name] = type(error).__name__
+    return deps, sources, failures
 
 
 def main():
@@ -95,14 +111,17 @@ def main():
     mode.add_argument("--source-root", type=Path, help="DEPS and raw source bytes named by notice")
     args = parser.parse_args()
     raw = v.read_bounded(args.notices, 4 * LIMIT)
+    failures = {}
     if args.download:
         with TemporaryDirectory() as folder:
-            deps, sources = download(Path(folder))
+            deps, sources, failures = download(Path(folder))
     else:
         deps = v.read_bounded(args.source_root / "DEPS", LIMIT)
         sources = {name: v.read_bounded(args.source_root / name, LIMIT)
                    for name in ROWS if (args.source_root / name).exists()}
     report = audit(raw, deps, sources)
+    for name, error in failures.items():
+        report["notices"][name]["fetch_error"] = error
     print(json.dumps(report, indent=2))
     return 0 if all(row["match"] in ("exact", "LF-to-CRLF") for row in report["notices"].values()) else 1
 
