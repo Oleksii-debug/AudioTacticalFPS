@@ -240,7 +240,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 18
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_openvoice_pcm_output.py tests/audio/test_voiceworkshop_complete_pcm.py tests/audio/test_voiceworkshop_contour_seal.py tests/audio/test_res04_capture_settlement_boundary.py 2>&1 | Tee-Object res15-source-results/voice-recording-current.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_openvoice_pcm_output.py tests/audio/test_voiceworkshop_complete_pcm.py tests/audio/test_voiceworkshop_contour_seal.py tests/audio/test_res04_capture_settlement_boundary.py tests/audio/test_res01_named_openvoice_output_authority.py 2>&1 | Tee-Object res15-source-results/voice-recording-current.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Qualified Studio budget and completed output provenance receiver
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}

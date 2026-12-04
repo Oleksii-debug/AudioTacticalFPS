@@ -9,6 +9,7 @@ import pytest
 
 from carr_library.audio import kx47_named_voice as named
 from carr_library.audio import kx47_voice_profile as profile
+from carr_library.audio import jobs
 
 
 def make_wav(path, channels=1, width=2, frames=17, *, truncate=False):
@@ -86,9 +87,14 @@ def test_named_final_boundary(tmp_path, monkeypatch, fault, volume):
     def gain(source, dest, vol, cb):
         if fault=='gain': make_wav(dest,truncate=True)
         else: shutil.copyfile(source,dest)
-    def publish(source, output, *, cancelled):
+    def publish(source, output, *, cancelled, expected_stage_identity, expected_parent_identity):
         if cancelled(): raise InterruptedError('cancelled')
-        source.rename(output)
+        assert expected_stage_identity == jobs._replacement_identity(jobs.regular_file(source))
+        directory = output.parent.stat()
+        assert expected_parent_identity == (directory.st_dev, directory.st_ino)
+        jobs.publish_noreplace(source, output, cancelled=cancelled,
+            expected_stage_identity=expected_stage_identity,
+            expected_parent_identity=expected_parent_identity)
     monkeypatch.setattr(named,'transfer_voice_profile',transfer)
     monkeypatch.setattr(named,'_apply_pcm16_gain',gain)
     monkeypatch.setattr(named,'openvoice_transfer_identity',lambda *a,**k:model_identity)
