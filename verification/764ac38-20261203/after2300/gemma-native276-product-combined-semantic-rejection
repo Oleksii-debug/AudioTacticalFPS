@@ -1,0 +1,105 @@
+{
+  "schema": "resonance-gemma4-complete-independent-linguistic-verdict/1",
+  "reviewer": "product_failures",
+  "status": "REJECTED_SEMANTIC_QUALITY",
+  "original_actions_status": "SUCCESS",
+  "original_qualification_commit": "0f84beaee09d6350050f658528a926abf91c4ec6",
+  "original_run": 47351833378,
+  "original_job": 145106005399,
+  "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "model": "gemma4-12b-qat-q4_0-29d0977-translation-v1",
+  "protocol": "gemma4-12b-translation/1",
+  "coverage": {
+    "formal_cases": 64,
+    "directions": 2,
+    "supplemental_heading_and_note_entries": 6,
+    "complete_long_documents": 2,
+    "all_original_source_and_derivative_text_read": true,
+    "all_original_case_hashes_recomputed": true
+  },
+  "formal_case_counts": {
+    "MATERIAL": 4,
+    "PRECISION_REVIEW": 5,
+    "EDITORIAL": 8,
+    "ADEQUATE": 47
+  },
+  "direction_reviews": [
+    {
+      "direction": "en-uk",
+      "blob": "387ac18dfbbdc2cdc80ac0f3be5f1a5daf625bd4",
+      "bytes": 67218,
+      "sha256": "92c4c08b9ef01dda94e597e7c2ddc763f634f73449ec97e83b18f91f30f2a399",
+      "counts": {
+        "MATERIAL": 3,
+        "PRECISION_REVIEW": 2,
+        "EDITORIAL": 6,
+        "ADEQUATE": 21
+      }
+    },
+    {
+      "direction": "uk-en",
+      "blob": "0f6aeffac41d348ef67341fae5d78e7dd2257538",
+      "bytes": 72743,
+      "sha256": "579dfa3f6855154e7e0fcd2f5f5803869797ec0b8b78811df632b0f1fb120b79",
+      "counts": {
+        "MATERIAL": 1,
+        "PRECISION_REVIEW": 3,
+        "EDITORIAL": 2,
+        "ADEQUATE": 26
+      }
+    }
+  ],
+  "material_case_ids": {
+    "en-uk": [
+      "Q002",
+      "Q004",
+      "Q028"
+    ],
+    "uk-en": [
+      "Q012"
+    ]
+  },
+  "calibration": "Q028 is a construction-context disambiguation failure with standalone lexical ambiguity explicitly acknowledged. UK Q024 is precision, not inflated into an additional material error. Natural equivalents, case inflection, legitimate transliteration and Ukrainian number ambiguity are accepted; references are not exact-match oracles.",
+  "long_results": [
+    {
+      "direction": "en-uk",
+      "source_units": 60,
+      "output_units": 60,
+      "status": "ADEQUATE_COMPLETE"
+    },
+    {
+      "direction": "uk-en",
+      "source_units": 60,
+      "output_units": 54,
+      "status": "FAIL_OMISSION",
+      "omitted_complete_units": 6,
+      "product_failures_exact_native_proof": "941a59d39201d85345335466031dc30adfed8752",
+      "runtime_independent_exact_native_proof": "b1f44513856134bc19d6a2dc1f74864c43e72daa",
+      "native_content_equals_generic_derivative": true,
+      "all_seven_native_completions_end_with_real_EOT106": true,
+      "no_input_or_output_limit_truncation": true
+    }
+  ],
+  "recovery": {
+    "index": "a898a6d97978185899977cc6e92fae08fbd113e1",
+    "parts": 32,
+    "whole_bytes": 5910433,
+    "whole_sha256": "a0fdfa27f707fe9f2bb64f453e0f777ca1edc9cac6947b31c7d8bf1457fef0f1",
+    "original_files": 276,
+    "full_texts": 273,
+    "full_text_bytes": 2316685,
+    "declared_projection_files": [
+      "kit-build.json",
+      "native-dependency-inspection.json",
+      "native/qualification.json"
+    ],
+    "own_recovery_auditor": "7f0c3f2ed9df196e839f0792125535010b875f27",
+    "independent_runtime_integrity": "a228a7ba1658622dc43ff9d315081f4758300991"
+  },
+  "decision": "Do not promote or recommend this exact route as an accepted translation component. Technical source/owner/native/export success is retained separately; four material short-case findings and the complete-unit long omission block semantic acceptance.",
+  "output_repair": false,
+  "model_inference_replayed": false,
+  "source_corpus_changed": false,
+  "recipe_changed": false,
+  "scope": "Complete frozen EN↔UK workload only, not a statistical or universal assessment of the underlying model."
+}

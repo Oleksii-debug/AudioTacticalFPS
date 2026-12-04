@@ -1,0 +1,408 @@
+  "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+            "--install",
+            "--accept-licenses",
+            "--output",
+            "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\optional-runtime-original"
+          ],
+          "explicit_license_acceptance": true,
+          "files": {
+            "models/gemma-4-12b-it-qat-q4_0.gguf": {
+              "bytes": 6975879296,
+              "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+            },
+            "notices/MODEL-CARD.md": {
+              "bytes": 29260,
+              "sha256": "eb6a50bb1c78dcbf501b039a9b0793f732909bc7a093d9812ff03f5be2da84ce"
+            },
+            "notices/MODEL-LICENSE.txt": {
+              "bytes": 9757,
+              "sha256": "82daf1cce6680f2c835b32c3b9dcf496a7559268a97379d202f54d4c2177e9a1"
+            },
+            "notices/RUNTIME-LICENSE.txt": {
+              "bytes": 1078,
+              "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+            },
+            "notices/RUNTIME_COMPONENTS.json": {
+              "bytes": 3613781,
+              "sha256": "1f4c6482f788b677e072446a244b15132d898e71b9d167347bae060ebaf88012"
+            },
+            "runtime/gemma4-runtime.zip": {
+              "bytes": 26929656,
+              "sha256": "2e8c9bf431f1f80f9386e2af2f3ccb9c56bdb008355b051cee49ccbda3db6a6c"
+            },
+            "source-lock.json": {
+              "bytes": 50414,
+              "sha256": "1123b8a373c07d80f07bb1573ba6ca0bd3c417a8479e933981bd8acf0de2c62d"
+            }
+          },
+          "manifest_sha256": "7339f54ce9d58af84be83f875ccf618d639d6e57d28cca5675f38383516520a5",
+          "status": "PASS"
+        },
+        "source_after": {
+          "application": {
+            "scripts/res09_local_runtime_probe.py": {
+              "blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+              "bytes": 30349,
+              "sha256": "26a748926ce78ea2efd823ba7d7c09337b8fdadd047515daf3da0a4f11d3bb4e"
+            },
+            "scripts/res09_quality_cases.py": {
+              "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+              "bytes": 13346,
+              "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd"
+            },
+            "scripts/verify_windows_loopback_boundary.py": {
+              "blob": "cea373c7fb71aafbcc00292198a592bc0d88ffa9",
+              "bytes": 5475,
+              "sha256": "0698cd5e414e1f4e644819f2fcffeede07403a2dbf47f28c241bbd62fe8656e0"
+            },
+            "src/carr_library/assistant/translation_local.py": {
+              "blob": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+              "bytes": 7280,
+              "sha256": "2b83ae7e4db533b9fc767de0ef423367585fd0f0335a7b5fea4e138cb1631174"
+            },
+            "src/carr_library/audio/capture_process.py": {
+              "blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+              "bytes": 18252,
+              "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+            },
+            "src/carr_library/audio/windows_job.py": {
+              "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+              "bytes": 22256,
+              "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+            },
+            "src/carr_library/installation_lease.py": {
+              "blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+              "bytes": 12562,
+              "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+            },
+            "src/carr_library/native_file_metadata.py": {
+              "blob": "148a20112a70b0543d14782061c83a9426246a18",
+              "bytes": 2292,
+              "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+            },
+            "src/carr_library/native_runtime.py": {
+              "blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+              "bytes": 16308,
+              "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a"
+            }
+          },
+          "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+          "qualification_commit": "0f84beaee09d6350050f658528a926abf91c4ec6",
+          "tooling": {
+            "carr-library/packaging/build_gemma4_owner_kit.py": {
+              "blob": "ce37dd7be0ffbe3b5412f7ebb9ba101b7c255920",
+              "bytes": 40780,
+              "sha256": "cdc44ce82dfff1f49cdb04bed25ce9c3445e28c47a0b325fae73e08adda02bbd"
+            },
+            "carr-library/scripts/qualification/gemma4/frozen-request-geometry.json": {
+              "blob": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+              "bytes": 226434,
+              "sha256": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56"
+            },
+            "carr-library/scripts/qualification/gemma4/gemma4_core.py": {
+              "blob": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+              "bytes": 41850,
+              "sha256": "110fc59f50f844f8b6aa7ae5ad2e69002ede2cf6335b3f189e4354e6c4232e54"
+            },
+            "carr-library/scripts/qualification/gemma4/gemma4_session_evidence.py": {
+              "blob": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
+              "bytes": 20352,
+              "sha256": "0e42c0f17b6806bdf717ad06a8033140b8e19bda1939e98fe1852c8d93b2dfb9"
+            },
+            "carr-library/scripts/qualification/gemma4/input-inspection.json": {
+              "blob": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+              "bytes": 33484,
+              "sha256": "7eb21e97f7d1f8a46d24e9c1e3db01895c87022f9b00d771662f010ca66099f0"
+            },
+            "carr-library/scripts/qualification/gemma4/probe_installed_gemma4.py": {
+              "blob": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
+              "bytes": 34144,
+              "sha256": "736da1b3aa8910c84730957c2df6e0326d1ba8b6255855eba0146328072913e9"
+            },
+            "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py": {
+              "blob": "beb9a96dac626e9090e9622f6f9733bc1e5cd535",
+              "bytes": 47188,
+              "sha256": "f60036ffe775bae9f352cbbdc730709ea20c2b3ef67c7aba1979cb10a5deb484"
+            },
+            "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": {
+              "blob": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+              "bytes": 7251,
+              "sha256": "ce5e8f99637bc746fc8d2d2bbbef3360c194c0f45825060ff843d3f3470c79be"
+            },
+            "carr-library/scripts/qualify_musicgen_owner_kit.py": {
+              "blob": "196445d357f173b0f79ae520c8619ee46ec20643",
+              "bytes": 25426,
+              "sha256": "43ab63bbddb56f344cc9daaea2901952569e2e4382ff41308ea10bdd2109a20d"
+            }
+          }
+        },
+        "source_before": {
+          "application": {
+            "scripts/res09_local_runtime_probe.py": {
+              "blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+              "bytes": 30349,
+              "sha256": "26a748926ce78ea2efd823ba7d7c09337b8fdadd047515daf3da0a4f11d3bb4e"
+            },
+            "scripts/res09_quality_cases.py": {
+              "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+              "bytes": 13346,
+              "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd"
+            },
+            "scripts/verify_windows_loopback_boundary.py": {
+              "blob": "cea373c7fb71aafbcc00292198a592bc0d88ffa9",
+              "bytes": 5475,
+              "sha256": "0698cd5e414e1f4e644819f2fcffeede07403a2dbf47f28c241bbd62fe8656e0"
+            },
+            "src/carr_library/assistant/translation_local.py": {
+              "blob": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+              "bytes": 7280,
+              "sha256": "2b83ae7e4db533b9fc767de0ef423367585fd0f0335a7b5fea4e138cb1631174"
+            },
+            "src/carr_library/audio/capture_process.py": {
+              "blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+              "bytes": 18252,
+              "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+            },
+            "src/carr_library/audio/windows_job.py": {
+              "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+              "bytes": 22256,
+              "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+            },
+            "src/carr_library/installation_lease.py": {
+              "blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+              "bytes": 12562,
+              "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+            },
+            "src/carr_library/native_file_metadata.py": {
+              "blob": "148a20112a70b0543d14782061c83a9426246a18",
+              "bytes": 2292,
+              "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+            },
+            "src/carr_library/native_runtime.py": {
+              "blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+              "bytes": 16308,
+              "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a"
+            }
+          },
+          "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+          "qualification_commit": "0f84beaee09d6350050f658528a926abf91c4ec6",
+          "tooling": {
+            "carr-library/packaging/build_gemma4_owner_kit.py": {
+              "blob": "ce37dd7be0ffbe3b5412f7ebb9ba101b7c255920",
+              "bytes": 40780,
+              "sha256": "cdc44ce82dfff1f49cdb04bed25ce9c3445e28c47a0b325fae73e08adda02bbd"
+            },
+            "carr-library/scripts/qualification/gemma4/frozen-request-geometry.json": {
+              "blob": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+              "bytes": 226434,
+              "sha256": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56"
+            },
+            "carr-library/scripts/qualification/gemma4/gemma4_core.py": {
+              "blob": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+              "bytes": 41850,
+              "sha256": "110fc59f50f844f8b6aa7ae5ad2e69002ede2cf6335b3f189e4354e6c4232e54"
+            },
+            "carr-library/scripts/qualification/gemma4/gemma4_session_evidence.py": {
+              "blob": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
+              "bytes": 20352,
+              "sha256": "0e42c0f17b6806bdf717ad06a8033140b8e19bda1939e98fe1852c8d93b2dfb9"
+            },
+            "carr-library/scripts/qualification/gemma4/input-inspection.json": {
+              "blob": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+              "bytes": 33484,
+              "sha256": "7eb21e97f7d1f8a46d24e9c1e3db01895c87022f9b00d771662f010ca66099f0"
+            },
+            "carr-library/scripts/qualification/gemma4/probe_installed_gemma4.py": {
+              "blob": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
+              "bytes": 34144,
+              "sha256": "736da1b3aa8910c84730957c2df6e0326d1ba8b6255855eba0146328072913e9"
+            },
+            "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py": {
+              "blob": "beb9a96dac626e9090e9622f6f9733bc1e5cd535",
+              "bytes": 47188,
+              "sha256": "f60036ffe775bae9f352cbbdc730709ea20c2b3ef67c7aba1979cb10a5deb484"
+            },
+            "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": {
+              "blob": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+              "bytes": 7251,
+              "sha256": "ce5e8f99637bc746fc8d2d2bbbef3360c194c0f45825060ff843d3f3470c79be"
+            },
+            "carr-library/scripts/qualify_musicgen_owner_kit.py": {
+              "blob": "196445d357f173b0f79ae520c8619ee46ec20643",
+              "bytes": 25426,
+              "sha256": "43ab63bbddb56f344cc9daaea2901952569e2e4382ff41308ea10bdd2109a20d"
+            }
+          }
+        },
+        "start_cli_exit": 0,
+        "start_cli_observation": {
+          "argv": [
+            "--start-interactive",
+            "--manifest",
+            "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\optional-runtime-moved\\gemma4-translation-runtime.json"
+          ],
+          "behavior": "Supply exact YES; delegate unchanged shipped owner, process launch, health and announcement; retain live native data and owned handles; run unchanged installed matrix; then use normal cancellation. No inference or wire override.",
+          "confirmation_prompts": [
+            {
+              "answer": "YES",
+              "explicit_qa_owner_consent": true,
+              "prompt": "\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0438? / Start? Enter YES: "
+            }
+          ],
+          "gui_or_keyboard_automation": "NOT_RUN",
+          "original_callable_sources": {
+            "_announce": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+              "line": 748,
+              "module": "delivered_gemma4_translation_setup",
+              "qualname": "_announce",
+              "source_sha256": "f94c77205a99e4ee78ebeea8def7ec6d5744e2f80ff77ccf9f796afcfee3a498"
+            },
+            "_health": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+              "line": 595,
+              "module": "delivered_gemma4_translation_setup",
+              "qualname": "_health",
+              "source_sha256": "0c6dbdf1eab0d5b6c62138f0c36c703ec3c7c08dbd0b8ffc0a2b5a85362e399b"
+            },
+            "_own_session": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+              "line": 608,
+              "module": "delivered_gemma4_translation_setup",
+              "qualname": "_own_session",
+              "source_sha256": "ee10933364dc1cda4bf4872f14117f5bc4071bf5dec3aeee1ddc3e4ca3626c99"
+            },
+            "main": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+              "line": 755,
+              "module": "delivered_gemma4_translation_setup",
+              "qualname": "main",
+              "source_sha256": "19890a7b16d916d9d6867366468b769e9067c08557f4cca4aeff06f789afab6c"
+            },
+            "run": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+              "line": 687,
+              "module": "delivered_gemma4_translation_setup",
+              "qualname": "run",
+              "source_sha256": "ee6baf63380e834b51b8df9c7393fb630c1c5366a4d6f40744429da68fd4d46f"
+            },
+            "start_owned_process": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\core\\prepared\\.venv\\Lib\\site-packages\\carr_library\\audio\\capture_process.py",
+              "line": 85,
+              "module": "carr_library.audio.capture_process",
+              "qualname": "start_owned_process",
+              "source_sha256": "43d88c8c6587f4f270de2341bd9d551990ebce1a1b6fd2aa51fd2edf0d8067a1"
+            }
+          },
+          "production_adapter_or_wire_override": false,
+          "restoration": "PASS",
+          "restored_callable_sources": {
+            "_announce": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+              "line": 748,
+              "module": "delivered_gemma4_translation_setup",
+              "qualname": "_announce",
+              "source_sha256": "f94c77205a99e4ee78ebeea8def7ec6d5744e2f80ff77ccf9f796afcfee3a498"
+            },
+            "_health": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+              "line": 595,
+              "module": "delivered_gemma4_translation_setup",
+              "qualname": "_health",
+              "source_sha256": "0c6dbdf1eab0d5b6c62138f0c36c703ec3c7c08dbd0b8ffc0a2b5a85362e399b"
+            },
+            "_own_session": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+              "line": 608,
+              "module": "delivered_gemma4_translation_setup",
+              "qualname": "_own_session",
+              "source_sha256": "ee10933364dc1cda4bf4872f14117f5bc4071bf5dec3aeee1ddc3e4ca3626c99"
+            },
+            "main": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+              "line": 755,
+              "module": "delivered_gemma4_translation_setup",
+              "qualname": "main",
+              "source_sha256": "19890a7b16d916d9d6867366468b769e9067c08557f4cca4aeff06f789afab6c"
+            },
+            "run": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\kit\\extracted-kit\\tools\\gemma4-setup\\setup_gemma4_translation.py",
+              "line": 687,
+              "module": "delivered_gemma4_translation_setup",
+              "qualname": "run",
+              "source_sha256": "ee6baf63380e834b51b8df9c7393fb630c1c5366a4d6f40744429da68fd4d46f"
+            },
+            "start_owned_process": {
+              "file": "D:\\a\\_temp\\resonance-gemma4-owner-47351833378-1\\core\\prepared\\.venv\\Lib\\site-packages\\carr_library\\audio\\capture_process.py",
+              "line": 85,
+              "module": "carr_library.audio.capture_process",
+              "qualname": "start_owned_process",
+              "source_sha256": "43d88c8c6587f4f270de2341bd9d551990ebce1a1b6fd2aa51fd2edf0d8067a1"
+            }
+          },
+          "stock_health_observations": [
+            {
+              "manifest_sha256": "e7e7743fa49be79733bef60c577d1ad618ec07e5ceda204f22a79262527e36cd",
+              "nonce": "0e9cfd4c97df401abe0e95ba6b82e6b9",
+              "pid": 4984,
+              "port": 18091,
+              "protocol": "gemma4-12b-translation/1",
+              "revision": "gemma4-12b-qat-q4_0-29d0977-translation-v1",
+              "schema": "resonance-gemma4-owner/1"
+            }
+          ],
+          "temporary_symbols": [
+            "input",
+            "_announce",
+            "_own_session",
+            "_health",
+            "start_owned_process"
+          ]
+        },
+        "status": "PASS",
+        "stock_owned_launch": {
+          "creation_time_private_job": true,
+          "launch_count": 1,
+          "pid": 4984
+        },
+        "translation_posts": 93,
+        "unchanged_asset_inventory": {
+          "models/gemma-4-12b-it-qat-q4_0.gguf": {
+            "bytes": 6975879296,
+            "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+          },
+          "notices/MODEL-CARD.md": {
+            "bytes": 29260,
+            "sha256": "eb6a50bb1c78dcbf501b039a9b0793f732909bc7a093d9812ff03f5be2da84ce"
+          },
+          "notices/MODEL-LICENSE.txt": {
+            "bytes": 9757,
+            "sha256": "82daf1cce6680f2c835b32c3b9dcf496a7559268a97379d202f54d4c2177e9a1"
+          },
+          "notices/RUNTIME-LICENSE.txt": {
+            "bytes": 1078,
+            "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+          },
+          "notices/RUNTIME_COMPONENTS.json": {
+            "bytes": 3613781,
+            "sha256": "1f4c6482f788b677e072446a244b15132d898e71b9d167347bae060ebaf88012"
+          },
+          "runtime/gemma4-runtime.zip": {
+            "bytes": 26929656,
+            "sha256": "2e8c9bf431f1f80f9386e2af2f3ccb9c56bdb008355b051cee49ccbda3db6a6c"
+          },
+          "source-lock.json": {
+            "bytes": 50414,
+            "sha256": "1123b8a373c07d80f07bb1573ba6ca0bd3c417a8479e933981bd8acf0de2c62d"
+          }
+        }
+      }
+    }
+  }
+}

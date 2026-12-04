@@ -1,0 +1,33 @@
+(index, parts, expected, H) => {
+  const require = (ok, label) => { if (!ok) throw new Error(label); };
+  require(index.schema === "resonance-original-native-evidence-chunks/1" && index.status === "PASS", "index schema/status");
+  require(index.chunks.length === parts.length && parts.length > 0, "all chunks present");
+  for (let n = 0; n < parts.length; n++) {
+    const row = index.chunks[n], value = parts[n];
+    require(row.part === n && typeof value === "string", "chunk order/type");
+    require(H.utf8(value).length === row.bytes && row.bytes <= 190000, "chunk bytes");
+    require(H.sha256(value) === row.sha256 && H.gitBlob(value) === row.git_blob, "chunk identity");
+  }
+  const whole = parts.join("");
+  require(H.utf8(whole).length === index.whole_bytes && H.sha256(whole) === index.whole_sha256 && H.gitBlob(whole) === index.whole_git_identity, "whole identity");
+  const report = JSON.parse(whole);
+  for (const key of ["artifact_id", "artifact_bytes", "artifact_sha256", "original_run", "original_qualification_commit", "original_status"]) {
+    require(index[key] === expected[key] && report[key] === expected[key], "authority " + key);
+  }
+  require(report.inspection === "COMPLETE" && report.new_native_execution === "NOT_RUN", "reader scope");
+  require(Object.keys(report.files).length === index.original_file_count, "original inventory size");
+  const texts = {...report.retained_original_text};
+  for (const [name, chunks] of Object.entries(report.retained_original_text_chunks)) {
+    require(!(name in texts) && Array.isArray(chunks) && chunks.every(v => typeof v === "string" && v.length <= 4096), "inner framing");
+    texts[name] = chunks.join("");
+  }
+  const rows = Object.entries(texts).map(([path, value]) => {
+    require(typeof value === "string" && report.files[path], "text member authority");
+    const bytes = H.utf8(value).length, sha256 = H.sha256(value);
+    require(bytes === report.files[path].bytes && sha256 === report.files[path].sha256, "original text identity " + path);
+    return {path, bytes, sha256, git_blob: H.gitBlob(value)};
+  });
+  const missing = Object.keys(report.files).filter(path => !(path in texts)).sort();
+  require(JSON.stringify(missing) === JSON.stringify([...index.selected_projection_files].sort()), "only declared projections");
+  return {report, texts, rows, original_file_count: index.original_file_count, full_text_bytes: rows.reduce((sum, row) => sum + row.bytes, 0), projection_files: missing};
+}

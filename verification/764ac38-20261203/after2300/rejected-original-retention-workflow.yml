@@ -1,0 +1,499 @@
+name: Retain complete original Gemma 4 evidence roles
+on:
+  push:
+    branches: [resonance/retain-gemma4-original-roles-20261204-764ac38]
+    paths: [.github/workflows/resonance-retain-gemma4-original-roles.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Validate three pure retention contracts and retain full original roles as immutable data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import base64
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          import unittest
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import zipfile
+          
+          ARTIFACT_ID = 15856263002
+          EXPECTED_SIZE = 1384710
+          EXPECTED_SHA = "6d75b70e4644c2588899cdc909f674731be8cdcb80d8fe7f764defed9f6cd33e"
+          EXPECTED_FILES = 276
+          SOURCE = "0f84beaee09d6350050f658528a926abf91c4ec6"
+          ORIGINAL_RUN = 47351833378
+          ORIGINAL_STATUS = "SUCCESS"
+          ORIGINAL_JOB = 145106005399
+          INVENTORY_BLOB = "a898a6d97978185899977cc6e92fae08fbd113e1"
+          INVENTORY_BYTES = 52959
+          INVENTORY_SHA256 = "4ebf8c82bb71213e41acafad12874ae164da85733a60c2410f30dabd5dfbdb9e"
+          EXPECTED_EXPANDED_BYTES = 17369043
+          ROLE_BYTES = 8 * 1024**2
+          ORIGINAL_ROLES = {
+              "native_qualification": ("native/qualification.json", 8026824,
+                  "54f29b7a7fe19cbfa8263fc46f0971b2974ceed11747fc7453f0ed83474e6118"),
+              "native_live_after": ("native/run/native-live-after.json", 1095996,
+                  "c96e7c8a7644c69634b415c7f93563ecfc10c93512a81c99d76582b045126995"),
+          }
+          EXPORT_NAMES = ("bilingual.txt", "original.txt", "structured-bilingual.html",
+                          "structured-translation.json", "translated.txt",
+                          "translation-provenance.json", "translation.narration.json")
+          EXPORT_PATHS = tuple("native/run/matrix/" + direction + "/" + name
+                               for direction in ("en-uk", "uk-en") for name in EXPORT_NAMES)
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in the original receipt.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in the original receipt.")
+          
+          require(type(ARTIFACT_ID) is int and ARTIFACT_ID > 0
+                  and type(EXPECTED_SIZE) is int and 0 < EXPECTED_SIZE <= 16 * 1024**2
+                  and len(EXPECTED_SHA) == 64 and all(char in "0123456789abcdef" for char in EXPECTED_SHA)
+                  and len(SOURCE) == 40 and all(char in "0123456789abcdef" for char in SOURCE)
+                  and EXPECTED_FILES == 276 and ORIGINAL_RUN == 47351833378
+                  and ORIGINAL_JOB == 145106005399 and ORIGINAL_STATUS == "SUCCESS"
+                  and len(EXPORT_PATHS) == len(set(EXPORT_PATHS)) == 14,
+                  "The actual original Gemma 4 artifact authority has not been bound.")
+          
+          REPOSITORY_API = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS"
+          CHUNK_BYTES = 190000
+
+          def blob_identity(raw):
+              return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+
+          def chunks(text):
+              require(type(text) is str, "Complete original text must be a string.")
+              raw = text.encode("utf-8")
+              require(0 < len(raw) <= ROLE_BYTES, "Complete original role exceeds its fixed bound.")
+              parts, start = [], 0
+              while start < len(raw):
+                  end = min(start + CHUNK_BYTES, len(raw))
+                  while end < len(raw) and raw[end] & 0xc0 == 0x80:
+                      end -= 1
+                  require(end > start, "A UTF-8 chunk boundary did not advance.")
+                  part = raw[start:end]
+                  require(part.decode("utf-8").encode("utf-8") == part,
+                          "An original UTF-8 chunk did not round-trip.")
+                  parts.append(part)
+                  start = end
+              require(parts and b"".join(parts) == raw
+                      and all(0 < len(part) <= CHUNK_BYTES for part in parts),
+                      "Exact original evidence chunking failed.")
+              return raw, parts
+
+          def export_bundle(contents, expected):
+              require(type(contents) is dict and type(expected) is dict
+                      and set(contents) == set(expected) == set(EXPORT_PATHS),
+                      "All fourteen exact original exports are required.")
+              rows = []
+              for path in sorted(EXPORT_PATHS):
+                  data, metadata = contents[path], expected[path]
+                  require(type(data) is bytes and type(metadata) is dict
+                          and set(metadata) == {"bytes", "sha256"}
+                          and type(metadata["bytes"]) is int and metadata["bytes"] == len(data)
+                          and 0 < len(data) <= 133165
+                          and metadata["sha256"] == hashlib.sha256(data).hexdigest(),
+                          "An exact original export identity differs.")
+                  text = data.decode("utf-8")
+                  require(text.encode("utf-8") == data, "Original export UTF-8 bytes changed.")
+                  rows.append({"path": path, "bytes": len(data),
+                               "sha256": metadata["sha256"], "utf8": text})
+              result = {"schema": "resonance-original-matrix-exports/1",
+                  "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,
+                  "original_job": ORIGINAL_JOB, "artifact_id": ARTIFACT_ID,
+                  "artifact_bytes": EXPECTED_SIZE, "artifact_sha256": EXPECTED_SHA,
+                  "file_count": len(rows), "original_total_bytes": sum(row["bytes"] for row in rows),
+                  "original_files": rows, "encoding": "UTF-8 text, including any original BOM",
+                  "semantic_acceptance": "NOT_INFERRED_BY_DATA_RETENTION"}
+              raw = (json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+              require(0 < len(raw) <= ROLE_BYTES, "The complete export aggregate exceeds its bound.")
+              restored = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
+                                    parse_constant=bad_constant)
+              require({row["path"]: row["utf8"].encode("utf-8")
+                       for row in restored["original_files"]} == contents,
+                      "The export aggregate did not retain every exact original byte.")
+              return raw
+
+          def blob_response(raw, status, expected):
+              require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,
+                      "Immutable evidence blob creation did not return its bounded success.")
+              value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
+                                 parse_constant=bad_constant)
+              require(type(value) is dict and value.get("sha") == expected
+                      and value.get("url") == REPOSITORY_API + "/git/blobs/" + expected,
+                      "Immutable evidence blob identity or repository differs.")
+              return expected
+
+          class ChunkContracts(unittest.TestCase):
+              def test_exact_chunk_boundaries_and_roundtrip(self):
+                  original = "\ufeff" + "x" * (CHUNK_BYTES - 5) + "\u0410\U0001f642::#" + "z" * (CHUNK_BYTES + 7)
+                  raw, parts = chunks(original)
+                  self.assertEqual(raw, original.encode("utf-8"))
+                  self.assertEqual(b"".join(parts).decode("utf-8"), original)
+                  self.assertEqual(parts[0], raw[:CHUNK_BYTES])
+                  self.assertEqual(len(parts), 3)
+                  self.assertTrue(all(0 < len(part) <= CHUNK_BYTES for part in parts))
+                  self.assertEqual("".join(part.decode("utf-8") for part in parts), original)
+                  for boundary in range(1, 4):
+                      text = "x" * (CHUNK_BYTES - boundary) + "\U0001f642" + "\u0410"
+                      data, split = chunks(text)
+                      self.assertEqual(b"".join(split), data)
+                      self.assertTrue(all(len(part) <= CHUNK_BYTES for part in split))
+                      self.assertEqual("".join(part.decode("utf-8") for part in split), text)
+                  self.assertEqual(chunks("a" * CHUNK_BYTES)[1], [b"a" * CHUNK_BYTES])
+                  for invalid in ("", b"x", "\ud800", "x" * (ROLE_BYTES + 1)):
+                      with self.subTest(kind=type(invalid).__name__, length=len(invalid)):
+                          with self.assertRaises((RuntimeError, UnicodeEncodeError)):
+                              chunks(invalid)
+
+              def test_all_fourteen_export_bytes_roundtrip_and_refuse_changed_geometry(self):
+                  contents = {path: ("\ufeff\u0410::#\r\n" + path + "\n").encode("utf-8")
+                              for path in EXPORT_PATHS}
+                  expected = {path: {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                              for path, data in contents.items()}
+                  result = json.loads(export_bundle(contents, expected).decode("utf-8"))
+                  self.assertEqual(result["file_count"], 14)
+                  self.assertEqual(result["original_total_bytes"], sum(map(len, contents.values())))
+                  self.assertEqual({row["path"]: row["utf8"].encode("utf-8")
+                                    for row in result["original_files"]}, contents)
+                  self.assertTrue(all(row["utf8"].startswith("\ufeff")
+                                      for row in result["original_files"]))
+                  first = EXPORT_PATHS[0]
+                  variants = [
+                      {key: value for key, value in contents.items() if key != first},
+                      dict(contents, foreign=b"foreign"),
+                      dict(contents, **{first: contents[first] + b"x"}),
+                      dict(contents, **{first: contents[first].decode("utf-8")}),
+                  ]
+                  for changed in variants:
+                      with self.subTest(count=len(changed), kind=type(changed.get(first)).__name__):
+                          with self.assertRaises(RuntimeError):
+                              export_bundle(changed, expected)
+                  bad_hash = dict(expected, **{first: dict(expected[first], sha256="0" * 64)})
+                  with self.assertRaises(RuntimeError):
+                      export_bundle(contents, bad_hash)
+
+              def test_blob_response_refuses_changed_status_repository_and_identity(self):
+                  expected = blob_identity(b"retained original bytes\n")
+                  value = {"sha": expected, "url": REPOSITORY_API + "/git/blobs/" + expected}
+                  good = json.dumps(value).encode("utf-8")
+                  self.assertEqual(blob_response(good, 201, expected), expected)
+                  negatives = [
+                      (good, 200),
+                      (json.dumps(dict(value, sha="0" * 40)).encode("utf-8"), 201),
+                      (json.dumps(dict(value, url="https://api.github.com/repos/foreign/repository/git/blobs/" + expected)).encode("utf-8"), 201),
+                      (b'{"sha":"a","sha":"b"}', 201),
+                      (b'{"sha":NaN}', 201),
+                      (b'[]', 201),
+                      (b'', 201),
+                      (b'x' * 65537, 201),
+                  ]
+                  for data, status in negatives:
+                      with self.subTest(status=status, bytes=len(data)):
+                          with self.assertRaises((RuntimeError, ValueError)):
+                              blob_response(data, status, expected)
+
+          source_result = unittest.TextTestRunner(verbosity=2).run(
+              unittest.defaultTestLoader.loadTestsFromTestCase(ChunkContracts))
+          require(source_result.testsRun == 3 and source_result.wasSuccessful()
+                  and not source_result.skipped and not source_result.expectedFailures
+                  and not source_result.unexpectedSuccesses,
+                  "The three source-only chunk/response/export contracts failed.")
+
+          def api_json(path):
+              request = Request("https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS" + path,
+                  headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                           "X-GitHub-Api-Version": "2022-11-28",
+                           "User-Agent": "Resonance-original-Setup-observation"})
+              try:
+                  with opener.open(request, timeout=30) as response:
+                      require(response.status == 200, "Original public execution metadata was not returned.")
+                      raw_metadata = response.read(1024**2 + 1)
+              except HTTPError as error:
+                  error.close()
+                  raise RuntimeError("Original public execution metadata request failed.") from None
+              except (URLError, TimeoutError, OSError):
+                  raise RuntimeError("Original public execution metadata was not retrieved.") from None
+              require(len(raw_metadata) <= 1024**2, "Execution metadata exceeds the fixed bound.")
+              value = json.loads(raw_metadata.decode("utf-8"), object_pairs_hook=unique,
+                                 parse_constant=bad_constant)
+              require(type(value) is dict, "Execution metadata is not an object.")
+              return value
+
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          run = api_json("/actions/runs/" + str(ORIGINAL_RUN))
+          jobs = api_json("/actions/runs/" + str(ORIGINAL_RUN) + "/jobs?per_page=100")
+          artifact = api_json("/actions/artifacts/" + str(ARTIFACT_ID))
+          require(run["id"] == ORIGINAL_RUN and run["head_sha"] == SOURCE and run["run_attempt"] == 1
+                  and run["status"] == "completed" and run["conclusion"] == "success"
+                  and run["path"] == ".github/workflows/resonance-gemma4-owner-native.yml",
+                  "The original successful technical run identity differs.")
+          require(jobs["total_count"] == 1 and len(jobs["jobs"]) == 1,
+                  "The original native qualification job is ambiguous.")
+          job = jobs["jobs"][0]
+          require(job["id"] == ORIGINAL_JOB and job["run_id"] == ORIGINAL_RUN
+                  and job["run_attempt"] == 1 and job["head_sha"] == SOURCE
+                  and job["name"] == "native64" and job["status"] == "completed"
+                  and job["conclusion"] == "success",
+                  "The original successful technical job identity differs.")
+          steps = {row["number"]: row for row in job["steps"]}
+          require(len(steps) == len(job["steps"]) == 21
+                  and set(steps) == set(range(1, 18)) | {32, 33, 34, 35}
+                  and all(row["status"] == "completed" and row["conclusion"] == "success"
+                          for row in job["steps"])
+                  and steps[7]["name"] == "Bind every source and run all276 isolated stdlib contracts"
+                  and steps[13]["name"] == "Execute delivered one-download Setup then moved Start and complete93POST64"
+                  and steps[15]["name"] == "Bind exact full93POST64 live evidence and retain three small owner assets"
+                  and steps[16]["name"] == "Retain the three small owner assets only in a separately guarded private draft",
+                  "The original complete technical execution boundary differs.")
+          require(artifact["id"] == ARTIFACT_ID
+                  and artifact["name"] == "gemma4-owner-native64-evidence-" + str(ORIGINAL_RUN)
+                  and artifact["size_in_bytes"] == EXPECTED_SIZE
+                  and artifact["digest"] == "sha256:" + EXPECTED_SHA and artifact["expired"] is False
+                  and artifact["workflow_run"]["id"] == ORIGINAL_RUN
+                  and artifact["workflow_run"]["head_sha"] == SOURCE,
+                  "The exact original evidence artifact metadata differs.")
+          inventory_value = api_json("/git/blobs/" + INVENTORY_BLOB)
+          require(inventory_value.get("sha") == INVENTORY_BLOB
+                  and inventory_value.get("encoding") == "base64"
+                  and inventory_value.get("size") == INVENTORY_BYTES
+                  and type(inventory_value.get("content")) is str,
+                  "The fixed prior complete inventory identity differs.")
+          inventory_raw = base64.b64decode(inventory_value["content"].replace("\n", ""), validate=True)
+          require(len(inventory_raw) == INVENTORY_BYTES
+                  and blob_identity(inventory_raw) == INVENTORY_BLOB
+                  and hashlib.sha256(inventory_raw).hexdigest() == INVENTORY_SHA256,
+                  "The fixed prior complete inventory bytes differ.")
+          inventory = json.loads(inventory_raw.decode("utf-8"), object_pairs_hook=unique,
+                                 parse_constant=bad_constant)
+          require(inventory["schema"] == "resonance-original-native-evidence-chunks/1"
+                  and inventory["status"] == "PASS" and inventory["artifact_id"] == ARTIFACT_ID
+                  and inventory["artifact_bytes"] == EXPECTED_SIZE
+                  and inventory["artifact_sha256"] == EXPECTED_SHA
+                  and inventory["original_run"] == ORIGINAL_RUN
+                  and inventory["original_qualification_commit"] == SOURCE
+                  and inventory["original_file_count"] == EXPECTED_FILES
+                  and type(inventory["original_files"]) is dict
+                  and len(inventory["original_files"]) == EXPECTED_FILES,
+                  "The prior full inventory does not describe this exact original artifact.")
+          expected_files = inventory["original_files"]
+          require(all(type(row) is dict and set(row) == {"bytes", "sha256"}
+                      and type(row["bytes"]) is int and 0 <= row["bytes"] <= ROLE_BYTES
+                      and type(row["sha256"]) is str and len(row["sha256"]) == 64
+                      and all(char in "0123456789abcdef" for char in row["sha256"])
+                      for row in expected_files.values())
+                  and sum(row["bytes"] for row in expected_files.values()) == EXPECTED_EXPANDED_BYTES,
+                  "The complete original inventory geometry differs.")
+          for path, size, digest in ORIGINAL_ROLES.values():
+              require(expected_files.get(path) == {"bytes": size, "sha256": digest},
+                      "An exact full original role is absent from the prior inventory.")
+          require(set(EXPORT_PATHS).issubset(expected_files)
+                  and sum(expected_files[path]["bytes"] for path in EXPORT_PATHS) == 696891,
+                  "The complete original fourteen-export geometry differs.")
+          evidence_token = token
+          request = Request(
+              "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
+              + str(ARTIFACT_ID) + "/zip",
+              headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})
+          response = None
+          try:
+              response = opener.open(request, timeout=30)
+          except HTTPError as error:
+              if error.code != 302:
+                  error.close()
+                  raise RuntimeError("The GitHub artifact API did not return the expected download.") from None
+              location = error.headers.get("Location", "")
+              error.close()
+              parsed = urlsplit(location)
+              require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                      and not parsed.password and not parsed.fragment,
+                      "The artifact redirect is not an ordinary HTTPS download.")
+              request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})
+              try:
+                  response = opener.open(request, timeout=30)
+              except (HTTPError, URLError, TimeoutError):
+                  raise RuntimeError("The original artifact object could not be retrieved.") from None
+          except (URLError, TimeoutError):
+              raise RuntimeError("The GitHub artifact API could not be reached.") from None
+          finally:
+              del token
+          try:
+              with response:
+                  raw = response.read(EXPECTED_SIZE + 1)
+          except (OSError, TimeoutError):
+              raise RuntimeError("The original artifact download did not complete.") from None
+          require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
+                  "The original artifact bytes differ from the actual installed owner qualification run.")
+          
+          selected, files = {}, {}
+          selected_paths = {row[0] for row in ORIGINAL_ROLES.values()} | set(EXPORT_PATHS)
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              names = [row.filename for row in entries]
+              require(0 < len(entries) <= 2000 and len(set(names)) == len(names),
+                      "Unexpected original evidence inventory.")
+              require(sum(row.file_size for row in entries) == EXPECTED_EXPANDED_BYTES,
+                      "The complete original expanded byte count differs.")
+              for entry in entries:
+                  name = PurePosixPath(entry.filename)
+                  require(entry.filename == entry.orig_filename
+                          and not name.is_absolute() and not PureWindowsPath(entry.filename).drive
+                          and ".." not in name.parts and "\\" not in entry.filename
+                          and not entry.flag_bits & 1
+                          and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)
+                          and 0 <= entry.file_size <= ROLE_BYTES,
+                          "Unexpected original archive member.")
+                  if entry.is_dir():
+                      continue
+                  require(entry.filename in expected_files,
+                          "An original archive path is not in the fixed complete inventory.")
+                  data = archive.read(entry)
+                  identity = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                  require(len(data) == entry.file_size and identity == expected_files[entry.filename],
+                          "An exact original member differs from its complete prior inventory.")
+                  files[entry.filename] = dict(identity, crc32=format(entry.CRC, "08x"),
+                                               compressed_bytes=entry.compress_size)
+                  if entry.filename in selected_paths:
+                      require(data.decode("utf-8").encode("utf-8") == data,
+                              "A complete original role is not lossless UTF-8.")
+                      selected[entry.filename] = data
+          require(set(files) == set(expected_files) and len(files) == EXPECTED_FILES
+                  and set(selected) == selected_paths,
+                  "The complete original archive or selected role set differs.")
+          archive_wrapper = {
+              "schema": "resonance-complete-original-artifact/1",
+              "scope": "LOSSLESS_REJECTED_CANDIDATE_EVIDENCE; not accepted-role authority",
+              "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,
+              "original_job": ORIGINAL_JOB, "artifact_id": ARTIFACT_ID,
+              "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+              "original_files": files, "original_file_count": len(files),
+              "original_expanded_bytes": EXPECTED_EXPANDED_BYTES,
+              "archive_encoding": "base64", "archive_base64": base64.b64encode(raw).decode("ascii"),
+              "new_native_execution": "NOT_RUN",
+              "semantic_acceptance": "REJECTED_BY_INDEPENDENT_REVIEW"}
+          archive_body = (json.dumps(archive_wrapper, ensure_ascii=True, sort_keys=True, indent=2)
+                          + "\n").encode("ascii")
+          restored_wrapper = json.loads(archive_body.decode("ascii"), object_pairs_hook=unique,
+                                        parse_constant=bad_constant)
+          require(0 < len(archive_body) <= ROLE_BYTES
+                  and base64.b64decode(restored_wrapper["archive_base64"], validate=True) == raw
+                  and restored_wrapper["original_files"] == files,
+                  "The lossless complete original artifact wrapper changed its archive or inventory.")
+          roles = {"full_original_artifact": archive_body}
+          roles.update({key: selected[path] for key, (path, size, digest) in ORIGINAL_ROLES.items()})
+          roles["all14_exports"] = export_bundle(
+              {path: selected[path] for path in EXPORT_PATHS},
+              {path: expected_files[path] for path in EXPORT_PATHS})
+
+          def put_blob(data):
+              require(type(data) is bytes and 0 < len(data) <= ROLE_BYTES,
+                      "Immutable full-role evidence exceeds its fixed byte bound.")
+              expected = blob_identity(data)
+              request_body = json.dumps({"encoding": "utf-8", "content": data.decode("utf-8")},
+                                        ensure_ascii=True, separators=(",", ":")).encode("ascii")
+              require(len(request_body) <= 64 * 1024**2,
+                      "The UTF-8 Git blob transport exceeds its fixed bound.")
+              request = Request(REPOSITORY_API + "/git/blobs", data=request_body, method="POST",
+                  headers={"Authorization": "Bearer " + evidence_token,
+                           "Accept": "application/vnd.github+json", "Content-Type": "application/json",
+                           "X-GitHub-Api-Version": "2022-11-28",
+                           "User-Agent": "Resonance-immutable-original-observation-retention"})
+              try:
+                  with opener.open(request, timeout=30) as response:
+                      return blob_response(response.read(65537), response.status, expected)
+              except HTTPError as error:
+                  error.close()
+                  raise RuntimeError("Immutable evidence blob creation failed.") from None
+              except (URLError, TimeoutError, OSError):
+                  raise RuntimeError("Immutable evidence blob creation did not complete.") from None
+
+          retained_roles = {}
+          try:
+              for name, data in roles.items():
+                  complete, parts = chunks(data.decode("utf-8"))
+                  require(complete == data, "A full original role changed before immutable retention.")
+                  whole_blob = put_blob(complete)
+                  chunk_index = []
+                  for number, part in enumerate(parts):
+                      created = put_blob(part)
+                      chunk_index.append({"part": number, "bytes": len(part),
+                          "sha256": hashlib.sha256(part).hexdigest(), "git_blob": created})
+                  retained_roles[name] = {"kind": ("EXACT_ORIGINAL_MEMBER" if name in ORIGINAL_ROLES
+                      else "LOSSLESS_WHOLE_ORIGINAL_ZIP_WITH_COMPLETE_INVENTORY"
+                      if name == "full_original_artifact"
+                      else "LOSSLESS_AGGREGATE_OF_ALL_14_ORIGINAL_EXPORTS"),
+                      "original_path": ORIGINAL_ROLES[name][0] if name in ORIGINAL_ROLES else None,
+                      "bytes": len(complete), "sha256": hashlib.sha256(complete).hexdigest(),
+                      "git_blob": whole_blob, "encoding": "UTF-8; original BOM preserved",
+                      "chunks": chunk_index, "max_chunk_bytes": CHUNK_BYTES,
+                      "reconstruction": "JOIN_ALL_CHUNK_BYTES_IN_PART_ORDER; exact full Git blob identity"}
+                  retained_notice = json.dumps({"role": name, "retained": retained_roles[name]},
+                                               ensure_ascii=True, sort_keys=True)
+                  require(len(retained_notice.encode("ascii")) <= 190000,
+                          "A completed-role notice exceeds its fixed bound.")
+                  print("GEMMA4_ORIGINAL_ROLE_RETAINED " + retained_notice, flush=True)
+              index = {"schema": "resonance-original-gemma-evidence-roles/1",
+                  "status": "PASS_DATA_RETENTION_ONLY",
+                  "source_retention_contracts": {"passed": 3, "failed": 0, "skipped": 0},
+                  "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,
+                  "original_job": ORIGINAL_JOB, "original_run_attempt": 1,
+                  "original_technical_status": ORIGINAL_STATUS,
+                  "original_steps": job["steps"], "new_native_execution": "NOT_RUN",
+                  "artifact_id": ARTIFACT_ID, "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+                  "prior_complete_inventory": {"git_blob": INVENTORY_BLOB, "bytes": INVENTORY_BYTES,
+                                               "sha256": INVENTORY_SHA256},
+                  "original_files": files, "original_file_count": len(files),
+                  "original_expanded_bytes": EXPECTED_EXPANDED_BYTES,
+                  "complete_roles": retained_roles, "projection_roles": [],
+                  "repository_mutations": "IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes",
+                  "semantic_acceptance": "REJECTED_BY_INDEPENDENT_REVIEW; no promotion",
+                  "data_retention_scope": "FULL_ORIGINAL_BYTES_ONLY; no new model execution or accepted authority",
+                  "transport_only_bounds": {"full_role_bytes": ROLE_BYTES, "chunk_bytes": CHUNK_BYTES,
+                                           "compact_index_ascii_bytes": 190000}}
+              safe_index = json.dumps(index, ensure_ascii=True, sort_keys=True, indent=2)
+              safe_index = safe_index.replace("#", "\\u0023").replace("::", "\\u003a\\u003a") + "\n"
+              require(len(safe_index.encode("ascii")) <= 190000 and json.loads(safe_index) == index,
+                      "Compact retention index changed.")
+              index_blob = put_blob(safe_index.encode("ascii"))
+          finally:
+              del evidence_token
+          print("GEMMA4_COMPLETE_ORIGINAL_ROLES_INDEX_BEGIN", flush=True)
+          print(safe_index, end="", flush=True)
+          print("GEMMA4_COMPLETE_ORIGINAL_ROLES_INDEX_END", flush=True)
+          print(json.dumps({"index_git_blob": index_blob, "index_bytes": len(safe_index.encode("ascii")),
+                            "index_sha256": hashlib.sha256(safe_index.encode("ascii")).hexdigest()},
+                           sort_keys=True), flush=True)
+          PY
+
