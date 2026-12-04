@@ -1,0 +1,31 @@
+RUN: required suite: tests/packaging/test_musicgen_continuation_probe.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\qa\carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/packaging/test_musicgen_continuation_probe.py::test_real_pcm_checkpoint_binds_exact_geometry_and_parent[accepted-first] PASSED [  8%]
+tests/packaging/test_musicgen_continuation_probe.py::test_real_pcm_checkpoint_binds_exact_geometry_and_parent[accepted-parent-and-continuation] PASSED [ 16%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[mutated-pcm] PASSED [ 25%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[wrong-accepted-parent] PASSED [ 33%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[changed-score] PASSED [ 41%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[wrong-frame-count] PASSED [ 50%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[foreign-workspace-file] PASSED [ 58%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_snapshot_refuses_a_second_hardlink_without_changing_either PASSED [ 66%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_unbuffered_second_read_detects_same_size_rewrite_with_frozen_metadata PASSED [ 75%]
+tests/packaging/test_musicgen_continuation_probe.py::test_observer_delegates_original_owned_path_argv_and_restores[actual-child-success] PASSED [ 83%]
+tests/packaging/test_musicgen_continuation_probe.py::test_observer_delegates_original_owned_path_argv_and_restores[actual-child-primary-error] PASSED [ 91%]
+tests/packaging/test_musicgen_continuation_probe.py::test_scoped_restore_does_not_replace_an_existing_primary_error PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-xlhw9xho\junit.xml -
+============================= slowest 5 durations =============================
+0.13s call     tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[wrong-accepted-parent]
+0.12s call     tests/packaging/test_musicgen_continuation_probe.py::test_real_pcm_checkpoint_binds_exact_geometry_and_parent[accepted-parent-and-continuation]
+0.11s call     tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[mutated-pcm]
+0.11s call     tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[wrong-frame-count]
+0.10s call     tests/packaging/test_musicgen_continuation_probe.py::test_real_pcm_checkpoint_binds_exact_geometry_and_parent[accepted-first]
+============================= 12 passed in 0.92s ==============================
+PASS: tests/packaging/test_musicgen_continuation_probe.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.38
+Required suites complete: 1; passed=1; failed=0
