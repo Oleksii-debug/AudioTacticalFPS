@@ -1,0 +1,110 @@
+name: RES12 immutable cache receipt exact baseline and candidate
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-cache-receipt-create-only-ci.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3c17479cc5549caaaccee07a221afdad5915bbc5
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source, dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = 3c17479cc5549caaaccee07a221afdad5915bbc5
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 0b6a5f1b973515991eb19c1a824dfa99a4feab31
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_cache_receipt_create_only.py)" = 3732a0bfa81ddc19246a127143a99d0e627d71e8
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_uncertain_receipt.py)" = 6e13f455d5d1d733dbd3235aa6f530f6f04a7191
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_chunk_cache_budget.py)" = 45a77dcb86ee1a05c194e8d6579c14e2efef5fbc
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Reproduce four receipt conflicts with exact original module
+        run: |
+          set -euo pipefail
+          module=src/carr_library/audio/jobs.py
+          git show 2cd71ebb91a4ee2e91d3f0a6fd4eee3daa029762:carr-library/$module > "$module"
+          test "$(git hash-object "$module")" = f70487d2a3cc8826ae5dffeae63f8a1fa275e42e
+          trap 'git restore --source=HEAD -- "$module"' EXIT
+          rc=0
+          python -m pytest -ra -q tests/audio/test_res12_cache_receipt_create_only.py --junitxml=res12-native-results/baseline.xml || rc=$?
+          test "$rc" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/baseline.xml').findall('.//testcase')
+          assert len(cases) == 6, len(cases)
+          failed = {c.attrib['name'] for c in cases if c.find('failure') is not None}
+          assert failed == {'test_seal_never_replaces_foreign_receipt[existing]', 'test_seal_never_replaces_foreign_receipt[after_payload]', 'test_seal_never_replaces_foreign_receipt[after_stage]', 'test_native_no_replace_protects_receipt_after_admission'}, failed
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print('Baseline: four receipt conflict failures; two controls pass.')
+          PY
+      - name: Exact candidate and cache rollback/recovery contracts
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          test "$(git hash-object src/carr_library/audio/jobs.py)" = 0b6a5f1b973515991eb19c1a824dfa99a4feab31
+          python -m pytest -ra -q tests/audio/test_res12_cache_receipt_create_only.py tests/audio/test_res12_quarantine_inventory.py tests/audio/test_res12_cache_final_inventory.py tests/audio/test_res12_cache_miss_admission.py tests/audio/test_res12_chunk_rollback_owner.py tests/audio/test_res12_chunk_rollback_primary.py tests/audio/test_res12_uncertain_receipt.py tests/audio/test_chunk_cache_budget.py tests/audio/test_res12_chunk_recovery.py tests/audio/test_res12_cache_io_failure.py tests/audio/test_res12_chunk_admission.py tests/audio/test_res12_publication_json.py tests/audio/test_res12_publication_admission.py tests/audio/test_res12_publication_digest.py tests/audio/test_res12_publication_copy.py tests/audio/test_res12_stage_close.py tests/audio/test_res12_owned_stage_cleanup.py tests/audio/test_res12_owned_stage_stream.py tests/audio/test_res03_cache_stop.py --junitxml=res12-native-results/candidate.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/candidate.xml').findall('.//testcase')
+          selected = [c for c in cases if 'test_res12_cache_receipt_create_only' in c.attrib['classname']]
+          assert len(selected) == 6 and all(not any(c.find(k) is not None for k in ('failure','error','skipped')) for c in selected)
+          assert not any(c.find(k) is not None for c in cases for k in ('failure','error'))
+          print('Candidate:', len(cases) - sum(c.find('skipped') is not None for c in cases), 'PASS; platform/optional skips:', sum(c.find('skipped') is not None for c in cases))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-cache-receipt-create-only-${{ matrix.os }}
+          path: carr-library/res12-native-results/
