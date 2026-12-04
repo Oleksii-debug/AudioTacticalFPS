@@ -305,6 +305,46 @@ def verify_render(result, plan, expected_text, audio_root):
             'stem_labels': result['stem_labels']}
 
 
+def verify_direct_receipt(actual, scope, plan):
+    """Bind the direct journal to the exact reviewed plan and renderer marker."""
+    from math import isfinite
+    from carr_library.audio.jobs import verified_reader
+    from carr_library.audio.models import digest
+
+    raw = Path(actual['output'])
+    master = raw.resolve(strict=True)
+    require(not raw.is_symlink() and raw == master and master.is_file()
+            and master.is_relative_to(scope.output_root.resolve(strict=True))
+            and master.name == 'master.wav',
+            'Direct output escaped its approved destination or changed format.')
+    with verified_reader(master.parent / 'complete.json') as stream:
+        marker = json.load(stream)
+    duration = actual['duration_seconds']
+    marker_duration = marker['duration_seconds']
+    require(type(duration) in (float, int) and isfinite(duration) and duration > 0
+            and type(marker_duration) in (float, int)
+            and duration == marker_duration,
+            'Direct job and shared renderer disagree on duration.')
+    require(marker['status'] == 'complete' and marker['output_name'] == master.name
+            and actual['run_key'] == marker['run_key']
+            and actual['source_sha256'] == marker['source_sha256'] == plan.source_sha256
+            and actual['input_kind'] == marker['input_kind'] == plan.input_kind
+            and marker['plan_sha256'] == digest(plan.to_dict()),
+            'Direct job and shared renderer disagree on reviewed plan or output identity.')
+    files, artifacts = marker['files'], actual['artifacts']
+    require(isinstance(files, list) and isinstance(artifacts, list) and bool(files)
+            and all(isinstance(item, dict) and type(item.get('size')) is int
+                    and item['size'] > 0 for item in files + artifacts),
+            'Invalid direct renderer receipt inventory.')
+    expected = {(str(master.parent / item['name']), item['size'], item['sha256'])
+                for item in files}
+    observed = {(item['path'], item['size'], item['sha256']) for item in artifacts}
+    require(expected == observed and len(expected) == len(artifacts) == len(files),
+            'Direct job did not retain the complete renderer receipt.')
+    return {**marker, 'output': str(master),
+            'stems': [str(master.parent / name) for name in marker['stem_names']]}
+
+
 def run_direct_fixture(service, scope, reviewed, script, voice, registry, expected_plan, *,
                        cancelled=lambda: False):
     """Separate explicit approval of the real direct route; do not call Studio.render."""
@@ -328,21 +368,7 @@ def run_direct_fixture(service, scope, reviewed, script, voice, registry, expect
     require(report.status == 'complete' and report.completed == report.total == 1
             and len(report.results) == 1, 'Direct production failed: ' + report.message)
     row = report.results[0]
-    master = Path(row['output']).resolve(strict=True)
-    require(master.is_relative_to(scope.output_root.resolve()),
-            'Direct output escaped its independent approved directory.')
-    marker = json.loads((master.parent / 'complete.json').read_text(encoding='utf-8'))
-    require(marker['output_name'] == master.name and row['run_key'] == marker['run_key']
-            and row['source_sha256'] == marker['source_sha256'] == typed.source_sha256
-            and row['input_kind'] == typed.input_kind,
-            'Direct job and shared renderer disagree on source or output identity.')
-    expected = {(str(master.parent / item['name']), item['size'], item['sha256'])
-                for item in marker['files']}
-    observed = {(item['path'], item['size'], item['sha256']) for item in row['artifacts']}
-    require(expected == observed and len(expected) == len(row['artifacts']) == len(marker['files']),
-            'Direct job did not retain the complete renderer receipt.')
-    result = {**marker, 'output': str(master),
-              'stems': [str(master.parent / name) for name in marker['stem_names']]}
+    result = verify_direct_receipt(row, scope, typed)
     proof = verify_render(result, typed, (FIRST, SECOND), scope.output_root)
     verify_initial_synthesis(registry.calls[before_calls:], voice)
     persisted = service.get(job)
