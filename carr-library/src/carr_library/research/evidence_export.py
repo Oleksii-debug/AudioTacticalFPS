@@ -144,8 +144,9 @@ def _records(workspace_id, topic_id, rows):
 
 
 def _citation(row):
+    edition = row.edition if row.edition.strip() else 'unknown'
     return (f"{row.author or 'Unknown author'}, {row.title or 'Unknown title'}, "
-            f"edition {row.edition or 'unknown'}, volume {row.volume or 'unknown'}, "
+            f"edition {edition}, volume {row.volume or 'unknown'}, "
             f"{_locator(row)}")
 
 

@@ -146,8 +146,8 @@ def format_citation(anchor):
     fields = [m.author or 'Unknown author', m.title or 'Unknown title']
     if m.volume:
         fields.append(f'vol. {m.volume}')
-    if m.edition:
-        fields.append(f'edition {m.edition}')
+    edition = m.edition if m.edition and m.edition.strip() else 'unknown'
+    fields.append(f'edition {edition}')
     return ', '.join([*fields, anchor.locator.display()])
 
 
