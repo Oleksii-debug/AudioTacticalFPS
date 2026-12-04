@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="11" time="0.214" timestamp="2026-12-04T22:24:44.976131+00:00" hostname="f1a2af1ffb2d"><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_output_unchanged_control[1]" time="0.013"><failure message="AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'&#10;  &#10;  - kx47-registered-voice-5&#10;  ?                       ^&#10;  + kx47-registered-voice-4&#10;  ?                       ^">tests/audio/test_res01_named_openvoice_output_authority.py:53: in test_named_output_unchanged_control
+    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-5'
+E   AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'
+E     
+E     - kx47-registered-voice-5
+E     ?                       ^
+E     + kx47-registered-voice-4
+E     ?                       ^</failure></testcase><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_output_unchanged_control[0.5]" time="0.004"><failure message="AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'&#10;  &#10;  - kx47-registered-voice-5&#10;  ?                       ^&#10;  + kx47-registered-voice-4&#10;  ?                       ^">tests/audio/test_res01_named_openvoice_output_authority.py:53: in test_named_output_unchanged_control
+    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-5'
+E   AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'
+E     
+E     - kx47-registered-voice-5
+E     ?                       ^
+E     + kx47-registered-voice-4
+E     ?                       ^</failure></testcase><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_output_unchanged_control[0]" time="0.004"><failure message="AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'&#10;  &#10;  - kx47-registered-voice-5&#10;  ?                       ^&#10;  + kx47-registered-voice-4&#10;  ?                       ^">tests/audio/test_res01_named_openvoice_output_authority.py:53: in test_named_output_unchanged_control
+    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-5'
+E   AssertionError: assert 'kx47-registered-voice-4' == 'kx47-registered-voice-5'
+E     
+E     - kx47-registered-voice-5
+E     ?                       ^
+E     + kx47-registered-voice-4
+E     ?                       ^</failure></testcase><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_rejects_late_stage_substitution[1]" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/audio/test_res01_named_openvoice_output_authority.py:72: in test_named_rejects_late_stage_substitution
+    with pytest.raises(ValueError, match='Publication stage changed'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_rejects_late_stage_substitution[0.5]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/audio/test_res01_named_openvoice_output_authority.py:72: in test_named_rejects_late_stage_substitution
+    with pytest.raises(ValueError, match='Publication stage changed'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_rejects_stage_mutation_during_final_review[1]" time="0.002"><failure message="Failed: DID NOT RAISE any of (&lt;class 'OSError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'ValueError'&gt;)">tests/audio/test_res01_named_openvoice_output_authority.py:95: in test_named_rejects_stage_mutation_during_final_review
+    with pytest.raises((OSError, RuntimeError, ValueError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (&lt;class 'OSError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'ValueError'&gt;)</failure></testcase><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_rejects_stage_mutation_during_final_review[0.5]" time="0.003"><failure message="Failed: DID NOT RAISE any of (&lt;class 'OSError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'ValueError'&gt;)">tests/audio/test_res01_named_openvoice_output_authority.py:95: in test_named_rejects_stage_mutation_during_final_review
+    with pytest.raises((OSError, RuntimeError, ValueError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (&lt;class 'OSError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'ValueError'&gt;)</failure></testcase><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_gain_must_preserve_geometry[2399-1]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/audio/test_res01_named_openvoice_output_authority.py:107: in test_named_gain_must_preserve_geometry
+    with pytest.raises(ValueError, match='gain changed output geometry'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_gain_must_preserve_geometry[2401-1]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/audio/test_res01_named_openvoice_output_authority.py:107: in test_named_gain_must_preserve_geometry
+    with pytest.raises(ValueError, match='gain changed output geometry'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_gain_must_preserve_geometry[2400-2]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/audio/test_res01_named_openvoice_output_authority.py:107: in test_named_gain_must_preserve_geometry
+    with pytest.raises(ValueError, match='gain changed output geometry'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase><testcase classname="tests.audio.test_res01_named_openvoice_output_authority" name="test_named_refuses_stereo_transfer" time="0.002"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">tests/audio/test_res01_named_openvoice_output_authority.py:122: in test_named_refuses_stereo_transfer
+    with pytest.raises(ValueError, match='Unexpected OpenVoice output geometry'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE &lt;class 'ValueError'&gt;</failure></testcase></testsuite></testsuites>
