@@ -1,0 +1,46 @@
+{
+  "schema": "resonance.musicgen-msvc-causal-observation/1",
+  "run_id": 47374677018,
+  "job_id": 145186524777,
+  "workflow_commit": "1f1af43430d6f4fd65e29cae6eb44cc931ea8a8f",
+  "overall": "FAILURE_PRESERVED",
+  "previous_failure_evidence": "feed9e451d868cc3485d278d46268f8b5da270a4",
+  "observed_image": "20261129.381.1",
+  "observed_powershell": "7.6.10",
+  "causes": [
+    {
+      "scope": "ORIGINAL_NATIVE_PIPELINE",
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise",
+      "original_exit_state": {
+        "exists": false,
+        "type": null,
+        "value": null
+      },
+      "original_guard_reject": true,
+      "complete_capture_exit_state": {
+        "exists": true,
+        "type": "System.Int32",
+        "value": 0
+      },
+      "complete_capture_guard_reject": false,
+      "conclusion": "The original native query returned a valid installation but Select-Object's early termination left LASTEXITCODE unset. The guard rejected null rather than a missing compiler."
+    },
+    {
+      "scope": "NEXT_ACTUAL_HOSTED_PREREQUISITE",
+      "path": "C:\\msys64\\usr\\bin\\make.exe",
+      "actual_error_type": "System.Management.Automation.ItemNotFoundException",
+      "actual_error": "Cannot find path 'C:\\msys64\\usr\\bin\\make.exe' because it does not exist.",
+      "conclusion": "The unchanged original DevShell/command discovery progressed to the fixed tool list, then make.exe was actually absent."
+    }
+  ],
+  "limits": {
+    "explicit_compiler_command": "NOT_RUN",
+    "devshell_activation": "EXECUTED",
+    "sdk": "NOT_BUILT",
+    "model": "NOT_ACQUIRED",
+    "core": "NOT_ACQUIRED",
+    "musicgen_native": "NOT_RUN",
+    "compiler_identity": "Full seven-tool identity record was not produced; failure occurred during its construction."
+  },
+  "next_change": "Review a fixed official make package prerequisite separately; preserve all native source, generation and policy oracles."
+}

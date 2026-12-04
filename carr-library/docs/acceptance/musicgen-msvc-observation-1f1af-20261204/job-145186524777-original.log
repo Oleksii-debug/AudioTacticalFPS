@@ -1,0 +1,170 @@
+﻿2026-12-04T16:19:47.1404423Z Current runner version: '2.338.2'
+2026-12-04T16:19:47.1460395Z ##[group]Runner Image Provisioner
+2026-12-04T16:19:47.1461181Z Hosted Compute Agent
+2026-12-04T16:19:47.1461719Z Version: 20261111.635
+2026-12-04T16:19:47.1462366Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T16:19:47.1463249Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T16:19:47.1464362Z Worker ID: {7fbc8b33-4132-44da-8d4f-b4982b4e00c5}
+2026-12-04T16:19:47.1465129Z Region: eastus
+2026-12-04T16:19:47.1465617Z Cloud: Azure
+2026-12-04T16:19:47.1466106Z ##[endgroup]
+2026-12-04T16:19:47.1467489Z ##[group]Operating System
+2026-12-04T16:19:47.1468105Z Microsoft Windows Server 2022
+2026-12-04T16:19:47.1468796Z 10.0.20348
+2026-12-04T16:19:47.1469298Z Datacenter
+2026-12-04T16:19:47.1469780Z ##[endgroup]
+2026-12-04T16:19:47.1470282Z ##[group]Runner Image
+2026-12-04T16:19:47.1470836Z Image: windows-2022
+2026-12-04T16:19:47.1471369Z Version: 20261129.381.1
+2026-12-04T16:19:47.1472803Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T16:19:47.1474353Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T16:19:47.1475261Z ##[endgroup]
+2026-12-04T16:19:47.1476288Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T16:19:47.1478071Z Contents: read
+2026-12-04T16:19:47.1478659Z Metadata: read
+2026-12-04T16:19:47.1479152Z ##[endgroup]
+2026-12-04T16:19:47.1481110Z Secret source: Actions
+2026-12-04T16:19:47.1482151Z Cache mode: write
+2026-12-04T16:19:47.1482828Z Prepare workflow directory
+2026-12-04T16:19:47.1815909Z Prepare all required actions
+2026-12-04T16:19:47.1925249Z Complete job name: observe
+2026-12-04T16:19:47.3968106Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T16:19:47.3969479Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T16:19:47.3970552Z [36;1m[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)[0m
+2026-12-04T16:19:47.3971694Z [36;1m$OutputEncoding = [Console]::OutputEncoding[0m
+2026-12-04T16:19:47.3972617Z [36;1mfunction Read-ExitState {[0m
+2026-12-04T16:19:47.3973615Z [36;1m  $variable = Get-Variable -Name LASTEXITCODE -ErrorAction SilentlyContinue[0m
+2026-12-04T16:19:47.3974496Z [36;1m  $value = $null[0m
+2026-12-04T16:19:47.3975041Z [36;1m  $type = $null[0m
+2026-12-04T16:19:47.3975641Z [36;1m  if ($null -ne $variable) {[0m
+2026-12-04T16:19:47.3976270Z [36;1m    $value = $variable.Value[0m
+2026-12-04T16:19:47.3976999Z [36;1m    if ($null -ne $value) { $type = $value.GetType().FullName }[0m
+2026-12-04T16:19:47.3977731Z [36;1m  }[0m
+2026-12-04T16:19:47.3978531Z [36;1m  return [ordered]@{ exists = ($null -ne $variable); type = $type; value = $value }[0m
+2026-12-04T16:19:47.3979353Z [36;1m}[0m
+2026-12-04T16:19:47.3979875Z [36;1mfunction Assert-BoundedLines($Lines) {[0m
+2026-12-04T16:19:47.3980793Z [36;1m  if ($Lines.Count -gt 512) { throw 'The fixed discovery output exceeded 512 lines.' }[0m
+2026-12-04T16:19:47.3981676Z [36;1m  foreach ($line in $Lines) {[0m
+2026-12-04T16:19:47.3982586Z [36;1m    if ($line -isnot [string] -or $line.Length -gt 4096) { throw 'Invalid discovery output line.' }[0m
+2026-12-04T16:19:47.3983492Z [36;1m  }[0m
+2026-12-04T16:19:47.3984437Z [36;1m  if ([Text.Encoding]::UTF8.GetByteCount(($Lines -join [char]10)) -gt 65536) { throw 'The fixed discovery output exceeded 64 KiB.' }[0m
+2026-12-04T16:19:47.3985527Z [36;1m}[0m
+2026-12-04T16:19:47.3986040Z [36;1mfunction Read-OrdinaryFile($Path) {[0m
+2026-12-04T16:19:47.3986877Z [36;1m  $before = Get-Item -LiteralPath $Path -Force -ErrorAction Stop[0m
+2026-12-04T16:19:47.3988593Z [36;1m  if ($before.PSIsContainer -or ($before.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $before.Length -le 0 -or $before.Length -gt 67108864) { throw "Nonordinary or unbounded tool file: $Path" }[0m
+2026-12-04T16:19:47.3990484Z [36;1m  $hash = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()[0m
+2026-12-04T16:19:47.3994039Z [36;1m  $after = Get-Item -LiteralPath $Path -Force -ErrorAction Stop[0m
+2026-12-04T16:19:47.3996110Z [36;1m  if ($after.PSIsContainer -or ($after.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $after.Length -ne $before.Length -or $after.LastWriteTimeUtc.Ticks -ne $before.LastWriteTimeUtc.Ticks) { throw "Tool file changed while observed: $Path" }[0m
+2026-12-04T16:19:47.3998347Z [36;1m  return [ordered]@{ path = $after.FullName; bytes = $after.Length; sha256 = $hash }[0m
+2026-12-04T16:19:47.3999191Z [36;1m}[0m
+2026-12-04T16:19:47.4000209Z [36;1mif ($env:OBSERVED_RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'This observation requires the original ordinary hosted runner.' }[0m
+2026-12-04T16:19:47.4001717Z [36;1m$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'[0m
+2026-12-04T16:19:47.4003108Z [36;1mif (-not (Test-Path -LiteralPath $vswhere -PathType Leaf)) { throw 'The existing hosted MSVC discovery tool is absent.' }[0m
+2026-12-04T16:19:47.4004214Z [36;1m$observation = [ordered]@{[0m
+2026-12-04T16:19:47.4004968Z [36;1m  schema = 'resonance.musicgen-msvc-discovery/1'[0m
+2026-12-04T16:19:47.4005722Z [36;1m  scope = 'READ_ONLY_HOSTED_TOOLCHAIN_DISCOVERY'[0m
+2026-12-04T16:19:47.4006399Z [36;1m  original_run = 47371687193[0m
+2026-12-04T16:19:47.4007000Z [36;1m  original_job = 145175948742[0m
+2026-12-04T16:19:47.4007781Z [36;1m  original_workflow_commit = 'b7f8c30052b90dd7cc6346da110dfaf459520162'[0m
+2026-12-04T16:19:47.4008650Z [36;1m  workflow_commit = $env:GITHUB_SHA[0m
+2026-12-04T16:19:47.4009264Z [36;1m  run_id = $env:GITHUB_RUN_ID[0m
+2026-12-04T16:19:47.4011615Z [36;1m  run_attempt = $env:GITHUB_RUN_ATTEMPT[0m
+2026-12-04T16:19:47.4012592Z [36;1m  runner_environment = $env:OBSERVED_RUNNER_ENVIRONMENT[0m
+2026-12-04T16:19:47.4013322Z [36;1m  image_os = $env:ImageOS[0m
+2026-12-04T16:19:47.4013960Z [36;1m  image_version = $env:ImageVersion[0m
+2026-12-04T16:19:47.4014652Z [36;1m  original_image_version = '20261129.381.1'[0m
+2026-12-04T16:19:47.4015499Z [36;1m  powershell_version = $PSVersionTable.PSVersion.ToString()[0m
+2026-12-04T16:19:47.4016394Z [36;1m  powershell_edition = $PSVersionTable.PSEdition[0m
+2026-12-04T16:19:47.4017278Z [36;1m  native_error_preference = $PSNativeCommandUseErrorActionPreference[0m
+2026-12-04T16:19:47.4018116Z [36;1m  compiler_executed = $false[0m
+2026-12-04T16:19:47.4018717Z [36;1m  sdk_built = $false[0m
+2026-12-04T16:19:47.4019270Z [36;1m  models_acquired = $false[0m
+2026-12-04T16:19:47.4019858Z [36;1m  core_acquired = $false[0m
+2026-12-04T16:19:47.4020407Z [36;1m}[0m
+2026-12-04T16:19:47.4020916Z [36;1m$installation = $null[0m
+2026-12-04T16:19:47.4021477Z [36;1m$originalError = $null[0m
+2026-12-04T16:19:47.4022074Z [36;1m$originalBefore = Read-ExitState[0m
+2026-12-04T16:19:47.4022669Z [36;1mtry {[0m
+2026-12-04T16:19:47.4023932Z [36;1m  $installation = (& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1)[0m
+2026-12-04T16:19:47.4025279Z [36;1m} catch {[0m
+2026-12-04T16:19:47.4026134Z [36;1m  $originalError = [ordered]@{ type = $_.Exception.GetType().FullName; message = $_.Exception.Message }[0m
+2026-12-04T16:19:47.4027122Z [36;1m}[0m
+2026-12-04T16:19:47.4027611Z [36;1m$originalAfter = Read-ExitState[0m
+2026-12-04T16:19:47.4028525Z [36;1m$originalWouldReject = ($LASTEXITCODE -ne 0 -or [string]::IsNullOrEmpty($installation))[0m
+2026-12-04T16:19:47.4029485Z [36;1m$observation.original = [ordered]@{[0m
+2026-12-04T16:19:47.4030139Z [36;1m  before = $originalBefore[0m
+2026-12-04T16:19:47.4030773Z [36;1m  after = $originalAfter[0m
+2026-12-04T16:19:47.4031406Z [36;1m  installation_path = $installation[0m
+2026-12-04T16:19:47.4032111Z [36;1m  exact_guard_would_reject = $originalWouldReject[0m
+2026-12-04T16:19:47.4032850Z [36;1m  error = $originalError[0m
+2026-12-04T16:19:47.4033391Z [36;1m}[0m
+2026-12-04T16:19:47.4033849Z [36;1m$completeLines = @()[0m
+2026-12-04T16:19:47.4035136Z [36;1m$completeError = $null[0m
+2026-12-04T16:19:47.4035776Z [36;1m$completeBefore = Read-ExitState[0m
+2026-12-04T16:19:47.4036422Z [36;1mtry {[0m
+2026-12-04T16:19:47.4037576Z [36;1m  $completeLines = @(& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath)[0m
+2026-12-04T16:19:47.4038789Z [36;1m} catch {[0m
+2026-12-04T16:19:47.4039671Z [36;1m  $completeError = [ordered]@{ type = $_.Exception.GetType().FullName; message = $_.Exception.Message }[0m
+2026-12-04T16:19:47.4040610Z [36;1m}[0m
+2026-12-04T16:19:47.4041087Z [36;1m$completeAfter = Read-ExitState[0m
+2026-12-04T16:19:47.4041735Z [36;1mAssert-BoundedLines $completeLines[0m
+2026-12-04T16:19:47.4042364Z [36;1m$completePath = $null[0m
+2026-12-04T16:19:47.4043127Z [36;1mif ($completeLines.Count -gt 0) { $completePath = $completeLines[0] }[0m
+2026-12-04T16:19:47.4044018Z [36;1m$observation.complete_capture = [ordered]@{[0m
+2026-12-04T16:19:47.4044720Z [36;1m  before = $completeBefore[0m
+2026-12-04T16:19:47.4045373Z [36;1m  after = $completeAfter[0m
+2026-12-04T16:19:47.4045935Z [36;1m  lines = $completeLines[0m
+2026-12-04T16:19:47.4046540Z [36;1m  installation_path = $completePath[0m
+2026-12-04T16:19:47.4047524Z [36;1m  exact_guard_would_reject = ($completeAfter.value -ne 0 -or [string]::IsNullOrEmpty($completePath))[0m
+2026-12-04T16:19:47.4048703Z [36;1m  error = $completeError[0m
+2026-12-04T16:19:47.4119259Z [36;1m}[0m
+2026-12-04T16:19:47.4119935Z [36;1m$primary = $null[0m
+2026-12-04T16:19:47.4120709Z [36;1mtry {[0m
+2026-12-04T16:19:47.4122566Z [36;1m  $instanceBefore = Read-ExitState[0m
+2026-12-04T16:19:47.4123922Z [36;1m  $instanceLines = @(& $vswhere -all -prerelease -products '*' -format json -utf8)[0m
+2026-12-04T16:19:47.4124776Z [36;1m  $instanceAfter = Read-ExitState[0m
+2026-12-04T16:19:47.4125375Z [36;1m  Assert-BoundedLines $instanceLines[0m
+2026-12-04T16:19:47.4126373Z [36;1m  $observation.instances = [ordered]@{ before = $instanceBefore; after = $instanceAfter; lines = $instanceLines }[0m
+2026-12-04T16:19:47.4127706Z [36;1m  if ($instanceAfter.value -ne 0) { throw 'The complete instance inventory command failed.' }[0m
+2026-12-04T16:19:47.4128626Z [36;1m  $instanceText = $instanceLines -join [char]10[0m
+2026-12-04T16:19:47.4129382Z [36;1m  $instances = @($instanceText | ConvertFrom-Json -Depth 20)[0m
+2026-12-04T16:19:47.4130331Z [36;1m  if ($instances.Count -gt 16) { throw 'Unexpected hosted Visual Studio instance count.' }[0m
+2026-12-04T16:19:47.4131229Z [36;1m  $observation.instance_count = $instances.Count[0m
+2026-12-04T16:19:47.4131956Z [36;1m  $observation.vswhere = Read-OrdinaryFile $vswhere[0m
+2026-12-04T16:19:47.4133598Z [36;1m  if ($null -ne $completeError -or -not $completeAfter.exists -or $completeAfter.value -ne 0 -or [string]::IsNullOrEmpty($completePath)) { throw 'The complete required-component query did not establish an installation.' }[0m
+2026-12-04T16:19:47.4135455Z [36;1m  $expectedInstallation = 'C:\Program Files\Microsoft Visual Studio\2022\Enterprise'[0m
+2026-12-04T16:19:47.4137247Z [36;1m  if (-not [string]::Equals([IO.Path]::GetFullPath($completePath), $expectedInstallation, [StringComparison]::OrdinalIgnoreCase)) { throw 'The observed installation differs from the original image inventory.' }[0m
+2026-12-04T16:19:47.4139067Z [36;1m  $module = Join-Path $completePath 'Common7/Tools/Microsoft.VisualStudio.DevShell.dll'[0m
+2026-12-04T16:19:47.4140014Z [36;1m  $observation.devshell = Read-OrdinaryFile $module[0m
+2026-12-04T16:19:47.4140649Z [36;1m  Import-Module $module[0m
+2026-12-04T16:19:47.4141703Z [36;1m  Enter-VsDevShell -VsInstallPath $completePath -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null[0m
+2026-12-04T16:19:47.4143002Z [36;1m  $cl = (Get-Command cl.exe -CommandType Application -ErrorAction Stop).Source[0m
+2026-12-04T16:19:47.4143780Z [36;1m  $observation.tools = @([0m
+2026-12-04T16:19:47.4144450Z [36;1m    (Read-OrdinaryFile $cl),[0m
+2026-12-04T16:19:47.4145054Z [36;1m    (Read-OrdinaryFile 'C:\msys64\usr\bin\bash.exe'),[0m
+2026-12-04T16:19:47.4145752Z [36;1m    (Read-OrdinaryFile 'C:\msys64\usr\bin\make.exe'),[0m
+2026-12-04T16:19:47.4146485Z [36;1m    (Read-OrdinaryFile 'C:\msys64\usr\bin\cygpath.exe')[0m
+2026-12-04T16:19:47.4147093Z [36;1m  )[0m
+2026-12-04T16:19:47.4147521Z [36;1m  $observation.status = 'OBSERVED'[0m
+2026-12-04T16:19:47.4148044Z [36;1m} catch {[0m
+2026-12-04T16:19:47.4148459Z [36;1m  $primary = $_[0m
+2026-12-04T16:19:47.4148984Z [36;1m  $observation.status = 'OBSERVATION_FAILED'[0m
+2026-12-04T16:19:47.4149984Z [36;1m  $observation.error = [ordered]@{ type = $_.Exception.GetType().FullName; message = $_.Exception.Message }[0m
+2026-12-04T16:19:47.4150880Z [36;1m} finally {[0m
+2026-12-04T16:19:47.4151429Z [36;1m  $raw = $observation | ConvertTo-Json -Depth 20 -Compress[0m
+2026-12-04T16:19:47.4152456Z [36;1m  if ([Text.Encoding]::UTF8.GetByteCount($raw) -gt 131072) { throw 'The complete observation exceeded 128 KiB.' }[0m
+2026-12-04T16:19:47.4153453Z [36;1m  Write-Output ('MSVC_DISCOVERY_JSON=' + $raw)[0m
+2026-12-04T16:19:47.4154028Z [36;1m}[0m
+2026-12-04T16:19:47.4154480Z [36;1mif ($null -ne $primary) { throw $primary }[0m
+2026-12-04T16:19:47.4329191Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T16:19:47.4330186Z env:
+2026-12-04T16:19:47.4330660Z   OBSERVED_RUNNER_ENVIRONMENT: github-hosted
+2026-12-04T16:19:47.4331249Z ##[endgroup]
+2026-12-04T16:19:53.8355235Z MSVC_DISCOVERY_JSON={"schema":"resonance.musicgen-msvc-discovery/1","scope":"READ_ONLY_HOSTED_TOOLCHAIN_DISCOVERY","original_run":47371687193,"original_job":145175948742,"original_workflow_commit":"b7f8c30052b90dd7cc6346da110dfaf459520162","workflow_commit":"1f1af43430d6f4fd65e29cae6eb44cc931ea8a8f","run_id":"47374677018","run_attempt":"1","runner_environment":"github-hosted","image_os":"win22","image_version":"20261129.381.1","original_image_version":"20261129.381.1","powershell_version":"7.6.10","powershell_edition":"Core","native_error_preference":false,"compiler_executed":false,"sdk_built":false,"models_acquired":false,"core_acquired":false,"original":{"before":{"exists":false,"type":null,"value":null},"after":{"exists":false,"type":null,"value":null},"installation_path":"C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise","exact_guard_would_reject":true,"error":null},"complete_capture":{"before":{"exists":false,"type":null,"value":null},"after":{"exists":true,"type":"System.Int32","value":0},"lines":["C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise"],"installation_path":"C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise","exact_guard_would_reject":false,"error":null},"instances":{"before":{"exists":true,"type":"System.Int32","value":0},"after":{"exists":true,"type":"System.Int32","value":0},"lines":["[","  {","    \"instanceId\": \"6eb57b1f\",","    \"installDate\": \"2026-11-29T21:55:04Z\",","    \"installationName\": \"VisualStudio/17.14.45+37906.3\",","    \"installationPath\": \"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\2022\\\\Enterprise\",","    \"installationVersion\": \"17.14.37906.3\",","    \"productId\": \"Microsoft.VisualStudio.Product.Enterprise\",","    \"productPath\": \"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\2022\\\\Enterprise\\\\Common7\\\\IDE\\\\devenv.exe\",","    \"state\": 4294967295,","    \"isComplete\": true,","    \"isLaunchable\": true,","    \"isPrerelease\": false,","    \"isRebootRequired\": false,","    \"displayName\": \"Visual Studio Enterprise 2022\",","    \"description\": \"Scalable, end-to-end solution for teams of any size\",","    \"channelId\": \"VisualStudio.17.Release\",","    \"channelUri\": \"https://aka.ms/vs/17/release/channel\",","    \"enginePath\": \"C:\\\\Program Files (x86)\\\\Microsoft Visual Studio\\\\Installer\\\\resources\\\\app\\\\ServiceHub\\\\Services\\\\Microsoft.VisualStudio.Setup.Service\",","    \"installChannelUri\": \"https://aka.ms/vs/17/release/channel\",","    \"installedChannelId\": \"VisualStudio.17.Release\",","    \"installedChannelUri\": \"https://aka.ms/vs/17/release/channel\",","    \"releaseNotes\": \"https://docs.microsoft.com/en-us/visualstudio/releases/2022/release-notes-v17.14#17.14.45\",","    \"resolvedInstallationPath\": \"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\2022\\\\Enterprise\",","    \"thirdPartyNotices\": \"https://go.microsoft.com/fwlink/?LinkId=661288\",","    \"updateDate\": \"2026-11-29T21:55:04.3539963Z\",","    \"catalog\": {","      \"buildBranch\": \"d17.14\",","      \"buildVersion\": \"17.14.37906.3\",","      \"id\": \"VisualStudio/17.14.45+37906.3\",","      \"localBuild\": \"build-lab\",","      \"manifestName\": \"VisualStudio\",","      \"manifestType\": \"installer\",","      \"productDisplayVersion\": \"17.14.45\",","      \"productLine\": \"Dev17\",","      \"productLineVersion\": \"2022\",","      \"productMilestone\": \"RTW\",","      \"productMilestoneIsPreRelease\": \"False\",","      \"productName\": \"Visual Studio\",","      \"productPatchVersion\": \"45\",","      \"productPreReleaseMilestoneSuffix\": \"1.0\",","      \"productSemanticVersion\": \"17.14.45+37906.3\",","      \"requiredEngineVersion\": \"3.14.2094.42856\"","    },","    \"properties\": {","      \"campaignId\": \"\",","      \"channelManifestId\": \"VisualStudio.17.Release/17.14.45+37906.3\",","      \"includeRecommended\": \"1\",","      \"nickname\": \"\",","      \"setupEngineFilePath\": \"C:\\\\Program Files (x86)\\\\Microsoft Visual Studio\\\\Installer\\\\setup.exe\"","    }","  }","]"]},"instance_count":1,"vswhere":{"path":"C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\vswhere.exe","bytes":469456,"sha256":"c54f3b7c9164ea9a0db8641e81ecdda80c2664ef5a47c4191406f848cc07c662"},"devshell":{"path":"C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\Common7\\Tools\\Microsoft.VisualStudio.DevShell.dll","bytes":37944,"sha256":"b574fab3f690df68e04eb7db0606b8afa61e80bc839f36dacd2cf4a9ba000c2d"},"status":"OBSERVATION_FAILED","error":{"type":"System.Management.Automation.ItemNotFoundException","message":"Cannot find path 'C:\\msys64\\usr\\bin\\make.exe' because it does not exist."}}
+2026-12-04T16:19:54.0414270Z [31;1mException: [0mD:\a\_temp\07997acf-2aa2-4dac-8057-46cfa7b7c692.ps1:23[0m
+2026-12-04T16:19:54.0414924Z [31;1m[0m[36;1mLine |[0m
+2026-12-04T16:19:54.0415633Z [31;1m[0m[36;1m[36;1m  23 | [0m   $before = [36;1mGet-Item -LiteralPath $Path -Force -ErrorAction Stop[0m
+2026-12-04T16:19:54.0416382Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-04T16:19:54.0417269Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mCannot find path 'C:\msys64\usr\bin\make.exe' because it does not exist.[0m
+2026-12-04T16:19:54.0568763Z ##[error]Process completed with exit code 1.
+2026-12-04T16:19:54.0722230Z Cleaning up orphan processes
