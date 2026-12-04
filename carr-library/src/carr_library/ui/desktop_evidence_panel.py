@@ -11,6 +11,7 @@ class DesktopEvidencePanel(EvidencePanel):
     def __init__(self,parent,frame,workspace,topic,transaction):
         self.frame = frame
         self._evidence_epoch = 0
+        self._save_edit_generation = 0
         self._desktop_ready = False
         super().__init__(parent,workspace,topic,transaction)
         self._desktop_ready = True
@@ -31,6 +32,7 @@ class DesktopEvidencePanel(EvidencePanel):
         self.GetSizer().Add(recover, 0, wx.ALL, 3)
 
     def _recovery_edited(self, event):
+        self._save_edit_generation = getattr(self, '_save_edit_generation', 0) + 1
         event.Skip()
         if (getattr(self, '_recovery_loading', True)
                 or getattr(self, '_recovery_disposed', False) or self.displayed is None):
@@ -221,6 +223,7 @@ class DesktopEvidencePanel(EvidencePanel):
                 self._recovery_loading = True
                 try:
                     self.note.ChangeValue(draft.text)
+                    self._save_edit_generation = getattr(self, '_save_edit_generation', 0) + 1
                 finally:
                     self._recovery_loading = False
                 self._recovery_owned = draft

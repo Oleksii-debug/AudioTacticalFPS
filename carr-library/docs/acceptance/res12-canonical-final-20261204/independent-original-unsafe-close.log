@@ -1,0 +1,17 @@
+{
+  "coordinator_source": "/workspace/scratch/7096a59715ad/catalog-canonical/carr-library/src/carr_library/ui/save_all.py",
+  "source_sha256": "1522eeb9901f701062ec8ba3e74a29a9fd6ce42d471fc0834a2fe283913e7703",
+  "actual_closed": [
+    true
+  ],
+  "actual_dirty": true,
+  "pending_text": "Unsaved late callback derivative",
+  "durable_text": "Immutable Second",
+  "immutable_source": "Immutable Second",
+  "first_durable": "Confirmed first derivative",
+  "observed": false,
+  "baseline_expectation": "A retained dirty draft must keep this close request open."
+}
+Traceback (most recent call last):
+  File "<stdin>", line 19, in <module>
+AssertionError: Original coordinator closed while a real stored reading-copy retained an unsaved draft

@@ -34,6 +34,16 @@ def install_save_coordinator(frame):
     if coordinator is None:
         coordinator = frame._save_coordinator = SaveCoordinator()
     if 'research.note' not in coordinator.participants:
+        def revision():
+            panel = getattr(frame, 'evidence', None)
+            if panel is None:
+                return None
+            row = panel.displayed
+            return (id(panel), getattr(panel, '_evidence_epoch', 0),
+                    getattr(panel, '_save_edit_generation', 0),
+                    None if row is None else (row.evidence_id, row.note),
+                    panel.note.GetValue())
+
         def dirty():
             panel = getattr(frame, 'evidence', None)
             return panel is not None and panel._dirty()
@@ -48,7 +58,7 @@ def install_save_coordinator(frame):
                 panel.save_note(completed=completed)
 
         coordinator.register('research.note', 'Research note', dirty=dirty, save=save_note,
-                             focus=lambda: frame._restore_note_focus())
+                             focus=lambda: frame._restore_note_focus(), revision=revision)
     return coordinator
 
 
