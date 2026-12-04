@@ -1,0 +1,202 @@
+{
+  "schema": "resonance.qwen-source-typed-evidence-triage/1",
+  "status": "FAIL_PRESERVED",
+  "scope": "SOURCE_PROMPT_AND_TYPED_DRAFT_ONLY",
+  "run_id": 47403296648,
+  "job_id": 145287170151,
+  "run_attempt": 1,
+  "source_commit": "f8f5a5490ae25bdde293ae2d3ff5afb567ab2750",
+  "source_tree": "bf287b876c330a514a2d8c43088f564a3f0e53fc",
+  "workflow_commit": "22f3b2f816debbc2db4cba14709c8a69c2bf7bea",
+  "source_contracts": {
+    "status": "PASS",
+    "passed": 146,
+    "failed": 0,
+    "skipped": 0,
+    "actual": {
+      "tests/assistant/test_dialog_lifecycle.py": {
+        "elapsed_seconds": 0.88,
+        "failed": 0,
+        "passed": 1,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/assistant/test_local_llm.py": {
+        "elapsed_seconds": 13.02,
+        "failed": 0,
+        "passed": 75,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/assistant/test_planning_handlers.py": {
+        "elapsed_seconds": 7.44,
+        "failed": 0,
+        "passed": 33,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/assistant/test_res06_final_model_review.py": {
+        "elapsed_seconds": 0.88,
+        "failed": 0,
+        "passed": 12,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/assistant/test_res06_proposal_review_source.py": {
+        "elapsed_seconds": 0.98,
+        "failed": 0,
+        "passed": 24,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/assistant/test_res06_review_to_studio.py": {
+        "elapsed_seconds": 1.86,
+        "failed": 0,
+        "passed": 1,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      }
+    }
+  },
+  "first_native_failure": {
+    "locale": "en",
+    "error": "ValueError: The model changed a selected field or proposed another action.",
+    "stage": "check_reviewed before separate submission",
+    "actual_jobs_after": 0,
+    "selected_four_user_fields_match_raw_model": true,
+    "expected_text": "A  fresh note.\nKeep its punctuation — 29!",
+    "actual_raw_model_text": "A  fresh note.\\nKeep its punctuation — 29!\n",
+    "raw_difference": "Literal backslash+n replaces the interior LF; one extra trailing LF is present.",
+    "raw_response_sha256": "453e656fc57bf9a4c0aa4187435dc9daa780a37949fbca864fe15378494fcb6b",
+    "evidence_limit": "The EN reviewed-argument object is not separately retained because the strict check precedes provenance capture. Raw model text is directly observed; unchanged unselected-text propagation follows the exact source code."
+  },
+  "cases": {
+    "en": {
+      "status": "FAIL",
+      "model_posts": 1,
+      "seconds": 370,
+      "separate_submit": false,
+      "jobs_after": 0
+    },
+    "uk": {
+      "status": "PASS",
+      "model_posts": 1,
+      "seconds": 50.547000000000025,
+      "separate_submit": true,
+      "jobs_after": 1,
+      "saved_reopened_equal": true,
+      "literal_source_unchanged": true,
+      "job_checkpoint_unchanged": true,
+      "raw_omitted_selected_fields": [
+        "language"
+      ],
+      "public_selected_language": "uk",
+      "reviewed_language": "uk",
+      "raw_response_modified": false
+    }
+  },
+  "closure": {
+    "source_after_equal": true,
+    "runtime_after_equal": true,
+    "held_contexts_exited": true,
+    "original_run": {
+      "endpoint": "http://127.0.0.1:18089",
+      "owned_family_stopped": true,
+      "status": "STOPPED"
+    },
+    "native_owner": {
+      "admission_scope": "SOURCE_ONLY",
+      "argv": [
+        "D:\\a\\_temp\\resonance-qwen-source-typed-f8f5\\native-temp\\resonance-qwen-owned-b6acru8i\\native\\llama-server.exe",
+        "--model",
+        "D:\\a\\_temp\\resonance-qwen-source-typed-f8f5\\qwen-runtime\\models\\model-00001-of-00002.gguf",
+        "--alias",
+        "qwen2.5-7b-instruct-q4_k_m",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18089",
+        "--ctx-size",
+        "4096",
+        "--parallel",
+        "1",
+        "--threads",
+        "2",
+        "--threads-batch",
+        "2",
+        "--n-gpu-layers",
+        "0",
+        "--chat-template",
+        "chatml",
+        "--no-webui",
+        "--override-tensor",
+        ".*=CPU",
+        "--batch-size",
+        "128",
+        "--ubatch-size",
+        "64",
+        "--no-warmup",
+        "--no-context-shift"
+      ],
+      "cwd": "D:\\a\\_temp\\resonance-qwen-source-typed-f8f5\\native-temp\\resonance-qwen-owned-b6acru8i\\native",
+      "environment": {
+        "COMSPEC": "C:\\Windows\\system32\\cmd.exe",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+        "HF_HUB_OFFLINE": "1",
+        "NUMBER_OF_PROCESSORS": "4",
+        "OMP_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PATH": "D:\\a\\_temp\\resonance-qwen-source-typed-f8f5\\native-temp\\resonance-qwen-owned-b6acru8i\\native;C:\\Windows\\System32",
+        "PROCESSOR_ARCHITECTURE": "AMD64",
+        "PROCESSOR_IDENTIFIER": "Intel64 Family 6 Model 207 Stepping 2, GenuineIntel",
+        "SYSTEMDRIVE": "C:",
+        "SYSTEMROOT": "C:\\Windows",
+        "TEMP": "D:\\a\\_temp\\resonance-qwen-source-typed-f8f5\\native-temp\\resonance-qwen-owned-b6acru8i",
+        "TMP": "D:\\a\\_temp\\resonance-qwen-source-typed-f8f5\\native-temp\\resonance-qwen-owned-b6acru8i",
+        "TRANSFORMERS_OFFLINE": "1",
+        "WINDIR": "C:\\Windows"
+      },
+      "native_observation_after_stop": {
+        "pid": 3592,
+        "returncode_after_owned_stop": 1,
+        "stopped": true
+      },
+      "native_reader_released_after_family": true,
+      "original_server_sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699",
+      "original_server_unchanged": true,
+      "original_start_delegations": 1,
+      "original_stop_delegations": 1,
+      "os_external_denial": "NOT_RUN",
+      "owned_family_stopped": true,
+      "pid": 3592,
+      "process_owner": "JobProcess",
+      "program": "D:\\a\\_temp\\resonance-qwen-source-typed-f8f5\\native-temp\\resonance-qwen-owned-b6acru8i\\native\\llama-server.exe",
+      "status": "STOPPED"
+    }
+  },
+  "unchanged_bounds": {
+    "request_seconds": 600,
+    "native_phase_seconds": 1680,
+    "original_startup_seconds": 300,
+    "threads": 2,
+    "ctx_size": 4096,
+    "model": "qwen2.5-7b-instruct-q4_k_m",
+    "runtime": "llama.cpp b6000",
+    "warmup": false,
+    "automatic_retry": false
+  },
+  "not_claimed": {
+    "installed480": "NOT_RUN",
+    "os_external_denial": "NOT_RUN",
+    "speech_or_audio_render": "NOT_RUN",
+    "whole_product_acceptance": "NOT_CLAIMED",
+    "artifact_binary_fresh_download": "NOT_RUN"
+  },
+  "disposition": "Original failure retained. No retry, response repair, oracle weakening, producer activation or product acceptance is inferred."
+}

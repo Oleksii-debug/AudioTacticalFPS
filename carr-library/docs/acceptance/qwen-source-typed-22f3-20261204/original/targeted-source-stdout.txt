@@ -1,0 +1,251 @@
+RUN: required suite: tests/assistant/test_local_llm.py
+RUN: required suite: tests/assistant/test_planning_handlers.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 33 items
+
+tests/assistant/test_planning_handlers.py::test_guided_preview_is_background_and_never_requests_a_model PASSED [  3%]
+tests/assistant/test_planning_handlers.py::test_model_proposal_requires_separate_preview_and_run PASSED [  6%]
+tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[instruction] PASSED [  9%]
+tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[input] PASSED [ 12%]
+tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[output] PASSED [ 15%]
+tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[full_backup] PASSED [ 18%]
+tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[budget] PASSED [ 21%]
+tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[file_budget] PASSED [ 24%]
+tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[deadline] PASSED [ 27%]
+tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[scope] PASSED [ 30%]
+tests/assistant/test_planning_handlers.py::test_edit_then_restore_original_still_cancels_the_pending_request PASSED [ 33%]
+tests/assistant/test_planning_handlers.py::test_changed_goal_during_native_confirmation_never_reaches_worker PASSED [ 36%]
+tests/assistant/test_planning_handlers.py::test_saved_profile_change_before_dispatch_never_contacts_stale_model PASSED [ 39%]
+tests/assistant/test_planning_handlers.py::test_changed_library_discards_a_completed_proposal PASSED [ 42%]
+tests/assistant/test_planning_handlers.py::test_silent_change_of_reviewed_budget_cannot_submit_a_job PASSED [ 45%]
+tests/assistant/test_planning_handlers.py::test_voice_inventory_stays_off_event_thread_and_cannot_publish_after_cancel[False] PASSED [ 48%]
+tests/assistant/test_planning_handlers.py::test_voice_inventory_stays_off_event_thread_and_cannot_publish_after_cancel[True] PASSED [ 51%]
+tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages0-True] PASSED [ 54%]
+tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages1-True] PASSED [ 57%]
+tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages2-False] PASSED [ 60%]
+tests/assistant/test_planning_handlers.py::test_voice_picker_binds_displayed_language_before_refresh[fresh_languages3-False] PASSED [ 63%]
+tests/assistant/test_planning_handlers.py::test_close_discards_queued_model_result_and_remains_idempotent PASSED [ 66%]
+tests/assistant/test_planning_handlers.py::test_cancel_after_run_click_before_dispatch_never_submits PASSED [ 69%]
+tests/assistant/test_planning_handlers.py::test_draft_settings_modal_names_none_and_false[None-en] PASSED [ 72%]
+tests/assistant/test_planning_handlers.py::test_draft_settings_modal_names_none_and_false[None-uk] PASSED [ 75%]
+tests/assistant/test_planning_handlers.py::test_draft_settings_modal_names_none_and_false[False-en] PASSED [ 78%]
+tests/assistant/test_planning_handlers.py::test_draft_settings_modal_names_none_and_false[False-uk] PASSED [ 81%]
+tests/assistant/test_planning_handlers.py::test_cancel_preserves_review_but_clear_invalidates_it[cancel] PASSED [ 84%]
+tests/assistant/test_planning_handlers.py::test_cancel_preserves_review_but_clear_invalidates_it[clear] PASSED [ 87%]
+tests/assistant/test_planning_handlers.py::test_invalid_modal_values_stay_editable_before_any_request PASSED [ 90%]
+tests/assistant/test_planning_handlers.py::test_selected_request_capture_and_manual_preview_keep_distinct_provenance PASSED [ 93%]
+tests/assistant/test_planning_handlers.py::test_selection_changed_during_confirmation_cannot_use_old_approval PASSED [ 96%]
+tests/assistant/test_planning_handlers.py::test_new_request_without_selection_resets_previous_derived_note PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-h1pzw9jt\junit.xml -
+============================= slowest 5 durations =============================
+0.47s call     tests/assistant/test_planning_handlers.py::test_model_proposal_requires_separate_preview_and_run
+0.25s call     tests/assistant/test_planning_handlers.py::test_changed_library_discards_a_completed_proposal
+0.22s setup    tests/assistant/test_planning_handlers.py::test_guided_preview_is_background_and_never_requests_a_model
+0.15s call     tests/assistant/test_planning_handlers.py::test_new_request_without_selection_resets_previous_derived_note
+0.14s call     tests/assistant/test_planning_handlers.py::test_changed_inputs_discard_late_response_without_relying_on_events[budget]
+============================= 33 passed in 6.50s ==============================
+PASS: tests/assistant/test_planning_handlers.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.44
+RUN: required suite: tests/assistant/test_res06_proposal_review_source.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[\u041e\u0437\u0432\u0443\u0447 \u0434\u043e\u0441\u043b\u0456\u0432\u043d\u043e: \u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-False] PASSED [  4%]
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[\u041e\u0437\u0432\u0443\u0447 \u0434\u043e\u0441\u043b\u0456\u0432\u043d\u043e: \u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-T\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-True] PASSED [  8%]
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: A quiet morning.-A quiet morning.-False] PASSED [ 12%]
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: A quiet morning.-A Quiet morning.-True] PASSED [ 16%]
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: one  two.-one two.-True] PASSED [ 20%]
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: line 1\nline 2.-line 1\nline 2.-False] PASSED [ 25%]
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: line 1\nline 2.-line 1 line 2.-True] PASSED [ 29%]
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[\u041e\u0437\u0432\u0443\u0447: \u0456\u0308.-\u0457.-True] PASSED [ 33%]
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read: \U0001f3b5.-\U0001f3b5.-False] PASSED [ 37%]
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Generate an original greeting.-Hello, world.-True] PASSED [ 41%]
+tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read: AI-\u0433\u043e\u043b\u043e\u0441.-AI-\u0433\u043e\u043b\u043e\u0441.-False] PASSED [ 45%]
+tests/assistant/test_res06_proposal_review_source.py::test_only_literal_narration_steps_receive_precise_one_based_warnings PASSED [ 50%]
+tests/assistant/test_res06_proposal_review_source.py::test_original_goal_and_draft_are_separate_even_with_quotes_and_newlines PASSED [ 54%]
+tests/assistant/test_res06_proposal_review_source.py::test_release_interface_languages_preserve_the_same_model_json[uk-\u041f\u043e\u0447\u0430\u0442\u043a\u043e\u0432\u0430 \u043c\u0435\u0442\u0430 (\u0431\u0435\u0437 \u0437\u043c\u0456\u043d):-\u041f\u043e\u043f\u0435\u0440\u0435\u0434\u0436\u0435\u043d\u043d\u044f \u043f\u0440\u043e \u0442\u043e\u0447\u043d\u0456\u0441\u0442\u044c \u0442\u0435\u043a\u0441\u0442\u0443:] PASSED [ 58%]
+tests/assistant/test_res06_proposal_review_source.py::test_release_interface_languages_preserve_the_same_model_json[en-Original goal (unchanged):-Text-fidelity warning:] PASSED [ 62%]
+tests/assistant/test_res06_proposal_review_source.py::test_selected_settings_show_request_provenance_without_reapplying_to_json[False-en] PASSED [ 66%]
+tests/assistant/test_res06_proposal_review_source.py::test_selected_settings_show_request_provenance_without_reapplying_to_json[False-uk] PASSED [ 70%]
+tests/assistant/test_res06_proposal_review_source.py::test_selected_settings_show_request_provenance_without_reapplying_to_json[True-en] PASSED [ 75%]
+tests/assistant/test_res06_proposal_review_source.py::test_selected_settings_show_request_provenance_without_reapplying_to_json[True-uk] PASSED [ 79%]
+tests/assistant/test_res06_proposal_review_source.py::test_none_and_all_unselected_settings_preserve_exact_existing_review[False-en] PASSED [ 83%]
+tests/assistant/test_res06_proposal_review_source.py::test_none_and_all_unselected_settings_preserve_exact_existing_review[False-uk] PASSED [ 87%]
+tests/assistant/test_res06_proposal_review_source.py::test_none_and_all_unselected_settings_preserve_exact_existing_review[True-en] PASSED [ 91%]
+tests/assistant/test_res06_proposal_review_source.py::test_none_and_all_unselected_settings_preserve_exact_existing_review[True-uk] PASSED [ 95%]
+tests/assistant/test_res06_proposal_review_source.py::test_provenance_requires_typed_request_choices_not_an_unchecked_mapping PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-135c584f\junit.xml -
+============================= slowest 5 durations =============================
+0.05s call     tests/assistant/test_res06_proposal_review_source.py::test_selected_settings_show_request_provenance_without_reapplying_to_json[False-en]
+0.00s setup    tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[\u041e\u0437\u0432\u0443\u0447 \u0434\u043e\u0441\u043b\u0456\u0432\u043d\u043e: \u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-False]
+0.00s call     tests/assistant/test_res06_proposal_review_source.py::test_provenance_requires_typed_request_choices_not_an_unchecked_mapping
+0.00s setup    tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: line 1\nline 2.-line 1\nline 2.-False]
+0.00s call     tests/assistant/test_res06_proposal_review_source.py::test_selected_settings_show_request_provenance_without_reapplying_to_json[False-uk]
+============================= 24 passed in 0.31s ==============================
+PASS: tests/assistant/test_res06_proposal_review_source.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.98
+RUN: required suite: tests/assistant/test_res06_final_model_review.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-False-uk] PASSED [  8%]
+tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-False-en] PASSED [ 16%]
+tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[T\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-True-uk] PASSED [ 25%]
+tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[T\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-True-en] PASSED [ 33%]
+tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u0422\u0438\u0445\u0438\u0439  \u0440\u0430\u043d\u043e\u043a.-True-uk] PASSED [ 41%]
+tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u0422\u0438\u0445\u0438\u0439  \u0440\u0430\u043d\u043e\u043a.-True-en] PASSED [ 50%]
+tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u041d\u043e\u0432\u0430 \u0440\u0435\u043f\u043b\u0456\u043a\u0430.-True-uk] PASSED [ 58%]
+tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u041d\u043e\u0432\u0430 \u0440\u0435\u043f\u043b\u0456\u043a\u0430.-True-en] PASSED [ 66%]
+tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.\n\u0414\u0440\u0443\u0433\u0430 \u0440\u0435\u043f\u043b\u0456\u043a\u0430.-False-uk] PASSED [ 75%]
+tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.\n\u0414\u0440\u0443\u0433\u0430 \u0440\u0435\u043f\u043b\u0456\u043a\u0430.-False-en] PASSED [ 83%]
+tests/assistant/test_res06_final_model_review.py::test_new_preview_after_edit_does_not_inherit_the_first_warning[uk] PASSED [ 91%]
+tests/assistant/test_res06_final_model_review.py::test_new_preview_after_edit_does_not_inherit_the_first_warning[en] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-w2j3_0po\junit.xml -
+============================= slowest 5 durations =============================
+0.00s setup    tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-False-uk]
+0.00s setup    tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u041d\u043e\u0432\u0430 \u0440\u0435\u043f\u043b\u0456\u043a\u0430.-True-en]
+0.00s setup    tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-False-en]
+0.00s setup    tests/assistant/test_res06_final_model_review.py::test_new_preview_after_edit_does_not_inherit_the_first_warning[en]
+0.00s setup    tests/assistant/test_res06_final_model_review.py::test_final_review_recalculates_warning_and_shows_scope[T\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-True-uk]
+============================= 12 passed in 0.22s ==============================
+PASS: tests/assistant/test_res06_final_model_review.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.88
+RUN: required suite: tests/assistant/test_dialog_lifecycle.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/assistant/test_dialog_lifecycle.py::test_close_signals_worker_without_competing_write_and_ignores_late_callbacks PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-x8v6ymiv\junit.xml -
+============================= slowest 5 durations =============================
+0.04s call     tests/assistant/test_dialog_lifecycle.py::test_close_signals_worker_without_competing_write_and_ignores_late_callbacks
+0.00s setup    tests/assistant/test_dialog_lifecycle.py::test_close_signals_worker_without_competing_write_and_ignores_late_callbacks
+0.00s teardown tests/assistant/test_dialog_lifecycle.py::test_close_signals_worker_without_competing_write_and_ignores_late_callbacks
+============================== 1 passed in 0.18s ==============================
+PASS: tests/assistant/test_dialog_lifecycle.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.88
+RUN: required suite: tests/assistant/test_res06_review_to_studio.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/assistant/test_res06_review_to_studio.py::test_proposal_review_submit_edit_reopen_without_synthesis PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-rpc4jrn1\junit.xml -
+============================= slowest 5 durations =============================
+0.69s call     tests/assistant/test_res06_review_to_studio.py::test_proposal_review_submit_edit_reopen_without_synthesis
+0.00s setup    tests/assistant/test_res06_review_to_studio.py::test_proposal_review_submit_edit_reopen_without_synthesis
+0.00s teardown tests/assistant/test_res06_review_to_studio.py::test_proposal_review_submit_edit_reopen_without_synthesis
+============================== 1 passed in 1.20s ==============================
+PASS: tests/assistant/test_res06_review_to_studio.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.86
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 75 items
+
+tests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes PASSED [  1%]
+tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change0] PASSED [  2%]
+tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change1] PASSED [  4%]
+tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change2] PASSED [  5%]
+tests/assistant/test_local_llm.py::test_duplicate_keys_nonfinite_and_empty_steps_are_not_approved PASSED [  6%]
+tests/assistant/test_local_llm.py::test_current_argument_validator_rejects_hidden_authority PASSED [  8%]
+tests/assistant/test_local_llm.py::test_unknown_tool_and_out_of_scope_input_rejected PASSED [  9%]
+tests/assistant/test_local_llm.py::test_remote_or_unapproved_service_never_receives_instruction PASSED [ 10%]
+tests/assistant/test_local_llm.py::test_cancellation_and_repeated_operation_do_not_resend PASSED [ 12%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-before] PASSED [ 13%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-during] PASSED [ 14%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-before] PASSED [ 16%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-during] PASSED [ 17%]
+tests/assistant/test_local_llm.py::test_live_profile_cannot_borrow_another_library_ledger PASSED [ 18%]
+tests/assistant/test_local_llm.py::test_replaced_ledger_during_response_cannot_expose_a_proposal PASSED [ 20%]
+tests/assistant/test_local_llm.py::test_profile_changed_by_validation_cannot_escape_as_a_reviewable_plan PASSED [ 21%]
+tests/assistant/test_local_llm.py::test_audio_prompt_argument_inventory_matches_the_unchanged_validator PASSED [ 22%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!] PASSED [ 24%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!] PASSED [ 25%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!] PASSED [ 26%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!] PASSED [ 28%]
+tests/assistant/test_local_llm.py::test_optional_title_and_language_omission_keeps_existing_inert_draft_defaults PASSED [ 29%]
+tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[scope] PASSED [ 30%]
+tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[output_dir] PASSED [ 32%]
+tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[sample_rate] PASSED [ 33%]
+tests/assistant/test_local_llm.py::test_changed_prompt_contract_cannot_borrow_a_prior_request_approval PASSED [ 34%]
+tests/assistant/test_local_llm.py::test_audio_selection_is_frozen_detached_and_distinguishes_false_from_unset PASSED [ 36%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[empty-title] PASSED [ 37%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[studio-title-bound] PASSED [ 38%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[title-control] PASSED [ 40%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[title-c1] PASSED [ 41%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[title-surrogate] PASSED [ 42%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[title-type] PASSED [ 44%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[empty-language] PASSED [ 45%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[language-syntax] PASSED [ 46%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[language-name] PASSED [ 48%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[language-bound] PASSED [ 49%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[language-type] PASSED [ 50%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[unknown-format] PASSED [ 52%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[format-case] PASSED [ 53%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[empty-format] PASSED [ 54%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[format-type] PASSED [ 56%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[stems-zero] PASSED [ 57%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[stems-one] PASSED [ 58%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[stems-string] PASSED [ 60%]
+tests/assistant/test_local_llm.py::test_audio_selection_uses_the_existing_studio_field_contracts[stems-list] PASSED [ 61%]
+tests/assistant/test_local_llm.py::test_empty_audio_selection_preserves_exact_legacy_wire_fingerprint_and_general_plan PASSED [ 62%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[title] PASSED [ 64%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[language] PASSED [ 65%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[format] PASSED [ 66%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[stems-true] PASSED [ 68%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[stems-unset] PASSED [ 69%]
+tests/assistant/test_local_llm.py::test_changed_audio_selection_cannot_borrow_the_approved_request[whole-selection-unset] PASSED [ 70%]
+tests/assistant/test_local_llm.py::test_untyped_audio_selection_is_refused_before_any_transmission[dictionary] PASSED [ 72%]
+tests/assistant/test_local_llm.py::test_untyped_audio_selection_is_refused_before_any_transmission[lookalike] PASSED [ 73%]
+tests/assistant/test_local_llm.py::test_untyped_audio_selection_is_refused_before_any_transmission[boolean] PASSED [ 74%]
+tests/assistant/test_local_llm.py::test_explicit_user_draft_selection_preserves_raw_ledger_and_real_studio[omitted-en-User archive \u2014 91 \u03a9-An  exact passage.\nKeep \u2014 91!] PASSED [ 76%]
+tests/assistant/test_local_llm.py::test_explicit_user_draft_selection_preserves_raw_ledger_and_real_studio[omitted-uk-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 83 \u0416-\u0422\u043e\u0447\u043d\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u2014 83!] PASSED [ 77%]
+tests/assistant/test_local_llm.py::test_explicit_user_draft_selection_preserves_raw_ledger_and_real_studio[conflicting-en-User archive \u2014 91 \u03a9-An  exact passage.\nKeep \u2014 91!] PASSED [ 78%]
+tests/assistant/test_local_llm.py::test_explicit_user_draft_selection_preserves_raw_ledger_and_real_studio[conflicting-uk-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 83 \u0416-\u0422\u043e\u0447\u043d\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u2014 83!] PASSED [ 80%]
+tests/assistant/test_local_llm.py::test_partial_selection_preserves_explicit_roles_voice_and_other_model_fields PASSED [ 81%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[non-audio] PASSED [ 82%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[render] PASSED [ 84%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[typed-project] PASSED [ 85%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[missing-text] PASSED [ 86%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[ambiguous-input] PASSED [ 88%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[two-drafts] PASSED [ 89%]
+tests/assistant/test_local_llm.py::test_selection_cannot_target_other_tools_or_ambiguous_plans[mixed-tools] PASSED [ 90%]
+tests/assistant/test_local_llm.py::test_selection_preserves_unknown_arguments_for_original_validator_refusal[scope] PASSED [ 92%]
+tests/assistant/test_local_llm.py::test_selection_preserves_unknown_arguments_for_original_validator_refusal[output_dir] PASSED [ 93%]
+tests/assistant/test_local_llm.py::test_selection_preserves_unknown_arguments_for_original_validator_refusal[sample_rate] PASSED [ 94%]
+tests/assistant/test_local_llm.py::test_selection_snapshot_cannot_change_during_the_approved_response PASSED [ 96%]
+tests/assistant/test_local_llm.py::test_selected_draft_cancellation_never_submits_or_exposes_a_plan[before] PASSED [ 97%]
+tests/assistant/test_local_llm.py::test_selected_draft_cancellation_never_submits_or_exposes_a_plan[after-response] PASSED [ 98%]
+tests/assistant/test_local_llm.py::test_instruction_text_does_not_create_a_typed_selection PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ndoj03xw\junit.xml -
+============================= slowest 5 durations =============================
+0.52s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!]
+0.40s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!]
+0.38s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!]
+0.38s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!]
+0.27s call     tests/assistant/test_local_llm.py::test_explicit_user_draft_selection_preserves_raw_ledger_and_real_studio[omitted-en-User archive \u2014 91 \u03a9-An  exact passage.\nKeep \u2014 91!]
+============================= 75 passed in 12.10s =============================
+PASS: tests/assistant/test_local_llm.py: junit_passed=75, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.02
+Required suites complete: 6; passed=6; failed=0
