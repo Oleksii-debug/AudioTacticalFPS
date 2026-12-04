@@ -38,8 +38,8 @@ def test_extra_output_is_not_reused(tmp_path, monkeypatch, rate, kind, phase):
         monkeypatch.setattr(production, 'sha256_file', hash_then_add)
     else:
         original = production._verify_output_snapshots
-        def verify_then_add(snapshots):
-            original(snapshots)
+        def verify_then_add(snapshots, *, cancelled):
+            original(snapshots, cancelled=cancelled)
             added.append(add_unlisted(tmp_path, kind))
         monkeypatch.setattr(production, '_verify_output_snapshots', verify_then_add)
     result = production._verified_output(tmp_path, 'test-run', lambda: False, plan=plan)
@@ -93,7 +93,7 @@ def test_inventory_scan_cancellation(tmp_path, monkeypatch, rate):
 @pytest.mark.parametrize('target', ['master.wav', 'timeline.json', 'complete.json'])
 @pytest.mark.parametrize('mode', ['overwrite', 'replace'])
 def test_inventory_scan_does_not_open_a_post_hash_mutation_window(tmp_path, monkeypatch, rate, target, mode):
-    from test_res04_completed_output_set import change
+    from tests.audio.test_res04_completed_output_set import change
     plan, _ = make_output(tmp_path, rate)
     real_scan = production.os.scandir
     changed = False

@@ -1,0 +1,1688 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="13" skipped="0" tests="56" time="2.467" timestamp="2026-12-04T21:44:20.923480+00:00" hostname="f1a2af1ffb2d"><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent[False-8000]" time="0.007" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent[False-44100]" time="0.005" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent[False-48000]" time="0.005" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent[False-96000]" time="0.008" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent[True-8000]" time="0.005" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent[True-44100]" time="0.005" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent[True-48000]" time="0.026" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent[True-96000]" time="0.008" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_preserves_longer_duration_and_replaces_only_the_existing_extent[None]" time="0.008" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_preserves_longer_duration_and_replaces_only_the_existing_extent[0.8]" time="0.008" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_preserves_longer_duration_and_replaces_only_the_existing_extent[2]" time="0.008" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[same-id]" time="0.003" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[gap]" time="0.006" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[overlap]" time="0.049" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[different-chapter]" time="0.003" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[zero]" time="0.004" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[negative]" time="0.003" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[too-long]" time="0.004" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[nan]" time="0.003" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[infinity]" time="0.005" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[boolean]" time="0.004" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[half-sample]" time="0.004" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[first-inner-fade]" time="0.003" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[second-inner-fade]" time="0.003" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[first-outer-fade]" time="0.004" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[second-outer-fade]" time="0.004" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[first-off-grid]" time="0.003" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[second-off-grid]" time="0.003" /><testcase classname="tests.audio.test_clip_crossfade" name="test_invalid_crossfade_cannot_change_script_or_actual_sources[unknown-other]" time="0.002" /><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]" time="0.004"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa1158650&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac0/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa114f190&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7fafa114ff90&gt;
+boundary = 'first-header', target = 'first', mutation = 'rewrite-restored-mtime'
+
+    @pytest.mark.parametrize('boundary,target', [
+        ('first-header', 'first'), ('second-header', 'first'),
+        ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
+    @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
+    def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
+            tmp_path, monkeypatch, capsys, boundary, target, mutation):
+        from carr_library.audio import clips
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
+                 'denied': None, 'before_identity': None}
+        def expected_native_denial(error, path):
+            winerror = getattr(error, 'winerror', None)
+            return (os.name == 'nt' and (winerror in (5, 32)
+                or mutation == 'rewrite-restored-mtime' and winerror is None
+                and error.errno == errno.EACCES and error.filename == str(path)))
+        real_info, real_replace = clips.audio.wav_info, editor._replace
+        real_open, streams = jobs._open_payload_file, []
+        @contextmanager
+        def opened(path):
+            with real_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def inspected(path):
+            result = real_info(path)
+            state['headers'] += 1
+            return result
+        def prepared(edits):
+            result = real_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            due = ((boundary == 'first-header' and state['headers'] == 1)
+                   or (boundary == 'second-header' and state['headers'] == 2)
+                   or (boundary == 'last-callback' and state['prepared']))
+            if due and not state['attempted']:
+                state['attempted'] = True
+                path = root / 'assets' / (target + '.wav')
+                before = path.stat()
+                state['before_identity'] = jobs.file_identity(before)
+                raw = bytearray(originals[path])
+                raw[-2:] = b'\x00\x00'
+                if mutation == 'replace':
+                    replacement = tmp_path / 'replacement.wav'
+                    replacement.write_bytes(raw)
+                try:
+                    if mutation == 'replace':
+                        os.replace(replacement, path)
+                    else:
+                        path.write_bytes(raw)
+                except PermissionError as error:
+                    if not expected_native_denial(error, path):
+                        raise
+                    state['denied'] = error
+                    raise
+                state['changed'] = True
+                if mutation == 'rewrite-restored-mtime':
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(clips.audio, 'wav_info', inspected)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises((ValueError, RuntimeError, OSError)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa1158650&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-first]" time="0.003"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa109f910&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac1/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa109e250&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7fafa109d290&gt;
+boundary = 'second-header', target = 'first'
+mutation = 'rewrite-restored-mtime'
+
+    @pytest.mark.parametrize('boundary,target', [
+        ('first-header', 'first'), ('second-header', 'first'),
+        ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
+    @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
+    def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
+            tmp_path, monkeypatch, capsys, boundary, target, mutation):
+        from carr_library.audio import clips
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
+                 'denied': None, 'before_identity': None}
+        def expected_native_denial(error, path):
+            winerror = getattr(error, 'winerror', None)
+            return (os.name == 'nt' and (winerror in (5, 32)
+                or mutation == 'rewrite-restored-mtime' and winerror is None
+                and error.errno == errno.EACCES and error.filename == str(path)))
+        real_info, real_replace = clips.audio.wav_info, editor._replace
+        real_open, streams = jobs._open_payload_file, []
+        @contextmanager
+        def opened(path):
+            with real_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def inspected(path):
+            result = real_info(path)
+            state['headers'] += 1
+            return result
+        def prepared(edits):
+            result = real_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            due = ((boundary == 'first-header' and state['headers'] == 1)
+                   or (boundary == 'second-header' and state['headers'] == 2)
+                   or (boundary == 'last-callback' and state['prepared']))
+            if due and not state['attempted']:
+                state['attempted'] = True
+                path = root / 'assets' / (target + '.wav')
+                before = path.stat()
+                state['before_identity'] = jobs.file_identity(before)
+                raw = bytearray(originals[path])
+                raw[-2:] = b'\x00\x00'
+                if mutation == 'replace':
+                    replacement = tmp_path / 'replacement.wav'
+                    replacement.write_bytes(raw)
+                try:
+                    if mutation == 'replace':
+                        os.replace(replacement, path)
+                    else:
+                        path.write_bytes(raw)
+                except PermissionError as error:
+                    if not expected_native_denial(error, path):
+                        raise
+                    state['denied'] = error
+                    raise
+                state['changed'] = True
+                if mutation == 'rewrite-restored-mtime':
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(clips.audio, 'wav_info', inspected)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises((ValueError, RuntimeError, OSError)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa109f910&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-second]" time="0.003"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa1135990&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac2/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa114ee10&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7fafa114f950&gt;
+boundary = 'second-header', target = 'second'
+mutation = 'rewrite-restored-mtime'
+
+    @pytest.mark.parametrize('boundary,target', [
+        ('first-header', 'first'), ('second-header', 'first'),
+        ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
+    @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
+    def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
+            tmp_path, monkeypatch, capsys, boundary, target, mutation):
+        from carr_library.audio import clips
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
+                 'denied': None, 'before_identity': None}
+        def expected_native_denial(error, path):
+            winerror = getattr(error, 'winerror', None)
+            return (os.name == 'nt' and (winerror in (5, 32)
+                or mutation == 'rewrite-restored-mtime' and winerror is None
+                and error.errno == errno.EACCES and error.filename == str(path)))
+        real_info, real_replace = clips.audio.wav_info, editor._replace
+        real_open, streams = jobs._open_payload_file, []
+        @contextmanager
+        def opened(path):
+            with real_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def inspected(path):
+            result = real_info(path)
+            state['headers'] += 1
+            return result
+        def prepared(edits):
+            result = real_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            due = ((boundary == 'first-header' and state['headers'] == 1)
+                   or (boundary == 'second-header' and state['headers'] == 2)
+                   or (boundary == 'last-callback' and state['prepared']))
+            if due and not state['attempted']:
+                state['attempted'] = True
+                path = root / 'assets' / (target + '.wav')
+                before = path.stat()
+                state['before_identity'] = jobs.file_identity(before)
+                raw = bytearray(originals[path])
+                raw[-2:] = b'\x00\x00'
+                if mutation == 'replace':
+                    replacement = tmp_path / 'replacement.wav'
+                    replacement.write_bytes(raw)
+                try:
+                    if mutation == 'replace':
+                        os.replace(replacement, path)
+                    else:
+                        path.write_bytes(raw)
+                except PermissionError as error:
+                    if not expected_native_denial(error, path):
+                        raise
+                    state['denied'] = error
+                    raise
+                state['changed'] = True
+                if mutation == 'rewrite-restored-mtime':
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(clips.audio, 'wav_info', inspected)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises((ValueError, RuntimeError, OSError)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa1135990&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-last-callback-first]" time="0.002"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa12eefd0&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac3/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa12d43d0&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7fafa12d4850&gt;
+boundary = 'last-callback', target = 'first'
+mutation = 'rewrite-restored-mtime'
+
+    @pytest.mark.parametrize('boundary,target', [
+        ('first-header', 'first'), ('second-header', 'first'),
+        ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
+    @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
+    def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
+            tmp_path, monkeypatch, capsys, boundary, target, mutation):
+        from carr_library.audio import clips
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
+                 'denied': None, 'before_identity': None}
+        def expected_native_denial(error, path):
+            winerror = getattr(error, 'winerror', None)
+            return (os.name == 'nt' and (winerror in (5, 32)
+                or mutation == 'rewrite-restored-mtime' and winerror is None
+                and error.errno == errno.EACCES and error.filename == str(path)))
+        real_info, real_replace = clips.audio.wav_info, editor._replace
+        real_open, streams = jobs._open_payload_file, []
+        @contextmanager
+        def opened(path):
+            with real_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def inspected(path):
+            result = real_info(path)
+            state['headers'] += 1
+            return result
+        def prepared(edits):
+            result = real_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            due = ((boundary == 'first-header' and state['headers'] == 1)
+                   or (boundary == 'second-header' and state['headers'] == 2)
+                   or (boundary == 'last-callback' and state['prepared']))
+            if due and not state['attempted']:
+                state['attempted'] = True
+                path = root / 'assets' / (target + '.wav')
+                before = path.stat()
+                state['before_identity'] = jobs.file_identity(before)
+                raw = bytearray(originals[path])
+                raw[-2:] = b'\x00\x00'
+                if mutation == 'replace':
+                    replacement = tmp_path / 'replacement.wav'
+                    replacement.write_bytes(raw)
+                try:
+                    if mutation == 'replace':
+                        os.replace(replacement, path)
+                    else:
+                        path.write_bytes(raw)
+                except PermissionError as error:
+                    if not expected_native_denial(error, path):
+                        raise
+                    state['denied'] = error
+                    raise
+                state['changed'] = True
+                if mutation == 'rewrite-restored-mtime':
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(clips.audio, 'wav_info', inspected)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises((ValueError, RuntimeError, OSError)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa12eefd0&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-last-callback-second]" time="0.002"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa109e810&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac4/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac4')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa109f250&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7fafa109c910&gt;
+boundary = 'last-callback', target = 'second'
+mutation = 'rewrite-restored-mtime'
+
+    @pytest.mark.parametrize('boundary,target', [
+        ('first-header', 'first'), ('second-header', 'first'),
+        ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
+    @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
+    def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
+            tmp_path, monkeypatch, capsys, boundary, target, mutation):
+        from carr_library.audio import clips
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
+                 'denied': None, 'before_identity': None}
+        def expected_native_denial(error, path):
+            winerror = getattr(error, 'winerror', None)
+            return (os.name == 'nt' and (winerror in (5, 32)
+                or mutation == 'rewrite-restored-mtime' and winerror is None
+                and error.errno == errno.EACCES and error.filename == str(path)))
+        real_info, real_replace = clips.audio.wav_info, editor._replace
+        real_open, streams = jobs._open_payload_file, []
+        @contextmanager
+        def opened(path):
+            with real_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def inspected(path):
+            result = real_info(path)
+            state['headers'] += 1
+            return result
+        def prepared(edits):
+            result = real_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            due = ((boundary == 'first-header' and state['headers'] == 1)
+                   or (boundary == 'second-header' and state['headers'] == 2)
+                   or (boundary == 'last-callback' and state['prepared']))
+            if due and not state['attempted']:
+                state['attempted'] = True
+                path = root / 'assets' / (target + '.wav')
+                before = path.stat()
+                state['before_identity'] = jobs.file_identity(before)
+                raw = bytearray(originals[path])
+                raw[-2:] = b'\x00\x00'
+                if mutation == 'replace':
+                    replacement = tmp_path / 'replacement.wav'
+                    replacement.write_bytes(raw)
+                try:
+                    if mutation == 'replace':
+                        os.replace(replacement, path)
+                    else:
+                        path.write_bytes(raw)
+                except PermissionError as error:
+                    if not expected_native_denial(error, path):
+                        raise
+                    state['denied'] = error
+                    raise
+                state['changed'] = True
+                if mutation == 'rewrite-restored-mtime':
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(clips.audio, 'wav_info', inspected)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises((ValueError, RuntimeError, OSError)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa109e810&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-first-header-first]" time="0.003"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa120cf50&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac5/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac5')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa120ddd0&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7fafa120c610&gt;
+boundary = 'first-header', target = 'first', mutation = 'replace'
+
+    @pytest.mark.parametrize('boundary,target', [
+        ('first-header', 'first'), ('second-header', 'first'),
+        ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
+    @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
+    def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
+            tmp_path, monkeypatch, capsys, boundary, target, mutation):
+        from carr_library.audio import clips
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
+                 'denied': None, 'before_identity': None}
+        def expected_native_denial(error, path):
+            winerror = getattr(error, 'winerror', None)
+            return (os.name == 'nt' and (winerror in (5, 32)
+                or mutation == 'rewrite-restored-mtime' and winerror is None
+                and error.errno == errno.EACCES and error.filename == str(path)))
+        real_info, real_replace = clips.audio.wav_info, editor._replace
+        real_open, streams = jobs._open_payload_file, []
+        @contextmanager
+        def opened(path):
+            with real_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def inspected(path):
+            result = real_info(path)
+            state['headers'] += 1
+            return result
+        def prepared(edits):
+            result = real_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            due = ((boundary == 'first-header' and state['headers'] == 1)
+                   or (boundary == 'second-header' and state['headers'] == 2)
+                   or (boundary == 'last-callback' and state['prepared']))
+            if due and not state['attempted']:
+                state['attempted'] = True
+                path = root / 'assets' / (target + '.wav')
+                before = path.stat()
+                state['before_identity'] = jobs.file_identity(before)
+                raw = bytearray(originals[path])
+                raw[-2:] = b'\x00\x00'
+                if mutation == 'replace':
+                    replacement = tmp_path / 'replacement.wav'
+                    replacement.write_bytes(raw)
+                try:
+                    if mutation == 'replace':
+                        os.replace(replacement, path)
+                    else:
+                        path.write_bytes(raw)
+                except PermissionError as error:
+                    if not expected_native_denial(error, path):
+                        raise
+                    state['denied'] = error
+                    raise
+                state['changed'] = True
+                if mutation == 'rewrite-restored-mtime':
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(clips.audio, 'wav_info', inspected)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises((ValueError, RuntimeError, OSError)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa120cf50&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-second-header-first]" time="0.002"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa1684f50&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac6/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac6')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa1686e50&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7fafa1687410&gt;
+boundary = 'second-header', target = 'first', mutation = 'replace'
+
+    @pytest.mark.parametrize('boundary,target', [
+        ('first-header', 'first'), ('second-header', 'first'),
+        ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
+    @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
+    def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
+            tmp_path, monkeypatch, capsys, boundary, target, mutation):
+        from carr_library.audio import clips
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
+                 'denied': None, 'before_identity': None}
+        def expected_native_denial(error, path):
+            winerror = getattr(error, 'winerror', None)
+            return (os.name == 'nt' and (winerror in (5, 32)
+                or mutation == 'rewrite-restored-mtime' and winerror is None
+                and error.errno == errno.EACCES and error.filename == str(path)))
+        real_info, real_replace = clips.audio.wav_info, editor._replace
+        real_open, streams = jobs._open_payload_file, []
+        @contextmanager
+        def opened(path):
+            with real_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def inspected(path):
+            result = real_info(path)
+            state['headers'] += 1
+            return result
+        def prepared(edits):
+            result = real_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            due = ((boundary == 'first-header' and state['headers'] == 1)
+                   or (boundary == 'second-header' and state['headers'] == 2)
+                   or (boundary == 'last-callback' and state['prepared']))
+            if due and not state['attempted']:
+                state['attempted'] = True
+                path = root / 'assets' / (target + '.wav')
+                before = path.stat()
+                state['before_identity'] = jobs.file_identity(before)
+                raw = bytearray(originals[path])
+                raw[-2:] = b'\x00\x00'
+                if mutation == 'replace':
+                    replacement = tmp_path / 'replacement.wav'
+                    replacement.write_bytes(raw)
+                try:
+                    if mutation == 'replace':
+                        os.replace(replacement, path)
+                    else:
+                        path.write_bytes(raw)
+                except PermissionError as error:
+                    if not expected_native_denial(error, path):
+                        raise
+                    state['denied'] = error
+                    raise
+                state['changed'] = True
+                if mutation == 'rewrite-restored-mtime':
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(clips.audio, 'wav_info', inspected)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises((ValueError, RuntimeError, OSError)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa1684f50&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-second-header-second]" time="0.003"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa10ab410&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac7/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac7')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa12a7b50&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7fafa10a8d50&gt;
+boundary = 'second-header', target = 'second', mutation = 'replace'
+
+    @pytest.mark.parametrize('boundary,target', [
+        ('first-header', 'first'), ('second-header', 'first'),
+        ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
+    @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
+    def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
+            tmp_path, monkeypatch, capsys, boundary, target, mutation):
+        from carr_library.audio import clips
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
+                 'denied': None, 'before_identity': None}
+        def expected_native_denial(error, path):
+            winerror = getattr(error, 'winerror', None)
+            return (os.name == 'nt' and (winerror in (5, 32)
+                or mutation == 'rewrite-restored-mtime' and winerror is None
+                and error.errno == errno.EACCES and error.filename == str(path)))
+        real_info, real_replace = clips.audio.wav_info, editor._replace
+        real_open, streams = jobs._open_payload_file, []
+        @contextmanager
+        def opened(path):
+            with real_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def inspected(path):
+            result = real_info(path)
+            state['headers'] += 1
+            return result
+        def prepared(edits):
+            result = real_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            due = ((boundary == 'first-header' and state['headers'] == 1)
+                   or (boundary == 'second-header' and state['headers'] == 2)
+                   or (boundary == 'last-callback' and state['prepared']))
+            if due and not state['attempted']:
+                state['attempted'] = True
+                path = root / 'assets' / (target + '.wav')
+                before = path.stat()
+                state['before_identity'] = jobs.file_identity(before)
+                raw = bytearray(originals[path])
+                raw[-2:] = b'\x00\x00'
+                if mutation == 'replace':
+                    replacement = tmp_path / 'replacement.wav'
+                    replacement.write_bytes(raw)
+                try:
+                    if mutation == 'replace':
+                        os.replace(replacement, path)
+                    else:
+                        path.write_bytes(raw)
+                except PermissionError as error:
+                    if not expected_native_denial(error, path):
+                        raise
+                    state['denied'] = error
+                    raise
+                state['changed'] = True
+                if mutation == 'rewrite-restored-mtime':
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(clips.audio, 'wav_info', inspected)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises((ValueError, RuntimeError, OSError)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa10ab410&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-last-callback-first]" time="0.002"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa120c350&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac8/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac8')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa120d950&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7fafa120e990&gt;
+boundary = 'last-callback', target = 'first', mutation = 'replace'
+
+    @pytest.mark.parametrize('boundary,target', [
+        ('first-header', 'first'), ('second-header', 'first'),
+        ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
+    @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
+    def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
+            tmp_path, monkeypatch, capsys, boundary, target, mutation):
+        from carr_library.audio import clips
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
+                 'denied': None, 'before_identity': None}
+        def expected_native_denial(error, path):
+            winerror = getattr(error, 'winerror', None)
+            return (os.name == 'nt' and (winerror in (5, 32)
+                or mutation == 'rewrite-restored-mtime' and winerror is None
+                and error.errno == errno.EACCES and error.filename == str(path)))
+        real_info, real_replace = clips.audio.wav_info, editor._replace
+        real_open, streams = jobs._open_payload_file, []
+        @contextmanager
+        def opened(path):
+            with real_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def inspected(path):
+            result = real_info(path)
+            state['headers'] += 1
+            return result
+        def prepared(edits):
+            result = real_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            due = ((boundary == 'first-header' and state['headers'] == 1)
+                   or (boundary == 'second-header' and state['headers'] == 2)
+                   or (boundary == 'last-callback' and state['prepared']))
+            if due and not state['attempted']:
+                state['attempted'] = True
+                path = root / 'assets' / (target + '.wav')
+                before = path.stat()
+                state['before_identity'] = jobs.file_identity(before)
+                raw = bytearray(originals[path])
+                raw[-2:] = b'\x00\x00'
+                if mutation == 'replace':
+                    replacement = tmp_path / 'replacement.wav'
+                    replacement.write_bytes(raw)
+                try:
+                    if mutation == 'replace':
+                        os.replace(replacement, path)
+                    else:
+                        path.write_bytes(raw)
+                except PermissionError as error:
+                    if not expected_native_denial(error, path):
+                        raise
+                    state['denied'] = error
+                    raise
+                state['changed'] = True
+                if mutation == 'rewrite-restored-mtime':
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(clips.audio, 'wav_info', inspected)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises((ValueError, RuntimeError, OSError)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa120c350&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-last-callback-second]" time="0.003"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa16a92d0&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac9/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_real_source_change_at_eac9')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa1687a90&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7fafa1687050&gt;
+boundary = 'last-callback', target = 'second', mutation = 'replace'
+
+    @pytest.mark.parametrize('boundary,target', [
+        ('first-header', 'first'), ('second-header', 'first'),
+        ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
+    @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
+    def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
+            tmp_path, monkeypatch, capsys, boundary, target, mutation):
+        from carr_library.audio import clips
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
+                 'denied': None, 'before_identity': None}
+        def expected_native_denial(error, path):
+            winerror = getattr(error, 'winerror', None)
+            return (os.name == 'nt' and (winerror in (5, 32)
+                or mutation == 'rewrite-restored-mtime' and winerror is None
+                and error.errno == errno.EACCES and error.filename == str(path)))
+        real_info, real_replace = clips.audio.wav_info, editor._replace
+        real_open, streams = jobs._open_payload_file, []
+        @contextmanager
+        def opened(path):
+            with real_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def inspected(path):
+            result = real_info(path)
+            state['headers'] += 1
+            return result
+        def prepared(edits):
+            result = real_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            due = ((boundary == 'first-header' and state['headers'] == 1)
+                   or (boundary == 'second-header' and state['headers'] == 2)
+                   or (boundary == 'last-callback' and state['prepared']))
+            if due and not state['attempted']:
+                state['attempted'] = True
+                path = root / 'assets' / (target + '.wav')
+                before = path.stat()
+                state['before_identity'] = jobs.file_identity(before)
+                raw = bytearray(originals[path])
+                raw[-2:] = b'\x00\x00'
+                if mutation == 'replace':
+                    replacement = tmp_path / 'replacement.wav'
+                    replacement.write_bytes(raw)
+                try:
+                    if mutation == 'replace':
+                        os.replace(replacement, path)
+                    else:
+                        path.write_bytes(raw)
+                except PermissionError as error:
+                    if not expected_native_denial(error, path):
+                        raise
+                    state['denied'] = error
+                    raise
+                state['changed'] = True
+                if mutation == 'rewrite-restored-mtime':
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(clips.audio, 'wav_info', inspected)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises((ValueError, RuntimeError, OSError)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa16a92d0&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error]" time="0.010"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa1822c90&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_final_callback_preserves_0/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_final_callback_preserves_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa1820bd0&gt;
+kind = 'ordinary-error'
+
+    @pytest.mark.parametrize('kind', ['ordinary-error', 'keyboard-interrupt', 'system-exit'])
+    def test_final_callback_preserves_original_control_exception_and_closes_real_readers(
+            tmp_path, monkeypatch, kind):
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state, streams = {'prepared': False}, []
+        original_replace, original_open = editor._replace, jobs._open_payload_file
+        error = {'ordinary-error': RuntimeError('Original refusal'),
+                 'keyboard-interrupt': KeyboardInterrupt('Original stop'),
+                 'system-exit': SystemExit(17)}[kind]
+        @contextmanager
+        def opened(path):
+            with original_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def prepared(edits):
+            result = original_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            if state['prepared']:
+                assert sum(not stream.closed for stream in streams) == 2
+                raise error
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises(type(error)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa1822c90&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_final_callback_preserves_original_control_exception_and_closes_real_readers[keyboard-interrupt]" time="0.015"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa1042c90&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_final_callback_preserves_1/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_final_callback_preserves_1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa10435d0&gt;
+kind = 'keyboard-interrupt'
+
+    @pytest.mark.parametrize('kind', ['ordinary-error', 'keyboard-interrupt', 'system-exit'])
+    def test_final_callback_preserves_original_control_exception_and_closes_real_readers(
+            tmp_path, monkeypatch, kind):
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state, streams = {'prepared': False}, []
+        original_replace, original_open = editor._replace, jobs._open_payload_file
+        error = {'ordinary-error': RuntimeError('Original refusal'),
+                 'keyboard-interrupt': KeyboardInterrupt('Original stop'),
+                 'system-exit': SystemExit(17)}[kind]
+        @contextmanager
+        def opened(path):
+            with original_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def prepared(edits):
+            result = original_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            if state['prepared']:
+                assert sum(not stream.closed for stream in streams) == 2
+                raise error
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises(type(error)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa1042c90&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_final_callback_preserves_original_control_exception_and_closes_real_readers[system-exit]" time="0.002"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa11f9950&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+&gt;           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_final_callback_preserves_2/audio/assets/first.wav')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+&gt;           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-834/test_final_callback_preserves_2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fafa11fbb90&gt;
+kind = 'system-exit'
+
+    @pytest.mark.parametrize('kind', ['ordinary-error', 'keyboard-interrupt', 'system-exit'])
+    def test_final_callback_preserves_original_control_exception_and_closes_real_readers(
+            tmp_path, monkeypatch, kind):
+        root, first, second, script, _, originals = paired(tmp_path)
+        editor = ClipEditor(script, root)
+        state, streams = {'prepared': False}, []
+        original_replace, original_open = editor._replace, jobs._open_payload_file
+        error = {'ordinary-error': RuntimeError('Original refusal'),
+                 'keyboard-interrupt': KeyboardInterrupt('Original stop'),
+                 'system-exit': SystemExit(17)}[kind]
+        @contextmanager
+        def opened(path):
+            with original_open(path) as stream:
+                streams.append(stream)
+                yield stream
+        def prepared(edits):
+            result = original_replace(edits)
+            state['prepared'] = True
+            return result
+        def cancelled():
+            if state['prepared']:
+                assert sum(not stream.closed for stream in streams) == 2
+                raise error
+            return False
+        monkeypatch.setattr(jobs, '_open_payload_file', opened)
+        monkeypatch.setattr(editor, '_replace', prepared)
+        with pytest.raises(type(error)) as caught:
+&gt;           editor.apply(request(first, second), cancelled=cancelled)
+
+tests/audio/test_clip_crossfade.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src/carr_library/audio/clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = &lt;contextlib._GeneratorContextManager object at 0x7fafa11f9950&gt;
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+&gt;                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_cancelled_crossfade_preserves_the_draft_and_actual_audio[before-admission]" time="0.001" /><testcase classname="tests.audio.test_clip_crossfade" name="test_cancelled_crossfade_preserves_the_draft_and_actual_audio[last-callback]" time="0.003" /><testcase classname="tests.audio.test_clip_crossfade" name="test_current_controller_refuses_a_crossfade_delivered_to_changed_project_scope[draft]" time="0.007" /><testcase classname="tests.audio.test_clip_crossfade" name="test_current_controller_refuses_a_crossfade_delivered_to_changed_project_scope[output-folder]" time="0.005" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_uses_existing_draft_undo_save_and_complete_backup_restore" time="0.590" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values[0]" time="0.000" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values[-1]" time="0.000" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values[nan]" time="0.000" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values[inf]" time="0.000" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values[]" time="0.000" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values[seconds]" time="0.000" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values[None]" time="0.000" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values[True]" time="0.000" /><testcase classname="tests.audio.test_clip_crossfade" name="test_crossfade_form_requires_an_explicit_numeric_duration" time="0.000" /></testsuite></testsuites>
