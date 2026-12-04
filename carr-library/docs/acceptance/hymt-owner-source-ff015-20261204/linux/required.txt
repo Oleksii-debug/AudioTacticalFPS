@@ -1,0 +1,494 @@
+RUN: required suite: tests/test_local_hymt_runtime.py
+RUN: required suite: tests/packaging/test_hymt_companion.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 93 items
+
+tests/packaging/test_hymt_companion.py::test_original_release_and_model_pins_remain_exact PASSED [  1%]
+tests/packaging/test_hymt_companion.py::test_pinned_input_record_cannot_be_rehashed_into_new_authority PASSED [  2%]
+tests/packaging/test_hymt_companion.py::test_server_arguments_keep_the_fixed_cpu_profile_and_translation_ceiling PASSED [  3%]
+tests/packaging/test_hymt_companion.py::test_ambient_llama_options_and_credentials_do_not_override_owned_startup PASSED [  4%]
+tests/packaging/test_hymt_companion.py::test_loading503_is_not_model_readiness PASSED [  5%]
+tests/packaging/test_hymt_companion.py::test_loaded_model_requires_health_and_exact_alias PASSED [  6%]
+tests/packaging/test_hymt_companion.py::test_catalog_disagreement_never_declares_ready[wrong-model] PASSED [  7%]
+tests/packaging/test_hymt_companion.py::test_catalog_disagreement_never_declares_ready[null-meta] PASSED [  8%]
+tests/packaging/test_hymt_companion.py::test_catalog_disagreement_never_declares_ready[zero-meta] PASSED [  9%]
+tests/packaging/test_hymt_companion.py::test_catalog_disagreement_never_declares_ready[boolean-meta] PASSED [ 10%]
+tests/packaging/test_hymt_companion.py::test_catalog_disagreement_never_declares_ready[wrong-owner] PASSED [ 11%]
+tests/packaging/test_hymt_companion.py::test_catalog_disagreement_never_declares_ready[two-models] PASSED [ 12%]
+tests/packaging/test_hymt_companion.py::test_catalog_disagreement_never_declares_ready[no-model] PASSED [ 13%]
+tests/packaging/test_hymt_companion.py::test_catalog_disagreement_never_declares_ready[wrong-object] PASSED [ 15%]
+tests/packaging/test_hymt_companion.py::test_catalog_disagreement_never_declares_ready[status503] PASSED [ 16%]
+tests/packaging/test_hymt_companion.py::test_catalog_disagreement_never_declares_ready[not-object] PASSED [ 17%]
+tests/packaging/test_hymt_companion.py::test_unrecognized_health_is_not_loading_or_success[200-value0] PASSED [ 18%]
+tests/packaging/test_hymt_companion.py::test_unrecognized_health_is_not_loading_or_success[503-value1] PASSED [ 19%]
+tests/packaging/test_hymt_companion.py::test_unrecognized_health_is_not_loading_or_success[500-value2] PASSED [ 20%]
+tests/packaging/test_hymt_companion.py::test_unrecognized_health_is_not_loading_or_success[200-value3] PASSED [ 21%]
+tests/packaging/test_hymt_companion.py::test_unrecognized_health_is_not_loading_or_success[200-value4] PASSED [ 22%]
+tests/packaging/test_hymt_companion.py::test_http_observation_is_numeric_loopback_and_bounded PASSED [ 23%]
+tests/packaging/test_hymt_companion.py::test_diagnostics_reach_eof_after_retention_cap PASSED [ 24%]
+tests/packaging/test_hymt_companion.py::test_complete_companion_admission_binds_manifest_bytes PASSED [ 25%]
+tests/packaging/test_hymt_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[model/first.gguf-False] PASSED [ 26%]
+tests/packaging/test_hymt_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[model/first.gguf-True] PASSED [ 27%]
+tests/packaging/test_hymt_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[server/llama-server.exe-True] PASSED [ 29%]
+tests/packaging/test_hymt_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[server/codecvt.dll-True] PASSED [ 30%]
+tests/packaging/test_hymt_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[support/carr_library/example.py-True] PASSED [ 31%]
+tests/packaging/test_hymt_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[windows_companion_process.py-True] PASSED [ 32%]
+tests/packaging/test_hymt_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[notices/llama.cpp-LICENSE.txt-True] PASSED [ 33%]
+tests/packaging/test_hymt_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[notices/Hy-MT3-LICENSE.txt-True] PASSED [ 34%]
+tests/packaging/test_hymt_companion.py::test_inverse_inventory_and_explicit_owner_admission[unlisted] PASSED [ 35%]
+tests/packaging/test_hymt_companion.py::test_inverse_inventory_and_explicit_owner_admission[missing] PASSED [ 36%]
+tests/packaging/test_hymt_companion.py::test_inverse_inventory_and_explicit_owner_admission[extra-server] PASSED [ 37%]
+tests/packaging/test_hymt_companion.py::test_inverse_inventory_and_explicit_owner_admission[extra-model] PASSED [ 38%]
+tests/packaging/test_hymt_companion.py::test_inverse_inventory_and_explicit_owner_admission[hardlink] PASSED [ 39%]
+tests/packaging/test_hymt_companion.py::test_inverse_inventory_and_explicit_owner_admission[consent] PASSED [ 40%]
+tests/packaging/test_hymt_companion.py::test_server_extraction_preserves_original_member_bytes PASSED [ 41%]
+tests/packaging/test_hymt_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[hash] PASSED [ 43%]
+tests/packaging/test_hymt_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[size] PASSED [ 44%]
+tests/packaging/test_hymt_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[traversal] PASSED [ 45%]
+tests/packaging/test_hymt_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[subdirectory] PASSED [ 46%]
+tests/packaging/test_hymt_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[symlink] PASSED [ 47%]
+tests/packaging/test_hymt_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[case-alias] PASSED [ 48%]
+tests/packaging/test_hymt_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[duplicate] PASSED [ 49%]
+tests/packaging/test_hymt_companion.py::test_native_helper_wrong_hash_is_refused_before_loading PASSED [ 50%]
+tests/packaging/test_hymt_companion.py::test_actual_owned_child_stops_without_touching_unrelated_process[cancel-after-start] PASSED [ 51%]
+tests/packaging/test_hymt_companion.py::test_actual_owned_child_stops_without_touching_unrelated_process[foreign-owner] PASSED [ 52%]
+tests/packaging/test_hymt_companion.py::test_actual_owned_child_stops_without_touching_unrelated_process[child-exit] PASSED [ 53%]
+tests/packaging/test_hymt_companion.py::test_foreign_port_refusal_precedes_package_or_process_use PASSED [ 54%]
+tests/packaging/test_hymt_companion.py::test_preparation_never_bypasses_explicit_license_admission PASSED [ 55%]
+tests/packaging/test_hymt_companion.py::test_final_revalidation_preserves_deadline_and_cancellation[verify] PASSED [ 56%]
+tests/packaging/test_hymt_companion.py::test_final_revalidation_preserves_deadline_and_cancellation[health] PASSED [ 58%]
+tests/packaging/test_hymt_companion.py::test_final_revalidation_preserves_deadline_and_cancellation[cancel-after-health] PASSED [ 59%]
+tests/packaging/test_hymt_companion.py::test_original_component_support_stays_exact_while_host_changes[audio/jobs.py] PASSED [ 60%]
+tests/packaging/test_hymt_companion.py::test_original_component_support_stays_exact_while_host_changes[audio/capture_process.py] PASSED [ 61%]
+tests/packaging/test_hymt_companion.py::test_original_component_support_stays_exact_while_host_changes[audio/model_manifest.py] PASSED [ 62%]
+tests/packaging/test_hymt_companion.py::test_rewritten_retained_support_cannot_change_component_authority[audio/jobs.py] PASSED [ 63%]
+tests/packaging/test_hymt_companion.py::test_rewritten_retained_support_cannot_change_component_authority[audio/capture_process.py] PASSED [ 64%]
+tests/packaging/test_hymt_companion.py::test_rewritten_retained_support_cannot_change_component_authority[audio/model_manifest.py] PASSED [ 65%]
+tests/packaging/test_hymt_companion.py::test_shipped_recipe_keeps_original_support_and_current_publication PASSED [ 66%]
+tests/packaging/test_hymt_companion.py::test_bundle_recipe_rejects_changed_original_support[audio/jobs.py] PASSED [ 67%]
+tests/packaging/test_hymt_companion.py::test_bundle_recipe_rejects_changed_original_support[audio/capture_process.py] PASSED [ 68%]
+tests/packaging/test_hymt_companion.py::test_bundle_recipe_rejects_changed_original_support[audio/model_manifest.py] PASSED [ 69%]
+tests/packaging/test_hymt_companion.py::test_shipped_fallback_uses_only_the_independently_pinned_support[audio/jobs.py] PASSED [ 70%]
+tests/packaging/test_hymt_companion.py::test_shipped_fallback_uses_only_the_independently_pinned_support[audio/capture_process.py] PASSED [ 72%]
+tests/packaging/test_hymt_companion.py::test_shipped_fallback_uses_only_the_independently_pinned_support[audio/model_manifest.py] PASSED [ 73%]
+tests/packaging/test_hymt_companion.py::test_relative_launch_requires_its_new_exact_profile[original-schema] PASSED [ 74%]
+tests/packaging/test_hymt_companion.py::test_relative_launch_requires_its_new_exact_profile[missing-profile] PASSED [ 75%]
+tests/packaging/test_hymt_companion.py::test_relative_launch_requires_its_new_exact_profile[other-profile] PASSED [ 76%]
+tests/packaging/test_hymt_companion.py::test_relative_launch_requires_its_new_exact_profile[non-string-profile] PASSED [ 77%]
+tests/packaging/test_hymt_companion.py::test_relative_launch_requires_its_new_exact_profile[unlisted-cwd] PASSED [ 78%]
+tests/packaging/test_hymt_companion.py::test_actual_owned_child_reads_one_relative_model_from_unicode_root_and_keeps_state_external PASSED [ 79%]
+tests/packaging/test_hymt_companion.py::test_owned_server_ceiling_matches_the_unchanged_translation_contract[en-uk] PASSED [ 80%]
+tests/packaging/test_hymt_companion.py::test_owned_server_ceiling_matches_the_unchanged_translation_contract[uk-en] PASSED [ 81%]
+tests/packaging/test_hymt_companion.py::test_fixed_translation_port_cannot_overlap_or_adopt_another_service[18089] PASSED [ 82%]
+tests/packaging/test_hymt_companion.py::test_fixed_translation_port_cannot_overlap_or_adopt_another_service[18091] PASSED [ 83%]
+tests/packaging/test_hymt_companion.py::test_fixed_translation_port_cannot_overlap_or_adopt_another_service[0] PASSED [ 84%]
+tests/packaging/test_hymt_companion.py::test_fixed_translation_port_cannot_overlap_or_adopt_another_service[True] PASSED [ 86%]
+tests/packaging/test_hymt_companion.py::test_fixed_translation_port_cannot_overlap_or_adopt_another_service[18090] PASSED [ 87%]
+tests/packaging/test_hymt_companion.py::test_template_id_disagreement_cannot_declare_native_readiness[value0] PASSED [ 88%]
+tests/packaging/test_hymt_companion.py::test_template_id_disagreement_cannot_declare_native_readiness[value1] PASSED [ 89%]
+tests/packaging/test_hymt_companion.py::test_template_id_disagreement_cannot_declare_native_readiness[value2] PASSED [ 90%]
+tests/packaging/test_hymt_companion.py::test_template_id_disagreement_cannot_declare_native_readiness[value3] PASSED [ 91%]
+tests/packaging/test_hymt_companion.py::test_template_id_disagreement_cannot_declare_native_readiness[value4] PASSED [ 92%]
+tests/packaging/test_hymt_companion.py::test_template_id_disagreement_cannot_declare_native_readiness[value5] PASSED [ 93%]
+tests/packaging/test_hymt_companion.py::test_original_model_license_is_bound_to_the_fixed_passive_read PASSED [ 94%]
+tests/packaging/test_hymt_companion.py::test_original_model_copy_preserves_input_and_refuses_extra_files PASSED [ 95%]
+tests/packaging/test_hymt_companion.py::test_original_model_copy_refuses_mismatched_bytes PASSED [ 96%]
+tests/packaging/test_hymt_companion.py::test_zip_raw_backslash_is_refused_even_when_python_normalizes_it PASSED [ 97%]
+tests/packaging/test_hymt_companion.py::test_start_failure_is_not_replaced_by_cleanup_observation_error PASSED [ 98%]
+tests/packaging/test_hymt_companion.py::test_cli_preserves_start_failure_when_final_cleanup_also_fails PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/packaging/test_hymt_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[duplicate]
+  /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/zipfile.py:1606: UserWarning: Duplicate name: 'llama-server.exe'
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+------------- generated xml file: /tmp/carr-ci-7emjbht9/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/packaging/test_hymt_companion.py::test_actual_owned_child_stops_without_touching_unrelated_process[child-exit]
+0.05s call     tests/packaging/test_hymt_companion.py::test_actual_owned_child_reads_one_relative_model_from_unicode_root_and_keeps_state_external
+0.04s call     tests/packaging/test_hymt_companion.py::test_shipped_recipe_keeps_original_support_and_current_publication
+0.04s call     tests/packaging/test_hymt_companion.py::test_complete_companion_admission_binds_manifest_bytes
+0.03s call     tests/packaging/test_hymt_companion.py::test_owned_server_ceiling_matches_the_unchanged_translation_contract[en-uk]
+======================== 93 passed, 1 warning in 0.59s =========================
+PASS: tests/packaging/test_hymt_companion.py: junit_passed=93, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.13
+RUN: required suite: tests/test_local_companion_host.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 52 items
+
+tests/test_local_companion_host.py::test_exact_host_and_qualified_runtime_are_read_without_executing_files[planner] PASSED [  1%]
+tests/test_local_companion_host.py::test_exact_host_and_qualified_runtime_are_read_without_executing_files[translation] PASSED [  3%]
+tests/test_local_companion_host.py::test_exact_host_and_qualified_runtime_are_read_without_executing_files[translation-hymt] PASSED [  5%]
+tests/test_local_companion_host.py::test_actual_managed_lease_is_held_until_startup_context_leaves PASSED [  7%]
+tests/test_local_companion_host.py::test_existing_maintenance_prevents_any_companion_admission PASSED [  9%]
+tests/test_local_companion_host.py::test_only_explicit_owner_kinds_are_admitted[None] PASSED [ 11%]
+tests/test_local_companion_host.py::test_only_explicit_owner_kinds_are_admitted[True] PASSED [ 13%]
+tests/test_local_companion_host.py::test_only_explicit_owner_kinds_are_admitted[kind2] PASSED [ 15%]
+tests/test_local_companion_host.py::test_only_explicit_owner_kinds_are_admitted[audio] PASSED [ 17%]
+tests/test_local_companion_host.py::test_only_explicit_owner_kinds_are_admitted[Planner] PASSED [ 19%]
+tests/test_local_companion_host.py::test_a_qualified_manifest_pin_is_mandatory[None] PASSED [ 21%]
+tests/test_local_companion_host.py::test_a_qualified_manifest_pin_is_mandatory[] PASSED [ 23%]
+tests/test_local_companion_host.py::test_a_qualified_manifest_pin_is_mandatory[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA] PASSED [ 25%]
+tests/test_local_companion_host.py::test_a_qualified_manifest_pin_is_mandatory[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 26%]
+tests/test_local_companion_host.py::test_rehashing_selected_manifest_cannot_replace_the_qualified_pin PASSED [ 28%]
+tests/test_local_companion_host.py::test_changed_translation_wheel_bytes_are_not_exempt_from_manifest_verification PASSED [ 30%]
+tests/test_local_companion_host.py::test_planner_cannot_replace_stock_python_packages_even_with_a_new_manifest_pin PASSED [ 32%]
+tests/test_local_companion_host.py::test_companion_stdlib_cannot_change_even_in_a_different_qualified_package[planner] PASSED [ 34%]
+tests/test_local_companion_host.py::test_companion_stdlib_cannot_change_even_in_a_different_qualified_package[translation] PASSED [ 36%]
+tests/test_local_companion_host.py::test_companion_stdlib_cannot_change_even_in_a_different_qualified_package[translation-hymt] PASSED [ 38%]
+tests/test_local_companion_host.py::test_running_host_bytes_are_verified_before_they_can_authorize_a_child PASSED [ 40%]
+tests/test_local_companion_host.py::test_rehashed_host_provenance_must_still_select_the_same_original_python PASSED [ 42%]
+tests/test_local_companion_host.py::test_extra_stdlib_files_are_refused_even_if_listed_in_a_new_pin[False] PASSED [ 44%]
+tests/test_local_companion_host.py::test_extra_stdlib_files_are_refused_even_if_listed_in_a_new_pin[True] PASSED [ 46%]
+tests/test_local_companion_host.py::test_hardlinked_runtime_or_manifest_is_refused[runtime/python.exe] PASSED [ 48%]
+tests/test_local_companion_host.py::test_hardlinked_runtime_or_manifest_is_refused[runtime/Lib/site-packages/numpy/__init__.py] PASSED [ 50%]
+tests/test_local_companion_host.py::test_hardlinked_runtime_or_manifest_is_refused[companion-manifest.json] PASSED [ 51%]
+tests/test_local_companion_host.py::test_missing_runtime_file_is_refused_before_startup PASSED [ 53%]
+tests/test_local_companion_host.py::test_case_alias_in_manifest_is_refused_before_payload_read PASSED [ 55%]
+tests/test_local_companion_host.py::test_cancellation_after_actual_runtime_read_releases_the_lease PASSED [ 57%]
+tests/test_local_companion_host.py::test_runtime_byte_budget_is_enforced_before_a_large_file_is_read PASSED [ 59%]
+tests/test_local_companion_host.py::test_retained_readers_detect_change_or_deny_it_during_the_handoff PASSED [ 61%]
+tests/test_local_companion_host.py::test_source_python_cannot_authorize_an_external_interpreter PASSED [ 63%]
+tests/test_local_companion_host.py::test_changed_bootstrap_is_refused_before_it_can_run[controller-planner] PASSED [ 65%]
+tests/test_local_companion_host.py::test_changed_bootstrap_is_refused_before_it_can_run[controller-translation] PASSED [ 67%]
+tests/test_local_companion_host.py::test_changed_bootstrap_is_refused_before_it_can_run[controller-translation-hymt] PASSED [ 69%]
+tests/test_local_companion_host.py::test_changed_bootstrap_is_refused_before_it_can_run[process-planner] PASSED [ 71%]
+tests/test_local_companion_host.py::test_changed_bootstrap_is_refused_before_it_can_run[process-translation] PASSED [ 73%]
+tests/test_local_companion_host.py::test_changed_bootstrap_is_refused_before_it_can_run[process-translation-hymt] PASSED [ 75%]
+tests/test_local_companion_host.py::test_missing_fixed_controller_is_not_admitted_as_another_python_script PASSED [ 76%]
+tests/test_local_companion_host.py::test_voice_cpu_holds_the_direct_binding_without_inventing_a_server_controller PASSED [ 78%]
+tests/test_local_companion_host.py::test_voice_cpu_fixed_binding_is_required_and_inert[missing] PASSED [ 80%]
+tests/test_local_companion_host.py::test_voice_cpu_fixed_binding_is_required_and_inert[bytes] PASSED [ 82%]
+tests/test_local_companion_host.py::test_voice_cpu_package_exception_never_extends_to_the_interpreter_or_stdlib[runtime/python.exe] PASSED [ 84%]
+tests/test_local_companion_host.py::test_voice_cpu_package_exception_never_extends_to_the_interpreter_or_stdlib[runtime/Lib/os.py] PASSED [ 86%]
+tests/test_local_companion_host.py::test_planner_host_cannot_treat_another_launch_schema_as_the_relative_profile[resonance-qwen-companion/1] PASSED [ 88%]
+tests/test_local_companion_host.py::test_planner_host_cannot_treat_another_launch_schema_as_the_relative_profile[resonance-qwen-companion/3] PASSED [ 90%]
+tests/test_local_companion_host.py::test_hymt_keeps_its_distinct_controller_and_the_original_held_installation_lease PASSED [ 92%]
+tests/test_local_companion_host.py::test_hymt_cannot_borrow_a_different_companion_schema[resonance-qwen-companion/2] PASSED [ 94%]
+tests/test_local_companion_host.py::test_hymt_cannot_borrow_a_different_companion_schema[resonance-madlad-companion/1] PASSED [ 96%]
+tests/test_local_companion_host.py::test_hymt_cannot_replace_the_original_python_bootstrap_with_resealed_packages[Lib/site-packages/pip/__init__.py] PASSED [ 98%]
+tests/test_local_companion_host.py::test_hymt_cannot_replace_the_original_python_bootstrap_with_resealed_packages[Scripts/pip.exe] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-l4s_igbh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/test_local_companion_host.py::test_exact_host_and_qualified_runtime_are_read_without_executing_files[planner]
+0.01s call     tests/test_local_companion_host.py::test_exact_host_and_qualified_runtime_are_read_without_executing_files[translation]
+0.01s call     tests/test_local_companion_host.py::test_exact_host_and_qualified_runtime_are_read_without_executing_files[translation-hymt]
+0.01s call     tests/test_local_companion_host.py::test_actual_managed_lease_is_held_until_startup_context_leaves
+0.01s call     tests/test_local_companion_host.py::test_hymt_keeps_its_distinct_controller_and_the_original_held_installation_lease
+============================== 52 passed in 0.30s ==============================
+PASS: tests/test_local_companion_host.py: junit_passed=52, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.54
+RUN: required suite: tests/packaging/test_qwen_companion.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 66 items
+
+tests/test_local_hymt_runtime.py::test_an_unknown_selected_inventory_cannot_execute_a_helper PASSED [  1%]
+tests/test_local_hymt_runtime.py::test_remembered_locator_cannot_add_an_execution_authority PASSED [  3%]
+tests/test_local_hymt_runtime.py::test_local_profile_reuses_exact_settings_without_overwriting_an_existing_account PASSED [  4%]
+tests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change0] PASSED [  6%]
+tests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change1] PASSED [  7%]
+tests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change2] PASSED [  9%]
+tests/test_local_hymt_runtime.py::test_actual_ready_controller_stops_by_stdin_and_retains_unicode_diagnostics PASSED [ 10%]
+tests/test_local_hymt_runtime.py::test_cancel_after_spawn_stops_the_real_family_before_releasing_host PASSED [ 12%]
+tests/test_local_hymt_runtime.py::test_wrong_native_listener_identity_stops_only_the_new_child PASSED [ 13%]
+tests/test_local_hymt_runtime.py::test_context_exit_rejection_does_not_leave_the_ready_owner_running PASSED [ 15%]
+tests/test_local_hymt_runtime.py::test_deadline_is_checked_after_final_readiness_read PASSED [ 16%]
+tests/test_local_hymt_runtime.py::test_foreign_owned_child_is_not_stopped PASSED [ 18%]
+tests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents0] PASSED [ 19%]
+tests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents1] PASSED [ 21%]
+tests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents2] PASSED [ 22%]
+tests/test_local_hymt_runtime.py::test_unqualified_profile_cannot_download_or_write_a_new_package PASSED [ 24%]
+tests/test_local_hymt_runtime.py::test_first_party_setup_uses_original_pins_before_real_no_replace_publication PASSED [ 25%]
+tests/test_local_hymt_runtime.py::test_unknown_built_manifest_never_publishes_or_becomes_selected[{"fixture":"complete but unqualified synthetic package"}-LocalHymtUnavailable-qualified] PASSED [ 27%]
+tests/test_local_hymt_runtime.py::test_unknown_built_manifest_never_publishes_or_becomes_selected[changed-JSONDecodeError-Expecting value] PASSED [ 28%]
+tests/test_local_hymt_runtime.py::test_cancellation_after_verification_never_publishes_or_selects PASSED [ 30%]
+tests/test_local_hymt_runtime.py::test_existing_destination_is_preserved_before_any_acquisition PASSED [ 31%]
+tests/test_local_hymt_runtime.py::test_complete_shipped_owner_source_is_loaded_without_starting_it PASSED [ 33%]
+tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[scripts/hymt_companion.py] PASSED [ 34%]
+tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[scripts/windows_companion_process.py] PASSED [ 36%]
+tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[packaging/build_hymt_companion.py] PASSED [ 37%]
+tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[packaging/hymt-owner-inputs.json] PASSED [ 39%]
+tests/test_local_hymt_runtime.py::test_actual_download_bytes_and_file_count_reach_existing_bound_progress PASSED [ 40%]
+tests/test_local_hymt_runtime.py::test_ambiguous_work_parent_is_retained_instead_of_deleted PASSED [ 42%]
+tests/test_local_hymt_runtime.py::test_directory_replacement_after_verification_is_not_adopted_for_publication PASSED [ 43%]
+tests/test_local_hymt_runtime.py::test_no_unlisted_setup_source_is_exempt_from_complete_inventory[unlisted.py] PASSED [ 45%]
+tests/test_local_hymt_runtime.py::test_no_unlisted_setup_source_is_exempt_from_complete_inventory[.no-manifest] PASSED [ 46%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-replaced-parent] PASSED [ 48%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-missing-work] PASSED [ 50%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-delete-error] PASSED [ 51%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-replaced-parent] PASSED [ 53%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-missing-work] PASSED [ 54%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-delete-error] PASSED [ 56%]
+tests/test_local_hymt_runtime.py::test_progress_failure_does_not_hide_the_actual_verified_publication[hub] PASSED [ 57%]
+tests/test_local_hymt_runtime.py::test_progress_failure_does_not_hide_the_actual_verified_publication[setup-status] PASSED [ 59%]
+tests/test_local_hymt_runtime.py::test_failed_download_observer_does_not_discard_verified_actual_bytes PASSED [ 60%]
+tests/test_local_hymt_runtime.py::test_progress_child_cleanup_failure_keeps_the_actual_cancellation PASSED [ 62%]
+tests/test_local_hymt_runtime.py::test_translation_profile_is_separate_inert_and_reuses_exact_selected_model PASSED [ 63%]
+tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change0] PASSED [ 65%]
+tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change1] PASSED [ 66%]
+tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change2] PASSED [ 68%]
+tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change3] PASSED [ 69%]
+tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change4] PASSED [ 71%]
+tests/test_local_hymt_runtime.py::test_translation_profile_handoff_keeps_the_real_owned_child_running PASSED [ 72%]
+tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[unstarted] PASSED [ 74%]
+tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[foreign-listener] PASSED [ 75%]
+tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[stopped] PASSED [ 77%]
+tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[cancelled] PASSED [ 78%]
+tests/test_local_hymt_runtime.py::test_cancel_after_profile_save_leaves_only_an_inert_connection_and_retains_owner PASSED [ 80%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-accept_downloads] PASSED [ 81%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-accept_model_license] PASSED [ 83%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-trust_reviewed_runtime] PASSED [ 84%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-accept_downloads] PASSED [ 86%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-accept_model_license] PASSED [ 87%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-trust_reviewed_runtime] PASSED [ 89%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-accept_downloads] PASSED [ 90%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-accept_model_license] PASSED [ 92%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-trust_reviewed_runtime] PASSED [ 93%]
+tests/test_local_hymt_runtime.py::test_selected_hymt_locator_is_separate_from_existing_madlad_and_planner PASSED [ 95%]
+tests/test_local_hymt_runtime.py::test_choose_uses_translation_host_then_separate_locator_only_after_verification[False] PASSED [ 96%]
+tests/test_local_hymt_runtime.py::test_choose_uses_translation_host_then_separate_locator_only_after_verification[True] PASSED [ 98%]
+tests/test_local_hymt_runtime.py::test_startup_error_survives_real_forced_stop_then_observation_failure PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-vp1wmexg/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.20s call     tests/test_local_hymt_runtime.py::test_local_profile_reuses_exact_settings_without_overwriting_an_existing_account
+0.06s call     tests/test_local_hymt_runtime.py::test_translation_profile_handoff_keeps_the_real_owned_child_running
+0.06s call     tests/test_local_hymt_runtime.py::test_actual_ready_controller_stops_by_stdin_and_retains_unicode_diagnostics
+0.06s call     tests/test_local_hymt_runtime.py::test_foreign_owned_child_is_not_stopped
+0.06s call     tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[stopped]
+============================== 66 passed in 1.27s ==============================
+PASS: tests/test_local_hymt_runtime.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.81
+RUN: required suite: tests/test_local_planner_runtime.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 75 items
+
+tests/packaging/test_qwen_companion.py::test_original_release_and_model_pins_remain_exact PASSED [  1%]
+tests/packaging/test_qwen_companion.py::test_pinned_input_record_cannot_be_rehashed_into_new_authority PASSED [  2%]
+tests/packaging/test_qwen_companion.py::test_server_arguments_keep_the_fixed_cpu_profile_and_translation_ceiling PASSED [  4%]
+tests/packaging/test_qwen_companion.py::test_ambient_llama_options_and_credentials_do_not_override_owned_startup PASSED [  5%]
+tests/packaging/test_qwen_companion.py::test_loading503_is_not_model_readiness PASSED [  6%]
+tests/packaging/test_qwen_companion.py::test_loaded_model_requires_health_and_exact_alias PASSED [  8%]
+tests/packaging/test_qwen_companion.py::test_catalog_disagreement_never_declares_ready[wrong-model] PASSED [  9%]
+tests/packaging/test_qwen_companion.py::test_catalog_disagreement_never_declares_ready[null-meta] PASSED [ 10%]
+tests/packaging/test_qwen_companion.py::test_catalog_disagreement_never_declares_ready[zero-meta] PASSED [ 12%]
+tests/packaging/test_qwen_companion.py::test_catalog_disagreement_never_declares_ready[boolean-meta] PASSED [ 13%]
+tests/packaging/test_qwen_companion.py::test_catalog_disagreement_never_declares_ready[wrong-owner] PASSED [ 14%]
+tests/packaging/test_qwen_companion.py::test_catalog_disagreement_never_declares_ready[two-models] PASSED [ 16%]
+tests/packaging/test_qwen_companion.py::test_catalog_disagreement_never_declares_ready[no-model] PASSED [ 17%]
+tests/packaging/test_qwen_companion.py::test_catalog_disagreement_never_declares_ready[wrong-object] PASSED [ 18%]
+tests/packaging/test_qwen_companion.py::test_catalog_disagreement_never_declares_ready[status503] PASSED [ 20%]
+tests/packaging/test_qwen_companion.py::test_catalog_disagreement_never_declares_ready[not-object] PASSED [ 21%]
+tests/packaging/test_qwen_companion.py::test_unrecognized_health_is_not_loading_or_success[200-value0] PASSED [ 22%]
+tests/packaging/test_qwen_companion.py::test_unrecognized_health_is_not_loading_or_success[503-value1] PASSED [ 24%]
+tests/packaging/test_qwen_companion.py::test_unrecognized_health_is_not_loading_or_success[500-value2] PASSED [ 25%]
+tests/packaging/test_qwen_companion.py::test_unrecognized_health_is_not_loading_or_success[200-value3] PASSED [ 26%]
+tests/packaging/test_qwen_companion.py::test_unrecognized_health_is_not_loading_or_success[200-value4] PASSED [ 28%]
+tests/packaging/test_qwen_companion.py::test_http_observation_is_numeric_loopback_and_bounded PASSED [ 29%]
+tests/packaging/test_qwen_companion.py::test_diagnostics_reach_eof_after_retention_cap PASSED [ 30%]
+tests/packaging/test_qwen_companion.py::test_complete_companion_admission_binds_manifest_bytes PASSED [ 32%]
+tests/packaging/test_qwen_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[model/first.gguf-False] PASSED [ 33%]
+tests/packaging/test_qwen_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[model/first.gguf-True] PASSED [ 34%]
+tests/packaging/test_qwen_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[server/llama-server.exe-True] PASSED [ 36%]
+tests/packaging/test_qwen_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[server/codecvt.dll-True] PASSED [ 37%]
+tests/packaging/test_qwen_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[support/carr_library/example.py-True] PASSED [ 38%]
+tests/packaging/test_qwen_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[windows_companion_process.py-True] PASSED [ 40%]
+tests/packaging/test_qwen_companion.py::test_changed_payload_cannot_be_admitted_by_regenerating_manifest[notices/llama.cpp-LICENSE.txt-True] PASSED [ 41%]
+tests/packaging/test_qwen_companion.py::test_inverse_inventory_and_explicit_owner_admission[unlisted] PASSED [ 42%]
+tests/packaging/test_qwen_companion.py::test_inverse_inventory_and_explicit_owner_admission[missing] PASSED [ 44%]
+tests/packaging/test_qwen_companion.py::test_inverse_inventory_and_explicit_owner_admission[extra-server] PASSED [ 45%]
+tests/packaging/test_qwen_companion.py::test_inverse_inventory_and_explicit_owner_admission[extra-model] PASSED [ 46%]
+tests/packaging/test_qwen_companion.py::test_inverse_inventory_and_explicit_owner_admission[hardlink] PASSED [ 48%]
+tests/packaging/test_qwen_companion.py::test_inverse_inventory_and_explicit_owner_admission[consent] PASSED [ 49%]
+tests/packaging/test_qwen_companion.py::test_server_extraction_preserves_original_member_bytes PASSED [ 50%]
+tests/packaging/test_qwen_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[hash] PASSED [ 52%]
+tests/packaging/test_qwen_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[size] PASSED [ 53%]
+tests/packaging/test_qwen_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[traversal] PASSED [ 54%]
+tests/packaging/test_qwen_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[subdirectory] PASSED [ 56%]
+tests/packaging/test_qwen_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[symlink] PASSED [ 57%]
+tests/packaging/test_qwen_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[case-alias] PASSED [ 58%]
+tests/packaging/test_qwen_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[duplicate] PASSED [ 60%]
+tests/packaging/test_qwen_companion.py::test_native_helper_wrong_hash_is_refused_before_loading PASSED [ 61%]
+tests/packaging/test_qwen_companion.py::test_actual_owned_child_stops_without_touching_unrelated_process[cancel-after-start] PASSED [ 62%]
+tests/packaging/test_qwen_companion.py::test_actual_owned_child_stops_without_touching_unrelated_process[foreign-owner] PASSED [ 64%]
+tests/packaging/test_qwen_companion.py::test_actual_owned_child_stops_without_touching_unrelated_process[child-exit] PASSED [ 65%]
+tests/packaging/test_qwen_companion.py::test_foreign_port_refusal_precedes_package_or_process_use PASSED [ 66%]
+tests/packaging/test_qwen_companion.py::test_preparation_never_bypasses_explicit_license_admission PASSED [ 68%]
+tests/packaging/test_qwen_companion.py::test_final_revalidation_preserves_deadline_and_cancellation[verify] PASSED [ 69%]
+tests/packaging/test_qwen_companion.py::test_final_revalidation_preserves_deadline_and_cancellation[health] PASSED [ 70%]
+tests/packaging/test_qwen_companion.py::test_final_revalidation_preserves_deadline_and_cancellation[cancel-after-health] PASSED [ 72%]
+tests/packaging/test_qwen_companion.py::test_original_component_support_stays_exact_while_host_changes[audio/jobs.py] PASSED [ 73%]
+tests/packaging/test_qwen_companion.py::test_original_component_support_stays_exact_while_host_changes[audio/capture_process.py] PASSED [ 74%]
+tests/packaging/test_qwen_companion.py::test_original_component_support_stays_exact_while_host_changes[audio/model_manifest.py] PASSED [ 76%]
+tests/packaging/test_qwen_companion.py::test_rewritten_retained_support_cannot_change_component_authority[audio/jobs.py] PASSED [ 77%]
+tests/packaging/test_qwen_companion.py::test_rewritten_retained_support_cannot_change_component_authority[audio/capture_process.py] PASSED [ 78%]
+tests/packaging/test_qwen_companion.py::test_rewritten_retained_support_cannot_change_component_authority[audio/model_manifest.py] PASSED [ 80%]
+tests/packaging/test_qwen_companion.py::test_shipped_recipe_keeps_original_support_and_current_publication PASSED [ 81%]
+tests/packaging/test_qwen_companion.py::test_bundle_recipe_rejects_changed_original_support[audio/jobs.py] PASSED [ 82%]
+tests/packaging/test_qwen_companion.py::test_bundle_recipe_rejects_changed_original_support[audio/capture_process.py] PASSED [ 84%]
+tests/packaging/test_qwen_companion.py::test_bundle_recipe_rejects_changed_original_support[audio/model_manifest.py] PASSED [ 85%]
+tests/packaging/test_qwen_companion.py::test_shipped_fallback_uses_only_the_independently_pinned_support[audio/jobs.py] PASSED [ 86%]
+tests/packaging/test_qwen_companion.py::test_shipped_fallback_uses_only_the_independently_pinned_support[audio/capture_process.py] PASSED [ 88%]
+tests/packaging/test_qwen_companion.py::test_shipped_fallback_uses_only_the_independently_pinned_support[audio/model_manifest.py] PASSED [ 89%]
+tests/packaging/test_qwen_companion.py::test_relative_launch_requires_its_new_exact_profile[original-schema] PASSED [ 90%]
+tests/packaging/test_qwen_companion.py::test_relative_launch_requires_its_new_exact_profile[missing-profile] PASSED [ 92%]
+tests/packaging/test_qwen_companion.py::test_relative_launch_requires_its_new_exact_profile[other-profile] PASSED [ 93%]
+tests/packaging/test_qwen_companion.py::test_relative_launch_requires_its_new_exact_profile[non-string-profile] PASSED [ 94%]
+tests/packaging/test_qwen_companion.py::test_relative_launch_requires_its_new_exact_profile[unlisted-cwd] PASSED [ 96%]
+tests/packaging/test_qwen_companion.py::test_actual_owned_child_reads_relative_shards_from_unicode_root_and_keeps_state_external PASSED [ 97%]
+tests/packaging/test_qwen_companion.py::test_owned_server_ceiling_matches_the_unchanged_translation_contract[en-uk] PASSED [ 98%]
+tests/packaging/test_qwen_companion.py::test_owned_server_ceiling_matches_the_unchanged_translation_contract[uk-en] PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/packaging/test_qwen_companion.py::test_native_archive_is_not_trusted_without_original_identity_and_paths[duplicate]
+  /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/zipfile.py:1606: UserWarning: Duplicate name: 'llama-server.exe'
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+------------- generated xml file: /tmp/carr-ci-37p9an6m/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/packaging/test_qwen_companion.py::test_actual_owned_child_stops_without_touching_unrelated_process[child-exit]
+0.05s call     tests/packaging/test_qwen_companion.py::test_actual_owned_child_reads_relative_shards_from_unicode_root_and_keeps_state_external
+0.04s call     tests/packaging/test_qwen_companion.py::test_shipped_recipe_keeps_original_support_and_current_publication
+0.03s call     tests/packaging/test_qwen_companion.py::test_owned_server_ceiling_matches_the_unchanged_translation_contract[en-uk]
+0.01s call     tests/packaging/test_qwen_companion.py::test_actual_owned_child_stops_without_touching_unrelated_process[cancel-after-start]
+======================== 75 passed, 1 warning in 0.44s =========================
+PASS: tests/packaging/test_qwen_companion.py: junit_passed=75, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+RUN: required suite: tests/packaging/test_windows_bundle.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 52 items
+
+tests/test_local_planner_runtime.py::test_an_unknown_selected_inventory_cannot_execute_a_helper PASSED [  1%]
+tests/test_local_planner_runtime.py::test_remembered_locator_cannot_add_an_execution_authority PASSED [  3%]
+tests/test_local_planner_runtime.py::test_local_profile_reuses_exact_settings_without_overwriting_an_existing_account PASSED [  5%]
+tests/test_local_planner_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change0] PASSED [  7%]
+tests/test_local_planner_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change1] PASSED [  9%]
+tests/test_local_planner_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change2] PASSED [ 11%]
+tests/test_local_planner_runtime.py::test_actual_ready_controller_stops_by_stdin_and_retains_unicode_diagnostics PASSED [ 13%]
+tests/test_local_planner_runtime.py::test_cancel_after_spawn_stops_the_real_family_before_releasing_host PASSED [ 15%]
+tests/test_local_planner_runtime.py::test_wrong_native_listener_identity_stops_only_the_new_child PASSED [ 17%]
+tests/test_local_planner_runtime.py::test_context_exit_rejection_does_not_leave_the_ready_owner_running PASSED [ 19%]
+tests/test_local_planner_runtime.py::test_deadline_is_checked_after_final_readiness_read PASSED [ 21%]
+tests/test_local_planner_runtime.py::test_foreign_owned_child_is_not_stopped PASSED [ 23%]
+tests/test_local_planner_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents0] PASSED [ 25%]
+tests/test_local_planner_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents1] PASSED [ 26%]
+tests/test_local_planner_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents2] PASSED [ 28%]
+tests/test_local_planner_runtime.py::test_unqualified_profile_cannot_download_or_write_a_new_package PASSED [ 30%]
+tests/test_local_planner_runtime.py::test_first_party_setup_uses_original_pins_before_real_no_replace_publication PASSED [ 32%]
+tests/test_local_planner_runtime.py::test_unknown_built_manifest_never_publishes_or_becomes_selected[{"fixture":"complete but unqualified synthetic package"}-LocalPlannerUnavailable-qualified] PASSED [ 34%]
+tests/test_local_planner_runtime.py::test_unknown_built_manifest_never_publishes_or_becomes_selected[changed-JSONDecodeError-Expecting value] PASSED [ 36%]
+tests/test_local_planner_runtime.py::test_cancellation_after_verification_never_publishes_or_selects PASSED [ 38%]
+tests/test_local_planner_runtime.py::test_existing_destination_is_preserved_before_any_acquisition PASSED [ 40%]
+tests/test_local_planner_runtime.py::test_complete_shipped_owner_source_is_loaded_without_starting_it PASSED [ 42%]
+tests/test_local_planner_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[scripts/qwen_companion.py] PASSED [ 44%]
+tests/test_local_planner_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[scripts/windows_companion_process.py] PASSED [ 46%]
+tests/test_local_planner_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[packaging/build_qwen_companion.py] PASSED [ 48%]
+tests/test_local_planner_runtime.py::test_actual_download_bytes_and_file_count_reach_existing_bound_progress PASSED [ 50%]
+tests/test_local_planner_runtime.py::test_ambiguous_work_parent_is_retained_instead_of_deleted PASSED [ 51%]
+tests/test_local_planner_runtime.py::test_directory_replacement_after_verification_is_not_adopted_for_publication PASSED [ 53%]
+tests/test_local_planner_runtime.py::test_no_unlisted_setup_source_is_exempt_from_complete_inventory[unlisted.py] PASSED [ 55%]
+tests/test_local_planner_runtime.py::test_no_unlisted_setup_source_is_exempt_from_complete_inventory[.no-manifest] PASSED [ 57%]
+tests/test_local_planner_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-replaced-parent] PASSED [ 59%]
+tests/test_local_planner_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-missing-work] PASSED [ 61%]
+tests/test_local_planner_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-delete-error] PASSED [ 63%]
+tests/test_local_planner_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-replaced-parent] PASSED [ 65%]
+tests/test_local_planner_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-missing-work] PASSED [ 67%]
+tests/test_local_planner_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-delete-error] PASSED [ 69%]
+tests/test_local_planner_runtime.py::test_progress_failure_does_not_hide_the_actual_verified_publication[hub] PASSED [ 71%]
+tests/test_local_planner_runtime.py::test_progress_failure_does_not_hide_the_actual_verified_publication[setup-status] PASSED [ 73%]
+tests/test_local_planner_runtime.py::test_failed_download_observer_does_not_discard_verified_actual_bytes PASSED [ 75%]
+tests/test_local_planner_runtime.py::test_progress_child_cleanup_failure_keeps_the_actual_cancellation PASSED [ 76%]
+tests/test_local_planner_runtime.py::test_translation_profile_is_separate_inert_and_reuses_exact_selected_model PASSED [ 78%]
+tests/test_local_planner_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change0] PASSED [ 80%]
+tests/test_local_planner_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change1] PASSED [ 82%]
+tests/test_local_planner_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change2] PASSED [ 84%]
+tests/test_local_planner_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change3] PASSED [ 86%]
+tests/test_local_planner_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change4] PASSED [ 88%]
+tests/test_local_planner_runtime.py::test_translation_profile_handoff_keeps_the_real_owned_child_running PASSED [ 90%]
+tests/test_local_planner_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[unstarted] PASSED [ 92%]
+tests/test_local_planner_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[foreign-listener] PASSED [ 94%]
+tests/test_local_planner_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[stopped] PASSED [ 96%]
+tests/test_local_planner_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[cancelled] PASSED [ 98%]
+tests/test_local_planner_runtime.py::test_cancel_after_profile_save_leaves_only_an_inert_connection_and_retains_owner PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mdcsde02/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/test_local_planner_runtime.py::test_actual_ready_controller_stops_by_stdin_and_retains_unicode_diagnostics
+0.06s call     tests/test_local_planner_runtime.py::test_foreign_owned_child_is_not_stopped
+0.06s call     tests/test_local_planner_runtime.py::test_translation_profile_handoff_keeps_the_real_owned_child_running
+0.06s call     tests/test_local_planner_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[stopped]
+0.06s call     tests/test_local_planner_runtime.py::test_cancel_after_profile_save_leaves_only_an_inert_connection_and_retains_owner
+============================== 52 passed in 0.93s ==============================
+PASS: tests/test_local_planner_runtime.py: junit_passed=52, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.16
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 31 items
+
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_actual_sealed_builder_manifest_reaches_native_installation_checks PASSED [  3%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_application_replaced_after_source_verification_is_rejected PASSED [  6%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_application_without_entrypoint_rejected PASSED [  9%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_changed_wheel_rejected_before_output PASSED [ 12%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_complete_bundle_verifies_without_network PASSED [ 16%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate PASSED [ 19%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_core_ships_complete_native_setup_source_without_runtime_payload PASSED [ 22%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_duplicate_sbom_component_rejected PASSED [ 25%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_exact_verified_historical_tree_is_preserved_in_bundle PASSED [ 29%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_existing_installation_preserved PASSED [ 32%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_generated_install_lock_is_admitted_by_offline_bootstrap PASSED [ 35%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_installer_detects_tampering_and_extra_wheels PASSED [ 38%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_legacy_bundle_without_native_setup_stays_installable PASSED [ 41%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_local_planner_setup_source_is_complete_sealed_and_has_no_model_payload PASSED [ 45%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_lock_rejects_network_options_and_missing_hashes PASSED [ 48%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_manifest_path_escape_rejected PASSED [ 51%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_missing_native_preparer_cannot_be_resealed_as_complete_setup PASSED [ 54%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_missing_or_extra_wheel_rejected PASSED [ 58%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_native_setup_and_normal_installation_use_the_same_verifier PASSED [ 61%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_native_setup_cannot_load_an_unlisted_support_file PASSED [ 64%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_piper_setup_closure_is_sealed_without_model_or_runtime_payload PASSED [ 67%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_platform_and_dependency_contracts_rejected PASSED [ 70%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_exact_bytes_are_sealed_and_tampering_is_rejected PASSED [ 74%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_initial_mismatch_rejected PASSED [ 77%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_replaced_after_validation_cannot_change_sealed_bytes PASSED [ 80%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_source_commit_does_not_certify_an_unrelated_application_wheel PASSED [ 83%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_translation_setup_is_a_complete_sealed_source_closure PASSED [ 87%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_roots_and_locks_include_declared_application_features 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_roots_and_locks_include_declared_application_features PASSED [ 90%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_all_declared_direct_roots 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_all_declared_direct_roots PASSED [ 93%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph PASSED [ 96%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_sync_download_pins_are_identical_in_each_offline_installer 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_sync_download_pins_are_identical_in_each_offline_installer PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-rzc60hzw/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.13s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_actual_sealed_builder_manifest_reaches_native_installation_checks
+0.10s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_local_planner_setup_source_is_complete_sealed_and_has_no_model_payload
+0.07s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_exact_verified_historical_tree_is_preserved_in_bundle
+0.06s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_translation_setup_is_a_complete_sealed_source_closure
+0.05s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_piper_setup_closure_is_sealed_without_model_or_runtime_payload
+==================== 31 passed, 8 subtests passed in 1.11s =====================
+PASS: tests/packaging/test_windows_bundle.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.33
+Required suites complete: 6; passed=6; failed=0
