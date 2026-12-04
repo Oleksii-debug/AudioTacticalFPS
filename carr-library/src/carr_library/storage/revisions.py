@@ -177,8 +177,8 @@ class Storage:
         selected_path = Path(path).absolute().as_uri() + '?mode=rw' if require_existing_schema else path
         self.db = sqlite3.connect(selected_path, isolation_level=None, timeout=5,
                                   uri=require_existing_schema)
-        self.db.row_factory = sqlite3.Row
         try:
+            self.db.row_factory = sqlite3.Row
             self.db.execute('PRAGMA foreign_keys=ON')
             # SQLite REPLACE fires implicit delete triggers only with recursion enabled.
             self.db.execute('PRAGMA recursive_triggers=ON')
@@ -224,8 +224,10 @@ class Storage:
                 self.schema_version = version
                 self._check_schema()
         except BaseException:
-            self.db.close()
-            raise
+            from ..audio.jobs import _close_stage_resource
+            with _close_stage_resource(self.db, label='SQLite storage admission',
+                    close_errors=(OSError, sqlite3.Error)):
+                raise
 
     def _require_pragmas(self):
         if self.db.execute('PRAGMA foreign_keys').fetchone()[0] != 1:
@@ -243,9 +245,11 @@ class Storage:
                 raise RuntimeError('publication transaction ended unexpectedly')
             self.db.commit()
         except BaseException:
-            if self.db.in_transaction:
-                self.db.rollback()
-            raise
+            from ..audio.jobs import _close_stage_resource
+            with _close_stage_resource(self.db, label='SQLite transaction rollback',
+                    close=lambda db: db.rollback() if db.in_transaction else None,
+                    close_errors=(OSError, sqlite3.Error)):
+                raise
 
     def close(self):
         self.db.close()
