@@ -1,0 +1,430 @@
+{
+  "schema": 1,
+  "status": "UNEXECUTED_REVIEWABLE_SOURCE332_CANDIDATE",
+  "candidate": {
+    "source_commit": "f44131823555d53ca8bb3ee50a5473d84d39e951",
+    "tree": "893becd532926522554216292887ba602849dc1d",
+    "source_method_total": 332,
+    "current_methods": 169,
+    "helper_methods": 163,
+    "compile_current": 26,
+    "compile_helper": 19,
+    "old53_method_bodies": {
+      "methods": 53,
+      "unchanged": true,
+      "helper_only": true
+    },
+    "all_old128_method_ids_unchanged": true,
+    "source_execution": "NOT_RUN",
+    "native_execution": "NOT_RUN"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/observe_owned_loaded_driver.py",
+      "sha": "9edec5aac7f3c795cb332a200f886c563ac098ff",
+      "bytes": 32094,
+      "sha256": "355b821b8e399ff08c00e73517794878e44f092bd1ee51f1c5ce3fc0708805ff"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owned_loaded_driver_observer.py",
+      "sha": "d57b79bf78744720ce763e65200edb5e39cd539f",
+      "bytes": 56082,
+      "sha256": "6bab01ef6d5c3ab98fdcfa925a3da94aff7daf5d9937524f254695746728e30e"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owned_devnode_cleanup_observer.py",
+      "sha": "2ae7129bd426351d06161b8cc93a0d7958091d3a",
+      "bytes": 68732,
+      "sha256": "d9ba915906a2380fee09bce731ad9a6deed14b1e5b28891d8b15aa8f28670160"
+    },
+    {
+      "path": "carr-library/tests/current_product_nvda_source_cases.json",
+      "sha": "b7de9694c001d7fc8fd7b00528045b36a38e1699",
+      "bytes": 26800,
+      "sha256": "484c67ae119da9a6eeac31a5091277b533b21dfe225ae1e156d9967f78f35491"
+    },
+    {
+      "path": "carr-library/scripts/qualify_current_product_nvda.py",
+      "sha": "6d50717aefc8f431cbab311aad7734cab23f0bc9",
+      "bytes": 48453,
+      "sha256": "14f89547e18626c5c50d7559680ce6060dee5d78948c04d8edf257abbac12e45"
+    },
+    {
+      "path": ".github/workflows/res02-process-script-binding-source.yml",
+      "sha": "ae2fedde21fc2f40554b63c31d38037c5c0ea92a",
+      "bytes": 6013,
+      "sha256": "f5305a92a2cb191df490ac18b27424640c8f6b04c46ad3f6ade63c6a98afd21b"
+    },
+    {
+      "path": ".github/workflows/res02-process-script-binding-native.yml",
+      "sha": "5af74e6171df364ff72e59da4e4c715f996a5a48",
+      "bytes": 24375,
+      "sha256": "e84be2f0e53e1c452dc113fa69527081b48dd84e63f4c6f1c78e6ab5fba25b79"
+    }
+  ],
+  "actual_failure": {
+    "native_run": 47319001525,
+    "attempt": 1,
+    "job": 144993309736,
+    "control": "f5ad0333abb103e6f7804007d1514db7072f0054",
+    "result": "FAIL",
+    "original_proof": "ff1d1c07e3ed4654d4730d130920355202608b6a",
+    "original_tree": "3649f42c1b57ce5581afc2b41a09839fcc926941",
+    "root_review": "bdc64a3ba653b6c2d6502b915c9d0c7390b19435",
+    "root_tree": "0cc39484a139eae72c6c3bc23b7a890513d7e73e",
+    "observed": "Reader/script/synth/process PCM observed. Before original root and three children complete; after all eight NORMAL/PHANTOM exact lookups return CR_NO_SUCH_DEVNODE. Remove and package commands settled/exit0. Service key remains in all61 observations over15.2261s. SCM STOPPED/PID0, cleanupFAIL, SetupAPIUNOBSERVED.",
+    "cause": "UNKNOWN",
+    "native_acceptance": "NOT_ACCEPTED",
+    "installed_private_acceptance": "UNBOUND"
+  },
+  "source_assessment": {
+    "vbcable_helper": {
+      "path": "carr-library/scripts/vbcable_audio.ps1",
+      "git_blob_sha1": "ece0ea4366c1da1a4d83b3744640887bf257cbc7",
+      "review": "Explicit read-only residue RegistryKey closes in finally and is opened after refusal. Settlement uses Test-Path. CIM snapshot objects are observed, but this source has no explicit retained ServiceController/OpenService handle. No demonstrated owned handle correction was found."
+    },
+    "inference_limit": "CimInstance.Dispose existing as an API does not establish that these returned snapshot objects retain an SCM service reference. DeleteFlag, an unallowlisted DriverDelete value and a stopped SCM row do not establish unload cause."
+  },
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-enumdevicedrivers",
+      "used": "BOOL, pointer-width address array and DWORD byte count; size/overflow checks; Windows11 24H2 all-NULL success without enabled SeDebugPrivilege is not absence."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getdevicedriverfilenamew",
+      "used": "DWORD returned filename length excluding terminator; writable UTF-16 buffer; truncation and zero result must not supply identity."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/psapi/device-driver-information",
+      "used": "These documented PSAPI functions describe loaded system driver modules and their available names."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-deleteservice",
+      "used": "Deletion remains pending while service handles remain open or the service runs. This is a lifecycle condition, not proof of the observed cause."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance?view=powershell-7.4",
+      "used": "Returned objects represent CIM snapshots; local calls use a COM session."
+    }
+  ],
+  "new_observation": {
+    "purpose": "Distinguish whether the exact prepared image is still named in a complete bounded loaded-module enumeration after the existing cleanup refusal. No kernel/reference cause or absolute atomic unload claim is made.",
+    "apis": [
+      "EnumDeviceDrivers",
+      "GetDeviceDriverFileNameW"
+    ],
+    "target": "One exact originally validated x64 DriverStore service image with its original144632B/SHA256 witness. Only original drive path and explicit SystemRoot spelling match by whole ASCII case equivalence; original strings are retained.",
+    "limits": {
+      "maximum_drivers": 512,
+      "maximum_filename_utf16_units": 1024,
+      "maximum_filename_json_bytes": 24576,
+      "maximum_native_bytes": 40960,
+      "maximum_result_bytes": 65536,
+      "maximum_native_calls": 513,
+      "timeout_seconds": 5,
+      "maximum_attempts": 1
+    },
+    "incomplete": "NULL/duplicate addresses, empty/overflow/unaligned/failed enumeration, any failed or truncated/unterminated/non-ASCII filename, byte budget exhaustion, unknown namespace with the owned basename, duplicate exact-image match, source/original change or missing positive before stay UNOBSERVED.",
+    "negative_scope": "EXACT_IMAGE_NOT_IN_COMPLETE_ENUMERATION is limited to the one admitted non-atomic enumeration with every name complete, and only after a retained exact positive before witness. It does not replace cleanup FAIL.",
+    "lifetime": "Independent fixed worker revalidates completed helper163 and current169 original source receipts, native/product ownership and original devnode/cleanup witnesses. Those gates read originals and do not rerun tests, network or native commands. The unchanged owner retains every query until positive family settlement.",
+    "orphans": "No before request returns NOT_STARTED only when its receipt, audio, streams, fixed work path and phase wrapper are all absent by lstat. Dangling entries are not absence.",
+    "originals": "Twelve additional fixed leaves (two phase wrappers plus five query originals each). No caller-selected paths or output names."
+  },
+  "retained_contracts": {
+    "controller": {
+      "original_functions": 24,
+      "unchanged_original_functions": [
+        "require",
+        "keep",
+        "same",
+        "blob",
+        "load_file",
+        "context",
+        "test_names",
+        "manifest_value",
+        "expected_inventories",
+        "require_product_source",
+        "source_gate",
+        "source_contracts",
+        "product_settlement",
+        "verify_product",
+        "native",
+        "cleanup_admission",
+        "require_readonly_settlement",
+        "readonly_admission",
+        "final",
+        "emit",
+        "emit_original",
+        "retain_originals",
+        "devnode_worker"
+      ],
+      "changed": [
+        "main"
+      ],
+      "added": [
+        "loaded_driver_worker"
+      ]
+    },
+    "old_devnode_test_bodies": {
+      "methods": 53,
+      "unchanged": true,
+      "helper_only": true
+    },
+    "all_old128_literal_methods_unchanged": true,
+    "helper163_unchanged": true,
+    "new_whole_module_methods": [
+      "LoadedImageApiContracts.test_actual_ctypes_abi_uses_pointer_width_uint32_count_and_only_two_read_apis",
+      "LoadedImageApiContracts.test_actual_non_case_path_change_and_missing_image_cannot_establish_before_baseline",
+      "LoadedImageApiContracts.test_all_null_partial_null_and_duplicate_addresses_stop_before_any_filename_read",
+      "LoadedImageApiContracts.test_call_cap_and_null_filename_operand_are_refused_before_the_ctypes_boundary",
+      "LoadedImageApiContracts.test_complete_after_inventory_distinguishes_present_and_not_observed_without_cleanup_claim",
+      "LoadedImageApiContracts.test_complete_consumer_refuses_changed_request_target_limits_trace_names_and_typed_counts",
+      "LoadedImageApiContracts.test_deadline_before_and_after_a_native_call_never_promotes_a_partial_result",
+      "LoadedImageApiContracts.test_failed_empty_overflow_and_unaligned_enumerations_are_not_retried_or_called_absent",
+      "LoadedImageApiContracts.test_finite_filename_inventory_budget_keeps_partial_originals_without_an_absence_result",
+      "LoadedImageApiContracts.test_full_result_and_native_byte_caps_are_enforced_before_any_stdout_publication",
+      "LoadedImageApiContracts.test_name_failure_truncation_missing_terminator_and_nul_remain_unobserved",
+      "LoadedImageApiContracts.test_non_ascii_or_control_filename_cannot_hide_an_unknown_name_in_a_negative_inventory",
+      "LoadedImageApiContracts.test_real_ctypes_callback_preserves_high_64bit_address_and_exact_filename_operand",
+      "LoadedImageApiContracts.test_same_basename_in_unbound_namespace_never_proves_absence_or_positive_identity",
+      "LoadedImageApiContracts.test_target_uses_only_the_exact_prepared_kernel_image_full_path_and_byte_witness",
+      "LoadedImageApiContracts.test_two_exact_image_addresses_are_ambiguous_and_do_not_supply_a_baseline",
+      "LoadedImageApiContracts.test_unobserved_error_cannot_be_relabelled_as_success_or_used_as_a_positive_before",
+      "LoadedImageApiContracts.test_whole_prepared_systemroot_and_drive_paths_match_without_changing_raw_operands",
+      "LoadedImageControllerContracts.test_cleanup_admission_keeps_original_and_devnode_owners_and_requires_the_new_query_family",
+      "LoadedImageControllerContracts.test_fixed_worker_requires_both_completed_source_receipts_and_all_owners_before_psapi_entry",
+      "LoadedImageControllerContracts.test_invalid_worker_input_or_source_refusal_never_reaches_loaded_driver_worker",
+      "LoadedImageControllerContracts.test_parent_query_phases_read_complete_gates_and_retain_diagnostic_failures_as_originals",
+      "LoadedImageControllerContracts.test_worker_first_error_survives_source_close_and_fixed_original_inventory_has_all_twelve_leaves",
+      "LoadedImageOriginalContracts.test_actual_before_admission_binds_three_roots_completed_devnodes_and_exact_owned_image",
+      "LoadedImageOriginalContracts.test_after_all_null_does_not_turn_prior_positive_image_or_original_cleanup_failure_into_absence",
+      "LoadedImageOriginalContracts.test_after_reads_positive_original_baseline_and_complete_devnodes_without_replacing_cleanup_failure",
+      "LoadedImageOriginalContracts.test_final_receipt_failure_preserves_first_command_error_and_cannot_authorize_cleanup",
+      "LoadedImageOriginalContracts.test_missing_changed_unobserved_or_foreign_before_original_cannot_open_after_worker",
+      "LoadedImageOriginalContracts.test_no_creation_request_is_not_started_but_orphan_stream_or_missing_settlement_is_refused",
+      "LoadedImageOriginalContracts.test_nonzero_or_null_native_result_keeps_settled_owner_and_raw_failure_without_positive_baseline",
+      "LoadedImageOriginalContracts.test_original_changed_during_actual_child_retains_native_original_and_first_readmission_failure",
+      "LoadedImageOriginalContracts.test_primary_execute_validation_and_nonzero_failures_survive_secondary_held_source_close",
+      "LoadedImageOriginalContracts.test_real_child_retains_complete_originals_and_only_positive_family_settlement_authorizes_cleanup",
+      "LoadedImageOriginalContracts.test_source_pin_and_actual_source_bytes_change_refuse_without_an_alternative_loader",
+      "LoadedImageOriginalContracts.test_stale_native_owner_changed_original_or_incomplete_devnode_refuses_before_query_creation",
+      "LoadedImageWorkerContracts.test_changed_worker_target_arguments_source_or_budget_never_loads_psapi",
+      "LoadedImageWorkerContracts.test_loader_failure_has_zero_calls_and_remains_unobserved_with_original_error",
+      "LoadedImageWorkerContracts.test_stdout_short_write_and_flush_failure_do_not_claim_worker_completion",
+      "LoadedImageWorkerContracts.test_systemroot_or_original_preparation_change_refuses_before_library_load",
+      "LoadedImageWorkerContracts.test_worker_preserves_native_failure_when_original_request_changes_during_the_query",
+      "LoadedImageWorkerContracts.test_worker_rechecks_actual_originals_before_inert_ctypes_and_emits_complete_request_bound_bytes"
+    ],
+    "compile_inputs": [
+      {
+        "root": "control",
+        "path": "carr-library/scripts/windows_current_product_nvda_reader.py",
+        "bytes": 62485,
+        "git_blob_sha1": "d721b47799cd18fef7a2bf03dd1fc39f80caa5f2",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "control",
+        "path": "carr-library/scripts/observe_owned_endpoint_cleanup.py",
+        "bytes": 15369,
+        "git_blob_sha1": "ee5d30ecf35b5debf359e0d780f77c15f731f694",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "control",
+        "path": "carr-library/tests/ui/test_current_product_nvda_reader.py",
+        "bytes": 41601,
+        "git_blob_sha1": "1856dea769d116c722628696e4deb195b9dddfdf",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "control",
+        "path": "carr-library/tests/ui/test_current_product_nvda_control.py",
+        "bytes": 26376,
+        "git_blob_sha1": "0ce92e75cdd0678085044754a739f17d28a16b4f",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "helpers",
+        "path": "carr-library/scripts/nvda_render_capture.py",
+        "bytes": 16056,
+        "git_blob_sha1": "5349cd1772e52c498ffe81e80df0dd8247267ad1",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "helpers",
+        "path": "carr-library/scripts/nvda_vbcable_receipt.py",
+        "bytes": 21556,
+        "git_blob_sha1": "eaba0216108b9c23a848586fd45a18df3e825ae2",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "helpers",
+        "path": "carr-library/scripts/windows_prerequisite_command.py",
+        "bytes": 9188,
+        "git_blob_sha1": "78e68753b4fdd89b886cfadb3346d9af1db739e2",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "helpers",
+        "path": "carr-library/tests/ui/test_nvda_vbcable_receipt.py",
+        "bytes": 29729,
+        "git_blob_sha1": "97c4531bec7f74fe6173e86f4bb95177db84b8d1",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "helpers",
+        "path": "carr-library/tests/ui/test_nvda_acceptance_evidence.py",
+        "bytes": 16834,
+        "git_blob_sha1": "5e80b17de948fd9fbfa5ecad2f3faa0dea639517",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/src/carr_library/__init__.py",
+        "bytes": 181,
+        "git_blob_sha1": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/src/carr_library/offline_policy.py",
+        "bytes": 1534,
+        "git_blob_sha1": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/src/carr_library/native_file_metadata.py",
+        "bytes": 2292,
+        "git_blob_sha1": "148a20112a70b0543d14782061c83a9426246a18",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "bytes": 6676,
+        "git_blob_sha1": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/src/carr_library/reader/reading_state.py",
+        "bytes": 21033,
+        "git_blob_sha1": "ada140b39115589ba8dfb4dbea1aa3b0db8943e3",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/src/carr_library/application.py",
+        "bytes": 85004,
+        "git_blob_sha1": "7f601b8114b187ed6efba7822c2a66eeae627070",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "bytes": 91761,
+        "git_blob_sha1": "2eab0df1f1af5e43e761c3e71ad8c74ea318deee",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/src/carr_library/ui/reading_desk.py",
+        "bytes": 33835,
+        "git_blob_sha1": "f5523bd10ccf6303c06e9591c59684884f91989b",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+        "bytes": 3482,
+        "git_blob_sha1": "93ae6d9bfa88c1faef6740b72aa357041b143be1",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/src/carr_library/reader/reading_desk.py",
+        "bytes": 12721,
+        "git_blob_sha1": "e888079dc1147a05352a5b60a34281f1d6940856",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "product",
+        "path": "carr-library/bootstrap/__init__.py",
+        "bytes": 42,
+        "git_blob_sha1": "6981b7faa1cca8d29f37fe85751c110c693dae55",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "control",
+        "path": "carr-library/scripts/observe_owned_setupapi_removal.py",
+        "bytes": 27132,
+        "git_blob_sha1": "0a85351093936a5f0d0a396471e8cac92c56a7c4",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "control",
+        "path": "carr-library/tests/packaging/test_owned_setupapi_removal_observer.py",
+        "bytes": 36298,
+        "git_blob_sha1": "6d249b5980f2cdcd3c026b0e874f1c18c54a6765",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "control",
+        "path": "carr-library/scripts/observe_owned_devnode_cleanup.py",
+        "bytes": 50945,
+        "git_blob_sha1": "aac8d38d1de0649406d112ac7702a4ca4bcb56e9",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "control",
+        "path": "carr-library/tests/packaging/test_owned_devnode_cleanup_observer.py",
+        "bytes": 68732,
+        "git_blob_sha1": "2ae7129bd426351d06161b8cc93a0d7958091d3a",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "control",
+        "path": "carr-library/scripts/observe_owned_loaded_driver.py",
+        "bytes": 32094,
+        "git_blob_sha1": "9edec5aac7f3c795cb332a200f886c563ac098ff",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      },
+      {
+        "root": "control",
+        "path": "carr-library/tests/packaging/test_owned_loaded_driver_observer.py",
+        "bytes": 56082,
+        "git_blob_sha1": "d57b79bf78744720ce763e65200edb5e39cd539f",
+        "status": "ACTUAL_IMMUTABLE_GIT_LEAF_EXACT"
+      }
+    ],
+    "old_cleanup_body_byte_identical_except_two_new_readonly_blocks": true,
+    "ordinary_settlement_seconds": 15,
+    "native_capture_deadline": "UNCHANGED",
+    "command_owner_and_stream_budgets": "UNCHANGED",
+    "product": "75ffb29717a42551e1d248a17be595ac572446fc",
+    "helpers": "023ae371d42e5ea43ffcec931ff1a79437132387"
+  },
+  "verification": {
+    "source_and_test_direct_readbacks": "EXACT",
+    "control_direct_readbacks": "EXACT",
+    "all26compiled_git_and_sizes_match_actual_three_roots": true,
+    "all65_actual_workflows_reviewed": true,
+    "execution": "NOT_RUN",
+    "peer_review": "PENDING",
+    "root_final_review": "PENDING",
+    "publication": "NONE"
+  },
+  "authority": {
+    "enable_privilege": "NOT_IMPLEMENTED",
+    "service_stop_or_reconfigure": "NOT_IMPLEMENTED",
+    "registry_mutation": "NOT_IMPLEMENTED",
+    "device_removal_expansion": "NOT_IMPLEMENTED",
+    "recursive_adoption": "NOT_IMPLEMENTED",
+    "undocumented_native_api": "NOT_IMPLEMENTED",
+    "forced_unload": "NOT_IMPLEMENTED",
+    "timeout_extension": "NONE",
+    "native_retry": "NONE"
+  }
+}
