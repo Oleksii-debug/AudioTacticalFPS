@@ -1,0 +1,82 @@
+{
+  "schema": "resonance-canonical-backup-native-probe-qualification/1",
+  "source_port": "DONE",
+  "local_source_contracts": "DONE",
+  "independent_source_review": "PASS",
+  "canonical_native_candidate": "PENDING",
+  "base": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "candidate_source_identity": {
+    "kind": "exact-file-blob-before-publication",
+    "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+    "git_blob": "c7734c4546aecd5538fc579747e09b9a3fe654f1",
+    "sha256": "b856b04c73facab12389f090339939007388ff9b563a235ac7daa6592aff463a"
+  },
+  "baseline_failure": {
+    "run_id": 47421489654,
+    "attempt": 2,
+    "job_id": 145360420734,
+    "step": 10,
+    "source_commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "status": "FAILURE",
+    "error_type": "wxAssertionError",
+    "error": "EndModal() called for non modal dialog",
+    "execution_mode": "installed-wheel",
+    "completed_checks": 0
+  },
+  "donor": {
+    "introduced_commit": "a4a86537477e78d07238d6d97bdea2e5ef1abd7c",
+    "merged_pr": 1740,
+    "run_id": 47185933298,
+    "control_head": "b9195a43c921afb12a1f9529921652249d35ab49",
+    "source_commit": "2043e50cb110f55017586df30875069c439bf0fd",
+    "source_tree": "8558a4115ecc62d892ab892bd627586ebd68e599",
+    "windows_job": 144537754027,
+    "linux_job": 144537754715,
+    "terminal_run": "SUCCESS",
+    "actual_native_checks": {
+      "combined_en_uk": 46,
+      "isolated_en": 23,
+      "isolated_uk": 23,
+      "scope": "Isolated locale controls repeat the combined checks; do not sum as 92 distinct checks"
+    },
+    "execution_mode": "source-only",
+    "installed_package": "NOT_RUN",
+    "evidence": "Full decoded original Windows job log independently parsed; exact script SHA and all three receipts verified"
+  },
+  "local": {
+    "platform": "linux",
+    "python": "3.12.16",
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "elapsed_seconds": 0.954482531999929,
+    "module": "tests/packaging/test_incremental_backup_native_probe.py",
+    "ast_parse_files": [
+      "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "carr-library/tests/packaging/test_incremental_backup_native_probe.py",
+      "carr-library/src/carr_library/ui/incremental_backup_dialog.py"
+    ],
+    "native_windows": "NOT_RUN",
+    "installed_application": "NOT_RUN"
+  },
+  "existing_candidate_gate": {
+    "workflow": ".github/workflows/carr-sync.yml",
+    "job": "windows-sync",
+    "native_command": "python -I -B scripts/windows_incremental_backup_smoke.py --native",
+    "state": "PENDING",
+    "source_commit": null,
+    "run_id": null
+  },
+  "scope": {
+    "production_ui": "unchanged exact shared blob in port-identity.json",
+    "original_failures": "preserved",
+    "final_installer": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_media": "NOT_RUN",
+    "power_loss": "NOT_RUN"
+  },
+  "log_provenance": "Exact decoded returned text, not original artifact ZIP bytes; deterministic gzip with raw UTF-8 identities in manifest.json",
+  "receipt_provenance": "Parsed from original timestamp-prefixed job log; serialized JSON bytes not claimed as original artifact entry bytes"
+}
