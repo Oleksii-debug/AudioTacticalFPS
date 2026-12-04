@@ -1,7 +1,7 @@
-name: Inspect original Qwen3 installed full64 evidence
+name: Inspect original Qwen3 recipe2 installed full64 evidence
 on:
   push:
-    branches: [resonance/inspect-qwen3-native64-20261203-764ac38]
+    branches: [resonance/inspect-qwen3-recipe2-native64-20261204-764ac38]
     paths: [.github/workflows/resonance-inspect-qwen3-converted-inputs.yml]
   workflow_dispatch:
 permissions:
@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15789595488
-          EXPECTED_SIZE = 320550
-          EXPECTED_SHA = "f4162335a50d7facf06fe412f06669e323b4b4f61a85b33cbd353110f1b278cf"
-          SOURCE = "71bed41ae1ea74d7f2d95e93bc7a9e14e6482649"
+          ARTIFACT_ID = 15802990627
+          EXPECTED_SIZE = 322800
+          EXPECTED_SHA = "3eaa896f0dccf4e0e4e8c9517072d6ac083d1056593a84c691fc9290a15ba9f9"
+          SOURCE = "c57bb6f637657f096e4508f92e12d034005a1fb7"
           
           def require(value, message):
               if not value:
@@ -122,7 +122,7 @@ jobs:
               print("QWEN3_CONVERSION_EVIDENCE_JSON_BEGIN", flush=True)
               output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47232743079,
+                  "original_qualification_commit": SOURCE, "original_run": 47248322867,
                   "original_status": "SUCCESS", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained,
                   "selected_original_child_fields": selected,
