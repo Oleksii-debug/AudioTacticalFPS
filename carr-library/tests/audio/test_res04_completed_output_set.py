@@ -132,3 +132,79 @@ def test_large_chapter_inventory_does_not_keep_one_reader_per_chapter(tmp_path, 
     assert active == 0
     assert maximum == 1
     assert count == 2*(len(receipt['files'])+1)
+
+
+# Receive the cancellation boundaries from donor #830 through the current
+# typed-plan verifier and the existing valid PCM receipt fixture.
+@pytest.mark.parametrize('present', [False, True])
+def test_pre_cancelled_receipt_is_not_inspected(tmp_path, monkeypatch, present):
+    plan, _ = make_output(tmp_path, 48000)
+    if not present:
+        (tmp_path / 'complete.json').unlink()
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    monkeypatch.setattr(production, '_inspect_verified_output',
+                        lambda *a, **k: pytest.fail('Cancelled receipt was inspected'))
+    with pytest.raises(RenderCancelled):
+        production._verified_output(tmp_path, 'test-run', lambda: True, plan=plan)
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+
+
+@pytest.mark.parametrize('mode', ['valid', 'wrong-key', 'read-error', 'native-interrupt'])
+def test_stop_during_receipt_read_is_not_corruption(tmp_path, monkeypatch, mode):
+    plan, _ = make_output(tmp_path, 48000)
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    original = production._read_json
+    stopped = False
+
+    def read(path, *args, **kwargs):
+        nonlocal stopped
+        result = original(path, *args, **kwargs)
+        assert path.name == 'complete.json'
+        stopped = True
+        if mode == 'read-error':
+            raise OSError('synthetic receipt read failure')
+        if mode == 'native-interrupt':
+            raise InterruptedError('synthetic native interruption')
+        return {**result, 'run_key': 'wrong'} if mode == 'wrong-key' else result
+
+    monkeypatch.setattr(production, '_read_json', read)
+    monkeypatch.setattr(production, 'sha256_file',
+                        lambda *a, **k: pytest.fail('Hash started after Stop'))
+    expected = InterruptedError if mode == 'native-interrupt' else RenderCancelled
+    with pytest.raises(expected):
+        production._verified_output(tmp_path, 'test-run', lambda: stopped, plan=plan)
+    assert stopped
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+
+
+@pytest.mark.parametrize('target', ['master.wav', 'subtitles.srt', 'stem-001.wav'])
+@pytest.mark.parametrize('mode', ['valid', 'mismatch', 'read-error', 'native-interrupt'])
+def test_stop_during_retained_artifact_hash_is_not_corruption(
+        tmp_path, monkeypatch, target, mode):
+    plan, _ = make_output(tmp_path, 48000)
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    original = production.sha256_file
+    stopped = False
+    seen = []
+
+    def hash_then_stop(path, **kwargs):
+        nonlocal stopped
+        assert not stopped, 'Another artifact hash started after Stop'
+        seen.append(path.name)
+        value = original(path, **kwargs)
+        if path.name == target:
+            stopped = True
+            if mode == 'read-error':
+                raise OSError('synthetic artifact read failure')
+            if mode == 'native-interrupt':
+                raise InterruptedError('synthetic native interruption')
+            if mode == 'mismatch':
+                return '0' * 64
+        return value
+
+    monkeypatch.setattr(production, 'sha256_file', hash_then_stop)
+    expected = InterruptedError if mode == 'native-interrupt' else RenderCancelled
+    with pytest.raises(expected):
+        production._verified_output(tmp_path, 'test-run', lambda: stopped, plan=plan)
+    assert stopped and seen[-1] == target
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
