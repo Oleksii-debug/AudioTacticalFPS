@@ -93,6 +93,40 @@ class ServiceStatus(C.Structure):
         "service_specific_exit_code", "checkpoint", "wait_hint", "process_id", "service_flags")]
 
 
+def decode_config_buffer(raw, base):
+    require(type(raw) is bytes and len(raw) == MAX_CONFIG
+            and type(base) is int and 0 < base < 2**64 - MAX_CONFIG and base % 8 == 0,
+            "The original configuration buffer has no complete x64 address provenance.")
+    values = QueryConfig.from_buffer_copy(raw)
+
+    def read(pointer, multiple=False, required=False):
+        if pointer is None or pointer == 0:
+            require(not required, "A required configuration string pointer is NULL.")
+            return None
+        offset = int(pointer) - base
+        require(C.sizeof(QueryConfig) <= offset <= MAX_CONFIG - 2 and offset % 2 == 0,
+                "A configuration string pointer escapes its complete owned buffer.")
+        units = [int.from_bytes(raw[n:n + 2], "little") for n in range(offset, MAX_CONFIG, 2)]
+        strings, start = [], 0
+        while True:
+            try:
+                end = units.index(0, start)
+            except ValueError as error:
+                raise ValueError("A configuration string has no in-buffer terminator.") from error
+            value = b"".join(unit.to_bytes(2, "little") for unit in units[start:end]).decode("utf-16-le", "strict")
+            if not multiple:
+                return value
+            if end == start:
+                return strings
+            strings.append(value)
+            start = end + 1
+
+    return dict(service_type=int(values.service_type), start_type=int(values.start_type),
+        error_control=int(values.error_control), binary=read(values.binary, required=True),
+        group=read(values.group), tag=int(values.tag), dependencies=read(values.dependencies, True),
+        start_name=read(values.start_name), display_name=read(values.display_name))
+
+
 class QpcClock:
     """One Windows QPC domain, shared with PowerShell Stopwatch ticks/frequency."""
     def __init__(self, kernel):
@@ -130,7 +164,7 @@ class Deadline:
 
     def check(self):
         tick = self.clock.ticks()
-        require(type(tick) is int and self.value["started_ticks"] <= tick <= self.value["deadline_ticks"],
+        require(type(tick) is int and self.value["started_ticks"] <= tick < self.value["deadline_ticks"],
                 "The original owned-service deadline expired or its clock changed.")
         return tick
 
@@ -138,14 +172,14 @@ class Deadline:
         tick = self.clock.ticks()
         require(type(tick) is int and tick >= self.value["started_ticks"],
                 "The service clock moved before its admitted start.")
-        return dict(ticks=tick, within_deadline=tick <= self.value["deadline_ticks"])
+        return dict(ticks=tick, within_deadline=tick < self.value["deadline_ticks"])
 
 
 class Native:
     """Explicit Windows ABI. Fixtures supply ordinary ctypes callbacks only."""
     def __init__(self, advapi, cfgmgr, deadline, last_error):
         self.deadline, self.last_error = deadline, last_error
-        self.trace, self.acquired = [], {}
+        self.trace, self.acquired, self.closed, self.close_attempted = [], {}, {}, set()
         signatures = {
             "OpenSCManagerW": (advapi, [HANDLE, HANDLE, U32], HANDLE),
             "OpenServiceW": (advapi, [HANDLE, C.POINTER(U16), U32], HANDLE),
@@ -166,7 +200,7 @@ class Native:
             self.functions[name] = function
 
     def call(self, name, args, operands, *, closing=False):
-        require(name in self.functions and len(self.trace) < MAX_CALLS,
+        require(name in self.functions and len(self.trace) < MAX_CALLS - (0 if closing else 2),
                 "The fixed owned-service API inventory or call cap differs.")
         if not closing:
             self.deadline.check()
@@ -182,6 +216,8 @@ class Native:
                 require(label not in self.acquired, "An owned SCM handle was acquired twice.")
                 # Register ownership before clock/error observation can fail.
                 self.acquired[label] = returned
+            if returned and name == "CloseServiceHandle":
+                self.closed[operands["owner"]] = operands["handle"]
             if not name.startswith("CM_"):
                 row["last_error"] = int(self.last_error())
                 row["last_error_valid"] = returned == 0
@@ -214,35 +250,8 @@ class Native:
         row["bytes_needed_valid"] = returned == 0
         row["buffer_base64"] = base64.b64encode(bytes(buffer)).decode("ascii")
         require(returned != 0, "QueryServiceConfigW failed with error " + str(error) + ".")
-        values = QueryConfig.from_buffer(buffer)
-        raw, base = bytes(buffer), C.addressof(buffer)
-
-        def read(pointer, multiple=False, required=False):
-            if pointer is None or pointer == 0:
-                require(not required, "A required configuration string pointer is NULL.")
-                return None
-            offset = int(pointer) - base
-            require(C.sizeof(QueryConfig) <= offset <= MAX_CONFIG - 2 and offset % 2 == 0,
-                    "A configuration string pointer escapes its complete owned buffer.")
-            units = [int.from_bytes(raw[n:n + 2], "little") for n in range(offset, MAX_CONFIG, 2)]
-            strings, start = [], 0
-            while True:
-                try:
-                    end = units.index(0, start)
-                except ValueError as error:
-                    raise ValueError("A configuration string has no in-buffer terminator.") from error
-                value = b"".join(unit.to_bytes(2, "little") for unit in units[start:end]).decode("utf-16-le", "strict")
-                if not multiple:
-                    return value
-                if end == start:
-                    return strings
-                strings.append(value)
-                start = end + 1
-
-        result = dict(service_type=int(values.service_type), start_type=int(values.start_type),
-            error_control=int(values.error_control), binary=read(values.binary, required=True),
-            group=read(values.group), tag=int(values.tag), dependencies=read(values.dependencies, True),
-            start_name=read(values.start_name), display_name=read(values.display_name))
+        row["buffer_address"] = C.addressof(buffer)
+        result = decode_config_buffer(bytes(buffer), row["buffer_address"])
         row["configuration"] = result
         return result
 
@@ -319,10 +328,12 @@ class Native:
         return observations
 
     def close(self, handle, label):
+        require(label in ("service", "manager") and self.acquired.get(label) == handle
+                and label not in self.close_attempted, "Only one exact newly acquired handle may be closed once.")
+        self.close_attempted.add(label)
         returned, error, row = self.call("CloseServiceHandle", [HANDLE(handle)],
                                         dict(handle=handle, owner=label), closing=True)
         require(returned != 0, "Closing the exact " + label + " handle failed with error " + str(error) + ".")
-        require(row["clock"]["within_deadline"], "An owned handle closed after the original deadline.")
         return row
 
 
@@ -352,6 +363,16 @@ def validate_target(target):
 
 
 def require_config(config, target, *, baseline=None):
+    require(type(config) is dict and set(config) == {"service_type", "start_type", "error_control",
+            "binary", "group", "tag", "dependencies", "start_name", "display_name"}
+            and all(type(config[name]) is int and 0 <= config[name] < 2**32
+                    for name in ("service_type", "start_type", "error_control", "tag"))
+            and type(config["binary"]) is str
+            and all(config[name] is None or type(config[name]) is str
+                    for name in ("group", "start_name", "display_name"))
+            and (config["dependencies"] is None or type(config["dependencies"]) is list
+                 and all(type(item) is str and item for item in config["dependencies"])),
+            "The complete typed service configuration is missing.")
     require(config["service_type"] == target["service_type"]
             and config["error_control"] == target["service_error_control"]
             and config["binary"] == target["service_image_raw"],
@@ -370,14 +391,18 @@ def require_baseline(value, target):
             and same(value.get("target"), target) and value.get("error") is None
             and value.get("all_opened_handles_closed") is True
             and value.get("completed_within_deadline") is True
-            and value.get("delete_calls") == 0 and type(value.get("configuration")) is dict,
+            and value.get("handle_closes_within_deadline") is True
+            and type(value.get("delete_calls")) is int and value["delete_calls"] == 0
+            and type(value.get("configuration")) is dict,
             "The service finalizer has no complete current-attempt baseline.")
     require_config(value["configuration"], target)
     require(value.get("consumers") == [target["device_id"]]
             and value.get("dependent_services") == 0,
             "The baseline does not establish the single owned service consumer.")
     status = value.get("service_status")
-    require(type(status) is dict and status.get("service_type") == SERVICE_KERNEL_DRIVER
+    require(type(status) is dict and set(status) == {name for name, _ in ServiceStatus._fields_}
+            and all(type(item) is int and 0 <= item < 2**32 for item in status.values())
+            and status.get("service_type") == SERVICE_KERNEL_DRIVER
             and status.get("current_state") in (SERVICE_STOPPED, SERVICE_RUNNING),
             "The baseline contains no complete stable kernel-service status.")
     return value
@@ -389,7 +414,7 @@ def perform(native, phase, target, *, baseline=None):
     require(phase in ("baseline", "finalize"), "The fixed service phase differs.")
     if phase == "finalize":
         require_baseline(baseline, target)
-    require(native.trace == [] and native.acquired == {}, "A service operation cannot reuse a prior API owner.")
+    require(native.trace == [] and native.acquired == {} and native.closed == {}, "A service operation cannot reuse a prior API owner.")
     require(native.deadline.value["maximum_seconds"] ==
             (BASELINE_SECONDS if phase == "baseline" else FINAL_SECONDS),
             "The API core does not carry its original phase deadline.")
@@ -397,7 +422,7 @@ def perform(native, phase, target, *, baseline=None):
         target=target, deadline=native.deadline.value, configuration=None, service_status=None,
         consumers=None, dependent_services=None, exact_node_absence=None,
         disposition="NOT_ATTEMPTED", delete_calls=0, all_opened_handles_closed=False,
-        completed_within_deadline=False, absence_gate_authorized=False,
+        completed_within_deadline=False, handle_closes_within_deadline=False, absence_gate_authorized=False,
         cleanup_acceptance="NOT_ESTABLISHED", trace=native.trace, error=None, secondary_notes=[])
     manager = service = 0
     opened, closed, first = [], [], None
@@ -446,6 +471,10 @@ def perform(native, phase, target, *, baseline=None):
                 require(result["service_status_recheck"]["service_type"] == SERVICE_KERNEL_DRIVER
                         and result["service_status_recheck"]["current_state"] == SERVICE_STOPPED,
                         "The exact service stopped being STOPPED before deletion.")
+                result["consumers_recheck"] = native.consumers()
+                require(result["consumers_recheck"] == [],
+                        "A new installed consumer appeared before the exact service deletion.")
+                result["dependent_services_recheck"] = native.dependents(service)
                 result["delete_calls"] = 1
                 returned, error, _ = native.call("DeleteService", [HANDLE(service)],
                                                 dict(service=SERVICE, service_handle=service, same_open_handle=True))
@@ -464,10 +493,15 @@ def perform(native, phase, target, *, baseline=None):
             if handle:
                 try:
                     native.close(handle, label)
-                    closed.append(label)
                 except BaseException as error:
                     first = keep(first, error, "Exact owned SCM handle close")
+        closed = [label for label in ("service", "manager")
+                  if label in native.acquired and native.closed.get(label) == native.acquired[label]]
         result["opened_handles"], result["positively_closed_handles"] = opened, closed
+        close_rows = [row for row in native.trace if row["api"] == "CloseServiceHandle"]
+        result["handle_closes_within_deadline"] = len(close_rows) == len(opened) and all(
+            row.get("returned") != 0 and row.get("clock", {}).get("within_deadline") is True
+            for row in close_rows)
         result["all_opened_handles_closed"] = len(opened) == len(closed)
         try:
             native.deadline.check()
@@ -480,5 +514,10 @@ def perform(native, phase, target, *, baseline=None):
     else:
         result["error"] = type(first).__name__ + ": " + str(first)
         result["secondary_notes"] = list(getattr(first, "__notes__", ()))
-    packed(result)
+    try:
+        packed(result)
+    except BaseException as error:
+        first = keep(first, error, "Complete owned service result packing")
+        first._owned_service_result = result
+        raise first
     return result
