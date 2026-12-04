@@ -1,0 +1,193 @@
+name: Candidate HyMT native qualifier source contracts
+on:
+  push:
+    branches: [resonance/hymt-package-probe-source-2790f6d-20261204]
+    paths:
+      - '.github/workflows/resonance-hymt-package-probe-source.yml'
+      - '.github/scripts/invoke-hymt-package-offline.ps1'
+      - 'carr-library/scripts/windows_hymt_companion_smoke.py'
+      - 'carr-library/tests/packaging/test_hymt_native_probe.py'
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    defaults:
+      run:
+        shell: bash
+        working-directory: product/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_PYTHON: ${{ matrix.python }}
+      HYMT_PINS: '{"docs/LOCAL_HYMT_SETUP.txt":"dcf3bcfb861e16337e1eb3f7b3e8575a64a09a6c","packaging/build_hymt_companion.py":"00324589c0e186fd88c751eb8f23773fe3c8b124","packaging/build_windows_bundle.py":"8dd8fb549faf6bb207dbdd95cc70b4a51b443376","packaging/hymt-notices/Hy-MT3-LICENSE.txt":"7a3099d9e85efe74232548b47874c3fafe71c96c","packaging/hymt-notices/llama.cpp-LICENSE.txt":"acb96ce78e0486e9dc7602cdcdd2f491c34f335a","packaging/hymt-owner-inputs.json":"bf75cf7c19d4c8c8c078e0cff6d859c63efd7375","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"ccfe191b1999cc68719663a633896b28587807b5","scripts/hymt_companion.py":"a93f832aa80234527f1ada1249ddee80923ac822","scripts/windows_companion_process.py":"b5ebe9e69ac0374a6708114f57648bf0804c38e0","src/carr_library/assistant/translation_hymt.py":"d9bee629b0719500046a69f937adefb3c0083bce","src/carr_library/audio/capture_process.py":"5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/local_companion_host.py":"280e55c2cf04502f90bf8cc1bbd71a9a5685453f","src/carr_library/local_companion_install.py":"63f83c3d28032e6b12bdc6691c976e9a384de280","src/carr_library/local_companion_settings.py":"a6d75278e158ca65203633170e8731a80151e952","src/carr_library/local_hymt_runtime.py":"85bbf2dc925c706e92c74db60a655e2770810e47","tests/packaging/test_hymt_companion.py":"296412eae4fc7e44c0a2892e9e99231b1cd203cd","tests/packaging/test_qwen_companion.py":"34d38b37cb866c8e18d3092f5132a9f109ffec89","tests/packaging/test_windows_bundle.py":"6be4b2934d5fe3aa7d9dd476e6516be8a4539efd","tests/test_local_companion_host.py":"a1807734fd6313b90c7f363b84b3338062e23ad0","tests/test_local_hymt_runtime.py":"bc31f49111655ac89b6582808136f2ef7eeb821c","tests/test_local_planner_runtime.py":"cf7a438bf84a6eb784b8f078f49074b7f300a975","scripts/windows_hymt_companion_smoke.py":"0b15f9e2984322b4ff4080802cd62c3f8ad40f74","tests/packaging/test_hymt_native_probe.py":"2599ec6418139e8ba410d9ea9a1cb7268fee02d7","../.github/scripts/invoke-hymt-package-offline.ps1":"6c2a5390a91ea403797f5790ffe083b59ba1f295"}'
+      HYMT_SUITES: '["tests/packaging/test_hymt_native_probe.py"]'
+    steps:
+      - name: Preserve exact reviewed checkout bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2790f6d9020aaf615b058fa58939cbfab778b0ac
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind the exact package, unchanged owned-test policy and empty qualification authority
+        run: |
+          set -euo pipefail
+          python -B -X utf8 - <<'PY'
+          import ast, hashlib, json, os, pathlib, struct, subprocess, sys
+          root = pathlib.Path.cwd()
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+          assert commit == '2790f6d9020aaf615b058fa58939cbfab778b0ac'
+          assert tree == 'd28c7df2f1dd6121a0f7ebf8c1339c9ce4eb7331'
+          assert sys.version.split()[0] == os.environ['EXPECTED_PYTHON'] and struct.calcsize('P') == 8
+          pins = json.loads(os.environ['HYMT_PINS'])
+          for name, expected in pins.items():
+              raw = (root / name).read_bytes()
+              actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+              assert actual == expected, (name, actual, expected)
+              if name.endswith('.py'):
+                  compile(ast.parse(raw, filename=name), name, 'exec')
+          parsed = ast.parse((root / 'src/carr_library/local_hymt_runtime.py').read_bytes())
+          values = [item.value for item in parsed.body if isinstance(item, ast.Assign)
+                    and any(isinstance(target, ast.Name) and target.id == 'QUALIFIED_MANIFESTS'
+                            for target in item.targets)]
+          assert len(values) == 1 and isinstance(values[0], ast.Call)
+          assert isinstance(values[0].func, ast.Name) and values[0].func.id == 'frozenset'
+          assert not values[0].args and not values[0].keywords, 'No model admission is authorized by source tests.'
+          record_path = root / 'packaging/hymt-owner-inputs.json'
+          record_raw = record_path.read_bytes()
+          assert hashlib.sha256(record_raw).hexdigest() == 'ba78c0e9db8c4928ed6d75e717103025ab66796b5f164351bd23f904ee6b692e'
+          license_raw = (root / 'packaging/hymt-notices/Hy-MT3-LICENSE.txt').read_bytes()
+          assert len(license_raw) == 9673
+          assert hashlib.sha256(license_raw).hexdigest() == '974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc'
+          results = root / 'ci-results/hymt-native-probe-source'
+          results.mkdir(parents=True, exist_ok=False)
+          record = dict(source_commit=commit, source_tree=tree, python=sys.version, source_blobs=pins,
+                        source_parse='PASS', model_generation='NOT_RUN', native_llama='NOT_RUN', package_acquisition='NOT_RUN', qualification='EMPTY')
+          (results / 'source.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(record, sort_keys=True))
+          PY
+      - name: Parse the exact Windows phase wrapper without executing it
+        if: matrix.os == 'windows-2022'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path (Get-Location).Path '../.github/scripts/invoke-hymt-package-offline.ps1'),
+            [ref]$tokens, [ref]$errors) | Out-Null
+          if (@($errors).Count -ne 0) { throw ($errors | Out-String) }
+      - name: Install the existing source-test dependencies
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python -m pip install pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 installer==0.7.0
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'], *project['optional-dependencies']['test']])
+          PY
+          python -m pip check
+          python -m pip freeze --all > ci-results/hymt-native-probe-source/dependencies.txt
+      - name: Require every actual-file and harmless-child native qualifier contract
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B -X utf8 scripts/ci_check.py \
+            tests/packaging/test_hymt_native_probe.py \
+            2>&1 | tee ci-results/hymt-native-probe-source/required.txt
+          python -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess
+          directory = pathlib.Path('ci-results/hymt-native-probe-source')
+          text = (directory / 'required.txt').read_text(encoding='utf-8')
+          rows = re.findall(r'^(PASS|FAIL): ([^:\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+),', text, re.M)
+          suites = json.loads(os.environ['HYMT_SUITES'])
+          assert len(rows) == len(suites) and sorted(row[1] for row in rows) == sorted(suites), rows
+          counts = {}
+          for status, name, passed, failed, skipped, code in rows:
+              assert status == 'PASS' and int(passed) > 0 and (int(failed), int(skipped), int(code)) == (0, 0, 0), rows
+              counts[name] = int(passed)
+          expected_counts = {"tests/packaging/test_hymt_native_probe.py":40}
+          assert counts == expected_counts, (counts, expected_counts)
+          assert sum(counts.values()) == 40
+          assert text.count('Required suites complete: 1; passed=1; failed=0') == 1
+          for name, expected in json.loads(os.environ['HYMT_PINS']).items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+          subprocess.check_call(['git', 'diff', '--exit-code', '--', '.'])
+          record = dict(status='PASS', source_commit='2790f6d9020aaf615b058fa58939cbfab778b0ac',
+                        suites=counts, passed=sum(counts.values()), model_generation='NOT_RUN',
+                        native_llama='NOT_RUN', package_acquisition='NOT_RUN', qualification='EMPTY',
+                        source_fixture_scope='ACTUAL_FILES_AND_OWNED_HARMLESS_CHILDREN_NO_NATIVE_RUNTIME')
+          (directory / 'summary.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(record, sort_keys=True))
+          PY
+      - name: Retain bounded exact source diagnostics in the job log
+        if: always()
+        timeout-minutes: 2
+        env:
+          SOURCE_JOB_STATUS: ${{ job.status }}
+        run: |
+          python -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path.cwd().absolute()
+          directory = root / 'ci-results/hymt-native-probe-source'
+          total = 0
+          for name in ('source.json', 'dependencies.txt', 'required.txt', 'summary.json'):
+              path = directory / name
+              if not path.exists():
+                  print(json.dumps(dict(name=name, status='ABSENT', job_status=os.environ['SOURCE_JOB_STATUS'])))
+                  continue
+              current = root
+              for part in path.relative_to(root).parts:
+                  current = current / part
+                  item = current.lstat()
+                  if stat.S_ISLNK(item.st_mode) or getattr(item, 'st_file_attributes', 0) & 0x400:
+                      raise RuntimeError('Diagnostic path is not an ordinary owned path: ' + name)
+              before = path.stat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > 4 * 1024**2:
+                  raise RuntimeError('Diagnostic file exceeds its ordinary bounded scope: ' + name)
+              with path.open('rb') as stream:
+                  held = os.fstat(stream.fileno())
+                  raw = stream.read(4 * 1024**2 + 1)
+                  after = os.fstat(stream.fileno())
+              stamp = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if stamp(before) != stamp(held) or stamp(held) != stamp(after) or stamp(after) != stamp(path.stat()):
+                  raise RuntimeError('Diagnostic file changed while held: ' + name)
+              selected = raw if len(raw) <= 256 * 1024 else raw[-64 * 1024:]
+              total += len(selected)
+              if total > 1024**2:
+                  raise RuntimeError('Source diagnostic aggregate exceeded its bound.')
+              decoded = selected.decode('utf-8', errors='replace')
+              print(json.dumps(dict(name=name, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                  selection='COMPLETE' if selected is raw else 'TAIL_65536', selected_bytes=len(selected),
+                  invalid_utf8_replacements=decoded.count('\ufffd'), text=decoded,
+                  job_status=os.environ['SOURCE_JOB_STATUS']), ensure_ascii=True))
+          PY
