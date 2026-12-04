@@ -958,7 +958,10 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
             request['prompt'] += ' ' + description
         environment = offline_environment()
         # Caller environment cannot select another model, backend or remote cache.
-        environment = {k: v for k, v in environment.items() if not k.upper().startswith('ACESTEP_')}
+        # The pinned inference module treats even an empty SPACE_ID as a
+        # hosted Hugging Face Space and selects its optional GPU decorator.
+        environment = {k: v for k, v in environment.items()
+                       if not k.upper().startswith('ACESTEP_') and k.upper() != 'SPACE_ID'}
         environment.update(ACESTEP_CHECKPOINTS_DIR=str(manifest.root / 'checkpoints'),
             ACESTEP_DISABLE_TQDM='1', HF_HOME=str(stage / 'hf-cache'), TORCH_HOME=str(stage / 'torch-cache'),
             TRANSFORMERS_CACHE=str(stage / 'transformers-cache'), TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
