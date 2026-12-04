@@ -1,0 +1,103 @@
+{
+  "audio": "NOT_PRODUCED",
+  "derived_checker_git_blob": "c8e3e02a3cd3f8223d82b7e216f37c7e7a8756ce",
+  "derived_modules": {
+    "dit": 5,
+    "text": 1
+  },
+  "elapsed_seconds": 35.452999999999975,
+  "files": {
+    "derived-rope.json": {
+      "bytes": 82859,
+      "sha256": "eec7e7ab6a8629ec74f336deb89ccaf61b3b2b738d2809781bbfb4647defd4d6"
+    }
+  },
+  "generation": "NOT_RUN",
+  "initialization_returned": true,
+  "initialization_status": "[OK] Model initialized successfully on cpu\nMain model: D:\\a\\_temp\\ace-derived-rope-complete\\checkpoints\\acestep-v15-turbo\nVAE: D:\\a\\_temp\\ace-derived-rope-complete\\checkpoints\\vae\nText encoder: D:\\a\\_temp\\ace-derived-rope-complete\\checkpoints\\Qwen3-Embedding-0.6B\nDtype: torch.float32\nAttention: sdpa\nCompiled: False\nQuantization: Disabled\nOffload to CPU: False\nOffload DiT to CPU: False\nMLX DiT: Disabled by user\nMLX VAE: Unavailable (PyTorch fallback)",
+  "initializer_prefix_bytes": 7874,
+  "initializer_prefix_sha256": "d2d16fd9cfc157ed3b02d6f00aa7972682a6fe2c970fdbb8684e0aa01ed6dc2c",
+  "loader_kwargs_changed": false,
+  "model_state_changed": false,
+  "models": {
+    "dit": {
+      "class": "transformers_modules.acestep_hyphen_v15_hyphen_turbo.modeling_acestep_v15_turbo.AceStepConditionGenerationModel",
+      "origin": {
+        "bytes": 108712,
+        "git_blob": "013217ac1978b8a44c160df682997dc15f78238c",
+        "loaded_path": "hf-cache\\modules\\transformers_modules\\acestep_hyphen_v15_hyphen_turbo\\modeling_acestep_v15_turbo.py",
+        "loaded_relative_to": "OWNED_STAGE",
+        "sha256": "71b22e01b490bd9e149e4c0c5da2e1f512126f3ab3316e0ae97779af84d19512"
+      }
+    },
+    "text": {
+      "class": "transformers.models.qwen3.modeling_qwen3.Qwen3Model",
+      "origin": {
+        "bytes": 23067,
+        "git_blob": "81b16c4ee6b6eb30acc531bf8cddd31d07065ac1",
+        "loaded_path": "transformers\\models\\qwen3\\modeling_qwen3.py",
+        "loaded_relative_to": "PACKAGE",
+        "sha256": "4b95c371fd26d40c69083dab36ac1eafd8cf82b415a0bb827275097c5ad2305b"
+      }
+    }
+  },
+  "original_worker_sha256": "5864d427eb048914ef46386c2e5b9ce6214326d566c2f56a394f0b2be1fd5d75",
+  "persistent_value_audit": {
+    "run_id": 47235301654,
+    "status": "PREVIOUS_SEPARATE_EXACT_987"
+  },
+  "product_sha": "763b4589646bb92a1cfdcfecb939874535f32a58",
+  "quality": "NOT_ATTESTED",
+  "request": {
+    "device": "cpu",
+    "model_name": "acestep-v15-turbo",
+    "package_dir": "D:\\a\\_temp\\ace-derived-rope-complete\\runtime\\Lib\\site-packages",
+    "root": "D:\\a\\_temp\\ace-derived-rope-complete",
+    "seed": 42,
+    "stage": "D:\\a\\_temp\\ace-derived-rope-owned-work\\derived-rope-stage",
+    "threads": 2
+  },
+  "schema": "resonance-acestep-initializer-derived-rope/1",
+  "scope": "ORIGINAL_INITIALIZATION_PREFIX_ONLY",
+  "source_files": {
+    "acestep/core/generation/handler/init_service_loader.py": {
+      "bytes": 9463,
+      "git_blob": "040c5ce114c7c25b03e3d1b0a3afa15e8eb1cc35",
+      "sha256": "22b41692bcb73fead4c831d16eaef3dda56cc995577f2353d763445dae7362e1"
+    },
+    "acestep/core/generation/handler/init_service_loader_components.py": {
+      "bytes": 4227,
+      "git_blob": "8d8b19d86299b58709c7d5de806af16005de937b",
+      "sha256": "621fc7d24ee847835de2eb66f35451120cb92310cf5e112e4edbdf955535d6de"
+    },
+    "acestep/models/common/configuration_acestep_v15.py": {
+      "bytes": 13225,
+      "git_blob": "e54e1c82f004851d356a0589c8ea94227ed61274",
+      "sha256": "0d66f38eba6a3d1665c9449a1a52724d68354477bc88dcf02389640e3602a0c7"
+    },
+    "acestep/models/turbo/modeling_acestep_v15_turbo.py": {
+      "bytes": 108712,
+      "git_blob": "013217ac1978b8a44c160df682997dc15f78238c",
+      "sha256": "71b22e01b490bd9e149e4c0c5da2e1f512126f3ab3316e0ae97779af84d19512"
+    },
+    "transformers/modeling_rope_utils.py": {
+      "bytes": 43192,
+      "git_blob": "c0070df6ee17ae08c4ddcd6294379bf207867e03",
+      "sha256": "55cc0c8cb76f592ab178b4662adcbdf4ad5012bb0b4249c0a96603141f18e9ac"
+    },
+    "transformers/models/qwen3/configuration_qwen3.py": {
+      "bytes": 11810,
+      "git_blob": "0b642913dce51c2b398bfbe0c25c4183821eb2f6",
+      "sha256": "27863e9718fdbc899f2d0e567621e4d3d36d8dc500c1d54b49dba4242d08d2bd"
+    },
+    "transformers/models/qwen3/modeling_qwen3.py": {
+      "bytes": 23067,
+      "git_blob": "81b16c4ee6b6eb30acc531bf8cddd31d07065ac1",
+      "sha256": "4b95c371fd26d40c69083dab36ac1eafd8cf82b415a0bb827275097c5ad2305b"
+    }
+  },
+  "source_unchanged": true,
+  "status": "OBSERVED_EXACT_DERIVED_ROPE",
+  "value_core_git_blob": "eed0db4979cf0a265cd58a6bcc2b66a1c0eda5d4",
+  "worker_sha256": "000a4f8e5b870cb802fbfb153eeeac9688cdec691f0717d09bb64418cd09e212"
+}
