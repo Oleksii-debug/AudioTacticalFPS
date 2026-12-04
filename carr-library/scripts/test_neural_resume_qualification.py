@@ -1,0 +1,106 @@
+"""Synthetic harness tests; not neural inference or product renderer acceptance."""
+import hashlib
+import json
+from pathlib import Path
+from types import SimpleNamespace
+import wave
+
+import pytest
+from neural_resume_qualification import RATE, plan, run_probe
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_pcm(path, frames, value=2000):
+    with wave.open(str(path), 'wb') as audio:
+        audio.setparams((1, 2, RATE, 0, 'NONE', 'not compressed'))
+        audio.writeframes(value.to_bytes(2, 'little', signed=True) * frames)
+
+
+@pytest.mark.parametrize('engine,mode,chunk,expected', [
+    ('musicgen','short',30,[2]), ('musicgen','resume',30,[25,2]),
+    ('ace-step','short',10,[2]), ('ace-step','resume',10,[10,2]),
+    ('ace-step','resume',30,[30,2]),
+])
+def test_plan(engine, mode, chunk, expected):
+    assert plan(engine, {'chunk_seconds':chunk}, mode, 30) == (sum(expected), [n*RATE for n in expected])
+
+
+@pytest.mark.parametrize('engine,mode,chunk,budget', [
+    ('procedural','short',30,30), ('ace-step','other',30,30),
+    ('ace-step','resume',31,30), ('ace-step','resume',9,30),
+    ('ace-step','resume',True,30), ('ace-step','resume',10,True),
+    ('musicgen','resume',30,24),
+])
+def test_invalid_plan(engine,mode,chunk,budget):
+    with pytest.raises(ValueError):
+        plan(engine, {'chunk_seconds':chunk}, mode, budget)
+
+
+@pytest.mark.parametrize('engine,mode,defect', [
+    ('ace-step','short',None), ('ace-step','resume',None), ('musicgen','resume',None),
+    ('musicgen','resume','parent'), ('ace-step','resume','rewrite'),
+    ('ace-step','resume','publish_on_cancel'), ('ace-step','resume','no_cancel'),
+    ('ace-step','resume','wrong_assembly'), ('ace-step','short','bad_receipt'), ('ace-step','short','bad_peak'),
+    ('ace-step','short','bad_loudness'), ('ace-step','short','changed_measurement'),
+    ('ace-step','short','existing'), ('ace-step','short','inside_model'),
+])
+def test_probe(tmp_path,engine,mode,defect):
+    root = tmp_path / 'model'; root.mkdir()
+    output = (root if defect=='inside_model' else tmp_path) / 'cue.wav'
+    if defect == 'existing': output.write_bytes(b'preserve')
+    work=output.with_name(output.stem+'.music-work')
+    receipt=output.with_suffix('.music.json')
+    verify_calls=[]; render_calls=[]
+    manifest=SimpleNamespace(root=root,settings={'chunk_seconds':10,'device':'cpu'},
+                             verify=lambda **kw:verify_calls.append(kw))
+    def render(target, *, cancelled=lambda:False, on_status=lambda _:None, **settings):
+        render_calls.append(settings)
+        duration, frames = plan(engine, manifest.settings, mode,30)
+        assert settings['duration']==duration and settings['sample_rate']==RATE
+        work.mkdir(exist_ok=True)
+        state_path=work/'state.json'
+        state=json.loads(state_path.read_text()) if state_path.exists() else {'chunks':{}}
+        reused=len(state['chunks'])
+        if reused and defect=='rewrite':
+            write_pcm(work/'part-00000000.wav',frames[0],value=3000)
+            state['chunks']['0']['sha256']=digest(work/'part-00000000.wav')
+        for n,count in enumerate(frames):
+            if str(n) in state['chunks']: continue
+            path=work/f'part-{n:08d}.wav'; write_pcm(path,count)
+            parent=state['chunks'][str(n-1)]['sha256'] if n and engine=='musicgen' and defect!='parent' else None
+            state['chunks'][str(n)]={'frames':count,'sha256':digest(path),'parent_sha256':parent}
+            state_path.write_text(json.dumps(state))
+            on_status('verified')
+            if cancelled() and defect!='no_cancel':
+                if defect=='publish_on_cancel': write_pcm(output, sum(frames))
+                raise InterruptedError()
+        write_pcm(output,sum(frames),value=3000 if defect=='wrong_assembly' else 2000)
+        provenance=dict(engine=engine,frames=sum(frames),sample_rate=RATE,channels=1,chunks=len(frames),
+                        reused_chunks=reused,sha256=digest(output))
+        receipt.write_text(json.dumps(provenance))
+        if defect=='bad_receipt': provenance['chunks']+=1
+        return dict(path=output,manifest=receipt,midi=None,provenance=provenance)
+    def peak(_):
+        return dict(frames=plan(engine,manifest.settings,mode,30)[0]*RATE,sample_rate=RATE,
+                    channels=1,peak=0 if defect=='bad_peak' else .1,clipped=0)
+    def loudness(path,**_):
+        if defect=='changed_measurement': path.write_bytes(b'changed')
+        return dict(integrated_lufs=-20,true_peak_dbfs=1 if defect=='bad_loudness' else -10,loudness_range_lu=0)
+    def run():
+        return run_probe(engine=engine,manifest=manifest,mode=mode,max_chunk_seconds=30,
+                         output=output,ffmpeg='synthetic',render=render,digest=digest,
+                         measure_peak=peak,measure_loudness=loudness)
+    if defect:
+        with pytest.raises(ValueError): run()
+        if defect in ('existing','inside_model'): assert not render_calls
+        if defect=='existing': assert output.read_bytes()==b'preserve'
+    else:
+        result=run()
+        assert result['status']=='PASS' and result['reused_chunks']==int(mode=='resume')
+        assert result['full_duration_neural_composition']=='NOT_RUN'
+        assert result['os_network_isolation']=='NOT_ASSERTED'
+        assert len(render_calls)==(2 if mode=='resume' else 1)
+        assert len(verify_calls)==2
