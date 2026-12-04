@@ -597,6 +597,11 @@ def installed_qualify(args):
     require(args.bundle is not None and re.fullmatch(r"[0-9a-f]{64}", args.bundle_manifest_sha256 or ""),
             "Installed qualification requires the exact received bundle and manifest digest.")
     args.bundle = directory(args.bundle)
+    args.work = directory(args.work)
+    temporary = directory(Path(os.environ["RUNNER_TEMP"]).resolve(strict=True))
+    require(args.work == temporary / ("resonance-musicgen-continuation-" + os.environ["GITHUB_RUN_ID"]
+                                      + "-" + os.environ["GITHUB_RUN_ATTEMPT"]),
+            "Use the exact current run and attempt continuation directory.")
     source_snapshot(args.product)
     path = Path(__file__).resolve().with_name("res09_installed_hymt3_service.py")
     identity_raw, _ = snapshot(path)
@@ -640,7 +645,7 @@ def installed_qualify(args):
                         and first.get("installed_before") == first.get("installed_after") == baseline[1],
                         "The first accepted checkpoint was not qualified in this same installed core.")
                 report["first_installed_receipt"] = first_id
-            result = qualify(args)
+            result = 0 if args.phase == "check" else qualify(args)
         except BaseException as error:
             primary = error
         finally:
@@ -676,13 +681,16 @@ def installed_qualify(args):
                 "The actual installed continuation returned a different exit.")
         report["installed_entrypoint_returned"] = True
         report["returncode"] = returned
-        raw, original_id = snapshot(evidence / ("continuation-" + args.phase + ".json"), 8 * 1024**2)
-        original = decode(raw)
-        require(original.get("status") == ("CANCELLED_WITH_ACCEPTED_FIRST_CHUNK" if args.phase == "first"
-                                          else "CONTINUATION_MECHANICS_PASS")
-                and original.get("execution_context") == "INSTALLED_FINAL_CORE",
-                "The actual installed original continuation oracle did not pass.")
-        report["original_continuation_receipt"] = original_id
+        if args.phase != "check":
+            raw, original_id = snapshot(evidence / ("continuation-" + args.phase + ".json"), 8 * 1024**2)
+            original = decode(raw)
+            require(original.get("status") == ("CANCELLED_WITH_ACCEPTED_FIRST_CHUNK" if args.phase == "first"
+                                              else "CONTINUATION_MECHANICS_PASS")
+                    and original.get("execution_context") == "INSTALLED_FINAL_CORE",
+                    "The actual installed original continuation oracle did not pass.")
+            report["original_continuation_receipt"] = original_id
+        else:
+            report["model_inference"] = "NOT_RUN"
     except BaseException as error:
         primary = _preserve_primary(primary, error, "Installed entrypoint close or final receipt also failed")
     report["status"] = "PASS" if primary is None else "FAIL"
@@ -700,7 +708,7 @@ def installed_qualify(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("first", "resume"))
+    parser.add_argument("phase", choices=("first", "resume", "check"))
     parser.add_argument("--product", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--code-sha256", required=True)
@@ -710,6 +718,7 @@ def main():
     args = parser.parse_args()
     require((args.bundle is None) == (args.bundle_manifest_sha256 is None),
             "Supply both installed-context arguments together.")
+    require(args.phase != "check" or args.bundle is not None, "Identity-only checks require an installed context.")
     return installed_qualify(args) if args.bundle is not None else qualify(args)
 
 
