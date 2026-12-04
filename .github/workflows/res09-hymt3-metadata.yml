@@ -1,7 +1,7 @@
 name: RES-09 fixed Hy-MT3 metadata and runtime inventory
 on:
   push:
-    branches: [verification/res09-hymt3-metadata-20261204]
+    branches: [verification/res09-hymt3-generation-bos-20261204]
 permissions:
   contents: read
 concurrency:
@@ -14,7 +14,7 @@ env:
   PYTHONUNBUFFERED: '1'
 jobs:
   inspect:
-    if: github.ref == 'refs/heads/verification/res09-hymt3-metadata-20261204'
+    if: github.ref == 'refs/heads/verification/res09-hymt3-generation-bos-20261204'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:

@@ -61,7 +61,7 @@ def fixture():
         "hf/base/LICENSE.txt": b"Apache License\nVersion 2.0\n",
         "hf/base/README.md": "# Official metadata fixture\nУкраїнська\n".encode("utf-8"),
         "hf/base/config.json": encoded(config),
-        "hf/base/generation_config.json": encoded(dict(bos_token_id=127958, eos_token_id=[127960, 127967], pad_token_id=127961)),
+        "hf/base/generation_config.json": b"{\n  \"do_sample\": true,\n  \"eos_token_id\": [\n    127960,\n    127967\n  ],\n  \"pad_token_id\": 127961,\n  \"repetition_penalty\": 1.05,\n  \"temperature\": 0.7,\n  \"top_k\": 20,\n  \"top_p\": 0.8,\n  \"transformers_version\": \"4.57.1\"\n}\n",
         "hf/base/tokenizer_config.json": encoded(tokenizer),
         "hf/base/special_tokens_map.json": encoded(special),
         "hf/base/chat_template.jinja": OFFICIAL_TEMPLATE.encode("utf-8"),
@@ -481,11 +481,25 @@ class InspectorContracts(unittest.TestCase):
     def test_exact_generation_termination_and_config_types(self):
         _, raw, _ = fixture()
         original = subject.decode(raw["hf/base/generation_config.json"])
+        self.assertEqual(len(raw["hf/base/generation_config.json"]), 217)
+        self.assertEqual(hashlib.sha256(raw["hf/base/generation_config.json"]).hexdigest(),
+                         "f786ed6734246caf78549360455c8bd56f6a8dae891a8e276235edb4a02bef47")
+        self.assertNotIn("bos_token_id", original)
+        absent = subject.metadata_observations(raw)
+        self.assertEqual(absent["generation_bos"], dict(declaration="ABSENT", value=None,
+            model_config_bos=127958, tokenizer_bos=127958, native_role="NOT_OBSERVED"))
+        self.assertNotIn("bos_token_id", absent["generation_configuration"])
+        declared = subject.metadata_observations({**raw,
+            "hf/base/generation_config.json": encoded(dict(original, bos_token_id=127958))})
+        self.assertEqual(declared["generation_bos"], dict(declaration="DECLARED", value=127958,
+            model_config_bos=127958, tokenizer_bos=127958, native_role="NOT_OBSERVED"))
+        self.assertEqual(declared["generation_configuration"]["bos_token_id"], 127958)
         bad = [dict(original, eos_token_id=value) for value in
                (127960, [127960], [127967, 127960], [127960, 127960],
                 ["127960", 127967], [True, 127967], [127960, 3])]
-        bad.extend((dict(original, bos_token_id=True), dict(original, bos_token_id=127957),
-                    dict(original, pad_token_id=127960)))
+        bad.extend(dict(original, bos_token_id=value)
+                   for value in (None, True, False, 127957, 127958.0, "127958"))
+        bad.append(dict(original, pad_token_id=127960))
         for generation in bad:
             with self.subTest(generation=generation), self.assertRaises(ValueError):
                 subject.metadata_observations({**raw,

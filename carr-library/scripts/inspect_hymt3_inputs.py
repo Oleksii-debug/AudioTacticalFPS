@@ -20,11 +20,11 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-PARENT = "af7b3d5c79ec6b37e7c062ec649f3087fb5f6e21"
-PARENT_TREE = "e66e2ef20910c48bffcd4a150e1b2051346e2c57"
+PARENT = "7506be8e9a5caac998a11fa91a7f33052e848524"
+PARENT_TREE = "a45b618ce2cbb83b1e1322a7f3fd2fc76af1a30e"
 PRODUCT_SOURCE = "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c"
 CORPUS_BLOB = "38e65befbed5872258cb8a0da12fa882f98d9a25"
-BRANCH = "refs/heads/verification/res09-hymt3-metadata-20261204"
+BRANCH = "refs/heads/verification/res09-hymt3-generation-bos-20261204"
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME_REPOSITORY = "ggml-org/llama.cpp"
 RUNTIME_TAG = "b6099"
@@ -334,11 +334,14 @@ def metadata_observations(raw):
     require(token_ids["<|startoftext|>"] == config["bos_token_id"]
             and token_ids["<|eos|>"] == config["eos_token_id"],
             "Tokenizer and model BOS/EOS IDs disagree.")
-    require(type(generation.get("bos_token_id")) is int
-            and generation["bos_token_id"] == token_ids["<|startoftext|>"]
-            and type(generation.get("pad_token_id")) is int
+    generation_bos_declared = "bos_token_id" in generation
+    require(not generation_bos_declared or
+            (type(generation["bos_token_id"]) is int
+             and generation["bos_token_id"] == token_ids["<|startoftext|>"]),
+            "Any declared generation BOS must match the exact integer tokenizer BOS ID.")
+    require(type(generation.get("pad_token_id")) is int
             and generation["pad_token_id"] == token_ids["<|pad|>"],
-            "The original generation BOS/pad IDs disagree with the complete tokenizer metadata.")
+            "The original generation pad ID disagrees with the complete tokenizer metadata.")
     eos_ids = generation.get("eos_token_id")
     require(type(eos_ids) is list and all(type(value) is int for value in eos_ids)
             and tuple(eos_ids) == GENERATION_EOS_IDS,
@@ -354,6 +357,9 @@ def metadata_observations(raw):
         actual_special_token_ids=token_ids, original_special_tokens=rows,
         original_special_token_count=len(rows), all_declared_special_tokens_retained=True,
         generation_configuration=generation,
+        generation_bos=dict(declaration="DECLARED" if generation_bos_declared else "ABSENT",
+            value=generation.get("bos_token_id"), model_config_bos=config["bos_token_id"],
+            tokenizer_bos=token_ids["<|startoftext|>"], native_role="NOT_OBSERVED"),
         generation_eos=dict(ids=eos_ids, pieces=[decoder[str(value)]["content"] for value in eos_ids],
             native_eog_equivalence="NOT_OBSERVED"),
         original_metadata_files=original_files,
