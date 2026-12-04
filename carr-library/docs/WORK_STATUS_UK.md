@@ -182,3 +182,16 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 Попередній installed bulk 8165 завершився штатно: **7 224 PASS / 1 FAIL із 7 225 collected**, exit 1. Це не timeout і не втрата runner. Єдиний FAIL — старе очікування `PRAGMA user_version == 5` при фактичній поточній схемі 6; друга половина цього testcase після assertion не виконувалася. Первинний повний журнал `986cb5129e8d72c2368b236d5aa7d12a142a9c23` та всі 495 розділених за cohort receipts `8fa1ec75c17c9c9e2ce0c2d92a846abf63bf2906` збережені. Старий FAIL не перекласифіковано.
 
 Повний установлений продукт і кінцевий комплект залишаються `IN_PROGRESS`. Остаточний CORE manifest, private join та owner assembly ще не прийняті. Результати 8165 не приписуються новій ревізії без її власних перевірок.
+
+
+## Службовий Python-кеш — перевірене виправлення тестового процесу
+
+| Стан | Завершений обсяг / точна межа | Фактичний доказ |
+|---|---|---|
+| `DONE` | На source `4633cfb4791dc081e58efd66fd77a0ae21f1c521` пройшли **303 повні source-модулі / 7 910 PASS** та окремо **7 225 installed PASS**, 0 FAIL/SKIP. Усі сім managed OCR cases, включно з другим незалежним відновленням, виконані. | [Integrated run 47244949850](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244949850/job/144745736842); outcome `9acfb7c1e6d61065e4df785e6373b5c4831cedb5`. Числа належать окремим наборам і не додаються як унікальні функції. |
+| `DONE` | Synthetic native-child fixture тепер передає заборону запису bytecode скопійованому Python та перевіряє її в самому child до імпорту runtime-модулів. Додано рівно три рядки; всі 36 сценаріїв, argv, ownership, security assertions та cleanup збережені. | Test blob `56f5935399f86240e00a47d25f078f2f509863ce`; source proof `1616b94ed09fb2c87616b51ca1e93c8da737c199`; незалежний review `707e2a79d8366d0a8d6847dfcbd09c0b8628ec81`. |
+| `DONE` | Повний виправлений модуль виконаний на справжньому installed CORE: **36 PASS / 0 FAIL/SKIP**, 24,14 с, точні package origins; повний seal до і після незмінний. Зовнішню змінну `PYTHONDONTWRITEBYTECODE` прибрано, тому fixture guard не маскувався оточенням. | [Windows diagnostic 47261270437](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47261270437/job/144801014926), diagnostic source `9a841da4d315d9e52ca69f38edfaf002bc9d4ab1`; первинний raw `56b9839a4931e1f0ce7cdb958cf8e12f25b03c6f`. Фактичне compile helper, повного test-модуля та трьох support helpers також PASS. |
+
+Whole CARR 4633 залишився FAIL: після успішних tests strict verifier виявив зміну `runtime/Lib/__pycache__/base64.cpython-311.pyc`; наступний standard setup step не виконався. Первинний raw `bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3` збережено. Старий журнал не називає конкретного writer, і його не переписано як PASS. [Повні статуси та оригінали](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54da561bf19d8e8e5e19af02d1e62ebfd1dc2baf/carr-library/docs/WORK_STATUS_UK.md).
+
+Production, packaging, runtime cache inventory, checksum verifier, усі workflows, budgets і обов’язкові gates залишені незмінними. Діагностичні 36 cases перевіряють synthetic native-child contract, а не якість голосу. Повне приймання нового source, незалежне отримання остаточного CORE manifest, private join та кінцевий owner ZIP ще `IN_PROGRESS`; обмежений diagnostic PASS їх не замінює.

@@ -24,6 +24,8 @@ from tests.audio.test_owned_audio_processes import _running
 VOICE = 'dordiai-voices:fixture-alpha'
 
 CHILD = r'''
+import sys
+assert sys.dont_write_bytecode, 'Synthetic native child must not write trusted runtime bytecode.'
 import base64,json,os,sys,time
 from pathlib import Path
 config = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))
@@ -118,6 +120,7 @@ def native_installation(installed, tmp_path, monkeypatch, *, mode='audio', attem
     # The synthetic copied interpreter uses the same trusted standard library.
     # This does not represent or provision any separately installed voice Python.
     monkeypatch.setenv('PYTHONHOME', sys.base_prefix)
+    monkeypatch.setenv('PYTHONDONTWRITEBYTECODE', '1')
     if os.name == 'nt':
         for dll in Path(sys.base_prefix).glob('python*.dll'):
             shutil.copyfile(dll, model / dll.name)
