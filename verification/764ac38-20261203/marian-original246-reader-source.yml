@@ -1,0 +1,195 @@
+name: Inspect the original Marian delivered Start failure
+on:
+  push:
+    branches: [resonance/inspect-marian-native-start-failure-20261204-764ac38]
+    paths: [.github/workflows/resonance-inspect-marian-native-start-failure.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the exact installed owner evidence without executing any archive content
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import zipfile
+          
+          ARTIFACT_ID = 15819847363
+          EXPECTED_SIZE = 2642722
+          EXPECTED_SHA = "5e647eddfa4d503f8c8c3eabc55c2f24ee6983dc21edef4c5fe013ac524d7098"
+          SOURCE = "238deef21ecc19b9afc773c6509acf01c4a21bb8"
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in the original receipt.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in the original receipt.")
+          
+          def kit_projection(value):
+              require(type(value) is dict, "The original kit report is not a JSON object.")
+              runtime = value.get("runtime", {})
+              before, after = value.get("site_before", {}), value.get("site_after", {})
+              require(type(runtime) is dict and type(before) is dict and type(after) is dict,
+                      "The original kit inventory shape differs.")
+              return {"original_fields": {key: item for key, item in value.items()
+                          if key not in ("runtime", "site_before", "site_after")},
+                  "selected_original_runtime_fields": {key: item for key, item in runtime.items()
+                          if key != "files"},
+                  "runtime_file_count": len(runtime.get("files", {})),
+                  "site_before_after_equal": before == after,
+                  "selected_original_site_fields": {key: after[key] for key in
+                          ("schema", "status", "versions", "selected_wheels") if key in after},
+                  "site_file_count": len(after.get("files", {})),
+                  "omitted_from_display_only": ["runtime.files", "site_before", "site_after"]}
+          
+          def native_projection(value):
+              require(type(value) is dict, "The original native report is not a JSON object.")
+              result = {"original_fields": {key: item for key, item in value.items()
+                          if key not in ("kit_before", "kit_after")},
+                  "omitted_from_display_only": ["kit_before", "kit_after"]}
+              if "kit_before" in value and "kit_after" in value:
+                  result["kit_before_after_equal"] = value["kit_before"] == value["kit_after"]
+              for key in ("kit_before", "kit_after"):
+                  if key in value:
+                      result[key + "_projection"] = kit_projection(value[key])
+              return result
+          
+          require(type(ARTIFACT_ID) is int and ARTIFACT_ID > 0
+                  and type(EXPECTED_SIZE) is int and 0 < EXPECTED_SIZE <= 16 * 1024**2
+                  and len(EXPECTED_SHA) == 64 and all(char in "0123456789abcdef" for char in EXPECTED_SHA)
+                  and len(SOURCE) == 40 and all(char in "0123456789abcdef" for char in SOURCE),
+                  "The actual Marian artifact authority has not been bound.")
+          
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          request = Request(
+              "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
+              + str(ARTIFACT_ID) + "/zip",
+              headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})
+          response = None
+          try:
+              response = opener.open(request, timeout=30)
+          except HTTPError as error:
+              if error.code != 302:
+                  error.close()
+                  raise RuntimeError("The GitHub artifact API did not return the expected download.") from None
+              location = error.headers.get("Location", "")
+              error.close()
+              parsed = urlsplit(location)
+              require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                      and not parsed.password and not parsed.fragment,
+                      "The artifact redirect is not an ordinary HTTPS download.")
+              request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})
+              try:
+                  response = opener.open(request, timeout=30)
+              except (HTTPError, URLError, TimeoutError):
+                  raise RuntimeError("The original artifact object could not be retrieved.") from None
+          except (URLError, TimeoutError):
+              raise RuntimeError("The GitHub artifact API could not be reached.") from None
+          finally:
+              del token
+          try:
+              with response:
+                  raw = response.read(EXPECTED_SIZE + 1)
+          except (OSError, TimeoutError):
+              raise RuntimeError("The original artifact download did not complete.") from None
+          require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
+                  "The original artifact bytes differ from the actual installed owner qualification run.")
+          
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              names = [row.filename for row in entries]
+              require(0 < len(entries) <= 2000 and len(set(names)) == len(names),
+                      "Unexpected original evidence inventory.")
+              require(sum(row.file_size for row in entries) <= 160 * 1024**2,
+                      "Original evidence exceeds the read-only bound.")
+              files, retained, selected = {}, {}, {}
+              for entry in entries:
+                  name = PurePosixPath(entry.filename)
+                  require(not name.is_absolute() and not PureWindowsPath(entry.filename).drive
+                          and ".." not in name.parts and "\\" not in entry.filename
+                          and not entry.flag_bits & 1
+                          and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)
+                          and 0 <= entry.file_size <= 64 * 1024**2,
+                          "Unexpected original archive member.")
+                  if entry.is_dir():
+                      continue
+                  data = archive.read(entry)
+                  require(len(data) == entry.file_size, "Truncated evidence member.")
+                  files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                  project = (kit_projection if entry.filename == "kit-build.json"
+                             or entry.filename.endswith("/kit-build.json")
+                             else native_projection if entry.filename == "native/qualification.json"
+                             or entry.filename.endswith("/native/qualification.json") else None)
+                  if project is not None:
+                      original = json.loads(data, object_pairs_hook=unique, parse_constant=bad_constant)
+                      projected = project(original)
+                      require(len(json.dumps(projected, ensure_ascii=True).encode("ascii")) <= 1024**2,
+                              "The selected original native report fields exceed their display bound.")
+                      selected[entry.filename] = projected
+                  elif name.suffix in (".json", ".txt", ".log", ".html"):
+                      require(len(data) <= 1024**2,
+                              "The selected original native evidence exceeds its read-only output bound.")
+                      retained[entry.filename] = data.decode("utf-8-sig")
+              require(sum(len(value.encode("utf-8")) for value in retained.values())
+                      + len(json.dumps(selected, ensure_ascii=True).encode("ascii")) <= 4 * 1024**2,
+                      "Selected original native evidence exceeds its output bound.")
+              require(len(files) == 246, "The exact original failed native inventory differs.")
+              required = ("source/source-contracts.json", "source/worker-startup-contracts.json", "core/source-wheel-before.json",
+                          "conversion-inputs.json", "windows-capacity-before-inputs.json",
+                          "kit-build.json", "native/qualification.json", "control/installed-owner.log")
+              for suffix in required:
+                  matches = [name for name in files if name == suffix or name.endswith("/" + suffix)]
+                  require(len(matches) == 1, "An exact original failed native member is missing or ambiguous.")
+              evidence_presence = {}
+              for suffix in ("native/run/all64-review.json", "native/run/matrix/quality-review-en-uk.json",
+                             "native/run/matrix/quality-review-uk-en.json", "native/run/owned-server.log",
+                             "native/setup-stdout.log", "native/setup-stderr.log"):
+                  matches = [name for name in files if name == suffix or name.endswith("/" + suffix)]
+                  require(len(matches) <= 1, "Original partial native evidence is ambiguous.")
+                  evidence_presence[suffix] = matches[0] if matches else None
+              print("MARIAN_NATIVE_EVIDENCE_JSON_BEGIN", flush=True)
+              output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
+                  "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+                  "original_qualification_commit": SOURCE, "original_run": 47288523673,
+                  "original_status": "FAILURE", "new_native_execution": "NOT_RUN",
+                  "files": files, "retained_original_text": retained,
+                  "quality_and_diagnostic_file_presence": evidence_presence,
+                  "selected_original_child_fields": selected,
+                  "quality_completeness_and_semantic_verdict": "NOT_INFERRED_BY_DATA_READER"},
+                  ensure_ascii=True, sort_keys=True, indent=2)
+              encoded = output.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              require("##[" not in encoded and "::" not in encoded
+                      and json.loads(encoded) == json.loads(output),
+                      "Log transport changed the selected original evidence.")
+              print(encoded, flush=True)
+              print("MARIAN_NATIVE_EVIDENCE_JSON_END", flush=True)
+          PY
+

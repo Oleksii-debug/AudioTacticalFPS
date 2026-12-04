@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Complete data-only original23 ready-summary failure and exact cause",
+  "reader": {
+    "commit": "32117a74b7f9c1892625fe4e890d523c626d4151",
+    "run": 47289927131,
+    "job": 144895595015,
+    "status": "SUCCESS",
+    "source": "61297107a03c9026f3cf090f0195168b6ca33f20",
+    "packet": "c45729ddc69dcc43f033db0f25dcfda8b59910b3",
+    "peer": "c00e27cd13677c4fd91879ba6e600be16b5fa4e5",
+    "publication": "66e30c7f0779193d210514439bf421ed5dbdb357"
+  },
+  "original": {
+    "run": 47288879088,
+    "job": 144892149173,
+    "commit": "012a4ba69cc2cbcde34739896dcdcd888ff2405e",
+    "status": "FAILURE",
+    "source_contracts": 104,
+    "raw": "9f89bed3561e055244da5674ffbd5174088a8064",
+    "receipt": "b53145aeb08ea92029fa86ec1362e5831a5010d1",
+    "artifact": {
+      "id": 15818886748,
+      "bytes": 109497,
+      "sha256": "a6d09f1a1073a37d286714844f0e412466351d2e2e7f52061c812d4c5afb7cd9"
+    }
+  },
+  "retained": {
+    "files": 23,
+    "complete_texts": 23,
+    "all_utf8_sizes_sha256_rederived": true,
+    "original_utf8_bytes": 352191,
+    "full": "d6d00b5e8e7e9e87018f4db807027c179abd37a8",
+    "raw": "7a5514f92ad15fb6f48c5e003a55c327729359b6"
+  },
+  "native": {
+    "passed_keys": [
+      "cancel-button",
+      "cancel-default-no",
+      "cancel-message",
+      "cancel-yes",
+      "destination-page",
+      "destination",
+      "next",
+      "ready-page"
+    ],
+    "completed": 8,
+    "required": 16,
+    "uninstall_cleanup": "PASS",
+    "events": 58,
+    "exact_memo_focus_event": {
+      "sequence": 54,
+      "kind": "focus",
+      "pid": 436,
+      "monotonic": 1318.7722694,
+      "name": "Click Install to continue with the installation, or click Back if you want to review or change any settings.",
+      "role": "EDITABLETEXT",
+      "states": [
+        "FOCUSABLE",
+        "FOCUSED",
+        "MULTILINE",
+        "READONLY"
+      ],
+      "process_id": 3120,
+      "window_handle": 328352,
+      "app_name": "resonancesetup-6556e370c7b1"
+    },
+    "exact_query_speech_event": {
+      "sequence": 57,
+      "kind": "generated_speech",
+      "pid": 436,
+      "monotonic": 1319.5787201,
+      "text": "Click Install to continue with the installation, or click Back if you want to review or change any settings. редактор у фокусі лише для читання багаторядковий Destination location:\r\n",
+      "commands": [
+        "LangChangeCommand"
+      ],
+      "synth": "silence",
+      "focus": {
+        "name": "Click Install to continue with the installation, or click Back if you want to review or change any settings.",
+        "role": "EDITABLETEXT",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED",
+          "MULTILINE",
+          "READONLY"
+        ],
+        "process_id": 3120,
+        "window_handle": 328352,
+        "app_name": "resonancesetup-6556e370c7b1"
+      }
+    },
+    "summary_from_prior_page_speech": {
+      "event": 52,
+      "text": "Destination location:\r\n      D:\\a\\_temp\\resonance-setup-nvda-47288879088-1\\Resonance wizard Україна Ω\r\n",
+      "utf16_units": 103
+    },
+    "error": "NVDA did not read the exact owned wizard state: ready-summary"
+  },
+  "cause": {
+    "observed": "Exact readonly multiline memo focus was current; one NVDA+Tab announced only first caret line Destination location, omitting the destination path on the following line.",
+    "pinned_nvda_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "source_paths": [
+      "source/globalCommands.py:script_reportCurrentFocus",
+      "source/speech/speech.py:getObjectSpeech",
+      "source/speech/speech.py:MAX_LENGTH_FOR_SELECTION_REPORTING"
+    ],
+    "semantics": "Collapsed current selection expands one line. A noncollapsed selection shorter than512 characters is read in full.",
+    "scope": "No source focus timeout or exact speech assertion weakening; next correction will make two explicit real keyboard selection actions before the unchanged single query."
+  },
+  "new_native_execution": "NOT_RUN"
+}

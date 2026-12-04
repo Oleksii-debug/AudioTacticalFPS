@@ -1,0 +1,177 @@
+{
+  "schema": "resonance-marian-stock-conversion-tokenizer-audit/1",
+  "status": "REVIEWED_STOCK_MAPPING_CONFIRMED_NO_QUALITY_OR_GENERATION_EQUIVALENCE_CLAIM",
+  "scope": "Read-only exact upstream/source/retained-actual-receipt analysis; no weights acquired, inference, conversion, runtime execution, retry, source mutation or default promotion.",
+  "application_commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "actual_native": {
+    "qualification_commit": "238deef21ecc19b9afc773c6509acf01c4a21bb8",
+    "run": 47288523673,
+    "job": 144890985339,
+    "status": "FAIL",
+    "failure": "Late qualifier asserted 80 POSTs; the unchanged workload derives 82 and original82 are retained.",
+    "full_original": "42daa3382a718616642598c197fc0d1414a023af",
+    "data_integrity_audit": "940654d956d0fd2cba0d5767c81a7952ce3801ae",
+    "derived_workload": "414fd6e8b38ce5725e1c9701ccd7603185d1a880"
+  },
+  "source_bindings": {
+    "converter": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
+    "core": "3d10587b9feaa13724e6adb8b817332221fd36f2",
+    "worker": "4bf77526df8796b557d4099da1ed5656a57ea871",
+    "official_metadata": "6e642b8e1e379442f018ab28a9182f338eec9521",
+    "successful_conversion_original25": "c0f4260d17c1155da8686525fae5a5ef2648a7c2",
+    "successful_conversion_completion": "ced0655f932fb3f8e33841f459ac96afaf97d623"
+  },
+  "primary_sources": [
+    {
+      "name": "ctranslate2.converters.transformers",
+      "url": "https://github.com/OpenNMT/CTranslate2/blob/v4.9.1/python/ctranslate2/converters/transformers.py",
+      "immutable_commit": "88e735ac42a2a97c7c10daec4e7ce9db49edf562",
+      "bytes": 193924,
+      "sha256": "69b43681a70248d11f92dc80cf034278acb8a6e2cca1b96bcfc3f5cfc7c50e14",
+      "reviewed_lines": [
+        [
+          176,
+          237
+        ],
+        [
+          288,
+          295
+        ],
+        [
+          980,
+          1033
+        ]
+      ],
+      "actual_source_digest_bound": true
+    },
+    {
+      "name": "ctranslate2 native decoder",
+      "url": "https://github.com/OpenNMT/CTranslate2/blob/v4.9.1/src/layers/transformer.cc",
+      "immutable_commit": "88e735ac42a2a97c7c10daec4e7ce9db49edf562",
+      "bytes": 37673,
+      "sha256": "a028906fe3f220daca21f4b25e52034a09f66dcc2a46a7a342e57dcb2cda0ca2",
+      "reviewed_lines": [
+        [
+          517,
+          524
+        ],
+        [
+          660,
+          679
+        ]
+      ],
+      "actual_source_digest_bound": false
+    },
+    {
+      "name": "transformers Marian tokenizer",
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/models/marian/tokenization_marian.py",
+      "immutable_commit": "753d61104116eefc8ffc977327b441ee0c8d599f",
+      "bytes": 16868,
+      "sha256": "e0ec7547cd7c839738c7fa51e3526025f3a101939a2d74d10e03903d0ace9115",
+      "reviewed_lines": [
+        [
+          107,
+          180
+        ],
+        [
+          182,
+          200
+        ],
+        [
+          225,
+          281
+        ]
+      ],
+      "actual_source_digest_bound": true
+    },
+    {
+      "name": "transformers slow tokenizer base",
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/tokenization_utils.py",
+      "immutable_commit": "753d61104116eefc8ffc977327b441ee0c8d599f",
+      "bytes": 47780,
+      "sha256": "dfcc42414037d865d22568259eec12dd10caa7375b2d7a27707b7a502a08ef80",
+      "reviewed_lines": [
+        [
+          621,
+          699
+        ],
+        [
+          743,
+          768
+        ],
+        [
+          984,
+          1006
+        ],
+        [
+          1082,
+          1135
+        ]
+      ],
+      "actual_source_digest_bound": false
+    },
+    {
+      "name": "transformers tokenizer base encode",
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/tokenization_utils_base.py",
+      "immutable_commit": "753d61104116eefc8ffc977327b441ee0c8d599f",
+      "bytes": 217915,
+      "sha256": "a2d62f7e5d58f908b3a2d0b24ce6329e1e52c815082cedde29a5c007a23e7e83",
+      "reviewed_lines": [
+        [
+          2844,
+          2885
+        ],
+        [
+          3254,
+          3284
+        ]
+      ],
+      "actual_source_digest_bound": false
+    }
+  ],
+  "measured_checks": {
+    "converter_sha_exact": true,
+    "tokenizer_sha_exact": true,
+    "immutable_ct2_equal": true,
+    "immutable_tokenizer_equal": true,
+    "marian_dispatch": true,
+    "zero_embedding": true,
+    "source_encoding": true,
+    "inherited_preparation_identity": true,
+    "no_moses_call_in_encode_path": true,
+    "exact_target_decode": true,
+    "local_exact_class": true,
+    "tokenizer_source_guard": true,
+    "input_output_guards": true,
+    "current_conversion_exact": true,
+    "original_start_pad_both": true
+  },
+  "findings": [
+    {
+      "topic": "Decoder start and vocabulary",
+      "conclusion": "The original HF config uses pad61586 as decoder_start_token_id. Exact stock CT2 MarianMTLoader deliberately sets start_from_zero_embedding=True, uses </s> as decoder_start_token, removes the appended <pad> token and matching embedding/projection weights. Native CT2 decoder zeroes its first timestep. The difference is the documented stock representation of the same zero-start convention, not evidence of a swapped pad/EOS adapter setting."
+    },
+    {
+      "topic": "Actual converter route",
+      "conclusion": "The admitted converter overrides only local safe model and tokenizer loading hooks; stock AutoConfig dispatch selects MarianMTLoader and stock loader/model-spec/config/vocabulary conversion is retained. Both successful direction receipts bind the complete converter and tokenizer source digests to the exact fetched immutable upstream sources. INT8 quantization is explicit."
+    },
+    {
+      "topic": "Input encoding and normalization",
+      "conclusion": "Core passes each full admitted fragment to stock MarianTokenizer.encode with special tokens enabled and truncation disabled. In Transformers4.57.6 this goes through inherited encode_plus/_encode_plus/tokenize, identity prepare_for_tokenization, then Marian _tokenize using source SentencePiece. Marian constructs MosesPunctNormalizer and exposes normalize(), but this exact default encoding path does not invoke normalize(). The runtime matches stock encoding; it would be inaccurate to claim Moses normalization was actually applied solely from the normalizer object/class receipt."
+    },
+    {
+      "topic": "Target decoding",
+      "conclusion": "The bilingual tokenizer has a shared vocabulary and starts in source input mode. Core removes the one verified final EOS, maps CT2 target token strings through the shared vocabulary and calls stock decode with use_source_tokenizer=False and cleanup disabled. The inherited decoder sets that flag and Marian convert_tokens_to_string uses target SentencePiece. No custom target punctuation replacement or source-tokenizer decode is present."
+    },
+    {
+      "topic": "Boundary and provenance",
+      "conclusion": "Exact source bytes are checked and segmented without truncation, one genuine output EOS is required, and all82 raw responses are preserved through exports. Original tokenizer files and source weights/revisions remain separately bound by the conversion/kit receipts; no inference comparison against original HF floating-point generation has been run."
+    }
+  ],
+  "limitations": [
+    "The source-level mapping analysis does not prove CT2 INT8 generation is identical to stock HF floating-point generation; the original conversion receipts explicitly say generation_equivalence=NOT_CLAIMED.",
+    "It does not identify which component causes an individual semantic error, including tokenization/model/quantization/beam effects.",
+    "Current native final readiness and all64 translations ran, but subsequent second-start/final-owner-delivery gates were not reached after the original late count assertion.",
+    "The combined semantic review rejects this actual integrated route: a7ec37b833489ff53915eba0804f368c330b97fe. No replay or count-fix execution is authorized or performed by this audit."
+  ]
+}

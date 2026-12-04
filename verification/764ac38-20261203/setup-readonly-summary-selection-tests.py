@@ -1,0 +1,824 @@
+"""Bounded real-file and observation contracts; no native/NVDA execution claim."""
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+import os
+from pathlib import Path
+import runpy
+import stat
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import zipfile
+
+PROJECT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location("setup_nvda_contract_subject",
+                                             PROJECT / "scripts/windows_setup_nvda_smoke.py")
+subject = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(subject)
+RETENTION = runpy.run_path(str(PROJECT / "scripts/retain_standard_setup.py"))
+
+
+def encoded(value):
+    return (json.dumps(value, sort_keys=True) + "\n").encode()
+
+
+def digest(raw):
+    return subject.sha256(raw).hexdigest()
+
+
+class StandardSetupNvdaContracts(unittest.TestCase):
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def fixture(self, *, owner_change=None, lifecycle_change=None, evidence_change=None, extra=None):
+        setup = self.root / ("ResonanceSetup-" + subject.APP_COMMIT[:12] + ".exe")
+        setup.write_bytes(b"Public synthetic setup identity; never executed.")
+        setup_row = {"name": setup.name, "bytes": setup.stat().st_size, "sha256": digest(setup.read_bytes())}
+        manifest = {"source_commit": subject.APP_COMMIT, "source_tree": subject.APP_TREE,
+                    **dict.fromkeys(("bundled_python", "bundled_ocr", "bundled_model", "bundled_launcher",
+                                     "bundled_native_runtime", "bundled_audio_runtime"), True)}
+        manifest_raw = encoded(manifest)
+        manifest_sha = digest(manifest_raw)
+        tool = {"schema": 1, "version": "6.7.4",
+                "archive_sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c",
+                "upstream_signature": "Valid", "publisher": "Pyrsys B.V."}
+        common = {"source_commit": subject.APP_COMMIT, "release_status": "unsigned-private-candidate",
+                  "authenticode_verified": False, "nvda_verified": False,
+                  "bundle_manifest_sha256": manifest_sha, "setup_sha256": setup_row["sha256"]}
+        build = {**common, "schema": 1, "status": "BUILT_NOT_INSTALLED", "toolchain": tool}
+        lifecycle = {**common, "schema": 1, "status": "PASS",
+                     **dict.fromkeys(RETENTION["LIFECYCLE"], True),
+                     "unprivileged_account_qualification": "NOT_RUN", "native_network_trace": "NOT_RUN"}
+        if lifecycle_change:
+            lifecycle.update(lifecycle_change)
+        proof = {"source_commit": subject.APP_COMMIT, "source_tree": subject.APP_TREE,
+                 "required_runtime_files": 475, "payload_files": 547, "wheel_sha256": "f" * 64}
+        delivery = {"source_commit": subject.APP_COMMIT, "source_tree": subject.APP_TREE,
+                    "status": "PASS", "third_party_dependencies": 55,
+                    "prior_full_platform_manifest_sha256": manifest_sha,
+                    **dict.fromkeys(RETENTION["DELIVERY"], "PASS"),
+                    "installed_semantic_cases": 10, "actual_ukrainian_desktop_checks": 8,
+                    "every_transferred_file_identical_in_accepted_full_platform": True,
+                    "every_transferred_file_identical_in_tested_installation": True,
+                    "signed_release": "NOT_RUN", "nvda_audio_listening": "NOT_RUN",
+                    "human_nvda_acceptance": "NOT_RUN", "first_party_wheel_sha256": proof["wheel_sha256"],
+                    "native_academic_publication_editions": {"en": {"status": "PASS"}, "uk": {"status": "PASS"}},
+                    "nvda_research_generated_text": {"en": {"status": "PASS"}, "uk": {"status": "PASS"}}}
+        members = {
+            "setup-build.json": encoded(build), "bundle-manifest.json": manifest_raw,
+            "toolchain-receipt.json": encoded(tool),
+            "gates/ci-results/standard-installer/result.json": encoded(lifecycle),
+            "delivery/application-installation-qualification.json": encoded(delivery),
+            "gates/empty-native-output.log": b"",
+        }
+        owner = {"schema": 1, "status": "PASS", "source_commit": subject.APP_COMMIT,
+                 "source_tree": subject.APP_TREE, "installer_nvda_verified": False,
+                 "authenticode_verified": False, "human_nvda_acceptance": "NOT_RUN",
+                 "audio_listening": "NOT_RUN", "setup": setup_row,
+                 "source_wheel": proof, "complete_bundle_manifest_sha256": manifest_sha,
+                 "original_lifecycle": lifecycle,
+                 "evidence": {name: {"bytes": len(raw), "sha256": digest(raw)} for name, raw in members.items()}}
+        if owner_change:
+            owner_change(owner)
+        if evidence_change:
+            evidence_change(members)
+        members["setup-owner-qualification.json"] = encoded(owner)
+        if extra:
+            members.update(extra)
+        archive = self.root / "qualification.zip"
+        with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED) as packed:
+            for name, raw in members.items():
+                packed.writestr(name, raw)
+        args = SimpleNamespace(setup=setup, setup_bytes=setup_row["bytes"], setup_sha256=setup_row["sha256"],
+                               qualification=archive, qualification_bytes=archive.stat().st_size,
+                               qualification_sha256=digest(archive.read_bytes()))
+        return args, owner
+
+    def test_complete_original_evidence_is_read_as_data_without_changing_its_scope(self):
+        args, owner = self.fixture()
+        before = {path.name: path.read_bytes() for path in self.root.iterdir()}
+        result = subject.retained_inputs(args, RETENTION)
+        self.assertEqual(result["original"], owner)
+        self.assertIs(result["original"]["installer_nvda_verified"], False)
+        self.assertEqual(result["archive_inventory"]["gates/empty-native-output.log"]["bytes"], 0)
+        self.assertEqual(before, {path.name: path.read_bytes() for path in self.root.iterdir()})
+
+    def test_changed_compiled_setup_is_refused_before_any_native_operation(self):
+        args, _ = self.fixture()
+        args.setup.write_bytes(b"Changed synthetic setup.")
+        with self.assertRaisesRegex(AssertionError, "compiled Setup"):
+            subject.retained_inputs(args, RETENTION)
+
+    def test_changed_outer_evidence_digest_is_refused(self):
+        args, _ = self.fixture()
+        args.qualification_sha256 = "0" * 64
+        with self.assertRaisesRegex(AssertionError, "qualification archive"):
+            subject.retained_inputs(args, RETENTION)
+
+    def test_repacked_member_tamper_cannot_inherit_the_original_member_receipt(self):
+        args, _ = self.fixture(evidence_change=lambda members: members.update(
+            {"gates/empty-native-output.log": b"inserted text"}))
+        with self.assertRaisesRegex(AssertionError, "complete original retained evidence"):
+            subject.retained_inputs(args, RETENTION)
+
+    def test_another_application_or_prior_nvda_claim_cannot_be_relabelled(self):
+        for field, value in (("source_commit", "0" * 40), ("source_tree", "1" * 40),
+                             ("installer_nvda_verified", True), ("human_nvda_acceptance", "PASS")):
+            with self.subTest(field=field), TemporaryDirectory() as directory:
+                original = self.root
+                try:
+                    self.root = Path(directory)
+                    args, _ = self.fixture(owner_change=lambda row: row.update({field: value}))
+                    with self.assertRaisesRegex(AssertionError, "original private Setup scope"):
+                        subject.retained_inputs(args, RETENTION)
+                finally:
+                    self.root = original
+
+    def test_all_original_lifecycle_gates_remain_mandatory(self):
+        args, _ = self.fixture(lifecycle_change={"actual_repair": False})
+        with self.assertRaisesRegex(ValueError, "Every original actual Setup lifecycle"):
+            subject.retained_inputs(args, RETENTION)
+
+    def test_unknown_and_case_aliased_evidence_members_are_refused(self):
+        for name in ("gates/new-unadmitted.log", "GATES/empty-native-output.log"):
+            with self.subTest(name=name), TemporaryDirectory() as directory:
+                original = self.root
+                try:
+                    self.root = Path(directory)
+                    args, _ = self.fixture(extra={name: b"synthetic"})
+                    with self.assertRaisesRegex(AssertionError, "Duplicate|complete original"):
+                        subject.retained_inputs(args, RETENTION)
+                finally:
+                    self.root = original
+
+    def test_zip_paths_and_nonordinary_types_are_never_extracted_or_executed(self):
+        for name in ("../outside", "/absolute", "C:/drive", "a\\b", "a/./b", "dir/"):
+            with self.subTest(name=name):
+                with self.assertRaises(AssertionError):
+                    subject.ordinary_member(zipfile.ZipInfo(name))
+        linked = zipfile.ZipInfo("link")
+        linked.external_attr = (stat.S_IFLNK | 0o777) << 16
+        with self.assertRaisesRegex(AssertionError, "Unsafe"):
+            subject.ordinary_member(linked)
+        encrypted = zipfile.ZipInfo("encrypted")
+        encrypted.flag_bits = 1
+        with self.assertRaises(AssertionError):
+            subject.ordinary_member(encrypted)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def speech(self, text="Install", **changes):
+        row = {"sequence": 1, "kind": "generated_speech", "pid": 77, "synth": "silence",
+               "text": text, "focus": {"process_id": 88, "window_handle": 99, "role": "BUTTON", "name": "Install"}}
+        for name, value in changes.items():
+            if name in row["focus"]:
+                row["focus"][name] = value
+            else:
+                row[name] = value
+        return row
+
+    def test_only_actual_current_owned_nvda_generated_speech_can_satisfy_a_target(self):
+        expected = dict(nvda_pid=77, setup_pid=88, hwnd=99, required=("Install",), role="BUTTON", name="Install")
+        row = self.speech()
+        self.assertEqual(subject.speech_match([row], **expected), [row])
+        for changes in ({"pid": 78}, {"process_id": 89}, {"window_handle": 100},
+                        {"role": "PANE"}, {"name": "Install another program"}, {"synth": "espeak"}, {"kind": "focus"}, {"text": "Cancel"}):
+            with self.subTest(changes=changes):
+                self.assertEqual(subject.speech_match([self.speech(**changes)], **expected), [])
+
+    def observed(self):
+        raw, events, observations = b"", [], []
+        for index, key in enumerate(subject.REQUIRED_OBSERVATIONS):
+            a, c = len(raw), len(events)
+            raw += b"Input: kb(desktop):NVDA+tab\n"
+            event = self.speech()
+            event["sequence"] = index + 1
+            events.append(event)
+            observations.append({"key": key, "log_start": a, "log_end": len(raw),
+                "events_start": c, "events_end": len(events), "gesture": "nvda+tab",
+                "nvda_pid": 77, "setup_pid": 88, "hwnd": 99, "required": ["Install"],
+                "role": "BUTTON", "name": "Install", "native_foreground": "PASS", "owned_process": "PASS",
+                "generated_speech": [event]})
+        return {"observations": observations}, raw, events
+
+    def test_complete_retained_input_and_speech_ranges_rederive_every_observation(self):
+        report, raw, events = self.observed()
+        subject.verify_observations(report, raw, events)
+        for change in ("wrong-query", "stale-range", "wrong-speech", "missing-step"):
+            with self.subTest(change=change):
+                copied, copied_raw, copied_events = copy.deepcopy(report), raw, copy.deepcopy(events)
+                if change == "wrong-query":
+                    copied_raw = raw.replace(b"NVDA+tab", b"control", 1)
+                elif change == "stale-range":
+                    copied["observations"][1]["events_start"] = 0
+                elif change == "wrong-speech":
+                    copied_events[-1]["text"] = "Unrelated spoken text"
+                else:
+                    copied["observations"].pop()
+                with self.assertRaises(AssertionError):
+                    subject.verify_observations(copied, copied_raw, copied_events)
+
+    def test_partial_event_tail_is_retried_but_complete_invalid_or_reordered_rows_fail(self):
+        path = self.root / "events.jsonl"
+        first = self.speech()
+        path.write_bytes(encoded(first) + b'{"sequence":')
+        self.assertEqual(subject.event_rows(path), [first])
+        path.write_bytes(encoded(first) + b'{"sequence":\n')
+        with self.assertRaises(json.JSONDecodeError):
+            subject.event_rows(path)
+        path.write_bytes(encoded({**first, "sequence": 2}))
+        with self.assertRaisesRegex(AssertionError, "sequence"):
+            subject.event_rows(path)
+
+    def test_exclusive_report_and_hardlink_admission_keep_existing_bytes(self):
+        path = self.root / "retained.json"
+        path.write_bytes(b"Existing unrelated bytes")
+        with self.assertRaises(FileExistsError):
+            subject.save(path, {"status": "PASS"})
+        self.assertEqual(path.read_bytes(), b"Existing unrelated bytes")
+        link = self.root / "linked.json"
+        os.link(path, link)
+        with self.assertRaisesRegex(AssertionError, "ordinary"):
+            subject.file_hash(path, 1024)
+        self.assertEqual(path.read_bytes(), link.read_bytes())
+
+    def test_native_callback_errors_escape_ctypes_instead_of_becoming_a_partial_inventory(self):
+        native = subject.Native.__new__(subject.Native)
+        native.callback = lambda function: function
+        native.child = SimpleNamespace(_process_ids=lambda: (88,))
+        native.api = SimpleNamespace(IsWindowVisible=lambda hwnd: True,
+                                     EnumWindows=lambda callback, _: callback(123, 0))
+        native.pid = lambda hwnd: (_ for _ in ()).throw(RuntimeError("Native identity failed"))
+        with self.assertRaisesRegex(RuntimeError, "Native identity failed"):
+            native.roots()
+        native.owned = lambda root: 88
+        native.api.EnumChildWindows = lambda root, callback, _: [callback(i, 0) for i in range(513)]
+        with self.assertRaisesRegex(AssertionError, "inventory exceeds"):
+            native.controls(123)
+
+    def test_disabled_native_tab_target_fails_before_any_keyboard_action(self):
+        observer = subject.Observer.__new__(subject.Observer)
+        observer.native = SimpleNamespace(control=lambda *args: {
+            "enabled": False, "style": 0x10000, "hwnd": 123})
+        with patch.dict("sys.modules", {"wx": SimpleNamespace(WXK_TAB=9)}):
+            with self.assertRaisesRegex(AssertionError, "enabled native Tab stop"):
+                observer.tab_to(123, lambda row: True)
+
+    def test_cancel_and_finish_are_distinct_required_keyboard_observations(self):
+        report, _, _ = self.observed()
+        for key in ("cancel-default-no", "cancel-message", "cancel-yes", "install-progress", "finish"):
+            with self.subTest(key=key):
+                copied = copy.deepcopy(report)
+                copied["observations"] = [row for row in copied["observations"] if row["key"] != key]
+                with self.assertRaisesRegex(AssertionError, "complete actual wizard"):
+                    subject.required_complete(copied["observations"])
+
+    def test_native_api_construction_failure_stops_setup_before_its_log_closes(self):
+        state = {}
+        child = object()
+        def launch(*args, **kwargs):
+            state["stream"] = kwargs["stdout"]
+            self.assertFalse(state["stream"].closed)
+            return child
+        def stop(value):
+            self.assertIs(value, child)
+            self.assertFalse(state["stream"].closed)
+            state["stopped"] = True
+        modules = {
+            "carr_library": SimpleNamespace(__path__=[]),
+            "carr_library.audio": SimpleNamespace(__path__=[]),
+            "carr_library.audio.windows_job": SimpleNamespace(JobProcess=launch),
+            "carr_library.audio.capture_types": SimpleNamespace(AudioCleanupPending=type("Pending", (Exception,), {})),
+        }
+        with patch.dict("sys.modules", modules), patch.object(
+                subject, "Native", side_effect=RuntimeError("native API initialization failed")):
+            with self.assertRaisesRegex(RuntimeError, "native API initialization failed"):
+                with subject.setup_process(self.root / "setup.exe", self.root / "new-install",
+                                           self.root, "constructor-failure", {"stop_owned_process": stop}):
+                    self.fail("The native constructor failure must not admit a body.")
+        self.assertTrue(state["stopped"])
+        self.assertTrue(state["stream"].closed)
+
+    def test_native_mnemonics_are_removed_without_changing_literal_ampersands(self):
+        self.assertEqual(subject.caption("< &Back"), "< Back")
+        self.assertEqual(subject.caption("N&o"), "No")
+        self.assertEqual(subject.caption("Files && folders"), "Files & folders")
+
+
+class ExitConfirmationSelectionContracts(unittest.TestCase):
+    def fixture(self, *, frames=None, foreground=30):
+        message = ("Setup is not complete. If you exit now, the program will not be installed."
+                   "\r\n\r\nYou may run Setup again at another time to complete the installation."
+                   "\r\n\r\nExit Setup?")
+        windows = {
+            10: {"class": "TWizardForm", "title": "Setup - Resonance version 0.2.0.dev3",
+                 "enabled": True, "owned": True, "controls": []},
+            20: {"class": "TApplication", "title": "Setup",
+                 "enabled": True, "owned": True, "controls": []},
+            30: {"class": "#32770", "title": "Exit Setup", "enabled": True, "owned": True,
+                 "controls": [
+                     {"class": "Button", "text": "&Yes", "enabled": True, "hwnd": 31},
+                     {"class": "Button", "text": "&No", "enabled": True, "hwnd": 32},
+                     {"class": "Static", "text": message, "enabled": True, "hwnd": 33},
+                 ]},
+        }
+        state = {"frames": frames or [[30]], "reads": 0, "foreground": foreground,
+                 "foreground_requests": [], "control_reads": []}
+        native = subject.Native.__new__(subject.Native)
+        def owned(hwnd):
+            subject.require(windows[hwnd]["owned"], "The native window is outside the exact owned Setup job.")
+            return 88
+        def roots():
+            value = state["frames"][min(state["reads"], len(state["frames"]) - 1)]
+            state["reads"] += 1
+            return value
+        def controls(hwnd):
+            owned(hwnd)
+            state["control_reads"].append(hwnd)
+            return windows[hwnd]["controls"]
+        def foreground_request(hwnd):
+            state["foreground_requests"].append(hwnd)
+            return True
+        native.owned, native.roots, native.controls = owned, roots, controls
+        native.name = lambda hwnd: windows[hwnd]["class"]
+        native.text = lambda hwnd: windows[hwnd]["title"]
+        native.api = SimpleNamespace(
+            IsWindowEnabled=lambda hwnd: windows[hwnd]["enabled"],
+            GetForegroundWindow=lambda: state["foreground"],
+            SetForegroundWindow=foreground_request)
+        observer = subject.Observer.__new__(subject.Observer)
+        observer.native, observer.report = native, {}
+        def wait(predicate, seconds, message):
+            self.assertGreater(seconds, 0)
+            for _ in range(4):
+                value = predicate()
+                if value:
+                    return value
+            raise AssertionError(message)
+        observer.wait = wait
+        return observer, native, windows, state
+
+    def test_exact_confirmation_requires_enabled_unique_buttons_and_complete_question(self):
+        observer, native, windows, state = self.fixture()
+        self.assertTrue(native.exit_confirmation(30))
+        variants = ("disabled-root", "wrong-title", "missing-yes", "duplicate-no",
+                    "disabled-no", "wrong-button-class", "wrong-question")
+        for variant in variants:
+            with self.subTest(variant=variant):
+                observer, native, windows, state = self.fixture()
+                target = windows[30]
+                if variant == "disabled-root":
+                    target["enabled"] = False
+                elif variant == "wrong-title":
+                    target["title"] = "Exit another application"
+                elif variant == "missing-yes":
+                    target["controls"].pop(0)
+                elif variant == "duplicate-no":
+                    target["controls"].append(dict(target["controls"][1], hwnd=34))
+                elif variant == "disabled-no":
+                    target["controls"][1]["enabled"] = False
+                elif variant == "wrong-button-class":
+                    target["controls"][0]["class"] = "Static"
+                else:
+                    target["controls"][2]["text"] = "Do you want to delete a document?"
+                self.assertFalse(native.exit_confirmation(30))
+                self.assertEqual(state["foreground_requests"], [])
+
+    def test_foreign_process_identity_is_refused_before_confirmation_or_focus(self):
+        observer, native, windows, state = self.fixture()
+        windows[30]["owned"] = False
+        with self.assertRaisesRegex(AssertionError, "outside the exact owned Setup job"):
+            observer.root(wizard=False, seconds=10)
+        self.assertEqual(state["control_reads"], [])
+        self.assertEqual(state["foreground_requests"], [])
+        self.assertEqual(observer.report, {})
+
+    def test_transient_owned_application_window_is_not_selected_before_actual_confirmation(self):
+        observer, native, windows, state = self.fixture(frames=[[10, 20], [10, 20, 30]])
+        self.assertEqual(observer.root(wizard=False, seconds=10), 30)
+        self.assertEqual(state["reads"], 2)
+        self.assertNotIn(20, state["control_reads"])
+        self.assertEqual(state["foreground_requests"], [])
+        self.assertEqual(observer.report["native_root_selections"], [{
+            "wizard": False, "hwnd": 30, "class": "#32770", "title": "Exit Setup",
+            "setup_pid": 88, "foreground_before": 30}])
+
+    def test_two_exact_owned_confirmations_remain_ambiguous(self):
+        observer, native, windows, state = self.fixture(frames=[[30, 40]])
+        windows[40] = copy.deepcopy(windows[30])
+        with self.assertRaisesRegex(AssertionError, "ownership is ambiguous"):
+            observer.root(wizard=False, seconds=10)
+        self.assertEqual(state["foreground_requests"], [])
+        self.assertEqual(observer.report, {})
+
+    def test_confirmation_still_requires_real_foreground_after_a_positive_request(self):
+        observer, native, windows, state = self.fixture(foreground=99)
+        with self.assertRaisesRegex(AssertionError, "did not receive foreground"):
+            observer.root(wizard=False, seconds=10)
+        self.assertEqual(state["foreground_requests"], [30])
+        selected = observer.report["native_root_selections"]
+        self.assertEqual(len(selected), 1)
+        self.assertEqual((selected[0]["hwnd"], selected[0]["foreground_before"]), (30, 99))
+
+    def test_wizard_class_path_keeps_its_original_admission_without_confirmation_buttons(self):
+        observer, native, windows, state = self.fixture(frames=[[20, 10]], foreground=10)
+        def unexpected(root):
+            self.fail("The original TWizardForm path must not require confirmation controls.")
+        native.exit_confirmation = unexpected
+        self.assertEqual(observer.root(wizard=True), 10)
+        self.assertEqual(state["foreground_requests"], [])
+        self.assertEqual(observer.report["native_root_selections"][0]["class"], "TWizardForm")
+
+
+
+class NvdaFocusSynchronizationContracts(unittest.TestCase):
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.fixture_number = 0
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def fixture(self, *, initial=None, ready_after=None, reply_hwnd=200):
+        self.fixture_number += 1
+        work = self.root / str(self.fixture_number)
+        work.mkdir()
+        log, events = work / "nvda.log", work / "events.jsonl"
+        log.write_bytes(b"")
+        events.write_bytes(b"")
+        state = SimpleNamespace(now=10.0, sequence=0, foreground=100, hwnd=200,
+                                alive=True, ready_after=ready_after, ready_written=False,
+                                actions=[], on_sleep=lambda: None)
+        def append(row):
+            state.sequence += 1
+            with events.open("ab") as stream:
+                stream.write(encoded({"sequence": state.sequence, **row}))
+        def focus(pid=77, process_id=88, hwnd=200, states=("FOCUSED",), kind="focus"):
+            append({"kind": kind, "pid": pid, "process_id": process_id,
+                    "window_handle": hwnd, "states": list(states)})
+        if initial is None:
+            focus(hwnd=100, states=("FOCUSABLE",))
+        else:
+            for row in initial:
+                focus(**row)
+        def sleep(seconds):
+            state.now += seconds
+            if (state.ready_after is not None and not state.ready_written
+                    and state.now >= 10.0 + state.ready_after):
+                focus()
+                state.ready_written = True
+            state.on_sleep()
+        timing = SimpleNamespace(monotonic=lambda: state.now, sleep=sleep)
+        def foreground(root):
+            subject.require(root == 100 and state.foreground == root, "The wizard lost native foreground.")
+            return 88
+        def owned(root):
+            subject.require(root == 100 and state.alive, "The retained native process is not alive.")
+            return 88
+        def down(key):
+            state.actions.append(("down", key, state.now))
+            return True
+        def char(key):
+            state.actions.append(("query", key, state.now))
+            self.assertEqual(key, ord("B"))
+            with log.open("ab") as stream:
+                stream.write(b"Input: kb(desktop):NVDA+b\n")
+            append({"kind": "generated_speech", "pid": 77, "synth": "silence",
+                    "text": "Select Destination Location Resonance",
+                    "focus": {"process_id": 88, "window_handle": reply_hwnd}})
+            return True
+        def up(key):
+            state.actions.append(("up", key, state.now))
+            return True
+        wx = SimpleNamespace(WXK_INSERT=45, WXK_TAB=9)
+        observer = subject.Observer.__new__(subject.Observer)
+        observer.native = SimpleNamespace(foreground=foreground, focus=lambda root: state.hwnd, owned=owned)
+        observer.nvda_child = SimpleNamespace(pid=77)
+        observer.nvda_tools = {"read_log": lambda path: path.read_bytes()}
+        observer.log, observer.events = log, events
+        observer.last_query, observer.deadline = 0, 100.0
+        observer.simulator = SimpleNamespace(KeyDown=down, Char=char, KeyUp=up)
+        observer.report = {"observations": []}
+        observer.live = lambda: None
+        def query():
+            with patch.object(subject, "time", timing), patch.dict("sys.modules", {"wx": wx}):
+                observer.query(100, "destination-page", ("Select Destination Location", "Resonance"), window=True)
+        return observer, state, query
+
+    def test_dialog_to_edit_focus_settles_before_the_single_original_window_query(self):
+        observer, state, query = self.fixture(ready_after=.125)
+        query()
+        actions = [row for row in state.actions if row[0] == "query"]
+        self.assertEqual(len(actions), 1)
+        self.assertGreaterEqual(actions[0][2], 10.125)
+        self.assertLess(actions[0][2], 12.0)
+        self.assertEqual([row[0] for row in state.actions], ["down", "query", "up"])
+        self.assertEqual(len(observer.report["observations"]), 1)
+        self.assertEqual(observer.report["observations"][0]["hwnd"], 200)
+        self.assertEqual(observer.report["observations"][0]["generated_speech"][0]["focus"]["window_handle"], 200)
+
+    def test_wrong_or_stale_nvda_focus_cannot_authorize_any_keyboard_query(self):
+        variants = [
+            [{"pid": 78}],
+            [{"process_id": 89}],
+            [{"hwnd": 201}],
+            [{"states": ["FOCUSABLE"]}],
+            [{"kind": "generated_speech"}],
+            [{}, {"process_id": 89}],
+        ]
+        for initial in variants:
+            with self.subTest(initial=initial):
+                observer, state, query = self.fixture(initial=initial)
+                with self.assertRaisesRegex(AssertionError, "exact native focus did not settle"):
+                    query()
+                self.assertEqual(state.actions, [])
+                self.assertEqual(observer.report["observations"], [])
+                self.assertLessEqual(state.now, 12.026)
+
+    def test_foreground_native_focus_and_live_owner_are_rechecked_during_settling(self):
+        for field, value, message in (("foreground", 999, "lost native foreground"),
+                                      ("hwnd", 999, "Native focus changed"),
+                                      ("alive", False, "not alive")):
+            with self.subTest(field=field):
+                observer, state, query = self.fixture()
+                state.on_sleep = lambda: setattr(state, field, value)
+                with self.assertRaisesRegex(AssertionError, message):
+                    query()
+                self.assertEqual(state.actions, [])
+                self.assertEqual(observer.report["observations"], [])
+
+    def test_existing_query_spacing_remains_required_after_exact_focus_is_ready(self):
+        observer, state, query = self.fixture(initial=[{}])
+        observer.last_query = state.now
+        query()
+        action = next(row for row in state.actions if row[0] == "query")
+        self.assertGreaterEqual(action[2], 10.9)
+        self.assertLess(action[2], 12.0)
+        self.assertEqual(len(observer.report["observations"]), 1)
+
+    def test_focus_after_the_original_two_second_bound_does_not_trigger_a_late_query(self):
+        observer, state, query = self.fixture(ready_after=2.1)
+        with self.assertRaisesRegex(AssertionError, "exact native focus did not settle"):
+            query()
+        self.assertFalse(state.ready_written)
+        self.assertEqual(state.actions, [])
+        self.assertLessEqual(state.now, 12.026)
+
+    def test_root_window_speech_still_cannot_replace_the_exact_focused_child_receipt(self):
+        observer, state, query = self.fixture(initial=[{}], reply_hwnd=100)
+        with self.assertRaisesRegex(AssertionError, "exact owned wizard state: destination-page"):
+            query()
+        self.assertEqual([row[0] for row in state.actions], ["down", "query", "up"])
+        self.assertEqual(observer.report["observations"], [])
+        self.assertGreaterEqual(state.now, 20.0)
+        self.assertLessEqual(state.now, 20.026)
+
+
+
+class ReadonlySummarySelectionContracts(unittest.TestCase):
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.fixture_number = 0
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def fixture(self):
+        self.fixture_number += 1
+        work = self.root / str(self.fixture_number)
+        work.mkdir()
+        log, events = work / "nvda.log", work / "events.jsonl"
+        log.write_bytes(b"Input: kb(desktop):control+home\nInput: kb(desktop):control+shift+end\n")
+        events.write_bytes(b"")
+        target = r"D:\Resonance Україна Ω" + "\U0001f600"
+        content = "Destination location:\r\n      " + target + "\r\n"
+        memo = {"hwnd": 200, "class": "TNewMemo", "enabled": True,
+                "style": 0x10800, "text": content}
+        state = SimpleNamespace(now=10.0, foreground=100, hwnd=200, alive=True,
+                                current=dict(memo), positions=(7, 7), pending=None,
+                                delays=[.125, .125], emit=True, complete=True,
+                                wrong_gesture=None, refuse=None, refuse_up=None, raise_char=False,
+                                preparations=[], queries=[],
+                                actions=[], sequence=0, on_sleep=lambda: None)
+        def append(row):
+            state.sequence += 1
+            with events.open("ab") as stream:
+                stream.write(encoded({"sequence": state.sequence, **row}))
+        focus = {"process_id": 88, "window_handle": 200, "role": "EDITABLETEXT",
+                 "states": ["FOCUSED", "READONLY", "MULTILINE"]}
+        append({"kind": "focus", "pid": 77, **focus})
+        def owned(hwnd):
+            subject.require(hwnd in (100, 200) and state.alive, "The retained native process is not alive.")
+            return 88
+        def foreground(root):
+            subject.require(root == 100 and state.foreground == root, "The wizard lost native foreground.")
+            return owned(root)
+        def control(root, predicate):
+            foreground(root)
+            self.assertTrue(predicate(state.current))
+            return dict(state.current)
+        def sleep(seconds):
+            state.now += seconds
+            state.on_sleep()
+            pending = state.pending
+            if pending is not None and state.now >= pending["due"]:
+                if state.complete:
+                    state.positions = pending["selection"]
+                if state.emit:
+                    with log.open("ab") as stream:
+                        stream.write(("Input: kb(desktop):" + pending["gesture"] + "\n").encode())
+                state.pending = None
+        wx = SimpleNamespace(WXK_HOME=313, WXK_END=312, MOD_CONTROL=2, MOD_SHIFT=4,
+                             WXK_INSERT=45, WXK_TAB=9, WXK_CONTROL=308, WXK_SHIFT=306)
+        units = len(content.encode("utf-16-le")) // 2
+        def char(key, modifiers=0):
+            state.actions.append(("char", key, modifiers, state.now))
+            if modifiers:
+                number = len(state.preparations)
+                expected = [(wx.WXK_HOME, wx.MOD_CONTROL, "control+home", (0, 0)),
+                            (wx.WXK_END, wx.MOD_CONTROL | wx.MOD_SHIFT,
+                             "control+shift+end", (0, units))][number]
+                self.assertEqual((key, modifiers), expected[:2])
+                state.preparations.append(expected[2])
+                if state.raise_char:
+                    raise OSError("Synthetic native keyboard exception")
+                if state.refuse == number:
+                    return False
+                state.pending = {"due": state.now + state.delays[number],
+                                 "gesture": state.wrong_gesture or expected[2],
+                                 "selection": expected[3]}
+                return True
+            self.assertEqual(key, wx.WXK_TAB)
+            state.queries.append((key, state.now))
+            with log.open("ab") as stream:
+                stream.write(b"Input: kb(desktop):NVDA+tab\n")
+            spoken = content if state.positions == (0, units) else content.splitlines()[0]
+            append({"kind": "generated_speech", "pid": 77, "synth": "silence",
+                    "text": spoken, "focus": focus})
+            return True
+        def modifier(action, key):
+            state.actions.append((action, key, state.now))
+            return not (action == "up" and key == state.refuse_up)
+        observer = subject.Observer.__new__(subject.Observer)
+        observer.native = SimpleNamespace(foreground=foreground, owned=owned,
+                                          focus=lambda root: state.hwnd, control=control,
+                                          selection=lambda hwnd: state.positions)
+        observer.simulator = SimpleNamespace(Char=char,
+            KeyDown=lambda key: modifier("down", key),
+            KeyUp=lambda key: modifier("up", key))
+        observer.nvda_child = SimpleNamespace(pid=77)
+        observer.nvda_tools = {"read_log": lambda path: path.read_bytes()}
+        observer.log, observer.events = log, events
+        observer.last_query, observer.deadline = 0, 100.0
+        observer.report = {"observations": []}
+        observer.live = lambda: None
+        timing = SimpleNamespace(monotonic=lambda: state.now, sleep=sleep)
+        def run():
+            with patch.object(subject, "time", timing), patch.dict("sys.modules", {"wx": wx}):
+                observer.select_readonly_summary(100, memo)
+                observer.query(100, "ready-summary", (target,), hwnd=200, role="EDITABLETEXT")
+        return observer, state, memo, run
+
+    def test_native_selection_is_an_owned_read_only_bounded_em_getsel(self):
+        native = subject.Native.__new__(subject.Native)
+        calls = []
+        state = SimpleNamespace(packed=(103 << 16) | 7, accepted=True, alive=True)
+        def owned(hwnd):
+            calls.append(("owned", hwnd))
+            subject.require(state.alive, "owner ended")
+            return 88
+        def send(hwnd, message, first, second, flags, milliseconds, result):
+            calls.append(("send", hwnd, message, first, second, flags, milliseconds))
+            result._obj.value = state.packed
+            return state.accepted
+        native.owned = owned
+        native.api = SimpleNamespace(SendMessageTimeoutW=send)
+        self.assertEqual(native.selection(200), (7, 103))
+        self.assertEqual(calls, [("owned", 200), ("send", 200, 0xB0, 0, 0, 2, 1000)])
+        for packed, accepted in ((0xFFFFFFFF, True), ((7 << 16) | 103, True), (0, False)):
+            with self.subTest(packed=packed, accepted=accepted):
+                state.packed, state.accepted = packed, accepted
+                with self.assertRaises(AssertionError):
+                    native.selection(200)
+        calls.clear()
+        state.alive = False
+        with self.assertRaisesRegex(AssertionError, "owner ended"):
+            native.selection(200)
+        self.assertEqual(calls, [("owned", 200)])
+
+    def test_two_native_chords_select_unchanged_unicode_memo_before_one_exact_query(self):
+        observer, state, memo, run = self.fixture()
+        original = dict(memo)
+        run()
+        self.assertEqual(state.preparations, ["control+home", "control+shift+end"])
+        self.assertEqual(len(state.queries), 1)
+        self.assertEqual([row[1] for row in state.actions if row[0] == "up"], [308, 306, 308, 45])
+        units = len(memo["text"].encode("utf-16-le")) // 2
+        self.assertGreater(units, len(memo["text"]))
+        self.assertEqual(state.positions, (0, units))
+        self.assertEqual(state.current, original)
+        receipt = observer.report["readonly_summary_selection"]
+        self.assertEqual(receipt["selection"], [0, units])
+        self.assertEqual(receipt["utf16_units"], units)
+        self.assertEqual(receipt["text_sha256"], digest(memo["text"].encode()))
+        self.assertTrue(receipt["readonly"] and receipt["text_unchanged"])
+        self.assertEqual(receipt["native_preparation"], state.preparations)
+        self.assertEqual(len(observer.report["observations"]), 1)
+        observed = observer.report["observations"][0]
+        self.assertEqual((observed["key"], observed["hwnd"], observed["role"]),
+                         ("ready-summary", 200, "EDITABLETEXT"))
+        self.assertIn(memo["text"], observed["generated_speech"][0]["text"])
+        self.assertEqual(subject.input_names(observer.log.read_bytes()[receipt["log_start"]:receipt["log_end"]]),
+                         ["control+home", "control+shift+end"])
+
+    def test_wrong_control_content_readonly_bound_or_owner_refuses_before_keyboard(self):
+        variants = (("class", "OtherEdit"), ("enabled", False), ("style", 0x10000),
+                    ("text", "Changed summary"), ("foreground", 999), ("hwnd", 999),
+                    ("alive", False), ("oversized", "x" * 512), ("empty", ""))
+        for field, value in variants:
+            with self.subTest(field=field):
+                observer, state, memo, run = self.fixture()
+                if field in ("class", "enabled", "style", "text"):
+                    state.current[field] = value
+                elif field in ("oversized", "empty"):
+                    memo["text"] = state.current["text"] = value
+                else:
+                    setattr(state, field, value)
+                with self.assertRaises(AssertionError):
+                    run()
+                self.assertEqual(state.actions, [])
+                self.assertNotIn("readonly_summary_selection", observer.report)
+
+    def test_stale_io_incomplete_selection_and_each_preparation_timeout_cannot_trigger_query(self):
+        for variant in ("first-timeout", "second-timeout", "stale-io", "incomplete-selection"):
+            with self.subTest(variant=variant):
+                observer, state, memo, run = self.fixture()
+                if variant == "first-timeout":
+                    state.delays[0] = 3.0
+                elif variant == "second-timeout":
+                    state.delays[1] = 3.0
+                elif variant == "stale-io":
+                    state.emit = False
+                else:
+                    state.complete = False
+                with self.assertRaisesRegex(AssertionError, "summary selection did not settle"):
+                    run()
+                self.assertEqual(state.queries, [])
+                self.assertNotIn("readonly_summary_selection", observer.report)
+                self.assertLessEqual(state.now, 12.3)
+                self.assertEqual(observer.report["observations"], [])
+
+    def test_owner_focus_readonly_and_exact_text_remain_checked_while_keys_settle(self):
+        for field, value in (("foreground", 999), ("hwnd", 999), ("alive", False),
+                             ("text", "Modified while waiting"), ("style", 0x10000)):
+            with self.subTest(field=field):
+                observer, state, memo, run = self.fixture()
+                def change(field=field, value=value):
+                    if field in ("text", "style"):
+                        state.current[field] = value
+                    else:
+                        setattr(state, field, value)
+                state.on_sleep = change
+                with self.assertRaises(AssertionError):
+                    run()
+                self.assertEqual(state.queries, [])
+                self.assertNotIn("readonly_summary_selection", observer.report)
+
+    def test_refused_or_different_native_selection_actions_never_reach_nvda_query(self):
+        for variant in ("first-refused", "second-refused", "wrong-io", "char-raises",
+                        "shift-release-refused", "control-release-refused"):
+            with self.subTest(variant=variant):
+                observer, state, memo, run = self.fixture()
+                if variant == "first-refused":
+                    state.refuse = 0
+                elif variant == "second-refused":
+                    state.refuse = 1
+                elif variant == "wrong-io":
+                    state.wrong_gesture = "control+end"
+                elif variant == "char-raises":
+                    state.raise_char = True
+                elif variant == "shift-release-refused":
+                    state.refuse_up = 306
+                else:
+                    state.refuse_up = 308
+                with self.assertRaises((AssertionError, OSError)):
+                    run()
+                releases = [row[1] for row in state.actions if row[0] == "up"]
+                self.assertEqual(releases, [308, 306, 308] if variant in
+                                 ("second-refused", "shift-release-refused") else [308])
+                self.assertEqual(state.queries, [])
+                self.assertEqual(observer.report["observations"], [])
+                self.assertNotIn("readonly_summary_selection", observer.report)
+
+
+if __name__ == "__main__":
+    unittest.main()

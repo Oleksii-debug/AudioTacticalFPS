@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Read-only all23 exact original Setup Ready-summary observations; no native rerun",
+  "branch": "resonance/inspect-setup-ready-summary-20261204-764ac38",
+  "parent": "012a4ba69cc2cbcde34739896dcdcd888ff2405e",
+  "parent_tree": "a558dda45822594e930e2088f9eecc73c3d51a5c",
+  "commit": "32117a74b7f9c1892625fe4e890d523c626d4151",
+  "tree": "161506b9631811fc042860fe356dc28eb5329fac",
+  "source": {
+    "path": ".github/workflows/resonance-inspect-setup-ready-summary.yml",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "61297107a03c9026f3cf090f0195168b6ca33f20",
+    "base": "7715d8b2b7c522968c633388616a27864d52846f",
+    "utf8_bytes": 13449,
+    "sha256": "9de99035ba285c16ab3b56ca1fce2aff1833277f7ee0a0754cc8b27dafbafac9",
+    "transforms": [
+      {
+        "before": "name: Inspect the original retained Setup Next-control observation",
+        "after": "name: Inspect the original retained Setup Ready-summary observation"
+      },
+      {
+        "before": "resonance/inspect-setup-next-20261204-764ac38",
+        "after": "resonance/inspect-setup-ready-summary-20261204-764ac38"
+      },
+      {
+        "before": ".github/workflows/resonance-inspect-setup-next.yml",
+        "after": ".github/workflows/resonance-inspect-setup-ready-summary.yml"
+      },
+      {
+        "before": "ARTIFACT_ID = 15818397752",
+        "after": "ARTIFACT_ID = 15818886748"
+      },
+      {
+        "before": "EXPECTED_SIZE = 108462",
+        "after": "EXPECTED_SIZE = 109497"
+      },
+      {
+        "before": "EXPECTED_SHA = \"cbdea57c4f4a4de60f5caa161447d727eccf07f82dd4ae7f5f0e6e7f6211740d\"",
+        "after": "EXPECTED_SHA = \"a6d09f1a1073a37d286714844f0e412466351d2e2e7f52061c812d4c5afb7cd9\""
+      },
+      {
+        "before": "SOURCE = \"6fba4cd2d1a19ad78bd546ec294560a68d072a29\"",
+        "after": "SOURCE = \"012a4ba69cc2cbcde34739896dcdcd888ff2405e\""
+      },
+      {
+        "before": "RUN_ID = 47286898084",
+        "after": "RUN_ID = 47288879088"
+      },
+      {
+        "before": "JOB_ID = 144885645638",
+        "after": "JOB_ID = 144892149173"
+      },
+      {
+        "before": "native[\"error\"] == \"The expected native control is absent or ambiguous.\"",
+        "after": "native[\"error\"] == \"NVDA did not read the exact owned wizard state: ready-summary\""
+      },
+      {
+        "before": "print(\"SETUP_NEXT_OBSERVATION_JSON_BEGIN\", flush=True)",
+        "after": "print(\"SETUP_READY_SUMMARY_OBSERVATION_JSON_BEGIN\", flush=True)"
+      },
+      {
+        "before": "\"original_full_job_log\": \"476d526376214cea0ce9fa38734686dda387c3fb\"",
+        "after": "\"original_full_job_log\": \"9f89bed3561e055244da5674ffbd5174088a8064\""
+      },
+      {
+        "before": "print(\"SETUP_NEXT_OBSERVATION_JSON_END\", flush=True)",
+        "after": "print(\"SETUP_READY_SUMMARY_OBSERVATION_JSON_END\", flush=True)"
+      }
+    ]
+  },
+  "forward_unique": true,
+  "inverse_exact": true,
+  "full_blob_readback": true,
+  "full_union": {
+    "base": 3273,
+    "candidate": 3274,
+    "one_addition": ".github/workflows/resonance-inspect-setup-ready-summary.yml",
+    "all3273_original_mode_type_sha_unchanged": true
+  },
+  "original": {
+    "run": 47288879088,
+    "job": 144892149173,
+    "attempt": 1,
+    "head": "012a4ba69cc2cbcde34739896dcdcd888ff2405e",
+    "source_contracts": 104,
+    "status": "FAILURE",
+    "stage": "Use native keys and generated NVDA speech through the actual visible Setup",
+    "error": "NVDA did not read the exact owned wizard state: ready-summary",
+    "raw": "9f89bed3561e055244da5674ffbd5174088a8064",
+    "artifact": {
+      "id": 15818886748,
+      "name": "standard-setup-native-47288879088-1",
+      "size_in_bytes": 109497,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15818886748",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15818886748/zip",
+      "expired": false,
+      "created_at": "2026-12-04T07:27:18Z",
+      "expires_at": "2026-12-18T07:27:17Z",
+      "updated_at": "2026-12-04T07:27:18Z",
+      "digest": "sha256:a6d09f1a1073a37d286714844f0e412466351d2e2e7f52061c812d4c5afb7cd9",
+      "workflow_run": {
+        "id": 47288879088,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/standard-setup-native-20261203-764ac38",
+        "head_sha": "012a4ba69cc2cbcde34739896dcdcd888ff2405e"
+      }
+    }
+  },
+  "boundaries": "No checkout, execution, extraction, mutation or signed URL logging; unchanged auth-only API/one credential-free HTTPS redirect, exact outer hash/CRC/member hashes and all23 original text, 30s HTTP/5m job/8MiB/4MiB/16MiB limits, exact104/source and cleanupPASS guards",
+  "execution": "NOT_RUN",
+  "ref": "NOT_CREATED"
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "resonance-standard-setup-readonly-summary-root-independent-peer/1",
+  "verdict": "SOURCE_PEER_CLEAR_FOR_ACTUAL_RUN",
+  "packet": "2d31619e7b947397c9e4d6dfc78503e20509c0e5",
+  "candidate": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+  "checks": {
+    "transforms": [
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "sha": "af2cb391272f626422368370e0eda2c6f6e27c03",
+        "transforms": 3,
+        "forward_unique": true,
+        "inverse_exact": true,
+        "sha256": "5b10f80adf6d797cc58dbb21c7860ae6f9115628e49e4050453aea52e71c06b1",
+        "bytes": 50993
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "sha": "58165600a815c2e7d6ca85d397eec2725f16a7dd",
+        "transforms": 1,
+        "forward_unique": true,
+        "inverse_exact": true,
+        "sha256": "7bdf9a19b02eb85cddf9422d3bc7a61aa95fe2beb03c2c1e5972cae0c538b0f1",
+        "bytes": 44429
+      },
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "sha": "8c12864f0554a196330e6e2c7dccb1e5ec50411e",
+        "transforms": 6,
+        "forward_unique": true,
+        "inverse_exact": true,
+        "sha256": "2654f1510db78cce802afbfed408429d73a87cc70fe23d931f657300a3ea88e3",
+        "bytes": 22299
+      }
+    ],
+    "tree": {
+      "parent_leaves": 3273,
+      "candidate_leaves": 3273,
+      "changed": [
+        ".github/workflows/resonance-standard-setup-nvda.yml",
+        "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "carr-library/tests/packaging/test_standard_setup_nvda.py"
+      ],
+      "unchanged": 3270
+    },
+    "commit": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+    "parent": "012a4ba69cc2cbcde34739896dcdcd888ff2405e",
+    "ref_parent_verified": true
+  },
+  "actual_basis": {
+    "original_run": 47288879088,
+    "original_job": 144892149173,
+    "original_status": "FAILURE",
+    "original23_blob": "d6d00b5e8e7e9e87018f4db807027c179abd37a8",
+    "all_original_text_rehashed": {
+      "files": 23,
+      "bytes": 352191
+    },
+    "passed_observations": 8,
+    "event54": "Same native readonly multiline memo HWND328352/PID3120",
+    "event57": "Exact target memo NVDA+Tab produced its label/role and only the Destination location caret line; the required path was absent.",
+    "event52": "Earlier whole-page output includes full destination summary; this is corroboration, not a substitute for the missing focused memo query."
+  },
+  "independent_review": {
+    "full_current_application_leaves_unchanged": 3258,
+    "caller_pins_checked": 19,
+    "original29_methods_preserved_by_exact_append": true,
+    "six_new_tests": "Behavioral controls for native bounded read-only EM_GETSEL, Unicode UTF-16, fresh asynchronous two-chord IO, exact live focus/readonly/text, both preparation deadlines, refused/raising gestures and nested modifier release.",
+    "win32": "EM_GETSEL is read-only and uses bounded packed offsets; live ownership is checked before access. Exact full selection requires exclusive UTF-16 end.",
+    "nvda": {
+      "tag": "release-2026.3.2",
+      "commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+      "global_commands_blob": "e3bb3088a95fd6501dc26f569fd996b1a0ae6a04",
+      "speech_blob": "e6d9a402326e736f5fb6e25186ddffd732458dde",
+      "edit_blob": "f091fe105aa7a951bb32d4894b0acbcd7f3adc6e",
+      "behavior": "The report-focus command reads a collapsed selection's caret line; a noncollapsed selection shorter than512 characters is spoken in full.",
+      "source_excerpt": "ceptor.rootNVDAObject\n\t\t)\n\t\t# objects that do not report as having navigableText should not report their text content either\n\t\tor not obj._hasNavigableText\n\t)\n\n\tallowProperties = _objectSpeech_calculateAllowedProps(reason, shouldReportTextContent, obj.role)\n\n\tif reason == OutputReason.FOCUSENTERED:\n\t\t# Aside from excluding some properties, focus entered should be spoken like focus.\n\t\treason = OutputReason.FOCUS\n\n\tsequence = getObjectPropertiesSpeech(\n\t\tobj,\n\t\treason=reason,\n\t\t_prefixSpeechCommand=_prefixSpeechCommand,\n\t\t**allowProperties,\n\t)\n\tif reason == OutputReason.ONLYCACHE:\n\t\treturn sequence\n\tif shouldReportTextContent:\n\t\ttry:\n\t\t\tinfo = obj.makeTextInfo(textInfos.POSITION_SELECTION)\n\t\texcept (NotImplementedError, RuntimeError):\n\t\t\tinfo = None\n\t\tif info and not info.isCollapsed:\n\t\t\t# if there is selected text, then there is a value and we do not report placeholder\n\t\t\tsequence.extend(getPreselectedTextSpeech(info.text))\n\t\telse:\n\t\t\tif not info:\n\t\t\t\tinfo = obj.makeTextInfo(textInfos.POSITION_FIRST)\n\t\t\tinfo.expand(textInfos.UNIT_LINE)\n\t\t\ttextEmpty, placeholderSeq = _getPlaceholderSpeechIfTextEmpty(obj, reason)  # noqa: RUF059\n\t\t\tsequence.extend(placeholderSeq)\n\t\t\tspeechGen = getTextInfoSpeech(\n\t\t\t\tinfo,\n\t\t\t\tunit=textInfos.UNIT_LINE,\n\t\t\t\treason=OutputReason.CARET,\n\t\t\t)\n\t\t\tsequence"
+    },
+    "intentional_change": "Ctrl+Home then Ctrl+Shift+End prepares the same readonly memo before the existing one NVDA+Tab. Shift and Control key-up are attempted in nested finally blocks.",
+    "preserved": "All16 required observation keys, query identity/matching, generated-speech provenance, foreground/native focus/live Job, existing query2s+10s limits, package/input/compiled6556Setup, ownership, cleanup and release visibility remain unchanged."
+  },
+  "scope": {
+    "source_review_only": true,
+    "actual_execution": "PENDING",
+    "not_a_native_pass": true,
+    "no_app_or_compiled_setup_change": true
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Exact readonly Setup summary native keyboard selection before the unchanged one NVDA+Tab; actual-backed qualifier correction only",
+  "branch": "resonance/standard-setup-native-20261203-764ac38",
+  "parent": "012a4ba69cc2cbcde34739896dcdcd888ff2405e",
+  "parent_tree": "a558dda45822594e930e2088f9eecc73c3d51a5c",
+  "commit": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+  "tree": "7eb4b4d5e43e10180c6868da31986fdf1965ccba",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af2cb391272f626422368370e0eda2c6f6e27c03",
+      "base": "ba8bf2eade85d2a1d8bc423e9fcff6fdacc379b8",
+      "utf8_bytes": 50993,
+      "sha256": "5b10f80adf6d797cc58dbb21c7860ae6f9115628e49e4050453aea52e71c06b1",
+      "transforms": [
+        {
+          "before": "    def foreground(self, root):\n",
+          "after": "    def selection(self, hwnd):\n        self.owned(hwnd)\n        value = ctypes.c_size_t()\n        require(self.api.SendMessageTimeoutW(hwnd, 0xB0, 0, 0, 2, 1000, ctypes.byref(value)),\n                \"The native summary did not answer its bounded read-only selection query.\")\n        require(value.value < 0xFFFFFFFF, \"Native selection exceeds the bounded text representation.\")\n        start, end = value.value & 0xFFFF, value.value >> 16\n        require(start <= end, \"Native selection positions are invalid.\")\n        return start, end\n\n    def foreground(self, root):\n"
+        },
+        {
+          "before": "    def button(self, root, label, key):\n",
+          "after": "    def select_readonly_summary(self, root, memo):\n        import wx\n        hwnd, original = memo[\"hwnd\"], memo[\"text\"]\n        units = len(original.encode(\"utf-16-le\")) // 2\n        require(0 < len(original) < 512 and units < 65536,\n                \"The fixed summary exceeds NVDA's complete selected-text reporting bound.\")\n        start_log = len(self.nvda_tools[\"read_log\"](self.log))\n        expected = []\n        def exact_memo():\n            self.native.foreground(root)\n            require(self.native.focus(root) == hwnd, \"The readonly summary lost native keyboard focus.\")\n            current = self.native.control(root, lambda row: row[\"hwnd\"] == hwnd)\n            require(current[\"class\"] == \"TNewMemo\" and current[\"enabled\"]\n                    and current[\"style\"] & 0x800 and current[\"text\"] == original,\n                    \"The exact readonly summary changed during native selection.\")\n            return self.native.selection(hwnd)\n        exact_memo()\n        for key, modifiers, gesture, selection in (\n                (wx.WXK_HOME, wx.MOD_CONTROL, \"control+home\", (0, 0)),\n                (wx.WXK_END, wx.MOD_CONTROL | wx.MOD_SHIFT, \"control+shift+end\", (0, units))):\n            exact_memo()\n            expected.append(gesture)\n            try:\n                require(self.simulator.Char(key, modifiers), \"Windows refused native summary selection.\")\n            finally:\n                try:\n                    if modifiers & wx.MOD_SHIFT:\n                        require(self.simulator.KeyUp(wx.WXK_SHIFT),\n                                \"Native summary Shift release was refused.\")\n                finally:\n                    require(self.simulator.KeyUp(wx.WXK_CONTROL),\n                            \"Native summary Control release was refused.\")\n            def selected():\n                positions = exact_memo()\n                names = input_names(self.nvda_tools[\"read_log\"](self.log)[start_log:])\n                require(names == expected[:len(names)],\n                        \"NVDA received a different native summary selection action.\")\n                return names == expected and positions == selection\n            self.wait(selected, 2, \"The exact native summary selection did not settle.\")\n        require(exact_memo() == (0, units), \"The complete native summary is not selected.\")\n        self.report[\"readonly_summary_selection\"] = {\n            \"root\": root, \"hwnd\": hwnd, \"setup_pid\": self.native.owned(hwnd),\n            \"role\": \"EDITABLETEXT\", \"readonly\": True, \"text_unchanged\": True,\n            \"text_sha256\": sha256(original.encode(\"utf-8\")).hexdigest(),\n            \"characters\": len(original), \"utf16_units\": units, \"selection\": [0, units],\n            \"native_preparation\": expected, \"log_start\": start_log,\n            \"log_end\": len(self.nvda_tools[\"read_log\"](self.log)),\n        }\n\n    def button(self, root, label, key):\n"
+        },
+        {
+          "before": "                watch.query(root, \"ready-summary\", (str(target),), hwnd=memo[\"hwnd\"], role=\"EDITABLETEXT\")",
+          "after": "                watch.select_readonly_summary(root, memo)\n                watch.query(root, \"ready-summary\", (str(target),), hwnd=memo[\"hwnd\"], role=\"EDITABLETEXT\")"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "58165600a815c2e7d6ca85d397eec2725f16a7dd",
+      "base": "d4798b6ba3269bde96db5eb41308fd168ee0d187",
+      "utf8_bytes": 44429,
+      "sha256": "7bdf9a19b02eb85cddf9422d3bc7a61aa95fe2beb03c2c1e5972cae0c538b0f1",
+      "transforms": [
+        {
+          "before": "\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "after": "\nclass ReadonlySummarySelectionContracts(unittest.TestCase):\n    def setUp(self):\n        self.temporary = TemporaryDirectory()\n        self.root = Path(self.temporary.name)\n        self.fixture_number = 0\n\n    def tearDown(self):\n        self.temporary.cleanup()\n\n    def fixture(self):\n        self.fixture_number += 1\n        work = self.root / str(self.fixture_number)\n        work.mkdir()\n        log, events = work / \"nvda.log\", work / \"events.jsonl\"\n        log.write_bytes(b\"Input: kb(desktop):control+home\\nInput: kb(desktop):control+shift+end\\n\")\n        events.write_bytes(b\"\")\n        target = r\"D:\\Resonance Україна Ω\" + \"\\U0001f600\"\n        content = \"Destination location:\\r\\n      \" + target + \"\\r\\n\"\n        memo = {\"hwnd\": 200, \"class\": \"TNewMemo\", \"enabled\": True,\n                \"style\": 0x10800, \"text\": content}\n        state = SimpleNamespace(now=10.0, foreground=100, hwnd=200, alive=True,\n                                current=dict(memo), positions=(7, 7), pending=None,\n                                delays=[.125, .125], emit=True, complete=True,\n                                wrong_gesture=None, refuse=None, refuse_up=None, raise_char=False,\n                                preparations=[], queries=[],\n                                actions=[], sequence=0, on_sleep=lambda: None)\n        def append(row):\n            state.sequence += 1\n            with events.open(\"ab\") as stream:\n                stream.write(encoded({\"sequence\": state.sequence, **row}))\n        focus = {\"process_id\": 88, \"window_handle\": 200, \"role\": \"EDITABLETEXT\",\n                 \"states\": [\"FOCUSED\", \"READONLY\", \"MULTILINE\"]}\n        append({\"kind\": \"focus\", \"pid\": 77, **focus})\n        def owned(hwnd):\n            subject.require(hwnd in (100, 200) and state.alive, \"The retained native process is not alive.\")\n            return 88\n        def foreground(root):\n            subject.require(root == 100 and state.foreground == root, \"The wizard lost native foreground.\")\n            return owned(root)\n        def control(root, predicate):\n            foreground(root)\n            self.assertTrue(predicate(state.current))\n            return dict(state.current)\n        def sleep(seconds):\n            state.now += seconds\n            state.on_sleep()\n            pending = state.pending\n            if pending is not None and state.now >= pending[\"due\"]:\n                if state.complete:\n                    state.positions = pending[\"selection\"]\n                if state.emit:\n                    with log.open(\"ab\") as stream:\n                        stream.write((\"Input: kb(desktop):\" + pending[\"gesture\"] + \"\\n\").encode())\n                state.pending = None\n        wx = SimpleNamespace(WXK_HOME=313, WXK_END=312, MOD_CONTROL=2, MOD_SHIFT=4,\n                             WXK_INSERT=45, WXK_TAB=9, WXK_CONTROL=308, WXK_SHIFT=306)\n        units = len(content.encode(\"utf-16-le\")) // 2\n        def char(key, modifiers=0):\n            state.actions.append((\"char\", key, modifiers, state.now))\n            if modifiers:\n                number = len(state.preparations)\n                expected = [(wx.WXK_HOME, wx.MOD_CONTROL, \"control+home\", (0, 0)),\n                            (wx.WXK_END, wx.MOD_CONTROL | wx.MOD_SHIFT,\n                             \"control+shift+end\", (0, units))][number]\n                self.assertEqual((key, modifiers), expected[:2])\n                state.preparations.append(expected[2])\n                if state.raise_char:\n                    raise OSError(\"Synthetic native keyboard exception\")\n                if state.refuse == number:\n                    return False\n                state.pending = {\"due\": state.now + state.delays[number],\n                                 \"gesture\": state.wrong_gesture or expected[2],\n                                 \"selection\": expected[3]}\n                return True\n            self.assertEqual(key, wx.WXK_TAB)\n            state.queries.append((key, state.now))\n            with log.open(\"ab\") as stream:\n                stream.write(b\"Input: kb(desktop):NVDA+tab\\n\")\n            spoken = content if state.positions == (0, units) else content.splitlines()[0]\n            append({\"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"silence\",\n                    \"text\": spoken, \"focus\": focus})\n            return True\n        def modifier(action, key):\n            state.actions.append((action, key, state.now))\n            return not (action == \"up\" and key == state.refuse_up)\n        observer = subject.Observer.__new__(subject.Observer)\n        observer.native = SimpleNamespace(foreground=foreground, owned=owned,\n                                          focus=lambda root: state.hwnd, control=control,\n                                          selection=lambda hwnd: state.positions)\n        observer.simulator = SimpleNamespace(Char=char,\n            KeyDown=lambda key: modifier(\"down\", key),\n            KeyUp=lambda key: modifier(\"up\", key))\n        observer.nvda_child = SimpleNamespace(pid=77)\n        observer.nvda_tools = {\"read_log\": lambda path: path.read_bytes()}\n        observer.log, observer.events = log, events\n        observer.last_query, observer.deadline = 0, 100.0\n        observer.report = {\"observations\": []}\n        observer.live = lambda: None\n        timing = SimpleNamespace(monotonic=lambda: state.now, sleep=sleep)\n        def run():\n            with patch.object(subject, \"time\", timing), patch.dict(\"sys.modules\", {\"wx\": wx}):\n                observer.select_readonly_summary(100, memo)\n                observer.query(100, \"ready-summary\", (target,), hwnd=200, role=\"EDITABLETEXT\")\n        return observer, state, memo, run\n\n    def test_native_selection_is_an_owned_read_only_bounded_em_getsel(self):\n        native = subject.Native.__new__(subject.Native)\n        calls = []\n        state = SimpleNamespace(packed=(103 << 16) | 7, accepted=True, alive=True)\n        def owned(hwnd):\n            calls.append((\"owned\", hwnd))\n            subject.require(state.alive, \"owner ended\")\n            return 88\n        def send(hwnd, message, first, second, flags, milliseconds, result):\n            calls.append((\"send\", hwnd, message, first, second, flags, milliseconds))\n            result._obj.value = state.packed\n            return state.accepted\n        native.owned = owned\n        native.api = SimpleNamespace(SendMessageTimeoutW=send)\n        self.assertEqual(native.selection(200), (7, 103))\n        self.assertEqual(calls, [(\"owned\", 200), (\"send\", 200, 0xB0, 0, 0, 2, 1000)])\n        for packed, accepted in ((0xFFFFFFFF, True), ((7 << 16) | 103, True), (0, False)):\n            with self.subTest(packed=packed, accepted=accepted):\n                state.packed, state.accepted = packed, accepted\n                with self.assertRaises(AssertionError):\n                    native.selection(200)\n        calls.clear()\n        state.alive = False\n        with self.assertRaisesRegex(AssertionError, \"owner ended\"):\n            native.selection(200)\n        self.assertEqual(calls, [(\"owned\", 200)])\n\n    def test_two_native_chords_select_unchanged_unicode_memo_before_one_exact_query(self):\n        observer, state, memo, run = self.fixture()\n        original = dict(memo)\n        run()\n        self.assertEqual(state.preparations, [\"control+home\", \"control+shift+end\"])\n        self.assertEqual(len(state.queries), 1)\n        self.assertEqual([row[1] for row in state.actions if row[0] == \"up\"], [308, 306, 308, 45])\n        units = len(memo[\"text\"].encode(\"utf-16-le\")) // 2\n        self.assertGreater(units, len(memo[\"text\"]))\n        self.assertEqual(state.positions, (0, units))\n        self.assertEqual(state.current, original)\n        receipt = observer.report[\"readonly_summary_selection\"]\n        self.assertEqual(receipt[\"selection\"], [0, units])\n        self.assertEqual(receipt[\"utf16_units\"], units)\n        self.assertEqual(receipt[\"text_sha256\"], digest(memo[\"text\"].encode()))\n        self.assertTrue(receipt[\"readonly\"] and receipt[\"text_unchanged\"])\n        self.assertEqual(receipt[\"native_preparation\"], state.preparations)\n        self.assertEqual(len(observer.report[\"observations\"]), 1)\n        observed = observer.report[\"observations\"][0]\n        self.assertEqual((observed[\"key\"], observed[\"hwnd\"], observed[\"role\"]),\n                         (\"ready-summary\", 200, \"EDITABLETEXT\"))\n        self.assertIn(memo[\"text\"], observed[\"generated_speech\"][0][\"text\"])\n        self.assertEqual(subject.input_names(observer.log.read_bytes()[receipt[\"log_start\"]:receipt[\"log_end\"]]),\n                         [\"control+home\", \"control+shift+end\"])\n\n    def test_wrong_control_content_readonly_bound_or_owner_refuses_before_keyboard(self):\n        variants = ((\"class\", \"OtherEdit\"), (\"enabled\", False), (\"style\", 0x10000),\n                    (\"text\", \"Changed summary\"), (\"foreground\", 999), (\"hwnd\", 999),\n                    (\"alive\", False), (\"oversized\", \"x\" * 512), (\"empty\", \"\"))\n        for field, value in variants:\n            with self.subTest(field=field):\n                observer, state, memo, run = self.fixture()\n                if field in (\"class\", \"enabled\", \"style\", \"text\"):\n                    state.current[field] = value\n                elif field in (\"oversized\", \"empty\"):\n                    memo[\"text\"] = state.current[\"text\"] = value\n                else:\n                    setattr(state, field, value)\n                with self.assertRaises(AssertionError):\n                    run()\n                self.assertEqual(state.actions, [])\n                self.assertNotIn(\"readonly_summary_selection\", observer.report)\n\n    def test_stale_io_incomplete_selection_and_each_preparation_timeout_cannot_trigger_query(self):\n        for variant in (\"first-timeout\", \"second-timeout\", \"stale-io\", \"incomplete-selection\"):\n            with self.subTest(variant=variant):\n                observer, state, memo, run = self.fixture()\n                if variant == \"first-timeout\":\n                    state.delays[0] = 3.0\n                elif variant == \"second-timeout\":\n                    state.delays[1] = 3.0\n                elif variant == \"stale-io\":\n                    state.emit = False\n                else:\n                    state.complete = False\n                with self.assertRaisesRegex(AssertionError, \"summary selection did not settle\"):\n                    run()\n                self.assertEqual(state.queries, [])\n                self.assertNotIn(\"readonly_summary_selection\", observer.report)\n                self.assertLessEqual(state.now, 12.3)\n                self.assertEqual(observer.report[\"observations\"], [])\n\n    def test_owner_focus_readonly_and_exact_text_remain_checked_while_keys_settle(self):\n        for field, value in ((\"foreground\", 999), (\"hwnd\", 999), (\"alive\", False),\n                             (\"text\", \"Modified while waiting\"), (\"style\", 0x10000)):\n            with self.subTest(field=field):\n                observer, state, memo, run = self.fixture()\n                def change(field=field, value=value):\n                    if field in (\"text\", \"style\"):\n                        state.current[field] = value\n                    else:\n                        setattr(state, field, value)\n                state.on_sleep = change\n                with self.assertRaises(AssertionError):\n                    run()\n                self.assertEqual(state.queries, [])\n                self.assertNotIn(\"readonly_summary_selection\", observer.report)\n\n    def test_refused_or_different_native_selection_actions_never_reach_nvda_query(self):\n        for variant in (\"first-refused\", \"second-refused\", \"wrong-io\", \"char-raises\",\n                        \"shift-release-refused\", \"control-release-refused\"):\n            with self.subTest(variant=variant):\n                observer, state, memo, run = self.fixture()\n                if variant == \"first-refused\":\n                    state.refuse = 0\n                elif variant == \"second-refused\":\n                    state.refuse = 1\n                elif variant == \"wrong-io\":\n                    state.wrong_gesture = \"control+end\"\n                elif variant == \"char-raises\":\n                    state.raise_char = True\n                elif variant == \"shift-release-refused\":\n                    state.refuse_up = 306\n                else:\n                    state.refuse_up = 308\n                with self.assertRaises((AssertionError, OSError)):\n                    run()\n                releases = [row[1] for row in state.actions if row[0] == \"up\"]\n                self.assertEqual(releases, [308, 306, 308] if variant in\n                                 (\"second-refused\", \"shift-release-refused\") else [308])\n                self.assertEqual(state.queries, [])\n                self.assertEqual(observer.report[\"observations\"], [])\n                self.assertNotIn(\"readonly_summary_selection\", observer.report)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c12864f0554a196330e6e2c7dccb1e5ec50411e",
+      "base": "2c9f57db25d0cfdbc4207439a077ad76d2ae28d8",
+      "utf8_bytes": 22299,
+      "sha256": "2654f1510db78cce802afbfed408429d73a87cc70fe23d931f657300a3ea88e3",
+      "transforms": [
+        {
+          "before": "Require all98 original contracts plus6 exact NVDA focus-synchronization controls",
+          "after": "Require all104 original contracts plus6 exact readonly-summary selection controls"
+        },
+        {
+          "before": "ba8bf2eade85d2a1d8bc423e9fcff6fdacc379b8",
+          "after": "af2cb391272f626422368370e0eda2c6f6e27c03"
+        },
+        {
+          "before": "d4798b6ba3269bde96db5eb41308fd168ee0d187",
+          "after": "58165600a815c2e7d6ca85d397eec2725f16a7dd"
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^\") == \"6fba4cd2d1a19ad78bd546ec294560a68d072a29\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^\") == \"012a4ba69cc2cbcde34739896dcdcd888ff2405e\""
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"25c19434e2acd83b3e97d0f394908a6bf9ccfa91\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"a558dda45822594e930e2088f9eecc73c3d51a5c\""
+        },
+        {
+          "before": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 29)",
+          "after": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 35)"
+        }
+      ]
+    }
+  ],
+  "forward_unique": true,
+  "inverse_exact": true,
+  "full_source_readbacks": true,
+  "full_tree_union": {
+    "base": 3273,
+    "candidate": 3273,
+    "replacements": 3,
+    "all3270_other_mode_type_sha_unchanged": true,
+    "all3258_application_leaves_unchanged": true,
+    "sole_parent_verified": true,
+    "current_ref_parent_verified": true
+  },
+  "source_contracts": {
+    "original29_methods_byte_exact": true,
+    "added_methods": 6,
+    "complete_wizard_methods": 35,
+    "full_source_total": 110,
+    "original104_preserved": true
+  },
+  "actual_basis": {
+    "run": 47288879088,
+    "job": 144892149173,
+    "original_status": "FAILURE",
+    "source104": "PASS",
+    "native8of16": "PASS",
+    "native_cleanup": "PASS",
+    "original_receipt": "b53145aeb08ea92029fa86ec1362e5831a5010d1",
+    "original_raw": "9f89bed3561e055244da5674ffbd5174088a8064",
+    "complete23_receipt": "2670b1c09c6c0621826e23b4efd716befb19e9ee",
+    "complete23": "d6d00b5e8e7e9e87018f4db807027c179abd37a8",
+    "reader_raw": "7a5514f92ad15fb6f48c5e003a55c327729359b6",
+    "observed": "Exact readonly multiline memo HWND328352/PID3120; NVDA query event57 reads only Destination location first line. Event52 contains full103-unit summary."
+  },
+  "primary_sources": {
+    "nvda_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "paths": [
+      "source/globalCommands.py:script_reportCurrentFocus",
+      "source/speech/speech.py:getObjectSpeech",
+      "source/speech/speech.py:MAX_LENGTH_FOR_SELECTION_REPORTING"
+    ],
+    "semantics": "Collapsed selection reads only caret line; noncollapsed text under512 characters is read in full.",
+    "win32": "https://learn.microsoft.com/en-us/windows/win32/controls/em-getsel",
+    "selection_semantics": "Read-only EM_GETSEL reports TCHAR/UTF-16 start and exclusive end; bounded packed positions used only below65536."
+  },
+  "intentional_native_delta": {
+    "preparation": [
+      "control+home",
+      "control+shift+end"
+    ],
+    "modifier_cleanup": "Nested finally releases Shift when used and always Control, even on refusal or exception.",
+    "admission": "Same live owned foreground/focused TNewMemo, enabled/readonly/exact unchanged text, fresh exact two IO names and full UTF-16 selection, each preparation bounded2s.",
+    "new_report_field": "readonly_summary_selection",
+    "observations": "All16 original keys/order and same one query/QUERY_SECONDS10/exact HWND+EDITABLETEXT+required path matching retained.",
+    "no_window_substitute": true
+  },
+  "boundaries": "No APP, compiled Setup, source/input admission, NVDA package/profile, installer/actions/cleanup, install1200/run2400 or API credential/visibility change. The two intentional preparation chords are new actions, not relabelled as unchanged total key actions.",
+  "execution": "NOT_RUN",
+  "ref": "UNCHANGED"
+}
