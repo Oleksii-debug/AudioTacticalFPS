@@ -52,6 +52,7 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
     dialog = wx.Dialog(parent, title=tr('Scene markers'), size=(680, 440),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     request = None
+    settled = False
     try:
         dialog.SetName(tr('Scene markers'))
         layout = wx.BoxSizer(wx.VERTICAL)
@@ -98,6 +99,8 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
             return visible[index]
 
         def selected(event=None):
+            if settled or (event is not None and not dialog.IsModal()):
+                return
             try:
                 value = current_marker()
             except ValueError:
@@ -110,6 +113,8 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
 
         def scene_changed(event=None, *, wanted=None):
             nonlocal displayed_scene
+            if settled or (event is not None and not dialog.IsModal()):
+                return
             scene_id = current_scene().id
             if event is not None and scene_id == displayed_scene:
                 return
@@ -120,9 +125,13 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
             selected()
 
         def accept(action):
-            nonlocal request
+            nonlocal request, settled
+            if settled or not dialog.IsModal():
+                return
             try:
                 current()
+                if settled or not dialog.IsModal():
+                    return
                 result = {'action': action}
                 if action == 'add':
                     result['scene_id'] = current_scene().id
@@ -132,9 +141,14 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
                     result.update(marker_values(position.GetValue(), label.GetValue(),
                                                 sample_rate=plan.sample_rate))
                 current()
+                if settled or not dialog.IsModal():
+                    return
+                settled = True
                 request = result
                 dialog.EndModal(wx.ID_OK)
             except (ValueError, TypeError, OverflowError, InterruptedError) as error:
+                if settled or not dialog.IsModal():
+                    return
                 status.ChangeValue(tr(str(error)))
                 status.SetFocus()
 
@@ -160,7 +174,7 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
                        if chosen is not None else 0)
 
         def select_initial(event):
-            if event.IsShown():
+            if not settled and event.IsShown():
                 dialog.Unbind(wx.EVT_SHOW, handler=select_initial)
                 scene.SetSelection(first_scene)
                 scene_changed(wanted=selected_id)
@@ -170,11 +184,15 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
         scene.SetFocus()
         current()
         if on_ready is not None:
-            wx.CallAfter(on_ready, dialog, {'scene': scene, 'marker': marker,
-                'label': label, 'position': position}, buttons, status)
+            def notify_ready():
+                if not settled and dialog.IsModal():
+                    on_ready(dialog, {'scene': scene, 'marker': marker,
+                        'label': label, 'position': position}, buttons, status)
+            wx.CallAfter(notify_ready)
         if dialog.ShowModal() != wx.ID_OK:
             return None
         current()
         return request
     finally:
+        settled = True
         dialog.Destroy()
