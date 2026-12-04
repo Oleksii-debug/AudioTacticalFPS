@@ -38,9 +38,9 @@ LOADED_DRIVER_BLOB = "50971ca50108d92accd09ce7c983ee2666ab778f"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
 DRIVER_BLOB = "d721b47799cd18fef7a2bf03dd1fc39f80caa5f2"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "4cf119b7f6154d08947e2e8bd1677784c521efd6"
+MANIFEST_BLOB = "8681453828ae65cadfc1ddc76fce151cfad97d3b"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
-METHOD_COUNT = 175
+METHOD_COUNT = 180
 PRIOR_PRODUCT_GATE = {
     "product": {
         "commit": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d",
@@ -72,7 +72,7 @@ CURRENT_PRODUCT_SOURCE_GATE_REFERENCE = {
     "scope": "SEPARATE_FULL320_CURRENT_PRODUCT_SOURCE",
     "status": "PENDING_ROOT_ORIGINAL_REVIEW",
     "proof_readmission_in_this_run": "NOT_RUN",
-    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL320_AND_CURRENT338_ORIGINALS"
+    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL320_AND_CURRENT343_ORIGINALS"
 }
 MAX_JSON, CHUNK, MAX_FRAME = 8 * 1024 * 1024, 6144, 16384
 SOURCE_CLAIMS = dict(source_only=True, application_build="NOT_RUN", application_install="NOT_RUN",
@@ -542,7 +542,8 @@ def final(args, product, helpers, evidence, driver, support, gate, record):
 
 def emit(kind, value):
     require(kind in ("CURRENT_PRODUCT_NVDA_ORIGINAL", "CURRENT_PRODUCT_NVDA_CHUNK",
-                     "CURRENT_PRODUCT_NVDA_ORIGINAL_INVENTORY", "CURRENT_PRODUCT_NVDA_QUALIFICATION"),
+                     "CURRENT_PRODUCT_NVDA_ORIGINAL_INVENTORY", "CURRENT_PRODUCT_NVDA_INVENTORY_CHUNK",
+                     "CURRENT_PRODUCT_NVDA_QUALIFICATION"),
             "Only complete fixed current-product evidence frames may be emitted.")
     line = kind + " " + json.dumps(value, ensure_ascii=True, allow_nan=False, separators=(",", ":")) + "\n"
     require(len(line.encode("ascii")) <= MAX_FRAME, "A complete primary evidence frame exceeds its bound.")
@@ -562,7 +563,18 @@ def emit_original(name, raw, allowed):
     return value
 
 
-def retain_originals(evidence, support):
+def emit_inventory(inventory):
+    raw = json.dumps(inventory, ensure_ascii=True, allow_nan=False, separators=(",", ":")).encode("ascii")
+    require(len(raw) <= MAX_JSON, "The complete original inventory exceeds its retained JSON bound.")
+    count = (len(raw) + CHUNK - 1) // CHUNK
+    emit("CURRENT_PRODUCT_NVDA_ORIGINAL_INVENTORY",
+         dict(schema=1, rows=len(inventory), bytes=len(raw), sha256=sha256(raw).hexdigest(), chunks=count))
+    for number in range(count):
+        emit("CURRENT_PRODUCT_NVDA_INVENTORY_CHUNK", dict(number=number,
+            data_base64=base64.b64encode(raw[number * CHUNK:(number + 1) * CHUNK]).decode("ascii")))
+
+
+def retain_originals(evidence, support, record):
     allowed = dict(support.ORIGINALS, **EXTRA_ORIGINALS)
     inventory, total = [], 0
     for name, bound in allowed.items():
@@ -574,7 +586,9 @@ def retain_originals(evidence, support):
         total += len(raw)
         require(total <= 64 * 1024 * 1024, "The complete original current-product evidence exceeds its total bound.")
         inventory.append(dict(path=name, status="PRESENT", bytes=len(raw), sha256=sha256(raw).hexdigest()))
-    emit("CURRENT_PRODUCT_NVDA_ORIGINAL_INVENTORY", inventory)
+    # Publish only a complete scan to the final receipt before any output can fail.
+    record["original_evidence"] = inventory
+    emit_inventory(inventory)
     for row in inventory:
         if row["status"] == "PRESENT":
             raw = support.original(evidence / row["path"], allowed[row["path"]], allow_empty=True)
@@ -749,7 +763,7 @@ def main(argv=None):
                 first = keep(first, error, "Final current-product source identities")
         if args.phase == "final" and support is not None:
             try:
-                record["original_evidence"] = retain_originals(evidence, support)
+                retain_originals(evidence, support, record)
             except BaseException as error:
                 first = keep(first, error, "Complete original current-product primary retention")
     if first is not None:

@@ -417,3 +417,257 @@ class CurrentProductControlContracts(unittest.TestCase):
             mutation(changed)
             with self.assertRaises(ValueError):
                 observe(changed)
+
+
+# Exercise the actual retained-file reader/writer and controller final phase.
+# Native/source admission is inert only at the explicit context/final boundary.
+retention_support = controller.load_file(
+    ROOT / "scripts/qualify_process_script_binding_native.py",
+    "_current_product_inventory_retention_support", controller.SUPPORT_BLOB)
+
+
+def retention_fixture(base):
+    evidence = (Path(base).resolve(strict=True) / "evidence")
+    evidence.mkdir()
+    allowed = dict(retention_support.ORIGINALS, **controller.EXTRA_ORIGINALS)
+    originals = {}
+    empty = "vbcable-prerequisites/vbcable-kernel-0.log.stderr"
+    for number, (name, bound) in enumerate(allowed.items()):
+        raw = b"" if name == empty else bytes((number % 256,)) + b"\0\xff" * (controller.CHUNK // 2)
+        if len(raw) > bound:
+            raise AssertionError("The ordinary fixture exceeds a real original-file bound.")
+        path = evidence / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        originals[name] = raw
+    return evidence, originals
+
+
+def retention_context(base, evidence):
+    product, helpers = Path(base) / "product", Path(base) / "helpers"
+    product.mkdir()
+    helpers.mkdir()
+    product, helpers = product.resolve(strict=True), helpers.resolve(strict=True)
+    control = "a" * 40
+    driver = controller.SimpleNamespace(PRODUCT=dict(commit="1" * 40), HELPERS=dict(commit="2" * 40))
+    driver.identity = lambda path, expected: dict(expected)
+    before = dict(product=driver.PRODUCT, helpers=driver.HELPERS, control=dict(commit=control))
+    args = ["--phase", "final", "--product", str(product), "--helpers", str(helpers),
+            "--evidence", str(evidence), "--control-commit", control]
+    context = (product, helpers, evidence, driver, retention_support, object(), before)
+    return args, context
+
+
+class OneRetentionOutputFailure(io.StringIO):
+    def __init__(self, kind, mode):
+        super().__init__()
+        self.kind, self.mode, self.hit, self.pending_flush = kind, mode, False, False
+        self.error = OSError("finite original output fixture failure")
+
+    def write(self, value):
+        if not self.hit and value.startswith(self.kind + " "):
+            self.hit = True
+            if self.mode == "short":
+                return 0
+            if self.mode == "raise":
+                raise self.error
+            self.pending_flush = True
+        return super().write(value)
+
+    def flush(self):
+        if self.pending_flush:
+            self.pending_flush = False
+            raise self.error
+        return super().flush()
+
+
+class CurrentProductInventoryRetentionContracts(unittest.TestCase):
+    def test_all107_originals_and_explicit_absence_reconstruct_with_unchanged_frame_and_file_bounds(self):
+        import base64
+        missing_path = "vbcable-prerequisites/vbcable-cleanup-pending.json"
+        for missing in (None, missing_path):
+            with self.subTest(missing=missing), TemporaryDirectory() as tmp:
+                evidence, originals = retention_fixture(Path(tmp))
+                if missing is not None:
+                    (evidence / missing).unlink()
+                self.assertEqual(len(originals), 107)
+                expected = [
+                    dict(path=name, status="ABSENT") if name == missing else
+                    dict(path=name, status="PRESENT", bytes=len(raw), sha256=sha256(raw).hexdigest())
+                    for name, raw in originals.items()
+                ]
+                old_frame = "CURRENT_PRODUCT_NVDA_ORIGINAL_INVENTORY " + json.dumps(
+                    expected, ensure_ascii=True, allow_nan=False, separators=(",", ":")) + "\n"
+                self.assertGreater(len(old_frame.encode("ascii")), 16384)
+                record, output = {}, io.StringIO()
+                with patch.object(sys, "stdout", output):
+                    returned = controller.retain_originals(evidence, retention_support, record)
+                self.assertIs(returned, record["original_evidence"])
+                self.assertEqual(returned, expected)
+                lines = output.getvalue().splitlines(keepends=True)
+                self.assertTrue(all(line.endswith("\n") and len(line.encode("ascii")) <= 16384
+                                    for line in lines))
+                self.assertEqual(controller.MAX_FRAME, 16384)
+                self.assertEqual(controller.CHUNK, 6144)
+                frames = [(kind, json.loads(payload))
+                          for kind, payload in (line.split(" ", 1) for line in lines)]
+                headers = [value for kind, value in frames
+                           if kind == "CURRENT_PRODUCT_NVDA_ORIGINAL_INVENTORY"]
+                self.assertEqual(len(headers), 1)
+                header = headers[0]
+                self.assertEqual(header["schema"], 1)
+                self.assertEqual(header["rows"], 107)
+                parts = [value for kind, value in frames if kind == "CURRENT_PRODUCT_NVDA_INVENTORY_CHUNK"]
+                self.assertEqual([value["number"] for value in parts], list(range(header["chunks"])))
+                raw_inventory = b"".join(base64.b64decode(value["data_base64"], validate=True) for value in parts)
+                self.assertEqual(len(raw_inventory), header["bytes"])
+                self.assertEqual(sha256(raw_inventory).hexdigest(), header["sha256"])
+                self.assertEqual(json.loads(raw_inventory), expected)
+                self.assertTrue(all(len(base64.b64decode(value["data_base64"], validate=True)) <= 6144
+                                    for value in parts))
+                payload_headers = [value for kind, value in frames if kind == "CURRENT_PRODUCT_NVDA_ORIGINAL"]
+                self.assertEqual([value["path"] for value in payload_headers],
+                                 [name for name in originals if name != missing])
+                for value in payload_headers:
+                    parts = [part for kind, part in frames
+                             if kind == "CURRENT_PRODUCT_NVDA_CHUNK" and part["path"] == value["path"]]
+                    self.assertEqual([part["number"] for part in parts], list(range(value["chunks"])))
+                    raw = b"".join(base64.b64decode(part["data_base64"], validate=True) for part in parts)
+                    self.assertEqual(raw, originals[value["path"]])
+                    self.assertEqual(value["bytes"], len(raw))
+                    self.assertEqual(value["sha256"], sha256(raw).hexdigest())
+                empty = next(value for value in payload_headers if value["bytes"] == 0)
+                self.assertEqual(empty["chunks"], 0)
+
+    def test_actual_final_retains_complete_inventory_and_first_cleanup_error_after_output_failure(self):
+        for kind in ("CURRENT_PRODUCT_NVDA_ORIGINAL_INVENTORY", "CURRENT_PRODUCT_NVDA_CHUNK"):
+            for mode in ("short", "raise", "flush"):
+                with self.subTest(kind=kind, mode=mode), TemporaryDirectory() as tmp:
+                    evidence, originals = retention_fixture(Path(tmp))
+                    args, context = retention_context(Path(tmp), evidence)
+                    original = ValueError("original strict endpoint cleanup refusal")
+                    output = OneRetentionOutputFailure(kind, mode)
+                    with (patch.object(controller, "context", return_value=context),
+                          patch.object(controller, "final", side_effect=original),
+                          patch.object(sys, "stdout", output)):
+                        with self.assertRaises(ValueError) as caught:
+                            controller.main(args)
+                    self.assertIs(caught.exception, original)
+                    self.assertTrue(output.hit)
+                    raw = retention_support.original(evidence / "final.json", controller.MAX_JSON)
+                    final = retention_support.decode(raw)
+                    self.assertEqual(final["status"], "FAIL")
+                    self.assertEqual(final["error"], "ValueError: original strict endpoint cleanup refusal")
+                    self.assertEqual([row["path"] for row in final["original_evidence"]], list(originals))
+                    self.assertEqual(len(final["original_evidence"]), 107)
+                    for row in final["original_evidence"]:
+                        self.assertEqual(row, dict(path=row["path"], status="PRESENT",
+                            bytes=len(originals[row["path"]]), sha256=sha256(originals[row["path"]]).hexdigest()))
+                    self.assertTrue(any("Complete original current-product primary retention" in note
+                                        for note in final["secondary_notes"]))
+                    if mode == "short":
+                        self.assertTrue(any("write was short" in note for note in final["secondary_notes"]))
+                    else:
+                        self.assertTrue(any("finite original output fixture failure" in note
+                                            for note in final["secondary_notes"]))
+                    summary_kind, payload = output.getvalue().splitlines()[-1].split(" ", 1)
+                    self.assertEqual(summary_kind, "CURRENT_PRODUCT_NVDA_QUALIFICATION")
+                    summary = json.loads(payload)
+                    self.assertEqual(summary["status"], "FAIL")
+                    self.assertTrue(summary["complete_original_receipt_emitted"])
+                    self.assertEqual(summary["receipt"], dict(bytes=len(raw), sha256=sha256(raw).hexdigest()))
+
+    def test_incomplete_scan_never_retains_partial_inventory_or_emits_inventory_frames(self):
+        with TemporaryDirectory() as tmp:
+            evidence, _ = retention_fixture(Path(tmp))
+            name = "native/reader-source.txt"
+            (evidence / name).write_bytes(b"x" * (controller.EXTRA_ORIGINALS[name] + 1))
+            args, context = retention_context(Path(tmp), evidence)
+            original = ValueError("original strict endpoint cleanup refusal")
+            output = io.StringIO()
+            with (patch.object(controller, "context", return_value=context),
+                  patch.object(controller, "final", side_effect=original),
+                  patch.object(sys, "stdout", output)):
+                with self.assertRaises(ValueError) as caught:
+                    controller.main(args)
+            self.assertIs(caught.exception, original)
+            final = retention_support.decode(retention_support.original(evidence / "final.json", controller.MAX_JSON))
+            self.assertNotIn("original_evidence", final)
+            self.assertEqual(final["status"], "FAIL")
+            self.assertTrue(any("oversized" in note for note in final["secondary_notes"]))
+            self.assertFalse(any(line.startswith(("CURRENT_PRODUCT_NVDA_ORIGINAL_INVENTORY ",
+                                                  "CURRENT_PRODUCT_NVDA_INVENTORY_CHUNK "))
+                                 for line in output.getvalue().splitlines()))
+
+    def test_changed_original_after_complete_scan_keeps_initial_inventory_and_refuses_payload(self):
+        with TemporaryDirectory() as tmp:
+            evidence, originals = retention_fixture(Path(tmp))
+            name = next(iter(originals))
+            class ChangingOutput(io.StringIO):
+                changed = False
+                def write(self, value):
+                    if not self.changed and value.startswith("CURRENT_PRODUCT_NVDA_ORIGINAL_INVENTORY "):
+                        self.changed = True
+                        (evidence / name).write_bytes(b"changed ordinary original fixture")
+                    return super().write(value)
+            output, record = ChangingOutput(), {}
+            with patch.object(sys, "stdout", output):
+                with self.assertRaisesRegex(ValueError, "changed between complete inventory and emission"):
+                    controller.retain_originals(evidence, retention_support, record)
+            self.assertTrue(output.changed)
+            self.assertEqual(len(record["original_evidence"]), 107)
+            self.assertEqual(record["original_evidence"][0],
+                dict(path=name, status="PRESENT", bytes=len(originals[name]),
+                     sha256=sha256(originals[name]).hexdigest()))
+            self.assertFalse(any(line.startswith("CURRENT_PRODUCT_NVDA_ORIGINAL ")
+                                 for line in output.getvalue().splitlines()))
+
+    def test_actual_final_file_write_failure_preserves_cleanup_error_without_complete_receipt_claim(self):
+        for mode in ("short", "raise"):
+            with self.subTest(mode=mode), TemporaryDirectory() as tmp:
+                evidence, _ = retention_fixture(Path(tmp))
+                args, context = retention_context(Path(tmp), evidence)
+                original = ValueError("original strict endpoint cleanup refusal")
+                actual_open, opened, closed = Path.open, [], []
+                secondary = OSError("finite final receipt file failure")
+                class FailingReceipt:
+                    def __init__(self, stream):
+                        self.stream = stream
+                    def write(self, raw):
+                        self.stream.write(raw[:1])
+                        if mode == "raise":
+                            raise secondary
+                        return 1
+                    def close(self):
+                        self.stream.close()
+                        closed.append(True)
+                def open_file(path, *args, **kwargs):
+                    stream = actual_open(path, *args, **kwargs)
+                    if path == evidence / "final.json" and args[:1] == ("xb",):
+                        opened.append(True)
+                        return FailingReceipt(stream)
+                    return stream
+                output = io.StringIO()
+                with (patch.object(controller, "context", return_value=context),
+                      patch.object(controller, "final", side_effect=original),
+                      patch.object(Path, "open", open_file),
+                      patch.object(sys, "stdout", output)):
+                    with self.assertRaises(ValueError) as caught:
+                        controller.main(args)
+                self.assertIs(caught.exception, original)
+                self.assertEqual(opened, [True])
+                self.assertEqual(closed, [True])
+                self.assertEqual((evidence / "final.json").read_bytes(), b"{")
+                self.assertTrue(any("Complete current-product phase receipt retention" in note
+                                    for note in original.__notes__))
+                if mode == "raise":
+                    self.assertTrue(any("finite final receipt file failure" in note
+                                        for note in original.__notes__))
+                else:
+                    self.assertTrue(any("write was short" in note for note in original.__notes__))
+                kind, payload = output.getvalue().splitlines()[-1].split(" ", 1)
+                self.assertEqual(kind, "CURRENT_PRODUCT_NVDA_QUALIFICATION")
+                summary = json.loads(payload)
+                self.assertEqual(summary["status"], "FAIL")
+                self.assertIsNone(summary["receipt"])
+                self.assertFalse(summary["complete_original_receipt_emitted"])
