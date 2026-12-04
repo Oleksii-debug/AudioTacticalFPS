@@ -121,6 +121,13 @@ def _interpreter(root):
     return root / '.venv-host' / 'Scripts' / 'python.exe'
 
 
+def _worker_environment(stage):
+    env = offline_environment()
+    env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+               MKL_NUM_THREADS='1')
+    return env
+
+
 def _language(value):
     normalized = (value.lower().replace('_', '-')
                   if type(value) is str and len(value) <= 36 and value.isascii() else '')
@@ -366,9 +373,7 @@ class OmniVoiceEngine:
                 if actual != assets[name]:
                     raise ModelManifestError('The approved OmniVoice reference changed.')
             ready = stage / 'speech.wav'
-            env = offline_environment()
-            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
-                       MKL_NUM_THREADS='1')
+            env = _worker_environment(stage)
             device = cfg['device']
             native, runtime_assets = _runtime_spec(device, runtime_sha=cfg['runtime'])
             with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],

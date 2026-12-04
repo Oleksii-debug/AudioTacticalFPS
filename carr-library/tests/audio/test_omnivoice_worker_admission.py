@@ -7,7 +7,7 @@ import sys
 import wave
 
 import pytest
-from carr_library.audio.kx47_omnivoice import _WORKER, _catalog
+from carr_library.audio.kx47_omnivoice import _WORKER, _catalog, _worker_environment
 
 LOADER = '''
 from pathlib import Path
@@ -31,7 +31,8 @@ def run_worker(tmp_path, data, source=LOADER, expected=None, language='ja'):
     return subprocess.run([sys.executable, '-I', '-B', '-c', _WORKER,
                            str(script), expected or digest, str(tmp_path), str(tmp_path),
                            'CPU', language, '1', str(tmp_path / 'speech.wav')],
-                          input=data, capture_output=True, cwd=tmp_path, timeout=30)
+                          input=data, capture_output=True, cwd=tmp_path, timeout=30,
+                          env=_worker_environment(tmp_path))
 
 
 @pytest.mark.parametrize('data', [b'', b'a'*401, b'a'*1601, b'\xff', ('𐀀'*401).encode()])
