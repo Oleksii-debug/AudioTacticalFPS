@@ -420,8 +420,8 @@ def _admit_json_stage(stage, owner, encoded):
 
 
 @contextmanager
-def _close_stage_resource(resource, *, label, close=None):
-    """Close exactly once, preserving an earlier operation error on I/O failure."""
+def _close_stage_resource(resource, *, label, close=None, close_errors=(OSError,)):
+    """Close exactly once, preserving an earlier operation error on declared cleanup failure."""
     primary = None
     try:
         yield resource
@@ -434,10 +434,12 @@ def _close_stage_resource(resource, *, label, close=None):
                 resource.close()
             else:
                 close(resource)
-        except OSError as cleanup:
+        except close_errors as cleanup:
             if primary is None:
                 raise
-            primary.add_note(f'{label} close also failed (errno={cleanup.errno}).')
+            detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
+                      else type(cleanup).__name__)
+            primary.add_note(f'{label} close also failed ({detail}).')
 
 
 def atomic_json(path, value, *, guard=None, limit=None, create_only=False):
