@@ -3,7 +3,7 @@ name: RES-02 exact current product Reader script-synth-process PCM qualification
 on:
   push:
     branches:
-      - verification/res02-current-75ff-devnodes-idcase-native-20261204
+      - verification/res02-current-75ff-loaded-driver-native-20261204
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ env:
 
 jobs:
   qualify:
-    name: Windows / helper163 + Reader43 + SetupAPI32 + Devnode53 + controller12 + prerequisite190
+    name: Windows / helper163 + Reader43 + SetupAPI32 + Devnode53 + LoadedImage41 + controller12 + prerequisite190
     runs-on: windows-2022
     timeout-minutes: 35
     defaults:
@@ -116,7 +116,7 @@ jobs:
         run: |
           & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 (Join-Path $env:PROCESS_CONTROL_ROOT 'carr-library/scripts/qualify_process_script_binding_source.py') --source $env:PROCESS_SOURCE_ROOT --evidence (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'source163') --control-commit $env:CONTROL_COMMIT
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require all128 complete current Reader and bounded read-only diagnostic methods
+      - name: Require all169 complete current Reader and bounded read-only diagnostic methods
         id: current_product_source
         timeout-minutes: 4
         run: |
@@ -238,6 +238,10 @@ jobs:
                   & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:CURRENT_PRODUCT_NVDA_CONTROLLER --phase devnodes-before-removal --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
                   if ($LASTEXITCODE -ne 0) { Write-Warning 'The bounded read-only original devnode baseline failed; its original failure remains separate.' }
                 } catch { Write-Warning ('Read-only original devnode baseline: ' + $_.Exception.Message) }
+                try {
+                  & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:CURRENT_PRODUCT_NVDA_CONTROLLER --phase loaded-driver-before-removal --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
+                  if ($LASTEXITCODE -ne 0) { Write-Warning 'The bounded read-only exact loaded-image baseline failed; its original failure remains separate.' }
+                } catch { Write-Warning ('Read-only exact loaded-image baseline: ' + $_.Exception.Message) }
               }
               & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:CURRENT_PRODUCT_NVDA_CONTROLLER --phase cleanup-readonly-admission --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
               if ($LASTEXITCODE -ne 0) { throw 'The read-only query has no positive same-attempt family settlement; retain its endpoint.' }
@@ -262,6 +266,10 @@ jobs:
                 & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:CURRENT_PRODUCT_NVDA_CONTROLLER --phase devnodes-after-refusal --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
                 if ($LASTEXITCODE -ne 0) { Write-Warning 'The bounded read-only original devnode query failed; the original ordinary cleanup refusal remains first.' }
               } catch { Write-Warning ('Read-only original devnodes after refusal: ' + $_.Exception.Message) }
+              try {
+                & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:CURRENT_PRODUCT_NVDA_CONTROLLER --phase loaded-driver-after-refusal --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
+                if ($LASTEXITCODE -ne 0) { Write-Warning 'The bounded read-only exact loaded-image query failed; the original ordinary cleanup refusal remains first.' }
+              } catch { Write-Warning ('Read-only exact loaded image after refusal: ' + $_.Exception.Message) }
               try {
                 & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:CURRENT_PRODUCT_NVDA_CONTROLLER --phase setupapi-after-refusal --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
                 if ($LASTEXITCODE -ne 0) { Write-Warning 'The bounded read-only SetupAPI observation failed; the original ordinary cleanup refusal remains first.' }

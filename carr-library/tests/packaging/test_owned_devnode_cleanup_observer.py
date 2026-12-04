@@ -900,6 +900,9 @@ def controller_context(evidence):
     query = SimpleNamespace(worker=worker, observe=Mock(return_value=dict(status="COMPLETE_READ_ONLY_OBSERVATION")),
         require_before_settlement=Mock(return_value=dict(status="READ_ONLY_QUERY_FAMILY_SETTLED")))
     def load(path, name, expected):
+        if path == control.CONTROL / control.LOADED_DRIVER_PATH and expected == control.LOADED_DRIVER_BLOB:
+            return SimpleNamespace(require_before_settlement=Mock(return_value=dict(
+                status="NOT_STARTED", endpoint_cleanup_authority="UNCHANGED")))
         if path != control.CONTROL / control.PNP_PATH or expected != control.PNP_BLOB:
             raise AssertionError("The controller selected a different diagnostic.")
         events.append("load")
