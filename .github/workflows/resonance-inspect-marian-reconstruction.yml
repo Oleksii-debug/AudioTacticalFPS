@@ -1,0 +1,265 @@
+name: Inspect measured Marian conversion reconstruction
+on:
+  push:
+    branches: [resonance/inspect-marian-reconstruction-20261204-764ac38]
+    paths: [.github/workflows/resonance-inspect-marian-reconstruction.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the exact conversion evidence without executing any archive content
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import zipfile
+          
+          ARTIFACT_ID = 15809788889
+          EXPECTED_SIZE = 6493703
+          EXPECTED_SHA = "a0f925a4b66c4aa8dbf697d35f1727ff85910ed925a95424ef53705110e51c57"
+          SOURCE = "f73d7df4d4edcf7298a43f5a41811f04e956148f"
+          RUN_ID = 47266899827
+          JOB_ID = 144819643741
+          ORIGINAL_CONCLUSION = "failure"
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in the original receipt.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in the original receipt.")
+          
+          def inventory_summary(value):
+              require(type(value) in (dict, list), "An original identity inventory is not a collection.")
+              encoded = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"),
+                                   allow_nan=False).encode("utf-8")
+              rows = list(value.values()) if type(value) is dict else value
+              result = {"entries": len(rows), "canonical_json_bytes": len(encoded),
+                        "canonical_json_sha256": hashlib.sha256(encoded).hexdigest()}
+              if all(type(row) is dict and type(row.get("bytes")) is int for row in rows):
+                  result["member_bytes"] = sum(row["bytes"] for row in rows)
+              return result
+
+          def installed_summary(value):
+              require(type(value) is dict and type(value.get("original_wheels")) is list
+                      and type(value.get("installed_files")) is list,
+                      "Original installed-wheel identity shape differs.")
+              result = {key: item for key, item in value.items()
+                        if key not in ("original_wheels", "installed_files")}
+              result["original_wheels"] = []
+              for wheel in value["original_wheels"]:
+                  require(type(wheel) is dict and type(wheel.get("members")) is list,
+                          "Original wheel members are missing.")
+                  result["original_wheels"].append({
+                      **{key: item for key, item in wheel.items() if key != "members"},
+                      "members_summary": inventory_summary(wheel["members"])})
+              result["installed_files_summary"] = inventory_summary(value["installed_files"])
+              return result
+
+          def api_json(path):
+              request = Request("https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS" + path,
+                  headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                           "X-GitHub-Api-Version": "2022-11-28",
+                           "User-Agent": "Resonance-original-Marian-evidence"})
+              try:
+                  with opener.open(request, timeout=30) as response:
+                      require(response.status == 200, "Original public execution metadata was not returned.")
+                      raw_metadata = response.read(1024**2 + 1)
+              except HTTPError as error:
+                  error.close()
+                  raise RuntimeError("Original public execution metadata request failed.") from None
+              except (URLError, TimeoutError, OSError):
+                  raise RuntimeError("Original public execution metadata was not retrieved.") from None
+              require(len(raw_metadata) <= 1024**2, "Execution metadata exceeds the fixed bound.")
+              value = json.loads(raw_metadata.decode("utf-8"), object_pairs_hook=unique,
+                                 parse_constant=bad_constant)
+              require(type(value) is dict, "Execution metadata is not an object.")
+              return value
+
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          run = api_json("/actions/runs/" + str(RUN_ID))
+          jobs = api_json("/actions/runs/" + str(RUN_ID) + "/jobs?per_page=100")
+          artifact = api_json("/actions/artifacts/" + str(ARTIFACT_ID))
+          require(run["id"] == RUN_ID and run["head_sha"] == SOURCE and run["run_attempt"] == 1
+                  and run["status"] == "completed" and run["conclusion"] == ORIGINAL_CONCLUSION
+                  and run["path"] == ".github/workflows/resonance-marian-pair-conversion.yml",
+                  "The original failed run identity differs.")
+          require(jobs["total_count"] == 1 and len(jobs["jobs"]) == 1, "Original conversion job is ambiguous.")
+          job = jobs["jobs"][0]
+          require(job["id"] == JOB_ID and job["run_id"] == RUN_ID and job["run_attempt"] == 1
+                  and job["head_sha"] == SOURCE and job["name"] == "conversion"
+                  and job["status"] == "completed" and job["conclusion"] == ORIGINAL_CONCLUSION,
+                  "The original failed job identity differs.")
+          steps = {row["number"]: row for row in job["steps"]}
+          require(all(steps[number]["status"] == "completed" and steps[number]["conclusion"] == "success"
+                      for number in range(1, 16))
+                  and steps[16]["name"] == "Retain the exact pair and runtime inputs in the proven private container"
+                  and steps[16]["status"] == "completed" and steps[16]["conclusion"] == ORIGINAL_CONCLUSION
+                  and steps[17]["conclusion"] == "success", "The original conversion/publication boundary differs.")
+          require(artifact["id"] == ARTIFACT_ID
+                  and artifact["name"] == "marian-pair-conversion-evidence-" + str(RUN_ID)
+                  and artifact["size_in_bytes"] == EXPECTED_SIZE
+                  and artifact["digest"] == "sha256:" + EXPECTED_SHA and artifact["expired"] is False
+                  and artifact["workflow_run"]["id"] == RUN_ID
+                  and artifact["workflow_run"]["head_sha"] == SOURCE,
+                  "The exact original evidence artifact metadata differs.")
+          request = Request(
+              "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
+              + str(ARTIFACT_ID) + "/zip",
+              headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})
+          response = None
+          try:
+              response = opener.open(request, timeout=30)
+          except HTTPError as error:
+              if error.code != 302:
+                  error.close()
+                  raise RuntimeError("The GitHub artifact API did not return the expected download.") from None
+              location = error.headers.get("Location", "")
+              error.close()
+              parsed = urlsplit(location)
+              require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                      and not parsed.password and not parsed.fragment,
+                      "The artifact redirect is not an ordinary HTTPS download.")
+              request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})
+              try:
+                  response = opener.open(request, timeout=30)
+              except (HTTPError, URLError, TimeoutError):
+                  raise RuntimeError("The original artifact object could not be retrieved.") from None
+          except (URLError, TimeoutError):
+              raise RuntimeError("The GitHub artifact API could not be reached.") from None
+          finally:
+              del token
+          try:
+              with response:
+                  raw = response.read(EXPECTED_SIZE + 1)
+          except (OSError, TimeoutError):
+              raise RuntimeError("The original artifact download did not complete.") from None
+          require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
+                  "The original artifact bytes differ from the actual conversion and failed handoff run.")
+          
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              names = [row.filename for row in entries]
+              require(0 < len(entries) <= 2000 and len(set(names)) == len(names),
+                      "Unexpected original evidence inventory.")
+              require(sum(row.file_size for row in entries) <= 160 * 1024**2,
+                      "Original evidence exceeds the read-only bound.")
+              files, retained, selected, decoded = {}, {}, {}, {}
+              for entry in entries:
+                  name = PurePosixPath(entry.filename)
+                  require(not name.is_absolute() and not PureWindowsPath(entry.filename).drive
+                          and ".." not in name.parts and "\\" not in entry.filename
+                          and not entry.flag_bits & 1
+                          and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)
+                          and 0 <= entry.file_size <= 64 * 1024**2,
+                          "Unexpected original archive member.")
+                  if entry.is_dir():
+                      continue
+                  data = archive.read(entry)
+                  require(len(data) == entry.file_size, "Truncated evidence member.")
+                  files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                                          "crc32": format(entry.CRC, "08x"), "compressed_bytes": entry.compress_size}
+                  if name.suffix == ".json" and data:
+                      value = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique,
+                                         parse_constant=bad_constant)
+                      require(type(value) is dict and name.name not in decoded,
+                              "An original JSON report is not one unambiguous object.")
+                      decoded[name.name] = value
+                  if name.name in ("conversion-wheel-audit.json", "runtime-wheel-audit.json"):
+                      value = decoded[name.name]
+                      require(type(value.get("wheels")) is list, "Original complete wheel audit is missing.")
+                      summary = {key: item for key, item in value.items() if key != "wheels"}
+                      summary["wheels"] = []
+                      for wheel in value["wheels"]:
+                          require(type(wheel) is dict and type(wheel.get("files")) is dict,
+                                  "Original complete wheel members are missing.")
+                          summary["wheels"].append({
+                              **{key: item for key, item in wheel.items() if key != "files"},
+                              "files_summary": inventory_summary(wheel["files"])})
+                      selected[entry.filename] = summary
+                  elif name.name == "abi.json":
+                      value = decoded[name.name]
+                      summary = {key: item for key, item in value.items()
+                                 if key not in ("installed_before", "installed_after")}
+                      summary["installed_before_summary"] = installed_summary(value["installed_before"])
+                      summary["installed_after_summary"] = installed_summary(value["installed_after"])
+                      summary["installed_before_after_equal"] = value["installed_before"] == value["installed_after"]
+                      selected[entry.filename] = summary
+                  elif name.name == "installed-after.json":
+                      selected[entry.filename] = installed_summary(decoded[name.name])
+                  elif name.suffix in (".json", ".txt", ".log"):
+                      require(len(data) <= 1024**2,
+                              "The selected original conversion evidence exceeds its read-only output bound.")
+                      retained[entry.filename] = data.decode("utf-8-sig")
+              require(sum(len(value.encode("utf-8")) for value in retained.values()) <= 2 * 1024**2,
+                      "Selected original conversion evidence exceeds its output bound.")
+              expected_names = {
+                  "source-contracts.json", "source-contracts.log",
+                  "conversion-wheel-acquisition.json", "conversion-wheel-audit.json",
+                  "runtime-wheel-acquisition.json", "runtime-wheel-audit.json",
+                  "abi-owner.json", "abi.json", "abi.log", "model-acquisition.json",
+                  "conversion-en-uk-owner.json", "conversion-en-uk.json", "conversion-en-uk.log",
+                  "conversion-uk-en-owner.json", "conversion-uk-en.json", "conversion-uk-en.log",
+                  "long-sources-owner.json", "long-sources.json", "long-sources.log",
+                  "installed-after.json", "private-input-binding.json", "private-input-publication.json",
+                  "publisher-observer-contracts.json", "publisher-request-observation.json",
+              }
+              require(len(files) == 24 and {PurePosixPath(name).name for name in files} == expected_names,
+                      "The complete original twenty-four-file reconstruction inventory differs.")
+              require(len(retained) == 20 and {PurePosixPath(name).name for name in selected} == {
+                      "conversion-wheel-audit.json", "runtime-wheel-audit.json", "abi.json", "installed-after.json"},
+                      "The exact full-text and large-identity selections differ.")
+              require(len(json.dumps(selected, ensure_ascii=True).encode("utf-8")) <= 2 * 1024**2,
+                      "Selected original identity fields exceed their output bound.")
+              identities = {
+                  "abi_before_after_equal": decoded["abi.json"]["installed_before"] == decoded["abi.json"]["installed_after"],
+                  "final_installed_matches_abi_after": all(
+                      decoded["installed-after.json"].get(key) == value
+                      for key, value in decoded["abi.json"]["installed_after"].items()),
+                  "projection": "Large identity collections are summarized; all original member byte counts, CRC32 and SHA256 are retained.",
+              }
+              print("MARIAN_RECONSTRUCTION_EVIDENCE_JSON_BEGIN", flush=True)
+              output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
+                  "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+                  "original_qualification_commit": SOURCE, "original_run": RUN_ID, "original_job": JOB_ID,
+                  "original_attempt": 1, "original_status": ORIGINAL_CONCLUSION.upper(), "new_native_execution": "NOT_RUN",
+                  "prior_failed_conversion_recovery": "e19640cccf384a9e6d29832490637da828683ba7",
+                  "original_steps": job["steps"], "identity_observations": identities,
+                  "files": files, "retained_original_text": retained,
+                  "selected_original_identity_fields": selected},
+                  ensure_ascii=True, sort_keys=True, indent=2)
+              encoded = output.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              require("##[" not in encoded and "::" not in encoded
+                      and json.loads(encoded) == json.loads(output),
+                      "Log transport changed the selected original evidence.")
+              require(len(encoded.encode("ascii")) <= 5 * 1024**2, "Complete evidence output exceeds its fixed bound.")
+              print(encoded, flush=True)
+              print("MARIAN_RECONSTRUCTION_EVIDENCE_JSON_END", flush=True)
+          PY
