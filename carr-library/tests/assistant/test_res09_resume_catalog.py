@@ -69,7 +69,7 @@ def fixture(tmp_path, monkeypatch, source, target, detected):
         pytest.fail('A confirmed translation must never be repeated.')
     obj.languages = languages
     obj.gateway = SimpleNamespace(ledger=ledger, perform=perform)
-    obj.jobs.save(dict(id=ID, title='Synthetic restart', status='paused', pending=None,
+    obj.jobs.save(dict(schema=mod.LOCAL_SCHEMA, id=ID, title='Synthetic restart', status='paused', pending=None,
                        profile=json.loads(json.dumps(asdict(profile))), library_root=str(tmp_path),
                        ledger_identity=obj._ledger_identity(), approval={}, allocations=[0,None],
                        source_language=source, target_language=target, source_text=''.join(PARTS),

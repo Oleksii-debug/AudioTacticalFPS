@@ -26,7 +26,8 @@ def setup(tmp_path, local=True):
     operation = ID + '_0'
     ledger.reserve(operation, approval, HASH, estimate)
     ledger.finish(operation, output_sha256=OUTPUT)
-    job = dict(id=ID, receipts=[dict(index=0, operation_id=operation,
+    job = dict(schema=mod.LOCAL_SCHEMA if local else mod.SCHEMA,
+               id=ID, receipts=[dict(index=0, operation_id=operation,
                                    request_hash=HASH, response_sha256=OUTPUT)],
                pending=None, allocations=[estimate, None, estimate])
     return service, job, approval, estimate
