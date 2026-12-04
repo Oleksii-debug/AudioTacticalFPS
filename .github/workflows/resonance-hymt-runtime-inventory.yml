@@ -1,0 +1,142 @@
+name: Resonance fixed b6100 CPU runtime inventory
+on:
+  push:
+    branches: ['resonance/hymt-runtime-b6100-inventory-20261204']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-hymt-runtime-inventory-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      INVENTORY_SOURCE: 99b223f9bfd83db2f80694b26ff77e4c917a9018
+      INVENTORY_TREE: e4c2c789301e0d93bbc28328f8574cc7582f5ab8
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Preserve original source line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.INVENTORY_SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind exact source and ordinary Windows control before acquisition
+        env:
+          INVENTORY_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:INVENTORY_RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {
+              throw 'An ordinary disposable hosted Windows runner is required.'
+          }
+          $env:INVENTORY_WORK = Join-Path $env:RUNNER_TEMP 'hymt-b6100-runtime-inventory'
+          $env:INVENTORY_REPORTS = Join-Path $env:RUNNER_TEMP 'hymt-b6100-runtime-source'
+          if ((Test-Path -LiteralPath $env:INVENTORY_WORK) -or (Test-Path -LiteralPath $env:INVENTORY_REPORTS)) {
+              throw 'Fresh owned inventory paths are required.'
+          }
+          New-Item -ItemType Directory -Path $env:INVENTORY_REPORTS -ErrorAction Stop | Out-Null
+          @("INVENTORY_WORK=$env:INVENTORY_WORK", "INVENTORY_REPORTS=$env:INVENTORY_REPORTS") |
+            Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $code = @'
+          import ctypes,hashlib,json,os,pathlib,runpy,subprocess,sys
+          assert sys.platform=='win32' and sys.version_info[:3]==(3,11,9)
+          assert sys.flags.isolated and sys.flags.no_site and sys.flags.utf8_mode and ctypes.sizeof(ctypes.c_void_p)==8
+          root=pathlib.Path.cwd()
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['INVENTORY_SOURCE']
+          assert subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()==os.environ['INVENTORY_TREE']
+          pins={'.github/scripts/observe_hymt_runtime.py':'d441f38f59fbf40018f169062dfb8cf61fb3b679',
+                '.github/scripts/test_hymt_runtime_inventory.py':'ea23adf156e68145a91a6773a9bf3a26ab8c2be4'}
+          for name,expected in pins.items():
+              raw=(root/name).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,name
+              compile(raw,str(root/name),'exec')
+          helper=runpy.run_path(str(root/'.github/scripts/observe_hymt_runtime.py'))
+          owned=helper['sources'](root/'carr-library')
+          value={'source':os.environ['INVENTORY_SOURCE'],'tree':os.environ['INVENTORY_TREE'],
+              'fixed_blobs':pins,'owned_process_sources':owned,'control':sys.version,
+              'model_acquisition':'NOT_RUN','model_inference':'NOT_RUN','product_admission':False}
+          (pathlib.Path(os.environ['INVENTORY_REPORTS'])/'source.json').write_text(
+              json.dumps(value,sort_keys=True)+'\n',encoding='utf-8')
+          print(json.dumps(value,sort_keys=True))
+          '@
+          python -I -S -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source/control identity failed.' }
+      - name: Require all ten inert input contracts before runtime acquisition
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -S -B -X utf8 .github/scripts/test_hymt_runtime_inventory.py 2>&1 |
+            Tee-Object (Join-Path $env:INVENTORY_REPORTS 'contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'A complete input contract failed.' }
+          $code = @'
+          import json,os,pathlib
+          raw=(pathlib.Path(os.environ['INVENTORY_REPORTS'])/'contracts.txt').read_bytes()
+          assert len(raw)<=128*1024
+          rows=[]
+          for line in raw.decode('utf-8-sig').splitlines():
+              try: rows.append(json.loads(line))
+              except ValueError: pass
+          assert rows==[{'status':'PASS','cases':10,'failures':0,'errors':0,'skipped':0,
+              'expected_failures':0,'unexpected_successes':0,'model_acquisition':'NOT_RUN'}],rows
+          '@
+          python -I -S -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { throw 'The strict ten-case receipt is absent.' }
+      - name: Inventory only the original fixed CPU archive and run owned version queries
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -S -B -X utf8 .github/scripts/observe_hymt_runtime.py --product (Join-Path $pwd 'carr-library') --work $env:INVENTORY_WORK
+          if ($LASTEXITCODE -ne 0) { throw 'Original runtime-only observation failed.' }
+          $code = @'
+          import json,os,pathlib
+          report=json.loads((pathlib.Path(os.environ['INVENTORY_WORK'])/'runtime-report.json').read_bytes())
+          assert report['status']=='OBSERVED_RUNTIME_ONLY' and report['owned_cleanup']=='PASS'
+          assert report['runtime_bytes_unchanged'] is True and report['product_admission'] is False
+          assert report['model_acquisition']=='NOT_RUN' and report['model_inference']=='NOT_RUN'
+          assert [r['program'] for r in report['versions']]==['llama-cli.exe','llama-server.exe']
+          assert all(r['exit_code']==0 and r['owned_cleanup']=='PASS' for r in report['versions'])
+          print(json.dumps({'status':'OBSERVED_RUNTIME_ONLY','native_version_queries':2,
+              'model_inference':'NOT_RUN','product_admission':False}))
+          '@
+          python -I -S -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { throw 'The runtime-only result does not match its scope.' }
+      - name: Preserve fixed complete text evidence even on a genuine failure
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $code = @'
+          import base64,hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          names=[root/'hymt-b6100-runtime-source'/n for n in ('source.json','contracts.txt')]
+          names += [root/'hymt-b6100-runtime-inventory'/n for n in ('archive-inventory.json','runtime-report.json')]
+          total=0
+          for path in names:
+              if not path.exists():
+                  print(json.dumps({'member':path.name,'status':'NOT_PRODUCED'}))
+                  continue
+              info=path.lstat()
+              assert stat.S_ISREG(info.st_mode) and not path.is_symlink() and info.st_nlink==1
+              assert not getattr(info,'st_file_attributes',0)&0x400 and info.st_size<=512*1024,path
+              raw=path.read_bytes()
+              assert len(raw)==info.st_size
+              total+=len(raw)
+              assert total<=2*1024**2
+              value={'member':path.name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'complete':True}
+              try: value['text']=raw.decode('utf-8')
+              except UnicodeDecodeError: value['raw_base64']=base64.b64encode(raw).decode('ascii')
+              print(json.dumps(value,ensure_ascii=True),flush=True)
+          '@
+          python -I -S -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { throw 'Original bounded evidence retention failed.' }
+          git diff --exit-code HEAD -- .
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source changed.' }
