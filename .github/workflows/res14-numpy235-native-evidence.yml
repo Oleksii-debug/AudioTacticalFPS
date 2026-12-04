@@ -1,0 +1,63 @@
+name: RES-14 NumPy 2.3.5 native evidence (diagnostic only)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/res14-numpy235-native-evidence.yml'
+      - 'carr-library/docs/acceptance/res14-numpy235-native-20261204/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  native-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library/docs/acceptance/res14-numpy235-native-20261204
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Synthetic tests of hash, path and PE admission
+        run: |
+          set -euo pipefail
+          python -m unittest -v test_audit_numpy_native.py 2>&1 | tee synthetic-tests.log
+      - name: Retrieve exact original receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/15822487166/zip" > prior.zip
+          printf '%s\n' '54be68c67bffeb73983e99505bc4a4a82558810f51a5fa1b27edb17e6a4cd45b  prior.zip' | sha256sum -c
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile("prior.zip") as archive:
+              matches = [i for i in archive.infolist() if i.filename == "semantic-wheel-evidence.json"]
+              if len(matches) != 1 or not 0 < matches[0].file_size < 4*1024*1024:
+                  raise ValueError("invalid receipt")
+              Path("semantic-wheel-evidence.json").write_bytes(archive.read(matches[0]))
+          PY
+      - name: Retrieve exact public wheels without installing them
+        run: |
+          set -euo pipefail
+          printf '%s\n' \
+            'numpy==2.3.5 --hash=sha256:a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c' \
+            'scipy-openblas64==0.3.30.0.7 --hash=sha256:d16734cfa3f0b3390d1cb857bb9175f93475d26e17e47a053657aea8aad902dd' > native-wheel.lock
+          python -m pip --isolated download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --platform win_amd64 --python-version 311 --implementation cp --abi cp311 --require-hashes --no-cache-dir --retries 2 --timeout 20 -r native-wheel.lock -d .
+          python audit_numpy_native.py numpy-2.3.5-cp311-cp311-win_amd64.whl scipy_openblas64-0.3.30.0.7-py3-none-win_amd64.whl semantic-wheel-evidence.json > native-evidence.json
+          cat native-evidence.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-numpy235-native-evidence
+          path: |
+            carr-library/docs/acceptance/res14-numpy235-native-20261204/native-evidence.json
+            carr-library/docs/acceptance/res14-numpy235-native-20261204/synthetic-tests.log
+          if-no-files-found: warn
+          retention-days: 7
