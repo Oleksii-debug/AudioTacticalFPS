@@ -15,6 +15,7 @@ from ..citations.anchors import Locator
 
 
 _MAX_SCOPE_CHARS = 10_000_000
+_EMPTY_PAGE_SHA256 = sha256(b'').hexdigest()
 
 
 def _source_id(value):
@@ -292,7 +293,7 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                         or (verified and (not isinstance(printed, str) or not printed.strip()))
                         or not isinstance(raw, str) or '\x00' in raw
                         or len(raw) > _MAX_SCOPE_CHARS
-                        or sha256(raw.encode('utf-8')).hexdigest() != digest):
+                        or not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)):
                     raise ValueError('invalid active source locator or digest')
                 # The same authoritative page-label boundary as citation export.
                 Locator('logical_segment' if physical is None else 'physical_page',
@@ -301,7 +302,12 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                     raise ValueError('duplicate active page')
                 seen_page_ids.add(page_id)
                 if not raw:
+                    # Empty pages have no Passage, so verify their fixed digest here.
+                    if digest != _EMPTY_PAGE_SHA256:
+                        raise ValueError('invalid active source locator or digest')
                     continue
+                # Nonempty pages are hashed exactly once by search(), after it
+                # admits the complete structural scope and checks cancellation.
                 key = str(page_id)
                 metadata[key] = (page_id, asset, printed if verified else None, bool(verified))
                 passage = Passage(ws, allowed[edition], edition, revision, key, physical,
