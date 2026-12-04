@@ -27,9 +27,9 @@ from time import monotonic
 from types import CodeType
 import wave
 
-PRODUCT_COMMIT = '0c5c8fa6a22f7456a960084a8d4980a20575bb2d'
-PRODUCT_TREE = '8d4b269947af3c62dc3a5014f4f1b0f0cdab32b3'
-PRODUCT_SOURCE = '1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c'
+PRODUCT_COMMIT = '75ffb29717a42551e1d248a17be595ac572446fc'
+PRODUCT_TREE = '91200dafa2634699c4347e22eeb56348857ebe52'
+PRODUCT_SOURCE = '832bfac916a5b0eb40007cdb0031b9f9670eab10'
 FIRST = 'На горі стоїть ста́рий за́мок.'
 SECOND = 'На дверях висить нови́й замо́к.'
 REFERENCE_TEXT = 'Українська мова звучить у нашій бібліотеці. Сьогодні ми читаємо нову книжку.'
@@ -199,12 +199,102 @@ def copy_evidence(path, target, maximum=MAX_PCM_BYTES):
     return {'file': target.name, 'bytes': len(raw), 'sha256': digest(raw)}
 
 
+# This discriminator consumes the already emitted stderr of the fixed native
+# worker. It observes a completed log record, not an instruction pointer or an
+# instantaneous native execution state. Final retained bytes must still agree.
+MAX_NATIVE_LOG_BYTES = 2 * 1024**2
+INFERENCE_PHASE_SCOPE = (
+    'A complete ordered non-final native MaskGIT log record was observed while '
+    'the selected owned worker was alive. This is a log-observed phase, not '
+    'an instruction-level timing assertion.'
+)
+_MASK_START = re.compile(
+    rb'\[MaskGIT\] Start: T=([1-9][0-9]{0,5}) K=8 S=([1-9][0-9]{0,5}) '
+    rb'num_step=8 guidance=2\.00 t_shift=0\.100 layer_pen=5\.00 '
+    rb'cls_t=0\.00 pos_t=5\.00'
+)
+_MASK_STEP = re.compile(
+    rb'\[MaskGIT-Step\] ([1-8])/8 demask=([1-9][0-9]{0,6}) remaining=(0|[1-9][0-9]{0,6})'
+)
+
+
+def inference_witness(raw, *, settled=False):
+    """Parse only complete, ordered records within the existing diagnostic cap.
+
+    Loading-only and incomplete first-step prefixes yield no live witness.
+    Malformed, repeated, terminal, or ambiguous phase records cannot be admitted.
+    After settlement even an unfinished final line is incomplete evidence.
+    """
+    require(type(raw) is bytes and len(raw) <= MAX_NATIVE_LOG_BYTES
+            and type(settled) is bool, 'Invalid inference diagnostic allowance.')
+    complete = raw.rfind(b'\n') + 1
+    require(not settled or complete == len(raw), 'Settled inference diagnostic is incomplete.')
+    start, steps, position, line_count = None, [], 0, 0
+    while position < complete:
+        end = raw.index(b'\n', position, complete) + 1
+        line = raw[position:end - 1]
+        if line.endswith(b'\r'):
+            line = line[:-1]
+        line_count += 1
+        require(line_count <= 4096, 'Inference diagnostic has too many lines.')
+        marker = {'offset': position, 'end': end, 'sha256': digest(raw[position:end])}
+        if line.startswith(b'[MaskGIT] Start:'):
+            require(start is None and not steps, 'Repeated native inference start.')
+            found = _MASK_START.fullmatch(line)
+            require(found is not None, 'Malformed native inference start.')
+            target, sequence = map(int, found.groups())
+            require(sequence >= target, 'Native inference geometry is inconsistent.')
+            start = {**marker, 'target_tokens': target, 'sequence_tokens': sequence,
+                     'codebooks': 8, 'num_steps': 8, 'guidance': '2.00'}
+        elif line.startswith(b'[MaskGIT-Step]'):
+            require(start is not None, 'Native step preceded its inference start.')
+            found = _MASK_STEP.fullmatch(line)
+            require(found is not None, 'Malformed native inference step.')
+            number, demask, remaining = map(int, found.groups())
+            require(number == len(steps) + 1, 'Native inference steps are not ordered.')
+            previous = steps[-1]['remaining'] if steps else start['target_tokens'] * 8
+            require(0 < demask <= previous and remaining == previous - demask,
+                    'Native inference mask accounting differs.')
+            require(number < 8 and remaining > 0, 'Terminal native inference is not a Stop witness.')
+            steps.append({**marker, 'number': number, 'total': 8,
+                          'demask': demask, 'remaining': remaining})
+        elif b'[MaskGIT' in line:
+            raise AssertionError('Terminal or unknown native inference diagnostic.')
+        elif start is not None and line:
+            raise AssertionError('Ambiguous diagnostic after native inference start.')
+        position = end
+    if not steps:
+        return None
+    return {'start': start, 'steps': steps, 'first_complete_step': steps[0],
+            'last_complete_step': steps[-1], 'complete_bytes': complete,
+            'snapshot_bytes': len(raw), 'snapshot_sha256': digest(raw)}
+
+
+def readmit_inference_stop(trigger, stderr, stdout):
+    """Re-admit the exact retained diagnostic prefix after the family is closed."""
+    require(type(trigger) is dict and type(trigger.get('raw')) is bytes,
+            'No retained inference trigger exists.')
+    raw = trigger['raw']
+    require(type(stderr) is bytes and type(stdout) is bytes, 'Invalid retained inference stream.')
+    require(stderr.startswith(raw), 'Retained inference diagnostic changed its trigger prefix.')
+    require(stdout == b'', 'The stopped inference emitted a completed worker result.')
+    first = inference_witness(raw)
+    require(first is not None and first == trigger.get('witness'),
+            'The first inference trigger witness changed.')
+    final = inference_witness(stderr, settled=True)
+    require(final is not None and final['steps'][:len(first['steps'])] == first['steps'],
+            'Settled inference steps do not retain the observed witness.')
+    return {'status': 'LOG_OBSERVED_INFERENCE_STOP_SETTLED',
+            'trigger': first, 'settled': final, 'limitation': INFERENCE_PHASE_SCOPE}
+
+
 class NativeObservation:
     """Read-only Python profiling of the real product boundary; no function substitution.
 
-    A Stop scenario sets the real SpeechSession cancellation event only after a
-    selected owned worker is observed alive for three seconds. This does not
-    assert that model initialization or an inference step has already occurred.
+    The original live-worker Stop retains its independent three-second trigger.
+    The additional inference Stop uses only the first admissible complete native
+    progress record, then re-admits retained bytes after positive family closure.
+    Neither mode substitutes a product function or an instruction-level clock.
     """
     def __init__(self, adapter, capture, job_type, broker, worker):
         self.adapter = adapter
@@ -217,6 +307,9 @@ class NativeObservation:
         self.latest_lease = None
         self.stop_event = None
         self.stop_observed = None
+        self.stop_mode = 'live-worker'
+        self.phase_failed = False
+        self.inference_stop_accepted = None
         self.check_code = next(code for code in capture.run_process.__code__.co_consts
                                if isinstance(code, CodeType) and code.co_name == 'check')
 
@@ -254,19 +347,24 @@ class NativeObservation:
                 elif event == 'return' and id(frame) in self.active:
                     row = self.active.pop(id(frame))
                     row.update(process=local.get('process'), buffers=local.get('buffers', {}),
-                               threads=tuple(local.get('threads', ())), result=value)
+                               threads=tuple(local.get('threads', ())), result=value,
+                               overflow=getattr(local.get('overflow'), 'is_set', lambda: None)(),
+                               stream_failed=getattr(local.get('stream_failed'), 'is_set', lambda: None)())
             elif code is self.check_code and event == 'call' and self.stop_event is not None:
                 outer = frame.f_back
                 if outer is not None and outer.f_code is self.capture.run_process.__code__:
                     current = outer.f_locals
                     process, started = current.get('process'), current.get('started')
                     if (self.selected(current.get('args')) and process is not None and started is not None
-                            and monotonic() - started >= 3 and process.poll() is None
-                            and not self.stop_event.is_set()):
-                        self.stop_observed = {'pid': process.pid, 'elapsed_seconds': monotonic() - started,
-                                              'owned_worker_alive': True,
-                                              'inference_phase': 'NOT_OBSERVED'}
-                        self.stop_event.set()
+                            and process.poll() is None and not self.stop_event.is_set()):
+                        if self.stop_mode == 'inference':
+                            if not self.phase_failed:
+                                self.observe_inference_stop(outer, current, process, started)
+                        elif monotonic() - started >= 3:
+                            self.stop_observed = {'pid': process.pid, 'elapsed_seconds': monotonic() - started,
+                                                  'owned_worker_alive': True,
+                                                  'inference_phase': 'NOT_OBSERVED'}
+                            self.stop_event.set()
             elif code is self.job_type.close.__code__ and event == 'return' and value is True:
                 process = local['self']
                 if self.selected(process.args):
@@ -280,6 +378,47 @@ class NativeObservation:
                                                 'lease_held_at_close': deepcopy(lease.record)}
         except BaseException as error:
             self.errors.append({'type': type(error).__name__, 'message': str(error)})
+            if self.stop_mode == 'inference':
+                self.phase_failed = True
+
+    def observe_inference_stop(self, outer, current, process, started):
+        row = self.active.get(id(outer))
+        require(row is not None and type(process) is self.job_type and row['owned_tree'] is True,
+                'Inference Stop lacks its selected actual owned worker.')
+        raw = bytes(current['buffers']['stderr'])
+        witness = inference_witness(raw)
+        if witness is None:
+            return
+        require(not current['overflow'].is_set() and not current['stream_failed'].is_set(),
+                'Inference diagnostic reader already failed or overflowed.')
+        require(bytes(current['buffers']['stdout']) == b'',
+                'Inference Stop already has a completed worker result.')
+        lease = row['lease_object']
+        snapshot = self.broker.snapshot()
+        require(lease is self.latest_lease and lease.broker is self.broker
+                and snapshot['leases'] == [lease.record] and lease.record == row['lease']
+                and snapshot['limits'] == row['limits'],
+                'Inference Stop lost its exact selected live reservation.')
+        try:
+            Path(row['command'][9]).lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            raise AssertionError('Inference Stop already has a published output path.')
+        require(process.poll() is None, 'The worker exited before inference Stop.')
+        trigger = {'raw': raw, 'witness': witness, 'pid': process.pid,
+                   'lease': deepcopy(lease.record), 'request_sha256': digest(row['request_raw']),
+                   'command': list(row['command'])}
+        row['inference_trigger'] = trigger
+        self.stop_observed = {
+            'pid': process.pid, 'elapsed_seconds': monotonic() - started,
+            'owned_worker_alive': True, 'inference_phase': 'LOG_OBSERVED_NONFINAL_STEP',
+            'call_index': self.rows.index(row) + 1,
+            'lease': deepcopy(lease.record), 'request_sha256': trigger['request_sha256'],
+            'command': list(row['command']), 'witness': witness,
+            'limitation': INFERENCE_PHASE_SCOPE,
+        }
+        self.stop_event.set()
 
     def retain(self, output, label):
         records, failure = [], None
@@ -324,19 +463,89 @@ class NativeObservation:
                     failure = error
                 else:
                     failure.add_note(str(error))
-        summary = {'calls': records, 'stop': self.stop_observed, 'observer_errors': self.errors}
-        save(output / (label + '-native.json'), summary)
         if self.errors and failure is None:
             failure = AssertionError('Native observation failed: ' + repr(self.errors))
+        if getattr(self, 'stop_mode', 'live-worker') == 'inference':
+            try:
+                self.retain_inference_stop(output, label, records, prior_failure=failure)
+            except BaseException as error:
+                if failure is None:
+                    failure = error
+                else:
+                    failure.add_note('Inference Stop evidence also failed: ' + repr(error))
+        summary = {'calls': records, 'stop': self.stop_observed, 'observer_errors': self.errors}
+        if getattr(self, 'stop_mode', 'live-worker') == 'inference':
+            summary['inference_stop'] = self.inference_stop_accepted
+        try:
+            save(output / (label + '-native.json'), summary)
+        except BaseException as error:
+            if failure is None:
+                failure = error
+            else:
+                failure.add_note('Native observation receipt also failed: ' + repr(error))
         if failure is not None:
             raise failure
         return summary
 
-    def invoke(self, label, operation, output, *, stop_event=None):
+    def retain_inference_stop(self, output, label, records, *, prior_failure):
+        require(len(self.rows) == len(records) == 1 and self.stop_observed is not None,
+                'Inference Stop did not observe exactly one selected worker.')
+        row, record = self.rows[0], records[0]
+        trigger = row.get('inference_trigger')
+        require(type(trigger) is dict, 'Inference Stop has no actual trigger witness.')
+        prefix = trigger['raw']
+        path = output / (label + '-trigger-stderr.bin')
+        with path.open('xb') as stream:
+            stream.write(prefix)
+        record['inference_trigger_stderr'] = {
+            'file': path.name, 'bytes': len(prefix), 'sha256': digest(prefix)}
+        require(prior_failure is None, 'Inference Stop has a prior ownership or observation failure.')
+        process, close = row['process'], record['settlement']
+        require(type(process) is self.job_type and close is not None
+                and close['positive_close_return'] is True and process.pid == trigger['pid']
+                and type(process.returncode) is int and process.returncode != 0
+                and process.poll() == process.returncode and record['reader_threads_stopped'],
+                'Inference Stop lacks positive nonzero selected-family closure.')
+        require(row['overflow'] is False and row['stream_failed'] is False,
+                'Inference Stop diagnostic readers failed or overflowed.')
+        require(trigger['command'] == record['command']
+                and trigger['lease'] == record['lease'] == close['lease_held_at_close']
+                and trigger['request_sha256'] == record['request']['sha256']
+                and self.stop_observed['call_index'] == 1
+                and self.stop_observed['pid'] == trigger['pid']
+                and self.stop_observed['lease'] == trigger['lease']
+                and self.stop_observed['witness'] == trigger['witness'],
+                'Inference Stop selected worker, lease, or request binding changed.')
+        require(bounded_bytes(path, MAX_NATIVE_LOG_BYTES) == prefix,
+                'The retained inference trigger bytes changed.')
+        retained = {}
+        for name in ('request', 'stdout', 'stderr'):
+            item = record[name]
+            raw = bounded_bytes(output / item['file'], MAX_NATIVE_LOG_BYTES, allow_empty=True)
+            require(len(raw) == item['bytes'] and digest(raw) == item['sha256'],
+                    'A retained inference original changed after family settlement.')
+            retained[name] = raw
+        require(retained['request'] == row['request_raw'],
+                'The stopped inference request changed.')
+        accepted = readmit_inference_stop(trigger, retained['stderr'], retained['stdout'])
+        self.inference_stop_accepted = {
+            **accepted, 'pid': trigger['pid'], 'lease': trigger['lease'],
+            'request_sha256': trigger['request_sha256'], 'command': trigger['command'],
+            'trigger_original': record['inference_trigger_stderr'],
+            'stderr_original': record['stderr'], 'stdout_original': record['stdout'],
+            'settlement': close, 'reader_threads_stopped': True,
+            'process_exit': process.returncode,
+        }
+
+    def invoke(self, label, operation, output, *, stop_event=None, stop_mode='live-worker'):
+        require(stop_mode in ('live-worker', 'inference')
+                and (stop_mode != 'inference' or stop_event is not None),
+                'Inference Stop requires its explicit real cancellation event.')
         require(sys.getprofile() is None and threading.getprofile() is None,
                 'Qualification requires unused profiling hooks.')
         self.rows, self.active, self.closed, self.errors = [], {}, {}, []
         self.latest_lease, self.stop_event, self.stop_observed = None, stop_event, None
+        self.stop_mode, self.phase_failed, self.inference_stop_accepted = stop_mode, False, None
         self.retention_failure = None
         first, result, observed = None, None, None
         sys.setprofile(self.profile)
@@ -373,6 +582,16 @@ def require_calls(observed, expected):
 def require_observed_refusal(observer):
     require(observer.retention_failure is None and not observer.errors,
             'Refused-operation evidence or positive owned-family settlement failed.')
+
+
+def require_inference_stop(observer):
+    require_observed_refusal(observer)
+    accepted = observer.inference_stop_accepted
+    require(type(accepted) is dict
+            and accepted.get('status') == 'LOG_OBSERVED_INFERENCE_STOP_SETTLED'
+            and observer.stop_mode == 'inference',
+            'Inference-phase Stop was not admitted after actual family settlement.')
+    return deepcopy(accepted)
 
 
 def run_reader(app, work, output, registry, voice, broker, observer, check):
@@ -455,9 +674,25 @@ def run_reader(app, work, output, registry, voice, broker, observer, check):
             raise AssertionError('The observed Reader Stop did not cancel the actual request.')
     require(not session.directory.exists() and broker.snapshot()['leases'] == [],
             'Stopped Reader did not settle its temporary files and real lease.')
+    loading_stop = deepcopy(observer.stop_observed)
+    with owned_session(new_session()) as session:
+        try:
+            observer.invoke('reader-inference-stop', session.render_next, output,
+                            stop_event=session.cancel, stop_mode='inference')
+        except InterruptedError:
+            inference_stop = require_inference_stop(observer)
+            require(session.cursor == 0 and session.current is None
+                    and not list(session.directory.glob('*.wav')),
+                    'Inference Stop published or acknowledged incomplete PCM.')
+        else:
+            raise AssertionError('The observed inference-phase Stop did not cancel the actual request.')
+    require(not session.directory.exists() and broker.snapshot()['leases'] == [],
+            'Inference-stopped Reader did not settle its temporary files and real lease.')
     return {'wav': 'reader.wav', **facts, 'text': FIRST, 'voice': voice,
             'import': 'PASS', 'saved_profile': 'PASS', 'bookmark_reopen': 'PASS',
-            'cursor_reopen': 'PASS', 'retained_original': 'UNCHANGED', 'stop': observer.stop_observed,
+            'cursor_reopen': 'PASS', 'retained_original': 'UNCHANGED', 'stop': loading_stop,
+            'inference_stop': inference_stop, 'inference_stop_cursor': 0,
+            'inference_stop_unpublished_pcm': True,
             'completion': 'explicit test acknowledgement', 'physical_playback': 'NOT_RUN'}
 
 
@@ -470,6 +705,7 @@ def run_studio(work, output, registry, voice, broker, ffmpeg, observer, check):
                                                    broker=broker, cancelled=check)
     result, observed = observer.invoke('studio', operation, output)
     require_calls(observed, 1)
+    native_call = observed['calls'][0]
     require(result['status'] == 'complete' and result['sample_rate'] == 24000,
             'Studio did not publish its measured current-service result.')
     raw, facts = pcm_snapshot(Path(result['output']), channels=2)
@@ -488,7 +724,8 @@ def run_studio(work, output, registry, voice, broker, ffmpeg, observer, check):
             'Studio repeated inference or changed the retained completed project.')
     require(broker.snapshot()['leases'] == [], 'Studio retained a shared resource reservation.')
     return {'result': result, 'wav': 'studio-master.wav', **facts,
-            'subtitles': retained, 'cached_reopen_native_calls': 0, 'text': SECOND}
+            'subtitles': retained, 'cached_reopen_native_calls': 0, 'text': SECOND,
+            'native_lease': native_call['lease'], 'native_settlement': native_call['settlement']}
 
 
 def finish_report(output, report, failure):
@@ -605,7 +842,19 @@ def run(args, product, control):
             registry = configured_voice_registry(app.root, ffmpeg=ffmpeg)
             require(registry.cache_identity(voice, cancelled=check) == identity,
                     'The saved profile/runtime changed after reopening.')
+            stopped = report['reader']['inference_stop']
+            require(stopped['status'] == 'LOG_OBSERVED_INFERENCE_STOP_SETTLED',
+                    'Studio reuse cannot precede admitted inference Stop.')
             report['studio'] = run_studio(work, args.output, registry, voice, broker, ffmpeg, observer, check)
+            require(report['studio']['native_lease']['id'] != stopped['lease']['id'],
+                    'Studio reused the stopped operation lease instead of fresh admission.')
+            report['reuse_after_inference_stop'] = {
+                'status': 'SAME_PROFILE_STUDIO_SYNTHESIS_AND_CACHED_REOPEN_PASS',
+                'stopped_pid': stopped['pid'], 'stopped_lease_id': stopped['lease']['id'],
+                'studio_lease_id': report['studio']['native_lease']['id'],
+                'profile_cache_identity': identity, 'same_broker': True,
+                'cached_reopen_native_calls': 0,
+            }
             require(manifest.verify(require_complete=True, require_unlinked=True, cancelled=check) == before,
                     'The selected profile changed.')
             require(bounded_bytes(reference, REFERENCE['bytes']) == reference_raw, 'The public reference changed.')
@@ -629,7 +878,8 @@ def run(args, product, control):
     finish_report(args.output, report, failure)
     print(json.dumps({'status': report['status'], 'product_commit': PRODUCT_COMMIT,
                       'reader_native_success': 1, 'studio_native_success': 1,
-                      'observed_live_worker_stop': 1, 'cached_studio_native_calls': 0}, ensure_ascii=True))
+                      'observed_live_worker_stop': 1, 'observed_inference_stop': 1,
+                       'cached_studio_native_calls': 0}, ensure_ascii=True))
     return report
 
 
