@@ -16,6 +16,8 @@ from pathlib import Path, PureWindowsPath
 import re
 import sys
 import time
+from types import ModuleType
+from uuid import uuid4
 
 OBSERVER_PATH = "carr-library/scripts/observe_owned_loaded_driver.py"
 CONTROLLER_PATH = "carr-library/scripts/qualify_current_product_nvda.py"
@@ -282,6 +284,113 @@ def require_native(value, phase, target, request_raw, *, baseline=False):
     return value
 
 
+
+# Only these existing reviewed admission loaders may use a private namespace.
+# The original loaders still read and hash every complete source before exec.
+ADMISSION_PREFIX = "_owned_loaded_driver_admission_"
+MAX_ADMISSION_LOADS = 12
+_ADMISSION_LOADS = {
+    "_loaded_driver_original_devnodes": ("control", PNP_PATH, PNP_BLOB),
+    "_devnodes_original_endpoint_validator": ("control",
+        "carr-library/scripts/observe_owned_endpoint_cleanup.py",
+        "ee5d30ecf35b5debf359e0d780f77c15f731f694"),
+    "_setupapi_original_endpoint_validator": ("control",
+        "carr-library/scripts/observe_owned_endpoint_cleanup.py",
+        "ee5d30ecf35b5debf359e0d780f77c15f731f694"),
+    "_devnodes_original_cleanup_validator": ("control",
+        "carr-library/scripts/observe_owned_setupapi_removal.py",
+        "0a85351093936a5f0d0a396471e8cac92c56a7c4"),
+    "_loaded_driver_original_phase_validator": ("control",
+        "carr-library/scripts/observe_owned_setupapi_removal.py",
+        "0a85351093936a5f0d0a396471e8cac92c56a7c4"),
+    "_loaded_driver_original_baseline_phase": ("control",
+        "carr-library/scripts/observe_owned_setupapi_removal.py",
+        "0a85351093936a5f0d0a396471e8cac92c56a7c4"),
+    "_devnodes_original_receipt_caller": ("helpers",
+        "carr-library/scripts/windows_nvda_process_loopback_smoke.py",
+        "e051c893cb296a67b3c3e1f762043f6522969db1"),
+    "_setupapi_original_receipt_caller": ("helpers",
+        "carr-library/scripts/windows_nvda_process_loopback_smoke.py",
+        "e051c893cb296a67b3c3e1f762043f6522969db1"),
+}
+
+
+class _AdmissionView:
+    """Forward validators unchanged; isolate only their explicit source loader."""
+    def __init__(self, original, scope, role):
+        self._original, self._scope, self._role = original, scope, role
+
+    def __getattr__(self, name):
+        selected = "load_file" if self._role == "control" else "load_exact"
+        if name == selected:
+            return self._load
+        return getattr(self._original, name)
+
+    def _load(self, path, name, expected):
+        return self._scope.load(self._role, path, name, expected)
+
+
+class _AdmissionModules:
+    """Own only fresh bounded registry entries, never borrowed module aliases.
+
+    The current and historical admission paths can load the same source twice.
+    Each real loader gets a different private name and keeps its exclusive-name
+    predicate. On scope exit, only our exact returned objects are removed from
+    the registry. The admitted context retains those module objects for its
+    subsequent original rechecks and owned observation; no code is unloaded.
+    """
+    def __init__(self, driver, current, helpers):
+        self.original_driver, self.original_current = driver, current
+        self.roots = dict(control=Path(current.CONTROL), helpers=Path(helpers))
+        self.driver = _AdmissionView(driver, self, "helpers")
+        self.current = _AdmissionView(current, self, "control")
+        self.prefix = ADMISSION_PREFIX + uuid4().hex + "_"
+        self.owned, self.calls, self.active, self.closed = [], 0, False, False
+
+    def __enter__(self):
+        require(not self.active and not self.closed and not self.owned,
+                "An admission namespace scope cannot be entered twice.")
+        self.active = True
+        return self
+
+    def load(self, role, path, name, expected):
+        require(self.active and not self.closed and self.calls < MAX_ADMISSION_LOADS,
+                "The bounded admission namespace is closed or its load count is exhausted.")
+        selected = _ADMISSION_LOADS.get(name)
+        require(selected is not None and selected[0] == role
+                and Path(path) == self.roots[role] / selected[1] and expected == selected[2],
+                "An admission loader requested a different complete source, pin or role.")
+        self.calls += 1
+        private = self.prefix + str(self.calls)
+        require(private not in sys.modules,
+                "The new private admission namespace is occupied; no module is borrowed.")
+        loader = (self.original_current.load_file if role == "control"
+                  else self.original_driver.load_exact)
+        module = loader(path, private, expected)
+        if sys.modules.get(private) is module:
+            self.owned.append((private, module))
+        require(type(module) is ModuleType and sys.modules.get(private) is module
+                and module.__name__ == private
+                and Path(module.__file__).resolve(strict=True) == Path(path).resolve(strict=True),
+                "The real admission loader did not return its exact newly registered source.")
+        return module
+
+    def __exit__(self, kind, error, traceback):
+        first = error
+        self.active, self.closed = False, True
+        for name, module in reversed(self.owned):
+            try:
+                require(sys.modules.get(name) is module,
+                        "An owned admission namespace changed before close.")
+                del sys.modules[name]
+            except BaseException as later:
+                first = keep(first, later, "Owned admission namespace close")
+        if first is not None and first is not error:
+            raise first
+        return False
+
+
+
 def _source_records(context, driver, current):
     path = (current.CONTROL / OBSERVER_PATH).resolve(strict=True)
     raw = driver.source_bytes(path)
@@ -381,7 +490,7 @@ def _query_originals(context, *, baseline=False):
     return settled, record
 
 
-def admit(phase, evidence, product, helpers, control_commit, driver, native_control, current):
+def _admit(phase, evidence, product, helpers, control_commit, driver, native_control, current):
     require(phase in MODES, "Only the two fixed loaded-driver phases exist.")
     context = _context(phase, evidence, product, helpers, control_commit,
                        driver, native_control, current)
@@ -413,6 +522,18 @@ def admit(phase, evidence, product, helpers, control_commit, driver, native_cont
     original_stdout = before["originals"]["readonly-endpoint/" + BEFORE + ".stdout.bin"][0]
     context["spec"]["binding"].update(original_loaded_image_baseline=digest(original_stdout),
         loaded_image_baseline_phase=digest(wrapper_raw), loaded_image_baseline_family=settled)
+    return context
+
+
+
+def admit(phase, evidence, product, helpers, control_commit, driver, native_control, current):
+    with _AdmissionModules(driver, current, helpers) as modules:
+        context = _admit(phase, evidence, product, helpers, control_commit,
+                         modules.driver, native_control, modules.current)
+        context["_admission_modules"] = tuple(module for _, module in modules.owned)
+        # Later source/original rechecks use the unchanged actual validators.
+        # All explicit dependency loading is finished before this scope closes.
+        context["driver"], context["current"] = driver, current
     return context
 
 

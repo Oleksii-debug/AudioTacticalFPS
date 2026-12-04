@@ -34,13 +34,13 @@ SETUPAPI_BLOB = "0a85351093936a5f0d0a396471e8cac92c56a7c4"
 PNP_PATH = "carr-library/scripts/observe_owned_devnode_cleanup.py"
 PNP_BLOB = "aac8d38d1de0649406d112ac7702a4ca4bcb56e9"
 LOADED_DRIVER_PATH = "carr-library/scripts/observe_owned_loaded_driver.py"
-LOADED_DRIVER_BLOB = "9edec5aac7f3c795cb332a200f886c563ac098ff"
+LOADED_DRIVER_BLOB = "50971ca50108d92accd09ce7c983ee2666ab778f"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
 DRIVER_BLOB = "d721b47799cd18fef7a2bf03dd1fc39f80caa5f2"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "b7de9694c001d7fc8fd7b00528045b36a38e1699"
+MANIFEST_BLOB = "4cf119b7f6154d08947e2e8bd1677784c521efd6"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
-METHOD_COUNT = 169
+METHOD_COUNT = 175
 PRIOR_PRODUCT_GATE = {
     "product": {
         "commit": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d",
@@ -72,7 +72,7 @@ CURRENT_PRODUCT_SOURCE_GATE_REFERENCE = {
     "scope": "SEPARATE_FULL320_CURRENT_PRODUCT_SOURCE",
     "status": "PENDING_ROOT_ORIGINAL_REVIEW",
     "proof_readmission_in_this_run": "NOT_RUN",
-    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL320_AND_CURRENT332_ORIGINALS"
+    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL320_AND_CURRENT338_ORIGINALS"
 }
 MAX_JSON, CHUNK, MAX_FRAME = 8 * 1024 * 1024, 6144, 16384
 SOURCE_CLAIMS = dict(source_only=True, application_build="NOT_RUN", application_install="NOT_RUN",

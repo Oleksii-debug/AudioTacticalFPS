@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 prior = sys.modules["_current_product_nvda_source_3"]
 base, wiring, pnp = prior.base, prior.wiring, prior.observer
 control, support, diagnostic = prior.control, prior.support, prior.diagnostic
+REAL_LOAD_FILE, REAL_LOAD_EXACT = control.load_file, wiring.route.load_exact
 spec = importlib.util.spec_from_file_location("_owned_loaded_driver_contract",
     ROOT / "scripts/observe_owned_loaded_driver.py")
 observer = importlib.util.module_from_spec(spec)
@@ -332,11 +333,33 @@ class LoadedImageApiContracts(unittest.TestCase):
             observer.packed(dict(extra="x" * observer.MAX_NATIVE), observer.MAX_NATIVE)
 
 
+def source_module(path, name, expected):
+    """Use the real byte-pinned exclusive loader; substitute only inert boundaries."""
+    module = REAL_LOAD_FILE(path, name, expected)
+    if Path(path) == control.CONTROL / pnp.SETUPAPI_PATH:
+        module.datetime = base.Clock
+    if Path(path) == control.CONTROL / pnp.DIAGNOSTIC_PATH:
+        # Each private diagnostic is a distinct real module. Delegate its one
+        # command boundary to the finite ordinary-child adapter of this fixture.
+        module.execute = lambda *args, **kwargs: diagnostic.execute(*args, **kwargs)
+    return module
+
+
+def caller_module(driver, path, name, expected):
+    module = REAL_LOAD_EXACT(path, name, expected)
+    module.load_source = lambda selected: driver.fixture_caller.load_source(selected)
+    module.held_file = lambda *args, **kwargs: driver.fixture_caller.held_file(*args, **kwargs)
+    module.write_new = lambda *args, **kwargs: driver.fixture_caller.write_new(*args, **kwargs)
+    return module
+
+
 @contextmanager
 def admitted_context():
     with prior.admitted_context():
         original = control.load_file
         def load(path, name, expected):
+            if name.startswith(observer.ADMISSION_PREFIX):
+                return source_module(path, name, expected)
             if path == control.CONTROL / observer.OBSERVER_PATH:
                 if expected != control.LOADED_DRIVER_BLOB:
                     raise AssertionError("The new observer pin changed.")
@@ -346,12 +369,43 @@ def admitted_context():
             yield
 
 
+@contextmanager
+def production_admission_loaders(driver):
+    """Keep real namespace/hash admission for legacy and new dependency names."""
+    created = []
+    def source(path, name, expected):
+        module = source_module(path, name, expected)
+        created.append((name, module, str(path), expected, "control"))
+        return module
+    def caller(path, name, expected):
+        module = caller_module(driver, path, name, expected)
+        created.append((name, module, str(path), expected, "helpers"))
+        return module
+    try:
+        with patch.object(control, "load_file", side_effect=source), \
+                patch.object(driver, "load_exact", side_effect=caller):
+            yield created
+    finally:
+        # Test cleanup owns only entries returned by these real loader calls.
+        # The production new scope normally removes its own private entries.
+        for name, module, _, _, _ in reversed(created):
+            if sys.modules.get(name) is module:
+                del sys.modules[name]
+
+
 def arguments(evidence, driver, phase=observer.BEFORE):
     return (phase, evidence, wiring.PRODUCT, wiring.HELPERS, base.CONTROL, driver, support, control)
 
 
 def admitted_fixture(root):
     evidence, driver = prior.admitted_fixture(root)
+    driver.CALLER_BLOB = wiring.route.CALLER_BLOB
+    original_loader = driver.load_exact
+    def load_exact(path, name, expected):
+        if name.startswith(observer.ADMISSION_PREFIX):
+            return caller_module(driver, path, name, expected)
+        return original_loader(path, name, expected)
+    driver.load_exact = load_exact
     before_audio = prior.read_json(evidence / "readonly-endpoint/device-relations.audio.json")
     failed_audio = support.decode(driver.fixture_failed_audio)
     original_prepared = prior.read_json(evidence / "nvda-runtime.json")
@@ -929,6 +983,163 @@ class LoadedImageControllerContracts(unittest.TestCase):
                 "readonly-endpoint/") else observer.MAX_RESULT
             self.assertEqual(control.EXTRA_ORIGINALS[name], expected)
         self.assertNotIn("readonly-endpoint/loaded-driver-after-refusal/foreign.bin", control.EXTRA_ORIGINALS)
+
+
+
+class LoadedImageAdmissionNamespaceContracts(unittest.TestCase):
+    def test_real_exclusive_loaders_keep_prior_pnp_gate_and_admit_loaded_query_without_borrowing_modules(self):
+        with TemporaryDirectory() as tmp, admitted_context():
+            evidence, driver = admitted_fixture(Path(tmp))
+            result = run_observation(evidence, driver)
+            self.assertEqual(result["status"], "COMPLETE_READ_ONLY_OBSERVATION")
+            with production_admission_loaders(driver) as created:
+                old = control.load_file(control.CONTROL / control.PNP_PATH,
+                    "_current_reader_devnode_cleanup_admission", control.PNP_BLOB)
+                prior_settled = old.require_before_settlement(*arguments(evidence, driver)[1:])
+                legacy = {name: module for name, module, _, _, _ in created}
+                self.assertIn("_devnodes_original_endpoint_validator", legacy)
+                self.assertIn("_devnodes_original_receipt_caller", legacy)
+                current = control.load_file(control.CONTROL / control.LOADED_DRIVER_PATH,
+                    "_current_reader_loaded_driver_cleanup_admission", control.LOADED_DRIVER_BLOB)
+                settled = current.require_before_settlement(*arguments(evidence, driver)[1:])
+                self.assertEqual(prior_settled["status"], "READ_ONLY_QUERY_FAMILY_SETTLED")
+                self.assertEqual(settled["owned_pid"], result["owned_pid"])
+                private = [(name, module) for name, module, _, _, _ in created
+                           if name.startswith(observer.ADMISSION_PREFIX)]
+                self.assertEqual(len(private), 4)
+                self.assertTrue(all(name not in sys.modules for name, _ in private))
+                self.assertTrue(all(sys.modules.get(name) is module for name, module in legacy.items()))
+                self.assertTrue(all(module is not old for _, module in private))
+
+    def test_real_after_and_historical_before_load_all_twelve_sources_and_retain_objects_after_registry_close(self):
+        with TemporaryDirectory() as tmp, admitted_context():
+            evidence, driver = admitted_fixture(Path(tmp))
+            _, baseline = complete_baseline(evidence, driver)
+            tokens = [SimpleNamespace(hex=char * 32) for char in ("b", "c", "d")]
+            with production_admission_loaders(driver) as created, \
+                    patch.object(observer, "uuid4", side_effect=tokens):
+                context = observer.admit(*arguments(evidence, driver, observer.AFTER))
+                self.assertEqual(len(created), observer.MAX_ADMISSION_LOADS)
+                self.assertEqual(len({name for name, _, _, _, _ in created}), 12)
+                self.assertEqual(len(context["_admission_modules"]), 12)
+                self.assertTrue(all(type(module) is ModuleType
+                    and module in context["_admission_modules"] for _, module, _, _, _ in created))
+                self.assertTrue(all(name not in sys.modules for name, _, _, _, _ in created))
+                self.assertEqual(context["spec"]["binding"]["loaded_image_baseline_family"], baseline)
+                observer.recheck(context)
+                repeated = observer.admit(*arguments(evidence, driver, observer.AFTER))
+                original_request = observer.packed(dict(context["spec"], executable=str(context["runtime"])))
+                repeated_request = observer.packed(dict(repeated["spec"], executable=str(repeated["runtime"])))
+                self.assertEqual(original_request, repeated_request)
+                self.assertNotIn(observer.ADMISSION_PREFIX.encode("ascii"), original_request)
+                self.assertTrue(all(name.startswith(observer.ADMISSION_PREFIX + "b" * 32 + "_")
+                                    for name, _, _, _, _ in created[:12]))
+                self.assertTrue(all(name.startswith(observer.ADMISSION_PREFIX + "c" * 32 + "_")
+                                    for name, _, _, _, _ in created[12:]))
+                result = run_observation(evidence, driver, phase=observer.AFTER,
+                    dll=Dll([OTHER, r"\SystemRoot\System32\drivers\disk.sys"]))
+                self.assertEqual(result["status"], "COMPLETE_READ_ONLY_OBSERVATION")
+                self.assertEqual(result["native_observation"]["status"], "EXACT_IMAGE_NOT_IN_COMPLETE_ENUMERATION")
+                self.assertEqual(result["family_settlement"], "SETTLED")
+                self.assertEqual(result["original_cleanup_status"], "FAIL")
+                self.assertEqual(len(created), 36)
+                self.assertEqual(len({name for name, _, _, _, _ in created}), 36)
+                self.assertTrue(all(name not in sys.modules for name, _, _, _, _ in created))
+                self.assertEqual(driver.fixture_failed_audio, (evidence / "nvda-audio.json").read_bytes())
+
+    def test_fixed_source_pin_role_and_preoccupied_private_name_refuse_before_the_real_loader(self):
+        path = control.CONTROL / observer.PNP_PATH
+        cases = [("control", path, "_foreign_admission_name", observer.PNP_BLOB),
+                 ("control", path, "_loaded_driver_original_devnodes", "0" * 40),
+                 ("control", path.with_name("other.py"), "_loaded_driver_original_devnodes", observer.PNP_BLOB),
+                 ("helpers", path, "_loaded_driver_original_devnodes", observer.PNP_BLOB)]
+        for role, selected, name, expected in cases:
+            with self.subTest(role=role, name=name, path=selected, expected=expected):
+                with patch.object(control, "load_file", wraps=REAL_LOAD_FILE) as loader:
+                    with observer._AdmissionModules(wiring.route, control, wiring.HELPERS) as scope:
+                        with self.assertRaisesRegex(ValueError, "different complete source"):
+                            scope.load(role, selected, name, expected)
+                        loader.assert_not_called()
+                        self.assertEqual(scope.owned, [])
+        token = "a" * 32
+        name = observer.ADMISSION_PREFIX + token + "_1"
+        foreign = ModuleType("foreign_existing_module")
+        with patch.object(observer, "uuid4", return_value=SimpleNamespace(hex=token)), \
+                patch.dict(sys.modules, {name: foreign}), \
+                patch.object(control, "load_file", wraps=REAL_LOAD_FILE) as loader:
+            with observer._AdmissionModules(wiring.route, control, wiring.HELPERS) as scope:
+                with self.assertRaisesRegex(ValueError, "occupied"):
+                    scope.current.load_file(path, "_loaded_driver_original_devnodes", observer.PNP_BLOB)
+                loader.assert_not_called()
+            self.assertIs(sys.modules[name], foreign)
+
+    def test_real_loader_hash_refuses_changed_complete_source_without_registering_or_executing_it(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve(strict=True)
+            path = root / observer.PNP_PATH
+            path.parent.mkdir(parents=True)
+            raw = (control.CONTROL / observer.PNP_PATH).read_bytes()
+            self.assertEqual(wiring.route.blob(raw), observer.PNP_BLOB)
+            path.write_bytes(raw + b"\n")
+            current = SimpleNamespace(CONTROL=root, load_file=REAL_LOAD_FILE)
+            with observer._AdmissionModules(wiring.route, current, wiring.HELPERS) as scope:
+                with self.assertRaisesRegex(ValueError, "complete pinned controller"):
+                    scope.current.load_file(path, "_loaded_driver_original_devnodes", observer.PNP_BLOB)
+                self.assertEqual(scope.owned, [])
+                self.assertNotIn(scope.prefix + "1", sys.modules)
+            self.assertEqual(path.read_bytes(), raw + b"\n")
+
+    def test_owned_namespace_close_keeps_primary_error_and_never_removes_a_foreign_replacement(self):
+        for primary in (False, True):
+            with self.subTest(primary=primary):
+                scope = observer._AdmissionModules(wiring.route, control, wiring.HELPERS)
+                replacement, unrelated = ModuleType("replacement"), ModuleType("unrelated")
+                unrelated_name = scope.prefix + "unrelated"
+                name, error = None, ValueError("finite primary admission failure")
+                try:
+                    with patch.dict(sys.modules, {unrelated_name: unrelated}):
+                        with self.assertRaisesRegex(ValueError,
+                                "finite primary admission failure" if primary else "changed before close") as caught:
+                            with scope:
+                                module = scope.current.load_file(control.CONTROL / observer.PNP_PATH,
+                                    "_loaded_driver_original_devnodes", observer.PNP_BLOB)
+                                name = scope.owned[0][0]
+                                self.assertIs(sys.modules[name], module)
+                                sys.modules[name] = replacement
+                                if primary:
+                                    raise error
+                        self.assertIs(sys.modules[name], replacement)
+                        self.assertIs(sys.modules[unrelated_name], unrelated)
+                        if primary:
+                            self.assertIs(caught.exception, error)
+                            self.assertTrue(any("Owned admission namespace close" in note
+                                                for note in getattr(error, "__notes__", ())))
+                finally:
+                    if name is not None and sys.modules.get(name) is replacement:
+                        del sys.modules[name]
+
+    def test_twelve_actual_loads_are_finite_and_closed_views_cannot_load_again(self):
+        scope = observer._AdmissionModules(wiring.route, control, wiring.HELPERS)
+        with scope:
+            for _ in range(observer.MAX_ADMISSION_LOADS):
+                scope.current.load_file(control.CONTROL / observer.PNP_PATH,
+                    "_loaded_driver_original_devnodes", observer.PNP_BLOB)
+            self.assertEqual(scope.calls, 12)
+            self.assertEqual(len(scope.owned), 12)
+            self.assertTrue(all(sys.modules.get(name) is module for name, module in scope.owned))
+            with self.assertRaisesRegex(ValueError, "load count"):
+                scope.current.load_file(control.CONTROL / observer.PNP_PATH,
+                    "_loaded_driver_original_devnodes", observer.PNP_BLOB)
+        self.assertTrue(all(name not in sys.modules for name, _ in scope.owned))
+        self.assertIs(scope.current.CONTROL, control.CONTROL)
+        self.assertIs(scope.driver.source_bytes, wiring.route.source_bytes)
+        with self.assertRaisesRegex(ValueError, "closed"):
+            scope.current.load_file(control.CONTROL / observer.PNP_PATH,
+                "_loaded_driver_original_devnodes", observer.PNP_BLOB)
+        with self.assertRaisesRegex(ValueError, "entered twice"):
+            with scope:
+                self.fail("A closed namespace cannot be reopened.")
+
 
 
 if __name__ == "__main__":
