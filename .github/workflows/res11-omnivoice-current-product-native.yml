@@ -1,0 +1,489 @@
+name: OmniVoice exact current-product Reader and Studio qualification
+
+on:
+  push:
+    branches:
+      - verification/res11-omnivoice-current-product-native-20261204
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: omnivoice-current-product-native-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PRODUCT_SHA: '0c5c8fa6a22f7456a960084a8d4980a20575bb2d'
+  SOURCE_GATE_SHA: '8c203f0717bb3d30f47e55ad0a076df65b1717bf'
+  # Exact source-only350 success; native/application acceptance remains separate.
+  SOURCE_GATE_RUN: '47264934372'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+  PYTHONNOUSERSITE: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+
+jobs:
+  native:
+    name: Actual saved profile Reader Stop Studio and cached reopen
+    if: github.ref == 'refs/heads/verification/res11-omnivoice-current-product-native-20261204'
+    runs-on: windows-2022
+    timeout-minutes: 115
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - name: Check out the exact qualification controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the immutable composed product
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '0c5c8fa6a22f7456a960084a8d4980a20575bb2d'
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the unchanged qualified acquisition controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '4658ac9ef4ced69ac942e8ba5a32c1686402711c'
+          path: acquisition
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out its fixed acquisition-only helper consumer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '4fb660975d74a13e4d20b484bfb60d2715fb83b4'
+          path: acquisition-product
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Prepare the exact CPython qualification interpreter
+        id: controller
+        timeout-minutes: 12
+        env:
+          BOOTSTRAP_VERSION: '3.11.9'
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, platform, shutil, subprocess, sys, tarfile, urllib.request
+          product = pathlib.Path('product').resolve(strict=True)
+          control = pathlib.Path('control').resolve(strict=True)
+          evidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'omnivoice-current-product-control-evidence'
+          stage = pathlib.Path(os.environ['RUNNER_TEMP']) / 'omnivoice-current-product-runtime'
+          if evidence.exists() or stage.exists():
+              raise SystemExit('Controller and evidence directories must be fresh.')
+          evidence.mkdir()
+          stage.mkdir()
+          if platform.python_version() != os.environ['BOOTSTRAP_VERSION']:
+              raise SystemExit('Bootstrap interpreter does not match the explicit OS pin.')
+          def git(root, *args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root,
+                                             timeout=30, text=True, encoding='utf-8').strip()
+          manifest = json.loads((control / 'carr-library/tests/omnivoice_product_source_cases.json').read_text(encoding='utf-8'))
+          if git(control, 'rev-parse', 'HEAD') != os.environ['GITHUB_SHA']:
+              raise SystemExit('Qualification controller identity mismatch.')
+          expected = manifest['product']
+          if (git(product, 'rev-parse', 'HEAD') != os.environ['PRODUCT_SHA']
+              or os.environ['PRODUCT_SHA'] != expected['commit']
+              or git(product, 'rev-parse', 'HEAD^{tree}') != expected['tree']):
+              raise SystemExit('Composed product identity mismatch.')
+          for root in (product, control):
+              paths = ['carr-library/' + x for x in
+                       ('src', 'bootstrap', 'packaging', 'scripts', 'tests', 'pyproject.toml',
+                        'docs/reference/kx47/studio-fixture')]
+              if git(root, 'status', '--porcelain=v1', '--untracked-files=all',
+                     '--ignored=matching', '--', *paths):
+                  raise SystemExit('Executable source inventory contains changed or extra files.')
+          observed = dict(bootstrap=sys.version, product=expected,
+                          control_commit=os.environ['GITHUB_SHA'], application_build='NOT_RUN',
+                          application_install='NOT_RUN')
+          base_python = pathlib.Path(sys.executable)
+          if os.name == 'nt':
+              raw = (product / 'carr-library/packaging/windows-python.json').read_bytes()
+              if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':
+                  raise SystemExit('Product controller lock bytes changed.')
+              lock = json.loads(raw)
+              row = lock['download']
+              if (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):
+                  raise SystemExit('Wrong pinned controller identity.')
+              if row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':
+                  raise SystemExit('The reviewed controller archive pin changed.')
+              if shutil.disk_usage(stage).free < 8 * 1024**3:
+                  raise SystemExit('The source qualification requires at least 8 GiB free disk.')
+              archive = stage / 'python.tar.gz'
+              total, hashed = 0, hashlib.sha256()
+              with urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:
+                  while chunk := source.read(1024**2):
+                      total += len(chunk)
+                      if total > 128 * 1024**2:
+                          raise SystemExit('Pinned controller archive exceeded its byte bound.')
+                      output.write(chunk)
+                      hashed.update(chunk)
+              if hashed.hexdigest() != row['sha256']:
+                  raise SystemExit('Pinned controller archive checksum mismatch.')
+              with tarfile.open(archive, 'r:gz') as source:
+                  members = source.getmembers()
+                  if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:
+                      raise SystemExit('Pinned controller inventory exceeds its bound.')
+                  for item in members:
+                      path = pathlib.PurePosixPath(item.name)
+                      if (not path.parts or path.parts[0] != 'python' or path.is_absolute()
+                          or '..' in path.parts or '\\' in item.name or ':' in item.name
+                          or not (item.isfile() or item.isdir())):
+                          raise SystemExit('Pinned controller archive contains an unsafe member.')
+                  source.extractall(stage / 'expanded', filter='data')
+              base_python = stage / 'expanded/python/python.exe'
+              observed['pinned_windows_controller'] = dict(lock=lock, archive_bytes=total,
+                                                           archive_sha256=hashed.hexdigest())
+          subprocess.run([str(base_python), '-I', '-B', '-X', 'utf8', '-c',
+                          'import sys; assert sys.version_info[:3] == (3, 11, 18); assert sys.maxsize > 2**32; print(sys.version)'],
+                         timeout=60, check=True)
+          environment = stage / 'environment'
+          subprocess.run([str(base_python), '-I', '-B', '-X', 'utf8', '-m', 'venv', str(environment)],
+                         timeout=180, check=True)
+          python = environment / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          (evidence / 'controller.json').write_text(json.dumps(observed, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              for name, value in dict(COMPOSED_PYTHON=python, COMPOSED_EVIDENCE=evidence,
+                                      COMPOSED_PROJECT=product / 'carr-library',
+                                      COMPOSED_RUNTIME_ROOT=stage).items():
+                  stream.write(name + '=' + str(value) + '\n')
+          print(json.dumps(observed, ensure_ascii=True), flush=True)
+          PY
+
+      - name: Require the exact independently reviewed source350 run
+        timeout-minutes: 2
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          "$COMPOSED_PYTHON" -I -B -X utf8 - <<'PY'
+          import json, os, pathlib, re, urllib.request
+          run = os.environ['SOURCE_GATE_RUN']
+          if not re.fullmatch('[1-9][0-9]*', run):
+              raise SystemExit('Prospective native controller: bind an actual successful exact source350 run before publication.')
+          token = os.environ.pop('GH_READ_TOKEN')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, fp, code, message, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          base = 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/' + run
+          def read(suffix):
+              url = base + suffix
+              request = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + token,
+                  'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+                  'Accept-Encoding': 'identity'})
+              with opener.open(request, timeout=30) as source:
+                  if (source.status != 200 or source.geturl() != url
+                          or source.headers.get('Content-Encoding', 'identity') != 'identity'):
+                      raise ValueError('Require unredirected original source-gate metadata.')
+                  raw = source.read(1024**2 + 1)
+              if len(raw) > 1024**2:
+                  raise ValueError('Source-gate metadata exceeds its fixed bound.')
+              return json.loads(raw)
+          actual, jobs = read(''), read('/jobs?per_page=100')
+          expected_names = {'Six product modules and complete controller / ubuntu-24.04',
+                            'Six product modules and complete controller / windows-2022'}
+          rows = jobs.get('jobs')
+          if (actual.get('id') != int(run) or actual.get('head_sha') != os.environ['SOURCE_GATE_SHA']
+                  or actual.get('head_branch') != 'verification/res11-omnivoice-product-controller-source-20261204'
+                  or actual.get('event') != 'push' or actual.get('path') != '.github/workflows/res11-omnivoice-product-controller-source.yml'
+                  or actual.get('status') != 'completed' or actual.get('conclusion') != 'success'
+                  or actual.get('run_attempt') != 1
+                  or type(rows) is not list or jobs.get('total_count') != 2
+                  or len(rows) != 2 or {row.get('name') for row in rows} != expected_names
+                  or any(row.get('run_id') != int(run) or row.get('head_sha') != os.environ['SOURCE_GATE_SHA']
+                      or row.get('status') != 'completed' or row.get('conclusion') != 'success' for row in rows)):
+              raise ValueError('The exact complete source350 gate has not passed on both selected operating systems.')
+          record = dict(run=actual, jobs=jobs, product_commit=os.environ['PRODUCT_SHA'],
+                        acceptance='SOURCE_ONLY_350; no native or installed qualification inferred')
+          path = pathlib.Path(os.environ['COMPOSED_EVIDENCE']) / 'source-gate.json'
+          with path.open('x', encoding='utf-8', newline='\n') as output:
+              json.dump(record, output, indent=2)
+              output.write('\n')
+          print('OMNIVOICE_CURRENT_PRODUCT_SOURCE_GATE ' + json.dumps(record, sort_keys=True), flush=True)
+          PY
+
+      - name: Install only the existing pinned third-party dependencies
+        id: dependencies
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple \
+              --only-binary=:all: --no-deps --require-hashes \
+              -r product/carr-library/packaging/windows-semantic-cp311.lock
+          fi
+          "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple \
+            --only-binary=:all: --no-deps --require-hashes \
+            -r product/carr-library/packaging/windows-sync-test-cp311.lock \
+            -r product/carr-library/packaging/trusted-client.lock
+          "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple \
+            --only-binary=:all: --no-deps \
+            -r control/carr-library/packaging/composed-source-test-requirements.txt
+          "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple \
+            --only-binary=:all: --no-deps --require-hashes \
+            -r control/carr-library/packaging/composed-oracle-cp311.lock
+          "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated check
+          "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated list --format=json > "$COMPOSED_EVIDENCE/dependencies.json"
+
+      - name: Acquire the exact public inputs and qualify the actual current product
+        id: current_product
+        timeout-minutes: 92
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          "$COMPOSED_PYTHON" -I -B -X utf8 - <<'PY'
+          import importlib.util, json, os, pathlib, sys, time
+          product = pathlib.Path('product').resolve(strict=True)
+          control = pathlib.Path('control').resolve(strict=True)
+          acquisition = pathlib.Path('acquisition').resolve(strict=True)
+          historical = pathlib.Path('acquisition-product').resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('current_product_source_guard',
+              control / 'carr-library/scripts/qualify_omnivoice_avx2_product.py')
+          guard = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(guard)
+          guard.source_identity(product, guard.PRODUCT_COMMIT, product=True)
+          guard.source_identity(control, os.environ['GITHUB_SHA'])
+          guard.checked_source(control, pathlib.Path(spec.origin))
+          guard.source_identity(acquisition, '4658ac9ef4ced69ac942e8ba5a32c1686402711c')
+          guard.source_identity(historical, '4fb660975d74a13e4d20b484bfb60d2715fb83b4')
+          sys.path.insert(0, str(acquisition / 'carr-library/scripts'))
+          import qualify_res02_omnivoice_avx2_inference as original
+          admitted = original.binding(historical, '4658ac9ef4ced69ac942e8ba5a32c1686402711c')
+          original.require_observed_pins()
+          check = original.models._budget(3600, lambda: False)
+          excluded = (product, control, acquisition, historical)
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])
+          work = original.producer.new_directory(root / 'omnivoice-current-inputs', excluded)
+          output = original.producer.new_directory(root / 'omnivoice-current-input-observations', (*excluded, work))
+          report = dict(schema=1, status='FAIL', scope='EXACT_PUBLIC_INPUT_PREPARATION_ONLY',
+              acquisition_commit='4658ac9ef4ced69ac942e8ba5a32c1686402711c',
+              acquisition_tree='8e6340a495ad27fce4425f568c282568047a6c92',
+              helper_consumer='4fb660975d74a13e4d20b484bfb60d2715fb83b4',
+              actual_product=guard.PRODUCT_COMMIT, application_build='NOT_RUN',
+              application_install='NOT_RUN', omnivoice_inference='NOT_RUN',
+              reference_generation='NOT_REPEATED', personal_recording='NOT_USED')
+          first = None
+          try:
+              token = os.environ.pop('GH_READ_TOKEN', '')
+              client = original.ArtifactClient(token, time.monotonic() + 600)
+              archive, report['producer'] = original.acquire_artifact(client, output)
+              reference, report['reference'] = original.baseline.acquire_reference(
+                  client, output, admitted=admitted, check=check)
+              del client, token
+              report['models'] = original.models.prepare(work / 'public-models',
+                  product=historical, control_commit='4658ac9ef4ced69ac942e8ba5a32c1686402711c',
+                  accept_personal_noncommercial_public=True, seconds=1800, cancelled=check)
+              ffmpeg, ffmpeg_sha = original.baseline.prepare_media(admitted, work, output, check)
+              report['ffmpeg'] = dict(path=str(ffmpeg), sha256=ffmpeg_sha,
+                  native_validation='PASS',
+                  scope='Explicit preparation of the unchanged product9.1 runtime; not inherited4658 execution proof')
+              report['inputs'] = dict(artifact=str(archive), reference=str(reference),
+                  model=str(work / 'public-models/omnivoice-base-Q4_K_M.gguf'),
+                  tokenizer=str(work / 'public-models/omnivoice-tokenizer-Q4_K_M.gguf'),
+                  ffmpeg_runtime=str(ffmpeg.parent))
+              original.producer.new_directory(root / 'omnivoice-current-product-work',
+                  (*excluded, work, output))
+              check()
+              report['status'] = 'INPUTS_PREPARED'
+          except BaseException as error:
+              first = error
+          finally:
+              try:
+                  report['historical_source_after'] = original.models._readmit(admitted)
+                  report['current_source_after'] = guard.source_identity(product, guard.PRODUCT_COMMIT, product=True)
+                  report['control_source_after'] = guard.source_identity(control, os.environ['GITHUB_SHA'])
+              except BaseException as error:
+                  first = original.retain(first, error, 'Input preparation source readback also failed')
+              if first is not None:
+                  report['status'], report['error'] = 'FAIL', original.error_record(first)
+              try:
+                  original.producer.write_json(output / 'input-preparation.json', report)
+                  print('OMNIVOICE_CURRENT_PRODUCT_INPUTS ' + json.dumps(report, sort_keys=True), flush=True)
+              except BaseException as error:
+                  first = original.retain(first, error, 'Input preparation receipt also failed')
+          if first is not None:
+              raise first
+          PY
+          unset GH_READ_TOKEN GITHUB_TOKEN ACTIONS_RUNTIME_TOKEN
+          "$COMPOSED_PYTHON" -I -B -X utf8 control/carr-library/scripts/qualify_omnivoice_avx2_product.py \
+            --product "$GITHUB_WORKSPACE/product" --control-commit "$GITHUB_SHA" \
+            --artifact "$RUNNER_TEMP/omnivoice-current-input-observations/producer-original.zip" \
+            --model "$RUNNER_TEMP/omnivoice-current-inputs/public-models/omnivoice-base-Q4_K_M.gguf" \
+            --tokenizer "$RUNNER_TEMP/omnivoice-current-inputs/public-models/omnivoice-tokenizer-Q4_K_M.gguf" \
+            --reference "$RUNNER_TEMP/omnivoice-current-input-observations/original-public-reference/public_piper_reference_24000.wav" \
+            --ffmpeg-runtime "$RUNNER_TEMP/omnivoice-current-inputs/ffmpeg" \
+            --work-parent "$RUNNER_TEMP/omnivoice-current-product-work" \
+            --output "$RUNNER_TEMP/omnivoice-current-product-observations" \
+            --allow-public-reference --personal-noncommercial \
+            2>&1 | tee "$COMPOSED_EVIDENCE/current-product-original.log"
+
+      - name: Retain bounded original evidence in the primary job stream
+        id: originals
+        if: always() && steps.controller.outcome == 'success'
+        timeout-minutes: 4
+        env:
+          CURRENT_PRODUCT_OUTCOME: ${{ steps.current_product.outcome }}
+        run: |
+          set -euo pipefail
+          "$COMPOSED_PYTHON" -I -B -X utf8 - <<'PY'
+          import base64, hashlib, importlib.util, json, os, pathlib, re, sys
+          product = pathlib.Path('product').resolve(strict=True)
+          control = pathlib.Path('control').resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('current_product_original_guard',
+              control / 'carr-library/scripts/qualify_omnivoice_avx2_product.py')
+          guard = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(guard)
+          guard.source_identity(product, guard.PRODUCT_COMMIT, product=True)
+          guard.source_identity(control, os.environ['GITHUB_SHA'])
+          guard.checked_source(control, pathlib.Path(spec.origin))
+          sys.path[:0] = [str(product / 'carr-library/src'), str(product / 'carr-library')]
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])
+          bases = {
+              'control': pathlib.Path(os.environ['COMPOSED_EVIDENCE']),
+              'inputs': root / 'omnivoice-current-input-observations',
+              'product': root / 'omnivoice-current-product-observations',
+          }
+          plan = [('control', name, 4 * 1024**2) for name in
+              ('controller.json', 'dependencies.json', 'source-gate.json', 'current-product-original.log')]
+          plan += [('inputs', name, 4 * 1024**2) for name in (
+              'api-run-original.json', 'api-run-attempt.json', 'api-producer-jobs.json',
+              'api-artifacts.json', 'api-artifact.json', 'producer-api.json', 'api-run-after.json',
+              'original-public-reference.json', 'original-public-reference/public-request.json',
+              'original-public-reference/inference-qualification.json', 'ffmpeg-runtime.json',
+              'ffmpeg-native-command.json', 'ffmpeg-native.stdout.log', 'ffmpeg-native.stderr.log',
+              'input-preparation.json')]
+          plan.append(('inputs', 'original-public-reference/public_piper_reference_24000.wav', 2 * 1024**2))
+          product_plan = {
+              'product-qualification.json': 4 * 1024**2,
+              'reader.wav': 16 * 1024**2, 'studio-master.wav': 16 * 1024**2,
+              'studio-complete.json': 1024**2, 'studio-plan.json': 1024**2,
+              'studio-subtitles.srt': 1024**2,
+              **{name + '-native.json': 4 * 1024**2 for name in
+                  ('reader', 'reader-en-refused', 'reader-stop', 'studio', 'studio-cached-reopen')},
+              **{label + '-1-' + suffix: 2 * 1024**2
+                  for label in ('reader', 'reader-stop', 'studio')
+                  for suffix in ('request.json', 'stdout.bin', 'stderr.bin')},
+          }
+          expected_product = set(product_plan)
+          product_dir = bases['product']
+          unexpected = []
+          if product_dir.exists():
+              count = 0
+              for path in product_dir.iterdir():
+                  count += 1
+                  if count > 64:
+                      raise ValueError('Current-product original inventory exceeds the reviewed file bound.')
+                  if path.name in product_plan:
+                      continue
+                  if re.fullmatch(r'(reader|reader-stop|studio)-[1-9][0-9]?-(request\.json|stdout\.bin|stderr\.bin)', path.name):
+                      product_plan[path.name] = 2 * 1024**2
+                  else:
+                      unexpected.append(path.name)
+          plan += [('product', name, maximum) for name, maximum in sorted(product_plan.items())]
+          if len(plan) > 64:
+              raise ValueError('Combined primary evidence exceeds its fixed file bound.')
+          prepared, missing, errors, total = [], [], [], 0
+          if unexpected:
+              errors.append(dict(path='product/', message='Unexpected original names: ' + repr(sorted(unexpected))))
+          for group, relative, maximum in plan:
+              path = bases[group] / relative
+              if not os.path.lexists(path):
+                  missing.append(group + '/' + relative)
+                  continue
+              try:
+                  raw = guard.bounded_bytes(path, min(maximum, 64 * 1024**2 - total), allow_empty=True)
+                  total += len(raw)
+                  prepared.append((group + '/' + relative, raw,
+                      dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())))
+              except BaseException as error:
+                  errors.append(dict(path=group + '/' + relative, type=type(error).__name__, message=str(error)))
+          operation_passed = os.environ['CURRENT_PRODUCT_OUTCOME'] == 'success'
+          originals = {relative: row for relative, raw, row in prepared}
+          selected = next((raw for relative, raw, row in prepared
+                           if relative == 'product/product-qualification.json'), None)
+          if operation_passed:
+              try:
+                  if selected is None:
+                      raise ValueError('Successful operation lacks its exact original product report.')
+                  report = json.loads(selected)
+                  if (report.get('status') != 'CURRENT_SOURCE_APPLICATION_PATH_PASS'
+                          or report.get('product_commit') != guard.PRODUCT_COMMIT
+                          or report.get('product_tree') != guard.PRODUCT_TREE
+                          or report.get('control_commit') != os.environ['GITHUB_SHA']
+                          or missing or set(product_plan) != expected_product):
+                      raise ValueError('Successful operation lacks the complete expected original inventory.')
+                  expected = {name: originals['product/' + name]
+                              for name in expected_product if name != 'product-qualification.json'}
+                  if report.get('files') != expected:
+                      raise ValueError('Primary original bytes differ from the current product report.')
+              except BaseException as error:
+                  errors.append(dict(path='product/product-qualification.json',
+                                     type=type(error).__name__, message=str(error)))
+          def frame(tag, value):
+              line = 'OMNI_PRODUCT_ORIGINAL_' + tag + ' ' + json.dumps(
+                  value, ensure_ascii=True, sort_keys=True, allow_nan=False) + '\n'
+              if len(line.encode('ascii')) > 16 * 1024:
+                  raise ValueError('An original evidence frame exceeds its fixed bound.')
+              if sys.stdout.write(line) != len(line):
+                  raise OSError('An original evidence frame was not fully written.')
+              sys.stdout.flush()
+          for relative, raw, observed in prepared:
+              chunks = max(1, (len(raw) + 6143) // 6144)
+              identity = dict(schema=1, path=relative, **observed, chunks=chunks)
+              frame('BEGIN', identity)
+              for index in range(chunks):
+                  block = raw[index * 6144:(index + 1) * 6144]
+                  frame('CHUNK', dict(path=relative, index=index,
+                      data=base64.b64encode(block).decode('ascii')))
+              frame('END', identity)
+          guard.source_identity(product, guard.PRODUCT_COMMIT, product=True)
+          guard.source_identity(control, os.environ['GITHUB_SHA'])
+          frame('COMPLETE', dict(schema=1, control_commit=os.environ['GITHUB_SHA'],
+              product_commit=guard.PRODUCT_COMMIT,
+              operation_status='PASS' if operation_passed else 'FAIL_OR_NOT_RUN',
+              retention_status='INCOMPLETE' if errors else
+                  ('AVAILABLE_FAILURE_ORIGINALS' if missing else 'COMPLETE'),
+              originals=originals, missing=missing, errors=errors, total_bytes=total,
+              source_origins=guard.loaded_origins(product),
+              maximum_bytes=64 * 1024**2, application_build='NOT_RUN',
+              application_install='NOT_RUN', gui='NOT_RUN', physical_playback='NOT_RUN',
+              artifact_upload='SEPARATE_OPTIONAL_OUTCOME'))
+          if errors:
+              raise SystemExit('Primary original retention did not complete cleanly.')
+          PY
+      - name: Upload the same bounded observations without model archives or DLLs
+        id: artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: omnivoice-current-product-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/omnivoice-current-product-control-evidence
+            ${{ runner.temp }}/omnivoice-current-product-observations
+            ${{ runner.temp }}/omnivoice-current-input-observations/**/*.json
+            ${{ runner.temp }}/omnivoice-current-input-observations/**/*.log
+            ${{ runner.temp }}/omnivoice-current-input-observations/original-public-reference/public_piper_reference_24000.wav
+          if-no-files-found: error
+          retention-days: 14
