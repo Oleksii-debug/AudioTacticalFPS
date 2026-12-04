@@ -337,7 +337,7 @@ def host(base, args):
     output.mkdir()
     report = {'status': 'RUNNING', 'source_commit': args.source_commit, 'supplied_worker_execution': 'NOT_RUN',
               'full_quality_acceptance': 'NOT_CLAIMED', 'vad_filter': args.vad, 'multilingual_auto': args.multilingual, 'vad_split_auto': args.vad_split,
-              'vad_split_options': {'min_silence_duration_ms': 300, 'speech_pad_ms': 100, 'tail_context_ms': split_helper().TAIL_CONTEXT_MS} if args.vad_split else None, 'network_policy': 'Python audit and offline environment; native egress NOT_RUN'}
+              'vad_split_options': {'min_silence_duration_ms': 300, 'speech_pad_ms': 100, 'tail_context_ms': split_helper().TAIL_CONTEXT_MS, 'final_multi_span_tail_context_ms': split_helper().FINAL_MULTI_SPAN_TAIL_CONTEXT_MS} if args.vad_split else None, 'network_policy': 'Python audit and offline environment; native egress NOT_RUN'}
     try:
         if subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() != args.source_commit:
             raise ValueError('Stress QA needs the exact source checkout.')
