@@ -770,7 +770,7 @@ class PassiveObserverContracts(unittest.TestCase):
                     actual = origins.observe(functions, evidence)
                     self.assertEqual(set(actual), set(evidence.ORIGIN_SPEC))
                     self.assertEqual(actual["read_text"]["code_sha256"],
-                        sha256(marshal.dumps(functions["read_text"].__code__)).hexdigest())
+                        sha256(marshal.dumps(functions["read_text"].__code__, 2)).hexdigest())
                     self.assertEqual(len(origins.rows), 1)
                     modules["scriptHandler"].__spec__.origin = "different"
                     with self.assertRaises(ValueError):
@@ -1272,6 +1272,141 @@ class FocusAdmissionContracts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 caller.require_focus_admission(original, changed_rows)
             self.assertEqual(state["report"], original)
+
+
+class StableCodeIdentityContracts(unittest.TestCase):
+    def test_static_nested_callback_lifetime_changes_reference_tags_without_changing_code_content(self):
+        observed = {}
+
+        def outer(visit):
+            def nested():
+                return "unchanged nested code"
+            visit(sys._getframe(), nested)
+
+        code = outer.__code__
+        original_code_bytes = bytes(bytearray(code.co_code))
+        before = marshal.dumps(code)
+        complete_content = marshal.dumps(code, 2)
+
+        def visit(frame, callback):
+            self.assertIs(frame.f_code, code)
+            self.assertIs(callback.__globals__, outer.__globals__)
+            observed["default"] = marshal.dumps(code)
+            observed["content"] = marshal.dumps(code, 2)
+            observed["same_code_bytes"] = frame.f_code.co_code == original_code_bytes
+            self.assertTrue(any(callback.__code__ is value for value in code.co_consts
+                                if type(value) is types.CodeType))
+
+        outer(visit)
+        self.assertNotEqual(before, observed["default"])
+        self.assertEqual(marshal.dumps(code), before)
+        self.assertEqual(observed["content"], complete_content)
+        self.assertEqual(marshal.dumps(code, 2), complete_content)
+        self.assertTrue(observed["same_code_bytes"])
+        # Decode only our bounded, ordinary code objects in this interpreter.
+        # The two default encodings represent identical complete code content.
+        self.assertEqual(marshal.dumps(marshal.loads(before), 2), complete_content)
+        self.assertEqual(marshal.dumps(marshal.loads(observed["default"]), 2), complete_content)
+
+    def test_all_five_real_selected_frame_hashes_remain_equal_with_a_live_nested_callback(self):
+        frames, retained = Frames(), []
+
+        def nextLine(self):
+            def _onLineReached():
+                return self
+            retained.append(_onLineReached)
+            return frames.manager.speak()
+
+        type(frames.reader).nextLine = nextLine
+        frames.functions["next_line"] = nextLine
+        expected = {name: sha256(marshal.dumps(function.__code__, 2)).hexdigest()
+                    for name, function in frames.functions.items()}
+        default_before = marshal.dumps(nextLine.__code__)
+        row = frames.run()
+        self.assertEqual(row["status"], evidence.SCRIPT_STATUS)
+        self.assertEqual(row["code_hashes"], expected)
+        self.assertEqual(set(row["frame_depths"]), set(evidence.ORIGIN_SPEC))
+        depths = row["frame_depths"]
+        self.assertTrue(depths["manager_speak"] < depths["next_line"] < depths["read_text"]
+                        < depths["say_all_script"] < depths["execute_script"])
+        self.assertEqual(row["reader_token"], str(id(frames.reader)))
+        self.assertEqual(len(retained), 1)
+        self.assertNotEqual(marshal.dumps(nextLine.__code__), default_before)
+        retained.clear()
+        self.assertEqual(marshal.dumps(nextLine.__code__), default_before)
+        self.assertEqual(row["code_hashes"], expected)
+        self.assertNotIn("frame", json.dumps({key: value for key, value in row.items()
+                                            if key != "frame_depths"}))
+
+    def test_dynamic_origin_and_callback_producers_use_the_same_stable_complete_encoding(self):
+        class IndexCommand:
+            pass
+        class CallbackCommand:
+            def __init__(self, callback):
+                self._callback = callback
+        commands = types.SimpleNamespace(IndexCommand=IndexCommand, CallbackCommand=CallbackCommand)
+        with TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            archive = root / "library.zip"
+            archive.write_bytes(b"inert retained origin for ordinary nested-code fixture")
+            modules, functions = origin_functions(archive)
+            module = modules["speech.sayAll"]
+            exec(compile("def entry(self):\n"
+                         "    def _onLineReached():\n"
+                         "        return self\n"
+                         "    return _onLineReached\n",
+                         "dynamic-nested-fixture.py", "exec"), vars(module))
+            function = module.entry
+            function.__qualname__ = evidence.ORIGIN_SPEC["next_line"][1]
+            functions["next_line"] = function
+            original = marshal.dumps(function.__code__)
+            stable = marshal.dumps(function.__code__, 2)
+            origins = observer.OriginFiles(root)
+            try:
+                with patch.dict(sys.modules, modules):
+                    before = origins.observe(functions, evidence)
+                    reader = object()
+                    callback = function(reader)
+                    self.assertNotEqual(marshal.dumps(function.__code__), original)
+                    self.assertEqual(origins.observe(functions, evidence), before)
+                    self.assertEqual(before["next_line"]["code_sha256"], sha256(stable).hexdigest())
+                    sequence = observer.sequence_record([CallbackCommand(callback)], owned=True,
+                        commands=commands, stop_function=functions["read_text"], next_line_function=function)
+                    item = sequence["commands"][0]
+                    self.assertEqual(item["role"], "selected_say_all_line")
+                    self.assertEqual(item["owner_token"], str(id(reader)))
+                    self.assertEqual(item["code_sha256"],
+                                     sha256(marshal.dumps(callback.__code__, 2)).hexdigest())
+                    self.assertEqual(marshal.dumps(marshal.loads(original), 2), stable)
+                    self.assertEqual(marshal.dumps(
+                        marshal.loads(marshal.dumps(function.__code__)), 2), stable)
+                    del callback
+                    self.assertEqual(marshal.dumps(function.__code__), original)
+                    self.assertEqual(origins.observe(functions, evidence), before)
+            finally:
+                origins.close()
+
+    def test_complete_code_content_changes_still_fail_exact_binding_hash_equality(self):
+        original = compile("value = (1.5, -2.25j, 'retained text', b'bytes')\n",
+                           "content-fixture.py", "exec")
+        expected = sha256(marshal.dumps(original, 2)).hexdigest()
+        changed = (
+            original.replace(co_consts=original.co_consts + (b"changed unused constant",)),
+            original.replace(co_filename="another-origin.py"),
+            original.replace(co_firstlineno=original.co_firstlineno + 1),
+            compile("value = (2.5, -2.25j, 'retained text', b'bytes')\n",
+                    "content-fixture.py", "exec"),
+        )
+        for code in changed:
+            with self.subTest(code_file=code.co_filename, first_line=code.co_firstlineno):
+                actual = sha256(marshal.dumps(code, 2)).hexdigest()
+                self.assertNotEqual(actual, expected)
+                data = fixture()
+                data[3]["expected_origins"]["next_line"]["code_sha256"] = expected
+                data[1][-1]["code_origins"]["next_line"]["code_sha256"] = expected
+                data[1][2]["execution"]["code_hashes"]["next_line"] = actual
+                with self.assertRaisesRegex(evidence.EvidenceError, "frames/code changed"):
+                    bind(data)
 
 
 if __name__ == "__main__":

@@ -196,6 +196,8 @@ class OriginFiles:
         return dict(bytes=count, sha256=digest.hexdigest())
 
     def observe(self, functions, contracts):
+        # Match script_context: explicit format 2 excludes transient reference
+        # and interning state, while preserving the complete code content.
         result = {}
         require(set(functions) == set(contracts.ORIGIN_SPEC), "The concrete selected code inventory changed.")
         for name, function in functions.items():
@@ -211,7 +213,7 @@ class OriginFiles:
                     "The selected NVDA module has a different loader origin.")
             result[name] = dict(module=module_name, qualname=qualified, module_file=module_file,
                 spec_origin=spec_origin, code_file=function.__code__.co_filename,
-                code_sha256=sha256(marshal.dumps(function.__code__)).hexdigest(),
+                code_sha256=sha256(marshal.dumps(function.__code__, 2)).hexdigest(),
                 origin_file=self.member(module_file))
         for row in self.rows.values():
             require(self._hash(row) == {key: row["record"][key] for key in ("bytes", "sha256")},
@@ -258,7 +260,7 @@ def sequence_record(sequence, *, owned, commands, stop_function, next_line_funct
                                  (cell.cell_contents for cell in (callback.__closure__ or ()))))
                 if callback.__name__ == "_onLineReached" and "self" in cells:
                     item.update(role="selected_say_all_line", owner_token=str(id(cells["self"])),
-                                code_sha256=sha256(marshal.dumps(callback.__code__)).hexdigest())
+                                code_sha256=sha256(marshal.dumps(callback.__code__, 2)).hexdigest())
         control.append(item)
     require(sum(map(len, text)) <= 65536, "The actual speech text exceeds its bound.")
     return dict(text=text, commands=control, redacted_text=redacted)
@@ -374,7 +376,10 @@ def plugin_class(contracts):
                 keyboard_layout=config.conf["keyboard"]["keyboardLayout"],
                 nvda_modifier_keys=config.conf["keyboard"]["NVDAModifierKeys"],
                 save_configuration_on_exit=config.conf["general"]["saveConfigurationOnExit"],
-                observer_path=str(Path(__file__).resolve(strict=True)))
+                observer_path=str(Path(__file__).resolve(strict=True)),
+                python_runtime=dict(implementation=sys.implementation.name,
+                    version=sys.version, version_info=list(sys.version_info[:3]),
+                    marshal_default_version=marshal.version, code_hash_marshal_version=2))
 
         def on_started(self, **kwargs):
             # This action occurs after NVDA has initialized the actual say-all

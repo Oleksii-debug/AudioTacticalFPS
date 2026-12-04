@@ -128,12 +128,15 @@ def script_context(frame, *, execute_script, say_all_script, read_text, next_lin
         require(getattr(gesture, "vkCode", None) == 0x28
                 and getattr(gesture, "isModifier", None) is False,
                 "The native gesture does not contain the requested DownArrow command.")
+        # Format 2 serializes all code content without live reference-count or
+        # string-interning tags. A nested callback can change those tags while
+        # the exact selected code object and every constant remain unchanged.
         return dict(status=SCRIPT_STATUS, frame_depths=positions,
                     script="globalCommands.GlobalCommands.script_sayAll",
                     dispatch="scriptHandler.executeScript",
                     reader="speech.sayAll._TextReader.nextLine",
                     reader_token=str(id(reader)), started_from_script=True, cursor="CARET",
-                    code_hashes={name: sha256(marshal.dumps(function.__code__)).hexdigest()
+                    code_hashes={name: sha256(marshal.dumps(function.__code__, 2)).hexdigest()
                                  for name, function in functions.items()},
                     gesture=dict(identifiers=list(identifiers),
                         normalized_identifiers=[value.casefold() for value in identifiers],
