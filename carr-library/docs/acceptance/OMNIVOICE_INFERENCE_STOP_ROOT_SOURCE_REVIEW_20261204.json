@@ -1,0 +1,206 @@
+{
+  "schema": "resonance-omnivoice-inference-stop-root-source-review/1",
+  "status": "ROOT_SOURCE_PREPARATION_REVIEWED_SOURCE44_NOT_YET_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": {
+    "commit": "32c34236f400adedc9383e8e7e20ef185b6d0752",
+    "tree": "fae36697e1d7026ddb2acb144639422901b2af6f",
+    "base": "74f5473403ec124a2c2adade8a5f8e1c280b7aa9",
+    "delta": {
+      "modified": 2,
+      "added": 6,
+      "removed": 0,
+      "unchanged_leaves": 3624
+    }
+  },
+  "exact_read_files": [
+    {
+      "path": ".github/workflows/res14-omnivoice-inference-stop-source.yml",
+      "git_blob": "4ccbdf40f47d6c8ddb237480d46d8ce428df129b",
+      "bytes": 19207,
+      "sha256": "7ef50519a5e948ecb98c9fa51ea6f259f611c120ef4342b140f7e0106b7ca9d6"
+    },
+    {
+      "path": ".github/workflows/res14-omnivoice-inference-stop-native.yml",
+      "git_blob": "97cf99fc3f49c53f5323cb69e7bdd5a829f9992c",
+      "bytes": 36284,
+      "sha256": "4318e2361bf02f3e728a49c06b98bf05eeafd8325c46536f8227c60fee248d7a"
+    },
+    {
+      "path": "carr-library/scripts/qualify_omnivoice_avx2_product.py",
+      "git_blob": "e0a1f48c5ebc5e4ea402556978d5859bd87de215",
+      "bytes": 51780,
+      "sha256": "29e9dc1da19893465f0ee20cc4dd84f3380fcaaf213105206696105394a6bff9"
+    },
+    {
+      "path": "carr-library/scripts/qualify_omnivoice_inference_stop_source.py",
+      "git_blob": "be8a8288f205a03c510642758f30bd9903eb9367",
+      "bytes": 17089,
+      "sha256": "63e6cafb434f2f78d2d207afb7c9d7690bf3ac2c45486e633acdd85e8814ea33"
+    },
+    {
+      "path": "carr-library/tests/omnivoice_inference_stop_source_cases.json",
+      "git_blob": "36c7adb474052ba9b2d59c0d306fbb8c0342b11b",
+      "bytes": 4924,
+      "sha256": "6cd8dde3254e72e8818af488cd13803888a096a1a9fd7c8b90b3c32ac638ec0a"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_omnivoice_product_qualifier.py",
+      "git_blob": "4294e907fa62c4722bf24920d8125bcc11557d8b",
+      "bytes": 41425,
+      "sha256": "34b4388b12dfbacc0e95bedabb2b90c1afc86fcf7c2d7045a110ff526c751778"
+    },
+    {
+      "path": "carr-library/docs/acceptance/OMNIVOICE_INFERENCE_STOP_75FF_20261204.md",
+      "git_blob": "3435ec4b82bac2c8f37328a4bf5f296c6e99af36",
+      "bytes": 10564,
+      "sha256": "1ff9b20a8e89e9aef5870e1090ca9929f379389ed697be79812b62263070d6a3"
+    },
+    {
+      "path": "carr-library/docs/acceptance/OMNIVOICE_INFERENCE_STOP_TRIGGER_AUDIT_20261204.json",
+      "git_blob": "7ac2833e9230409264367da7571b21b20d6b8783",
+      "bytes": 86930,
+      "sha256": "2ce5375d8bcbc0c2cb1431c4772d80e69686bf1f82f841f6f656f78b2e4e6252"
+    }
+  ],
+  "code_review": {
+    "whole_qualifier": {
+      "blob": "e0a1f48c5ebc5e4ea402556978d5859bd87de215",
+      "bytes": 51780,
+      "sha256": "29e9dc1da19893465f0ee20cc4dd84f3380fcaaf213105206696105394a6bff9"
+    },
+    "whole_tests": {
+      "blob": "4294e907fa62c4722bf24920d8125bcc11557d8b",
+      "bytes": 41425,
+      "sha256": "34b4388b12dfbacc0e95bedabb2b90c1afc86fcf7c2d7045a110ff526c751778",
+      "old_prefix_bytes": 19926,
+      "old_cases": 28,
+      "added_cases": 16,
+      "total_cases": 44,
+      "functions": 33
+    },
+    "manifest_pins_verified": {
+      "product": 3,
+      "controller": 3,
+      "ci_check": "426cb9191f1a84710b2c0a5d4ddcad3766617e61"
+    },
+    "historical_native_grammar": {
+      "proof": "fe58dec295e0a6da094e642ac31772fd44a9daa3",
+      "success": {
+        "blob": "4f2440e389d1f72e6b82c93af7a321ac98603d8a",
+        "bytes": 1814,
+        "sha256": "bca3bc183d7921cfbfc27c078615deeb8ff1e42bfc1cf69b08950680beedfc9b",
+        "target": 48,
+        "sequence": 239,
+        "codebooks": 8,
+        "steps": 8
+      },
+      "old_stop": {
+        "blob": "79ec4e259528656512499a108ce64253a47bbafc",
+        "bytes": 1200,
+        "sha256": "147a8bfa5bdf286d56ee33e8b0cf33239d0d7bd63e68d68fe7ffb91bf37d58c6",
+        "phase": "LOADER_ONLY"
+      }
+    }
+  },
+  "root_findings": [
+    "Root read both complete changed qualifier/test files and the complete source44 driver, both workflows and documentation. Old19926-byte test file remains an exact prefix, preserving28 cases;16 finite methods are appended for44 cases/33 test functions.",
+    "The new controller observes only the fixed native stderr grammar at the actual current capture callback. The first complete ordered nonfinal MaskGIT record, exact byte offsets/hash and mask accounting are bound to the selected live owned child, full-pool lease, command and request. No elapsed-time fallback supplies the inference phase.",
+    "The original independent3-second live-worker Stop remains. The new inference mode has explicit event admission and preserves first product cancellation when observation, original retention or receipt writes fail.",
+    "After positive exact-family closure with the lease still held and stopped diagnostic readers, exact retained request/stdout/stderr and trigger prefix are re-opened and compared. A zero exit, stdout result, terminal/unknown/malformed/incomplete post-trigger stream or changed owner/lease/request refuses acceptance.",
+    "Only admitted inference Stop with Reader cursor0/no published or acknowledged PCM can precede the same saved-profile/broker Studio synthesis with a fresh lease and cached reopen with zero native calls.",
+    "All three product compile pins, three controller pins and current75ff CI426 were checked against actual immutable trees. Narrow source44 uses current policy/process owner and isolated CPython3.11.18; accepted full320 remains a separate exact authority.",
+    "Root independently fetched historical success1814-byte and loader-only1200-byte original stderr and confirmed eight-step grammar,384-mask accounting and the absence of inference records in old Stop.",
+    "Finite child tests use real pipes, callbacks, resource admission and actual positive Windows JobProcess/POSIX group settlement. Post-trigger handshakes force terminal/malformed races. No deliberate interpreter-crash reproducer, model or native voice DLL is used by source44.",
+    "The six-file source original framer uses the already reviewed bounded exact-byte guard,6144-byte chunks/16KiB frames/64MiB aggregate,1MiB JUnit cap and existing source-log bound. It preserves original source outcome, exact hashes and the first failure; originals remain separately reviewable from the actual primary.",
+    "The whole6292-byte acquisition/handoff block is identical to the prior reviewed305ce workflow. Models, synthetic public reference, runtime pins, texts, CPU/memory reservations,600-second calls and2400-second cooperative native budget remain unchanged. Native evidence adds six leaves to the previous40, within unchanged64-file/64MiB bounds."
+  ],
+  "independent_peer": {
+    "agent": "nemo_pack_helper",
+    "scope": "Exact495bec qualifier/test delta and actual current75ff APIs; historical native original grammar; complete finite-child cases",
+    "result": "CLEAR",
+    "execution": "NOT_RUN",
+    "workflow_clearance": "ROOT_SEPARATE"
+  },
+  "actual_full320_metadata_readmission": {
+    "run": {
+      "id": 47297077535,
+      "attempt": 1,
+      "head": "b8e604298f47af384e2352a958a7f6557e36c13a",
+      "branch": "verification/res11-provider-composed-source-20261204",
+      "path": ".github/workflows/res11-provider-composed-source.yml",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "jobs": [
+      {
+        "id": 144919148420,
+        "name": "Composed source / ubuntu-24.04",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 144919148938,
+        "name": "Composed source / windows-2022",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "full320_original_authority": {
+    "control_commit": "b8e604298f47af384e2352a958a7f6557e36c13a",
+    "run_id": 47297077535,
+    "run_attempt": 1,
+    "original_proof_commit": "1d117a1f2ee06f5ec8960a9a82aa723a545a25c0",
+    "original_proof_tree": "8e43d5d4739e2373eb479821f39002d56f4897a1",
+    "root_acceptance_commit": "0d17c8ef436d11de5d47fef010c49fc5227abe9a",
+    "scope": "Previously root-accepted full320 exact75ff source; not executed by this controller-only gate."
+  },
+  "phase_limitation": "A complete ordered nonfinal native progress log record is observed while the actual selected worker is alive. This does not establish an instruction pointer or exact CPU/GPU timing; terminal races are independently refused from the final original stream.",
+  "trigger_review": {
+    "actual_workflows": 72,
+    "root_prior_exact_raw_reused": 64,
+    "root_fresh_full_workflows": 8,
+    "inherited_matches": 0,
+    "only_source_match": ".github/workflows/res14-omnivoice-inference-stop-source.yml",
+    "only_native_match": ".github/workflows/res14-omnivoice-inference-stop-native.yml",
+    "automatic_workflow_run_listener": "NONE",
+    "local_reusable_workflow_edges": "NONE",
+    "default_main": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "default_main_workflows": 0,
+    "fresh_source_ref": "404",
+    "fresh_native_ref": "404",
+    "source_head_pull_requests": [],
+    "native_head_pull_requests": []
+  },
+  "next_source": {
+    "ref": "verification/res14-omnivoice-inference-stop-source-20261204",
+    "head": "32c34236f400adedc9383e8e7e20ef185b6d0752",
+    "cases": 44,
+    "whole_modules": 1,
+    "operating_systems": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "application_build_install": "NOT_RUN",
+    "model_native": "NOT_RUN"
+  },
+  "prospective_native": {
+    "ref": "verification/res14-omnivoice-inference-stop-native-20261204",
+    "source_gate_sha": "UNBOUND",
+    "source_gate_run": "UNBOUND",
+    "first_step_refusal": "Before checkout or runtime preparation",
+    "publication": "HELD_UNTIL_ACTUAL_SOURCE44_ORIGINALS_ROOT_ACCEPTED"
+  },
+  "scope": {
+    "product75ff": "UNCHANGED",
+    "full_product_source_gate": "SEPARATELY_ACCEPTED_NOT_REPEATED",
+    "new_native_inference_stop": "NOT_RUN",
+    "new_native_quality": "NOT_ACCEPTED",
+    "installed_application": "NOT_RUN",
+    "gui_nvda": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "personal_cloning": "NOT_RUN",
+    "private_final_delivery": "NOT_ACCEPTED"
+  }
+}
