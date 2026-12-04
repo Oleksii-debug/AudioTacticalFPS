@@ -394,6 +394,21 @@ class Native:
                            "style": int(self.api.GetWindowLongPtrW(hwnd, -16))})
         return result
 
+    def exit_confirmation(self, root):
+        # The owned Setup process also exposes non-dialog application windows.
+        # Admit the actual question before attempting foreground or keyboard input.
+        self.owned(root)
+        if not self.api.IsWindowEnabled(root) or caption(self.text(root)) != "Exit Setup":
+            return False
+        rows = self.controls(root)
+        yes = [row for row in rows if row["class"].endswith("Button")
+               and caption(row["text"]) == "Yes"]
+        no = [row for row in rows if row["class"].endswith("Button")
+              and caption(row["text"]) == "No"]
+        message = any("Setup is not complete." in row["text"] and "Exit Setup?" in row["text"]
+                      for row in rows if not row["class"].endswith("Button"))
+        return (len(yes) == len(no) == 1 and yes[0]["enabled"] and no[0]["enabled"] and message)
+
     def control(self, root, predicate):
         values = [row for row in self.controls(root) if predicate(row)]
         require(len(values) == 1, "The expected native control is absent or ambiguous.")
@@ -491,11 +506,17 @@ class Observer:
     def root(self, *, wizard, seconds=30):
         def find():
             values = [hwnd for hwnd in self.native.roots()
-                      if (self.native.name(hwnd) == "TWizardForm") == wizard]
+                      if (self.native.name(hwnd) == "TWizardForm") == wizard
+                      and (wizard or self.native.exit_confirmation(hwnd))]
             if len(values) > 1:
                 raise AssertionError("Native wizard ownership is ambiguous.")
             return values[0] if values else None
         root = self.wait(find, seconds, "The expected owned native wizard did not appear.")
+        selected = self.report.setdefault("native_root_selections", [])
+        require(len(selected) < 4, "The fixed wizard root sequence exceeds its bound.")
+        selected.append({"wizard": wizard, "hwnd": root, "class": self.native.name(root),
+                         "title": self.native.text(root), "setup_pid": self.native.owned(root),
+                         "foreground_before": int(self.native.api.GetForegroundWindow() or 0)})
         require(int(self.native.api.GetForegroundWindow() or 0) == root
                 or self.native.api.SetForegroundWindow(root), "Windows refused owned wizard foreground.")
         self.wait(lambda: int(self.native.api.GetForegroundWindow() or 0) == root, 5,

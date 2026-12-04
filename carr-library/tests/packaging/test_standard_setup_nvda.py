@@ -312,5 +312,131 @@ class StandardSetupNvdaContracts(unittest.TestCase):
         self.assertEqual(subject.caption("Files && folders"), "Files & folders")
 
 
+class ExitConfirmationSelectionContracts(unittest.TestCase):
+    def fixture(self, *, frames=None, foreground=30):
+        message = ("Setup is not complete. If you exit now, the program will not be installed."
+                   "\r\n\r\nYou may run Setup again at another time to complete the installation."
+                   "\r\n\r\nExit Setup?")
+        windows = {
+            10: {"class": "TWizardForm", "title": "Setup - Resonance version 0.2.0.dev3",
+                 "enabled": True, "owned": True, "controls": []},
+            20: {"class": "TApplication", "title": "Setup",
+                 "enabled": True, "owned": True, "controls": []},
+            30: {"class": "#32770", "title": "Exit Setup", "enabled": True, "owned": True,
+                 "controls": [
+                     {"class": "Button", "text": "&Yes", "enabled": True, "hwnd": 31},
+                     {"class": "Button", "text": "&No", "enabled": True, "hwnd": 32},
+                     {"class": "Static", "text": message, "enabled": True, "hwnd": 33},
+                 ]},
+        }
+        state = {"frames": frames or [[30]], "reads": 0, "foreground": foreground,
+                 "foreground_requests": [], "control_reads": []}
+        native = subject.Native.__new__(subject.Native)
+        def owned(hwnd):
+            subject.require(windows[hwnd]["owned"], "The native window is outside the exact owned Setup job.")
+            return 88
+        def roots():
+            value = state["frames"][min(state["reads"], len(state["frames"]) - 1)]
+            state["reads"] += 1
+            return value
+        def controls(hwnd):
+            owned(hwnd)
+            state["control_reads"].append(hwnd)
+            return windows[hwnd]["controls"]
+        def foreground_request(hwnd):
+            state["foreground_requests"].append(hwnd)
+            return True
+        native.owned, native.roots, native.controls = owned, roots, controls
+        native.name = lambda hwnd: windows[hwnd]["class"]
+        native.text = lambda hwnd: windows[hwnd]["title"]
+        native.api = SimpleNamespace(
+            IsWindowEnabled=lambda hwnd: windows[hwnd]["enabled"],
+            GetForegroundWindow=lambda: state["foreground"],
+            SetForegroundWindow=foreground_request)
+        observer = subject.Observer.__new__(subject.Observer)
+        observer.native, observer.report = native, {}
+        def wait(predicate, seconds, message):
+            self.assertGreater(seconds, 0)
+            for _ in range(4):
+                value = predicate()
+                if value:
+                    return value
+            raise AssertionError(message)
+        observer.wait = wait
+        return observer, native, windows, state
+
+    def test_exact_confirmation_requires_enabled_unique_buttons_and_complete_question(self):
+        observer, native, windows, state = self.fixture()
+        self.assertTrue(native.exit_confirmation(30))
+        variants = ("disabled-root", "wrong-title", "missing-yes", "duplicate-no",
+                    "disabled-no", "wrong-button-class", "wrong-question")
+        for variant in variants:
+            with self.subTest(variant=variant):
+                observer, native, windows, state = self.fixture()
+                target = windows[30]
+                if variant == "disabled-root":
+                    target["enabled"] = False
+                elif variant == "wrong-title":
+                    target["title"] = "Exit another application"
+                elif variant == "missing-yes":
+                    target["controls"].pop(0)
+                elif variant == "duplicate-no":
+                    target["controls"].append(dict(target["controls"][1], hwnd=34))
+                elif variant == "disabled-no":
+                    target["controls"][1]["enabled"] = False
+                elif variant == "wrong-button-class":
+                    target["controls"][0]["class"] = "Static"
+                else:
+                    target["controls"][2]["text"] = "Do you want to delete a document?"
+                self.assertFalse(native.exit_confirmation(30))
+                self.assertEqual(state["foreground_requests"], [])
+
+    def test_foreign_process_identity_is_refused_before_confirmation_or_focus(self):
+        observer, native, windows, state = self.fixture()
+        windows[30]["owned"] = False
+        with self.assertRaisesRegex(AssertionError, "outside the exact owned Setup job"):
+            observer.root(wizard=False, seconds=10)
+        self.assertEqual(state["control_reads"], [])
+        self.assertEqual(state["foreground_requests"], [])
+        self.assertEqual(observer.report, {})
+
+    def test_transient_owned_application_window_is_not_selected_before_actual_confirmation(self):
+        observer, native, windows, state = self.fixture(frames=[[10, 20], [10, 20, 30]])
+        self.assertEqual(observer.root(wizard=False, seconds=10), 30)
+        self.assertEqual(state["reads"], 2)
+        self.assertNotIn(20, state["control_reads"])
+        self.assertEqual(state["foreground_requests"], [])
+        self.assertEqual(observer.report["native_root_selections"], [{
+            "wizard": False, "hwnd": 30, "class": "#32770", "title": "Exit Setup",
+            "setup_pid": 88, "foreground_before": 30}])
+
+    def test_two_exact_owned_confirmations_remain_ambiguous(self):
+        observer, native, windows, state = self.fixture(frames=[[30, 40]])
+        windows[40] = copy.deepcopy(windows[30])
+        with self.assertRaisesRegex(AssertionError, "ownership is ambiguous"):
+            observer.root(wizard=False, seconds=10)
+        self.assertEqual(state["foreground_requests"], [])
+        self.assertEqual(observer.report, {})
+
+    def test_confirmation_still_requires_real_foreground_after_a_positive_request(self):
+        observer, native, windows, state = self.fixture(foreground=99)
+        with self.assertRaisesRegex(AssertionError, "did not receive foreground"):
+            observer.root(wizard=False, seconds=10)
+        self.assertEqual(state["foreground_requests"], [30])
+        selected = observer.report["native_root_selections"]
+        self.assertEqual(len(selected), 1)
+        self.assertEqual((selected[0]["hwnd"], selected[0]["foreground_before"]), (30, 99))
+
+    def test_wizard_class_path_keeps_its_original_admission_without_confirmation_buttons(self):
+        observer, native, windows, state = self.fixture(frames=[[20, 10]], foreground=10)
+        def unexpected(root):
+            self.fail("The original TWizardForm path must not require confirmation controls.")
+        native.exit_confirmation = unexpected
+        self.assertEqual(observer.root(wizard=True), 10)
+        self.assertEqual(state["foreground_requests"], [])
+        self.assertEqual(observer.report["native_root_selections"][0]["class"], "TWizardForm")
+
+
+
 if __name__ == "__main__":
     unittest.main()
