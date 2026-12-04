@@ -272,3 +272,153 @@ def test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness(
         assert 'Qwen' in message
         assert ('not attested' if language == 'en' else 'не підтверджує') in message
     open_workspace(language, inspect)
+
+
+def _finish_translation_for_review(view, language):
+    names = {
+        'en': ('Source language', 'Preview', 'Translate / resume', 'Review/edit reading copy'),
+        'uk': ('Мова оригіналу', 'Переглянути', 'Перекласти / продовжити',
+               'Переглянути й редагувати копію'),
+    }[language]
+    view.find(names[0]).SetSelection(1)
+    view.click(names[1])
+    view.click(names[2])
+    view.drain()
+    assert view.find(names[3]).enabled
+    return names[3]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_complete_ui_dispatches_a_distinct_editable_copy_without_touching_machine_result(
+        open_workspace, monkeypatch, language):
+    from carr_library.assistant.translation_review import TranslationReadingDraft, job_digest
+    from carr_library.reader.narration import new_project, revise, text_digest
+
+    module = ModuleType('carr_library.ui.narration_editor')
+    opened = []
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+
+    def inspect(view):
+        button = _finish_translation_for_review(view, language)
+        original_calls = list(view.service.calls)
+        machine_job = view.service.jobs.load('displayed')
+        expected = job_digest(machine_job)
+        prepared = []
+
+        def prepare(identity, *, expected_job_sha256, cancelled):
+            assert not cancelled()
+            assert expected_job_sha256 == expected
+            assert identity == next(call[5].job_id for call in original_calls if call[0] == 'submit')
+            project = revise(new_project(SOURCE, title=TITLE), DERIVATIVE,
+                             label='Unreviewed machine translation')
+            draft = TranslationReadingDraft(identity, expected, text_digest(SOURCE),
+                                            text_digest(DERIVATIVE), project)
+            prepared.append(draft)
+            return draft
+
+        def editor(parent, store, project, *, guard):
+            guard()
+            assert parent is view.dialog and store.root == view.service.root
+            assert project.original_text == SOURCE and project.current_text == DERIVATIVE
+            first = store.save(project)
+            edited = revise(project, 'Explicit user revision.', label='Manual edit')
+            saved = store.save(edited, expected_digest=first)
+            assert store.load(project.id) == (edited, saved)
+            opened.append(edited)
+            return edited
+
+        view.service.review_draft = prepare
+        module.open_narration_editor = editor
+        view.click(button)
+        view.drain()
+        view.click(button)
+        view.drain()
+
+        assert len(prepared) == len(opened) == 2
+        assert opened[0].id != opened[1].id
+        assert all(draft.semantic_approval is False for draft in prepared)
+        assert view.service.jobs.load('displayed') == machine_job
+        assert view.service.calls == original_calls
+        result_name = ('Accepted translation derivative; not a source quotation' if language == 'en'
+                       else 'Прийнята похідна версія перекладу; не цитата з джерела')
+        assert view.find(result_name).value == DERIVATIVE
+        assert len(view.questions) == 1  # Only the original exact text-transfer approval.
+        assert len(list((view.service.root / 'narration-projects').glob('*.json'))) == 2
+
+    open_workspace(language, inspect)
+
+
+def test_changed_job_refusal_at_ui_worker_boundary_never_opens_editor(
+        open_workspace, monkeypatch):
+    module = ModuleType('carr_library.ui.narration_editor')
+    module.open_narration_editor = Mock()
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+
+    def inspect(view):
+        button = _finish_translation_for_review(view, 'en')
+        calls = list(view.service.calls)
+        observed = []
+
+        def refuse(identity, *, expected_job_sha256, cancelled):
+            observed.append((identity, expected_job_sha256, cancelled()))
+            raise PermissionError('The displayed translation job changed. Open its current result before reviewing it.')
+
+        view.service.review_draft = refuse
+        view.click(button)
+        view.drain()
+        assert len(observed) == 1 and observed[0][2] is False
+        assert len(observed[0][1]) == 64
+        module.open_narration_editor.assert_not_called()
+        assert view.service.calls == calls
+        assert 'displayed translation job changed' in view.find('Preview, language inventory and charge status').value
+        assert view.find('Accepted translation derivative; not a source quotation').value == DERIVATIVE
+
+    open_workspace('en', inspect)
+
+
+def test_closed_dialog_prevents_queued_review_preparation_and_late_editor(
+        open_workspace, monkeypatch):
+    module = ModuleType('carr_library.ui.narration_editor')
+    module.open_narration_editor = Mock()
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+
+    def inspect(view):
+        button = _finish_translation_for_review(view, 'en')
+        view.service.review_draft = Mock()
+        pending = {}
+
+        def queue(label, operation, *, done, failed):
+            view.frame.working = True
+            pending.update(operation=operation, done=done, failed=failed)
+            return True
+
+        view.frame.run_job = queue
+        view.click(button)
+        view.click('Close')
+        with pytest.raises(InterruptedError):
+            pending['operation']()
+        pending['done'](object())
+        pending['failed'](RuntimeError('Late review failure'))
+        view.drain()
+        view.service.review_draft.assert_not_called()
+        module.open_narration_editor.assert_not_called()
+
+    open_workspace('en', inspect)
+
+
+def test_paused_result_does_not_enable_or_dispatch_review(open_workspace):
+    def inspect(view):
+        view.service.resume = lambda identity, **kwargs: {'id': identity, 'status': 'paused'}
+        view.service.review_draft = Mock()
+        view.find('Source language').SetSelection(1)
+        view.click('Preview')
+        view.click('Translate / resume')
+        view.drain()
+        button = view.find('Review/edit reading copy')
+        assert button.enabled is False
+        # Even a direct queued callback must use the same complete-result gate.
+        button.bindings[view.wx.EVT_BUTTON](None)
+        view.service.review_draft.assert_not_called()
+        assert 'complete saved translation' in view.find('Preview, language inventory and charge status').value
+
+    open_workspace('en', inspect)

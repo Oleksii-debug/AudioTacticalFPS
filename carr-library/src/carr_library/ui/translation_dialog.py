@@ -8,6 +8,7 @@ from uuid import uuid4
 from ..assistant.translation import (
     TranslationService, language_approval, translation_approval)
 from ..assistant.translation_state import MAX_SOURCE_CHARACTERS
+from ..assistant.translation_review import job_digest
 from ..providers import (LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
                          QWEN3_TRANSLATION_PROVIDER)
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
@@ -69,6 +70,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     scoped_library = frame.library
     profiles, source_codes, target_codes = [], [], []
     alive, busy, current_job = True, False, None
+    displayed_job_sha256 = None
     structured_source = None
     cancel = threading.Event()
     dialog = wx.Dialog(frame, title=t('Translation — selected text derivatives'), size=(900, 900),
@@ -115,7 +117,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             [('settings', 'AI/API &connections'), ('languages', '&Fetch languages'),
              ('preview', '&Preview'), ('run', 'T&ranslate / resume'), ('pause', 'Pa&use')],
             [('new', '&New translation'), ('jobs', 'Saved &jobs'), ('charges', 'Charge &history'),
-             ('export', '&Export derivative'), ('close', 'Cl&ose')]):
+             ('review', 'Review/edit reading &copy'), ('export', '&Export derivative'), ('close', 'Cl&ose')]):
         row = wx.BoxSizer(wx.HORIZONTAL)
         for name, label in entries:
             caption = t(label)
@@ -166,6 +168,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         buttons['pause'].Enable(busy)
         buttons['charges'].Enable(not busy and current_job is not None)
         buttons['export'].Enable(not busy and current_job is not None)
+        buttons['review'].Enable(not busy and current_job is not None
+                                 and displayed_job_sha256 is not None)
 
     def load_languages(event=None):
         nonlocal source_codes, target_codes
@@ -365,11 +369,16 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report(str(exc))
 
     def completed(result):
+        nonlocal displayed_job_sha256
+        displayed_job_sha256 = None
         if result['status'] == 'complete':
             job = service.jobs.load(result['id'])
             result_view.ChangeValue(''.join(row['text'] for row in job['receipts']))
+            displayed_job_sha256 = job_digest(job)
+        controls()
         report(json.dumps(result, ensure_ascii=False, indent=2) +
-               t('\nExport creates new original, translation, bilingual, narration-draft and provenance files.'))
+               t('\nExport creates new original, translation, bilingual, narration-draft and provenance files.') +
+               t('\nReview/edit opens a separate reading copy. Machine translation still requires checking.'))
 
     def run(event):
         nonlocal current_job
@@ -431,8 +440,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report(str(exc))
 
     def new(event):
-        nonlocal current_job
+        nonlocal current_job, displayed_job_sha256
         current_job = None
+        displayed_job_sha256 = None
         controller.reviewed = None
         budget.ChangeValue('')
         glossary.ChangeValue('')
@@ -442,7 +452,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         report('New translation: review the text, supported pair and budget before approving any request.')
 
     def jobs(event):
-        nonlocal current_job, source_codes, target_codes, structured_source
+        nonlocal current_job, displayed_job_sha256, source_codes, target_codes, structured_source
         if busy or not alive:
             return
         try:
@@ -477,6 +487,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 glossary.ChangeValue(job.get('glossary', ''))
                 selected.ChangeValue(job['source_text'])
                 result_view.ChangeValue(''.join(row['text'] for row in job['receipts']))
+                displayed_job_sha256 = job_digest(job) if job['status'] == 'complete' else None
                 budget.ChangeValue(str(Decimal(job['approval']['budget_micros']) / 1000000))
                 rate.ChangeValue('')
                 current_job = result['id']
@@ -499,6 +510,35 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                    'before considering a separately approved new translation.'))
         except Exception as exc:
             report(str(exc))
+
+    def review(event=None):
+        if busy or not alive:
+            return
+        if current_job is None or displayed_job_sha256 is None:
+            report('Open a complete saved translation before preparing its reading copy.')
+            return
+        identity, expected = current_job, displayed_job_sha256
+
+        def guard():
+            if (not alive or stopped() or current_job != identity
+                    or displayed_job_sha256 != expected):
+                raise InterruptedError('The selected translation review is no longer active.')
+
+        def prepare():
+            guard()
+            return service.review_draft(identity, expected_job_sha256=expected,
+                                        cancelled=stopped)
+
+        def opened(draft):
+            guard()
+            if draft.job_id != identity or draft.job_sha256 != expected:
+                raise ValueError('The reading copy does not match the displayed translation job.')
+            from ..reader.narration import NarrationStore
+            from .narration_editor import open_narration_editor
+            open_narration_editor(dialog, NarrationStore(service.root), draft.project, guard=guard)
+            report('Reading-copy edits are separate. The original and machine receipts remain unchanged; opening the editor does not approve translation accuracy.')
+
+        begin('Preparing a translation reading copy', prepare, opened)
 
     def export(event):
         if current_job is None:
@@ -525,7 +565,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
 
     handlers = {'settings': settings, 'languages': languages, 'preview': preview, 'run': run,
                 'pause': lambda event: cancel.set(), 'new': new, 'jobs': jobs,
-                'charges': charges, 'export': export, 'close': close}
+                'charges': charges, 'review': review, 'export': export, 'close': close}
     for name, handler in handlers.items():
         buttons[name].Bind(wx.EVT_BUTTON, handler)
     source_buttons['documents'].Bind(wx.EVT_BUTTON, choose_documents)

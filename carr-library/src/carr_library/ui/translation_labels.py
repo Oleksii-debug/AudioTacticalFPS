@@ -1,6 +1,26 @@
 """Translation workspace chrome; selected content and provider records stay literal."""
 
 UK = {
+    'Review/edit reading &copy': 'Переглянути й редагувати копію (&R)',
+    '\nReview/edit opens a separate reading copy. Machine translation still requires checking.':
+        '\nПерегляд і редагування відкривають окрему копію. Машинний переклад усе ще потребує перевірки.',
+    'Preparing a translation reading copy': 'Підготовка копії перекладу для читання',
+    'Open a complete saved translation before preparing its reading copy.':
+        'Відкрийте завершений збережений переклад перед підготовкою його копії для читання.',
+    'The selected translation review is no longer active.':
+        'Перегляд вибраного перекладу вже не активний.',
+    'The reading copy does not match the displayed translation job.':
+        'Копія для читання не відповідає показаному завданню перекладу.',
+    'Translation reading-copy preparation cancelled.':
+        'Підготовку копії перекладу для читання скасовано.',
+    'An exact reviewed translation job digest is required.':
+        'Потрібна точна контрольна сума переглянутого завдання перекладу.',
+    'The displayed translation job changed. Open its current result before reviewing it.':
+        'Показане завдання перекладу змінилося. Перед переглядом відкрийте його поточний результат.',
+    'Finish every translation chunk before opening a reading copy.':
+        'Завершіть усі частини перекладу перед відкриттям копії для читання.',
+    'Reading-copy edits are separate. The original and machine receipts remain unchanged; opening the editor does not approve translation accuracy.':
+        'Редагується окрема копія. Оригінал і записи машинного перекладу залишаються без змін; відкриття редактора не підтверджує точність перекладу.',
     'Check the selected Qwen model at {endpoint}? No selected text is sent. '
     'English/Ukrainian are adapter directions, not independently qualified language quality.':
         'Перевірити вибрану модель Qwen за адресою {endpoint}? Вибраний текст не надсилатиметься. '

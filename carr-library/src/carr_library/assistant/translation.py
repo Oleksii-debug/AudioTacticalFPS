@@ -475,6 +475,18 @@ class TranslationService:
                                   if job['profile']['provider'] in LOCAL_TRANSLATION_PROVIDERS else
                                   'local reservations and response hashes, not independently verified provider bills')}
 
+    def review_draft(self, identity, *, expected_job_sha256=None, cancelled=lambda: False):
+        """Open a separate reading copy of complete receipts without provider I/O."""
+        from .translation_review import reading_draft
+        if cancelled():
+            raise InterruptedError('Translation reading-copy preparation cancelled.')
+        with self.jobs.lock(identity):
+            job = self.jobs.load(identity)
+            # Completed/restored receipts can be read offline. This never rebinds
+            # the old profile, ledger, runtime or permission to send source text.
+            return reading_draft(job, expected_job_sha256=expected_job_sha256,
+                                 cancelled=cancelled)
+
     def export(self, identity, output, *, cancelled=lambda: False):
         with self.jobs.lock(identity):
             job = self.jobs.load(identity)
