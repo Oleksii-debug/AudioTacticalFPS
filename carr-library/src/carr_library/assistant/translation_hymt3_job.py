@@ -79,6 +79,7 @@ def resume_owned(service, job, *, cancelled=lambda: False, progress=lambda *args
     rows = service._local_catalog(job, profile)
     service._check_local_receipt_directions(job, rows)
     parts, mask = job_parts(job)
+    previous_unsent = None
     if job['pending'] is not None:
         request = _request(profile, job, parts[job['pending']['index']])
         if not _known_unsent(job, operations, request):
@@ -86,13 +87,15 @@ def resume_owned(service, job, *, cancelled=lambda: False, progress=lambda *args
                 'output checkpoint. Review the retained originals; it was not replayed.')
         # Only an exact ledger-declared unsent operation has no received body.
         # The explicit Resume action may replace that unsent intent.
+        previous_unsent = deepcopy(job['pending'])
         job['pending'] = None
     if len(job['receipts']) == len(parts):
         job.update(status='complete', wire_reserve='')
         save_exact(service, job)
         return service._summary(job)
     if cancelled():
-        job.update(status='paused', wire_reserve='')
+        job.update(status='attention' if previous_unsent is not None else 'paused',
+                   pending=previous_unsent, wire_reserve='')
         save_exact(service, job)
         return service._summary(job)
     approval = approval_from_dict(job['approval'])
@@ -101,7 +104,23 @@ def resume_owned(service, job, *, cancelled=lambda: False, progress=lambda *args
     job['runtime_attempts'].append(attempt)
     # The owned location is durable before model hash, process or wire admission.
     job.update(status='running', wire_reserve='0' * HYMT3_WIRE_RESERVE)
-    save_exact(service, job)  # locked64MiB accounting reserves both complete envelopes
+    try:
+        save_exact(service, job)  # locked64MiB accounting reserves both complete envelopes
+    except BaseException as first:
+        # The runtime context has not been entered: no reader, model, process
+        # or wire was admitted. Retain that exact failed publication separately.
+        try:
+            record = evidence.completed(attempt['originals'],
+                metadata={'owned_family_settled': True, 'native_admitted': False,
+                          'launch_attempted': False},
+                before=dict.fromkeys(evidence.KINDS), final=dict.fromkeys(evidence.KINDS),
+                failure=type(first).__name__)
+            attempt.update(originals=record, padding='')
+            job.update(status='attention', pending=previous_unsent, wire_reserve='')
+            save_exact(service, job)
+        except BaseException as later:
+            retain_error(first, later, 'Could not retain the unsent runtime admission failure')
+        raise
     primary, last_wire, gateway_entered = None, None, False
     try:
         with runtime as context:
@@ -187,11 +206,12 @@ def resume_owned(service, job, *, cancelled=lambda: False, progress=lambda *args
         attempt['originals'] = deepcopy(runtime.originals)
         attempt['padding'] = ''
         job['wire_reserve'] = ''
-        if job['pending'] is not None:
-            if not gateway_entered and last_wire is None:
-                job['pending'] = None  # no gateway entry and no submitted/received original
-            else:
-                job['pending'].update(settled=True, padding='', receipt_reserve='')
+        if not gateway_entered and last_wire is None:
+            # A previously proven unsent ledger row still exists. Restore its
+            # original binding if this new owner failed before gateway entry.
+            job['pending'] = previous_unsent
+        elif job['pending'] is not None:
+            job['pending'].update(settled=True, padding='', receipt_reserve='')
         job['status'] = 'attention' if primary is not None or job['pending'] is not None else 'paused'
         persisted = save_exact(service, job)
         adopted_originals = next(entry['originals'] for entry in persisted['runtime_attempts']
