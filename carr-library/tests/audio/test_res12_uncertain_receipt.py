@@ -109,7 +109,7 @@ def test_invalid_visible_receipt_is_not_accepted(tmp_path, monkeypatch):
     root = tmp_path / 'cache'
     cache = jobs.ChunkCache(root)
     key = 'd' * 64
-    def corrupt(path, value):
+    def corrupt(path, value, **kwargs):
         Path(path).write_bytes(b'invalid JSON')
         raise OSError(errno.EIO, 'injected receipt failure')
     with monkeypatch.context() as patch:

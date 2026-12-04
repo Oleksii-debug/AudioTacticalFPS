@@ -440,8 +440,11 @@ def _close_stage_resource(resource, *, label, close=None):
             primary.add_note(f'{label} close also failed (errno={cleanup.errno}).')
 
 
-def atomic_json(path, value, *, guard=None, limit=None):
-    """Publish JSON; an optional guard raises on revoked pre-commit authority."""
+def atomic_json(path, value, *, guard=None, limit=None, create_only=False):
+    """Publish JSON; create_only never replaces a previously published record.
+
+    An optional guard raises on revoked pre-commit authority.
+    """
     if limit is not None and (type(limit) is not int or limit < 1):
         raise ValueError('Invalid checkpoint size limit.')
     if guard is not None:
@@ -453,6 +456,8 @@ def atomic_json(path, value, *, guard=None, limit=None):
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError('Unsafe checkpoint path.')
     target_identity = _json_target_identity(path)
+    if create_only and target_identity is not None:
+        raise FileExistsError(f'Checkpoint already exists: {path.name}')
     encoded = _json_bytes(value)
     if limit is not None and len(encoded) > limit:
         raise ValueError('Audio project manifest is too large.')
@@ -484,8 +489,24 @@ def atomic_json(path, value, *, guard=None, limit=None):
                       expected_target_identity=target_identity)
         if guard is not None:
             checks['guard'] = guard
-        replace_json_file(name, path, **checks)
-        _sync_directory(parent)
+        if create_only:
+            # Immutable receipts must not inherit mutable checkpoint overwrite
+            # authority, including when a competitor appears after staging.
+            def admit_guard():
+                if guard is not None:
+                    guard()
+                return False
+
+            publish_noreplace(stage, path, cancelled=admit_guard,
+                              expected_stage_identity=admitted,
+                              expected_parent_identity=parent_identity)
+            published = regular_file(path)
+            if (file_identity(published)[:4] != admitted[:4]
+                    or published.st_nlink != 1):
+                raise ValueError('JSON publication identity changed during creation.')
+        else:
+            replace_json_file(name, path, **checks)
+            _sync_directory(parent)
     except BaseException as error:
         primary = error
         raise
@@ -969,6 +990,14 @@ class ChunkCache:
     def seal(self, key, source, *, provenance=None, companions=()):
         check_cancelled(self.cancelled)
         key = self._key(key)
+        receipt = self.root / (key + '.json')
+        # Do not publish payloads against a checkpoint we did not create.
+        try:
+            receipt.lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            raise FileExistsError(f'Checkpoint already exists: {receipt.name}')
         source = Path(source)
         from .ffmpeg import wav_info
         source_identity = file_identity(regular_file(source))
@@ -1004,7 +1033,6 @@ class ChunkCache:
         # exposing any new payload; quarantine never releases storage allowance.
         self.reserve(payload_size + metadata_size)
         published = []
-        receipt = self.root / (key + '.json')
         receipt_started = False
         try:
             for path, name, identity in prepared:
@@ -1017,7 +1045,7 @@ class ChunkCache:
             published.append((target, ownership))
             check_cancelled(self.cancelled)
             receipt_started = True
-            atomic_json(receipt, metadata)
+            atomic_json(receipt, metadata, create_only=True)
         except Exception as primary:
             # A directory-sync or identity error can follow the receipt rename.
             # Never destroy the payload of a possibly published receipt. The
