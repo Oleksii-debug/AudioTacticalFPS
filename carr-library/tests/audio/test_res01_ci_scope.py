@@ -26,6 +26,12 @@ EXTRA = {
     },
     "openvoice-pcm": {
         PRODUCT + "src/carr_library/ui/kx47_named_voice_dialog.py",
+        PRODUCT + "src/carr_library/ui/kx47_omnivoice_dialog.py",
+        PRODUCT + "src/carr_library/ui/audio_studio.py",
+        PRODUCT + "src/carr_library/ui/speech_preparation.py",
+        PRODUCT + "src/carr_library/ui/studio_labels.py",
+        PRODUCT + "src/carr_library/ui/progress_labels.py",
+        PRODUCT + "src/carr_library/ui/research_actions.py",
         PRODUCT + "src/carr_library/audio/voiceworkshop_review.py",
         PRODUCT + "src/carr_library/audio/voiceworkshop_contour.py",
         PRODUCT + "src/carr_library/progress.py",
@@ -181,4 +187,10 @@ def test_physical_receipt_gate(tmp_path, fault):
 def test_received_omnivoice_matrix_is_selected(module):
     _, paths, tests = workflow_paths("omnivoice-receiver")
     required = PRODUCT + "tests/audio/" + module + ".py"
+    assert required in paths & tests
+
+
+def test_voice_registration_dialog_matrix_is_selected():
+    _, paths, tests = workflow_paths("openvoice-pcm")
+    required = PRODUCT + "tests/ui/test_res13_kx47_registration_locale.py"
     assert required in paths & tests
