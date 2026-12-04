@@ -369,8 +369,8 @@ def disk_admission(publisher, plan, manifest_raw, root):
         "native_required": native_need, "exact_setup_volume": str(setup_parent),
         "setup_free": shutil.disk_usage(setup_parent).free, "setup_required": setup_need,
         "core_sealed_bytes": core_bytes, "foreign_cleanup": False}
-    require(selected["native_free"] >= native_need and selected["setup_free"] >= setup_need,
-            "The separate native/rollback volume or exact template volume lacks free space.")
+    selected["status"] = ("PASS" if selected["native_free"] >= native_need
+                          and selected["setup_free"] >= setup_need else "REFUSED")
     return selected
 
 
@@ -380,11 +380,13 @@ def old_a(args):
     root.mkdir()
     (root / "evidence").mkdir()
     report = {"schema": "resonance.canonical-managed-inputs/1", "status": "FAIL",
-        "disk_admission": disk_admission(publisher, plan, manifest_raw, root),
         "source_a": OLD_SOURCE, "source_b": SOURCE_COMMIT,
         "legacy_overall": "FAIL", "legacy_native_job": "PASS_LEGACY_FIXTURE_ONLY"}
     primary = None
     try:
+        report["disk_admission"] = disk_admission(publisher, plan, manifest_raw, root)
+        require(report["disk_admission"]["status"] == "PASS",
+                "The separate native/rollback volume or exact template volume lacks free space.")
         client = receiver.GitHub(os.environ["GH_TOKEN"])
         run = client.get(receiver.API + "/actions/runs/" + str(OLD_RUN))
         job = client.get(receiver.API + "/actions/jobs/" + str(OLD_JOB))
