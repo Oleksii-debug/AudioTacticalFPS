@@ -69,7 +69,7 @@ def matrix():
             rows.append(dict(case=name, selected_language=mode, beam_size=S.BEAM, vad_filter=False, multilingual=False,
                 condition_on_previous_text=False, inference_completed=True, duration=2., elapsed_seconds=.5,
                 audio_sha256=cases[name]['sha256'], reference=transcript, transcript=transcript,
-                detected_language='uk', language_probability=.9,
+                detected_language='uk' if mode == 'auto' else mode, language_probability=.9,
                 segments=[dict(start=0., end=1., text=transcript)] if transcript else []))
     return cases, rows
 
@@ -303,3 +303,42 @@ def test_manual_rows_cannot_claim_raw_vad_geometry():
     next(r for r in candidate if r['selected_language'] == 'uk')['raw_vad_spans'] = []
     with pytest.raises(ValueError, match='unsplit'):
         S.compare_modes(cases, cases, baseline, candidate, quality, vad_split=True)
+
+
+def decoder_info(**changes):
+    from types import SimpleNamespace
+    options = dict(multilingual=False, condition_on_previous_text=False, beam_size=S.BEAM)
+    metadata = dict(duration=2., duration_after_vad=2., vad_options=None, language='uk')
+    for key, value in changes.items():
+        (options if key in options else metadata)[key] = value
+    return SimpleNamespace(transcription_options=SimpleNamespace(**options), **metadata)
+
+
+@pytest.mark.parametrize('selected,detected', [('uk', 'en'), ('en', 'uk'), ('en', 'mul')])
+def test_manual_language_receipt_cannot_be_overridden(selected, detected):
+    cases, rows = matrix()
+    next(r for r in rows if r['selected_language'] == selected)['detected_language'] = detected
+    with pytest.raises(ValueError, match='manual language'):
+        S.check_observations(cases, rows)
+
+
+@pytest.mark.parametrize('changes', [dict(beam_size=1), dict(beam_size=True),
+    dict(condition_on_previous_text=True), dict(multilingual=True), dict(vad_options={}),
+    dict(duration_after_vad=1.), dict(duration_after_vad=float('nan')), dict(duration=-1.),
+    dict(language='en')])
+def test_unsplit_runtime_applied_options_fail_closed(changes):
+    with pytest.raises(ValueError, match='runtime did not apply'):
+        S.verify_unsplit_runtime(decoder_info(**changes), selected='uk', vad_filter=False, multilingual=False)
+
+
+def test_unsplit_runtime_accepts_manual_auto_and_vad():
+    S.verify_unsplit_runtime(decoder_info(), selected='uk', vad_filter=False, multilingual=False)
+    S.verify_unsplit_runtime(decoder_info(language='en', multilingual=True), selected='auto', vad_filter=False, multilingual=True)
+    S.verify_unsplit_runtime(decoder_info(vad_options=object(), duration_after_vad=0.), selected='auto', vad_filter=True, multilingual=False)
+
+
+@pytest.mark.parametrize('changes', [dict(vad_options=None), dict(vad_options=object(), duration_after_vad=-1.),
+    dict(vad_options=object(), duration_after_vad=2.1)])
+def test_vad_runtime_cannot_claim_unapplied_or_invalid_duration(changes):
+    with pytest.raises(ValueError, match='runtime did not apply'):
+        S.verify_unsplit_runtime(decoder_info(**changes), selected='auto', vad_filter=True, multilingual=False)
