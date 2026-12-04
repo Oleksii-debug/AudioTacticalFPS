@@ -1,0 +1,74 @@
+{
+  "schema": "resonance-marian-harmless-publisher-diagnostic/1",
+  "baseline_workflow": "d3adcf2de0799ada9c14c7fdc43de663fe43811d",
+  "workflow": "af65704db77007a0fdf9140b9c309d726e4ed097",
+  "observer": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+  "observer_six_tests": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+  "original_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+  "original_thirteen_tests": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+  "previous_independent_peer": "54ba83cc07b5c13d0dc67657669d732cc37a069e",
+  "changes": [
+    {
+      "before": "resonance/qwen3-publisher-diagnostic-20261203-764ac38",
+      "after": "resonance/marian-publisher-diagnostic-20261204-764ac38",
+      "count": 1
+    },
+    {
+      "before": "qwen3-publisher-observation-",
+      "after": "marian-publisher-observation-",
+      "count": 1
+    },
+    {
+      "before": "Q3_PUBLISHER_EVIDENCE",
+      "after": "MARIAN_PUBLISHER_EVIDENCE",
+      "count": 7
+    },
+    {
+      "before": "baseline=\"b8bd3ac95d5ac8befe2a643db36eb2ae96ce1474\"",
+      "after": "baseline=\"9bb3a812678d4b58001db98bd7d06fcdfa0ae983\"",
+      "count": 1
+    },
+    {
+      "before": ".github/workflows/resonance-qwen3-publisher-diagnostic.yml",
+      "after": ".github/workflows/resonance-marian-publisher-diagnostic.yml",
+      "count": 1
+    },
+    {
+      "before": "--application-commit 545fafb5bdb7664cef545ca67518c6fd0289a4a3",
+      "after": "--application-commit 9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+      "count": 1
+    },
+    {
+      "before": "          import json, os, pathlib\n",
+      "after": "          import hashlib, json, os, pathlib\n",
+      "count": 1
+    },
+    {
+      "before": "                  selected[name]=json.loads(raw)\n",
+      "after": "                  selected[name]=json.loads(raw) if raw else {\"receipt_empty\":True,\"bytes\":0,\"sha256\":hashlib.sha256(raw).hexdigest()}\n",
+      "count": 1
+    },
+    {
+      "before": "QWEN3_PUBLISHER_OBSERVATION_JSON_BEGIN",
+      "after": "MARIAN_PUBLISHER_OBSERVATION_JSON_BEGIN",
+      "count": 1
+    },
+    {
+      "before": "QWEN3_PUBLISHER_OBSERVATION_JSON_END",
+      "after": "MARIAN_PUBLISHER_OBSERVATION_JSON_END",
+      "count": 1
+    }
+  ],
+  "all_declared_forward_inverse": true,
+  "parent": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "scope": "Existing unchanged numeric observer and nineteen tests; only a harmless stock --probe-only attempt, no payload or conversion. Existing anonymous404, original publisher behavior and no-retry/no-wait policy remain exact. Retainer now records an empty pre-progress publication receipt as exact zero bytes/hash instead of losing the already complete numeric observation.",
+  "original_failure": {
+    "run": 47263886167,
+    "job": 144809710658,
+    "commit": "844ca7a7bf1e4ceec4a97615baec420ffce62567",
+    "raw": "391b341a2cc7b41247cd18ba39d32451eb9acba6",
+    "error": "http_403",
+    "stage": "Exact request unobserved; recover original receipt separately."
+  },
+  "new_execution": "NOT_RUN"
+}

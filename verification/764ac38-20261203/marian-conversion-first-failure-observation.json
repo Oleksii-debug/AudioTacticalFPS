@@ -1,0 +1,92 @@
+{
+  "schema": "resonance-marian-first-audit-observation/1",
+  "status": "ORIGINAL_FAILURE_RETAINED_COMPLETE_EVIDENCE",
+  "original": {
+    "commit": "f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77",
+    "tree": "61b7cdf62c7a6437caf97e85d1999eb9f2db8771",
+    "run": 47261553515,
+    "job": 144801957686,
+    "overall": "FAIL",
+    "raw": "10d375b0ac6ee05183f38860940324cba0a9d3e3",
+    "artifact": {
+      "id": 15807690954,
+      "bytes": 7104,
+      "sha256": "d3d9d64e93b29dc38bde833701eb15b470ec416a7d9d29c337a8182ccca890eb",
+      "files": {
+        "conversion-wheel-acquisition.json": {
+          "bytes": 9690,
+          "sha256": "67882b20591fa1f058bcf479e6a43ae00015d8ce4c520501ae894189f7d9c426"
+        },
+        "conversion-wheel-audit.json": {
+          "bytes": 348,
+          "sha256": "1bc99a75fdb2af0b70ed466d21a8dce77cf49eb827f3a7ae6c59725b5cef6012"
+        },
+        "source-contracts.json": {
+          "bytes": 10829,
+          "sha256": "15384fe119060029e9dd4e6645ab1ec414342cf97edf0783e34817e48faf5274"
+        },
+        "source-contracts.log": {
+          "bytes": 10311,
+          "sha256": "d026885d8c407935c27bf54f3ad2bd353d70432465c80243ff7642f533deb0b9"
+        }
+      }
+    }
+  },
+  "reader": {
+    "commit": "b8387e5767c08601c2ff3e82d26aa2cb3b530716",
+    "tree": "cf5a13f3d78f49d50329900cbef6d65d56bae513",
+    "workflow": "ff7af25518a5242d7f8bb1e0a3fc6d09bf359be2",
+    "source_packet": "90adf1bb7a854a82ab5b82c3caa585148c6b1ae8",
+    "peer": "112671c57920f97c6e105b68a72eae697bfbfab8",
+    "run": 47262714801,
+    "job": 144805841105,
+    "actual": "SUCCESS",
+    "complete_original_evidence": "5e5d1e4745ab21e3db4e97931180e64f624abc78",
+    "raw": "3e10488f4f09a935dc507170b7bb8a206147f0dc",
+    "all_four_members_independently_rehashed": true,
+    "union": {
+      "before": 3258,
+      "after": 3259,
+      "added": [
+        {
+          "path": ".github/workflows/resonance-inspect-marian-wheel-failure.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ff7af25518a5242d7f8bb1e0a3fc6d09bf359be2",
+          "size": 7351,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/ff7af25518a5242d7f8bb1e0a3fc6d09bf359be2"
+        }
+      ],
+      "all_original_unchanged": true,
+      "tree": "cf5a13f3d78f49d50329900cbef6d65d56bae513"
+    },
+    "fresh_404_publication_and_exact_ref_readback": true
+  },
+  "observed": {
+    "source_gate": {
+      "tests": 65,
+      "failed": 0,
+      "skipped": 0,
+      "all_source_before_after_exact": true
+    },
+    "acquisition": {
+      "wheel_count": 30,
+      "bytes": 267358567,
+      "status": "PINNED_INPUTS_ACQUIRED"
+    },
+    "audit": {
+      "active_input": "setuptools-84.2.1-py3-none-any.whl",
+      "error": "Complete distribution metadata is missing or ambiguous.",
+      "error_type": "RuntimeError",
+      "metadata_sha256": "74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166",
+      "mode": "audit-wheels",
+      "phase": "conversion",
+      "stage": "audit-wheels",
+      "status": "FAIL"
+    },
+    "installation": "NOT_RUN",
+    "model_weights": "NOT_ACQUIRED",
+    "conversion": "NOT_RUN"
+  },
+  "next": "Review narrow canonical top-level distribution metadata correction, preserve all nested ordinary bytes and all original input/ABI/owner bounds."
+}

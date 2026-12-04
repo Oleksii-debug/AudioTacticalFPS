@@ -1,0 +1,125 @@
+{
+  "schema": "resonance-marian-original-conversion-reader-source/1",
+  "source_only": true,
+  "execution": "NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "donor": {
+    "workflow": "897c6505c5b98cfc9cd954baecfc8947f5125efb",
+    "packet": "872661d00acbd948e4242ed54c64c7b2d45cc1d3",
+    "peer": "f4080ac00dd7747b238eef38042b6764f4666c27",
+    "actual": "decae2da11f232486899ddccf9178005afd3c24"
+  },
+  "base": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "leaves": 3258
+  },
+  "path": ".github/workflows/resonance-inspect-marian-conversion.yml",
+  "branch": "resonance/inspect-marian-conversion-20261204-764ac38",
+  "workflow": "b69866003b4bdbcd60599b45bcf29c7f27a00c14",
+  "bytes": 16658,
+  "sha256": "624a9520695a4163821ef453dfc9271df460924bfe0adfb2ea5ad1033f2dae7c",
+  "original": {
+    "source": "844ca7a7bf1e4ceec4a97615baec420ffce62567",
+    "run": 47263886167,
+    "job": 144809710658,
+    "attempt": 1,
+    "artifact": 15806359930,
+    "bytes": 6489647,
+    "sha256": "a4ecef567ab0a458c4710a150246dc37f18705a9f288365c1dc6fe4a051c43c6",
+    "members": 22,
+    "raw": "391b341a2cc7b41247cd18ba39d32451eb9acba6",
+    "outcome": "Source72, both conversions and re-audit passed; original private publication failed."
+  },
+  "scope": {
+    "reads": "Three fixed public execution metadata GETs and the fixed artifact download, with one credential-free HTTPS redirect.",
+    "removed": "Both unrelated Qwen3 anonymous private-draft metadata probes.",
+    "content": "Complete SHA256/CRC32/byte counts for all22; full18 small original texts; four bounded large identity projections with canonical inventory hashes/counts and actual equality.",
+    "permissions": "actions: read",
+    "execution": "No checkout, artifact import, extraction, package installation, model/conversion execution or payload publication.",
+    "bounds": "Existing5min job,30s requests,160MiB expanded and64MiB/member; 2MiB fulltext,2MiB selectedfields,5MiB escaped output."
+  },
+  "transforms": [
+    {
+      "before": "name: Inspect actual Qwen3 conversion and private handoff",
+      "after": "name: Inspect original Marian pair conversion and failed publication",
+      "count": 1
+    },
+    {
+      "before": "resonance/inspect-qwen3-converted-inputs-20261203-764ac38",
+      "after": "resonance/inspect-marian-conversion-20261204-764ac38",
+      "count": 1
+    },
+    {
+      "before": ".github/workflows/resonance-inspect-qwen3-converted-inputs.yml",
+      "after": ".github/workflows/resonance-inspect-marian-conversion.yml",
+      "count": 1
+    },
+    {
+      "before": "ARTIFACT_ID = 15783033915\n          EXPECTED_SIZE = 7158066\n          EXPECTED_SHA = \"7b4dfc254a3f991d72407de2a69c3ad24410c6f147a208c0adcecc9843b37bbc\"\n          SOURCE = \"b8bd3ac95d5ac8befe2a643db36eb2ae96ce1474\"",
+      "after": "ARTIFACT_ID = 15806359930\n          EXPECTED_SIZE = 6489647\n          EXPECTED_SHA = \"a4ecef567ab0a458c4710a150246dc37f18705a9f288365c1dc6fe4a051c43c6\"\n          SOURCE = \"844ca7a7bf1e4ceec4a97615baec420ffce62567\"\n          RUN_ID = 47263886167\n          JOB_ID = 144809710658",
+      "count": 1
+    },
+    {
+      "before": "          opener = build_opener(NoRedirect())\n",
+      "after": "          def inventory_summary(value):\n              require(type(value) in (dict, list), \"An original identity inventory is not a collection.\")\n              encoded = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(\",\", \":\"),\n                                   allow_nan=False).encode(\"utf-8\")\n              rows = list(value.values()) if type(value) is dict else value\n              result = {\"entries\": len(rows), \"canonical_json_bytes\": len(encoded),\n                        \"canonical_json_sha256\": hashlib.sha256(encoded).hexdigest()}\n              if all(type(row) is dict and type(row.get(\"bytes\")) is int for row in rows):\n                  result[\"member_bytes\"] = sum(row[\"bytes\"] for row in rows)\n              return result\n\n          def installed_summary(value):\n              require(type(value) is dict and type(value.get(\"original_wheels\")) is list\n                      and type(value.get(\"installed_files\")) is list,\n                      \"Original installed-wheel identity shape differs.\")\n              result = {key: item for key, item in value.items()\n                        if key not in (\"original_wheels\", \"installed_files\")}\n              result[\"original_wheels\"] = []\n              for wheel in value[\"original_wheels\"]:\n                  require(type(wheel) is dict and type(wheel.get(\"members\")) is list,\n                          \"Original wheel members are missing.\")\n                  result[\"original_wheels\"].append({\n                      **{key: item for key, item in wheel.items() if key != \"members\"},\n                      \"members_summary\": inventory_summary(wheel[\"members\"])})\n              result[\"installed_files_summary\"] = inventory_summary(value[\"installed_files\"])\n              return result\n\n          def api_json(path):\n              request = Request(\"https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS\" + path,\n                  headers={\"Authorization\": \"Bearer \" + token, \"Accept\": \"application/vnd.github+json\",\n                           \"X-GitHub-Api-Version\": \"2022-11-28\",\n                           \"User-Agent\": \"Resonance-original-Marian-evidence\"})\n              try:\n                  with opener.open(request, timeout=30) as response:\n                      require(response.status == 200, \"Original public execution metadata was not returned.\")\n                      raw_metadata = response.read(1024**2 + 1)\n              except HTTPError as error:\n                  error.close()\n                  raise RuntimeError(\"Original public execution metadata request failed.\") from None\n              except (URLError, TimeoutError, OSError):\n                  raise RuntimeError(\"Original public execution metadata was not retrieved.\") from None\n              require(len(raw_metadata) <= 1024**2, \"Execution metadata exceeds the fixed bound.\")\n              value = json.loads(raw_metadata.decode(\"utf-8\"), object_pairs_hook=unique,\n                                 parse_constant=bad_constant)\n              require(type(value) is dict, \"Execution metadata is not an object.\")\n              return value\n\n          opener = build_opener(NoRedirect())\n",
+      "count": 1
+    },
+    {
+      "before": "          token = os.environ.pop(\"GH_TOKEN\")\n",
+      "after": "          token = os.environ.pop(\"GH_TOKEN\")\n          run = api_json(\"/actions/runs/\" + str(RUN_ID))\n          jobs = api_json(\"/actions/runs/\" + str(RUN_ID) + \"/jobs?per_page=100\")\n          artifact = api_json(\"/actions/artifacts/\" + str(ARTIFACT_ID))\n          require(run[\"id\"] == RUN_ID and run[\"head_sha\"] == SOURCE and run[\"run_attempt\"] == 1\n                  and run[\"status\"] == \"completed\" and run[\"conclusion\"] == \"failure\"\n                  and run[\"path\"] == \".github/workflows/resonance-marian-pair-conversion.yml\",\n                  \"The original failed run identity differs.\")\n          require(jobs[\"total_count\"] == 1 and len(jobs[\"jobs\"]) == 1, \"Original conversion job is ambiguous.\")\n          job = jobs[\"jobs\"][0]\n          require(job[\"id\"] == JOB_ID and job[\"run_id\"] == RUN_ID and job[\"run_attempt\"] == 1\n                  and job[\"head_sha\"] == SOURCE and job[\"name\"] == \"conversion\"\n                  and job[\"status\"] == \"completed\" and job[\"conclusion\"] == \"failure\",\n                  \"The original failed job identity differs.\")\n          steps = {row[\"number\"]: row for row in job[\"steps\"]}\n          require(all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                      for number in range(1, 16))\n                  and steps[16][\"name\"] == \"Retain the exact pair and runtime inputs in the proven private container\"\n                  and steps[16][\"status\"] == \"completed\" and steps[16][\"conclusion\"] == \"failure\"\n                  and steps[17][\"conclusion\"] == \"success\", \"The original conversion/publication boundary differs.\")\n          require(artifact[\"id\"] == ARTIFACT_ID\n                  and artifact[\"name\"] == \"marian-pair-conversion-evidence-\" + str(RUN_ID)\n                  and artifact[\"size_in_bytes\"] == EXPECTED_SIZE\n                  and artifact[\"digest\"] == \"sha256:\" + EXPECTED_SHA and artifact[\"expired\"] is False\n                  and artifact[\"workflow_run\"][\"id\"] == RUN_ID\n                  and artifact[\"workflow_run\"][\"head_sha\"] == SOURCE,\n                  \"The exact original evidence artifact metadata differs.\")\n",
+      "count": 1
+    },
+    {
+      "before": "              files, retained, selected = {}, {}, {}",
+      "after": "              files, retained, selected, decoded = {}, {}, {}, {}",
+      "count": 1
+    },
+    {
+      "before": "files[entry.filename] = {\"bytes\": len(data), \"sha256\": hashlib.sha256(data).hexdigest()}",
+      "after": "files[entry.filename] = {\"bytes\": len(data), \"sha256\": hashlib.sha256(data).hexdigest(),\n                                          \"crc32\": format(entry.CRC, \"08x\"), \"compressed_bytes\": entry.compress_size}",
+      "count": 1
+    },
+    {
+      "before": "                  if name.name in (\"abi-child.json\", \"conversion-child.json\"):\n                      value = json.loads(data.decode(\"utf-8-sig\"), object_pairs_hook=unique,\n                                         parse_constant=bad_constant)\n                      require(isinstance(value, dict), \"The original child receipt is not an object.\")\n                      keep = (\"schema\", \"status\", \"mode\", \"metadata_sha256\", \"model\",\n                              \"framework_preflight\", \"network\", \"conversion\",\n                              \"elapsed_seconds\", \"peak_rss_bytes\")\n                      summary = {key: value[key] for key in keep if key in value}\n                      for before, after in ((\"source_before\", \"source_after\"),\n                                            (\"installed_before\", \"installed_after\")):\n                          require(isinstance(value.get(before), dict)\n                                  and isinstance(value.get(after), dict),\n                                  \"The original before/after identity objects are missing.\")\n                          original = value[before]\n                          summary[before + \"_summary\"] = {\n                              \"commit\": original.get(\"commit\"),\n                              \"wheel_count\": original.get(\"wheel_count\"),\n                              \"files_count\": len(original.get(\"files\", {})),\n                              \"unchanged\": original == value[after]}\n                      require(len(json.dumps(summary).encode(\"utf-8\")) <= 1024**2,\n                              \"Selected original child fields exceed their output bound.\")\n                      selected[entry.filename] = summary\n                  elif name.suffix in (\".json\", \".txt\", \".log\"):\n                      require(len(data) <= 1024**2,\n                              \"The selected original conversion evidence exceeds its read-only output bound.\")\n                      retained[entry.filename] = data.decode(\"utf-8-sig\")\n",
+      "after": "                  if name.suffix == \".json\" and data:\n                      value = json.loads(data.decode(\"utf-8-sig\"), object_pairs_hook=unique,\n                                         parse_constant=bad_constant)\n                      require(type(value) is dict and name.name not in decoded,\n                              \"An original JSON report is not one unambiguous object.\")\n                      decoded[name.name] = value\n                  if name.name in (\"conversion-wheel-audit.json\", \"runtime-wheel-audit.json\"):\n                      value = decoded[name.name]\n                      require(type(value.get(\"wheels\")) is list, \"Original complete wheel audit is missing.\")\n                      summary = {key: item for key, item in value.items() if key != \"wheels\"}\n                      summary[\"wheels\"] = []\n                      for wheel in value[\"wheels\"]:\n                          require(type(wheel) is dict and type(wheel.get(\"files\")) is dict,\n                                  \"Original complete wheel members are missing.\")\n                          summary[\"wheels\"].append({\n                              **{key: item for key, item in wheel.items() if key != \"files\"},\n                              \"files_summary\": inventory_summary(wheel[\"files\"])})\n                      selected[entry.filename] = summary\n                  elif name.name == \"abi.json\":\n                      value = decoded[name.name]\n                      summary = {key: item for key, item in value.items()\n                                 if key not in (\"installed_before\", \"installed_after\")}\n                      summary[\"installed_before_summary\"] = installed_summary(value[\"installed_before\"])\n                      summary[\"installed_after_summary\"] = installed_summary(value[\"installed_after\"])\n                      summary[\"installed_before_after_equal\"] = value[\"installed_before\"] == value[\"installed_after\"]\n                      selected[entry.filename] = summary\n                  elif name.name == \"installed-after.json\":\n                      selected[entry.filename] = installed_summary(decoded[name.name])\n                  elif name.suffix in (\".json\", \".txt\", \".log\"):\n                      require(len(data) <= 1024**2,\n                              \"The selected original conversion evidence exceeds its read-only output bound.\")\n                      retained[entry.filename] = data.decode(\"utf-8-sig\")\n",
+      "count": 1
+    },
+    {
+      "before": "              require(len(files) == 11, \"The complete original eleven-file conversion inventory differs.\")\n              required = (\"private-input-retention.json\", \"private-input-publication.json\", \"conversion-owner.json\", \"abi-owner.json\")\n              for suffix in required:\n                  matches = [name for name in retained if name == suffix or name.endswith(\"/\" + suffix)]\n                  require(len(matches) == 1, \"An exact original conversion or publication member is missing or ambiguous.\")\n              require(set(PurePosixPath(name).name for name in selected) == {\"abi-child.json\", \"conversion-child.json\"},\n                      \"The two exact original child receipts are required.\")",
+      "after": "              expected_names = {\n                  \"source-contracts.json\", \"source-contracts.log\",\n                  \"conversion-wheel-acquisition.json\", \"conversion-wheel-audit.json\",\n                  \"runtime-wheel-acquisition.json\", \"runtime-wheel-audit.json\",\n                  \"abi-owner.json\", \"abi.json\", \"abi.log\", \"model-acquisition.json\",\n                  \"conversion-en-uk-owner.json\", \"conversion-en-uk.json\", \"conversion-en-uk.log\",\n                  \"conversion-uk-en-owner.json\", \"conversion-uk-en.json\", \"conversion-uk-en.log\",\n                  \"long-sources-owner.json\", \"long-sources.json\", \"long-sources.log\",\n                  \"installed-after.json\", \"private-input-binding.json\", \"private-input-publication.json\",\n              }\n              require(len(files) == 22 and {PurePosixPath(name).name for name in files} == expected_names,\n                      \"The complete original twenty-two-file conversion inventory differs.\")\n              require(len(retained) == 18 and {PurePosixPath(name).name for name in selected} == {\n                      \"conversion-wheel-audit.json\", \"runtime-wheel-audit.json\", \"abi.json\", \"installed-after.json\"},\n                      \"The exact full-text and large-identity selections differ.\")\n              require(len(json.dumps(selected, ensure_ascii=True).encode(\"utf-8\")) <= 2 * 1024**2,\n                      \"Selected original identity fields exceed their output bound.\")\n              identities = {\n                  \"abi_before_after_equal\": decoded[\"abi.json\"][\"installed_before\"] == decoded[\"abi.json\"][\"installed_after\"],\n                  \"final_installed_matches_abi_after\": all(\n                      decoded[\"installed-after.json\"].get(key) == value\n                      for key, value in decoded[\"abi.json\"][\"installed_after\"].items()),\n                  \"projection\": \"Large identity collections are summarized; all original member byte counts, CRC32 and SHA256 are retained.\",\n              }",
+      "count": 1
+    },
+    {
+      "before": "\"QWEN3_CONVERSION_EVIDENCE_JSON_BEGIN\"",
+      "after": "\"MARIAN_CONVERSION_EVIDENCE_JSON_BEGIN\"",
+      "count": 1
+    },
+    {
+      "before": "\"original_qualification_commit\": SOURCE, \"original_run\": 47222915839,\n                  \"original_status\": \"FAIL\", \"new_native_execution\": \"NOT_RUN\",",
+      "after": "\"original_qualification_commit\": SOURCE, \"original_run\": RUN_ID, \"original_job\": JOB_ID,\n                  \"original_attempt\": 1, \"original_status\": \"FAIL\", \"new_native_execution\": \"NOT_RUN\",\n                  \"original_steps\": job[\"steps\"], \"identity_observations\": identities,",
+      "count": 1
+    },
+    {
+      "before": "\"selected_original_child_fields\": selected",
+      "after": "\"selected_original_identity_fields\": selected",
+      "count": 1
+    },
+    {
+      "before": "              print(encoded, flush=True)\n              print(\"QWEN3_CONVERSION_EVIDENCE_JSON_END\", flush=True)",
+      "after": "              require(len(encoded.encode(\"ascii\")) <= 5 * 1024**2, \"Complete evidence output exceeds its fixed bound.\")\n              print(encoded, flush=True)\n              print(\"MARIAN_CONVERSION_EVIDENCE_JSON_END\", flush=True)",
+      "count": 1
+    },
+    {
+      "before": "              print(\"MARIAN_CONVERSION_EVIDENCE_JSON_END\", flush=True)\n          PY\n\n      - name: Observe current anonymous metadata status without downloading private payload\n        shell: bash\n        run: |\n          python3 -I -B - <<'PY'\n          import http.client, json, time\n          paths = (\n              (\"release_metadata\", \"/repos/Oleksii-debug/AudioTacticalFPS/releases/468465288\"),\n              (\"second_shard_metadata\", \"/repos/Oleksii-debug/AudioTacticalFPS/releases/assets/829471621\"),\n          )\n          results = []\n          for stage, path in paths:\n              row = {\"stage\": stage, \"observed_at_epoch\": int(time.time()), \"credentials\": False,\n                     \"payload_downloaded\": False}\n              connection = http.client.HTTPSConnection(\"api.github.com\", timeout=30)\n              try:\n                  connection.request(\"GET\", path, headers={\n                      \"Accept\": \"application/vnd.github+json\",\n                      \"User-Agent\": \"Resonance-numeric-private-status-diagnostic\",\n                      \"X-GitHub-Api-Version\": \"2022-11-28\"})\n                  response = connection.getresponse()\n                  row[\"status\"] = response.status\n                  for name in (\"X-RateLimit-Limit\", \"X-RateLimit-Remaining\", \"X-RateLimit-Reset\", \"Retry-After\"):\n                      value = response.getheader(name)\n                      row[name.lower()] = int(value) if value is not None and len(value) <= 16 and value.isascii() and value.isdecimal() else None\n              except (OSError, ValueError, http.client.HTTPException) as error:\n                  row[\"transport_error_type\"] = type(error).__name__\n              finally:\n                  connection.close()\n              results.append(row)\n          print(\"QWEN3_CURRENT_ANONYMOUS_STATUS_JSON=\" + json.dumps({\n              \"schema\": 1, \"scope\": \"Current bounded status observation; not a retrospective cause or a privacy admission.\",\n              \"original_handoff_status\": \"FAIL\", \"observations\": results}, sort_keys=True))\n          PY\n",
+      "after": "              print(\"MARIAN_CONVERSION_EVIDENCE_JSON_END\", flush=True)\n          PY\n",
+      "count": 1
+    }
+  ],
+  "proof": {
+    "all_forward_matches_exact": true,
+    "reverse_restores_complete_donor": true,
+    "original_publication_failure_retained": true,
+    "original_conversion_not_rerun": true
+  }
+}

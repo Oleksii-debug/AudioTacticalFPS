@@ -1,0 +1,57 @@
+{
+  "schema": "resonance-pinned-setuptools-data-inspection/1",
+  "status": "SOURCE_CANDIDATE_NOT_EXECUTED",
+  "base": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "leaves": 3258
+  },
+  "branch": "resonance/inspect-setuptools-wheel-20261204-764ac38",
+  "path": ".github/workflows/resonance-inspect-setuptools-wheel.yml",
+  "source": {
+    "blob": "23be6d551aca313fb946d90af5efc87ca23c16a7",
+    "bytes": 7516,
+    "sha256": "29fc1d9c08a7d9eec6dfd5fb2b4f101f181001725032b5dc02ba2768bf069daf"
+  },
+  "fixed_wheel": {
+    "name": "setuptools-84.2.1-py3-none-any.whl",
+    "bytes": 876263,
+    "sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+    "metadata_blob": "6e642b8e1e379442f018ab28a9182f338eec9521"
+  },
+  "reason": {
+    "original_audit_raw": "10d375b0ac6ee05183f38860940324cba0a9d3e3",
+    "retained_artifact_report": "5e5d1e4745ab21e3db4e97931180e64f624abc78",
+    "source_gate65": "PASS",
+    "failure": "Complete distribution metadata is missing or ambiguous",
+    "actual_active_filename": "setuptools-84.2.1-py3-none-any.whl"
+  },
+  "scope": "Fixed official HTTPS wheel only; no authentication/proxy/redirects; complete raw size/SHA then all member CRC/SHA and all owning/nested METADATA/WHEEL/RECORD paths/counts. No package import/install/extraction/model/runtime.",
+  "bounds": {
+    "job_minutes": 5,
+    "request_seconds": 30,
+    "total_seconds": 180,
+    "archive_members": 10000,
+    "expanded_bytes": 67108864,
+    "member_bytes": 16777216,
+    "report_ascii_bytes": 4194304
+  },
+  "output": {
+    "complete_member_inventory": true,
+    "top_level_owning_metadata": true,
+    "nested_metadata": true,
+    "raw_wheel_payload_retained_or_uploaded": false,
+    "markers": [
+      "SETUPTOOLS_ORIGINAL_WHEEL_JSON_BEGIN",
+      "SETUPTOOLS_ORIGINAL_WHEEL_JSON_END"
+    ],
+    "json_escape_roundtrip": true,
+    "heredoc_terminator_matches_ten_space_body": true
+  },
+  "no_checkout": true,
+  "permissions": {
+    "contents": "read"
+  },
+  "source_edits": "ONE_ADDED_INSPECTION_WORKFLOW_ONLY",
+  "refs_changed": 0
+}

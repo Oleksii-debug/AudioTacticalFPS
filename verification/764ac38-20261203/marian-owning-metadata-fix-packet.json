@@ -1,0 +1,80 @@
+{
+  "schema": "resonance-marian-owning-distribution-repair/1",
+  "status": "SOURCE_REVIEW_ONLY",
+  "original_failure": {
+    "commit": "f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77",
+    "run": 47261553515,
+    "job": 144801957686,
+    "raw": "10d375b0ac6ee05183f38860940324cba0a9d3e3",
+    "complete_original_four": "5e5d1e4745ab21e3db4e97931180e64f624abc78",
+    "reader_run": 47262714801,
+    "reader_job": 144805841105,
+    "active_input": "setuptools-84.2.1-py3-none-any.whl",
+    "failure": "Complete distribution metadata is missing or ambiguous.",
+    "wheel_path_inventory": "Separate fixed-wheel data-only inspection in progress; no invented path observations."
+  },
+  "installed_donor": {
+    "source": "11a5f5076f458813138895a463f3c5464fcd7ccc",
+    "packet": "8f3029fb7255b1b6e38b276be3a813434acb9748",
+    "reuse": "Generalize canonical owning top-level RECORD identity to the three governing metadata members; retain exactly one owning RECORD per installed wheel and hash nested RECORD as ordinary payload."
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py",
+      "before": "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4",
+      "after": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+      "bytes": 39005,
+      "sha256": "22a8e878c9f43423d812a4a69b0a3812c3632a3b75ae5d69e4a76bb7fbeccb62"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_inputs.py",
+      "before": "7f4807cda6ab6569785a1d3563895333f14bb20e",
+      "after": "eefb8cc7fdd1a4f325d57dcc248f92bf4d399162",
+      "bytes": 20796,
+      "sha256": "7edaf170dbea16ac08713242f90eee4692eab2794d6ebbcd40dab468445d651e"
+    }
+  ],
+  "helper_changes": [
+    {
+      "before": "def audit_archive(path, row, totals):\n",
+      "after": "def owning_metadata(path, name, version):\n    \"\"\"Only the owning distribution's top-level metadata controls its wheel.\"\"\"\n    parts = PurePosixPath(path).parts\n    if (len(parts) != 2 or parts[1] not in (\"METADATA\", \"WHEEL\", \"RECORD\")\n            or not parts[0].endswith(\".dist-info\")):\n        return None\n    distribution, separator, actual_version = parts[0][:-len(\".dist-info\")].rpartition(\"-\")\n    canonical = re.sub(r\"[-_.]+\", \"-\", distribution).lower()\n    require(separator and canonical == name and actual_version == version,\n            \"Original wheel has foreign top-level distribution metadata.\")\n    return parts[1]\n\n\ndef audit_archive(path, row, totals):\n"
+    },
+    {
+      "before": "            capture = entry.filename.endswith((\".dist-info/METADATA\", \".dist-info/WHEEL\", \".dist-info/RECORD\"))\n",
+      "after": "            capture = owning_metadata(entry.filename, row[\"name\"], row[\"version\"]) is not None\n"
+    },
+    {
+      "before": "        matching = [name for name in selected if name.endswith(\".dist-info/\" + suffix)]\n",
+      "after": "        matching = [name for name in selected if PurePosixPath(name).name == suffix]\n"
+    },
+    {
+      "before": "            local_rows = []\n",
+      "after": "            local_rows, wheel_records = [], 0\n"
+    },
+    {
+      "before": "                if entry.filename.endswith(\".dist-info/RECORD\"):\n                    record_count += 1\n",
+      "after": "                if owning_metadata(entry.filename, row[\"name\"], row[\"version\"]) == \"RECORD\":\n                    record_count += 1\n                    wheel_records += 1\n"
+    },
+    {
+      "before": "        require(digest(wheel) == row[\"sha256\"], \"Original wheel changed during installed audit.\")\n",
+      "after": "        require(wheel_records == 1, \"Original wheel must contain exactly its one top-level RECORD.\")\n        require(digest(wheel) == row[\"sha256\"], \"Original wheel changed during installed audit.\")\n"
+    }
+  ],
+  "tests": {
+    "baseline": "7f4807cda6ab6569785a1d3563895333f14bb20e",
+    "candidate": "eefb8cc7fdd1a4f325d57dcc248f92bf4d399162",
+    "added_before_main": "\n    def _rewrite_wheel(self, name, values, *, package=\"fixture\", version=\"1.0\"):\n        path = self.root / name\n        with zipfile.ZipFile(path, \"x\") as archive:\n            for relative, raw in values.items():\n                archive.writestr(relative, raw)\n        raw = path.read_bytes()\n        return path, {\"filename\": name, \"name\": package, \"version\": version,\n                      \"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest()}\n\n    def _nested_metadata(self):\n        base = \"fixture/_vendor/vendor-9.0.dist-info/\"\n        return {\n            base + \"METADATA\": b\"Name: vendor\\nVersion: 9.0\\n\\n\",\n            base + \"WHEEL\": b\"Wheel-Version: 1.0\\nTag: py3-none-any\\n\\n\",\n            base + \"RECORD\": b\"vendored,original bytes remain immutable\\n\",\n        }\n\n    def test_nested_distribution_metadata_is_complete_ordinary_archive_payload(self):\n        nested = self._nested_metadata()\n        path, row, values = self.wheel(extra=nested)\n        report = self.audit(path, row)\n        self.assertEqual((\"fixture\", \"1.0\"), (report[\"name\"], report[\"version\"]))\n        self.assertEqual(set(values), set(report[\"files\"]))\n        for name, raw in nested.items():\n            self.assertEqual({\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest()},\n                             report[\"files\"][name])\n\n    def test_nested_record_tampering_is_refused_even_after_resealing_outer_archive(self):\n        nested = self._nested_metadata()\n        _, _, values = self.wheel(extra=nested)\n        selected = \"fixture/_vendor/vendor-9.0.dist-info/RECORD\"\n        values[selected] = b\"V\" + values[selected][1:]\n        path, row = self._rewrite_wheel(\"changed-nested.whl\", values)\n        with self.assertRaisesRegex(RuntimeError, \"RECORD does not match\"):\n            self.audit(path, row)\n\n    def test_top_level_owner_metadata_cannot_be_replaced_by_nested_or_foreign_metadata(self):\n        _, _, original = self.wheel(extra=self._nested_metadata())\n        counter = 0\n        for suffix in (\"METADATA\", \"WHEEL\", \"RECORD\"):\n            for shape in (\"missing\", \"foreign-name\", \"foreign-version\"):\n                with self.subTest(suffix=suffix, shape=shape):\n                    values = dict(original)\n                    raw = values.pop(\"fixture-1.0.dist-info/\" + suffix)\n                    if shape != \"missing\":\n                        folder = \"alien-1.0\" if shape == \"foreign-name\" else \"fixture-2.0\"\n                        values[folder + \".dist-info/\" + suffix] = raw\n                    path, row = self._rewrite_wheel(\"owner-\" + str(counter) + \".whl\", values)\n                    counter += 1\n                    expected = \"metadata is missing\" if shape == \"missing\" else \"foreign top-level\"\n                    with self.assertRaisesRegex(RuntimeError, expected):\n                        self.audit(path, row)\n\n    def test_target_site_preserves_and_reaudits_nested_record_bytes(self):\n        nested = self._nested_metadata()\n        path, row, _ = self.wheel(extra=nested)\n        target = self.root / \"nested-site\"\n        result = self.target(path, row, target, install=True)\n        for name, raw in nested.items():\n            self.assertEqual(raw, (target / name).read_bytes())\n            self.assertEqual({\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest()},\n                             result[\"files\"][name])\n        self.assertEqual(result[\"files\"], self.target(path, row, target, install=False)[\"files\"])\n        record = target / \"fixture/_vendor/vendor-9.0.dist-info/RECORD\"\n        record.write_bytes(b\"V\" + record.read_bytes()[1:])\n        with self.assertRaisesRegex(RuntimeError, \"Runtime target bytes differ\"):\n            self.target(path, row, target, install=False)\n\n    def _installed_fixture(self, shape=\"normal\"):\n        wheels = self.root / (\"installed-wheels-\" + shape)\n        prefix = self.root / (\"installed-prefix-\" + shape)\n        site = prefix / \"lib/python3.12/site-packages\"\n        wheels.mkdir()\n        site.mkdir(parents=True)\n        rows, distributions = [], []\n        nested = \"pkg00/_vendor/vendor-9.0.dist-info/RECORD\"\n        for index in range(30):\n            name, version = \"pkg\" + str(index).zfill(2), \"1.0\"\n            record = name + \"-1.0.dist-info/RECORD\"\n            members = {\n                name + \"/__init__.py\": b\"ordinary module\\n\",\n                name + \"-1.0.dist-info/METADATA\": (\"Name: \" + name + \"\\nVersion: 1.0\\n\\n\").encode(),\n                name + \"-1.0.dist-info/WHEEL\": b\"Wheel-Version: 1.0\\nTag: py3-none-any\\n\\n\",\n                record: b\"only the owning installation RECORD may be regenerated\\n\",\n            }\n            if index == 0:\n                for suffix, raw in ((\"METADATA\", b\"Name: vendor\\nVersion: 9.0\\n\\n\"),\n                                    (\"WHEEL\", b\"Wheel-Version: 1.0\\nTag: py3-none-any\\n\\n\"),\n                                    (\"RECORD\", b\"vendored,original bytes remain immutable\\n\")):\n                    members[\"pkg00/_vendor/vendor-9.0.dist-info/\" + suffix] = raw\n                if shape == \"missing\":\n                    del members[record]\n                elif shape == \"foreign-name\":\n                    members[\"alien-1.0.dist-info/RECORD\"] = b\"foreign distribution\\n\"\n                elif shape == \"foreign-version\":\n                    members[\"pkg00-2.0.dist-info/RECORD\"] = b\"foreign version\\n\"\n            wheel = wheels / (name + \"-1.0-py3-none-any.whl\")\n            with zipfile.ZipFile(wheel, \"x\") as archive:\n                for relative, raw in members.items():\n                    archive.writestr(relative, raw)\n                    target = site / relative\n                    target.parent.mkdir(parents=True, exist_ok=True)\n                    target.write_bytes(b\"regenerated owning RECORD\\n\" if relative == record else raw)\n            rows.append({\"name\": name, \"version\": version, \"filename\": wheel.name,\n                         \"bytes\": wheel.stat().st_size, \"sha256\": hashlib.sha256(wheel.read_bytes()).hexdigest()})\n            distributions.append(SimpleNamespace(metadata={\"Name\": name}, version=version))\n        return SimpleNamespace(wheels=wheels), rows, distributions, prefix, site, nested\n\n    def _installed_audit(self, args, rows, distributions, prefix, site):\n        interpreter = SimpleNamespace(flags=SimpleNamespace(isolated=1), dont_write_bytecode=True,\n                                      version_info=(3, 12, 16), platform=\"linux\", prefix=str(prefix))\n        with patch.object(helper, \"sys\", interpreter), patch.object(helper.distributions, \"distributions\", return_value=distributions):\n            with patch.object(helper.sysconfig, \"get_path\", return_value=str(site)):\n                return helper.audit_installed(args, rows)\n\n    def test_complete30_installed_audit_counts_only_owning_records_and_checks_nested_bytes(self):\n        args, rows, distributions, prefix, site, nested = self._installed_fixture()\n        result = self._installed_audit(args, rows, distributions, prefix, site)\n        self.assertEqual(30, result[\"wheel_count\"])\n        self.assertEqual(30, result[\"original_record_members\"])\n        matched = [row for row in result[\"installed_files\"] if row[\"path\"].replace(\"\\\\\", \"/\").endswith(nested)]\n        self.assertEqual(1, len(matched))\n        self.assertEqual(hashlib.sha256((site / nested).read_bytes()).hexdigest(), matched[0][\"sha256\"])\n        self.assertEqual(len(result[\"installed_files\"]), 30 * 3 + 3)\n\n    def test_complete30_installed_audit_refuses_tampered_nested_record(self):\n        args, rows, distributions, prefix, site, nested = self._installed_fixture()\n        selected = site / nested\n        selected.write_bytes(b\"V\" + selected.read_bytes()[1:])\n        with self.assertRaisesRegex(RuntimeError, \"Installed bytes differ\"):\n            self._installed_audit(args, rows, distributions, prefix, site)\n\n    def test_complete30_installed_audit_requires_one_owning_record_per_wheel(self):\n        for shape in (\"missing\", \"foreign-name\", \"foreign-version\"):\n            with self.subTest(shape=shape):\n                args, rows, distributions, prefix, site, _ = self._installed_fixture(shape)\n                with self.assertRaisesRegex(RuntimeError, \"top-level\"):\n                    self._installed_audit(args, rows, distributions, prefix, site)\n",
+    "original16_unchanged": true,
+    "total_methods": 23,
+    "added_methods": 7,
+    "full_source_gate_total": 72
+  },
+  "all_forward_inverse": true,
+  "scope": [
+    "Only matching canonical distribution/version top-level METADATA,WHEEL,RECORD controls a wheel.",
+    "Every nested metadata or RECORD remains present, CRC-read, hashed and covered by the owning RECORD; no file exclusion.",
+    "Installed audit skips only the one regenerated owning RECORD per wheel; all30 owners remain required.",
+    "HTTP, fixed identities, dependency/marker/tag closure, source/runtime/model/decoder/owner limits unchanged.",
+    "Seven real-file regression methods cover complete nested archive, resealed nested tamper, missing/foreign owners, target extraction/re-audit, and full30 installed positive/tamper/missing-owner behavior."
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "resonance-marian-owner-delivery-binder-source/1",
+  "status": "SOURCE_CANDIDATE_NOT_EXECUTED",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py",
+      "blob": "d60ac3f98d77ad122ef279d7f6684f46e0b2d6eb",
+      "bytes": 20926,
+      "sha256": "5017e72920425e4571efb7a5f4f40bf2093f319218c2deecceccebe196380c63"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_owner_delivery.py",
+      "blob": "2d205a4b9399b0580bc91e442de6c44ff62de190",
+      "bytes": 3341,
+      "sha256": "7f94a5a237c75b74cba2650ff95ce4f15cb84a3ffe82f9210ed0aba4255996d7"
+    }
+  ],
+  "donors": {
+    "binder": "9d0b52fa32778e5db31e464f3bce6dc5ce7ecf4b",
+    "tests": "c066a8a69de80080f9568d03c9f42556a9e7054e"
+  },
+  "transforms": {
+    "binder": [
+      {
+        "before": "Qwen3 owner run",
+        "after": "Marian owner run"
+      },
+      {
+        "before": "import sys\n",
+        "after": "import sys\nfrom types import SimpleNamespace\n"
+      },
+      {
+        "before": "APP = \"140ca1836b71e6e8aafaca425020b739e4d47c97\"",
+        "after": "APP = \"9bb3a812678d4b58001db98bd7d06fcdfa0ae983\""
+      },
+      {
+        "before": "TREE = \"a9c19eea819ef70806061606eacd1e5c55d3687b\"",
+        "after": "TREE = \"6e1784170dfb0e4fb5fe466c847e44d818ec24fa\""
+      },
+      {
+        "before": "DONOR = \"545fafb5bdb7664cef545ca67518c6fd0289a4a3\"\nDONOR_TREE = \"2883f67fe235361de7d3245857f780fce3e34548\"",
+        "after": "DONOR = APP\nDONOR_TREE = TREE"
+      },
+      {
+        "before": "ALIAS = \"qwen3-4b-instruct-2507-q8_0\"",
+        "after": "ALIAS = \"opus-marian-pair-en-uk-634fdc4-uk-en-1b9a2a0-v1\""
+      },
+      {
+        "before": "BUILDER = \"72402876b47ea470c4c2c93cb61259606371fd12\"",
+        "after": "BUILDER = \"9a951eaa781b59a24a73753c8ce9aae9005d6cb3\""
+      },
+      {
+        "before": "CONTROLLER = \"6dc4758e73daac422f5155457b6f33c1e7de3e10\"",
+        "after": "CONTROLLER = \"90f85a76e3a4197c1d41a2a29b3e615a25283f25\""
+      },
+      {
+        "before": "def load_builder(root, commit):\n    path = root / \"carr-library/packaging/build_qwen3_owner_kit.py\"\n    raw = path.read_bytes()\n    require(hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest() == BUILDER,\n            \"The reviewed data-only kit verifier changed.\")\n    spec = importlib.util.spec_from_file_location(\"_qwen3_delivery_data_verifier\", path)\n    module = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(module)\n    module.source_files(root / \"carr-library\", commit)\n    return module\n\n",
+        "after": "def source_args(args):\n    return SimpleNamespace(qualification_source=args.qualification / \"carr-library\",\n                           application_checkout=args.application,\n                           qualification_commit=args.qualification_commit)\n\ndef load_builder(args):\n    path = args.qualification / \"carr-library/packaging/build_marian_owner_kit.py\"\n    raw = path.read_bytes()\n    require(hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest() == BUILDER,\n            \"The reviewed data-only kit verifier changed.\")\n    spec = importlib.util.spec_from_file_location(\"_marian_delivery_data_verifier\", path)\n    module = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(module)\n    module.source_files(source_args(args))\n    return module\n\n"
+      },
+      {
+        "before": "\"kit_receipt\", \"input_receipt\", \"converted_inputs\", \"source_contracts\")",
+        "after": "\"kit_receipt\", \"input_receipt\", \"materialization_receipt\", \"converted_inputs\", \"source_contracts\")"
+      },
+      {
+        "before": "builder = load_builder(args.qualification, args.qualification_commit)",
+        "after": "builder = load_builder(args)"
+      },
+      {
+        "before": "    require(args.output.parent.resolve(strict=True) == args.converted_inputs.parent.resolve(strict=True),\n            \"Move only the owned source shards within their existing volume.\")",
+        "after": "    require(not args.output.absolute().is_relative_to(args.converted_inputs)\n            and not args.converted_inputs.is_relative_to(args.output.absolute()),\n            \"Keep the final complete kit separate from original converted inputs.\")"
+      },
+      {
+        "before": "    inputs, input_sha, _ = document(args.input_receipt)",
+        "after": "    inputs, input_sha, _ = document(args.input_receipt)\n    materialized, materialized_sha, _ = document(args.materialization_receipt)"
+      },
+      {
+        "before": "    required_modules = {\n        \"carr-library/tests/packaging/test_qwen3_owner_kit.py\": 18,\n        \"carr-library/tests/qualification/test_qwen3_owner.py\": 8,\n        \"carr-library/tests/qualification/test_qwen3_exports.py\": 13,\n        \"carr-library/tests/qualification/test_qwen3_owner_delivery.py\": 4,\n        \"carr-library/tests/packaging/test_qwen3_conversion_inputs.py\": 12,\n        \"carr-library/tests/packaging/test_owner_draft_delivery.py\": 13,\n    }\n    require({row[\"path\"]: row[\"tests\"] for row in contracts[\"modules\"]} == required_modules\n            and len(contracts[\"modules\"]) == len(required_modules) and contracts[\"tests\"] == 68,\n            \"Every complete required source module must run before payload acquisition.\")\n",
+        "after": "    required_modules = {\n        \"carr-library/tests/qualification/test_marian_owner_setup.py\": 23,\n        \"carr-library/tests/qualification/test_marian_owner_builder.py\": 18,\n        \"carr-library/tests/qualification/test_marian_installed_probe.py\": 8,\n        \"carr-library/tests/qualification/test_marian_owner.py\": 8,\n        \"carr-library/tests/qualification/test_marian_exports.py\": 14,\n        \"carr-library/tests/qualification/test_marian_conversion_materializer.py\": 8,\n        \"carr-library/tests/qualification/test_marian_owner_delivery.py\": 4,\n        \"carr-library/tests/packaging/test_marian_conversion_inputs.py\": 13,\n        \"carr-library/tests/packaging/test_owner_draft_delivery.py\": 13,\n    }\n    require({row[\"path\"]: row[\"tests\"] for row in contracts[\"modules\"]} == required_modules\n            and len(contracts[\"modules\"]) == len(required_modules) and contracts[\"tests\"] == 109,\n            \"Every complete required source module must run before payload acquisition.\")\n"
+      },
+      {
+        "before": "and native[\"qwen2_5_application_or_runtime_modified\"] is False",
+        "after": "and native[\"application_or_other_model_runtime_modified\"] is False"
+      },
+      {
+        "before": "            and native[\"translation_posts\"] == len(native[\"raw_requests\"])\n            and native[\"translation_posts\"] >= 64, \"The frozen full64 workload is incomplete.\")",
+        "after": "            and native[\"translation_posts\"] == len(native[\"raw_requests\"]) == 80\n            and len(native[\"application_probe\"][\"raw_wire\"]) == 81\n            and sum(row[\"method\"] == \"GET\" for row in native[\"application_probe\"][\"raw_wire\"]) == 1,\n            \"The frozen full80POST/64 workload is incomplete.\")"
+      },
+      {
+        "before": "            and start[\"confirmation_prompts\"][0][\"answer\"] == \"YES\", \"Start observation did not restore.\")",
+        "after": "            and start[\"confirmation_prompts\"][0][\"answer\"] == \"YES\"\n            and start[\"temporary_symbols\"] == [\"input\", \"_announce\", \"_own_session\", \"_health\"]\n            and len(start[\"stock_health_observations\"]) == 1\n            and start[\"stock_health_observations\"][0] == native[\"same_owned_health_after_second_start\"],\n            \"Start observation did not restore or same-owner health changed.\")"
+      },
+      {
+        "before": "and inputs[\"engine\"] == \"qwen3-conversion\"",
+        "after": "and inputs[\"engine\"] == \"marian-conversion\""
+      },
+      {
+        "before": "            and kit[\"model_shards_copied_into_kit\"] is False",
+        "after": "            and kit[\"complete_model_runtime_included\"] is True"
+      },
+      {
+        "before": "    metadata = builder.decode(builder.read(args.qualification / \"carr-library/scripts/qualification/res09/qwen3-input-metadata.json\"))\n    provenance, model_files = builder.admitted_conversion(\n        args.converted_inputs, kit[\"converted_provenance_sha256\"], metadata)\n    require(model_files == kit[\"model_files\"] == native[\"converted_inputs_before\"][\"files\"]\n            and provenance[\"model\"][\"alias\"] == ALIAS, \"The exact converted model inputs differ.\")\n    require(set(inputs[\"inputs\"]) == {\"shard1\", \"shard2\", \"shard3\", \"license\", \"model_card\", \"conversion\"},\n            \"The selected private conversion input set differs.\")\n    for row in inputs[\"inputs\"].values():\n        require(Path(row[\"path\"]).resolve(strict=True) == (args.converted_inputs / row[\"name\"]).resolve(strict=True),\n                \"A materialized private input path differs.\")\n        builder.check_row(args.converted_inputs / row[\"name\"], row)\n",
+        "after": "    admitted = builder.admitted_conversion(args.converted_inputs, kit[\"conversion_provenance_sha256\"])\n    require(admitted == kit[\"conversion_inputs\"] == native[\"converted_inputs_before\"],\n            \"The exact complete two-direction conversion inputs differ.\")\n    require(set(inputs[\"inputs\"]) == {\"archive\", \"conversion\"},\n            \"The selected private conversion input set differs.\")\n    for row in inputs[\"inputs\"].values():\n        path = Path(row[\"path\"]).absolute()\n        builder.plain(path)\n        require(path.name == row[\"name\"], \"A private original input path differs.\")\n        builder.check_row(path, row, empty=False)\n    require(materialized[\"schema\"] == \"resonance-marian-conversion-materialization/1\"\n            and materialized[\"status\"] == \"PASS\"\n            and materialized[\"application_commit\"] == APP and materialized[\"application_tree\"] == TREE\n            and materialized[\"qualification_commit\"] == args.qualification_commit\n            and materialized[\"input_reader_sha256\"] == input_sha\n            and materialized[\"input_assets\"] == inputs[\"inputs\"]\n            and materialized[\"conversion_provenance_sha256\"] == kit[\"conversion_provenance_sha256\"]\n            and materialized[\"admitted_conversion\"] == admitted\n            and materialized[\"original_assets_unchanged\"] is True\n            and materialized[\"archive_full_crc_hash_before_after\"] is True\n            and materialized[\"payload_execution\"] == \"NOT_RUN\"\n            and materialized[\"sources_before\"] == materialized[\"sources_after\"]\n            and Path(materialized[\"output\"]).resolve(strict=True) == args.converted_inputs.resolve(strict=True)\n            and materialized[\"files\"] == builder.inventory(args.converted_inputs),\n            \"The exact original private archive was not safely materialized unchanged.\")\n    require(native[\"runtime_versions\"] == kit[\"site_after\"][\"versions\"]\n            and len(native[\"runtime_versions\"]) == 25 and \"torch\" not in native[\"runtime_versions\"]\n            and native[\"runtime_versions\"][\"ctranslate2\"] == \"4.9.1\"\n            and native[\"model_pair\"] == builder.MODEL_PAIR,\n            \"The actual separately owned Windows pair/runtime differs.\")\n"
+      },
+      {
+        "before": " / \"qwen3-translation-runtime.json\"",
+        "after": " / \"marian-translation-runtime.json\""
+      },
+      {
+        "before": "controller = args.qualification / \"carr-library/scripts/qualification/res09/qualify_qwen3_owner.py\"",
+        "after": "controller = args.qualification / \"carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py\""
+      },
+      {
+        "before": "require(builder.source_files(args.qualification / \"carr-library\", args.qualification_commit)",
+        "after": "require(builder.source_files(source_args(args))"
+      },
+      {
+        "before": "    args.output.mkdir()\n    files = []",
+        "after": "    require(shutil.disk_usage(args.output.parent).free >= kit[\"archive\"][\"bytes\"] + 128 * 1024**2,\n            \"Measured final delivery copy space is insufficient.\")\n    args.output.mkdir()\n    files = []"
+      },
+      {
+        "before": "    copied(archive, \"Resonance-Qwen3-Translation-Kit.zip\")\n    copied(kit_root / \"QWEN3_OWNER_SETUP.txt\", \"QWEN3_OWNER_SETUP.txt\")\n    for name, row in model_files.items():\n        source, target = args.converted_inputs / name, args.output / name\n        builder.check_row(source, row)\n        require(not os.path.lexists(target), \"A private shard destination exists.\")\n        source.rename(target)\n        builder.check_row(target, row)\n        require(not source.exists(), \"An owned shard source survived its same-volume move.\")\n        files.append({\"file\": name, \"name\": name, **row})\n    require(len(files) == 5 and all(0 < row[\"bytes\"] <= 1900000000 for row in files),\n            \"The finite private owner payload set differs.\")\n",
+        "after": "    copied(archive, \"Resonance-Marian-Translation-Kit.zip\")\n    copied(kit_root / \"MARIAN_OWNER_SETUP.txt\", \"MARIAN_OWNER_SETUP.txt\")\n    require(len(files) == 2 and all(0 < row[\"bytes\"] <= 1900000000 for row in files),\n            \"The finite complete private owner payload set differs.\")\n"
+      },
+      {
+        "before": "\"schema\": \"resonance-qwen3-owner-delivery/1\"",
+        "after": "\"schema\": \"resonance-marian-owner-delivery/1\""
+      },
+      {
+        "before": "        \"model\": provenance[\"model\"],\n        \"runtime\": {\"release\": \"b6000\", \"identity\": native[\"runtime_release\"],\n                    \"source_lock_sha256\": kit[\"source_lock_sha256\"]},",
+        "after": "        \"model\": {\"label\": ALIAS, \"protocol\": \"opus-marian-pair-ct2/1\", \"model_pair\": native[\"model_pair\"]},\n        \"runtime\": {\"versions\": native[\"runtime_versions\"], \"python\": \"3.11.18\",\n                    \"source_lock_sha256\": kit[\"source_lock_sha256\"], \"no_torch\": True},"
+      },
+      {
+        "before": "\"conversion_provenance_sha256\": kit[\"converted_provenance_sha256\"]",
+        "after": "\"conversion_provenance_sha256\": kit[\"conversion_provenance_sha256\"]"
+      },
+      {
+        "before": "        \"private_input_receipt\": {\"sha256\": input_sha, \"record\": inputs},",
+        "after": "        \"private_input_receipt\": {\"sha256\": input_sha, \"record\": inputs},\n        \"private_materialization_receipt\": {\"sha256\": materialized_sha, \"record\": materialized},"
+      },
+      {
+        "before": "        \"assets\": files, \"model_shards_moved_only_after_full_native_settlement\": True,\n        \"end_user_core_admission\": \"Dynamic installed CORE3.11.18 lease and typed Qwen3 constants; no historical whole-application commit gate.\",\n        \"default_promotion\": \"NOT_QUALIFIED\", \"qwen2_5_identity_changed\": False,",
+        "after": "        \"assets\": files, \"complete_model_runtime_included\": True, \"original_conversion_inputs_retained\": True,\n        \"end_user_core_admission\": \"Dynamic installed CORE3.11.18 lease and existing explicit local translation provider; no historical whole-application commit gate.\",\n        \"default_promotion\": \"NOT_QUALIFIED\", \"application_or_other_model_runtime_modified\": False,"
+      },
+      {
+        "before": "delivered = args.output / \"Qwen3-Translation-Qualification.json\"",
+        "after": "delivered = args.output / \"Marian-Translation-Qualification.json\""
+      },
+      {
+        "before": "\"schema\": \"resonance-qwen3-owner-ready-assets/1\"",
+        "after": "\"schema\": \"resonance-marian-owner-ready-assets/1\""
+      },
+      {
+        "before": "\"input-receipt\", \"converted-inputs\", \"source-contracts\", \"output\", \"receipt\")",
+        "after": "\"input-receipt\", \"materialization-receipt\", \"converted-inputs\", \"source-contracts\", \"output\", \"receipt\")"
+      }
+    ],
+    "tests": [
+      {
+        "before": "builder = load(\"_qwen3_delivery_builder_contract\", \"packaging/build_qwen3_owner_kit.py\")",
+        "after": "builder = load(\"_marian_delivery_builder_contract\", \"packaging/build_marian_owner_kit.py\")"
+      },
+      {
+        "before": "binder = load(\"_qwen3_delivery_evidence_contract\", \"scripts/retain_qwen3_owner_delivery.py\")",
+        "after": "binder = load(\"_marian_delivery_evidence_contract\", \"scripts/qualification/marian_pair/retain_marian_owner_delivery.py\")"
+      },
+      {
+        "before": "prefix=\"qwen3-ready-evidence-\"",
+        "after": "prefix=\"marian-ready-evidence-\""
+      }
+    ]
+  },
+  "review_scope": [
+    "Complete source109 before payload; exact475/564/563 CORE and source proof before/after.",
+    "Actual installed80POST/64 cases/14 export files; delivered Setup, complete prepared move, Start owner health/lifetime/WFP and reversible observers.",
+    "Exact private2input receipt plus safe materialization/raw qualification SHA; both direction outputs, all25 wheel/site/runtime files, original sources/inputs unchanged.",
+    "Complete model/runtime included in one sealed13member kit. Copy finalZIP and bilingualguide only after native settlement; original converted inputs retained.",
+    "Three finite private owner assets: kit ZIP, guide, same-run qualification. No public payload artifacts.",
+    "Linguistic quality stays NOT_REVIEWED, default promotion NOT_QUALIFIED; actualAPP9bb explicit, dynamic installedCORE owner locator remains source-compatible with fixture-only successor."
+  ],
+  "source_cases": {
+    "binder": 4,
+    "total_windows": 109
+  },
+  "pending": "Only actual private input authority and narrow final nested-RECORD helper/dependent source pins remain to bind before executable publication.",
+  "refs_changed": 0
+}

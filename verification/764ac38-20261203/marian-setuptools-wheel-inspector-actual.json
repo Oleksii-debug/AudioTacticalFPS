@@ -1,0 +1,100 @@
+{
+  "schema": "resonance-setuptools-owner-metadata-actual-receipt/1",
+  "status": "ACTUAL_DATA_READ_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": "23be6d551aca313fb946d90af5efc87ca23c16a7",
+  "commit": "39153a4856ba9c398ec11e7b4efd369ec6621f20",
+  "tree": "1349e5ca7d464dbea328debdc7568b78a90ea66c",
+  "run": 47263376134,
+  "job": 144808037663,
+  "publication": "ab165ff057dc56ed5e5bc30860848a59dbbfe53b",
+  "source_peer": "48df3681991aed51d51e53c3dbec69e18d93dbaa",
+  "wheel": {
+    "bytes": 876263,
+    "name": "setuptools-84.2.1-py3-none-any.whl",
+    "sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+    "url": "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl"
+  },
+  "members": 348,
+  "expanded_bytes": 3002768,
+  "full_crc_and_sha256_read": true,
+  "metadata_counts": {
+    "METADATA": {
+      "nested": 12,
+      "top_level": 1
+    },
+    "RECORD": {
+      "nested": 12,
+      "top_level": 1
+    },
+    "WHEEL": {
+      "nested": 12,
+      "top_level": 1
+    }
+  },
+  "top_level_owner": [
+    {
+      "bytes": 6581,
+      "compressed_bytes": 2105,
+      "crc32": "ab43dd6c",
+      "directory": false,
+      "distribution_directory": "setuptools-84.2.1.dist-info",
+      "kind": "METADATA",
+      "path": "setuptools-84.2.1.dist-info/METADATA",
+      "sha256": "24939b84ead30ff4581918c8d5a95aafd377f6a8afc61f30ea18358a8786bfa4",
+      "top_level_owner": true
+    },
+    {
+      "bytes": 91,
+      "compressed_bytes": 92,
+      "crc32": "f8d111c9",
+      "directory": false,
+      "distribution_directory": "setuptools-84.2.1.dist-info",
+      "kind": "WHEEL",
+      "path": "setuptools-84.2.1.dist-info/WHEEL",
+      "sha256": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
+      "top_level_owner": true
+    },
+    {
+      "bytes": 34005,
+      "compressed_bytes": 13960,
+      "crc32": "7ceaebda",
+      "directory": false,
+      "distribution_directory": "setuptools-84.2.1.dist-info",
+      "kind": "RECORD",
+      "path": "setuptools-84.2.1.dist-info/RECORD",
+      "sha256": "1b00e6cc97fb071aa56037eb39b99f0adf8e0ef5cf99243de64287be5e4e98de",
+      "top_level_owner": true
+    }
+  ],
+  "nested_distribution_directories": [
+    "setuptools/_vendor/autocommand-2.2.2.dist-info",
+    "setuptools/_vendor/backports.tarfile-1.2.0.dist-info",
+    "setuptools/_vendor/importlib_metadata-8.7.1.dist-info",
+    "setuptools/_vendor/jaraco.text-4.0.0.dist-info",
+    "setuptools/_vendor/jaraco_context-6.1.0.dist-info",
+    "setuptools/_vendor/jaraco_functools-4.4.0.dist-info",
+    "setuptools/_vendor/more_itertools-10.8.0.dist-info",
+    "setuptools/_vendor/packaging-26.3.dist-info",
+    "setuptools/_vendor/platformdirs-4.4.0.dist-info",
+    "setuptools/_vendor/tomli-2.4.0.dist-info",
+    "setuptools/_vendor/wheel-0.46.3.dist-info",
+    "setuptools/_vendor/zipp-3.23.0.dist-info"
+  ],
+  "original_failure": {
+    "raw": "10d375b0ac6ee05183f38860940324cba0a9d3e3",
+    "recovered": "5e5d1e4745ab21e3db4e97931180e64f624abc78",
+    "active_wheel_same": true
+  },
+  "evidence": {
+    "raw": "dcb17cc0cc9d94f01415d07245e2fc098d7b9975",
+    "complete_report": "096e42ffdaeadcbe2fed2ef9280d56c71552fd2d",
+    "readbacks": "EXACT"
+  },
+  "finding": "The fixed original wheel has exactly one owning top-level dist-info set and twelve nested vendored sets. Treating all suffix matches as owning metadata creates the original ambiguity; nested entries remain real original payload bytes and must still be audited.",
+  "package_import": "NOT_RUN",
+  "installation": "NOT_RUN",
+  "extraction": "NOT_RUN",
+  "model_or_runtime_execution": "NOT_RUN",
+  "original_conversion_retry": "NOT_RUN"
+}

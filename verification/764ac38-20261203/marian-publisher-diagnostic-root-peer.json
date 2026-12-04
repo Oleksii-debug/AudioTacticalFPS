@@ -1,0 +1,128 @@
+{
+  "schema": "resonance-marian-publisher-diagnostic-root-peer/1",
+  "status": "SOURCE_AND_FULL_TREE_REVIEW_CLEAR",
+  "packet": "72f06511040e5e9a5af71b5477a474849e060b4b",
+  "candidate": "0487042290ae0665bacae82059d9ea0432df093e",
+  "tree": "7a7e823c4637f9d22dd442d10d652c9bdd0023fd",
+  "parent": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "workflow": {
+    "blob": "af65704db77007a0fdf9140b9c309d726e4ed097",
+    "bytes": 5578,
+    "sha256": "7530713c17a80e4e40d54c07a2a22f5f710e8910473f533b420c095a204de413"
+  },
+  "changes": [
+    {
+      "before": "resonance/qwen3-publisher-diagnostic-20261203-764ac38",
+      "after": "resonance/marian-publisher-diagnostic-20261204-764ac38",
+      "count": 1,
+      "forward_count": 1,
+      "inverse_count": 1
+    },
+    {
+      "before": "qwen3-publisher-observation-",
+      "after": "marian-publisher-observation-",
+      "count": 1,
+      "forward_count": 1,
+      "inverse_count": 1
+    },
+    {
+      "before": "Q3_PUBLISHER_EVIDENCE",
+      "after": "MARIAN_PUBLISHER_EVIDENCE",
+      "count": 7,
+      "forward_count": 7,
+      "inverse_count": 7
+    },
+    {
+      "before": "baseline=\"b8bd3ac95d5ac8befe2a643db36eb2ae96ce1474\"",
+      "after": "baseline=\"9bb3a812678d4b58001db98bd7d06fcdfa0ae983\"",
+      "count": 1,
+      "forward_count": 1,
+      "inverse_count": 1
+    },
+    {
+      "before": ".github/workflows/resonance-qwen3-publisher-diagnostic.yml",
+      "after": ".github/workflows/resonance-marian-publisher-diagnostic.yml",
+      "count": 1,
+      "forward_count": 1,
+      "inverse_count": 1
+    },
+    {
+      "before": "--application-commit 545fafb5bdb7664cef545ca67518c6fd0289a4a3",
+      "after": "--application-commit 9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+      "count": 1,
+      "forward_count": 1,
+      "inverse_count": 1
+    },
+    {
+      "before": "          import json, os, pathlib\n",
+      "after": "          import hashlib, json, os, pathlib\n",
+      "count": 1,
+      "forward_count": 1,
+      "inverse_count": 1
+    },
+    {
+      "before": "                  selected[name]=json.loads(raw)\n",
+      "after": "                  selected[name]=json.loads(raw) if raw else {\"receipt_empty\":True,\"bytes\":0,\"sha256\":hashlib.sha256(raw).hexdigest()}\n",
+      "count": 1,
+      "forward_count": 1,
+      "inverse_count": 1
+    },
+    {
+      "before": "QWEN3_PUBLISHER_OBSERVATION_JSON_BEGIN",
+      "after": "MARIAN_PUBLISHER_OBSERVATION_JSON_BEGIN",
+      "count": 1,
+      "forward_count": 1,
+      "inverse_count": 1
+    },
+    {
+      "before": "QWEN3_PUBLISHER_OBSERVATION_JSON_END",
+      "after": "MARIAN_PUBLISHER_OBSERVATION_JSON_END",
+      "count": 1,
+      "forward_count": 1,
+      "inverse_count": 1
+    }
+  ],
+  "entire_forward_and_inverse": true,
+  "full_union": {
+    "before": 3258,
+    "after": 3261,
+    "changed_original_leaves": 0,
+    "additions": [
+      {
+        "path": ".github/workflows/resonance-marian-publisher-diagnostic.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "af65704db77007a0fdf9140b9c309d726e4ed097",
+        "size": 5578,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/af65704db77007a0fdf9140b9c309d726e4ed097"
+      },
+      {
+        "path": "carr-library/scripts/observe_owner_publisher.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+        "size": 10634,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/2b42f92e6ce47808215ae489dc9aacddb8a35f2e"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+        "size": 6760,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/0eefac5232fcbb126aed709b217a21ee8805eb48"
+      }
+    ]
+  },
+  "source_review": [
+    "Complete workflow and unchanged observer source read, plus original peer54ba83cc07b5c13d0dc67657669d732cc37a069e.",
+    "Same nineteen original contracts before the unchanged stock --probe-only route; own harmless draft and explicit cleanup, no model/input payload.",
+    "Numeric observer preserves stock request/header/body arguments and returned response; original publisher status decisions unchanged; no retry, wait or permission change.",
+    "Only nonidentity behavior is bounded retention of an already zero-byte pre-progress receipt as exact zero bytes with SHA256; this cannot change publisher/network behavior.",
+    "Token exposed solely to the original diagnostic step; observer retains bounded request stage/auth/status/epoch/numeric headers, no credentials, response bodies or URLs."
+  ],
+  "original_failed_run": 47263886167,
+  "original_failure_preserved": true,
+  "actual_diagnostic": "NOT_RUN",
+  "conversion_replay": false
+}

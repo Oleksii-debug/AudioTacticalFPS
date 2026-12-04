@@ -1,0 +1,96 @@
+{
+  "schema": "resonance-marian-necessary-reconstruction-caller/1",
+  "status": "SOURCE_REVIEW_READY_NOT_REFERENCED",
+  "parent": "844ca7a7bf1e4ceec4a97615baec420ffce62567",
+  "parent_tree": "c8a6fa799f450e8484e5e5a7e4520574fc1125a6",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "original_recovery": {
+    "actual": "e19640cccf384a9e6d29832490637da828683ba7",
+    "report": "91f468a5de7e17fb931c38622fd0d2a14b258632",
+    "raw": "ed500d5fd2f59224c28b749a1e2cdbed08109d30",
+    "all18_text_hashes_rederived_by_this_reviewer": true,
+    "publication_bytes": 0,
+    "model_zip_retained": false,
+    "final_qualification_asset_retained": false,
+    "original_status": "FAIL_AT_PRIVATE_PUBLICATION",
+    "original403_cause": "NOT_ESTABLISHED"
+  },
+  "prior_harmless_diagnostic": "4bf7b46dc6fe9b951344e7fb05678b69d926bbc5",
+  "files": [
+    {
+      "path": ".github/workflows/resonance-marian-pair-conversion.yml",
+      "before": "d8e496cf84bf51d09e746eb5ef1bc2c46b20c096",
+      "after": "3010247bd2e304efe7003caa6104842411af3fc3"
+    },
+    {
+      "path": "carr-library/scripts/observe_owner_publisher.py",
+      "before": null,
+      "after": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+      "before": null,
+      "after": "0eefac5232fcbb126aed709b217a21ee8805eb48"
+    }
+  ],
+  "workflow_changes": [
+    {
+      "before": "name: Official Marian pair safe conversion",
+      "after": "name: Reconstruct exact Marian pair and observe private delivery"
+    },
+    {
+      "before": "          fetch-depth: 3\n",
+      "after": "          fetch-depth: 4\n"
+    },
+    {
+      "before": "          parent = \"f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77\"\n          assert git(root,\"rev-parse\",\"HEAD^\") == parent and git(root,\"rev-parse\",\"HEAD^^\") == base\n          assert git(root,\"rev-parse\",parent+\"^{tree}\") == \"61b7cdf62c7a6437caf97e85d1999eb9f2db8771\"\n",
+      "after": "          parent = \"844ca7a7bf1e4ceec4a97615baec420ffce62567\"\n          assert git(root,\"rev-parse\",\"HEAD^\") == parent\n          assert git(root,\"rev-parse\",\"HEAD^^\") == \"f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77\"\n          assert git(root,\"rev-parse\",\"HEAD^^^\") == base\n          assert git(root,\"rev-parse\",parent+\"^{tree}\") == \"c8a6fa799f450e8484e5e5a7e4520574fc1125a6\"\n"
+    },
+    {
+      "before": "              \"carr-library/scripts/qualification/marian_pair/APACHE-2.0.txt\": \"d645695673349e3947e8e5ae42332d0ac3164cd7\"\n",
+      "after": "              \"carr-library/scripts/qualification/marian_pair/APACHE-2.0.txt\": \"d645695673349e3947e8e5ae42332d0ac3164cd7\",\n              \"carr-library/scripts/observe_owner_publisher.py\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n              \"carr-library/tests/packaging/test_owner_publisher_observation.py\": \"0eefac5232fcbb126aed709b217a21ee8805eb48\"\n"
+    },
+    {
+      "before": "assert len(original)==3258 and len(current)==3278",
+      "after": "assert len(original)==3258 and len(current)==3280"
+    },
+    {
+      "before": "          revised = {\n              \"carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py\",\n              \"carr-library/tests/qualification/test_marian_inputs.py\",\n              \"carr-library/scripts/qualification/marian_pair/preflight_marian_runtime.py\",\n              \"carr-library/scripts/qualification/marian_pair/own_marian_conversion.py\",\n              \"carr-library/scripts/qualification/marian_pair/retain_marian_conversion.py\",\n              workflow,\n          }\n          assert set(git(root,\"diff\",\"--name-status\",parent,\"HEAD\",\"--\").splitlines()) == {\"M\\t\"+p for p in revised}\n",
+      "after": "          observer_additions = {\"carr-library/scripts/observe_owner_publisher.py\",\n                                \"carr-library/tests/packaging/test_owner_publisher_observation.py\"}\n          assert set(git(root,\"diff\",\"--name-status\",parent,\"HEAD\",\"--\").splitlines()) == (\n              {\"M\\t\"+workflow} | {\"A\\t\"+p for p in observer_additions})\n"
+    },
+    {
+      "before": "\"source_before\":before,\"source_after\":after,\"original_leaves\":3258,\"qualified_leaves\":3278}",
+      "after": "\"source_before\":before,\"source_after\":after,\"original_leaves\":3258,\"qualified_leaves\":3280,\n                  \"reconstruction\":{\"original_run\":47263886167,\"original_qualification_commit\":parent,\n                      \"current_run\":int(os.environ[\"GITHUB_RUN_ID\"]),\"current_qualification_commit\":git(root,\"rev-parse\",\"HEAD\"),\n                      \"reason\":\"Original sealed assets were not retained after failed private publication; reconstruct the same accepted inputs and converter recipe.\"}}"
+    },
+    {
+      "before": "          assert good\n          PY\n",
+      "after": "          assert good\n          # Preserve the original72 gate; record the unchanged observer's six\n          # contracts separately before any input acquisition or execution.\n          observer_path = \"carr-library/tests/packaging/test_owner_publisher_observation.py\"\n          observer_spec = importlib.util.spec_from_file_location(\"_marian_publisher_observer_contracts\", root/observer_path)\n          observer_module = importlib.util.module_from_spec(observer_spec)\n          sys.modules[observer_spec.name] = observer_module\n          observer_spec.loader.exec_module(observer_module)\n          observer_suite = unittest.defaultTestLoader.loadTestsFromModule(observer_module)\n          assert observer_suite.countTestCases() == 6\n          observer_result = unittest.TextTestRunner(verbosity=2).run(observer_suite)\n          observer_after = source_state()\n          observer_good = (observer_result.testsRun == 6 and observer_result.wasSuccessful()\n                           and not observer_result.skipped and observer_after == after)\n          observer_report = {\"schema\":\"resonance-marian-publisher-observer-contracts/1\",\n              \"status\":\"PASS\" if observer_good else \"FAIL\",\"test_count\":observer_result.testsRun,\n              \"failed\":len(observer_result.failures)+len(observer_result.errors),\n              \"skipped\":len(observer_result.skipped),\"source_before\":after,\"source_after\":observer_after,\n              \"original72_source_gate_unchanged\":True,\"reconstruction\":report[\"reconstruction\"]}\n          with (pathlib.Path(os.environ[\"MARIAN_EVIDENCE\"])/\"publisher-observer-contracts.json\").open(\"x\",encoding=\"utf-8\") as stream:\n              json.dump(observer_report,stream,ensure_ascii=True,sort_keys=True,indent=2);stream.write(\"\\n\")\n          assert observer_good and not git(root,\"diff\",\"--name-only\",\"HEAD\",\"--\")\n          PY\n"
+    },
+    {
+      "before": "          python -I -B -X utf8 carr-library/scripts/publish_owner_draft.py \\\n",
+      "after": "          python -I -B -X utf8 carr-library/scripts/observe_owner_publisher.py \\\n            --qualification-root \"$GITHUB_WORKSPACE/qualification\" --qualification-commit \"$GITHUB_SHA\" \\\n            --observation \"$MARIAN_EVIDENCE/publisher-request-observation.json\" -- \\\n"
+    }
+  ],
+  "all9_unique_forward_inverse": true,
+  "semantics": {
+    "original_source_gate": 72,
+    "original_test_modules_unchanged": true,
+    "separate_observer_gate": 6,
+    "all_source_pins_before_after": true,
+    "stock_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "numeric_observer": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "model_input_identity": "UNCHANGED",
+    "converter_recipe": "UNCHANGED",
+    "framework_abi_and_both_converter_children": "UNCHANGED",
+    "long_source_tokenizer_check": "UNCHANGED",
+    "namespace_and_owner_limits": "UNCHANGED",
+    "private_publication_guards": "UNCHANGED",
+    "retry_or_wait_added": false,
+    "new_provenance": "Original72 gate and separate6 report explicitly identify the original failed run and the fresh actual reconstruction run/commit; original failure is never relabelled."
+  },
+  "scope": "One necessary fresh reconstruction of exact already accepted inputs because no model ZIP/final qualification bytes survived the original runner. Only caller topology/source additions and numerical observation of the unchanged stock publication change. No new model, inference corpus, decoding, sampler, default, permission or privacy-guard change.",
+  "execution": "NOT_RUN"
+}

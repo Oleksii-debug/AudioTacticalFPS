@@ -1,0 +1,130 @@
+{
+  "schema": "resonance-marian-owning-distribution-caller/1",
+  "source_packet": "98e40032f14025fdf0dbc4c7bdaaa516b417a597",
+  "parent": "f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77",
+  "parent_tree": "61b7cdf62c7a6437caf97e85d1999eb9f2db8771",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py",
+      "before": "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4",
+      "after": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_inputs.py",
+      "before": "7f4807cda6ab6569785a1d3563895333f14bb20e",
+      "after": "eefb8cc7fdd1a4f325d57dcc248f92bf4d399162"
+    },
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/preflight_marian_runtime.py",
+      "before": "5f9d450d14ba8bdb723a1628168d5cf44e9ce90e",
+      "after": "053553ad0a223717036e44f01e4f459c53bda655",
+      "changes": [
+        {
+          "before": "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4",
+          "after": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/own_marian_conversion.py",
+      "before": "6e9c2387572a99c9ac219f2583733471ceb17265",
+      "after": "b6578b0f8135b12973b4ec410e0a9ffa4fe0104c",
+      "changes": [
+        {
+          "before": "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4",
+          "after": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245"
+        },
+        {
+          "before": "5f9d450d14ba8bdb723a1628168d5cf44e9ce90e",
+          "after": "053553ad0a223717036e44f01e4f459c53bda655"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/retain_marian_conversion.py",
+      "before": "dea05c1468381a7bc480d681356283856ec64d38",
+      "after": "c59970edd396fd284ddac6a1dafcf421a0f74a86",
+      "changes": [
+        {
+          "before": "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4",
+          "after": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245"
+        },
+        {
+          "before": "5f9d450d14ba8bdb723a1628168d5cf44e9ce90e",
+          "after": "053553ad0a223717036e44f01e4f459c53bda655"
+        },
+        {
+          "before": "6e9c2387572a99c9ac219f2583733471ceb17265",
+          "after": "b6578b0f8135b12973b4ec410e0a9ffa4fe0104c"
+        },
+        {
+          "before": "\"inputs\": 16",
+          "after": "\"inputs\": 23"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-marian-pair-conversion.yml",
+      "before": "633ff02a3dbe695102b050b9d3732991b1fd4f22",
+      "after": "d8e496cf84bf51d09e746eb5ef1bc2c46b20c096",
+      "changes": [
+        {
+          "before": "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4",
+          "after": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245"
+        },
+        {
+          "before": "7f4807cda6ab6569785a1d3563895333f14bb20e",
+          "after": "eefb8cc7fdd1a4f325d57dcc248f92bf4d399162"
+        },
+        {
+          "before": "5f9d450d14ba8bdb723a1628168d5cf44e9ce90e",
+          "after": "053553ad0a223717036e44f01e4f459c53bda655"
+        },
+        {
+          "before": "6e9c2387572a99c9ac219f2583733471ceb17265",
+          "after": "b6578b0f8135b12973b4ec410e0a9ffa4fe0104c"
+        },
+        {
+          "before": "dea05c1468381a7bc480d681356283856ec64d38",
+          "after": "c59970edd396fd284ddac6a1dafcf421a0f74a86"
+        },
+        {
+          "before": "          fetch-depth: 2\n",
+          "after": "          fetch-depth: 3\n"
+        },
+        {
+          "before": "Admit exact source union and all65 contracts before payload acquisition",
+          "after": "Admit exact source union and all72 contracts before payload acquisition"
+        },
+        {
+          "before": "          assert git(root,\"rev-parse\",\"HEAD^\") == base\n",
+          "after": "          parent = \"f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77\"\n          assert git(root,\"rev-parse\",\"HEAD^\") == parent and git(root,\"rev-parse\",\"HEAD^^\") == base\n          assert git(root,\"rev-parse\",parent+\"^{tree}\") == \"61b7cdf62c7a6437caf97e85d1999eb9f2db8771\"\n"
+        },
+        {
+          "before": "          assert set(git(root,\"diff\",\"--name-status\",base,\"HEAD\",\"--\").splitlines())=={\"A\\t\"+p for p in (*expected,workflow)}\n",
+          "after": "          assert set(git(root,\"diff\",\"--name-status\",base,\"HEAD\",\"--\").splitlines())=={\"A\\t\"+p for p in (*expected,workflow)}\n          revised = {\n              \"carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py\",\n              \"carr-library/tests/qualification/test_marian_inputs.py\",\n              \"carr-library/scripts/qualification/marian_pair/preflight_marian_runtime.py\",\n              \"carr-library/scripts/qualification/marian_pair/own_marian_conversion.py\",\n              \"carr-library/scripts/qualification/marian_pair/retain_marian_conversion.py\",\n              workflow,\n          }\n          assert set(git(root,\"diff\",\"--name-status\",parent,\"HEAD\",\"--\").splitlines()) == {\"M\\t\"+p for p in revised}\n"
+        },
+        {
+          "before": "\"inputs\":(\"carr-library/tests/qualification/test_marian_inputs.py\",16)",
+          "after": "\"inputs\":(\"carr-library/tests/qualification/test_marian_inputs.py\",23)"
+        },
+        {
+          "before": "good=result.testsRun==65 and result.wasSuccessful()",
+          "after": "good=result.testsRun==72 and result.wasSuccessful()"
+        }
+      ]
+    }
+  ],
+  "all_dependent_forward_inverse": true,
+  "source_gate": {
+    "original65_retained": true,
+    "inputs": 23,
+    "total": 72
+  },
+  "scope": "Same20 qualifier additions and all3258 original APP leaves preserved. Exactly six existing qualifier files change; helper owner classification, seven appended tests, transitive helper pins, strict test count, exact child-parent/tree admission and checkout depth only. All asset identities, HTTP/ABI/conversion/long-source/native/owner/publication bounds remain unchanged.",
+  "execution": "NOT_RUN"
+}
