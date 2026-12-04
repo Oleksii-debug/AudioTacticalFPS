@@ -1,0 +1,46 @@
+test_actual_ambiguous_tokenizer_refuses_before_any_completion (_hymt2_required_suite.HyMT2LoopbackContracts.test_actual_ambiguous_tokenizer_refuses_before_any_completion) ... ok
+test_actual_oversized_and_malformed_response_keeps_observed_bytes (_hymt2_required_suite.HyMT2LoopbackContracts.test_actual_oversized_and_malformed_response_keeps_observed_bytes) ... ok
+test_actual_redirect_refuses_and_records_original_failure (_hymt2_required_suite.HyMT2LoopbackContracts.test_actual_redirect_refuses_and_records_original_failure) ... ok
+test_delayed_headers_body_and_partial_bytes_share_one_absolute_deadline (_hymt2_required_suite.HyMT2LoopbackContracts.test_delayed_headers_body_and_partial_bytes_share_one_absolute_deadline) ... ok
+test_identifier_refusal_retains_original_response_and_next_case (_hymt2_required_suite.HyMT2LoopbackContracts.test_identifier_refusal_retains_original_response_and_next_case) ... FAIL
+test_original_frame_gate_refuses_missing_changed_or_duplicate_evidence (_hymt2_required_suite.HyMT2LoopbackContracts.test_original_frame_gate_refuses_missing_changed_or_duplicate_evidence) ... ok
+test_post_read_deadline_refuses_late_data_and_eof_before_complete_receipt (_hymt2_required_suite.HyMT2LoopbackContracts.test_post_read_deadline_refuses_late_data_and_eof_before_complete_receipt) ... ok
+test_raw_write_and_close_faults_preserve_first_error_and_short_write (_hymt2_required_suite.HyMT2LoopbackContracts.test_raw_write_and_close_faults_preserve_first_error_and_short_write) ... ok
+test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references (_hymt2_required_suite.HyMT2LoopbackContracts.test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references) ... FAIL
+test_second_official_eos_inside_token_vector_stops_before_completion (_hymt2_required_suite.HyMT2LoopbackContracts.test_second_official_eos_inside_token_vector_stops_before_completion) ... ok
+
+======================================================================
+FAIL: test_identifier_refusal_retains_original_response_and_next_case (_hymt2_required_suite.HyMT2LoopbackContracts.test_identifier_refusal_retains_original_response_and_next_case)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/tests/loopback/test_hymt2_native_protocol.py", line 175, in test_identifier_refusal_retains_original_response_and_next_case
+    self.assertIs(next_result['response_admitted'], True)
+AssertionError: False is not True
+
+======================================================================
+FAIL: test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references (_hymt2_required_suite.HyMT2LoopbackContracts.test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/tests/loopback/test_hymt2_native_protocol.py", line 135, in test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references
+    self.assertTrue(all(row['response_admitted'] for row in results))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 10 tests in 9.277s
+
+FAILED (failures=2)
+Traceback (most recent call last):
+  File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py", line 691, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py", line 686, in main
+    raise primary.with_traceback(primary.__traceback__)
+  File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py", line 650, in main
+    source_child(product, manifest, args.group, args.module, owner, report)
+  File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py", line 394, in source_child
+    verify_result(report['result'], manifest['modules'][relative]['ids'])
+  File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py", line 366, in verify_result
+    require(type(value) is dict and value.get('selected_ids') == expected
+  File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_hymt2_receiver.py", line 44, in require
+    raise AssertionError(message)
+AssertionError: A required full source module failed, skipped or changed inventory.

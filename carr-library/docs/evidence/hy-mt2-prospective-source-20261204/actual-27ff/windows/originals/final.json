@@ -1,0 +1,231 @@
+{
+  "schema": "res09-hymt2-receiver/1",
+  "phase": "final",
+  "status": "FAIL",
+  "started_at": "2026-12-04T06:15:28.310332+00:00",
+  "source_only": true,
+  "application_build_install": "NOT_RUN",
+  "model_download": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "linguistic_quality": "NOT_REVIEWED",
+  "quality_acceptance": "NOT_ACCEPTED",
+  "manifest": {
+    "bytes": 10968,
+    "sha256": "41862c8af488bfd669089bf59a16f6ec8f516c15c956da9625cb45eb61d135b9"
+  },
+  "identity_before": {
+    "product": {
+      "commit": "1e3bb3dd98501d905139c5005cc045183f300c84",
+      "tree": "dd58729da01a5435d9aa1f7545218291e930d41a",
+      "clean": true,
+      "application_installed": false,
+      "application_source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+      "base_product": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d"
+    },
+    "control_commit": "27ff6041fcded5c2310929bd1853da382a20d365",
+    "control_tree": "f51653b33a4adb49fd8cf73d0c8fcb9c81cf8a39",
+    "compiled_inputs": {
+      "product/carr-library/scripts/res09_hymt2_protocol.py": {
+        "bytes": 11571,
+        "sha256": "a242e36d6c981a6c5d30ed69872f64ee48a85f4de2a2755c976acd4919791ba7",
+        "blob": "45819037a141c9540c88711e89c1f6b0749c7926"
+      },
+      "product/carr-library/scripts/res09_hymt2_assets.py": {
+        "bytes": 13583,
+        "sha256": "8914ccf1566945e45b4e2c086edb787562019bad082f30a88bb22d12d81013f8",
+        "blob": "98efb28d4e58acd524a4235e2938efb4555dfa7b"
+      },
+      "product/carr-library/scripts/res09_hymt2_gguf.py": {
+        "bytes": 17221,
+        "sha256": "2e8d3e0d855d353f425d61049f7850a16c0526cef8dd06c9aad97d413f7329ca",
+        "blob": "d73aa23d12a0beef457a777352ca99a648ba7c72"
+      },
+      "product/carr-library/scripts/res09_hymt2_runtime_probe.py": {
+        "bytes": 15559,
+        "sha256": "eade3aae6083aa9b74b78806b53cb9670b62479559c5cb292824b72b27040d29",
+        "blob": "db16c4d604729ade8b67f8e5236959795bb47ac7"
+      },
+      "product/carr-library/scripts/qualify_res09_hymt2_source.py": {
+        "bytes": 41290,
+        "sha256": "2595e309aa1e8bea46fbda0ac392dac25c7cdc4af14ce9edd724d647b040b5ac",
+        "blob": "612a00a53ff11b81c9e2fd20443602217cdc75a8"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt2_protocol.py": {
+        "bytes": 16817,
+        "sha256": "dfb95b001a3f0bad4b831f48efafaf42e1c2c79554d7e61804f111423b26eee1",
+        "blob": "5335ccf12c06a230e88e599cf29061ee41fc5f5a"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt2_gguf.py": {
+        "bytes": 13003,
+        "sha256": "054cf33938b5d05c65c737d02b5ec87b6d6b61c11eed6efead43e567d6ca21a5",
+        "blob": "1b44d6c06a8c163a1c1401b1612baa9b9e826cfd"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt2_source_qualification.py": {
+        "bytes": 27253,
+        "sha256": "0571e9ff0a23f3ffdd0ecde1f2f0c50834d5e3bdc6ef0b7b35a2bd4617262206",
+        "blob": "070e351176c56bcf14375353b04c9a4b142116cc"
+      },
+      "product/carr-library/tests/loopback/test_hymt2_native_protocol.py": {
+        "bytes": 19719,
+        "sha256": "f850d8f7ffcd66bfe9e837702aa0af139cfafb563ca8499cdb331381e7a7a102",
+        "blob": "2c0461710b1b47647aeffa22bc58fdbcfa17fc76"
+      },
+      "product/carr-library/packaging/setup_local_model.py": {
+        "bytes": 26051,
+        "sha256": "8e15702a9b45fb1a2b514abe8cb52148177709b6d7dbb89977e265978efd4a8c",
+        "blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982"
+      },
+      "product/carr-library/scripts/ci_check.py": {
+        "bytes": 30681,
+        "sha256": "689c197e8b619ff6a3ea1ab53f4b68bb2ff3a23de756102333ea4067184de01e",
+        "blob": "6b501eec6e4fcfbf6113af484135e428bf517878"
+      },
+      "product/carr-library/scripts/res09_quality_cases.py": {
+        "bytes": 13346,
+        "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+        "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25"
+      },
+      "product/carr-library/scripts/res09_hplt_holdout.json": {
+        "bytes": 3155,
+        "sha256": "01a3f05ece4111748d415671d7de7492c34fab8778289fca3248d56fa09c1ea6",
+        "blob": "2062a6b23edb2fb83cb5b75413ceeb422468dd7b"
+      },
+      "product/carr-library/scripts/res09_translategemma_holdout.json": {
+        "bytes": 3576,
+        "sha256": "db0e0e7b1efd96f9bb8a53225f0b2547865f4727a3a4479e78960b61006e171f",
+        "blob": "d0a7658c7528708076f9476f6c97a873d688d91b"
+      },
+      "product/carr-library/packaging/hymt2-qualification/source-lock.json": {
+        "bytes": 13482,
+        "sha256": "0b754c5e047814206e7531801a9f0f725388b30717b48b95bcac09c102f4d2ad",
+        "blob": "955dcd015b26a217ac6b5123e40483dc18688d10"
+      },
+      "product/carr-library/packaging/hymt2-qualification-requirements.lock": {
+        "bytes": 344,
+        "sha256": "73780315c51544cbd1507e0c251157405825659aaf6daba53c33029fc858e297",
+        "blob": "4efd2832ccdc23930b42244044bc2dea9a5d8fb4"
+      },
+      "control/carr-library/scripts/qualify_res09_hymt2_receiver.py": {
+        "bytes": 36127,
+        "sha256": "c849386a9fff57d2d72bfa289e9a73b38fca601acc5803507e101658ac10fd4b",
+        "blob": "390db5cf711fc0a29db840b150863d55fe1e44e7"
+      },
+      "control/carr-library/tests/packaging/test_hymt2_receiver.py": {
+        "bytes": 14140,
+        "sha256": "5afd2ba68003ffea6d672577b6c376784430fb99185c8f2efac3f6cd61151eca",
+        "blob": "0f5d2b47c94ec750e4806b89e2fb523f9da6ce6e"
+      }
+    }
+  },
+  "identity_after": {
+    "product": {
+      "commit": "1e3bb3dd98501d905139c5005cc045183f300c84",
+      "tree": "dd58729da01a5435d9aa1f7545218291e930d41a",
+      "clean": true,
+      "application_installed": false,
+      "application_source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+      "base_product": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d"
+    },
+    "control_commit": "27ff6041fcded5c2310929bd1853da382a20d365",
+    "control_tree": "f51653b33a4adb49fd8cf73d0c8fcb9c81cf8a39",
+    "compiled_inputs": {
+      "product/carr-library/scripts/res09_hymt2_protocol.py": {
+        "bytes": 11571,
+        "sha256": "a242e36d6c981a6c5d30ed69872f64ee48a85f4de2a2755c976acd4919791ba7",
+        "blob": "45819037a141c9540c88711e89c1f6b0749c7926"
+      },
+      "product/carr-library/scripts/res09_hymt2_assets.py": {
+        "bytes": 13583,
+        "sha256": "8914ccf1566945e45b4e2c086edb787562019bad082f30a88bb22d12d81013f8",
+        "blob": "98efb28d4e58acd524a4235e2938efb4555dfa7b"
+      },
+      "product/carr-library/scripts/res09_hymt2_gguf.py": {
+        "bytes": 17221,
+        "sha256": "2e8d3e0d855d353f425d61049f7850a16c0526cef8dd06c9aad97d413f7329ca",
+        "blob": "d73aa23d12a0beef457a777352ca99a648ba7c72"
+      },
+      "product/carr-library/scripts/res09_hymt2_runtime_probe.py": {
+        "bytes": 15559,
+        "sha256": "eade3aae6083aa9b74b78806b53cb9670b62479559c5cb292824b72b27040d29",
+        "blob": "db16c4d604729ade8b67f8e5236959795bb47ac7"
+      },
+      "product/carr-library/scripts/qualify_res09_hymt2_source.py": {
+        "bytes": 41290,
+        "sha256": "2595e309aa1e8bea46fbda0ac392dac25c7cdc4af14ce9edd724d647b040b5ac",
+        "blob": "612a00a53ff11b81c9e2fd20443602217cdc75a8"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt2_protocol.py": {
+        "bytes": 16817,
+        "sha256": "dfb95b001a3f0bad4b831f48efafaf42e1c2c79554d7e61804f111423b26eee1",
+        "blob": "5335ccf12c06a230e88e599cf29061ee41fc5f5a"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt2_gguf.py": {
+        "bytes": 13003,
+        "sha256": "054cf33938b5d05c65c737d02b5ec87b6d6b61c11eed6efead43e567d6ca21a5",
+        "blob": "1b44d6c06a8c163a1c1401b1612baa9b9e826cfd"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt2_source_qualification.py": {
+        "bytes": 27253,
+        "sha256": "0571e9ff0a23f3ffdd0ecde1f2f0c50834d5e3bdc6ef0b7b35a2bd4617262206",
+        "blob": "070e351176c56bcf14375353b04c9a4b142116cc"
+      },
+      "product/carr-library/tests/loopback/test_hymt2_native_protocol.py": {
+        "bytes": 19719,
+        "sha256": "f850d8f7ffcd66bfe9e837702aa0af139cfafb563ca8499cdb331381e7a7a102",
+        "blob": "2c0461710b1b47647aeffa22bc58fdbcfa17fc76"
+      },
+      "product/carr-library/packaging/setup_local_model.py": {
+        "bytes": 26051,
+        "sha256": "8e15702a9b45fb1a2b514abe8cb52148177709b6d7dbb89977e265978efd4a8c",
+        "blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982"
+      },
+      "product/carr-library/scripts/ci_check.py": {
+        "bytes": 30681,
+        "sha256": "689c197e8b619ff6a3ea1ab53f4b68bb2ff3a23de756102333ea4067184de01e",
+        "blob": "6b501eec6e4fcfbf6113af484135e428bf517878"
+      },
+      "product/carr-library/scripts/res09_quality_cases.py": {
+        "bytes": 13346,
+        "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+        "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25"
+      },
+      "product/carr-library/scripts/res09_hplt_holdout.json": {
+        "bytes": 3155,
+        "sha256": "01a3f05ece4111748d415671d7de7492c34fab8778289fca3248d56fa09c1ea6",
+        "blob": "2062a6b23edb2fb83cb5b75413ceeb422468dd7b"
+      },
+      "product/carr-library/scripts/res09_translategemma_holdout.json": {
+        "bytes": 3576,
+        "sha256": "db0e0e7b1efd96f9bb8a53225f0b2547865f4727a3a4479e78960b61006e171f",
+        "blob": "d0a7658c7528708076f9476f6c97a873d688d91b"
+      },
+      "product/carr-library/packaging/hymt2-qualification/source-lock.json": {
+        "bytes": 13482,
+        "sha256": "0b754c5e047814206e7531801a9f0f725388b30717b48b95bcac09c102f4d2ad",
+        "blob": "955dcd015b26a217ac6b5123e40483dc18688d10"
+      },
+      "product/carr-library/packaging/hymt2-qualification-requirements.lock": {
+        "bytes": 344,
+        "sha256": "73780315c51544cbd1507e0c251157405825659aaf6daba53c33029fc858e297",
+        "blob": "4efd2832ccdc23930b42244044bc2dea9a5d8fb4"
+      },
+      "control/carr-library/scripts/qualify_res09_hymt2_receiver.py": {
+        "bytes": 36127,
+        "sha256": "c849386a9fff57d2d72bfa289e9a73b38fca601acc5803507e101658ac10fd4b",
+        "blob": "390db5cf711fc0a29db840b150863d55fe1e44e7"
+      },
+      "control/carr-library/tests/packaging/test_hymt2_receiver.py": {
+        "bytes": 14140,
+        "sha256": "5afd2ba68003ffea6d672577b6c376784430fb99185c8f2efac3f6cd61151eca",
+        "blob": "0f5d2b47c94ec750e4806b89e2fb523f9da6ce6e"
+      }
+    }
+  },
+  "loaded_source_origins": {},
+  "error": {
+    "type": "AssertionError",
+    "message": "A required complete unchanged-source phase did not pass.",
+    "notes": []
+  },
+  "finished_at": "2026-12-04T06:15:31.395683+00:00"
+}
