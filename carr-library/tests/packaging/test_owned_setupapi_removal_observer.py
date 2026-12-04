@@ -76,6 +76,7 @@ def write(path, value):
 def fixed_log(base, raw):
     root = base / "Windows"
     (root / "INF").mkdir(parents=True)
+    root = root.resolve(strict=True)
     path = root / "INF" / "setupapi.dev.log"
     path.write_bytes(raw)
     return root, path
@@ -113,6 +114,7 @@ def query_record(mode, audio, prepared, report_raw, prepared_raw, audio_raw, dri
 def admitted_fixture(base):
     evidence = base / "evidence"
     evidence.mkdir()
+    evidence = evidence.resolve(strict=True)
     helper_identity = deepcopy(support.SOURCE)
     product_identity = dict(commit="1" * 40, tree="2" * 40, source_tree="3" * 40, bootstrap_tree="4" * 40)
     reader = SimpleNamespace(validate_runtime_receipt=Mock(), validate_audio_receipt=Mock())
@@ -499,10 +501,10 @@ class SetupApiAdmissionContracts(unittest.TestCase):
 
     def test_system_root_must_match_original_windows_directory_without_unc_relative_or_parent_paths(self):
         prepared = dict(audio_endpoint=dict(windows_directory=r"C:\Windows"))
-        with patch.dict(os.environ, {"SystemRoot": r"C:\Windows"}):
+        with patch.object(observer.os, "environ", {"SystemRoot": r"C:\Windows"}):
             self.assertEqual(observer._system_root_text(prepared), r"C:\Windows")
         for value in (r"C:\Other", r"\\server\Windows", r"C:Windows", r"C:\temp\..\Windows", "", "C:\\Windows\0x"):
-            with self.subTest(value=value), patch.dict(os.environ, {"SystemRoot": value}), self.assertRaises(ValueError):
+            with self.subTest(value=value), patch.object(observer.os, "environ", {"SystemRoot": value}), self.assertRaises(ValueError):
                 observer._system_root_text(prepared)
 
     def test_actual_settlement_validators_admit_both_original_queries_and_exact_owned_selectors(self):
