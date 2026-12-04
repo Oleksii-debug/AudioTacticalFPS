@@ -375,7 +375,7 @@ jobs:
       - name: Require actual capture, clip rendering and synchronized publication recovery
         timeout-minutes: 25
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/audio/test_publication.py tests/audio/test_clip_render.py tests/audio/test_master_effects.py tests/reader/test_media_overlay.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_batch.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py 2>&1 | Tee-Object 'ci-results/actual-capture-publication.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/audio/test_publication.py tests/audio/test_clip_render.py tests/audio/test_master_effects.py tests/reader/test_media_overlay.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_batch.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py 2>&1 | Tee-Object 'ci-results/actual-capture-publication.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Exercise installed native capture, clip and audiobook controls
@@ -533,6 +533,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
             'tests/audio/test_audio_runtime.py',
+            'tests/audio/test_media_verification_coherence.py',
+            'tests/test_res08_read_cancellation.py',
             'tests/audio/test_playback.py',
             'tests/audio/test_player.py',
             'tests/ui/test_audio_playback_controls.py',
@@ -1543,6 +1545,8 @@ jobs:
             tests/audio/test_playback_devices.py \
             tests/ui/test_reader_playback_controls.py \
             tests/audio/test_media_conversion.py \
+            tests/audio/test_media_verification_coherence.py \
+            tests/test_res08_read_cancellation.py \
             tests/storage/test_media_conversion_backup.py \
             tests/ui/test_media_conversion.py \
             tests/audio/test_clip_input_ownership.py \
@@ -1619,6 +1623,8 @@ jobs:
             tests/reader/test_export_publication_boundary.py \
             tests/ui/test_academic_actions.py \
             tests/research/test_academic_editions.py \
+            tests/citations/test_bibliography_workbench.py \
+            tests/citations/test_custom_workbench.py \
             tests/storage/test_academic_edition_backup.py \
             tests/storage/test_res11_bibliographic_edition_compat.py \
             tests/ui/test_res11_academic_edition.py \
@@ -1679,7 +1685,7 @@ jobs:
             tests/assistant/test_scheduling_handlers.py \
             tests/storage/test_scoped_locator_capacity.py \
             tests/packaging/test_library_corpus_benchmark.py \
-            tests/audio/test_book_batch.py \
+            tests/audio/test_book_batch.py tests/audio/test_res03_book_error_receipts.py \
             tests/ui/test_translation_advanced.py \
             tests/assistant/test_local_llm.py \
             tests/assistant/test_planning_handlers.py \
@@ -1688,6 +1694,7 @@ jobs:
             tests/assistant/test_dialog_lifecycle.py \
             tests/assistant/test_local_assistant.py \
             tests/assistant/test_execution_deadline.py \
+            tests/assistant/test_resume_control_ownership.py \
             tests/assistant/test_production_bridge.py \
             tests/e2e/test_provider_gateway.py \
             tests/e2e/test_google_translation_gateway.py \

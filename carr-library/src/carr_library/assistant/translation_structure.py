@@ -349,6 +349,34 @@ def parts_and_mask(value, document=None, *, splitter=None):
     return tuple(parts), tuple(mask)
 
 
+def join_translation_chunks(parts, translated, *, boundaries=(), cancelled=lambda: False):
+    """Keep a source separator lost at an artificial translation chunk seam.
+
+    Provider text and stored receipts remain verbatim. Explicit section starts
+    are not chunk seams, and an existing translated separator is never changed
+    or duplicated. This is derivative layout assembly, not response repair.
+    """
+    from .translation_state import MAX_OUTPUT_CHARACTERS
+    _structure_stop(cancelled)
+    if len(parts) != len(translated):
+        raise ValueError('The translated chunk inventory does not match its source.')
+    boundaries = frozenset(boundaries)
+    output, size = [], 0
+    for index, (part, result) in enumerate(zip(parts, translated)):
+        _structure_stop(cancelled)
+        separator = ''
+        if (index and index not in boundaries and translated[index - 1] and result
+                and not translated[index - 1][-1].isspace() and not result[0].isspace()):
+            previous = parts[index - 1]
+            separator = previous[len(previous.rstrip()):] + part[:len(part) - len(part.lstrip())]
+        size += len(separator) + len(result)
+        if size > MAX_OUTPUT_CHARACTERS:
+            raise ValueError('Translation output exceeds its storage budget.')
+        output.extend((separator, result))
+    _structure_stop(cancelled)
+    return ''.join(output)
+
+
 def section_results(document, receipts, *, cancelled=lambda: False, splitter=None):
     """Pair complete, source-bound receipts with their derivatives in source order."""
     from .translation_state import MAX_OUTPUT_CHARACTERS, text_hash
@@ -387,8 +415,14 @@ def section_results(document, receipts, *, cancelled=lambda: False, splitter=Non
         sections = []
         for section in item['sections']:
             _structure_stop(cancelled)
-            translated = ''.join(consume(part, section['kind'] != 'literal' and bool(part.strip()))
-                                 for part in section_parts(section, splitter=splitter))
+            parts = section_parts(section, splitter=splitter)
+            values = [consume(part, section['kind'] != 'literal' and bool(part.strip())) for part in parts]
+            translated = join_translation_chunks(parts, values, cancelled=cancelled)
+            # Added source separators also count toward the complete document
+            # allowance, rather than only each section's local join allowance.
+            output_size += len(translated) - sum(map(len, values))
+            if output_size > MAX_OUTPUT_CHARACTERS:
+                raise ValueError('Translation output exceeds its storage budget.')
             sections.append({**section, 'translated': translated})
         result.append({**item, 'sections': sections})
     _structure_stop(cancelled)

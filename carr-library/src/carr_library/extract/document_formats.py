@@ -66,7 +66,91 @@ def file_dialog_wildcard():
     return f'Supported documents ({patterns})|{patterns}'
 
 
-def supported_formats_text():
+_FORMAT_HELP_UK = {
+    'Document formats': 'Формати документів',
+    'TXT: strict UTF-8 original text, with exact-source verification.':
+        'TXT: оригінальний текст у строгому UTF-8 з перевіркою точності джерела.',
+    'PDF: native text or installed local OCR. OCR text requires independent review.':
+        'PDF: текстовий шар або встановлене локальне OCR. Текст OCR потребує незалежної перевірки.',
+    'DOCX: supported ordered body paragraphs and simple tables; unverified logical segments.':
+        'DOCX: підтримувані абзаци основного тексту та прості таблиці в початковому порядку; '
+        'неперевірені логічні сегменти.',
+    'EPUB: supported static XHTML book content in spine order; unverified logical segments.':
+        'EPUB: підтримуваний статичний вміст XHTML у порядку читання книжки; неперевірені логічні сегменти.',
+    'Additional local reading formats:': 'Додаткові формати для локального читання:',
+    'Email': 'Електронні листи',
+    'OpenDocument text': 'Текст OpenDocument',
+    'OpenDocument presentation': 'Презентація OpenDocument',
+    'OpenDocument spreadsheet': 'Електронна таблиця OpenDocument',
+    'Static text only. Scripts, embedded content and remote resources are not run or loaded. '
+    'Stylesheet visibility and generated content are not evaluated; text hidden only by a stylesheet may appear.':
+        'Лише статичний текст. Скрипти, вбудований вміст і віддалені ресурси не виконуються й не завантажуються. '
+        'Видимість за таблицями стилів і згенерований вміст не обчислюються; текст, прихований лише стилями, може відображатися.',
+    'Literal text including Markdown notation. Embedded HTML and links remain text; no code or markup is executed.':
+        'Буквальний текст разом із позначеннями Markdown. Вбудований HTML і посилання залишаються текстом; '
+        'код або розмітка не виконуються.',
+    'Readable MIME message body only. Attachments are not imported or opened; remote images and links are not fetched.':
+        'Лише читабельний текст повідомлення MIME. Вкладення не імпортуються й не відкриваються; '
+        'віддалені зображення та посилання не завантажуються.',
+    'Ordered book text and headings. Illustrations and visual layout are not rendered; unsupported structures require review.':
+        'Текст і заголовки книжки в початковому порядку. Ілюстрації та візуальне оформлення не відтворюються; '
+        'непідтримувані структури потребують перевірки.',
+    'Ordered text from the book body. Embedded images and visual layout are not rendered; unsupported structures require review.':
+        'Основний текст книжки в початковому порядку. Вбудовані зображення та візуальне оформлення не відтворюються; '
+        'непідтримувані структури потребують перевірки.',
+    'Ordered text content. No macros, external objects or tracked changes are executed; unsupported structures require review.':
+        'Текстовий вміст у початковому порядку. Без виконання макросів, зовнішніх об’єктів або відстежуваних змін; '
+        'непідтримувані структури потребують перевірки.',
+    'Text in presentation order. Slide positions are logical locations, not printed page numbers; media is not played.':
+        'Текст у порядку презентації. Позиції слайдів є логічними розташуваннями, а не номерами друкованих сторінок; '
+        'медіавміст не відтворюється.',
+    'Stored cell text in sheet/row order. Formulas are not calculated and unsupported or ambiguous content requires review.':
+        'Збережений текст комірок у порядку аркушів і рядків. Формули не обчислюються; '
+        'непідтримуваний або неоднозначний вміст потребує перевірки.',
+    'Ordered slide text. No presentation playback, macros, linked resources or embedded objects; unsupported content requires review.':
+        'Текст слайдів у початковому порядку. Без відтворення презентації, виконання макросів, '
+        'завантаження пов’язаних ресурсів або відкриття вбудованих об’єктів; непідтримуваний вміст потребує перевірки.',
+    'Stored cell text in workbook order. No formula evaluation or macros; ambiguous hidden/formula content requires review.':
+        'Збережений текст комірок у порядку робочої книги. Формули не обчислюються, макроси не виконуються; '
+        'неоднозначний прихований вміст або вміст формул потребує перевірки.',
+    'All additional formats retain the exact original bytes and use unverified logical segments. '
+    'Search and Reading Desk work with those segments. Import does not approve quotations or create printed page numbers.':
+        'Усі додаткові формати зберігають точні початкові байти та використовують неперевірені логічні сегменти. '
+        'Пошук і читальний стіл працюють із цими сегментами. Імпорт не підтверджує цитати. '
+        'Номери друкованих сторінок не створюються.',
+    'Use Reading Desk ({shortcut}) for safe extracted reading.':
+        'Для безпечного читання видобутого тексту скористайтеся читальним столом ({shortcut}).',
+    'Use Reading, Read selected book for safe extracted reading.':
+        'Для безпечного читання видобутого тексту виберіть «Читання», потім «Читати вибрану книжку».',
+    'Additional document formats are not launched in external viewers that could execute active content or load remote resources.':
+        'Додаткові формати документів не відкриваються в зовнішніх переглядачах, '
+        'які можуть виконувати активний вміст або завантажувати віддалені ресурси.',
+    'Encrypted or password-protected inputs are not decrypted. DRM is not bypassed.':
+        'Шифрування та захист паролем не знімаються. DRM не обходиться.',
+    'AZW/AZW3, CHM, DjVu, legacy DOC/PPT/XLS, LIT, MOBI, PDB/PRC, RTF, TCR, WPD '
+    'and standalone image/TIFF import are not handled by this adapter. Convert a copy with a trusted '
+    'separately installed tool to a supported format, then import it as a new source. Original pagination '
+    'and extraction fidelity must be checked separately. No converter or model is silently downloaded.':
+        'Цей адаптер не імпортує AZW/AZW3, CHM, DjVu, старі DOC/PPT/XLS, LIT, MOBI, PDB/PRC, RTF, TCR, WPD '
+        'та окремі зображення/TIFF. Перетворіть копію на підтримуваний формат за допомогою надійного, '
+        'окремо встановленого засобу, а потім імпортуйте її як нове джерело. Початкову нумерацію сторінок '
+        'і точність видобування потрібно перевірити окремо. Конвертери й моделі не завантажуються без повідомлення.',
+    'Resource checks reject oversized, malformed or unsupported documents before publication; '
+    'the import report describes the result. Current source limit is 64 MiB, with additional bounded '
+    'archive, XML, MIME and extracted-text budgets. Large-library streaming is a separate capability.':
+        'Перевірки ресурсів відхиляють завеликі, пошкоджені або непідтримувані документи до додавання в бібліотеку; '
+        'результат описується у звіті імпорту. Поточна межа розміру джерела — 64 MiB; додаткові межі діють '
+        'для архівів, XML, MIME та видобутого тексту. Потокова обробка великих бібліотек є окремою можливістю.',
+}
+
+
+def supported_formats_text(language='en', *, reader_shortcut='Ctrl+R'):
+    """Describe the shared formats without changing their capability metadata.
+
+    No arguments preserve the English CLI guide. Desktop callers supply the
+    current reading command shortcut; an empty key uses the native menu route.
+    """
+    tr = lambda message: _FORMAT_HELP_UK.get(message, message) if language == 'uk' else message
     lines = [
         'Document formats', '',
         'TXT: strict UTF-8 original text, with exact-source verification.',
@@ -75,21 +159,24 @@ def supported_formats_text():
         'EPUB: supported static XHTML book content in spine order; unverified logical segments.', '',
         'Additional local reading formats:',
     ]
+    lines = [tr(line) for line in lines]
     for format in EXTENDED_FORMATS:
-        lines.extend((f'{format.name} ({", ".join(format.suffixes)})', format.limitations, ''))
+        lines.extend((f'{tr(format.name)} ({", ".join(format.suffixes)})', tr(format.limitations), ''))
+    reading_hint = (tr('Use Reading Desk ({shortcut}) for safe extracted reading.').format(shortcut=reader_shortcut)
+                    if reader_shortcut else tr('Use Reading, Read selected book for safe extracted reading.'))
     lines.extend((
-        'All additional formats retain the exact original bytes and use unverified logical segments. '
-        'Search and Reading Desk work with those segments. Import does not approve quotations or create printed page numbers.', '',
-        'Use Reading Desk (Ctrl+R) for safe extracted reading. Additional document formats are not launched '
-        'in external viewers that could execute active content or load remote resources.', '',
-        'Encrypted or password-protected inputs are not decrypted. DRM is not bypassed.',
-        'AZW/AZW3, CHM, DjVu, legacy DOC/PPT/XLS, LIT, MOBI, PDB/PRC, RTF, TCR, WPD '
+        tr('All additional formats retain the exact original bytes and use unverified logical segments. '
+        'Search and Reading Desk work with those segments. Import does not approve quotations or create printed page numbers.'), '',
+        reading_hint + ' ' + tr('Additional document formats are not launched '
+        'in external viewers that could execute active content or load remote resources.'), '',
+        tr('Encrypted or password-protected inputs are not decrypted. DRM is not bypassed.'),
+        tr('AZW/AZW3, CHM, DjVu, legacy DOC/PPT/XLS, LIT, MOBI, PDB/PRC, RTF, TCR, WPD '
         'and standalone image/TIFF import are not handled by this adapter. Convert a copy with a trusted '
         'separately installed tool to a supported format, then import it as a new source. Original pagination '
-        'and extraction fidelity must be checked separately. No converter or model is silently downloaded.', '',
-        'Resource checks reject oversized, malformed or unsupported documents before publication; '
+        'and extraction fidelity must be checked separately. No converter or model is silently downloaded.'), '',
+        tr('Resource checks reject oversized, malformed or unsupported documents before publication; '
         'the import report describes the result. Current source limit is 64 MiB, with additional bounded '
-        'archive, XML, MIME and extracted-text budgets. Large-library streaming is a separate capability.',
+        'archive, XML, MIME and extracted-text budgets. Large-library streaming is a separate capability.'),
     ))
     return '\n'.join(lines)
 

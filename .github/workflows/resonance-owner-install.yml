@@ -1,7 +1,7 @@
 name: Resonance owner-local Windows installation and delivery
 on:
   push:
-    branches: ['resonance/owner-delivery-20261203', 'resonance/product-finish-20261202']
+    branches: ['resonance/owner-delivery-20261203', 'resonance/product-finish-20261202', 'resonance/owner-cli-dispatch-2133-20261204', 'resonance/owner-canonical-convergence-20261204']
     paths: ['carr-library/**', '.github/workflows/resonance-owner-install.yml']
   workflow_dispatch:
 permissions:
@@ -40,6 +40,18 @@ jobs:
           python-version: '3.11'
           architecture: x64
 
+      - name: Require native CMD argument routing before assembling the delivery
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force 'owner-install-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'owner-install-results/launcher-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py scripts/qualification/test_windows_launcher_command_routing.py 2>&1 | Tee-Object 'owner-install-results/native-command-routing.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Require current owner-setup and transfer contracts
         run: |
           $ErrorActionPreference = 'Stop'
@@ -47,11 +59,13 @@ jobs:
           git rev-parse HEAD | Set-Content 'owner-install-results/source.txt'
           python -m pip install setuptools==84.2.1 wheel==0.48.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --no-build-isolation '.[test,desktop]'
+          python -m pip install --no-build-isolation '.[test,desktop,sync]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -I -B -c "import ast; from pathlib import Path; ast.parse(Path('tests/nvda/run_owned_research_probe.py').read_text(encoding='utf-8')); ast.parse(Path('scripts/qualify_owner_setup_cmd.py').read_text(encoding='utf-8'))"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py tests/packaging/test_source_wheel.py tests/e2e/test_search_operation_budget.py tests/audio/test_dordiai_native_child.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py tests/packaging/test_source_wheel.py tests/e2e/test_search_operation_budget.py tests/audio/test_dordiai_native_child.py tests/packaging/test_launcher_command_routing.py tests/packaging/test_installer_command_help.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py --jobs 2 --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_res09_runtime_probe_wire.py 2>&1 | Tee-Object 'owner-install-results/source-translation-loopback.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $testWheels = Join-Path $env:RUNNER_TEMP 'owner-test-wheels'
           python -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
@@ -112,6 +126,16 @@ jobs:
           $receipt = Get-Content (Join-Path $work 'local-install-receipt.json') -Raw | ConvertFrom-Json
           if ($receipt.status -ne 'PASS' -or $receipt.source_commit -ne $env:GITHUB_SHA) { throw 'Owner setup did not confirm this exact installed source.' }
           if (Test-Path -LiteralPath (Join-Path $base '.venv')) { throw 'Owner setup changed the transferred base.' }
+
+      - name: Qualify SAPI voice identity against real prepared Windows audio
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audio = Join-Path $env:RESONANCE_OWNER_WORK 'audio/runtime'
+          if (!(Test-Path -LiteralPath (Join-Path $audio 'ffmpeg.exe') -PathType Leaf)) { throw 'Verified owner audio is required for the native speech contracts.' }
+          $env:PATH = "$audio;$env:PATH"
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py 2>&1 | Tee-Object 'owner-install-results/source-sapi-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Exercise installed native desktop and real local runtime with egress blocked
         timeout-minutes: 25
@@ -229,7 +253,10 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
+            $env:PATH = "$audio;$env:PATH"
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_res09_runtime_probe_wire.py 2>&1 | Tee-Object 'owner-install-results/installed-translation-loopback.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
@@ -519,7 +546,7 @@ jobs:
           $researchNvda = Get-Content 'owner-install-results/research-nvda/acceptance.json' -Raw | ConvertFrom-Json
           $researchLanguages = @($researchNvda.cases.PSObject.Properties.Name | Sort-Object)
           if ($researchNvda.status -cne 'PASS' -or $researchNvda.scope -cne 'INSTALLED_RESEARCH_NVDA_GENERATED_TEXT' -or $researchNvda.source_sha -cne $env:GITHUB_SHA -or ($researchLanguages -join ',') -cne 'en,uk' -or $researchNvda.audio_synthesis -cne 'NOT_RUN') { throw 'The generated-text NVDA receipt does not cover both languages on this source.' }
-          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; advertised_setup_cmd='PASS'; actual_research_nvda_generated_text='PASS'; nvda_audio_synthesis='NOT_RUN'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; advertised_setup_cmd='PASS'; actual_research_nvda_generated_text='PASS'; nvda_audio_synthesis='NOT_RUN'; installed_native_desktop='PASS'; native_launcher='PASS'; installed_command_help='PASS'; native_cmd_argument_routing='PASS'; source_sapi_voice_identity='PASS'; installed_sapi_voice_identity='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
 
       - name: Retain the exact complete ZIP for one extraction
         id: delivery-upload

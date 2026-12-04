@@ -2,7 +2,7 @@ name: Resonance final recovery and audio regressions
 
 on:
   push:
-    branches: ['resonance/final-regressions-20261203']
+    branches: ['resonance/final-regressions-20261203', 'resonance/finish-canonical-guards-20261204']
     paths:
       - 'carr-library/src/**'
       - 'carr-library/tests/**'
@@ -148,6 +148,22 @@ jobs:
             tests/test_transcription_service.py \
             tests/test_transcription_terminal_diagnostics.py \
             tests/ui/test_nvda_probe_contracts.py \
+            tests/assistant/test_resume_control_ownership.py \
+            tests/assistant/test_local_assistant.py \
+            tests/assistant/test_scheduling.py \
+            tests/assistant/test_checkpoint_publication.py \
+            tests/assistant/test_state_validation.py \
+            tests/audio/test_media_verification_coherence.py \
+            tests/audio/test_res12_media_graph.py \
+            tests/audio/test_res12_media_recovery.py \
+            tests/test_res08_portable_media_names.py \
+            tests/storage/test_media_conversion_backup.py \
+            tests/test_res08_read_cancellation.py \
+            tests/research/test_academic_library.py \
+            tests/research/test_bibtex_import.py \
+            tests/research/test_academic_editions.py \
+            tests/citations/test_bibliography_workbench.py \
+            tests/citations/test_custom_workbench.py \
             2>&1 | tee final-regression-results/source-contracts.txt
       - name: Install the exact source wheel
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}
@@ -188,6 +204,22 @@ jobs:
             tests/test_transcription_service.py \
             tests/test_transcription_terminal_diagnostics.py \
             tests/ui/test_nvda_probe_contracts.py \
+            tests/assistant/test_resume_control_ownership.py \
+            tests/assistant/test_local_assistant.py \
+            tests/assistant/test_scheduling.py \
+            tests/assistant/test_checkpoint_publication.py \
+            tests/assistant/test_state_validation.py \
+            tests/audio/test_media_verification_coherence.py \
+            tests/audio/test_res12_media_graph.py \
+            tests/audio/test_res12_media_recovery.py \
+            tests/test_res08_portable_media_names.py \
+            tests/storage/test_media_conversion_backup.py \
+            tests/test_res08_read_cancellation.py \
+            tests/research/test_academic_library.py \
+            tests/research/test_bibtex_import.py \
+            tests/research/test_academic_editions.py \
+            tests/citations/test_bibliography_workbench.py \
+            tests/citations/test_custom_workbench.py \
             2>&1 | tee final-regression-results/installed-contracts.txt
       - name: Preserve original text evidence
         if: always()

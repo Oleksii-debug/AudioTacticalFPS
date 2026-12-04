@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
 set "ORT_DISABLE_TELEMETRY=1"
 set "HF_HUB_DISABLE_TELEMETRY=1"
 set "HF_HUB_OFFLINE=1"
@@ -17,11 +17,16 @@ if not exist "%~dp0.venv\.installation-complete" (
   pause
   exit /b 1
 )
-if exist "%~dp0models\minilm-manifest.json" (
-  "%~dp0.venv\Scripts\python.exe" -I -B -X utf8 -m carr_library --model-dir "%~dp0models\minilm" --model-manifest "%~dp0models\minilm-manifest.json" %*
-) else (
-  "%~dp0.venv\Scripts\python.exe" -I -B -X utf8 -m carr_library %*
-)
+rem Model defaults belong to root options, not positional subcommands.
+rem Keep the first command token and its payload unchanged for Python dispatch.
+set "CARR_LAUNCH_FIRST=%~1"
+if defined CARR_LAUNCH_FIRST if not "%CARR_LAUNCH_FIRST:~0,1%"=="-" goto launch_command
+if not exist "%~dp0models\minilm-manifest.json" goto launch_command
+"%~dp0.venv\Scripts\python.exe" -I -B -X utf8 -m carr_library --model-dir "%~dp0models\minilm" --model-manifest "%~dp0models\minilm-manifest.json" %*
+goto launch_result
+:launch_command
+"%~dp0.venv\Scripts\python.exe" -I -B -X utf8 -m carr_library %*
+:launch_result
 if errorlevel 1 (
   echo The application could not start. The error is shown above.
   pause

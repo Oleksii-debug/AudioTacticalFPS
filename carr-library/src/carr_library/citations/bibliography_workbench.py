@@ -290,7 +290,9 @@ def docx_document(rendered):
     from docx import Document
     from docx.shared import Inches, Pt
     document = Document()
-    document.core_properties.title = rendered.style.title + ' bibliography'
+    # Word core properties have a smaller bound than an admitted CSL title.
+    title = rendered.style.title + ' bibliography'
+    document.core_properties.title = title if len(title) <= 255 else title[:252] + '...'
     document.core_properties.subject = 'Bibliography from local entered metadata'
     document.core_properties.author = ''
     normal = document.styles['Normal']

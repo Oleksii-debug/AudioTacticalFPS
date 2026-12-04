@@ -67,6 +67,27 @@ def test_corporate_name_marker_remains_literal(mode):
     assert warnings
 
 
+def test_bibtex_roundtrip_keeps_protected_authors_and_rendered_bibliography(research):
+    controller, row, workbench = research
+    original = controller.update(row, {'authors': (
+        '{Research and Development, Inc.}', '{Doe, John, A.}',
+        '{Institute {East} and West}', r'{Institute \ & 100%}',
+    )})
+    rendered = {mode: workbench.preview(identity=original.id, name_mode=mode).bibliography
+                for mode in ('literal', 'family-given')}
+    current = original
+    for _ in range(2):
+        exported = controller.export(identity=current.id, format='bibtex')
+        preview = controller.preview(exported.encode('utf-8'), 'bibtex')
+        assert preview.entries[0].authors == original.authors
+        imported = controller.import_selected(preview, [0])
+        current = controller.get(imported.imported_ids[0])
+        assert current.authors == original.authors
+        for mode, bibliography in rendered.items():
+            assert workbench.preview(identity=current.id, name_mode=mode).bibliography == bibliography
+        assert controller.get(original.id) == original
+
+
 def test_explicit_name_mode_does_not_guess_unseparated_names():
     rows, _ = records_for_style(json.dumps([dict(id='x', type='book', title='Source',
         author=[dict(literal='Jane Smith'), dict(literal='Smith, Jane, Jr.')])]), name_mode='family-given')
