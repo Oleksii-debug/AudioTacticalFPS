@@ -286,6 +286,7 @@ def test_final_receipt_callback_cannot_invalidate_earlier_artifact(tmp_path, mon
                 for path in paths]
 
     def prepare(directory):
+        # Receipt-only synthetic bytes; neither engine nor decoder is exercised.
         directory.mkdir()
         for path in paths:
             path.write_bytes(b'old')
