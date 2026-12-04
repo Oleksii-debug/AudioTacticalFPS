@@ -1,0 +1,103 @@
+{
+  "schema": "res-public-final-receiver-source-map/1",
+  "status": "UNBOUND_SOURCE_PREPARATION_ONLY",
+  "target": {
+    "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "source_tree": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+    "product_tree": "0ba174f0a808e64ce0c01e3f812a0d1180893e4c",
+    "source_branch": "resonance/res02-complete-integrated-20261203-0f16"
+  },
+  "public_workflow_runs": {
+    "carr": 47244949850,
+    "nvda": 47244949891,
+    "voices": 47244949855,
+    "editions": 47244949824
+  },
+  "changes": [
+    {
+      "path": ".github/scripts/res02_receive_final_artifact.py",
+      "baseline_blob": "fc69498af50ccb1ba17eaf0b737edb753283f611",
+      "source_blob": "787b986be43c1a79f85a722d96dbc929e84ef774",
+      "bytes": 21727,
+      "sha256": "536a5b0bdb116214035a9d805bf6c07fa79b21245a3da33e5cd5409b53f509ed",
+      "replacements": [
+        {
+          "field": "SOURCE_COMMIT",
+          "before": "816536c0bd69af53e38300d38fb120150e289d31",
+          "after": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+          "count": 1
+        },
+        {
+          "field": "SOURCE_TREE",
+          "before": "fb8accd0caf88d33b7f58ec0cd471ec609b3617b",
+          "after": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+          "count": 1
+        },
+        {
+          "field": "PRODUCT_TREE",
+          "before": "18fb254fbd9efaf4dafdb5c7e7463d0be1d8214e",
+          "after": "0ba174f0a808e64ce0c01e3f812a0d1180893e4c",
+          "count": 1
+        },
+        {
+          "field": "carr",
+          "before": "47223651651",
+          "after": "47244949850",
+          "count": 1
+        },
+        {
+          "field": "nvda",
+          "before": "47223651735",
+          "after": "47244949891",
+          "count": 1
+        },
+        {
+          "field": "voices",
+          "before": "47223651659",
+          "after": "47244949855",
+          "count": 1
+        },
+        {
+          "field": "editions",
+          "before": "47223651722",
+          "after": "47244949824",
+          "count": 1
+        }
+      ],
+      "reverse_equal": true
+    },
+    {
+      "path": ".github/workflows/res02-final-artifact-receiver.yml",
+      "baseline_blob": "4229c213f47a0a4cbf79c8d19b3883391d7d056d",
+      "source_blob": "9783a7eaf05f7d4b0523e2c92b45b82d4a9dbabd",
+      "bytes": 2698,
+      "sha256": "ae68931d36dcba4dce294af255e2b5dff377043eb9ddf71c664cfdeb8c739811",
+      "replacements": [
+        {
+          "field": "RECEIVER_WRAPPER_BLOB",
+          "before": "fc69498af50ccb1ba17eaf0b737edb753283f611",
+          "after": "787b986be43c1a79f85a722d96dbc929e84ef774",
+          "count": 1
+        }
+      ],
+      "reverse_equal": true
+    }
+  ],
+  "unchanged": {
+    "offline_receiver_blob": "6da4ebb4eee858158e4043b9310278b4255936da",
+    "offline_receiver_sha256": "81fefb5fc61656bdb8382589fd00646b950e5d4e2ca4c70ae53e83d1f96e2f66",
+    "transport_source_blob": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+    "workflow_branch": "diagnostics/res02-final-artifact-receiver-20261203-0f16"
+  },
+  "bindings": {
+    "artifact_binding": null,
+    "private_join_approval": null,
+    "qualified_core_manifest_sha256": null
+  },
+  "scope": "Wrapper changes exactly three public source identities and four public run IDs; workflow changes only its expected wrapper Git blob. All other bytes, gates, attempts logic, transports, bounds and deadlines are identical.",
+  "compile": "NOT_RUN_FOR_THIS_RETARGET",
+  "execution": "NOT_RUN",
+  "refs_changed": false,
+  "commits_created": false,
+  "workflow_dispatches": 0
+}

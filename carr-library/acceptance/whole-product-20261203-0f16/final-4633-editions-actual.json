@@ -1,0 +1,244 @@
+{
+  "schema": "res02-bounded-editions-outcome/1",
+  "status": "PASS",
+  "scope": "editions",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "root_tree": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+    "product_tree": "0ba174f0a808e64ce0c01e3f812a0d1180893e4c",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "source_map": "30e72fbc3b91de58c078c23fb28fdc84b8f20777"
+  },
+  "workflow": {
+    "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+    "run_id": 47244949824,
+    "run_attempt": 1,
+    "event": "push",
+    "head_sha": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "status_at_snapshot": "completed",
+    "conclusion_at_snapshot": "success",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244949824"
+  },
+  "jobs": [
+    {
+      "id": 144745735496,
+      "name": "windows-runtime",
+      "run_id": 47244949824,
+      "run_attempt": 1,
+      "head_sha": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-04T01:37:00Z",
+      "completed_at": "2026-12-04T01:40:24Z"
+    }
+  ],
+  "original_api_snapshots": {
+    "blob": "ba4a537cda29148121f44413e3777b0cbed05214",
+    "bytes": 76889,
+    "sha256": "ee79e8cf6c6bf594b4df0d2b9a4549e2688e2ed456ade3b82b035f0f2cb084fd"
+  },
+  "original_logs": [
+    {
+      "scope": "editions",
+      "job_id": 144745735496,
+      "blob": "1889e6c5f9121c83e4092aeffae4eccc4e6fc1d1",
+      "bytes": 67709,
+      "sha256": "eaf26915f4fb4cd5ebf874e435b2c84b62ca8968e91ac7a05694fbf91b0797e5"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15793736800,
+      "name": "res11-bibliographic-edition-4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "bytes": 6117,
+      "sha256": "ddb128cbd56cde699fa5202024c6cd2c72ba57803696cc3124b2505d93ec1ae6",
+      "expired": false,
+      "run_id": 47244949824,
+      "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "downloaded_for_this_outcome": false
+    }
+  ],
+  "interpretation": {
+    "status_is_scoped_to_named_jobs": true,
+    "current_source_actual_execution": true,
+    "earlier_source_pass_inherited": false,
+    "full_carr_workflow_acceptance": "NOT_DETERMINED_BY_THIS_OUTCOME",
+    "standard_exe_delivery_acceptance": "NOT_DETERMINED_BY_THIS_OUTCOME",
+    "final_core_manifest_sha256": null,
+    "private_join": "UNBOUND",
+    "complete_owner_zip": "NOT_RUN"
+  },
+  "source_tests": {
+    "status": "PASS",
+    "counting": "Unique whole main pytest node IDs; subtests and repeated language executions are not added.",
+    "unique_main_cases": 74,
+    "whole_modules": 4,
+    "failed_nodes": 0,
+    "skipped_nodes": 0,
+    "verbose_pass_lines": 74,
+    "sorted_unique_node_ids_identity": {
+      "encoding": "UTF-8 JSON array sorted by literal node ID, followed by LF",
+      "bytes": 9887,
+      "sha256": "73bd05061613ee62c9dc8fb87312183b5094f7e61d0bc4cf56f47e6a1456f912",
+      "derived_from_original_log": true
+    },
+    "module_cases": {
+      "tests/citations/test_bibliography_workbench.py": 38,
+      "tests/research/test_academic_editions.py": 14,
+      "tests/storage/test_academic_edition_backup.py": 1,
+      "tests/storage/test_res11_bibliographic_edition_compat.py": 21
+    },
+    "strict_ci_summaries": [
+      {
+        "line": 441,
+        "module": "tests/research/test_academic_editions.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 4.92
+      },
+      {
+        "line": 480,
+        "module": "tests/storage/test_res11_bibliographic_edition_compat.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 10.09
+      },
+      {
+        "line": 497,
+        "module": "tests/storage/test_academic_edition_backup.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 7.33
+      },
+      {
+        "line": 552,
+        "module": "tests/citations/test_bibliography_workbench.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 143.53
+      }
+    ],
+    "summaries_main_node_cardinality_equal": true
+  },
+  "native": {
+    "status": "PASS",
+    "locales": [
+      "en",
+      "uk"
+    ],
+    "checks_per_locale": 31,
+    "total_checks": 62,
+    "reports": [
+      {
+        "original_line": 379,
+        "report": {
+          "status": "PASS",
+          "language": "en",
+          "checks": [
+            "new reference starts with title keyboard focus",
+            "publication edition has its localized native accessible name",
+            "publication edition follows its associated native static label",
+            "From book copies the explicitly selected publication edition",
+            "changing the local source link keeps publication text independent",
+            "native edition control accepts keyboard focus",
+            "Shift+Tab reaches publication year",
+            "Tab returns to publication edition",
+            "invalid save keeps edition and notes with focus on readable status",
+            "asynchronous save prevents conflicting edition edits",
+            "native dialog finished with an explicit successful save",
+            "real native form saved publication edition and independent source link",
+            "native Save ran outside the wx UI thread",
+            "reopened native editor restores publication edition and personal notes",
+            "declined discard retains the edited edition and readable status focus",
+            "native dialog finished with an explicit successful save",
+            "updated publication edition survives application reopen",
+            "reference details and list distinguish publication edition in selected language",
+            "native import opens with focus on selectable references",
+            "preview list distinguishes publications that have the same title",
+            "native selection presents exact publication edition without moving focus",
+            "viewing import metadata saves no reference",
+            "native dialog finished with an explicit successful save",
+            "only the explicitly checked edition is imported without a source link",
+            "text export retains public edition and excludes private notes",
+            "ris export retains public edition and excludes private notes",
+            "bibtex export retains public edition and excludes private notes",
+            "csl-json export retains public edition and excludes private notes",
+            "csv export retains public edition and excludes private notes",
+            "all original catalog metadata remains unchanged",
+            "all retained original source bytes remain unchanged"
+          ],
+          "errors": [],
+          "native_keyboard": "Tab and Shift+Tab via wx.UIActionSimulator",
+          "native_events": "Production button/list handlers via native command events",
+          "nvda": "NOT_RUN",
+          "manual_keyboard": "NOT_RUN",
+          "installed_package": "NOT_RUN",
+          "source_sha256": {
+            "academic_library_dialog": "af9694c26f620a054fe7d86747cee4dfa73a0d66ef6859511467d3a8c9b6a4b7"
+          }
+        }
+      },
+      {
+        "original_line": 380,
+        "report": {
+          "status": "PASS",
+          "language": "uk",
+          "checks": [
+            "new reference starts with title keyboard focus",
+            "publication edition has its localized native accessible name",
+            "publication edition follows its associated native static label",
+            "From book copies the explicitly selected publication edition",
+            "changing the local source link keeps publication text independent",
+            "native edition control accepts keyboard focus",
+            "Shift+Tab reaches publication year",
+            "Tab returns to publication edition",
+            "invalid save keeps edition and notes with focus on readable status",
+            "asynchronous save prevents conflicting edition edits",
+            "native dialog finished with an explicit successful save",
+            "real native form saved publication edition and independent source link",
+            "native Save ran outside the wx UI thread",
+            "reopened native editor restores publication edition and personal notes",
+            "declined discard retains the edited edition and readable status focus",
+            "native dialog finished with an explicit successful save",
+            "updated publication edition survives application reopen",
+            "reference details and list distinguish publication edition in selected language",
+            "native import opens with focus on selectable references",
+            "preview list distinguishes publications that have the same title",
+            "native selection presents exact publication edition without moving focus",
+            "viewing import metadata saves no reference",
+            "native dialog finished with an explicit successful save",
+            "only the explicitly checked edition is imported without a source link",
+            "text export retains public edition and excludes private notes",
+            "ris export retains public edition and excludes private notes",
+            "bibtex export retains public edition and excludes private notes",
+            "csl-json export retains public edition and excludes private notes",
+            "csv export retains public edition and excludes private notes",
+            "all original catalog metadata remains unchanged",
+            "all retained original source bytes remain unchanged"
+          ],
+          "errors": [],
+          "native_keyboard": "Tab and Shift+Tab via wx.UIActionSimulator",
+          "native_events": "Production button/list handlers via native command events",
+          "nvda": "NOT_RUN",
+          "manual_keyboard": "NOT_RUN",
+          "installed_package": "NOT_RUN",
+          "source_sha256": {
+            "academic_library_dialog": "af9694c26f620a054fe7d86747cee4dfa73a0d66ef6859511467d3a8c9b6a4b7"
+          }
+        }
+      }
+    ],
+    "nvda": "NOT_RUN",
+    "manual_keyboard": "NOT_RUN"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "res02-managed-ocr-installed-diagnostic-outcome/1",
+  "status": "FAIL_PRESERVED",
+  "diagnostic_source": "d45616606e482ab0161de213b8d4608c01a38df7",
+  "diagnostic_root_tree": "ee9620d5524d8e1137a2abfa7c9cb7139f49f660",
+  "branch": "diagnostics/res02-managed-ocr-installed-20261203-0f16",
+  "workflow": ".github/workflows/res02-managed-ocr-installed-diagnostic.yml",
+  "run_id": 47246783864,
+  "run_attempt": 1,
+  "event": "push",
+  "job_id": 144751967885,
+  "job_name": "Windows / complete managed OCR module on retained CORE",
+  "job_conclusion": "failure",
+  "started_at": "2026-12-04T01:49:54Z",
+  "completed_at": "2026-12-04T01:53:21Z",
+  "platform": "Windows Server 2022 / installed Python 3.11.18 / pytest 9.0.2",
+  "original_raw": {
+    "blob": "9d5dcb087aebf28354638bb5909da3b28505cffe",
+    "bytes": 102805,
+    "sha256": "a3a26f6082eb8c6234d3a41826238110a8842a61899b7974d75970eabc51a5fa",
+    "normalization": "NONE; original BOM/CRLF retained"
+  },
+  "api_originals": {
+    "jobs": "30c1abeefba3aa98d2a7fe46f1430049a569daca",
+    "artifacts": "e8813a7c7cb12c55013be1846b6817d0c1b33f42"
+  },
+  "input": {
+    "application_source": "816536c0bd69af53e38300d38fb120150e289d31",
+    "artifact": 15785453879,
+    "bytes": 664927219,
+    "sha256": "1688ba8a7b0437dbf281fd606b9bca65a6fe7d96b4686efb54f94bf627ae7f91",
+    "candidate_manifest_sha256": "108767405968bccae698417d905fa29d3805bec1bf927c92dd2514782e0e7cf2",
+    "test_blob": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c",
+    "producer_overall_carr": "FAILURE"
+  },
+  "observed_successes": [
+    "Original artifact acquisition/full nine-member SHA and CRC verification",
+    "Actual retained Inno installer and offline bootstrap",
+    "Exact registered install target",
+    "Candidate sealed payload verification before tests",
+    "All 55 pinned runtime versions and canonical schema 6",
+    "pip check",
+    "481 installed Python files matched the exact source before collection"
+  ],
+  "module": {
+    "collected": 7,
+    "passed": 0,
+    "errors": 7,
+    "assertion_failures": 0,
+    "skipped": 0,
+    "pytest_exit": 1,
+    "junit_duration_seconds": 2.428,
+    "errors_phase": "shared managed_import setup, line41, before test bodies",
+    "exact_exception": "subprocess.CalledProcessError: installed tesseract.exe --tessdata-dir <installed Ω>/app/ocr/tessdata --list-langs returned non-zero exit status 1.",
+    "schema_expectation": "NOT_REACHED",
+    "second_independent_restore": "NOT_REACHED",
+    "sealed_payload_after": "NOT_REACHED"
+  },
+  "retained_evidence_artifact": {
+    "id": 15792778285,
+    "name": "managed-ocr-installed-diagnostic-47246783864",
+    "bytes": 48414,
+    "sha256": "f8ee47ddd3e69f0240e0867d6d0ba79c3719a1af4223030fda1de0a640b8a661",
+    "downloaded_once": true,
+    "outer_sha256": "PASS",
+    "all_14_members_full_crc_sha": "PASS",
+    "expires_at": "2026-12-11T01:53:15Z"
+  },
+  "exact_original_blobs": {
+    "d456-evidence.zip": "3cb50f886fd6929d1c3f9347ea161a25dcff695d",
+    "d456-managed-ocr.xml": "938e4cd99d90d827fd744039fe7e0b43688948c8",
+    "d456-module-result.json": "948b5b30e06863290f6e0832add7dc9cb37d6859",
+    "d456-qualify-result.json": "fb5d9d70523d56059b1e6360f1ea5eb6fca5f5a3",
+    "d456-acquisition.json": "39533477ba9fb7de500fc199c12430499a79cc9e",
+    "d456-acquire-result.json": "6283a3218d9d4cdc25977f91744eb01c9be6989f",
+    "d456-runtime-pins.log": "e9360ef8d7ccf41efb208c2f5e086e59572e9139",
+    "d456-sealed-before.log": "daabe289c8b8333b1115cce841ffbd5500b75876",
+    "d456-artifact-readback.json": "83a9cfbd1c3982e4e8cd3ebe1b4a3de1a4ed0c49",
+    "ascii-candidate/source-proof.json": "5d502cb8b2ced0a8619b5c126acd16d0baf47b22"
+  },
+  "source_boundary_proof": "65cf7fd8190e97170f4eac297581e501a82bc12c",
+  "claims": {
+    "actual_7case_qualification": "FAIL",
+    "production_unicode_execution": "NOT_TESTED_BY_FAILED_DIRECT_SUBPROCESS_FIXTURE",
+    "final_carr_substitution": "NONE",
+    "manifest_promotion": "NONE",
+    "new_runs_or_refs_created_by_research_agent": false
+  }
+}

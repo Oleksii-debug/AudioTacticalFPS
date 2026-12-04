@@ -1,0 +1,131 @@
+{
+  "schema": "res02-managed-ocr-installed-diagnostic-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "inputs": {
+    "helper": {
+      "blob": "eea7af29c0e5ee3faf2e64ad8ee7f96f9980c7c6",
+      "bytes": 16953,
+      "sha256": "ac68e24ff33d79dac2e235c5a9193edbd65be0f269831873c9475b6732b65b1f"
+    },
+    "workflow": {
+      "blob": "7c429e59e04173abb1cbd097bf8e76cf7061de52",
+      "bytes": 3929,
+      "sha256": "855af26bbb6c68e2b00b63c35785b3102a6097a23d4d7b21dde8c0b629b6cd5d"
+    },
+    "source_map": {
+      "blob": "b25305e99fb5e3a02872d5676402cd1a5a814437",
+      "bytes": 1867,
+      "sha256": "3e1c9c5af39d3214483e2de3899b0d871cb38fe15cf90f3cfee5f7226ff12b13"
+    },
+    "author_proof": {
+      "blob": "0d64aa03a694bf7c98feff3ac75cfb022b78d882",
+      "bytes": 432,
+      "sha256": "8c2b536b4209e3f248c670041b50cb9c3feb952bea9ca801bd45aa3e296dbc57"
+    },
+    "standard": {
+      "blob": "d11f493e3257f281eb97eb8f4e380426fe7d4205",
+      "bytes": 39162,
+      "sha256": "f9b0c7bc2d3166b9ef1303b4bc0c6d5fbe733f4f606a8005bf152ec6d3a1891d"
+    },
+    "ci_check": {
+      "blob": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+      "bytes": 20874,
+      "sha256": "ffc4defbec901e312f99a139c4f23f3689af682a15d88d5907115d8b0aacf24d"
+    },
+    "installer": {
+      "blob": "fad5059a254eb510be6ee9173a1881027d456656",
+      "bytes": 30669,
+      "sha256": "6010aafa1c8de536505f917f36462eb3e2dae22fdbdd6514c57a9c4d05d35d54"
+    }
+  },
+  "dependencies": {
+    "init": {
+      "blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "bytes": 181,
+      "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+    },
+    "audio_init": {
+      "blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "bytes": 83,
+      "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+    },
+    "cleanup": {
+      "blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "bytes": 4261,
+      "sha256": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e"
+    },
+    "capture_types": {
+      "blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "bytes": 3069,
+      "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+    },
+    "windows_job": {
+      "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "bytes": 22256,
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    },
+    "ocr_runtime": {
+      "blob": "bc939724405ed6611e2567cc649143819baf2985",
+      "bytes": 20919,
+      "sha256": "ae66e7aa566ff89410a34db4781a003b6c866a713167cae6b87f29baae5bd6b8"
+    },
+    "build_setup": {
+      "blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "bytes": 8942,
+      "sha256": "e897a8defc0c5c561a82a94c216be55e5246c788a6c739eed3b9a8662b0e041d"
+    },
+    "offline_policy": {
+      "blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+      "bytes": 1534,
+      "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"
+    }
+  },
+  "corrected_test_review": "1bd763ac5c0bc14853ec6f17b02f49e471dee7fd",
+  "exact_review_scope": {
+    "helper_full_file_read": true,
+    "workflow_full_file_read": true,
+    "native_source": "816536c0bd69af53e38300d38fb120150e289d31",
+    "artifact": {
+      "id": 15785453879,
+      "bytes": 664927219,
+      "sha256": "1688ba8a7b0437dbf281fd606b9bca65a6fe7d96b4686efb54f94bf627ae7f91",
+      "run": 47223651651,
+      "attempt": 1,
+      "native_job": 144672207335
+    },
+    "corrected_test": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c",
+    "actual_final_M_promoted": false
+  },
+  "findings": [
+    "The exact reviewed ee7 transport is imported unchanged, GET-only; the Actions ZIP endpoint retains the corrected Accept header and storage redirects do not receive bearer credentials.",
+    "Acquisition binds exact attempt1 run/source/event/workflow, native job identity and successful twenty steps, artifact id/name/source/run/size/digest/expiry. Overall CARR conclusion is retained separately and is not promoted.",
+    "All nine allowed flat members are streamed to EOF under the original byte/type/compression bounds; ZIP CRC is checked at EOF and full SHA256/byte identities are recorded. Exact EXE and build/delivery source/M bindings are checked before native use.",
+    "The actual build_setup receipt source supplies BUILT_NOT_INSTALLED, source_commit, bundle_manifest_sha256, setup_sha256 and setup_bytes as expected.",
+    "The pinned standard controller import closure is stdlib-only, including package initializers, cleanup, capture_types and windows_job; no missing wx/model dependency is required in the setup-python controller.",
+    "standard.owned_process accepts Path arguments by converting each to str, retains native Job ownership through leader and descendant completion, and performs existing cleanup in finally.",
+    "VERIFY_BUNDLE correctly hashes original manifest bytes against the selected diagnostic M, calls verify(root, manifest_bytes=raw) without assuming a return value, then decodes the already-bound bytes for OCR/model flags.",
+    "The real quiet original installer and offline bootstrap must produce an installed Python and matching registration. Existing registry/shortcut conflicts are refused.",
+    "Only pinned pytest9.0.2/reportlab4.4.9 tooling is added to this disposable installed venv. pip check and all55 exact runtime pins must pass.",
+    "CARR_OCR_DIR and TESSDATA_PREFIX select the original installed ocr and tessdata directories. Production discover_ocr_runtime validates the explicit portable bundle and requested models.",
+    "The isolated installed child reuses the exact c974 PYTEST_CHILD and verifies both carr_library/bootstrap package origins and complete declared/shipped Python byte inventories before pytest collection.",
+    "REQUIRE_ALL_COLLECTED, offline network policy, disabled plugin autoload, xfail/deselection refusal, all seven exact JUnit names and zero failures/errors/skips are mandatory.",
+    "The existing native-family ci_check._run_test_process600-second timeout and ownership cleanup are reused; no inner timeout or acceptance guard is changed.",
+    "Sealed payload verification runs before and after the whole seven-case module. The corrected second independent restore is required by full-module acceptance.",
+    "Token is restricted to the acquisition workflow step and refused in native qualification; no model/runtime rebuild, final-M promotion or overall failed CARR reclassification is performed."
+  ],
+  "limits": {
+    "compile_by_reviewer": "NOT_RUN",
+    "tests_by_reviewer": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "binary_download_by_reviewer": "NOT_RUN",
+    "refs_changed": false,
+    "source_edited": false,
+    "author_syntax_evidence": "0d64aa03a694bf7c98feff3ac75cfb022b78d882",
+    "author_syntax_scope": "Python3.12 compile plus3.11 grammar and YAML; distinct from native execution.",
+    "actual_installed_module_PASS": "PENDING_ACTUAL_DIAGNOSTIC",
+    "full_public_qualification": "UNCHANGED_MANDATORY_GATES",
+    "private_join_and_owner": "NOT_QUALIFIED"
+  },
+  "blockers": []
+}

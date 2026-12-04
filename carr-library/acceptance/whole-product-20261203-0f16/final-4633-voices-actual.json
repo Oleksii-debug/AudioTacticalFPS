@@ -1,0 +1,351 @@
+{
+  "schema": "res02-bounded-voices-outcome/1",
+  "status": "PASS",
+  "scope": "voices",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "root_tree": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+    "product_tree": "0ba174f0a808e64ce0c01e3f812a0d1180893e4c",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "source_map": "30e72fbc3b91de58c078c23fb28fdc84b8f20777"
+  },
+  "workflow": {
+    "path": ".github/workflows/res02-installed-ukrainian-voices.yml",
+    "run_id": 47244949855,
+    "run_attempt": 1,
+    "event": "push",
+    "head_sha": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "status_at_snapshot": "completed",
+    "conclusion_at_snapshot": "success",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244949855"
+  },
+  "jobs": [
+    {
+      "id": 144745735189,
+      "name": "Windows installed setup, three actual Piper voices and reader cursor",
+      "run_id": 47244949855,
+      "run_attempt": 1,
+      "head_sha": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-04T01:36:59Z",
+      "completed_at": "2026-12-04T01:38:46Z"
+    }
+  ],
+  "original_api_snapshots": {
+    "blob": "ba4a537cda29148121f44413e3777b0cbed05214",
+    "bytes": 76889,
+    "sha256": "ee79e8cf6c6bf594b4df0d2b9a4549e2688e2ed456ade3b82b035f0f2cb084fd"
+  },
+  "original_logs": [
+    {
+      "scope": "voices",
+      "job_id": 144745735189,
+      "blob": "3e8ca9a96dcb00d68c709b1cf8a0a9bf74a91a9a",
+      "bytes": 45539,
+      "sha256": "9e8a3a51e75770a2b052b9740df58664885bab4f172cad5b3bcb829290938359"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15793321006,
+      "name": "res02-installed-ukrainian-voices-47244949855",
+      "bytes": 9209,
+      "sha256": "b3f497bda21efc6e6d26b28363eb2720350369e1921a3ce618167df3ef311198",
+      "expired": false,
+      "run_id": 47244949855,
+      "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "downloaded_for_this_outcome": false
+    }
+  ],
+  "interpretation": {
+    "status_is_scoped_to_named_jobs": true,
+    "current_source_actual_execution": true,
+    "earlier_source_pass_inherited": false,
+    "full_carr_workflow_acceptance": "NOT_DETERMINED_BY_THIS_OUTCOME",
+    "standard_exe_delivery_acceptance": "NOT_DETERMINED_BY_THIS_OUTCOME",
+    "final_core_manifest_sha256": null,
+    "private_join": "UNBOUND",
+    "complete_owner_zip": "NOT_RUN"
+  },
+  "source_tests": {
+    "status": "PASS",
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0,
+    "whole_modules": 4,
+    "module_selectors": [
+      "tests/packaging/test_setup_ukrainian_voices.py",
+      "tests/ui/test_live_reading_preferences.py",
+      "tests/ui/test_live_reading_locale.py",
+      "tests/e2e/test_desktop_preferences.py"
+    ],
+    "observed_pytest_summary": {
+      "t": "96 passed in 4.57s",
+      "line": 355
+    },
+    "node_id_inventory": "NOT_PRINTED_BY_THIS_QUIET_PYTEST_INVOCATION",
+    "counting": "Actual pytest summary, not inherited node inventory; the command propagates nonzero pytest exit."
+  },
+  "native": {
+    "status": "PASS",
+    "phases": 15,
+    "three_speaker_ids": [
+      0,
+      1,
+      2
+    ],
+    "reports": [
+      {
+        "original_line": 381,
+        "report": {
+          "case": "installed-helper-download-prepare-register",
+          "status": "PASS",
+          "manifest_sha256": "b147aef5fb9ab20964f6fe2f4534c4f851b1f3d0768bf48ded74ad0fa7570f5c",
+          "files": 366,
+          "bytes": 115587559,
+          "explicit_library_registered": true,
+          "saved_other_library_unchanged": true,
+          "private_native_dependencies": false,
+          "system_native_dependencies": false,
+          "seconds": 7.297
+        }
+      },
+      {
+        "original_line": 382,
+        "report": {
+          "case": "speaker-0/plain",
+          "status": "PASS",
+          "frames": 68154,
+          "sample_rate": 22050,
+          "channels": 1,
+          "pcm_bits": 16,
+          "peak": 26214,
+          "rms": 0.10231369987947496,
+          "sha256": "388e6de085500d7dd78b7cab806004217a556612ecba381bfdbb4d4b6fb30c00",
+          "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / lada",
+          "speaker_id": 0,
+          "text_sha256": "31d176b98a3d7ed52d26caf3ef2d538ebbfb69d0d73683a6f16fab5bcc961bf9",
+          "seconds": 1.781
+        }
+      },
+      {
+        "original_line": 383,
+        "report": {
+          "case": "speaker-0/stress-a",
+          "status": "PASS",
+          "frames": 19770,
+          "sample_rate": 22050,
+          "channels": 1,
+          "pcm_bits": 16,
+          "peak": 26214,
+          "rms": 0.1303140523282073,
+          "sha256": "f609695c82ea945d43d11f534afce09608c65b5889a695b41e5936048248a067",
+          "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / lada",
+          "speaker_id": 0,
+          "text_sha256": "f1e43f4f615df1b6d8873a497c1431f728a1ab850ffe4111a8ba28ada43c9598",
+          "seconds": 1.516
+        }
+      },
+      {
+        "original_line": 384,
+        "report": {
+          "case": "speaker-0/stress-o",
+          "status": "PASS",
+          "frames": 19258,
+          "sample_rate": 22050,
+          "channels": 1,
+          "pcm_bits": 16,
+          "peak": 26214,
+          "rms": 0.118876822164747,
+          "sha256": "b1bf5e033c2cd3e2b96f70e5dcbc39fbfe44d9dc287fa8d27673374b9eb0fc99",
+          "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / lada",
+          "speaker_id": 0,
+          "text_sha256": "87c2d97f325f201e44be44c4546f150743493ce2fb07d9f63c169befda041d67",
+          "seconds": 1.531
+        }
+      },
+      {
+        "original_line": 385,
+        "report": {
+          "case": "speaker-1/plain",
+          "status": "PASS",
+          "frames": 46650,
+          "sample_rate": 22050,
+          "channels": 1,
+          "pcm_bits": 16,
+          "peak": 26214,
+          "rms": 0.12119089555499445,
+          "sha256": "73510b20fa5629ffa4fdd5ba93b21140500caec8c52087438ba073f7a827d1be",
+          "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / mykyta",
+          "speaker_id": 1,
+          "text_sha256": "31d176b98a3d7ed52d26caf3ef2d538ebbfb69d0d73683a6f16fab5bcc961bf9",
+          "seconds": 1.625
+        }
+      },
+      {
+        "original_line": 386,
+        "report": {
+          "case": "speaker-1/stress-a",
+          "status": "PASS",
+          "frames": 23610,
+          "sample_rate": 22050,
+          "channels": 1,
+          "pcm_bits": 16,
+          "peak": 26214,
+          "rms": 0.07969427974515807,
+          "sha256": "b59cae1e56a0b9c1e0fb8697cec614d9b369eb57a5b1de28b78cfcefc46e249c",
+          "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / mykyta",
+          "speaker_id": 1,
+          "text_sha256": "f1e43f4f615df1b6d8873a497c1431f728a1ab850ffe4111a8ba28ada43c9598",
+          "seconds": 1.563
+        }
+      },
+      {
+        "original_line": 387,
+        "report": {
+          "case": "speaker-1/stress-o",
+          "status": "PASS",
+          "frames": 24634,
+          "sample_rate": 22050,
+          "channels": 1,
+          "pcm_bits": 16,
+          "peak": 26214,
+          "rms": 0.08162772940073018,
+          "sha256": "52fb95f93611ac70194ae8da578f399e0ae0e6c76937b7a203c9bbc9bf47fc8d",
+          "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / mykyta",
+          "speaker_id": 1,
+          "text_sha256": "87c2d97f325f201e44be44c4546f150743493ce2fb07d9f63c169befda041d67",
+          "seconds": 1.562
+        }
+      },
+      {
+        "original_line": 388,
+        "report": {
+          "case": "speaker-2/plain",
+          "status": "PASS",
+          "frames": 42042,
+          "sample_rate": 22050,
+          "channels": 1,
+          "pcm_bits": 16,
+          "peak": 26214,
+          "rms": 0.09565167893870209,
+          "sha256": "14008ccdbde74b9199113366a7dd34f70027bde895ab7c874aa094d8108bbdbc",
+          "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / tetiana",
+          "speaker_id": 2,
+          "text_sha256": "31d176b98a3d7ed52d26caf3ef2d538ebbfb69d0d73683a6f16fab5bcc961bf9",
+          "seconds": 1.594
+        }
+      },
+      {
+        "original_line": 389,
+        "report": {
+          "case": "speaker-2/stress-a",
+          "status": "PASS",
+          "frames": 21818,
+          "sample_rate": 22050,
+          "channels": 1,
+          "pcm_bits": 16,
+          "peak": 26214,
+          "rms": 0.1194735044796799,
+          "sha256": "bfb6e24d3c9d00ceaa5e59c19f42f01eabce0a21166c939f26737374310dbe7d",
+          "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / tetiana",
+          "speaker_id": 2,
+          "text_sha256": "f1e43f4f615df1b6d8873a497c1431f728a1ab850ffe4111a8ba28ada43c9598",
+          "seconds": 1.578
+        }
+      },
+      {
+        "original_line": 390,
+        "report": {
+          "case": "speaker-2/stress-o",
+          "status": "PASS",
+          "frames": 22074,
+          "sample_rate": 22050,
+          "channels": 1,
+          "pcm_bits": 16,
+          "peak": 26214,
+          "rms": 0.13840012275570207,
+          "sha256": "85721e3094ffcdbbdb81aaf060987b3edfaf95919cb73496107206962df4fa42",
+          "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / tetiana",
+          "speaker_id": 2,
+          "text_sha256": "87c2d97f325f201e44be44c4546f150743493ce2fb07d9f63c169befda041d67",
+          "seconds": 1.516
+        }
+      },
+      {
+        "original_line": 391,
+        "report": {
+          "case": "explicit-native-rate-volume",
+          "status": "PASS",
+          "frames": 21562,
+          "sample_rate": 22050,
+          "channels": 1,
+          "pcm_bits": 16,
+          "peak": 16384,
+          "rms": 0.08204597520924548,
+          "sha256": "d49d69e4d669ee917b4f48e2c9511a487d4279c8820c06be6ab428b2b0191a4e",
+          "seconds": 1.562
+        }
+      },
+      {
+        "original_line": 392,
+        "report": {
+          "case": "foreign-language",
+          "status": "PASS",
+          "rejected": true,
+          "output_absent": true,
+          "seconds": 0.516
+        }
+      },
+      {
+        "original_line": 393,
+        "report": {
+          "case": "mixed-incompatible-text",
+          "status": "PASS",
+          "rejected": true,
+          "output_absent": true,
+          "seconds": 0.515
+        }
+      },
+      {
+        "original_line": 394,
+        "report": {
+          "case": "unsupported-numerals",
+          "status": "PASS",
+          "rejected": true,
+          "output_absent": true,
+          "seconds": 0.532
+        }
+      },
+      {
+        "original_line": 395,
+        "report": {
+          "case": "actual-reader-pcm-cursor-release-resume",
+          "status": "PASS",
+          "first_pcm": {
+            "frames": 21818,
+            "sample_rate": 22050,
+            "channels": 1,
+            "pcm_bits": 16,
+            "peak": 26214,
+            "rms": 0.14912623608830577,
+            "sha256": "5da80e8d25e15002bf07193c94862f75cb8fa8f0c0176a4b00888d3adac4f115"
+          },
+          "cursor_after_uncompleted_release": 0,
+          "cursor_after_explicit_completion": 7,
+          "restored_cursor": 7,
+          "source_unchanged": true,
+          "device_playback": "NOT_RUN",
+          "completion_acknowledgement": "API_PROTOCOL_TEST",
+          "seconds": 8.093
+        }
+      }
+    ],
+    "physical_playback": "NOT_RUN",
+    "reader_completion_acknowledgement": "API_PROTOCOL_TEST",
+    "nvda": "NOT_RUN"
+  }
+}

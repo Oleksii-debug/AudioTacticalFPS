@@ -1,0 +1,407 @@
+﻿2026-12-04T01:58:44.3663944Z Current runner version: '2.338.2'
+2026-12-04T01:58:44.3686435Z ##[group]Runner Image Provisioner
+2026-12-04T01:58:44.3687172Z Hosted Compute Agent
+2026-12-04T01:58:44.3687647Z Version: 20261111.635
+2026-12-04T01:58:44.3688176Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T01:58:44.3688803Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T01:58:44.3689383Z Worker ID: {1dc65c15-2aeb-45ef-bbd0-11c340420276}
+2026-12-04T01:58:44.3690009Z Region: eastus2
+2026-12-04T01:58:44.3690438Z Cloud: Azure
+2026-12-04T01:58:44.3690965Z ##[endgroup]
+2026-12-04T01:58:44.3691983Z ##[group]Operating System
+2026-12-04T01:58:44.3692506Z Microsoft Windows Server 2022
+2026-12-04T01:58:44.3693000Z 10.0.20348
+2026-12-04T01:58:44.3693399Z Datacenter
+2026-12-04T01:58:44.3693825Z ##[endgroup]
+2026-12-04T01:58:44.3694257Z ##[group]Runner Image
+2026-12-04T01:58:44.3694719Z Image: windows-2022
+2026-12-04T01:58:44.3695200Z Version: 20261129.381.1
+2026-12-04T01:58:44.3696415Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T01:58:44.3697755Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T01:58:44.3698604Z ##[endgroup]
+2026-12-04T01:58:44.3699525Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T01:58:44.3701175Z Actions: read
+2026-12-04T01:58:44.3701641Z Contents: read
+2026-12-04T01:58:44.3702051Z Metadata: read
+2026-12-04T01:58:44.3702493Z ##[endgroup]
+2026-12-04T01:58:44.3704168Z Secret source: Actions
+2026-12-04T01:58:44.3704909Z Cache mode: write
+2026-12-04T01:58:44.3705469Z Prepare workflow directory
+2026-12-04T01:58:44.3992748Z Prepare all required actions
+2026-12-04T01:58:44.4044742Z Getting action download info
+2026-12-04T01:58:44.5510715Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T01:58:44.6198286Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T01:58:44.7231567Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T01:58:44.8795136Z Complete job name: Windows / complete managed OCR module on retained CORE
+2026-12-04T01:58:44.9898026Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T01:58:44.9898886Z with:
+2026-12-04T01:58:44.9899161Z   ref: 17837fb9c13ae8c2018c5f96f114f7e47ea8f6e7
+2026-12-04T01:58:44.9899515Z   persist-credentials: false
+2026-12-04T01:58:44.9899834Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T01:58:44.9902249Z   token: ***
+2026-12-04T01:58:44.9902489Z   ssh-strict: true
+2026-12-04T01:58:44.9902742Z   ssh-user: git
+2026-12-04T01:58:44.9902975Z   clean: true
+2026-12-04T01:58:44.9903229Z   sparse-checkout-cone-mode: true
+2026-12-04T01:58:44.9903528Z   fetch-depth: 1
+2026-12-04T01:58:44.9903772Z   fetch-tags: false
+2026-12-04T01:58:44.9904059Z   show-progress: true
+2026-12-04T01:58:44.9904315Z   lfs: false
+2026-12-04T01:58:44.9904552Z   submodules: false
+2026-12-04T01:58:44.9904806Z   set-safe-directory: true
+2026-12-04T01:58:44.9905098Z   allow-unsafe-pr-checkout: false
+2026-12-04T01:58:44.9905483Z env:
+2026-12-04T01:58:44.9905745Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:58:44.9906023Z   PYTHONUTF8: 1
+2026-12-04T01:58:44.9906269Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:58:44.9906537Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:58:44.9906817Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:58:44.9907079Z   OMP_NUM_THREADS: 1
+2026-12-04T01:58:44.9907326Z   MKL_NUM_THREADS: 1
+2026-12-04T01:58:44.9907577Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:58:44.9907829Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:58:44.9908091Z   DO_NOT_TRACK: 1
+2026-12-04T01:58:44.9908338Z ##[endgroup]
+2026-12-04T01:58:45.0903113Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T01:58:45.0904350Z ##[group]Getting Git version info
+2026-12-04T01:58:45.0906831Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T01:58:45.1325353Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T01:58:45.3971799Z git version 2.56.1.windows.1
+2026-12-04T01:58:45.4000850Z ##[endgroup]
+2026-12-04T01:58:45.4011530Z Temporarily overriding HOME='D:\a\_temp\4080378c-26fd-4f09-92cb-763514e53e7b' before making global git config changes
+2026-12-04T01:58:45.4012250Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T01:58:45.4018659Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T01:58:45.4502091Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T01:58:45.4504753Z ##[group]Determining repository object format
+2026-12-04T01:58:45.4506377Z ##[endgroup]
+2026-12-04T01:58:45.4506751Z ##[group]Initializing the repository
+2026-12-04T01:58:45.4513114Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T01:58:45.5083750Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T01:58:45.5110459Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T01:58:45.5589633Z ##[endgroup]
+2026-12-04T01:58:45.5590064Z ##[group]Disabling automatic garbage collection
+2026-12-04T01:58:45.5595982Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T01:58:45.5801698Z ##[endgroup]
+2026-12-04T01:58:45.5802282Z ##[group]Setting up auth
+2026-12-04T01:58:45.5802762Z Removing SSH command configuration
+2026-12-04T01:58:45.5809698Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:58:45.6012758Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T01:58:46.6320217Z Removing HTTP extra header
+2026-12-04T01:58:46.6331526Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:58:46.6535788Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T01:58:46.9822677Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:58:46.9830258Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:58:47.0069925Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T01:58:47.3450194Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-9ea5d36c-f447-4961-b0a6-7b96eb30b805.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T01:58:47.3666198Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-9ea5d36c-f447-4961-b0a6-7b96eb30b805.config
+2026-12-04T01:58:47.3866676Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-9ea5d36c-f447-4961-b0a6-7b96eb30b805.config
+2026-12-04T01:58:47.4105741Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9ea5d36c-f447-4961-b0a6-7b96eb30b805.config
+2026-12-04T01:58:47.4316885Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9ea5d36c-f447-4961-b0a6-7b96eb30b805.config
+2026-12-04T01:58:47.4519228Z ##[endgroup]
+2026-12-04T01:58:47.4519478Z ##[group]Fetching the repository
+2026-12-04T01:58:47.4527532Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 17837fb9c13ae8c2018c5f96f114f7e47ea8f6e7
+2026-12-04T01:58:49.4066151Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T01:58:49.4067224Z  * branch            17837fb9c13ae8c2018c5f96f114f7e47ea8f6e7 -> FETCH_HEAD
+2026-12-04T01:58:49.4094151Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 17837fb9c13ae8c2018c5f96f114f7e47ea8f6e7^{object}
+2026-12-04T01:58:49.4321738Z 17837fb9c13ae8c2018c5f96f114f7e47ea8f6e7
+2026-12-04T01:58:49.4340350Z ##[endgroup]
+2026-12-04T01:58:49.4340701Z ##[group]Determining the checkout info
+2026-12-04T01:58:49.4341548Z ##[endgroup]
+2026-12-04T01:58:49.4346906Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T01:58:49.4651541Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T01:58:49.4853073Z ##[group]Checking out the ref
+2026-12-04T01:58:49.4858297Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 17837fb9c13ae8c2018c5f96f114f7e47ea8f6e7
+2026-12-04T01:58:49.9076543Z Note: switching to '17837fb9c13ae8c2018c5f96f114f7e47ea8f6e7'.
+2026-12-04T01:58:49.9076849Z 
+2026-12-04T01:58:49.9077028Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T01:58:49.9077419Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T01:58:49.9077842Z state without impacting any branches by switching back to a branch.
+2026-12-04T01:58:49.9078111Z 
+2026-12-04T01:58:49.9078262Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T01:58:49.9078697Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T01:58:49.9078920Z 
+2026-12-04T01:58:49.9079076Z   git switch -c <new-branch-name>
+2026-12-04T01:58:49.9079223Z 
+2026-12-04T01:58:49.9079308Z Or undo this operation with:
+2026-12-04T01:58:49.9079432Z 
+2026-12-04T01:58:49.9079497Z   git switch -
+2026-12-04T01:58:49.9079594Z 
+2026-12-04T01:58:49.9080658Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T01:58:49.9080976Z 
+2026-12-04T01:58:49.9081283Z HEAD is now at 17837fb test: align managed OCR diagnostic install root with full module environment
+2026-12-04T01:58:49.9176173Z ##[endgroup]
+2026-12-04T01:58:49.9479599Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T01:58:49.9675753Z 17837fb9c13ae8c2018c5f96f114f7e47ea8f6e7
+2026-12-04T01:58:49.9697830Z ##[group]Removing auth
+2026-12-04T01:58:49.9698226Z Removing SSH command configuration
+2026-12-04T01:58:49.9703898Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:58:49.9905581Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T01:58:50.3604602Z Removing HTTP extra header
+2026-12-04T01:58:50.3612177Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:58:50.3817135Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T01:58:50.7215244Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:58:50.7221276Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:58:50.7408846Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T01:58:50.7409854Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T01:58:50.7410198Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T01:58:50.7410394Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T01:58:50.7432486Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T01:58:50.7614669Z D:\a\_temp\git-credentials-9ea5d36c-f447-4961-b0a6-7b96eb30b805.config
+2026-12-04T01:58:50.7638183Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-9ea5d36c\-f447\-4961\-b0a6\-7b96eb30b805\.config
+2026-12-04T01:58:50.7850081Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T01:58:50.8030382Z D:\a\_temp\git-credentials-9ea5d36c-f447-4961-b0a6-7b96eb30b805.config
+2026-12-04T01:58:50.8052965Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-9ea5d36c\-f447\-4961\-b0a6\-7b96eb30b805\.config
+2026-12-04T01:58:50.8259755Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T01:58:50.8454490Z /github/runner_temp/git-credentials-9ea5d36c-f447-4961-b0a6-7b96eb30b805.config
+2026-12-04T01:58:50.8476187Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9ea5d36c\-f447\-4961\-b0a6\-7b96eb30b805\.config
+2026-12-04T01:58:50.8677673Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T01:58:50.8853918Z /github/runner_temp/git-credentials-9ea5d36c-f447-4961-b0a6-7b96eb30b805.config
+2026-12-04T01:58:50.8873701Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9ea5d36c\-f447\-4961\-b0a6\-7b96eb30b805\.config
+2026-12-04T01:58:50.9071478Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T01:58:51.2558812Z Removing credentials config 'D:\a\_temp\git-credentials-9ea5d36c-f447-4961-b0a6-7b96eb30b805.config'
+2026-12-04T01:58:51.2567135Z ##[endgroup]
+2026-12-04T01:58:51.2895281Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T01:58:51.2895535Z with:
+2026-12-04T01:58:51.2895652Z   python-version: 3.11.9
+2026-12-04T01:58:51.2895779Z   architecture: x64
+2026-12-04T01:58:51.2895890Z   check-latest: false
+2026-12-04T01:58:51.2897394Z   token: ***
+2026-12-04T01:58:51.2897574Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T01:58:51.2897805Z   update-environment: true
+2026-12-04T01:58:51.2897939Z   allow-prereleases: false
+2026-12-04T01:58:51.2898062Z   freethreaded: false
+2026-12-04T01:58:51.2898177Z env:
+2026-12-04T01:58:51.2898281Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:58:51.2898408Z   PYTHONUTF8: 1
+2026-12-04T01:58:51.2898524Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:58:51.2898647Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:58:51.2898775Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:58:51.2898895Z   OMP_NUM_THREADS: 1
+2026-12-04T01:58:51.2899007Z   MKL_NUM_THREADS: 1
+2026-12-04T01:58:51.2899135Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:58:51.2899247Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:58:51.2899363Z   DO_NOT_TRACK: 1
+2026-12-04T01:58:51.2899468Z ##[endgroup]
+2026-12-04T01:58:51.3848600Z ##[group]Installed versions
+2026-12-04T01:58:51.3874029Z Successfully set up CPython (3.11.9)
+2026-12-04T01:58:51.3874476Z ##[endgroup]
+2026-12-04T01:58:51.4093900Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T01:58:51.4094325Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T01:58:51.4094649Z [36;1mif ($env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1') { throw 'Use the exact first push attempt.' }[0m
+2026-12-04T01:58:51.4094983Z [36;1m$probe = 'scripts/qualify_managed_ocr_installed.py'[0m
+2026-12-04T01:58:51.4095340Z [36;1mif ((git hash-object $probe).Trim() -ne 'e26cf9b8b26cbda52ac512c5e12d0f5c46e53908') { throw 'Diagnostic helper source changed.' }[0m
+2026-12-04T01:58:51.4095996Z [36;1mpython -I -B -X utf8 -c "import ast,pathlib,sys; p=pathlib.Path(sys.argv[1]); raw=p.read_bytes(); ast.parse(raw,feature_version=(3,11)); compile(raw,str(p),'exec'); print('PASS: exact diagnostic syntax and Python 3.11 grammar')" $probe[0m
+2026-12-04T01:58:51.4096515Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T01:58:51.4096814Z [36;1mNew-Item -ItemType Directory -Path 'ci-results/managed-ocr-installed' -Force | Out-Null[0m
+2026-12-04T01:58:51.4097140Z [36;1m$root = Join-Path $env:RUNNER_TEMP 'managed-ocr-installed-diagnostic'[0m
+2026-12-04T01:58:51.4097389Z [36;1mNew-Item -ItemType Directory -Path $root | Out-Null[0m
+2026-12-04T01:58:51.4097652Z [36;1m"OCR_DIAGNOSTIC_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T01:58:51.5093217Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T01:58:51.5093425Z env:
+2026-12-04T01:58:51.5093557Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:58:51.5093690Z   PYTHONUTF8: 1
+2026-12-04T01:58:51.5093803Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:58:51.5093932Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:58:51.5094063Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:58:51.5094182Z   OMP_NUM_THREADS: 1
+2026-12-04T01:58:51.5094290Z   MKL_NUM_THREADS: 1
+2026-12-04T01:58:51.5094404Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:58:51.5094519Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:58:51.5094649Z   DO_NOT_TRACK: 1
+2026-12-04T01:58:51.5094801Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:58:51.5095076Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T01:58:51.5095329Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:58:51.5095552Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:58:51.5095774Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:58:51.5095966Z ##[endgroup]
+2026-12-04T01:58:57.6205884Z PASS: exact diagnostic syntax and Python 3.11 grammar
+2026-12-04T01:58:57.7344688Z ##[group]Run python -I -B -X utf8 -m pip download --only-binary=:all: --dest (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'test-wheels') pytest==9.0.2 reportlab==4.4.9
+2026-12-04T01:58:57.7345323Z [36;1mpython -I -B -X utf8 -m pip download --only-binary=:all: --dest (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'test-wheels') pytest==9.0.2 reportlab==4.4.9[0m
+2026-12-04T01:58:57.7345696Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T01:58:57.7370494Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T01:58:57.7370681Z env:
+2026-12-04T01:58:57.7370790Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:58:57.7370916Z   PYTHONUTF8: 1
+2026-12-04T01:58:57.7371023Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:58:57.7371147Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:58:57.7371278Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:58:57.7371397Z   OMP_NUM_THREADS: 1
+2026-12-04T01:58:57.7371506Z   MKL_NUM_THREADS: 1
+2026-12-04T01:58:57.7371616Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:58:57.7371749Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:58:57.7371869Z   DO_NOT_TRACK: 1
+2026-12-04T01:58:57.7372019Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:58:57.7372268Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T01:58:57.7372513Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:58:57.7372736Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:58:57.7373444Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:58:57.7373666Z   OCR_DIAGNOSTIC_ROOT: D:\a\_temp\managed-ocr-installed-diagnostic
+2026-12-04T01:58:57.7373854Z ##[endgroup]
+2026-12-04T01:59:10.6157988Z Collecting pytest==9.0.2
+2026-12-04T01:59:10.7641538Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T01:59:10.9441697Z Collecting reportlab==4.4.9
+2026-12-04T01:59:10.9627375Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-04T01:59:11.0159169Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-04T01:59:11.0315192Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-04T01:59:11.1111395Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-04T01:59:11.1265280Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-04T01:59:11.1835945Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-04T01:59:11.1988868Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T01:59:11.2528331Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-04T01:59:11.2686782Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-04T01:59:11.3244182Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-04T01:59:11.3450028Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T01:59:11.5036316Z Collecting pillow>=9.0.0 (from reportlab==4.4.9)
+2026-12-04T01:59:11.5273217Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-04T01:59:11.6497460Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-04T01:59:11.6660556Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-04T01:59:11.7136213Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-04T01:59:11.7748120Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-04T01:59:11.8414687Z    ---------------------------------------- 2.0/2.0 MB 54.6 MB/s  0:00:00
+2026-12-04T01:59:11.8647595Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-04T01:59:11.8924036Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-04T01:59:11.9202747Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-04T01:59:11.9513150Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T01:59:11.9847280Z Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-04T01:59:12.0915118Z    ---------------------------------------- 7.3/7.3 MB 64.4 MB/s  0:00:00
+2026-12-04T01:59:12.1112388Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-04T01:59:12.1370169Z    ---------------------------------------- 1.3/1.3 MB 65.9 MB/s  0:00:00
+2026-12-04T01:59:12.1534376Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-04T01:59:12.2189278Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\pytest-9.0.2-py3-none-any.whl
+2026-12-04T01:59:12.2200195Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\reportlab-4.4.9-py3-none-any.whl
+2026-12-04T01:59:12.2204582Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\pluggy-1.7.0-py3-none-any.whl
+2026-12-04T01:59:12.2208440Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\colorama-0.4.6-py2.py3-none-any.whl
+2026-12-04T01:59:12.2213827Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\iniconfig-2.3.1-py3-none-any.whl
+2026-12-04T01:59:12.2218206Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\packaging-26.4-py3-none-any.whl
+2026-12-04T01:59:12.2246690Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-04T01:59:12.2256318Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\pygments-2.21.0-py3-none-any.whl
+2026-12-04T01:59:12.2261122Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl
+2026-12-04T01:59:12.2262043Z Successfully downloaded pytest reportlab pluggy colorama iniconfig packaging pillow pygments charset-normalizer
+2026-12-04T01:59:12.3218915Z ##[group]Run python -I -B -X utf8 scripts/qualify_managed_ocr_installed.py acquire --work (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/managed-ocr-installed') 2>&1 | Tee-Object 'ci-results/managed-ocr-installed/acquire.log'
+2026-12-04T01:59:12.3219966Z [36;1mpython -I -B -X utf8 scripts/qualify_managed_ocr_installed.py acquire --work (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/managed-ocr-installed') 2>&1 | Tee-Object 'ci-results/managed-ocr-installed/acquire.log'[0m
+2026-12-04T01:59:12.3220549Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T01:59:12.3244081Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T01:59:12.3244269Z env:
+2026-12-04T01:59:12.3244378Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:59:12.3244506Z   PYTHONUTF8: 1
+2026-12-04T01:59:12.3244627Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:59:12.3244783Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:59:12.3244916Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:59:12.3245034Z   OMP_NUM_THREADS: 1
+2026-12-04T01:59:12.3245146Z   MKL_NUM_THREADS: 1
+2026-12-04T01:59:12.3245250Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:59:12.3245361Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:59:12.3245476Z   DO_NOT_TRACK: 1
+2026-12-04T01:59:12.3245636Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:59:12.3245883Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T01:59:12.3246132Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:59:12.3246351Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:59:12.3246570Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:59:12.3246797Z   OCR_DIAGNOSTIC_ROOT: D:\a\_temp\managed-ocr-installed-diagnostic
+2026-12-04T01:59:12.3248611Z   GITHUB_TOKEN: ***
+2026-12-04T01:59:12.3248722Z ##[endgroup]
+2026-12-04T01:59:24.6749232Z {"application_source": "816536c0bd69af53e38300d38fb120150e289d31", "candidate_core_manifest": "108767405968bccae698417d905fa29d3805bec1bf927c92dd2514782e0e7cf2", "phase": "acquire", "schema": "res02-managed-ocr-installed-diagnostic/1", "source_after": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/e2e/test_managed_ocr_import.py": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"}, "source_before": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/e2e/test_managed_ocr_import.py": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"}, "status": "PASS_ACQUISITION_ONLY", "test_blob": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"}
+2026-12-04T01:59:24.7114279Z ##[group]Run python -I -B -X utf8 scripts/qualify_managed_ocr_installed.py qualify --work (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/managed-ocr-installed') 2>&1 | Tee-Object 'ci-results/managed-ocr-installed/qualify.log'
+2026-12-04T01:59:24.7116134Z [36;1mpython -I -B -X utf8 scripts/qualify_managed_ocr_installed.py qualify --work (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/managed-ocr-installed') 2>&1 | Tee-Object 'ci-results/managed-ocr-installed/qualify.log'[0m
+2026-12-04T01:59:24.7117332Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T01:59:24.7153071Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T01:59:24.7153386Z env:
+2026-12-04T01:59:24.7153559Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:59:24.7153769Z   PYTHONUTF8: 1
+2026-12-04T01:59:24.7153941Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:59:24.7154184Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:59:24.7154385Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:59:24.7154573Z   OMP_NUM_THREADS: 1
+2026-12-04T01:59:24.7154742Z   MKL_NUM_THREADS: 1
+2026-12-04T01:59:24.7154910Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:59:24.7155082Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:59:24.7155267Z   DO_NOT_TRACK: 1
+2026-12-04T01:59:24.7155506Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:59:24.7155913Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T01:59:24.7156326Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:59:24.7156698Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:59:24.7157060Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:59:24.7157438Z   OCR_DIAGNOSTIC_ROOT: D:\a\_temp\managed-ocr-installed-diagnostic
+2026-12-04T01:59:24.7157735Z ##[endgroup]
+2026-12-04T02:02:15.8632621Z PASS: isolated installed package bytes match this exact source checkout; 481 declared Python files
+2026-12-04T02:02:15.8633352Z ============================= test session starts =============================
+2026-12-04T02:02:15.8635147Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\managed-ocr-installed-diagnostic\work\Resonance installed\app\.venv\Scripts\python.exe
+2026-12-04T02:02:15.8635785Z cachedir: .pytest_cache
+2026-12-04T02:02:15.8636886Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T02:02:15.8637730Z configfile: pyproject.toml
+2026-12-04T02:02:15.8638820Z collecting ... collected 7 items
+2026-12-04T02:02:15.8639495Z 
+2026-12-04T02:02:15.8640690Z tests/e2e/test_managed_ocr_import.py::test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes PASSED [ 14%]
+2026-12-04T02:02:15.8642774Z tests/e2e/test_managed_ocr_import.py::test_tampered_managed_model_blocks_reviewed_resume_without_publication PASSED [ 28%]
+2026-12-04T02:02:15.8643579Z tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore PASSED [ 42%]
+2026-12-04T02:02:15.8644317Z tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0] PASSED [ 57%]
+2026-12-04T02:02:15.8645391Z tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90] PASSED [ 71%]
+2026-12-04T02:02:15.8646314Z tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180] PASSED [ 85%]
+2026-12-04T02:02:15.8647044Z tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270] PASSED [100%]
+2026-12-04T02:02:15.8647471Z 
+2026-12-04T02:02:15.8648203Z - generated xml file: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\ci-results\managed-ocr-installed\managed-ocr.xml -
+2026-12-04T02:02:15.8648836Z ============================= slowest 5 durations =============================
+2026-12-04T02:02:15.8651287Z 10.89s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270]
+2026-12-04T02:02:15.8652164Z 10.67s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90]
+2026-12-04T02:02:15.8653166Z 9.87s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore
+2026-12-04T02:02:15.8653885Z 9.12s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0]
+2026-12-04T02:02:15.8654898Z 9.11s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180]
+2026-12-04T02:02:15.8655515Z ======================== 7 passed in 64.40s (0:01:04) =========================
+2026-12-04T02:02:17.9252334Z {"actual_ocr_and_managed_models": "PASS", "application_source": "816536c0bd69af53e38300d38fb120150e289d31", "both_backup_container_version_5_assertions": "PASS", "candidate_core_manifest": "108767405968bccae698417d905fa29d3805bec1bf927c92dd2514782e0e7cf2", "canonical_storage_schema": 6, "cases": 7, "failed": 0, "final_carr_qualification": "NOT_SUBSTITUTED", "final_manifest_promotion": "NOT_PERFORMED", "installed_package_byte_identity": "CHECKED_BY_UNCHANGED_CI_CHILD", "installed_python": "D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed\\app\\.venv\\Scripts\\python.exe", "phase": "qualify", "schema": "res02-managed-ocr-installed-diagnostic/1", "sealed_payload": "UNCHANGED", "second_independent_restore": "PASS", "skipped": 0, "source_after": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/e2e/test_managed_ocr_import.py": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"}, "source_before": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/e2e/test_managed_ocr_import.py": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"}, "status": "PASS_DIAGNOSTIC_INSTALLED_MODULE", "suite_timeout_seconds": 600, "test_blob": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c", "test_tools": "Added only to this disposable diagnostic installation after bootstrap", "uninstall_lifecycle": "NOT_QUALIFIED_HERE"}
+2026-12-04T02:02:17.9735270Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T02:02:17.9735593Z with:
+2026-12-04T02:02:17.9735786Z   name: managed-ocr-installed-diagnostic-47247970909
+2026-12-04T02:02:17.9736050Z   path: carr-library/ci-results/managed-ocr-installed/
+2026-12-04T02:02:17.9736276Z   if-no-files-found: error
+2026-12-04T02:02:17.9736450Z   retention-days: 7
+2026-12-04T02:02:17.9736618Z   compression-level: 6
+2026-12-04T02:02:17.9736785Z   overwrite: false
+2026-12-04T02:02:17.9736947Z   include-hidden-files: false
+2026-12-04T02:02:17.9737086Z   archive: true
+2026-12-04T02:02:17.9737227Z env:
+2026-12-04T02:02:17.9737379Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T02:02:17.9737558Z   PYTHONUTF8: 1
+2026-12-04T02:02:17.9737732Z   PYTHONUNBUFFERED: 1
+2026-12-04T02:02:17.9737903Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T02:02:17.9738091Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T02:02:17.9738259Z   OMP_NUM_THREADS: 1
+2026-12-04T02:02:17.9738481Z   MKL_NUM_THREADS: 1
+2026-12-04T02:02:17.9738637Z   HF_HUB_OFFLINE: 1
+2026-12-04T02:02:17.9738792Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T02:02:17.9738958Z   DO_NOT_TRACK: 1
+2026-12-04T02:02:17.9739156Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T02:02:17.9739448Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T02:02:17.9739741Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T02:02:17.9740036Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T02:02:17.9740298Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T02:02:17.9740565Z   OCR_DIAGNOSTIC_ROOT: D:\a\_temp\managed-ocr-installed-diagnostic
+2026-12-04T02:02:17.9741302Z ##[endgroup]
+2026-12-04T02:02:18.0926756Z With the provided path, there will be 15 files uploaded
+2026-12-04T02:02:18.0930232Z Artifact name is valid!
+2026-12-04T02:02:18.0931138Z Root directory input is valid!
+2026-12-04T02:02:18.3059157Z Uploading artifact: managed-ocr-installed-diagnostic-47247970909.zip
+2026-12-04T02:02:18.3086731Z Beginning upload of artifact content to blob storage
+2026-12-04T02:02:18.3869973Z Uploaded bytes 42968
+2026-12-04T02:02:18.3976055Z Finished uploading artifact content to blob storage!
+2026-12-04T02:02:18.3976772Z SHA256 digest of uploaded artifact is b39593086502d9fa2e5a92b3337eb1b3aebe0bf29115ed89a2e58df05d18f336
+2026-12-04T02:02:18.3977274Z Finalizing artifact upload
+2026-12-04T02:02:18.7722240Z Artifact managed-ocr-installed-diagnostic-47247970909 successfully finalized. Artifact ID 15794779167
+2026-12-04T02:02:18.7722792Z Artifact managed-ocr-installed-diagnostic-47247970909 has been successfully uploaded! Final size is 42968 bytes. Artifact ID is 15794779167
+2026-12-04T02:02:18.7728121Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47247970909/artifacts/15794779167
+2026-12-04T02:02:18.7968593Z Post job cleanup.
+2026-12-04T02:02:18.9102076Z Post job cleanup.
+2026-12-04T02:02:19.0289683Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T02:02:19.0540017Z git version 2.56.1.windows.1
+2026-12-04T02:02:19.0590496Z Temporarily overriding HOME='D:\a\_temp\aa9c9f09-bba6-4560-a4b6-b8d1a988cfa1' before making global git config changes
+2026-12-04T02:02:19.0591234Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T02:02:19.0598976Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T02:02:19.0831006Z Removing SSH command configuration
+2026-12-04T02:02:19.0840013Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T02:02:19.1062190Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T02:02:19.4352318Z Removing HTTP extra header
+2026-12-04T02:02:19.4360145Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T02:02:19.4584094Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T02:02:19.7958379Z Removing includeIf entries pointing to credentials config files
+2026-12-04T02:02:19.7967613Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T02:02:19.8201134Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T02:02:20.1930232Z Cleaning up orphan processes

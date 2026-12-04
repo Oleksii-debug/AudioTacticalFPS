@@ -599,3 +599,26 @@ Native job `144672207335` у CARR `47223651651`, attempt 1, завершився
 Збережений дев'ятифайловий primary artifact `15785453879` має 664927219 bytes і SHA256 `1688ba8a7b0437dbf281fd606b9bca65a6fe7d96b4686efb54f94bf627ae7f91`. [Native outcome, окремі підрахунки та всі оригінали](../acceptance/whole-product-20261203-0f16/final-8165-native-standard-checkpoint.json). Витягнуті stdout JSON збережені як **emitted**, а не як перевірені bytes ZIP members.
 
 Надрукований transferred manifest `108767405968bccae698417d905fa29d3805bec1bf927c92dd2514782e0e7cf2` — receiver-unverified кандидат. [Receiver preparation та незалежний source review](../acceptance/whole-product-20261203-0f16/final-8165-receiver-actual-binding-independent-review.json): candidate `9ef80a55` підготовлено, але ще не опубліковано й не виконано; guards незмінні. Його запуск можливий лише після SUCCESS усіх чотирьох exact-source workflow runs, включно з CARR integrated. Фінальний qualified CORE M лишається None; private join 77/15 — UNBOUND, owner assembly — NOT_RUN; загальний product PASS не встановлено.
+
+
+## 4633 — виправлена перевірка схеми, п’ять завершених scope та повне OCR-відновлення
+
+Попередній CARR `47223651651` на `816536c0` завершився FAIL: source-прогін мав 303 модулі / 7 910 PASS, а installed-прогін — 7 224 PASS і 1 FAIL із 7 225 випадків. Єдина помилка — застаріле тестове очікування SQLite `user_version == 5` за чинної схеми 6. Формат контейнера резервної копії V5 був правильним і залишився незмінним. [Оригінальний результат і всі receipts](../acceptance/whole-product-20261203-0f16/final-8165-integrated-actual.json). Це завершена помилка assertion, не timeout. Старий receiver-кандидат `9ef80a55` не запускався й більше не призначений для кінцевої поставки.
+
+Поточний source — `4633cfb4791dc081e58efd66fd77a0ae21f1c521`. Змінено рівно два листи: один тест імпортує й перевіряє `CURRENT_SCHEMA_VERSION`, а канонічний журнал доповнено. Усі production-файли, workflows, рецепти, бюджети та gates залишилися побайтово незмінними. [Точна source-прив’язка](../acceptance/whole-product-20261203-0f16/final-4633-source-admission.json).
+
+| Статус | Завершена дія | Фактичний результат і межа |
+|---|---|---|
+| DONE | Виправлено тестове розрізнення SQLite schema6 і backup V5 | Змінено лише імпорт і операнд однієї перевірки; обидві backup V5 assertions та всі сім випадків збережено. |
+| DONE | Current4633: українські голоси | 96 source-тестів / 4 модулі, 15 native-фаз і три фактичні голоси. |
+| DONE | Current4633: бібліографічні видання | 74 source-тести / 4 модулі; 31 EN + 31 UK native-перевірка. |
+| DONE | Current4633: native commands | 317 source-тестів / 10 модулів; 16 native-звітів, у 13 із них 554 пронумеровані перевірки. |
+| DONE | Current4633: portable shared state | 7 428 унікальних основних тестів / 265 модулів, 0 FAIL/SKIP; усі суворі exit codes 0. |
+| DONE | Current4633: NVDA EN/UK | 144 native-спостереження та окремо 68 LiveReader-перевірок. Один і той самий source-набір 390 тестів / 14 модулів виконано в кожній мові; його унікальний розмір 390, не 780. |
+| DONE | Повний installed managed OCR diagnostic | Усі 7 випадків PASS за 64,403 с, 0 FAIL/ERROR/SKIP: карантин, перегляд, публікація, backup V5, друге незалежне відновлення та всі чотири повороти. До й після збережено точні source pins і sealed payload. |
+
+[П’ять поточних scope та шість первинних журналів](../acceptance/whole-product-20261203-0f16/final-4633-five-scopes-index.json) прив’язані до фактичних current4633 runs, усі attempt1. Показники різних scope не підсумовуються через перетин.
+
+[Оригінальний installed OCR результат](../acceptance/whole-product-20261203-0f16/managed-ocr-17837-actual.json): diagnostic source `17837fb9`, run `47247970909`, job `144756021226`; поточний тест `4cb26a9d` виконано на збереженому native-інсталяторі source8165 з побайтово тим самим production-кодом. Це окремий діагностичний доказ. Початковий `d456` мав сім fixture ERROR до входу в тести: прямий виклик Tesseract обходив чинний production OCR adapter. Його [FAIL](../acceptance/whole-product-20261203-0f16/managed-ocr-d456-actual.json) і [межа причини](../acceptance/whole-product-20261203-0f16/managed-ocr-d456-production-boundary.json) збережені. Для короткого повтору змінено лише ім’я теки встановлення та helper pin; кириличні джерела й managed-model paths залишилися.
+
+[Повний індекс цього доповнення](../acceptance/whole-product-20261203-0f16/final-4633-progress-checkpoint.json). Поточні CARR integrated `144745736842` і native installer `144745737102` мають власне завершальне приймання. [Новий receiver](../acceptance/whole-product-20261203-0f16/final-4633-unbound-receiver-map.json) підготовлено для current4633, але він UNBOUND і не запускався. Фінальний qualified CORE M лишається None; приватний join 77/15 та owner ZIP ще не виконані. Діагностичний PASS не підміняє ці gates.

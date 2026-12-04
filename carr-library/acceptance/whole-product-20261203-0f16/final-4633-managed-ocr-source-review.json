@@ -1,0 +1,100 @@
+{
+  "schema": "res10-managed-ocr-schema-expectation-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "source_commit": "816536c0bd69af53e38300d38fb120150e289d31",
+  "source_tree": "fb8accd0caf88d33b7f58ec0cd471ec609b3617b",
+  "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+  "input_identities": {
+    "test_before": {
+      "blob": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+      "bytes": 22022,
+      "sha256": "7def486db35fca757f18d651a7d5b46da8675ff40b0c51bec4f61f80bb99f72c"
+    },
+    "test_after": {
+      "blob": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c",
+      "bytes": 22109,
+      "sha256": "6b6308345b6c342d2e405329e54c50d583c4a12b515dea1636bd328396ddd7b0"
+    },
+    "revisions": {
+      "blob": "768a3213baa01428a02e9b83929c8b7917fe6464",
+      "bytes": 30121,
+      "sha256": "803fc8fe3c535db0b8790d76395fcad0308cfa9a3a80d7742c319ac8208f0b9e"
+    },
+    "author_proof": {
+      "blob": "5a4eca6460fffcb59071f130920bc3d70b0abc9c",
+      "bytes": 1652,
+      "sha256": "dc2a2556c9ef7b33944604f4ccd7c5c08ae8b214a01aadf0b72a44f28b74593c"
+    }
+  },
+  "author_proof": "5a4eca6460fffcb59071f130920bc3d70b0abc9c",
+  "verified_delta": {
+    "baseline": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+    "candidate": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c",
+    "exact_unique_delta_counts": {
+      "added_import": 1,
+      "old_assertion": 1,
+      "new_assertion": 1
+    },
+    "whole_file_reverse_equal": true,
+    "import_added_after_existing_library_backup": true,
+    "backup_assertions_before": [
+      "    assert verify_backup(backup, digest)['version'] == 5",
+      "    assert verify_backup(published_backup, published_digest)['version'] == 5"
+    ],
+    "backup_assertions_after": [
+      "    assert verify_backup(backup, digest)['version'] == 5",
+      "    assert verify_backup(published_backup, published_digest)['version'] == 5"
+    ],
+    "backup_assertions_byte_equal": true,
+    "original_assertion_count": 133,
+    "corrected_assertion_count": 133,
+    "all_assertions_equal_after_single_expected_operand_restore": true,
+    "second_restore_full_block_byte_equal": true,
+    "test_definitions_before": [
+      "test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes",
+      "test_tampered_managed_model_blocks_reviewed_resume_without_publication",
+      "test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore",
+      "test_real_managed_orientation_is_separate_from_source_evidence"
+    ],
+    "test_definitions_after": [
+      "test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes",
+      "test_tampered_managed_model_blocks_reviewed_resume_without_publication",
+      "test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore",
+      "test_real_managed_orientation_is_separate_from_source_evidence"
+    ],
+    "total_parametrized_cases_source_only": 7,
+    "canonical_constant_source": "768a3213baa01428a02e9b83929c8b7917fe6464",
+    "canonical_declares_six": true,
+    "source_only": true,
+    "compile": "NOT_RUN_BY_REVIEWER",
+    "tests": "NOT_RUN_BY_REVIEWER",
+    "product_edits": "NONE",
+    "refs": "NONE"
+  },
+  "rationale": [
+    "The backup container format version and the restored library database schema are separate domains.",
+    "The canonical production revisions source declares CURRENT_SCHEMA_VERSION=6.",
+    "The changed assertion retains strict equality against the canonical schema required by the current application.",
+    "Both real backup container version==5 assertions remain byte-identical.",
+    "The second published backup and second restore remain byte-identical, including real source removal, no extra worker, same result/revision/citation, original asset/checkpoint, publication receipt, integrity and foreign-key checks.",
+    "No model fixture, payload, timeout, skip, test selector, import/review/publication authority or production source is changed."
+  ],
+  "preserved_failure": {
+    "run": 47223651651,
+    "job": 144672207988,
+    "original_raw_pointer": "986cb5129e8d72c2368b236d5aa7d12a142a9c23",
+    "source": "Root/workspace retained actual result; reviewer did not redownload or rederive its raw log.",
+    "old_failure_reclassified": false
+  },
+  "limitations": {
+    "corrected_test_execution": "NOT_RUN_BY_REVIEWER",
+    "corrected_second_restore": "REQUIRES_ACTUAL_EXECUTION",
+    "compile": "NOT_RUN_BY_REVIEWER",
+    "runtime_or_model_execution": "NONE",
+    "refs_or_workflow_dispatch": "NONE",
+    "qualified_final_CORE_M": null,
+    "whole_product": "NOT_QUALIFIED_BY_THIS_SOURCE_REVIEW"
+  },
+  "blockers": []
+}

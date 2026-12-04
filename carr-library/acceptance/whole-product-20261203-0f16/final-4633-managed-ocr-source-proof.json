@@ -1,0 +1,40 @@
+{
+  "schema": "res10-managed-ocr-current-schema-expectation-fix/1",
+  "status": "SOURCE_FIX_NOT_EXECUTED",
+  "baseline_source": "816536c0bd69af53e38300d38fb120150e289d31",
+  "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+  "before": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+  "after": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c",
+  "canonical_schema_source": "768a3213baa01428a02e9b83929c8b7917fe6464",
+  "current_schema_version": 6,
+  "replacements": [
+    {
+      "before": "from carr_library.library_backup import create_backup, restore_backup, verify_backup\n",
+      "after": "from carr_library.library_backup import create_backup, restore_backup, verify_backup\nfrom carr_library.storage.revisions import CURRENT_SCHEMA_VERSION\n",
+      "count": 1
+    },
+    {
+      "before": "        assert db.execute('PRAGMA user_version').fetchone()[0] == 5",
+      "after": "        assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION",
+      "count": 1
+    }
+  ],
+  "reverse_exact": true,
+  "backup_container_version_5_assertions_unchanged": [
+    "    assert verify_backup(backup, digest)['version'] == 5",
+    "    assert verify_backup(published_backup, published_digest)['version'] == 5"
+  ],
+  "all_other_test_bytes_unchanged": true,
+  "production_changed": false,
+  "prior_run": 47223651651,
+  "prior_job": 144672207988,
+  "prior_log": "986cb5129e8d72c2368b236d5aa7d12a142a9c23",
+  "prior_installed_bulk": {
+    "passed": 7224,
+    "failed": 1,
+    "collected": 7225
+  },
+  "unreached_second_restore": "REQUIRES_ACTUAL_EXECUTION_AFTER_FIX",
+  "qualified_manifest": null,
+  "full_product": "IN_PROGRESS"
+}

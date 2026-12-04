@@ -1,0 +1,75 @@
+2026-12-04T01:25:40.5832154Z ================================== FAILURES ===================================
+2026-12-04T01:25:40.5833830Z _ test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore _
+2026-12-04T01:25:40.5834494Z 
+2026-12-04T01:25:40.5836653Z managed_import = (<carr_library.application.LibraryApp object at 0x00000262A54E91D0>, '53720f3fd8b94a0d85e6077e63dab8be', WindowsPath('..._policy='default', model_pack_path=None, model_pack_sha256=None, model_profile='fast', automatic_languages=False), ...)
+2026-12-04T01:25:40.5839318Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-2/test_real_managed_ocr_survives0')
+2026-12-04T01:25:40.5840585Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000262A52CDF50>
+2026-12-04T01:25:40.5841177Z 
+2026-12-04T01:25:40.5841582Z     def test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore(
+2026-12-04T01:25:40.5842431Z             managed_import, tmp_path, monkeypatch):
+2026-12-04T01:25:40.5843202Z         """The actual OCR candidate and its later review survive independent copies.
+2026-12-04T01:25:40.5843956Z     
+2026-12-04T01:25:40.5844480Z         The scan is synthetic with known text. Approval below is an explicit test
+2026-12-04T01:25:40.5845423Z         reviewer action; OCR confidence does not grant quotation authority.
+2026-12-04T01:25:40.5846096Z         """
+2026-12-04T01:25:40.5846959Z         app, workspace, source, original, _, config, planned = managed_import
+2026-12-04T01:25:40.5848077Z         request_id, job, records = quarantine(managed_import)
+2026-12-04T01:25:40.5848932Z         asset = sha256(original).hexdigest()
+2026-12-04T01:25:40.5849895Z         backup = tmp_path / 'quarantined backup'
+2026-12-04T01:25:40.5851593Z         digest = create_backup(app, backup)
+2026-12-04T01:25:40.5853041Z         assert verify_backup(backup, digest)['version'] == 5
+2026-12-04T01:25:40.5854207Z     
+2026-12-04T01:25:40.5855951Z         # Neither the external source nor the original library may satisfy reads
+2026-12-04T01:25:40.5856961Z         # after recovery. Managed models remain available in their separate store.
+2026-12-04T01:25:40.5857675Z         source.unlink()
+2026-12-04T01:25:40.5858377Z         shutil.rmtree(app.root)
+2026-12-04T01:25:40.5859177Z         with monkeypatch.context() as passive:
+2026-12-04T01:25:40.5860017Z             passive.setattr(worker, '_invoke', lambda *a, **k:
+2026-12-04T01:25:40.5861869Z                             pytest.fail('Restoration must not execute a pending OCR job.'))
+2026-12-04T01:25:40.5862855Z             restored = LibraryApp(restore_backup(backup, tmp_path / 'restored candidate', digest))
+2026-12-04T01:25:40.5863784Z             saved = restored.import_batch(workspace, planned['batch_id'])
+2026-12-04T01:25:40.5864463Z             assert saved['counts']['quarantined'] == 1
+2026-12-04T01:25:40.5865588Z             assert restored.run_import_batch(workspace, planned['batch_id'])['counts']['quarantined'] == 1
+2026-12-04T01:25:40.5867989Z         request = load_request(restored.root, request_id)
+2026-12-04T01:25:40.5870468Z         assert request['config'] == config_dict(config)
+2026-12-04T01:25:40.5871588Z         assert Path(request['source']).parent == restored.assets_dir
+2026-12-04T01:25:40.5873248Z         assert Path(request['source']).read_bytes() == original
+2026-12-04T01:25:40.5875996Z         assert checkpoint(restored, job) == records
+2026-12-04T01:25:40.5877512Z         assert restored.browse(workspace) == () and restored.search(workspace, 'Managed') == ()
+2026-12-04T01:25:40.5878264Z     
+2026-12-04T01:25:40.5878727Z         review = restored.pending_review(workspace, request_id)
+2026-12-04T01:25:40.5879350Z         assert review['raw_text'].strip() == GROUND_TRUTH
+2026-12-04T01:25:40.5879899Z         with pytest.raises(ValueError):
+2026-12-04T01:25:40.5880683Z             restored.confirm_import_review(workspace, request_id, 'Synthetic fixture reviewer',
+2026-12-04T01:25:40.5881485Z                 confirmed=True, expected_checksum='0' * 64)
+2026-12-04T01:25:40.5882082Z         assert restored.browse(workspace) == ()
+2026-12-04T01:25:40.5882852Z         restored.confirm_import_review(workspace, request_id, 'Synthetic fixture reviewer',
+2026-12-04T01:25:40.5883786Z             confirmed=True, expected_checksum=review['checksum'])
+2026-12-04T01:25:40.5884701Z         completed = restored.run_import_batch(workspace, planned['batch_id'], retry_failed=True, timeout=120)
+2026-12-04T01:25:40.5885928Z         assert completed['counts']['complete'] == 1, completed['rows'][0]['result']
+2026-12-04T01:25:40.5886864Z         assert completed['counts']['quarantined'] == completed['counts']['failed'] == 0
+2026-12-04T01:25:40.5887567Z         result = completed['rows'][0]['result']
+2026-12-04T01:25:40.5888142Z         assert result['id'] == job and result['isolated'] is True
+2026-12-04T01:25:40.5888889Z         # The extraction receipt stays an OCR candidate. Citation authority comes
+2026-12-04T01:25:40.5889697Z         # from the independent page review, checked through search/copy below.
+2026-12-04T01:25:40.5890346Z         assert result['verified'] is False
+2026-12-04T01:25:40.5890898Z         for key in ('row_id', 'work_id', 'edition_id', 'request_id'):
+2026-12-04T01:25:40.5891570Z             assert completed['rows'][0][key] == planned['rows'][0][key]
+2026-12-04T01:25:40.5892234Z         hit, = restored.search(workspace, 'Managed')
+2026-12-04T01:25:40.5893070Z         assert hit.verified and restored.copy(workspace, hit.ref, hit.revision, 'quote') == 'Managed'
+2026-12-04T01:25:40.5894072Z         with restored.read(workspace) as db:
+2026-12-04T01:25:40.5894749Z >           assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+2026-12-04T01:25:40.5895355Z E           assert 6 == 5
+2026-12-04T01:25:40.5895621Z 
+2026-12-04T01:25:40.5895851Z tests\e2e\test_managed_ocr_import.py:238: AssertionError
+2026-12-04T01:25:40.5896502Z ============================== warnings summary ===============================
+2026-12-04T01:25:40.5897451Z tests/test_translation_cli.py::test_isolated_installed_translation_origin_matches_exact_source
+2026-12-04T01:25:40.5898707Z   tests\test_translation_cli.py:136: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+2026-12-04T01:25:40.5899989Z     def test_isolated_installed_translation_origin_matches_exact_source(tmp_path, record_property):
+2026-12-04T01:25:40.5900633Z 
+2026-12-04T01:25:40.5900962Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2026-12-04T01:25:40.5901992Z - generated xml file: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\ci-results\full-bundle-workflows.xml -
+2026-12-04T01:25:40.5902986Z =========================== short test summary info ===========================
+2026-12-04T01:25:40.5904058Z FAILED tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore - assert 6 == 5
+2026-12-04T01:25:40.5905147Z =========== 1 failed, 7224 passed, 1 warning in 3698.78s (1:01:38) ============
+2026-12-04T01:25:43.0344145Z ##[error]Process completed with exit code 1.

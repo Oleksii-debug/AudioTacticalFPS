@@ -1,0 +1,146 @@
+{
+  "schema": "res02-managed-ocr-installed-diagnostic-outcome/1",
+  "status": "PASS_DIAGNOSTIC_INSTALLED_MODULE",
+  "diagnostic_source": "17837fb9c13ae8c2018c5f96f114f7e47ea8f6e7",
+  "diagnostic_root_tree": "384cd00fbb503eb055cc049cf3283ded8fee4ed2",
+  "parent_diagnostic_source": "d45616606e482ab0161de213b8d4608c01a38df7",
+  "branch": "diagnostics/res02-managed-ocr-installed-20261203-0f16",
+  "workflow": ".github/workflows/res02-managed-ocr-installed-diagnostic.yml",
+  "run_id": 47247970909,
+  "run_attempt": 1,
+  "event": "push",
+  "job_id": 144756021226,
+  "job_name": "Windows / complete managed OCR module on retained CORE",
+  "job_conclusion": "success",
+  "started_at": "2026-12-04T01:58:43Z",
+  "completed_at": "2026-12-04T02:02:24Z",
+  "execution_platform": "Windows Server 2022",
+  "controller_python": "3.11.9",
+  "actual_installed_test_python": "3.11.18",
+  "pytest": "9.0.2",
+  "original_raw": {
+    "path": "/tmp/resonance-managed-ocr-0f16/17837-original.log",
+    "bytes": 40134,
+    "sha256": "fdda56a66847026b1fa3716beb1cb758d8cb4df745e86aef45ec701d39d33f15",
+    "git_blob": "9e3a5ddf35561b8cc9a337d70fa8f4f7f553060a",
+    "normalization": "NONE; original BOM/CRLF retained"
+  },
+  "api_originals": {
+    "terminal_jobs": "172300699e2d324045b1d8793e577418186dc965",
+    "artifacts": "bc2d99a06775bdd5acac72a57271af541cfa59be",
+    "registration": "4c6807b5650958b3679636f925ce669a14fd30bf"
+  },
+  "input": {
+    "application_source": "816536c0bd69af53e38300d38fb120150e289d31",
+    "candidate_core_manifest": "108767405968bccae698417d905fa29d3805bec1bf927c92dd2514782e0e7cf2",
+    "artifact": 15785453879,
+    "bytes": 664927219,
+    "sha256": "1688ba8a7b0437dbf281fd606b9bca65a6fe7d96b4686efb54f94bf627ae7f91",
+    "exe_bytes": 664882518,
+    "exe_sha256": "3a7c4af9ecf173e4236e461af1661cc3536727d0989de08743314d89acb40a66",
+    "producer_overall_carr": "FAILURE_PRESERVED",
+    "test_blob": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"
+  },
+  "module": {
+    "selected": "whole tests/e2e/test_managed_ocr_import.py",
+    "cases": 7,
+    "passed": 7,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "duration_seconds": 64.403,
+    "names": [
+      "test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes",
+      "test_tampered_managed_model_blocks_reviewed_resume_without_publication",
+      "test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore",
+      "test_real_managed_orientation_is_separate_from_source_evidence[0]",
+      "test_real_managed_orientation_is_separate_from_source_evidence[90]",
+      "test_real_managed_orientation_is_separate_from_source_evidence[180]",
+      "test_real_managed_orientation_is_separate_from_source_evidence[270]"
+    ],
+    "strict_exact_case_names": "PASS",
+    "junit_sha256": "8b0b71513c2d5b31ac54ae9282fb3e98336f36bab3959cd79de391de1a0c66bb"
+  },
+  "actual_checks": {
+    "real_retained_inno_install_and_offline_bootstrap": "PASS",
+    "registered_target": "PASS",
+    "installed_python_files_matched": 481,
+    "pinned_runtime_components": 55,
+    "canonical_storage_schema": 6,
+    "source_before_after": "BYTE_IDENTITIES_EQUAL",
+    "sealed_before_after": "BYTE_IDENTICAL_PASS_REPORTS",
+    "actual_ocr_and_managed_models": "PASS",
+    "Cyrillic_source_and_model_paths": "UNCHANGED_REAL_TEST_INPUTS",
+    "both_backup_container_version_5_assertions": "PASS",
+    "second_independent_restore": "PASS",
+    "orientation_cases": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "suite_timeout_seconds": 600
+  },
+  "source_before": {
+    "packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+    "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+    "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+    "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205",
+    "tests/e2e/test_managed_ocr_import.py": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"
+  },
+  "source_after": {
+    "packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+    "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+    "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+    "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205",
+    "tests/e2e/test_managed_ocr_import.py": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"
+  },
+  "retained_evidence_artifact": {
+    "id": 15794779167,
+    "name": "managed-ocr-installed-diagnostic-47247970909",
+    "bytes": 42968,
+    "sha256": "b39593086502d9fa2e5a92b3337eb1b3aebe0bf29115ed89a2e58df05d18f336",
+    "downloaded_once": true,
+    "outer_sha256": "PASS",
+    "all_15_member_full_crc_sha": "PASS",
+    "expires_at": "2026-12-11T02:02:18Z"
+  },
+  "exact_original_blobs": {
+    "17837-evidence.zip": "672c9192080bee7e240dd220cb1e6551e336cbde",
+    "17837-managed-ocr.xml": "6acf4d3c81685a4f74fd04226b8ca5deff1467a7",
+    "17837-module-result.json": "3fea7fd443c338fc80cce850777721bf8702db0d",
+    "17837-qualify-result.json": "6b14d306ded3c458f51dee5df16c5a63b1b07869",
+    "17837-qualify.log": "91bd8921aeaab599a8c7f5f332f19f454bf9fd1c",
+    "17837-producer-api.json": "3e95ee46b5429cb8bd33435334045d09c44e43d5",
+    "17837-artifact-readback.json": "8c51c3c79a33d32e8ed8f1a8536ed189ed969551"
+  },
+  "shared_original_blobs": {
+    "sealed_before_and_after": "daabe289c8b8333b1115cce841ffbd5500b75876",
+    "runtime_pins": "e9360ef8d7ccf41efb208c2f5e086e59572e9139",
+    "original_input_acquisition": "39533477ba9fb7de500fc199c12430499a79cc9e"
+  },
+  "diagnostic_change": {
+    "helper": "e26cf9b8b26cbda52ac512c5e12d0f5c46e53908",
+    "workflow": "5184225b7bfa0bf867c6bfe73168fb1e7c144727",
+    "scope": "Only installation root literal becomes ASCII, plus helper SHA pin; exact original seven-case test unchanged.",
+    "source_review": "bb098fda386d26f2eefee227ea2c964490568cb8",
+    "source_compile_reverse_proof": "5d502cb8b2ced0a8619b5c126acd16d0baf47b22"
+  },
+  "original_unicode_attempt": {
+    "outcome": "47248d42cf6c6315c96fc140f386b3a6740a8c93",
+    "raw": "9d5dcb087aebf28354638bb5909da3b28505cffe",
+    "source_boundary": "65cf7fd8190e97170f4eac297581e501a82bc12c",
+    "verdict": "FAIL_PRESERVED",
+    "product_implication": "The direct fixture subprocess call bypassed production run_ocr Unicode handling; this diagnostic does not establish or qualify a new production Unicode behavior."
+  },
+  "scope_limits": {
+    "final_carr_qualification": "NOT_SUBSTITUTED",
+    "final_manifest_promotion": "NOT_PERFORMED",
+    "uninstall_lifecycle": "NOT_QUALIFIED_HERE",
+    "final_source_4633_installed_full_suite": "SEPARATE_REQUIRED_RUN",
+    "private_components": "NOT_CLAIMED"
+  }
+}

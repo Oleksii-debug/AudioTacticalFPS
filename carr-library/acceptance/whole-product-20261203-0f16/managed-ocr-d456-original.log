@@ -1,0 +1,1083 @@
+﻿2026-12-04T01:49:55.2932179Z Current runner version: '2.338.2'
+2026-12-04T01:49:55.2959204Z ##[group]Runner Image Provisioner
+2026-12-04T01:49:55.2960062Z Hosted Compute Agent
+2026-12-04T01:49:55.2960607Z Version: 20261111.635
+2026-12-04T01:49:55.2961198Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T01:49:55.2961861Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T01:49:55.2962486Z Worker ID: {7af71fd4-e21b-4f6a-bf59-b38eaf4a1971}
+2026-12-04T01:49:55.2963281Z Region: eastus
+2026-12-04T01:49:55.2964194Z Cloud: Azure
+2026-12-04T01:49:55.2965128Z ##[endgroup]
+2026-12-04T01:49:55.2967626Z ##[group]Operating System
+2026-12-04T01:49:55.2968718Z Microsoft Windows Server 2022
+2026-12-04T01:49:55.2970004Z 10.0.20348
+2026-12-04T01:49:55.2970845Z Datacenter
+2026-12-04T01:49:55.2971760Z ##[endgroup]
+2026-12-04T01:49:55.2972639Z ##[group]Runner Image
+2026-12-04T01:49:55.2973931Z Image: windows-2022
+2026-12-04T01:49:55.2974722Z Version: 20261129.381.1
+2026-12-04T01:49:55.2977097Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T01:49:55.2980103Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T01:49:55.2981726Z ##[endgroup]
+2026-12-04T01:49:55.2983581Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T01:49:55.2986070Z Actions: read
+2026-12-04T01:49:55.2987008Z Contents: read
+2026-12-04T01:49:55.2987851Z Metadata: read
+2026-12-04T01:49:55.2988706Z ##[endgroup]
+2026-12-04T01:49:55.2991404Z Secret source: Actions
+2026-12-04T01:49:55.2992808Z Cache mode: write
+2026-12-04T01:49:55.2993984Z Prepare workflow directory
+2026-12-04T01:49:55.3511275Z Prepare all required actions
+2026-12-04T01:49:55.3613519Z Getting action download info
+2026-12-04T01:49:55.5668153Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T01:49:55.6774322Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T01:49:55.8052133Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T01:49:56.0220408Z Complete job name: Windows / complete managed OCR module on retained CORE
+2026-12-04T01:49:56.2057802Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T01:49:56.2059241Z with:
+2026-12-04T01:49:56.2059780Z   ref: d45616606e482ab0161de213b8d4608c01a38df7
+2026-12-04T01:49:56.2060484Z   persist-credentials: false
+2026-12-04T01:49:56.2061137Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T01:49:56.2066213Z   token: ***
+2026-12-04T01:49:56.2066718Z   ssh-strict: true
+2026-12-04T01:49:56.2067213Z   ssh-user: git
+2026-12-04T01:49:56.2067705Z   clean: true
+2026-12-04T01:49:56.2068122Z   sparse-checkout-cone-mode: true
+2026-12-04T01:49:56.2068610Z   fetch-depth: 1
+2026-12-04T01:49:56.2069007Z   fetch-tags: false
+2026-12-04T01:49:56.2069444Z   show-progress: true
+2026-12-04T01:49:56.2069850Z   lfs: false
+2026-12-04T01:49:56.2070219Z   submodules: false
+2026-12-04T01:49:56.2070623Z   set-safe-directory: true
+2026-12-04T01:49:56.2071083Z   allow-unsafe-pr-checkout: false
+2026-12-04T01:49:56.2071763Z env:
+2026-12-04T01:49:56.2072176Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:49:56.2072642Z   PYTHONUTF8: 1
+2026-12-04T01:49:56.2073040Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:49:56.2073476Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:49:56.2073945Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:49:56.2074382Z   OMP_NUM_THREADS: 1
+2026-12-04T01:49:56.2074775Z   MKL_NUM_THREADS: 1
+2026-12-04T01:49:56.2075174Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:49:56.2075570Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:49:56.2075986Z   DO_NOT_TRACK: 1
+2026-12-04T01:49:56.2076367Z ##[endgroup]
+2026-12-04T01:49:56.3826193Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T01:49:56.3828911Z ##[group]Getting Git version info
+2026-12-04T01:49:56.3832913Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T01:49:56.5111073Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T01:49:56.8111014Z git version 2.56.1.windows.1
+2026-12-04T01:49:56.8153885Z ##[endgroup]
+2026-12-04T01:49:56.8171459Z Temporarily overriding HOME='D:\a\_temp\c6eaf055-4c50-4b86-a2b8-eac15813810b' before making global git config changes
+2026-12-04T01:49:56.8172933Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T01:49:56.8187059Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T01:49:56.8776047Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T01:49:56.8779370Z ##[group]Determining repository object format
+2026-12-04T01:49:56.8781577Z ##[endgroup]
+2026-12-04T01:49:56.8783522Z ##[group]Initializing the repository
+2026-12-04T01:49:56.8792276Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T01:49:56.9538600Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T01:49:56.9574640Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T01:49:57.0139575Z ##[endgroup]
+2026-12-04T01:49:57.0140480Z ##[group]Disabling automatic garbage collection
+2026-12-04T01:49:57.0149164Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T01:49:57.0428408Z ##[endgroup]
+2026-12-04T01:49:57.0429761Z ##[group]Setting up auth
+2026-12-04T01:49:57.0430858Z Removing SSH command configuration
+2026-12-04T01:49:57.0440101Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:49:57.0747405Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T01:49:58.3181772Z Removing HTTP extra header
+2026-12-04T01:49:58.3190888Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:49:58.3489015Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T01:49:58.8372038Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:49:58.8383513Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:49:58.8674985Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T01:49:59.3370896Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-c57b93c8-cb0e-4a07-801a-9cc5033b4dd4.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T01:49:59.3732048Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-c57b93c8-cb0e-4a07-801a-9cc5033b4dd4.config
+2026-12-04T01:49:59.4042396Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-c57b93c8-cb0e-4a07-801a-9cc5033b4dd4.config
+2026-12-04T01:49:59.4391377Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-c57b93c8-cb0e-4a07-801a-9cc5033b4dd4.config
+2026-12-04T01:49:59.4685167Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-c57b93c8-cb0e-4a07-801a-9cc5033b4dd4.config
+2026-12-04T01:49:59.5023785Z ##[endgroup]
+2026-12-04T01:49:59.5024388Z ##[group]Fetching the repository
+2026-12-04T01:49:59.5035933Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin d45616606e482ab0161de213b8d4608c01a38df7
+2026-12-04T01:50:01.4203958Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T01:50:01.4205076Z  * branch            d45616606e482ab0161de213b8d4608c01a38df7 -> FETCH_HEAD
+2026-12-04T01:50:01.4248313Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet d45616606e482ab0161de213b8d4608c01a38df7^{object}
+2026-12-04T01:50:01.4568996Z d45616606e482ab0161de213b8d4608c01a38df7
+2026-12-04T01:50:01.4597035Z ##[endgroup]
+2026-12-04T01:50:01.4597671Z ##[group]Determining the checkout info
+2026-12-04T01:50:01.4598268Z ##[endgroup]
+2026-12-04T01:50:01.4606253Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T01:50:01.5040792Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T01:50:01.5337290Z ##[group]Checking out the ref
+2026-12-04T01:50:01.5346037Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force d45616606e482ab0161de213b8d4608c01a38df7
+2026-12-04T01:50:02.3219579Z Note: switching to 'd45616606e482ab0161de213b8d4608c01a38df7'.
+2026-12-04T01:50:02.3220518Z 
+2026-12-04T01:50:02.3220919Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T01:50:02.3221805Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T01:50:02.3222699Z state without impacting any branches by switching back to a branch.
+2026-12-04T01:50:02.3223322Z 
+2026-12-04T01:50:02.3223682Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T01:50:02.3224976Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T01:50:02.3225292Z 
+2026-12-04T01:50:02.3225549Z   git switch -c <new-branch-name>
+2026-12-04T01:50:02.3225798Z 
+2026-12-04T01:50:02.3225923Z Or undo this operation with:
+2026-12-04T01:50:02.3226137Z 
+2026-12-04T01:50:02.3226238Z   git switch -
+2026-12-04T01:50:02.3226400Z 
+2026-12-04T01:50:02.3228060Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T01:50:02.3228486Z 
+2026-12-04T01:50:02.3228841Z HEAD is now at d456166 test: qualify corrected managed OCR restore against installed native bundle
+2026-12-04T01:50:02.3372133Z ##[endgroup]
+2026-12-04T01:50:02.3924245Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T01:50:02.4413727Z d45616606e482ab0161de213b8d4608c01a38df7
+2026-12-04T01:50:02.4462771Z ##[group]Removing auth
+2026-12-04T01:50:02.4463382Z Removing SSH command configuration
+2026-12-04T01:50:02.4475257Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:50:02.4954743Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T01:50:03.0810383Z Removing HTTP extra header
+2026-12-04T01:50:03.0819488Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:50:03.1112043Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T01:50:03.6936490Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:50:03.6943730Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:50:03.7206553Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T01:50:03.7208896Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T01:50:03.7209585Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T01:50:03.7210146Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T01:50:03.7248323Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T01:50:03.7513388Z D:\a\_temp\git-credentials-c57b93c8-cb0e-4a07-801a-9cc5033b4dd4.config
+2026-12-04T01:50:03.7548207Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-c57b93c8\-cb0e\-4a07\-801a\-9cc5033b4dd4\.config
+2026-12-04T01:50:03.7847908Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T01:50:03.8163541Z D:\a\_temp\git-credentials-c57b93c8-cb0e-4a07-801a-9cc5033b4dd4.config
+2026-12-04T01:50:03.8211561Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-c57b93c8\-cb0e\-4a07\-801a\-9cc5033b4dd4\.config
+2026-12-04T01:50:03.8703067Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T01:50:03.9142113Z /github/runner_temp/git-credentials-c57b93c8-cb0e-4a07-801a-9cc5033b4dd4.config
+2026-12-04T01:50:03.9194904Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-c57b93c8\-cb0e\-4a07\-801a\-9cc5033b4dd4\.config
+2026-12-04T01:50:03.9636461Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T01:50:03.9920337Z /github/runner_temp/git-credentials-c57b93c8-cb0e-4a07-801a-9cc5033b4dd4.config
+2026-12-04T01:50:03.9962647Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c57b93c8\-cb0e\-4a07\-801a\-9cc5033b4dd4\.config
+2026-12-04T01:50:04.0377164Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T01:50:04.5795542Z Removing credentials config 'D:\a\_temp\git-credentials-c57b93c8-cb0e-4a07-801a-9cc5033b4dd4.config'
+2026-12-04T01:50:04.5808746Z ##[endgroup]
+2026-12-04T01:50:04.6305542Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T01:50:04.6306119Z with:
+2026-12-04T01:50:04.6306381Z   python-version: 3.11.9
+2026-12-04T01:50:04.6306654Z   architecture: x64
+2026-12-04T01:50:04.6306905Z   check-latest: false
+2026-12-04T01:50:04.6309914Z   token: ***
+2026-12-04T01:50:04.6310320Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T01:50:04.6310780Z   update-environment: true
+2026-12-04T01:50:04.6311065Z   allow-prereleases: false
+2026-12-04T01:50:04.6311339Z   freethreaded: false
+2026-12-04T01:50:04.6311611Z env:
+2026-12-04T01:50:04.6311834Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:50:04.6312125Z   PYTHONUTF8: 1
+2026-12-04T01:50:04.6312378Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:50:04.6312641Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:50:04.6312929Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:50:04.6313186Z   OMP_NUM_THREADS: 1
+2026-12-04T01:50:04.6313418Z   MKL_NUM_THREADS: 1
+2026-12-04T01:50:04.6313715Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:50:04.6313993Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:50:04.6314280Z   DO_NOT_TRACK: 1
+2026-12-04T01:50:04.6314500Z ##[endgroup]
+2026-12-04T01:50:04.8275303Z ##[group]Installed versions
+2026-12-04T01:50:04.8349485Z Successfully set up CPython (3.11.9)
+2026-12-04T01:50:04.8351020Z ##[endgroup]
+2026-12-04T01:50:04.8696443Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T01:50:04.8697371Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T01:50:04.8698247Z [36;1mif ($env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1') { throw 'Use the exact first push attempt.' }[0m
+2026-12-04T01:50:04.8699227Z [36;1m$probe = 'scripts/qualify_managed_ocr_installed.py'[0m
+2026-12-04T01:50:04.8700177Z [36;1mif ((git hash-object $probe).Trim() -ne 'eea7af29c0e5ee3faf2e64ad8ee7f96f9980c7c6') { throw 'Diagnostic helper source changed.' }[0m
+2026-12-04T01:50:04.8701877Z [36;1mpython -I -B -X utf8 -c "import ast,pathlib,sys; p=pathlib.Path(sys.argv[1]); raw=p.read_bytes(); ast.parse(raw,feature_version=(3,11)); compile(raw,str(p),'exec'); print('PASS: exact diagnostic syntax and Python 3.11 grammar')" $probe[0m
+2026-12-04T01:50:04.8703177Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T01:50:04.8703927Z [36;1mNew-Item -ItemType Directory -Path 'ci-results/managed-ocr-installed' -Force | Out-Null[0m
+2026-12-04T01:50:04.8704738Z [36;1m$root = Join-Path $env:RUNNER_TEMP 'managed-ocr-installed-diagnostic'[0m
+2026-12-04T01:50:04.8705391Z [36;1mNew-Item -ItemType Directory -Path $root | Out-Null[0m
+2026-12-04T01:50:04.8706063Z [36;1m"OCR_DIAGNOSTIC_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T01:50:04.8961019Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T01:50:04.8961507Z env:
+2026-12-04T01:50:04.8961783Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:50:04.8962126Z   PYTHONUTF8: 1
+2026-12-04T01:50:04.8962412Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:50:04.8962756Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:50:04.8963095Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:50:04.8963431Z   OMP_NUM_THREADS: 1
+2026-12-04T01:50:04.8963724Z   MKL_NUM_THREADS: 1
+2026-12-04T01:50:04.8964005Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:50:04.8964302Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:50:04.8964655Z   DO_NOT_TRACK: 1
+2026-12-04T01:50:04.8965042Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:04.8965719Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T01:50:04.8966378Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:04.8966982Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:04.8967615Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:04.8968099Z ##[endgroup]
+2026-12-04T01:50:06.0194756Z PASS: exact diagnostic syntax and Python 3.11 grammar
+2026-12-04T01:50:06.2429564Z ##[group]Run python -I -B -X utf8 -m pip download --only-binary=:all: --dest (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'test-wheels') pytest==9.0.2 reportlab==4.4.9
+2026-12-04T01:50:06.2431004Z [36;1mpython -I -B -X utf8 -m pip download --only-binary=:all: --dest (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'test-wheels') pytest==9.0.2 reportlab==4.4.9[0m
+2026-12-04T01:50:06.2431926Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T01:50:06.2489337Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T01:50:06.2489768Z env:
+2026-12-04T01:50:06.2489995Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:50:06.2490292Z   PYTHONUTF8: 1
+2026-12-04T01:50:06.2490551Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:50:06.2490835Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:50:06.2491154Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:50:06.2491440Z   OMP_NUM_THREADS: 1
+2026-12-04T01:50:06.2491683Z   MKL_NUM_THREADS: 1
+2026-12-04T01:50:06.2491929Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:50:06.2492242Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:50:06.2492510Z   DO_NOT_TRACK: 1
+2026-12-04T01:50:06.2492848Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:06.2493394Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T01:50:06.2493958Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:06.2494449Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:06.2495970Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:06.2496467Z   OCR_DIAGNOSTIC_ROOT: D:\a\_temp\managed-ocr-installed-diagnostic
+2026-12-04T01:50:06.2496912Z ##[endgroup]
+2026-12-04T01:50:10.2689764Z Collecting pytest==9.0.2
+2026-12-04T01:50:10.5352536Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T01:50:10.7479655Z Collecting reportlab==4.4.9
+2026-12-04T01:50:10.7685553Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-04T01:50:10.8263021Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-04T01:50:10.8465749Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-04T01:50:10.9276014Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-04T01:50:10.9480738Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-04T01:50:11.0120496Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-04T01:50:11.0331259Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T01:50:11.0967689Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-04T01:50:11.1177275Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-04T01:50:11.1806664Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-04T01:50:11.2013965Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T01:50:11.4730413Z Collecting pillow>=9.0.0 (from reportlab==4.4.9)
+2026-12-04T01:50:11.4939689Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-04T01:50:11.7022486Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-04T01:50:11.7228481Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-04T01:50:11.7827951Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-04T01:50:11.8578706Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-04T01:50:11.9278237Z    ---------------------------------------- 2.0/2.0 MB 36.0 MB/s  0:00:00
+2026-12-04T01:50:11.9492202Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-04T01:50:11.9859161Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-04T01:50:12.0208267Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-04T01:50:12.0646438Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T01:50:12.1005863Z Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-04T01:50:12.1762698Z    ---------------------------------------- 7.3/7.3 MB 113.2 MB/s  0:00:00
+2026-12-04T01:50:12.1960518Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-04T01:50:12.2226516Z    ---------------------------------------- 1.3/1.3 MB 61.8 MB/s  0:00:00
+2026-12-04T01:50:12.2424655Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-04T01:50:12.3203097Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\pytest-9.0.2-py3-none-any.whl
+2026-12-04T01:50:12.3216933Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\reportlab-4.4.9-py3-none-any.whl
+2026-12-04T01:50:12.3223793Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\pluggy-1.7.0-py3-none-any.whl
+2026-12-04T01:50:12.3230807Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\colorama-0.4.6-py2.py3-none-any.whl
+2026-12-04T01:50:12.3239529Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\iniconfig-2.3.1-py3-none-any.whl
+2026-12-04T01:50:12.3246348Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\packaging-26.4-py3-none-any.whl
+2026-12-04T01:50:12.3278964Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-04T01:50:12.3292098Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\pygments-2.21.0-py3-none-any.whl
+2026-12-04T01:50:12.3299227Z Saved d:\a\_temp\managed-ocr-installed-diagnostic\test-wheels\charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl
+2026-12-04T01:50:12.3300975Z Successfully downloaded pytest reportlab pluggy colorama iniconfig packaging pillow pygments charset-normalizer
+2026-12-04T01:50:12.4458406Z ##[group]Run python -I -B -X utf8 scripts/qualify_managed_ocr_installed.py acquire --work (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/managed-ocr-installed') 2>&1 | Tee-Object 'ci-results/managed-ocr-installed/acquire.log'
+2026-12-04T01:50:12.4460365Z [36;1mpython -I -B -X utf8 scripts/qualify_managed_ocr_installed.py acquire --work (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/managed-ocr-installed') 2>&1 | Tee-Object 'ci-results/managed-ocr-installed/acquire.log'[0m
+2026-12-04T01:50:12.4461474Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T01:50:12.4500387Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T01:50:12.4500725Z env:
+2026-12-04T01:50:12.4500897Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:50:12.4501116Z   PYTHONUTF8: 1
+2026-12-04T01:50:12.4501313Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:50:12.4501556Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:50:12.4501776Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:50:12.4501972Z   OMP_NUM_THREADS: 1
+2026-12-04T01:50:12.4502154Z   MKL_NUM_THREADS: 1
+2026-12-04T01:50:12.4502337Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:50:12.4502519Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:50:12.4502718Z   DO_NOT_TRACK: 1
+2026-12-04T01:50:12.4502977Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:12.4503414Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T01:50:12.4503850Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:12.4504244Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:12.4504625Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:12.4505018Z   OCR_DIAGNOSTIC_ROOT: D:\a\_temp\managed-ocr-installed-diagnostic
+2026-12-04T01:50:12.4507981Z   GITHUB_TOKEN: ***
+2026-12-04T01:50:12.4508228Z ##[endgroup]
+2026-12-04T01:50:32.5121236Z {"application_source": "816536c0bd69af53e38300d38fb120150e289d31", "candidate_core_manifest": "108767405968bccae698417d905fa29d3805bec1bf927c92dd2514782e0e7cf2", "phase": "acquire", "schema": "res02-managed-ocr-installed-diagnostic/1", "source_after": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/e2e/test_managed_ocr_import.py": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"}, "source_before": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/e2e/test_managed_ocr_import.py": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"}, "status": "PASS_ACQUISITION_ONLY", "test_blob": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"}
+2026-12-04T01:50:32.5633997Z ##[group]Run python -I -B -X utf8 scripts/qualify_managed_ocr_installed.py qualify --work (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/managed-ocr-installed') 2>&1 | Tee-Object 'ci-results/managed-ocr-installed/qualify.log'
+2026-12-04T01:50:32.5660865Z [36;1mpython -I -B -X utf8 scripts/qualify_managed_ocr_installed.py qualify --work (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/managed-ocr-installed') 2>&1 | Tee-Object 'ci-results/managed-ocr-installed/qualify.log'[0m
+2026-12-04T01:50:32.5663198Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T01:50:32.5720936Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T01:50:32.5721575Z env:
+2026-12-04T01:50:32.5721924Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:50:32.5722372Z   PYTHONUTF8: 1
+2026-12-04T01:50:32.5723246Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:50:32.5723802Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:50:32.5724247Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:50:32.5724982Z   OMP_NUM_THREADS: 1
+2026-12-04T01:50:32.5725432Z   MKL_NUM_THREADS: 1
+2026-12-04T01:50:32.5725818Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:50:32.5726221Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:50:32.5727687Z   DO_NOT_TRACK: 1
+2026-12-04T01:50:32.5728309Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:32.5729172Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T01:50:32.5729822Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:32.5730378Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:32.5730936Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:50:32.5731497Z   OCR_DIAGNOSTIC_ROOT: D:\a\_temp\managed-ocr-installed-diagnostic
+2026-12-04T01:50:32.5731953Z ##[endgroup]
+2026-12-04T01:53:14.8427178Z PASS: isolated installed package bytes match this exact source checkout; 481 declared Python files
+2026-12-04T01:53:14.8430425Z ============================= test session starts =============================
+2026-12-04T01:53:14.8434362Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\managed-ocr-installed-diagnostic\work\Resonance installed Ω\app\.venv\Scripts\python.exe
+2026-12-04T01:53:14.8436066Z cachedir: .pytest_cache
+2026-12-04T01:53:14.8437611Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T01:53:14.8440288Z configfile: pyproject.toml
+2026-12-04T01:53:14.8442994Z collecting ... collected 7 items
+2026-12-04T01:53:14.8446030Z 
+2026-12-04T01:53:14.8449523Z tests/e2e/test_managed_ocr_import.py::test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes ERROR [ 14%]
+2026-12-04T01:53:14.8454074Z tests/e2e/test_managed_ocr_import.py::test_tampered_managed_model_blocks_reviewed_resume_without_publication ERROR [ 28%]
+2026-12-04T01:53:14.8456652Z tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore ERROR [ 42%]
+2026-12-04T01:53:14.8458260Z tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0] ERROR [ 57%]
+2026-12-04T01:53:14.8460883Z tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90] ERROR [ 71%]
+2026-12-04T01:53:14.8463182Z tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180] ERROR [ 85%]
+2026-12-04T01:53:14.8465770Z tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270] ERROR [100%]
+2026-12-04T01:53:14.8466786Z 
+2026-12-04T01:53:14.8469556Z =================================== ERRORS ====================================
+2026-12-04T01:53:14.8472350Z _ ERROR at setup of test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes _
+2026-12-04T01:53:14.8475980Z 
+2026-12-04T01:53:14.8477155Z tmp_path = WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/pytest/test_real_managed_batch_quaran0')
+2026-12-04T01:53:14.8479609Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B20C830710>
+2026-12-04T01:53:14.8481376Z 
+2026-12-04T01:53:14.8483832Z     @pytest.fixture
+2026-12-04T01:53:14.8486617Z     def managed_import(tmp_path, monkeypatch):
+2026-12-04T01:53:14.8488862Z         runtime = discover_ocr_runtime('eng')
+2026-12-04T01:53:14.8491481Z         assert runtime is not None, 'Prepare the real OCR engine for managed import acceptance.'
+2026-12-04T01:53:14.8493229Z >       listing = subprocess.run(runtime.command([runtime.executable, '--list-langs']),
+2026-12-04T01:53:14.8494962Z             check=True, capture_output=True, timeout=15, cwd=runtime.root,
+2026-12-04T01:53:14.8496863Z             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout.decode('utf-8')
+2026-12-04T01:53:14.8499277Z 
+2026-12-04T01:53:14.8501706Z tests\e2e\test_managed_ocr_import.py:41: 
+2026-12-04T01:53:14.8504045Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-04T01:53:14.8505904Z 
+2026-12-04T01:53:14.8508616Z input = None, capture_output = True, timeout = 15, check = True
+2026-12-04T01:53:14.8512842Z popenargs = (['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs'],)
+2026-12-04T01:53:14.8516176Z kwargs = {'creationflags': 134217728, 'cwd': WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/Resonance installed Ω/app/ocr'), 'stderr': -1, 'stdout': -1}
+2026-12-04T01:53:14.8518782Z process = <Popen: returncode: 1 args: ['D:\\a\\_temp\\managed-ocr-installed-diagnostic...>
+2026-12-04T01:53:14.8519696Z stdout = b''
+2026-12-04T01:53:14.8521577Z stderr = b'Warning: TESSDATA_PREFIX D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tess...le or directory [D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tessdata/]\r\n'
+2026-12-04T01:53:14.8523358Z retcode = 1
+2026-12-04T01:53:14.8524359Z 
+2026-12-04T01:53:14.8527099Z     def run(*popenargs,
+2026-12-04T01:53:14.8529535Z             input=None, capture_output=False, timeout=None, check=False, **kwargs):
+2026-12-04T01:53:14.8531696Z         """Run command with arguments and return a CompletedProcess instance.
+2026-12-04T01:53:14.8533622Z     
+2026-12-04T01:53:14.8536100Z         The returned instance will have attributes args, returncode, stdout and
+2026-12-04T01:53:14.8538565Z         stderr. By default, stdout and stderr are not captured, and those attributes
+2026-12-04T01:53:14.8540816Z         will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+2026-12-04T01:53:14.8543452Z         or pass capture_output=True to capture both.
+2026-12-04T01:53:14.8545009Z     
+2026-12-04T01:53:14.8548260Z         If check is True and the exit code was non-zero, it raises a
+2026-12-04T01:53:14.8550629Z         CalledProcessError. The CalledProcessError object will have the return code
+2026-12-04T01:53:14.8552811Z         in the returncode attribute, and output & stderr attributes if those streams
+2026-12-04T01:53:14.8554804Z         were captured.
+2026-12-04T01:53:14.8557044Z     
+2026-12-04T01:53:14.8559456Z         If timeout is given, and the process takes too long, a TimeoutExpired
+2026-12-04T01:53:14.8562112Z         exception will be raised.
+2026-12-04T01:53:14.8564377Z     
+2026-12-04T01:53:14.8566717Z         There is an optional argument "input", allowing you to
+2026-12-04T01:53:14.8569046Z         pass bytes or a string to the subprocess's stdin.  If you use this argument
+2026-12-04T01:53:14.8571381Z         you may not also use the Popen constructor's "stdin" argument, as
+2026-12-04T01:53:14.8573467Z         it will be used internally.
+2026-12-04T01:53:14.8576843Z     
+2026-12-04T01:53:14.8578222Z         By default, all communication is in bytes, and therefore any "input" should
+2026-12-04T01:53:14.8580316Z         be bytes, and the stdout and stderr will be bytes. If in text mode, any
+2026-12-04T01:53:14.8582541Z         "input" should be a string, and stdout and stderr will be strings decoded
+2026-12-04T01:53:14.8584721Z         according to locale encoding, or by "encoding" if set. Text mode is
+2026-12-04T01:53:14.8586821Z         triggered by setting any of text, encoding, errors or universal_newlines.
+2026-12-04T01:53:14.8588840Z     
+2026-12-04T01:53:14.8591170Z         The other arguments are the same as for the Popen constructor.
+2026-12-04T01:53:14.8593056Z         """
+2026-12-04T01:53:14.8595220Z         if input is not None:
+2026-12-04T01:53:14.8597216Z             if kwargs.get('stdin') is not None:
+2026-12-04T01:53:14.8599401Z                 raise ValueError('stdin and input arguments may not both be used.')
+2026-12-04T01:53:14.8601447Z             kwargs['stdin'] = PIPE
+2026-12-04T01:53:14.8603540Z     
+2026-12-04T01:53:14.8605552Z         if capture_output:
+2026-12-04T01:53:14.8607638Z             if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+2026-12-04T01:53:14.8609696Z                 raise ValueError('stdout and stderr arguments may not be used '
+2026-12-04T01:53:14.8611674Z                                  'with capture_output.')
+2026-12-04T01:53:14.8613636Z             kwargs['stdout'] = PIPE
+2026-12-04T01:53:14.8615653Z             kwargs['stderr'] = PIPE
+2026-12-04T01:53:14.8617655Z     
+2026-12-04T01:53:14.8619678Z         with Popen(*popenargs, **kwargs) as process:
+2026-12-04T01:53:14.8621693Z             try:
+2026-12-04T01:53:14.8623791Z                 stdout, stderr = process.communicate(input, timeout=timeout)
+2026-12-04T01:53:14.8626017Z             except TimeoutExpired as exc:
+2026-12-04T01:53:14.8628067Z                 process.kill()
+2026-12-04T01:53:14.8630325Z                 if _mswindows:
+2026-12-04T01:53:14.8632427Z                     # Windows accumulates the output in a single blocking
+2026-12-04T01:53:14.8634427Z                     # read() call run on child threads, with the timeout
+2026-12-04T01:53:14.8636517Z                     # being done in a join() on those threads.  communicate()
+2026-12-04T01:53:14.8638601Z                     # _after_ kill() is required to collect that and add it
+2026-12-04T01:53:14.8640482Z                     # to the exception.
+2026-12-04T01:53:14.8642523Z                     exc.stdout, exc.stderr = process.communicate()
+2026-12-04T01:53:14.8644538Z                 else:
+2026-12-04T01:53:14.8646702Z                     # POSIX _communicate already populated the output so
+2026-12-04T01:53:14.8648765Z                     # far into the TimeoutExpired exception.
+2026-12-04T01:53:14.8650710Z                     process.wait()
+2026-12-04T01:53:14.8652661Z                 raise
+2026-12-04T01:53:14.8654706Z             except:  # Including KeyboardInterrupt, communicate handled that.
+2026-12-04T01:53:14.8656673Z                 process.kill()
+2026-12-04T01:53:14.8658923Z                 # We don't call process.wait() as .__exit__ does that for us.
+2026-12-04T01:53:14.8660833Z                 raise
+2026-12-04T01:53:14.8662870Z             retcode = process.poll()
+2026-12-04T01:53:14.8664837Z             if check and retcode:
+2026-12-04T01:53:14.8666931Z >               raise CalledProcessError(retcode, process.args,
+2026-12-04T01:53:14.8669013Z                                          output=stdout, stderr=stderr)
+2026-12-04T01:53:14.8672264Z E               subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:14.8674380Z 
+2026-12-04T01:53:14.8676183Z D:\a\_temp\managed-ocr-installed-diagnostic\work\Resonance installed Ω\app\runtime\Lib\subprocess.py:571: CalledProcessError
+2026-12-04T01:53:14.8677917Z _ ERROR at setup of test_tampered_managed_model_blocks_reviewed_resume_without_publication _
+2026-12-04T01:53:14.8679688Z 
+2026-12-04T01:53:14.8682416Z tmp_path = WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/pytest/test_tampered_managed_model_bl0')
+2026-12-04T01:53:14.8684335Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B20BD80610>
+2026-12-04T01:53:14.8686060Z 
+2026-12-04T01:53:14.8688341Z     @pytest.fixture
+2026-12-04T01:53:14.8690434Z     def managed_import(tmp_path, monkeypatch):
+2026-12-04T01:53:14.8692351Z         runtime = discover_ocr_runtime('eng')
+2026-12-04T01:53:14.8694577Z         assert runtime is not None, 'Prepare the real OCR engine for managed import acceptance.'
+2026-12-04T01:53:14.8696791Z >       listing = subprocess.run(runtime.command([runtime.executable, '--list-langs']),
+2026-12-04T01:53:14.8698883Z             check=True, capture_output=True, timeout=15, cwd=runtime.root,
+2026-12-04T01:53:14.8701071Z             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout.decode('utf-8')
+2026-12-04T01:53:14.8702742Z 
+2026-12-04T01:53:14.8705112Z tests\e2e\test_managed_ocr_import.py:41: 
+2026-12-04T01:53:14.8707124Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-04T01:53:14.8708885Z 
+2026-12-04T01:53:14.8711156Z input = None, capture_output = True, timeout = 15, check = True
+2026-12-04T01:53:14.8714550Z popenargs = (['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs'],)
+2026-12-04T01:53:14.8717340Z kwargs = {'creationflags': 134217728, 'cwd': WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/Resonance installed Ω/app/ocr'), 'stderr': -1, 'stdout': -1}
+2026-12-04T01:53:14.8718873Z process = <Popen: returncode: 1 args: ['D:\\a\\_temp\\managed-ocr-installed-diagnostic...>
+2026-12-04T01:53:14.8720878Z stdout = b''
+2026-12-04T01:53:14.8723717Z stderr = b'Warning: TESSDATA_PREFIX D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tess...le or directory [D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tessdata/]\r\n'
+2026-12-04T01:53:14.8725159Z retcode = 1
+2026-12-04T01:53:14.8727152Z 
+2026-12-04T01:53:14.8729379Z     def run(*popenargs,
+2026-12-04T01:53:14.8731435Z             input=None, capture_output=False, timeout=None, check=False, **kwargs):
+2026-12-04T01:53:14.8733534Z         """Run command with arguments and return a CompletedProcess instance.
+2026-12-04T01:53:14.8735511Z     
+2026-12-04T01:53:14.8737829Z         The returned instance will have attributes args, returncode, stdout and
+2026-12-04T01:53:14.8739970Z         stderr. By default, stdout and stderr are not captured, and those attributes
+2026-12-04T01:53:14.8742147Z         will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+2026-12-04T01:53:14.8744134Z         or pass capture_output=True to capture both.
+2026-12-04T01:53:14.8746145Z     
+2026-12-04T01:53:14.8748253Z         If check is True and the exit code was non-zero, it raises a
+2026-12-04T01:53:14.8750391Z         CalledProcessError. The CalledProcessError object will have the return code
+2026-12-04T01:53:14.8752481Z         in the returncode attribute, and output & stderr attributes if those streams
+2026-12-04T01:53:14.8754451Z         were captured.
+2026-12-04T01:53:14.8756512Z     
+2026-12-04T01:53:14.8758650Z         If timeout is given, and the process takes too long, a TimeoutExpired
+2026-12-04T01:53:14.8760691Z         exception will be raised.
+2026-12-04T01:53:14.8762657Z     
+2026-12-04T01:53:14.8764731Z         There is an optional argument "input", allowing you to
+2026-12-04T01:53:14.8766972Z         pass bytes or a string to the subprocess's stdin.  If you use this argument
+2026-12-04T01:53:14.8768941Z         you may not also use the Popen constructor's "stdin" argument, as
+2026-12-04T01:53:14.8770857Z         it will be used internally.
+2026-12-04T01:53:14.8772734Z     
+2026-12-04T01:53:14.8774888Z         By default, all communication is in bytes, and therefore any "input" should
+2026-12-04T01:53:14.8777080Z         be bytes, and the stdout and stderr will be bytes. If in text mode, any
+2026-12-04T01:53:14.8779254Z         "input" should be a string, and stdout and stderr will be strings decoded
+2026-12-04T01:53:14.8781580Z         according to locale encoding, or by "encoding" if set. Text mode is
+2026-12-04T01:53:14.8783658Z         triggered by setting any of text, encoding, errors or universal_newlines.
+2026-12-04T01:53:14.8785523Z     
+2026-12-04T01:53:14.8787755Z         The other arguments are the same as for the Popen constructor.
+2026-12-04T01:53:14.8789430Z         """
+2026-12-04T01:53:14.8791436Z         if input is not None:
+2026-12-04T01:53:14.8793434Z             if kwargs.get('stdin') is not None:
+2026-12-04T01:53:14.8795547Z                 raise ValueError('stdin and input arguments may not both be used.')
+2026-12-04T01:53:14.8797648Z             kwargs['stdin'] = PIPE
+2026-12-04T01:53:14.8799711Z     
+2026-12-04T01:53:14.8801627Z         if capture_output:
+2026-12-04T01:53:14.8803729Z             if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+2026-12-04T01:53:14.8805794Z                 raise ValueError('stdout and stderr arguments may not be used '
+2026-12-04T01:53:14.8807873Z                                  'with capture_output.')
+2026-12-04T01:53:14.8809806Z             kwargs['stdout'] = PIPE
+2026-12-04T01:53:14.8811759Z             kwargs['stderr'] = PIPE
+2026-12-04T01:53:14.8813751Z     
+2026-12-04T01:53:14.8815735Z         with Popen(*popenargs, **kwargs) as process:
+2026-12-04T01:53:14.8817623Z             try:
+2026-12-04T01:53:14.8819757Z                 stdout, stderr = process.communicate(input, timeout=timeout)
+2026-12-04T01:53:14.8821873Z             except TimeoutExpired as exc:
+2026-12-04T01:53:14.8823977Z                 process.kill()
+2026-12-04T01:53:14.8825928Z                 if _mswindows:
+2026-12-04T01:53:14.8828031Z                     # Windows accumulates the output in a single blocking
+2026-12-04T01:53:14.8830671Z                     # read() call run on child threads, with the timeout
+2026-12-04T01:53:14.8832848Z                     # being done in a join() on those threads.  communicate()
+2026-12-04T01:53:14.8834980Z                     # _after_ kill() is required to collect that and add it
+2026-12-04T01:53:14.8837028Z                     # to the exception.
+2026-12-04T01:53:14.8839014Z                     exc.stdout, exc.stderr = process.communicate()
+2026-12-04T01:53:14.8840929Z                 else:
+2026-12-04T01:53:14.8842963Z                     # POSIX _communicate already populated the output so
+2026-12-04T01:53:14.8845030Z                     # far into the TimeoutExpired exception.
+2026-12-04T01:53:14.8847092Z                     process.wait()
+2026-12-04T01:53:14.8849047Z                 raise
+2026-12-04T01:53:14.8851191Z             except:  # Including KeyboardInterrupt, communicate handled that.
+2026-12-04T01:53:14.8853277Z                 process.kill()
+2026-12-04T01:53:14.8855494Z                 # We don't call process.wait() as .__exit__ does that for us.
+2026-12-04T01:53:14.8857406Z                 raise
+2026-12-04T01:53:14.8859522Z             retcode = process.poll()
+2026-12-04T01:53:14.8861623Z             if check and retcode:
+2026-12-04T01:53:14.8863735Z >               raise CalledProcessError(retcode, process.args,
+2026-12-04T01:53:14.8865744Z                                          output=stdout, stderr=stderr)
+2026-12-04T01:53:14.8870135Z E               subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:14.8871558Z 
+2026-12-04T01:53:14.8872284Z D:\a\_temp\managed-ocr-installed-diagnostic\work\Resonance installed Ω\app\runtime\Lib\subprocess.py:571: CalledProcessError
+2026-12-04T01:53:14.8874707Z _ ERROR at setup of test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore _
+2026-12-04T01:53:14.8876418Z 
+2026-12-04T01:53:14.8878987Z tmp_path = WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/pytest/test_real_managed_ocr_survives0')
+2026-12-04T01:53:14.8880881Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B20BDDD790>
+2026-12-04T01:53:14.8882724Z 
+2026-12-04T01:53:14.8884899Z     @pytest.fixture
+2026-12-04T01:53:14.8886926Z     def managed_import(tmp_path, monkeypatch):
+2026-12-04T01:53:14.8888872Z         runtime = discover_ocr_runtime('eng')
+2026-12-04T01:53:14.8891052Z         assert runtime is not None, 'Prepare the real OCR engine for managed import acceptance.'
+2026-12-04T01:53:14.8893150Z >       listing = subprocess.run(runtime.command([runtime.executable, '--list-langs']),
+2026-12-04T01:53:14.8895278Z             check=True, capture_output=True, timeout=15, cwd=runtime.root,
+2026-12-04T01:53:14.8897453Z             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout.decode('utf-8')
+2026-12-04T01:53:14.8899181Z 
+2026-12-04T01:53:14.8901506Z tests\e2e\test_managed_ocr_import.py:41: 
+2026-12-04T01:53:14.8903548Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-04T01:53:14.8905222Z 
+2026-12-04T01:53:14.8907408Z input = None, capture_output = True, timeout = 15, check = True
+2026-12-04T01:53:14.8910241Z popenargs = (['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs'],)
+2026-12-04T01:53:14.8912446Z kwargs = {'creationflags': 134217728, 'cwd': WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/Resonance installed Ω/app/ocr'), 'stderr': -1, 'stdout': -1}
+2026-12-04T01:53:14.8913666Z process = <Popen: returncode: 1 args: ['D:\\a\\_temp\\managed-ocr-installed-diagnostic...>
+2026-12-04T01:53:14.8915861Z stdout = b''
+2026-12-04T01:53:14.8918508Z stderr = b'Warning: TESSDATA_PREFIX D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tess...le or directory [D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tessdata/]\r\n'
+2026-12-04T01:53:14.8919994Z retcode = 1
+2026-12-04T01:53:14.8921871Z 
+2026-12-04T01:53:14.8923967Z     def run(*popenargs,
+2026-12-04T01:53:14.8926018Z             input=None, capture_output=False, timeout=None, check=False, **kwargs):
+2026-12-04T01:53:14.8928193Z         """Run command with arguments and return a CompletedProcess instance.
+2026-12-04T01:53:14.8930253Z     
+2026-12-04T01:53:14.8932416Z         The returned instance will have attributes args, returncode, stdout and
+2026-12-04T01:53:14.8934565Z         stderr. By default, stdout and stderr are not captured, and those attributes
+2026-12-04T01:53:14.8936736Z         will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+2026-12-04T01:53:14.8938885Z         or pass capture_output=True to capture both.
+2026-12-04T01:53:14.8940872Z     
+2026-12-04T01:53:14.8942911Z         If check is True and the exit code was non-zero, it raises a
+2026-12-04T01:53:14.8945148Z         CalledProcessError. The CalledProcessError object will have the return code
+2026-12-04T01:53:14.8947257Z         in the returncode attribute, and output & stderr attributes if those streams
+2026-12-04T01:53:14.8949284Z         were captured.
+2026-12-04T01:53:14.8951263Z     
+2026-12-04T01:53:14.8953457Z         If timeout is given, and the process takes too long, a TimeoutExpired
+2026-12-04T01:53:14.8955321Z         exception will be raised.
+2026-12-04T01:53:14.8957344Z     
+2026-12-04T01:53:14.8959319Z         There is an optional argument "input", allowing you to
+2026-12-04T01:53:14.8961435Z         pass bytes or a string to the subprocess's stdin.  If you use this argument
+2026-12-04T01:53:14.8963682Z         you may not also use the Popen constructor's "stdin" argument, as
+2026-12-04T01:53:14.8965655Z         it will be used internally.
+2026-12-04T01:53:14.8967636Z     
+2026-12-04T01:53:14.8969707Z         By default, all communication is in bytes, and therefore any "input" should
+2026-12-04T01:53:14.8971855Z         be bytes, and the stdout and stderr will be bytes. If in text mode, any
+2026-12-04T01:53:14.8973870Z         "input" should be a string, and stdout and stderr will be strings decoded
+2026-12-04T01:53:14.8975904Z         according to locale encoding, or by "encoding" if set. Text mode is
+2026-12-04T01:53:14.8978135Z         triggered by setting any of text, encoding, errors or universal_newlines.
+2026-12-04T01:53:14.8980172Z     
+2026-12-04T01:53:14.8982298Z         The other arguments are the same as for the Popen constructor.
+2026-12-04T01:53:14.8984229Z         """
+2026-12-04T01:53:14.8986967Z         if input is not None:
+2026-12-04T01:53:14.8989025Z             if kwargs.get('stdin') is not None:
+2026-12-04T01:53:14.8991045Z                 raise ValueError('stdin and input arguments may not both be used.')
+2026-12-04T01:53:14.8993022Z             kwargs['stdin'] = PIPE
+2026-12-04T01:53:14.8994994Z     
+2026-12-04T01:53:14.8996874Z         if capture_output:
+2026-12-04T01:53:14.8998989Z             if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+2026-12-04T01:53:14.9001090Z                 raise ValueError('stdout and stderr arguments may not be used '
+2026-12-04T01:53:14.9003077Z                                  'with capture_output.')
+2026-12-04T01:53:14.9004935Z             kwargs['stdout'] = PIPE
+2026-12-04T01:53:14.9007377Z             kwargs['stderr'] = PIPE
+2026-12-04T01:53:14.9008928Z     
+2026-12-04T01:53:14.9010921Z         with Popen(*popenargs, **kwargs) as process:
+2026-12-04T01:53:14.9012784Z             try:
+2026-12-04T01:53:14.9014780Z                 stdout, stderr = process.communicate(input, timeout=timeout)
+2026-12-04T01:53:14.9016893Z             except TimeoutExpired as exc:
+2026-12-04T01:53:14.9018942Z                 process.kill()
+2026-12-04T01:53:14.9020862Z                 if _mswindows:
+2026-12-04T01:53:14.9022896Z                     # Windows accumulates the output in a single blocking
+2026-12-04T01:53:14.9025084Z                     # read() call run on child threads, with the timeout
+2026-12-04T01:53:14.9027201Z                     # being done in a join() on those threads.  communicate()
+2026-12-04T01:53:14.9029324Z                     # _after_ kill() is required to collect that and add it
+2026-12-04T01:53:14.9031406Z                     # to the exception.
+2026-12-04T01:53:14.9033425Z                     exc.stdout, exc.stderr = process.communicate()
+2026-12-04T01:53:14.9035448Z                 else:
+2026-12-04T01:53:14.9037570Z                     # POSIX _communicate already populated the output so
+2026-12-04T01:53:14.9039516Z                     # far into the TimeoutExpired exception.
+2026-12-04T01:53:14.9041325Z                     process.wait()
+2026-12-04T01:53:14.9043197Z                 raise
+2026-12-04T01:53:14.9045224Z             except:  # Including KeyboardInterrupt, communicate handled that.
+2026-12-04T01:53:14.9047305Z                 process.kill()
+2026-12-04T01:53:14.9049409Z                 # We don't call process.wait() as .__exit__ does that for us.
+2026-12-04T01:53:14.9051401Z                 raise
+2026-12-04T01:53:14.9053401Z             retcode = process.poll()
+2026-12-04T01:53:14.9055326Z             if check and retcode:
+2026-12-04T01:53:14.9057334Z >               raise CalledProcessError(retcode, process.args,
+2026-12-04T01:53:14.9059642Z                                          output=stdout, stderr=stderr)
+2026-12-04T01:53:14.9062808Z E               subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:14.9064928Z 
+2026-12-04T01:53:14.9066867Z D:\a\_temp\managed-ocr-installed-diagnostic\work\Resonance installed Ω\app\runtime\Lib\subprocess.py:571: CalledProcessError
+2026-12-04T01:53:14.9068473Z _ ERROR at setup of test_real_managed_orientation_is_separate_from_source_evidence[0] _
+2026-12-04T01:53:14.9070318Z 
+2026-12-04T01:53:14.9073307Z tmp_path = WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/pytest/test_real_managed_orientation_0')
+2026-12-04T01:53:14.9075310Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B20BDAEB50>
+2026-12-04T01:53:14.9077007Z 
+2026-12-04T01:53:14.9079277Z     @pytest.fixture
+2026-12-04T01:53:14.9081764Z     def managed_import(tmp_path, monkeypatch):
+2026-12-04T01:53:14.9286420Z         runtime = discover_ocr_runtime('eng')
+2026-12-04T01:53:14.9288560Z         assert runtime is not None, 'Prepare the real OCR engine for managed import acceptance.'
+2026-12-04T01:53:14.9291056Z >       listing = subprocess.run(runtime.command([runtime.executable, '--list-langs']),
+2026-12-04T01:53:14.9293417Z             check=True, capture_output=True, timeout=15, cwd=runtime.root,
+2026-12-04T01:53:14.9295937Z             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout.decode('utf-8')
+2026-12-04T01:53:14.9297869Z 
+2026-12-04T01:53:14.9301469Z tests\e2e\test_managed_ocr_import.py:41: 
+2026-12-04T01:53:14.9305016Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-04T01:53:14.9307351Z 
+2026-12-04T01:53:14.9310219Z input = None, capture_output = True, timeout = 15, check = True
+2026-12-04T01:53:14.9314085Z popenargs = (['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs'],)
+2026-12-04T01:53:14.9317009Z kwargs = {'creationflags': 134217728, 'cwd': WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/Resonance installed Ω/app/ocr'), 'stderr': -1, 'stdout': -1}
+2026-12-04T01:53:14.9318678Z process = <Popen: returncode: 1 args: ['D:\\a\\_temp\\managed-ocr-installed-diagnostic...>
+2026-12-04T01:53:14.9319534Z stdout = b''
+2026-12-04T01:53:14.9322316Z stderr = b'Warning: TESSDATA_PREFIX D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tess...le or directory [D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tessdata/]\r\n'
+2026-12-04T01:53:14.9323984Z retcode = 1
+2026-12-04T01:53:14.9325477Z 
+2026-12-04T01:53:14.9327754Z     def run(*popenargs,
+2026-12-04T01:53:14.9329931Z             input=None, capture_output=False, timeout=None, check=False, **kwargs):
+2026-12-04T01:53:14.9332098Z         """Run command with arguments and return a CompletedProcess instance.
+2026-12-04T01:53:14.9334095Z     
+2026-12-04T01:53:14.9336285Z         The returned instance will have attributes args, returncode, stdout and
+2026-12-04T01:53:14.9338399Z         stderr. By default, stdout and stderr are not captured, and those attributes
+2026-12-04T01:53:14.9340492Z         will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+2026-12-04T01:53:14.9342637Z         or pass capture_output=True to capture both.
+2026-12-04T01:53:14.9344548Z     
+2026-12-04T01:53:14.9346601Z         If check is True and the exit code was non-zero, it raises a
+2026-12-04T01:53:14.9348808Z         CalledProcessError. The CalledProcessError object will have the return code
+2026-12-04T01:53:14.9351322Z         in the returncode attribute, and output & stderr attributes if those streams
+2026-12-04T01:53:14.9353057Z         were captured.
+2026-12-04T01:53:14.9354849Z     
+2026-12-04T01:53:14.9356847Z         If timeout is given, and the process takes too long, a TimeoutExpired
+2026-12-04T01:53:14.9358784Z         exception will be raised.
+2026-12-04T01:53:14.9360720Z     
+2026-12-04T01:53:14.9362698Z         There is an optional argument "input", allowing you to
+2026-12-04T01:53:14.9364687Z         pass bytes or a string to the subprocess's stdin.  If you use this argument
+2026-12-04T01:53:14.9366715Z         you may not also use the Popen constructor's "stdin" argument, as
+2026-12-04T01:53:14.9368796Z         it will be used internally.
+2026-12-04T01:53:14.9370799Z     
+2026-12-04T01:53:14.9372821Z         By default, all communication is in bytes, and therefore any "input" should
+2026-12-04T01:53:14.9374948Z         be bytes, and the stdout and stderr will be bytes. If in text mode, any
+2026-12-04T01:53:14.9377019Z         "input" should be a string, and stdout and stderr will be strings decoded
+2026-12-04T01:53:14.9379151Z         according to locale encoding, or by "encoding" if set. Text mode is
+2026-12-04T01:53:14.9381258Z         triggered by setting any of text, encoding, errors or universal_newlines.
+2026-12-04T01:53:14.9383326Z     
+2026-12-04T01:53:14.9385385Z         The other arguments are the same as for the Popen constructor.
+2026-12-04T01:53:14.9387302Z         """
+2026-12-04T01:53:14.9389236Z         if input is not None:
+2026-12-04T01:53:14.9391090Z             if kwargs.get('stdin') is not None:
+2026-12-04T01:53:14.9393133Z                 raise ValueError('stdin and input arguments may not both be used.')
+2026-12-04T01:53:14.9395059Z             kwargs['stdin'] = PIPE
+2026-12-04T01:53:14.9397002Z     
+2026-12-04T01:53:14.9398847Z         if capture_output:
+2026-12-04T01:53:14.9400809Z             if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+2026-12-04T01:53:14.9402807Z                 raise ValueError('stdout and stderr arguments may not be used '
+2026-12-04T01:53:14.9404875Z                                  'with capture_output.')
+2026-12-04T01:53:14.9406739Z             kwargs['stdout'] = PIPE
+2026-12-04T01:53:14.9408578Z             kwargs['stderr'] = PIPE
+2026-12-04T01:53:14.9410403Z     
+2026-12-04T01:53:14.9412251Z         with Popen(*popenargs, **kwargs) as process:
+2026-12-04T01:53:14.9414034Z             try:
+2026-12-04T01:53:14.9415953Z                 stdout, stderr = process.communicate(input, timeout=timeout)
+2026-12-04T01:53:14.9417861Z             except TimeoutExpired as exc:
+2026-12-04T01:53:14.9419800Z                 process.kill()
+2026-12-04T01:53:14.9421695Z                 if _mswindows:
+2026-12-04T01:53:14.9423630Z                     # Windows accumulates the output in a single blocking
+2026-12-04T01:53:14.9425674Z                     # read() call run on child threads, with the timeout
+2026-12-04T01:53:14.9427695Z                     # being done in a join() on those threads.  communicate()
+2026-12-04T01:53:14.9429688Z                     # _after_ kill() is required to collect that and add it
+2026-12-04T01:53:14.9431610Z                     # to the exception.
+2026-12-04T01:53:14.9433546Z                     exc.stdout, exc.stderr = process.communicate()
+2026-12-04T01:53:14.9435583Z                 else:
+2026-12-04T01:53:14.9437681Z                     # POSIX _communicate already populated the output so
+2026-12-04T01:53:14.9439701Z                     # far into the TimeoutExpired exception.
+2026-12-04T01:53:14.9441577Z                     process.wait()
+2026-12-04T01:53:14.9443526Z                 raise
+2026-12-04T01:53:14.9445491Z             except:  # Including KeyboardInterrupt, communicate handled that.
+2026-12-04T01:53:14.9447423Z                 process.kill()
+2026-12-04T01:53:14.9449492Z                 # We don't call process.wait() as .__exit__ does that for us.
+2026-12-04T01:53:14.9452401Z                 raise
+2026-12-04T01:53:14.9453709Z             retcode = process.poll()
+2026-12-04T01:53:14.9456068Z             if check and retcode:
+2026-12-04T01:53:14.9458229Z >               raise CalledProcessError(retcode, process.args,
+2026-12-04T01:53:14.9460243Z                                          output=stdout, stderr=stderr)
+2026-12-04T01:53:14.9463471Z E               subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:14.9465239Z 
+2026-12-04T01:53:14.9466978Z D:\a\_temp\managed-ocr-installed-diagnostic\work\Resonance installed Ω\app\runtime\Lib\subprocess.py:571: CalledProcessError
+2026-12-04T01:53:14.9468647Z _ ERROR at setup of test_real_managed_orientation_is_separate_from_source_evidence[90] _
+2026-12-04T01:53:14.9470342Z 
+2026-12-04T01:53:14.9472887Z tmp_path = WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/pytest/test_real_managed_orientation_0')
+2026-12-04T01:53:14.9474822Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B20BDCD490>
+2026-12-04T01:53:14.9476496Z 
+2026-12-04T01:53:14.9478700Z     @pytest.fixture
+2026-12-04T01:53:14.9480688Z     def managed_import(tmp_path, monkeypatch):
+2026-12-04T01:53:14.9482745Z         runtime = discover_ocr_runtime('eng')
+2026-12-04T01:53:14.9484846Z         assert runtime is not None, 'Prepare the real OCR engine for managed import acceptance.'
+2026-12-04T01:53:14.9486907Z >       listing = subprocess.run(runtime.command([runtime.executable, '--list-langs']),
+2026-12-04T01:53:14.9488993Z             check=True, capture_output=True, timeout=15, cwd=runtime.root,
+2026-12-04T01:53:14.9491267Z             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout.decode('utf-8')
+2026-12-04T01:53:14.9493017Z 
+2026-12-04T01:53:14.9495194Z tests\e2e\test_managed_ocr_import.py:41: 
+2026-12-04T01:53:14.9497154Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-04T01:53:14.9498887Z 
+2026-12-04T01:53:14.9501212Z input = None, capture_output = True, timeout = 15, check = True
+2026-12-04T01:53:14.9504166Z popenargs = (['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs'],)
+2026-12-04T01:53:14.9506410Z kwargs = {'creationflags': 134217728, 'cwd': WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/Resonance installed Ω/app/ocr'), 'stderr': -1, 'stdout': -1}
+2026-12-04T01:53:14.9508147Z process = <Popen: returncode: 1 args: ['D:\\a\\_temp\\managed-ocr-installed-diagnostic...>
+2026-12-04T01:53:14.9510040Z stdout = b''
+2026-12-04T01:53:14.9512851Z stderr = b'Warning: TESSDATA_PREFIX D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tess...le or directory [D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tessdata/]\r\n'
+2026-12-04T01:53:14.9514251Z retcode = 1
+2026-12-04T01:53:14.9516078Z 
+2026-12-04T01:53:14.9518115Z     def run(*popenargs,
+2026-12-04T01:53:14.9520137Z             input=None, capture_output=False, timeout=None, check=False, **kwargs):
+2026-12-04T01:53:14.9522211Z         """Run command with arguments and return a CompletedProcess instance.
+2026-12-04T01:53:14.9524252Z     
+2026-12-04T01:53:14.9526397Z         The returned instance will have attributes args, returncode, stdout and
+2026-12-04T01:53:14.9528428Z         stderr. By default, stdout and stderr are not captured, and those attributes
+2026-12-04T01:53:14.9530600Z         will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+2026-12-04T01:53:14.9532667Z         or pass capture_output=True to capture both.
+2026-12-04T01:53:14.9534706Z     
+2026-12-04T01:53:14.9536580Z         If check is True and the exit code was non-zero, it raises a
+2026-12-04T01:53:14.9538734Z         CalledProcessError. The CalledProcessError object will have the return code
+2026-12-04T01:53:14.9540870Z         in the returncode attribute, and output & stderr attributes if those streams
+2026-12-04T01:53:14.9542802Z         were captured.
+2026-12-04T01:53:14.9544675Z     
+2026-12-04T01:53:14.9546748Z         If timeout is given, and the process takes too long, a TimeoutExpired
+2026-12-04T01:53:14.9548654Z         exception will be raised.
+2026-12-04T01:53:14.9550845Z     
+2026-12-04T01:53:14.9552745Z         There is an optional argument "input", allowing you to
+2026-12-04T01:53:14.9554816Z         pass bytes or a string to the subprocess's stdin.  If you use this argument
+2026-12-04T01:53:14.9557052Z         you may not also use the Popen constructor's "stdin" argument, as
+2026-12-04T01:53:14.9558970Z         it will be used internally.
+2026-12-04T01:53:14.9560917Z     
+2026-12-04T01:53:14.9562977Z         By default, all communication is in bytes, and therefore any "input" should
+2026-12-04T01:53:14.9565030Z         be bytes, and the stdout and stderr will be bytes. If in text mode, any
+2026-12-04T01:53:14.9567107Z         "input" should be a string, and stdout and stderr will be strings decoded
+2026-12-04T01:53:14.9569267Z         according to locale encoding, or by "encoding" if set. Text mode is
+2026-12-04T01:53:14.9571389Z         triggered by setting any of text, encoding, errors or universal_newlines.
+2026-12-04T01:53:14.9573387Z     
+2026-12-04T01:53:14.9575507Z         The other arguments are the same as for the Popen constructor.
+2026-12-04T01:53:14.9577402Z         """
+2026-12-04T01:53:14.9579426Z         if input is not None:
+2026-12-04T01:53:14.9581293Z             if kwargs.get('stdin') is not None:
+2026-12-04T01:53:14.9583253Z                 raise ValueError('stdin and input arguments may not both be used.')
+2026-12-04T01:53:14.9585152Z             kwargs['stdin'] = PIPE
+2026-12-04T01:53:14.9587134Z     
+2026-12-04T01:53:14.9589030Z         if capture_output:
+2026-12-04T01:53:14.9590996Z             if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+2026-12-04T01:53:14.9593079Z                 raise ValueError('stdout and stderr arguments may not be used '
+2026-12-04T01:53:14.9595221Z                                  'with capture_output.')
+2026-12-04T01:53:14.9597093Z             kwargs['stdout'] = PIPE
+2026-12-04T01:53:14.9598906Z             kwargs['stderr'] = PIPE
+2026-12-04T01:53:14.9600709Z     
+2026-12-04T01:53:14.9602646Z         with Popen(*popenargs, **kwargs) as process:
+2026-12-04T01:53:14.9604594Z             try:
+2026-12-04T01:53:14.9606745Z                 stdout, stderr = process.communicate(input, timeout=timeout)
+2026-12-04T01:53:14.9608700Z             except TimeoutExpired as exc:
+2026-12-04T01:53:14.9610589Z                 process.kill()
+2026-12-04T01:53:14.9613146Z                 if _mswindows:
+2026-12-04T01:53:14.9615277Z                     # Windows accumulates the output in a single blocking
+2026-12-04T01:53:14.9617407Z                     # read() call run on child threads, with the timeout
+2026-12-04T01:53:14.9619542Z                     # being done in a join() on those threads.  communicate()
+2026-12-04T01:53:14.9621702Z                     # _after_ kill() is required to collect that and add it
+2026-12-04T01:53:14.9623733Z                     # to the exception.
+2026-12-04T01:53:14.9625719Z                     exc.stdout, exc.stderr = process.communicate()
+2026-12-04T01:53:14.9627696Z                 else:
+2026-12-04T01:53:14.9629722Z                     # POSIX _communicate already populated the output so
+2026-12-04T01:53:14.9631800Z                     # far into the TimeoutExpired exception.
+2026-12-04T01:53:14.9633748Z                     process.wait()
+2026-12-04T01:53:14.9635535Z                 raise
+2026-12-04T01:53:14.9637700Z             except:  # Including KeyboardInterrupt, communicate handled that.
+2026-12-04T01:53:14.9639420Z                 process.kill()
+2026-12-04T01:53:14.9641365Z                 # We don't call process.wait() as .__exit__ does that for us.
+2026-12-04T01:53:14.9643383Z                 raise
+2026-12-04T01:53:14.9645418Z             retcode = process.poll()
+2026-12-04T01:53:14.9647280Z             if check and retcode:
+2026-12-04T01:53:14.9649221Z >               raise CalledProcessError(retcode, process.args,
+2026-12-04T01:53:14.9651289Z                                          output=stdout, stderr=stderr)
+2026-12-04T01:53:14.9654609Z E               subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:14.9656284Z 
+2026-12-04T01:53:14.9658253Z D:\a\_temp\managed-ocr-installed-diagnostic\work\Resonance installed Ω\app\runtime\Lib\subprocess.py:571: CalledProcessError
+2026-12-04T01:53:14.9660150Z _ ERROR at setup of test_real_managed_orientation_is_separate_from_source_evidence[180] _
+2026-12-04T01:53:14.9661789Z 
+2026-12-04T01:53:14.9664210Z tmp_path = WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/pytest/test_real_managed_orientation_0')
+2026-12-04T01:53:14.9666092Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B20CA7EA10>
+2026-12-04T01:53:14.9667739Z 
+2026-12-04T01:53:14.9670007Z     @pytest.fixture
+2026-12-04T01:53:14.9671918Z     def managed_import(tmp_path, monkeypatch):
+2026-12-04T01:53:14.9673608Z         runtime = discover_ocr_runtime('eng')
+2026-12-04T01:53:14.9675649Z         assert runtime is not None, 'Prepare the real OCR engine for managed import acceptance.'
+2026-12-04T01:53:14.9677726Z >       listing = subprocess.run(runtime.command([runtime.executable, '--list-langs']),
+2026-12-04T01:53:14.9679845Z             check=True, capture_output=True, timeout=15, cwd=runtime.root,
+2026-12-04T01:53:14.9681998Z             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout.decode('utf-8')
+2026-12-04T01:53:14.9683638Z 
+2026-12-04T01:53:14.9685867Z tests\e2e\test_managed_ocr_import.py:41: 
+2026-12-04T01:53:14.9687790Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-04T01:53:14.9689604Z 
+2026-12-04T01:53:14.9691790Z input = None, capture_output = True, timeout = 15, check = True
+2026-12-04T01:53:14.9694796Z popenargs = (['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs'],)
+2026-12-04T01:53:14.9697008Z kwargs = {'creationflags': 134217728, 'cwd': WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/Resonance installed Ω/app/ocr'), 'stderr': -1, 'stdout': -1}
+2026-12-04T01:53:14.9698430Z process = <Popen: returncode: 1 args: ['D:\\a\\_temp\\managed-ocr-installed-diagnostic...>
+2026-12-04T01:53:14.9700287Z stdout = b''
+2026-12-04T01:53:14.9702987Z stderr = b'Warning: TESSDATA_PREFIX D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tess...le or directory [D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tessdata/]\r\n'
+2026-12-04T01:53:14.9704490Z retcode = 1
+2026-12-04T01:53:14.9706188Z 
+2026-12-04T01:53:14.9708242Z     def run(*popenargs,
+2026-12-04T01:53:14.9710234Z             input=None, capture_output=False, timeout=None, check=False, **kwargs):
+2026-12-04T01:53:14.9712353Z         """Run command with arguments and return a CompletedProcess instance.
+2026-12-04T01:53:14.9714264Z     
+2026-12-04T01:53:14.9716386Z         The returned instance will have attributes args, returncode, stdout and
+2026-12-04T01:53:14.9718607Z         stderr. By default, stdout and stderr are not captured, and those attributes
+2026-12-04T01:53:14.9720677Z         will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+2026-12-04T01:53:14.9722734Z         or pass capture_output=True to capture both.
+2026-12-04T01:53:14.9724663Z     
+2026-12-04T01:53:14.9726687Z         If check is True and the exit code was non-zero, it raises a
+2026-12-04T01:53:14.9728825Z         CalledProcessError. The CalledProcessError object will have the return code
+2026-12-04T01:53:14.9730998Z         in the returncode attribute, and output & stderr attributes if those streams
+2026-12-04T01:53:14.9732941Z         were captured.
+2026-12-04T01:53:14.9734851Z     
+2026-12-04T01:53:14.9737100Z         If timeout is given, and the process takes too long, a TimeoutExpired
+2026-12-04T01:53:14.9739148Z         exception will be raised.
+2026-12-04T01:53:14.9740986Z     
+2026-12-04T01:53:14.9742983Z         There is an optional argument "input", allowing you to
+2026-12-04T01:53:14.9745155Z         pass bytes or a string to the subprocess's stdin.  If you use this argument
+2026-12-04T01:53:14.9747258Z         you may not also use the Popen constructor's "stdin" argument, as
+2026-12-04T01:53:14.9749389Z         it will be used internally.
+2026-12-04T01:53:14.9751315Z     
+2026-12-04T01:53:14.9753460Z         By default, all communication is in bytes, and therefore any "input" should
+2026-12-04T01:53:14.9755577Z         be bytes, and the stdout and stderr will be bytes. If in text mode, any
+2026-12-04T01:53:14.9757674Z         "input" should be a string, and stdout and stderr will be strings decoded
+2026-12-04T01:53:14.9759825Z         according to locale encoding, or by "encoding" if set. Text mode is
+2026-12-04T01:53:14.9762088Z         triggered by setting any of text, encoding, errors or universal_newlines.
+2026-12-04T01:53:14.9764067Z     
+2026-12-04T01:53:14.9766128Z         The other arguments are the same as for the Popen constructor.
+2026-12-04T01:53:14.9768215Z         """
+2026-12-04T01:53:14.9770485Z         if input is not None:
+2026-12-04T01:53:14.9772369Z             if kwargs.get('stdin') is not None:
+2026-12-04T01:53:14.9774379Z                 raise ValueError('stdin and input arguments may not both be used.')
+2026-12-04T01:53:14.9776381Z             kwargs['stdin'] = PIPE
+2026-12-04T01:53:14.9778342Z     
+2026-12-04T01:53:14.9780168Z         if capture_output:
+2026-12-04T01:53:14.9782159Z             if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+2026-12-04T01:53:14.9784285Z                 raise ValueError('stdout and stderr arguments may not be used '
+2026-12-04T01:53:14.9786412Z                                  'with capture_output.')
+2026-12-04T01:53:14.9788410Z             kwargs['stdout'] = PIPE
+2026-12-04T01:53:14.9790455Z             kwargs['stderr'] = PIPE
+2026-12-04T01:53:14.9792347Z     
+2026-12-04T01:53:14.9794294Z         with Popen(*popenargs, **kwargs) as process:
+2026-12-04T01:53:14.9796253Z             try:
+2026-12-04T01:53:14.9798419Z                 stdout, stderr = process.communicate(input, timeout=timeout)
+2026-12-04T01:53:14.9800419Z             except TimeoutExpired as exc:
+2026-12-04T01:53:14.9802345Z                 process.kill()
+2026-12-04T01:53:14.9804212Z                 if _mswindows:
+2026-12-04T01:53:14.9806120Z                     # Windows accumulates the output in a single blocking
+2026-12-04T01:53:14.9808271Z                     # read() call run on child threads, with the timeout
+2026-12-04T01:53:14.9810438Z                     # being done in a join() on those threads.  communicate()
+2026-12-04T01:53:14.9812664Z                     # _after_ kill() is required to collect that and add it
+2026-12-04T01:53:14.9814674Z                     # to the exception.
+2026-12-04T01:53:14.9826720Z                     exc.stdout, exc.stderr = process.communicate()
+2026-12-04T01:53:14.9827226Z                 else:
+2026-12-04T01:53:14.9827659Z                     # POSIX _communicate already populated the output so
+2026-12-04T01:53:14.9828457Z                     # far into the TimeoutExpired exception.
+2026-12-04T01:53:14.9828914Z                     process.wait()
+2026-12-04T01:53:14.9829156Z                 raise
+2026-12-04T01:53:14.9829472Z             except:  # Including KeyboardInterrupt, communicate handled that.
+2026-12-04T01:53:14.9829843Z                 process.kill()
+2026-12-04T01:53:14.9830444Z                 # We don't call process.wait() as .__exit__ does that for us.
+2026-12-04T01:53:14.9832676Z                 raise
+2026-12-04T01:53:14.9834618Z             retcode = process.poll()
+2026-12-04T01:53:14.9836711Z             if check and retcode:
+2026-12-04T01:53:14.9838780Z >               raise CalledProcessError(retcode, process.args,
+2026-12-04T01:53:14.9840726Z                                          output=stdout, stderr=stderr)
+2026-12-04T01:53:14.9843821Z E               subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:14.9845419Z 
+2026-12-04T01:53:14.9847394Z D:\a\_temp\managed-ocr-installed-diagnostic\work\Resonance installed Ω\app\runtime\Lib\subprocess.py:571: CalledProcessError
+2026-12-04T01:53:14.9849251Z _ ERROR at setup of test_real_managed_orientation_is_separate_from_source_evidence[270] _
+2026-12-04T01:53:14.9850983Z 
+2026-12-04T01:53:14.9853478Z tmp_path = WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/pytest/test_real_managed_orientation_0')
+2026-12-04T01:53:14.9855345Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B20BD99450>
+2026-12-04T01:53:14.9857014Z 
+2026-12-04T01:53:14.9859156Z     @pytest.fixture
+2026-12-04T01:53:14.9861033Z     def managed_import(tmp_path, monkeypatch):
+2026-12-04T01:53:14.9862891Z         runtime = discover_ocr_runtime('eng')
+2026-12-04T01:53:14.9864929Z         assert runtime is not None, 'Prepare the real OCR engine for managed import acceptance.'
+2026-12-04T01:53:14.9866992Z >       listing = subprocess.run(runtime.command([runtime.executable, '--list-langs']),
+2026-12-04T01:53:14.9869124Z             check=True, capture_output=True, timeout=15, cwd=runtime.root,
+2026-12-04T01:53:14.9871369Z             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout.decode('utf-8')
+2026-12-04T01:53:14.9873083Z 
+2026-12-04T01:53:14.9875268Z tests\e2e\test_managed_ocr_import.py:41: 
+2026-12-04T01:53:14.9877173Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-04T01:53:14.9878911Z 
+2026-12-04T01:53:14.9881161Z input = None, capture_output = True, timeout = 15, check = True
+2026-12-04T01:53:14.9883947Z popenargs = (['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs'],)
+2026-12-04T01:53:14.9886004Z kwargs = {'creationflags': 134217728, 'cwd': WindowsPath('D:/a/_temp/managed-ocr-installed-diagnostic/work/Resonance installed Ω/app/ocr'), 'stderr': -1, 'stdout': -1}
+2026-12-04T01:53:14.9887184Z process = <Popen: returncode: 1 args: ['D:\\a\\_temp\\managed-ocr-installed-diagnostic...>
+2026-12-04T01:53:14.9889142Z stdout = b''
+2026-12-04T01:53:14.9891747Z stderr = b'Warning: TESSDATA_PREFIX D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tess...le or directory [D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed O\\app\\ocr\\tessdata/]\r\n'
+2026-12-04T01:53:14.9893142Z retcode = 1
+2026-12-04T01:53:14.9894786Z 
+2026-12-04T01:53:14.9896774Z     def run(*popenargs,
+2026-12-04T01:53:14.9898776Z             input=None, capture_output=False, timeout=None, check=False, **kwargs):
+2026-12-04T01:53:14.9900971Z         """Run command with arguments and return a CompletedProcess instance.
+2026-12-04T01:53:14.9902900Z     
+2026-12-04T01:53:14.9904990Z         The returned instance will have attributes args, returncode, stdout and
+2026-12-04T01:53:14.9907099Z         stderr. By default, stdout and stderr are not captured, and those attributes
+2026-12-04T01:53:14.9909317Z         will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+2026-12-04T01:53:14.9911400Z         or pass capture_output=True to capture both.
+2026-12-04T01:53:14.9913264Z     
+2026-12-04T01:53:14.9915262Z         If check is True and the exit code was non-zero, it raises a
+2026-12-04T01:53:14.9917400Z         CalledProcessError. The CalledProcessError object will have the return code
+2026-12-04T01:53:14.9919562Z         in the returncode attribute, and output & stderr attributes if those streams
+2026-12-04T01:53:14.9921600Z         were captured.
+2026-12-04T01:53:14.9923725Z     
+2026-12-04T01:53:14.9926007Z         If timeout is given, and the process takes too long, a TimeoutExpired
+2026-12-04T01:53:14.9928075Z         exception will be raised.
+2026-12-04T01:53:14.9929989Z     
+2026-12-04T01:53:14.9931959Z         There is an optional argument "input", allowing you to
+2026-12-04T01:53:14.9933922Z         pass bytes or a string to the subprocess's stdin.  If you use this argument
+2026-12-04T01:53:14.9935934Z         you may not also use the Popen constructor's "stdin" argument, as
+2026-12-04T01:53:14.9937871Z         it will be used internally.
+2026-12-04T01:53:14.9939684Z     
+2026-12-04T01:53:14.9941677Z         By default, all communication is in bytes, and therefore any "input" should
+2026-12-04T01:53:14.9943756Z         be bytes, and the stdout and stderr will be bytes. If in text mode, any
+2026-12-04T01:53:14.9945774Z         "input" should be a string, and stdout and stderr will be strings decoded
+2026-12-04T01:53:14.9947886Z         according to locale encoding, or by "encoding" if set. Text mode is
+2026-12-04T01:53:14.9950041Z         triggered by setting any of text, encoding, errors or universal_newlines.
+2026-12-04T01:53:14.9952021Z     
+2026-12-04T01:53:14.9954083Z         The other arguments are the same as for the Popen constructor.
+2026-12-04T01:53:14.9955973Z         """
+2026-12-04T01:53:14.9958002Z         if input is not None:
+2026-12-04T01:53:14.9959849Z             if kwargs.get('stdin') is not None:
+2026-12-04T01:53:14.9961816Z                 raise ValueError('stdin and input arguments may not both be used.')
+2026-12-04T01:53:14.9963734Z             kwargs['stdin'] = PIPE
+2026-12-04T01:53:14.9965668Z     
+2026-12-04T01:53:14.9967579Z         if capture_output:
+2026-12-04T01:53:14.9969584Z             if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+2026-12-04T01:53:14.9971631Z                 raise ValueError('stdout and stderr arguments may not be used '
+2026-12-04T01:53:14.9973699Z                                  'with capture_output.')
+2026-12-04T01:53:14.9975611Z             kwargs['stdout'] = PIPE
+2026-12-04T01:53:14.9977425Z             kwargs['stderr'] = PIPE
+2026-12-04T01:53:14.9979201Z     
+2026-12-04T01:53:14.9981188Z         with Popen(*popenargs, **kwargs) as process:
+2026-12-04T01:53:14.9982981Z             try:
+2026-12-04T01:53:14.9984957Z                 stdout, stderr = process.communicate(input, timeout=timeout)
+2026-12-04T01:53:14.9986901Z             except TimeoutExpired as exc:
+2026-12-04T01:53:14.9988827Z                 process.kill()
+2026-12-04T01:53:14.9990659Z                 if _mswindows:
+2026-12-04T01:53:14.9992590Z                     # Windows accumulates the output in a single blocking
+2026-12-04T01:53:14.9994646Z                     # read() call run on child threads, with the timeout
+2026-12-04T01:53:14.9996602Z                     # being done in a join() on those threads.  communicate()
+2026-12-04T01:53:14.9998678Z                     # _after_ kill() is required to collect that and add it
+2026-12-04T01:53:15.0000737Z                     # to the exception.
+2026-12-04T01:53:15.0002748Z                     exc.stdout, exc.stderr = process.communicate()
+2026-12-04T01:53:15.0004634Z                 else:
+2026-12-04T01:53:15.0006612Z                     # POSIX _communicate already populated the output so
+2026-12-04T01:53:15.0008487Z                     # far into the TimeoutExpired exception.
+2026-12-04T01:53:15.0010382Z                     process.wait()
+2026-12-04T01:53:15.0012208Z                 raise
+2026-12-04T01:53:15.0014260Z             except:  # Including KeyboardInterrupt, communicate handled that.
+2026-12-04T01:53:15.0016206Z                 process.kill()
+2026-12-04T01:53:15.0018387Z                 # We don't call process.wait() as .__exit__ does that for us.
+2026-12-04T01:53:15.0020319Z                 raise
+2026-12-04T01:53:15.0022349Z             retcode = process.poll()
+2026-12-04T01:53:15.0024247Z             if check and retcode:
+2026-12-04T01:53:15.0026225Z >               raise CalledProcessError(retcode, process.args,
+2026-12-04T01:53:15.0028088Z                                          output=stdout, stderr=stderr)
+2026-12-04T01:53:15.0031179Z E               subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:15.0032731Z 
+2026-12-04T01:53:15.0034521Z D:\a\_temp\managed-ocr-installed-diagnostic\work\Resonance installed Ω\app\runtime\Lib\subprocess.py:571: CalledProcessError
+2026-12-04T01:53:15.0036411Z - generated xml file: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\ci-results\managed-ocr-installed\managed-ocr.xml -
+2026-12-04T01:53:15.0038146Z ============================= slowest 5 durations =============================
+2026-12-04T01:53:15.0040425Z 0.24s setup    tests/e2e/test_managed_ocr_import.py::test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes
+2026-12-04T01:53:15.0042421Z 0.23s setup    tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore
+2026-12-04T01:53:15.0044404Z 0.22s setup    tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270]
+2026-12-04T01:53:15.0046374Z 0.22s setup    tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180]
+2026-12-04T01:53:15.0048412Z 0.21s setup    tests/e2e/test_managed_ocr_import.py::test_tampered_managed_model_blocks_reviewed_resume_without_publication
+2026-12-04T01:53:15.0050152Z =========================== short test summary info ===========================
+2026-12-04T01:53:15.0054201Z ERROR tests/e2e/test_managed_ocr_import.py::test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes - subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:15.0058093Z ERROR tests/e2e/test_managed_ocr_import.py::test_tampered_managed_model_blocks_reviewed_resume_without_publication - subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:15.0062115Z ERROR tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore - subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:15.0066124Z ERROR tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0] - subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:15.0069535Z ERROR tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90] - subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:15.0072695Z ERROR tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180] - subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:15.0075719Z ERROR tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270] - subprocess.CalledProcessError: Command '['D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tesseract.exe', '--tessdata-dir', 'D:\\a\\_temp\\managed-ocr-installed-diagnostic\\work\\Resonance installed Ω\\app\\ocr\\tessdata', '--list-langs']' returned non-zero exit status 1.
+2026-12-04T01:53:15.0077347Z ============================== 7 errors in 2.43s ==============================
+2026-12-04T01:53:15.1119193Z [31;1mTraceback (most recent call last):[0m
+2026-12-04T01:53:15.1129153Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualify_managed_ocr_installed.py", line 307, in main[0m
+2026-12-04T01:53:15.1137933Z [31;1m    report.update(qualify(args.work.resolve(), evidence))[0m
+2026-12-04T01:53:15.1146919Z [31;1m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-04T01:53:15.1156630Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualify_managed_ocr_installed.py", line 276, in qualify[0m
+2026-12-04T01:53:15.1165131Z [31;1m    require(code == 0 and len(cases) == 7 and failures == skips == 0[0m
+2026-12-04T01:53:15.1175094Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualify_managed_ocr_installed.py", line 60, in require[0m
+2026-12-04T01:53:15.1184243Z [31;1m    raise RuntimeError(message)[0m
+2026-12-04T01:53:15.1193380Z [31;1mRuntimeError: The complete seven-case installed OCR module did not pass.[0m
+2026-12-04T01:53:15.1199650Z {"application_source": "816536c0bd69af53e38300d38fb120150e289d31", "candidate_core_manifest": "108767405968bccae698417d905fa29d3805bec1bf927c92dd2514782e0e7cf2", "error": {"message": "The complete seven-case installed OCR module did not pass.", "type": "RuntimeError"}, "phase": "qualify", "schema": "res02-managed-ocr-installed-diagnostic/1", "source_before": {"packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/acquire_qualified_musicgen_runtime.py": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d", "scripts/ci_check.py": "c97435cdd5f2bd61cc8426016a8323c4efc69a89", "scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205", "tests/e2e/test_managed_ocr_import.py": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"}, "status": "FAIL", "test_blob": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c"}
+2026-12-04T01:53:15.1472436Z ##[error]Process completed with exit code 1.
+2026-12-04T01:53:15.1736443Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T01:53:15.1737138Z with:
+2026-12-04T01:53:15.1737498Z   name: managed-ocr-installed-diagnostic-47246783864
+2026-12-04T01:53:15.1738073Z   path: carr-library/ci-results/managed-ocr-installed/
+2026-12-04T01:53:15.1738559Z   if-no-files-found: error
+2026-12-04T01:53:15.1738890Z   retention-days: 7
+2026-12-04T01:53:15.1739177Z   compression-level: 6
+2026-12-04T01:53:15.1739471Z   overwrite: false
+2026-12-04T01:53:15.1739764Z   include-hidden-files: false
+2026-12-04T01:53:15.1740273Z   archive: true
+2026-12-04T01:53:15.1740523Z env:
+2026-12-04T01:53:15.1740766Z   SOURCE_DATE_EPOCH: 315532800
+2026-12-04T01:53:15.1741089Z   PYTHONUTF8: 1
+2026-12-04T01:53:15.1741357Z   PYTHONUNBUFFERED: 1
+2026-12-04T01:53:15.1741668Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T01:53:15.1742006Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T01:53:15.1742319Z   OMP_NUM_THREADS: 1
+2026-12-04T01:53:15.1742621Z   MKL_NUM_THREADS: 1
+2026-12-04T01:53:15.1742895Z   HF_HUB_OFFLINE: 1
+2026-12-04T01:53:15.1743175Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T01:53:15.1743479Z   DO_NOT_TRACK: 1
+2026-12-04T01:53:15.1743883Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:53:15.1744599Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T01:53:15.1745323Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:53:15.1745971Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:53:15.1746616Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T01:53:15.1747273Z   OCR_DIAGNOSTIC_ROOT: D:\a\_temp\managed-ocr-installed-diagnostic
+2026-12-04T01:53:15.1747800Z ##[endgroup]
+2026-12-04T01:53:15.4368341Z With the provided path, there will be 14 files uploaded
+2026-12-04T01:53:15.4377064Z Artifact name is valid!
+2026-12-04T01:53:15.4379932Z Root directory input is valid!
+2026-12-04T01:53:15.6628869Z Uploading artifact: managed-ocr-installed-diagnostic-47246783864.zip
+2026-12-04T01:53:15.6708602Z Beginning upload of artifact content to blob storage
+2026-12-04T01:53:15.8597261Z Uploaded bytes 48414
+2026-12-04T01:53:15.8761086Z Finished uploading artifact content to blob storage!
+2026-12-04T01:53:15.8763234Z SHA256 digest of uploaded artifact is f8ee47ddd3e69f0240e0867d6d0ba79c3719a1af4223030fda1de0a640b8a661
+2026-12-04T01:53:15.8764763Z Finalizing artifact upload
+2026-12-04T01:53:16.2351381Z Artifact managed-ocr-installed-diagnostic-47246783864 successfully finalized. Artifact ID 15792778285
+2026-12-04T01:53:16.2353738Z Artifact managed-ocr-installed-diagnostic-47246783864 has been successfully uploaded! Final size is 48414 bytes. Artifact ID is 15792778285
+2026-12-04T01:53:16.2360994Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47246783864/artifacts/15792778285
+2026-12-04T01:53:16.2836394Z Post job cleanup.
+2026-12-04T01:53:16.5845921Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T01:53:16.6140560Z git version 2.56.1.windows.1
+2026-12-04T01:53:16.6213349Z Temporarily overriding HOME='D:\a\_temp\c2b3e5df-2a36-43ea-b8de-e7c2e3764e6e' before making global git config changes
+2026-12-04T01:53:16.6214829Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T01:53:16.6231838Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T01:53:16.6647088Z Removing SSH command configuration
+2026-12-04T01:53:16.6667058Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:53:16.7083080Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T01:53:17.3578826Z Removing HTTP extra header
+2026-12-04T01:53:17.3592846Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:53:17.4013507Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T01:53:18.0192037Z Removing includeIf entries pointing to credentials config files
+2026-12-04T01:53:18.0209137Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:53:18.0527761Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T01:53:18.5227633Z Cleaning up orphan processes

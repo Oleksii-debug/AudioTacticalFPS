@@ -1,0 +1,107 @@
+{
+  "schema": "res-public-final-receiver-retarget-proof/1",
+  "status": "VERIFIED_SOURCE_IDENTITY_ONLY_UNBOUND",
+  "source_map": {
+    "blob": "98464621afaff7d07fa666a50131198c03b02c6e",
+    "bytes": 3544,
+    "sha256": "6e4c34dd3dd1bc76de14932c30a24a76990cadb760ccf2b1e046343efc56c399",
+    "git_blob": "98464621afaff7d07fa666a50131198c03b02c6e"
+  },
+  "target": {
+    "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "source_tree": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+    "product_tree": "0ba174f0a808e64ce0c01e3f812a0d1180893e4c",
+    "source_branch": "resonance/res02-complete-integrated-20261203-0f16"
+  },
+  "actual_registrations": [
+    {
+      "role": "carr",
+      "id": 47244949850,
+      "head_sha": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+      "path": ".github/workflows/carr-windows.yml",
+      "run_attempt": 1,
+      "event": "push",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "role": "nvda",
+      "id": 47244949891,
+      "head_sha": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+      "path": ".github/workflows/res02-actual-nvda.yml",
+      "run_attempt": 1,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "role": "voices",
+      "id": 47244949855,
+      "head_sha": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+      "path": ".github/workflows/res02-installed-ukrainian-voices.yml",
+      "run_attempt": 1,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "role": "editions",
+      "id": 47244949824,
+      "head_sha": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+      "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+      "run_attempt": 1,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "source_validation": {
+    "baseline_wrapper_git_and_sha256_verified": {
+      "bytes": 21727,
+      "sha256": "ff4e26b54d976f33dffe2a695aa5bffd3f9ff169a2d67fcb2789748361d99af0",
+      "git_blob": "fc69498af50ccb1ba17eaf0b737edb753283f611"
+    },
+    "baseline_workflow_git_and_sha256_verified": {
+      "bytes": 2698,
+      "sha256": "e0ef0b9138b0a6ee17fc548507567219345fbbc393de0bca8c3d85e546eeaa05",
+      "git_blob": "4229c213f47a0a4cbf79c8d19b3883391d7d056d"
+    },
+    "wrapper_exact_reverse_to_baseline": true,
+    "workflow_exact_reverse_to_baseline": true,
+    "wrapper_replacements": 7,
+    "workflow_replacements": 1,
+    "public_source_commit_root_product": "Verified against current4633 Git commit and complete nontruncated3189-leaf tree",
+    "all_nonidentity_wrapper_bytes": "BYTE_IDENTICAL_TO_fc69498af50ccb1ba17eaf0b737edb753283f611",
+    "all_nonpin_workflow_bytes": "BYTE_IDENTICAL_TO_4229c213f47a0a4cbf79c8d19b3883391d7d056d",
+    "new_blob_ids": "Freshly recomputed Git content identity equals both create_blob responses.",
+    "local_compile": "NOT_RUN; fixed-format lowercase40hex and positive-integer literals only",
+    "new_tests_or_gates": "NONE"
+  },
+  "bindings": {
+    "artifact_binding": null,
+    "private_join_approval": null,
+    "qualified_core_manifest_sha256": null
+  },
+  "guards": {
+    "offline_receiver": "Exact6da4 blob independently hashed; PRIVATE_JOIN_APPROVAL remains None.",
+    "wrapper_artifact": "ARTIFACT_BINDING remains literal None; no previous artifact ID, size, digest or public M was copied.",
+    "source_branch": "Existing complete-integrated branch unchanged",
+    "workflow_scope": "Same one explicit diagnostics branch, read-only permissions, no new trigger",
+    "public_gates": "Existing source/tree/current-attempt job checks required; these registration reads are not a replacement for successful actual gates.",
+    "binary_transport": "Existing Actions JSON Accept, release octet-stream, redirect host bounds, fresh unauthenticated redirects and fixed byte/hash admission all byte-identical.",
+    "private_approval": "No private approval supplied; public artifact verification cannot establish whole-product readiness."
+  },
+  "publication": {
+    "immutable_public_source_blobs": 2,
+    "source_map_and_proof": true,
+    "refs_changed": false,
+    "commits_created": false,
+    "activated": false,
+    "workflow_dispatches": 0
+  },
+  "scope_limit": "Retired8165 bound candidate9ef is not activated or reused. Full4633 CARR/native/integrated acceptance, artifact binding, receiver execution, qualified CORE M and private/owner delivery remain separately required."
+}

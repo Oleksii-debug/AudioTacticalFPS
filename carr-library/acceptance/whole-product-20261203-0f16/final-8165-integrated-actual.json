@@ -1,0 +1,229 @@
+{
+  "schema": "res-windows-integrated-outcome/1",
+  "status": "FAIL_REQUIRED_INSTALLED_TEST_ASSERTION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "816536c0bd69af53e38300d38fb120150e289d31",
+  "source_tree": "fb8accd0caf88d33b7f58ec0cd471ec609b3617b",
+  "product_tree": "18fb254fbd9efaf4dafdb5c7e7463d0be1d8214e",
+  "workflow_blob": "235ea34c2743ba82c621071859e090c342181f75",
+  "branch": "resonance/res02-complete-integrated-20261203-0f16",
+  "run_id": 47223651651,
+  "run_attempt": 1,
+  "job_id": 144672207988,
+  "job_name": "Windows x64 / CPython 3.11 / integrated desktop",
+  "terminal": {
+    "run_status": "completed",
+    "run_conclusion": "failure",
+    "job_status": "completed",
+    "job_conclusion": "failure",
+    "started_at": "2026-12-03T23:10:04Z",
+    "completed_at": "2026-12-04T01:25:52Z",
+    "api_step_metadata_limit": "The terminal jobs response retains stale step50 in_progress and later pending states. Actual original raw independently records completed pytest failure, process exit1, successful artifact upload and job cleanup. Do not relabel this as a runner loss or deadline failure."
+  },
+  "originals": {
+    "raw": {
+      "bytes": 5441197,
+      "sha256": "40ff846fcd649b2bff9477855bad47264400248c8cd8a97ac120b2784144bb59",
+      "git_blob": "986cb5129e8d72c2368b236d5aa7d12a142a9c23",
+      "characters": 5440081,
+      "bom": "preserved U+FEFF",
+      "line_endings": "37289 CRLF; zero lone LF",
+      "format": "exact UTF-8 re-encoding of connector-decoded complete job log; original HTTP log byte stream was not exposed",
+      "fetched_once": true,
+      "normalized_before_storage": false
+    },
+    "workflow_run_api": {
+      "blob": "e5b545af2e5244156132be6b3f9b8a345d17fd57"
+    },
+    "terminal_attempt_jobs_api": {
+      "blob": "f592eb1814c6cb53594ef01f8cf02d3d61458402"
+    },
+    "artifacts_api": {
+      "blob": "bf6aa308c7a6bd67b0c71a0a94b7c63125b54a41",
+      "bytes": 5475,
+      "sha256": "507f0346955f4d24aada136970ce8bc75de9f224481a9ee3b8e3c4ba6bf3d9a6",
+      "git_blob": "bf6aa308c7a6bd67b0c71a0a94b7c63125b54a41"
+    },
+    "exact_failure_excerpt": {
+      "bytes": 7346,
+      "sha256": "d407fb3d7867403fa0e8b9d5e238981b71faa4a5cb73ed85d8431e32c2b97cd4",
+      "git_blob": "5d19ee5bccaf9fddfd525314a9167b94acabb9d2",
+      "raw_line_range_inclusive": [
+        37148,
+        37222
+      ]
+    },
+    "derived_ci_check_receipts": {
+      "bytes": 306868,
+      "sha256": "1801ec108032cc7d3d2aa398527d39aa063f18cefb342fb94355441c846b68bf",
+      "git_blob": "8fa1ec75c17c9c9e2ce0c2d92a846abf63bf2906",
+      "blob": "8fa1ec75c17c9c9e2ce0c2d92a846abf63bf2906",
+      "rows": 495,
+      "description": "Cohort-separated parse of exact ci_check PASS/FAIL lines. Contains each original timestamped line; no cross-cohort total."
+    }
+  },
+  "completed_source_workflows": {
+    "status": "PASS_THIS_COHORT",
+    "step_number": 47,
+    "complete_modules": 303,
+    "distinct_modules": 303,
+    "passed": 7910,
+    "failed": 0,
+    "skipped": 0,
+    "all_pytest_exits": 0,
+    "raw_start_line": 20136,
+    "raw_end_line": 33928,
+    "reported_summary": "Required suites complete: 303; passed=303; failed=0",
+    "limitation": "This cohort does not select tests/e2e/test_managed_ocr_import.py and is not final installed acceptance."
+  },
+  "installed_step50": {
+    "status": "FAIL",
+    "started_at": "2026-12-04T00:13:29Z",
+    "terminal_exit_at": "2026-12-04T01:25:43.0344145Z",
+    "process_exit": 1,
+    "reason": "Exactly one installed bulk pytest assertion failed after the session reached 100%; no aggregate deadline was reached.",
+    "configured_step_minutes": 90,
+    "configured_outer_job_minutes": 210,
+    "final_bulk_pytest": {
+      "python": "3.11.18",
+      "pytest": "9.0.2",
+      "collected": 7225,
+      "passed": 7224,
+      "failed": 1,
+      "skipped": 0,
+      "deselected": 0,
+      "warnings": 1,
+      "elapsed_seconds": 3698.78,
+      "process_exit": 1,
+      "summary": "1 failed, 7224 passed, 1 warning in 3698.78s (1:01:38)",
+      "raw_summary_line": 37221,
+      "junit_path": "carr-library/ci-results/full-bundle-workflows.xml",
+      "junit_read_directly": false,
+      "status": "FAIL_REQUIRED_TEST",
+      "reached_collection_and_session_end": true
+    },
+    "failed_case": {
+      "nodeid": "tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore",
+      "source_blob": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+      "line": 238,
+      "actual_assertion": "assert db.execute('PRAGMA user_version').fetchone()[0] == 5",
+      "observed_actual": 6,
+      "expected_in_old_test": 5,
+      "raw_failure": "E           assert 6 == 5",
+      "module_progress": "..F....",
+      "module_cases": 7,
+      "module_passed": 6,
+      "module_failed": 1,
+      "reached_before_failure": [
+        "real prepared managed OCR",
+        "quarantine with retained original and pinned model",
+        "first V5-format backup verification",
+        "source and original-library removal",
+        "passive first restore without OCR invocation",
+        "restored OCR evidence and configuration identity",
+        "explicit rejection of wrong review checksum",
+        "explicit review approval",
+        "real resumed import publication",
+        "verified search and exact quotation"
+      ],
+      "not_reached_after_failure": [
+        "remaining revision/review/publication receipt assertions in first restored library",
+        "second published backup creation and verification",
+        "second independent restore and no-worker replay assertion",
+        "second restored integrity/foreign-key/receipt checks",
+        "final absence checks for both old libraries and external source"
+      ]
+    },
+    "source_diagnosis": {
+      "conclusion": "The stale assertion conflates SQLite schema version with independent backup container version. Canonical runtime source requires SQLite6; container V5 assertions remain correct.",
+      "schema_source": {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "blob": "768a3213baa01428a02e9b83929c8b7917fe6464",
+        "facts": [
+          "SCHEMA_V6 = SCHEMA_V5 plus ACADEMIC_EDITION_SCHEMA and PRAGMA user_version=6",
+          "CURRENT_SCHEMA_VERSION = 6",
+          "exact V3/V4/V5 to V6 migration validates each prior schema before transactional extension"
+        ]
+      },
+      "application_source": {
+        "path": "carr-library/src/carr_library/application.py",
+        "blob": "6366e63900e1e14d2590d4d24abed5ec606ce580",
+        "fact": "Constructor opens Storage(..., schema_version=CURRENT_SCHEMA_VERSION); read boundary requires canonical version and exact layout."
+      },
+      "backup_source": {
+        "path": "carr-library/src/carr_library/library_backup.py",
+        "blob": "3ee4691401a549c49a56b8684df659ee49ae235d",
+        "fact": "Manifest independently records version=5 for pending sidecars and schema_version=CURRENT_SCHEMA_VERSION."
+      },
+      "proposed_minimal_change": "Import CURRENT_SCHEMA_VERSION in the existing test and replace only its SQLite version5 expectation. Preserve both backup-container version5 assertions and all remaining cases, values, deadlines and assertions.",
+      "source_changed_in_this_analysis": false,
+      "corrected_execution": "NOT_RUN"
+    },
+    "other_completed_cohorts_not_added_to_final_bulk": [
+      {
+        "scope": "installed OCR inventory",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed cp1252/UTF8-off origin contract",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed local translation adapter",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed managed translation",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed HTTPS updater",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed sync platform selection",
+        "collected": 398,
+        "selected": 383,
+        "passed": 383,
+        "failed": 0,
+        "unexpected_skips": 0,
+        "declared_posix_deselections": 15
+      }
+    ],
+    "final_bulk_failure_prevents": [
+      "post-bulk private native DLL verification",
+      "post-bulk sealed bundle re-verification and final success artifacts",
+      "integrated step51 standard setup/repair/uninstall execution"
+    ]
+  },
+  "evidence_artifact": {
+    "id": 15792505620,
+    "name": "carr-windows-816536c0bd69af53e38300d38fb120150e289d31-1",
+    "bytes": 837899,
+    "sha256": "95548e205a02b2fa8f25c1aaf7542f2567e6394ea42afd0b7373a245df3a0d90",
+    "reported_files": 396,
+    "upload": "SUCCESS",
+    "downloaded_for_this_analysis": false
+  },
+  "scope_limits": {
+    "whole_CARR": "FAIL",
+    "current_integrated_acceptance": "FAIL",
+    "separate_native_delivery": "Retains independently preserved SUCCESS; not relabelled by this failure.",
+    "final_public_receiver": "UNPUBLISHED_AND_NOT_RUN",
+    "qualified_CORE_manifest_sha256": null,
+    "private_installed_join": "NOT_RUN",
+    "owner_complete_delivery": "NOT_RUN",
+    "no_new_runs_or_refs": true,
+    "original_network_bytes": "Not claimed; original connector-decoded text is preserved byte-exact after UTF-8 re-encoding."
+  }
+}

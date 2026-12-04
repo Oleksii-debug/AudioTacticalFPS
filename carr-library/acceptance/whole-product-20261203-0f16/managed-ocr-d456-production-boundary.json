@@ -1,0 +1,77 @@
+{
+  "schema": "res02-managed-ocr-unicode-fixture-boundary/1",
+  "status": "SOURCE_BOUNDARY_IDENTIFIED_NOT_PRODUCT_EXECUTION",
+  "application_source": "816536c0bd69af53e38300d38fb120150e289d31",
+  "original_failure": {
+    "diagnostic_source": "d45616606e482ab0161de213b8d4608c01a38df7",
+    "run": 47246783864,
+    "job": 144751967885,
+    "raw_blob": "9d5dcb087aebf28354638bb5909da3b28505cffe",
+    "fixture": "tests/e2e/test_managed_ocr_import.py::managed_import",
+    "line": 41,
+    "command": "subprocess.run(runtime.command([runtime.executable, '--list-langs']), check=True, capture_output=True, timeout=15, cwd=runtime.root, creationflags=CREATE_NO_WINDOW)",
+    "exit": 1,
+    "requested_root": "Resonance installed Ω",
+    "stderr_abbreviated_repr_root": "Resonance installed O",
+    "stderr_qualification": "Original pytest abbreviated the captured stderr repr; do not treat this as a complete native stderr dump.",
+    "cases": {
+      "collected": 7,
+      "passed": 0,
+      "assertion_failures": 0,
+      "setup_errors": 7,
+      "skipped": 0
+    },
+    "test_bodies": "NOT_REACHED"
+  },
+  "source_evidence": {
+    "ocr_runtime": {
+      "blob": "bc939724405ed6611e2567cc649143819baf2985",
+      "findings": [
+        "OcrRuntime.command only binds the exact model path into argv.",
+        "discover_ocr_runtime verifies and selects the original executable and models; it is not the native execution adapter.",
+        "check_runtime invokes run_ocr for --list-langs and recognition."
+      ]
+    },
+    "ocr_process": {
+      "blob": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+      "findings": [
+        "run_ocr is the production execution adapter.",
+        "On Windows informational commands with non-ASCII arguments, prepare_ocr_query passes --tessdata-dir . and the verified model directory as Unicode cwd.",
+        "normalize_ocr_query_output validates the reported directory identity and returns the original directory spelling.",
+        "Recognition uses relative ASCII paths or bounded identity-checked staging while retaining the original executable and selected model bytes."
+      ]
+    },
+    "page_ocr": {
+      "blob": "361578ae3915ee798188128e48a954fd4ad7c951",
+      "finding": "Actual page extraction calls run_ocr, including model query and recognition."
+    },
+    "managed_ocr": {
+      "blob": "70388de61362bb959ef9c4f1a10fb729b0764ebb",
+      "finding": "Managed model binding retains the underlying runtime and uses the same execution adapter downstream."
+    },
+    "standard_installer": {
+      "blob": "d11f493e3257f281eb97eb8f4e380426fe7d4205",
+      "finding": "Its distinct standard lifecycle root is also 'Resonance installed Ω'; do not describe the new ASCII diagnostic root as this native standard root."
+    }
+  },
+  "conclusion": "The failed fixture bypassed the existing production Unicode execution adapter. This run does not establish a production Unicode-path regression and does not qualify the corrected schema or second restore.",
+  "bounded_diagnostic_alignment": {
+    "helper_before": "eea7af29c0e5ee3faf2e64ad8ee7f96f9980c7c6",
+    "helper_after": "e26cf9b8b26cbda52ac512c5e12d0f5c46e53908",
+    "change": "Only install-root literal becomes 'Resonance installed'.",
+    "workflow_before": "7c429e59e04173abb1cbd097bf8e76cf7061de52",
+    "workflow_after": "5184225b7bfa0bf867c6bfe73168fb1e7c144727",
+    "workflow_change": "Only the exact helper blob pin.",
+    "test_blob_unchanged": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c",
+    "preserved": [
+      "all seven original full test cases",
+      "Cyrillic source and managed model paths",
+      "all original assertions including both backup container version 5 assertions",
+      "actual original installer, candidate manifest, payload hashes and source identity",
+      "600-second test process budget and all no-skip/refusal checks"
+    ],
+    "source_proof": "5d502cb8b2ced0a8619b5c126acd16d0baf47b22",
+    "independent_review": "bb098fda386d26f2eefee227ea2c964490568cb8",
+    "native_execution": "PENDING_SEPARATE_SUCCESSOR_RUN"
+  }
+}

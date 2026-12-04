@@ -1,0 +1,78 @@
+{
+  "schema": "res02-managed-ocr-installed-diagnostic-ascii-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "prior_full_source_review": "41d970d72a8c6ed284ade6bb4740f9ce372cc307",
+  "inputs": [
+    {
+      "sha": "eea7af29c0e5ee3faf2e64ad8ee7f96f9980c7c6",
+      "blob": "eea7af29c0e5ee3faf2e64ad8ee7f96f9980c7c6",
+      "bytes": 16953,
+      "sha256": "ac68e24ff33d79dac2e235c5a9193edbd65be0f269831873c9475b6732b65b1f"
+    },
+    {
+      "sha": "e26cf9b8b26cbda52ac512c5e12d0f5c46e53908",
+      "blob": "e26cf9b8b26cbda52ac512c5e12d0f5c46e53908",
+      "bytes": 16950,
+      "sha256": "31aa9883517d82e34ba2f178d325af06334bbeaddba375325a08c53703bb68da"
+    },
+    {
+      "sha": "7c429e59e04173abb1cbd097bf8e76cf7061de52",
+      "blob": "7c429e59e04173abb1cbd097bf8e76cf7061de52",
+      "bytes": 3929,
+      "sha256": "855af26bbb6c68e2b00b63c35785b3102a6097a23d4d7b21dde8c0b629b6cd5d"
+    },
+    {
+      "sha": "5184225b7bfa0bf867c6bfe73168fb1e7c144727",
+      "blob": "5184225b7bfa0bf867c6bfe73168fb1e7c144727",
+      "bytes": 3929,
+      "sha256": "4dbcb36dc2e6d5aeaeaec3b781a7dbb1fef4eca55118dd5bc05e2c244a252b90"
+    }
+  ],
+  "changes": [
+    {
+      "path": "carr-library/scripts/qualify_managed_ocr_installed.py",
+      "baseline": "eea7af29c0e5ee3faf2e64ad8ee7f96f9980c7c6",
+      "candidate": "e26cf9b8b26cbda52ac512c5e12d0f5c46e53908",
+      "old": "    installation = work / \"Resonance installed Ω\"",
+      "new": "    installation = work / \"Resonance installed\"",
+      "occurrences": 1,
+      "whole_byte_reverse_equal": true
+    },
+    {
+      "path": ".github/workflows/res02-managed-ocr-installed-diagnostic.yml",
+      "baseline": "7c429e59e04173abb1cbd097bf8e76cf7061de52",
+      "candidate": "5184225b7bfa0bf867c6bfe73168fb1e7c144727",
+      "change": "one helper blob pin only",
+      "occurrences": 1,
+      "whole_byte_reverse_equal": true
+    }
+  ],
+  "checks": {
+    "all_other_helper_bytes_unchanged": true,
+    "all_other_workflow_bytes_unchanged": true,
+    "corrected_test_module_4cb_and_all_seven_cases_unchanged": true,
+    "cyrillic_model_and_input_paths_unchanged": true,
+    "source_artifact_manifest_installer_pins_unchanged": true,
+    "token_and_transport_boundaries_unchanged": true,
+    "install_and_suite_deadlines_unchanged": true,
+    "strict_no_skips_and_before_after_seals_unchanged": true
+  },
+  "interpretation": {
+    "scope": "Diagnostic installation-root alignment to reach the unchanged corrected seven-case installed module.",
+    "original_failure_raw": "9d5dcb087aebf28354638bb5909da3b28505cffe",
+    "original_unicode_failure_preserved": true,
+    "unicode_production_pass_claim": false,
+    "underlying_product_defect_claim": false,
+    "source_boundary_reported_by_author": "The test fixture directly invokes runtime.command through subprocess.run for --list-langs, while production ocr_process.run_ocr applies its Unicode query adapter. This bounded delta review does not independently re-audit those unchanged production modules.",
+    "final_core_manifest_promoted": false
+  },
+  "execution": {
+    "independent_compile": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "corrected_native_diagnostic": "NOT_RUN",
+    "refs_or_run_dispatch": "NOT_RUN"
+  },
+  "conclusion": "No concrete blocker in the exact two literal substitutions; source-only approval."
+}
