@@ -1,0 +1,74 @@
+name: Read fixed completed native-fixture records
+
+on:
+  push:
+    branches:
+      - resonance/native-fixture-bytecode-read-47264965966-20261204
+    paths:
+      - .github/workflows/resonance-native-fixture-bytecode-read.yml
+      - .github/scripts/read_native_fixture_bytecode_log.py
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: native-fixture-bytecode-read-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fixed-records:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        arm:
+          - pristine_original
+          - pristine_fixture_flag
+          - stale_original
+          - stale_fixture_flag
+    steps:
+      - name: Exact public read-only diagnostic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 67b0f5cab0dcfd715bda025554bc659eaf0a6a06
+          persist-credentials: false
+
+      - name: Original ordinary control host
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          check-latest: false
+
+      - name: Bind and compile only the fixed GET reader
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "67b0f5cab0dcfd715bda025554bc659eaf0a6a06"
+          test "$(git rev-parse 'HEAD^{tree}')" = "c11a7a9e5d092c2f9e1e03f74df7893e65b28b9c"
+          python -I -B -X utf8 - <<'PY'
+          from hashlib import sha1
+          from pathlib import Path
+          import sys
+          assert sys.version_info[:3] == (3, 11, 18)
+          path = Path(".github/scripts/read_native_fixture_bytecode_log.py")
+          raw = path.read_bytes()
+          assert sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() == "601d4d2c5df9e47ce9b2a28442c84200bfd249dd"
+          compile(raw, str(path), "exec")
+          print("Exact GET-only reader admitted; no native process or runtime archive is invoked.")
+          PY
+
+      - name: Verify the same original log and print only this fixed raw-record partition
+        shell: bash
+        env:
+          GH_LOG_READ_TOKEN: ${{ github.token }}
+          FIXED_RECORD_PARTITION: ${{ matrix.arm }}
+        run: |
+          python -I -B -X utf8 .github/scripts/read_native_fixture_bytecode_log.py --arm "$FIXED_RECORD_PARTITION"
+
+      - name: Read-only source remains unchanged
+        if: always()
+        shell: bash
+        run: |
+          git diff --exit-code HEAD --
+          test -z "$(git ls-files --others --exclude-standard)"
