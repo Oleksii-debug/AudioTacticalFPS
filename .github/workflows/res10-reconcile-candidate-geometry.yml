@@ -1,0 +1,102 @@
+name: RES-10 reconciled OCR promotion integrity source qualification
+
+on:
+  push:
+    branches: [res10/ci-reconcile-candidate-ee9b355]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res10-candidate-geometry-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Identify exact source and prepare declared dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res10-candidate-geometry-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res10-candidate-geometry-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-candidate-geometry-results/product-tree.txt
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          req = list(p['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection'):
+              req.extend(p['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *req])
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res10-candidate-geometry-results/dependencies.json
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          tesseract --version | tee res10-candidate-geometry-results/tesseract.txt
+          tesseract --list-langs | tee res10-candidate-geometry-results/languages.txt
+      - name: Require geometry and adjacent OCR regressions
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/extract/test_ocr_page_coverage.py \
+            tests/extract/test_res10_distinct_geometry.py \
+            tests/extract/test_ocr_language_regions.py \
+            tests/test_res10_ocr_empty_candidates.py \
+            tests/extract/test_page_ocr.py \
+            2>&1 | tee res10-candidate-geometry-results/geometry-contracts.txt
+      - name: Require complete extraction and ingestion source suites
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/extract tests/ingest \
+            tests/e2e/test_import_batches.py \
+            tests/e2e/test_res10_batch_result_binding.py \
+            tests/e2e/test_res10_archive_directory_import.py \
+            2>&1 | tee res10-candidate-geometry-results/document-contracts.txt
+      - name: Preserve exact source receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-candidate-geometry-${{ github.sha }}
+          path: |
+            carr-library/res10-candidate-geometry-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7
