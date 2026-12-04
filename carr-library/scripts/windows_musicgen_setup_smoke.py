@@ -745,6 +745,37 @@ class NativeControls:
                              "value": expected_path, "process_id": pid.value, "window": handle})
         trace_native_ui("native-file-picker-return-enqueued", action=self.actions[-1])
 
+
+    def ready_path_field(self, window, names, metadata):
+        """Admit one interactive path edit within the captured owned picker."""
+        self.owned(window)
+        handle, owner = metadata["window"], metadata["owner_window"]
+        require(getattr(self, "active_picker", None) is metadata
+                and metadata["process_id"] == os.getpid()
+                and window.CurrentNativeWindowHandle == handle
+                and window.CurrentName == metadata["title"],
+                "The tracked native picker identity changed before path readiness.")
+        rows = self.visible_windows()
+        targets = [row for row in rows if row["window"] == handle]
+        owners = [row for row in rows if row["window"] == owner]
+        require(len(targets) == 1 and len(owners) == 1 and owner != handle
+                and targets[0]["title"] == metadata["title"]
+                and targets[0]["process_id"] == metadata["process_id"]
+                and targets[0]["owner_window"] == owner
+                and owners[0]["process_id"] == metadata["process_id"],
+                "The captured native picker or its owned parent changed during path readiness.")
+        fields = self.controls(window, self.types.UIA_EditControlTypeId, names)
+        require(len(fields) <= 1, "Ambiguous native Windows path field.")
+        if not fields:
+            return None
+        field = self.owned(fields[0])
+        if (not targets[0]["enabled"] or not window.CurrentIsEnabled
+                or not field.CurrentIsEnabled):
+            return None
+        require(not self.pattern(field, "Value").CurrentIsReadOnly,
+                "The native Windows path field is read-only.")
+        return field
+
     def picker(self, title, path, *, folder=False, save=False):
         trace_native_ui("native-picker-begin", title=title, folder=folder, save=save)
         window = self.window(title)
@@ -753,7 +784,35 @@ class NativeControls:
         # Stock qualification runners use the ordinary English Windows shell;
         # product captions are independently selected Ukrainian strings.
         names = ("Folder:", "Folder") if folder else ("File name:", "File name")
-        field = self.one(window, self.types.UIA_EditControlTypeId, names, "native Windows path field")
+        try:
+            field = self.until(lambda: self.ready_path_field(window, names, metadata),
+                               "native Windows path field")
+        except BaseException as error:
+            observed, observed_total, inventory_error = [], None, None
+            try:
+                self.owned(window)
+                require(window.CurrentNativeWindowHandle == handle
+                        and window.CurrentName == title,
+                        "The failed native picker no longer has its captured identity.")
+                rows = self.controls(window, self.types.UIA_EditControlTypeId)
+                observed_total = len(rows)
+                for row in rows[:64]:
+                    self.owned(row)
+                    observed.append({"name": str(row.CurrentName)[:256],
+                                     "automation_id": str(row.CurrentAutomationId)[:256],
+                                     "control_type": int(row.CurrentControlType),
+                                     "enabled": bool(row.CurrentIsEnabled)})
+            except BaseException as inventory_failure:
+                inventory_error = type(inventory_failure).__name__
+            try:
+                trace_native_ui("native-path-field-lookup-failed", window=handle,
+                    requested_names=list(names), error=type(error).__name__,
+                    observed=observed, observed_total=observed_total,
+                    truncated=observed_total is not None and observed_total > len(observed),
+                    inventory_error=inventory_error)
+            except BaseException:
+                pass  # Diagnostics must not replace the original readiness failure.
+            raise
         self.value(field, str(path))
         if folder:
             self.button(window, ("Select Folder", "Select folder"))

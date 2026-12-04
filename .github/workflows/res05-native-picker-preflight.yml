@@ -1,0 +1,85 @@
+name: RES05 native common-dialog helper acceptance
+run-name: Native common-dialog helpers / ${{ github.sha }}
+on:
+  push:
+    branches:
+      - diagnostics/res05-native-picker-readiness-20261204-0f16
+permissions:
+  contents: read
+concurrency:
+  group: res05-native-picker-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  native-common-dialogs:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - name: Check out the exact diagnostics source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up the same native x64 CPython family
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare the existing pinned desktop and test dependencies
+        id: install
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory 'res05-picker-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'res05-picker-results/tested-commit.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pickerEnvironment = Join-Path $env:RUNNER_TEMP 'res05-picker-python'
+          python -m venv $pickerEnvironment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pickerPython = Join-Path $pickerEnvironment 'Scripts/python.exe'
+          "CARR_PYTHON=$pickerPython" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $pickerPython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $pickerPython -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $pickerPython -m pip install --no-deps --no-build-isolation .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $pickerPython -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $pickerPython -m pip list --format=json | Set-Content 'res05-picker-results/packages.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile the exact helper, preflight and unchanged test selections
+        id: compile
+        run: |
+          & $env:CARR_PYTHON -I -B -X utf8 -c "from pathlib import Path; paths=['scripts/windows_musicgen_setup_smoke.py','scripts/windows_musicgen_picker_preflight.py','tests/audio/test_musicgen_setup.py','scripts/test_madlad_diagnostic.py']; [compile(Path(p).read_bytes(),p,'exec') for p in paths]; print('Exact four source files compiled.')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute the complete helper contracts and original diagnostic cases
+        id: contracts
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/audio/test_musicgen_setup.py scripts/test_madlad_diagnostic.py 2>&1 | Tee-Object 'res05-picker-results/source-contracts.log'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise real Open, Save, Folder, serial dialogs and failure cleanup
+        if: always() && steps.install.conclusion == 'success' && steps.compile.conclusion == 'success'
+        timeout-minutes: 13
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pickerWorkspace = Join-Path $env:RUNNER_TEMP 'res05-native-picker-preflight'
+          New-Item -ItemType Directory $pickerWorkspace | Out-Null
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/windows_musicgen_picker_preflight.py --work $pickerWorkspace --report 'res05-picker-results/result.json' 2>&1 | Tee-Object 'res05-picker-results/native-preflight.log'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain exact original helper observations and failed results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res05-native-picker-${{ github.sha }}
+          path: carr-library/res05-picker-results/
+          if-no-files-found: error
+          retention-days: 7
