@@ -1,6 +1,6 @@
 {
   "schema": "resonance.development-continuation/1",
-  "status": "WORK_IN_PROGRESS_NOT_A_RELEASE",
+  "status": "CURRENT_PRODUCT_AND_FULL_AUDIO_SUCCESS_ALL_NATIVE_RUNS_ACTIVE",
   "active_product": {
     "commit": "14003785610c18b625a24cdd12f6ce65115f8159",
     "tree": "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
@@ -10,7 +10,7 @@
     "job": 145122587200,
     "attempt": 1
   },
-  "producer_status": "IN_PROGRESS_STEP18",
+  "producer_status": "ACTUAL_TERMINAL_SUCCESS_EVIDENCE_SEALED",
   "audio_gate": {
     "run_id": 47356649677,
     "attempt": 1,
@@ -204,7 +204,38 @@
       "pins": 14,
       "sourceContracts": 97,
       "managedContracts": 10,
-      "provider": "NULL"
+      "provider": "0877aa42df32a7bf41a2c5daf0ceabd172624ab4",
+      "boundCommit": "5200fb4f1837022b7eed0257168dc21bb6217cff",
+      "boundTree": "ee53cafd8e68cb5f6b5109ceaf71d381402d745f",
+      "boundWorkflow": "56716e5d2cac940843f7b0488bba00cc7e79d70b",
+      "activated": true,
+      "status": "in_progress",
+      "actual": {
+        "run_id": 47371423346,
+        "attempt": 1,
+        "commit": "5200fb4f1837022b7eed0257168dc21bb6217cff",
+        "branch": "resonance/canonical-received-core-final-20261204",
+        "workflow": ".github/workflows/resonance-canonical-received-core.yml",
+        "jobs": {
+          "145175014659": "Windows / received core / actual Qwen drafts / actual OmniVoice Reader and Studio",
+          "145175015448": "Windows / retained A-to-current-B / actual rollback"
+        }
+      },
+      "current": {
+        "core": {
+          "job": 145175014659,
+          "completed_source_contracts": 97,
+          "receive_exact15": "SUCCESS",
+          "active_step": 14,
+          "active_scope": "Actual installed core under original Windows policy"
+        },
+        "managed": {
+          "job": 145175015448,
+          "completed_source_contracts": 10,
+          "active_step": 8,
+          "active_scope": "Receive exact original core"
+        }
+      }
     },
     "hymt": {
       "commit": "7312f59c905b71bead5407d4e58662d56a15f61d",
@@ -219,7 +250,32 @@
       "policy": "38bb0ce093345b51288c885a1c690d35af407f90",
       "policyTests": "b9d3a03ddda72df56de3e01c2775a2029dd53299",
       "policySha256": "460c970d120585488357a234eaeb7f5bf09bc1a369659e58226a4df4f018d2ac",
-      "provider": "NULL"
+      "provider": "0877aa42df32a7bf41a2c5daf0ceabd172624ab4",
+      "boundCommit": "a53c7febdf91b14013e0bc4704b19c8aa24e4bcc",
+      "boundTree": "cfa5cb2d3e665f73383017a39cd32cd4e37358a0",
+      "activated": true,
+      "run": 47371650099,
+      "job": 145175821842,
+      "attempt": 1,
+      "status": "in_progress",
+      "actual": {
+        "run_id": 47371650099,
+        "attempt": 1,
+        "commit": "a53c7febdf91b14013e0bc4704b19c8aa24e4bcc",
+        "branch": "resonance/canonical-hymt-received-native-140037-20261204",
+        "workflow": ".github/workflows/resonance-canonical-hymt-received.yml",
+        "jobs": {
+          "145175821842": "Windows / same received core / actual Hy-MT EN and UK workstation"
+        }
+      },
+      "boundWorkflow": "48f3e0b42c78185a176c353217a701e30919b23a",
+      "boundWorkflowBytes": 37171,
+      "boundWorkflowSha256": "2431771fc39547fd87d7964284c4abee0eb5236baebd5edfd3abbbb8ae599dcf",
+      "current": {
+        "completed_source_contracts": 91,
+        "active_step": 11,
+        "active_scope": "Receive exact original core and NVDA"
+      }
     },
     "music": {
       "payload": "69ce95a61d5009271ba92bb393e2a1c6535cdaf4",
@@ -235,7 +291,26 @@
       "policy": "081a45599a08597ead607a7d35460a65fc2a6329",
       "carrier": "c40d501139af1fd9c33bc15f74d9603e13d05ce0",
       "assembler": "d63c4fef58025962075fcbd28cd45c99e1f94491",
-      "provider": "NULL"
+      "provider": "0877aa42df32a7bf41a2c5daf0ceabd172624ab4",
+      "boundCommit": "b7f8c30052b90dd7cc6346da110dfaf459520162",
+      "boundTree": "768ccb92ef20bb2314c7a5bdb7f145a1bf9dd6b9",
+      "boundWorkflow": "ef6b1ef17fc49ee0cf1f5fc90a26f1623275cb64",
+      "activated": true,
+      "branch": "resonance/canonical-musicgen-received-native-20261204",
+      "status": "in_progress",
+      "actual": {
+        "run_id": 47371687193,
+        "attempt": 1,
+        "commit": "b7f8c30052b90dd7cc6346da110dfaf459520162",
+        "branch": "resonance/canonical-musicgen-received-native-20261204",
+        "workflow": ".github/workflows/resonance-canonical-musicgen-received-native.yml",
+        "jobs": {
+          "145175948742": "Windows / received final core / original MusicGen 25 plus 5 seconds"
+        }
+      },
+      "run": 47371687193,
+      "job": 145175948742,
+      "attempt": 1
     }
   },
   "publication": {
@@ -275,17 +350,155 @@
   "null_provider_blob": "19765bd501b636fce433540d9e6735f51d66151d",
   "native_source_reviews": "ROOT_AND_INDEPENDENT_PEERS_CLOSED",
   "provider_intake": "After the whole producer succeeds, parse its printed canonical receipt with 14 file rows. Reconstruct only canonical-delivery.json with the exact ASCII, sorted, indent=2, LF serializer. Bind the actual Actions artifact and all 15 file descriptors. Every receiver independently verifies all original file bytes before installation.",
-  "native_activation": "Root and HyMT final carriers have direct parent 140037; change only provider FILE and its pin. MusicGen final native carrier is a child of payload 69ce; change only CORE_BINDING_JSON. All current providers remain null.",
+  "native_activation": {
+    "status": "ALL_THREE_ACTUAL_RUNS_ACTIVE",
+    "root": 47371423346,
+    "hymt": 47371650099,
+    "musicgen": 47371687193,
+    "original_core_provider": "0877aa42df32a7bf41a2c5daf0ceabd172624ab4"
+  },
   "canonical_promotion": "After verified delivery, read the fresh carr-library head, compare ancestry and update with an expected lease. Preserve main and unrelated projects.",
   "read_tool_note": "Use github_fetch at /git/commits/<sha> for raw parent metadata. github_fetch_commit returns a normalized commit/diff wrapper without parent fields.",
-  "local_execution": "A purposeful probe after the tool runtime reset returned exec-server 502 at about 15:00 UTC. Local execution remains unavailable; continue through GitHub MCP.",
+  "local_execution": {
+    "status": "UNAVAILABLE",
+    "last_probe_at": "2026-12-04T15:27:45Z",
+    "last_error": "exec-server ENOENT",
+    "reason_for_probe": "New executor and CUA tools were advertised; one justified retry still failed.",
+    "additional_probes": "NONE_WITHOUT_MATERIAL_ENVIRONMENT_CHANGE"
+  },
   "next": [
-    "Wait for the current producer's terminal result and preserve its original records.",
-    "Bind the exact 15 producer files and activate the three native workflows; the root workflow has two independent jobs.",
-    "Close actual native results and fill all five roles in the final plan.",
-    "Bind the final plan into template 7965, create a direct product child with 18 additions, publish 19 assets and verify public readbacks.",
-    "Promote the canonical branch only through a fresh fast-forward check and expected lease. Deliver ready download links and concise instructions."
+    "Keep product140037, full-audio9c402 and their actual SUCCESS results; do not repeat completed campaigns.",
+    "Monitor root run47371423346 jobs145175014659 and145175015448, HyMT run47371650099/job145175821842, MusicGen run47371687193/job145175948742.",
+    "Retain actual full native originals; correct only concrete failures, preserving source, fixture and original policy distinctions.",
+    "After all five distinct required runs and four native jobs succeed, bind the actual MusicGen five-output companion and final accepted_scope into the final plan.",
+    "Bind the final plan blob into publication template3c0955f1dd6e37dd4f0989b079b84dc4b912f1d1, direct product140037 plus18 additions; publish19 exact original files through the reviewed workflow.",
+    "Independently verify actual published downloads/tag and use a fresh lease for any qualified canonical branch fast-forward; preserve main and private owner ASR."
   ],
   "producer_step18_started_at": "2026-12-04T14:51:17Z",
-  "checkpoint_updated_at": "2026-12-04T15:16:41Z"
+  "checkpoint_updated_at": "2026-12-04 16:09:44 UTC",
+  "producer_steps": {
+    "18": {
+      "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18,
+      "started_at": "2026-12-04T14:51:17Z",
+      "completed_at": "2026-12-04T15:39:18Z"
+    },
+    "19": {
+      "name": "Require the complete current installed cohort and reverify the original seal",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19,
+      "started_at": "2026-12-04T15:39:18Z",
+      "completed_at": "2026-12-04T15:45:10Z"
+    },
+    "20": {
+      "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20,
+      "started_at": "2026-12-04T15:45:10Z",
+      "completed_at": "2026-12-04T15:51:54Z",
+      "metadata_review": "packaging_gap actual REST"
+    },
+    "21": {
+      "name": "Build the transferable core from the same admitted inputs and test its own setup",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21,
+      "started_at": "2026-12-04T15:51:54Z",
+      "completed_at": "2026-12-04T15:57:07Z",
+      "metadata_review": "packaging_gap actual REST"
+    },
+    "22": {
+      "name": "Exercise the ordinary owner-local setup route from the transferable core",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22,
+      "started_at": "2026-12-04T15:57:07Z",
+      "completed_at": "2026-12-04T15:58:02Z",
+      "metadata_review": "packaging_gap actual REST"
+    },
+    "23": {
+      "name": "Preserve bounded original owner-local setup records even on failure",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23,
+      "metadata_review": "packaging_gap actual REST"
+    },
+    "24": {
+      "name": "Bind the tested transferable setup and retain its complete public core and sources",
+      "status": "in_progress",
+      "number": 24,
+      "started_at": "2026-12-04T15:58:03Z"
+    }
+  },
+  "live_log_access": {
+    "checked_at": "2026-12-04T15:30:42Z",
+    "job": 145122587200,
+    "result": "IN_PROGRESS_LOG_BLOB_NOT_FOUND_404",
+    "browser_extension": "NO_ORIGINATING_CONTEXT",
+    "cua": "HELPER_ENOENT",
+    "activities": "CLOSED",
+    "next": "READ_COMPLETE_ORIGINAL_LOG_AFTER_TERMINAL"
+  },
+  "provider": {
+    "blob": "0877aa42df32a7bf41a2c5daf0ceabd172624ab4",
+    "bytes": 2831,
+    "sha256": "533a7cbd85c2f183694e7bab77c0c7523df1668f2b985226b24345616c54a580",
+    "originalPrintedReceiptBlob": "7cf8d48214358742ace2fa08dc3b83197fa516bb",
+    "artifact": {
+      "id": 15859546886,
+      "name": "Resonance-canonical-core-candidate-14003785610c18b625a24cdd12f6ce65115f8159",
+      "bytes": 1342569227,
+      "sha256": "f0a144ff4789c37423396d6d3a523f4f55dfbf071708924a680527b3fb532593"
+    },
+    "retained_files": 15,
+    "retainedBytes": 1342566989,
+    "selfDescriptor": {
+      "bytes": 3210,
+      "sha256": "6c6b8cc275bdc1bc28de01d1585b5de24463934f48181248dff12b78b196e8a7"
+    },
+    "descriptorProvenance": {
+      "fourteen_rows": "ORIGINAL_SUCCESSFUL_PRODUCER_RECEIPT",
+      "self_row": "EXACT_ASCII_SORTED_INDENT2_LF_RECONSTRUCTION_FROM_PRINTED_ORIGINAL_RECEIPT",
+      "bytes_independently_verified_by_each_receiver": "REQUIRED_BEFORE_NATIVE_INSTALLATION"
+    }
+  },
+  "producer_evidence": {
+    "commit": "92546beea83171059835e74afa03d98bf064f3d5",
+    "tree": "643cccc9349b5b2346713810310a603fa11d7d7f",
+    "branch": "evidence/canonical-focused-producer-140037-20261204",
+    "index_blob": "17b7aeb5b405cb63086d6ef494f291fb245c3a9e",
+    "index_bytes": 28813,
+    "index_sha256": "92633af0e1a2b4c6043278afe81db9fcf3d81cfad51621633f0e1b0692c9e193",
+    "comparison_blob": "be0ceb9e43379e61eacffa8542ee02578d6695c1",
+    "original_log_blob": "062ab0e8ada112f7d60206ced17f2dd2b1d45c5b",
+    "files": 29,
+    "bytes": 2575840,
+    "original_module_summaries": 112,
+    "original_owner_records": 8,
+    "root_compact_review": "COMPLETE",
+    "scope": {
+      "artifacts": "GitHub metadata identifies both immutable artifacts. Their ZIP bytes were not downloaded or extracted by this evidence intake.",
+      "complete_cases": "The exact actual helper compared full source/installed case dictionaries before emitting true. Per-case JSON/XML was not independently downloaded in this intake.",
+      "exact_reconstructions": [
+        "standard-installer-qualification.json: printed JSON + original Windows CRLF matches the 968-byte candidate descriptor.",
+        "owner-local-native-checks.json: original sorted indent2 UTF8 LF serialization matches the 9848-byte candidate descriptor."
+      ],
+      "fifteenth_self_descriptor": {
+        "bytes": 3210,
+        "name": "canonical-delivery.json",
+        "scope": "EXPECTED_RECONSTRUCTION_FROM_PRINTED_RECEIPT_AND_ORIGINAL_SERIALIZER; actual artifact file admission remains receiver-owned.",
+        "sha256": "6c6b8cc275bdc1bc28de01d1585b5de24463934f48181248dff12b78b196e8a7"
+      },
+      "historical_failures": "PRESERVED",
+      "module_outcomes": "All 56 printed module summaries were recovered for each mode; module/blob/count/outcome fields are equal.",
+      "no_inherited_qualification": "No separate Qwen, OmniVoice, HyMT, MusicGen, NVDA, update/rollback, signature or whole-product acceptance is inferred from this producer result.",
+      "original_owner_records": "All eight bounded records are COMPLETE and were independently reconstructed and checked against their original whole-file length and SHA256.",
+      "raw_log": "Complete original decoded Actions job log retained byte-for-byte."
+    }
+  },
+  "active_provider": "0877aa42df32a7bf41a2c5daf0ceabd172624ab4"
 }
