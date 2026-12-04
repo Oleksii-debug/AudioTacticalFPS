@@ -23,14 +23,14 @@ import zipfile
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 # Actual terminal metadata must be reviewed and bound before any acquisition.
 # None means UNBOUND; no prior native run or artifact is reused.
-RUN, ATTEMPT, JOB = None, None, None
-RUN_CONCLUSION, JOB_CONCLUSION = None, None
+RUN, ATTEMPT, JOB = 47381606208, 1, 145210911727
+RUN_CONCLUSION, JOB_CONCLUSION = "success", "success"
 CONTROL = "88ae8e1b8af41d3034963c23b742c470a28810b9"
 CONTROL_TREE = "c0ffc5f72cfd1fdb6881087c2350ccd7798c3848"
 BRANCH = "verification/res02-current-75ff-physical-worker-native-20261204"
 WORKFLOW = ".github/workflows/res02-process-script-binding-native.yml"
 JOB_NAME = "Windows / helper163 + current266 + controller12 + prerequisite190"
-ARTIFACT = {"id": None, "name": None, "bytes": None, "sha256": None}
+ARTIFACT = {"id": 15864316713, "name": "current-product-nvda-native-47381606208-1", "bytes": 3274632, "sha256": "e7655fc6d81e766444561f5b3ed947e24333b4041c7025d4048d197a6ba9073f"}
 PRODUCT = {
     "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
     "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
