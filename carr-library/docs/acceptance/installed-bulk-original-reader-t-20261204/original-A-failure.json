@@ -1,0 +1,5 @@
+{
+  "status": "FAIL",
+  "reason": "Worker did not complete its original installed/native checks.",
+  "details": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\installed_bulk_qualification.py\", line 465, in worker\n    _original_installed_run(plan, policy)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\installed_bulk_qualification.py\", line 553, in _original_installed_run\n    policy.finish(status)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\installed_bulk_qualification.py\", line 396, in finish\n    validate_execution(self.collected, result, self.expected)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\installed_bulk_qualification.py\", line 401, in validate_execution\n    require(result['pytest_exit'] == 0 and not result['adverse'],\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\installed_bulk_qualification.py\", line 234, in require\n    raise RuntimeError(message)\nRuntimeError: Pytest failed or reported an adverse outcome.\n"
+}

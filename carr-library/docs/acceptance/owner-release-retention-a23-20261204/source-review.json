@@ -1,0 +1,204 @@
+{
+  "schema": "resonance.owner-release-retention-source-T-binding/1",
+  "status": "SOURCE_REVIEW_PASS_ACTUAL_PREFLIGHT_AND_PUBLISH_NOT_RUN",
+  "observed_utc": "2026-12-04T15:34:11Z",
+  "parent_source": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+  "parent_tree": "c1c00ea9b05b61abdea5681e036160314d05a996",
+  "required_full": {
+    "run": 47365789504,
+    "attempt": 1,
+    "source": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+    "tree": "c1c00ea9b05b61abdea5681e036160314d05a996",
+    "branch": "resonance/full-qualification-20261203",
+    "workflow_id": 431790676,
+    "workflow_path": ".github/workflows/carr-windows.yml",
+    "workflow_blob": "88854f3a8d3d7580416c57b9a09dd2c32156723e",
+    "jobs": {
+      "145155079924": "Windows x64 / CPython 3.11 / integrated desktop",
+      "145155080661": "Windows x64 / native commands and draft recovery",
+      "145155080743": "Linux / portable shared state and process boundaries"
+    },
+    "observed_status": "queued",
+    "observed_conclusion": null,
+    "actual_full_success_required_before_activation": true
+  },
+  "edits": [
+    {
+      "path": "carr-library/scripts/retain_owner_release.py",
+      "before": "46d39057694bcd4e33a266654992d9f4934c5c6c",
+      "after": "ecc42d1aa5aee912ce927955d599782c77acc5ac",
+      "bytes": 28797,
+      "sha256": "71f9b7c33028899ee68c3aefcb0241a124ff9a60d1ce51da54f4517d4fda7bd1",
+      "full_inverse_exact": true,
+      "replacements": [
+        [
+          "47340339987",
+          "47365789504",
+          2
+        ],
+        [
+          "e0730143282e89d6dce82d64f50ffabdaf547ef1",
+          "a23d033720d1917d99fd27113c48e69ce02df9c2",
+          2
+        ],
+        [
+          "7f85d0714ed4dbef3b09a6d4bb51c6194484ff03",
+          "c1c00ea9b05b61abdea5681e036160314d05a996",
+          1
+        ],
+        [
+          "145066232105",
+          "145155080661",
+          1
+        ],
+        [
+          "145066231840",
+          "145155080743",
+          1
+        ],
+        [
+          "145066232332",
+          "145155079924",
+          1
+        ]
+      ],
+      "patch_hunks": 2
+    },
+    {
+      "path": "carr-library/scripts/read_installed_bulk_original.py",
+      "before": "560e46d7bf20dfe51b8287be2ccd7d9d170473e0",
+      "after": "af6900d6e7dca4825c80ea2431847c6e3e9ee79a",
+      "bytes": 12926,
+      "sha256": "03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce",
+      "full_inverse_exact": true,
+      "replacements": [
+        [
+          "46d39057694bcd4e33a266654992d9f4934c5c6c",
+          "ecc42d1aa5aee912ce927955d599782c77acc5ac",
+          1
+        ],
+        [
+          "9288d5d94682b6d6d4d202ff7099c7bbbea74c0a7c62a4be711612ee8faf24af",
+          "71f9b7c33028899ee68c3aefcb0241a124ff9a60d1ce51da54f4517d4fda7bd1",
+          1
+        ]
+      ],
+      "patch_hunks": 1
+    },
+    {
+      "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+      "before": "85921ec57a56d65287ec36366daee339a75a8562",
+      "after": "eabe1235ac684068aefc26349def325c48e934a4",
+      "bytes": 12615,
+      "sha256": "85d13941be5fd49affd1a552f5938220b364be8db5857b6c9ea62f1218d46d5b",
+      "full_inverse_exact": true,
+      "replacements": [
+        [
+          "560e46d7bf20dfe51b8287be2ccd7d9d170473e0",
+          "af6900d6e7dca4825c80ea2431847c6e3e9ee79a",
+          1
+        ],
+        [
+          "5476737dcecc851091faaab1173a24495f0e1d9513c181046e73917a184c260d",
+          "03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce",
+          1
+        ]
+      ],
+      "patch_hunks": 1
+    },
+    {
+      "path": ".github/workflows/resonance-installed-bulk-original-reader.yml",
+      "before": "54cee5f36fb73a4b4227971630d5b21706a8513c",
+      "after": "fe20cf920e504f2f75854608176a783d99d5f9ef",
+      "bytes": 7017,
+      "sha256": "3944a14c549a63da3b9a2fe456904022e1c49c3d777467c951128edf541aa77d",
+      "full_inverse_exact": true,
+      "replacements": [
+        [
+          "46d39057694bcd4e33a266654992d9f4934c5c6c",
+          "ecc42d1aa5aee912ce927955d599782c77acc5ac",
+          1
+        ],
+        [
+          "560e46d7bf20dfe51b8287be2ccd7d9d170473e0",
+          "af6900d6e7dca4825c80ea2431847c6e3e9ee79a",
+          1
+        ],
+        [
+          "5476737dcecc851091faaab1173a24495f0e1d9513c181046e73917a184c260d",
+          "03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce",
+          1
+        ]
+      ],
+      "patch_hunks": 2
+    }
+  ],
+  "publisher_runtime_code_unchanged_from_transport_T": true,
+  "transport_actual_T": {
+    "run": 47364571922,
+    "job": 145150765241,
+    "status": "success",
+    "original_artifact": 15853475331,
+    "actual_bytes": 1194075,
+    "actual_sha256": "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18",
+    "members": 430,
+    "all_member_sizes_crc_sha256_verified": true,
+    "controller_contracts_repeated": false
+  },
+  "publisher_workflow_unchanged": "a10b00f7a276431e72ba87cbfcb11a8efaea5b29",
+  "unchanged": {
+    "owner_source": "e56b7926ee5c88a72066a96650868f100a14afbd",
+    "owner_run": 47261873316,
+    "files": "All three original IDs, sizes, SHA256, names, content types remain exact.",
+    "product_files": 684,
+    "product_fingerprint_sha256": "7b96a06d50782c912a9fae167fff58d6bea3daf297a17e82bc8e7d8fd3d14785",
+    "version": "0.2.0.dev3",
+    "tag": "resonance-v0.2.0.dev3-e56b7926ee5c",
+    "draft": true,
+    "prerelease": true,
+    "total_seconds": 1500,
+    "file_seconds": 900,
+    "job_minutes": 30,
+    "redirect_limit": 6,
+    "authorization": "Cross-host removal remains permanent; authorization scope unchanged.",
+    "mutation": "One ordinary draft creation route after exact same-source preflight; no permission escalation or default-branch/tag-anchor workaround."
+  },
+  "corrected_controller_scope": {
+    "source": "ca24be4a73c6d2519556a0989aa1abe9f0033e9b",
+    "run": 47361725494,
+    "job": 145140752201,
+    "step": 7,
+    "status": "DONE_27_ACTUAL_PASS",
+    "whole_run": "FAILURE_AT_SEPARATE_READER_HTTP415_RETAINED",
+    "six_inputs_unchanged": true,
+    "repeated": false
+  },
+  "reader_transitive_pin_closure": {
+    "whole_transport_git": "ecc42d1aa5aee912ce927955d599782c77acc5ac",
+    "whole_transport_sha256": "71f9b7c33028899ee68c3aefcb0241a124ff9a60d1ce51da54f4517d4fda7bd1",
+    "transport_bytes": 28797,
+    "reader_git": "af6900d6e7dca4825c80ea2431847c6e3e9ee79a",
+    "reader_sha256": "03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce",
+    "both_diagnostic_workflows_updated": true,
+    "original_M_artifact_target_unchanged": true,
+    "diagnostic_activations": "NONE"
+  },
+  "actual_preflight": "NOT_RUN",
+  "actual_publish": "NOT_RUN",
+  "actual_release_id": null,
+  "actual_asset_ids": null,
+  "source_validation": "Literal-only changes fully reversed to each exact T preimage; all four Git blob readbacks exact. Local Python/PowerShell compilation NOT_RUN because executor unavailable; actual publisher preflight remains the required runtime gate.",
+  "retained_failures": [
+    "Full M47340339987 FAILURE remains unchanged.",
+    "N47361725494 overall FAILURE at reader415 remains unchanged.",
+    "The original M first F and pytest internal error are now resolved to the observer's duplicate subtest reporting guard; no product assertion in that failure."
+  ],
+  "no_repeat": [
+    "long Hy",
+    "96-case corpus",
+    "27 controller contracts",
+    "original-M reader"
+  ],
+  "private_acceptance": "NOT_EXECUTED; last minimal runner probe fails before any steps, cause UNKNOWN.",
+  "canonical": "No canonical ref or issue mutation in this source preparation."
+}

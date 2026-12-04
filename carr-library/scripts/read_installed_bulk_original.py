@@ -23,8 +23,8 @@ ARTIFACT = 15853475331
 ARTIFACT_NAME = "carr-windows-" + SOURCE + "-1"
 ZIP_BYTES = 1194075
 ZIP_SHA256 = "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18"
-TRANSPORT_GIT = "46d39057694bcd4e33a266654992d9f4934c5c6c"
-TRANSPORT_SHA256 = "9288d5d94682b6d6d4d202ff7099c7bbbea74c0a7c62a4be711612ee8faf24af"
+TRANSPORT_GIT = "ecc42d1aa5aee912ce927955d599782c77acc5ac"
+TRANSPORT_SHA256 = "71f9b7c33028899ee68c3aefcb0241a124ff9a60d1ce51da54f4517d4fda7bd1"
 TARGETS = (
     "installed-bulk-workers/A/failure.json",
     "installed-bulk-workers/A/junit.xml",

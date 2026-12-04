@@ -34,17 +34,17 @@ OWNER = {
     "jobs": {144803025494: "Windows x64 / real owner setup and transferred base"},
 }
 CARR = {
-    "run": 47340339987,
-    "source": "e0730143282e89d6dce82d64f50ffabdaf547ef1",
-    "tree": "7f85d0714ed4dbef3b09a6d4bb51c6194484ff03",
+    "run": 47365789504,
+    "source": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+    "tree": "c1c00ea9b05b61abdea5681e036160314d05a996",
     "branch": "resonance/full-qualification-20261203",
     "workflow_id": 431790676,
     "workflow_path": ".github/workflows/carr-windows.yml",
     "workflow_blob": "88854f3a8d3d7580416c57b9a09dd2c32156723e",
     "jobs": {
-        145066232105: "Windows x64 / native commands and draft recovery",
-        145066231840: "Linux / portable shared state and process boundaries",
-        145066232332: "Windows x64 / CPython 3.11 / integrated desktop",
+        145155080661: "Windows x64 / native commands and draft recovery",
+        145155080743: "Linux / portable shared state and process boundaries",
+        145155079924: "Windows x64 / CPython 3.11 / integrated desktop",
     },
 }
 FILES = (
@@ -67,8 +67,8 @@ RELEASE_BODY = (
     "Усі три файли збережено без перепакування з успішного owner run "
     "47261873316, source e56b7926ee5c88a72066a96650868f100a14afbd, "
     "tree e97f338c3d839aae660617f9528cbf910782077b.\n"
-    "Обов'язкова повна перевірка: CARR run 47340339987, "
-    "source e0730143282e89d6dce82d64f50ffabdaf547ef1.\n\n"
+    "Обов'язкова повна перевірка: CARR run 47365789504, "
+    "source a23d033720d1917d99fd27113c48e69ce02df9c2.\n\n"
     "Owner перевірив установлення, нативні Windows-функції та дослідницьку "
     "навігацію NVDA EN/UK з фактично згенерованим текстом. У цьому "
     "дослідницькому NVDA-тесті синтез звуку не виконувався. Додаткові "

@@ -1,0 +1,239 @@
+{
+  "schema": "resonance.original-M-reader-T-actual-acceptance/1",
+  "status": "READ_ONLY_ORIGINAL_READER_PASS",
+  "source": {
+    "commit": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+    "tree": "c1c00ea9b05b61abdea5681e036160314d05a996",
+    "workflow": "54cee5f36fb73a4b4227971630d5b21706a8513c",
+    "reader": "560e46d7bf20dfe51b8287be2ccd7d9d170473e0",
+    "transport": "46d39057694bcd4e33a266654992d9f4934c5c6c"
+  },
+  "run": {
+    "id": 47364571922,
+    "attempt": 1,
+    "event": "push",
+    "branch": "resonance/installed-bulk-original-reader-20261204",
+    "status": "completed",
+    "conclusion": "success",
+    "workflow_id": 441056335
+  },
+  "job": {
+    "id": 145150765241,
+    "name": "Windows x64 / read original installed-bulk failure",
+    "status": "completed",
+    "conclusion": "success",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-04T15:25:03Z",
+        "completed_at": "2026-12-04T15:25:03Z"
+      },
+      {
+        "name": "Preserve exact source bytes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-04T15:25:03Z",
+        "completed_at": "2026-12-04T15:25:04Z"
+      },
+      {
+        "name": "Check out this exact diagnostic source",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-04T15:25:04Z",
+        "completed_at": "2026-12-04T15:25:19Z"
+      },
+      {
+        "name": "Set up native x64 CPython",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-04T15:25:19Z",
+        "completed_at": "2026-12-04T15:25:19Z"
+      },
+      {
+        "name": "Bind unchanged accepted controller source and the reviewed reader",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-04T15:25:19Z",
+        "completed_at": "2026-12-04T15:25:20Z"
+      },
+      {
+        "name": "Read the exact original failed M artifact without executing payloads",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-04T15:25:20Z",
+        "completed_at": "2026-12-04T15:25:27Z"
+      },
+      {
+        "name": "Retain source identity after the read-only attempt",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-04T15:25:27Z",
+        "completed_at": "2026-12-04T15:25:27Z"
+      },
+      {
+        "name": "Retain the original bytes and complete diagnostic",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-04T15:25:27Z",
+        "completed_at": "2026-12-04T15:25:30Z"
+      },
+      {
+        "name": "Post Set up native x64 CPython",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-12-04T15:25:30Z",
+        "completed_at": "2026-12-04T15:25:30Z"
+      },
+      {
+        "name": "Post Check out this exact diagnostic source",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-12-04T15:25:30Z",
+        "completed_at": "2026-12-04T15:25:31Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-12-04T15:25:31Z",
+        "completed_at": "2026-12-04T15:25:31Z"
+      }
+    ]
+  },
+  "reader_actual": {
+    "status": "ORIGINAL_READ_COMPLETE",
+    "elapsed_seconds": 3.078000000000003,
+    "original_archive": {
+      "bytes": 1194075,
+      "id": 15853475331,
+      "name": "original-full-M.zip",
+      "raw_original": true,
+      "sha256": "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18"
+    },
+    "member_count": 430,
+    "expanded_bytes": 9011745,
+    "all_member_size_crc_sha256_checks": true
+  },
+  "independent_pure_JS_readback": {
+    "whole_zip": {
+      "artifact": 15853475331,
+      "bytes": 1194075,
+      "chunk_characters": 4096,
+      "chunks": 389,
+      "encoding": "base64",
+      "sha256": "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18",
+      "all_numbered_chunks_exact": true,
+      "decoded_size_sha256_exact": true
+    },
+    "central_directory_records": 430,
+    "central_directory_matches_every_original_reader_row": true,
+    "selected": [
+      {
+        "bytes": 1132,
+        "chunk_characters": 4096,
+        "chunks": 1,
+        "compressed_bytes": 403,
+        "crc32": "8149a318",
+        "crc_verified": true,
+        "directory": false,
+        "encoding": "base64",
+        "path": "installed-bulk-workers/A/failure.json",
+        "sha256": "adee2e65d4193b234fed4fd87466fd1015a202fe8ae983345d058dbc66efce55",
+        "status": "PRESENT",
+        "target": "installed-bulk-workers/A/failure.json",
+        "all_numbered_chunks_exact": true,
+        "decoded_size_sha256_exact": true,
+        "utf8_valid": true
+      },
+      {
+        "bytes": 122127,
+        "chunk_characters": 4096,
+        "chunks": 40,
+        "compressed_bytes": 16276,
+        "crc32": "3853cfe5",
+        "crc_verified": true,
+        "directory": false,
+        "encoding": "base64",
+        "path": "installed-bulk-workers/A/junit.xml",
+        "sha256": "471e1455a3990c4c421cc72c0970053305c231dc8d5359d4487d01516a6fcce9",
+        "status": "PRESENT",
+        "target": "installed-bulk-workers/A/junit.xml",
+        "all_numbered_chunks_exact": true,
+        "decoded_size_sha256_exact": true,
+        "utf8_valid": true
+      },
+      {
+        "bytes": 301192,
+        "chunk_characters": 4096,
+        "chunks": 99,
+        "compressed_bytes": 37170,
+        "crc32": "b99512c7",
+        "crc_verified": true,
+        "directory": false,
+        "encoding": "base64",
+        "path": "installed-bulk-workers/A/execution.json",
+        "sha256": "d92dd0f667a4c8c5ca5a4ad7d59c379f1ad5290cfd12fc77b39b4a43219c1957",
+        "status": "PRESENT",
+        "target": "installed-bulk-workers/A/execution.json",
+        "all_numbered_chunks_exact": true,
+        "decoded_size_sha256_exact": true,
+        "utf8_valid": true
+      },
+      {
+        "bytes": 1017,
+        "chunk_characters": 4096,
+        "chunks": 1,
+        "compressed_bytes": 300,
+        "crc32": "4c5d5303",
+        "crc_verified": true,
+        "directory": false,
+        "encoding": "base64",
+        "path": "installed-bulk-workers/processes.json",
+        "sha256": "a351d150f1a8c901a4ab62ac11d70a7a303df6a2bba8a51692bab1acca3bdf8b",
+        "status": "PRESENT",
+        "target": "installed-bulk-workers/processes.json",
+        "all_numbered_chunks_exact": true,
+        "decoded_size_sha256_exact": true,
+        "utf8_valid": true
+      }
+    ],
+    "full_member_decompression_repeated": false
+  },
+  "source_before_after": "All8 pinned files and event HEAD checked by actual successful step7 under exact reviewed54cee; no extracted source-after.json claim.",
+  "originals_retained": {
+    "M_run": "FAILURE",
+    "N_run": 47361725494,
+    "N_overall": "FAILURE_AT_READER_HTTP415",
+    "N_controller27": "ACTUAL_PASS",
+    "T_controller_tests": "NOT_RUN",
+    "application": "NOT_INSTALLED",
+    "models": "NOT_RUN",
+    "full6610": "NOT_RUN"
+  },
+  "new_T_artifact": {
+    "id": 15854069681,
+    "bytes": 2577956,
+    "reported_digest": "sha256:51da764af9ea0cdc23a536f4ee4d1ef862b56b2f737e8f2c3e746c23ef1206fb",
+    "wrapper_zip_independent_readback": "NOT_REQUESTED; exact underlying M ZIP and relevant contents reconstructed from actual job original instead."
+  },
+  "original_job": {
+    "blob": "8ba82ef49d51a693383229cc5d718477f286603b",
+    "bytes": 2357123,
+    "sha256": "9af9703b4a1511be45b504ab919a8e87fbcabf5c96f2f2bcb380c9983923d9ee"
+  },
+  "diagnosis": "The original first F and internal error both come from the repeated-phase observer; see diagnosis.json and exact JUnit.",
+  "observer_mutations": "Only loose evidence blobs; no ref/job/activation or source mutation."
+}

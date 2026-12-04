@@ -61,8 +61,8 @@ jobs:
             'carr-library/src/carr_library/audio/windows_job.py' = '64953a31f6949c9f85ff5a2c6426f6126715e473'
           }
           $readerPins = [ordered]@{
-            'carr-library/scripts/retain_owner_release.py' = '46d39057694bcd4e33a266654992d9f4934c5c6c'
-            'carr-library/scripts/read_installed_bulk_original.py' = '560e46d7bf20dfe51b8287be2ccd7d9d170473e0'
+            'carr-library/scripts/retain_owner_release.py' = 'ecc42d1aa5aee912ce927955d599782c77acc5ac'
+            'carr-library/scripts/read_installed_bulk_original.py' = 'af6900d6e7dca4825c80ea2431847c6e3e9ee79a'
           }
           foreach ($pins in @($acceptedPins, $readerPins)) {
             foreach ($path in $pins.Keys) {
@@ -90,7 +90,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $reader = 'carr-library/scripts/read_installed_bulk_original.py'
-          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '5476737dcecc851091faaab1173a24495f0e1d9513c181046e73917a184c260d') { throw 'The original-artifact reader digest changed.' }
+          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce') { throw 'The original-artifact reader digest changed.' }
           & python -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-M-console.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

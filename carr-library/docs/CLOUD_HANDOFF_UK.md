@@ -199,3 +199,16 @@ Publisher Q, прив'язаний до невдалого M, залишаєть
 **DONE — підготовлено обмежене виправлення HTTP media type.** Спільний `Client.download` тепер надсилає рекомендований GitHub JSON Accept на API host, а на інших дозволених download hosts зберігає octet-stream. Зняті після cross-host переходу credentials не повертаються; межі, source/size/SHA checks, OWNER і три вихідні owner файли незмінні. Окремий read-only workflow перевірить виправлений запит із job 3 хв, step 2 хв та внутрішнім 110-секундним бюджетом, без повтору 27 контрактів, застосунку чи моделей. Фактичне виправлене завантаження ще NOT_RUN.
 
 Повне приймання наступного source, publisher preflight/publish та загальне завершення залишаються IN_PROGRESS. Попередні FAIL, прийнятий owner ZIP, довгий Hy і 96-case corpus збережені.
+
+
+## Оригінальний збій розібрано; повне приймання a23 триває
+
+**DONE — фактичне читання й збереження оригіналу M.** Source `a23d033720d1917d99fd27113c48e69ce02df9c2`, run `47364571922`, job `145150765241`: усі 11 етапів SUCCESS. Оригінальний ZIP `15853475331` отримано без зміни байтів: 1 194 075 bytes, SHA256 `06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18`; усі 430 entries пройшли size/CRC/SHA перевірки. Збережено повний lossless ZIP, оригінальні A/JUnit, failure, execution і процесні квитанції. 27 контрактів, застосунок і моделі повторно не запускалися. [Оригінали та перевірка](acceptance/installed-bulk-original-reader-t-20261204/manifest.json).
+
+**DONE — встановлено фактичну причину першого F.** Оригінальний JUnit показує `RuntimeError: Repeated or unknown test phase.` у старому observer на `unittest.addSubTest`; окремого невдалого product assertion у цьому failure немає. Наступний internal error має ту саму причину. Виправлений helper `3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e` уже пройшов 27 Windows-контрактів; увесь інсталяційний прогін ще має завершитися. Старі M FAILURE і N reader HTTP415 залишаються незміненими. [Точний розбір](acceptance/installed-bulk-original-reader-t-20261204/diagnosis.json).
+
+**IN_PROGRESS — повна кваліфікація точного a23.** Run `47365789504`, attempt 1, tree `c1c00ea9b05b61abdea5681e036160314d05a996`, workflow `88854f3a8d3d7580416c57b9a09dd2c32156723e`. Jobs: integrated `145155079924`, keyboard `145155080661`, Linux `145155080743`. Станом на фактичний знімок 2026-12-04 15:34:48 UTC усі три jobs працюють; integrated пройшов етапи 1–7. Повні 6610 cases, фінальні seals/validator271 та standard installer ще не прийняті. Усі 684 product files, добірки, ліміти й версія `0.2.0.dev3` збережені.
+
+**DONE — source preparation publisher для нового точного прогону.** `retain_owner_release.py` `ecc42d1aa5aee912ce927955d599782c77acc5ac` прив'язаний до a23, run `47365789504` і трьох наведених actual jobs; у ньому змінено вісім literal occurrences, виконавча логіка та три оригінальні owner файли незмінні. Залежні pins діагностичного reader та двох workflows узгоджені без їх повторної активації. [Точна підготовка](acceptance/owner-release-retention-a23-20261204/source-review.json).
+
+Фактичні publisher preflight/publish **NOT_RUN**: перший чекає повного SUCCESS цього a23, другий — успішного preflight того самого control commit. Canonical integration і приватне сукупне приймання ще не завершені. Довгий Hy та 96-case corpus лишаються DONE, без повтору. Загальне завершення **IN_PROGRESS**.
