@@ -48,8 +48,8 @@ def test_qualification_branch_has_both_event_routes():
 def test_admission_regression_is_selected_on_both_platforms():
     source = WORKFLOW.read_text(encoding='utf-8')
     selector = 'tests/packaging/test_res15_workflow_admission.py'
-    commands = [line for line in source.splitlines()
-                if selector in line and 'python -B scripts/' in line]
+    commands = [line for line in _active_source_lines(source)
+                if selector in line.split()]
     assert len(commands) == 2
     assert sum('Tee-Object' in line for line in commands) == 1
     assert sum('| tee ' in line for line in commands) == 1
@@ -70,8 +70,7 @@ def test_current_cross_module_selection_and_loopback_scope(job):
     source = WORKFLOW.read_text(encoding='utf-8')
     section = source.split('  ' + job + ':\n', 1)[1]
     section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
-    commands = [line.split() for line in section.splitlines()
-                if 'python -B scripts/ci_check.py ' in line]
+    commands = _active_route_commands(section)
     for selector in (*PORTABLE_CURRENT, TLS_CURRENT):
         selected = [cmd for cmd in commands if selector in cmd]
         assert len(selected) == 1, selector
@@ -93,8 +92,7 @@ def test_current_trust_and_profile_selection(job):
     source = WORKFLOW.read_text(encoding='utf-8')
     section = source.split('  ' + job + ':\n', 1)[1]
     section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
-    commands = [line.split() for line in section.splitlines()
-                if 'python -B scripts/ci_check.py ' in line]
+    commands = _active_route_commands(section)
     for selector, expected in ((TRUST_CURRENT, 1),
                                (PROFILE_CURRENT, int(job == 'windows-source'))):
         selected = [cmd for cmd in commands if selector in cmd]
@@ -114,11 +112,20 @@ ROUTE_PORTABLE = (
     'tests/ingest/test_res10_existing_asset_inventory_bound.py',
     'tests/reader/test_pronunciation_worker_contract.py',
     'tests/ui/test_transcription_diarization.py',
+    'tests/storage/test_res12_pending_sqlite_close.py',
+    'tests/audio/test_res06_working_directory_provenance.py',
 )
 ROUTE_WINDOWS_ONLY = (
     'tests/audio/test_recording.py',
     'tests/audio/test_res01_omnivoice_avx2_guard.py',
 )
+
+
+def _active_source_lines(section):
+    prefixes = ('python -B scripts/ci_check.py ',
+                'PYTHONPATH="$PWD/src:$PWD" python -B scripts/res15_check_junit.py ')
+    return [line for line in section.splitlines()
+            if line.lstrip().startswith(prefixes)]
 
 
 def _active_route_commands(section):
@@ -146,3 +153,30 @@ def test_current_integrated_route_selection(job):
         for command in selected:
             assert command.count(selector) == 1
             assert '--allow-loopback' not in command
+
+
+@pytest.mark.parametrize('job', ['windows-source', 'linux-retention'])
+@pytest.mark.parametrize('selector,checker', [
+    ('tests/packaging/test_res15_workflow_admission.py',
+     test_admission_regression_is_selected_on_both_platforms),
+    (PORTABLE_CURRENT[0], test_current_cross_module_selection_and_loopback_scope),
+    (TRUST_CURRENT, test_current_trust_and_profile_selection),
+])
+def test_existing_admission_rejects_commented_command(tmp_path, monkeypatch,
+                                                      job, selector, checker):
+    source = WORKFLOW.read_text(encoding='utf-8')
+    start = source.index('  ' + job + ':\n')
+    section = source[start:].split('\n', 1)[1]
+    section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
+    line, = [line for line in _active_source_lines(section)
+             if selector in line.split()]
+    pos = source.index(line, start)
+    modified = source[:pos] + '          # ' + line.lstrip() + source[pos + len(line):]
+    path = tmp_path / 'workflow.yml'
+    path.write_text(modified, encoding='utf-8')
+    monkeypatch.setitem(globals(), 'WORKFLOW', path)
+    with pytest.raises(AssertionError):
+        if checker is test_admission_regression_is_selected_on_both_platforms:
+            checker()
+        else:
+            checker(job)
