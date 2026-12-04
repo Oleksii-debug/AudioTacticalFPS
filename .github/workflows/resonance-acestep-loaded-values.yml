@@ -309,15 +309,3 @@ jobs:
           '@
           python -I -B -X utf8 -c $code
           if ($LASTEXITCODE -ne 0) { throw 'Bounded retention failed; original native result is unchanged.' }
-      - name: Preserve exact original loaded-value reports and bounded diagnostic logs
-        if: always()
-        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
-        with:
-          name: ace-loaded-values-${{ github.sha }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/ace-loaded-value-evidence/*.json
-            ${{ runner.temp }}/ace-loaded-value-evidence/*.txt
-            ${{ runner.temp }}/ace-loaded-value-evidence/loaded-values/*.json
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 6
