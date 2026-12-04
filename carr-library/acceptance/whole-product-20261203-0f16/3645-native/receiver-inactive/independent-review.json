@@ -1,0 +1,137 @@
+{
+  "schema": "resonance-3645-bound-public-receiver-independent-review/1",
+  "status": "APPROVED_SOURCE_AND_SAVED_ARTIFACT_METADATA_ONLY",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": {
+    "commit": "80f4cda9822688d2f4f30a9ed7cd0c12f1f571a3",
+    "tree": "21fa385d017a73b9ea74e11a49432b32e75e2c3b",
+    "parent": "3645baee3fbabafb999fa7cdd1afef1789173748",
+    "source_root": "da2cd36c8687369a7319f9391e6ee9829d5ae404",
+    "product_tree": "0c9ad6d6e6f55d6371e93cca709bfdadd4e57d1b"
+  },
+  "author_proof": "8deee817784763c84631e51c0c64f15deb2774ba",
+  "baseline": {
+    "wrapper": "3595415b25f75da60968cebbdca338f0cf95538a",
+    "workflow": "bc4daba0430b1ecd2d4c40c017dda55fab9fbad7",
+    "prior_independent_review": "bc25385271ac5f97d4597a6c7ee8b65249865284"
+  },
+  "files": [
+    {
+      "path": ".github/scripts/res02_receive_final_artifact.py",
+      "blob": "542f7113675019fecb83ae4ac03dd3c02dd12efe",
+      "change": "One ARTIFACT_BINDING assignment only; replacing the exact JSON object by None recovers every baseline byte.",
+      "reverse_byte_equal": true
+    },
+    {
+      "path": ".github/workflows/res02-final-artifact-receiver.yml",
+      "blob": "2f504e5b5a51a7e20dda25a5496df3ee2b62659b",
+      "change": "One wrapper SHA only; reverse recovers every baseline byte.",
+      "reverse_byte_equal": true
+    }
+  ],
+  "artifact_binding": {
+    "id": 15816743243,
+    "bytes": 664927201,
+    "sha256": "16b3247bb7a79fb5bd4476231b99c0029646487f6cae95388351aa90c9f2ab74",
+    "carr_run_attempt": 1
+  },
+  "saved_original_metadata": {
+    "artifact_collection": "0720e833ca0e866ff8fb33509afcc8c4e6a774dd",
+    "native_terminal_jobs": "7b69f929234ee1b6f0fc086d49a936427dcedf34",
+    "run_snapshot": "555a6c96a5b819feab9cafbf6afff5a2e5342d2e",
+    "native_original_log": "d5c976a8fd5474dfb94284da19e2cf878f8f2b26",
+    "native_original_log_refetched_for_this_review": false,
+    "uploader_excerpt_basis": "Exact line excerpts already preserved in author proof8deee; full original not refetched.",
+    "api_artifact_name": "Resonance-Windows-complete-3645baee3fbabafb999fa7cdd1afef1789173748",
+    "api_id_bytes_sha256_head_run_branch_exact": true,
+    "expired_in_saved_API": false,
+    "producer_uploaded_members": 9,
+    "archive_original_member_bytes_or_CRC_read_by_this_review": false
+  },
+  "actual_saved_job_and_run": {
+    "native_job": 144866463126,
+    "run_id": 47281052483,
+    "run_attempt": 1,
+    "head_sha": "3645baee3fbabafb999fa7cdd1afef1789173748",
+    "head_branch": "resonance/res02-complete-final-20261203-0f16",
+    "event": "push",
+    "workflow": ".github/workflows/carr-windows.yml",
+    "native_job_status": "completed",
+    "native_job_conclusion": "success",
+    "native_steps": 20,
+    "all_native_steps_success": true,
+    "native_completed_at": "2026-12-04T06:51:39Z",
+    "overall_CARR_status_at_saved_snapshot": "in_progress",
+    "overall_CARR_conclusion": null,
+    "integrated_acceptance": "PENDING_NOT_INFERRED"
+  },
+  "complete_tree_check": {
+    "independently_read_both_recursive_trees": true,
+    "truncated": false,
+    "before_entries": 3323,
+    "after_entries": 3326,
+    "before_leaves": 3189,
+    "after_leaves": 3191,
+    "unchanged_old_leaves": 3189,
+    "added": [
+      {
+        "path": ".github/scripts/res02_receive_final_artifact.py",
+        "blob": "542f7113675019fecb83ae4ac03dd3c02dd12efe",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": ".github/workflows/res02-final-artifact-receiver.yml",
+        "blob": "2f504e5b5a51a7e20dda25a5496df3ee2b62659b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    ],
+    "modified": [],
+    "deleted": [],
+    "product_subtree_unchanged": true
+  },
+  "unchanged": {
+    "source_commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+    "root_tree": "da2cd36c8687369a7319f9391e6ee9829d5ae404",
+    "product_tree": "0c9ad6d6e6f55d6371e93cca709bfdadd4e57d1b",
+    "source_branch": "resonance/res02-complete-final-20261203-0f16",
+    "actual_registered_runs": {
+      "carr": 47281052483,
+      "nvda": 47281052399,
+      "voices": 47281052402,
+      "editions": 47281052466
+    },
+    "offline_receiver": "94c177dc3a3ffbc5b85125a7df5d550aa0418f09",
+    "transport": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+    "all15_source_pins_and4_workflow_pins": "Unchanged through whole-byte inverse and unchanged source tree; earlier exact pin admission retained",
+    "required4runs_and8jobs_success": true,
+    "artifact_identity_and9member_inventory_checks": true,
+    "member_CRC_SHA_and_core_manifest_admission": true,
+    "limits_deadlines_and_token_redirect_policy": true,
+    "workflow_permissions_trigger_and_runner_context_guards": true,
+    "private_approval": null
+  },
+  "acceptance_boundary": {
+    "publication_or_execution_allowed_by_this_review_alone": false,
+    "required_before_activation": "Actual current-source SUCCESS for all four public workflow runs and all eight required jobs; root owns activation.",
+    "receiver_execution": "NOT_RUN",
+    "primary_archive_downloaded": false,
+    "archive_CRC_member_hash_and_receipt_readback": "NOT_RUN",
+    "final_CORE_manifest_sha256": null,
+    "private_join77_15": "UNBOUND_NOT_RUN",
+    "ownerZIP": "NOT_RUN",
+    "native_PASS_not_global_product_PASS": true
+  },
+  "operations": {
+    "saved_Git_sources_and_metadata_read_only": true,
+    "new_job_run_polls": false,
+    "workflow_log_download": false,
+    "artifact_download": false,
+    "tests_or_compile_repeated": false,
+    "refs_issues_or_product_source_mutated": false,
+    "review_blob_only": true
+  },
+  "verdict": "No blocker found in the exact source/literal/artifact-metadata delta. Prepared receiver remains inactive while current integrated/full CARR acceptance is pending."
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "resonance-3645-native-artifact-bound-receiver-preparation/1",
+  "status": "PREPARED_BOUND_TO_ACTUAL_ARTIFACT_UNPUBLISHED_NOT_EXECUTED",
+  "source": {
+    "commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+    "root": "da2cd36c8687369a7319f9391e6ee9829d5ae404",
+    "product_tree": "0c9ad6d6e6f55d6371e93cca709bfdadd4e57d1b",
+    "branch": "resonance/res02-complete-final-20261203-0f16"
+  },
+  "baseline": {
+    "wrapper": "3595415b25f75da60968cebbdca338f0cf95538a",
+    "workflow": "bc4daba0430b1ecd2d4c40c017dda55fab9fbad7",
+    "retarget_proof": "0bc9c62f4987de757ef19aba1aa8c65efd2b87dc",
+    "independent_retarget_review": "bc25385271ac5f97d4597a6c7ee8b65249865284"
+  },
+  "files": [
+    {
+      "path": ".github/scripts/res02_receive_final_artifact.py",
+      "sha": "542f7113675019fecb83ae4ac03dd3c02dd12efe",
+      "bytes": 21876,
+      "sha256": "9e164b2d807e33ae731f0342194e31b54583210167de17cde7c587539b6e639a",
+      "change": "Exactly one ARTIFACT_BINDING assignment replaced; complete inverse equals baseline.",
+      "reverse_byte_equal": true
+    },
+    {
+      "path": ".github/workflows/res02-final-artifact-receiver.yml",
+      "sha": "2f504e5b5a51a7e20dda25a5496df3ee2b62659b",
+      "bytes": 2698,
+      "sha256": "c66e32fbde87838e76a027999d5a9f0a988e5576ccfad430d5d135ab0acb62df",
+      "change": "Exactly one wrapper source pin replaced; complete inverse equals baseline.",
+      "reverse_byte_equal": true
+    }
+  ],
+  "artifact_binding": {
+    "id": 15816743243,
+    "bytes": 664927201,
+    "sha256": "16b3247bb7a79fb5bd4476231b99c0029646487f6cae95388351aa90c9f2ab74",
+    "carr_run_attempt": 1
+  },
+  "original_evidence": {
+    "full_raw": {
+      "blob": "d5c976a8fd5474dfb94284da19e2cf878f8f2b26",
+      "bytes": 300757,
+      "sha256": "ab1f4d9855d81313ce7fb6a1b749ab77b093c425c20dade04a606fd81380f19b"
+    },
+    "saved_before_analysis": true,
+    "full_log_fetches": 1,
+    "terminal_jobs": "7b69f929234ee1b6f0fc086d49a936427dcedf34",
+    "run_snapshot": "555a6c96a5b819feab9cafbf6afff5a2e5342d2e",
+    "artifact_collection": "0720e833ca0e866ff8fb33509afcc8c4e6a774dd",
+    "uploader_exact_lines": [
+      {
+        "line": 2075,
+        "text": "2026-12-04T06:51:14.4486338Z With the provided path, there will be 9 files uploaded"
+      },
+      {
+        "line": 2159,
+        "text": "2026-12-04T06:51:21.4498507Z Uploaded bytes 664927201"
+      },
+      {
+        "line": 2161,
+        "text": "2026-12-04T06:51:21.4971166Z SHA256 digest of uploaded artifact is 16b3247bb7a79fb5bd4476231b99c0029646487f6cae95388351aa90c9f2ab74"
+      },
+      {
+        "line": 2163,
+        "text": "2026-12-04T06:51:21.8769631Z Artifact Resonance-Windows-complete-3645baee3fbabafb999fa7cdd1afef1789173748 successfully finalized. Artifact ID 15816743243"
+      },
+      {
+        "line": 2164,
+        "text": "2026-12-04T06:51:21.8770245Z Artifact Resonance-Windows-complete-3645baee3fbabafb999fa7cdd1afef1789173748 has been successfully uploaded! Final size is 664927201 bytes. Artifact ID is 15816743243"
+      },
+      {
+        "line": 2165,
+        "text": "2026-12-04T06:51:21.8776220Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47281052483/artifacts/15816743243"
+      },
+      {
+        "line": 2202,
+        "text": "2026-12-04T06:51:22.0526954Z With the provided path, there will be 5 files uploaded"
+      },
+      {
+        "line": 2361,
+        "text": "2026-12-04T06:51:30.4770807Z With the provided path, there will be 93 files uploaded"
+      }
+    ]
+  },
+  "actual_scope": {
+    "run": 47281052483,
+    "attempt": 1,
+    "native_job": 144866463126,
+    "native_job_conclusion": "success",
+    "native_job_completed_at": "2026-12-04T06:51:39Z",
+    "native_successful_steps": 20,
+    "primary_upload_member_count": 9,
+    "api_and_uploader_id_size_sha_match": true,
+    "overall_CARR_at_snapshot": "IN_PROGRESS",
+    "integrated_gate": "PENDING",
+    "primary_archive_downloaded": false,
+    "primary_archive_crc_readback": "NOT_RUN",
+    "public_receiver_execution": "NOT_RUN",
+    "final_M": null,
+    "private_approval": null,
+    "private_join": "UNBOUND_NOT_RUN",
+    "owner_assembly": "NOT_RUN"
+  },
+  "unchanged": {
+    "offline_receiver": "94c177dc3a3ffbc5b85125a7df5d550aa0418f09",
+    "transport": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+    "source_branch_and_four_run_ids": true,
+    "source15_and_workflow4_pins": true,
+    "all_gate_predicates": true,
+    "all_limits_and_deadlines": true,
+    "token_removal_and_redirect_policy": true,
+    "permissions_and_trigger": true
+  },
+  "candidate": {
+    "commit": "80f4cda9822688d2f4f30a9ed7cd0c12f1f571a3",
+    "parent": "3645baee3fbabafb999fa7cdd1afef1789173748",
+    "tree": "21fa385d017a73b9ea74e11a49432b32e75e2c3b",
+    "product": "0c9ad6d6e6f55d6371e93cca709bfdadd4e57d1b",
+    "before_entries": 3323,
+    "after_entries": 3326,
+    "unchanged_leaves": 3189,
+    "added": [
+      {
+        "path": ".github/scripts/res02_receive_final_artifact.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "542f7113675019fecb83ae4ac03dd3c02dd12efe",
+        "size": 21876,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/542f7113675019fecb83ae4ac03dd3c02dd12efe"
+      },
+      {
+        "path": ".github/workflows/res02-final-artifact-receiver.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2f504e5b5a51a7e20dda25a5496df3ee2b62659b",
+        "size": 2698,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/2f504e5b5a51a7e20dda25a5496df3ee2b62659b"
+      }
+    ],
+    "modified": [],
+    "deleted": []
+  },
+  "publication_gate": "Do not activate until actual current-source four runs/eight jobs succeed. Native PASS and producer metadata alone do not verify the final archive bytes or establish final CORE M.",
+  "operations": {
+    "refs_changed": false,
+    "issues_changed": false,
+    "ci_runs_started": false,
+    "tests_repeated": false,
+    "receiver_executed": false,
+    "artifact_downloads": false,
+    "product_source_changes": false
+  }
+}

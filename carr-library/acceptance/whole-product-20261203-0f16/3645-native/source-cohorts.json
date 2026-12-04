@@ -1,0 +1,460 @@
+{
+  "schema": "res02-3645-native-cohort-counts/1",
+  "source_commit": "3645baee3fbabafb999fa7cdd1afef1789173748",
+  "run": 47281052483,
+  "job": 144866463126,
+  "installed_modules": [
+    {
+      "module": "tests/e2e/test_semantic_runtime.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 6.02,
+      "line": 1090
+    },
+    {
+      "module": "tests/extract/test_ocr_language_detection.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.64,
+      "line": 1136
+    },
+    {
+      "module": "tests/packaging/test_ocr_language_detector_inventory.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.8,
+      "line": 1160
+    }
+  ],
+  "unique_verbose_passed_node_ids": [
+    {
+      "node": "tests/e2e/test_semantic_runtime.py::test_actual_multilingual_ranker_and_complete_token_coverage",
+      "line": 1071
+    },
+    {
+      "node": "tests/e2e/test_semantic_runtime.py::test_actual_application_semantic_scope_and_original_quotes",
+      "line": 1072
+    },
+    {
+      "node": "tests/e2e/test_semantic_runtime.py::test_actual_minilm_exact_edition_excludes_lookalike_sources[complete]",
+      "line": 1073
+    },
+    {
+      "node": "tests/e2e/test_semantic_runtime.py::test_actual_minilm_exact_edition_excludes_lookalike_sources[paged]",
+      "line": 1074
+    },
+    {
+      "node": "tests/e2e/test_semantic_runtime.py::test_long_source_tail_is_not_silently_truncated",
+      "line": 1075
+    },
+    {
+      "node": "tests/e2e/test_semantic_runtime.py::test_overlong_query_has_explicit_lexical_fallback",
+      "line": 1076
+    },
+    {
+      "node": "tests/e2e/test_semantic_runtime.py::test_manifest_cannot_approve_another_model",
+      "line": 1077
+    },
+    {
+      "node": "tests/e2e/test_semantic_runtime.py::test_linked_model_directory_is_rejected",
+      "line": 1078
+    },
+    {
+      "node": "tests/e2e/test_semantic_runtime.py::test_actual_persistent_embeddings_reopen_without_reinference",
+      "line": 1079
+    },
+    {
+      "node": "tests/e2e/test_semantic_runtime.py::test_actual_semantic_snapshot_survives_concurrent_membership_revocation",
+      "line": 1080
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_actual_pinned_offline_model_classifies_long_reviewed_samples[en-eng]",
+      "line": 1100
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_actual_pinned_offline_model_classifies_long_reviewed_samples[uk-ukr]",
+      "line": 1101
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_actual_pinned_offline_model_classifies_long_reviewed_samples[sk-slk]",
+      "line": 1102
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_installed_pool_does_not_force_detector_to_name_an_available_language",
+      "line": 1103
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_short_or_nonlinguistic_input_abstains_without_fabricating_language[]",
+      "line": 1104
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_short_or_nonlinguistic_input_abstains_without_fabricating_language[ok]",
+      "line": 1105
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_short_or_nonlinguistic_input_abstains_without_fabricating_language[1234 / 5678]",
+      "line": 1106
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_short_or_nonlinguistic_input_abstains_without_fabricating_language[--- () [] {}]",
+      "line": 1107
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_short_or_nonlinguistic_input_abstains_without_fabricating_language[x]",
+      "line": 1108
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_language_variant_and_script_are_not_guessed",
+      "line": 1109
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_confidence_and_margin_are_required_before_model_selection",
+      "line": 1110
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_sample_is_bounded_and_exact_prefix_is_recorded",
+      "line": 1111
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_descriptor_and_path_replacement_cannot_pass_pin_verification",
+      "line": 1112
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_wrong_model_bytes_and_cancelled_pin_read_are_refused",
+      "line": 1113
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[1]",
+      "line": 1114
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[None]",
+      "line": 1115
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[auto]",
+      "line": 1116
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[value3]",
+      "line": 1117
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[value4]",
+      "line": 1118
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_manual_override_and_automatic_model_pool_bound",
+      "line": 1119
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_automatic_runtime_identity_binds_actual_detector_model_and_implementation",
+      "line": 1120
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_manual_runtime_identity_does_not_require_detector",
+      "line": 1121
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_verified_source_buffers_ignore_a_valid_but_unreviewed_bytecode_cache",
+      "line": 1122
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_private_classifier_namespace_collision_fails_before_source_execution",
+      "line": 1123
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_automatic_runtime_records_detector_absence_without_inventing_a_model",
+      "line": 1124
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_manual_serialization_keeps_exact_nine_fields_and_automatic_is_opt_in",
+      "line": 1125
+    },
+    {
+      "node": "tests/extract/test_ocr_language_detection.py::test_runtime_fingerprint_keeps_exact_detector_hash_cancellation",
+      "line": 1126
+    },
+    {
+      "node": "tests/packaging/test_ocr_language_detector_inventory.py::test_full_detector_inventory_uses_reviewed_numpy_and_exact_model",
+      "line": 1146
+    },
+    {
+      "node": "tests/packaging/test_ocr_language_detector_inventory.py::test_manual_core_and_trusted_profiles_retain_their_existing_numpy[False]",
+      "line": 1147
+    },
+    {
+      "node": "tests/packaging/test_ocr_language_detector_inventory.py::test_manual_core_and_trusted_profiles_retain_their_existing_numpy[True]",
+      "line": 1148
+    },
+    {
+      "node": "tests/packaging/test_ocr_language_detector_inventory.py::test_actual_detector_requirements_are_satisfied_by_full_offline_lock",
+      "line": 1149
+    },
+    {
+      "node": "tests/packaging/test_ocr_language_detector_inventory.py::test_actual_installed_detector_model_code_and_notice_match_reviewed_admission",
+      "line": 1150
+    }
+  ],
+  "unique_test_cases": 42,
+  "failures": 0,
+  "skips": 0,
+  "exact_junit_xml_independently_read": false,
+  "installed_origin_admissions": [
+    "PASS: isolated installed package bytes match this exact source checkout; 481 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 481 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 481 declared Python files"
+  ],
+  "acquisition_refusal_methods": [
+    "test_downloaded_content_cannot_pass_with_the_right_length_and_wrong_hash (__main__.RuntimeAcquisitionTests.test_downloaded_content_cannot_pass_with_the_right_length_and_wrong_hash) ... ok",
+    "test_draft_anchor_is_distinct_from_source_and_must_remain_unpublished (__main__.RuntimeAcquisitionTests.test_draft_anchor_is_distinct_from_source_and_must_remain_unpublished) ... ok",
+    "test_explicit_attempt_endpoint_does_not_invent_an_optional_job_field (__main__.RuntimeAcquisitionTests.test_explicit_attempt_endpoint_does_not_invent_an_optional_job_field) ... ok",
+    "test_fixed_runtime_identity_is_required_for_both_supported_providers (__main__.RuntimeAcquisitionTests.test_fixed_runtime_identity_is_required_for_both_supported_providers) ... ok",
+    "test_missing_remote_artifact_digest_cannot_authorize_readback (__main__.RuntimeAcquisitionTests.test_missing_remote_artifact_digest_cannot_authorize_readback) ... ok",
+    "test_outer_archive_refuses_extra_and_traversal_members_without_extraction (__main__.RuntimeAcquisitionTests.test_outer_archive_refuses_extra_and_traversal_members_without_extraction) ... ok",
+    "test_outer_archive_restores_only_three_exact_hash_bound_files (__main__.RuntimeAcquisitionTests.test_outer_archive_restores_only_three_exact_hash_bound_files) ... ok",
+    "test_storage_redirect_receives_no_bearer_and_bytes_are_read_back (__main__.RuntimeAcquisitionTests.test_storage_redirect_receives_no_bearer_and_bytes_are_read_back) ... ok",
+    "test_unreviewed_redirect_is_refused_before_any_second_request (__main__.RuntimeAcquisitionTests.test_unreviewed_redirect_is_refused_before_any_second_request) ... ok"
+  ],
+  "acquisition_summary": "Ran 9 tests in 0.467s / OK",
+  "native_voice_phases": [
+    {
+      "line": 1189,
+      "case": "installed-helper-download-prepare-register",
+      "status": "PASS",
+      "manifest_sha256": "2df3c85cb0c9682402b4522129c8e9b363aaf0e57bb52bac71a57bd862922b65",
+      "files": 378,
+      "bytes": 116659819,
+      "explicit_library_registered": true,
+      "saved_other_library_unchanged": true,
+      "private_native_dependencies": true,
+      "system_native_dependencies": false,
+      "seconds": 6.422
+    },
+    {
+      "line": 1190,
+      "case": "speaker-0/plain",
+      "status": "PASS",
+      "frames": 38970,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak": 26214,
+      "rms": 0.15108532392842688,
+      "sha256": "64e14bbd2785903ccbfe1f0ae02970c74630875f8ffebb1e87b46942ebdb61d9",
+      "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / lada",
+      "speaker_id": 0,
+      "text_sha256": "31d176b98a3d7ed52d26caf3ef2d538ebbfb69d0d73683a6f16fab5bcc961bf9",
+      "seconds": 1.219
+    },
+    {
+      "line": 1191,
+      "case": "speaker-0/stress-a",
+      "status": "PASS",
+      "frames": 18746,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak": 26214,
+      "rms": 0.11095741429998648,
+      "sha256": "2812961cca5610fe242fc79ff3be94f408ab20109d2bd29bd3bcec67c7a1fc79",
+      "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / lada",
+      "speaker_id": 0,
+      "text_sha256": "f1e43f4f615df1b6d8873a497c1431f728a1ab850ffe4111a8ba28ada43c9598",
+      "seconds": 1.312
+    },
+    {
+      "line": 1192,
+      "case": "speaker-0/stress-o",
+      "status": "PASS",
+      "frames": 19258,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak": 26214,
+      "rms": 0.13806248625525314,
+      "sha256": "9b322853a0a3e86d0e629967d4598c4846979c426a34ed1ebb539067501a4334",
+      "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / lada",
+      "speaker_id": 0,
+      "text_sha256": "87c2d97f325f201e44be44c4546f150743493ce2fb07d9f63c169befda041d67",
+      "seconds": 1.328
+    },
+    {
+      "line": 1193,
+      "case": "speaker-1/plain",
+      "status": "PASS",
+      "frames": 47674,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak": 26214,
+      "rms": 0.10203439379231476,
+      "sha256": "0d4b889af7bbb23253a923f96eb2a4b3c6073d4408dca0e9d2be3b04bab8852b",
+      "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / mykyta",
+      "speaker_id": 1,
+      "text_sha256": "31d176b98a3d7ed52d26caf3ef2d538ebbfb69d0d73683a6f16fab5bcc961bf9",
+      "seconds": 1.172
+    },
+    {
+      "line": 1194,
+      "case": "speaker-1/stress-a",
+      "status": "PASS",
+      "frames": 23610,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak": 26214,
+      "rms": 0.0889919403861113,
+      "sha256": "c434b4a389d9ddec07a29761183a02afc4c7a500763c735bc6691fd27df5a63a",
+      "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / mykyta",
+      "speaker_id": 1,
+      "text_sha256": "f1e43f4f615df1b6d8873a497c1431f728a1ab850ffe4111a8ba28ada43c9598",
+      "seconds": 1.187
+    },
+    {
+      "line": 1195,
+      "case": "speaker-1/stress-o",
+      "status": "PASS",
+      "frames": 23866,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak": 26214,
+      "rms": 0.07583382611664483,
+      "sha256": "83f92a6b489411e4db3ab6af8b839159c26fc7e4628546b99013c1a2bd15fe74",
+      "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / mykyta",
+      "speaker_id": 1,
+      "text_sha256": "87c2d97f325f201e44be44c4546f150743493ce2fb07d9f63c169befda041d67",
+      "seconds": 1.188
+    },
+    {
+      "line": 1196,
+      "case": "speaker-2/plain",
+      "status": "PASS",
+      "frames": 39994,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak": 26214,
+      "rms": 0.10216041262782982,
+      "sha256": "81720bcb3f84e8eb58ab0ccb11a213ff013a69402dd09b8fc3b5eabea8807ebd",
+      "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / tetiana",
+      "speaker_id": 2,
+      "text_sha256": "31d176b98a3d7ed52d26caf3ef2d538ebbfb69d0d73683a6f16fab5bcc961bf9",
+      "seconds": 1.219
+    },
+    {
+      "line": 1197,
+      "case": "speaker-2/stress-a",
+      "status": "PASS",
+      "frames": 22842,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak": 26214,
+      "rms": 0.10499616876861045,
+      "sha256": "1d280125c75eb6f21e7ad2d7f73ae67cea6626f06439d5b690eae290c4a35b0c",
+      "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / tetiana",
+      "speaker_id": 2,
+      "text_sha256": "f1e43f4f615df1b6d8873a497c1431f728a1ab850ffe4111a8ba28ada43c9598",
+      "seconds": 1.203
+    },
+    {
+      "line": 1198,
+      "case": "speaker-2/stress-o",
+      "status": "PASS",
+      "frames": 19770,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak": 26214,
+      "rms": 0.14801055970489654,
+      "sha256": "26eb73915b91921a48fce78dc9472a8817624eb270c8cda6f3d0d37213e9d32b",
+      "voice_name": "Ukrainian TTS — Lada, Mykyta, Tetiana — Ukrainian TTS / tetiana",
+      "speaker_id": 2,
+      "text_sha256": "87c2d97f325f201e44be44c4546f150743493ce2fb07d9f63c169befda041d67",
+      "seconds": 1.187
+    },
+    {
+      "line": 1199,
+      "case": "explicit-native-rate-volume",
+      "status": "PASS",
+      "frames": 21562,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak": 16384,
+      "rms": 0.08242690549849156,
+      "sha256": "0864aeaeb489d10ea6093c1dd06cd7d8465dfd9883f2740d9a3235fc279f5bf4",
+      "seconds": 1.235
+    },
+    {
+      "line": 1200,
+      "case": "foreign-language",
+      "status": "PASS",
+      "rejected": true,
+      "output_absent": true,
+      "seconds": 0.437
+    },
+    {
+      "line": 1201,
+      "case": "mixed-incompatible-text",
+      "status": "PASS",
+      "rejected": true,
+      "output_absent": true,
+      "seconds": 0.422
+    },
+    {
+      "line": 1202,
+      "case": "unsupported-numerals",
+      "status": "PASS",
+      "rejected": true,
+      "output_absent": true,
+      "seconds": 0.359
+    },
+    {
+      "line": 1203,
+      "case": "actual-reader-pcm-cursor-release-resume",
+      "status": "PASS",
+      "first_pcm": {
+        "frames": 17210,
+        "sample_rate": 22050,
+        "channels": 1,
+        "pcm_bits": 16,
+        "peak": 26214,
+        "rms": 0.16017174779973598,
+        "sha256": "40c57f1ea2aba048a09aedc8c891d41338adee41db5ab032ac0d8a1542716413"
+      },
+      "cursor_after_uncompleted_release": 0,
+      "cursor_after_explicit_completion": 7,
+      "restored_cursor": 7,
+      "source_unchanged": true,
+      "device_playback": "NOT_RUN",
+      "completion_acknowledgement": "API_PROTOCOL_TEST",
+      "seconds": 6.813
+    }
+  ],
+  "desktop_check_names": [
+    "actual inference through the visible desktop-selected bundled MiniLM",
+    "real installed main entrypoint",
+    "actual wxMSW event loop",
+    "visible initial-language DesktopFrame and menus",
+    "isolated SQLite data and preferences",
+    "exact installed module origins and candidate bytes",
+    "native keyboard choice updates visible Ukrainian menus",
+    "real preference writer persists the accepted language",
+    "ordinary owned window shutdown",
+    "main returned zero",
+    "SQLite integrity",
+    "shipped EXE opens with no arguments",
+    "owned Python child receives bundled model paths",
+    "saved Ukrainian title and native menus survive ordinary EXE restart"
+  ],
+  "note": "Keep42 source test cases,9 acquisition methods,15 native voice phases and14 desktop checks separate; no inflated combined total."
+}
