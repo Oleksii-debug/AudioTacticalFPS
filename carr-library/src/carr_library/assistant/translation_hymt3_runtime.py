@@ -625,14 +625,26 @@ class RuntimeSession:
                     if self.originals['streams'][kind] is not None:
                         raise ValueError('A temporary original disappeared before adoption.')
                     continue
+                info = assets.plain_file(path)
+                if (info.st_dev, info.st_ino) != self._output_identities.get(kind):
+                    raise ValueError('A different file replaced the captured runtime original.')
                 # An unread or over-cap file is never removed as if complete.
                 current, error = read_log(path)
                 if error is not None:
                     raise error.with_traceback(error.__traceback__)
+                info = assets.plain_file(path)
+                if (info.st_dev, info.st_ino) != self._output_identities.get(kind):
+                    raise ValueError('The captured runtime original changed during adoption readback.')
                 if current != self.originals['streams'][kind] or current is None:
                     raise ValueError('The temporary runtime originals changed before removal.')
             for name in sorted(actual):
+                assets.require_directory(self.folder, self.folder_identity)
                 path = self.folder / name
+                if name in ('server.stdout.log', 'server.stderr.log'):
+                    kind = 'stdout' if name == 'server.stdout.log' else 'stderr'
+                    info = assets.plain_file(path)
+                    if (info.st_dev, info.st_ino) != self._output_identities.get(kind):
+                        raise ValueError('The captured runtime original changed before removal.')
                 if name == 'wire-pending.json' and assets.file_identity(assets.plain_file(path)) != self._wire_fallback_identity:
                     raise ValueError('The retained wire fallback changed before removal.')
                 path.unlink()
