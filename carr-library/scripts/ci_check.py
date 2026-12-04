@@ -393,6 +393,7 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
             if not suites or any(s.tag != 'testsuite' for s in suites):
                 raise ValueError('Missing or unexpected JUnit suites')
             cases = []
+            identities = set()
             summary_clean = True
             for receipt_suite in suites:
                 suite_cases = receipt_suite.findall('testcase')
@@ -408,6 +409,14 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
                     raise ValueError('Negative JUnit outcome counter')
                 summary_clean = summary_clean and not any(counters) and not any(
                     node.tag in ('error', 'failure', 'skipped') for node in receipt_suite.iter())
+                for case in suite_cases:
+                    name = case.get('name')
+                    if not name or not name.strip():
+                        raise ValueError('Missing JUnit case name')
+                    identity = (case.get('classname', ''), name)
+                    if identity in identities:
+                        raise ValueError('Duplicate JUnit case identity')
+                    identities.add(identity)
                 cases.extend(suite_cases)
             failed = sum(any(c.find(tag) is not None for tag in ('failure', 'error')) for c in cases)
             skipped = sum(c.find('skipped') is not None for c in cases)
