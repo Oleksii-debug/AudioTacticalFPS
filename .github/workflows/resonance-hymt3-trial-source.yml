@@ -24,8 +24,8 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
       TRIAL_PRODUCT: ${{ github.workspace }}/product/carr-library
-      TRIAL_SOURCE: 28f2fcd66149611fe2d98245b6013941046fdc91
-      TRIAL_TREE: 0d04017fa6537318cbe1ede1df42824aa0831546
+      TRIAL_SOURCE: 0e0467ca0bfcbda19051165739ac115b09d2d3cc
+      TRIAL_TREE: d0685f7aedaacf92b8bc86b49842d537eb05be10
     defaults:
       run:
         shell: bash
@@ -58,8 +58,8 @@ jobs:
           assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['TRIAL_SOURCE']
           assert subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()==os.environ['TRIAL_TREE']
           pins={
-              '.github/scripts/hymt3_translation_trial.py':'1ecb3b5680a138c933eaf8b15c89b1129bcc26d7',
-              'carr-library/tests/packaging/test_hymt3_translation_trial.py':'c07e46b1b26da11a9634074bef76a89efa5e65e9',
+              '.github/scripts/hymt3_translation_trial.py':'03dfcd4d4ed909fb5cbfb80dc8c2f05a2720cd6c',
+              'carr-library/tests/packaging/test_hymt3_translation_trial.py':'992f91cd8180b615b8489465bf4e9ffd8333c69c',
               '.github/scripts/invoke-hymt3-trial-offline.ps1':'25f74310ebfb2de6eb23a9f12833d458efe7d9de',
               '.github/scripts/hymt3-runtime-inputs.json':'e9ff89171b0fff61ee18405c5f87587eb0c4119b',
           }
