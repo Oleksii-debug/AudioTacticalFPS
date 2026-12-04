@@ -240,7 +240,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $code=@'
-          import hashlib,json,os,pathlib,stat
+          import base64,hashlib,json,os,pathlib,stat
           root=pathlib.Path(os.environ['RUNNER_TEMP'])/'ace-loaded-value-evidence'
           names=('source-contract.json','source.json','initial-resources.json',
             'loaded-values/loaded-values-child.json','loaded-values/value-dit.json','loaded-values/value-text.json',
@@ -256,7 +256,7 @@ jobs:
               global remaining
               raw=json.dumps(row,ensure_ascii=True,allow_nan=False,separators=(',',':'))
               if len(raw)+1>remaining-32768:
-                  row={k:v for k,v in row.items() if k not in ('content','tail')}
+                  row={k:v for k,v in row.items() if k not in ('content','tail','base64')}
                   row['display']='OMITTED_AT_TOTAL_BOUND'
                   raw=json.dumps(row,ensure_ascii=True,separators=(',',':'))
               if len(raw)+1>remaining:
@@ -299,8 +299,20 @@ jobs:
                               raise RuntimeError('Text changed during held read.')
                       row.update(bytes=used,sha256=sha.hexdigest())
                       if name.endswith('.json') and used==len(first):
-                          json.loads(bytes(first).decode('utf-8-sig'))
-                          row.update(display='COMPLETE_RAW_JSON',content=bytes(first).decode('utf-8-sig'))
+                          raw=bytes(first)
+                          try:
+                              decoded=raw.decode('utf-8')
+                          except UnicodeDecodeError as error:
+                              row.update(display='COMPLETE_RAW_BYTES_BASE64',base64=base64.b64encode(raw).decode('ascii'),
+                                         json_status='ORIGINAL_JSON_DECODE_ERROR',json_error=(type(error).__name__+': '+str(error))[:2048])
+                          else:
+                              row.update(display='COMPLETE_RAW_UTF8',content=decoded)
+                              try:
+                                  json.loads(raw.decode('utf-8-sig'))
+                              except Exception as error:
+                                  row.update(json_status='ORIGINAL_JSON_DECODE_ERROR',json_error=(type(error).__name__+': '+str(error))[:2048])
+                              else:
+                                  row.update(display='COMPLETE_RAW_JSON',json_status='VALID')
                       else:
                           row.update(display='BOUNDED_TEXT_TAIL',tail=bytes(tail).decode('utf-8','backslashreplace'))
               except Exception as error:
