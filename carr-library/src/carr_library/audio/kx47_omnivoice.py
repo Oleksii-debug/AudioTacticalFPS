@@ -195,6 +195,9 @@ def _runtime(root, cancelled, *, interpreter_sha=None):
 def profile_parameters(manifest, *, cancelled=lambda: False):
     _cancelled(cancelled)
     cfg = manifest.settings
+    if 'runtime_family' in cfg:
+        from .omnivoice_avx2 import profile_parameters as avx2_profile_parameters
+        return avx2_profile_parameters(manifest, cancelled=cancelled)
     portable = (set(cfg) == _PROFILE_FIELDS | {'profile_format'}
                 and type(cfg['profile_format']) is int and cfg['profile_format'] == 2)
     if (manifest.engine != ENGINE or set(dict(manifest.files)) != {_WAV, _TRANSCRIPT}
@@ -217,6 +220,22 @@ def profile_parameters(manifest, *, cancelled=lambda: False):
     return languages
 
 
+@contextmanager
+def profile_runtime(manifest, cancelled):
+    """Select only the runtime family explicitly bound by this saved profile."""
+    cfg = manifest.settings
+    if 'runtime_family' in cfg:
+        from .omnivoice_avx2 import runtime, profile_parameters as avx2_profile_parameters
+        avx2_profile_parameters(manifest, cancelled=cancelled)
+        with runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+                     manifest_sha=cfg['toolkit_manifest_sha256']) as selected:
+            yield selected
+    else:
+        with _runtime(cfg['toolkit_root'], cancelled,
+                      interpreter_sha=cfg['interpreter_sha256']) as selected:
+            yield selected
+
+
 def portable_binding(manifest):
     """Keep v2 scene links portable while each installation is verified locally."""
     cfg = manifest.settings
@@ -234,6 +253,11 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
         raise ValueError('Choose an explicit manifest receipt mode.')
     if authorized is not True:
         raise PermissionError('Confirm permission to use this reference and the personal OmniVoice weights.')
+    if device == 'CPU-AVX2':
+        from .omnivoice_avx2 import prepare_profile as prepare_avx2_profile
+        return prepare_avx2_profile(recording, transcript, toolkit, destination,
+            name=name, languages=languages, authorized=authorized, cancelled=cancelled,
+            return_manifest_sha=return_manifest_sha)
     if type(device) is not str or not _DEVICE.fullmatch(device):
         raise ValueError('Choose CPU or the explicit Vulkan device for this voice.')
     name = text(name, 'OmniVoice profile name', maximum=128).strip()
@@ -296,12 +320,21 @@ class OmniVoiceEngine:
     def cache_identity(self, voice, *, cancelled=lambda: False):
         manifest, languages = self._selected(voice, cancelled)
         cfg = manifest.settings
-        with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
-            _languages(languages, codes)
+        with profile_runtime(manifest, cancelled) as (_, _, _, codes):
+            _languages(languages, frozenset(codes))
+        if 'runtime_family' in cfg:
+            from .omnivoice_avx2 import runtime_id
+            return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
+                    'local_profile_id': self.profile_id, 'adapter': 'omnivoice-avx2-fma-1',
+                    'runtime_family': cfg['runtime_family'], 'runtime': runtime_id()}
         return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
                 'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-4'}
 
-    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+    def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+        return self.synthesize(text, output, resource_lease=resource_lease, **settings)
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
+                   cancelled=lambda: False, resource_lease=None):
         _cancelled(cancelled)
         _request(text, language, rate, pitch, volume)
         if rate or pitch:
@@ -314,6 +347,10 @@ class OmniVoiceEngine:
         if len(text) > _MAX_TEXT:
             raise ValueError('OmniVoice renders at most 400 characters per segment.')
         cfg = manifest.settings
+        if 'runtime_family' in cfg:
+            from .omnivoice_avx2 import synthesize as synthesize_avx2
+            return synthesize_avx2(self, manifest, languages, text, output, voice=voice,
+                language=locale, volume=volume, cancelled=cancelled, resource_lease=resource_lease)
         output = _output(output)
         parent = checked_directory(output.parent).stat()
         with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:

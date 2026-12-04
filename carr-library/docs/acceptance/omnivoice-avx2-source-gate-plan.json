@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "kind": "omnivoice-avx2-product-source-gate-plan",
+  "status": "NOT_RUN",
+  "base_product_commit": "fbeb864ae99a9b54d9dccad48d2f9230abfbc134",
+  "base_product_tree": "c2a1971d7df52724874d70d917ae74e271bf7bd4",
+  "runtime_family": "resonance-omnivoice-avx2-fma-v1",
+  "before_publication": [
+    "Root review of immutable complete donor and composed delta",
+    "Preserve all existing product work and existing required gates"
+  ],
+  "complete_source_gate": {
+    "existing_required_module_count": 311,
+    "preserve_exact_existing_required_module_inventory": true,
+    "new_complete_modules": [
+      "carr-library/tests/packaging/test_prepare_omnivoice_avx2_toolkit.py",
+      "carr-library/tests/audio/test_omnivoice_avx2_contract.py",
+      "carr-library/tests/audio/test_omnivoice_avx2_admission.py",
+      "carr-library/tests/audio/test_omnivoice_avx2_handoff.py"
+    ],
+    "minimum_combined_module_count_before_other_donors": 315,
+    "run_new_modules_on": [
+      "Windows x64",
+      "Linux x64"
+    ],
+    "python": "3.11.18",
+    "controller": "Retain the reviewed full-product gate controller, dependencies, CPU/disk/time bounds, numeric-loopback separation and original evidence capture.",
+    "collection": "Collect exact commit/tree and complete module/node inventories before execution. Add all new module tests without selectors, deselection or shortened paths. Review any dependency/collection/platform failure instead of lowering expected coverage.",
+    "acceptance": "All existing required modules plus the four new complete modules must execute under the exact final composed source. Preserve original logs, JUnit, command result and collection evidence for both platforms; independently compare against the required union.",
+    "not_sufficient": [
+      "Old fbeb source success",
+      "Older 4fb standalone native inference",
+      "Focused new-module-only success",
+      "Mocks as native/runtime/listening evidence"
+    ]
+  },
+  "preparer": {
+    "entrypoint": "carr-library/packaging/prepare_omnivoice_avx2_toolkit.py",
+    "inputs": "Original authenticated local producer ZIP, exact local base GGUF and tokenizer GGUF, absent local destination, explicit personal noncommercial acknowledgement.",
+    "native_execution": false,
+    "network_acquisition": false,
+    "compiler_execution": false,
+    "profile_activation": false,
+    "expected_output_inventory": [
+      "native/libomnivoice.dll",
+      "native/capability.exe",
+      "models/omnivoice-base-Q4_K_M.gguf",
+      "models/omnivoice-tokenizer-Q4_K_M.gguf",
+      "notices/LICENSE-omnivoice.txt",
+      "notices/LICENSE-ggml.txt",
+      "toolkit.json"
+    ]
+  },
+  "after_source_gate": {
+    "requires_independent_review": true,
+    "application_build_and_install": "NOT_RUN",
+    "exact_installed_saved_profile_inference": "NOT_RUN",
+    "reader_studio_current_installed_profile": "NOT_RUN",
+    "stop_and_native_family_settlement": "NOT_RUN",
+    "listening_and_voice_similarity": "NOT_RUN",
+    "voice_cloning_order": "LAST_STAGE",
+    "runtime_budget": {
+      "cpu_slots": 2,
+      "timeout_seconds": 600,
+      "abi": 4,
+      "steps": 8,
+      "guidance": 2,
+      "seed": 19
+    }
+  },
+  "no_actions_from_this_plan": [
+    "branch update",
+    "workflow dispatch",
+    "application build",
+    "installer execution",
+    "model acquisition",
+    "profile activation",
+    "pull request"
+  ]
+}

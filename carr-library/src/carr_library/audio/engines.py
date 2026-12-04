@@ -37,6 +37,14 @@ from .capture_process import start_owned_process, stop_owned_process
 from .models import speech_language
 
 
+def synthesize_with_resources(engine, text, output, *, resource_lease, **settings):
+    """Forward one existing lease only to adapters that explicitly accept it."""
+    admitted = getattr(engine, 'synthesize_admitted', None)
+    if callable(admitted):
+        return admitted(text, output, resource_lease=resource_lease, **settings)
+    return engine.synthesize(text, output, **settings)
+
+
 ADAPTER_VERSION = 'local-speech-2'
 DORDIAI_ADAPTER_VERSION = 'dordiai-speech-3'
 MAX_TEXT = 8000  # per worker request; long books are scheduled as many requests
@@ -1162,6 +1170,14 @@ class VoiceRegistry:
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         return _invoke(self._engine(voice).cache_identity, voice, cancelled=cancelled)
+
+    def synthesize_admitted(self, text, output, *, resource_lease, voice, language='en',
+                            rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        return synthesize_with_resources(self._engine(voice), text, output,
+            resource_lease=resource_lease, voice=voice, language=language, rate=rate,
+            pitch=pitch, volume=volume, cancelled=cancelled)
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):

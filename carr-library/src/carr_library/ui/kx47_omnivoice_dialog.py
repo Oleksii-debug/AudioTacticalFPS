@@ -15,8 +15,8 @@ def show_omnivoice(studio, toolkit, recording):
         ('name', 'Voice name in the voice list', 'Local OmniVoice voice', False),
         ('folder', 'New folder for this voice revision', 'omnivoice-profile', False),
         ('transcript', 'Exact transcript in the reference language', '', True),
-        ('languages', 'Target language codes, separated by commas', 'uk, en', False),
-        ('device', 'Local device, CPU or explicit Vulkan device', 'CPU', False),
+        ('languages', 'Target language codes, separated by commas; CPU-AVX2 uses uk', 'uk, en', False),
+        ('device', 'Local runtime: CPU, explicit Vulkan device, or separate CPU-AVX2 toolkit', 'CPU', False),
     ))
     if fields is None:
         return
