@@ -1,0 +1,371 @@
+﻿2026-12-04T16:25:29.8952914Z Current runner version: '2.338.2'
+2026-12-04T16:25:29.8973248Z ##[group]Runner Image Provisioner
+2026-12-04T16:25:29.8973823Z Hosted Compute Agent
+2026-12-04T16:25:29.8974267Z Version: 20261111.635
+2026-12-04T16:25:29.8974707Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T16:25:29.8975223Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T16:25:29.8975732Z Worker ID: {17917256-47bc-48ab-89a5-171581e0a553}
+2026-12-04T16:25:29.8976213Z Region: eastus2
+2026-12-04T16:25:29.8976597Z Cloud: Azure
+2026-12-04T16:25:29.8976957Z ##[endgroup]
+2026-12-04T16:25:29.8978373Z ##[group]Operating System
+2026-12-04T16:25:29.8979020Z Microsoft Windows Server 2022
+2026-12-04T16:25:29.8979500Z 10.0.20348
+2026-12-04T16:25:29.8979865Z Datacenter
+2026-12-04T16:25:29.8980218Z ##[endgroup]
+2026-12-04T16:25:29.8980586Z ##[group]Runner Image
+2026-12-04T16:25:29.8981059Z Image: windows-2022
+2026-12-04T16:25:29.8981464Z Version: 20261129.381.1
+2026-12-04T16:25:29.8982617Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T16:25:29.8983750Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T16:25:29.8984433Z ##[endgroup]
+2026-12-04T16:25:29.8985191Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T16:25:29.8986637Z Contents: read
+2026-12-04T16:25:29.8987036Z Metadata: read
+2026-12-04T16:25:29.8987423Z ##[endgroup]
+2026-12-04T16:25:29.8989019Z Secret source: Actions
+2026-12-04T16:25:29.8989695Z Cache mode: write
+2026-12-04T16:25:29.8990199Z Prepare workflow directory
+2026-12-04T16:25:29.9291533Z Prepare all required actions
+2026-12-04T16:25:29.9370465Z Getting action download info
+2026-12-04T16:25:30.1197512Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T16:25:30.2097568Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T16:25:30.3156088Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T16:25:30.5934618Z Complete job name: source
+2026-12-04T16:25:30.7133115Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T16:25:30.7133817Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T16:25:30.7147571Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:25:30.7148330Z ##[endgroup]
+2026-12-04T16:25:31.4465410Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T16:25:31.4466636Z with:
+2026-12-04T16:25:31.4467266Z   fetch-depth: 3
+2026-12-04T16:25:31.4467960Z   persist-credentials: false
+2026-12-04T16:25:31.4468791Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:25:31.4474962Z   token: ***
+2026-12-04T16:25:31.4475614Z   ssh-strict: true
+2026-12-04T16:25:31.4476265Z   ssh-user: git
+2026-12-04T16:25:31.4476935Z   clean: true
+2026-12-04T16:25:31.4477617Z   sparse-checkout-cone-mode: true
+2026-12-04T16:25:31.4478413Z   fetch-tags: false
+2026-12-04T16:25:31.4479074Z   show-progress: true
+2026-12-04T16:25:31.4479736Z   lfs: false
+2026-12-04T16:25:31.4480355Z   submodules: false
+2026-12-04T16:25:31.4481027Z   set-safe-directory: true
+2026-12-04T16:25:31.4481800Z   allow-unsafe-pr-checkout: false
+2026-12-04T16:25:31.4482576Z ##[endgroup]
+2026-12-04T16:25:31.5752633Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:25:31.5754856Z ##[group]Getting Git version info
+2026-12-04T16:25:31.5755909Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T16:25:31.6270478Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T16:25:31.6541310Z git version 2.56.1.windows.1
+2026-12-04T16:25:31.6569502Z ##[endgroup]
+2026-12-04T16:25:31.6577068Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\f571abc6-628a-41af-a94f-3c5d3b0c074f\.gitconfig'
+2026-12-04T16:25:31.6593793Z Temporarily overriding HOME='D:\a\_temp\f571abc6-628a-41af-a94f-3c5d3b0c074f' before making global git config changes
+2026-12-04T16:25:31.6595806Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T16:25:31.6601604Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T16:25:31.6833028Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T16:25:31.6837303Z ##[group]Determining repository object format
+2026-12-04T16:25:31.6838939Z ##[endgroup]
+2026-12-04T16:25:31.6840045Z ##[group]Initializing the repository
+2026-12-04T16:25:31.6845594Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T16:25:31.7582800Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T16:25:31.7614184Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:25:31.8115188Z ##[endgroup]
+2026-12-04T16:25:31.8116384Z ##[group]Disabling automatic garbage collection
+2026-12-04T16:25:31.8121791Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T16:25:31.8344913Z ##[endgroup]
+2026-12-04T16:25:31.8346017Z ##[group]Setting up auth
+2026-12-04T16:25:31.8346838Z Removing SSH command configuration
+2026-12-04T16:25:31.8352862Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:25:31.8581248Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T16:25:32.8609944Z Removing HTTP extra header
+2026-12-04T16:25:32.8618330Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:25:32.8861165Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T16:25:33.2686239Z Removing includeIf entries pointing to credentials config files
+2026-12-04T16:25:33.2694843Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:25:33.2992782Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T16:25:33.6951622Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-f8997cdd-a6e4-4d1e-ad24-8bbf50794e1d.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T16:25:33.7201520Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-f8997cdd-a6e4-4d1e-ad24-8bbf50794e1d.config
+2026-12-04T16:25:33.7502105Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-f8997cdd-a6e4-4d1e-ad24-8bbf50794e1d.config
+2026-12-04T16:25:33.7753809Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-f8997cdd-a6e4-4d1e-ad24-8bbf50794e1d.config
+2026-12-04T16:25:33.7987664Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-f8997cdd-a6e4-4d1e-ad24-8bbf50794e1d.config
+2026-12-04T16:25:33.8217257Z ##[endgroup]
+2026-12-04T16:25:33.8217584Z ##[group]Fetching the repository
+2026-12-04T16:25:33.8226679Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=3 origin +8a239664e7ebea41a15dcf0fa080b8812e1d8e07:refs/remotes/origin/resonance/madlad7-diagnostic-source-20261204-764ac38
+2026-12-04T16:25:36.1422341Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:25:36.1423289Z  * [new ref]         8a239664e7ebea41a15dcf0fa080b8812e1d8e07 -> origin/resonance/madlad7-diagnostic-source-20261204-764ac38
+2026-12-04T16:25:36.1455712Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/resonance/madlad7-diagnostic-source-20261204-764ac38
+2026-12-04T16:25:36.1771549Z   origin/resonance/madlad7-diagnostic-source-20261204-764ac38
+2026-12-04T16:25:36.1806499Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/resonance/madlad7-diagnostic-source-20261204-764ac38
+2026-12-04T16:25:36.2059982Z 8a239664e7ebea41a15dcf0fa080b8812e1d8e07
+2026-12-04T16:25:36.2079451Z ##[endgroup]
+2026-12-04T16:25:36.2079747Z ##[group]Determining the checkout info
+2026-12-04T16:25:36.2080709Z ##[endgroup]
+2026-12-04T16:25:36.2087497Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T16:25:36.2433296Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T16:25:36.2662423Z ##[group]Checking out the ref
+2026-12-04T16:25:36.2669398Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B resonance/madlad7-diagnostic-source-20261204-764ac38 refs/remotes/origin/resonance/madlad7-diagnostic-source-20261204-764ac38
+2026-12-04T16:25:36.8858082Z Switched to a new branch 'resonance/madlad7-diagnostic-source-20261204-764ac38'
+2026-12-04T16:25:36.8869718Z branch 'resonance/madlad7-diagnostic-source-20261204-764ac38' set up to track 'origin/resonance/madlad7-diagnostic-source-20261204-764ac38'.
+2026-12-04T16:25:36.8911795Z ##[endgroup]
+2026-12-04T16:25:36.9219328Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T16:25:36.9433227Z 8a239664e7ebea41a15dcf0fa080b8812e1d8e07
+2026-12-04T16:25:36.9458182Z ##[group]Removing auth
+2026-12-04T16:25:36.9458553Z Removing SSH command configuration
+2026-12-04T16:25:36.9465151Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:25:36.9698841Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T16:25:37.3893726Z Removing HTTP extra header
+2026-12-04T16:25:37.3901060Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:25:37.4137266Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T16:25:37.8304644Z Removing includeIf entries pointing to credentials config files
+2026-12-04T16:25:37.8310898Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:25:37.8517312Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T16:25:37.8517964Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T16:25:37.8518442Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T16:25:37.8518831Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T16:25:37.8546515Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T16:25:37.8750883Z D:\a\_temp\git-credentials-f8997cdd-a6e4-4d1e-ad24-8bbf50794e1d.config
+2026-12-04T16:25:37.8779094Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-f8997cdd\-a6e4\-4d1e\-ad24\-8bbf50794e1d\.config
+2026-12-04T16:25:37.9028690Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T16:25:37.9233676Z D:\a\_temp\git-credentials-f8997cdd-a6e4-4d1e-ad24-8bbf50794e1d.config
+2026-12-04T16:25:37.9259551Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-f8997cdd\-a6e4\-4d1e\-ad24\-8bbf50794e1d\.config
+2026-12-04T16:25:37.9489520Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T16:25:37.9690919Z /github/runner_temp/git-credentials-f8997cdd-a6e4-4d1e-ad24-8bbf50794e1d.config
+2026-12-04T16:25:37.9714812Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-f8997cdd\-a6e4\-4d1e\-ad24\-8bbf50794e1d\.config
+2026-12-04T16:25:37.9941072Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T16:25:38.0155260Z /github/runner_temp/git-credentials-f8997cdd-a6e4-4d1e-ad24-8bbf50794e1d.config
+2026-12-04T16:25:38.0183314Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-f8997cdd\-a6e4\-4d1e\-ad24\-8bbf50794e1d\.config
+2026-12-04T16:25:38.0416260Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T16:25:38.4256084Z Removing credentials config 'D:\a\_temp\git-credentials-f8997cdd-a6e4-4d1e-ad24-8bbf50794e1d.config'
+2026-12-04T16:25:38.4265808Z ##[endgroup]
+2026-12-04T16:25:38.4522020Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T16:25:38.4522371Z with:
+2026-12-04T16:25:38.4522565Z   python-version: 3.11
+2026-12-04T16:25:38.4522739Z   architecture: x64
+2026-12-04T16:25:38.4522892Z   check-latest: false
+2026-12-04T16:25:38.4524681Z   token: ***
+2026-12-04T16:25:38.4524932Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T16:25:38.4525229Z   update-environment: true
+2026-12-04T16:25:38.4525406Z   allow-prereleases: false
+2026-12-04T16:25:38.4525569Z   freethreaded: false
+2026-12-04T16:25:38.4525734Z ##[endgroup]
+2026-12-04T16:25:38.5619939Z ##[group]Installed versions
+2026-12-04T16:25:38.5782456Z Successfully set up CPython (3.11.9)
+2026-12-04T16:25:38.5782890Z ##[endgroup]
+2026-12-04T16:25:38.5964462Z ##[group]Run set -euo pipefail
+2026-12-04T16:25:38.5964824Z [36;1mset -euo pipefail[0m
+2026-12-04T16:25:38.5965036Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-04T16:25:38.5965331Z [36;1mimport ast, hashlib, os, pathlib, subprocess, sys[0m
+2026-12-04T16:25:38.5965671Z [36;1massert sys.platform == "win32" and sys.version_info[:2] == (3, 11)[0m
+2026-12-04T16:25:38.5966018Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-04T16:25:38.5966309Z [36;1mparent = "d2a7d27eb09d00f9df7f214e5b2c7bdec93a482e"[0m
+2026-12-04T16:25:38.5966607Z [36;1mparent_tree = "b4589ecc19c5701ceb9be3f60529c3dae3ae4c7c"[0m
+2026-12-04T16:25:38.5966908Z [36;1mapplication = "48f08eea2b57d42e83d45493fda24c9df9db3898"[0m
+2026-12-04T16:25:38.5967234Z [36;1mapplication_tree = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"[0m
+2026-12-04T16:25:38.5967498Z [36;1mpins = {[0m
+2026-12-04T16:25:38.5967931Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "26a853377dedac3431f49d5206d333908486bee8",[0m
+2026-12-04T16:25:38.5968593Z [36;1m    "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",[0m
+2026-12-04T16:25:38.5969187Z [36;1m    "carr-library/tests/qualification/test_translation_diagnostic.py": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",[0m
+2026-12-04T16:25:38.5969896Z [36;1m    "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",[0m
+2026-12-04T16:25:38.5970421Z [36;1m    "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",[0m
+2026-12-04T16:25:38.5970918Z [36;1m    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",[0m
+2026-12-04T16:25:38.5971525Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763"[0m
+2026-12-04T16:25:38.5971978Z [36;1m}[0m
+2026-12-04T16:25:38.5972191Z [36;1madded = frozenset({[0m
+2026-12-04T16:25:38.5972521Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",[0m
+2026-12-04T16:25:38.5972934Z [36;1m    "carr-library/scripts/qualification/madlad7/madlad7_backend.py",[0m
+2026-12-04T16:25:38.5973297Z [36;1m    "carr-library/tests/qualification/test_translation_diagnostic.py",[0m
+2026-12-04T16:25:38.5973651Z [36;1m    "carr-library/tests/qualification/test_madlad7_backend.py",[0m
+2026-12-04T16:25:38.5974062Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json",[0m
+2026-12-04T16:25:38.5974397Z [36;1m})[0m
+2026-12-04T16:25:38.5974635Z [36;1mworkflow = ".github/workflows/resonance-madlad7-diagnostic-source.yml"[0m
+2026-12-04T16:25:38.5974922Z [36;1mdef git(*args):[0m
+2026-12-04T16:25:38.5975209Z [36;1m    return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)[0m
+2026-12-04T16:25:38.5975524Z [36;1mdef leaves(ref):[0m
+2026-12-04T16:25:38.5975687Z [36;1m    result = {}[0m
+2026-12-04T16:25:38.5975923Z [36;1m    for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):[0m
+2026-12-04T16:25:38.5976176Z [36;1m        if row:[0m
+2026-12-04T16:25:38.5976366Z [36;1m            metadata, path = row.split(b"\t", 1)[0m
+2026-12-04T16:25:38.5976656Z [36;1m            mode, kind, sha = metadata.decode("ascii").split()[0m
+2026-12-04T16:25:38.5976919Z [36;1m            path = path.decode("utf-8")[0m
+2026-12-04T16:25:38.5977138Z [36;1m            assert path not in result[0m
+2026-12-04T16:25:38.5977357Z [36;1m            result[path] = (mode, kind, sha)[0m
+2026-12-04T16:25:38.5977577Z [36;1m    return result[0m
+2026-12-04T16:25:38.5977844Z [36;1massert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"][0m
+2026-12-04T16:25:38.5978239Z [36;1massert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [parent][0m
+2026-12-04T16:25:38.5979898Z [36;1massert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree[0m
+2026-12-04T16:25:38.5980377Z [36;1massert git("rev-list", "--parents", "-n", "1", parent).decode().split()[1:] == [application][0m
+2026-12-04T16:25:38.5980829Z [36;1massert git("rev-parse", application + "^{tree}").decode().strip() == application_tree[0m
+2026-12-04T16:25:38.5981251Z [36;1mbefore, after, original = leaves(parent), leaves("HEAD"), leaves(application)[0m
+2026-12-04T16:25:38.5981634Z [36;1massert len(before) == len(after) == 3265 and set(before) == set(after)[0m
+2026-12-04T16:25:38.5981988Z [36;1massert {path for path in before if before[path] != after[path]} == {[0m
+2026-12-04T16:25:38.5982386Z [36;1m    "carr-library/tests/qualification/test_translation_diagnostic.py", workflow}[0m
+2026-12-04T16:25:38.5982804Z [36;1massert len(original) == 3259 and set(after) - set(original) == {*added, workflow}[0m
+2026-12-04T16:25:38.5983187Z [36;1massert all(after[path] == value for path, value in original.items())[0m
+2026-12-04T16:25:38.5983473Z [36;1mfor path, expected in pins.items():[0m
+2026-12-04T16:25:38.5983709Z [36;1m    raw = (root / path).read_bytes()[0m
+2026-12-04T16:25:38.5984044Z [36;1m    digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()[0m
+2026-12-04T16:25:38.5984444Z [36;1m    assert after[path] == ("100644", "blob", expected) and digest == expected[0m
+2026-12-04T16:25:38.5985139Z [36;1m    if path.endswith(".py"):[0m
+2026-12-04T16:25:38.5985426Z [36;1m        ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 11))[0m
+2026-12-04T16:25:38.5985720Z [36;1m        compile(raw, path, "exec")[0m
+2026-12-04T16:25:38.5985937Z [36;1mraw = (root / workflow).read_bytes()[0m
+2026-12-04T16:25:38.5986170Z [36;1massert after[workflow] == ("100644", "blob",[0m
+2026-12-04T16:25:38.5986487Z [36;1m    hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())[0m
+2026-12-04T16:25:38.5986873Z [36;1massert not git("status", "--porcelain=v1", "-z")[0m
+2026-12-04T16:25:38.5987326Z [36;1mprint("Complete3259 application leaves unchanged; exact fixture/workflow child of original source27 qualification.")[0m
+2026-12-04T16:25:38.5987764Z [36;1mprint("ACTUAL_SOURCE_HOST=" + sys.version)[0m
+2026-12-04T16:25:38.5987969Z [36;1mPY[0m
+2026-12-04T16:25:38.6034348Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:25:38.6034663Z env:
+2026-12-04T16:25:38.6034880Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:38.6035296Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T16:25:38.6035652Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:38.6035956Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:38.6036246Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:38.6036493Z ##[endgroup]
+2026-12-04T16:25:40.1049116Z Complete3259 application leaves unchanged; exact fixture/workflow child of original source27 qualification.
+2026-12-04T16:25:40.1049692Z ACTUAL_SOURCE_HOST=3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]
+2026-12-04T16:25:40.1281566Z ##[group]Run set -euo pipefail
+2026-12-04T16:25:40.1281913Z [36;1mset -euo pipefail[0m
+2026-12-04T16:25:40.1282134Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-04T16:25:40.1282392Z [36;1mimport hashlib, json, os, pathlib, subprocess, sys[0m
+2026-12-04T16:25:40.1282675Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-04T16:25:40.1283024Z [36;1moutput = pathlib.Path(os.environ["RUNNER_TEMP"]) / "madlad7-diagnostic-source"[0m
+2026-12-04T16:25:40.1283329Z [36;1moutput.mkdir()[0m
+2026-12-04T16:25:40.1283494Z [36;1msources = ([0m
+2026-12-04T16:25:40.1283801Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",[0m
+2026-12-04T16:25:40.1284219Z [36;1m    "carr-library/scripts/qualification/madlad7/madlad7_backend.py",[0m
+2026-12-04T16:25:40.1284590Z [36;1m    "carr-library/tests/qualification/test_translation_diagnostic.py",[0m
+2026-12-04T16:25:40.1284975Z [36;1m    "carr-library/tests/qualification/test_madlad7_backend.py",[0m
+2026-12-04T16:25:40.1285295Z [36;1m    "carr-library/src/carr_library/assistant/madlad_core.py",[0m
+2026-12-04T16:25:40.1285594Z [36;1m    "carr-library/scripts/res09_quality_cases.py",[0m
+2026-12-04T16:25:40.1285981Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json",[0m
+2026-12-04T16:25:40.1286324Z [36;1m)[0m
+2026-12-04T16:25:40.1286591Z [36;1mbefore = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources}[0m
+2026-12-04T16:25:40.1286915Z [36;1mcode = ([0m
+2026-12-04T16:25:40.1287111Z [36;1m    "import json,pathlib,runpy,sys,unittest\n"[0m
+2026-12-04T16:25:40.1287487Z [36;1m    "v=runpy.run_path(sys.argv[1],run_name='frozen93_diagnostic_contract_module')\n"[0m
+2026-12-04T16:25:40.1287899Z [36;1m    "s=unittest.TestLoader().loadTestsFromTestCase(v[sys.argv[2]])\n"[0m
+2026-12-04T16:25:40.1288187Z [36;1m    "expected=int(sys.argv[3])\n"[0m
+2026-12-04T16:25:40.1288414Z [36;1m    "assert s.countTestCases()==expected\n"[0m
+2026-12-04T16:25:40.1288668Z [36;1m    "r=unittest.TextTestRunner(verbosity=2).run(s)\n"[0m
+2026-12-04T16:25:40.1289156Z [36;1m    "passed=(r.wasSuccessful() and r.testsRun==expected and not r.skipped "[0m
+2026-12-04T16:25:40.1289513Z [36;1m    "and not r.expectedFailures and not r.unexpectedSuccesses)\n"[0m
+2026-12-04T16:25:40.1289861Z [36;1m    "value=dict(status='PASS' if passed else 'FAIL',tests=r.testsRun,"[0m
+2026-12-04T16:25:40.1290223Z [36;1m    "failures=len(r.failures),errors=len(r.errors),skipped=len(r.skipped))\n"[0m
+2026-12-04T16:25:40.1290616Z [36;1m    "with pathlib.Path(sys.argv[4]).open('x',encoding='utf-8',newline='\\n') as f:"[0m
+2026-12-04T16:25:40.1290981Z [36;1m    " json.dump(value,f,sort_keys=True,indent=2); f.write('\\n')\n"[0m
+2026-12-04T16:25:40.1291263Z [36;1m    "raise SystemExit(0 if passed else 1)\n"[0m
+2026-12-04T16:25:40.1291467Z [36;1m)[0m
+2026-12-04T16:25:40.1291622Z [36;1menvironment = dict(os.environ)[0m
+2026-12-04T16:25:40.1291878Z [36;1menvironment["TRANSLATION_DIAGNOSTIC_ROOT"] = str(root)[0m
+2026-12-04T16:25:40.1292135Z [36;1mresults = [][0m
+2026-12-04T16:25:40.1292284Z [36;1mtry:[0m
+2026-12-04T16:25:40.1292440Z [36;1m    for path, name, expected in ([0m
+2026-12-04T16:25:40.1292673Z [36;1m        (sources[2], "DiagnosticContracts", 15),[0m
+2026-12-04T16:25:40.1292933Z [36;1m        (sources[3], "MadladAdapterContracts", 12),[0m
+2026-12-04T16:25:40.1293149Z [36;1m    ):[0m
+2026-12-04T16:25:40.1293306Z [36;1m        stem = pathlib.Path(path).stem[0m
+2026-12-04T16:25:40.1293530Z [36;1m        receipt = output / (stem + ".json")[0m
+2026-12-04T16:25:40.1293863Z [36;1m        result = subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", "-c", code,[0m
+2026-12-04T16:25:40.1294230Z [36;1m            str(root / path), name, str(expected), str(receipt)],[0m
+2026-12-04T16:25:40.1295863Z [36;1m            cwd=root, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,[0m
+2026-12-04T16:25:40.1296239Z [36;1m            timeout=150, check=False)[0m
+2026-12-04T16:25:40.1296515Z [36;1m        assert len(result.stdout) + len(result.stderr) <= 4 * 1024**2[0m
+2026-12-04T16:25:40.1296868Z [36;1m        for suffix, raw in (("stdout", result.stdout), ("stderr", result.stderr)):[0m
+2026-12-04T16:25:40.1297222Z [36;1m            with (output / (stem + "." + suffix + ".log")).open("xb") as stream:[0m
+2026-12-04T16:25:40.1297505Z [36;1m                stream.write(raw)[0m
+2026-12-04T16:25:40.1297733Z [36;1m            text = raw.decode("utf-8", errors="replace")[0m
+2026-12-04T16:25:40.1297991Z [36;1m            for offset in range(0, len(text), 4096):[0m
+2026-12-04T16:25:40.1298279Z [36;1m                record = dict(module=stem, stream=suffix, offset=offset,[0m
+2026-12-04T16:25:40.1298561Z [36;1m                              text=text[offset:offset + 4096])[0m
+2026-12-04T16:25:40.1298892Z [36;1m                escaped = json.dumps(record, ensure_ascii=True, sort_keys=True).replace([0m
+2026-12-04T16:25:40.1299221Z [36;1m                    "#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T16:25:40.1299486Z [36;1m                assert json.loads(escaped) == record[0m
+2026-12-04T16:25:40.1299789Z [36;1m                print("MADLAD7_DIAGNOSTIC_SOURCE_CHILD " + escaped, flush=True)[0m
+2026-12-04T16:25:40.1300175Z [36;1m        assert receipt.is_file(), "The exact source child did not retain its result."[0m
+2026-12-04T16:25:40.1300533Z [36;1m        value = json.loads(receipt.read_text(encoding="utf-8"))[0m
+2026-12-04T16:25:40.1300937Z [36;1m        results.append(dict(path=path, expected=expected, returncode=result.returncode, **value))[0m
+2026-12-04T16:25:40.1301338Z [36;1m        print(json.dumps(results[-1], sort_keys=True), flush=True)[0m
+2026-12-04T16:25:40.1301627Z [36;1m        assert result.returncode == 0 and value == {[0m
+2026-12-04T16:25:40.1302210Z [36;1m            "status": "PASS", "tests": expected, "failures": 0, "errors": 0, "skipped": 0}[0m
+2026-12-04T16:25:40.1302617Z [36;1mfinally:[0m
+2026-12-04T16:25:40.1303005Z [36;1m    after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources}[0m
+2026-12-04T16:25:40.1303419Z [36;1m    passed = (len(results) == 2 and sum(row["tests"] for row in results) == 27[0m
+2026-12-04T16:25:40.1303797Z [36;1m              and all(row["status"] == "PASS" and row["returncode"] == 0 for row in results)[0m
+2026-12-04T16:25:40.1304103Z [36;1m              and before == after)[0m
+2026-12-04T16:25:40.1304373Z [36;1m    report = dict(schema="resonance-madlad7-diagnostic-source/1",[0m
+2026-12-04T16:25:40.1304746Z [36;1m        status="PASS" if passed else "FAIL", tests=sum(row["tests"] for row in results),[0m
+2026-12-04T16:25:40.1305145Z [36;1m        source_host=sys.version, qualification_commit=os.environ["GITHUB_SHA"],[0m
+2026-12-04T16:25:40.1305506Z [36;1m        results=results, source_before=before, source_after=after,[0m
+2026-12-04T16:25:40.1305842Z [36;1m        installed_core_execution="NOT_RUN", model_acquisition="NOT_RUN",[0m
+2026-12-04T16:25:40.1306123Z [36;1m        model_inference="NOT_RUN")[0m
+2026-12-04T16:25:40.1306426Z [36;1m    with (output / "result.json").open("x", encoding="utf-8", newline="\n") as stream:[0m
+2026-12-04T16:25:40.1306813Z [36;1m        json.dump(report, stream, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-04T16:25:40.1307240Z [36;1m    print("MADLAD7_DIAGNOSTIC_SOURCE_RESULT " + json.dumps(report, sort_keys=True), flush=True)[0m
+2026-12-04T16:25:40.1307576Z [36;1massert passed[0m
+2026-12-04T16:25:40.1307731Z [36;1mPY[0m
+2026-12-04T16:25:40.1307885Z [36;1mgit diff --exit-code HEAD --[0m
+2026-12-04T16:25:40.1317243Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:25:40.1317533Z env:
+2026-12-04T16:25:40.1317741Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:40.1318554Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T16:25:40.1318912Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:40.1319226Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:40.1319525Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:40.1319763Z ##[endgroup]
+2026-12-04T16:25:41.4795257Z MADLAD7_DIAGNOSTIC_SOURCE_CHILD {"module": "test_translation_diagnostic", "offset": 0, "stream": "stderr", "text": "test_backend_identity_mutation_refuses_after_retaining_results (frozen93_diagnostic_contract_module.DiagnosticContracts.test_backend_identity_mutation_refuses_after_retaining_results) ... ok\r\ntest_backend_identity_schema_refuses_before_workload_execution (frozen93_diagnostic_contract_module.DiagnosticContracts.test_backend_identity_schema_refuses_before_workload_execution) ... ok\r\ntest_cancellation_after_return_retains_native_result_before_stopping (frozen93_diagnostic_contract_module.DiagnosticContracts.test_cancellation_after_return_retains_native_result_before_stopping) ... ok\r\ntest_cleanup_failure_cannot_produce_success_summary (frozen93_diagnostic_contract_module.DiagnosticContracts.test_cleanup_failure_cannot_produce_success_summary) ... ok\r\ntest_complete93_order_all64_notes_and_longs_without_quality_claim (frozen93_diagnostic_contract_module.DiagnosticContracts.test_complete93_order_all64_notes_and_longs_without_quality_claim) ... ok\r\ntest_existing_destination_is_not_replaced_and_backend_closes (frozen93_diagnostic_contract_module.DiagnosticContracts.test_existing_destination_is_not_replaced_and_backend_closes) ... ok\r\ntest_invalid_derivatives_are_retained_as_failure_without_followup (frozen93_diagnostic_contract_module.DiagnosticContracts.test_invalid_derivatives_are_retained_as_failure_without_followup) ... ok\r\ntest_journal_budget_refuses_without_overwriting_complete_events (frozen93_diagnostic_contract_module.DiagnosticContracts.test_journal_budget_refuses_without_overwriting_complete_events) ... ok\r\ntest_modified_resealed_or_reordered_workload_refuses_before_calls (frozen93_diagnostic_contract_module.DiagnosticContracts.test_modified_resealed_or_reordered_workload_refuses_before_calls) ... ok\r\ntest_pinned_read_rejects_mutated_and_hardlinked_real_file (frozen93_diagnostic_contract_module.DiagnosticContracts.test_pinned_read_rejects_mutated_and_hardlinked_real_file) ... ok\r\ntest_preexisting_cancellation_closes_without_native_calls (frozen93_diagnostic_contract_module.DiagnosticContracts.test_preexisting_cancellation_closes_without_native_calls) ... ok\r\ntest_preflight_refusal_retains_error_and_makes_zero_inference (frozen93_diagnostic_contract_module.DiagnosticContracts.test_preflight_refusal_retains_error_and_makes_zero_inference) ... ok\r\ntest_primary_exception_survives_cleanup_failure_with_both_events (frozen93_diagnostic_contract_module.DiagnosticContracts.test_primary_exception_survives_cleanup_failure_with_both_events) ... ok\r\ntest_returned_whitespace_and_raw_request_are_not_repaired (frozen93_diagnostic_contract_module.DiagnosticContracts.test_returned_whitespace_and_raw_request_are_not_repaired) ... ok\r\ntest_translation_failure_retains_exact_completed_prefix_and_journal (frozen93_diagnostic_contract_module.DiagnosticContracts.test_translation_failure_retains_exact_completed_prefix_and_journal) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 15 tests in 0.800s\r\n\r\nOK\r\n"}
+2026-12-04T16:25:41.4808293Z {"errors": 0, "expected": 15, "failures": 0, "path": "carr-library/tests/qualification/test_translation_diagnostic.py", "returncode": 0, "skipped": 0, "status": "PASS", "tests": 15}
+2026-12-04T16:25:41.6218211Z MADLAD7_DIAGNOSTIC_SOURCE_CHILD {"module": "test_madlad7_backend", "offset": 0, "stream": "stderr", "text": "test_all93_full_source_and_segment_preflight_performs_no_inference (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_all93_full_source_and_segment_preflight_performs_no_inference) ... ok\r\ntest_cancellation_after_native_return_retains_hypothesis_and_stops (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_cancellation_after_native_return_retains_hypothesis_and_stops) ... ok\r\ntest_close_is_idempotent_and_does_not_claim_context_handle_cleanup (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_close_is_idempotent_and_does_not_claim_context_handle_cleanup) ... ok\r\ntest_core_file_mutation_refuses_before_native_execution (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_core_file_mutation_refuses_before_native_execution) ... ok\r\ntest_exact_new_model_and_two_cpu_runtime_required (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_exact_new_model_and_two_cpu_runtime_required) ... ok\r\ntest_four_wire_fields_and_explicit_direction_refuse_extra_context (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_four_wire_fields_and_explicit_direction_refuse_extra_context) ... ok\r\ntest_generation_or_token_bounds_cannot_be_retuned_by_observer (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_generation_or_token_bounds_cannot_be_retuned_by_observer) ... ok\r\ntest_genuine_eos_and_output_limit_refusals_keep_actual_hypotheses (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_genuine_eos_and_output_limit_refusals_keep_actual_hypotheses) ... ok\r\ntest_late_marker_refusal_occurs_in_preflight_before_any_model_call (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_late_marker_refusal_occurs_in_preflight_before_any_model_call) ... ok\r\ntest_native_failure_is_recorded_once_without_retry_or_error_text (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_native_failure_is_recorded_once_without_retry_or_error_text) ... ok\r\ntest_observer_delegates_original_objects_and_returns_original_native_result (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_observer_delegates_original_objects_and_returns_original_native_result) ... ok\r\ntest_real_unchanged_core_preserves_whitespace_and_observes_every_segment (frozen93_diagnostic_contract_module.MadladAdapterContracts.test_real_unchanged_core_preserves_whitespace_and_observes_every_segment) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 12 tests in 0.055s\r\n\r\nOK\r\n"}
+2026-12-04T16:25:41.6226488Z {"errors": 0, "expected": 12, "failures": 0, "path": "carr-library/tests/qualification/test_madlad7_backend.py", "returncode": 0, "skipped": 0, "status": "PASS", "tests": 12}
+2026-12-04T16:25:41.6233936Z MADLAD7_DIAGNOSTIC_SOURCE_RESULT {"installed_core_execution": "NOT_RUN", "model_acquisition": "NOT_RUN", "model_inference": "NOT_RUN", "qualification_commit": "8a239664e7ebea41a15dcf0fa080b8812e1d8e07", "results": [{"errors": 0, "expected": 15, "failures": 0, "path": "carr-library/tests/qualification/test_translation_diagnostic.py", "returncode": 0, "skipped": 0, "status": "PASS", "tests": 15}, {"errors": 0, "expected": 12, "failures": 0, "path": "carr-library/tests/qualification/test_madlad7_backend.py", "returncode": 0, "skipped": 0, "status": "PASS", "tests": 12}], "schema": "resonance-madlad7-diagnostic-source/1", "source_after": {"carr-library/scripts/qualification/madlad7/madlad7_backend.py": "b3c166c71f2235bb473f3aef6800dc8852d76cf559d8357c6d88f41f030bbb87", "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "56bc951a13ee5ad6969fad60c4757e7b37d2c157a4d5a3d403a124910fdb6888", "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56", "carr-library/scripts/res09_quality_cases.py": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd", "carr-library/src/carr_library/assistant/madlad_core.py": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36", "carr-library/tests/qualification/test_madlad7_backend.py": "6b407a024f6b97917951075e6d44fccc8c4c19f80c836e2750aabb486cfdad1a", "carr-library/tests/qualification/test_translation_diagnostic.py": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb"}, "source_before": {"carr-library/scripts/qualification/madlad7/madlad7_backend.py": "b3c166c71f2235bb473f3aef6800dc8852d76cf559d8357c6d88f41f030bbb87", "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "56bc951a13ee5ad6969fad60c4757e7b37d2c157a4d5a3d403a124910fdb6888", "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56", "carr-library/scripts/res09_quality_cases.py": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd", "carr-library/src/carr_library/assistant/madlad_core.py": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36", "carr-library/tests/qualification/test_madlad7_backend.py": "6b407a024f6b97917951075e6d44fccc8c4c19f80c836e2750aabb486cfdad1a", "carr-library/tests/qualification/test_translation_diagnostic.py": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb"}, "source_host": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "status": "PASS", "tests": 27}
+2026-12-04T16:25:41.6725527Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-04T16:25:41.6725889Z with:
+2026-12-04T16:25:41.6726076Z   name: madlad7-diagnostic-source-47375761952
+2026-12-04T16:25:41.6726332Z   path: D:\a\_temp/madlad7-diagnostic-source/
+2026-12-04T16:25:41.6726553Z   if-no-files-found: warn
+2026-12-04T16:25:41.6726721Z   retention-days: 14
+2026-12-04T16:25:41.6726877Z   compression-level: 6
+2026-12-04T16:25:41.6727036Z   overwrite: false
+2026-12-04T16:25:41.6727193Z   include-hidden-files: false
+2026-12-04T16:25:41.6727365Z env:
+2026-12-04T16:25:41.6727557Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:41.6727896Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T16:25:41.6728230Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:41.6728526Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:41.6729031Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:25:41.6729276Z ##[endgroup]
+2026-12-04T16:25:41.8183924Z (node:5260) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T16:25:41.8184477Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T16:25:41.8243510Z With the provided path, there will be 7 files uploaded
+2026-12-04T16:25:41.8247075Z Artifact name is valid!
+2026-12-04T16:25:41.8248863Z Root directory input is valid!
+2026-12-04T16:25:42.0534325Z Beginning upload of artifact content to blob storage
+2026-12-04T16:25:42.0754911Z (node:5260) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T16:25:42.1243230Z Uploaded bytes 3170
+2026-12-04T16:25:42.1445465Z Finished uploading artifact content to blob storage!
+2026-12-04T16:25:42.1446140Z SHA256 digest of uploaded artifact zip is 22c3bf50117c6f8a25254b57cbcbd28a8a70bfab05582ce680b0266def947fce
+2026-12-04T16:25:42.1448073Z Finalizing artifact upload
+2026-12-04T16:25:42.5164320Z Artifact madlad7-diagnostic-source-47375761952.zip successfully finalized. Artifact ID 15859929170
+2026-12-04T16:25:42.5165121Z Artifact madlad7-diagnostic-source-47375761952 has been successfully uploaded! Final size is 3170 bytes. Artifact ID is 15859929170
+2026-12-04T16:25:42.5173024Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47375761952/artifacts/15859929170
+2026-12-04T16:25:42.5410308Z Post job cleanup.
+2026-12-04T16:25:42.6658501Z Post job cleanup.
+2026-12-04T16:25:42.8203134Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T16:25:42.8433727Z git version 2.56.1.windows.1
+2026-12-04T16:25:42.8473982Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\35f68596-5c8f-4b5e-a07e-3f7d2e3d3609\.gitconfig'
+2026-12-04T16:25:42.8491317Z Temporarily overriding HOME='D:\a\_temp\35f68596-5c8f-4b5e-a07e-3f7d2e3d3609' before making global git config changes
+2026-12-04T16:25:42.8492637Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T16:25:42.8501175Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T16:25:42.8760112Z Removing SSH command configuration
+2026-12-04T16:25:42.8769037Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:25:42.9014857Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T16:25:43.2802614Z Removing HTTP extra header
+2026-12-04T16:25:43.2810745Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:25:43.3046997Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T16:25:43.6867847Z Removing includeIf entries pointing to credentials config files
+2026-12-04T16:25:43.6876704Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:25:43.7119642Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T16:25:44.1425559Z Cleaning up orphan processes
+2026-12-04T16:25:44.1507791Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

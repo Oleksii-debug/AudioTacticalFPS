@@ -1,0 +1,577 @@
+﻿2026-12-04T16:20:20.7411099Z Current runner version: '2.338.2'
+2026-12-04T16:20:20.7439544Z ##[group]Runner Image Provisioner
+2026-12-04T16:20:20.7440386Z Hosted Compute Agent
+2026-12-04T16:20:20.7440905Z Version: 20261111.635
+2026-12-04T16:20:20.7441849Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T16:20:20.7442569Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T16:20:20.7443606Z Worker ID: {2b862470-976a-49f9-aaa7-e5fa75afa317}
+2026-12-04T16:20:20.7444296Z Region: us-east-1
+2026-12-04T16:20:20.7444823Z Cloud: AWS
+2026-12-04T16:20:20.7445410Z ##[endgroup]
+2026-12-04T16:20:20.7447020Z ##[group]Operating System
+2026-12-04T16:20:20.7447634Z Ubuntu
+2026-12-04T16:20:20.7448126Z 24.04.5
+2026-12-04T16:20:20.7448637Z LTS
+2026-12-04T16:20:20.7449148Z ##[endgroup]
+2026-12-04T16:20:20.7449656Z ##[group]Runner Image
+2026-12-04T16:20:20.7450256Z Image: ubuntu-24.04
+2026-12-04T16:20:20.7450799Z Version: 20261129.29.1
+2026-12-04T16:20:20.7452081Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T16:20:20.7453863Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T16:20:20.7454845Z ##[endgroup]
+2026-12-04T16:20:20.7455888Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T16:20:20.7458432Z Contents: write
+2026-12-04T16:20:20.7458981Z Metadata: read
+2026-12-04T16:20:20.7459526Z ##[endgroup]
+2026-12-04T16:20:20.7461863Z Secret source: Actions
+2026-12-04T16:20:20.7462795Z Cache mode: write
+2026-12-04T16:20:20.7463979Z Prepare workflow directory
+2026-12-04T16:20:20.7805953Z Prepare all required actions
+2026-12-04T16:20:20.7928532Z Complete job name: metadata
+2026-12-04T16:20:20.8858173Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-04T16:20:20.8859990Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-04T16:20:20.8860459Z [36;1mimport hashlib[0m
+2026-12-04T16:20:20.8860955Z [36;1mimport io[0m
+2026-12-04T16:20:20.8861389Z [36;1mimport json[0m
+2026-12-04T16:20:20.8861779Z [36;1mimport math[0m
+2026-12-04T16:20:20.8862183Z [36;1mimport os[0m
+2026-12-04T16:20:20.8862595Z [36;1mimport re[0m
+2026-12-04T16:20:20.8863262Z [36;1mimport ssl[0m
+2026-12-04T16:20:20.8863678Z [36;1mimport struct[0m
+2026-12-04T16:20:20.8864069Z [36;1mimport time[0m
+2026-12-04T16:20:20.8864496Z [36;1mimport unittest[0m
+2026-12-04T16:20:20.8864982Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-04T16:20:20.8865579Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-04T16:20:20.8866353Z [36;1mfrom urllib.request import HTTPRedirectHandler, HTTPSHandler, ProxyHandler, Request, build_opener[0m
+2026-12-04T16:20:20.8867075Z [36;1m[0m
+2026-12-04T16:20:20.8867841Z [36;1mREPOSITORY_API = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-04T16:20:20.8868603Z [36;1mMODEL_REPOSITORY = "mradermacher/translategemma-12b-it-GGUF"[0m
+2026-12-04T16:20:20.8869329Z [36;1mMODEL_REVISION = "41d7c8aa650b26791225ad9d0597e674e680da96"[0m
+2026-12-04T16:20:20.8869957Z [36;1mMODEL_FILE = "translategemma-12b-it.Q6_K.gguf"[0m
+2026-12-04T16:20:20.8870481Z [36;1mMODEL_BYTES = 9660827392[0m
+2026-12-04T16:20:20.8871124Z [36;1mMODEL_SHA256 = "c30995b3c145e6ef3b3a6fda63749186d83d9c8f16725ff1403c904b5e0ead8c"[0m
+2026-12-04T16:20:20.8871897Z [36;1mOFFICIAL_REPOSITORY = "google/translategemma-12b-it"[0m
+2026-12-04T16:20:20.8872544Z [36;1mHEADER_LIMIT = 16 * 1024**2[0m
+2026-12-04T16:20:20.8873126Z [36;1mTEMPLATE_LIMIT = 64 * 1024[0m
+2026-12-04T16:20:20.8873834Z [36;1mCHUNK_BYTES = 190000[0m
+2026-12-04T16:20:20.8874285Z [36;1mMAX_DOCUMENT_BYTES = 16 * 1024**2[0m
+2026-12-04T16:20:20.8874761Z [36;1mALLOWED_HOSTS = frozenset({[0m
+2026-12-04T16:20:20.8875423Z [36;1m    "huggingface.co", "us.aws.cdn.hf.co", "cas-bridge.xethub.hf.co", "ai.google.dev",[0m
+2026-12-04T16:20:20.8876068Z [36;1m})[0m
+2026-12-04T16:20:20.8876440Z [36;1mNATIVE_PRIOR_IDENTITY = {[0m
+2026-12-04T16:20:20.8876962Z [36;1m    "repository": "ggml-org/llama.cpp", "tag": "b12774",[0m
+2026-12-04T16:20:20.8877578Z [36;1m    "commit": "171527522610996f5f0acf12334e185156ca8f44",[0m
+2026-12-04T16:20:20.8878447Z [36;1m    "archive": "llama-b12774-bin-win-cpu-x64.zip", "bytes": 25288075,[0m
+2026-12-04T16:20:20.8879214Z [36;1m    "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",[0m
+2026-12-04T16:20:20.8880020Z [36;1m    "scope": "PREVIOUSLY_OBSERVED_IDENTITY_ONLY; not acquired or executed here",[0m
+2026-12-04T16:20:20.8880687Z [36;1m}[0m
+2026-12-04T16:20:20.8881055Z [36;1m[0m
+2026-12-04T16:20:20.8881429Z [36;1mdef require(value, message):[0m
+2026-12-04T16:20:20.8881879Z [36;1m    if not value:[0m
+2026-12-04T16:20:20.8882307Z [36;1m        raise ValueError(message)[0m
+2026-12-04T16:20:20.8882781Z [36;1m[0m
+2026-12-04T16:20:20.8883390Z [36;1mdef unique(pairs):[0m
+2026-12-04T16:20:20.8883816Z [36;1m    result = {}[0m
+2026-12-04T16:20:20.8884241Z [36;1m    for key, value in pairs:[0m
+2026-12-04T16:20:20.8884785Z [36;1m        require(key not in result, 'Duplicate JSON field.')[0m
+2026-12-04T16:20:20.8885348Z [36;1m        result[key] = value[0m
+2026-12-04T16:20:20.8885814Z [36;1m    return result[0m
+2026-12-04T16:20:20.8886213Z [36;1m[0m
+2026-12-04T16:20:20.8886576Z [36;1mdef decode(raw):[0m
+2026-12-04T16:20:20.8887108Z [36;1m    return json.loads(raw.decode('utf-8'), object_pairs_hook=unique,[0m
+2026-12-04T16:20:20.8887912Z [36;1m        parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite JSON value.')))[0m
+2026-12-04T16:20:20.8888583Z [36;1m[0m
+2026-12-04T16:20:20.8888971Z [36;1mdef encoded(value):[0m
+2026-12-04T16:20:20.8889715Z [36;1m    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8')[0m
+2026-12-04T16:20:20.8890398Z [36;1m[0m
+2026-12-04T16:20:20.8890780Z [36;1mdef authority(url):[0m
+2026-12-04T16:20:20.8891281Z [36;1m    require(type(url) is str and len(url) <= 16384 and[0m
+2026-12-04T16:20:20.8891890Z [36;1m            all(ord(char) >= 33 and ord(char) != 127 for char in url),[0m
+2026-12-04T16:20:20.8892511Z [36;1m            'Download URL has an invalid shape.')[0m
+2026-12-04T16:20:20.8893145Z [36;1m    try:[0m
+2026-12-04T16:20:20.8893593Z [36;1m        value = urlsplit(url)[0m
+2026-12-04T16:20:20.8894051Z [36;1m        port = value.port[0m
+2026-12-04T16:20:20.8894482Z [36;1m    except ValueError:[0m
+2026-12-04T16:20:20.8895081Z [36;1m        raise ValueError('Download URL has an invalid authority.') from None[0m
+2026-12-04T16:20:20.8895831Z [36;1m    require(value.scheme == 'https' and value.hostname in ALLOWED_HOSTS[0m
+2026-12-04T16:20:20.8896600Z [36;1m            and port in (None, 443) and value.username is None and value.password is None[0m
+2026-12-04T16:20:20.8897441Z [36;1m            and not value.fragment and value.path.startswith('/'),[0m
+2026-12-04T16:20:20.8898086Z [36;1m            'Download URL is outside the pinned HTTPS authorities.')[0m
+2026-12-04T16:20:20.8898673Z [36;1m    return url[0m
+2026-12-04T16:20:20.8899058Z [36;1m[0m
+2026-12-04T16:20:20.8899453Z [36;1mclass Redirects(HTTPRedirectHandler):[0m
+2026-12-04T16:20:20.8899977Z [36;1m    max_redirections = 4[0m
+2026-12-04T16:20:20.8900417Z [36;1m    max_repeats = 2[0m
+2026-12-04T16:20:20.8900856Z [36;1m[0m
+2026-12-04T16:20:20.8901365Z [36;1m    def redirect_request(self, request, fp, code, message, headers, newurl):[0m
+2026-12-04T16:20:20.8902033Z [36;1m        authority(request.full_url)[0m
+2026-12-04T16:20:20.8902521Z [36;1m        authority(newurl)[0m
+2026-12-04T16:20:20.8903254Z [36;1m        require(request.get_method() == 'GET', 'Only data GET redirects are admitted.')[0m
+2026-12-04T16:20:20.8904164Z [36;1m        return super().redirect_request(request, fp, code, message, headers, newurl)[0m
+2026-12-04T16:20:20.8904803Z [36;1m[0m
+2026-12-04T16:20:20.8905219Z [36;1mdef opener():[0m
+2026-12-04T16:20:20.8905718Z [36;1m    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)[0m
+2026-12-04T16:20:20.8906276Z [36;1m    context.load_default_certs()[0m
+2026-12-04T16:20:20.8906976Z [36;1m    return build_opener(ProxyHandler({}), Redirects(), HTTPSHandler(context=context))[0m
+2026-12-04T16:20:20.8907749Z [36;1m[0m
+2026-12-04T16:20:20.8908162Z [36;1mdef _response_header(response, name):[0m
+2026-12-04T16:20:20.8908749Z [36;1m    values = response.headers.get_all(name, [])[0m
+2026-12-04T16:20:20.8909408Z [36;1m    require(len(values) <= 1, 'Download has a repeated framing header.')[0m
+2026-12-04T16:20:20.8910094Z [36;1m    return values[0] if values else None[0m
+2026-12-04T16:20:20.8910585Z [36;1m[0m
+2026-12-04T16:20:20.8910955Z [36;1mclass Header:[0m
+2026-12-04T16:20:20.8911605Z [36;1m    """Bounded GGUF-v3 metadata reader; does not execute or decode tensor payloads."""[0m
+2026-12-04T16:20:20.8912263Z [36;1m[0m
+2026-12-04T16:20:20.8912726Z [36;1m    _SCALARS = {0: '<B', 1: '<b', 2: '<H', 3: '<h', 4: '<I', 5: '<i',[0m
+2026-12-04T16:20:20.8914002Z [36;1m                6: '<f', 7: '<?', 10: '<Q', 11: '<q', 12: '<d'}[0m
+2026-12-04T16:20:20.8914516Z [36;1m[0m
+2026-12-04T16:20:20.8914924Z [36;1m    def __init__(self, stream):[0m
+2026-12-04T16:20:20.8915388Z [36;1m        self.stream = stream[0m
+2026-12-04T16:20:20.8915826Z [36;1m        self.count = 0[0m
+2026-12-04T16:20:20.8916286Z [36;1m        self.digest = hashlib.sha256()[0m
+2026-12-04T16:20:20.8916763Z [36;1m[0m
+2026-12-04T16:20:20.8917131Z [36;1m    def raw(self, size):[0m
+2026-12-04T16:20:20.8917725Z [36;1m        require(type(size) is int and size >= 0 and self.count + size <= HEADER_LIMIT,[0m
+2026-12-04T16:20:20.8918388Z [36;1m                'GGUF metadata exceeds its byte bound.')[0m
+2026-12-04T16:20:20.8918971Z [36;1m        value = self.stream.read(size)[0m
+2026-12-04T16:20:20.8919718Z [36;1m        require(type(value) is bytes and len(value) == size, 'GGUF metadata is incomplete.')[0m
+2026-12-04T16:20:20.8920407Z [36;1m        self.count += size[0m
+2026-12-04T16:20:20.8920866Z [36;1m        self.digest.update(value)[0m
+2026-12-04T16:20:20.8921312Z [36;1m        return value[0m
+2026-12-04T16:20:20.8921754Z [36;1m[0m
+2026-12-04T16:20:20.8922117Z [36;1m    def scalar(self, kind):[0m
+2026-12-04T16:20:20.8922717Z [36;1m        require(kind in self._SCALARS, 'Unsupported GGUF scalar type.')[0m
+2026-12-04T16:20:20.8923530Z [36;1m        if kind == 7:[0m
+2026-12-04T16:20:20.8923956Z [36;1m            value = self.raw(1)[0m
+2026-12-04T16:20:20.8924564Z [36;1m            require(value in (b'\x00', b'\x01'), 'Invalid GGUF boolean.')[0m
+2026-12-04T16:20:20.8925221Z [36;1m            return value == b'\x01'[0m
+2026-12-04T16:20:20.8925729Z [36;1m        format_ = self._SCALARS[kind][0m
+2026-12-04T16:20:20.8926387Z [36;1m        value = struct.unpack(format_, self.raw(struct.calcsize(format_)))[0][0m
+2026-12-04T16:20:20.8927235Z [36;1m        require(not isinstance(value, float) or math.isfinite(value), 'Non-finite GGUF scalar.')[0m
+2026-12-04T16:20:20.8927989Z [36;1m        return value[0m
+2026-12-04T16:20:20.8928411Z [36;1m[0m
+2026-12-04T16:20:20.8928788Z [36;1m    def string(self):[0m
+2026-12-04T16:20:20.8929256Z [36;1m        size = self.scalar(10)[0m
+2026-12-04T16:20:20.8929853Z [36;1m        require(size <= 1024**2, 'GGUF metadata string exceeds its bound.')[0m
+2026-12-04T16:20:20.8930566Z [36;1m        return self.raw(size).decode('utf-8', errors='strict')[0m
+2026-12-04T16:20:20.8931112Z [36;1m[0m
+2026-12-04T16:20:20.8931525Z [36;1m    def value(self, kind):[0m
+2026-12-04T16:20:20.8932001Z [36;1m        if kind == 8:[0m
+2026-12-04T16:20:20.8932457Z [36;1m            return self.string()[0m
+2026-12-04T16:20:20.8933066Z [36;1m        if kind == 9:[0m
+2026-12-04T16:20:20.8933600Z [36;1m            subtype, count = self.scalar(4), self.scalar(10)[0m
+2026-12-04T16:20:20.8934241Z [36;1m            require(subtype in (*self._SCALARS, 8) and count <= 1000000,[0m
+2026-12-04T16:20:20.8934934Z [36;1m                    'GGUF metadata array has an unsupported shape.')[0m
+2026-12-04T16:20:20.8935597Z [36;1m            return [self.value(subtype) for _ in range(count)][0m
+2026-12-04T16:20:20.8936308Z [36;1m        return self.scalar(kind)[0m
+2026-12-04T16:20:20.8936774Z [36;1m[0m
+2026-12-04T16:20:20.8937116Z [36;1m[0m
+2026-12-04T16:20:20.8937525Z [36;1mdef inspect_metadata(data):[0m
+2026-12-04T16:20:20.8938213Z [36;1m    require(type(data) is bytes and 0 < len(data) <= HEADER_LIMIT, "Invalid metadata prefix bytes.")[0m
+2026-12-04T16:20:20.8938936Z [36;1m    stream = io.BytesIO(data)[0m
+2026-12-04T16:20:20.8939421Z [36;1m    reader = Header(stream)[0m
+2026-12-04T16:20:20.8940076Z [36;1m    require(reader.raw(4) == b"GGUF" and reader.scalar(4) == 3, "Expected GGUF version 3.")[0m
+2026-12-04T16:20:20.8940879Z [36;1m    tensors, fields = reader.scalar(10), reader.scalar(10)[0m
+2026-12-04T16:20:20.8941640Z [36;1m    require(1 <= tensors <= 10000 and 1 <= fields <= 4096, "GGUF inventory exceeds its bounds.")[0m
+2026-12-04T16:20:20.8942329Z [36;1m    values, types = {}, {}[0m
+2026-12-04T16:20:20.8942810Z [36;1m    for _ in range(fields):[0m
+2026-12-04T16:20:20.8943405Z [36;1m        key = reader.string()[0m
+2026-12-04T16:20:20.8944096Z [36;1m        require(re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", key) is not None and key not in values,[0m
+2026-12-04T16:20:20.8944872Z [36;1m                "Invalid or duplicate GGUF metadata key.")[0m
+2026-12-04T16:20:20.8945419Z [36;1m        kind = reader.scalar(4)[0m
+2026-12-04T16:20:20.8945981Z [36;1m        values[key], types[key] = reader.value(kind), kind[0m
+2026-12-04T16:20:20.8946795Z [36;1m    require(values.get("general.architecture") == "gemma3", "The observed architecture is not Gemma3.")[0m
+2026-12-04T16:20:20.8947666Z [36;1m    tokens = values.get("tokenizer.ggml.tokens")[0m
+2026-12-04T16:20:20.8948311Z [36;1m    require(type(tokens) is list and 1 <= len(tokens) <= 1000000[0m
+2026-12-04T16:20:20.8949086Z [36;1m            and all(type(token) is str for token in tokens), "The observed vocabulary is invalid.")[0m
+2026-12-04T16:20:20.8949880Z [36;1m    controls = {}[0m
+2026-12-04T16:20:20.8950451Z [36;1m    for text in ("<bos>", "<eos>", "<start_of_turn>", "<end_of_turn>",[0m
+2026-12-04T16:20:20.8951094Z [36;1m                 "<start_of_image>", "<end_of_image>"):[0m
+2026-12-04T16:20:20.8951782Z [36;1m        matches = [index for index, token in enumerate(tokens) if token == text][0m
+2026-12-04T16:20:20.8952533Z [36;1m        require(len(matches) <= 1, "An observed control token is duplicated.")[0m
+2026-12-04T16:20:20.8953383Z [36;1m        controls[text] = matches[0] if matches else None[0m
+2026-12-04T16:20:20.8954058Z [36;1m    for key, token in (("tokenizer.ggml.bos_token_id", "<bos>"),[0m
+2026-12-04T16:20:20.8954721Z [36;1m                       ("tokenizer.ggml.eos_token_id", "<eos>")):[0m
+2026-12-04T16:20:20.8955414Z [36;1m        require(type(values.get(key)) is int and controls[token] is not None[0m
+2026-12-04T16:20:20.8956282Z [36;1m                and values[key] == controls[token], "A BOS/EOS mapping differs from its actual token.")[0m
+2026-12-04T16:20:20.8957135Z [36;1m    for key in ("tokenizer.ggml.add_bos_token", "tokenizer.ggml.add_eos_token"):[0m
+2026-12-04T16:20:20.8958062Z [36;1m        require(key not in values or type(values[key]) is bool, "Invalid automatic boundary-token setting.")[0m
+2026-12-04T16:20:20.8958859Z [36;1m    text = values.get("tokenizer.chat_template")[0m
+2026-12-04T16:20:20.8959619Z [36;1m    require(type(text) is str and 0 < len(text.encode("utf-8")) <= TEMPLATE_LIMIT and "\x00" not in text,[0m
+2026-12-04T16:20:20.8960447Z [36;1m            "The provided complete template is outside its observation bound.")[0m
+2026-12-04T16:20:20.8961445Z [36;1m    arrays = {key: {"count": len(value), "canonical_sha256": hashlib.sha256(encoded(value)).hexdigest()}[0m
+2026-12-04T16:20:20.8962248Z [36;1m              for key, value in values.items() if type(value) is list}[0m
+2026-12-04T16:20:20.8962993Z [36;1m    scalars = {key: value for key, value in values.items()[0m
+2026-12-04T16:20:20.8963826Z [36;1m               if type(value) is not list and key != "tokenizer.chat_template"}[0m
+2026-12-04T16:20:20.8964496Z [36;1m    summary = {[0m
+2026-12-04T16:20:20.8965028Z [36;1m        "schema": "resonance-translategemma-gguf-observation/1",[0m
+2026-12-04T16:20:20.8965680Z [36;1m        "status": "PASS_METADATA_STRUCTURE_ONLY", "version": 3,[0m
+2026-12-04T16:20:20.8966416Z [36;1m        "tensor_count": tensors, "metadata_count": fields, "metadata_bytes": reader.count,[0m
+2026-12-04T16:20:20.8967249Z [36;1m        "metadata_sha256": reader.digest.hexdigest(), "metadata_types": types,[0m
+2026-12-04T16:20:20.8968031Z [36;1m        "scalar_metadata": scalars, "arrays": arrays, "vocabulary_count": len(tokens),[0m
+2026-12-04T16:20:20.8968721Z [36;1m        "control_tokens": controls,[0m
+2026-12-04T16:20:20.8969252Z [36;1m        "template": {"bytes": len(text.encode("utf-8")),[0m
+2026-12-04T16:20:20.8969943Z [36;1m            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(), "text": text,[0m
+2026-12-04T16:20:20.8970671Z [36;1m            "mentions_source_lang_code": "source_lang_code" in text,[0m
+2026-12-04T16:20:20.8971332Z [36;1m            "mentions_target_lang_code": "target_lang_code" in text,[0m
+2026-12-04T16:20:20.8971934Z [36;1m            "protocol_template_admitted": False},[0m
+2026-12-04T16:20:20.8972493Z [36;1m        "full_tensor_payload_verified": False,[0m
+2026-12-04T16:20:20.8973168Z [36;1m    }[0m
+2026-12-04T16:20:20.8973574Z [36;1m    return summary, values[0m
+2026-12-04T16:20:20.8973999Z [36;1m[0m
+2026-12-04T16:20:20.8974370Z [36;1mdef blob_identity(raw):[0m
+2026-12-04T16:20:20.8975058Z [36;1m    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()[0m
+2026-12-04T16:20:20.8975692Z [36;1m[0m
+2026-12-04T16:20:20.8976061Z [36;1mdef chunks(raw):[0m
+2026-12-04T16:20:20.8976714Z [36;1m    require(type(raw) is bytes and 0 < len(raw) <= MAX_DOCUMENT_BYTES, "Document exceeds its bound.")[0m
+2026-12-04T16:20:20.8977463Z [36;1m    raw.decode("utf-8")[0m
+2026-12-04T16:20:20.8977910Z [36;1m    parts, start = [], 0[0m
+2026-12-04T16:20:20.8978361Z [36;1m    while start < len(raw):[0m
+2026-12-04T16:20:20.8978921Z [36;1m        end = min(start + CHUNK_BYTES, len(raw))[0m
+2026-12-04T16:20:20.8979501Z [36;1m        while end < len(raw) and raw[end] & 0xc0 == 0x80:[0m
+2026-12-04T16:20:20.8980049Z [36;1m            end -= 1[0m
+2026-12-04T16:20:20.8980605Z [36;1m        require(end > start, "UTF-8 chunk boundary did not advance.")[0m
+2026-12-04T16:20:20.8981197Z [36;1m        raw[start:end].decode("utf-8")[0m
+2026-12-04T16:20:20.8981737Z [36;1m        parts.append(raw[start:end])[0m
+2026-12-04T16:20:20.8982222Z [36;1m        start = end[0m
+2026-12-04T16:20:20.8982997Z [36;1m    require(b"".join(parts) == raw and all(0 < len(part) <= CHUNK_BYTES for part in parts),[0m
+2026-12-04T16:20:20.8983751Z [36;1m            "Document chunks changed original bytes.")[0m
+2026-12-04T16:20:20.8984262Z [36;1m    return parts[0m
+2026-12-04T16:20:20.8984694Z [36;1m[0m
+2026-12-04T16:20:20.8985105Z [36;1mdef blob_response(raw, status, expected):[0m
+2026-12-04T16:20:20.8985745Z [36;1m    require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,[0m
+2026-12-04T16:20:20.8986548Z [36;1m            "Immutable metadata blob creation did not return its bounded success.")[0m
+2026-12-04T16:20:20.8987213Z [36;1m    value = decode(raw)[0m
+2026-12-04T16:20:20.8987816Z [36;1m    require(type(value) is dict and value.get("sha") == expected[0m
+2026-12-04T16:20:20.8988508Z [36;1m            and value.get("url") == REPOSITORY_API + "/git/blobs/" + expected,[0m
+2026-12-04T16:20:20.8989209Z [36;1m            "Immutable metadata blob identity or repository differs.")[0m
+2026-12-04T16:20:20.8989795Z [36;1m    return expected[0m
+2026-12-04T16:20:20.8990198Z [36;1m[0m
+2026-12-04T16:20:20.8990645Z [36;1mdef framing(status, headers, maximum, *, prefix=False):[0m
+2026-12-04T16:20:20.8991377Z [36;1m    require(status == (206 if prefix else 200), "Unexpected public metadata HTTP status.")[0m
+2026-12-04T16:20:20.8992120Z [36;1m    def field(name):[0m
+2026-12-04T16:20:20.8992591Z [36;1m        values = headers.get_all(name, [])[0m
+2026-12-04T16:20:20.8993294Z [36;1m        require(len(values) <= 1, "Repeated public framing header.")[0m
+2026-12-04T16:20:20.8993905Z [36;1m        return values[0] if values else None[0m
+2026-12-04T16:20:20.8994623Z [36;1m    require(field("Content-Encoding") in (None, "identity"), "Encoded public response is refused.")[0m
+2026-12-04T16:20:20.8995327Z [36;1m    length = field("Content-Length")[0m
+2026-12-04T16:20:20.8995865Z [36;1m    if length is not None:[0m
+2026-12-04T16:20:20.8996473Z [36;1m        require(re.fullmatch(r"[0-9]+", length) is not None and int(length) <= maximum,[0m
+2026-12-04T16:20:20.8997167Z [36;1m                "Public response length exceeds its bound.")[0m
+2026-12-04T16:20:20.8997678Z [36;1m    if prefix:[0m
+2026-12-04T16:20:20.8998290Z [36;1m        require(length is None or int(length) == HEADER_LIMIT, "Prefix length differs.")[0m
+2026-12-04T16:20:20.8999212Z [36;1m        require(field("Content-Range") == "bytes 0-" + str(HEADER_LIMIT - 1) + "/" + str(MODEL_BYTES),[0m
+2026-12-04T16:20:20.9000008Z [36;1m                "Public prefix range differs from its exact authority.")[0m
+2026-12-04T16:20:20.9000621Z [36;1m    else:[0m
+2026-12-04T16:20:20.9001204Z [36;1m        require(field("Content-Range") is None, "Unexpected partial metadata response.")[0m
+2026-12-04T16:20:20.9001967Z [36;1m    return int(length) if length is not None else None[0m
+2026-12-04T16:20:20.9002585Z [36;1m[0m
+2026-12-04T16:20:20.9003183Z [36;1mclass MetadataContracts(unittest.TestCase):[0m
+2026-12-04T16:20:20.9003828Z [36;1m    @staticmethod[0m
+2026-12-04T16:20:20.9004319Z [36;1m    def document(extra=(), *, duplicate=False):[0m
+2026-12-04T16:20:20.9004851Z [36;1m        def string(text):[0m
+2026-12-04T16:20:20.9005369Z [36;1m            raw = text.encode("utf-8")[0m
+2026-12-04T16:20:20.9005904Z [36;1m            return struct.pack("<Q", len(raw)) + raw[0m
+2026-12-04T16:20:20.9006410Z [36;1m        rows = [[0m
+2026-12-04T16:20:20.9006913Z [36;1m            ("general.architecture", 8, string("gemma3")),[0m
+2026-12-04T16:20:20.9007563Z [36;1m            ("tokenizer.ggml.tokens", 9, struct.pack("<IQ", 8, 6) +[0m
+2026-12-04T16:20:20.9008373Z [36;1m             b"".join(string(text) for text in ("<pad>", "<eos>", "<bos>", "<start_of_turn>", "<end_of_turn>", "x"))),[0m
+2026-12-04T16:20:20.9009246Z [36;1m            ("tokenizer.ggml.bos_token_id", 4, struct.pack("<I", 2)),[0m
+2026-12-04T16:20:20.9009905Z [36;1m            ("tokenizer.ggml.eos_token_id", 4, struct.pack("<I", 1)),[0m
+2026-12-04T16:20:20.9010523Z [36;1m            ("tokenizer.ggml.add_bos_token", 7, b"\x01"),[0m
+2026-12-04T16:20:20.9011106Z [36;1m            ("tokenizer.ggml.add_eos_token", 7, b"\x00"),[0m
+2026-12-04T16:20:20.9011830Z [36;1m            ("tokenizer.chat_template", 8, string("source_lang_code target_lang_code \u0410\n")),[0m
+2026-12-04T16:20:20.9012798Z [36;1m        ][0m
+2026-12-04T16:20:20.9013607Z [36;1m        if duplicate:[0m
+2026-12-04T16:20:20.9014105Z [36;1m            rows.append(rows[0])[0m
+2026-12-04T16:20:20.9014578Z [36;1m        rows.extend(extra)[0m
+2026-12-04T16:20:20.9015134Z [36;1m        return b"GGUF" + struct.pack("<IQQ", 3, 1, len(rows)) + b"".join([0m
+2026-12-04T16:20:20.9015846Z [36;1m            string(key) + struct.pack("<I", kind) + raw for key, kind, raw in rows)[0m
+2026-12-04T16:20:20.9016416Z [36;1m[0m
+2026-12-04T16:20:20.9016949Z [36;1m    def test_complete_metadata_template_token_maps_and_no_tensor_read(self):[0m
+2026-12-04T16:20:20.9017597Z [36;1m        raw = self.document()[0m
+2026-12-04T16:20:20.9018175Z [36;1m        summary, values = inspect_metadata(raw + b"UNREAD_TENSOR_PAYLOAD")[0m
+2026-12-04T16:20:20.9018882Z [36;1m        self.assertEqual(summary["metadata_bytes"], len(raw))[0m
+2026-12-04T16:20:20.9019590Z [36;1m        self.assertEqual(summary["metadata_sha256"], hashlib.sha256(raw).hexdigest())[0m
+2026-12-04T16:20:20.9020398Z [36;1m        self.assertEqual(summary["vocabulary_count"], 6)[0m
+2026-12-04T16:20:20.9021059Z [36;1m        self.assertEqual(summary["control_tokens"]["<end_of_turn>"], 4)[0m
+2026-12-04T16:20:20.9021848Z [36;1m        self.assertEqual(summary["scalar_metadata"]["tokenizer.ggml.add_bos_token"], True)[0m
+2026-12-04T16:20:20.9022722Z [36;1m        self.assertEqual(summary["scalar_metadata"]["tokenizer.ggml.add_eos_token"], False)[0m
+2026-12-04T16:20:20.9023706Z [36;1m        self.assertEqual(summary["template"]["text"], values["tokenizer.chat_template"])[0m
+2026-12-04T16:20:20.9024478Z [36;1m        self.assertEqual(summary["template"]["sha256"],[0m
+2026-12-04T16:20:20.9025203Z [36;1m                         hashlib.sha256(values["tokenizer.chat_template"].encode("utf-8")).hexdigest())[0m
+2026-12-04T16:20:20.9026003Z [36;1m        self.assertFalse(summary["template"]["protocol_template_admitted"])[0m
+2026-12-04T16:20:20.9026716Z [36;1m        self.assertFalse(summary["full_tensor_payload_verified"])[0m
+2026-12-04T16:20:20.9027471Z [36;1m        self.assertEqual(summary["arrays"]["tokenizer.ggml.tokens"]["canonical_sha256"],[0m
+2026-12-04T16:20:20.9028339Z [36;1m                         hashlib.sha256(encoded(values["tokenizer.ggml.tokens"])).hexdigest())[0m
+2026-12-04T16:20:20.9028946Z [36;1m[0m
+2026-12-04T16:20:20.9029545Z [36;1m    def test_metadata_duplicate_truncation_boolean_nonfinite_and_kind_refusals(self):[0m
+2026-12-04T16:20:20.9030224Z [36;1m        raw = self.document()[0m
+2026-12-04T16:20:20.9030678Z [36;1m        samples = [[0m
+2026-12-04T16:20:20.9031293Z [36;1m            b"BAD!" + raw[4:], raw[:4] + struct.pack("<I", 2) + raw[8:],[0m
+2026-12-04T16:20:20.9031902Z [36;1m            raw[:-1], self.document(duplicate=True),[0m
+2026-12-04T16:20:20.9032510Z [36;1m            self.document((("invalid.bool", 7, b"\x02"),)),[0m
+2026-12-04T16:20:20.9033313Z [36;1m            self.document((("invalid.float", 6, struct.pack("<f", float("nan"))),)),[0m
+2026-12-04T16:20:20.9034013Z [36;1m            self.document((("invalid.kind", 99, b""),)),[0m
+2026-12-04T16:20:20.9034710Z [36;1m            self.document((("invalid.utf8", 8, struct.pack("<Q", 1) + b"\xff"),)),[0m
+2026-12-04T16:20:20.9035305Z [36;1m        ][0m
+2026-12-04T16:20:20.9035717Z [36;1m        for value in samples:[0m
+2026-12-04T16:20:20.9036285Z [36;1m            with self.subTest(bytes=len(value)):[0m
+2026-12-04T16:20:20.9036894Z [36;1m                with self.assertRaises((ValueError, UnicodeError)):[0m
+2026-12-04T16:20:20.9037515Z [36;1m                    inspect_metadata(value)[0m
+2026-12-04T16:20:20.9037987Z [36;1m[0m
+2026-12-04T16:20:20.9038459Z [36;1m    def test_https_range_and_utf8_blob_boundaries_are_strict(self):[0m
+2026-12-04T16:20:20.9039105Z [36;1m        from email.message import Message[0m
+2026-12-04T16:20:20.9039600Z [36;1m        good = Message()[0m
+2026-12-04T16:20:20.9040109Z [36;1m        good["Content-Length"] = str(HEADER_LIMIT)[0m
+2026-12-04T16:20:20.9040859Z [36;1m        good["Content-Range"] = "bytes 0-" + str(HEADER_LIMIT - 1) + "/" + str(MODEL_BYTES)[0m
+2026-12-04T16:20:20.9041673Z [36;1m        self.assertEqual(framing(206, good, HEADER_LIMIT, prefix=True), HEADER_LIMIT)[0m
+2026-12-04T16:20:20.9042522Z [36;1m        for status, length, interval in ((200, HEADER_LIMIT, good["Content-Range"]),[0m
+2026-12-04T16:20:20.9043563Z [36;1m                (206, HEADER_LIMIT + 1, good["Content-Range"]), (206, HEADER_LIMIT, "bytes 0-10/99")):[0m
+2026-12-04T16:20:20.9044275Z [36;1m            wrong = Message()[0m
+2026-12-04T16:20:20.9044909Z [36;1m            wrong["Content-Length"], wrong["Content-Range"] = str(length), interval[0m
+2026-12-04T16:20:20.9045609Z [36;1m            with self.assertRaises(ValueError):[0m
+2026-12-04T16:20:20.9046231Z [36;1m                framing(status, wrong, HEADER_LIMIT, prefix=True)[0m
+2026-12-04T16:20:20.9046919Z [36;1m        for url in ("http://huggingface.co/a", "https://evil.example/a",[0m
+2026-12-04T16:20:20.9047759Z [36;1m                    "https://user@huggingface.co/a", "https://huggingface.co:444/a",[0m
+2026-12-04T16:20:20.9048439Z [36;1m                    "https://huggingface.co/a#secret"):[0m
+2026-12-04T16:20:20.9048999Z [36;1m            with self.assertRaises(ValueError):[0m
+2026-12-04T16:20:20.9049565Z [36;1m                authority(url)[0m
+2026-12-04T16:20:20.9050186Z [36;1m        raw = ("\ufeff" + "a" * (CHUNK_BYTES - 4) + "\U0001f642\u0410\n").encode("utf-8")[0m
+2026-12-04T16:20:20.9050852Z [36;1m        parts = chunks(raw)[0m
+2026-12-04T16:20:20.9051342Z [36;1m        self.assertEqual(b"".join(parts), raw)[0m
+2026-12-04T16:20:20.9052049Z [36;1m        self.assertEqual("".join(part.decode("utf-8") for part in parts).encode("utf-8"), raw)[0m
+2026-12-04T16:20:20.9052739Z [36;1m        expected = blob_identity(raw)[0m
+2026-12-04T16:20:20.9053532Z [36;1m        reply = encoded({"sha": expected, "url": REPOSITORY_API + "/git/blobs/" + expected})[0m
+2026-12-04T16:20:20.9054338Z [36;1m        self.assertEqual(blob_response(reply, 201, expected), expected)[0m
+2026-12-04T16:20:20.9055179Z [36;1m        for response, status in ((reply, 200), (encoded({"sha": "0" * 40, "url": "https://foreign.example"}), 201)):[0m
+2026-12-04T16:20:20.9055933Z [36;1m            with self.assertRaises(ValueError):[0m
+2026-12-04T16:20:20.9056494Z [36;1m                blob_response(response, status, expected)[0m
+2026-12-04T16:20:20.9057001Z [36;1m[0m
+2026-12-04T16:20:20.9057436Z [36;1msource_result = unittest.TextTestRunner(verbosity=2).run([0m
+2026-12-04T16:20:20.9058274Z [36;1m    unittest.defaultTestLoader.loadTestsFromTestCase(MetadataContracts))[0m
+2026-12-04T16:20:20.9059252Z [36;1mrequire(source_result.testsRun == 3 and source_result.wasSuccessful() and not source_result.skipped[0m
+2026-12-04T16:20:20.9060187Z [36;1m        and not source_result.expectedFailures and not source_result.unexpectedSuccesses,[0m
+2026-12-04T16:20:20.9061014Z [36;1m        "All three pure metadata contracts are required before public reads.")[0m
+2026-12-04T16:20:20.9061596Z [36;1m[0m
+2026-12-04T16:20:20.9061986Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-04T16:20:20.9062452Z [36;1mpublic = opener()[0m
+2026-12-04T16:20:20.9062968Z [36;1mdeadline = time.monotonic() + 480[0m
+2026-12-04T16:20:20.9063507Z [36;1mrequests_observed = [][0m
+2026-12-04T16:20:20.9063907Z [36;1mdocuments = {}[0m
+2026-12-04T16:20:20.9064308Z [36;1m[0m
+2026-12-04T16:20:20.9064804Z [36;1mdef read_public(label, url, maximum, *, prefix=False, optional=False):[0m
+2026-12-04T16:20:20.9065390Z [36;1m    authority(url)[0m
+2026-12-04T16:20:20.9066073Z [36;1m    headers = {"Accept-Encoding": "identity", "User-Agent": "Resonance-TranslateGemma-Metadata/1"}[0m
+2026-12-04T16:20:20.9066759Z [36;1m    if prefix:[0m
+2026-12-04T16:20:20.9067241Z [36;1m        headers["Range"] = "bytes=0-" + str(HEADER_LIMIT - 1)[0m
+2026-12-04T16:20:20.9067933Z [36;1m    record = {"label": label, "requested_url": url, "maximum_bytes": maximum,[0m
+2026-12-04T16:20:20.9068584Z [36;1m              "authorization": "NONE", "prefix": prefix}[0m
+2026-12-04T16:20:20.9069139Z [36;1m    requests_observed.append(record)[0m
+2026-12-04T16:20:20.9069653Z [36;1m    remaining = deadline - time.monotonic()[0m
+2026-12-04T16:20:20.9070256Z [36;1m    require(remaining > 0, "Public metadata deadline exhausted.")[0m
+2026-12-04T16:20:20.9070899Z [36;1m    request = Request(url, headers=headers, method="GET")[0m
+2026-12-04T16:20:20.9071404Z [36;1m    try:[0m
+2026-12-04T16:20:20.9072011Z [36;1m        response = public.open(request, timeout=min(30, remaining))[0m
+2026-12-04T16:20:20.9072610Z [36;1m    except HTTPError as error:[0m
+2026-12-04T16:20:20.9073229Z [36;1m        record["status"] = error.code[0m
+2026-12-04T16:20:20.9073721Z [36;1m        error.close()[0m
+2026-12-04T16:20:20.9074210Z [36;1m        if optional and record["status"] in (401, 403, 404):[0m
+2026-12-04T16:20:20.9074931Z [36;1m            record["result"] = "ACCESS_REFUSED_OR_ABSENT; no bypass attempted"[0m
+2026-12-04T16:20:20.9075622Z [36;1m            return None[0m
+2026-12-04T16:20:20.9076394Z [36;1m        raise RuntimeError("A required public metadata request was refused.") from None[0m
+2026-12-04T16:20:20.9077113Z [36;1m    except (URLError, TimeoutError, OSError):[0m
+2026-12-04T16:20:20.9077802Z [36;1m        raise RuntimeError("A public metadata request did not complete.") from None[0m
+2026-12-04T16:20:20.9078463Z [36;1m    try:[0m
+2026-12-04T16:20:20.9078854Z [36;1m        with response:[0m
+2026-12-04T16:20:20.9079315Z [36;1m            authority(response.geturl())[0m
+2026-12-04T16:20:20.9080010Z [36;1m            length = framing(response.status, response.headers, maximum, prefix=prefix)[0m
+2026-12-04T16:20:20.9080735Z [36;1m            record["status"] = response.status[0m
+2026-12-04T16:20:20.9081270Z [36;1m            blocks, count = [], 0[0m
+2026-12-04T16:20:20.9081743Z [36;1m            while True:[0m
+2026-12-04T16:20:20.9082370Z [36;1m                require(time.monotonic() < deadline, "Public metadata deadline exhausted.")[0m
+2026-12-04T16:20:20.9083460Z [36;1m                block = getattr(response, "read1", response.read)(min(1024**2, maximum - count + 1))[0m
+2026-12-04T16:20:20.9084150Z [36;1m                if not block:[0m
+2026-12-04T16:20:20.9084598Z [36;1m                    break[0m
+2026-12-04T16:20:20.9085063Z [36;1m                count += len(block)[0m
+2026-12-04T16:20:20.9085684Z [36;1m                require(count <= maximum, "Public metadata response exceeds its bound.")[0m
+2026-12-04T16:20:20.9086418Z [36;1m                blocks.append(block)[0m
+2026-12-04T16:20:20.9086896Z [36;1m            raw = b"".join(blocks)[0m
+2026-12-04T16:20:20.9087555Z [36;1m            require(length is None or len(raw) == length, "Public metadata body is incomplete.")[0m
+2026-12-04T16:20:20.9088409Z [36;1m            require(not prefix or len(raw) == HEADER_LIMIT, "Pinned metadata prefix is incomplete.")[0m
+2026-12-04T16:20:20.9089179Z [36;1m    except (HTTPError, URLError, TimeoutError, OSError):[0m
+2026-12-04T16:20:20.9089997Z [36;1m        raise RuntimeError("Public metadata transfer failed without retaining a signed URL.") from None[0m
+2026-12-04T16:20:20.9090939Z [36;1m    record.update(result="READ_ONLY_DATA", bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-04T16:20:20.9091623Z [36;1m    return raw[0m
+2026-12-04T16:20:20.9091996Z [36;1m[0m
+2026-12-04T16:20:20.9092620Z [36;1mcommunity_api_url = "https://huggingface.co/api/models/" + MODEL_REPOSITORY + "/revision/" + MODEL_REVISION[0m
+2026-12-04T16:20:20.9093786Z [36;1mdocuments["community-model-api.json"] = read_public("community_api", community_api_url, 1024**2)[0m
+2026-12-04T16:20:20.9094613Z [36;1mcommunity = decode(documents["community-model-api.json"])[0m
+2026-12-04T16:20:20.9095430Z [36;1mrequire(type(community) is dict and community.get("id", community.get("modelId")) == MODEL_REPOSITORY[0m
+2026-12-04T16:20:20.9096313Z [36;1m        and community.get("sha") == MODEL_REVISION and community.get("private") is False[0m
+2026-12-04T16:20:20.9097157Z [36;1m        and community.get("gated") is False, "The exact public community revision is not admitted.")[0m
+2026-12-04T16:20:20.9097941Z [36;1mbase = "https://huggingface.co/" + MODEL_REPOSITORY[0m
+2026-12-04T16:20:20.9098614Z [36;1mdocuments["community-model-card.md"] = read_public("community_card",[0m
+2026-12-04T16:20:20.9099329Z [36;1m    base + "/raw/" + MODEL_REVISION + "/README.md", 128 * 1024)[0m
+2026-12-04T16:20:20.9100068Z [36;1mdocuments["community-model-lfs-pointer.txt"] = read_public("community_pointer",[0m
+2026-12-04T16:20:20.9100784Z [36;1m    base + "/raw/" + MODEL_REVISION + "/" + MODEL_FILE, 4096)[0m
+2026-12-04T16:20:20.9101505Z [36;1mpointer = documents["community-model-lfs-pointer.txt"].decode("utf-8")[0m
+2026-12-04T16:20:20.9102285Z [36;1mrequire(pointer.splitlines() == ["version https://git-lfs.github.com/spec/v1",[0m
+2026-12-04T16:20:20.9103202Z [36;1m        "oid sha256:" + MODEL_SHA256, "size " + str(MODEL_BYTES)],[0m
+2026-12-04T16:20:20.9104025Z [36;1m        "The immutable community file pointer differs from its exact size and SHA.")[0m
+2026-12-04T16:20:20.9104759Z [36;1mcard = documents["community-model-card.md"].decode("utf-8")[0m
+2026-12-04T16:20:20.9105505Z [36;1mrequire("license: gemma" in card and OFFICIAL_REPOSITORY in card,[0m
+2026-12-04T16:20:20.9106259Z [36;1m        "The community card does not declare its Gemma license and Google base.")[0m
+2026-12-04T16:20:20.9106870Z [36;1m[0m
+2026-12-04T16:20:20.9107523Z [36;1mofficial_raw = read_public("official_api", "https://huggingface.co/api/models/" + OFFICIAL_REPOSITORY,[0m
+2026-12-04T16:20:20.9108294Z [36;1m                           1024**2, optional=True)[0m
+2026-12-04T16:20:20.9108857Z [36;1mofficial_revision = None[0m
+2026-12-04T16:20:20.9109323Z [36;1mofficial_gated = "NOT_OBSERVED"[0m
+2026-12-04T16:20:20.9109797Z [36;1mif official_raw is not None:[0m
+2026-12-04T16:20:20.9110352Z [36;1m    documents["official-model-api.json"] = official_raw[0m
+2026-12-04T16:20:20.9110937Z [36;1m    official = decode(official_raw)[0m
+2026-12-04T16:20:20.9111695Z [36;1m    require(type(official) is dict and official.get("id", official.get("modelId")) == OFFICIAL_REPOSITORY[0m
+2026-12-04T16:20:20.9112585Z [36;1m            and official.get("private") is False and type(official.get("sha")) is str[0m
+2026-12-04T16:20:20.9113489Z [36;1m            and re.fullmatch(r"[0-9a-f]{40}", official["sha"]) is not None,[0m
+2026-12-04T16:20:20.9114168Z [36;1m            "The official public metadata identity differs.")[0m
+2026-12-04T16:20:20.9114977Z [36;1m    official_revision, official_gated = official["sha"], official.get("gated")[0m
+2026-12-04T16:20:20.9115842Z [36;1m    for filename, maximum in (("README.md", 128 * 1024), ("chat_template.jinja", TEMPLATE_LIMIT),[0m
+2026-12-04T16:20:20.9116672Z [36;1m                              ("config.json", 128 * 1024), ("generation_config.json", 128 * 1024)):[0m
+2026-12-04T16:20:20.9117377Z [36;1m        raw = read_public("official_" + filename,[0m
+2026-12-04T16:20:20.9118149Z [36;1m            "https://huggingface.co/" + OFFICIAL_REPOSITORY + "/raw/" + official_revision + "/" + filename,[0m
+2026-12-04T16:20:20.9118899Z [36;1m            maximum, optional=True)[0m
+2026-12-04T16:20:20.9119393Z [36;1m        if raw is not None:[0m
+2026-12-04T16:20:20.9119854Z [36;1m            raw.decode("utf-8")[0m
+2026-12-04T16:20:20.9120349Z [36;1m            documents["official-" + filename] = raw[0m
+2026-12-04T16:20:20.9121165Z [36;1mterms = read_public("official_gemma_terms", "https://ai.google.dev/gemma/terms", 1024**2, optional=True)[0m
+2026-12-04T16:20:20.9121960Z [36;1mif terms is not None:[0m
+2026-12-04T16:20:20.9122410Z [36;1m    terms.decode("utf-8")[0m
+2026-12-04T16:20:20.9123016Z [36;1m    documents["official-gemma-terms.html"] = terms[0m
+2026-12-04T16:20:20.9123626Z [36;1m[0m
+2026-12-04T16:20:20.9124123Z [36;1mprefix = read_public("community_gguf_metadata_prefix",[0m
+2026-12-04T16:20:20.9124893Z [36;1m    base + "/resolve/" + MODEL_REVISION + "/" + MODEL_FILE, HEADER_LIMIT, prefix=True)[0m
+2026-12-04T16:20:20.9125560Z [36;1mheader, values = inspect_metadata(prefix)[0m
+2026-12-04T16:20:20.9126053Z [36;1mmetadata_document = {[0m
+2026-12-04T16:20:20.9126613Z [36;1m    "schema": "resonance-translategemma-complete-gguf-metadata/1",[0m
+2026-12-04T16:20:20.9127399Z [36;1m    "community_repository": MODEL_REPOSITORY, "community_revision": MODEL_REVISION,[0m
+2026-12-04T16:20:20.9128279Z [36;1m    "file": MODEL_FILE, "declared_whole_bytes": MODEL_BYTES, "declared_whole_sha256": MODEL_SHA256,[0m
+2026-12-04T16:20:20.9129078Z [36;1m    "full_model_sha256_verified": False, "model_execution": "NOT_RUN",[0m
+2026-12-04T16:20:20.9129837Z [36;1m    "prefix_bytes": len(prefix), "prefix_sha256": hashlib.sha256(prefix).hexdigest(),[0m
+2026-12-04T16:20:20.9130677Z [36;1m    "metadata_bytes": header["metadata_bytes"], "metadata_sha256": header["metadata_sha256"],[0m
+2026-12-04T16:20:20.9131627Z [36;1m    "metadata_types": header["metadata_types"], "all_metadata_values": values,[0m
+2026-12-04T16:20:20.9132364Z [36;1m    "tensor_payload_retained": False, "official_published_gguf": False,[0m
+2026-12-04T16:20:20.9133068Z [36;1m}[0m
+2026-12-04T16:20:20.9133695Z [36;1mdocuments["complete-gguf-metadata.json"] = (json.dumps(metadata_document, ensure_ascii=False,[0m
+2026-12-04T16:20:20.9134497Z [36;1m    sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")[0m
+2026-12-04T16:20:20.9135397Z [36;1mdocuments["provided-chat-template.jinja"] = values["tokenizer.chat_template"].encode("utf-8")[0m
+2026-12-04T16:20:20.9136210Z [36;1mif "official-chat_template.jinja" in documents:[0m
+2026-12-04T16:20:20.9136854Z [36;1m    header["template"]["matches_observed_official_template_bytes"] = ([0m
+2026-12-04T16:20:20.9137722Z [36;1m        documents["official-chat_template.jinja"] == documents["provided-chat-template.jinja"])[0m
+2026-12-04T16:20:20.9138431Z [36;1melse:[0m
+2026-12-04T16:20:20.9139146Z [36;1m    header["template"]["matches_observed_official_template_bytes"] = "NOT_COMPARED; official file refused or absent"[0m
+2026-12-04T16:20:20.9139916Z [36;1m[0m
+2026-12-04T16:20:20.9140310Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-04T16:20:20.9141009Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-04T16:20:20.9141606Z [36;1m        return None[0m
+2026-12-04T16:20:20.9142052Z [36;1m[0m
+2026-12-04T16:20:20.9142506Z [36;1mgit_api = build_opener(ProxyHandler({}), NoRedirect())[0m
+2026-12-04T16:20:20.9143288Z [36;1mdef put_blob(data):[0m
+2026-12-04T16:20:20.9143900Z [36;1m    require(type(data) is bytes and 0 < len(data) <= MAX_DOCUMENT_BYTES,[0m
+2026-12-04T16:20:20.9144582Z [36;1m            "Immutable metadata document exceeds its bound.")[0m
+2026-12-04T16:20:20.9145376Z [36;1m    body = json.dumps({"encoding": "utf-8", "content": data.decode("utf-8")},[0m
+2026-12-04T16:20:20.9146127Z [36;1m                      ensure_ascii=True, separators=(",", ":")).encode("ascii")[0m
+2026-12-04T16:20:20.9146893Z [36;1m    require(len(body) <= 96 * 1024**2, "Immutable metadata POST exceeds its transport bound.")[0m
+2026-12-04T16:20:20.9147571Z [36;1m    expected = blob_identity(data)[0m
+2026-12-04T16:20:20.9148199Z [36;1m    request = Request(REPOSITORY_API + "/git/blobs", data=body, method="POST",[0m
+2026-12-04T16:20:20.9149052Z [36;1m        headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-04T16:20:20.9149913Z [36;1m                 "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28",[0m
+2026-12-04T16:20:20.9150629Z [36;1m                 "User-Agent": "Resonance-immutable-public-metadata"})[0m
+2026-12-04T16:20:20.9151178Z [36;1m    try:[0m
+2026-12-04T16:20:20.9151639Z [36;1m        with git_api.open(request, timeout=30) as response:[0m
+2026-12-04T16:20:20.9152334Z [36;1m            return blob_response(response.read(65537), response.status, expected)[0m
+2026-12-04T16:20:20.9153060Z [36;1m    except HTTPError as error:[0m
+2026-12-04T16:20:20.9153512Z [36;1m        error.close()[0m
+2026-12-04T16:20:20.9154142Z [36;1m        raise RuntimeError("Immutable metadata blob creation failed.") from None[0m
+2026-12-04T16:20:20.9154825Z [36;1m    except (URLError, TimeoutError, OSError):[0m
+2026-12-04T16:20:20.9155536Z [36;1m        raise RuntimeError("Immutable metadata blob creation did not complete.") from None[0m
+2026-12-04T16:20:20.9156241Z [36;1m[0m
+2026-12-04T16:20:20.9156587Z [36;1mretained = {}[0m
+2026-12-04T16:20:20.9157009Z [36;1mtry:[0m
+2026-12-04T16:20:20.9157434Z [36;1m    for name, raw in documents.items():[0m
+2026-12-04T16:20:20.9157934Z [36;1m        parts = chunks(raw)[0m
+2026-12-04T16:20:20.9158443Z [36;1m        whole = put_blob(raw)[0m
+2026-12-04T16:20:20.9158879Z [36;1m        rows = [][0m
+2026-12-04T16:20:20.9159361Z [36;1m        for part, data in enumerate(parts):[0m
+2026-12-04T16:20:20.9160029Z [36;1m            sha = whole if len(parts) == 1 else put_blob(data)[0m
+2026-12-04T16:20:20.9160647Z [36;1m            rows.append({"part": part, "bytes": len(data),[0m
+2026-12-04T16:20:20.9161326Z [36;1m                         "sha256": hashlib.sha256(data).hexdigest(), "git_blob": sha})[0m
+2026-12-04T16:20:20.9162094Z [36;1m        retained[name] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T16:20:20.9163045Z [36;1m                          "git_blob": whole, "encoding": "UTF-8; exact original bytes",[0m
+2026-12-04T16:20:20.9163851Z [36;1m                          "chunks": rows, "max_chunk_bytes": CHUNK_BYTES}[0m
+2026-12-04T16:20:20.9164418Z [36;1m    report = {[0m
+2026-12-04T16:20:20.9165118Z [36;1m        "schema": "resonance-translategemma-pinned-metadata/1", "status": "PASS_PUBLIC_METADATA_ONLY",[0m
+2026-12-04T16:20:20.9165967Z [36;1m        "source_contracts": {"passed": 3, "failed": 0, "skipped": 0},[0m
+2026-12-04T16:20:20.9166765Z [36;1m        "community_quantizer": "mradermacher", "official_published_gguf": False,[0m
+2026-12-04T16:20:20.9167637Z [36;1m        "model": {"repository": MODEL_REPOSITORY, "revision": MODEL_REVISION, "file": MODEL_FILE,[0m
+2026-12-04T16:20:20.9168481Z [36;1m                  "bytes": MODEL_BYTES, "sha256": MODEL_SHA256, "full_sha256_verified": False},[0m
+2026-12-04T16:20:20.9169326Z [36;1m        "official": {"repository": OFFICIAL_REPOSITORY, "observed_revision": official_revision,[0m
+2026-12-04T16:20:20.9170057Z [36;1m                     "gated": official_gated, "license": "gemma",[0m
+2026-12-04T16:20:20.9170823Z [36;1m                     "conversion_source_revision": "NOT_ESTABLISHED_BY_THIS_INSPECTION",[0m
+2026-12-04T16:20:20.9171724Z [36;1m                     "access_scope": "Public metadata and explicitly observed allowed small files only; no gate bypass"},[0m
+2026-12-04T16:20:20.9172684Z [36;1m        "native": NATIVE_PRIOR_IDENTITY, "metadata": header, "requests": requests_observed,[0m
+2026-12-04T16:20:20.9173666Z [36;1m        "documents": retained, "model_execution": "NOT_RUN", "native_execution": "NOT_RUN",[0m
+2026-12-04T16:20:20.9174465Z [36;1m        "full_weights_download": "NOT_RUN", "source_weights_download": "NOT_RUN",[0m
+2026-12-04T16:20:20.9175198Z [36;1m        "user_license_acceptance": "NOT_PERFORMED_OR_INFERRED",[0m
+2026-12-04T16:20:20.9175977Z [36;1m        "repository_mutations": "IMMUTABLE_METADATA_GIT_BLOBS_ONLY; no refs, commits or releases",[0m
+2026-12-04T16:20:20.9176831Z [36;1m        "limits": {"prefix_bytes": HEADER_LIMIT, "all_public_reads_seconds": 480,[0m
+2026-12-04T16:20:20.9177788Z [36;1m                   "whole_document_bytes": MAX_DOCUMENT_BYTES, "chunk_bytes": CHUNK_BYTES},[0m
+2026-12-04T16:20:20.9178502Z [36;1m    }[0m
+2026-12-04T16:20:20.9179152Z [36;1m    safe = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T16:20:20.9179892Z [36;1m    safe = safe.replace("#", "\\u0023").replace("::", "\\u003a\\u003a") + "\n"[0m
+2026-12-04T16:20:20.9180635Z [36;1m    require(json.loads(safe) == report and len(safe.encode("ascii")) <= 190000,[0m
+2026-12-04T16:20:20.9181423Z [36;1m            "Compact public metadata report exceeds its bound.")[0m
+2026-12-04T16:20:20.9182072Z [36;1m    report_blob = put_blob(safe.encode("ascii"))[0m
+2026-12-04T16:20:20.9182617Z [36;1mfinally:[0m
+2026-12-04T16:20:20.9183129Z [36;1m    del token[0m
+2026-12-04T16:20:20.9183645Z [36;1mprint("TRANSLATEGEMMA_PINNED_METADATA_BEGIN", flush=True)[0m
+2026-12-04T16:20:20.9184307Z [36;1mprint(safe, end="", flush=True)[0m
+2026-12-04T16:20:20.9184877Z [36;1mprint("TRANSLATEGEMMA_PINNED_METADATA_END", flush=True)[0m
+2026-12-04T16:20:20.9185678Z [36;1mprint(json.dumps({"report_git_blob": report_blob, "report_bytes": len(safe.encode("ascii")),[0m
+2026-12-04T16:20:20.9186712Z [36;1m                  "report_sha256": hashlib.sha256(safe.encode("ascii")).hexdigest()}, sort_keys=True), flush=True)[0m
+2026-12-04T16:20:20.9187624Z [36;1mPY[0m
+2026-12-04T16:20:23.4487693Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:20:23.4488590Z env:
+2026-12-04T16:20:23.4491082Z   GH_TOKEN: ***
+2026-12-04T16:20:23.4491424Z ##[endgroup]
+2026-12-04T16:20:23.6031452Z test_complete_metadata_template_token_maps_and_no_tensor_read (__main__.MetadataContracts.test_complete_metadata_template_token_maps_and_no_tensor_read) ... ok
+2026-12-04T16:20:23.6033410Z test_https_range_and_utf8_blob_boundaries_are_strict (__main__.MetadataContracts.test_https_range_and_utf8_blob_boundaries_are_strict) ... ok
+2026-12-04T16:20:23.6034825Z test_metadata_duplicate_truncation_boolean_nonfinite_and_kind_refusals (__main__.MetadataContracts.test_metadata_duplicate_truncation_boolean_nonfinite_and_kind_refusals) ... ok
+2026-12-04T16:20:23.6035612Z 
+2026-12-04T16:20:23.6035905Z ----------------------------------------------------------------------
+2026-12-04T16:20:23.6036417Z Ran 3 tests in 0.003s
+2026-12-04T16:20:23.6036651Z 
+2026-12-04T16:20:23.6036816Z OK
+2026-12-04T16:20:24.5405567Z Traceback (most recent call last):
+2026-12-04T16:20:24.5406947Z   File "<stdin>", line 414, in <module>
+2026-12-04T16:20:24.5407381Z   File "<stdin>", line 343, in read_public
+2026-12-04T16:20:24.5407917Z   File "/usr/lib/python3.12/urllib/request.py", line 521, in open
+2026-12-04T16:20:24.5414239Z     response = meth(req, response)
+2026-12-04T16:20:24.5414767Z                ^^^^^^^^^^^^^^^^^^^
+2026-12-04T16:20:24.5415272Z   File "/usr/lib/python3.12/urllib/request.py", line 630, in http_response
+2026-12-04T16:20:24.5415974Z     response = self.parent.error(
+2026-12-04T16:20:24.5416846Z                ^^^^^^^^^^^^^^^^^^
+2026-12-04T16:20:24.5417350Z   File "/usr/lib/python3.12/urllib/request.py", line 553, in error
+2026-12-04T16:20:24.5417868Z     result = self._call_chain(*args)
+2026-12-04T16:20:24.5418405Z              ^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T16:20:24.5419166Z   File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+2026-12-04T16:20:24.5419969Z     result = func(*args)
+2026-12-04T16:20:24.5420545Z              ^^^^^^^^^^^
+2026-12-04T16:20:24.5421404Z   File "/usr/lib/python3.12/urllib/request.py", line 724, in http_error_302
+2026-12-04T16:20:24.5422343Z     new = self.redirect_request(req, fp, code, msg, headers, newurl)
+2026-12-04T16:20:24.5423473Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T16:20:24.5424187Z   File "<stdin>", line 76, in redirect_request
+2026-12-04T16:20:24.5424855Z   File "<stdin>", line 64, in authority
+2026-12-04T16:20:24.5425561Z   File "<stdin>", line 39, in require
+2026-12-04T16:20:24.5426352Z ValueError: Download URL is outside the pinned HTTPS authorities.
+2026-12-04T16:20:24.5610999Z ##[error]Process completed with exit code 1.
+2026-12-04T16:20:24.5740499Z Cleaning up orphan processes

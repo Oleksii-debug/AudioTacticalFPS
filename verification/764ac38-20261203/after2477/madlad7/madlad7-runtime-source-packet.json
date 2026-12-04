@@ -1,0 +1,168 @@
+{
+  "schema": "resonance-madlad7-runtime-source-packet/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "sources": [
+    {
+      "git_blob": "ece9ffa006cedaf13f199704f28014888cbf02bc",
+      "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+      "bytes": 43425,
+      "sha256": "973dd4cbe722baf4079a2f9d36c89aa6f25c62b09c9a08c92847ad34b59f0089"
+    },
+    {
+      "git_blob": "fe3355f96c18108217fbab0cc57f98c17471b101",
+      "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+      "bytes": 21837,
+      "sha256": "386c2f05c2c983d377c1a6314036bdc952096645203eec04f7faffb8b6aaaab2"
+    }
+  ],
+  "unchanged_source_donor": {
+    "path": "carr-library/scripts/qualification/madlad7/wheel_admission.py",
+    "git_blob": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+    "bytes": 39005,
+    "sha256": "22a8e878c9f43423d812a4a69b0a3812c3632a3b75ae5d69e4a76bb7fbeccb62",
+    "used": "Only source-loaded audit_archive, target_map, audit_target_tree; no donor CLI/acquisition/25-wheel manifest/pip/native import is called."
+  },
+  "actual_metadata": {
+    "receipt": "9b1e922e0755b5090fdc33b7bafc844628eba358",
+    "git_blob": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+    "bytes": 20572,
+    "sha256": "bb805950200114d3c03d3ad2d9bd08c176ba60e1b52298becfbb92eafd33b25a",
+    "input_contract": "b0481a225b1ae6d1c43b5e8ae23aa852a71d99dd"
+  },
+  "prior_current_wheel_source": "f4d0b650afd8a17b2acdb4ff2094f0675fbc37d9",
+  "wheels": [
+    {
+      "name": "pyyaml",
+      "version": "6.0.4",
+      "filename": "pyyaml-6.0.4-cp311-cp311-win_amd64.whl",
+      "bytes": 161819,
+      "sha256": "0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318",
+      "url": "https://files.pythonhosted.org/packages/7f/c6/ffe94f3159f3543b1ea1702519e1e0a74a67f3a255c286c1f00d51780b82/pyyaml-6.0.4-cp311-cp311-win_amd64.whl"
+    },
+    {
+      "name": "ctranslate2",
+      "version": "4.9.1",
+      "filename": "ctranslate2-4.9.1-cp311-cp311-win_amd64.whl",
+      "bytes": 23103840,
+      "sha256": "29b882c2b3e30e1a93b06b551263d8e469770ae9d6b1d02d9d5c2a998b304873",
+      "url": "https://files.pythonhosted.org/packages/56/0b/ff6c26d55f0a2d7ded8be4b9d183952d7568be94240a3227df00c9fed453/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl"
+    },
+    {
+      "name": "numpy",
+      "version": "2.4.6",
+      "filename": "numpy-2.4.6-cp311-cp311-win_amd64.whl",
+      "bytes": 12608406,
+      "sha256": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+      "url": "https://files.pythonhosted.org/packages/c5/31/7fc6239c12bce7e931463251cca4426c465e1876ba3cc785402ef4dd8f4e/numpy-2.4.6-cp311-cp311-win_amd64.whl"
+    },
+    {
+      "name": "sentencepiece",
+      "version": "0.2.3",
+      "filename": "sentencepiece-0.2.3-cp311-cp311-win_amd64.whl",
+      "bytes": 1653925,
+      "sha256": "a01e76cf49a0c1abc527c4e5fd6d3a87a3139a1d3ad2d5761567179a70805cce",
+      "url": "https://files.pythonhosted.org/packages/c1/ed/8c25ed68a0e9380813f880b0bc3d986f232191e0989d035253c8deb8cfbf/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl"
+    }
+  ],
+  "model_files": {
+    "README.md": {
+      "bytes": 10733,
+      "sha256": "18c6b0586b759b10129e93bed4e4f7f8099aa983082d4b5875d5063b5c3aef62"
+    },
+    "config.json": {
+      "bytes": 224,
+      "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece"
+    },
+    "model.bin": {
+      "bytes": 8312279065,
+      "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5"
+    },
+    "shared_vocabulary.json": {
+      "bytes": 5477099,
+      "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8"
+    },
+    "spiece.model": {
+      "bytes": 4427844,
+      "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c"
+    }
+  },
+  "primary_runtime_sources": {
+    "repository": "OpenNMT/CTranslate2",
+    "ref": "v4.9.1",
+    "files": [
+      {
+        "path": "python/setup.py",
+        "git_blob": "f0c3f5c3747e8ff5575b76af08a18c3695cd02a5",
+        "sha256": "0245b237fe129d6e7f362847a9ee520d7cdb2c3dd892d7885e8414102cdead03"
+      },
+      {
+        "path": "python/ctranslate2/__init__.py",
+        "git_blob": "b7581f8b80f1ea5ea7b5b052b699984d541ebad6",
+        "sha256": "c96dd2361e2964f0d4891208ee65587f9dff2411f6f0a265ef3fa92b70e62f77"
+      },
+      {
+        "path": "python/cpp/translator.cc",
+        "git_blob": "41de57eff883b345a86b1cab675964c0a5f20ccf",
+        "sha256": "f270b6a5af4e3d865f4e0fce48c4b50f80642e449ec2e52557afff1f92a3940e"
+      }
+    ]
+  },
+  "APIs": {
+    "prepare": "python -I -S -B <helper> --root <new runtime> --metadata <exact f3e3 report> --evidence <existing external evidence directory>",
+    "preparation_reports": [
+      "wheel-audit.json",
+      "preparation.json",
+      "preparation-failure.json on failure"
+    ],
+    "manifest": "root/manifest.json, exclusive complete <=4MiB; preparation stdout yields actual bytes/SHA",
+    "context": "with admitted_runtime(root, manifest_sha256, threads=2, evidence=<NEW external directory>) as (sp, translator, identity)",
+    "context_reports": [
+      "runtime-admission.json before yield",
+      "runtime-after.json with PASS_INPUTS_AND_NATIVE_IDLE and actual diagnostic_returned after idle/unload/full held audit",
+      "runtime-after-failure.json on after-audit or unload failure"
+    ],
+    "outer": "Product-owned inline child, frozen93 driver/backend; exact JobProcess64953 creation-time ownership/7200s one-shot envelope and final job settlement remain required."
+  },
+  "policy": {
+    "platform": "Actual Windows2022 setup-python standard x64 CPython3.11; full sys.version/executable SHA recorded, not installedCORE or portable-owner proof.",
+    "download": "Exact five metadata-selected files plus four current pinned wheels; fixed HTTPS hosts/no auth/finite redirects, unencoded complete framing, full size/SHA before import, no retry.",
+    "dependency_closure": "Real whole ZIP CRC/hash and owning top-level METADATA/WHEEL/RECORD; nested vendored records remain ordinary hashed payload. Added raw orig_filename equality before unchanged donor. Four exact versions/tags/release constraints, no markers/extras/URLs or unadmitted providers.",
+    "native": "Fresh physical >=weights+3GiB and available commit >=weights+4GiB; exact CPU int8_float32/2 intra/1 inter, real tokenizer256000/en38/uk148/EOS2; no GPU/converter stack.",
+    "ownership": "All actual runtime/model/site/wheel/manifest files open with Windows deny-write/deny-delete sharing until final audit; host native images retained and recorded; OS System32 files explicitly OS dependencies.",
+    "output": "Complete model/site inventory and import origins, native loaded images before/after, process kernel peak working set/pagefile/private commit and system memory; no generated quality verdict.",
+    "inference": "No inference in preparation or context admission; only exact product backend uses unchanged core7858."
+  },
+  "tests": {
+    "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+    "test_case": "RuntimeTests",
+    "methods": 16,
+    "execution": "NOT_RUN",
+    "coverage": [
+      "Four real wheel ZIPs and owning/nested RECORDs",
+      "Nested tamper/foreign owner/rawNUL alias refusal",
+      "Exact extraction/extra/tamper",
+      "Finite constraint closure and tags",
+      "Physical/commit/CPU/disk admission",
+      "Real HTTP wrapper finite connections/redirect/wholehash/framing/failure cleanup",
+      "Real Windows deny-write, replace and hardlink boundaries",
+      "Source/native path provenance refusal",
+      "Real held-file context after success/original interruption/unload error"
+    ]
+  },
+  "initial_helper_addendum": {
+    "baseline": "62d1a51b61aa387c97af03a92611af1bb0c2739b",
+    "transforms": [
+      {
+        "before": "    plain(evidence, directory=True)\n    require(not root.exists()",
+        "after": "    plain(evidence, directory=True)\n    require(not evidence.is_relative_to(root) and not root.is_relative_to(evidence),\n            \"preparation evidence must be outside runtime\")\n    require(not root.exists()"
+      },
+      {
+        "before": "    plain(evidence.parent, directory=True)\n    require(not evidence.exists()",
+        "after": "    plain(evidence.parent, directory=True)\n    require(not evidence.is_relative_to(root) and not root.is_relative_to(evidence),\n            \"runtime evidence must be outside immutable runtime\")\n    require(not evidence.exists()"
+      }
+    ]
+  },
+  "model_or_native_payload_execution": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "caller": "PRODUCT_COMPOSING"
+}

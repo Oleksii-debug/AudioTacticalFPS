@@ -1,0 +1,98 @@
+{
+  "schema": "resonance-translategemma12-protocol-backend-controls/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/translategemma_core.py",
+      "blob": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+      "bytes": 41623,
+      "sha256": "5753a1fe9b31b9228b2bbdb983f0876bb540f40f28fcc544cc00b373afd5d4a6",
+      "role": "root-authored current core"
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/translategemma_backend.py",
+      "blob": "a7094b7aba5c26aa5d26b342d1e41ed7358a3402",
+      "bytes": 12456,
+      "sha256": "90df89ef271e46cff1446ae04b5fb123140ca70e50d7e29bb5b7ab494bab8a60",
+      "role": "root-authored current backend; shared570 correction"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_protocol.py",
+      "blob": "9f1560ea99643d6dc54e632d6098ff5a18e672cd",
+      "bytes": 22433,
+      "sha256": "e7d7cb6625bcb2edbfdf2ef7af33f7decf38917ef40e7372cf426e7b8cc26307",
+      "methods": 14,
+      "role": "new focused protocol controls"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_backend.py",
+      "blob": "c69f03c28e2768b13c372f6cb85b054407b0b84d",
+      "bytes": 19057,
+      "sha256": "bf648be80739a3196db79f8b73c6ae8fe1b6b53b63dcc25726f33c4f700fc0f6",
+      "methods": 13,
+      "role": "new focused backend controls"
+    }
+  ],
+  "source_tests": {
+    "methods": 27,
+    "protocol": 14,
+    "backend": 13,
+    "python_dependencies": "stdlib only",
+    "platform": "Windows3.11 eventual actual source gate",
+    "actual_model_calls": 0,
+    "network_calls": 0
+  },
+  "bound_inputs": {
+    "geometry": {
+      "blob": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+      "bytes": 226434,
+      "sha256": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56",
+      "all93_four_field_bodies": true
+    },
+    "core_template_raw": {
+      "blob": "d571968f9770221512d29627697012202451983c",
+      "bytes": 16982,
+      "sha256": "5e85514635b80a62b64c9982810bfdfbdd482be9a59ed12c25ded2bf3aabddaf"
+    },
+    "actual_full_metadata": "50db698ee325d58cad26bc1af7155ffab8e613ac"
+  },
+  "api": {
+    "protocol_test_class": "ProtocolTests",
+    "backend_test_class": "BackendTests",
+    "source_root_environment": "TRANSLATION_DIAGNOSTIC_ROOT (optional; default repository root)",
+    "fixture_loading": "Backend test loads exact protocol test module as module, not a TestCase alias; each class is collected once.",
+    "core_pin_in_protocol_test": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+    "protocol_pin_in_backend_test": "9f1560ea99643d6dc54e632d6098ff5a18e672cd",
+    "backend_pin_in_backend_test": "a7094b7aba5c26aa5d26b342d1e41ed7358a3402"
+  },
+  "coverage": {
+    "protocol": [
+      "Measured raw template/hash plus exactAPI terminalLF projection",
+      "Explicit two-direction instructions and seven real-path canaries, no inference",
+      "Exact native metadata/modelpath/architecture/endpoint refusal",
+      "Strict source/Unicode/byte-piece/control admission",
+      "Full2047 input plus2048 output context boundary and immutable role/BOS frame",
+      "Explicit greedy recipe/cache/overrides and exact receipt refusal",
+      "Single genuine EOS orEOT, source echo and token counts, no truncation or output repair",
+      "Detokenize equality and cancellation at each native stage",
+      "Strict bounded duplicate-free JSON"
+    ],
+    "backend": [
+      "Complete original93 bodies→100 preflight calls with no completions→186 inference/detokenize calls→286 total",
+      "Private exact runtime identity and immutable recipe",
+      "Complete body validation before startup and final preflight refusal before inference",
+      "Startup/template refusal and no replay",
+      "Original request order/content binding",
+      "Cancellation and exact single failed native attempt/body SHA",
+      "Shared570 completion+detokenize deadline and total6900 cap via finite clock",
+      "Evidence-write failure and mandatory native settlement/refusal"
+    ]
+  },
+  "nonclaims": [
+    "Synthetic replies do not prove actual tokenization, native runtime,model quality or endpoint availability.",
+    "No source compilation or test execution is claimed by this packet.",
+    "Native/metadata acquisition and final caller are separate reviewed components."
+  ],
+  "protocol14_peer": "543fa0853a87322bc049fefec59e824f34b55886",
+  "backend13_peer": "PENDING_ROOT"
+}

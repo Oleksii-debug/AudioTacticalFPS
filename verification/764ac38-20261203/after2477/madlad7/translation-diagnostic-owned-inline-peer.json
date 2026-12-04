@@ -1,0 +1,25 @@
+{
+  "schema": "resonance-shared-diagnostic-owned-child-source-peer/1",
+  "status": "CLEAR_SOURCE",
+  "scope": "Full source/API and lifetime review only; no child execution or model acquisition.",
+  "source": {
+    "blob_sha": "54f75b28517ebd00cdf1450969f37cc01e6ef965",
+    "bytes": 7556,
+    "sha256": "7a4eb0ce3b70611c18a5352f281b5f08ec8be1eeeb2c7458aa298e8857af0049"
+  },
+  "donors": [
+    "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+    "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "f55ee680c0d1e0924f030c60e1532dcd14670da6"
+  ],
+  "findings": [
+    "All155 lines and allfour exact existing donor modules read. Private module imports and relative dependency API match actual source.",
+    "Creation-time private Windows Job and exact child process HANDLE membership are verified. Regular exclusive stdout/stderr use the existing supported stream API; stdin is DEVNULL without a buffered lease reader.",
+    "Environment is explicit token-free Windows/Python system paths plus OMP/MKL/OPENBLAS=2. Fixed caller must invoke isolated/no-site CPython and source-admitted child.",
+    "The 1..7200-second bound applies to child work and final completion admission; combined 8MiB stdout/stderr budget is checked while waiting and after early completion.",
+    "Finally calls unchanged stop_owned_process and requires family quiescence, Job handle closure, process/thread handle closure and no retained/verified members before closing output streams and claiming PASS.",
+    "The existing stop_owned_process cleanup policy can retain ownership and retry after a native cleanup failure. This is intentionally preserved; do not describe7200 as an independently enforced total including that cleanup.",
+    "No source/model/backend selection or inference behavior added. Final concrete caller/path/source proof and actual execution remain separate."
+  ]
+}

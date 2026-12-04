@@ -1,0 +1,178 @@
+{
+  "schema": "resonance-translategemma-input-runtime-independent-peer/1",
+  "verdict": "CLEAR_SOURCE_API",
+  "reviewer": "product_failures",
+  "source_packet": "68e71eddb53ba828f106edfa141961a48127e5b5",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/translategemma_runtime.py",
+      "blob": "cd786dfe1395c48662da216c8e0f32e208973c3b",
+      "bytes": 40582,
+      "sha256": "74dbf8e3fd7d7471d833c12e3036bad9495c1c64d5c2f9433926dd45f6dc78a6"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_translategemma_runtime.py",
+      "blob": "c846dc47d9a8d48aed35fb36f951a3eb55135078",
+      "bytes": 27354,
+      "sha256": "63bdce3d604bedb146e4383c1bdfa14ca92be2ecddf51f52d378c3c76d41e3d1",
+      "methods": 16
+    },
+    {
+      "path": "carr-library/scripts/qualification/translategemma12/native-input-inventory.json",
+      "blob": "4f76d61d8e98723364ab6c63c7bb2aa3b5890d67",
+      "bytes": 19170,
+      "sha256": "441e10a09a9ddb2e4f90f8134de40813484c075089af159e70553458a7fa4b49"
+    }
+  ],
+  "full_reads": {
+    "helper_lines": 830,
+    "tests_lines": 511,
+    "methods": 16,
+    "all_full_source_bytes_sha256_git_verified": true
+  },
+  "reused_definitions": [
+    {
+      "name": "require",
+      "characters": 81,
+      "sha256": "fba5518dbbe127c5d736b6a2ef99ebbb28b24be84759bc3ce649d93a6815e637",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "cancelled_check",
+      "characters": 114,
+      "sha256": "4f5b92f2356f9b055d04530188606fadac383699f9472a6f5ad45e8d1d0faf8c",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "unique",
+      "characters": 170,
+      "sha256": "00823b4447f42d931c41ba1aa8093a2dc3eebeaac216bec27264c0654457aef1",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "decode",
+      "characters": 184,
+      "sha256": "a78c71ee01b83442f90303246b6b2586afa2d57f14d993295ff40fb20b39593d",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "encoded",
+      "characters": 120,
+      "sha256": "ea7abe0876a368f842f05272fcae738380e27d1aefefa3d9c866328f349c175f",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "plain",
+      "characters": 397,
+      "sha256": "a78a31106c4bdd88dbdb13fa6d0fb351ee5d0b2863f88fa809da4d2c89ffc097",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "parent_chain",
+      "characters": 278,
+      "sha256": "86cb85652f912357006064412fbdb420ef55ef4617507a88ecfe7ed0e20b94f7",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "ordinary",
+      "characters": 95,
+      "sha256": "0447bec3c458b48000bfb4dd08d059c63039ca172988120c7a02f64d50fbbb15",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "read",
+      "characters": 824,
+      "sha256": "396ad01f15f8113785578d54dd70a02eb5e3c897b14b4ec607caf05025219dd9",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "file_row",
+      "characters": 1190,
+      "sha256": "0e4f1f2fe0108e02446823cd5fca5e5571cff95b51372b59166f0f7ce5e88117",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "authority",
+      "characters": 674,
+      "sha256": "497d597b7aae85a99ad153f46dbd6ea23dfa93ee07983b117702a91b9c8c3913",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "Redirects",
+      "characters": 396,
+      "sha256": "17be9078b4ef6eeff37cd5b55fd8c431fab7ae16061c89ca3cebb5842f663b75",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "opener",
+      "characters": 187,
+      "sha256": "2cd5f3f923f486bf499a76fedb00fdb0540c62bfa4dc35b3a88943853cd81088",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "_response_header",
+      "characters": 200,
+      "sha256": "f365b71f82f81c5e89cdbd8142fd5f43afe83474557eea51a3a99c66eed43972",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "transfer",
+      "characters": 4752,
+      "sha256": "cfc2f4b47d70d1346e04310888b8becdf1a233268b6606a2b92c76558958fd70",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "memory",
+      "characters": 1000,
+      "sha256": "8f925b5e4fdaa70ca2f42e68d29ba0ff2a6bbb4955f23b188575224873c976d2",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "finite",
+      "characters": 166,
+      "sha256": "56566766ae92c4ece510e3f0df8e413a6d6a444fe6f898a0f042f0cf278f5077",
+      "result": "BYTE_EXACT"
+    },
+    {
+      "name": "ServerWaitDeadline",
+      "characters": 966,
+      "sha256": "0002099c7e36e5e23d1cb0a00d96226b350f1ce06e14c3155ae289f6362c113b",
+      "result": "BYTE_EXACT"
+    }
+  ],
+  "independent_original_inventory": {
+    "runtime_json_pointer": "$.kit_before.runtime",
+    "runtime_part": "123f0056e056a20a43d15fc719fa536fd6fc3c51",
+    "runtime_local_object_bounds": [
+      137898,
+      151712
+    ],
+    "outer_json_pointer": "$.kit_before.archive.members",
+    "outer_part": "f6d2885310377462d7e1272a35b469e1b20e9021",
+    "runtime_count": 82,
+    "outer_count": 13,
+    "all_exact": true,
+    "expanded_bytes": 71707657,
+    "original_index": "cca00abb0d2e640369e087f1dd9d346ab7ff2694",
+    "original_qualification": "3c9a15852878b8b6d5992d515e7b6564dc675f7e",
+    "original_sha256": "54f29b7a7fe19cbfa8263fc46f0971b2974ceed11747fc7453f0ed83474e6118"
+  },
+  "source_api_checked": {
+    "exact_Q6_model_and_complete_metadata": "Full9,660,827,392B modelSHA c30995b3 plus6,530,566B metadataSHA fb9e4f2e, no prefix-only tensor admission",
+    "public_transfer": "Only fixed full HTTPS GET, credential-free redirects, whole byte/hash check, exclusive output and owned cleanup; original transport byte-exact",
+    "private_donor": "Original267df guard/download and7abb draft/asset predicates, before-and-after private authority, exact single kit selection from3asset draft, real anonymous checks remain; only completed waiting credited under fixed3605cap",
+    "native_inputs": "All13outer and82nested CRC/hash/name/mode/compression entries checked before extraction; exactnew tree and samekitafter",
+    "model_provenance": "Third-party Q6 is explicit; unavailable official gated source not inferred or bypassed; rejected Gemma binaries only reused, no old model/quality authority",
+    "held_runtime": "Original0a5 held_reader/hold_hash denieswrite/delete; model+manifest+all82 runtime files held; full after hashes while held, exact tree, all streams close; original primary exception preserved if afteraudit also fails",
+    "capacity": "ActualfreeRAM plus conservative4096contextKV and2GiB scratch; diskwholemodel+two runtimecopies+kit+2GiB; actualpeak not claimed",
+    "tests": "All16 method bodies read; realfile/ZIP/CRC/hash/normalize/refusal and finiteHTTP/privateoriginaldownload +clock +Windowsheld-reader controls coherent"
+  },
+  "caller_obligations": [
+    "Load exact pinned helper/inventory/originalworker/private dependencies before use.",
+    "Keep all source and evidence directories separate from immutable inputs.",
+    "Run backend close and native stop before leaving held_runtime; retain final afteraudit plus separate actual parent Job settlement.",
+    "Native execution, source16 actual result and quality remain unclaimed by this source peer."
+  ],
+  "new_source_or_model_execution": "NOT_RUN",
+  "blockers": []
+}

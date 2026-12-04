@@ -1,0 +1,27 @@
+{
+  "schema": "resonance-translategemma-metadata-redirect-root-peer/1",
+  "status": "CLEAR_EXACT_SINGLE_HOST_CORRECTION",
+  "packet": "fb1cdc8deffc344f563e88c961db63cfab1251f1",
+  "candidate": "cbd4de085ba5f4f184fd7fb96cab419e9b6d0863",
+  "tree": "230294be198d5ecf1adaf372534a489bcd21f854",
+  "prior_root_peer": "34e56dc368dbd231425fe1163e27a4c705bd0f0b",
+  "exact_source_forward_inverse": {
+    "before": "\"huggingface.co\", \"us.aws.cdn.hf.co\", \"cas-bridge.xethub.hf.co\", \"ai.google.dev\",",
+    "after": "\"huggingface.co\", \"us.aws.cdn.hf.co\", \"cas-bridge.xethub.hf.co\", \"ai.google.dev\", \"gemma.ai\",",
+    "unique": true
+  },
+  "full_tree": {
+    "before": 3260,
+    "after": 3260,
+    "diffs": [
+      {
+        "path": ".github/workflows/resonance-translategemma12b-metadata.yml",
+        "before": "f63705c9bc1d667710cdc81f4f9e6ba747f6812d",
+        "after": "86cf91097e99ae171fd7e07cc596d5c55dbf5767"
+      }
+    ]
+  },
+  "reason": "Observed authoritative public terms redirect; root independently opened original https://ai.google.dev/gemma/terms and confirmed https://gemma.ai/resources/terms/.",
+  "scope": "Existing original data-only metadata observation; no new model recipe, inference, source corpus change, accepted quality or license acceptance.",
+  "decision": "CAS existing isolated branch c241 to cbd4; original failed attempt retained."
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "resonance-madlad7-runtime-independent-peer/1",
+  "status": "CLEAR_SOURCE_API_AND_16_CONTRACTS",
+  "reviewer": "product_failures",
+  "packet": "bf81347d2f0b4dfdb8aace65fb4798276d4e0a2b",
+  "sources": [
+    {
+      "git_blob": "ece9ffa006cedaf13f199704f28014888cbf02bc",
+      "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+      "bytes": 43425,
+      "sha256": "973dd4cbe722baf4079a2f9d36c89aa6f25c62b09c9a08c92847ad34b59f0089"
+    },
+    {
+      "git_blob": "fe3355f96c18108217fbab0cc57f98c17471b101",
+      "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+      "bytes": 21837,
+      "sha256": "386c2f05c2c983d377c1a6314036bdc952096645203eec04f7faffb8b6aaaab2"
+    }
+  ],
+  "unchanged_auditor": {
+    "path": "carr-library/scripts/qualification/madlad7/wheel_admission.py",
+    "git_blob": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+    "bytes": 39005,
+    "sha256": "22a8e878c9f43423d812a4a69b0a3812c3632a3b75ae5d69e4a76bb7fbeccb62",
+    "used": "Only source-loaded audit_archive, target_map, audit_target_tree; no donor CLI/acquisition/25-wheel manifest/pip/native import is called."
+  },
+  "review": {
+    "entire_initial_helper_lines": 866,
+    "entire_final_helper_read": true,
+    "all16_methods_read": true,
+    "two_evidence_path_additions_full_forward_inverse": true,
+    "actual_metadata_contract_full_match": true,
+    "all_four_wheel_names_sizes_hashes_urls_match_current_f4d0": true,
+    "donor_called_APIs": [
+      "audit_archive",
+      "target_map",
+      "audit_target_tree"
+    ],
+    "donor_new_cli_or_pip_not_used": true,
+    "pinned_primary_file_membership": [
+      {
+        "path": "python/setup.py",
+        "sha": "f0c3f5c3747e8ff5575b76af08a18c3695cd02a5",
+        "url": "https://raw.githubusercontent.com/OpenNMT/CTranslate2/v4.9.1/python/setup.py",
+        "bytes": 4653,
+        "sha256": "0245b237fe129d6e7f362847a9ee520d7cdb2c3dd892d7885e8414102cdead03"
+      },
+      {
+        "path": "python/ctranslate2/__init__.py",
+        "sha": "b7581f8b80f1ea5ea7b5b052b699984d541ebad6",
+        "url": "https://raw.githubusercontent.com/OpenNMT/CTranslate2/v4.9.1/python/ctranslate2/__init__.py",
+        "bytes": 3171,
+        "sha256": "c96dd2361e2964f0d4891208ee65587f9dff2411f6f0a265ef3fa92b70e62f77"
+      },
+      {
+        "path": "python/cpp/translator.cc",
+        "sha": "41de57eff883b345a86b1cab675964c0a5f20ccf",
+        "url": "https://raw.githubusercontent.com/OpenNMT/CTranslate2/v4.9.1/python/cpp/translator.cc",
+        "bytes": 31180,
+        "sha256": "f270b6a5af4e3d865f4e0fce48c4b50f80642e449ec2e52557afff1f92a3940e"
+      }
+    ],
+    "primary_API_findings": [
+      "Stock4.9.1 setup requires only numpy and pyyaml>=5.3,<7; actual wheel METADATA still checked before model input.",
+      "Stock Windows package loads its own DLLs; converters/specs are lazy and not used.",
+      "Translator exposes device, compute_type, num_translators, num_queued_batches, num_active_batches, model_is_loaded and unload_model(to_cpu=False); strict idle+unload matches actual API."
+    ]
+  },
+  "admission": {
+    "input_metadata": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+    "model": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32@3a41f00d28a9018ca7106a47c5bb789f1b237718",
+    "device": "cpu",
+    "compute_type": "int8_float32",
+    "intra_threads": 2,
+    "inter_threads": 1,
+    "complete_crc_record_dependency_before_model": true,
+    "no_host_site_or_torch": true,
+    "all_model_site_wheel_manifest_files_held_until_after_audit": true,
+    "system32_images_explicitly_os_dependencies": true,
+    "host_python_native_images_measured_and_held": true
+  },
+  "test_scope": {
+    "methods": 16,
+    "real_files": true,
+    "real_zip_record_nested_owner": true,
+    "real_windows_deny_write_and_replace": true,
+    "finite_transport_double_no_network": true,
+    "actual_model_load": false,
+    "real_core_translation": false,
+    "source_execution": "PENDING"
+  },
+  "lifetime_boundary": {
+    "runtime_context": "Owns input holds, exact imported target packages, native idle/unload and full final input audit.",
+    "parent": "Must retain creation-time Windows Job ownership and actual whole-family settlement; context explicitly does not supply this.",
+    "caller": "Not reviewed in this receipt; thin inline child must enter this context around the whole driver and retain both reports."
+  },
+  "findings": [],
+  "limitations": [
+    "Actual source16, complete four-wheel metadata/ABI, measured capacity, full model SHA, native execution and quality remain pending.",
+    "No claim of Google-authored conversion or installedCORE/portable-owner qualification.",
+    "Original rejected3B and Gemma evidence remain unchanged."
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "resonance-madlad7-diagnostic-source-actual/1",
+  "status": "PASS_SOURCE27",
+  "run": 47375761952,
+  "job": 145190298712,
+  "attempt": 1,
+  "commit": "8a239664e7ebea41a15dcf0fa080b8812e1d8e07",
+  "tree": "e94becd7774bbc7473a8ae1434a51d1ac0769945",
+  "parent": "d2a7d27eb09d00f9df7f214e5b2c7bdec93a482e",
+  "original_failure": "6a913477b69b5b2e5424838d7c444a7648dde3eb",
+  "correction_packet": "6c2da4764eb29ad8c106da9070e21f11dbee0305",
+  "correction_peer": "ba6e7dac8d42895061a15e3108973568283718ea",
+  "publication": {
+    "method": "Expected d2a7→8a239 CAS and exact readback",
+    "branch": "resonance/madlad7-diagnostic-source-20261204-764ac38"
+  },
+  "source_report": {
+    "installed_core_execution": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "qualification_commit": "8a239664e7ebea41a15dcf0fa080b8812e1d8e07",
+    "results": [
+      {
+        "errors": 0,
+        "expected": 15,
+        "failures": 0,
+        "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+        "returncode": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "tests": 15
+      },
+      {
+        "errors": 0,
+        "expected": 12,
+        "failures": 0,
+        "path": "carr-library/tests/qualification/test_madlad7_backend.py",
+        "returncode": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "tests": 12
+      }
+    ],
+    "schema": "resonance-madlad7-diagnostic-source/1",
+    "source_after": {
+      "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "b3c166c71f2235bb473f3aef6800dc8852d76cf559d8357c6d88f41f030bbb87",
+      "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "56bc951a13ee5ad6969fad60c4757e7b37d2c157a4d5a3d403a124910fdb6888",
+      "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56",
+      "carr-library/scripts/res09_quality_cases.py": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+      "carr-library/src/carr_library/assistant/madlad_core.py": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+      "carr-library/tests/qualification/test_madlad7_backend.py": "6b407a024f6b97917951075e6d44fccc8c4c19f80c836e2750aabb486cfdad1a",
+      "carr-library/tests/qualification/test_translation_diagnostic.py": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb"
+    },
+    "source_before": {
+      "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "b3c166c71f2235bb473f3aef6800dc8852d76cf559d8357c6d88f41f030bbb87",
+      "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "56bc951a13ee5ad6969fad60c4757e7b37d2c157a4d5a3d403a124910fdb6888",
+      "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56",
+      "carr-library/scripts/res09_quality_cases.py": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+      "carr-library/src/carr_library/assistant/madlad_core.py": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+      "carr-library/tests/qualification/test_madlad7_backend.py": "6b407a024f6b97917951075e6d44fccc8c4c19f80c836e2750aabb486cfdad1a",
+      "carr-library/tests/qualification/test_translation_diagnostic.py": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb"
+    },
+    "source_host": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "status": "PASS",
+    "tests": 27
+  },
+  "complete_raw": {
+    "blob": "5d02827e95654a0e0f414cfc04d685902b836f27",
+    "bytes": 45238,
+    "sha256": "5812de0cfd0393df36cc942bb45dd10941d6eac1dd6237065c5035358c44ae35"
+  },
+  "artifact": [
+    {
+      "id": 15859929170,
+      "name": "madlad7-diagnostic-source-47375761952",
+      "bytes": 3170,
+      "digest": "sha256:22c3bf50117c6f8a25254b57cbcbd28a8a70bfab05582ce680b0266def947fce",
+      "expired": false
+    }
+  ],
+  "evidence_scope": "All27 individual original unittest outcomes and strict count/zero skip/source before-after gate are retained in complete original log. source_report is the lossless stdout JSON object, not a separately claimed original archive file.",
+  "model_acquisition": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "installed_core": "NOT_RUN"
+}

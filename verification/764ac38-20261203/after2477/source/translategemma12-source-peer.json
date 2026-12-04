@@ -1,0 +1,101 @@
+{
+  "schema": "resonance-translategemma12-core-backend-source-peer/1",
+  "status": "CLEAR_SOURCE_AND_API",
+  "scope": "Independent full core and current242-line backend, with exact metadata/native API review; focused controls independently reviewed by parent. No actual model, tokenizer, native or source-test execution claimed.",
+  "core": {
+    "blob": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+    "bytes": 41623,
+    "sha256": "5753a1fe9b31b9228b2bbdb983f0876bb540f40f28fcc544cc00b373afd5d4a6"
+  },
+  "backend": {
+    "blob": "a7094b7aba5c26aa5d26b342d1e41ed7358a3402",
+    "bytes": 12456,
+    "sha256": "90df89ef271e46cff1446ae04b5fb123140ca70e50d7e29bb5b7ab494bab8a60"
+  },
+  "tests": {
+    "packet": "5963a45f61a0c9cc4e7178cc42370becdb7506f5",
+    "protocol14": "9f1560ea99643d6dc54e632d6098ff5a18e672cd",
+    "backend13": "c69f03c28e2768b13c372f6cb85b054407b0b84d",
+    "protocol_peer": "543fa0853a87322bc049fefec59e824f34b55886",
+    "backend_peer": "89b5ce652877c3d10bf08487d9afd1d5c376aa34"
+  },
+  "actual_metadata": {
+    "receipt": "ad82355f5e66fcea0fec39334239cade183f43b0",
+    "full_blob": "50db698ee325d58cad26bc1af7155ffab8e613ac",
+    "bytes": 6150117,
+    "sha256": "f6599ac2c355766dc4b2d15d14257f5c2397baef4020734e252ba645817e7653",
+    "metadata_sha256": "fb9e4f2e8676c1368fef5dce2750203bd5b6d91878bd7119f9ca5ffd5678defd",
+    "full_file_independently_rehashed": true,
+    "template_bytes": 16982,
+    "template_sha256": "5e85514635b80a62b64c9982810bfdfbdd482be9a59ed12c25ded2bf3aabddaf",
+    "token_count": 262208,
+    "control_ranges": [
+      [
+        0,
+        107
+      ],
+      [
+        255999,
+        262208
+      ]
+    ],
+    "type_array_sha256": "4294685c4522f4aefd95826c16af2eaf6e4ae1a4b697d965524149e1a342945b",
+    "type_array_hash_encoding": "UTF8 JSON pretty indent2 plus one terminal LF; exact parent metadata serialization."
+  },
+  "primary": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "files": [
+      {
+        "path": "common/chat.cpp",
+        "blob": "9e810d6d098b3990a21b8e9aa6e3a8122b65720c",
+        "bytes": 88868,
+        "sha256": "d48cb80799e544df95bdb7465e19f96af2d280c454623b367ac8a722ad38d3db"
+      },
+      {
+        "path": "common/parsers/translate-gemma.cpp",
+        "blob": "58c203faf619b529caace68c89ee9503cd0c5ae9",
+        "bytes": 2340,
+        "sha256": "9039df49aaf67dd641cfbe23226b10a502f3c048f74a8a8e933a5d3f21c6b565"
+      },
+      {
+        "path": "tools/server/server-common.cpp",
+        "blob": "8bceea6aaa733290a77a861c1d4626a05078f579",
+        "bytes": 86590,
+        "sha256": "58281e81eedd5d87f02192d6b608360975f2b3a6bb6f03a5b122d5bebac30d3c"
+      },
+      {
+        "path": "tools/server/server-context.cpp",
+        "blob": "a9040260c4d82f4769c65d897c0666b68e1ce883",
+        "bytes": 309965,
+        "sha256": "3248652e419d73d0bc18dd32a2c8aab9f6fe6eec691394ae0232517073ab26d3"
+      },
+      {
+        "path": "models/templates/google-translategemma-4b-it.jinja",
+        "blob": "d571968f9770221512d29627697012202451983c",
+        "bytes": 16982,
+        "sha256": "5e85514635b80a62b64c9982810bfdfbdd482be9a59ed12c25ded2bf3aabddaf"
+      },
+      {
+        "path": "common/jinja/lexer.cpp",
+        "blob": "8007631534cecace322beb5a794111454a14e854",
+        "bytes": 11980,
+        "sha256": "9cb9d3fe394541a8fca6cd752cbb701dc21497a1b933e6e956d4271af0f73fe8"
+      }
+    ],
+    "native_template_note": "The upstream filename is google-translategemma-4b-it.jinja; its complete bytes are exactly the actual12B GGUF template. No gated Google12B template was fetched or bypassed."
+  },
+  "findings": [
+    "Measured raw16982-byte template equals the embedded core value and native upstream template byte-for-byte. Exact noCR/oneLF API projection follows pinned lexer800763; BOS stripping of the displayed apply-template prompt follows common/chat9e810 while completion framing retains numericBOS2.",
+    "Pinned specialized translate-gemma.cpp58c203 reads source_lang_code/target_lang_code from extra_context and creates the dedicated text-only content schema. server-common8bce maps request chat_template_kwargs through common/chat; server-contexta904 apply-template invokes that exact path. Two direction canaries verify complete instruction+verbatimsource+suffix.",
+    "All262208 measured token/type values independently inspected: no control/unknown/unused/padding type in107..255998; user2364/model4368/newline107 measured. BOS2/EOS1/EOT106 and image/padding/control ranges agree with full metadata; no output suppression/tuning is introduced.",
+    "Every original93 frozen source has no outer whitespace, maximum998 characters. Strict no-trim≤1000 boundary admits this unchanged workload. All complete prompts are tokenized before inference; fullsource must fit≤2047 with2048 reserved output under4096.",
+    "Fixed dedicated greedy settings explicitly override the GGUF sampling defaults; no repetition penalty, grammar, hidden prompt, LoRA, cache, output repair or retry. Generation receipt, fullsource echo/BOS, token counts, genuineEOS/EOT, control-free output and exact detokenization are mandatory.",
+    "Backend currenta709 uses one shared570-second completion+detokenize deadline,570 per preflightHTTP exchange and6900 total; startup readiness300. This resolves the initial5cfca per-exchange translation budget scope without widening any bound.",
+    "Backend accepts only exact admitted model/runtime/template identity, private copied recipe, original four-key bodies and fixed93 order. Seven admission plus93 tokenizations precede93 completions+93detokenizations=286. Failure/cancellation prevents replay and successful publication.",
+    "Backend.stop settlement is separate from mandatory surrounding held-input after-audit and parent Windows Job settlement. Final acquisition/native module closure, worker Native implementation and complete caller are separately admitted by release/product; no installedUI/HTTP/owner acceptance from this quality screen."
+  ],
+  "no_concrete_blocker": true,
+  "execution_status": "NOT_RUN",
+  "quality_status": "NOT_REVIEWED"
+}

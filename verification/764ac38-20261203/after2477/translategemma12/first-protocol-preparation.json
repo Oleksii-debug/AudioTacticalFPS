@@ -1,0 +1,150 @@
+{
+  "schema": "resonance-translategemma12-protocol-source-preparation/1",
+  "status": "CONCRETE_SOURCE_PENDING_INDEPENDENT_PEER_AND_EXECUTION",
+  "core": {
+    "path": "carr-library/scripts/qualification/translategemma12/translategemma_core.py",
+    "git_blob": "9cd474dde7f89966701d96edd17f5bb91fe44500",
+    "bytes": 41623,
+    "sha256": "5753a1fe9b31b9228b2bbdb983f0876bb540f40f28fcc544cc00b373afd5d4a6"
+  },
+  "backend": {
+    "path": "carr-library/scripts/qualification/translategemma12/translategemma_backend.py",
+    "git_blob": "5cfca7d516c47d30a2f8a5bc6ea7156aea54dac4",
+    "bytes": 12083,
+    "sha256": "c7b07ffd6a8b3e561cf292614a56df1ccf1dd01b2ebb4abb1aae8386f667ebb8"
+  },
+  "metadata": {
+    "actual_run": 47375315001,
+    "actual_report": "ad82355f5e66fcea0fec39334239cade183f43b0",
+    "actual_closure": "d840500b85eb479364446a165c0e20847cbdabdc",
+    "whole_original_json": "50db698ee325d58cad26bc1af7155ffab8e613ac",
+    "bytes": 6150117,
+    "sha256": "f6599ac2c355766dc4b2d15d14257f5c2397baef4020734e252ba645817e7653",
+    "root_reconstructed_from_chunks": 33,
+    "complete_keys": 46,
+    "vocabulary": 262208,
+    "template_blob": "d571968f9770221512d29627697012202451983c",
+    "template_sha256": "5e85514635b80a62b64c9982810bfdfbdd482be9a59ed12c25ded2bf3aabddaf",
+    "template_complete_byte_equality_to_pinned_native_primary": true,
+    "control_ids": {
+      "<bos>": 2,
+      "<end_of_image>": 256000,
+      "<end_of_turn>": 106,
+      "<eos>": 1,
+      "<start_of_image>": 255999,
+      "<start_of_turn>": 105
+    },
+    "forbidden_text_id_half_open_ranges": [
+      [
+        0,
+        107
+      ],
+      [
+        255999,
+        262208
+      ]
+    ],
+    "range_basis": "All complete tokenizer token/type arrays observed, including multimodal5, image boundaries, soft image and padding; refusal checks do not suppress generation.",
+    "model_suppress_tokens_metadata": "ABSENT in all46 keys"
+  },
+  "native_primary": {
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "parser": "58c203faf619b529caace68c89ee9503cd0c5ae9",
+    "template": "d571968f9770221512d29627697012202451983c",
+    "jinja_lexer": "8007631534cecace322beb5a794111454a14e854",
+    "chat": "9e810d6d098b3990a21b8e9aa6e3a8122b65720c",
+    "server_context": "a9040260c4d82f4769c65d897c0666b68e1ce883",
+    "server_common": "8bceea6aaa733290a77a861c1d4626a05078f579",
+    "vocab": "674daaa23fd7a78c06705d1e5f79ec2520083a6b"
+  },
+  "unchanged_helpers": {
+    "donor": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+    "functions": [
+      {
+        "name": "_unique",
+        "bytes": 200,
+        "sha256": "c640d0a21ac36752e20a2b0429ee6cd9ad4c83803b41d915066041774d5bee83",
+        "source_exact": true
+      },
+      {
+        "name": "decode",
+        "bytes": 550,
+        "sha256": "c1c3b936942efa7ce1bc30676828073ff0b4735ac690896d9ce76b1462543546",
+        "source_exact": true
+      },
+      {
+        "name": "encoded",
+        "bytes": 312,
+        "sha256": "5952508d57dc9d83f597504bb4c5d476808b9480b229fbb36535388ccba2e837",
+        "source_exact": true
+      },
+      {
+        "name": "_token",
+        "bytes": 73,
+        "sha256": "59ad551b7213c30286b51899754b36831798a3b4dd4bd7143c97eb2f6857994d",
+        "source_exact": true
+      },
+      {
+        "name": "token_pieces",
+        "bytes": 1413,
+        "sha256": "c419ebdb802c1547b9fd27fe08566b834ef4dbad818a5b82d7d0c7a3e51aacb3",
+        "source_exact": true
+      },
+      {
+        "name": "control_tokens",
+        "bytes": 283,
+        "sha256": "e04e1aac62a72282d68a01dd4b49e35e77a7a037e9f4f00ac81063d918204774",
+        "source_exact": true
+      },
+      {
+        "name": "_same_number",
+        "bytes": 382,
+        "sha256": "9e26cb0ee69c78e66538010f21d4c30e710c01c58541543ce3d4c94fa0c1c305",
+        "source_exact": true
+      },
+      {
+        "name": "sampling_receipt",
+        "bytes": 651,
+        "sha256": "b35b4bd2def56a0e6ae669ba530d1060b6608b83dd65ba5b1c83e3d26da5445a",
+        "source_exact": true
+      }
+    ]
+  },
+  "recipe": {
+    "revision": "translategemma-12b-q6_k-41d7c8a-translation-v1",
+    "protocol": "translategemma-12b-translation/1",
+    "model": {
+      "bytes": 9660827392,
+      "file": "translategemma-12b-it.Q6_K.gguf",
+      "full_sha256_verified": false,
+      "repository": "mradermacher/translategemma-12b-it-GGUF",
+      "revision": "41d7c8aa650b26791225ad9d0597e674e680da96",
+      "sha256": "c30995b3c145e6ef3b3a6fda63749186d83d9c8f16725ff1403c904b5e0ead8c"
+    },
+    "context": 4096,
+    "input_max": 2047,
+    "output_max": 2048,
+    "sampling": "Explicit greedy temp0.0/top_k1/top_p1.0, unchanged-source full settings; seed42 unused in greedy selection.",
+    "official_example": "Google dedicated model card do_sample=False; not a claim of matched PyTorch numerics.",
+    "template": "Exact provided dedicated English/Ukrainian instructions, no JSON source wrapper, no text normalization.",
+    "source_boundaries": "Outer whitespace refused; original frozen93 already has none. Product splitter keeps it separately as literals.",
+    "expected_native_calls": 286,
+    "source_tokenization_calls": 93,
+    "completions": 93,
+    "detokenization_calls": 93,
+    "admission_calls": 7,
+    "no_output_repair": true,
+    "no_inference_retries": true
+  },
+  "workload": {
+    "driver": "26a853377dedac3431f49d5206d333908486bee8",
+    "geometry": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "corpus": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "requests": 93,
+    "cases": 64,
+    "longs": 2,
+    "source_or_order_changed": false
+  },
+  "runtime_boundary": "Caller must admit and hold full model/native/CRT sources, create child in owned Windows Job, preserve complete Native Tape and after-audit before closing held inputs.",
+  "quality": "NOT_RUN; model full hash NOT_VERIFIED here; no installed product or owner qualification."
+}

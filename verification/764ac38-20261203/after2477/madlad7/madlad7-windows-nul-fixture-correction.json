@@ -1,0 +1,98 @@
+{
+  "schema": "resonance-madlad7-source-windows-fixture-correction/1",
+  "status": "STAGED_NOT_EXECUTED",
+  "original_failure": "6a913477b69b5b2e5424838d7c444a7648dde3eb",
+  "full_original_raw": "ee8e3205331f0f1d46dac1b7b4bf2d4ab10071dc",
+  "cause": "Fixture label nul was used as an output directory. Windows NUL device name failed at child-directory mkdir before intended derivative refusal. Only ordinary fixture label changes; actual a\\0b and all assertions stay exact.",
+  "test": {
+    "before": "354179580264f31f8f7e1d2c5ed93e3135287c38",
+    "after": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+    "bytes": 13564,
+    "sha256": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb",
+    "transforms": [
+      {
+        "before": "(\"nul\", \"a\\0b\")",
+        "after": "(\"nul_character\", \"a\\0b\")",
+        "count": 1
+      }
+    ],
+    "methods": 15
+  },
+  "workflow": {
+    "before": "9ee1c8f148a6338d9a8200f4726792b0a53ca91c",
+    "after": "51a50c16ac06aecfd4013f21c1af249d628fdf4d",
+    "bytes": 11207,
+    "sha256": "d0181bd4939a1777f35ccd1d97db78f5c1a26674e8017fe299b4ae7fae3be21f",
+    "transforms": [
+      {
+        "name": "driver fixture pin",
+        "before": "354179580264f31f8f7e1d2c5ed93e3135287c38",
+        "after": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+        "count": 1
+      },
+      {
+        "name": "depth",
+        "before": "fetch-depth: 2",
+        "after": "fetch-depth: 3",
+        "count": 1
+      },
+      {
+        "name": "exact child and application identity",
+        "before": "          parent = \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\n          parent_tree = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"",
+        "after": "          parent = \"d2a7d27eb09d00f9df7f214e5b2c7bdec93a482e\"\n          parent_tree = \"b4589ecc19c5701ceb9be3f60529c3dae3ae4c7c\"\n          application = \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\n          application_tree = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"",
+        "count": 1
+      },
+      {
+        "name": "two-path child union",
+        "before": "          before, after = leaves(parent), leaves(\"HEAD\")\n          assert len(before) == 3259 and len(after) == 3265\n          assert set(after) - set(before) == {*added, workflow}\n          assert all(after[path] == value for path, value in before.items())",
+        "after": "          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", parent).decode().split()[1:] == [application]\n          assert git(\"rev-parse\", application + \"^{tree}\").decode().strip() == application_tree\n          before, after, original = leaves(parent), leaves(\"HEAD\"), leaves(application)\n          assert len(before) == len(after) == 3265 and set(before) == set(after)\n          assert {path for path in before if before[path] != after[path]} == {\n              \"carr-library/tests/qualification/test_translation_diagnostic.py\", workflow}\n          assert len(original) == 3259 and set(after) - set(original) == {*added, workflow}\n          assert all(after[path] == value for path, value in original.items())",
+        "count": 1
+      },
+      {
+        "name": "truthful child message",
+        "before": "Complete3259 application leaves unchanged; sole parent48f and exactly six diagnostic additions.",
+        "after": "Complete3259 application leaves unchanged; exact fixture/workflow child of original source27 qualification.",
+        "count": 1
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "8a239664e7ebea41a15dcf0fa080b8812e1d8e07",
+    "tree": "e94becd7774bbc7473a8ae1434a51d1ac0769945",
+    "sole_parent": "d2a7d27eb09d00f9df7f214e5b2c7bdec93a482e",
+    "branch": "resonance/madlad7-diagnostic-source-20261204-764ac38"
+  },
+  "tree_proof": {
+    "before": 3265,
+    "after": 3265,
+    "replacements": [
+      {
+        "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28"
+      },
+      {
+        "path": ".github/workflows/resonance-madlad7-diagnostic-source.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "51a50c16ac06aecfd4013f21c1af249d628fdf4d"
+      }
+    ],
+    "all_other_3263_leaves_unchanged": true,
+    "all_3259_application_leaves_unchanged": true,
+    "modes_types_unchanged": true,
+    "full_untruncated_readback": true
+  },
+  "retained": {
+    "driver": "26a853377dedac3431f49d5206d333908486bee8",
+    "backend": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+    "core": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+    "backend12": "23c4004ccd70801f44ebb67392452304c10a174d",
+    "total_methods": 27,
+    "corpus": 64,
+    "requests": 93,
+    "model_acquisition": false,
+    "inference": false
+  }
+}

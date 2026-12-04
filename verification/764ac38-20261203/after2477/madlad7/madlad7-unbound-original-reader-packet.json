@@ -1,0 +1,145 @@
+{
+  "schema": "resonance-madlad7-original-evidence-reader-template/1",
+  "status": "SOURCE_PREPARED_UNBOUND_NO_EXECUTION",
+  "workflow": {
+    "path": ".github/workflows/resonance-inspect-madlad7-frozen93.yml",
+    "blob": "157441ea958d8cf903ecacecd1aff7bd8f501d84",
+    "bytes": 19044,
+    "sha256": "9d490a94c1cd567dc79cc333a2d7ee5130bc0f513fb1d31408b6b0ec2ac717a1"
+  },
+  "donor": {
+    "blob": "9077e6f41b5c2461450d8e28efc2d75e05e0aa70",
+    "actual_reader_run": 47365616700,
+    "actual_reader_job": 145154477842,
+    "original_recovery": "f075c150e8cded6e114e6c0f9f723ff9163ee7ff"
+  },
+  "transforms": [
+    {
+      "name": "title",
+      "before": "Inspect the original Gemma 4 installed owner evidence",
+      "after": "Inspect original MADLAD7 frozen93 diagnostic evidence",
+      "count": 1
+    },
+    {
+      "name": "reader branch",
+      "before": "resonance/inspect-gemma4-owner-native-20261204-764ac38",
+      "after": "resonance/inspect-madlad7-frozen93-20261204-764ac38",
+      "count": 1
+    },
+    {
+      "name": "reader workflow path",
+      "before": ".github/workflows/resonance-inspect-gemma4-owner-native.yml",
+      "after": ".github/workflows/resonance-inspect-madlad7-frozen93.yml",
+      "count": 1
+    },
+    {
+      "name": "step title",
+      "before": "Validate two pure chunk contracts and retain the exact installed owner evidence as bounded data",
+      "after": "Validate two pure chunk contracts and retain complete original diagnostic evidence as data",
+      "count": 1
+    },
+    {
+      "name": "eight unbound authorities",
+      "before": "          ARTIFACT_ID = 15856263002\n          EXPECTED_SIZE = 1384710\n          EXPECTED_SHA = \"6d75b70e4644c2588899cdc909f674731be8cdcb80d8fe7f764defed9f6cd33e\"\n          EXPECTED_FILES = 276\n          SOURCE = \"0f84beaee09d6350050f658528a926abf91c4ec6\"\n          ORIGINAL_RUN = 47351833378\n          ORIGINAL_STATUS = \"SUCCESS\"\n          REQUIRED_SUFFIXES = (\n              \"source/source-contracts.json\",\n              \"core/source-wheel-before.json\",\n              \"native-dependency-inspection.json\",\n              \"official-native-input.json\",\n              \"kit-build.json\",\n              \"native/qualification.json\",\n              \"control/installed-owner.log\",\n              \"core/windows-application-wheel-source-proof.json\",\n              \"reused-windows-application-wheel-original-receipt.json\",\n              \"qualified-windows-application-wheel-requests.json\",\n              \"qualified-windows-application-wheel-input.json\",\n              \"native/run/all64-review.json\",\n          )\n          \n",
+      "after": "          ARTIFACT_ID = 0\n          EXPECTED_SIZE = 0\n          EXPECTED_SHA = \"UNBOUND\"\n          EXPECTED_FILES = 0\n          SOURCE = \"UNBOUND\"\n          ORIGINAL_RUN = 0\n          ORIGINAL_STATUS = \"UNBOUND\"\n          REQUIRED_SUFFIXES = ()\n          \n",
+      "count": 1
+    },
+    {
+      "name": "no projection or omitted originals",
+      "before": "          def dependency_projection(value):\n              require(type(value) is dict and type(value.get(\"images\", {})) is dict,\n                      \"The original native dependency report is not a JSON object.\")\n              images = value.get(\"images\", {})\n              core = {\"msvcp140.dll\", \"msvcp140_1.dll\", \"vcruntime140.dll\", \"vcruntime140_1.dll\"}\n              return {\"original_fields\": {key: item for key, item in value.items() if key != \"images\"},\n                  \"original_image_count\": len(images),\n                  \"selected_original_core_provider_images\": {\n                      name: item for name, item in images.items() if name in core},\n                  \"omitted_native_image_names\": sorted(set(images) - core),\n                  \"omitted_from_display_only\": [\"images of original native binaries; whole file hash retained\"]}\n\n          def kit_projection(value):\n              require(type(value) is dict, \"The original kit report is not a JSON object.\")\n              result = {\"original_fields\": {key: item for key, item in value.items()\n                          if key != \"native_dependency_closure\"},\n                  \"omitted_from_display_only\": [\"native_dependency_closure.images of original native binaries\"]}\n              if \"native_dependency_closure\" in value:\n                  result[\"native_dependency_closure_projection\"] = dependency_projection(\n                      value[\"native_dependency_closure\"])\n              return result\n          \n          def native_projection(value):\n              require(type(value) is dict, \"The original native report is not a JSON object.\")\n              result = {\"original_fields\": {key: item for key, item in value.items()\n                          if key not in (\"kit_before\", \"kit_after\")},\n                  \"omitted_from_display_only\": [\"kit_before\", \"kit_after\"]}\n              if \"kit_before\" in value and \"kit_after\" in value:\n                  result[\"kit_before_after_equal\"] = value[\"kit_before\"] == value[\"kit_after\"]\n              for key in (\"kit_before\", \"kit_after\"):\n                  if key in value:\n                      result[key + \"_projection\"] = kit_projection(value[key])\n              return result\n          \n",
+      "after": "          # Every admitted artifact member is retained as complete original UTF-8 text.\n          \n",
+      "count": 1
+    },
+    {
+      "name": "authority error",
+      "before": "The actual Gemma 4 artifact authority has not been bound.",
+      "after": "The actual MADLAD7 diagnostic artifact authority has not been bound.",
+      "count": 1
+    },
+    {
+      "name": "artifact error",
+      "before": "The original artifact bytes differ from the actual installed owner qualification run.",
+      "after": "The original artifact bytes differ from the actual finite diagnostic run.",
+      "count": 1
+    },
+    {
+      "name": "complete text selection with BOM preserved",
+      "before": "                  project = (kit_projection if entry.filename == \"kit-build.json\"\n                             or entry.filename.endswith(\"/kit-build.json\")\n                             else native_projection if entry.filename == \"native/qualification.json\"\n                             or entry.filename.endswith(\"/native/qualification.json\")\n                             else dependency_projection if entry.filename == \"native-dependency-inspection.json\"\n                             or entry.filename.endswith(\"/native-dependency-inspection.json\") else None)\n                  if project is not None:\n                      original = json.loads(data, object_pairs_hook=unique, parse_constant=bad_constant)\n                      projected = project(original)\n                      require(len(json.dumps(projected, ensure_ascii=True).encode(\"ascii\")) <= 1024**2,\n                              \"The selected original native report fields exceed their display bound.\")\n                      selected[entry.filename] = projected\n                  elif name.suffix in (\".json\", \".txt\", \".log\", \".html\"):\n                      native_trace = name.name in {\n                          \"native-live-before.json\", \"native-live-after.json\", \"native-live-failed.json\"}\n                      require(len(data) <= (26 * 1024**2 if native_trace else 1024**2),\n                              \"The selected original native evidence exceeds its read-only output bound.\")\n                      original_text = data.decode(\"utf-8-sig\")\n                      if native_trace:\n                          pieces = [original_text[index:index + 4096]\n                                    for index in range(0, len(original_text), 4096)]\n                          require(\"\".join(pieces) == original_text and all(len(piece) <= 4096 for piece in pieces),\n                                  \"Native trace output framing changed the original text.\")\n                          chunked[entry.filename] = pieces\n                      else:\n                          retained[entry.filename] = original_text\n",
+      "after": "                  require(name.suffix in (\".json\", \".jsonl\", \".txt\", \".log\"),\n                          \"An original diagnostic member is not an admitted text file.\")\n                  require(len(data) <= 32 * 1024**2,\n                          \"The complete original diagnostic text exceeds its output bound.\")\n                  original_text = data.decode(\"utf-8\")\n                  require(original_text.encode(\"utf-8\") == data,\n                          \"Original UTF-8 bytes did not roundtrip exactly.\")\n                  if len(data) > 1024**2 or name.name == \"events.jsonl\":\n                      pieces = [original_text[index:index + 4096]\n                                for index in range(0, len(original_text), 4096)]\n                      require(\"\".join(pieces) == original_text and all(len(piece) <= 4096 for piece in pieces),\n                              \"Diagnostic output framing changed the complete original text.\")\n                      chunked[entry.filename] = pieces\n                  else:\n                      retained[entry.filename] = original_text\n",
+      "count": 1
+    },
+    {
+      "name": "exact full text membership",
+      "before": "              require(len(files) == EXPECTED_FILES, \"The exact original Gemma 4 inventory differs.\")",
+      "after": "              require(len(files) == EXPECTED_FILES and set(files) == set(retained) | set(chunked)\n                      and not selected, \"The exact complete original diagnostic inventory differs.\")",
+      "count": 1
+    },
+    {
+      "name": "nullable diagnostic producer paths",
+      "before": "              for suffix in (\"native/run/all64-review.json\", \"native/run/matrix/quality-review-en-uk.json\",\n                             \"native/run/matrix/quality-review-uk-en.json\", \"native/run/owned-server.log\",\n                             \"native/setup-stdout.log\", \"native/setup-stderr.log\",\n                             \"native/run/native-live-before.json\", \"native/run/native-live-after.json\",\n                             \"native/run/native-live-failed.json\", \"native-dependency-inspection.json\",\n                             \"official-native-input.json\", \"kit-build.json\", \"native/qualification.json\",\n                             \"core/windows-application-wheel-source-proof.json\",\n                             \"reused-windows-application-wheel-original-receipt.json\",\n                             \"qualified-windows-application-wheel-requests.json\",\n                             \"qualified-windows-application-wheel-input.json\"):\n",
+      "after": "              for suffix in (\"source-admission.json\", \"runtime-source16.json\",\n                             \"prepare-child.json\", \"native-child.json\", \"prepare.stdout.log\",\n                             \"prepare.stderr.log\", \"native.stdout.log\", \"native.stderr.log\",\n                             \"preparation/wheel-audit.json\", \"preparation/preparation.json\",\n                             \"preparation/preparation-failure.json\", \"runtime-context/runtime-admission.json\",\n                             \"runtime-context/runtime-after.json\", \"runtime-context/runtime-after-failure.json\",\n                             \"diagnostic/events.jsonl\", \"diagnostic/summary.json\", \"diagnostic/failure.json\",\n                             \"diagnostic/cleanup-failure.json\", \"diagnostic/all64-review.json\",\n                             \"diagnostic/en-uk/quality-review.json\", \"diagnostic/uk-en/quality-review.json\",\n                             \"diagnostic/en-uk/long-review.json\", \"diagnostic/uk-en/long-review.json\",\n                             \"diagnostic/en-uk/note-introduction-review.json\",\n                             \"diagnostic/uk-en/note-introduction-review.json\",\n                             \"diagnostic-qualification.json\", \"evidence-inventory.json\"):\n",
+      "count": 1
+    },
+    {
+      "name": "index scope",
+      "before": "COMPLETE_SELECTED_GEMMA4_EVIDENCE",
+      "after": "COMPLETE_ORIGINAL_MADLAD7_DIAGNOSTIC_EVIDENCE",
+      "count": 1
+    },
+    {
+      "name": "truthful complete original representation",
+      "before": "UTF-8 (ASCII-escaped complete JSON; unchanged original text/projection representation)",
+      "after": "UTF-8 (ASCII-escaped complete JSON; every original text byte preserved, no projections)",
+      "count": 1
+    },
+    {
+      "name": "truthful reassembly",
+      "before": "REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; unchanged text maps and declared projections",
+      "after": "REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; all original texts, no omitted members or projections",
+      "count": 1
+    },
+    {
+      "name": "output markers",
+      "before": "GEMMA4_NATIVE_EVIDENCE_CHUNK_INDEX_",
+      "after": "MADLAD7_DIAGNOSTIC_EVIDENCE_CHUNK_INDEX_",
+      "count": 2
+    }
+  ],
+  "full_forward_inverse_exact": true,
+  "actual_authorities": {
+    "ARTIFACT_ID": "UNBOUND0",
+    "EXPECTED_SIZE": "UNBOUND0",
+    "EXPECTED_SHA": "UNBOUND",
+    "EXPECTED_FILES": "UNBOUND0",
+    "SOURCE": "UNBOUND",
+    "ORIGINAL_RUN": "UNBOUND0",
+    "ORIGINAL_STATUS": "UNBOUND",
+    "REQUIRED_SUFFIXES": "UNBOUND_EMPTY_TUPLE"
+  },
+  "source_producer": {
+    "workflow": "0a394e01a55dce0181b069aac29bf9459b868364",
+    "driver": "26a853377dedac3431f49d5206d333908486bee8",
+    "runtime": "ece9ffa006cedaf13f199704f28014888cbf02bc"
+  },
+  "retention_changes": [
+    "Remove old native-kit/native-PE projections: every file is now complete original text.",
+    "Allow actual diagnostic .jsonl alongside .json/.txt/.log; require every original member present in retained or chunked fulltext map.",
+    "Decode strict UTF8 without stripping BOM, then require exact original bytes on re-encode.",
+    "All full texts share32MiB retained cap; each<=32MiB, large/event strings split into4096-character arrays before original190000-byte immutable transport.",
+    "Explicit nullable source/preparation/context/full93/64/notes/long/error/cleanup paths; no success inferred from presence."
+  ],
+  "preserved": [
+    "Artifact authentication then credential-free redirect",
+    "Exact archive size/SHA and all CRC/member/path/mode checks",
+    "Actual filecount and required suffix uniqueness",
+    "Two actual-tested pure chunk/blob response contracts unchanged",
+    "Stock201/exactrepository/exactGitSHA response admission",
+    "Complete serialized ASCII16MiB and compactindex64KiB fail-closed",
+    "190000-byte exact ordered original chunks and whole/member hashes",
+    "No refs/commits/releases/model execution or quality verdict"
+  ],
+  "bounds_note": "The serialized16MiB scope deliberately remains unchanged and fail-closed; actual output sizes will be measured before binding. No truncation or selective omission.",
+  "pending": "Independent structural peer; then actual native outcome/artifact/name/count/digest/freshauthority and sole exact read-only recovery run.",
+  "model_acquisition": false,
+  "model_execution": false
+}

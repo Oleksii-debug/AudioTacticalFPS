@@ -1,0 +1,37 @@
+{
+  "schema": "resonance-translategemma-metadata-original-failure/1",
+  "status": "ACTUAL_FAILURE_PRESERVED",
+  "run": 47374787083,
+  "job": 145186895067,
+  "head": "c2413095bda35c3a5b4d785a77da3e2ebd721b51",
+  "publication": "a377124ea22fba795b6c6a647953c11f9b97dd9c",
+  "raw": {
+    "git_blob": "b13bc0f8d620ab41e649bb2d6fee592e80773f3a",
+    "bytes": 52066,
+    "sha256": "ec60dca9b6b8853961ff1607250cc3b999c71896a83fe6a86ced3998e2514c2d"
+  },
+  "source_contracts": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "observed_failure": {
+    "python_line": 414,
+    "operation": "read_public official_gemma_terms GET https://ai.google.dev/gemma/terms",
+    "exception": "ValueError",
+    "message": "Download URL is outside the pinned HTTPS authorities.",
+    "scope": "A redirect was refused by the existing exact HTTPS host guard. Actual redirect destination was not logged by the original runner."
+  },
+  "independent_primary_observation": {
+    "url": "https://ai.google.dev/gemma/terms",
+    "redirects_to": "https://gemma.ai/resources/terms/",
+    "source_ref": "turn404246178view0",
+    "official_page": "Gemma Terms of Use",
+    "TranslateGemma_listed": true
+  },
+  "no_model_prefix_reached": true,
+  "model_execution": "NOT_RUN",
+  "native_execution": "NOT_RUN",
+  "metadata_report_retained": false,
+  "continuation": "Exact official gemma.ai host addition only; original URL, redirect checks, source3, deadlines and bounds unchanged."
+}

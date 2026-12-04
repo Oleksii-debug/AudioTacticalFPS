@@ -1,0 +1,658 @@
+﻿2026-12-04T16:41:04.5543564Z Current runner version: '2.338.2'
+2026-12-04T16:41:04.5567014Z ##[group]Runner Image Provisioner
+2026-12-04T16:41:04.5567801Z Hosted Compute Agent
+2026-12-04T16:41:04.5568299Z Version: 20261111.635
+2026-12-04T16:41:04.5568921Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T16:41:04.5569587Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T16:41:04.5570204Z Worker ID: {b8ad5d42-d5e1-4bc4-aaec-56ad4f05719d}
+2026-12-04T16:41:04.5570846Z Region: westus2
+2026-12-04T16:41:04.5571297Z Cloud: Azure
+2026-12-04T16:41:04.5571772Z ##[endgroup]
+2026-12-04T16:41:04.5572883Z ##[group]Operating System
+2026-12-04T16:41:04.5573442Z Microsoft Windows Server 2022
+2026-12-04T16:41:04.5573987Z 10.0.20348
+2026-12-04T16:41:04.5574435Z Datacenter
+2026-12-04T16:41:04.5574930Z ##[endgroup]
+2026-12-04T16:41:04.5575406Z ##[group]Runner Image
+2026-12-04T16:41:04.5575916Z Image: windows-2022
+2026-12-04T16:41:04.5576417Z Version: 20261129.381.1
+2026-12-04T16:41:04.5577793Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T16:41:04.5579256Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T16:41:04.5580108Z ##[endgroup]
+2026-12-04T16:41:04.5581091Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T16:41:04.5582864Z Contents: read
+2026-12-04T16:41:04.5583369Z Metadata: read
+2026-12-04T16:41:04.5583871Z ##[endgroup]
+2026-12-04T16:41:04.5585709Z Secret source: Actions
+2026-12-04T16:41:04.5586513Z Cache mode: write
+2026-12-04T16:41:04.5587126Z Prepare workflow directory
+2026-12-04T16:41:04.5973268Z Prepare all required actions
+2026-12-04T16:41:04.6073745Z Getting action download info
+2026-12-04T16:41:05.0209464Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T16:41:05.1096931Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T16:41:05.2270703Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T16:41:05.5380945Z Complete job name: diagnostic
+2026-12-04T16:41:05.6802545Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T16:41:05.6804374Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T16:41:05.6823053Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:41:05.6824835Z ##[endgroup]
+2026-12-04T16:41:06.4613382Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T16:41:06.4614075Z with:
+2026-12-04T16:41:06.4614391Z   fetch-depth: 2
+2026-12-04T16:41:06.4614792Z   persist-credentials: false
+2026-12-04T16:41:06.4615200Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:41:06.4617850Z   token: ***
+2026-12-04T16:41:06.4618277Z   ssh-strict: true
+2026-12-04T16:41:06.4618614Z   ssh-user: git
+2026-12-04T16:41:06.4618998Z   clean: true
+2026-12-04T16:41:06.4619348Z   sparse-checkout-cone-mode: true
+2026-12-04T16:41:06.4619714Z   fetch-tags: false
+2026-12-04T16:41:06.4620055Z   show-progress: true
+2026-12-04T16:41:06.4620379Z   lfs: false
+2026-12-04T16:41:06.4620702Z   submodules: false
+2026-12-04T16:41:06.4621031Z   set-safe-directory: true
+2026-12-04T16:41:06.4621377Z   allow-unsafe-pr-checkout: false
+2026-12-04T16:41:06.4621781Z ##[endgroup]
+2026-12-04T16:41:06.6105806Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:41:06.6108916Z ##[group]Getting Git version info
+2026-12-04T16:41:06.6110148Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T16:41:06.6818020Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T16:41:06.7146225Z git version 2.56.1.windows.1
+2026-12-04T16:41:06.7184973Z ##[endgroup]
+2026-12-04T16:41:06.7193282Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\05a90366-0427-49a7-9517-90268c9f030f\.gitconfig'
+2026-12-04T16:41:06.7213836Z Temporarily overriding HOME='D:\a\_temp\05a90366-0427-49a7-9517-90268c9f030f' before making global git config changes
+2026-12-04T16:41:06.7214782Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T16:41:06.7223563Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T16:41:06.7513397Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T16:41:06.7517387Z ##[group]Determining repository object format
+2026-12-04T16:41:06.7519208Z ##[endgroup]
+2026-12-04T16:41:06.7519958Z ##[group]Initializing the repository
+2026-12-04T16:41:06.7528312Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T16:41:06.8203543Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T16:41:06.8242137Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:41:06.8819327Z ##[endgroup]
+2026-12-04T16:41:06.8820269Z ##[group]Disabling automatic garbage collection
+2026-12-04T16:41:06.8828384Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T16:41:06.9142978Z ##[endgroup]
+2026-12-04T16:41:06.9143762Z ##[group]Setting up auth
+2026-12-04T16:41:06.9144385Z Removing SSH command configuration
+2026-12-04T16:41:06.9154327Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:41:06.9451657Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T16:41:07.9597098Z Removing HTTP extra header
+2026-12-04T16:41:07.9607379Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:41:07.9902958Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T16:41:08.4384550Z Removing includeIf entries pointing to credentials config files
+2026-12-04T16:41:08.4385617Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:41:08.4677209Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T16:41:08.9385664Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-cf998fab-5bff-4305-8f95-e6b897b26dec.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T16:41:08.9686648Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-cf998fab-5bff-4305-8f95-e6b897b26dec.config
+2026-12-04T16:41:08.9977035Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-cf998fab-5bff-4305-8f95-e6b897b26dec.config
+2026-12-04T16:41:09.0348003Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-cf998fab-5bff-4305-8f95-e6b897b26dec.config
+2026-12-04T16:41:09.0658597Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-cf998fab-5bff-4305-8f95-e6b897b26dec.config
+2026-12-04T16:41:09.0966190Z ##[endgroup]
+2026-12-04T16:41:09.0966912Z ##[group]Fetching the repository
+2026-12-04T16:41:09.0978142Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +1d0412f126232de833d38dcd2ade61770db23f82:refs/remotes/origin/resonance/madlad7-frozen93-diagnostic-20261204-764ac38
+2026-12-04T16:41:11.4159050Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:41:11.4160599Z  * [new ref]         1d0412f126232de833d38dcd2ade61770db23f82 -> origin/resonance/madlad7-frozen93-diagnostic-20261204-764ac38
+2026-12-04T16:41:11.4205082Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/resonance/madlad7-frozen93-diagnostic-20261204-764ac38
+2026-12-04T16:41:11.4564772Z   origin/resonance/madlad7-frozen93-diagnostic-20261204-764ac38
+2026-12-04T16:41:11.4601300Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/resonance/madlad7-frozen93-diagnostic-20261204-764ac38
+2026-12-04T16:41:11.4908742Z 1d0412f126232de833d38dcd2ade61770db23f82
+2026-12-04T16:41:11.4935249Z ##[endgroup]
+2026-12-04T16:41:11.4935733Z ##[group]Determining the checkout info
+2026-12-04T16:41:11.4936757Z ##[endgroup]
+2026-12-04T16:41:11.4944558Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T16:41:11.5348567Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T16:41:11.5636593Z ##[group]Checking out the ref
+2026-12-04T16:41:11.5647959Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B resonance/madlad7-frozen93-diagnostic-20261204-764ac38 refs/remotes/origin/resonance/madlad7-frozen93-diagnostic-20261204-764ac38
+2026-12-04T16:41:12.1744196Z Switched to a new branch 'resonance/madlad7-frozen93-diagnostic-20261204-764ac38'
+2026-12-04T16:41:12.1798267Z branch 'resonance/madlad7-frozen93-diagnostic-20261204-764ac38' set up to track 'origin/resonance/madlad7-frozen93-diagnostic-20261204-764ac38'.
+2026-12-04T16:41:12.1860021Z ##[endgroup]
+2026-12-04T16:41:12.2277333Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T16:41:12.2571890Z 1d0412f126232de833d38dcd2ade61770db23f82
+2026-12-04T16:41:12.2613264Z ##[group]Removing auth
+2026-12-04T16:41:12.2614132Z Removing SSH command configuration
+2026-12-04T16:41:12.2624901Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:41:12.2935374Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T16:41:12.7615270Z Removing HTTP extra header
+2026-12-04T16:41:12.7626128Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:41:12.7924940Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T16:41:13.2677660Z Removing includeIf entries pointing to credentials config files
+2026-12-04T16:41:13.2684564Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:41:13.2945403Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T16:41:13.2946424Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T16:41:13.2947219Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T16:41:13.2948172Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T16:41:13.2980711Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T16:41:13.3236550Z D:\a\_temp\git-credentials-cf998fab-5bff-4305-8f95-e6b897b26dec.config
+2026-12-04T16:41:13.3273123Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-cf998fab\-5bff\-4305\-8f95\-e6b897b26dec\.config
+2026-12-04T16:41:13.3572486Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T16:41:13.3831925Z D:\a\_temp\git-credentials-cf998fab-5bff-4305-8f95-e6b897b26dec.config
+2026-12-04T16:41:13.3867491Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-cf998fab\-5bff\-4305\-8f95\-e6b897b26dec\.config
+2026-12-04T16:41:13.4166139Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T16:41:13.4425030Z /github/runner_temp/git-credentials-cf998fab-5bff-4305-8f95-e6b897b26dec.config
+2026-12-04T16:41:13.4457517Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-cf998fab\-5bff\-4305\-8f95\-e6b897b26dec\.config
+2026-12-04T16:41:13.4743491Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T16:41:13.4994465Z /github/runner_temp/git-credentials-cf998fab-5bff-4305-8f95-e6b897b26dec.config
+2026-12-04T16:41:13.5025843Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-cf998fab\-5bff\-4305\-8f95\-e6b897b26dec\.config
+2026-12-04T16:41:13.5334631Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T16:41:14.0160974Z Removing credentials config 'D:\a\_temp\git-credentials-cf998fab-5bff-4305-8f95-e6b897b26dec.config'
+2026-12-04T16:41:14.0172287Z ##[endgroup]
+2026-12-04T16:41:14.0487127Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T16:41:14.0487701Z with:
+2026-12-04T16:41:14.0488034Z   python-version: 3.11
+2026-12-04T16:41:14.0488335Z   architecture: x64
+2026-12-04T16:41:14.0488607Z   check-latest: false
+2026-12-04T16:41:14.0490997Z   token: ***
+2026-12-04T16:41:14.0491390Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T16:41:14.0491840Z   update-environment: true
+2026-12-04T16:41:14.0492216Z   allow-prereleases: false
+2026-12-04T16:41:14.0492505Z   freethreaded: false
+2026-12-04T16:41:14.0492817Z ##[endgroup]
+2026-12-04T16:41:14.1913799Z ##[group]Installed versions
+2026-12-04T16:41:14.2068266Z Successfully set up CPython (3.11.9)
+2026-12-04T16:41:14.2069045Z ##[endgroup]
+2026-12-04T16:41:14.2305150Z ##[group]Run set -euo pipefail
+2026-12-04T16:41:14.2305868Z [36;1mset -euo pipefail[0m
+2026-12-04T16:41:14.2306211Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-04T16:41:14.2306661Z [36;1mimport ast, hashlib, json, os, pathlib, subprocess, sys[0m
+2026-12-04T16:41:14.2307207Z [36;1massert sys.platform == "win32" and sys.version_info[:2] == (3, 11)[0m
+2026-12-04T16:41:14.2307730Z [36;1mPINS = {[0m
+2026-12-04T16:41:14.2308339Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "26a853377dedac3431f49d5206d333908486bee8",[0m
+2026-12-04T16:41:14.2309220Z [36;1m    "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",[0m
+2026-12-04T16:41:14.2310025Z [36;1m    "carr-library/tests/qualification/test_translation_diagnostic.py": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",[0m
+2026-12-04T16:41:14.2310949Z [36;1m    "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",[0m
+2026-12-04T16:41:14.2311822Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",[0m
+2026-12-04T16:41:14.2312828Z [36;1m    "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "ece9ffa006cedaf13f199704f28014888cbf02bc",[0m
+2026-12-04T16:41:14.2313862Z [36;1m    "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",[0m
+2026-12-04T16:41:14.2314675Z [36;1m    "carr-library/tests/qualification/test_madlad7_runtime.py": "fe3355f96c18108217fbab0cc57f98c17471b101",[0m
+2026-12-04T16:41:14.2315920Z [36;1m    "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",[0m
+2026-12-04T16:41:14.2316830Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",[0m
+2026-12-04T16:41:14.2317746Z [36;1m    "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",[0m
+2026-12-04T16:41:14.2318482Z [36;1m    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",[0m
+2026-12-04T16:41:14.2319216Z [36;1m    "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",[0m
+2026-12-04T16:41:14.2320038Z [36;1m    "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",[0m
+2026-12-04T16:41:14.2320737Z [36;1m    "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",[0m
+2026-12-04T16:41:14.2321515Z [36;1m    "carr-library/src/carr_library/audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6"[0m
+2026-12-04T16:41:14.2322056Z [36;1m}[0m
+2026-12-04T16:41:14.2322401Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-04T16:41:14.2322863Z [36;1mrun_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / ([0m
+2026-12-04T16:41:14.2323416Z [36;1m    "madlad7-frozen93-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])[0m
+2026-12-04T16:41:14.2323966Z [36;1mevidence = run_root / "evidence"[0m
+2026-12-04T16:41:14.2324415Z [36;1mparent = "48f08eea2b57d42e83d45493fda24c9df9db3898"[0m
+2026-12-04T16:41:14.2324902Z [36;1mparent_tree = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"[0m
+2026-12-04T16:41:14.2325449Z [36;1mworkflow = ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml"[0m
+2026-12-04T16:41:14.2325922Z [36;1mdef git(*args):[0m
+2026-12-04T16:41:14.2326398Z [36;1m    return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)[0m
+2026-12-04T16:41:14.2326897Z [36;1mdef leaves(ref):[0m
+2026-12-04T16:41:14.2327189Z [36;1m    result = {}[0m
+2026-12-04T16:41:14.2327602Z [36;1m    for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):[0m
+2026-12-04T16:41:14.2329435Z [36;1m        if row:[0m
+2026-12-04T16:41:14.2329824Z [36;1m            metadata, path = row.split(b"\t", 1)[0m
+2026-12-04T16:41:14.2330253Z [36;1m            mode, kind, sha = metadata.decode("ascii").split()[0m
+2026-12-04T16:41:14.2330663Z [36;1m            path = path.decode("utf-8")[0m
+2026-12-04T16:41:14.2331045Z [36;1m            assert path not in result[0m
+2026-12-04T16:41:14.2331424Z [36;1m            result[path] = (mode, kind, sha)[0m
+2026-12-04T16:41:14.2331782Z [36;1m    return result[0m
+2026-12-04T16:41:14.2332240Z [36;1massert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"][0m
+2026-12-04T16:41:14.2332803Z [36;1massert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [parent][0m
+2026-12-04T16:41:14.2333372Z [36;1massert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree[0m
+2026-12-04T16:41:14.2333849Z [36;1mbefore, after = leaves(parent), leaves("HEAD")[0m
+2026-12-04T16:41:14.2334248Z [36;1madded = set(PINS) - set(before)[0m
+2026-12-04T16:41:14.2334672Z [36;1massert len(before) == 3259 and len(after) == 3270 and len(added) == 10[0m
+2026-12-04T16:41:14.2335135Z [36;1massert set(after) - set(before) == added | {workflow}[0m
+2026-12-04T16:41:14.2335661Z [36;1massert all(after[name] == value for name, value in before.items())[0m
+2026-12-04T16:41:14.2336623Z [36;1msources = {}[0m
+2026-12-04T16:41:14.2336941Z [36;1mfor name, pin in PINS.items():[0m
+2026-12-04T16:41:14.2337295Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-04T16:41:14.2337744Z [36;1m    observed = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()[0m
+2026-12-04T16:41:14.2338318Z [36;1m    assert after[name] == ("100644", "blob", pin) and observed == pin[0m
+2026-12-04T16:41:14.2338743Z [36;1m    if name.endswith(".py"):[0m
+2026-12-04T16:41:14.2339230Z [36;1m        ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))[0m
+2026-12-04T16:41:14.2339685Z [36;1m        compile(raw, name, "exec")[0m
+2026-12-04T16:41:14.2340057Z [36;1m    sources[name] = hashlib.sha256(raw).hexdigest()[0m
+2026-12-04T16:41:14.2340476Z [36;1mraw = (root / workflow).read_bytes()[0m
+2026-12-04T16:41:14.2340845Z [36;1massert after[workflow] == ("100644", "blob",[0m
+2026-12-04T16:41:14.2341318Z [36;1m    hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest())[0m
+2026-12-04T16:41:14.2341808Z [36;1massert not git("status", "--porcelain=v1", "-z")[0m
+2026-12-04T16:41:14.2342475Z [36;1mprior = json.loads((root / "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json").read_bytes())[0m
+2026-12-04T16:41:14.2343181Z [36;1massert prior["status"] == "PASS_SOURCE27" and prior["run"] == 47375761952[0m
+2026-12-04T16:41:14.2343784Z [36;1massert prior["job"] == 145190298712 and prior["commit"] == "8a239664e7ebea41a15dcf0fa080b8812e1d8e07"[0m
+2026-12-04T16:41:14.2344393Z [36;1mreport = prior["source_report"][0m
+2026-12-04T16:41:14.2344825Z [36;1massert report["status"] == "PASS" and report["tests"] == 27[0m
+2026-12-04T16:41:14.2345315Z [36;1massert [row["tests"] for row in report["results"]] == [15, 12][0m
+2026-12-04T16:41:14.2345995Z [36;1massert all(row["status"] == "PASS" and row["returncode"] == row["failures"] == row["errors"] == row["skipped"] == 0[0m
+2026-12-04T16:41:14.2346575Z [36;1m           for row in report["results"])[0m
+2026-12-04T16:41:14.2347061Z [36;1massert report["source_before"] == report["source_after"][0m
+2026-12-04T16:41:14.2347671Z [36;1massert all(sources[name] == checksum for name, checksum in report["source_before"].items())[0m
+2026-12-04T16:41:14.2348203Z [36;1mrun_root.mkdir()[0m
+2026-12-04T16:41:14.2348541Z [36;1mevidence.mkdir()[0m
+2026-12-04T16:41:14.2348882Z [36;1m(run_root / "temporary").mkdir()[0m
+2026-12-04T16:41:14.2349466Z [36;1mvalue = dict(schema="resonance-madlad7-diagnostic-source-admission/1", status="PASS",[0m
+2026-12-04T16:41:14.2350650Z [36;1m    application_commit=parent, application_tree=parent_tree, qualification_commit=os.environ["GITHUB_SHA"],[0m
+2026-12-04T16:41:14.2351348Z [36;1m    source_host=sys.version, current_sources=sources, prior_source27=prior,[0m
+2026-12-04T16:41:14.2351903Z [36;1m    no_prior_quality_claim=True, installed_core="NOT_RUN")[0m
+2026-12-04T16:41:14.2352521Z [36;1mwith (evidence / "source-admission.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-04T16:41:14.2353226Z [36;1m    json.dump(value, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-04T16:41:14.2353883Z [36;1mprint("MADLAD7_SOURCE_ADMISSION_PASS " + json.dumps([0m
+2026-12-04T16:41:14.2354534Z [36;1m    dict(prior_methods=27, current_source_pins=len(PINS), host=sys.version), sort_keys=True), flush=True)[0m
+2026-12-04T16:41:14.2355088Z [36;1mPY[0m
+2026-12-04T16:41:14.2408314Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:41:14.2408794Z env:
+2026-12-04T16:41:14.2409173Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:14.2409669Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T16:41:14.2410184Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:14.2410645Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:14.2411222Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:14.2411611Z ##[endgroup]
+2026-12-04T16:41:15.6498311Z MADLAD7_SOURCE_ADMISSION_PASS {"current_source_pins": 16, "host": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "prior_methods": 27}
+2026-12-04T16:41:15.6792847Z ##[group]Run set -euo pipefail
+2026-12-04T16:41:15.6793522Z [36;1mset -euo pipefail[0m
+2026-12-04T16:41:15.6793885Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-04T16:41:15.6794330Z [36;1mimport hashlib, json, os, pathlib, subprocess, sys[0m
+2026-12-04T16:41:15.6794735Z [36;1mPINS = {[0m
+2026-12-04T16:41:15.6795340Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "26a853377dedac3431f49d5206d333908486bee8",[0m
+2026-12-04T16:41:15.6796250Z [36;1m    "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",[0m
+2026-12-04T16:41:15.6797112Z [36;1m    "carr-library/tests/qualification/test_translation_diagnostic.py": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",[0m
+2026-12-04T16:41:15.6797911Z [36;1m    "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",[0m
+2026-12-04T16:41:15.6798925Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",[0m
+2026-12-04T16:41:15.6799881Z [36;1m    "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "ece9ffa006cedaf13f199704f28014888cbf02bc",[0m
+2026-12-04T16:41:15.6800710Z [36;1m    "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",[0m
+2026-12-04T16:41:15.6801465Z [36;1m    "carr-library/tests/qualification/test_madlad7_runtime.py": "fe3355f96c18108217fbab0cc57f98c17471b101",[0m
+2026-12-04T16:41:15.6802331Z [36;1m    "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",[0m
+2026-12-04T16:41:15.6803212Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",[0m
+2026-12-04T16:41:15.6804073Z [36;1m    "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",[0m
+2026-12-04T16:41:15.6804780Z [36;1m    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",[0m
+2026-12-04T16:41:15.6805454Z [36;1m    "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",[0m
+2026-12-04T16:41:15.6806278Z [36;1m    "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",[0m
+2026-12-04T16:41:15.6806951Z [36;1m    "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",[0m
+2026-12-04T16:41:15.6807680Z [36;1m    "carr-library/src/carr_library/audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6"[0m
+2026-12-04T16:41:15.6808201Z [36;1m}[0m
+2026-12-04T16:41:15.6808510Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-04T16:41:15.6808984Z [36;1mrun_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / ([0m
+2026-12-04T16:41:15.6809585Z [36;1m    "madlad7-frozen93-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])[0m
+2026-12-04T16:41:15.6810114Z [36;1mevidence = run_root / "evidence"[0m
+2026-12-04T16:41:15.6814141Z [36;1mcode = "import json,pathlib,runpy,sys,unittest\nvalues=runpy.run_path(sys.argv[1],run_name=\"madlad7_runtime_contract_module\")\nsuite=unittest.TestLoader().loadTestsFromTestCase(values[\"RuntimeTests\"])\nassert suite.countTestCases()==16\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\npassed=(result.wasSuccessful() and result.testsRun==16 and not result.skipped and\n        not result.expectedFailures and not result.unexpectedSuccesses)\nvalue=dict(status=\"PASS\" if passed else \"FAIL\",tests=result.testsRun,\n    failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped))\nwith pathlib.Path(sys.argv[2]).open(\"x\",encoding=\"ascii\",newline=\"\\n\") as stream:\n    json.dump(value,stream,sort_keys=True,indent=2);stream.write(\"\\n\")\nraise SystemExit(0 if passed else 1)\n"[0m
+2026-12-04T16:41:15.6817180Z [36;1mbefore = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in PINS}[0m
+2026-12-04T16:41:15.6818506Z [36;1mresult = subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", "-c", code,[0m
+2026-12-04T16:41:15.6819387Z [36;1m    str(root / "carr-library/tests/qualification/test_madlad7_runtime.py"),[0m
+2026-12-04T16:41:15.6819950Z [36;1m    str(evidence / "runtime-source16.json")],[0m
+2026-12-04T16:41:15.6820473Z [36;1m    cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150, check=False)[0m
+2026-12-04T16:41:15.6821083Z [36;1mfor label, raw in (("stdout", result.stdout), ("stderr", result.stderr)):[0m
+2026-12-04T16:41:15.6821553Z [36;1m    assert len(raw) <= 4 * 1024**2[0m
+2026-12-04T16:41:15.6821978Z [36;1m    (evidence / ("runtime-source16." + label + ".log")).write_bytes(raw)[0m
+2026-12-04T16:41:15.6822445Z [36;1m    text = raw.decode("utf-8", errors="replace")[0m
+2026-12-04T16:41:15.6822854Z [36;1m    for offset in range(0, len(text), 4096):[0m
+2026-12-04T16:41:15.6823333Z [36;1m        value = dict(stream=label, offset=offset, text=text[offset:offset+4096])[0m
+2026-12-04T16:41:15.6824017Z [36;1m        escaped = json.dumps(value, ensure_ascii=True, sort_keys=True).replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T16:41:15.6824610Z [36;1m        assert json.loads(escaped) == value[0m
+2026-12-04T16:41:15.6825068Z [36;1m        print("MADLAD7_RUNTIME_SOURCE_CHILD " + escaped, flush=True)[0m
+2026-12-04T16:41:15.6825636Z [36;1mafter = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in PINS}[0m
+2026-12-04T16:41:15.6826118Z [36;1massert before == after[0m
+2026-12-04T16:41:15.6826614Z [36;1mvalue = json.loads((evidence / "runtime-source16.json").read_bytes())[0m
+2026-12-04T16:41:15.6827202Z [36;1mprint("MADLAD7_RUNTIME_SOURCE_RESULT " + json.dumps(value, sort_keys=True), flush=True)[0m
+2026-12-04T16:41:15.6827897Z [36;1massert result.returncode == 0 and value == dict(status="PASS", tests=16, failures=0, errors=0, skipped=0)[0m
+2026-12-04T16:41:15.6828388Z [36;1mPY[0m
+2026-12-04T16:41:15.6839576Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:41:15.6840020Z env:
+2026-12-04T16:41:15.6840378Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:15.6840900Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T16:41:15.6841407Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:15.6841868Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:15.6842332Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:15.6842698Z ##[endgroup]
+2026-12-04T16:41:18.2548907Z MADLAD7_RUNTIME_SOURCE_CHILD {"offset": 0, "stream": "stderr", "text": "test_actual_four_wheel_crc_record_and_nested_owner (madlad7_runtime_contract_module.RuntimeTests.test_actual_four_wheel_crc_record_and_nested_owner) ... ok\r\ntest_context_original_failure_retained_after_real_handle_audit (madlad7_runtime_contract_module.RuntimeTests.test_context_original_failure_retained_after_real_handle_audit) ... ok\r\ntest_context_unload_failure_cannot_publish_after_pass (madlad7_runtime_contract_module.RuntimeTests.test_context_unload_failure_cannot_publish_after_pass) ... ok\r\ntest_context_yields_exact_runtime_and_audits_held_bytes_after_unload (madlad7_runtime_contract_module.RuntimeTests.test_context_yields_exact_runtime_and_audits_held_bytes_after_unload) ... ok\r\ntest_dependency_grammar_tags_and_missing_provider_fail_closed (madlad7_runtime_contract_module.RuntimeTests.test_dependency_grammar_tags_and_missing_provider_fail_closed) ... ok\r\ntest_download_deadline_overrun_and_existing_output_preserved (madlad7_runtime_contract_module.RuntimeTests.test_download_deadline_overrun_and_existing_output_preserved) ... ok\r\ntest_exact_auditor_source_and_fixed_model_contract (madlad7_runtime_contract_module.RuntimeTests.test_exact_auditor_source_and_fixed_model_contract) ... ok\r\ntest_exact_extraction_reaudit_tamper_and_extra_file (madlad7_runtime_contract_module.RuntimeTests.test_exact_extraction_reaudit_tamper_and_extra_file) ... ok\r\ntest_exact_https_redirect_whole_hash_and_closed_connections (madlad7_runtime_contract_module.RuntimeTests.test_exact_https_redirect_whole_hash_and_closed_connections) ... ok\r\ntest_fresh_capacity_checks_physical_commit_cpu_and_disk (madlad7_runtime_contract_module.RuntimeTests.test_fresh_capacity_checks_physical_commit_cpu_and_disk) ... ok\r\ntest_http_status_framing_tamper_and_foreign_redirect_refuse (madlad7_runtime_contract_module.RuntimeTests.test_http_status_framing_tamper_and_foreign_redirect_refuse) ... ok\r\ntest_native_image_admission_uses_actual_shipped_paths_and_refuses_foreign (madlad7_runtime_contract_module.RuntimeTests.test_native_image_admission_uses_actual_shipped_paths_and_refuses_foreign) ... ok\r\ntest_nested_record_tamper_and_foreign_owner_are_refused (madlad7_runtime_contract_module.RuntimeTests.test_nested_record_tamper_and_foreign_owner_are_refused) ... ok\r\ntest_raw_nul_member_name_is_refused_before_donor (madlad7_runtime_contract_module.RuntimeTests.test_raw_nul_member_name_is_refused_before_donor) ... ok\r\ntest_real_hardlinked_input_and_exclusive_evidence_refusal (madlad7_runtime_contract_module.RuntimeTests.test_real_hardlinked_input_and_exclusive_evidence_refusal) ... ok\r\ntest_real_windows_held_input_blocks_write_and_replace (madlad7_runtime_contract_module.RuntimeTests.test_real_windows_held_input_blocks_write_and_replace) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 16 tests in 1.886s\r\n\r\nOK\r\n"}
+2026-12-04T16:41:18.2558367Z MADLAD7_RUNTIME_SOURCE_RESULT {"errors": 0, "failures": 0, "skipped": 0, "status": "PASS", "tests": 16}
+2026-12-04T16:41:18.2782859Z ##[group]Run set -euo pipefail
+2026-12-04T16:41:18.2784151Z [36;1mset -euo pipefail[0m
+2026-12-04T16:41:18.2784483Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-04T16:41:18.2784966Z [36;1m"""Shared finite Windows Job child skeleton for translation diagnostics.[0m
+2026-12-04T16:41:18.2785424Z [36;1m[0m
+2026-12-04T16:41:18.2785816Z [36;1mInline in the reviewed caller. No model, backend, template or corpus selection.[0m
+2026-12-04T16:41:18.2786403Z [36;1mOnly the exact four existing application lifetime modules are source-loaded.[0m
+2026-12-04T16:41:18.2786840Z [36;1m"""[0m
+2026-12-04T16:41:18.2787101Z [36;1mimport ctypes[0m
+2026-12-04T16:41:18.2787414Z [36;1mfrom hashlib import sha1, sha256[0m
+2026-12-04T16:41:18.2787753Z [36;1mimport json[0m
+2026-12-04T16:41:18.2788084Z [36;1mimport os[0m
+2026-12-04T16:41:18.2788394Z [36;1mfrom pathlib import Path[0m
+2026-12-04T16:41:18.2788720Z [36;1mimport subprocess[0m
+2026-12-04T16:41:18.2789107Z [36;1mimport sys[0m
+2026-12-04T16:41:18.2789365Z [36;1mimport time[0m
+2026-12-04T16:41:18.2789642Z [36;1mimport types[0m
+2026-12-04T16:41:18.2789926Z [36;1m[0m
+2026-12-04T16:41:18.2790171Z [36;1mOWNED_PINS = {[0m
+2026-12-04T16:41:18.2790569Z [36;1m    "capture_types": "a94b63e644f800b80b0cb507d52377c8416052bb",[0m
+2026-12-04T16:41:18.2791044Z [36;1m    "cleanup": "f73a023a1078cce32138bfe0d8ba88076f40da4c",[0m
+2026-12-04T16:41:18.2791531Z [36;1m    "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473",[0m
+2026-12-04T16:41:18.2792070Z [36;1m    "capture_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",[0m
+2026-12-04T16:41:18.2792472Z [36;1m}[0m
+2026-12-04T16:41:18.2792772Z [36;1m[0m
+2026-12-04T16:41:18.2793010Z [36;1mdef load_owned(root):[0m
+2026-12-04T16:41:18.2794093Z [36;1m    if sys.platform != "win32" or not (sys.flags.isolated and sys.flags.no_site):[0m
+2026-12-04T16:41:18.2794688Z [36;1m        raise RuntimeError("Finite owned diagnostic requires isolated Windows")[0m
+2026-12-04T16:41:18.2795289Z [36;1m    directory = Path(root).resolve(strict=True) / "carr-library/src/carr_library/audio"[0m
+2026-12-04T16:41:18.2795856Z [36;1m    prefix = "_translation_diagnostic_owned"[0m
+2026-12-04T16:41:18.2796354Z [36;1m    if any(name == prefix or name.startswith(prefix + ".") for name in sys.modules):[0m
+2026-12-04T16:41:18.2796929Z [36;1m        raise RuntimeError("Private ownership namespace was already loaded")[0m
+2026-12-04T16:41:18.2797410Z [36;1m    package = types.ModuleType(prefix)[0m
+2026-12-04T16:41:18.2797796Z [36;1m    package.__path__ = [str(directory)][0m
+2026-12-04T16:41:18.2798179Z [36;1m    package.__package__ = prefix[0m
+2026-12-04T16:41:18.2798539Z [36;1m    sys.modules[prefix] = package[0m
+2026-12-04T16:41:18.2798922Z [36;1m    modules = {}[0m
+2026-12-04T16:41:18.2799285Z [36;1m    for name, expected in OWNED_PINS.items():[0m
+2026-12-04T16:41:18.2799673Z [36;1m        path = directory / (name + ".py")[0m
+2026-12-04T16:41:18.2800054Z [36;1m        raw = path.read_bytes()[0m
+2026-12-04T16:41:18.2800492Z [36;1m        actual = sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()[0m
+2026-12-04T16:41:18.2800924Z [36;1m        if actual != expected:[0m
+2026-12-04T16:41:18.2801331Z [36;1m            raise RuntimeError("Existing ownership source changed")[0m
+2026-12-04T16:41:18.2801784Z [36;1m        module = types.ModuleType(prefix + "." + name)[0m
+2026-12-04T16:41:18.2802209Z [36;1m        module.__package__ = prefix[0m
+2026-12-04T16:41:18.2802548Z [36;1m        module.__file__ = str(path)[0m
+2026-12-04T16:41:18.2802898Z [36;1m        sys.modules[module.__name__] = module[0m
+2026-12-04T16:41:18.2803309Z [36;1m        exec(compile(raw, str(path), "exec"), module.__dict__)[0m
+2026-12-04T16:41:18.2803693Z [36;1m        modules[name] = module[0m
+2026-12-04T16:41:18.2804067Z [36;1m    return modules["capture_process"], modules["windows_job"][0m
+2026-12-04T16:41:18.2805694Z [36;1m[0m
+2026-12-04T16:41:18.2806093Z [36;1mdef child_environment(temporary):[0m
+2026-12-04T16:41:18.2806515Z [36;1m    temporary = Path(temporary).resolve(strict=True)[0m
+2026-12-04T16:41:18.2806907Z [36;1m    if not temporary.is_dir():[0m
+2026-12-04T16:41:18.2807314Z [36;1m        raise ValueError("Existing owned temporary directory required")[0m
+2026-12-04T16:41:18.2807824Z [36;1m    system_root = Path(os.environ["SystemRoot"]).resolve(strict=True)[0m
+2026-12-04T16:41:18.2808279Z [36;1m    base = Path(sys.base_prefix).resolve(strict=True)[0m
+2026-12-04T16:41:18.2808660Z [36;1m    environment = {[0m
+2026-12-04T16:41:18.2809086Z [36;1m        "SystemRoot": str(system_root), "WINDIR": str(system_root),[0m
+2026-12-04T16:41:18.2809536Z [36;1m        "COMSPEC": str(system_root / "System32/cmd.exe"),[0m
+2026-12-04T16:41:18.2810095Z [36;1m        "PATH": os.pathsep.join(map(str, (base, base / "DLLs", system_root / "System32", system_root))),[0m
+2026-12-04T16:41:18.2810637Z [36;1m        "TEMP": str(temporary), "TMP": str(temporary),[0m
+2026-12-04T16:41:18.2811114Z [36;1m        "OMP_NUM_THREADS": "2", "MKL_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2",[0m
+2026-12-04T16:41:18.2811541Z [36;1m    }[0m
+2026-12-04T16:41:18.2811821Z [36;1m    if "SystemDrive" in os.environ:[0m
+2026-12-04T16:41:18.2812255Z [36;1m        environment["SystemDrive"] = os.environ["SystemDrive"][0m
+2026-12-04T16:41:18.2812628Z [36;1m    return environment[0m
+2026-12-04T16:41:18.2812932Z [36;1m[0m
+2026-12-04T16:41:18.2813211Z [36;1mdef _whole_file(path):[0m
+2026-12-04T16:41:18.2813513Z [36;1m    result = sha256()[0m
+2026-12-04T16:41:18.2813842Z [36;1m    total = 0[0m
+2026-12-04T16:41:18.2814161Z [36;1m    with Path(path).open("rb") as stream:[0m
+2026-12-04T16:41:18.2814539Z [36;1m        while block := stream.read(1024 * 1024):[0m
+2026-12-04T16:41:18.2815521Z [36;1m            total += len(block)[0m
+2026-12-04T16:41:18.2815937Z [36;1m            result.update(block)[0m
+2026-12-04T16:41:18.2816359Z [36;1m    return {"bytes": total, "sha256": result.hexdigest()}[0m
+2026-12-04T16:41:18.2816738Z [36;1m[0m
+2026-12-04T16:41:18.2817127Z [36;1mdef run_owned(capture, jobs, argv, *, cwd, environment, stdout_path, stderr_path,[0m
+2026-12-04T16:41:18.2817729Z [36;1m              receipt_path, timeout):[0m
+2026-12-04T16:41:18.2818134Z [36;1m    if type(timeout) is not int or not 1 <= timeout <= 7200:[0m
+2026-12-04T16:41:18.2818613Z [36;1m        raise ValueError("Explicit bounded child timeout required")[0m
+2026-12-04T16:41:18.2819118Z [36;1m    if (not isinstance(argv, (list, tuple)) or not argv[0m
+2026-12-04T16:41:18.2819639Z [36;1m            or Path(argv[0]).resolve(strict=True) != Path(sys.executable).resolve(strict=True)):[0m
+2026-12-04T16:41:18.2820240Z [36;1m        raise ValueError("Use the exact recorded standalone host interpreter")[0m
+2026-12-04T16:41:18.2820845Z [36;1m    stdout_path, stderr_path, receipt_path = map(Path, (stdout_path, stderr_path, receipt_path))[0m
+2026-12-04T16:41:18.2821368Z [36;1m    started = time.monotonic()[0m
+2026-12-04T16:41:18.2821709Z [36;1m    process = None[0m
+2026-12-04T16:41:18.2822056Z [36;1m    primary = cleanup = None[0m
+2026-12-04T16:41:18.2822375Z [36;1m    record = {[0m
+2026-12-04T16:41:18.2822780Z [36;1m        "schema": "resonance-owned-translation-diagnostic-child/1",[0m
+2026-12-04T16:41:18.2823261Z [36;1m        "argv": list(argv), "timeout_seconds": timeout,[0m
+2026-12-04T16:41:18.2823707Z [36;1m        "source_host": sys.version, "parent_pid": os.getpid(),[0m
+2026-12-04T16:41:18.2824198Z [36;1m        "stdin": "DEVNULL_NO_LEASE_READER", "private_creation_time_job": False,[0m
+2026-12-04T16:41:18.2824746Z [36;1m        "job_settlement": "NOT_COMPLETED", "quality": "NOT_REVIEWED",[0m
+2026-12-04T16:41:18.2825246Z [36;1m        "ownership_sources": dict(OWNED_PINS),[0m
+2026-12-04T16:41:18.2825588Z [36;1m    }[0m
+2026-12-04T16:41:18.2826419Z [36;1m    with stdout_path.open("xb") as out, stderr_path.open("xb") as err:[0m
+2026-12-04T16:41:18.2826822Z [36;1m        try:[0m
+2026-12-04T16:41:18.2827259Z [36;1m            process = capture.start_owned_process(argv, cwd=cwd, env=environment,[0m
+2026-12-04T16:41:18.2827751Z [36;1m                stdin_pipe=False, stdout=out, stderr=err)[0m
+2026-12-04T16:41:18.2828146Z [36;1m            record["pid"] = process.pid[0m
+2026-12-04T16:41:18.2828533Z [36;1m            belongs = jobs.BOOL()[0m
+2026-12-04T16:41:18.2829038Z [36;1m            if not process._api.IsProcessInJob(process._process.hProcess, process._job,[0m
+2026-12-04T16:41:18.2829618Z [36;1m                                               ctypes.byref(belongs)) or not belongs.value:[0m
+2026-12-04T16:41:18.2830150Z [36;1m                raise RuntimeError("Exact child handle is not in the private Job")[0m
+2026-12-04T16:41:18.2830752Z [36;1m            record["private_creation_time_job"] = True[0m
+2026-12-04T16:41:18.2831219Z [36;1m            record["initial_job_process_ids"] = list(process._process_ids())[0m
+2026-12-04T16:41:18.2831660Z [36;1m            deadline = started + timeout[0m
+2026-12-04T16:41:18.2832079Z [36;1m            while process.poll() is None:[0m
+2026-12-04T16:41:18.2832486Z [36;1m                remaining = deadline - time.monotonic()[0m
+2026-12-04T16:41:18.2832872Z [36;1m                if remaining <= 0:[0m
+2026-12-04T16:41:18.2833375Z [36;1m                    raise TimeoutError("Finite diagnostic child exceeded its original deadline")[0m
+2026-12-04T16:41:18.2834002Z [36;1m                if os.fstat(out.fileno()).st_size + os.fstat(err.fileno()).st_size > 8 * 1024**2:[0m
+2026-12-04T16:41:18.2834577Z [36;1m                    raise RuntimeError("Finite diagnostic child log allowance exceeded")[0m
+2026-12-04T16:41:18.2835141Z [36;1m                try:[0m
+2026-12-04T16:41:18.2835480Z [36;1m                    process.wait(timeout=min(.25, remaining))[0m
+2026-12-04T16:41:18.2835912Z [36;1m                except subprocess.TimeoutExpired:[0m
+2026-12-04T16:41:18.2836312Z [36;1m                    pass[0m
+2026-12-04T16:41:18.2836670Z [36;1m            record["returncode"] = process.returncode[0m
+2026-12-04T16:41:18.2837054Z [36;1m            if time.monotonic() > deadline:[0m
+2026-12-04T16:41:18.2837540Z [36;1m                raise TimeoutError("Finite diagnostic child finished after its original deadline")[0m
+2026-12-04T16:41:18.2838192Z [36;1m            if os.fstat(out.fileno()).st_size + os.fstat(err.fileno()).st_size > 8 * 1024**2:[0m
+2026-12-04T16:41:18.2838753Z [36;1m                raise RuntimeError("Finite diagnostic child log allowance exceeded")[0m
+2026-12-04T16:41:18.2839221Z [36;1m            if process.returncode != 0:[0m
+2026-12-04T16:41:18.2839674Z [36;1m                raise RuntimeError("Finite diagnostic child returned failure")[0m
+2026-12-04T16:41:18.2840093Z [36;1m        except BaseException as error:[0m
+2026-12-04T16:41:18.2840463Z [36;1m            primary = error[0m
+2026-12-04T16:41:18.2840927Z [36;1m        finally:[0m
+2026-12-04T16:41:18.2841223Z [36;1m            if process is not None:[0m
+2026-12-04T16:41:18.2841550Z [36;1m                try:[0m
+2026-12-04T16:41:18.2841907Z [36;1m                    if capture.stop_owned_process(process) is not True:[0m
+2026-12-04T16:41:18.2842397Z [36;1m                        raise RuntimeError("Exact owned child did not settle")[0m
+2026-12-04T16:41:18.2842923Z [36;1m                    if (not getattr(process, "_carr_family_quiescent", False)[0m
+2026-12-04T16:41:18.2843421Z [36;1m                            or process._job is not None or process._process.hProcess[0m
+2026-12-04T16:41:18.2843903Z [36;1m                            or process._process.hThread or process._members[0m
+2026-12-04T16:41:18.2844303Z [36;1m                            or process._verified_members):[0m
+2026-12-04T16:41:18.2844780Z [36;1m                        raise RuntimeError("Native process ownership remains unsettled")[0m
+2026-12-04T16:41:18.2845394Z [36;1m                    record["job_settlement"] = "PASS_ALL_OWNED_HANDLES_AND_JOB_CLOSED"[0m
+2026-12-04T16:41:18.2845932Z [36;1m                    record["settled_returncode"] = process.returncode[0m
+2026-12-04T16:41:18.2846350Z [36;1m                except BaseException as error:[0m
+2026-12-04T16:41:18.2846699Z [36;1m                    cleanup = error[0m
+2026-12-04T16:41:18.2847062Z [36;1m            out.flush()[0m
+2026-12-04T16:41:18.2847373Z [36;1m            err.flush()[0m
+2026-12-04T16:41:18.2847681Z [36;1m    record.update([0m
+2026-12-04T16:41:18.2848092Z [36;1m        status="PASS" if primary is None and cleanup is None else "FAIL",[0m
+2026-12-04T16:41:18.2848628Z [36;1m        error_type=type(primary).__name__ if primary is not None else None,[0m
+2026-12-04T16:41:18.2849171Z [36;1m        cleanup_error_type=type(cleanup).__name__ if cleanup is not None else None,[0m
+2026-12-04T16:41:18.2849641Z [36;1m        elapsed_seconds=time.monotonic() - started,[0m
+2026-12-04T16:41:18.2850090Z [36;1m        stdout=_whole_file(stdout_path), stderr=_whole_file(stderr_path))[0m
+2026-12-04T16:41:18.2850611Z [36;1m    with receipt_path.open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-04T16:41:18.2851137Z [36;1m        json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T16:41:18.2851623Z [36;1m        stream.write("\n")[0m
+2026-12-04T16:41:18.2851942Z [36;1m    if primary is not None:[0m
+2026-12-04T16:41:18.2852252Z [36;1m        raise primary[0m
+2026-12-04T16:41:18.2852577Z [36;1m    if cleanup is not None:[0m
+2026-12-04T16:41:18.2852890Z [36;1m        raise cleanup[0m
+2026-12-04T16:41:18.2853197Z [36;1m    return record[0m
+2026-12-04T16:41:18.2853481Z [36;1m[0m
+2026-12-04T16:41:18.2853813Z [36;1mimport pathlib[0m
+2026-12-04T16:41:18.2854126Z [36;1mPINS = {[0m
+2026-12-04T16:41:18.2854729Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "26a853377dedac3431f49d5206d333908486bee8",[0m
+2026-12-04T16:41:18.2855567Z [36;1m    "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",[0m
+2026-12-04T16:41:18.2856349Z [36;1m    "carr-library/tests/qualification/test_translation_diagnostic.py": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",[0m
+2026-12-04T16:41:18.2857077Z [36;1m    "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",[0m
+2026-12-04T16:41:18.2857912Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",[0m
+2026-12-04T16:41:18.2858811Z [36;1m    "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "ece9ffa006cedaf13f199704f28014888cbf02bc",[0m
+2026-12-04T16:41:18.2859610Z [36;1m    "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",[0m
+2026-12-04T16:41:18.2860501Z [36;1m    "carr-library/tests/qualification/test_madlad7_runtime.py": "fe3355f96c18108217fbab0cc57f98c17471b101",[0m
+2026-12-04T16:41:18.2861261Z [36;1m    "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",[0m
+2026-12-04T16:41:18.2862148Z [36;1m    "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",[0m
+2026-12-04T16:41:18.2863048Z [36;1m    "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",[0m
+2026-12-04T16:41:18.2863756Z [36;1m    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",[0m
+2026-12-04T16:41:18.2864450Z [36;1m    "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",[0m
+2026-12-04T16:41:18.2865221Z [36;1m    "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",[0m
+2026-12-04T16:41:18.2865928Z [36;1m    "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",[0m
+2026-12-04T16:41:18.2866668Z [36;1m    "carr-library/src/carr_library/audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6"[0m
+2026-12-04T16:41:18.2867166Z [36;1m}[0m
+2026-12-04T16:41:18.2867482Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-04T16:41:18.2867933Z [36;1mrun_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / ([0m
+2026-12-04T16:41:18.2868516Z [36;1m    "madlad7-frozen93-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])[0m
+2026-12-04T16:41:18.2869010Z [36;1mevidence = run_root / "evidence"[0m
+2026-12-04T16:41:18.2869461Z [36;1mbefore = {name: sha256((root / name).read_bytes()).hexdigest() for name in PINS}[0m
+2026-12-04T16:41:18.2870068Z [36;1msource16 = json.loads((evidence / "runtime-source16.json").read_bytes())[0m
+2026-12-04T16:41:18.2870611Z [36;1massert source16 == dict(status="PASS", tests=16, failures=0, errors=0, skipped=0)[0m
+2026-12-04T16:41:18.2871244Z [36;1msource_admission = json.loads((evidence / "source-admission.json").read_bytes())[0m
+2026-12-04T16:41:18.2871856Z [36;1massert source_admission["status"] == "PASS" and source_admission["current_sources"] == before[0m
+2026-12-04T16:41:18.2872342Z [36;1mcapture, jobs = load_owned(root)[0m
+2026-12-04T16:41:18.2872751Z [36;1menvironment = child_environment(run_root / "temporary")[0m
+2026-12-04T16:41:18.2873204Z [36;1mruntime_root = run_root / "runtime"[0m
+2026-12-04T16:41:18.2873586Z [36;1mpreparation = evidence / "preparation"[0m
+2026-12-04T16:41:18.2873945Z [36;1mpreparation.mkdir()[0m
+2026-12-04T16:41:18.2874339Z [36;1mpython = str(pathlib.Path(sys.executable).resolve(strict=True))[0m
+2026-12-04T16:41:18.2875008Z [36;1mhelper = root / "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py"[0m
+2026-12-04T16:41:18.2875654Z [36;1mmetadata = root / "carr-library/scripts/qualification/madlad7/model-input-metadata.json"[0m
+2026-12-04T16:41:18.2876192Z [36;1mprint("MADLAD7_PREPARATION_BEGIN", flush=True)[0m
+2026-12-04T16:41:18.2876634Z [36;1mprepared_child = run_owned(capture, jobs,[0m
+2026-12-04T16:41:18.2877034Z [36;1m    [python, "-I", "-S", "-B", "-X", "utf8", str(helper),[0m
+2026-12-04T16:41:18.2877579Z [36;1m     "--root", str(runtime_root), "--metadata", str(metadata), "--evidence", str(preparation)],[0m
+2026-12-04T16:41:18.2878193Z [36;1m    cwd=root, environment=environment, stdout_path=evidence / "prepare.stdout.log",[0m
+2026-12-04T16:41:18.2878866Z [36;1m    stderr_path=evidence / "prepare.stderr.log", receipt_path=evidence / "prepare-child.json", timeout=3900)[0m
+2026-12-04T16:41:18.2879521Z [36;1mprepared = json.loads((preparation / "preparation.json").read_bytes())[0m
+2026-12-04T16:41:18.2880183Z [36;1massert prepared["status"] == "PASS" and prepared["model_import"] == prepared["inference"] == "NOT_RUN"[0m
+2026-12-04T16:41:18.2880735Z [36;1mmanifest = prepared["manifest"][0m
+2026-12-04T16:41:18.2881160Z [36;1massert _whole_file(runtime_root / "manifest.json") == manifest[0m
+2026-12-04T16:41:18.2881718Z [36;1mprint("MADLAD7_PREPARATION_PASS " + json.dumps(manifest, sort_keys=True), flush=True)[0m
+2026-12-04T16:41:18.2886892Z [36;1mchild_code = "import hashlib, pathlib, sys, types\nroot, runtime_root, manifest_sha256, output, after = map(str, sys.argv[1:])\nroot = pathlib.Path(root).resolve(strict=True)\ndef load(relative, name, expected):\n    path = root / relative\n    raw = path.read_bytes()\n    digest = hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest()\n    if digest != expected:\n        raise RuntimeError(\"Pinned diagnostic source changed\")\n    module = types.ModuleType(name)\n    module.__file__ = str(path)\n    sys.modules[name] = module\n    exec(compile(raw, str(path), \"exec\"), module.__dict__)\n    return module\ndriver = load(\"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\",\n    \"_madlad7_driver\", \"26a853377dedac3431f49d5206d333908486bee8\")\nbackend = load(\"carr-library/scripts/qualification/madlad7/madlad7_backend.py\",\n    \"_madlad7_backend\", \"cbc1e72831f76ad12306224618d4061a4ece0b34\")\nruntime = load(\"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\",\n    \"_madlad7_runtime\", \"ece9ffa006cedaf13f199704f28014888cbf02bc\")\nworkload, corpus = driver.load_frozen_inputs(root)\ncore = backend.load_core(root)\nwith runtime.admitted_runtime(runtime_root, manifest_sha256, threads=2, evidence=after) as (sp, translator, identity):\n    candidate = backend.MadladBackend(core, sp, translator, identity)\n    driver.run_diagnostic(candidate, workload, corpus, output)\nprint(\"MADLAD7_ALL93_RETURNED_AND_RUNTIME_AFTER_AUDIT_COMPLETED\", flush=True)\n"[0m
+2026-12-04T16:41:18.2891681Z [36;1mchild_path = run_root / "diagnostic-child.py"[0m
+2026-12-04T16:41:18.2892158Z [36;1mwith child_path.open("x", encoding="utf-8", newline="\n") as stream:[0m
+2026-12-04T16:41:18.2892634Z [36;1m    stream.write(child_code)[0m
+2026-12-04T16:41:18.2893211Z [36;1massert sha256(child_path.read_bytes()).hexdigest() == "096bcda951c6498fab7e526d68f864b37d136981e1824122140ed868b15dede3"[0m
+2026-12-04T16:41:18.2893821Z [36;1mprint("MADLAD7_FULL93_NATIVE_BEGIN", flush=True)[0m
+2026-12-04T16:41:18.2894249Z [36;1mdiagnostic_child = run_owned(capture, jobs,[0m
+2026-12-04T16:41:18.2894667Z [36;1m    [python, "-I", "-S", "-B", "-X", "utf8", str(child_path),[0m
+2026-12-04T16:41:18.2895115Z [36;1m     str(root), str(runtime_root), manifest["sha256"],[0m
+2026-12-04T16:41:18.2895610Z [36;1m     str(evidence / "diagnostic"), str(evidence / "runtime-context")],[0m
+2026-12-04T16:41:18.2896139Z [36;1m    cwd=root, environment=environment, stdout_path=evidence / "native.stdout.log",[0m
+2026-12-04T16:41:18.2896848Z [36;1m    stderr_path=evidence / "native.stderr.log", receipt_path=evidence / "native-child.json", timeout=7200)[0m
+2026-12-04T16:41:18.2897476Z [36;1msummary = json.loads((evidence / "diagnostic/summary.json").read_bytes())[0m
+2026-12-04T16:41:18.2898076Z [36;1mafter_runtime = json.loads((evidence / "runtime-context/runtime-after.json").read_bytes())[0m
+2026-12-04T16:41:18.2898668Z [36;1massert summary["status"] == "EXECUTION_COMPLETE_QUALITY_NOT_REVIEWED"[0m
+2026-12-04T16:41:18.2899283Z [36;1massert summary["completed_requests"] == list(range(2, 95)) and summary["formal_cases"] == 64[0m
+2026-12-04T16:41:18.2899900Z [36;1massert summary["source_parts"] == 464 and summary["backend_close_returned"] is True[0m
+2026-12-04T16:41:18.2900519Z [36;1massert summary["linguistic_quality"] == "NOT_REVIEWED" and summary["output_repaired"] is False[0m
+2026-12-04T16:41:18.2901097Z [36;1massert after_runtime["status"] == "PASS_INPUTS_AND_NATIVE_IDLE"[0m
+2026-12-04T16:41:18.2901774Z [36;1massert after_runtime["diagnostic_returned"] is after_runtime["held_input_after_audit"] is after_runtime["model_unloaded"] is True[0m
+2026-12-04T16:41:18.2902543Z [36;1massert after_runtime["native_pending_before_unload"] == dict(queued=0, active=0)[0m
+2026-12-04T16:41:18.2903116Z [36;1massert after_runtime["manifest_sha256"] == manifest["sha256"][0m
+2026-12-04T16:41:18.2903767Z [36;1massert prepared_child["job_settlement"] == diagnostic_child["job_settlement"] == "PASS_ALL_OWNED_HANDLES_AND_JOB_CLOSED"[0m
+2026-12-04T16:41:18.2904456Z [36;1massert prepared_child["returncode"] == diagnostic_child["returncode"] == 0[0m
+2026-12-04T16:41:18.2905043Z [36;1mafter_sources = {name: sha256((root / name).read_bytes()).hexdigest() for name in PINS}[0m
+2026-12-04T16:41:18.2905523Z [36;1massert before == after_sources[0m
+2026-12-04T16:41:18.2906205Z [36;1msubprocess.run(["git", "--no-replace-objects", "diff", "--exit-code", "HEAD", "--"], check=True, timeout=30)[0m
+2026-12-04T16:41:18.2906892Z [36;1mqualification = dict(schema="resonance-madlad7-frozen93-diagnostic-actual/1",[0m
+2026-12-04T16:41:18.2907508Z [36;1m    status="EXECUTION_COMPLETE_QUALITY_NOT_REVIEWED",[0m
+2026-12-04T16:41:18.2908048Z [36;1m    qualification_commit=os.environ["GITHUB_SHA"], run=int(os.environ["GITHUB_RUN_ID"]),[0m
+2026-12-04T16:41:18.2908736Z [36;1m    attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), application_source="48f08eea2b57d42e83d45493fda24c9df9db3898",[0m
+2026-12-04T16:41:18.2909529Z [36;1m    source_host=sys.version, prior_source_tests=27, current_runtime_source_tests=16,[0m
+2026-12-04T16:41:18.2910115Z [36;1m    requests=93, formal_cases=64, original_source_parts=464,[0m
+2026-12-04T16:41:18.2910651Z [36;1m    both_full_notes_and_longs_retained=True, original_model_outputs_retained=True,[0m
+2026-12-04T16:41:18.2911288Z [36;1m    driver_summary=summary, runtime_after_file=_whole_file(evidence / "runtime-context/runtime-after.json"),[0m
+2026-12-04T16:41:18.2911908Z [36;1m    preparation_child=prepared_child, diagnostic_child=diagnostic_child,[0m
+2026-12-04T16:41:18.2912411Z [36;1m    source_before=before, source_after=after_sources,[0m
+2026-12-04T16:41:18.2912942Z [36;1m    installed_core="NOT_RUN", UI_or_HTTP_qualification="NOT_RUN", owner_publication="NOT_RUN",[0m
+2026-12-04T16:41:18.2913627Z [36;1m    semantic_review="NOT_RUN", default_promotion=False, output_repair=False, inference_retries=False)[0m
+2026-12-04T16:41:18.2914327Z [36;1mwith (evidence / "diagnostic-qualification.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-04T16:41:18.2915005Z [36;1m    json.dump(qualification, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-04T16:41:18.2915650Z [36;1mprint("MADLAD7_FULL93_EXECUTION_COMPLETE_QUALITY_NOT_REVIEWED", flush=True)[0m
+2026-12-04T16:41:18.2916098Z [36;1mPY[0m
+2026-12-04T16:41:18.2927164Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:41:18.2927726Z env:
+2026-12-04T16:41:18.2928098Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.2928593Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T16:41:18.2929062Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.2929497Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.2929932Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.2930359Z ##[endgroup]
+2026-12-04T16:41:18.3984588Z MADLAD7_PREPARATION_BEGIN
+2026-12-04T16:41:18.5251598Z Traceback (most recent call last):
+2026-12-04T16:41:18.5256318Z   File "<stdin>", line 193, in <module>
+2026-12-04T16:41:18.5256766Z   File "<stdin>", line 151, in run_owned
+2026-12-04T16:41:18.5257175Z   File "<stdin>", line 122, in run_owned
+2026-12-04T16:41:18.5257569Z RuntimeError: Finite diagnostic child returned failure
+2026-12-04T16:41:18.5400823Z ##[error]Process completed with exit code 1.
+2026-12-04T16:41:18.5544688Z ##[group]Run set -euo pipefail
+2026-12-04T16:41:18.5545202Z [36;1mset -euo pipefail[0m
+2026-12-04T16:41:18.5545514Z [36;1mpython -I -S -B -X utf8 - <<'PY'[0m
+2026-12-04T16:41:18.5545924Z [36;1mimport hashlib, json, os, pathlib, stat[0m
+2026-12-04T16:41:18.5546381Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-04T16:41:18.5546825Z [36;1mrun_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / ([0m
+2026-12-04T16:41:18.5547397Z [36;1m    "madlad7-frozen93-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])[0m
+2026-12-04T16:41:18.5547884Z [36;1mevidence = run_root / "evidence"[0m
+2026-12-04T16:41:18.5548261Z [36;1mif evidence.is_dir():[0m
+2026-12-04T16:41:18.5548571Z [36;1m    files = {}[0m
+2026-12-04T16:41:18.5548858Z [36;1m    total = 0[0m
+2026-12-04T16:41:18.5549242Z [36;1m    for path in sorted(evidence.rglob("*")):[0m
+2026-12-04T16:41:18.5549589Z [36;1m        info = path.lstat()[0m
+2026-12-04T16:41:18.5550217Z [36;1m        assert not stat.S_ISLNK(info.st_mode) and not getattr(info, "st_file_attributes", 0) & 0x400[0m
+2026-12-04T16:41:18.5550690Z [36;1m        if path.is_dir():[0m
+2026-12-04T16:41:18.5551031Z [36;1m            continue[0m
+2026-12-04T16:41:18.5551483Z [36;1m        assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= 40 * 1024**2[0m
+2026-12-04T16:41:18.5551992Z [36;1m        relative = path.relative_to(evidence).as_posix()[0m
+2026-12-04T16:41:18.5552442Z [36;1m        assert relative not in files and len(files) < 1000[0m
+2026-12-04T16:41:18.5552851Z [36;1m        digest = hashlib.sha256()[0m
+2026-12-04T16:41:18.5553263Z [36;1m        with path.open("rb") as stream:[0m
+2026-12-04T16:41:18.5553644Z [36;1m            while block := stream.read(1024**2):[0m
+2026-12-04T16:41:18.5553995Z [36;1m                digest.update(block)[0m
+2026-12-04T16:41:18.5554345Z [36;1m        total += info.st_size[0m
+2026-12-04T16:41:18.5554693Z [36;1m        assert total <= 96 * 1024**2[0m
+2026-12-04T16:41:18.5555135Z [36;1m        files[relative] = dict(bytes=info.st_size, sha256=digest.hexdigest())[0m
+2026-12-04T16:41:18.5555729Z [36;1m    record = dict(schema="resonance-diagnostic-evidence-inventory/1", files=files,[0m
+2026-12-04T16:41:18.5556341Z [36;1m                  count=len(files), bytes=total, whole_model_payload_included=False)[0m
+2026-12-04T16:41:18.5556975Z [36;1m    with (evidence / "evidence-inventory.json").open("x", encoding="ascii", newline="\n") as stream:[0m
+2026-12-04T16:41:18.5557642Z [36;1m        json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-04T16:41:18.5558192Z [36;1m    print("MADLAD7_EVIDENCE_INVENTORY " + json.dumps([0m
+2026-12-04T16:41:18.5558747Z [36;1m        dict(files=len(files), bytes=total, model_payload_included=False), sort_keys=True), flush=True)[0m
+2026-12-04T16:41:18.5559225Z [36;1mPY[0m
+2026-12-04T16:41:18.5570103Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:41:18.5570508Z env:
+2026-12-04T16:41:18.5570880Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.5571380Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T16:41:18.5571869Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.5572341Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.5572814Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.5573314Z ##[endgroup]
+2026-12-04T16:41:18.6338013Z MADLAD7_EVIDENCE_INVENTORY {"bytes": 11958, "files": 7, "model_payload_included": false}
+2026-12-04T16:41:18.6592779Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-04T16:41:18.6593314Z with:
+2026-12-04T16:41:18.6593636Z   name: madlad7-frozen93-diagnostic-47378693405
+2026-12-04T16:41:18.6594072Z   path: D:\a\_temp/madlad7-frozen93-47378693405-1/evidence/
+2026-12-04T16:41:18.6594454Z   if-no-files-found: warn
+2026-12-04T16:41:18.6594725Z   retention-days: 14
+2026-12-04T16:41:18.6594977Z   compression-level: 6
+2026-12-04T16:41:18.6595288Z   overwrite: false
+2026-12-04T16:41:18.6595547Z   include-hidden-files: false
+2026-12-04T16:41:18.6595827Z env:
+2026-12-04T16:41:18.6596144Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.6596605Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T16:41:18.6597086Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.6597517Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.6598059Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T16:41:18.6598408Z ##[endgroup]
+2026-12-04T16:41:18.8361966Z (node:7500) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T16:41:18.8362773Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T16:41:18.8453906Z With the provided path, there will be 8 files uploaded
+2026-12-04T16:41:18.8458499Z Artifact name is valid!
+2026-12-04T16:41:18.8460741Z Root directory input is valid!
+2026-12-04T16:41:19.2411444Z Beginning upload of artifact content to blob storage
+2026-12-04T16:41:19.2729304Z (node:7500) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T16:41:19.5660547Z Uploaded bytes 5358
+2026-12-04T16:41:19.6485785Z Finished uploading artifact content to blob storage!
+2026-12-04T16:41:19.6487160Z SHA256 digest of uploaded artifact zip is 3bc325b1f61da80558259bd80f7babcd04cc4a0cb15c34ac9b4694a7343c655e
+2026-12-04T16:41:19.6488953Z Finalizing artifact upload
+2026-12-04T16:41:20.1343623Z Artifact madlad7-frozen93-diagnostic-47378693405.zip successfully finalized. Artifact ID 15862816551
+2026-12-04T16:41:20.1344806Z Artifact madlad7-frozen93-diagnostic-47378693405 has been successfully uploaded! Final size is 5358 bytes. Artifact ID is 15862816551
+2026-12-04T16:41:20.1353927Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47378693405/artifacts/15862816551
+2026-12-04T16:41:20.1681690Z Post job cleanup.
+2026-12-04T16:41:20.3475331Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T16:41:20.3750748Z git version 2.56.1.windows.1
+2026-12-04T16:41:20.3825179Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\48b94069-3e8b-42ba-bc9d-544b65911a60\.gitconfig'
+2026-12-04T16:41:20.3858834Z Temporarily overriding HOME='D:\a\_temp\48b94069-3e8b-42ba-bc9d-544b65911a60' before making global git config changes
+2026-12-04T16:41:20.3862893Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T16:41:20.3875224Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T16:41:20.4260973Z Removing SSH command configuration
+2026-12-04T16:41:20.4275820Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:41:20.4598452Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T16:41:20.9169510Z Removing HTTP extra header
+2026-12-04T16:41:20.9180022Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:41:20.9477528Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T16:41:21.4202070Z Removing includeIf entries pointing to credentials config files
+2026-12-04T16:41:21.4213274Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:41:21.4513532Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T16:41:21.9545588Z Cleaning up orphan processes
+2026-12-04T16:41:21.9630644Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

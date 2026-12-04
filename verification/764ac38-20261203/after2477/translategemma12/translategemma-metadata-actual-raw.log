@@ -1,0 +1,1145 @@
+﻿2026-12-04T16:23:08.4379719Z Current runner version: '2.338.2'
+2026-12-04T16:23:08.4398083Z ##[group]Runner Image Provisioner
+2026-12-04T16:23:08.4398800Z Hosted Compute Agent
+2026-12-04T16:23:08.4399216Z Version: 20261111.635
+2026-12-04T16:23:08.4399664Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T16:23:08.4400210Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T16:23:08.4400692Z Worker ID: {df8b2a52-b9b3-47b2-8feb-c38911a4e094}
+2026-12-04T16:23:08.4401204Z Region: us-west-2
+2026-12-04T16:23:08.4401589Z Cloud: AWS
+2026-12-04T16:23:08.4402151Z ##[endgroup]
+2026-12-04T16:23:08.4403432Z ##[group]Operating System
+2026-12-04T16:23:08.4403873Z Ubuntu
+2026-12-04T16:23:08.4404261Z 24.04.5
+2026-12-04T16:23:08.4404611Z LTS
+2026-12-04T16:23:08.4404959Z ##[endgroup]
+2026-12-04T16:23:08.4405379Z ##[group]Runner Image
+2026-12-04T16:23:08.4405786Z Image: ubuntu-24.04
+2026-12-04T16:23:08.4406175Z Version: 20261129.29.1
+2026-12-04T16:23:08.4407127Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T16:23:08.4408232Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T16:23:08.4408905Z ##[endgroup]
+2026-12-04T16:23:08.4409694Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T16:23:08.4411331Z Contents: write
+2026-12-04T16:23:08.4411795Z Metadata: read
+2026-12-04T16:23:08.4412175Z ##[endgroup]
+2026-12-04T16:23:08.4413891Z Secret source: Actions
+2026-12-04T16:23:08.4414557Z Cache mode: write
+2026-12-04T16:23:08.4415266Z Prepare workflow directory
+2026-12-04T16:23:08.4645507Z Prepare all required actions
+2026-12-04T16:23:08.4725223Z Complete job name: metadata
+2026-12-04T16:23:08.5455675Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-04T16:23:08.5457592Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-04T16:23:08.5458065Z [36;1mimport hashlib[0m
+2026-12-04T16:23:08.5458562Z [36;1mimport io[0m
+2026-12-04T16:23:08.5458979Z [36;1mimport json[0m
+2026-12-04T16:23:08.5459377Z [36;1mimport math[0m
+2026-12-04T16:23:08.5459807Z [36;1mimport os[0m
+2026-12-04T16:23:08.5460217Z [36;1mimport re[0m
+2026-12-04T16:23:08.5460610Z [36;1mimport ssl[0m
+2026-12-04T16:23:08.5461033Z [36;1mimport struct[0m
+2026-12-04T16:23:08.5461444Z [36;1mimport time[0m
+2026-12-04T16:23:08.5461858Z [36;1mimport unittest[0m
+2026-12-04T16:23:08.5462351Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-04T16:23:08.5463113Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-04T16:23:08.5464002Z [36;1mfrom urllib.request import HTTPRedirectHandler, HTTPSHandler, ProxyHandler, Request, build_opener[0m
+2026-12-04T16:23:08.5464781Z [36;1m[0m
+2026-12-04T16:23:08.5465443Z [36;1mREPOSITORY_API = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-04T16:23:08.5466242Z [36;1mMODEL_REPOSITORY = "mradermacher/translategemma-12b-it-GGUF"[0m
+2026-12-04T16:23:08.5466988Z [36;1mMODEL_REVISION = "41d7c8aa650b26791225ad9d0597e674e680da96"[0m
+2026-12-04T16:23:08.5467629Z [36;1mMODEL_FILE = "translategemma-12b-it.Q6_K.gguf"[0m
+2026-12-04T16:23:08.5468150Z [36;1mMODEL_BYTES = 9660827392[0m
+2026-12-04T16:23:08.5468821Z [36;1mMODEL_SHA256 = "c30995b3c145e6ef3b3a6fda63749186d83d9c8f16725ff1403c904b5e0ead8c"[0m
+2026-12-04T16:23:08.5469584Z [36;1mOFFICIAL_REPOSITORY = "google/translategemma-12b-it"[0m
+2026-12-04T16:23:08.5470204Z [36;1mHEADER_LIMIT = 16 * 1024**2[0m
+2026-12-04T16:23:08.5470662Z [36;1mTEMPLATE_LIMIT = 64 * 1024[0m
+2026-12-04T16:23:08.5471108Z [36;1mCHUNK_BYTES = 190000[0m
+2026-12-04T16:23:08.5471584Z [36;1mMAX_DOCUMENT_BYTES = 16 * 1024**2[0m
+2026-12-04T16:23:08.5472075Z [36;1mALLOWED_HOSTS = frozenset({[0m
+2026-12-04T16:23:08.5472929Z [36;1m    "huggingface.co", "us.aws.cdn.hf.co", "cas-bridge.xethub.hf.co", "ai.google.dev", "gemma.ai",[0m
+2026-12-04T16:23:08.5473631Z [36;1m})[0m
+2026-12-04T16:23:08.5474053Z [36;1mNATIVE_PRIOR_IDENTITY = {[0m
+2026-12-04T16:23:08.5474643Z [36;1m    "repository": "ggml-org/llama.cpp", "tag": "b12774",[0m
+2026-12-04T16:23:08.5475277Z [36;1m    "commit": "171527522610996f5f0acf12334e185156ca8f44",[0m
+2026-12-04T16:23:08.5476168Z [36;1m    "archive": "llama-b12774-bin-win-cpu-x64.zip", "bytes": 25288075,[0m
+2026-12-04T16:23:08.5476987Z [36;1m    "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",[0m
+2026-12-04T16:23:08.5477847Z [36;1m    "scope": "PREVIOUSLY_OBSERVED_IDENTITY_ONLY; not acquired or executed here",[0m
+2026-12-04T16:23:08.5478514Z [36;1m}[0m
+2026-12-04T16:23:08.5478888Z [36;1m[0m
+2026-12-04T16:23:08.5479325Z [36;1mdef require(value, message):[0m
+2026-12-04T16:23:08.5479813Z [36;1m    if not value:[0m
+2026-12-04T16:23:08.5480281Z [36;1m        raise ValueError(message)[0m
+2026-12-04T16:23:08.5480764Z [36;1m[0m
+2026-12-04T16:23:08.5481147Z [36;1mdef unique(pairs):[0m
+2026-12-04T16:23:08.5481594Z [36;1m    result = {}[0m
+2026-12-04T16:23:08.5482054Z [36;1m    for key, value in pairs:[0m
+2026-12-04T16:23:08.5482740Z [36;1m        require(key not in result, 'Duplicate JSON field.')[0m
+2026-12-04T16:23:08.5483330Z [36;1m        result[key] = value[0m
+2026-12-04T16:23:08.5483849Z [36;1m    return result[0m
+2026-12-04T16:23:08.5484247Z [36;1m[0m
+2026-12-04T16:23:08.5484672Z [36;1mdef decode(raw):[0m
+2026-12-04T16:23:08.5485203Z [36;1m    return json.loads(raw.decode('utf-8'), object_pairs_hook=unique,[0m
+2026-12-04T16:23:08.5486002Z [36;1m        parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite JSON value.')))[0m
+2026-12-04T16:23:08.5486664Z [36;1m[0m
+2026-12-04T16:23:08.5487035Z [36;1mdef encoded(value):[0m
+2026-12-04T16:23:08.5487763Z [36;1m    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8')[0m
+2026-12-04T16:23:08.5488464Z [36;1m[0m
+2026-12-04T16:23:08.5488820Z [36;1mdef authority(url):[0m
+2026-12-04T16:23:08.5489328Z [36;1m    require(type(url) is str and len(url) <= 16384 and[0m
+2026-12-04T16:23:08.5489945Z [36;1m            all(ord(char) >= 33 and ord(char) != 127 for char in url),[0m
+2026-12-04T16:23:08.5490551Z [36;1m            'Download URL has an invalid shape.')[0m
+2026-12-04T16:23:08.5491040Z [36;1m    try:[0m
+2026-12-04T16:23:08.5491406Z [36;1m        value = urlsplit(url)[0m
+2026-12-04T16:23:08.5491900Z [36;1m        port = value.port[0m
+2026-12-04T16:23:08.5492367Z [36;1m    except ValueError:[0m
+2026-12-04T16:23:08.5493098Z [36;1m        raise ValueError('Download URL has an invalid authority.') from None[0m
+2026-12-04T16:23:08.5493843Z [36;1m    require(value.scheme == 'https' and value.hostname in ALLOWED_HOSTS[0m
+2026-12-04T16:23:08.5494607Z [36;1m            and port in (None, 443) and value.username is None and value.password is None[0m
+2026-12-04T16:23:08.5495614Z [36;1m            and not value.fragment and value.path.startswith('/'),[0m
+2026-12-04T16:23:08.5496332Z [36;1m            'Download URL is outside the pinned HTTPS authorities.')[0m
+2026-12-04T16:23:08.5497371Z [36;1m    return url[0m
+2026-12-04T16:23:08.5497768Z [36;1m[0m
+2026-12-04T16:23:08.5498161Z [36;1mclass Redirects(HTTPRedirectHandler):[0m
+2026-12-04T16:23:08.5498709Z [36;1m    max_redirections = 4[0m
+2026-12-04T16:23:08.5499159Z [36;1m    max_repeats = 2[0m
+2026-12-04T16:23:08.5499576Z [36;1m[0m
+2026-12-04T16:23:08.5500112Z [36;1m    def redirect_request(self, request, fp, code, message, headers, newurl):[0m
+2026-12-04T16:23:08.5500778Z [36;1m        authority(request.full_url)[0m
+2026-12-04T16:23:08.5501310Z [36;1m        authority(newurl)[0m
+2026-12-04T16:23:08.5501934Z [36;1m        require(request.get_method() == 'GET', 'Only data GET redirects are admitted.')[0m
+2026-12-04T16:23:08.5502908Z [36;1m        return super().redirect_request(request, fp, code, message, headers, newurl)[0m
+2026-12-04T16:23:08.5503571Z [36;1m[0m
+2026-12-04T16:23:08.5503942Z [36;1mdef opener():[0m
+2026-12-04T16:23:08.5504456Z [36;1m    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)[0m
+2026-12-04T16:23:08.5505087Z [36;1m    context.load_default_certs()[0m
+2026-12-04T16:23:08.5505748Z [36;1m    return build_opener(ProxyHandler({}), Redirects(), HTTPSHandler(context=context))[0m
+2026-12-04T16:23:08.5506490Z [36;1m[0m
+2026-12-04T16:23:08.5506895Z [36;1mdef _response_header(response, name):[0m
+2026-12-04T16:23:08.5507439Z [36;1m    values = response.headers.get_all(name, [])[0m
+2026-12-04T16:23:08.5508068Z [36;1m    require(len(values) <= 1, 'Download has a repeated framing header.')[0m
+2026-12-04T16:23:08.5508670Z [36;1m    return values[0] if values else None[0m
+2026-12-04T16:23:08.5509159Z [36;1m[0m
+2026-12-04T16:23:08.5509548Z [36;1mclass Header:[0m
+2026-12-04T16:23:08.5510145Z [36;1m    """Bounded GGUF-v3 metadata reader; does not execute or decode tensor payloads."""[0m
+2026-12-04T16:23:08.5510769Z [36;1m[0m
+2026-12-04T16:23:08.5511195Z [36;1m    _SCALARS = {0: '<B', 1: '<b', 2: '<H', 3: '<h', 4: '<I', 5: '<i',[0m
+2026-12-04T16:23:08.5511795Z [36;1m                6: '<f', 7: '<?', 10: '<Q', 11: '<q', 12: '<d'}[0m
+2026-12-04T16:23:08.5512297Z [36;1m[0m
+2026-12-04T16:23:08.5512800Z [36;1m    def __init__(self, stream):[0m
+2026-12-04T16:23:08.5513292Z [36;1m        self.stream = stream[0m
+2026-12-04T16:23:08.5513736Z [36;1m        self.count = 0[0m
+2026-12-04T16:23:08.5514436Z [36;1m        self.digest = hashlib.sha256()[0m
+2026-12-04T16:23:08.5514914Z [36;1m[0m
+2026-12-04T16:23:08.5515271Z [36;1m    def raw(self, size):[0m
+2026-12-04T16:23:08.5515873Z [36;1m        require(type(size) is int and size >= 0 and self.count + size <= HEADER_LIMIT,[0m
+2026-12-04T16:23:08.5516543Z [36;1m                'GGUF metadata exceeds its byte bound.')[0m
+2026-12-04T16:23:08.5517148Z [36;1m        value = self.stream.read(size)[0m
+2026-12-04T16:23:08.5517858Z [36;1m        require(type(value) is bytes and len(value) == size, 'GGUF metadata is incomplete.')[0m
+2026-12-04T16:23:08.5518512Z [36;1m        self.count += size[0m
+2026-12-04T16:23:08.5518977Z [36;1m        self.digest.update(value)[0m
+2026-12-04T16:23:08.5519435Z [36;1m        return value[0m
+2026-12-04T16:23:08.5519848Z [36;1m[0m
+2026-12-04T16:23:08.5520220Z [36;1m    def scalar(self, kind):[0m
+2026-12-04T16:23:08.5520772Z [36;1m        require(kind in self._SCALARS, 'Unsupported GGUF scalar type.')[0m
+2026-12-04T16:23:08.5521372Z [36;1m        if kind == 7:[0m
+2026-12-04T16:23:08.5521824Z [36;1m            value = self.raw(1)[0m
+2026-12-04T16:23:08.5522392Z [36;1m            require(value in (b'\x00', b'\x01'), 'Invalid GGUF boolean.')[0m
+2026-12-04T16:23:08.5523113Z [36;1m            return value == b'\x01'[0m
+2026-12-04T16:23:08.5523591Z [36;1m        format_ = self._SCALARS[kind][0m
+2026-12-04T16:23:08.5524237Z [36;1m        value = struct.unpack(format_, self.raw(struct.calcsize(format_)))[0][0m
+2026-12-04T16:23:08.5525068Z [36;1m        require(not isinstance(value, float) or math.isfinite(value), 'Non-finite GGUF scalar.')[0m
+2026-12-04T16:23:08.5525796Z [36;1m        return value[0m
+2026-12-04T16:23:08.5526280Z [36;1m[0m
+2026-12-04T16:23:08.5526644Z [36;1m    def string(self):[0m
+2026-12-04T16:23:08.5527131Z [36;1m        size = self.scalar(10)[0m
+2026-12-04T16:23:08.5527734Z [36;1m        require(size <= 1024**2, 'GGUF metadata string exceeds its bound.')[0m
+2026-12-04T16:23:08.5528432Z [36;1m        return self.raw(size).decode('utf-8', errors='strict')[0m
+2026-12-04T16:23:08.5529023Z [36;1m[0m
+2026-12-04T16:23:08.5529407Z [36;1m    def value(self, kind):[0m
+2026-12-04T16:23:08.5529889Z [36;1m        if kind == 8:[0m
+2026-12-04T16:23:08.5530385Z [36;1m            return self.string()[0m
+2026-12-04T16:23:08.5530869Z [36;1m        if kind == 9:[0m
+2026-12-04T16:23:08.5531430Z [36;1m            subtype, count = self.scalar(4), self.scalar(10)[0m
+2026-12-04T16:23:08.5532088Z [36;1m            require(subtype in (*self._SCALARS, 8) and count <= 1000000,[0m
+2026-12-04T16:23:08.5532870Z [36;1m                    'GGUF metadata array has an unsupported shape.')[0m
+2026-12-04T16:23:08.5533513Z [36;1m            return [self.value(subtype) for _ in range(count)][0m
+2026-12-04T16:23:08.5534160Z [36;1m        return self.scalar(kind)[0m
+2026-12-04T16:23:08.5534651Z [36;1m[0m
+2026-12-04T16:23:08.5535146Z [36;1m[0m
+2026-12-04T16:23:08.5535560Z [36;1mdef inspect_metadata(data):[0m
+2026-12-04T16:23:08.5536302Z [36;1m    require(type(data) is bytes and 0 < len(data) <= HEADER_LIMIT, "Invalid metadata prefix bytes.")[0m
+2026-12-04T16:23:08.5537011Z [36;1m    stream = io.BytesIO(data)[0m
+2026-12-04T16:23:08.5537498Z [36;1m    reader = Header(stream)[0m
+2026-12-04T16:23:08.5538151Z [36;1m    require(reader.raw(4) == b"GGUF" and reader.scalar(4) == 3, "Expected GGUF version 3.")[0m
+2026-12-04T16:23:08.5538910Z [36;1m    tensors, fields = reader.scalar(10), reader.scalar(10)[0m
+2026-12-04T16:23:08.5539694Z [36;1m    require(1 <= tensors <= 10000 and 1 <= fields <= 4096, "GGUF inventory exceeds its bounds.")[0m
+2026-12-04T16:23:08.5540368Z [36;1m    values, types = {}, {}[0m
+2026-12-04T16:23:08.5540853Z [36;1m    for _ in range(fields):[0m
+2026-12-04T16:23:08.5541310Z [36;1m        key = reader.string()[0m
+2026-12-04T16:23:08.5541971Z [36;1m        require(re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", key) is not None and key not in values,[0m
+2026-12-04T16:23:08.5542822Z [36;1m                "Invalid or duplicate GGUF metadata key.")[0m
+2026-12-04T16:23:08.5543401Z [36;1m        kind = reader.scalar(4)[0m
+2026-12-04T16:23:08.5543980Z [36;1m        values[key], types[key] = reader.value(kind), kind[0m
+2026-12-04T16:23:08.5544780Z [36;1m    require(values.get("general.architecture") == "gemma3", "The observed architecture is not Gemma3.")[0m
+2026-12-04T16:23:08.5545626Z [36;1m    tokens = values.get("tokenizer.ggml.tokens")[0m
+2026-12-04T16:23:08.5546257Z [36;1m    require(type(tokens) is list and 1 <= len(tokens) <= 1000000[0m
+2026-12-04T16:23:08.5547052Z [36;1m            and all(type(token) is str for token in tokens), "The observed vocabulary is invalid.")[0m
+2026-12-04T16:23:08.5547795Z [36;1m    controls = {}[0m
+2026-12-04T16:23:08.5548368Z [36;1m    for text in ("<bos>", "<eos>", "<start_of_turn>", "<end_of_turn>",[0m
+2026-12-04T16:23:08.5548996Z [36;1m                 "<start_of_image>", "<end_of_image>"):[0m
+2026-12-04T16:23:08.5549737Z [36;1m        matches = [index for index, token in enumerate(tokens) if token == text][0m
+2026-12-04T16:23:08.5550495Z [36;1m        require(len(matches) <= 1, "An observed control token is duplicated.")[0m
+2026-12-04T16:23:08.5551185Z [36;1m        controls[text] = matches[0] if matches else None[0m
+2026-12-04T16:23:08.5551824Z [36;1m    for key, token in (("tokenizer.ggml.bos_token_id", "<bos>"),[0m
+2026-12-04T16:23:08.5552451Z [36;1m                       ("tokenizer.ggml.eos_token_id", "<eos>")):[0m
+2026-12-04T16:23:08.5553343Z [36;1m        require(type(values.get(key)) is int and controls[token] is not None[0m
+2026-12-04T16:23:08.5554179Z [36;1m                and values[key] == controls[token], "A BOS/EOS mapping differs from its actual token.")[0m
+2026-12-04T16:23:08.5555039Z [36;1m    for key in ("tokenizer.ggml.add_bos_token", "tokenizer.ggml.add_eos_token"):[0m
+2026-12-04T16:23:08.5555934Z [36;1m        require(key not in values or type(values[key]) is bool, "Invalid automatic boundary-token setting.")[0m
+2026-12-04T16:23:08.5556708Z [36;1m    text = values.get("tokenizer.chat_template")[0m
+2026-12-04T16:23:08.5557515Z [36;1m    require(type(text) is str and 0 < len(text.encode("utf-8")) <= TEMPLATE_LIMIT and "\x00" not in text,[0m
+2026-12-04T16:23:08.5558403Z [36;1m            "The provided complete template is outside its observation bound.")[0m
+2026-12-04T16:23:08.5559280Z [36;1m    arrays = {key: {"count": len(value), "canonical_sha256": hashlib.sha256(encoded(value)).hexdigest()}[0m
+2026-12-04T16:23:08.5560095Z [36;1m              for key, value in values.items() if type(value) is list}[0m
+2026-12-04T16:23:08.5560741Z [36;1m    scalars = {key: value for key, value in values.items()[0m
+2026-12-04T16:23:08.5561468Z [36;1m               if type(value) is not list and key != "tokenizer.chat_template"}[0m
+2026-12-04T16:23:08.5562139Z [36;1m    summary = {[0m
+2026-12-04T16:23:08.5562813Z [36;1m        "schema": "resonance-translategemma-gguf-observation/1",[0m
+2026-12-04T16:23:08.5563499Z [36;1m        "status": "PASS_METADATA_STRUCTURE_ONLY", "version": 3,[0m
+2026-12-04T16:23:08.5564239Z [36;1m        "tensor_count": tensors, "metadata_count": fields, "metadata_bytes": reader.count,[0m
+2026-12-04T16:23:08.5565102Z [36;1m        "metadata_sha256": reader.digest.hexdigest(), "metadata_types": types,[0m
+2026-12-04T16:23:08.5565904Z [36;1m        "scalar_metadata": scalars, "arrays": arrays, "vocabulary_count": len(tokens),[0m
+2026-12-04T16:23:08.5566578Z [36;1m        "control_tokens": controls,[0m
+2026-12-04T16:23:08.5567168Z [36;1m        "template": {"bytes": len(text.encode("utf-8")),[0m
+2026-12-04T16:23:08.5567837Z [36;1m            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(), "text": text,[0m
+2026-12-04T16:23:08.5568615Z [36;1m            "mentions_source_lang_code": "source_lang_code" in text,[0m
+2026-12-04T16:23:08.5569284Z [36;1m            "mentions_target_lang_code": "target_lang_code" in text,[0m
+2026-12-04T16:23:08.5569890Z [36;1m            "protocol_template_admitted": False},[0m
+2026-12-04T16:23:08.5570451Z [36;1m        "full_tensor_payload_verified": False,[0m
+2026-12-04T16:23:08.5570940Z [36;1m    }[0m
+2026-12-04T16:23:08.5571399Z [36;1m    return summary, values[0m
+2026-12-04T16:23:08.5571837Z [36;1m[0m
+2026-12-04T16:23:08.5572206Z [36;1mdef blob_identity(raw):[0m
+2026-12-04T16:23:08.5573022Z [36;1m    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()[0m
+2026-12-04T16:23:08.5573695Z [36;1m[0m
+2026-12-04T16:23:08.5574077Z [36;1mdef chunks(raw):[0m
+2026-12-04T16:23:08.5574853Z [36;1m    require(type(raw) is bytes and 0 < len(raw) <= MAX_DOCUMENT_BYTES, "Document exceeds its bound.")[0m
+2026-12-04T16:23:08.5575602Z [36;1m    raw.decode("utf-8")[0m
+2026-12-04T16:23:08.5576070Z [36;1m    parts, start = [], 0[0m
+2026-12-04T16:23:08.5576554Z [36;1m    while start < len(raw):[0m
+2026-12-04T16:23:08.5577076Z [36;1m        end = min(start + CHUNK_BYTES, len(raw))[0m
+2026-12-04T16:23:08.5577695Z [36;1m        while end < len(raw) and raw[end] & 0xc0 == 0x80:[0m
+2026-12-04T16:23:08.5578278Z [36;1m            end -= 1[0m
+2026-12-04T16:23:08.5578826Z [36;1m        require(end > start, "UTF-8 chunk boundary did not advance.")[0m
+2026-12-04T16:23:08.5579440Z [36;1m        raw[start:end].decode("utf-8")[0m
+2026-12-04T16:23:08.5579958Z [36;1m        parts.append(raw[start:end])[0m
+2026-12-04T16:23:08.5580436Z [36;1m        start = end[0m
+2026-12-04T16:23:08.5581029Z [36;1m    require(b"".join(parts) == raw and all(0 < len(part) <= CHUNK_BYTES for part in parts),[0m
+2026-12-04T16:23:08.5581764Z [36;1m            "Document chunks changed original bytes.")[0m
+2026-12-04T16:23:08.5582321Z [36;1m    return parts[0m
+2026-12-04T16:23:08.5582842Z [36;1m[0m
+2026-12-04T16:23:08.5583269Z [36;1mdef blob_response(raw, status, expected):[0m
+2026-12-04T16:23:08.5583890Z [36;1m    require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,[0m
+2026-12-04T16:23:08.5584683Z [36;1m            "Immutable metadata blob creation did not return its bounded success.")[0m
+2026-12-04T16:23:08.5585334Z [36;1m    value = decode(raw)[0m
+2026-12-04T16:23:08.5585876Z [36;1m    require(type(value) is dict and value.get("sha") == expected[0m
+2026-12-04T16:23:08.5586605Z [36;1m            and value.get("url") == REPOSITORY_API + "/git/blobs/" + expected,[0m
+2026-12-04T16:23:08.5587305Z [36;1m            "Immutable metadata blob identity or repository differs.")[0m
+2026-12-04T16:23:08.5587894Z [36;1m    return expected[0m
+2026-12-04T16:23:08.5588312Z [36;1m[0m
+2026-12-04T16:23:08.5588809Z [36;1mdef framing(status, headers, maximum, *, prefix=False):[0m
+2026-12-04T16:23:08.5589580Z [36;1m    require(status == (206 if prefix else 200), "Unexpected public metadata HTTP status.")[0m
+2026-12-04T16:23:08.5590333Z [36;1m    def field(name):[0m
+2026-12-04T16:23:08.5590871Z [36;1m        values = headers.get_all(name, [])[0m
+2026-12-04T16:23:08.5591484Z [36;1m        require(len(values) <= 1, "Repeated public framing header.")[0m
+2026-12-04T16:23:08.5592110Z [36;1m        return values[0] if values else None[0m
+2026-12-04T16:23:08.5592990Z [36;1m    require(field("Content-Encoding") in (None, "identity"), "Encoded public response is refused.")[0m
+2026-12-04T16:23:08.5593748Z [36;1m    length = field("Content-Length")[0m
+2026-12-04T16:23:08.5595209Z [36;1m    if length is not None:[0m
+2026-12-04T16:23:08.5595837Z [36;1m        require(re.fullmatch(r"[0-9]+", length) is not None and int(length) <= maximum,[0m
+2026-12-04T16:23:08.5596585Z [36;1m                "Public response length exceeds its bound.")[0m
+2026-12-04T16:23:08.5597132Z [36;1m    if prefix:[0m
+2026-12-04T16:23:08.5597733Z [36;1m        require(length is None or int(length) == HEADER_LIMIT, "Prefix length differs.")[0m
+2026-12-04T16:23:08.5598661Z [36;1m        require(field("Content-Range") == "bytes 0-" + str(HEADER_LIMIT - 1) + "/" + str(MODEL_BYTES),[0m
+2026-12-04T16:23:08.5599495Z [36;1m                "Public prefix range differs from its exact authority.")[0m
+2026-12-04T16:23:08.5600024Z [36;1m    else:[0m
+2026-12-04T16:23:08.5600601Z [36;1m        require(field("Content-Range") is None, "Unexpected partial metadata response.")[0m
+2026-12-04T16:23:08.5601339Z [36;1m    return int(length) if length is not None else None[0m
+2026-12-04T16:23:08.5601862Z [36;1m[0m
+2026-12-04T16:23:08.5602312Z [36;1mclass MetadataContracts(unittest.TestCase):[0m
+2026-12-04T16:23:08.5602910Z [36;1m    @staticmethod[0m
+2026-12-04T16:23:08.5603394Z [36;1m    def document(extra=(), *, duplicate=False):[0m
+2026-12-04T16:23:08.5603885Z [36;1m        def string(text):[0m
+2026-12-04T16:23:08.5604352Z [36;1m            raw = text.encode("utf-8")[0m
+2026-12-04T16:23:08.5604897Z [36;1m            return struct.pack("<Q", len(raw)) + raw[0m
+2026-12-04T16:23:08.5605376Z [36;1m        rows = [[0m
+2026-12-04T16:23:08.5605847Z [36;1m            ("general.architecture", 8, string("gemma3")),[0m
+2026-12-04T16:23:08.5606458Z [36;1m            ("tokenizer.ggml.tokens", 9, struct.pack("<IQ", 8, 6) +[0m
+2026-12-04T16:23:08.5607244Z [36;1m             b"".join(string(text) for text in ("<pad>", "<eos>", "<bos>", "<start_of_turn>", "<end_of_turn>", "x"))),[0m
+2026-12-04T16:23:08.5608033Z [36;1m            ("tokenizer.ggml.bos_token_id", 4, struct.pack("<I", 2)),[0m
+2026-12-04T16:23:08.5608688Z [36;1m            ("tokenizer.ggml.eos_token_id", 4, struct.pack("<I", 1)),[0m
+2026-12-04T16:23:08.5609339Z [36;1m            ("tokenizer.ggml.add_bos_token", 7, b"\x01"),[0m
+2026-12-04T16:23:08.5609965Z [36;1m            ("tokenizer.ggml.add_eos_token", 7, b"\x00"),[0m
+2026-12-04T16:23:08.5610774Z [36;1m            ("tokenizer.chat_template", 8, string("source_lang_code target_lang_code \u0410\n")),[0m
+2026-12-04T16:23:08.5611490Z [36;1m        ][0m
+2026-12-04T16:23:08.5611876Z [36;1m        if duplicate:[0m
+2026-12-04T16:23:08.5612333Z [36;1m            rows.append(rows[0])[0m
+2026-12-04T16:23:08.5612923Z [36;1m        rows.extend(extra)[0m
+2026-12-04T16:23:08.5613541Z [36;1m        return b"GGUF" + struct.pack("<IQQ", 3, 1, len(rows)) + b"".join([0m
+2026-12-04T16:23:08.5614280Z [36;1m            string(key) + struct.pack("<I", kind) + raw for key, kind, raw in rows)[0m
+2026-12-04T16:23:08.5614955Z [36;1m[0m
+2026-12-04T16:23:08.5615511Z [36;1m    def test_complete_metadata_template_token_maps_and_no_tensor_read(self):[0m
+2026-12-04T16:23:08.5616174Z [36;1m        raw = self.document()[0m
+2026-12-04T16:23:08.5616860Z [36;1m        summary, values = inspect_metadata(raw + b"UNREAD_TENSOR_PAYLOAD")[0m
+2026-12-04T16:23:08.5617596Z [36;1m        self.assertEqual(summary["metadata_bytes"], len(raw))[0m
+2026-12-04T16:23:08.5618388Z [36;1m        self.assertEqual(summary["metadata_sha256"], hashlib.sha256(raw).hexdigest())[0m
+2026-12-04T16:23:08.5619214Z [36;1m        self.assertEqual(summary["vocabulary_count"], 6)[0m
+2026-12-04T16:23:08.5619915Z [36;1m        self.assertEqual(summary["control_tokens"]["<end_of_turn>"], 4)[0m
+2026-12-04T16:23:08.5620767Z [36;1m        self.assertEqual(summary["scalar_metadata"]["tokenizer.ggml.add_bos_token"], True)[0m
+2026-12-04T16:23:08.5621672Z [36;1m        self.assertEqual(summary["scalar_metadata"]["tokenizer.ggml.add_eos_token"], False)[0m
+2026-12-04T16:23:08.5622537Z [36;1m        self.assertEqual(summary["template"]["text"], values["tokenizer.chat_template"])[0m
+2026-12-04T16:23:08.5623446Z [36;1m        self.assertEqual(summary["template"]["sha256"],[0m
+2026-12-04T16:23:08.5624204Z [36;1m                         hashlib.sha256(values["tokenizer.chat_template"].encode("utf-8")).hexdigest())[0m
+2026-12-04T16:23:08.5625012Z [36;1m        self.assertFalse(summary["template"]["protocol_template_admitted"])[0m
+2026-12-04T16:23:08.5625749Z [36;1m        self.assertFalse(summary["full_tensor_payload_verified"])[0m
+2026-12-04T16:23:08.5626513Z [36;1m        self.assertEqual(summary["arrays"]["tokenizer.ggml.tokens"]["canonical_sha256"],[0m
+2026-12-04T16:23:08.5627345Z [36;1m                         hashlib.sha256(encoded(values["tokenizer.ggml.tokens"])).hexdigest())[0m
+2026-12-04T16:23:08.5628013Z [36;1m[0m
+2026-12-04T16:23:08.5628558Z [36;1m    def test_metadata_duplicate_truncation_boolean_nonfinite_and_kind_refusals(self):[0m
+2026-12-04T16:23:08.5629248Z [36;1m        raw = self.document()[0m
+2026-12-04T16:23:08.5629697Z [36;1m        samples = [[0m
+2026-12-04T16:23:08.5630264Z [36;1m            b"BAD!" + raw[4:], raw[:4] + struct.pack("<I", 2) + raw[8:],[0m
+2026-12-04T16:23:08.5630942Z [36;1m            raw[:-1], self.document(duplicate=True),[0m
+2026-12-04T16:23:08.5631535Z [36;1m            self.document((("invalid.bool", 7, b"\x02"),)),[0m
+2026-12-04T16:23:08.5632277Z [36;1m            self.document((("invalid.float", 6, struct.pack("<f", float("nan"))),)),[0m
+2026-12-04T16:23:08.5633103Z [36;1m            self.document((("invalid.kind", 99, b""),)),[0m
+2026-12-04T16:23:08.5633812Z [36;1m            self.document((("invalid.utf8", 8, struct.pack("<Q", 1) + b"\xff"),)),[0m
+2026-12-04T16:23:08.5634442Z [36;1m        ][0m
+2026-12-04T16:23:08.5634850Z [36;1m        for value in samples:[0m
+2026-12-04T16:23:08.5635376Z [36;1m            with self.subTest(bytes=len(value)):[0m
+2026-12-04T16:23:08.5635983Z [36;1m                with self.assertRaises((ValueError, UnicodeError)):[0m
+2026-12-04T16:23:08.5636632Z [36;1m                    inspect_metadata(value)[0m
+2026-12-04T16:23:08.5637134Z [36;1m[0m
+2026-12-04T16:23:08.5637628Z [36;1m    def test_https_range_and_utf8_blob_boundaries_are_strict(self):[0m
+2026-12-04T16:23:08.5638270Z [36;1m        from email.message import Message[0m
+2026-12-04T16:23:08.5638771Z [36;1m        good = Message()[0m
+2026-12-04T16:23:08.5639274Z [36;1m        good["Content-Length"] = str(HEADER_LIMIT)[0m
+2026-12-04T16:23:08.5640017Z [36;1m        good["Content-Range"] = "bytes 0-" + str(HEADER_LIMIT - 1) + "/" + str(MODEL_BYTES)[0m
+2026-12-04T16:23:08.5640894Z [36;1m        self.assertEqual(framing(206, good, HEADER_LIMIT, prefix=True), HEADER_LIMIT)[0m
+2026-12-04T16:23:08.5641718Z [36;1m        for status, length, interval in ((200, HEADER_LIMIT, good["Content-Range"]),[0m
+2026-12-04T16:23:08.5642541Z [36;1m                (206, HEADER_LIMIT + 1, good["Content-Range"]), (206, HEADER_LIMIT, "bytes 0-10/99")):[0m
+2026-12-04T16:23:08.5643338Z [36;1m            wrong = Message()[0m
+2026-12-04T16:23:08.5643985Z [36;1m            wrong["Content-Length"], wrong["Content-Range"] = str(length), interval[0m
+2026-12-04T16:23:08.5644654Z [36;1m            with self.assertRaises(ValueError):[0m
+2026-12-04T16:23:08.5645288Z [36;1m                framing(status, wrong, HEADER_LIMIT, prefix=True)[0m
+2026-12-04T16:23:08.5645966Z [36;1m        for url in ("http://huggingface.co/a", "https://evil.example/a",[0m
+2026-12-04T16:23:08.5646772Z [36;1m                    "https://user@huggingface.co/a", "https://huggingface.co:444/a",[0m
+2026-12-04T16:23:08.5647463Z [36;1m                    "https://huggingface.co/a#secret"):[0m
+2026-12-04T16:23:08.5648021Z [36;1m            with self.assertRaises(ValueError):[0m
+2026-12-04T16:23:08.5648529Z [36;1m                authority(url)[0m
+2026-12-04T16:23:08.5649149Z [36;1m        raw = ("\ufeff" + "a" * (CHUNK_BYTES - 4) + "\U0001f642\u0410\n").encode("utf-8")[0m
+2026-12-04T16:23:08.5649807Z [36;1m        parts = chunks(raw)[0m
+2026-12-04T16:23:08.5650344Z [36;1m        self.assertEqual(b"".join(parts), raw)[0m
+2026-12-04T16:23:08.5651058Z [36;1m        self.assertEqual("".join(part.decode("utf-8") for part in parts).encode("utf-8"), raw)[0m
+2026-12-04T16:23:08.5651798Z [36;1m        expected = blob_identity(raw)[0m
+2026-12-04T16:23:08.5652468Z [36;1m        reply = encoded({"sha": expected, "url": REPOSITORY_API + "/git/blobs/" + expected})[0m
+2026-12-04T16:23:08.5653367Z [36;1m        self.assertEqual(blob_response(reply, 201, expected), expected)[0m
+2026-12-04T16:23:08.5654246Z [36;1m        for response, status in ((reply, 200), (encoded({"sha": "0" * 40, "url": "https://foreign.example"}), 201)):[0m
+2026-12-04T16:23:08.5655097Z [36;1m            with self.assertRaises(ValueError):[0m
+2026-12-04T16:23:08.5655668Z [36;1m                blob_response(response, status, expected)[0m
+2026-12-04T16:23:08.5656192Z [36;1m[0m
+2026-12-04T16:23:08.5656649Z [36;1msource_result = unittest.TextTestRunner(verbosity=2).run([0m
+2026-12-04T16:23:08.5657450Z [36;1m    unittest.defaultTestLoader.loadTestsFromTestCase(MetadataContracts))[0m
+2026-12-04T16:23:08.5658364Z [36;1mrequire(source_result.testsRun == 3 and source_result.wasSuccessful() and not source_result.skipped[0m
+2026-12-04T16:23:08.5659336Z [36;1m        and not source_result.expectedFailures and not source_result.unexpectedSuccesses,[0m
+2026-12-04T16:23:08.5660185Z [36;1m        "All three pure metadata contracts are required before public reads.")[0m
+2026-12-04T16:23:08.5660794Z [36;1m[0m
+2026-12-04T16:23:08.5661185Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-04T16:23:08.5661655Z [36;1mpublic = opener()[0m
+2026-12-04T16:23:08.5662067Z [36;1mdeadline = time.monotonic() + 480[0m
+2026-12-04T16:23:08.5662736Z [36;1mrequests_observed = [][0m
+2026-12-04T16:23:08.5663199Z [36;1mdocuments = {}[0m
+2026-12-04T16:23:08.5663656Z [36;1m[0m
+2026-12-04T16:23:08.5664187Z [36;1mdef read_public(label, url, maximum, *, prefix=False, optional=False):[0m
+2026-12-04T16:23:08.5664793Z [36;1m    authority(url)[0m
+2026-12-04T16:23:08.5665526Z [36;1m    headers = {"Accept-Encoding": "identity", "User-Agent": "Resonance-TranslateGemma-Metadata/1"}[0m
+2026-12-04T16:23:08.5666247Z [36;1m    if prefix:[0m
+2026-12-04T16:23:08.5666746Z [36;1m        headers["Range"] = "bytes=0-" + str(HEADER_LIMIT - 1)[0m
+2026-12-04T16:23:08.5667461Z [36;1m    record = {"label": label, "requested_url": url, "maximum_bytes": maximum,[0m
+2026-12-04T16:23:08.5668169Z [36;1m              "authorization": "NONE", "prefix": prefix}[0m
+2026-12-04T16:23:08.5668777Z [36;1m    requests_observed.append(record)[0m
+2026-12-04T16:23:08.5669317Z [36;1m    remaining = deadline - time.monotonic()[0m
+2026-12-04T16:23:08.5669953Z [36;1m    require(remaining > 0, "Public metadata deadline exhausted.")[0m
+2026-12-04T16:23:08.5670642Z [36;1m    request = Request(url, headers=headers, method="GET")[0m
+2026-12-04T16:23:08.5671187Z [36;1m    try:[0m
+2026-12-04T16:23:08.5671732Z [36;1m        response = public.open(request, timeout=min(30, remaining))[0m
+2026-12-04T16:23:08.5672379Z [36;1m    except HTTPError as error:[0m
+2026-12-04T16:23:08.5673009Z [36;1m        record["status"] = error.code[0m
+2026-12-04T16:23:08.5673519Z [36;1m        error.close()[0m
+2026-12-04T16:23:08.5674038Z [36;1m        if optional and record["status"] in (401, 403, 404):[0m
+2026-12-04T16:23:08.5674761Z [36;1m            record["result"] = "ACCESS_REFUSED_OR_ABSENT; no bypass attempted"[0m
+2026-12-04T16:23:08.5675442Z [36;1m            return None[0m
+2026-12-04T16:23:08.5676069Z [36;1m        raise RuntimeError("A required public metadata request was refused.") from None[0m
+2026-12-04T16:23:08.5676854Z [36;1m    except (URLError, TimeoutError, OSError):[0m
+2026-12-04T16:23:08.5677553Z [36;1m        raise RuntimeError("A public metadata request did not complete.") from None[0m
+2026-12-04T16:23:08.5678194Z [36;1m    try:[0m
+2026-12-04T16:23:08.5678585Z [36;1m        with response:[0m
+2026-12-04T16:23:08.5679040Z [36;1m            authority(response.geturl())[0m
+2026-12-04T16:23:08.5679747Z [36;1m            length = framing(response.status, response.headers, maximum, prefix=prefix)[0m
+2026-12-04T16:23:08.5680449Z [36;1m            record["status"] = response.status[0m
+2026-12-04T16:23:08.5680964Z [36;1m            blocks, count = [], 0[0m
+2026-12-04T16:23:08.5681475Z [36;1m            while True:[0m
+2026-12-04T16:23:08.5682084Z [36;1m                require(time.monotonic() < deadline, "Public metadata deadline exhausted.")[0m
+2026-12-04T16:23:08.5683131Z [36;1m                block = getattr(response, "read1", response.read)(min(1024**2, maximum - count + 1))[0m
+2026-12-04T16:23:08.5683815Z [36;1m                if not block:[0m
+2026-12-04T16:23:08.5684250Z [36;1m                    break[0m
+2026-12-04T16:23:08.5684688Z [36;1m                count += len(block)[0m
+2026-12-04T16:23:08.5685308Z [36;1m                require(count <= maximum, "Public metadata response exceeds its bound.")[0m
+2026-12-04T16:23:08.5686026Z [36;1m                blocks.append(block)[0m
+2026-12-04T16:23:08.5686537Z [36;1m            raw = b"".join(blocks)[0m
+2026-12-04T16:23:08.5687205Z [36;1m            require(length is None or len(raw) == length, "Public metadata body is incomplete.")[0m
+2026-12-04T16:23:08.5688082Z [36;1m            require(not prefix or len(raw) == HEADER_LIMIT, "Pinned metadata prefix is incomplete.")[0m
+2026-12-04T16:23:08.5688828Z [36;1m    except (HTTPError, URLError, TimeoutError, OSError):[0m
+2026-12-04T16:23:08.5689628Z [36;1m        raise RuntimeError("Public metadata transfer failed without retaining a signed URL.") from None[0m
+2026-12-04T16:23:08.5690615Z [36;1m    record.update(result="READ_ONLY_DATA", bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-04T16:23:08.5691290Z [36;1m    return raw[0m
+2026-12-04T16:23:08.5691671Z [36;1m[0m
+2026-12-04T16:23:08.5692307Z [36;1mcommunity_api_url = "https://huggingface.co/api/models/" + MODEL_REPOSITORY + "/revision/" + MODEL_REVISION[0m
+2026-12-04T16:23:08.5693429Z [36;1mdocuments["community-model-api.json"] = read_public("community_api", community_api_url, 1024**2)[0m
+2026-12-04T16:23:08.5694318Z [36;1mcommunity = decode(documents["community-model-api.json"])[0m
+2026-12-04T16:23:08.5695281Z [36;1mrequire(type(community) is dict and community.get("id", community.get("modelId")) == MODEL_REPOSITORY[0m
+2026-12-04T16:23:08.5696223Z [36;1m        and community.get("sha") == MODEL_REVISION and community.get("private") is False[0m
+2026-12-04T16:23:08.5697112Z [36;1m        and community.get("gated") is False, "The exact public community revision is not admitted.")[0m
+2026-12-04T16:23:08.5697915Z [36;1mbase = "https://huggingface.co/" + MODEL_REPOSITORY[0m
+2026-12-04T16:23:08.5698634Z [36;1mdocuments["community-model-card.md"] = read_public("community_card",[0m
+2026-12-04T16:23:08.5699326Z [36;1m    base + "/raw/" + MODEL_REVISION + "/README.md", 128 * 1024)[0m
+2026-12-04T16:23:08.5700148Z [36;1mdocuments["community-model-lfs-pointer.txt"] = read_public("community_pointer",[0m
+2026-12-04T16:23:08.5700912Z [36;1m    base + "/raw/" + MODEL_REVISION + "/" + MODEL_FILE, 4096)[0m
+2026-12-04T16:23:08.5701653Z [36;1mpointer = documents["community-model-lfs-pointer.txt"].decode("utf-8")[0m
+2026-12-04T16:23:08.5702469Z [36;1mrequire(pointer.splitlines() == ["version https://git-lfs.github.com/spec/v1",[0m
+2026-12-04T16:23:08.5703409Z [36;1m        "oid sha256:" + MODEL_SHA256, "size " + str(MODEL_BYTES)],[0m
+2026-12-04T16:23:08.5704238Z [36;1m        "The immutable community file pointer differs from its exact size and SHA.")[0m
+2026-12-04T16:23:08.5705006Z [36;1mcard = documents["community-model-card.md"].decode("utf-8")[0m
+2026-12-04T16:23:08.5705730Z [36;1mrequire("license: gemma" in card and OFFICIAL_REPOSITORY in card,[0m
+2026-12-04T16:23:08.5706475Z [36;1m        "The community card does not declare its Gemma license and Google base.")[0m
+2026-12-04T16:23:08.5707070Z [36;1m[0m
+2026-12-04T16:23:08.5707727Z [36;1mofficial_raw = read_public("official_api", "https://huggingface.co/api/models/" + OFFICIAL_REPOSITORY,[0m
+2026-12-04T16:23:08.5708492Z [36;1m                           1024**2, optional=True)[0m
+2026-12-04T16:23:08.5709001Z [36;1mofficial_revision = None[0m
+2026-12-04T16:23:08.5709494Z [36;1mofficial_gated = "NOT_OBSERVED"[0m
+2026-12-04T16:23:08.5709944Z [36;1mif official_raw is not None:[0m
+2026-12-04T16:23:08.5710495Z [36;1m    documents["official-model-api.json"] = official_raw[0m
+2026-12-04T16:23:08.5711052Z [36;1m    official = decode(official_raw)[0m
+2026-12-04T16:23:08.5711799Z [36;1m    require(type(official) is dict and official.get("id", official.get("modelId")) == OFFICIAL_REPOSITORY[0m
+2026-12-04T16:23:08.5712797Z [36;1m            and official.get("private") is False and type(official.get("sha")) is str[0m
+2026-12-04T16:23:08.5713567Z [36;1m            and re.fullmatch(r"[0-9a-f]{40}", official["sha"]) is not None,[0m
+2026-12-04T16:23:08.5714368Z [36;1m            "The official public metadata identity differs.")[0m
+2026-12-04T16:23:08.5715111Z [36;1m    official_revision, official_gated = official["sha"], official.get("gated")[0m
+2026-12-04T16:23:08.5715969Z [36;1m    for filename, maximum in (("README.md", 128 * 1024), ("chat_template.jinja", TEMPLATE_LIMIT),[0m
+2026-12-04T16:23:08.5716805Z [36;1m                              ("config.json", 128 * 1024), ("generation_config.json", 128 * 1024)):[0m
+2026-12-04T16:23:08.5717468Z [36;1m        raw = read_public("official_" + filename,[0m
+2026-12-04T16:23:08.5718230Z [36;1m            "https://huggingface.co/" + OFFICIAL_REPOSITORY + "/raw/" + official_revision + "/" + filename,[0m
+2026-12-04T16:23:08.5719002Z [36;1m            maximum, optional=True)[0m
+2026-12-04T16:23:08.5719481Z [36;1m        if raw is not None:[0m
+2026-12-04T16:23:08.5719953Z [36;1m            raw.decode("utf-8")[0m
+2026-12-04T16:23:08.5720459Z [36;1m            documents["official-" + filename] = raw[0m
+2026-12-04T16:23:08.5721249Z [36;1mterms = read_public("official_gemma_terms", "https://ai.google.dev/gemma/terms", 1024**2, optional=True)[0m
+2026-12-04T16:23:08.5722003Z [36;1mif terms is not None:[0m
+2026-12-04T16:23:08.5722426Z [36;1m    terms.decode("utf-8")[0m
+2026-12-04T16:23:08.5723107Z [36;1m    documents["official-gemma-terms.html"] = terms[0m
+2026-12-04T16:23:08.5723631Z [36;1m[0m
+2026-12-04T16:23:08.5724102Z [36;1mprefix = read_public("community_gguf_metadata_prefix",[0m
+2026-12-04T16:23:08.5724846Z [36;1m    base + "/resolve/" + MODEL_REVISION + "/" + MODEL_FILE, HEADER_LIMIT, prefix=True)[0m
+2026-12-04T16:23:08.5725513Z [36;1mheader, values = inspect_metadata(prefix)[0m
+2026-12-04T16:23:08.5726045Z [36;1mmetadata_document = {[0m
+2026-12-04T16:23:08.5726638Z [36;1m    "schema": "resonance-translategemma-complete-gguf-metadata/1",[0m
+2026-12-04T16:23:08.5727540Z [36;1m    "community_repository": MODEL_REPOSITORY, "community_revision": MODEL_REVISION,[0m
+2026-12-04T16:23:08.5728443Z [36;1m    "file": MODEL_FILE, "declared_whole_bytes": MODEL_BYTES, "declared_whole_sha256": MODEL_SHA256,[0m
+2026-12-04T16:23:08.5729251Z [36;1m    "full_model_sha256_verified": False, "model_execution": "NOT_RUN",[0m
+2026-12-04T16:23:08.5730041Z [36;1m    "prefix_bytes": len(prefix), "prefix_sha256": hashlib.sha256(prefix).hexdigest(),[0m
+2026-12-04T16:23:08.5730900Z [36;1m    "metadata_bytes": header["metadata_bytes"], "metadata_sha256": header["metadata_sha256"],[0m
+2026-12-04T16:23:08.5731806Z [36;1m    "metadata_types": header["metadata_types"], "all_metadata_values": values,[0m
+2026-12-04T16:23:08.5732758Z [36;1m    "tensor_payload_retained": False, "official_published_gguf": False,[0m
+2026-12-04T16:23:08.5733367Z [36;1m}[0m
+2026-12-04T16:23:08.5734010Z [36;1mdocuments["complete-gguf-metadata.json"] = (json.dumps(metadata_document, ensure_ascii=False,[0m
+2026-12-04T16:23:08.5734958Z [36;1m    sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")[0m
+2026-12-04T16:23:08.5735811Z [36;1mdocuments["provided-chat-template.jinja"] = values["tokenizer.chat_template"].encode("utf-8")[0m
+2026-12-04T16:23:08.5736616Z [36;1mif "official-chat_template.jinja" in documents:[0m
+2026-12-04T16:23:08.5737261Z [36;1m    header["template"]["matches_observed_official_template_bytes"] = ([0m
+2026-12-04T16:23:08.5738121Z [36;1m        documents["official-chat_template.jinja"] == documents["provided-chat-template.jinja"])[0m
+2026-12-04T16:23:08.5738815Z [36;1melse:[0m
+2026-12-04T16:23:08.5739493Z [36;1m    header["template"]["matches_observed_official_template_bytes"] = "NOT_COMPARED; official file refused or absent"[0m
+2026-12-04T16:23:08.5740276Z [36;1m[0m
+2026-12-04T16:23:08.5740666Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-04T16:23:08.5741290Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-04T16:23:08.5741867Z [36;1m        return None[0m
+2026-12-04T16:23:08.5742307Z [36;1m[0m
+2026-12-04T16:23:08.5742861Z [36;1mgit_api = build_opener(ProxyHandler({}), NoRedirect())[0m
+2026-12-04T16:23:08.5743469Z [36;1mdef put_blob(data):[0m
+2026-12-04T16:23:08.5744039Z [36;1m    require(type(data) is bytes and 0 < len(data) <= MAX_DOCUMENT_BYTES,[0m
+2026-12-04T16:23:08.5744704Z [36;1m            "Immutable metadata document exceeds its bound.")[0m
+2026-12-04T16:23:08.5745433Z [36;1m    body = json.dumps({"encoding": "utf-8", "content": data.decode("utf-8")},[0m
+2026-12-04T16:23:08.5746274Z [36;1m                      ensure_ascii=True, separators=(",", ":")).encode("ascii")[0m
+2026-12-04T16:23:08.5747050Z [36;1m    require(len(body) <= 96 * 1024**2, "Immutable metadata POST exceeds its transport bound.")[0m
+2026-12-04T16:23:08.5747769Z [36;1m    expected = blob_identity(data)[0m
+2026-12-04T16:23:08.5748423Z [36;1m    request = Request(REPOSITORY_API + "/git/blobs", data=body, method="POST",[0m
+2026-12-04T16:23:08.5749306Z [36;1m        headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-04T16:23:08.5750189Z [36;1m                 "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28",[0m
+2026-12-04T16:23:08.5750964Z [36;1m                 "User-Agent": "Resonance-immutable-public-metadata"})[0m
+2026-12-04T16:23:08.5751555Z [36;1m    try:[0m
+2026-12-04T16:23:08.5752043Z [36;1m        with git_api.open(request, timeout=30) as response:[0m
+2026-12-04T16:23:08.5752898Z [36;1m            return blob_response(response.read(65537), response.status, expected)[0m
+2026-12-04T16:23:08.5753591Z [36;1m    except HTTPError as error:[0m
+2026-12-04T16:23:08.5754070Z [36;1m        error.close()[0m
+2026-12-04T16:23:08.5754687Z [36;1m        raise RuntimeError("Immutable metadata blob creation failed.") from None[0m
+2026-12-04T16:23:08.5755384Z [36;1m    except (URLError, TimeoutError, OSError):[0m
+2026-12-04T16:23:08.5756175Z [36;1m        raise RuntimeError("Immutable metadata blob creation did not complete.") from None[0m
+2026-12-04T16:23:08.5756865Z [36;1m[0m
+2026-12-04T16:23:08.5757228Z [36;1mretained = {}[0m
+2026-12-04T16:23:08.5757644Z [36;1mtry:[0m
+2026-12-04T16:23:08.5758078Z [36;1m    for name, raw in documents.items():[0m
+2026-12-04T16:23:08.5758570Z [36;1m        parts = chunks(raw)[0m
+2026-12-04T16:23:08.5759065Z [36;1m        whole = put_blob(raw)[0m
+2026-12-04T16:23:08.5759524Z [36;1m        rows = [][0m
+2026-12-04T16:23:08.5760035Z [36;1m        for part, data in enumerate(parts):[0m
+2026-12-04T16:23:08.5760696Z [36;1m            sha = whole if len(parts) == 1 else put_blob(data)[0m
+2026-12-04T16:23:08.5761301Z [36;1m            rows.append({"part": part, "bytes": len(data),[0m
+2026-12-04T16:23:08.5762008Z [36;1m                         "sha256": hashlib.sha256(data).hexdigest(), "git_blob": sha})[0m
+2026-12-04T16:23:08.5762894Z [36;1m        retained[name] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T16:23:08.5763666Z [36;1m                          "git_blob": whole, "encoding": "UTF-8; exact original bytes",[0m
+2026-12-04T16:23:08.5764400Z [36;1m                          "chunks": rows, "max_chunk_bytes": CHUNK_BYTES}[0m
+2026-12-04T16:23:08.5764932Z [36;1m    report = {[0m
+2026-12-04T16:23:08.5765641Z [36;1m        "schema": "resonance-translategemma-pinned-metadata/1", "status": "PASS_PUBLIC_METADATA_ONLY",[0m
+2026-12-04T16:23:08.5766492Z [36;1m        "source_contracts": {"passed": 3, "failed": 0, "skipped": 0},[0m
+2026-12-04T16:23:08.5767222Z [36;1m        "community_quantizer": "mradermacher", "official_published_gguf": False,[0m
+2026-12-04T16:23:08.5768089Z [36;1m        "model": {"repository": MODEL_REPOSITORY, "revision": MODEL_REVISION, "file": MODEL_FILE,[0m
+2026-12-04T16:23:08.5768963Z [36;1m                  "bytes": MODEL_BYTES, "sha256": MODEL_SHA256, "full_sha256_verified": False},[0m
+2026-12-04T16:23:08.5769829Z [36;1m        "official": {"repository": OFFICIAL_REPOSITORY, "observed_revision": official_revision,[0m
+2026-12-04T16:23:08.5770570Z [36;1m                     "gated": official_gated, "license": "gemma",[0m
+2026-12-04T16:23:08.5771321Z [36;1m                     "conversion_source_revision": "NOT_ESTABLISHED_BY_THIS_INSPECTION",[0m
+2026-12-04T16:23:08.5772259Z [36;1m                     "access_scope": "Public metadata and explicitly observed allowed small files only; no gate bypass"},[0m
+2026-12-04T16:23:08.5773329Z [36;1m        "native": NATIVE_PRIOR_IDENTITY, "metadata": header, "requests": requests_observed,[0m
+2026-12-04T16:23:08.5774237Z [36;1m        "documents": retained, "model_execution": "NOT_RUN", "native_execution": "NOT_RUN",[0m
+2026-12-04T16:23:08.5775163Z [36;1m        "full_weights_download": "NOT_RUN", "source_weights_download": "NOT_RUN",[0m
+2026-12-04T16:23:08.5775918Z [36;1m        "user_license_acceptance": "NOT_PERFORMED_OR_INFERRED",[0m
+2026-12-04T16:23:08.5776789Z [36;1m        "repository_mutations": "IMMUTABLE_METADATA_GIT_BLOBS_ONLY; no refs, commits or releases",[0m
+2026-12-04T16:23:08.5777649Z [36;1m        "limits": {"prefix_bytes": HEADER_LIMIT, "all_public_reads_seconds": 480,[0m
+2026-12-04T16:23:08.5778454Z [36;1m                   "whole_document_bytes": MAX_DOCUMENT_BYTES, "chunk_bytes": CHUNK_BYTES},[0m
+2026-12-04T16:23:08.5779050Z [36;1m    }[0m
+2026-12-04T16:23:08.5779561Z [36;1m    safe = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T16:23:08.5780292Z [36;1m    safe = safe.replace("#", "\\u0023").replace("::", "\\u003a\\u003a") + "\n"[0m
+2026-12-04T16:23:08.5781027Z [36;1m    require(json.loads(safe) == report and len(safe.encode("ascii")) <= 190000,[0m
+2026-12-04T16:23:08.5781727Z [36;1m            "Compact public metadata report exceeds its bound.")[0m
+2026-12-04T16:23:08.5782316Z [36;1m    report_blob = put_blob(safe.encode("ascii"))[0m
+2026-12-04T16:23:08.5782982Z [36;1mfinally:[0m
+2026-12-04T16:23:08.5783358Z [36;1m    del token[0m
+2026-12-04T16:23:08.5783848Z [36;1mprint("TRANSLATEGEMMA_PINNED_METADATA_BEGIN", flush=True)[0m
+2026-12-04T16:23:08.5784427Z [36;1mprint(safe, end="", flush=True)[0m
+2026-12-04T16:23:08.5784964Z [36;1mprint("TRANSLATEGEMMA_PINNED_METADATA_END", flush=True)[0m
+2026-12-04T16:23:08.5785720Z [36;1mprint(json.dumps({"report_git_blob": report_blob, "report_bytes": len(safe.encode("ascii")),[0m
+2026-12-04T16:23:08.5786672Z [36;1m                  "report_sha256": hashlib.sha256(safe.encode("ascii")).hexdigest()}, sort_keys=True), flush=True)[0m
+2026-12-04T16:23:08.5787506Z [36;1mPY[0m
+2026-12-04T16:23:11.8976867Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:23:11.8977569Z env:
+2026-12-04T16:23:11.8979979Z   GH_TOKEN: ***
+2026-12-04T16:23:11.8980287Z ##[endgroup]
+2026-12-04T16:23:12.1148985Z test_complete_metadata_template_token_maps_and_no_tensor_read (__main__.MetadataContracts.test_complete_metadata_template_token_maps_and_no_tensor_read) ... ok
+2026-12-04T16:23:12.1150499Z test_https_range_and_utf8_blob_boundaries_are_strict (__main__.MetadataContracts.test_https_range_and_utf8_blob_boundaries_are_strict) ... ok
+2026-12-04T16:23:12.1151831Z test_metadata_duplicate_truncation_boolean_nonfinite_and_kind_refusals (__main__.MetadataContracts.test_metadata_duplicate_truncation_boolean_nonfinite_and_kind_refusals) ... ok
+2026-12-04T16:23:12.1152555Z 
+2026-12-04T16:23:12.1153013Z ----------------------------------------------------------------------
+2026-12-04T16:23:12.1153505Z Ran 3 tests in 0.003s
+2026-12-04T16:23:12.1153755Z 
+2026-12-04T16:23:12.1153921Z OK
+2026-12-04T16:23:47.7365802Z TRANSLATEGEMMA_PINNED_METADATA_BEGIN
+2026-12-04T16:23:47.7366618Z {
+2026-12-04T16:23:47.7366962Z   "community_quantizer": "mradermacher",
+2026-12-04T16:23:47.7367378Z   "documents": {
+2026-12-04T16:23:47.7367822Z     "community-model-api.json": {
+2026-12-04T16:23:47.7368200Z       "bytes": 22154,
+2026-12-04T16:23:47.7368544Z       "chunks": [
+2026-12-04T16:23:47.7368871Z         {
+2026-12-04T16:23:47.7369247Z           "bytes": 22154,
+2026-12-04T16:23:47.7369695Z           "git_blob": "5ae0b283a8b32590be404205d8f1415262fc4cd9",
+2026-12-04T16:23:47.7370106Z           "part": 0,
+2026-12-04T16:23:47.7371302Z           "sha256": "558455348472a662a494a7758ff88136b627cc13840aaaa242c18b0c2290735d"
+2026-12-04T16:23:47.7371818Z         }
+2026-12-04T16:23:47.7372134Z       ],
+2026-12-04T16:23:47.7372531Z       "encoding": "UTF-8; exact original bytes",
+2026-12-04T16:23:47.7373749Z       "git_blob": "5ae0b283a8b32590be404205d8f1415262fc4cd9",
+2026-12-04T16:23:47.7374280Z       "max_chunk_bytes": 190000,
+2026-12-04T16:23:47.7374932Z       "sha256": "558455348472a662a494a7758ff88136b627cc13840aaaa242c18b0c2290735d"
+2026-12-04T16:23:47.7375577Z     },
+2026-12-04T16:23:47.7375980Z     "community-model-card.md": {
+2026-12-04T16:23:47.7376442Z       "bytes": 4404,
+2026-12-04T16:23:47.7376761Z       "chunks": [
+2026-12-04T16:23:47.7377021Z         {
+2026-12-04T16:23:47.7377335Z           "bytes": 4404,
+2026-12-04T16:23:47.7377960Z           "git_blob": "e156567c5a14d00e98d3af3962c41b9b05724351",
+2026-12-04T16:23:47.7378310Z           "part": 0,
+2026-12-04T16:23:47.7378761Z           "sha256": "c967757710fcb5828176db561e4feb549c9fc56e843b8050dda03d5d29b34e05"
+2026-12-04T16:23:47.7379176Z         }
+2026-12-04T16:23:47.7379619Z       ],
+2026-12-04T16:23:47.7380081Z       "encoding": "UTF-8; exact original bytes",
+2026-12-04T16:23:47.7380836Z       "git_blob": "e156567c5a14d00e98d3af3962c41b9b05724351",
+2026-12-04T16:23:47.7381276Z       "max_chunk_bytes": 190000,
+2026-12-04T16:23:47.7381761Z       "sha256": "c967757710fcb5828176db561e4feb549c9fc56e843b8050dda03d5d29b34e05"
+2026-12-04T16:23:47.7382205Z     },
+2026-12-04T16:23:47.7382530Z     "community-model-lfs-pointer.txt": {
+2026-12-04T16:23:47.7383105Z       "bytes": 135,
+2026-12-04T16:23:47.7383445Z       "chunks": [
+2026-12-04T16:23:47.7383785Z         {
+2026-12-04T16:23:47.7384088Z           "bytes": 135,
+2026-12-04T16:23:47.7384491Z           "git_blob": "f8d804ad7e549133a8eeba7d7b770aa94404d911",
+2026-12-04T16:23:47.7384892Z           "part": 0,
+2026-12-04T16:23:47.7385445Z           "sha256": "8e28fd5f8ef9f4d9d971686eced162845d14520fbe196239a0ffc1008b6d9bd5"
+2026-12-04T16:23:47.7385951Z         }
+2026-12-04T16:23:47.7386294Z       ],
+2026-12-04T16:23:47.7386617Z       "encoding": "UTF-8; exact original bytes",
+2026-12-04T16:23:47.7387064Z       "git_blob": "f8d804ad7e549133a8eeba7d7b770aa94404d911",
+2026-12-04T16:23:47.7387495Z       "max_chunk_bytes": 190000,
+2026-12-04T16:23:47.7387909Z       "sha256": "8e28fd5f8ef9f4d9d971686eced162845d14520fbe196239a0ffc1008b6d9bd5"
+2026-12-04T16:23:47.7388550Z     },
+2026-12-04T16:23:47.7388810Z     "complete-gguf-metadata.json": {
+2026-12-04T16:23:47.7389095Z       "bytes": 6150117,
+2026-12-04T16:23:47.7389379Z       "chunks": [
+2026-12-04T16:23:47.7389669Z         {
+2026-12-04T16:23:47.7389919Z           "bytes": 190000,
+2026-12-04T16:23:47.7390230Z           "git_blob": "53c4ea3dd22d12b7bac7e048bbb4d7c663ef516d",
+2026-12-04T16:23:47.7390921Z           "part": 0,
+2026-12-04T16:23:47.7391311Z           "sha256": "a55e0dec60fe6cc17ae01aa62c1ea1c70bfc352d06d48d2d83a351d08d7d8cc5"
+2026-12-04T16:23:47.7391740Z         },
+2026-12-04T16:23:47.7391988Z         {
+2026-12-04T16:23:47.7392221Z           "bytes": 190000,
+2026-12-04T16:23:47.7392514Z           "git_blob": "4ff82577c85ff0461420e5f5b6300df7457aa41b",
+2026-12-04T16:23:47.7393065Z           "part": 1,
+2026-12-04T16:23:47.7393451Z           "sha256": "92a0f87a92644289b1478f9f61b5d2cc0200fa1a912839d091144fa087f302f9"
+2026-12-04T16:23:47.7393883Z         },
+2026-12-04T16:23:47.7394120Z         {
+2026-12-04T16:23:47.7394348Z           "bytes": 190000,
+2026-12-04T16:23:47.7394725Z           "git_blob": "90bed586ba56ffcb10c15013f57bb628fcd767f7",
+2026-12-04T16:23:47.7395054Z           "part": 2,
+2026-12-04T16:23:47.7395409Z           "sha256": "70be665a0e1c49421c02fdc138b52a09b00a2a418982963890a525e5f592c113"
+2026-12-04T16:23:47.7395774Z         },
+2026-12-04T16:23:47.7395989Z         {
+2026-12-04T16:23:47.7396243Z           "bytes": 190000,
+2026-12-04T16:23:47.7396563Z           "git_blob": "1d110c692c2df2753709f8f128703ff6c1bfc365",
+2026-12-04T16:23:47.7396982Z           "part": 3,
+2026-12-04T16:23:47.7397345Z           "sha256": "c763e153b77950ac166d9e89b6ace0e83e338d48697ea2a7dfceeb4fbcd9c959"
+2026-12-04T16:23:47.7397733Z         },
+2026-12-04T16:23:47.7398009Z         {
+2026-12-04T16:23:47.7398249Z           "bytes": 190000,
+2026-12-04T16:23:47.7398561Z           "git_blob": "82d9135e90a56d2771a1ba42aa713a18a2139f9d",
+2026-12-04T16:23:47.7398898Z           "part": 4,
+2026-12-04T16:23:47.7399243Z           "sha256": "a7c9cb158f3c6a756a2c9d9c2993c72fb04c50e4afe0fcc36c570a876fc7be5f"
+2026-12-04T16:23:47.7399644Z         },
+2026-12-04T16:23:47.7399870Z         {
+2026-12-04T16:23:47.7400096Z           "bytes": 190000,
+2026-12-04T16:23:47.7400422Z           "git_blob": "1ee02673e2f260f26d0c71fc135e4364bc34b12d",
+2026-12-04T16:23:47.7400770Z           "part": 5,
+2026-12-04T16:23:47.7401143Z           "sha256": "50da52d70166f9bfb387f3f97307b0ee298a1ad290687a0521e9adb6b838a2bb"
+2026-12-04T16:23:47.7401511Z         },
+2026-12-04T16:23:47.7401727Z         {
+2026-12-04T16:23:47.7401992Z           "bytes": 190000,
+2026-12-04T16:23:47.7402295Z           "git_blob": "304d23989861d28c76f017ed88d1dbb47fbf31cb",
+2026-12-04T16:23:47.7402798Z           "part": 6,
+2026-12-04T16:23:47.7403185Z           "sha256": "ec7ac8b29dc460d4fd878ef98d3501ac7d324bddc4edd71eccae61549584dc43"
+2026-12-04T16:23:47.7403563Z         },
+2026-12-04T16:23:47.7403840Z         {
+2026-12-04T16:23:47.7404081Z           "bytes": 190000,
+2026-12-04T16:23:47.7404405Z           "git_blob": "1553d0f37298991532603032f0cb87c02049acfe",
+2026-12-04T16:23:47.7404729Z           "part": 7,
+2026-12-04T16:23:47.7405074Z           "sha256": "bd1af43126c30f893c2bc8197e1cee51976f3216c04672cc68ecc0da436a29f1"
+2026-12-04T16:23:47.7405465Z         },
+2026-12-04T16:23:47.7405690Z         {
+2026-12-04T16:23:47.7405925Z           "bytes": 190000,
+2026-12-04T16:23:47.7406251Z           "git_blob": "1e9b633f17f691109cd596be5b6ac4dccc37fff6",
+2026-12-04T16:23:47.7406605Z           "part": 8,
+2026-12-04T16:23:47.7406969Z           "sha256": "60c2e91fcbe74b6c0acec225500d8a382bfc1bf2493e25bbbf3d2c768a3a85bf"
+2026-12-04T16:23:47.7407343Z         },
+2026-12-04T16:23:47.7407573Z         {
+2026-12-04T16:23:47.7407832Z           "bytes": 190000,
+2026-12-04T16:23:47.7408137Z           "git_blob": "03d7800f26638f2c59d85300dbb479ceb07b930e",
+2026-12-04T16:23:47.7408470Z           "part": 9,
+2026-12-04T16:23:47.7408824Z           "sha256": "cddd1c632b209d6f6f51a14bd9c09d94b0480e5d7f5f5067b1f4522b96099276"
+2026-12-04T16:23:47.7409295Z         },
+2026-12-04T16:23:47.7409572Z         {
+2026-12-04T16:23:47.7409809Z           "bytes": 190000,
+2026-12-04T16:23:47.7410125Z           "git_blob": "7ca7bc952bbbbd4c06f518397ae1096d8fdb9e35",
+2026-12-04T16:23:47.7410460Z           "part": 10,
+2026-12-04T16:23:47.7410823Z           "sha256": "941b679336bd87c3ec494198527be55ff8e9494905099a91fc79f78706012601"
+2026-12-04T16:23:47.7411208Z         },
+2026-12-04T16:23:47.7411433Z         {
+2026-12-04T16:23:47.7411655Z           "bytes": 190000,
+2026-12-04T16:23:47.7411990Z           "git_blob": "cbfad2befeabb8071afaa14b023dd10445dd5c49",
+2026-12-04T16:23:47.7412342Z           "part": 11,
+2026-12-04T16:23:47.7412890Z           "sha256": "dbe41de2c4dd411569366f1a866fe497ac7b0f654e9f4391921e12e6af7ad2f1"
+2026-12-04T16:23:47.7413283Z         },
+2026-12-04T16:23:47.7413498Z         {
+2026-12-04T16:23:47.7413764Z           "bytes": 190000,
+2026-12-04T16:23:47.7414103Z           "git_blob": "6a01b42fa07c9ecdb5d072c545648560ddb0dfdf",
+2026-12-04T16:23:47.7414434Z           "part": 12,
+2026-12-04T16:23:47.7414884Z           "sha256": "4ffb14ae204a53657e05531a0c967612cd1cafdb25b9968120da067ebe0b6cdc"
+2026-12-04T16:23:47.7415286Z         },
+2026-12-04T16:23:47.7415537Z         {
+2026-12-04T16:23:47.7415821Z           "bytes": 190000,
+2026-12-04T16:23:47.7416128Z           "git_blob": "3ac88626691997d7a2c18de38e1e8302d62213ae",
+2026-12-04T16:23:47.7416462Z           "part": 13,
+2026-12-04T16:23:47.7416815Z           "sha256": "fcadd4feb3e12df32e74b8b8bc027772b40573758c1a763b617ba0fe5464e68a"
+2026-12-04T16:23:47.7417353Z         },
+2026-12-04T16:23:47.7417587Z         {
+2026-12-04T16:23:47.7417820Z           "bytes": 190000,
+2026-12-04T16:23:47.7418154Z           "git_blob": "8b05e50df68bbfc232211be525a266d65a1fef61",
+2026-12-04T16:23:47.7418487Z           "part": 14,
+2026-12-04T16:23:47.7418892Z           "sha256": "e277a21083d013b04e3e8739231e52567199dc8e1584888c0db68928ed34d6b8"
+2026-12-04T16:23:47.7419267Z         },
+2026-12-04T16:23:47.7419486Z         {
+2026-12-04T16:23:47.7419752Z           "bytes": 190000,
+2026-12-04T16:23:47.7420058Z           "git_blob": "f620f3060eb519a2575bf306ecf8bc53fc895986",
+2026-12-04T16:23:47.7420392Z           "part": 15,
+2026-12-04T16:23:47.7420772Z           "sha256": "a262ad57f6f1ff7ce03351e02765b50ebd12575a4e9cbc8febf73e765df73715"
+2026-12-04T16:23:47.7421154Z         },
+2026-12-04T16:23:47.7421396Z         {
+2026-12-04T16:23:47.7421638Z           "bytes": 189999,
+2026-12-04T16:23:47.7421993Z           "git_blob": "520531db28dec313be1b58d4d66b75764ab62b56",
+2026-12-04T16:23:47.7422337Z           "part": 16,
+2026-12-04T16:23:47.7422849Z           "sha256": "bea4afdb37f481ef0c399e1cabac1cd61164f854b0cb4c0896594cd19b398a6b"
+2026-12-04T16:23:47.7423288Z         },
+2026-12-04T16:23:47.7423518Z         {
+2026-12-04T16:23:47.7423745Z           "bytes": 190000,
+2026-12-04T16:23:47.7424081Z           "git_blob": "ae07f37965a14855253de0a7865359208b899d38",
+2026-12-04T16:23:47.7424414Z           "part": 17,
+2026-12-04T16:23:47.7424765Z           "sha256": "1e73d9232b8f96046a49214e96a4e9dd0d57e4d8c0187641ee8af889b46fa949"
+2026-12-04T16:23:47.7425174Z         },
+2026-12-04T16:23:47.7425406Z         {
+2026-12-04T16:23:47.7425665Z           "bytes": 190000,
+2026-12-04T16:23:47.7425971Z           "git_blob": "07b5c450fcdf6fe7f9813f0e4944321b418c0a24",
+2026-12-04T16:23:47.7426299Z           "part": 18,
+2026-12-04T16:23:47.7426661Z           "sha256": "9b479f7f450f22c51c7a9e47751f95c73ae9afbb4f9d360c678e7013b1ba7556"
+2026-12-04T16:23:47.7427054Z         },
+2026-12-04T16:23:47.7427308Z         {
+2026-12-04T16:23:47.7427582Z           "bytes": 190000,
+2026-12-04T16:23:47.7428020Z           "git_blob": "85f371f853242d2c55ebdc3cfc3b2052f9348afc",
+2026-12-04T16:23:47.7428431Z           "part": 19,
+2026-12-04T16:23:47.7428816Z           "sha256": "fbe8ad96e906e83af23c1eae152c87afc763f456cfae433362b956a6efa61165"
+2026-12-04T16:23:47.7429218Z         },
+2026-12-04T16:23:47.7429552Z         {
+2026-12-04T16:23:47.7429777Z           "bytes": 190000,
+2026-12-04T16:23:47.7430112Z           "git_blob": "1003800d3ba9a50cff44d3f38f0676e7050dbd21",
+2026-12-04T16:23:47.7430457Z           "part": 20,
+2026-12-04T16:23:47.7430812Z           "sha256": "458431eab026e0c0c03f53766bd1fe0facf453dd15c3c1eee9d331861d37a584"
+2026-12-04T16:23:47.7431226Z         },
+2026-12-04T16:23:47.7431446Z         {
+2026-12-04T16:23:47.7431710Z           "bytes": 189999,
+2026-12-04T16:23:47.7432030Z           "git_blob": "0232308e39b61a0e4476421f9905ec3ca4378262",
+2026-12-04T16:23:47.7432364Z           "part": 21,
+2026-12-04T16:23:47.7432918Z           "sha256": "8d21d9e964004926586bb554ffb0058ffce74a89154617126e6e59969025a2d5"
+2026-12-04T16:23:47.7433318Z         },
+2026-12-04T16:23:47.7433586Z         {
+2026-12-04T16:23:47.7433841Z           "bytes": 190000,
+2026-12-04T16:23:47.7434180Z           "git_blob": "25375b7c8e0e19b114ca4793bc1197636243fc1d",
+2026-12-04T16:23:47.7434510Z           "part": 22,
+2026-12-04T16:23:47.7434864Z           "sha256": "bc8e4df1086a4917153f0323f69e15c57c2a5553bf40d710bb7e6b0ebc49146c"
+2026-12-04T16:23:47.7435264Z         },
+2026-12-04T16:23:47.7435506Z         {
+2026-12-04T16:23:47.7435727Z           "bytes": 190000,
+2026-12-04T16:23:47.7436062Z           "git_blob": "a7fd3858d148ca6f1d753ce57a0e95cd3449b979",
+2026-12-04T16:23:47.7436390Z           "part": 23,
+2026-12-04T16:23:47.7436743Z           "sha256": "768607b5c4199027ccfb14b545da895a07cd02e113153bf3199bf29c3e5e5916"
+2026-12-04T16:23:47.7437157Z         },
+2026-12-04T16:23:47.7437372Z         {
+2026-12-04T16:23:47.7437630Z           "bytes": 190000,
+2026-12-04T16:23:47.7438005Z           "git_blob": "32b0384ecaa771007ddd6a6cc7754b1be393bfb3",
+2026-12-04T16:23:47.7438328Z           "part": 24,
+2026-12-04T16:23:47.7438699Z           "sha256": "7e2435e6b87c261898b948573126c9e33fae0879107fb1e76910467de4fdaa41"
+2026-12-04T16:23:47.7439068Z         },
+2026-12-04T16:23:47.7439312Z         {
+2026-12-04T16:23:47.7439546Z           "bytes": 189998,
+2026-12-04T16:23:47.7439846Z           "git_blob": "5666d0d1e8f0aace19351d43dfaf4b4f5edd8760",
+2026-12-04T16:23:47.7440238Z           "part": 25,
+2026-12-04T16:23:47.7440590Z           "sha256": "d9aa201c7661ec81cf758e67dcaf240b65672d804a631ee1e7f8a860a72c152f"
+2026-12-04T16:23:47.7440971Z         },
+2026-12-04T16:23:47.7441195Z         {
+2026-12-04T16:23:47.7441414Z           "bytes": 189999,
+2026-12-04T16:23:47.7441752Z           "git_blob": "f080a0c20ad4aeb4c45eb8f3b63903bad0f4b360",
+2026-12-04T16:23:47.7442071Z           "part": 26,
+2026-12-04T16:23:47.7442427Z           "sha256": "446afd6060b5d629472f5e4316002fc6b5458a22d3e521e3c181e7ed1f388027"
+2026-12-04T16:23:47.7443015Z         },
+2026-12-04T16:23:47.7443266Z         {
+2026-12-04T16:23:47.7443548Z           "bytes": 190000,
+2026-12-04T16:23:47.7443860Z           "git_blob": "dea1cc13b9b6b9050915e7c87a42aa1532da9706",
+2026-12-04T16:23:47.7444192Z           "part": 27,
+2026-12-04T16:23:47.7444553Z           "sha256": "e5259beafd4b35b412386a6f6d785184df201af97964f9d6e3c2106add68c585"
+2026-12-04T16:23:47.7444931Z         },
+2026-12-04T16:23:47.7445264Z         {
+2026-12-04T16:23:47.7445497Z           "bytes": 190000,
+2026-12-04T16:23:47.7445784Z           "git_blob": "b102c7aa66245199f8ed2767a931f67e2204f10e",
+2026-12-04T16:23:47.7446169Z           "part": 28,
+2026-12-04T16:23:47.7446537Z           "sha256": "7bd662c5fd35c6539e79bb01f9eaac43c2bd691295dc5974e225d5aa6660d63e"
+2026-12-04T16:23:47.7446923Z         },
+2026-12-04T16:23:47.7447149Z         {
+2026-12-04T16:23:47.7447371Z           "bytes": 190000,
+2026-12-04T16:23:47.7447711Z           "git_blob": "66a20b238465aea7051c66944146da528ef7cd67",
+2026-12-04T16:23:47.7448035Z           "part": 29,
+2026-12-04T16:23:47.7448407Z           "sha256": "35e92ab50e3b10b20ca13a3bde641dfeb863cba1ca4ba227a8d9876d4a012d2b"
+2026-12-04T16:23:47.7448800Z         },
+2026-12-04T16:23:47.7449026Z         {
+2026-12-04T16:23:47.7449305Z           "bytes": 190000,
+2026-12-04T16:23:47.7449626Z           "git_blob": "1ffc5683d3e1ba0edfed79329dd4887e99bdfc1c",
+2026-12-04T16:23:47.7450037Z           "part": 30,
+2026-12-04T16:23:47.7450390Z           "sha256": "53cd68b27521c750f6cd2630233988656c4d37a82ab05ea8e4ab4117a2bb899c"
+2026-12-04T16:23:47.7450749Z         },
+2026-12-04T16:23:47.7450994Z         {
+2026-12-04T16:23:47.7451242Z           "bytes": 190000,
+2026-12-04T16:23:47.7451536Z           "git_blob": "3a48e9baca29dd0e42e1c4bebe7a8b487bd930fc",
+2026-12-04T16:23:47.7451884Z           "part": 31,
+2026-12-04T16:23:47.7452252Z           "sha256": "91f2197b60eccdc4a5888e3a5647078c465b27c52374a54199a94c9221bba933"
+2026-12-04T16:23:47.7452761Z         },
+2026-12-04T16:23:47.7453026Z         {
+2026-12-04T16:23:47.7453254Z           "bytes": 70122,
+2026-12-04T16:23:47.7453593Z           "git_blob": "3b556fc2aa9d55aecfa4355e007a3eb499c62331",
+2026-12-04T16:23:47.7453916Z           "part": 32,
+2026-12-04T16:23:47.7454269Z           "sha256": "5b299dba7460b8420d9ae8144da7e3139c38d837b50c6c77c0cbc03a49287298"
+2026-12-04T16:23:47.7454665Z         }
+2026-12-04T16:23:47.7455014Z       ],
+2026-12-04T16:23:47.7455333Z       "encoding": "UTF-8; exact original bytes",
+2026-12-04T16:23:47.7455694Z       "git_blob": "50db698ee325d58cad26bc1af7155ffab8e613ac",
+2026-12-04T16:23:47.7456046Z       "max_chunk_bytes": 190000,
+2026-12-04T16:23:47.7456445Z       "sha256": "f6599ac2c355766dc4b2d15d14257f5c2397baef4020734e252ba645817e7653"
+2026-12-04T16:23:47.7456822Z     },
+2026-12-04T16:23:47.7457140Z     "official-gemma-terms.html": {
+2026-12-04T16:23:47.7457438Z       "bytes": 123767,
+2026-12-04T16:23:47.7457697Z       "chunks": [
+2026-12-04T16:23:47.7457980Z         {
+2026-12-04T16:23:47.7458290Z           "bytes": 123767,
+2026-12-04T16:23:47.7458633Z           "git_blob": "8d8aa62e90c340e27561acf415707eb332f742e1",
+2026-12-04T16:23:47.7458953Z           "part": 0,
+2026-12-04T16:23:47.7459279Z           "sha256": "1fcded8c53229f5114ea0b2c25cf2072651f7d08424125fb51985014e2d59c49"
+2026-12-04T16:23:47.7459690Z         }
+2026-12-04T16:23:47.7459924Z       ],
+2026-12-04T16:23:47.7460179Z       "encoding": "UTF-8; exact original bytes",
+2026-12-04T16:23:47.7460536Z       "git_blob": "8d8aa62e90c340e27561acf415707eb332f742e1",
+2026-12-04T16:23:47.7460868Z       "max_chunk_bytes": 190000,
+2026-12-04T16:23:47.7461283Z       "sha256": "1fcded8c53229f5114ea0b2c25cf2072651f7d08424125fb51985014e2d59c49"
+2026-12-04T16:23:47.7461651Z     },
+2026-12-04T16:23:47.7461908Z     "official-model-api.json": {
+2026-12-04T16:23:47.7462192Z       "bytes": 22592,
+2026-12-04T16:23:47.7462446Z       "chunks": [
+2026-12-04T16:23:47.7462840Z         {
+2026-12-04T16:23:47.7463101Z           "bytes": 22592,
+2026-12-04T16:23:47.7463395Z           "git_blob": "ca7c3149e34db629a3d8243b68e8b049cfa75ea4",
+2026-12-04T16:23:47.7463764Z           "part": 0,
+2026-12-04T16:23:47.7464130Z           "sha256": "6c2e1a0d7b6a884cc8216440d21a1a956c4c6e1bacf3ccbf9cbc313fcdb9baec"
+2026-12-04T16:23:47.7464571Z         }
+2026-12-04T16:23:47.7464803Z       ],
+2026-12-04T16:23:47.7465053Z       "encoding": "UTF-8; exact original bytes",
+2026-12-04T16:23:47.7465430Z       "git_blob": "ca7c3149e34db629a3d8243b68e8b049cfa75ea4",
+2026-12-04T16:23:47.7465778Z       "max_chunk_bytes": 190000,
+2026-12-04T16:23:47.7466161Z       "sha256": "6c2e1a0d7b6a884cc8216440d21a1a956c4c6e1bacf3ccbf9cbc313fcdb9baec"
+2026-12-04T16:23:47.7466536Z     },
+2026-12-04T16:23:47.7466795Z     "provided-chat-template.jinja": {
+2026-12-04T16:23:47.7467107Z       "bytes": 16982,
+2026-12-04T16:23:47.7467442Z       "chunks": [
+2026-12-04T16:23:47.7467702Z         {
+2026-12-04T16:23:47.7467943Z           "bytes": 16982,
+2026-12-04T16:23:47.7468243Z           "git_blob": "d571968f9770221512d29627697012202451983c",
+2026-12-04T16:23:47.7468575Z           "part": 0,
+2026-12-04T16:23:47.7468917Z           "sha256": "5e85514635b80a62b64c9982810bfdfbdd482be9a59ed12c25ded2bf3aabddaf"
+2026-12-04T16:23:47.7469293Z         }
+2026-12-04T16:23:47.7469540Z       ],
+2026-12-04T16:23:47.7469793Z       "encoding": "UTF-8; exact original bytes",
+2026-12-04T16:23:47.7470199Z       "git_blob": "d571968f9770221512d29627697012202451983c",
+2026-12-04T16:23:47.7470571Z       "max_chunk_bytes": 190000,
+2026-12-04T16:23:47.7470932Z       "sha256": "5e85514635b80a62b64c9982810bfdfbdd482be9a59ed12c25ded2bf3aabddaf"
+2026-12-04T16:23:47.7471329Z     }
+2026-12-04T16:23:47.7471555Z   },
+2026-12-04T16:23:47.7471816Z   "full_weights_download": "NOT_RUN",
+2026-12-04T16:23:47.7472137Z   "limits": {
+2026-12-04T16:23:47.7472401Z     "all_public_reads_seconds": 480,
+2026-12-04T16:23:47.7472894Z     "chunk_bytes": 190000,
+2026-12-04T16:23:47.7473183Z     "prefix_bytes": 16777216,
+2026-12-04T16:23:47.7473506Z     "whole_document_bytes": 16777216
+2026-12-04T16:23:47.7473817Z   },
+2026-12-04T16:23:47.7474053Z   "metadata": {
+2026-12-04T16:23:47.7474315Z     "arrays": {
+2026-12-04T16:23:47.7474570Z       "general.tags": {
+2026-12-04T16:23:47.7474950Z         "canonical_sha256": "c3887f14edf356d77530d999ca504c92f068e4c11588c49530867791217a4a4b",
+2026-12-04T16:23:47.7475403Z         "count": 1
+2026-12-04T16:23:47.7475657Z       },
+2026-12-04T16:23:47.7475915Z       "tokenizer.ggml.scores": {
+2026-12-04T16:23:47.7476335Z         "canonical_sha256": "91683683b23700c340eb8a5f75354ce0be5ea45481379c352f5fab955a7b16b0",
+2026-12-04T16:23:47.7476774Z         "count": 262208
+2026-12-04T16:23:47.7477069Z       },
+2026-12-04T16:23:47.7477320Z       "tokenizer.ggml.token_type": {
+2026-12-04T16:23:47.7477734Z         "canonical_sha256": "4294685c4522f4aefd95826c16af2eaf6e4ae1a4b697d965524149e1a342945b",
+2026-12-04T16:23:47.7478144Z         "count": 262208
+2026-12-04T16:23:47.7478397Z       },
+2026-12-04T16:23:47.7478734Z       "tokenizer.ggml.tokens": {
+2026-12-04T16:23:47.7479144Z         "canonical_sha256": "37dc5fb2dfb76378a90473aba50a2bc9d89fb24102ccdd97eb64bc94632010d7",
+2026-12-04T16:23:47.7479537Z         "count": 262208
+2026-12-04T16:23:47.7479843Z       }
+2026-12-04T16:23:47.7480156Z     },
+2026-12-04T16:23:47.7480425Z     "control_tokens": {
+2026-12-04T16:23:47.7480674Z       "<bos>": 2,
+2026-12-04T16:23:47.7480919Z       "<end_of_image>": 256000,
+2026-12-04T16:23:47.7481224Z       "<end_of_turn>": 106,
+2026-12-04T16:23:47.7481489Z       "<eos>": 1,
+2026-12-04T16:23:47.7481760Z       "<start_of_image>": 255999,
+2026-12-04T16:23:47.7482099Z       "<start_of_turn>": 105
+2026-12-04T16:23:47.7482368Z     },
+2026-12-04T16:23:47.7482798Z     "full_tensor_payload_verified": false,
+2026-12-04T16:23:47.7483226Z     "metadata_bytes": 6530566,
+2026-12-04T16:23:47.7483536Z     "metadata_count": 46,
+2026-12-04T16:23:47.7483932Z     "metadata_sha256": "fb9e4f2e8676c1368fef5dce2750203bd5b6d91878bd7119f9ca5ffd5678defd",
+2026-12-04T16:23:47.7484351Z     "metadata_types": {
+2026-12-04T16:23:47.7484636Z       "gemma3.attention.head_count": 4,
+2026-12-04T16:23:47.7484943Z       "gemma3.attention.head_count_kv": 4,
+2026-12-04T16:23:47.7485249Z       "gemma3.attention.key_length": 4,
+2026-12-04T16:23:47.7485590Z       "gemma3.attention.layer_norm_rms_epsilon": 6,
+2026-12-04T16:23:47.7485947Z       "gemma3.attention.sliding_window": 4,
+2026-12-04T16:23:47.7486279Z       "gemma3.attention.value_length": 4,
+2026-12-04T16:23:47.7486580Z       "gemma3.block_count": 4,
+2026-12-04T16:23:47.7486870Z       "gemma3.context_length": 4,
+2026-12-04T16:23:47.7487188Z       "gemma3.embedding_length": 4,
+2026-12-04T16:23:47.7487484Z       "gemma3.feed_forward_length": 4,
+2026-12-04T16:23:47.7487783Z       "gemma3.rope.freq_base": 6,
+2026-12-04T16:23:47.7488085Z       "gemma3.rope.scaling.factor": 6,
+2026-12-04T16:23:47.7488464Z       "gemma3.rope.scaling.type": 8,
+2026-12-04T16:23:47.7488798Z       "general.architecture": 8,
+2026-12-04T16:23:47.7489091Z       "general.basename": 8,
+2026-12-04T16:23:47.7489375Z       "general.file_type": 4,
+2026-12-04T16:23:47.7489744Z       "general.finetune": 8,
+2026-12-04T16:23:47.7490046Z       "general.license": 8,
+2026-12-04T16:23:47.7490338Z       "general.name": 8,
+2026-12-04T16:23:47.7490625Z       "general.quantization_version": 4,
+2026-12-04T16:23:47.7490927Z       "general.sampling.top_k": 5,
+2026-12-04T16:23:47.7491342Z       "general.sampling.top_p": 6,
+2026-12-04T16:23:47.7491663Z       "general.size_label": 8,
+2026-12-04T16:23:47.7491999Z       "general.source.url": 8,
+2026-12-04T16:23:47.7492273Z       "general.tags": 9,
+2026-12-04T16:23:47.7492528Z       "general.type": 8,
+2026-12-04T16:23:47.7492969Z       "general.url": 8,
+2026-12-04T16:23:47.7493271Z       "mradermacher.convert_type": 8,
+2026-12-04T16:23:47.7493588Z       "mradermacher.quantize_version": 8,
+2026-12-04T16:23:47.7493906Z       "mradermacher.quantized_at": 8,
+2026-12-04T16:23:47.7494208Z       "mradermacher.quantized_by": 8,
+2026-12-04T16:23:47.7494527Z       "mradermacher.quantized_on": 8,
+2026-12-04T16:23:47.7494932Z       "tokenizer.chat_template": 8,
+2026-12-04T16:23:47.7495295Z       "tokenizer.ggml.add_bos_token": 7,
+2026-12-04T16:23:47.7495621Z       "tokenizer.ggml.add_eos_token": 7,
+2026-12-04T16:23:47.7495938Z       "tokenizer.ggml.add_sep_token": 7,
+2026-12-04T16:23:47.7496275Z       "tokenizer.ggml.add_space_prefix": 7,
+2026-12-04T16:23:47.7496616Z       "tokenizer.ggml.bos_token_id": 4,
+2026-12-04T16:23:47.7496910Z       "tokenizer.ggml.eos_token_id": 4,
+2026-12-04T16:23:47.7497244Z       "tokenizer.ggml.model": 8,
+2026-12-04T16:23:47.7497549Z       "tokenizer.ggml.padding_token_id": 4,
+2026-12-04T16:23:47.7497865Z       "tokenizer.ggml.pre": 8,
+2026-12-04T16:23:47.7498210Z       "tokenizer.ggml.scores": 9,
+2026-12-04T16:23:47.7498490Z       "tokenizer.ggml.token_type": 9,
+2026-12-04T16:23:47.7498994Z       "tokenizer.ggml.tokens": 9,
+2026-12-04T16:23:47.7499299Z       "tokenizer.ggml.unknown_token_id": 4
+2026-12-04T16:23:47.7499594Z     },
+2026-12-04T16:23:47.7499943Z     "scalar_metadata": {
+2026-12-04T16:23:47.7500226Z       "gemma3.attention.head_count": 16,
+2026-12-04T16:23:47.7500549Z       "gemma3.attention.head_count_kv": 8,
+2026-12-04T16:23:47.7500857Z       "gemma3.attention.key_length": 256,
+2026-12-04T16:23:47.7501274Z       "gemma3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+2026-12-04T16:23:47.7501677Z       "gemma3.attention.sliding_window": 1024,
+2026-12-04T16:23:47.7502004Z       "gemma3.attention.value_length": 256,
+2026-12-04T16:23:47.7502325Z       "gemma3.block_count": 48,
+2026-12-04T16:23:47.7502757Z       "gemma3.context_length": 131072,
+2026-12-04T16:23:47.7503198Z       "gemma3.embedding_length": 3840,
+2026-12-04T16:23:47.7503531Z       "gemma3.feed_forward_length": 15360,
+2026-12-04T16:23:47.7503838Z       "gemma3.rope.freq_base": 1000000.0,
+2026-12-04T16:23:47.7504152Z       "gemma3.rope.scaling.factor": 8.0,
+2026-12-04T16:23:47.7504503Z       "gemma3.rope.scaling.type": "linear",
+2026-12-04T16:23:47.7504829Z       "general.architecture": "gemma3",
+2026-12-04T16:23:47.7505158Z       "general.basename": "translategemma",
+2026-12-04T16:23:47.7505468Z       "general.file_type": 18,
+2026-12-04T16:23:47.7505759Z       "general.finetune": "it",
+2026-12-04T16:23:47.7506060Z       "general.license": "gemma",
+2026-12-04T16:23:47.7506379Z       "general.name": "Translategemma 12b It",
+2026-12-04T16:23:47.7506718Z       "general.quantization_version": 2,
+2026-12-04T16:23:47.7507051Z       "general.sampling.top_k": 64,
+2026-12-04T16:23:47.7507401Z       "general.sampling.top_p": 0.949999988079071,
+2026-12-04T16:23:47.7507735Z       "general.size_label": "12B",
+2026-12-04T16:23:47.7508200Z       "general.source.url": "https://huggingface.co/google/translategemma-12b-it",
+2026-12-04T16:23:47.7508613Z       "general.type": "model",
+2026-12-04T16:23:47.7509015Z       "general.url": "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF",
+2026-12-04T16:23:47.7509424Z       "mradermacher.convert_type": "hf",
+2026-12-04T16:23:47.7509766Z       "mradermacher.quantize_version": "2",
+2026-12-04T16:23:47.7510140Z       "mradermacher.quantized_at": "2026-01-16T08:16:50+01:00",
+2026-12-04T16:23:47.7510553Z       "mradermacher.quantized_by": "mradermacher",
+2026-12-04T16:23:47.7510888Z       "mradermacher.quantized_on": "nico1",
+2026-12-04T16:23:47.7511189Z       "tokenizer.ggml.add_bos_token": true,
+2026-12-04T16:23:47.7511616Z       "tokenizer.ggml.add_eos_token": false,
+2026-12-04T16:23:47.7511955Z       "tokenizer.ggml.add_sep_token": false,
+2026-12-04T16:23:47.7512284Z       "tokenizer.ggml.add_space_prefix": false,
+2026-12-04T16:23:47.7512798Z       "tokenizer.ggml.bos_token_id": 2,
+2026-12-04T16:23:47.7513141Z       "tokenizer.ggml.eos_token_id": 1,
+2026-12-04T16:23:47.7513470Z       "tokenizer.ggml.model": "llama",
+2026-12-04T16:23:47.7513819Z       "tokenizer.ggml.padding_token_id": 0,
+2026-12-04T16:23:47.7514132Z       "tokenizer.ggml.pre": "default",
+2026-12-04T16:23:47.7514450Z       "tokenizer.ggml.unknown_token_id": 3
+2026-12-04T16:23:47.7514751Z     },
+2026-12-04T16:23:47.7515065Z     "schema": "resonance-translategemma-gguf-observation/1",
+2026-12-04T16:23:47.7515454Z     "status": "PASS_METADATA_STRUCTURE_ONLY",
+2026-12-04T16:23:47.7515749Z     "template": {
+2026-12-04T16:23:47.7516037Z       "bytes": 16982,
+2026-12-04T16:23:47.7516430Z       "matches_observed_official_template_bytes": "NOT_COMPARED; official file refused or absent",
+2026-12-04T16:23:47.7516930Z       "mentions_source_lang_code": true,
+2026-12-04T16:23:47.7517228Z       "mentions_target_lang_code": true,
+2026-12-04T16:23:47.7517515Z       "protocol_template_admitted": false,
+2026-12-04T16:23:47.7517929Z       "sha256": "5e85514635b80a62b64c9982810bfdfbdd482be9a59ed12c25ded2bf3aabddaf",
+2026-12-04T16:23:47.7550602Z       "text": "{%- set languages = {\n    \"aa\": \"Afar\",\n    \"aa-DJ\": \"Afar\",\n    \"aa-ER\": \"Afar\",\n    \"ab\": \"Abkhazian\",\n    \"af\": \"Afrikaans\",\n    \"af-NA\": \"Afrikaans\",\n    \"ak\": \"Akan\",\n    \"am\": \"Amharic\",\n    \"an\": \"Aragonese\",\n    \"ar\": \"Arabic\",\n    \"ar-AE\": \"Arabic\",\n    \"ar-BH\": \"Arabic\",\n    \"ar-DJ\": \"Arabic\",\n    \"ar-DZ\": \"Arabic\",\n    \"ar-EG\": \"Arabic\",\n    \"ar-EH\": \"Arabic\",\n    \"ar-ER\": \"Arabic\",\n    \"ar-IL\": \"Arabic\",\n    \"ar-IQ\": \"Arabic\",\n    \"ar-JO\": \"Arabic\",\n    \"ar-KM\": \"Arabic\",\n    \"ar-KW\": \"Arabic\",\n    \"ar-LB\": \"Arabic\",\n    \"ar-LY\": \"Arabic\",\n    \"ar-MA\": \"Arabic\",\n    \"ar-MR\": \"Arabic\",\n    \"ar-OM\": \"Arabic\",\n    \"ar-PS\": \"Arabic\",\n    \"ar-QA\": \"Arabic\",\n    \"ar-SA\": \"Arabic\",\n    \"ar-SD\": \"Arabic\",\n    \"ar-SO\": \"Arabic\",\n    \"ar-SS\": \"Arabic\",\n    \"ar-SY\": \"Arabic\",\n    \"ar-TD\": \"Arabic\",\n    \"ar-TN\": \"Arabic\",\n    \"ar-YE\": \"Arabic\",\n    \"as\": \"Assamese\",\n    \"az\": \"Azerbaijani\",\n    \"az-Arab\": \"Azerbaijani\",\n    \"az-Arab-IQ\": \"Azerbaijani\",\n    \"az-Arab-TR\": \"Azerbaijani\",\n    \"az-Cyrl\": \"Azerbaijani\",\n    \"az-Latn\": \"Azerbaijani\",\n    \"ba\": \"Bashkir\",\n    \"be\": \"Belarusian\",\n    \"be-tarask\": \"Belarusian\",\n    \"bg\": \"Bulgarian\",\n    \"bg-BG\": \"Bulgarian\",\n    \"bm\": \"Bambara\",\n    \"bm-Nkoo\": \"Bambara\",\n    \"bn\": \"Bengali\",\n    \"bn-IN\": \"Bengali\",\n    \"bo\": \"Tibetan\",\n    \"bo-IN\": \"Tibetan\",\n    \"br\": \"Breton\",\n    \"bs\": \"Bosnian\",\n    \"bs-Cyrl\": \"Bosnian\",\n    \"bs-Latn\": \"Bosnian\",\n    \"ca\": \"Catalan\",\n    \"ca-AD\": \"Catalan\",\n    \"ca-ES\": \"Catalan\",\n    \"ca-FR\": \"Catalan\",\n    \"ca-IT\": \"Catalan\",\n    \"ce\": \"Chechen\",\n    \"co\": \"Corsican\",\n    \"cs\": \"Czech\",\n    \"cs-CZ\": \"Czech\",\n    \"cv\": \"Chuvash\",\n    \"cy\": \"Welsh\",\n    \"da\": \"Danish\",\n    \"da-DK\": \"Danish\",\n    \"da-GL\": \"Danish\",\n    \"de\": \"German\",\n    \"de-AT\": \"German\",\n    \"de-BE\": \"German\",\n    \"de-CH\": \"German\",\n    \"de-DE\": \"German\",\n    \"de-IT\": \"German\",\n    \"de-LI\": \"German\",\n    \"de-LU\": \"German\",\n    \"dv\": \"Divehi\",\n    \"dz\": \"Dzongkha\",\n    \"ee\": \"Ewe\",\n    \"ee-TG\": \"Ewe\",\n    \"el\": \"Greek\",\n    \"el-CY\": \"Greek\",\n    \"el-GR\": \"Greek\",\n    \"el-polyton\": \"Greek\",\n    \"en\": \"English\",\n    \"en-AE\": \"English\",\n    \"en-AG\": \"English\",\n    \"en-AI\": \"English\",\n    \"en-AS\": \"English\",\n    \"en-AT\": \"English\",\n    \"en-AU\": \"English\",\n    \"en-BB\": \"English\",\n    \"en-BE\": \"English\",\n    \"en-BI\": \"English\",\n    \"en-BM\": \"English\",\n    \"en-BS\": \"English\",\n    \"en-BW\": \"English\",\n    \"en-BZ\": \"English\",\n    \"en-CA\": \"English\",\n    \"en-CC\": \"English\",\n    \"en-CH\": \"English\",\n    \"en-CK\": \"English\",\n    \"en-CM\": \"English\",\n    \"en-CX\": \"English\",\n    \"en-CY\": \"English\",\n    \"en-CZ\": \"English\",\n    \"en-DE\": \"English\",\n    \"en-DG\": \"English\",\n    \"en-DK\": \"English\",\n    \"en-DM\": \"English\",\n    \"en-ER\": \"English\",\n    \"en-ES\": \"English\",\n    \"en-FI\": \"English\",\n    \"en-FJ\": \"English\",\n    \"en-FK\": \"English\",\n    \"en-FM\": \"English\",\n    \"en-FR\": \"English\",\n    \"en-GB\": \"English\",\n    \"en-GD\": \"English\",\n    \"en-GG\": \"English\",\n    \"en-GH\": \"English\",\n    \"en-GI\": \"English\",\n    \"en-GM\": \"English\",\n    \"en-GS\": \"English\",\n    \"en-GU\": \"English\",\n    \"en-GY\": \"English\",\n    \"en-HK\": \"English\",\n    \"en-HU\": \"English\",\n    \"en-ID\": \"English\",\n    \"en-IE\": \"English\",\n    \"en-IL\": \"English\",\n    \"en-IM\": \"English\",\n    \"en-IN\": \"English\",\n    \"en-IO\": \"English\",\n    \"en-IT\": \"English\",\n    \"en-JE\": \"English\",\n    \"en-JM\": \"English\",\n    \"en-KE\": \"English\",\n    \"en-KI\": \"English\",\n    \"en-KN\": \"English\",\n    \"en-KY\": \"English\",\n    \"en-LC\": \"English\",\n    \"en-LR\": \"English\",\n    \"en-LS\": \"English\",\n    \"en-MG\": \"English\",\n    \"en-MH\": \"English\",\n    \"en-MO\": \"English\",\n    \"en-MP\": \"English\",\n    \"en-MS\": \"English\",\n    \"en-MT\": \"English\",\n    \"en-MU\": \"English\",\n    \"en-MV\": \"English\",\n    \"en-MW\": \"English\",\n    \"en-MY\": \"English\",\n    \"en-NA\": \"English\",\n    \"en-NF\": \"English\",\n    \"en-NG\": \"English\",\n    \"en-NL\": \"English\",\n    \"en-NO\": \"English\",\n    \"en-NR\": \"English\",\n    \"en-NU\": \"English\",\n    \"en-NZ\": \"English\",\n    \"en-PG\": \"English\",\n    \"en-PH\": \"English\",\n    \"en-PK\": \"English\",\n    \"en-PL\": \"English\",\n    \"en-PN\": \"English\",\n    \"en-PR\": \"English\",\n    \"en-PT\": \"English\",\n    \"en-PW\": \"English\",\n    \"en-RO\": \"English\",\n    \"en-RW\": \"English\",\n    \"en-SB\": \"English\",\n    \"en-SC\": \"English\",\n    \"en-SD\": \"English\",\n    \"en-SE\": \"English\",\n    \"en-SG\": \"English\",\n    \"en-SH\": \"English\",\n    \"en-SI\": \"English\",\n    \"en-SK\": \"English\",\n    \"en-SL\": \"English\",\n    \"en-SS\": \"English\",\n    \"en-SX\": \"English\",\n    \"en-SZ\": \"English\",\n    \"en-TC\": \"English\",\n    \"en-TK\": \"English\",\n    \"en-TO\": \"English\",\n    \"en-TT\": \"English\",\n    \"en-TV\": \"English\",\n    \"en-TZ\": \"English\",\n    \"en-UG\": \"English\",\n    \"en-UM\": \"English\",\n    \"en-VC\": \"English\",\n    \"en-VG\": \"English\",\n    \"en-VI\": \"English\",\n    \"en-VU\": \"English\",\n    \"en-WS\": \"English\",\n    \"en-ZA\": \"English\",\n    \"en-ZM\": \"English\",\n    \"en-ZW\": \"English\",\n    \"eo\": \"Esperanto\",\n    \"es\": \"Spanish\",\n    \"es-AR\": \"Spanish\",\n    \"es-BO\": \"Spanish\",\n    \"es-BR\": \"Spanish\",\n    \"es-BZ\": \"Spanish\",\n    \"es-CL\": \"Spanish\",\n    \"es-CO\": \"Spanish\",\n    \"es-CR\": \"Spanish\",\n    \"es-CU\": \"Spanish\",\n    \"es-DO\": \"Spanish\",\n    \"es-EA\": \"Spanish\",\n    \"es-EC\": \"Spanish\",\n    \"es-ES\": \"Spanish\",\n    \"es-GQ\": \"Spanish\",\n    \"es-GT\": \"Spanish\",\n    \"es-HN\": \"Spanish\",\n    \"es-IC\": \"Spanish\",\n    \"es-MX\": \"Spanish\",\n    \"es-NI\": \"Spanish\",\n    \"es-PA\": \"Spanish\",\n    \"es-PE\": \"Spanish\",\n    \"es-PH\": \"Spanish\",\n    \"es-PR\": \"Spanish\",\n    \"es-PY\": \"Spanish\",\n    \"es-SV\": \"Spanish\",\n    \"es-US\": \"Spanish\",\n    \"es-UY\": \"Spanish\",\n    \"es-VE\": \"Spanish\",\n    \"et\": \"Estonian\",\n    \"et-EE\": \"Estonian\",\n    \"eu\": \"Basque\",\n    \"fa\": \"Persian\",\n    \"fa-AF\": \"Persian\",\n    \"fa-IR\": \"Persian\",\n    \"ff\": \"Fulah\",\n    \"ff-Adlm\": \"Fulah\",\n    \"ff-Adlm-BF\": \"Fulah\",\n    \"ff-Adlm-CM\": \"Fulah\",\n    \"ff-Adlm-GH\": \"Fulah\",\n    \"ff-Adlm-GM\": \"Fulah\",\n    \"ff-Adlm-GW\": \"Fulah\",\n    \"ff-Adlm-LR\": \"Fulah\",\n    \"ff-Adlm-MR\": \"Fulah\",\n    \"ff-Adlm-NE\": \"Fulah\",\n    \"ff-Adlm-NG\": \"Fulah\",\n    \"ff-Adlm-SL\": \"Fulah\",\n    \"ff-Adlm-SN\": \"Fulah\",\n    \"ff-Latn\": \"Fulah\",\n    \"ff-Latn-BF\": \"Fulah\",\n    \"ff-Latn-CM\": \"Fulah\",\n    \"ff-Latn-GH\": \"Fulah\",\n    \"ff-Latn-GM\": \"Fulah\",\n    \"ff-Latn-GN\": \"Fulah\",\n    \"ff-Latn-GW\": \"Fulah\",\n    \"ff-Latn-LR\": \"Fulah\",\n    \"ff-Latn-MR\": \"Fulah\",\n    \"ff-Latn-NE\": \"Fulah\",\n    \"ff-Latn-NG\": \"Fulah\",\n    \"ff-Latn-SL\": \"Fulah\",\n    \"fi\": \"Finnish\",\n    \"fi-FI\": \"Finnish\",\n    \"fil-PH\": \"Filipino\",\n    \"fo\": \"Faroese\",\n    \"fo-DK\": \"Faroese\",\n    \"fr\": \"French\",\n    \"fr-BE\": \"French\",\n    \"fr-BF\": \"French\",\n    \"fr-BI\": \"French\",\n    \"fr-BJ\": \"French\",\n    \"fr-BL\": \"French\",\n    \"fr-CA\": \"French\",\n    \"fr-CD\": \"French\",\n    \"fr-CF\": \"French\",\n    \"fr-CG\": \"French\",\n    \"fr-CH\": \"French\",\n    \"fr-CI\": \"French\",\n    \"fr-CM\": \"French\",\n    \"fr-DJ\": \"French\",\n    \"fr-DZ\": \"French\",\n    \"fr-FR\": \"French\",\n    \"fr-GA\": \"French\",\n    \"fr-GF\": \"French\",\n    \"fr-GN\": \"French\",\n    \"fr-GP\": \"French\",\n    \"fr-GQ\": \"French\",\n    \"fr-HT\": \"French\",\n    \"fr-KM\": \"French\",\n    \"fr-LU\": \"French\",\n    \"fr-MA\": \"French\",\n    \"fr-MC\": \"French\",\n    \"fr-MF\": \"French\",\n    \"fr-MG\": \"French\",\n    \"fr-ML\": \"French\",\n    \"fr-MQ\": \"French\",\n    \"fr-MR\": \"French\",\n    \"fr-MU\": \"French\",\n    \"fr-NC\": \"French\",\n    \"fr-NE\": \"French\",\n    \"fr-PF\": \"French\",\n    \"fr-PM\": \"French\",\n    \"fr-RE\": \"French\",\n    \"fr-RW\": \"French\",\n    \"fr-SC\": \"French\",\n    \"fr-SN\": \"French\",\n    \"fr-SY\": \"French\",\n    \"fr-TD\": \"French\",\n    \"fr-TG\": \"French\",\n    \"fr-TN\": \"French\",\n    \"fr-VU\": \"French\",\n    \"fr-WF\": \"French\",\n    \"fr-YT\": \"French\",\n    \"fy\": \"Western Frisian\",\n    \"ga\": \"Irish\",\n    \"ga-GB\": \"Irish\",\n    \"gd\": \"Scottish Gaelic\",\n    \"gl\": \"Galician\",\n    \"gn\": \"Guarani\",\n    \"gu\": \"Gujarati\",\n    \"gu-IN\": \"Gujarati\",\n    \"gv\": \"Manx\",\n    \"ha\": \"Hausa\",\n    \"ha-Arab\": \"Hausa\",\n    \"ha-Arab-SD\": \"Hausa\",\n    \"ha-GH\": \"Hausa\",\n    \"ha-NE\": \"Hausa\",\n    \"he\": \"Hebrew\",\n    \"he-IL\": \"Hebrew\",\n    \"hi\": \"Hindi\",\n    \"hi-IN\": \"Hindi\",\n    \"hi-Latn\": \"Hindi\",\n    \"hr\": \"Croatian\",\n    \"hr-BA\": \"Croatian\",\n    \"hr-HR\": \"Croatian\",\n    \"ht\": \"Haitian\",\n    \"hu\": \"Hungarian\",\n    \"hu-HU\": \"Hungarian\",\n    \"hy\": \"Armenian\",\n    \"ia\": \"Interlingua\",\n    \"id\": \"Indonesian\",\n    \"id-ID\": \"Indonesian\",\n    \"ie\": \"Interlingue\",\n    \"ig\": \"Igbo\",\n    \"ii\": \"Sichuan Yi\",\n    \"ik\": \"Inupiaq\",\n    \"io\": \"Ido\",\n    \"is\": \"Icelandic\",\n    \"it\": \"Italian\",\n    \"it-CH\": \"Italian\",\n    \"it-IT\": \"Italian\",\n    \"it-SM\": \"Italian\",\n    \"it-VA\": \"Italian\",\n    \"iu\": \"Inuktitut\",\n    \"iu-Latn\": \"Inuktitut\",\n    \"ja\": \"Japanese\",\n    \"ja-JP\": \"Japanese\",\n    \"jv\": \"Javanese\",\n    \"ka\": \"Georgian\",\n    \"ki\": \"Kikuyu\",\n    \"kk\": \"Kazakh\",\n    \"kk-Arab\": \"Kazakh\",\n    \"kk-Cyrl\": \"Kazakh\",\n    \"kk-KZ\": \"Kazakh\",\n    \"kl\": \"Kalaallisut\",\n    \"km\": \"Central Khmer\",\n    \"kn\": \"Kannada\",\n    \"kn-IN\": \"Kannada\",\n    \"ko\": \"Korean\",\n    \"ko-CN\": \"Korean\",\n    \"ko-KP\": \"Korean\",\n    \"ko-KR\": \"Korean\",\n    \"ks\": \"Kashmiri\",\n    \"ks-Arab\": \"Kashmiri\",\n    \"ks-Deva\": \"Kashmiri\",\n    \"ku\": \"Kurdish\",\n    \"kw\": \"Cornish\",\n    \"ky\": \"Kyrgyz\",\n    \"la\": \"Latin\",\n    \"lb\": \"Luxembourgish\",\n    \"lg\": \"Ganda\",\n    \"ln\": \"Lingala\",\n    \"ln-AO\": \"Lingala\",\n    \"ln-CF\": \"Lingala\",\n    \"ln-CG\": \"Lingala\",\n    \"lo\": \"Lao\",\n    \"lt\": \"Lithuanian\",\n    \"lt-LT\": \"Lithuanian\",\n    \"lu\": \"Luba-Katanga\",\n    \"lv\": \"Latvian\",\n    \"lv-LV\": \"Latvian\",\n    \"mg\": \"Malagasy\",\n    \"mi\": \"Maori\",\n    \"mk\": \"Macedonian\",\n    \"ml\": \"Malayalam\",\n    \"ml-IN\": \"Malayalam\",\n    \"mn\": \"Mongolian\",\n    \"mn-Mong\": \"Mongolian\",\n    \"mn-Mong-MN\": \"Mongolian\",\n    \"mr\": \"Marathi\",\n    \"mr-IN\": \"Marathi\",\n    \"ms\": \"Malay\",\n    \"ms-Arab\": \"Malay\",\n    \"ms-Arab-BN\": \"Malay\",\n    \"ms-BN\": \"Malay\",\n    \"ms-ID\": \"Malay\",\n    \"ms-SG\": \"Malay\",\n    \"mt\": \"Maltese\",\n    \"my\": \"Burmese\",\n    \"nb\": \"Norwegian Bokm\u00e5l\",\n    \"nb-SJ\": \"Norwegian Bokm\u00e5l\",\n    \"nd\": \"North Ndebele\",\n    \"ne\": \"Nepali\",\n    \"ne-IN\": \"Nepali\",\n    \"nl\": \"Dutch\",\n    \"nl-AW\": \"Dutch\",\n    \"nl-BE\": \"Dutch\",\n    \"nl-BQ\": \"Dutch\",\n    \"nl-CW\": \"Dutch\",\n    \"nl-NL\": \"Dutch\",\n    \"nl-SR\": \"Dutch\",\n    \"nl-SX\": \"Dutch\",\n    \"nn\": \"Norwegian Nynorsk\",\n    \"no\": \"Norwegian\",\n    \"no-NO\": \"Norwegian\",\n    \"nr\": \"South Ndebele\",\n    \"nv\": \"Navajo\",\n    \"ny\": \"Chichewa\",\n    \"oc\": \"Occitan\",\n    \"oc-ES\": \"Occitan\",\n    \"om\": \"Oromo\",\n    \"om-KE\": \"Oromo\",\n    \"or\": \"Oriya\",\n    \"os\": \"Ossetian\",\n    \"os-RU\": \"Ossetian\",\n    \"pa\": \"Punjabi\",\n    \"pa-IN\": \"Punjabi\",\n    \"pa-Arab\": \"Punjabi\",\n    \"pa-Guru\": \"Punjabi\",\n    \"pl\": \"Polish\",\n    \"pl-PL\": \"Polish\",\n    \"ps\": \"Pashto\",\n    \"ps-PK\": \"Pashto\",\n    \"pt\": \"Portuguese\",\n    \"pt-AO\": \"Portuguese\",\n    \"pt-BR\": \"Portuguese\",\n    \"pt-CH\": \"Portuguese\",\n    \"pt-CV\": \"Portuguese\",\n    \"pt-GQ\": \"Portuguese\",\n    \"pt-GW\": \"Portuguese\",\n    \"pt-LU\": \"Portuguese\",\n    \"pt-MO\": \"Portuguese\",\n    \"pt-MZ\": \"Portuguese\",\n    \"pt-PT\": \"Portuguese\",\n    \"pt-ST\": \"Portuguese\",\n    \"pt-TL\": \"Portuguese\",\n    \"qu\": \"Quechua\",\n    \"qu-BO\": \"Quechua\",\n    \"qu-EC\": \"Quechua\",\n    \"rm\": \"Romansh\",\n    \"rn\": \"Rundi\",\n    \"ro\": \"Romanian\",\n    \"ro-MD\": \"Romanian\",\n    \"ro-RO\": \"Romanian\",\n    \"ru\": \"Russian\",\n    \"ru-BY\": \"Russian\",\n    \"ru-KG\": \"Russian\",\n    \"ru-KZ\": \"Russian\",\n    \"ru-MD\": \"Russian\",\n    \"ru-RU\": \"Russian\",\n    \"ru-UA\": \"Russian\",\n    \"rw\": \"Kinyarwanda\",\n    \"sa\": \"Sanskrit\",\n    \"sc\": \"Sardinian\",\n    \"sd\": \"Sindhi\",\n    \"sd-Arab\": \"Sindhi\",\n    \"sd-Deva\": \"Sindhi\",\n    \"se\": \"Northern Sami\",\n    \"se-FI\": \"Northern Sami\",\n    \"se-SE\": \"Northern Sami\",\n    \"sg\": \"Sango\",\n    \"si\": \"Sinhala\",\n    \"sk\": \"Slovak\",\n    \"sk-SK\": \"Slovak\",\n    \"sl\": \"Slovenian\",\n    \"sl-SI\": \"Slovenian\",\n    \"sn\": \"Shona\",\n    \"so\": \"Somali\",\n    \"so-DJ\": \"Somali\",\n    \"so-ET\": \"Somali\",\n    \"so-KE\": \"Somali\",\n    \"sq\": \"Albanian\",\n    \"sq-MK\": \"Albanian\",\n    \"sq-XK\": \"Albanian\",\n    \"sr\": \"Serbian\",\n    \"sr-RS\": \"Serbian\",\n    \"sr-Cyrl\": \"Serbian\",\n    \"sr-Cyrl-BA\": \"Serbian\",\n    \"sr-Cyrl-ME\": \"Serbian\",\n    \"sr-Cyrl-XK\": \"Serbian\",\n    \"sr-Latn\": \"Serbian\",\n    \"sr-Latn-BA\": \"Serbian\",\n    \"sr-Latn-ME\": \"Serbian\",\n    \"sr-Latn-XK\": \"Serbian\",\n    \"ss\": \"Swati\",\n    \"ss-SZ\": \"Swati\",\n    \"st\": \"Southern Sotho\",\n    \"st-LS\": \"Southern Sotho\",\n    \"su\": \"Sundanese\",\n    \"su-Latn\": \"Sundanese\",\n    \"sv\": \"Swedish\",\n    \"sv-AX\": \"Swedish\",\n    \"sv-FI\": \"Swedish\",\n    \"sv-SE\": \"Swedish\",\n    \"sw\": \"Swahili\",\n    \"sw-CD\": \"Swahili\",\n    \"sw-KE\": \"Swahili\",\n    \"sw-TZ\": \"Swahili\",\n    \"sw-UG\": \"Swahili\",\n    \"ta\": \"Tamil\",\n    \"ta-IN\": \"Tamil\",\n    \"ta-LK\": \"Tamil\",\n    \"ta-MY\": \"Tamil\",\n    \"ta-SG\": \"Tamil\",\n    \"te\": \"Telugu\",\n    \"te-IN\": \"Telugu\",\n    \"tg\": \"Tajik\",\n    \"th\": \"Thai\",\n    \"th-TH\": \"Thai\",\n    \"ti\": \"Tigrinya\",\n    \"ti-ER\": \"Tigrinya\",\n    \"tk\": \"Turkmen\",\n    \"tl\": \"Tagalog\",\n    \"tn\": \"Tswana\",\n    \"tn-BW\": \"Tswana\",\n    \"to\": \"Tonga\",\n    \"tr\": \"Turkish\",\n    \"tr-CY\": \"Turkish\",\n    \"tr-TR\": \"Turkish\",\n    \"ts\": \"Tsonga\",\n    \"tt\": \"Tatar\",\n    \"ug\": \"Uyghur\",\n    \"uk\": \"Ukrainian\",\n    \"uk-UA\": \"Ukrainian\",\n    \"ur\": \"Urdu\",\n    \"ur-IN\": \"Urdu\",\n    \"ur-PK\": \"Urdu\",\n    \"uz\": \"Uzbek\",\n    \"uz-Arab\": \"Uzbek\",\n    \"uz-Cyrl\": \"Uzbek\",\n    \"uz-Latn\": \"Uzbek\",\n    \"ve\": \"Venda\",\n    \"vi\": \"Vietnamese\",\n    \"vi-VN\": \"Vietnamese\",\n    \"vo\": \"Volap\u00fck\",\n    \"wa\": \"Walloon\",\n    \"wo\": \"Wolof\",\n    \"xh\": \"Xhosa\",\n    \"yi\": \"Yiddish\",\n    \"yo\": \"Yoruba\",\n    \"yo-BJ\": \"Yoruba\",\n    \"za\": \"Zhuang\",\n    \"zh\": \"Chinese\",\n    \"zh-CH\": \"Chinese\",\n    \"zh-TW\": \"Chinese\",\n    \"zh-Hans\": \"Chinese\",\n    \"zh-Hans-HK\": \"Chinese\",\n    \"zh-Hans-MO\": \"Chinese\",\n    \"zh-Hans-MY\": \"Chinese\",\n    \"zh-Hans-SG\": \"Chinese\",\n    \"zh-Hant\": \"Chinese\",\n    \"zh-Hant-HK\": \"Chinese\",\n    \"zh-Hant-MO\": \"Chinese\",\n    \"zh-Hant-MY\": \"Chinese\",\n    \"zh-Latn\": \"Chinese\",\n    \"zu\": \"Zulu\",\n    \"zu-ZA\": \"Zulu\",\n}\n-%}\n{{ bos_token }}\n{%- if (messages[0]['role'] != 'user') -%}\n    {{ raise_exception(\"Conversations must start with a user prompt.\") }}\n{%- endif -%}\n{%- for message in messages -%}\n    {%- if (message['role'] == 'user') != (loop.index0 % 2 == 0) -%}\n        {{ raise_exception(\"Conversation roles must alternate user/assistant/user/assistant/...\") }}\n    {%- endif -%}\n    {%- if (message['role'] == 'assistant') -%}\n        {%- if message['content'] is none or message['content'] is not string -%}\n            {{ raise_exception(\"Assistant role must provide content as a string\") }}\n        {%- endif -%}\n        {{ '<start_of_turn>model\\n'}}\n        {{ message[\"content\"] | trim }}\n    {%- elif (message['role'] == 'user') -%}\n        {%- if message['content'] is none or message['content'] is not iterable or message['content'] | length != 1 -%}\n            {{ raise_exception(\n                \"User role must provide `content` as an iterable with exactly one item. That item must be a \" +\n                \"`mapping(type:'text' | 'image', source_lang_code:string, target_lang_code:string, \" +\n                \"text:string | none, image:string | none)`.\"\n            ) }}\n        {%- endif -%}\n        {%- set content = message[\"content\"][0] -%}\n        {%- set source_lang_code = content[\"source_lang_code\"] | replace(\"_\", \"-\")  -%}\n        {%- set source_lang = languages[source_lang_code] -%}\n        {%- set target_lang_code = content[\"target_lang_code\"] | replace(\"_\", \"-\") -%}\n        {%- set target_lang = languages[target_lang_code] -%}\n        {{ '<start_of_turn>user\\nYou are a professional ' + source_lang + ' (' + source_lang_code + ') to ' +\n           target_lang + ' (' + target_lang_code + ') translator. Your goal is to accurately convey the meaning and '\n           'nuances of the original ' + source_lang + ' text while adhering to ' + target_lang + ' grammar, '\n           'vocabulary, and cultural sensitivities.\\n'\n        }}\n        {%- if content[\"type\"] == 'text' -%}\n            {{\n                'Produce only the ' + target_lang + ' translation, without any additional explanations or ' +\n                'commentary. Please translate the following ' + source_lang + ' text into ' + target_lang + ':\\n\\n\\n' +\n                content[\"text\"] | trim\n            }}\n        {%- elif content[\"type\"] == 'image' -%}\n            {{\n                'Please translate the ' + source_lang + ' text in the provided image into ' + target_lang + '. ' +\n                'Produce only the ' + target_lang + ' translation, without any additional explanations, ' +\n                'alternatives or commentary. Focus only on the text, do not output where the text is located, ' +\n                'surrounding objects or any other explanation about the picture. Ignore symbols, pictogram, and ' +\n                'arrows!\\n\\n\\n<start_of_image>'\n            }}\n        {%- else -%}\n            {{ raise_exception(\"User role `content` can contain either `text` or `image` data.\") }}\n        {%- endif -%}\n    {%- else -%}\n        {{ raise_exception(\"Conversations must only contain user or assistant roles.\") }}\n    {%- endif -%}\n    {{ '<end_of_turn>\\n' }}\n{%- endfor -%}\n{%- if add_generation_prompt -%}\n    {{'<start_of_turn>model\\n'}}\n{%- endif -%}\n"
+2026-12-04T16:23:47.7582774Z     },
+2026-12-04T16:23:47.7583133Z     "tensor_count": 626,
+2026-12-04T16:23:47.7583474Z     "version": 3,
+2026-12-04T16:23:47.7583809Z     "vocabulary_count": 262208
+2026-12-04T16:23:47.7584122Z   },
+2026-12-04T16:23:47.7584434Z   "model": {
+2026-12-04T16:23:47.7584756Z     "bytes": 9660827392,
+2026-12-04T16:23:47.7585098Z     "file": "translategemma-12b-it.Q6_K.gguf",
+2026-12-04T16:23:47.7585531Z     "full_sha256_verified": false,
+2026-12-04T16:23:47.7585953Z     "repository": "mradermacher/translategemma-12b-it-GGUF",
+2026-12-04T16:23:47.7586448Z     "revision": "41d7c8aa650b26791225ad9d0597e674e680da96",
+2026-12-04T16:23:47.7587044Z     "sha256": "c30995b3c145e6ef3b3a6fda63749186d83d9c8f16725ff1403c904b5e0ead8c"
+2026-12-04T16:23:47.7587522Z   },
+2026-12-04T16:23:47.7587837Z   "model_execution": "NOT_RUN",
+2026-12-04T16:23:47.7588182Z   "native": {
+2026-12-04T16:23:47.7588494Z     "archive": "llama-b12774-bin-win-cpu-x64.zip",
+2026-12-04T16:23:47.7588829Z     "bytes": 25288075,
+2026-12-04T16:23:47.7589124Z     "commit": "171527522610996f5f0acf12334e185156ca8f44",
+2026-12-04T16:23:47.7589512Z     "repository": "ggml-org/llama.cpp",
+2026-12-04T16:23:47.7589913Z     "scope": "PREVIOUSLY_OBSERVED_IDENTITY_ONLY; not acquired or executed here",
+2026-12-04T16:23:47.7590418Z     "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+2026-12-04T16:23:47.7590858Z     "tag": "b12774"
+2026-12-04T16:23:47.7591104Z   },
+2026-12-04T16:23:47.7591352Z   "native_execution": "NOT_RUN",
+2026-12-04T16:23:47.7591647Z   "official": {
+2026-12-04T16:23:47.7592025Z     "access_scope": "Public metadata and explicitly observed allowed small files only; no gate bypass",
+2026-12-04T16:23:47.7592991Z     "conversion_source_revision": "NOT_ESTABLISHED_BY_THIS_INSPECTION",
+2026-12-04T16:23:47.7593346Z     "gated": "manual",
+2026-12-04T16:23:47.7593603Z     "license": "gemma",
+2026-12-04T16:23:47.7593929Z     "observed_revision": "d1b225e1caa17f1ddc7e62065d8637d0923f34e2",
+2026-12-04T16:23:47.7594339Z     "repository": "google/translategemma-12b-it"
+2026-12-04T16:23:47.7594660Z   },
+2026-12-04T16:23:47.7594900Z   "official_published_gguf": false,
+2026-12-04T16:23:47.7595298Z   "repository_mutations": "IMMUTABLE_METADATA_GIT_BLOBS_ONLY; no refs, commits or releases",
+2026-12-04T16:23:47.7595715Z   "requests": [
+2026-12-04T16:23:47.7595946Z     {
+2026-12-04T16:23:47.7596197Z       "authorization": "NONE",
+2026-12-04T16:23:47.7596466Z       "bytes": 22154,
+2026-12-04T16:23:47.7596710Z       "label": "community_api",
+2026-12-04T16:23:47.7597040Z       "maximum_bytes": 1048576,
+2026-12-04T16:23:47.7597307Z       "prefix": false,
+2026-12-04T16:23:47.7597881Z       "requested_url": "https://huggingface.co/api/models/mradermacher/translategemma-12b-it-GGUF/revision/41d7c8aa650b26791225ad9d0597e674e680da96",
+2026-12-04T16:23:47.7598455Z       "result": "READ_ONLY_DATA",
+2026-12-04T16:23:47.7598808Z       "sha256": "558455348472a662a494a7758ff88136b627cc13840aaaa242c18b0c2290735d",
+2026-12-04T16:23:47.7599197Z       "status": 200
+2026-12-04T16:23:47.7599496Z     },
+2026-12-04T16:23:47.7599722Z     {
+2026-12-04T16:23:47.7599969Z       "authorization": "NONE",
+2026-12-04T16:23:47.7600258Z       "bytes": 4404,
+2026-12-04T16:23:47.7600539Z       "label": "community_card",
+2026-12-04T16:23:47.7600802Z       "maximum_bytes": 131072,
+2026-12-04T16:23:47.7601064Z       "prefix": false,
+2026-12-04T16:23:47.7601576Z       "requested_url": "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/raw/41d7c8aa650b26791225ad9d0597e674e680da96/README.md",
+2026-12-04T16:23:47.7602098Z       "result": "READ_ONLY_DATA",
+2026-12-04T16:23:47.7602490Z       "sha256": "c967757710fcb5828176db561e4feb549c9fc56e843b8050dda03d5d29b34e05",
+2026-12-04T16:23:47.7602997Z       "status": 200
+2026-12-04T16:23:47.7603228Z     },
+2026-12-04T16:23:47.7603545Z     {
+2026-12-04T16:23:47.7603772Z       "authorization": "NONE",
+2026-12-04T16:23:47.7604073Z       "bytes": 135,
+2026-12-04T16:23:47.7604324Z       "label": "community_pointer",
+2026-12-04T16:23:47.7604597Z       "maximum_bytes": 4096,
+2026-12-04T16:23:47.7604889Z       "prefix": false,
+2026-12-04T16:23:47.7605452Z       "requested_url": "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/raw/41d7c8aa650b26791225ad9d0597e674e680da96/translategemma-12b-it.Q6_K.gguf",
+2026-12-04T16:23:47.7606056Z       "result": "READ_ONLY_DATA",
+2026-12-04T16:23:47.7606428Z       "sha256": "8e28fd5f8ef9f4d9d971686eced162845d14520fbe196239a0ffc1008b6d9bd5",
+2026-12-04T16:23:47.7606804Z       "status": 200
+2026-12-04T16:23:47.7607053Z     },
+2026-12-04T16:23:47.7607271Z     {
+2026-12-04T16:23:47.7607523Z       "authorization": "NONE",
+2026-12-04T16:23:47.7607856Z       "bytes": 22592,
+2026-12-04T16:23:47.7608114Z       "label": "official_api",
+2026-12-04T16:23:47.7608474Z       "maximum_bytes": 1048576,
+2026-12-04T16:23:47.7608760Z       "prefix": false,
+2026-12-04T16:23:47.7609131Z       "requested_url": "https://huggingface.co/api/models/google/translategemma-12b-it",
+2026-12-04T16:23:47.7609549Z       "result": "READ_ONLY_DATA",
+2026-12-04T16:23:47.7609923Z       "sha256": "6c2e1a0d7b6a884cc8216440d21a1a956c4c6e1bacf3ccbf9cbc313fcdb9baec",
+2026-12-04T16:23:47.7610306Z       "status": 200
+2026-12-04T16:23:47.7610559Z     },
+2026-12-04T16:23:47.7610794Z     {
+2026-12-04T16:23:47.7611024Z       "authorization": "NONE",
+2026-12-04T16:23:47.7611290Z       "label": "official_README.md",
+2026-12-04T16:23:47.7611599Z       "maximum_bytes": 131072,
+2026-12-04T16:23:47.7611879Z       "prefix": false,
+2026-12-04T16:23:47.7612356Z       "requested_url": "https://huggingface.co/google/translategemma-12b-it/raw/d1b225e1caa17f1ddc7e62065d8637d0923f34e2/README.md",
+2026-12-04T16:23:47.7613091Z       "result": "ACCESS_REFUSED_OR_ABSENT; no bypass attempted",
+2026-12-04T16:23:47.7613410Z       "status": 401
+2026-12-04T16:23:47.7613660Z     },
+2026-12-04T16:23:47.7613892Z     {
+2026-12-04T16:23:47.7614128Z       "authorization": "NONE",
+2026-12-04T16:23:47.7614423Z       "label": "official_chat_template.jinja",
+2026-12-04T16:23:47.7614728Z       "maximum_bytes": 65536,
+2026-12-04T16:23:47.7615120Z       "prefix": false,
+2026-12-04T16:23:47.7615654Z       "requested_url": "https://huggingface.co/google/translategemma-12b-it/raw/d1b225e1caa17f1ddc7e62065d8637d0923f34e2/chat_template.jinja",
+2026-12-04T16:23:47.7616262Z       "result": "ACCESS_REFUSED_OR_ABSENT; no bypass attempted",
+2026-12-04T16:23:47.7616600Z       "status": 401
+2026-12-04T16:23:47.7616842Z     },
+2026-12-04T16:23:47.7617074Z     {
+2026-12-04T16:23:47.7617329Z       "authorization": "NONE",
+2026-12-04T16:23:47.7617667Z       "label": "official_config.json",
+2026-12-04T16:23:47.7617984Z       "maximum_bytes": 131072,
+2026-12-04T16:23:47.7618261Z       "prefix": false,
+2026-12-04T16:23:47.7618750Z       "requested_url": "https://huggingface.co/google/translategemma-12b-it/raw/d1b225e1caa17f1ddc7e62065d8637d0923f34e2/config.json",
+2026-12-04T16:23:47.7619358Z       "result": "ACCESS_REFUSED_OR_ABSENT; no bypass attempted",
+2026-12-04T16:23:47.7619682Z       "status": 401
+2026-12-04T16:23:47.7620017Z     },
+2026-12-04T16:23:47.7620239Z     {
+2026-12-04T16:23:47.7620476Z       "authorization": "NONE",
+2026-12-04T16:23:47.7620805Z       "label": "official_generation_config.json",
+2026-12-04T16:23:47.7621121Z       "maximum_bytes": 131072,
+2026-12-04T16:23:47.7621402Z       "prefix": false,
+2026-12-04T16:23:47.7621917Z       "requested_url": "https://huggingface.co/google/translategemma-12b-it/raw/d1b225e1caa17f1ddc7e62065d8637d0923f34e2/generation_config.json",
+2026-12-04T16:23:47.7622521Z       "result": "ACCESS_REFUSED_OR_ABSENT; no bypass attempted",
+2026-12-04T16:23:47.7623015Z       "status": 401
+2026-12-04T16:23:47.7623259Z     },
+2026-12-04T16:23:47.7623505Z     {
+2026-12-04T16:23:47.7623744Z       "authorization": "NONE",
+2026-12-04T16:23:47.7624003Z       "bytes": 123767,
+2026-12-04T16:23:47.7624305Z       "label": "official_gemma_terms",
+2026-12-04T16:23:47.7624600Z       "maximum_bytes": 1048576,
+2026-12-04T16:23:47.7624872Z       "prefix": false,
+2026-12-04T16:23:47.7625213Z       "requested_url": "https://ai.google.dev/gemma/terms",
+2026-12-04T16:23:47.7625543Z       "result": "READ_ONLY_DATA",
+2026-12-04T16:23:47.7625954Z       "sha256": "1fcded8c53229f5114ea0b2c25cf2072651f7d08424125fb51985014e2d59c49",
+2026-12-04T16:23:47.7626338Z       "status": 200
+2026-12-04T16:23:47.7626579Z     },
+2026-12-04T16:23:47.7626811Z     {
+2026-12-04T16:23:47.7627086Z       "authorization": "NONE",
+2026-12-04T16:23:47.7627388Z       "bytes": 16777216,
+2026-12-04T16:23:47.7627672Z       "label": "community_gguf_metadata_prefix",
+2026-12-04T16:23:47.7628017Z       "maximum_bytes": 16777216,
+2026-12-04T16:23:47.7628304Z       "prefix": true,
+2026-12-04T16:23:47.7628964Z       "requested_url": "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/resolve/41d7c8aa650b26791225ad9d0597e674e680da96/translategemma-12b-it.Q6_K.gguf",
+2026-12-04T16:23:47.7629600Z       "result": "READ_ONLY_DATA",
+2026-12-04T16:23:47.7629978Z       "sha256": "afa88aa23a6ba7c81869e8c2588424934c2bf7bd43d0c421293d246a41761589",
+2026-12-04T16:23:47.7630356Z       "status": 206
+2026-12-04T16:23:47.7630613Z     }
+2026-12-04T16:23:47.7630857Z   ],
+2026-12-04T16:23:47.7631154Z   "schema": "resonance-translategemma-pinned-metadata/1",
+2026-12-04T16:23:47.7631535Z   "source_contracts": {
+2026-12-04T16:23:47.7631790Z     "failed": 0,
+2026-12-04T16:23:47.7632095Z     "passed": 3,
+2026-12-04T16:23:47.7632415Z     "skipped": 0
+2026-12-04T16:23:47.7632845Z   },
+2026-12-04T16:23:47.7633158Z   "source_weights_download": "NOT_RUN",
+2026-12-04T16:23:47.7633470Z   "status": "PASS_PUBLIC_METADATA_ONLY",
+2026-12-04T16:23:47.7633804Z   "user_license_acceptance": "NOT_PERFORMED_OR_INFERRED"
+2026-12-04T16:23:47.7634132Z }
+2026-12-04T16:23:47.7634364Z TRANSLATEGEMMA_PINNED_METADATA_END
+2026-12-04T16:23:47.7634970Z {"report_bytes": 41899, "report_git_blob": "ad82355f5e66fcea0fec39334239cade183f43b0", "report_sha256": "cefbc1cd95737c05d325cec8a5f38b7f3d3539089108972b24e15931458dd41b"}
+2026-12-04T16:23:47.7800809Z Cleaning up orphan processes

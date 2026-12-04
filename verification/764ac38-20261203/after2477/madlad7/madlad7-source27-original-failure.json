@@ -1,0 +1,73 @@
+{
+  "schema": "resonance-madlad7-diagnostic-source-failure/1",
+  "status": "FAIL_SOURCE_FIXTURE_WINDOWS_RESERVED_NAME",
+  "run": 47374866044,
+  "job": 145187161550,
+  "attempt": 1,
+  "commit": "d2a7d27eb09d00f9df7f214e5b2c7bdec93a482e",
+  "tree": "b4589ecc19c5701ceb9be3f60529c3dae3ae4c7c",
+  "publication": "4ddfbd3dbb384dfaee301daf361f5ecdbcdd96c0",
+  "caller_packet": "ae4b66a572cd4a5e521eaf18e5a5a9bce6e773b0",
+  "original_raw": {
+    "blob": "ee8e3205331f0f1d46dac1b7b4bf2d4ab10071dc",
+    "bytes": 43365,
+    "sha256": "af915d9bdbe519a08ebab08d2651f8d61234460d627f80184e7540be8af8234c"
+  },
+  "source_report": {
+    "installed_core_execution": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "qualification_commit": "d2a7d27eb09d00f9df7f214e5b2c7bdec93a482e",
+    "results": [
+      {
+        "errors": 1,
+        "expected": 15,
+        "failures": 0,
+        "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+        "returncode": 1,
+        "skipped": 0,
+        "status": "FAIL",
+        "tests": 15
+      }
+    ],
+    "schema": "resonance-madlad7-diagnostic-source/1",
+    "source_after": {
+      "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "b3c166c71f2235bb473f3aef6800dc8852d76cf559d8357c6d88f41f030bbb87",
+      "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "56bc951a13ee5ad6969fad60c4757e7b37d2c157a4d5a3d403a124910fdb6888",
+      "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56",
+      "carr-library/scripts/res09_quality_cases.py": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+      "carr-library/src/carr_library/assistant/madlad_core.py": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+      "carr-library/tests/qualification/test_madlad7_backend.py": "6b407a024f6b97917951075e6d44fccc8c4c19f80c836e2750aabb486cfdad1a",
+      "carr-library/tests/qualification/test_translation_diagnostic.py": "583a8c43cbaa48b3138e34f9487eba326c93c8197ab6f52bf5ad8fb6c12a2cda"
+    },
+    "source_before": {
+      "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "b3c166c71f2235bb473f3aef6800dc8852d76cf559d8357c6d88f41f030bbb87",
+      "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "56bc951a13ee5ad6969fad60c4757e7b37d2c157a4d5a3d403a124910fdb6888",
+      "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56",
+      "carr-library/scripts/res09_quality_cases.py": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+      "carr-library/src/carr_library/assistant/madlad_core.py": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+      "carr-library/tests/qualification/test_madlad7_backend.py": "6b407a024f6b97917951075e6d44fccc8c4c19f80c836e2750aabb486cfdad1a",
+      "carr-library/tests/qualification/test_translation_diagnostic.py": "583a8c43cbaa48b3138e34f9487eba326c93c8197ab6f52bf5ad8fb6c12a2cda"
+    },
+    "source_host": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "status": "FAIL",
+    "tests": 15
+  },
+  "actual_scope": {
+    "driver_methods": 15,
+    "errors": 1,
+    "failed_assertions": 0,
+    "skipped": 0,
+    "adapter_methods_executed": 0
+  },
+  "cause": {
+    "method": "test_invalid_derivatives_are_retained_as_failure_without_followup",
+    "subcase": "nul",
+    "error": "FileNotFoundError: WinError3 at creation of output_dir / requests under reserved Windows NUL device basename.",
+    "phase": "Before native/body admission; fixture pathname, not driver output validation.",
+    "narrow_fix": "Rename only fixture directory label nul to nul_character, retaining a\\0b and all original assertions."
+  },
+  "model_acquisition": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "original_failure_retained": true
+}
