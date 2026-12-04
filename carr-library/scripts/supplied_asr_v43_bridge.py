@@ -322,9 +322,10 @@ def verified_segments(meta, settings, *, check_active=None):
         check_active()
     detected, duration = meta.get('detected_language'), meta.get('duration')
     language = settings['language']
+    # Match the existing archived-transcription 30-day timestamp ceiling.
     if (not isinstance(detected, str) or not re.fullmatch('[a-z]{2,3}', detected)
             or (language != 'auto' and language != detected)
-            or not finite_number(duration) or duration < 0):
+            or not finite_number(duration) or not 0 <= duration <= 30 * 86400):
         raise ValueError('The supplied worker did not report a usable language and duration.')
     segments = meta.get('segments')
     if not isinstance(segments, list):
@@ -339,7 +340,8 @@ def verified_segments(meta, settings, *, check_active=None):
             raise ValueError('Invalid supplied transcript segment.')
         start, end, text = segment.get('start'), segment.get('end'), segment.get('text')
         if (any(not finite_number(value) for value in (start, end))
-                or not last <= start <= end <= duration + 1 or not isinstance(text, str)):
+                or not last <= start <= end <= min(duration + 1, 30 * 86400)
+                or not isinstance(text, str)):
             raise ValueError('Invalid supplied transcript timing.')
         last = start
     if check_active is not None:
