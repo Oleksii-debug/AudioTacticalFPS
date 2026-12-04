@@ -23,7 +23,12 @@ MAX_INPUT_TOKENS = 1280
 MAX_OUTPUT_TOKENS = 768
 MAX_RESPONSE = 1024 * 1024
 NAMES = {'en': 'English', 'uk': 'Ukrainian'}
-CONTROL_PIECES = ('<|startoftext|>', '<|eos|>', '<|extra_0|>', '<|extra_4|>')
+CONTROL_IDS = {'<|startoftext|>': 127958, '<|eos|>': 127960,
+               '<|extra_0|>': 127962, '<|extra_4|>': 127966}
+CONTROL_PIECES = tuple(CONTROL_IDS)
+# The exact inspected tokenizer_config.json declares all209 contiguous IDs
+# below as special. Only the official initial/final markers may enter input.
+SPECIAL_TOKEN_FIRST, SPECIAL_TOKEN_LAST = 127957, 128165
 VOCABULARY_SIZE = 128167
 SAMPLING = {
     'temperature': 0.7, 'seed': 42, 'top_k': 20, 'top_p': 0.6,
@@ -152,17 +157,16 @@ def admit_ids(ids, metadata):
     control = metadata['control_ids']
     if (any(type(value) is not int or not 0 <= value < VOCABULARY_SIZE
             for value in control.values())
-            or len(set(control.values())) != len(CONTROL_PIECES)
-            or control['<|startoftext|>'] != 127958 or control['<|eos|>'] != 127960):
+            or control != CONTROL_IDS):
         raise ValueError('The model control-token identities are invalid or ambiguous.')
     if (type(ids) is not list or not 2 < len(ids) <= MAX_INPUT_TOKENS
             or any(type(token) is not int or not 0 <= token < VOCABULARY_SIZE
                    for token in ids)):
         raise ValueError('The actual token vector exceeds its allowance or contains invalid IDs.')
-    bos, eos = control['<|startoftext|>'], control['<|eos|>']
-    turn, system = control['<|extra_0|>'], control['<|extra_4|>']
+    bos, turn = control['<|startoftext|>'], control['<|extra_0|>']
     if (ids[0] != bos or ids[-1] != turn or ids.count(bos) != 1
-            or ids.count(turn) != 1 or eos in ids or system in ids):
+            or ids.count(turn) != 1
+            or any(SPECIAL_TOKEN_FIRST <= token <= SPECIAL_TOKEN_LAST for token in ids[1:-1])):
         raise ValueError('The tokenizer did not preserve exactly the one complete official user turn.')
     return list(ids)
 

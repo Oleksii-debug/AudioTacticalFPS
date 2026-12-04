@@ -1,8 +1,8 @@
 """Inert contracts for the prospective Hy-MT2 token-vector protocol.
 
-Only BOS/EOS/vocabulary facts are copied from pinned official metadata.
-The two extra-marker IDs below are deliberately synthetic fixture IDs; this
-module does not claim they are the real model's IDs or tokenize/model-execute.
+Vocabulary and special IDs are copied from the exact inspected official
+metadata retained at052c9960be2ebd0af49e3f90ddc22ef297c34d5d. Ordinary tokens90/91
+are inert fixtures; this module does not tokenize text or execute the model.
 """
 import copy
 import importlib.util
@@ -18,8 +18,8 @@ SPEC.loader.exec_module(wire)
 
 META = {"vocabulary_size": 128167, "control_ids": {
     "<|startoftext|>": 127958, "<|eos|>": 127960,
-    "<|extra_0|>": 40, "<|extra_4|>": 41}}
-IDS = [127958, 90, 91, 40]
+    "<|extra_0|>": 127962, "<|extra_4|>": 127966}}
+IDS = [127958, 90, 91, 127962]
 TEXT = "Open A-17."
 OUTPUT = "Відкрийте A-17."
 
@@ -88,6 +88,13 @@ class HyMT2ProtocolContracts(unittest.TestCase):
 
     def test_changed_missing_duplicate_or_untyped_metadata_cannot_admit_tokens(self):
         variations = []
+        for marker in META["control_ids"]:
+            missing = copy.deepcopy(META)
+            del missing["control_ids"][marker]
+            variations.append(missing)
+            changed = copy.deepcopy(META)
+            changed["control_ids"][marker] = 1
+            variations.append(changed)
         for key in ("vocabulary_size", "control_ids"):
             value = copy.deepcopy(META)
             del value[key]
@@ -97,7 +104,7 @@ class HyMT2ProtocolContracts(unittest.TestCase):
             value["vocabulary_size"] = vocabulary
             variations.append(value)
         for marker, token in (("<|startoftext|>", 127959), ("<|eos|>", 127959),
-                              ("<|extra_0|>", 41), ("<|extra_0|>", True),
+                              ("<|extra_0|>", 127966), ("<|extra_0|>", True),
                               ("<|extra_4|>", -1), ("<|extra_4|>", 128167)):
             value = copy.deepcopy(META)
             value["control_ids"][marker] = token
@@ -112,14 +119,19 @@ class HyMT2ProtocolContracts(unittest.TestCase):
 
     def test_extra_bos_eos_system_turn_and_invalid_token_shapes_are_refused(self):
         invalid = ([], IDS[:2], IDS[1:], IDS[:-1], [127958, *IDS],
-            [127958, 127960, 40], [127958, 41, 40], [127958, 40, 90, 40],
-            [127958, True, 40], [127958, 1.0, 40], [127958, "1", 40],
-            [127958, -1, 40], [127958, 128167, 40], tuple(IDS),
-            [127958] + [90] * 1279 + [40])
+            [127958, 127960, 127962], [127958, 127966, 127962], [127958, 127962, 90, 127962],
+            [127958, True, 127962], [127958, 1.0, 127962], [127958, "1", 127962],
+            [127958, -1, 127962], [127958, 128167, 127962], tuple(IDS),
+            [127958] + [90] * 1279 + [127962])
         for ids in invalid:
             with self.subTest(ids=str(ids)[:120]):
                 with self.assertRaises(ValueError):
                     wire.request(ids, META)
+        for token in range(127957, 128166):
+            with self.subTest(actual_special_id=token), self.assertRaises(ValueError):
+                wire.request([127958, token, 127962], META)
+        self.assertEqual(wire.admit_ids([127958, 127956, 127962], META),
+                         [127958, 127956, 127962])
 
     def test_completion_request_has_fixed_original_limits_and_sampling(self):
         body = wire.request(IDS, META)
@@ -317,10 +329,10 @@ class HyMT2ProtocolContracts(unittest.TestCase):
                     response(record)
 
     def test_context_input_bound_is_exact_and_cannot_be_bypassed_with_boolean_ids(self):
-        ids = [127958] + [90] * (1280 - 2) + [40]
+        ids = [127958] + [90] * (1280 - 2) + [127962]
         self.assertEqual(len(wire.admit_ids(ids, META)), 1280)
         with self.assertRaises(ValueError):
-            wire.admit_ids(ids[:-1] + [90, 40], META)
+            wire.admit_ids(ids[:-1] + [90, 127962], META)
         ids[5] = False
         with self.assertRaises(ValueError):
             wire.admit_ids(ids, META)
