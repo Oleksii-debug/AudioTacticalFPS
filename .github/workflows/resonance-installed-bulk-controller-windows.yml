@@ -1,0 +1,204 @@
+name: Resonance installed bulk controller Windows contracts
+
+on:
+  push:
+    branches: ['resonance/installed-bulk-controller-qualification-20261204']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resonance-installed-bulk-controller-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  controller-contracts:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/resonance/installed-bulk-controller-qualification-20261204'
+    name: Windows x64 / all 27 owned controller contracts
+    runs-on: windows-2022
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: .
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact source bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check out the exact event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Record the exact reviewed controller and process owner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force 'carr-library/ci-results/controller-contracts' | Out-Null
+          $head = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -ne $env:GITHUB_SHA) { throw 'The checkout differs from the event commit.' }
+          $tree = (git rev-parse 'HEAD^{tree}').Trim()
+          if ($LASTEXITCODE -ne 0 -or $tree -notmatch '^[0-9a-f]{40}$') { throw 'The source tree identity is absent.' }
+          $pins = [ordered]@{
+            'carr-library/scripts/installed_bulk_qualification.py' = '361eb42eb9738e3d8bf28f76c1d2bd4ef4dd8d89'
+            'carr-library/tests/packaging/test_installed_bulk_qualification.py' = 'e5f7f900e82857e5a37034f1eac771cd62a2ff40'
+            'carr-library/scripts/ci_check.py' = 'edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5'
+            'carr-library/src/carr_library/audio/capture_process.py' = 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8'
+            'carr-library/src/carr_library/audio/capture_types.py' = 'a94b63e644f800b80b0cb507d52377c8416052bb'
+            'carr-library/src/carr_library/audio/windows_job.py' = '64953a31f6949c9f85ff5a2c6426f6126715e473'
+          }
+          foreach ($path in $pins.Keys) {
+            $observed = (git hash-object -- $path).Trim()
+            if ($LASTEXITCODE -ne 0 -or $observed -ne $pins[$path]) { throw ('A reviewed source input changed: ' + $path) }
+          }
+          [ordered]@{
+            schema = 'resonance.installed-bulk-controller-source/1'; source_commit = $head; source_tree = $tree;
+            run_id = $env:GITHUB_RUN_ID; run_attempt = $env:GITHUB_RUN_ATTEMPT; job = $env:GITHUB_JOB;
+            reviewed_blobs = $pins; expected_outer_cases = 27; owned_deadline_seconds = 180;
+            application = 'NOT_INSTALLED'; models = 'NOT_RUN'; installed_bulk_6610 = 'NOT_RUN'
+          } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 'carr-library/ci-results/controller-contracts/source.json'
+
+      - name: Install only the pinned contract test dependency
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $environment = Join-Path $env:RUNNER_TEMP 'resonance-bulk-controller-contracts'
+          python -B -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "CARR_CONTROLLER_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $python -B -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -c "import json,platform,pytest,struct,sys; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11) and pytest.__version__=='9.0.2'; print(json.dumps(dict(python=sys.version,windows=platform.platform(),pytest=pytest.__version__,utf8_mode=sys.flags.utf8_mode)))" | Tee-Object 'carr-library/ci-results/controller-contracts/runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require all 27 controller contracts in one owned Windows family
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $run = @'
+          import ast, importlib.util, json, os, pathlib, sys, time, traceback
+          root = pathlib.Path.cwd().resolve()
+          evidence = root / 'carr-library/ci-results/controller-contracts'
+          test = root / 'carr-library/tests/packaging/test_installed_bulk_qualification.py'
+          parsed = ast.parse(test.read_text(encoding='utf-8'))
+          methods = sorted('test_installed_bulk_qualification.' + group.name + '.' + item.name
+                           for group in parsed.body if isinstance(group, ast.ClassDef)
+                           for item in group.body if isinstance(item, ast.FunctionDef) and item.name.startswith('test_'))
+          assert len(methods) == len(set(methods)) == 27
+          path = root / 'carr-library/scripts/ci_check.py'
+          spec = importlib.util.spec_from_file_location('_controller_contract_owner', path)
+          ci = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(ci)
+          assert ci.ROOT == root / 'carr-library'
+          command = [sys.executable, '-B', '-m', 'unittest', 'discover', '-s',
+                     'carr-library/tests/packaging', '-p', 'test_installed_bulk_qualification.py', '-v']
+          environment = dict(os.environ)
+          for name in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH', 'PYTHONHOME'):
+              environment.pop(name, None)
+          started = time.monotonic()
+          code, primary, settled = None, None, False
+          try:
+              code = ci._run_test_process(command, cwd=root, env=environment, timeout=180)
+              settled = True
+          except BaseException as exc:
+              primary = exc
+          receipt = {'schema': 'resonance.installed-bulk-controller-invocation/1',
+                     'command': command, 'returncode': code, 'owned_process_returned': settled,
+                     'owned_deadline_seconds': 180, 'elapsed_seconds': time.monotonic() - started,
+                     'expected_method_ids': methods,
+                     'error': None if primary is None else ''.join(traceback.format_exception(primary))}
+          try:
+              (evidence / 'invocation.json').write_text(json.dumps(receipt, ensure_ascii=True, indent=2) + '\n', encoding='utf-8')
+          except BaseException as exc:
+              if primary is None:
+                  primary = exc
+              else:
+                  primary.add_note('Controller contract invocation retention also failed: ' + repr(exc))
+          if primary is not None:
+              raise primary
+          raise SystemExit(code)
+          '@
+          $clock = [Diagnostics.Stopwatch]::StartNew()
+          $run | & $env:CARR_CONTROLLER_PYTHON -I -B - 2>&1 | Tee-Object 'carr-library/ci-results/controller-contracts/original-unittest.txt'
+          $code = $LASTEXITCODE
+          $clock.Stop()
+          $source = Get-Content -LiteralPath 'carr-library/ci-results/controller-contracts/source.json' -Raw | ConvertFrom-Json
+          $text = Get-Content -LiteralPath 'carr-library/ci-results/controller-contracts/original-unittest.txt' -Raw
+          $invocation = $null
+          if (Test-Path -LiteralPath 'carr-library/ci-results/controller-contracts/invocation.json') {
+            $invocation = Get-Content -LiteralPath 'carr-library/ci-results/controller-contracts/invocation.json' -Raw | ConvertFrom-Json
+          }
+          $methods = [regex]::Matches($text, '(?m)^test_[A-Za-z0-9_]+ \((?<id>test_installed_bulk_qualification\.[A-Za-z0-9_]+\.test_[A-Za-z0-9_]+)\) \.\.\.')
+          $actualIds = @($methods | ForEach-Object { $_.Groups['id'].Value } | Sort-Object)
+          $expectedIds = @($invocation.expected_method_ids | Sort-Object)
+          $summary = [regex]::Matches($text, '(?m)^Ran 27 tests in [0-9]+(?:\.[0-9]+)?s\r?$')
+          $footer = [regex]::IsMatch($text, '(?s)(?:^|\r?\n)Ran 27 tests in [0-9]+(?:\.[0-9]+)?s\r?\n\r?\nOK\s*\z')
+          $postPins = [ordered]@{}
+          $sourceUnchanged = $true
+          foreach ($entry in $source.reviewed_blobs.PSObject.Properties) {
+            $observed = (git hash-object -- $entry.Name).Trim()
+            $postPins[$entry.Name] = $observed
+            if ($LASTEXITCODE -ne 0 -or $observed -ne $entry.Value) { $sourceUnchanged = $false }
+          }
+          $postHead = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $postHead -ne $source.source_commit -or $postHead -ne $env:GITHUB_SHA) { $sourceUnchanged = $false }
+          $accepted = $code -eq 0 -and $null -ne $invocation -and $invocation.returncode -eq 0 -and $invocation.owned_process_returned -eq $true -and $actualIds.Count -eq 27 -and $expectedIds.Count -eq 27 -and (@($actualIds | Select-Object -Unique).Count -eq 27) -and (($actualIds -join "`n") -ceq ($expectedIds -join "`n")) -and $summary.Count -eq 1 -and $footer -and $sourceUnchanged
+          $status = if ($accepted) { 'PASS' } else { 'FAIL' }
+          [ordered]@{
+            schema = 'resonance.installed-bulk-controller-qualification/1'; status = $status;
+            source_commit = $source.source_commit; source_tree = $source.source_tree;
+            run_id = $env:GITHUB_RUN_ID; run_attempt = $env:GITHUB_RUN_ATTEMPT; job = $env:GITHUB_JOB;
+            expected_outer_cases = 27; outer_named_cases = $actualIds.Count; outer_exit = $code;
+            exact_outer_27_and_final_OK = $accepted; source_before_after_exact = $sourceUnchanged;
+            reviewed_blobs_after = $postPins; observed_outer_method_ids = $actualIds;
+            invocation_wall_seconds = $clock.Elapsed.TotalSeconds; owned_deadline_seconds = 180;
+            nested_negative_pytest_cases = 'EXPECTED_REJECTION_CONTRACTS'; application = 'NOT_INSTALLED';
+            models = 'NOT_RUN'; installed_bulk_6610 = 'NOT_RUN';
+            log_sha256 = (Get-FileHash -LiteralPath 'carr-library/ci-results/controller-contracts/original-unittest.txt' -Algorithm SHA256).Hash.ToLowerInvariant()
+          } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 'carr-library/ci-results/controller-contracts/qualification.json'
+          if (-not $accepted) { throw 'The full owned controller module did not finish with exactly 27 outer tests, exit 0, final OK, and unchanged reviewed source.' }
+
+      - name: Read the exact original successful U artifact without executing payloads
+        if: always()
+        timeout-minutes: 2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $reader = 'carr-library/scripts/read_installed_bulk_original.py'
+          $observed = (git hash-object -- $reader).Trim()
+          if ($LASTEXITCODE -ne 0 -or $observed -ne '7b2560d13baf9426a87ab23320baee0a809108a1') { throw 'The reviewed original-artifact reader changed.' }
+          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '326e74070f7af800177e62db7127ca00d8427b2e3344ff1616a54e91726b0e9d') { throw 'The original-artifact reader digest changed.' }
+          & $env:CARR_CONTROLLER_PYTHON -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-U-console.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Retain original controller qualification text
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: resonance-installed-bulk-controller-${{ github.run_id }}-${{ github.run_attempt }}
+          path: carr-library/ci-results/controller-contracts/
+          if-no-files-found: error
+          retention-days: 7

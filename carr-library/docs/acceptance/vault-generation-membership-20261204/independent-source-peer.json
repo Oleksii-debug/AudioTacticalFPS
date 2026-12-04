@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS",
+  "scope": "Independent finite source peer of one receipt-membership assertion repair; no execution of corrected test or application.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_base": {
+    "base_commit": "257bc0df67f06b97b7238d16a85f9fe37cd34093",
+    "base_tree": "6f9eb22c8a50d82753ca4118d8ea63264d50d636",
+    "base_leaf_count": 4431,
+    "untruncated": true,
+    "product_counts": {
+      "carr-library/src/": 528,
+      "carr-library/bootstrap/": 22,
+      "carr-library/packaging/": 134
+    },
+    "product_total": 684,
+    "product_compact_projection_sha256": "7b96a06d50782c912a9fae167fff58d6bea3daf297a17e82bc8e7d8fd3d14785",
+    "product_exact_T_and_E": true,
+    "proposed_edit_outside_product": true,
+    "helper_identity": {
+      "bytes": 51808,
+      "sha256": "4eecea037682b856a877a63e43f3657a4f9a5ac6337856dcb574ed8275aef45c",
+      "git_blob": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e"
+    },
+    "expected_case_counts": {
+      "A": 6512,
+      "B": 98,
+      "total": 6610
+    },
+    "same_all_238_selector_occurrences": true,
+    "reviewed_13_test_consumer_runtime_paths_exact_T_and_E": true
+  },
+  "reviewed_change": {
+    "path": "carr-library/tests/sync/test_vault.py",
+    "before": {
+      "bytes": 25203,
+      "sha256": "928907775f220515de572cade8a9bcd30ae7df3594b9d45e94cb294278c77a57",
+      "git_blob": "793f6f61387bd50ca7b3571037bc93f07b2da62e"
+    },
+    "after": {
+      "bytes": 25255,
+      "sha256": "3be6466c3b0eac8818ea6a98efc9bc3d3e6f5adf331ffc459f14bf027ea5ce34",
+      "git_blob": "ee8539b6723452d26de56898fc4a8bf932925c91"
+    },
+    "patch": {
+      "bytes": 573,
+      "sha256": "4c205117934553e48e59b46687b367792c8d66e0c2caf8520c92e578e5c753bd",
+      "git_blob": "be6acc70c79eda581f2b6ccaaaf9089341b5e491"
+    },
+    "exact_transform": {
+      "from": "    assert vault.list_snapshots() == (first, second)\n",
+      "to": "    receipts = vault.list_snapshots()\n    assert len(receipts) == 2 and set(receipts) == {first, second}\n"
+    },
+    "checks": {
+      "only_replacement": true,
+      "exact_inverse": true,
+      "patch_forward_reverse": true,
+      "patch_hunks": 1,
+      "deletions": 1,
+      "additions": 2,
+      "test_function_count": 28,
+      "exact_test_signatures": true,
+      "assertion_count_before": 90,
+      "assertion_count_after": 90,
+      "all_other_bytes_unchanged": true
+    }
+  },
+  "actual_original_failure": {
+    "full_source": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+    "full_run_id": 47365789504,
+    "integrated_job_id": 145155079924,
+    "step": 47,
+    "overall": "FAILURE",
+    "original": {
+      "bytes": 4522,
+      "sha256": "e5b19f182c68725b702f7fe43c13bc07e4148431779253b955a813c06282b468",
+      "git_blob": "1dde0c9ae6a9ee5b0e75b0f12a75c95c9d9f6ab6"
+    },
+    "nodeid": "tests/sync/test_vault.py::test_parent_compare_conflicts_preserve_current_generation",
+    "phase": "call",
+    "line": 154,
+    "both_created_at": "2026-12-04T16:57:53.172527Z",
+    "first_snapshot_id": "d2bdbf7a9f9541dce2c20a7b87963081a8902c31694b6b38af962e08998522e4",
+    "second_snapshot_id": "5f8008b62cbe6b86e945261ac40b4ff0d970b89dae47dba87d486f438547f14a",
+    "expected_original": [
+      "first",
+      "second"
+    ],
+    "actual_receipts": [
+      "second",
+      "first"
+    ],
+    "diagnosis": "The exact retained traceback shows both complete receipts, with equal created_at values. The existing descriptive (created_at,snapshot_id) order places second before first. The failed assertion assumed publication order.",
+    "earlier_assertions_reached_and_passed": [
+      "Second publish names first.snapshot_id as parent.",
+      "The two snapshot IDs differ.",
+      "Publishing with expected_head=None after first publication raises VaultConflict.",
+      "Publishing with stale first.snapshot_id after second publication raises VaultConflict.",
+      "The current HEAD equals second.snapshot_id."
+    ],
+    "not_reached_after_failure": "Old-generation materialization assertion remains unchanged and will run in the next ordinary full execution.",
+    "original_reader": {
+      "source_commit": "257bc0df67f06b97b7238d16a85f9fe37cd34093",
+      "run_id": 47384043693,
+      "job_id": 145219507835,
+      "attempt": 1,
+      "reported_status": "SUCCESS, all 11 step records (root and OCR independently confirmed).",
+      "peer_scope": "This review independently fetched and hashed the recovered 4522-byte failure.json; it did not repeat artifact acquisition or API outcome polling."
+    }
+  },
+  "soundness": {
+    "exact_receipt_values": "TransferReceipt is an equality-comparable frozen dataclass. Its current fields are strings, nullable parent, integers and booleans; whole receipts are hashable.",
+    "cardinality": "The unchanged preceding assertion establishes distinct snapshot IDs, hence distinct receipts. Requiring len(receipts)==2 and the exact two-member set rejects missing, extra, duplicated or modified receipts.",
+    "generation_authority": "Parent, current HEAD, stale-parent conflicts and old-generation restore are checked independently; none is inferred from row position.",
+    "avoided_assumptions": [
+      "No same-sort-key expected-value mirror.",
+      "No artificial clock, sleeps or timestamp spacing.",
+      "No product sorting, publication or recovery change.",
+      "No skipped cases, new selector, timeout or new global gate."
+    ],
+    "assertions_preserved": "All 28 test function signatures, all parameter decorators and every other byte of the module are unchanged. Both preimage and successor contain 90 assert statements.",
+    "next_execution": "No corrected execution is claimed. The existing next full workflow retains the same selected case and the unchanged 6512+98=6610 parent-case requirement."
+  },
+  "bounded_analogous_audit": {
+    "files": [
+      {
+        "path": "carr-library/tests/sync/test_vault.py",
+        "bytes": 25203,
+        "sha256": "928907775f220515de572cade8a9bcd30ae7df3594b9d45e94cb294278c77a57",
+        "git_blob": "793f6f61387bd50ca7b3571037bc93f07b2da62e"
+      },
+      {
+        "path": "carr-library/tests/sync/test_service.py",
+        "bytes": 11246,
+        "sha256": "d09d4409fe2ea6f70e06a3582f757ed0e835210c9b1f53a306ff2926d6e9be89",
+        "git_blob": "b6be8d2d8c90f5d466271223a2483b2fcf9f096e"
+      },
+      {
+        "path": "carr-library/tests/sync/test_service_commit_boundaries.py",
+        "bytes": 12511,
+        "sha256": "4e11aa7983c0bb4f8161ecd254c2815b97cdf365b5be36f30ac1a732d15fbffb",
+        "git_blob": "31cb87d17269334fc6ad0e3f0d6f82da0db50551"
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_vault_manifest.py",
+        "bytes": 5208,
+        "sha256": "0c0b328ab10e8b7bcae9a0281e5a3bb20703674ae87f6c1d30151f055daa3793",
+        "git_blob": "0e39489f0be66a58f1dfae487378aad7894e8d82"
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_vault_native_recovery.py",
+        "bytes": 8964,
+        "sha256": "a574fc84e9d6c9f396fd808592ef967a9038967c81e4f78809ddcdf62328aef5",
+        "git_blob": "e1932d3ef2679973df9b391bf459e6f9e753017d"
+      },
+      {
+        "path": "carr-library/tests/sync/test_cli.py",
+        "bytes": 3408,
+        "sha256": "a424739c5b5a622c1731c8ead20834dc84961a3f8a6889099e93b193c887fff4",
+        "git_blob": "4ff0b925fc9bce4847f600275eadb8ae395447b8"
+      },
+      {
+        "path": "carr-library/tests/sync/test_complete_state.py",
+        "bytes": 3611,
+        "sha256": "3b1b2734aedae5ee36282abd5fea6178e0d0cf5c55aa9b538911dabf5372854d",
+        "git_blob": "a6f94130ad676f0fbe169ebd97de6ec69514eb5c"
+      },
+      {
+        "path": "carr-library/tests/ui/test_portable_sync.py",
+        "bytes": 49006,
+        "sha256": "671a22f3e15a3cbbc81ebc14e5f05bff9f244e546ab04fd3acf5254d78b48bc3",
+        "git_blob": "83ae78cf4c3eba7f58dab5ec4923d086ec17e289"
+      },
+      {
+        "path": "carr-library/tests/ui/probe_portable_sync_native.py",
+        "bytes": 38917,
+        "sha256": "01526fdd3c1852c1174422e51b51afc9ef8e398202be2e83a44b90803c7fbb10",
+        "git_blob": "0ca1b2dfdc4fd62fe8b2e5e713d3287ee1728885"
+      }
+    ],
+    "conclusion": "Only the repaired line154 contains the observed multi-receipt insertion-order assumption in the reviewed Vault/service/CLI/UI test and probe set.",
+    "selected_after_vault": [
+      {
+        "original_index": 129,
+        "selector": "tests/sync/test_vault.py"
+      },
+      {
+        "original_index": 130,
+        "selector": "tests/sync/test_service_commit_boundaries.py"
+      }
+    ],
+    "selector_note": "The exact 238-occurrence installed bulk inventory contains test_vault.py at original index129 and test_service_commit_boundaries.py at index130; the latter has no multi-receipt ordering assertion.",
+    "explicit_existing_counterexample": {
+      "path": "carr-library/tests/ui/test_portable_sync.py",
+      "blob": "83ae78cf4c3eba7f58dab5ec4923d086ec17e289",
+      "test": "test_explicit_head_marker_controls_publish_not_timestamp_order",
+      "evidence": "Lines206-213 place a newer-timestamp non-head row before the actual head and assert publication uses the explicit head identity."
+    }
+  },
+  "direct_production_contracts": [
+    {
+      "path": "carr-library/src/carr_library/sync/vault.py",
+      "bytes": 34604,
+      "sha256": "0e391714ad1d8e88c93b8a3081e5186c36c3da8da03ffc4210c2189e5e772861",
+      "git_blob": "f43f02c9b7dddbf47313dfbb346497aedd4f3121",
+      "evidence": "publish records wall-clock created_at in the canonical manifest; list_snapshots sorts descriptive receipts by (created_at,snapshot_id) and explicitly does not establish the selected current branch."
+    },
+    {
+      "path": "carr-library/src/carr_library/sync/service.py",
+      "bytes": 31707,
+      "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd",
+      "git_blob": "c95ded73de4d3090f41cb544772a9938c13f08bd",
+      "evidence": "list sorts by (created_at,id) descending and marks HEAD by exact vault.head equality. publish checks current HEAD separately."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "bytes": 38127,
+      "sha256": "3c560106c555420ae07600ab7d147c9cbd9e3fe4eaa1afe01ba846587bee1eb8",
+      "git_blob": "f63d8880060e02cea91b043f1a21df52dad1104b",
+      "evidence": "refresh chooses expected_head from the unique head flag, not the first or last row."
+    },
+    {
+      "path": "carr-library/src/carr_library/sync/cli.py",
+      "bytes": 5591,
+      "sha256": "33e885b22b095857adfe3e194eebb6bca898b41f9b908575b293e8f50e0ba1d7",
+      "git_blob": "770e3dbb89a0980deb8c5a00db11531281da4eac",
+      "evidence": "list prints service descriptions with trusted=False; an independently retained transfer token remains required."
+    }
+  ],
+  "unchanged_boundaries": {
+    "product_entries": 684,
+    "src": 528,
+    "bootstrap": 22,
+    "packaging": 134,
+    "product_compact_projection_sha256": "7b96a06d50782c912a9fae167fff58d6bea3daf297a17e82bc8e7d8fd3d14785",
+    "all_other_source_bytes": "The proposed executable change is limited to the supplied one-file assertion replacement; no product or workflow edit is part of this peer.",
+    "installed_bulk_helper": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e",
+    "selected_parent_cases": {
+      "A": 6512,
+      "B": 98,
+      "total": 6610
+    },
+    "new_tests_or_models_executed": false,
+    "refs_commits_issues_mutated": false,
+    "prior_failure_preserved": true,
+    "full_success": false,
+    "publisher_preflight": false
+  }
+}

@@ -172,7 +172,7 @@ def test_real_commit_process_death(tmp_path, monkeypatch, route, boundary):
 
 @pytest.mark.parametrize("route", ["ordinary", "streamed", "file-pdf"])
 @pytest.mark.parametrize("kind", ["io", "stop"])
-def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, route, kind):
+def test_repeated_commit_errors_preserve_pending_publication_recovery(tmp_path, monkeypatch, route, kind):
     target = tmp_path / "library.sqlite"
     relative, original = _source(tmp_path, route)
     original_connect = sqlite3.connect
@@ -197,12 +197,15 @@ def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, ro
             job = ingest.start("A", "edition", tmp_path, relative)
             armed = True
             try:
-                if route in ("streamed", "file-pdf") and kind == "stop":
-                    assert ingest.run("A", job, tmp_path, relative)["state"] == "cancelled"
-                else:
-                    with pytest.raises(type(error)) as caught:
-                        ingest.run("A", job, tmp_path, relative)
-                    assert caught.value is error
+                # The fault repeats during the recovery integrity check, so
+                # this run cannot acknowledge even the committed publication.
+                # Preserve the original error and resumable pending receipt;
+                # do not misreport a durable catalog change as cancellation.
+                with pytest.raises(type(error)) as caught:
+                    ingest.run("A", job, tmp_path, relative)
+                assert caught.value is error
+                assert ingest.inspect("A", job)["state"] == "pending"
+                assert any("publication recovery" in note for note in error.__notes__)
             finally:
                 armed = False
             checkpoints = _checkpoints(ingest, job)
@@ -212,7 +215,7 @@ def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, ro
         with closing(_engine(tmp_path, storage, route)) as ingest:
             monkeypatch.setattr(storage, "publish_revision",
                                 lambda *a, **k: pytest.fail("durable revision must not be republished"))
-            ingest.retry("A", job)
+            assert ingest.inspect("A", job)["state"] == "pending"
             assert ingest.run("A", job, tmp_path, relative)["state"] == "complete"
             assert _graph(storage) == graph
             assert _checkpoints(ingest, job) == checkpoints

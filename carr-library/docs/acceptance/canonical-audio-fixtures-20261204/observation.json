@@ -1,0 +1,167 @@
+{
+  "schema": "resonance-canonical-audio-fixture-reconciliation/1",
+  "status": "DONE",
+  "scope": "Test-fixture compatibility with existing production interfaces; no production change",
+  "base_commit": "87c8fe83350176873314cf56e4623154aa9ae60d",
+  "original_failure_base_commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "requalification": "Reinstalled the current 87c8fe package and repeated all four complete modules in source and isolated installed modes after canonical advanced; all four fixture preimages remained identical",
+  "observed_windows": {
+    "run": 47421489640,
+    "job": 145350893381,
+    "scope": "Live log contains thirteen clip-crossfade failures and two cache/enrollment failures; broad run was still active",
+    "complete_audio_gate": "NOT_YET_COMPLETED"
+  },
+  "local_originals": {
+    "crossfade": {
+      "passed": 43,
+      "failed": 13,
+      "log": "original-crossfade.log",
+      "junit": "original-crossfade.xml"
+    },
+    "selected_cache_and_enrollment": {
+      "passed": 0,
+      "failed": 2,
+      "log": "original-two-fixtures.log"
+    },
+    "output_inventory": {
+      "passed": 24,
+      "failed": 27,
+      "log": "original-output-inventory.log",
+      "scope": "Additional same-import-mode reproduction; not presented as an observed live Windows result"
+    }
+  },
+  "verification": {
+    "source": {
+      "three_modules_passed": 162,
+      "inventory_module_passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "logs": [
+        "strict-three-source.log",
+        "strict-inventory-source.log"
+      ]
+    },
+    "isolated_installed": {
+      "three_modules_passed": 162,
+      "inventory_module_passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "exact_declared_python_files": 474,
+      "logs": [
+        "strict-three-installed.log",
+        "strict-inventory-installed.log"
+      ]
+    },
+    "environment": {
+      "python": "CPython 3.11.18 Linux x86_64",
+      "pytest": "9.0.2",
+      "numpy": "2.3.5",
+      "interpreter": "Dedicated venv with copied interpreter; resolved synthetic child remains in the same provisioned environment",
+      "application_dependencies": "Project-declared versions installed before final verification"
+    }
+  },
+  "provisioning_observations": [
+    {
+      "phase": "Initial existing venv without NumPy",
+      "result": "No PASS claim",
+      "details": "Signal module had 1 passed and 88 skipped; strict checker correctly failed it."
+    },
+    {
+      "phase": "Existing venv child resolution",
+      "result": "No PASS claim",
+      "details": "Six positive signal-route cases failed because the fixture resolves the venv symlink to the managed base interpreter, where NumPy was unavailable."
+    },
+    {
+      "phase": "Initial sparse installed check",
+      "result": "No PASS claim",
+      "details": "Strict installed verifier refused absent bootstrap source; exact tracked bootstrap was restored into the sparse checkout."
+    },
+    {
+      "phase": "Managed base dependency attempt",
+      "result": "Refused and respected",
+      "details": "Package installer refused modifying the managed base interpreter. A separate venv with copied executable was created; no managed-environment override was used."
+    },
+    {
+      "phase": "Dedicated environment before project dependencies",
+      "result": "No PASS claim",
+      "details": "Missing filelock caused ten signal-route failures and crossfade collection error. All declared application dependencies were then installed, followed by the successful complete checks retained here."
+    }
+  ],
+  "unchanged": [
+    "carr-library/src",
+    "carr-library/bootstrap",
+    ".github/workflows",
+    "test inputs, assertions and platform selectors",
+    "production closure ownership and cancellation behavior",
+    "watchdogs and subprocess timeouts"
+  ],
+  "qualification_limits": {
+    "new_canonical_windows_audio": "PENDING",
+    "actual_neural_inference": "NOT_RUN",
+    "manual_nvda": "NOT_RUN"
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_clip_crossfade.py",
+      "base_git_blob": "be0a785a8a29710b31f2d3c0fc316b4a489fc5f0",
+      "candidate_git_blob": "49657bbabc419a45725f4cce1dd48f4119da75cd",
+      "sha256": "8dab6845b3463c2fffd022723cff66b8656c3104e28b0102297fb8d4318d106a"
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_output_signal.py",
+      "base_git_blob": "37af5d87935233a246137e7eedf6a62b14a0e709",
+      "candidate_git_blob": "6ea02b2e1f59d9d1ff1952036c920e88aa6a9893",
+      "sha256": "7f9455083b0fcf0d0bc4c693b3ca02b64ee90e333d21bd3b0d3a0f0fafd3b245"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_copy_enrollment.py",
+      "base_git_blob": "39aa301608104d4d0ea60e3cf63f6197088e06c0",
+      "candidate_git_blob": "5fdbcfbcebba1b4c349e90f22df21036876b7986",
+      "sha256": "a63d03165bc33f3c61f0217f90b8abc1c1931cb51d797a4e741f31e6eb2a59ef"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_output_inventory.py",
+      "base_git_blob": "8668851a5ea3381369bb3362c1c2b975f5487b3c",
+      "candidate_git_blob": "7cdd0701824493c2b835e6f41a40f0e6f7aacd09",
+      "sha256": "f9d6b41badadf019d12ba2a532aaecc724ca153a9d16090371b7347a8f7a3b26"
+    }
+  ],
+  "evidence": {
+    "original-crossfade.log": {
+      "bytes": 87676,
+      "sha256": "5d85ddadca5985a6a59d7ea5210c37ad2edb8106658cac33ce63f082ea153944"
+    },
+    "original-crossfade.xml": {
+      "bytes": 95109,
+      "sha256": "3b0d3c5827813cc6ea22b29b0470843e43a1af6682d74b427bd2807ae5c24fae"
+    },
+    "original-two-fixtures.log": {
+      "bytes": 1821,
+      "sha256": "e12274045c08069b7020a508da193ffe57e9e24b659688ee040e1f9f59b94a89"
+    },
+    "original-output-inventory.log": {
+      "bytes": 13304,
+      "sha256": "d301629a320651307531a9b25438d8b432c7f88a129362f5b36268b86a753164"
+    },
+    "strict-three-source.log": {
+      "bytes": 25628,
+      "sha256": "657b8d6bfdd64172144529e37ece1beb4bc1a274f2d462e736980d31d9e2acff"
+    },
+    "strict-three-installed.log": {
+      "bytes": 26012,
+      "sha256": "249e25c95429e061cc59e78b6b96d66e7a2e7e6462d089fe1dd3fe597213fed8"
+    },
+    "strict-inventory-source.log": {
+      "bytes": 7821,
+      "sha256": "ec60345afb8202a43016446d54bb3d909c894c948c6414ca846447a3110928d6"
+    },
+    "strict-inventory-installed.log": {
+      "bytes": 7853,
+      "sha256": "75ce9957c98a4876af9234ce53fcb3ead45b5bdf01ce2cb8894fa4ecd0cbce15"
+    }
+  },
+  "review": {
+    "root": "Accepted all four fixture corrections and their scope",
+    "independent_crossfade_review": "Raw stream ownership and preserved faults/assertions reviewed by the fixture agent"
+  }
+}

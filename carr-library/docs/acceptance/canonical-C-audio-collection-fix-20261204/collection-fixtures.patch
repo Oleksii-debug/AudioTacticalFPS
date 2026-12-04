@@ -1,0 +1,29 @@
+diff --git a/carr-library/tests/audio/test_dordiai_native_child.py b/carr-library/tests/audio/test_dordiai_native_child.py
+index eccda2a..61d1b58 100644
+--- a/carr-library/tests/audio/test_dordiai_native_child.py
++++ b/carr-library/tests/audio/test_dordiai_native_child.py
+@@ -18,8 +18,8 @@ from carr_library.audio import engines
+ from carr_library.audio.dordiai_worker import PROTOCOL
+ from carr_library.audio.engines import DordiaiVoicesEngine, EngineUnavailable
+ from carr_library.audio.model_manifest import ModelManifestError
+-from test_dordiai_discovery import installed, write_manifest
+-from test_owned_audio_processes import _running
++from tests.audio.test_dordiai_discovery import installed, write_manifest
++from tests.audio.test_owned_audio_processes import _running
+ 
+ VOICE = 'dordiai-voices:fixture-alpha'
+ 
+diff --git a/carr-library/tests/audio/test_local_setup_runtime.py b/carr-library/tests/audio/test_local_setup_runtime.py
+index cb0baac..94fd612 100644
+--- a/carr-library/tests/audio/test_local_setup_runtime.py
++++ b/carr-library/tests/audio/test_local_setup_runtime.py
+@@ -137,7 +137,8 @@ def test_not_requested_cannot_hide_a_registered_runtime(prepared):
+         runtime.resolve_ffmpeg()
+ 
+ 
+-@pytest.mark.parametrize("raw", [b"", b"{", b"[]", b"x" * (64 * 1024 + 1)])
++@pytest.mark.parametrize("raw", [b"", b"{", b"[]", b"x" * (64 * 1024 + 1)],
++                         ids=["empty", "invalid-json", "array", "oversized"])
+ def test_receipt_read_is_bounded_and_typed(prepared, raw):
+     prepared.receipt.write_bytes(raw)
+     with pytest.raises(ValueError):

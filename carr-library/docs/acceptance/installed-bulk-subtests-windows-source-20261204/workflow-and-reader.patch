@@ -1,0 +1,365 @@
+diff --git a/.github/workflows/resonance-installed-bulk-controller-windows.yml b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+index f6c1c0097da83f5f444034d3a0f8180520f059cd..b269d20dc7568abf3a603b162f98e0512ffb419f 100644
+--- a/.github/workflows/resonance-installed-bulk-controller-windows.yml
++++ b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+@@ -6,6 +6,7 @@
+ 
+ permissions:
+   contents: read
++  actions: read
+ 
+ concurrency:
+   group: resonance-installed-bulk-controller-${{ github.ref }}
+@@ -14,7 +15,7 @@
+ jobs:
+   controller-contracts:
+     if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/resonance/installed-bulk-controller-qualification-20261204'
+-    name: Windows x64 / all 20 owned controller contracts
++    name: Windows x64 / all 27 owned controller contracts
+     runs-on: windows-2022
+     timeout-minutes: 10
+     defaults:
+@@ -59,8 +60,8 @@
+           $tree = (git rev-parse 'HEAD^{tree}').Trim()
+           if ($LASTEXITCODE -ne 0 -or $tree -notmatch '^[0-9a-f]{40}$') { throw 'The source tree identity is absent.' }
+           $pins = [ordered]@{
+-            'carr-library/scripts/installed_bulk_qualification.py' = '7699072b1c076a298cf145937d6d056e1950969f'
+-            'carr-library/tests/packaging/test_installed_bulk_qualification.py' = '01d7a00ee7ce72df226f2dfb86fe4509350e11d9'
++            'carr-library/scripts/installed_bulk_qualification.py' = '3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e'
++            'carr-library/tests/packaging/test_installed_bulk_qualification.py' = '16525ccf67bcfb874213b1e4f3bb7e827f7105f2'
+             'carr-library/scripts/ci_check.py' = 'edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5'
+             'carr-library/src/carr_library/audio/capture_process.py' = 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8'
+             'carr-library/src/carr_library/audio/capture_types.py' = 'a94b63e644f800b80b0cb507d52377c8416052bb'
+@@ -73,7 +74,7 @@
+           [ordered]@{
+             schema = 'resonance.installed-bulk-controller-source/1'; source_commit = $head; source_tree = $tree;
+             run_id = $env:GITHUB_RUN_ID; run_attempt = $env:GITHUB_RUN_ATTEMPT; job = $env:GITHUB_JOB;
+-            reviewed_blobs = $pins; expected_outer_cases = 20; owned_deadline_seconds = 180;
++            reviewed_blobs = $pins; expected_outer_cases = 27; owned_deadline_seconds = 180;
+             application = 'NOT_INSTALLED'; models = 'NOT_RUN'; installed_bulk_6610 = 'NOT_RUN'
+           } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 'carr-library/ci-results/controller-contracts/source.json'
+ 
+@@ -92,7 +93,7 @@
+           & $python -I -B -c "import json,platform,pytest,struct,sys; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11) and pytest.__version__=='9.0.2'; print(json.dumps(dict(python=sys.version,windows=platform.platform(),pytest=pytest.__version__,utf8_mode=sys.flags.utf8_mode)))" | Tee-Object 'carr-library/ci-results/controller-contracts/runtime.json'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+-      - name: Require all 20 controller contracts in one owned Windows family
++      - name: Require all 27 controller contracts in one owned Windows family
+         timeout-minutes: 5
+         run: |
+           $ErrorActionPreference = 'Stop'
+@@ -105,7 +106,7 @@
+           methods = sorted('test_installed_bulk_qualification.' + group.name + '.' + item.name
+                            for group in parsed.body if isinstance(group, ast.ClassDef)
+                            for item in group.body if isinstance(item, ast.FunctionDef) and item.name.startswith('test_'))
+-          assert len(methods) == len(set(methods)) == 20
++          assert len(methods) == len(set(methods)) == 27
+           path = root / 'carr-library/scripts/ci_check.py'
+           spec = importlib.util.spec_from_file_location('_controller_contract_owner', path)
+           ci = importlib.util.module_from_spec(spec)
+@@ -152,8 +153,8 @@
+           $methods = [regex]::Matches($text, '(?m)^test_[A-Za-z0-9_]+ \((?<id>test_installed_bulk_qualification\.[A-Za-z0-9_]+\.test_[A-Za-z0-9_]+)\) \.\.\.')
+           $actualIds = @($methods | ForEach-Object { $_.Groups['id'].Value } | Sort-Object)
+           $expectedIds = @($invocation.expected_method_ids | Sort-Object)
+-          $summary = [regex]::Matches($text, '(?m)^Ran 20 tests in [0-9]+(?:\.[0-9]+)?s\r?$')
+-          $footer = [regex]::IsMatch($text, '(?s)(?:^|\r?\n)Ran 20 tests in [0-9]+(?:\.[0-9]+)?s\r?\n\r?\nOK\s*\z')
++          $summary = [regex]::Matches($text, '(?m)^Ran 27 tests in [0-9]+(?:\.[0-9]+)?s\r?$')
++          $footer = [regex]::IsMatch($text, '(?s)(?:^|\r?\n)Ran 27 tests in [0-9]+(?:\.[0-9]+)?s\r?\n\r?\nOK\s*\z')
+           $postPins = [ordered]@{}
+           $sourceUnchanged = $true
+           foreach ($entry in $source.reviewed_blobs.PSObject.Properties) {
+@@ -163,22 +164,36 @@
+           }
+           $postHead = (git rev-parse HEAD).Trim()
+           if ($LASTEXITCODE -ne 0 -or $postHead -ne $source.source_commit -or $postHead -ne $env:GITHUB_SHA) { $sourceUnchanged = $false }
+-          $accepted = $code -eq 0 -and $null -ne $invocation -and $invocation.returncode -eq 0 -and $invocation.owned_process_returned -eq $true -and $actualIds.Count -eq 20 -and $expectedIds.Count -eq 20 -and (@($actualIds | Select-Object -Unique).Count -eq 20) -and (($actualIds -join "`n") -ceq ($expectedIds -join "`n")) -and $summary.Count -eq 1 -and $footer -and $sourceUnchanged
++          $accepted = $code -eq 0 -and $null -ne $invocation -and $invocation.returncode -eq 0 -and $invocation.owned_process_returned -eq $true -and $actualIds.Count -eq 27 -and $expectedIds.Count -eq 27 -and (@($actualIds | Select-Object -Unique).Count -eq 27) -and (($actualIds -join "`n") -ceq ($expectedIds -join "`n")) -and $summary.Count -eq 1 -and $footer -and $sourceUnchanged
+           $status = if ($accepted) { 'PASS' } else { 'FAIL' }
+           [ordered]@{
+             schema = 'resonance.installed-bulk-controller-qualification/1'; status = $status;
+             source_commit = $source.source_commit; source_tree = $source.source_tree;
+             run_id = $env:GITHUB_RUN_ID; run_attempt = $env:GITHUB_RUN_ATTEMPT; job = $env:GITHUB_JOB;
+-            expected_outer_cases = 20; outer_named_cases = $actualIds.Count; outer_exit = $code;
+-            exact_outer_20_and_final_OK = $accepted; source_before_after_exact = $sourceUnchanged;
++            expected_outer_cases = 27; outer_named_cases = $actualIds.Count; outer_exit = $code;
++            exact_outer_27_and_final_OK = $accepted; source_before_after_exact = $sourceUnchanged;
+             reviewed_blobs_after = $postPins; observed_outer_method_ids = $actualIds;
+             invocation_wall_seconds = $clock.Elapsed.TotalSeconds; owned_deadline_seconds = 180;
+             nested_negative_pytest_cases = 'EXPECTED_REJECTION_CONTRACTS'; application = 'NOT_INSTALLED';
+             models = 'NOT_RUN'; installed_bulk_6610 = 'NOT_RUN';
+             log_sha256 = (Get-FileHash -LiteralPath 'carr-library/ci-results/controller-contracts/original-unittest.txt' -Algorithm SHA256).Hash.ToLowerInvariant()
+           } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 'carr-library/ci-results/controller-contracts/qualification.json'
+-          if (-not $accepted) { throw 'The full owned controller module did not finish with exactly 20 outer tests, exit 0, final OK, and unchanged reviewed source.' }
++          if (-not $accepted) { throw 'The full owned controller module did not finish with exactly 27 outer tests, exit 0, final OK, and unchanged reviewed source.' }
+ 
++      - name: Read the exact original failed M artifact without executing payloads
++        if: always()
++        timeout-minutes: 2
++        env:
++          GITHUB_TOKEN: ${{ github.token }}
++        run: |
++          $ErrorActionPreference = 'Stop'
++          $reader = 'carr-library/scripts/read_installed_bulk_original.py'
++          $observed = (git hash-object -- $reader).Trim()
++          if ($LASTEXITCODE -ne 0 -or $observed -ne '5706592f5c9b4b6724938988b351fecdba4ab544') { throw 'The reviewed original-artifact reader changed.' }
++          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '718d3bd8550baeb13f7808577c35d72f2971f99ff71bc012d06a7418a56ed43d') { throw 'The original-artifact reader digest changed.' }
++          & $env:CARR_CONTROLLER_PYTHON -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-M-console.txt'
++          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++
+       - name: Retain original controller qualification text
+         if: always()
+         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+diff --git a/carr-library/scripts/read_installed_bulk_original.py b/carr-library/scripts/read_installed_bulk_original.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5706592f5c9b4b6724938988b351fecdba4ab544
+--- /dev/null
++++ b/carr-library/scripts/read_installed_bulk_original.py
+@@ -0,0 +1,248 @@
++"""Read one retained failed public CI artifact without extracting or running its payload."""
++from __future__ import annotations
++
++import base64
++import hashlib
++import importlib.util
++import json
++import os
++from pathlib import Path
++import re
++import stat
++import sys
++import time
++import zipfile
++import zlib
++
++REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
++SOURCE = "e0730143282e89d6dce82d64f50ffabdaf547ef1"
++TREE = "7f85d0714ed4dbef3b09a6d4bb51c6194484ff03"
++RUN = 47340339987
++JOB = 145066232332
++ARTIFACT = 15853475331
++ARTIFACT_NAME = "carr-windows-" + SOURCE + "-1"
++ZIP_BYTES = 1194075
++ZIP_SHA256 = "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18"
++TRANSPORT_GIT = "9817a586e34de43caef56dc44f9202d6779bc4d8"
++TRANSPORT_SHA256 = "e083965f922d2883b9eda460d547264377dacd38f84f44d555a86b38ed9a14c2"
++TARGETS = (
++    "installed-bulk-workers/A/failure.json",
++    "installed-bulk-workers/A/junit.xml",
++    "installed-bulk-workers/A/execution.json",
++    "installed-bulk-workers/processes.json",
++)
++MAX_MEMBERS = 2048
++MAX_EXPANDED = 128 * 1024 * 1024
++MAX_SELECTED = 2 * 1024 * 1024
++
++
++def require(condition, message):
++    if not condition:
++        raise RuntimeError(message)
++
++
++def git_blob(raw):
++    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
++
++
++def main():
++    started = time.monotonic()
++    deadline = started + 110.0  # The enclosing Actions step still has a hard 120-second cap.
++    root = Path(__file__).resolve().parents[2]
++    output = root / "carr-library/ci-results/controller-contracts/original-full-M"
++    output.mkdir(exist_ok=False)
++    report = {
++        "schema": "resonance.original-installed-bulk-artifact/1",
++        "status": "FAIL", "scope": "READ_ONLY_ORIGINAL_DIAGNOSTIC",
++        "reader_source_commit": os.environ.get("GITHUB_SHA"),
++        "original_source": SOURCE, "original_tree": TREE,
++        "original_run": RUN, "original_attempt": 1, "original_job": JOB,
++        "original_result": "FAILURE", "artifact_id": ARTIFACT,
++        "artifact_bytes": ZIP_BYTES, "artifact_sha256": ZIP_SHA256,
++        "deadline_seconds": 110, "actions_step_limit_seconds": 120,
++        "archive_payload_executed": False, "archive_members_extracted": False,
++        "application": "NOT_INSTALLED", "models": "NOT_RUN",
++        "release_mutation_admitted": False,
++    }
++
++    def check_time():
++        require(time.monotonic() < deadline, "Original artifact inspection deadline exceeded")
++
++    def emit(label, value):
++        check_time()
++        print(label + " " + json.dumps(value, ensure_ascii=True, sort_keys=True), flush=True)
++
++    def retain(name, value):
++        (output / name).write_text(
++            json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2) + "\n",
++            encoding="ascii",
++        )
++
++    try:
++        require(re.fullmatch(r"[0-9a-f]{40}", report["reader_source_commit"] or ""),
++                "Reader event source identity is absent")
++        require(os.environ.get("GITHUB_REPOSITORY") == REPOSITORY, "Reader repository mismatch")
++        transport_path = root / "carr-library/scripts/retain_owner_release.py"
++        transport_bytes = transport_path.read_bytes()
++        require(len(transport_bytes) == 28708 and git_blob(transport_bytes) == TRANSPORT_GIT
++                and hashlib.sha256(transport_bytes).hexdigest() == TRANSPORT_SHA256,
++                "Reviewed read-only transport bytes changed")
++        spec = importlib.util.spec_from_file_location("retained_original_transport", transport_path)
++        transport = importlib.util.module_from_spec(spec)
++        exec(compile(transport_bytes, str(transport_path), "exec"), transport.__dict__)
++        # The non-main module supplies only Client; perform/main are never called.
++        token = os.environ.get("GITHUB_TOKEN", "")
++        require(token and "\r" not in token and "\n" not in token, "Read-only token is absent")
++        client = transport.Client(token, "preflight", report)
++        client.deadline = deadline
++        require(client.mutations_admitted is False, "Mutations must remain disabled")
++        prefix = "/repos/" + REPOSITORY
++
++        commit = client.api(prefix + "/git/commits/" + SOURCE)
++        run = client.api(prefix + "/actions/runs/" + str(RUN))
++        job = client.api(prefix + "/actions/jobs/" + str(JOB))
++        artifact = client.api(prefix + "/actions/artifacts/" + str(ARTIFACT))
++        check_time()
++        require(commit.get("sha") == SOURCE and commit.get("tree", {}).get("sha") == TREE,
++                "Original source/tree identity changed")
++        require(run.get("id") == RUN and run.get("run_attempt") == 1
++                and run.get("head_sha") == SOURCE and run.get("status") == "completed"
++                and run.get("conclusion") == "failure"
++                and run.get("path") == ".github/workflows/carr-windows.yml",
++                "Original failed run identity changed")
++        require(job.get("id") == JOB and job.get("run_id") == RUN
++                and job.get("head_sha") == SOURCE and job.get("run_attempt") == 1
++                and job.get("name") == "Windows x64 / CPython 3.11 / integrated desktop"
++                and job.get("status") == "completed" and job.get("conclusion") == "failure",
++                "Original failed integrated job identity changed")
++        original_run = artifact.get("workflow_run", {})
++        require(artifact.get("id") == ARTIFACT and artifact.get("name") == ARTIFACT_NAME
++                and artifact.get("size_in_bytes") == ZIP_BYTES
++                and artifact.get("digest") == "sha256:" + ZIP_SHA256
++                and artifact.get("expired") is False
++                and original_run.get("id") == RUN and original_run.get("head_sha") == SOURCE
++                and original_run.get("repository_id") == 1341777614
++                and original_run.get("head_repository_id") == 1341777614,
++                "Original artifact metadata changed")
++        report["provenance"] = {
++            "run": {key: run.get(key) for key in ("id", "run_attempt", "head_sha", "path", "status", "conclusion")},
++            "job": {key: job.get(key) for key in ("id", "run_id", "run_attempt", "head_sha", "name", "status", "conclusion")},
++            "artifact": {key: artifact.get(key) for key in ("id", "name", "size_in_bytes", "digest", "expired", "workflow_run")},
++            "transport_git": TRANSPORT_GIT, "transport_sha256": TRANSPORT_SHA256,
++        }
++        retain("provenance.json", report["provenance"])
++        item = {"id": ARTIFACT, "name": "original-full-M.zip",
++                "bytes": ZIP_BYTES, "sha256": ZIP_SHA256}
++        report["download"] = client.download(item, output)
++        raw = (output / item["name"]).read_bytes()
++        require(len(raw) == ZIP_BYTES and hashlib.sha256(raw).hexdigest() == ZIP_SHA256,
++                "Retained original ZIP changed")
++        encoded = base64.b64encode(raw).decode("ascii")
++        chunks = (len(encoded) + 4095) // 4096
++        emit("ORIGINAL_FULL_M_ZIP_BEGIN", {
++            "artifact": ARTIFACT, "bytes": len(raw), "sha256": ZIP_SHA256,
++            "encoding": "base64", "chunk_characters": 4096, "chunks": chunks,
++        })
++        for index, offset in enumerate(range(0, len(encoded), 4096), 1):
++            check_time()
++            print("ORIGINAL_FULL_M_ZIP_BASE64 %04d/%04d %s" %
++                  (index, chunks, encoded[offset:offset + 4096]), flush=True)
++        emit("ORIGINAL_FULL_M_ZIP_END", {"chunks": chunks, "sha256": ZIP_SHA256})
++
++        inventory = []
++        selected = {target: {"status": "ABSENT"} for target in TARGETS}
++        seen = set()
++        with zipfile.ZipFile(output / item["name"], "r") as archive:
++            members = archive.infolist()
++            require(0 < len(members) <= MAX_MEMBERS, "Original ZIP member count exceeded bound")
++            require(sum(info.file_size for info in members) <= MAX_EXPANDED,
++                    "Original ZIP expanded bytes exceeded bound")
++            for info in members:
++                check_time()
++                name = info.filename
++                clean = name[:-1] if info.is_dir() else name
++                require(clean and len(name) <= 1024 and "\0" not in name
++                        and "\\" not in name and ":" not in name
++                        and all(part not in ("", ".", "..") for part in clean.split("/")),
++                        "Original ZIP contains an ambiguous member name")
++                require(name.casefold() not in seen, "Original ZIP contains duplicate members")
++                seen.add(name.casefold())
++                kind = stat.S_IFMT(info.external_attr >> 16)
++                require(not (info.flag_bits & 1)
++                        and kind in ((0, stat.S_IFDIR) if info.is_dir() else (0, stat.S_IFREG)),
++                        "Original ZIP contains encrypted or non-regular payload")
++                matches = [target for target in TARGETS
++                           if name == target or name.endswith("/" + target)]
++                require(len(matches) <= 1, "Original ZIP selected member is ambiguous")
++                if matches:
++                    require(selected[matches[0]]["status"] == "ABSENT"
++                            and info.file_size <= MAX_SELECTED, "Selected original is duplicated or oversized")
++                size, crc, digest = 0, 0, hashlib.sha256()
++                capture = bytearray() if matches else None
++                with archive.open(info, "r") as source:
++                    while True:
++                        check_time()
++                        chunk = source.read(65536)
++                        if not chunk:
++                            break
++                        size += len(chunk)
++                        require(size <= info.file_size, "Original member exceeds its declared size")
++                        crc = zlib.crc32(chunk, crc)
++                        digest.update(chunk)
++                        if capture is not None:
++                            capture.extend(chunk)
++                require(size == info.file_size and (crc & 0xFFFFFFFF) == info.CRC,
++                        "Original member size or CRC mismatch")
++                row = {"path": name, "directory": info.is_dir(), "bytes": size,
++                       "compressed_bytes": info.compress_size, "crc32": "%08x" % info.CRC,
++                       "sha256": digest.hexdigest(), "crc_verified": True}
++                inventory.append(row)
++                if matches:
++                    content = bytes(capture)
++                    selected[matches[0]] = dict(row, status="PRESENT",
++                        base64=base64.b64encode(content).decode("ascii"))
++                    try:
++                        selected[matches[0]]["utf8_text"] = content.decode("utf-8")
++                    except UnicodeDecodeError:
++                        selected[matches[0]]["utf8_text"] = None
++                emit("ORIGINAL_ZIP_MEMBER", row)
++        retain("member-manifest.json", inventory)
++        retain("selected-originals.json", selected)
++        for target, value in selected.items():
++            if value["status"] == "ABSENT":
++                emit("ORIGINAL_SELECTED_ABSENT", {"target": target, "status": "ABSENT"})
++                continue
++            payload = value["base64"]
++            parts = (len(payload) + 4095) // 4096
++            metadata = {key: item for key, item in value.items()
++                        if key not in ("base64", "utf8_text")}
++            emit("ORIGINAL_SELECTED_BEGIN", dict(
++                metadata, target=target, encoding="base64", chunk_characters=4096, chunks=parts))
++            for index, offset in enumerate(range(0, len(payload), 4096), 1):
++                check_time()
++                print("ORIGINAL_SELECTED_BASE64 %s %04d/%04d %s" %
++                      (target, index, parts, payload[offset:offset + 4096]), flush=True)
++            emit("ORIGINAL_SELECTED_END", {
++                "target": target, "chunks": parts, "bytes": value["bytes"],
++                "sha256": value["sha256"],
++            })
++        require(transport_path.read_bytes() == transport_bytes,
++                "Read-only transport changed during inspection")
++        check_time()
++        report["members"] = len(inventory)
++        report["expanded_bytes"] = sum(row["bytes"] for row in inventory)
++        report["selected_presence"] = {target: value["status"] for target, value in selected.items()}
++        report["all_member_sizes_crc_sha256_verified"] = True
++        report["status"] = "ORIGINAL_READ_COMPLETE"
++    except Exception as error:
++        report["error"] = {"type": type(error).__name__, "message": str(error)[:2048]}
++    finally:
++        report["elapsed_seconds"] = time.monotonic() - started
++        retain("readback.json", report)
++        print("ORIGINAL_FULL_M_READBACK " + json.dumps(
++            report, ensure_ascii=True, sort_keys=True), flush=True)
++    return 0 if report["status"] == "ORIGINAL_READ_COMPLETE" else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())

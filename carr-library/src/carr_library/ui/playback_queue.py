@@ -86,6 +86,17 @@ class StudioQueue:
         return self.store
 
     def register(self, coordinator):
+        def revision():
+            # Observation itself is pure: only dirty() may ask the player for
+            # a new measured cursor. Snapshot every retained queue field.
+            return (self.owner.closed,
+                    None if self.key is None else (self.key[0], str(self.key[1])),
+                    None if self.review is None else self.review.digest,
+                    self.cursor,
+                    (self.controls.speed, self.controls.pitch_semitones,
+                     self.controls.volume, self.controls.pan),
+                    self._save_warning is not None)
+
         def focus():
             try:
                 self._current()
@@ -100,7 +111,7 @@ class StudioQueue:
         self.unregister = coordinator.register(
             'studio.queue.' + str(id(self)), self._text('Audio Studio playback queue'),
             dirty=lambda: not self.owner.closed and self.dirty(),
-            save=self.save_for_all, focus=focus)
+            save=self.save_for_all, focus=focus, revision=revision)
 
     def observe(self):
         if self.review is None:

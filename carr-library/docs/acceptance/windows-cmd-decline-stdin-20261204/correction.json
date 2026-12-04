@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "kind": "windows-cmd-decline-input-fixture-correction",
+  "status": "SOURCE_REVIEW_PASS_ACTUAL_WINDOWS_PENDING",
+  "source_before": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+  "owner_archive_source": "e56b7926ee5c88a72066a96650868f100a14afbd",
+  "original_failure": {
+    "run_id": 47264682033,
+    "job_id": 144812303190,
+    "attempt": 1,
+    "step": 47,
+    "conclusion": "failure",
+    "first_error": "An owned child input stream must be read-only.",
+    "original_integrated_log": {
+      "blob": "551091b9d96844a2834181a264e55fdb31ca1429",
+      "bytes": 5073968,
+      "sha256": "658c0afc3041368decd0bcfbc6b0ee6a56470e5a8704bc575dd53110b102d054"
+    },
+    "metadata_blob": "91d339d26c6c78b15fe79a9c19afb75f22ad302f",
+    "observation_blob": "6f846d8123a20e55ee88f6f1bd20a6622950b82b",
+    "original_verdict_preserved": true
+  },
+  "fixture": {
+    "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+    "before_blob": "4ee09fa8562a77ebb6b3e38e2d6af55d65417660",
+    "before_sha256": "d66c806b5041bbd83938fafc0ca4d30f3bff0c7361dcb1bd38278dccd7c1bfde",
+    "after_blob": "92559bf3e5496eb41ac7fb117276f6a49ba60d18",
+    "after_sha256": "eb2ab60f6be725c0b15480cb00915f34e00d4b23f5fe3bff67f4aa3840c5622a",
+    "function": "_run_model_decline",
+    "patch_blob": "112b831cfd816df5b0399f8742dfb792792eebcb",
+    "whole_file_inverse_exact": true
+  },
+  "correction": "Create a private temporary input directory, finish and close the responses writer, then open the actual child input in rb mode. Retain the input and captured output handles through stop_owned_process. Unwind both handles and the nested input directory before caller snapshots.",
+  "unchanged": {
+    "product_capture_guard": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+    "product_windows_job_guard": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "workflow_blob": "b795d33f8217f380c217741e82a24f8c4887ff27",
+    "timeout_seconds": 30,
+    "maximum_output_bytes": 65536,
+    "child_owned_family_required": true,
+    "decline_prompts": true,
+    "all_original_assertions": true,
+    "selected_test_modules": true,
+    "full_job_and_step_budgets": true,
+    "original_owner_zip_and_sidecars": true,
+    "existing_hy_acceptance": true
+  },
+  "independent_source_peer": "4822458645842a8b2694f163844b71d6c097d59f",
+  "local_execution": {
+    "status": "NOT_RUN",
+    "reason": "Executor returned HTTP502 before process creation. No syntax or runtime PASS is inferred."
+  },
+  "next_gate": "Run the existing complete Windows/Linux workflow on the corrected source without changing selectors, budgets or product guards."
+}

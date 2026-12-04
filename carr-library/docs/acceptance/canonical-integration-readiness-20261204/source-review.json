@@ -1,0 +1,551 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS_ONLY_NO_RUN_OR_REF_CHANGE",
+  "reviewed_at_utc": "2026-12-04T06:29:25Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "carr-library",
+  "scope": "Only the ten workflows preselected by the parent from the existing push-trigger inventory, their exact triggers/job matrices/time caps, selected runtime commands, and the full immutable tree path delta. No all-workflow rescan, runtime execution, CI alteration, release or ref mutation.",
+  "base": {
+    "commit": "fe740581582df483254887bb1fcdfa65713a17a9",
+    "tree": "83d3fa7c871f828c225e3bbd6dc814aa6e1e6f0b",
+    "leaf_count": 3265
+  },
+  "candidate": {
+    "commit": "536ab7e810070def4c173ec7ca96b63556d76b6a",
+    "tree": "cc2699515294f2562efd270123fe2e0061019164",
+    "leaf_count": 4196
+  },
+  "path_diff": {
+    "bytes": 246315,
+    "sha256": "413ffbbd1baab2516ae49b03f58ce12942fc47fbb015e2119851a1ca8c88a454",
+    "git_blob": "c3868c4664b02dcc474e93f091a546cc055ae839",
+    "complete_trees": true,
+    "changed_paths": 1233,
+    "added": 931,
+    "modified": 302,
+    "deleted": 0,
+    "independent_changed_path_set_equals_parent_diff": true,
+    "under_carr_library": 1189
+  },
+  "github_com_path_filter_semantics": {
+    "official_url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#git-diff-comparisons",
+    "retrieved_utc": "2026-12-04",
+    "existing_branch_push_diff": "two-dot, direct before/after heads",
+    "documented_changed_file_limit": 3000,
+    "changed_paths_below_limit": true,
+    "branch_and_path_filters_both_required": true,
+    "note": "Current GitHub.com documentation states 3,000 files. The older 300-file assumption is not used. This immutable comparison does not substitute for fresh canonical head/ancestry admission before a future push."
+  },
+  "workflows": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "bytes": 21343,
+      "sha256": "194122c17f937448f39ad31a8d5d502dddc5e135a2e05494cd76b73a5b80ec76",
+      "git_blob": "c48c297e5040203dfd632a6b7376eda3e22cc531",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/536ab7e810070def4c173ec7ca96b63556d76b6a/.github/workflows/carr-audio.yml",
+      "push_trigger_literal": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-audio.yml",
+      "canonical_branch_match": true,
+      "path_filter_match": true,
+      "matching_changed_path_count": 1189,
+      "matching_path_witnesses": [
+        "carr-library/src/carr_library/__main__.py"
+      ],
+      "jobs": [
+        {
+          "id": "windows-audio",
+          "eligible_instances": 1,
+          "job_timeout_minutes": 90
+        }
+      ],
+      "excluded_jobs": [
+        [
+          "windows-reader-source",
+          20,
+          "Only resonance/res02-controls-* push branches"
+        ]
+      ],
+      "max_runner_minutes_if_all_eligible_jobs_run": 90,
+      "selected_runtime_scope": {
+        "commands": [
+          "scripts/ci_check.py (strict recording, playback, reader, storage and UI contracts)",
+          "scripts/ci_audio_check.py (source audio and assistant regressions)",
+          "scripts/windows_translation_smoke.py and --local (fixture UI flow)",
+          "Existing actual SAPI, FFmpeg, Studio, reader and native controls smokes"
+        ],
+        "acquisition": "Pinned desktop/test/application dependencies and FFmpeg runtime; no selected Hy qualification or model-weight acquisition.",
+        "excluded_job": "windows-reader-source is limited to resonance/res02-controls-* push branches and is false for carr-library."
+      }
+    },
+    {
+      "path": ".github/workflows/carr-bibliography.yml",
+      "bytes": 7379,
+      "sha256": "93438f616582f9d376c5215483549bb6da350db7935217e749c2f249b13440ee",
+      "git_blob": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/536ab7e810070def4c173ec7ca96b63556d76b6a/.github/workflows/carr-bibliography.yml",
+      "push_trigger_literal": "  push:\n    branches: [carr-library, 'carr/v3-academic-interchange-*', carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-bibliography.yml",
+      "canonical_branch_match": true,
+      "path_filter_match": true,
+      "matching_changed_path_count": 1189,
+      "matching_path_witnesses": [
+        "carr-library/src/carr_library/__main__.py"
+      ],
+      "jobs": [
+        {
+          "id": "windows-bibliography",
+          "eligible_instances": 1,
+          "job_timeout_minutes": 45
+        }
+      ],
+      "excluded_jobs": [],
+      "max_runner_minutes_if_all_eligible_jobs_run": 45,
+      "selected_runtime_scope": {
+        "commands": [
+          "Installed source-bound wheel and strict bibliography/interchange/import cases",
+          "Native citation smoke"
+        ],
+        "acquisition": "Pinned desktop/test/runtime dependencies; no selected model payload acquisition."
+      }
+    },
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "bytes": 5258,
+      "sha256": "88f482fcf0a8ba7fe87da0499ed79f1c9e1c0c111cb97fe4426b0f947e9fdbb2",
+      "git_blob": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/536ab7e810070def4c173ec7ca96b63556d76b6a/.github/workflows/carr-capacity.yml",
+      "push_trigger_literal": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/scripts/benchmark_library_corpus.py\n      - carr-library/pyproject.toml\n      - carr-library/src/carr_library/__init__.py\n      - carr-library/docs/acceptance/canonical-e3cf-*.json\n      - carr-library/docs/CANONICAL_CONVERGENCE_FINAL_20261127.md\n      - carr-library/src/carr_library/storage/revisions.py\n      - carr-library/src/carr_library/search/pagination.py\n      - carr-library/src/carr_library/ingest/source_profiles.py\n      - carr-library/src/carr_library/library_backup.py\n      - carr-library/src/carr_library/pending_backup.py\n      - carr-library/src/carr_library/backup_capacity.py\n      - carr-library/tests/storage/test_scoped_locator_capacity.py\n      - carr-library/tests/storage/test_pending_backup.py\n      - carr-library/tests/packaging/test_library_corpus_benchmark.py\n      - .github/workflows/carr-capacity.yml",
+      "canonical_branch_match": true,
+      "path_filter_match": true,
+      "matching_changed_path_count": 3,
+      "matching_path_witnesses": [
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/pending_backup.py",
+        "carr-library/src/carr_library/storage/revisions.py"
+      ],
+      "jobs": [
+        {
+          "id": "probe-contracts",
+          "eligible_instances": 1,
+          "job_timeout_minutes": 15
+        },
+        {
+          "id": "retained-corpus",
+          "eligible_instances": 3,
+          "job_timeout_minutes": 125
+        }
+      ],
+      "excluded_jobs": [],
+      "max_runner_minutes_if_all_eligible_jobs_run": 390,
+      "selected_runtime_scope": {
+        "commands": [
+          "scripts/ci_check.py for benchmark/scoped-locator contracts",
+          "python -I -B scripts/benchmark_library_corpus.py --installed --complete-backup --books <matrix> --segments-per-book 20 --timeout 7200"
+        ],
+        "matrix": [
+          {
+            "books": 1000,
+            "segments_per_book": 20
+          },
+          {
+            "books": 10000,
+            "segments_per_book": 20
+          },
+          {
+            "books": 50000,
+            "segments_per_book": 20
+          }
+        ],
+        "dependency": "retained-corpus requires successful probe-contracts.",
+        "acquisition": ".[test,sync] package dependencies; synthetic retained-library corpora, not the Hy translation corpus."
+      }
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "bytes": 6766,
+      "sha256": "575fafc41c40eddcf43f2909bf3b414b84ab9b31a5a158d261cd41ddc5de8f20",
+      "git_blob": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/536ab7e810070def4c173ec7ca96b63556d76b6a/.github/workflows/carr-large-sources.yml",
+      "push_trigger_literal": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/src/carr_library/ingest/**\n      - carr-library/src/carr_library/extract/page_ocr.py\n      - carr-library/src/carr_library/backup_capacity.py\n      - carr-library/src/carr_library/library_backup.py\n      - carr-library/src/carr_library/pending_backup.py\n      - carr-library/tests/storage/test_pending_backup.py\n      - carr-library/src/carr_library/storage/revisions.py\n      - carr-library/scripts/large_source_acceptance.py\n      - carr-library/src/carr_library/audio/legacy_playlist.py\n      - carr-library/src/carr_library/audio/legacy_playlist_state.py\n      - carr-library/src/carr_library/audio/playlist.py\n      - carr-library/src/carr_library/audio/backup.py\n      - carr-library/src/carr_library/backup_historical.py\n      - carr-library/src/carr_library/backup_legacy_state.py\n      - carr-library/tests/storage/test_legacy_playlist*\n      - carr-library/tests/audio/test_legacy_playlist.py\n      - carr-library/scripts/legacy_playlist_acceptance.py\n      - .github/workflows/carr-large-sources.yml",
+      "canonical_branch_match": true,
+      "path_filter_match": true,
+      "matching_changed_path_count": 7,
+      "matching_path_witnesses": [
+        "carr-library/src/carr_library/audio/backup.py",
+        "carr-library/src/carr_library/ingest/writer_guard.py",
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/pending_backup.py",
+        "carr-library/src/carr_library/storage/revisions.py",
+        "carr-library/tests/audio/test_legacy_playlist.py",
+        "carr-library/tests/storage/test_legacy_playlist_backup.py"
+      ],
+      "jobs": [
+        {
+          "id": "actual-size",
+          "eligible_instances": 4,
+          "job_timeout_minutes": 180
+        },
+        {
+          "id": "legacy-queue",
+          "eligible_instances": 2,
+          "job_timeout_minutes": 90
+        }
+      ],
+      "excluded_jobs": [],
+      "max_runner_minutes_if_all_eligible_jobs_run": 900,
+      "selected_runtime_scope": {
+        "commands": [
+          "scripts/large_source_acceptance.py --txt-mib <matrix> --pdf-mib <matrix> --timeout 7200",
+          "scripts/legacy_playlist_acceptance.py --mib 513 --seconds 3600",
+          "Installed strict source/legacy-playlist contracts"
+        ],
+        "matrix": [
+          {
+            "os": "ubuntu-24.04",
+            "txt_mib": 257,
+            "pdf_mib": 129
+          },
+          {
+            "os": "windows-2022",
+            "txt_mib": 257,
+            "pdf_mib": 129
+          },
+          {
+            "os": "ubuntu-24.04",
+            "txt_mib": 2048,
+            "pdf_mib": 2048
+          },
+          {
+            "os": "windows-2022",
+            "txt_mib": 2048,
+            "pdf_mib": 2048
+          }
+        ],
+        "legacy_queue_os": [
+          "ubuntu-24.04",
+          "windows-2022"
+        ],
+        "acquisition": "Portable .[test,sync] package dependencies without model payloads; generated large document/playback fixtures."
+      }
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "bytes": 23902,
+      "sha256": "855f4999e8ea2ae3f22556bf6da6ee65abf278f5e4fe7a8d892e3b6ed0c4b755",
+      "git_blob": "3fca93572e993b4279595965f60208f01540b40a",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/536ab7e810070def4c173ec7ca96b63556d76b6a/.github/workflows/carr-managed-update.yml",
+      "push_trigger_literal": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/product-finish-20261202', 'resonance/finish-fixes-20261203']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-managed-update.yml",
+      "canonical_branch_match": true,
+      "path_filter_match": true,
+      "matching_changed_path_count": 1190,
+      "matching_path_witnesses": [
+        ".github/workflows/carr-managed-update.yml",
+        "carr-library/src/carr_library/__main__.py"
+      ],
+      "jobs": [
+        {
+          "id": "managed-update",
+          "eligible_instances": 1,
+          "job_timeout_minutes": 60
+        }
+      ],
+      "excluded_jobs": [],
+      "max_runner_minutes_if_all_eligible_jobs_run": 60,
+      "selected_runtime_scope": {
+        "commands": [
+          "Build source A and event-head B wheels and Windows bundles",
+          "packaging/build_windows_bundle.py without --model-dir or --ocr-dir",
+          "Real standard setup A-to-B update, rollback and academic migration"
+        ],
+        "acquisition": "Pinned desktop/trust dependencies, CPython, Zig, Inno/native runtime tools; no selected model-weight download."
+      }
+    },
+    {
+      "path": ".github/workflows/carr-publication.yml",
+      "bytes": 12697,
+      "sha256": "22d4e50f39c587ba13c1389f2c065fd8767f5041485a09395b6c5506c5ecb6c1",
+      "git_blob": "2522282ecb7d21d2599a9343ac6ab568a1fcbefc",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/536ab7e810070def4c173ec7ca96b63556d76b6a/.github/workflows/carr-publication.yml",
+      "push_trigger_literal": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: ['carr-library/**', '.github/workflows/carr-publication.yml']",
+      "canonical_branch_match": true,
+      "path_filter_match": true,
+      "matching_changed_path_count": 1189,
+      "matching_path_witnesses": [
+        "carr-library/src/carr_library/__main__.py"
+      ],
+      "jobs": [
+        {
+          "id": "installed-conformance",
+          "eligible_instances": 1,
+          "job_timeout_minutes": 35
+        }
+      ],
+      "excluded_jobs": [],
+      "max_runner_minutes_if_all_eligible_jobs_run": 35,
+      "selected_runtime_scope": {
+        "commands": [
+          "Installed conformance contracts with EPUBCheck 5.3 and offline DAISY DTD"
+        ],
+        "acquisition": "Pinned semantic-profile dependencies, FFmpeg, Java/EPUBCheck and DAISY validators; no selected semantic model bundle or Hy weight download."
+      }
+    },
+    {
+      "path": ".github/workflows/carr-sync.yml",
+      "bytes": 4707,
+      "sha256": "1cd7303f790d6000df9be63508c054fc8bd1ac0bd9bf59a029d76fb576f3597f",
+      "git_blob": "fa62e98e1acc40d85436b409e77c9e53fc48e0fb",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/536ab7e810070def4c173ec7ca96b63556d76b6a/.github/workflows/carr-sync.yml",
+      "push_trigger_literal": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: [carr-library/**, .github/workflows/carr-sync.yml]",
+      "canonical_branch_match": true,
+      "path_filter_match": true,
+      "matching_changed_path_count": 1189,
+      "matching_path_witnesses": [
+        "carr-library/src/carr_library/__main__.py"
+      ],
+      "jobs": [
+        {
+          "id": "windows-sync",
+          "eligible_instances": 1,
+          "job_timeout_minutes": 20
+        }
+      ],
+      "excluded_jobs": [],
+      "max_runner_minutes_if_all_eligible_jobs_run": 20,
+      "selected_runtime_scope": {
+        "commands": [
+          "Installed/native encrypted snapshot, transfer, backup and recovery contracts"
+        ],
+        "acquisition": "Pinned desktop/encryption/test dependencies; no selected model-weight download."
+      }
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "bytes": 4977,
+      "sha256": "3d47567bb71045f91062c062bfda1f6ef9cbe6a8a15e83c60b802747f7670cec",
+      "git_blob": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/536ab7e810070def4c173ec7ca96b63556d76b6a/.github/workflows/carr-trusted-client.yml",
+      "push_trigger_literal": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-trusted-client.yml",
+      "canonical_branch_match": true,
+      "path_filter_match": true,
+      "matching_changed_path_count": 1189,
+      "matching_path_witnesses": [
+        "carr-library/src/carr_library/__main__.py"
+      ],
+      "jobs": [
+        {
+          "id": "signed-client",
+          "eligible_instances": 2,
+          "job_timeout_minutes": 20
+        }
+      ],
+      "excluded_jobs": [],
+      "max_runner_minutes_if_all_eligible_jobs_run": 40,
+      "selected_runtime_scope": {
+        "commands": [
+          "Source/installed signed-client contracts on Linux and Windows",
+          "Windows profile/credential-vault/native status contracts"
+        ],
+        "acquisition": "Pinned test/trust dependencies including cryptography and TUF; no selected model-weight download."
+      }
+    },
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "bytes": 7926,
+      "sha256": "7e0f2a29d2ace86eb8d43a797f6c9b29d10b7f3d1229f7aeec5cd39ec05cba1d",
+      "git_blob": "0a0aa34e32940c818967a479b389422510107f2b",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/536ab7e810070def4c173ec7ca96b63556d76b6a/.github/workflows/carr-v3-contracts.yml",
+      "push_trigger_literal": "  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: [carr-library/**, .github/workflows/carr-v3-contracts.yml]",
+      "canonical_branch_match": true,
+      "path_filter_match": true,
+      "matching_changed_path_count": 1189,
+      "matching_path_witnesses": [
+        "carr-library/src/carr_library/__main__.py"
+      ],
+      "jobs": [
+        {
+          "id": "source-and-installed",
+          "eligible_instances": 2,
+          "job_timeout_minutes": 30
+        }
+      ],
+      "excluded_jobs": [],
+      "max_runner_minutes_if_all_eligible_jobs_run": 60,
+      "selected_runtime_scope": {
+        "commands": [
+          "scripts/ci_check.py source and installed completion contracts",
+          "Real Flite and loopback/source boundary checks"
+        ],
+        "acquisition": "Test/sync dependencies and Ubuntu or pinned Windows FFmpeg; no selected model-weight download."
+      }
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "bytes": 154318,
+      "sha256": "d3c927f059f65287aa2ce90240382ff49b75cd573ea243d8901dd143034ba705",
+      "git_blob": "b795d33f8217f380c217741e82a24f8c4887ff27",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/536ab7e810070def4c173ec7ca96b63556d76b6a/.github/workflows/carr-windows.yml",
+      "push_trigger_literal": "  push:\n    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/product-finish-20261202', 'resonance/full-qualification-20261203']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-windows.yml",
+      "canonical_branch_match": true,
+      "path_filter_match": true,
+      "matching_changed_path_count": 1190,
+      "matching_path_witnesses": [
+        ".github/workflows/carr-windows.yml",
+        "carr-library/src/carr_library/__main__.py"
+      ],
+      "jobs": [
+        {
+          "id": "integrated-desktop",
+          "eligible_instances": 1,
+          "job_timeout_minutes": 165
+        },
+        {
+          "id": "keyboard-native",
+          "eligible_instances": 1,
+          "job_timeout_minutes": 12
+        },
+        {
+          "id": "portable-shared-contracts",
+          "eligible_instances": 1,
+          "job_timeout_minutes": 25
+        }
+      ],
+      "excluded_jobs": [],
+      "max_runner_minutes_if_all_eligible_jobs_run": 202,
+      "selected_runtime_scope": {
+        "commands": [
+          "Existing integrated source, assistant, capture, native, offline bundle, installed and standard-installer gates",
+          "packaging/model_bundle.py for pinned MiniLM semantic model",
+          "packaging/build_windows_bundle.py --model-dir ... --model-manifest ... --ocr-dir ... --ocr-source-archive ... --audio-dir ...",
+          "scripts/windows_installer_launchers_smoke.py --bundle ... --local-model-helpers"
+        ],
+        "acquisition": "Pinned MiniLM nine-file model bundle, OCR runtime and four tessdata_fast models, plus native/build/test/runtime dependencies.",
+        "helper_behavior": "The corrected public launcher fixture 92559 takes Qwen NO/decline paths. No --local-translator-helpers or --cpu-voice-helper flag is supplied here.",
+        "major_step_caps_minutes": {
+          "ffmpeg": 8,
+          "ocr": 10,
+          "minilm": 10,
+          "source": 45,
+          "assistant": 20,
+          "capture": 25,
+          "offline_full_bundle": 60,
+          "standard_installer": 20,
+          "local_http_group": 6
+        }
+      }
+    }
+  ],
+  "model_and_download_conclusion": {
+    "hy_mt_hplt_weight_fetch_selected": false,
+    "hy_ordinary_long_translation_qualification_selected": false,
+    "hy_96_case_translation_corpus_selected": false,
+    "minilm_semantic_model_acquisition_selected": true,
+    "ocr_tessdata_model_acquisition_selected": true,
+    "dependencies_and_native_tool_downloads_selected": true,
+    "boundary": "These are source-level selected-command findings; ordinary unit/fixture tests that name optional models are not actual model qualification. No inference or build execution is claimed by this review."
+  },
+  "windows_direct_acquisition_peer": {
+    "reviewer": "/root/import_acceptance",
+    "scope": "Exact carr-windows workflow plus direct acquisition helpers/locks at the same candidate; read-only source assessment.",
+    "minilm": {
+      "model": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+      "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+      "files": 9,
+      "model_optimized_onnx_sha256": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99",
+      "helper_blob": "9108bcd44fd3ebedec4d288bd6927b0cb4caab0a",
+      "offline_env": "The single build-time child temporarily sets HF_HUB_OFFLINE=0 and restores it to 1."
+    },
+    "ocr": {
+      "version": "5.5.4",
+      "msys2_packages": 34,
+      "corresponding_source_archives": 32,
+      "tessdata_fast_models": [
+        "eng",
+        "ukr",
+        "slk",
+        "osd"
+      ],
+      "tessdata_revision": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "original_records": 70,
+      "total_record_bytes": 366181510,
+      "prepare_blob": "f663d828e8c17fcfe622bef53d9b1c579b2541b3",
+      "lock_blob": "7311c6bed03dea727f63cd369d95be44a8bb93e3"
+    },
+    "other_acquisitions": [
+      {
+        "item": "FFmpeg 9.1 ZIP",
+        "bytes": 264268459,
+        "helper_blob": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8"
+      },
+      {
+        "item": "Zig 0.14.1 ZIP",
+        "bytes": 82229343
+      },
+      {
+        "item": "CPython 3.11.18 standalone",
+        "pin_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a"
+      },
+      {
+        "item": "vc14_runtime 14.52.37029 conda",
+        "bytes": 836810,
+        "lock_blob": "f6452ed7bd1c13da81b04835edf546038e4ee1b6"
+      },
+      {
+        "item": "Inno 6.7.4 EXE",
+        "bytes": 10604576,
+        "helper_blob": "8222437089386c87599299d45bf4ea2ce84f2db9",
+        "lock_blob": "5092ad9c032b5b497f00b841295263a997534f9c"
+      },
+      {
+        "item": "Windows 55-pin wheels",
+        "lock_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e"
+      },
+      {
+        "item": "spylls 0.1.7 wheel",
+        "bytes": 1509482
+      },
+      {
+        "item": "Linux apt ffmpeg, pandoc, tesseract-ocr and eng plus pip profiles"
+      }
+    ],
+    "launcher_fixture": {
+      "blob": "92559bf3e5496eb41ac7fb117276f6a49ba60d18",
+      "flags": [
+        "--local-model-helpers"
+      ],
+      "qwen_path": "NO/decline, no weights or inference",
+      "translator_flag": false,
+      "cpu_voice_flag": false
+    },
+    "no_explicit_weights_for": [
+      "Hy-MT",
+      "HPLT",
+      "MusicGen",
+      "OmniVoice",
+      "Piper",
+      "ASR"
+    ],
+    "asr_requirements": {
+      "blob": "ca4555842f98f51c6dd9f056ecee6440e1fc1027",
+      "packages": [
+        "installer==0.7.0",
+        "packaging==26.4"
+      ]
+    }
+  },
+  "scheduling_summary": {
+    "eligible_workflows": 10,
+    "eligible_job_instances": 22,
+    "sum_of_configured_job_cap_runner_minutes": 1842,
+    "cap_not_duration_estimate": true,
+    "capacity_and_large_source_are_existing_synthetic_scale_benchmarks": true,
+    "audio_reader_special_job_excluded": true,
+    "actual_runs_created_by_this_review": 0
+  },
+  "preserved_boundaries": {
+    "workflow_edits": 0,
+    "source_runtime_edits": 0,
+    "tests_executed": 0,
+    "refs_or_commits_created": 0,
+    "actual_ci_success_claim": false,
+    "fresh_canonical_head_check_still_required": true,
+    "final_acceptance_docs_should_be_saved_on_inert_branch_to_avoid_ci_loops": true
+  }
+}

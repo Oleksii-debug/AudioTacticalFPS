@@ -1,0 +1,921 @@
+RUN: required suite: tests/ingest/test_res12_catalog_acknowledgement.py
+RUN: required suite: tests/ingest/test_res12_catalog_commit.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[before-io-ordinary] PASSED [  2%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[before-io-streamed] PASSED [  5%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[before-io-file-pdf] PASSED [  8%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[before-stop-ordinary] PASSED [ 11%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[before-stop-streamed] PASSED [ 13%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[before-stop-file-pdf] PASSED [ 16%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[after-io-ordinary] PASSED [ 19%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[after-io-streamed] PASSED [ 22%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[after-io-file-pdf] PASSED [ 25%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[after-stop-ordinary] PASSED [ 27%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[after-stop-streamed] PASSED [ 30%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[after-stop-file-pdf] PASSED [ 33%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[before-io-ordinary] PASSED [ 36%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[before-io-streamed] PASSED [ 38%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[before-io-file-pdf] PASSED [ 41%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[before-stop-ordinary] PASSED [ 44%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[before-stop-streamed] PASSED [ 47%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[before-stop-file-pdf] PASSED [ 50%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[after-io-ordinary] PASSED [ 52%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[after-io-streamed] PASSED [ 55%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[after-io-file-pdf] PASSED [ 58%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[after-stop-ordinary] PASSED [ 61%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[after-stop-streamed] PASSED [ 63%]
+tests/ingest/test_res12_catalog_commit.py::test_catalog_error_survives_reconciliation_receipt_error[after-stop-file-pdf] PASSED [ 66%]
+tests/ingest/test_res12_catalog_commit.py::test_invalidated_catalog_never_supplies_a_completion_receipt[io-ordinary] PASSED [ 69%]
+tests/ingest/test_res12_catalog_commit.py::test_invalidated_catalog_never_supplies_a_completion_receipt[io-streamed] PASSED [ 72%]
+tests/ingest/test_res12_catalog_commit.py::test_invalidated_catalog_never_supplies_a_completion_receipt[io-file-pdf] PASSED [ 75%]
+tests/ingest/test_res12_catalog_commit.py::test_invalidated_catalog_never_supplies_a_completion_receipt[stop-ordinary] PASSED [ 77%]
+tests/ingest/test_res12_catalog_commit.py::test_invalidated_catalog_never_supplies_a_completion_receipt[stop-streamed] PASSED [ 80%]
+tests/ingest/test_res12_catalog_commit.py::test_invalidated_catalog_never_supplies_a_completion_receipt[stop-file-pdf] PASSED [ 83%]
+tests/ingest/test_res12_catalog_commit.py::test_corrupt_reconciliation_closes_readers_with_exception_retained[io-ordinary] PASSED [ 86%]
+tests/ingest/test_res12_catalog_commit.py::test_corrupt_reconciliation_closes_readers_with_exception_retained[io-streamed] PASSED [ 88%]
+tests/ingest/test_res12_catalog_commit.py::test_corrupt_reconciliation_closes_readers_with_exception_retained[io-file-pdf] PASSED [ 91%]
+tests/ingest/test_res12_catalog_commit.py::test_corrupt_reconciliation_closes_readers_with_exception_retained[stop-ordinary] PASSED [ 94%]
+tests/ingest/test_res12_catalog_commit.py::test_corrupt_reconciliation_closes_readers_with_exception_retained[stop-streamed] PASSED [ 97%]
+tests/ingest/test_res12_catalog_commit.py::test_corrupt_reconciliation_closes_readers_with_exception_retained[stop-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-14jz7y9s/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.66s call     tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[before-io-file-pdf]
+1.13s call     tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[before-stop-file-pdf]
+1.09s call     tests/ingest/test_res12_catalog_commit.py::test_invalidated_catalog_never_supplies_a_completion_receipt[stop-file-pdf]
+1.07s call     tests/ingest/test_res12_catalog_commit.py::test_corrupt_reconciliation_closes_readers_with_exception_retained[stop-file-pdf]
+0.99s call     tests/ingest/test_res12_catalog_commit.py::test_catalog_commit_acknowledgement[after-stop-file-pdf]
+============================= 36 passed in 12.90s ==============================
+PASS: tests/ingest/test_res12_catalog_commit.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.33
+RUN: required suite: tests/ingest/test_res12_catalog_commit_receipt.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 40 items
+
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-ordinary] PASSED [  2%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-streamed] PASSED [  5%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-file-pdf] PASSED [  7%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-ordinary] PASSED [ 10%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-streamed] PASSED [ 12%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-file-pdf] PASSED [ 15%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-ordinary] PASSED [ 17%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-streamed] PASSED [ 20%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-io-file-pdf] PASSED [ 22%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-ordinary] PASSED [ 25%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-streamed] PASSED [ 27%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-file-pdf] PASSED [ 30%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-ordinary] PASSED [ 32%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-streamed] PASSED [ 35%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-io-file-pdf] PASSED [ 37%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-ordinary] PASSED [ 40%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-streamed] PASSED [ 42%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-superseded-stop-file-pdf] PASSED [ 45%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-ordinary] PASSED [ 47%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-streamed] PASSED [ 50%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[identity-file-pdf] PASSED [ 52%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-ordinary] PASSED [ 55%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-streamed] PASSED [ 57%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[page-file-pdf] PASSED [ 60%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-ordinary] PASSED [ 62%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-streamed] PASSED [ 65%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_acknowledgement_recovery_rejects_changed_catalog[seal-file-pdf] PASSED [ 67%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_ordinary_settlement_rereads_journal_after_outer_rollback PASSED [ 70%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-ordinary] PASSED [ 72%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-streamed] PASSED [ 75%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[before-file-pdf] PASSED [ 77%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-ordinary] PASSED [ 80%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-streamed] PASSED [ 82%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-file-pdf] PASSED [ 85%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-ordinary] PASSED [ 87%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-streamed] PASSED [ 90%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[io-file-pdf] PASSED [ 92%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-ordinary] PASSED [ 95%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-streamed] PASSED [ 97%]
+tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-0ckqqjeu/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.75s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_application_reports_recovered_commit_before_late_cancellation[stop-file-pdf]
+1.59s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-io-file-pdf]
+1.29s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[before-stop-file-pdf]
+1.13s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_settlement_receipt_failure_keeps_primary_and_committed_state[after-file-pdf]
+1.09s call     tests/ingest/test_res12_catalog_acknowledgement.py::test_catalog_acknowledgement_reports_durable_outcome[after-stop-file-pdf]
+============================= 40 passed in 16.48s ==============================
+PASS: tests/ingest/test_res12_catalog_acknowledgement.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=18.29
+RUN: required suite: tests/ingest/test_res12_catalog_postcheck.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-None-healthy] PASSED [  8%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-None-corrupt-index] PASSED [ 16%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-healthy] PASSED [ 25%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-corrupt-index] PASSED [ 33%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-healthy] PASSED [ 41%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-corrupt-index] PASSED [ 50%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-None-healthy] PASSED [ 58%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-None-corrupt-index] PASSED [ 66%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-healthy] PASSED [ 75%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-corrupt-index] PASSED [ 83%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-healthy] PASSED [ 91%]
+tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-6-corrupt-index] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-qtcjcjfr/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.15s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-5-healthy]
+0.09s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-healthy]
+0.08s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-healthy]
+0.06s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[io-6-corrupt-index]
+0.05s call     tests/ingest/test_res12_catalog_postcheck.py::test_catalog_check_acknowledgement_settles_only_verified_publication[stop-5-corrupt-index]
+============================== 12 passed in 1.47s ==============================
+PASS: tests/ingest/test_res12_catalog_postcheck.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.24
+RUN: required suite: tests/ingest/test_res12_terminal_receipt.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-io-ordinary] PASSED [  4%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-io-streamed] PASSED [  8%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-io-file-pdf] PASSED [ 12%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-stop-ordinary] PASSED [ 16%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-stop-streamed] PASSED [ 20%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-before-stop-file-pdf] PASSED [ 25%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-io-ordinary] PASSED [ 29%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-io-streamed] PASSED [ 33%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-io-file-pdf] PASSED [ 37%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-stop-ordinary] PASSED [ 41%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-stop-streamed] PASSED [ 45%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-stop-file-pdf] PASSED [ 50%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-ordinary] PASSED [ 54%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-streamed] PASSED [ 58%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-file-pdf] PASSED [ 62%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-ordinary] PASSED [ 66%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-streamed] PASSED [ 70%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-file-pdf] PASSED [ 75%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-ordinary] PASSED [ 79%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-streamed] PASSED [ 83%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-file-pdf] PASSED [ 87%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-ordinary] PASSED [ 91%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-streamed] PASSED [ 95%]
+tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-1i9vxdbo/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.34s call     tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-stop-file-pdf]
+2.24s call     tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-after-io-file-pdf]
+1.61s call     tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-io-file-pdf]
+1.56s call     tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[superseded-before-stop-file-pdf]
+1.52s call     tests/ingest/test_res12_terminal_receipt.py::test_terminal_receipt_commit_acknowledgement[complete-after-io-file-pdf]
+============================= 24 passed in 14.59s ==============================
+PASS: tests/ingest/test_res12_terminal_receipt.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=16.67
+RUN: required suite: tests/ingest/test_res12_sqlite_commit_death.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 45 items
+
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-io-ordinary] PASSED [  2%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-io-streamed] PASSED [  4%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-io-file-pdf] PASSED [  6%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-stop-ordinary] PASSED [  8%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-stop-streamed] PASSED [ 11%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-stop-file-pdf] PASSED [ 13%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-sqlite-ordinary] PASSED [ 15%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-sqlite-streamed] PASSED [ 17%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-sqlite-file-pdf] PASSED [ 20%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-io-ordinary] PASSED [ 22%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-io-streamed] PASSED [ 24%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-io-file-pdf] PASSED [ 26%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-stop-ordinary] PASSED [ 28%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-stop-streamed] PASSED [ 31%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-stop-file-pdf] PASSED [ 33%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-sqlite-ordinary] PASSED [ 35%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-sqlite-streamed] PASSED [ 37%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-sqlite-file-pdf] PASSED [ 40%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-superseded-io-ordinary] PASSED [ 42%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-superseded-io-streamed] PASSED [ 44%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-superseded-io-file-pdf] PASSED [ 46%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-superseded-stop-ordinary] PASSED [ 48%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-superseded-stop-streamed] PASSED [ 51%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-superseded-stop-file-pdf] PASSED [ 53%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-superseded-sqlite-ordinary] PASSED [ 55%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-superseded-sqlite-streamed] PASSED [ 57%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-superseded-sqlite-file-pdf] PASSED [ 60%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_receipt_recovery_refuses_changed_publication[identity-ordinary] PASSED [ 62%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_receipt_recovery_refuses_changed_publication[identity-streamed] PASSED [ 64%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_receipt_recovery_refuses_changed_publication[identity-file-pdf] PASSED [ 66%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_receipt_recovery_refuses_changed_publication[page-ordinary] PASSED [ 68%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_receipt_recovery_refuses_changed_publication[page-streamed] PASSED [ 71%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_receipt_recovery_refuses_changed_publication[page-file-pdf] PASSED [ 73%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[before-ordinary] PASSED [ 75%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[before-streamed] PASSED [ 77%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[before-file-pdf] PASSED [ 80%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[after-ordinary] PASSED [ 82%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[after-streamed] PASSED [ 84%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[after-file-pdf] PASSED [ 86%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_corrupt_checkpoint_preserves_primary[missing-field-ordinary] PASSED [ 88%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_corrupt_checkpoint_preserves_primary[missing-field-streamed] PASSED [ 91%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_corrupt_checkpoint_preserves_primary[missing-field-file-pdf] PASSED [ 93%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_corrupt_checkpoint_preserves_primary[provenance-type-ordinary] PASSED [ 95%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_corrupt_checkpoint_preserves_primary[provenance-type-streamed] PASSED [ 97%]
+tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_corrupt_checkpoint_preserves_primary[provenance-type-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ocovfphp/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.32s call     tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-stop-file-pdf]
+2.13s call     tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-io-file-pdf]
+1.86s call     tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[before-sqlite-file-pdf]
+1.51s call     tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-io-file-pdf]
+1.38s call     tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_commit_acknowledgement_retains_publication[after-superseded-io-file-pdf]
+============================= 45 passed in 22.73s ==============================
+PASS: tests/ingest/test_res12_catalog_commit_receipt.py: junit_passed=45, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=24.88
+RUN: required suite: tests/ingest/test_res12_ingest_journal_owners.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-before-begin-after] PASSED [  4%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-before-body] PASSED [  8%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-before-commit-before] PASSED [ 13%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-after-begin-after] PASSED [ 17%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-after-body] PASSED [ 21%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[sqlite-after-commit-before] PASSED [ 26%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-before-begin-after] PASSED [ 30%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-before-body] PASSED [ 34%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-before-commit-before] PASSED [ 39%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-after-begin-after] PASSED [ 43%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-after-body] PASSED [ 47%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_owned_journal_failure[io-after-commit-before] PASSED [ 52%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_unacquired_journal_begin[sqlite] PASSED [ 56%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_unacquired_journal_begin[io] PASSED [ 60%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_nested_journal_acquisition_retains_caller PASSED [ 65%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_after_actual_journal_commit_does_not_rollback[sqlite] PASSED [ 69%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_after_actual_journal_commit_does_not_rollback[io] PASSED [ 73%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_checkpoint_rollback_failure_retains_first_durable_part[ordinary] PASSED [ 78%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_checkpoint_rollback_failure_retains_first_durable_part[streamed] PASSED [ 82%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[io-ordinary] PASSED [ 86%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[io-streamed] PASSED [ 91%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[stop-ordinary] PASSED [ 95%]
+tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[stop-streamed] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-wmmh8y68/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/ingest/test_res12_ingest_journal_owners.py::test_checkpoint_rollback_failure_retains_first_durable_part[streamed]
+0.03s call     tests/ingest/test_res12_ingest_journal_owners.py::test_checkpoint_rollback_failure_retains_first_durable_part[ordinary]
+0.02s call     tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[stop-streamed]
+0.02s call     tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[io-streamed]
+0.01s call     tests/ingest/test_res12_ingest_journal_owners.py::test_failure_status_write_preserves_publication_error[io-ordinary]
+============================== 23 passed in 0.76s ==============================
+PASS: tests/ingest/test_res12_ingest_journal_owners.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.90
+RUN: required suite: tests/ingest/test_streamed_ingest.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/ingest/test_streamed_ingest.py::test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments PASSED [ 10%]
+tests/ingest/test_streamed_ingest.py::test_cancel_preserves_checkpoints_and_retry_revalidates_everything PASSED [ 20%]
+tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[text] PASSED [ 30%]
+tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[offset] PASSED [ 40%]
+tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[extra] PASSED [ 50%]
+tests/ingest/test_streamed_ingest.py::test_self_consistent_checkpoint_tampering_cannot_become_source_evidence[sequence] PASSED [ 60%]
+tests/ingest/test_streamed_ingest.py::test_changed_source_and_configuration_do_not_retarget_a_partial_job PASSED [ 70%]
+tests/ingest/test_streamed_ingest.py::test_real_publication_failure_preserves_resumable_checkpoints PASSED [ 80%]
+tests/ingest/test_streamed_ingest.py::test_cross_database_crash_after_commit_recovers_without_republishing PASSED [ 90%]
+tests/ingest/test_streamed_ingest.py::test_new_active_revision_is_never_overwritten_by_stale_streamed_work PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-o79jh6q4/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/ingest/test_streamed_ingest.py::test_real_publication_failure_preserves_resumable_checkpoints
+0.04s call     tests/ingest/test_streamed_ingest.py::test_cross_database_crash_after_commit_recovers_without_republishing
+0.04s call     tests/ingest/test_streamed_ingest.py::test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments
+0.03s call     tests/ingest/test_streamed_ingest.py::test_new_active_revision_is_never_overwritten_by_stale_streamed_work
+0.03s call     tests/ingest/test_streamed_ingest.py::test_changed_source_and_configuration_do_not_retarget_a_partial_job
+============================== 10 passed in 0.82s ==============================
+PASS: tests/ingest/test_streamed_ingest.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.44
+RUN: required suite: tests/ingest/test_terminal_replay_registration.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-ordinary] PASSED [  6%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-streamed] PASSED [ 13%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-file-pdf] PASSED [ 20%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-ordinary] PASSED [ 26%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-streamed] PASSED [ 33%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-file-pdf] PASSED [ 40%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-ordinary] PASSED [ 46%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-streamed] PASSED [ 53%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-file-pdf] PASSED [ 60%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[io-ordinary] PASSED [ 66%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[io-streamed] PASSED [ 73%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[io-file-pdf] PASSED [ 80%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-ordinary] PASSED [ 86%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-streamed] PASSED [ 93%]
+tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-sqfr9ao0/junit.xml --------------
+============================= slowest 5 durations ==============================
+3.18s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[before-file-pdf]
+2.91s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-file-pdf]
+2.85s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-superseded-file-pdf]
+1.15s call     tests/ingest/test_res12_sqlite_commit_death.py::test_repeated_commit_errors_preserve_pending_publication_recovery[stop-file-pdf]
+0.89s call     tests/ingest/test_res12_sqlite_commit_death.py::test_real_commit_process_death[after-streamed]
+============================= 15 passed in 15.40s ==============================
+PASS: tests/ingest/test_res12_sqlite_commit_death.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.58
+RUN: required suite: tests/ingest/test_import_replay_identity.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/ingest/test_terminal_replay_registration.py::test_terminal_replay_registration_is_invisible_until_accepted[txt] PASSED [  6%]
+tests/ingest/test_terminal_replay_registration.py::test_terminal_replay_registration_is_invisible_until_accepted[pdf] PASSED [ 12%]
+tests/ingest/test_terminal_replay_registration.py::test_superseded_replay_uses_current_metadata_without_reactivating_old_source[txt] PASSED [ 18%]
+tests/ingest/test_terminal_replay_registration.py::test_superseded_replay_uses_current_metadata_without_reactivating_old_source[pdf] PASSED [ 25%]
+tests/ingest/test_terminal_replay_registration.py::test_cancelled_completed_replay_does_not_add_memberships[txt] PASSED [ 31%]
+tests/ingest/test_terminal_replay_registration.py::test_cancelled_completed_replay_does_not_add_memberships[pdf] PASSED [ 37%]
+tests/ingest/test_terminal_replay_registration.py::test_replay_rejects_rehashed_checkpoint_text_before_registration[txt] PASSED [ 43%]
+tests/ingest/test_terminal_replay_registration.py::test_replay_rejects_rehashed_checkpoint_text_before_registration[pdf] PASSED [ 50%]
+tests/ingest/test_terminal_replay_registration.py::test_forged_terminal_journal_without_published_source_does_not_register[complete] PASSED [ 56%]
+tests/ingest/test_terminal_replay_registration.py::test_forged_terminal_journal_without_published_source_does_not_register[superseded] PASSED [ 62%]
+tests/ingest/test_terminal_replay_registration.py::test_cancellation_after_committed_fresh_import_keeps_success[txt] PASSED [ 68%]
+tests/ingest/test_terminal_replay_registration.py::test_cancellation_after_committed_fresh_import_keeps_success[pdf] PASSED [ 75%]
+tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[txt-complete] PASSED [ 81%]
+tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[txt-superseded] PASSED [ 87%]
+tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[pdf-complete] PASSED [ 93%]
+tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[pdf-superseded] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-fywwfgwo/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.63s setup    tests/ingest/test_terminal_replay_registration.py::test_terminal_replay_registration_is_invisible_until_accepted[pdf]
+1.21s setup    tests/ingest/test_terminal_replay_registration.py::test_late_cancellation_during_terminal_replay_still_blocks_registration[pdf-superseded]
+1.05s call     tests/ingest/test_terminal_replay_registration.py::test_superseded_replay_uses_current_metadata_without_reactivating_old_source[pdf]
+1.02s call     tests/ingest/test_terminal_replay_registration.py::test_cancellation_after_committed_fresh_import_keeps_success[pdf]
+0.97s call     tests/ingest/test_terminal_replay_registration.py::test_terminal_replay_registration_is_invisible_until_accepted[pdf]
+============================= 16 passed in 13.85s ==============================
+PASS: tests/ingest/test_terminal_replay_registration.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=15.21
+RUN: required suite: tests/ingest/test_application_atomic_gate.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/ingest/test_application_atomic_gate.py::test_gate_failure_is_invisible_and_retry_restore_preserves_quote PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-dcksaqo7/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.56s call     tests/ingest/test_application_atomic_gate.py::test_gate_failure_is_invisible_and_retry_restore_preserves_quote
+0.00s setup    tests/ingest/test_application_atomic_gate.py::test_gate_failure_is_invisible_and_retry_restore_preserves_quote
+0.00s teardown tests/ingest/test_application_atomic_gate.py::test_gate_failure_is_invisible_and_retry_restore_preserves_quote
+============================== 1 passed in 2.97s ===============================
+PASS: tests/ingest/test_application_atomic_gate.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.28
+RUN: required suite: tests/ingest/test_pipeline.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ingest/test_pipeline.py::test_resume_dedup_exact_text_and_isolation PASSED [ 11%]
+tests/ingest/test_pipeline.py::test_cancel_and_retry PASSED              [ 22%]
+tests/ingest/test_pipeline.py::test_changed_original_rejected PASSED     [ 33%]
+tests/ingest/test_pipeline.py::test_failure_before_commit_and_recovery PASSED [ 44%]
+tests/ingest/test_pipeline.py::test_crash_after_storage_commit PASSED    [ 55%]
+tests/ingest/test_pipeline.py::test_checkpoint_tamper PASSED             [ 66%]
+tests/ingest/test_pipeline.py::test_pdf_native_and_quarantine PASSED     [ 77%]
+tests/ingest/test_pipeline.py::test_stale_job_cannot_replace_new_revision PASSED [ 88%]
+tests/ingest/test_pipeline.py::test_invalid_path_and_mismatched_extension PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-6zj2il0g/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.20s call     tests/ingest/test_pipeline.py::test_pdf_native_and_quarantine
+0.06s setup    tests/ingest/test_pipeline.py::test_invalid_path_and_mismatched_extension
+0.02s call     tests/ingest/test_pipeline.py::test_stale_job_cannot_replace_new_revision
+0.02s call     tests/ingest/test_pipeline.py::test_changed_original_rejected
+0.02s call     tests/ingest/test_pipeline.py::test_resume_dedup_exact_text_and_isolation
+============================== 9 passed in 2.65s ===============================
+PASS: tests/ingest/test_pipeline.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.54
+RUN: required suite: tests/ingest/test_large_source_profiles.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/ingest/test_import_replay_identity.py::test_registration_failure_rolls_back_then_replay_adds_only_membership[txt] PASSED [  4%]
+tests/ingest/test_import_replay_identity.py::test_registration_failure_rolls_back_then_replay_adds_only_membership[pdf] PASSED [  8%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed0] PASSED [ 12%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed1] PASSED [ 16%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed2] PASSED [ 20%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[txt-changed3] PASSED [ 25%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed0] PASSED [ 29%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed1] PASSED [ 33%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed2] PASSED [ 37%]
+tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed3] PASSED [ 41%]
+tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[txt-False] PASSED [ 45%]
+tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[txt-True] PASSED [ 50%]
+tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[pdf-False] PASSED [ 54%]
+tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[pdf-True] PASSED [ 58%]
+tests/ingest/test_import_replay_identity.py::test_replay_rejects_checkpoint_text_that_differs_from_sealed_source[txt] PASSED [ 62%]
+tests/ingest/test_import_replay_identity.py::test_replay_rejects_checkpoint_text_that_differs_from_sealed_source[pdf] PASSED [ 66%]
+tests/ingest/test_import_replay_identity.py::test_replay_rechecks_active_revision_before_registering[txt] PASSED [ 70%]
+tests/ingest/test_import_replay_identity.py::test_replay_rechecks_active_revision_before_registering[pdf] PASSED [ 75%]
+tests/ingest/test_import_replay_identity.py::test_cancelled_replay_does_not_add_membership[txt] PASSED [ 79%]
+tests/ingest/test_import_replay_identity.py::test_cancelled_replay_does_not_add_membership[pdf] PASSED [ 83%]
+tests/ingest/test_import_replay_identity.py::test_replay_cancelled_after_registration_rolls_back_uncommitted_membership[txt] PASSED [ 87%]
+tests/ingest/test_import_replay_identity.py::test_replay_cancelled_after_registration_rolls_back_uncommitted_membership[pdf] PASSED [ 91%]
+tests/ingest/test_import_replay_identity.py::test_fresh_post_commit_cancellation_returns_committed_source[txt] PASSED [ 95%]
+tests/ingest/test_import_replay_identity.py::test_fresh_post_commit_cancellation_returns_committed_source[pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-piquhjbx/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.80s setup    tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed2]
+1.47s setup    tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[pdf-False]
+1.38s setup    tests/ingest/test_import_replay_identity.py::test_replay_conflicting_identity_cannot_leave_catalog_or_membership[pdf-changed3]
+1.21s setup    tests/ingest/test_import_replay_identity.py::test_registration_failure_rolls_back_then_replay_adds_only_membership[pdf]
+1.08s setup    tests/ingest/test_import_replay_identity.py::test_replay_after_metadata_edit_preserves_revision_and_validates_current_metadata[pdf-True]
+============================= 24 passed in 21.98s ==============================
+PASS: tests/ingest/test_import_replay_identity.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=23.36
+RUN: required suite: tests/ingest/test_worker_publication_boundary.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 29 items
+
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[zero-txt] PASSED [  3%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[zero-pdf] PASSED [  6%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[negative-txt] PASSED [ 10%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[negative-pdf] PASSED [ 13%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[boolean-txt] PASSED [ 17%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[boolean-pdf] PASSED [ 20%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[over-four-gib-txt] PASSED [ 24%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[over-four-gib-pdf] PASSED [ 27%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[float-txt] PASSED [ 31%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[float-pdf] PASSED [ 34%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[text-txt] PASSED [ 37%]
+tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance[text-pdf] PASSED [ 41%]
+tests/ingest/test_large_source_profiles.py::test_explicit_profile_roundtrip_is_exact_and_old_shape_unchanged[large-txt] PASSED [ 44%]
+tests/ingest/test_large_source_profiles.py::test_explicit_profile_roundtrip_is_exact_and_old_shape_unchanged[file-pdf] PASSED [ 48%]
+tests/ingest/test_large_source_profiles.py::test_absolute_source_ordinal_is_separate_from_selected_position_count PASSED [ 51%]
+tests/ingest/test_large_source_profiles.py::test_request_version_and_profile_cannot_be_crossed PASSED [ 55%]
+tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read[read-all] PASSED [ 58%]
+tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read[oversized] PASSED [ 62%]
+tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read[boolean] PASSED [ 65%]
+tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read[float] PASSED [ 68%]
+tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read[text] PASSED [ 72%]
+tests/ingest/test_large_source_profiles.py::test_pdf_reader_cancellation_and_zero_length_contract PASSED [ 75%]
+tests/ingest/test_large_source_profiles.py::test_current_pdf_parsers_use_independent_held_cursors_and_original_hash PASSED [ 79%]
+tests/ingest/test_large_source_profiles.py::test_pdf_complete_hash_rejects_same_size_changed_source PASSED [ 82%]
+tests/ingest/test_large_source_profiles.py::test_actual_owned_large_txt_profile_keeps_exact_crlf_and_frozen_identity PASSED [ 86%]
+tests/ingest/test_large_source_profiles.py::test_actual_owned_file_pdf_preserves_review_authority PASSED [ 89%]
+tests/ingest/test_large_source_profiles.py::test_original_inspection_cancellation_does_not_enter_native_parser PASSED [ 93%]
+tests/ingest/test_large_source_profiles.py::test_cancelled_large_pdf_review_does_not_launch_renderer_or_save_approval PASSED [ 96%]
+tests/ingest/test_large_source_profiles.py::test_actual_pypdf_integer_stream_length_preserves_bounded_read_contract PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-p66s8fnc/junit.xml --------------
+============================= slowest 5 durations ==============================
+6.34s call     tests/ingest/test_large_source_profiles.py::test_actual_owned_file_pdf_preserves_review_authority
+2.37s call     tests/ingest/test_large_source_profiles.py::test_cancelled_large_pdf_review_does_not_launch_renderer_or_save_approval
+0.72s call     tests/ingest/test_large_source_profiles.py::test_actual_owned_large_txt_profile_keeps_exact_crlf_and_frozen_identity
+0.41s call     tests/ingest/test_large_source_profiles.py::test_current_pdf_parsers_use_independent_held_cursors_and_original_hash
+0.32s call     tests/ingest/test_large_source_profiles.py::test_request_version_and_profile_cannot_be_crossed
+============================= 29 passed in 11.20s ==============================
+PASS: tests/ingest/test_large_source_profiles.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.07
+RUN: required suite: tests/ingest/test_canonical_publication_binding.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[source] PASSED [ 16%]
+tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[configuration] PASSED [ 33%]
+tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[metadata] PASSED [ 50%]
+tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[attempt] PASSED [ 66%]
+tests/ingest/test_canonical_publication_binding.py::test_actual_publication_uses_frozen_attempt_instead_of_mutable_sidecar[attempt] PASSED [ 83%]
+tests/ingest/test_canonical_publication_binding.py::test_actual_publication_uses_frozen_attempt_instead_of_mutable_sidecar[source] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-xl6mdtp4/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.81s call     tests/ingest/test_canonical_publication_binding.py::test_actual_publication_uses_frozen_attempt_instead_of_mutable_sidecar[source]
+1.46s call     tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[source]
+1.43s call     tests/ingest/test_canonical_publication_binding.py::test_actual_publication_uses_frozen_attempt_instead_of_mutable_sidecar[attempt]
+0.77s call     tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[attempt]
+0.68s call     tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[metadata]
+============================== 6 passed in 7.40s ===============================
+PASS: tests/ingest/test_canonical_publication_binding.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.72
+RUN: required suite: tests/ingest/test_res10_txt_checkpoint_source.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 100 items
+
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-replace-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [  1%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-replace-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [  2%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-replace-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [  3%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-newline-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [  4%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-newline-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [  5%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-newline-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [  6%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-case-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [  7%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-case-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [  8%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-case-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [  9%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-prefix-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 10%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-prefix-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 11%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-prefix-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 12%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-method-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 13%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-method-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 14%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-method-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 15%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-status-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 16%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-status-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 17%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-status-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 18%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-blocks-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 19%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-blocks-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 20%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-blocks-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 21%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-warning-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 22%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-warning-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 23%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-warning-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 24%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-field-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 25%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-field-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 26%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-field-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 27%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-locator_type-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 28%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-locator_type-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 29%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-locator_type-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 30%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-nfd-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 31%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-nfd-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 32%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[False-nfd-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 33%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-replace-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 34%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-replace-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 35%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-replace-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 36%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-newline-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 37%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-newline-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 38%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-newline-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 39%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-case-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 40%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-case-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 41%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-case-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 42%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-prefix-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 43%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-prefix-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 44%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-prefix-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 45%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-method-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 46%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-method-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 47%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-method-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 48%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-status-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 49%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-status-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 50%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-status-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 51%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-blocks-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 52%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-blocks-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 53%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-blocks-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 54%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-warning-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 55%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-warning-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 56%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-warning-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 57%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-field-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 58%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-field-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 59%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-field-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 60%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-locator_type-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 61%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-locator_type-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 62%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-locator_type-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 63%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-nfd-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 64%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-nfd-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 65%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_checkpoint_cannot_publish[True-nfd-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 66%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[method-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 67%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[method-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 68%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[method-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 69%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[status-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 70%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[status-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 71%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[status-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 72%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[blocks-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 73%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[blocks-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 74%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[blocks-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 75%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[warning-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 76%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[warning-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 77%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[warning-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 78%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[field-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 79%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[field-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 80%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[field-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 81%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[locator_type-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 82%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[locator_type-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 83%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_rehashed_metadata_cannot_pass_completed_replay[locator_type-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 84%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[1-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 85%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[1-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 86%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[1-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 87%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[2-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 88%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[2-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 89%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[2-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 90%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[3-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 91%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[3-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 92%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_cancel_resume_exact_source[3-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 93%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[False-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 94%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[False-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 95%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[False-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 96%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[True-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c] PASSED [ 97%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[True-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.] PASSED [ 98%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[True-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c] PASSED [ 99%]
+tests/ingest/test_res10_txt_checkpoint_source.py::test_two_catalogs_bulk_replay PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-d3lrlnop/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.15s call     tests/ingest/test_res10_txt_checkpoint_source.py::test_two_catalogs_bulk_replay
+0.40s call     tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[False-uk-\u0490\u0430\u043d\u043e\u043a \u0456 \u0457\u0436\u0430\u043a\r\n\u041f\u0435\u0440\u0448\u0430 \u0441\u0442\u0440\u043e\u0444\u0430.\x0c\u0414\u0440\u0443\u0433\u0430 \u0441\u0442\u0440\u043e\u0444\u0430\r\n\u043a\u0456\u043d\u0446\u0435\u0432\u0430.\x0c]
+0.32s call     tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[True-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.]
+0.26s call     tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[False-mixed-\ufeff\u010c\xedtanie \u0491\u0430\u043d\u043e\u043a \xe9 e\u0301\r\n\x0c\x0c\u0414\u0440\u0443\u0433\u0438\u0439 \u0440\u044f\u0434\u043e\u043a\t\u0442\u0430 \u0441\u043b\u043e\u0432\u0430.]
+0.26s call     tests/ingest/test_res10_txt_checkpoint_source.py::test_real_process_exit_and_retry[True-unicode-\u017b\xf3\u0142\u0107 caf\xe9 \u0457\r\n\U00010348\x0c\u0414\u0436\u0435\u0440\u0435\u043b\u043e\r\n\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430\x0c\u041a\u0456\u043d\u0435\u0446\u044c]
+============================= 100 passed in 7.32s ==============================
+PASS: tests/ingest/test_res10_txt_checkpoint_source.py: junit_passed=100, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.13
+RUN: required suite: tests/ingest/test_res10_checkpoint_canonical.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 78 items
+
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-physical_index] PASSED [  1%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-printed_label] PASSED [  2%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-printed_label_verified] PASSED [  3%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-raw_text] PASSED [  5%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-status] PASSED [  6%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-blocks] PASSED [  7%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-warnings] PASSED [  8%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-provenance] PASSED [ 10%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-physical_index] PASSED [ 11%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-printed_label] PASSED [ 12%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-printed_label_verified] PASSED [ 14%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-raw_text] PASSED [ 15%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-status] PASSED [ 16%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-blocks] PASSED [ 17%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-warnings] PASSED [ 19%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-different-provenance] PASSED [ 20%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-physical_index] PASSED [ 21%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-printed_label] PASSED [ 23%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-printed_label_verified] PASSED [ 24%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-raw_text] PASSED [ 25%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-status] PASSED [ 26%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-blocks] PASSED [ 28%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-warnings] PASSED [ 29%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-same-provenance] PASSED [ 30%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-physical_index] PASSED [ 32%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-printed_label] PASSED [ 33%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-printed_label_verified] PASSED [ 34%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-raw_text] PASSED [ 35%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-status] PASSED [ 37%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-blocks] PASSED [ 38%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-warnings] PASSED [ 39%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[physical_page-different-provenance] PASSED [ 41%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[logical_segment-same-asset_sha256] PASSED [ 42%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[logical_segment-same-method] PASSED [ 43%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[logical_segment-different-asset_sha256] PASSED [ 44%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[logical_segment-different-method] PASSED [ 46%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[physical_page-same-asset_sha256] PASSED [ 47%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[physical_page-same-method] PASSED [ 48%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[physical_page-different-asset_sha256] PASSED [ 50%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_provenance_member[physical_page-different-method] PASSED [ 51%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[logical_segment-spaces] PASSED [ 52%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[logical_segment-unsorted] PASSED [ 53%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[logical_segment-escaped] PASSED [ 55%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[logical_segment-leading] PASSED [ 56%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[logical_segment-trailing] PASSED [ 57%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[physical_page-spaces] PASSED [ 58%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[physical_page-unsorted] PASSED [ 60%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[physical_page-escaped] PASSED [ 61%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[physical_page-leading] PASSED [ 62%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_noncanonical_representation[physical_page-trailing] PASSED [ 64%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-blocks-nan] PASSED [ 65%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-blocks-inf] PASSED [ 66%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-blocks--inf] PASSED [ 67%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-warnings-nan] PASSED [ 69%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-warnings-inf] PASSED [ 70%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-warnings--inf] PASSED [ 71%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-provenance-nan] PASSED [ 73%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-provenance-inf] PASSED [ 74%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[logical_segment-provenance--inf] PASSED [ 75%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-blocks-nan] PASSED [ 76%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-blocks-inf] PASSED [ 78%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-blocks--inf] PASSED [ 79%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-warnings-nan] PASSED [ 80%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-warnings-inf] PASSED [ 82%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-warnings--inf] PASSED [ 83%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-provenance-nan] PASSED [ 84%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-provenance-inf] PASSED [ 85%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_nonfinite_json[physical_page-provenance--inf] PASSED [ 87%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[logical_segment-16777217] PASSED [ 88%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[logical_segment-16777218] PASSED [ 89%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[physical_page-16777217] PASSED [ 91%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[physical_page-16777218] PASSED [ 92%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_valid_canonical_checkpoint[logical_segment] PASSED [ 93%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_valid_canonical_checkpoint[physical_page] PASSED [ 94%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_physical_index_must_be_actual_int[logical_segment-True] PASSED [ 96%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_physical_index_must_be_actual_int[logical_segment-1.0] PASSED [ 97%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_physical_index_must_be_actual_int[physical_page-True] PASSED [ 98%]
+tests/ingest/test_res10_checkpoint_canonical.py::test_physical_index_must_be_actual_int[physical_page-1.0] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-a4zryv5t/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.25s call     tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[physical_page-16777217]
+0.16s call     tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[logical_segment-16777217]
+0.15s call     tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[physical_page-16777218]
+0.13s call     tests/ingest/test_res10_checkpoint_canonical.py::test_oversized_sqlite_value_rejected[logical_segment-16777218]
+0.04s setup    tests/ingest/test_res10_checkpoint_canonical.py::test_duplicate_top_level_field[logical_segment-same-raw_text]
+============================== 78 passed in 2.20s ==============================
+PASS: tests/ingest/test_res10_checkpoint_canonical.py: junit_passed=78, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.07
+RUN: required suite: tests/ingest/test_txt_replay_registration.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/ingest/test_txt_replay_registration.py::test_txt_replay_registration_is_atomic PASSED [ 20%]
+tests/ingest/test_txt_replay_registration.py::test_txt_replay_rejects_conflicting_identity PASSED [ 40%]
+tests/ingest/test_txt_replay_registration.py::test_superseded_replay_requires_current_metadata_without_reactivation PASSED [ 60%]
+tests/ingest/test_txt_replay_registration.py::test_cancelled_completed_replay_preserves_membership PASSED [ 80%]
+tests/ingest/test_txt_replay_registration.py::test_pdf_completed_replay_registers_exact_source_without_approving_it PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-t2foqazk/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.18s call     tests/ingest/test_txt_replay_registration.py::test_pdf_completed_replay_registers_exact_source_without_approving_it
+0.43s call     tests/ingest/test_txt_replay_registration.py::test_txt_replay_registration_is_atomic
+0.14s setup    tests/ingest/test_txt_replay_registration.py::test_txt_replay_registration_is_atomic
+0.11s call     tests/ingest/test_txt_replay_registration.py::test_superseded_replay_requires_current_metadata_without_reactivation
+0.08s setup    tests/ingest/test_txt_replay_registration.py::test_txt_replay_rejects_conflicting_identity
+============================== 5 passed in 3.32s ===============================
+PASS: tests/ingest/test_txt_replay_registration.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.73
+RUN: required suite: tests/storage/test_res12_storage_transaction_owners.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-row-factory] PASSED [  8%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-pragma] PASSED [ 16%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-schema] PASSED [ 25%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-row-factory] PASSED [ 33%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-pragma] PASSED [ 41%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-schema] PASSED [ 50%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[sqlite-body] PASSED [ 58%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[sqlite-commit] PASSED [ 66%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[io-body] PASSED [ 75%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[io-commit] PASSED [ 83%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_nested_begin_does_not_rollback_outer_transaction PASSED [ 91%]
+tests/storage/test_res12_storage_transaction_owners.py::test_normal_body_error_rolls_back_without_cleanup_note PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-cqbckktk/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-row-factory]
+0.01s setup    tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[io-commit]
+0.01s teardown tests/storage/test_res12_storage_transaction_owners.py::test_normal_body_error_rolls_back_without_cleanup_note
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_nested_begin_does_not_rollback_outer_transaction
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-pragma]
+============================== 12 passed in 0.21s ==============================
+PASS: tests/storage/test_res12_storage_transaction_owners.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.78
+RUN: required suite: tests/storage/test_revisions.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/storage/test_revisions.py::test_active_and_history PASSED          [ 20%]
+tests/storage/test_revisions.py::test_interrupted_publish PASSED         [ 40%]
+tests/storage/test_revisions.py::test_stale_index_and_backup PASSED      [ 60%]
+tests/storage/test_revisions.py::test_schema_and_injection PASSED        [ 80%]
+tests/storage/test_revisions.py::test_reader_atomic_visibility PASSED    [100%]
+
+------------- generated xml file: /tmp/carr-ci-214e57tu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/storage/test_revisions.py::test_stale_index_and_backup
+0.02s call     tests/storage/test_revisions.py::test_interrupted_publish
+0.01s call     tests/storage/test_revisions.py::test_active_and_history
+0.01s call     tests/storage/test_revisions.py::test_reader_atomic_visibility
+0.00s call     tests/storage/test_revisions.py::test_schema_and_injection
+============================== 5 passed in 0.36s ===============================
+PASS: tests/storage/test_revisions.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.70
+RUN: required suite: tests/storage/test_res12_revision_savepoint_owners.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-before-sqlite] PASSED [  7%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-before-io] PASSED [ 14%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-after-sqlite] PASSED [ 21%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-after-io] PASSED [ 28%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-before-sqlite] PASSED [ 35%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-before-io] PASSED [ 42%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-after-sqlite] PASSED [ 50%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-after-io] PASSED [ 57%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-before-sqlite] PASSED [ 64%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-before-io] PASSED [ 71%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-after-sqlite] PASSED [ 78%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-after-io] PASSED [ 85%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_normal_stop_keeps_caller_transaction_usable PASSED [ 92%]
+tests/storage/test_res12_revision_savepoint_owners.py::test_failed_outer_rollback_and_close_block_publication PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-iu675tar/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-after-sqlite]
+0.02s call     tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-before-sqlite]
+0.01s call     tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[rollback-before-io]
+0.01s call     tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[success-release-after-io]
+0.01s call     tests/storage/test_res12_revision_savepoint_owners.py::test_revision_savepoint_fault[cleanup-release-before-io]
+============================== 14 passed in 0.48s ==============================
+PASS: tests/storage/test_res12_revision_savepoint_owners.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.21
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2b7d77fa8f82/ingest-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 40 items
+
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-docx] PASSED [  2%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-md] PASSED [  5%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-txt] PASSED [  7%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-pdf] PASSED [ 10%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-epub] PASSED [ 12%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-docx] PASSED [ 15%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-md] PASSED [ 17%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-txt] PASSED [ 20%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-pdf] PASSED [ 22%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[timeout-epub] PASSED [ 25%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-docx] PASSED [ 27%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-md] PASSED [ 30%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-txt] PASSED [ 32%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-pdf] PASSED [ 35%]
+tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[crash-epub] PASSED [ 37%]
+tests/ingest/test_worker_publication_boundary.py::test_precommit_cancellation_remains_cancelled_without_publication PASSED [ 40%]
+tests/ingest/test_worker_publication_boundary.py::test_prelaunch_cancellation_never_starts_or_recovers_a_worker PASSED [ 42%]
+tests/ingest/test_worker_publication_boundary.py::test_preexisting_replay_is_not_new_completion_after_cancel PASSED [ 45%]
+tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[scope] PASSED [ 47%]
+tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[work] PASSED [ 50%]
+tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[asset] PASSED [ 52%]
+tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[configuration] PASSED [ 55%]
+tests/ingest/test_worker_publication_boundary.py::test_changed_request_identity_cannot_authorize_reconciliation[language] PASSED [ 57%]
+tests/ingest/test_worker_publication_boundary.py::test_corrupted_retained_bytes_cannot_authorize_reconciliation PASSED [ 60%]
+tests/ingest/test_worker_publication_boundary.py::test_other_import_after_parent_snapshot_is_not_this_workers_commit PASSED [ 62%]
+tests/ingest/test_worker_publication_boundary.py::test_pdf_reconciliation_requires_its_exact_saved_job_and_config[job] PASSED [ 65%]
+tests/ingest/test_worker_publication_boundary.py::test_pdf_reconciliation_requires_its_exact_saved_job_and_config[configuration] PASSED [ 67%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[language] PASSED [ 70%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[authors] PASSED [ 72%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[title] PASSED [ 75%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[edition] PASSED [ 77%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[volume] PASSED [ 80%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[work] PASSED [ 82%]
+tests/ingest/test_worker_publication_boundary.py::test_another_requests_fresh_publication_cannot_hide_metadata_or_membership_failure[collections] PASSED [ 85%]
+tests/ingest/test_worker_publication_boundary.py::test_legacy_watermark_survives_backup_validation_but_is_not_restored[None] PASSED [ 87%]
+tests/ingest/test_worker_publication_boundary.py::test_legacy_watermark_survives_backup_validation_but_is_not_restored[0] PASSED [ 90%]
+tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[True] PASSED [ 92%]
+tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[-1] PASSED [ 95%]
+tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[9223372036854775808] PASSED [ 97%]
+tests/ingest/test_worker_publication_boundary.py::test_malformed_legacy_watermark_cannot_enter_backup[0] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-_z7xi03f/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.58s call     tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-epub]
+2.53s call     tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-docx]
+2.52s call     tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-pdf]
+2.31s call     tests/ingest/test_worker_publication_boundary.py::test_legacy_watermark_survives_backup_validation_but_is_not_restored[None]
+2.26s call     tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-md]
+============================= 40 passed in 56.28s ==============================
+PASS: tests/ingest/test_worker_publication_boundary.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=57.72
+Required suites complete: 21; passed=21; failed=0

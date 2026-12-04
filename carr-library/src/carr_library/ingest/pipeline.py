@@ -17,6 +17,7 @@ from carr_library.catalog.intake import snapshot, IntakeError
 from carr_library.extract.page_ocr import Config, config_dict, extract_page
 from carr_library.storage.revisions import Page
 from bootstrap.vendor.cairn_extractors.hasher import hash_file
+from .publication_settlement import settle_publication_error
 
 
 class IngestError(ValueError):
@@ -240,6 +241,15 @@ class Ingest:
         self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
         return True
 
+    def _recover_current_checkpoints(self, row, records):
+        # The publication error ended the earlier journal transaction. Re-read
+        # durable checkpoints under the recovery transaction instead of using
+        # only the earlier in-memory view of the independently checked source.
+        current = self._validated(row)
+        if current != records:
+            raise IngestError('Import checkpoints changed during publication.')
+        return self._recover(row, current)
+
     def retry(self, workspace, job):
         """Explicitly discard only the last unverified page, not prior checkpoints."""
         with self.transaction():
@@ -273,6 +283,7 @@ class Ingest:
                 raise IngestError('staging digest mismatch')
             for _ in range(max_steps):
                 completion_write = False
+                publishing = False
                 try:
                     with self.transaction():
                         row = self._job(workspace, job)
@@ -301,9 +312,11 @@ class Ingest:
                             if self._active(workspace, row['edition']) != row['expected_active']:
                                 self._set(job, 'conflict', 'active_revision_changed')
                                 break
+                            publishing = True
                             self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
                                                           [Page(p['raw_text'], p['physical_index']) for p in records])
                             self.storage.check()
+                            publishing = False
                             completion_write = True
                             self._set(job, 'complete')
                             break
@@ -321,6 +334,11 @@ class Ingest:
                             self._set(job, 'quarantined', 'extraction_review_required')
                             break
                 except Exception as primary:
+                    if publishing:
+                        recovered = settle_publication_error(
+                            self, row, primary, lambda: self._recover_current_checkpoints(row, records))
+                        if recovered is not None:
+                            return recovered
                     # Do not publish an exception string containing source paths.
                     # If the journal is unusable, retain the original failure and
                     # its last durable checkpoint rather than masking it.

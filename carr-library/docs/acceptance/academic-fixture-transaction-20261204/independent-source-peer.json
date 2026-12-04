@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "kind": "independent-academic-fixture-source-review",
+  "status": "SOURCE_REVIEW_PASS_ACTUAL_WINDOWS_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "b42361059fde48b9bf8b13f8aa67dd97aab92a7e",
+    "tree": "356380d28caa27c3ee46f30c34590eabc9a8e3e3",
+    "leaves": 4234
+  },
+  "path": "carr-library/tests/research/test_academic_library.py",
+  "preimage": {
+    "bytes": 39051,
+    "sha256": "d4e1af792fb5ba8caefbd22a9b90eb7fd0b9ac99f52d58fd78d81b645fd601f4",
+    "git_blob": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f"
+  },
+  "candidate": {
+    "bytes": 39078,
+    "sha256": "b29fe5e96f569b002d1226ae3f3c46fdf5b622ebb40633d043626c8713d54893",
+    "git_blob": "01500e4be240445346bc53eed588e0312305d1c9"
+  },
+  "patch": {
+    "bytes": 707,
+    "sha256": "d587a26e288f7aabb456c6d9c1f0b17e4e5863955ed70372006d92f42a02d2ba",
+    "git_blob": "d83a49929253d1c2b33c3f47645a1517abde815a"
+  },
+  "author_review": {
+    "bytes": 10013,
+    "sha256": "91ff7a3663ddeef1da2a44401145b96b207fcc115c9c9ed9a0a419cabf32e2fd",
+    "git_blob": "5ecf00ec80186a08e2490dc1933f9c05ac65948b"
+  },
+  "author_overlay": {
+    "bytes": 1715,
+    "sha256": "4eda7e2e1cc606b4711829e8fb0696f3e444e7571e9797541458a95d9d3b2cc0",
+    "git_blob": "523c311dd5e193a65fac7d5e183f1fda5fa69ea7"
+  },
+  "exact_change": {
+    "old": "    connection.executescript(SCHEMAS[CURRENT_SCHEMA_VERSION])",
+    "new": "    connection.executescript('BEGIN;\\n' + SCHEMAS[CURRENT_SCHEMA_VERSION] + '\\nCOMMIT;')",
+    "one_line_only": true,
+    "full_forward_and_inverse": true,
+    "patch_forward_and_inverse": true,
+    "all_other_bytes_identical": true
+  },
+  "schema_inputs": [
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "b11d33d2da0aecad41db80652624561836a65162"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/research_schema.py",
+      "blob": "52d77986d00c81c498c9a86b4d01173fa34ae08b"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/academic_schema.py",
+      "blob": "7332699fcb62950463fcb29e5112d2afa4a238c3"
+    }
+  ],
+  "independent_schema_analysis": {
+    "bytes": 14283,
+    "sha256": "cda318cf246b4e3f28340a5a462d15501e48c091fe53a7f5ad6f506582eff9e2",
+    "top_level_statements": 65,
+    "counts": {
+      "CREATE TABLE": 22,
+      "CREATE UNIQUE INDEX": 1,
+      "CREATE TRIGGER": 34,
+      "CREATE VIRTUAL TABLE": 1,
+      "CREATE VIEW": 1,
+      "CREATE INDEX": 4,
+      "ALTER TABLE": 1,
+      "PRAGMA": 1
+    },
+    "nested_transaction_control": false,
+    "only_schema_pragma": "PRAGMA user_version=6;"
+  },
+  "preserved": {
+    "sqlite_file": "tmp_path / academic.sqlite",
+    "isolation_level": null,
+    "foreign_keys_on_before_schema_transaction": true,
+    "recursive_triggers_on_before_schema_transaction": true,
+    "four_workspace_seed_inserts_still_autocommitted": true,
+    "following_explicit_begin_for_test_snapshot_unchanged": true,
+    "per_test_connection_and_file_isolation": true,
+    "all_52_test_function_bodies_and_150_assert_lines_exact": true,
+    "all_parameterizations_exact": true,
+    "full_107_case_selection_unchanged": true,
+    "production_runtime_and_schema_bytes_unchanged": true,
+    "all_timeouts_selectors_network_guards_unchanged": true
+  },
+  "reasoning": [
+    "Only fresh database schema creation is grouped in one explicit SQLite transaction. The existing four seed writes and following test transaction remain outside that schema transaction, exactly as before.",
+    "The reconstructed schema has 64 DDL statements and its single user_version=6 PRAGMA, no top-level transaction control and no foreign_keys/recursive_triggers/journal_mode/synchronous PRAGMA. BEGIN/END inside triggers are trigger bodies.",
+    "The source change removes repeated schema autocommits without reducing test content or disabling durability PRAGMAs. Actual Windows timing and full-case completion must be observed separately."
+  ],
+  "prior_observations": {
+    "nine_bb_original_blob": "c3449c1c666613f10c8b68d226d0cdfff56e5607",
+    "same_module_passed": 107,
+    "prior_elapsed_seconds": 271.88,
+    "prior_slowest_five_all_fixture_setup_seconds": [
+      6.77,
+      6.68,
+      6.62,
+      6.58,
+      6.44
+    ],
+    "daf_original_blob": "36c577221309193a0d42b8acbb0a80d5cf59e3e5",
+    "daf_status": "FAIL_TIMEOUT",
+    "deadline_seconds": 600,
+    "printed_completed_passes": 89,
+    "academic_120_second_stacks": 0,
+    "last_buffered_node_not_proven_stall_location": true,
+    "observed_family_cleanup_stall": false
+  },
+  "not_claimed": [
+    "No SQL or pytest execution by this peer.",
+    "No unique stalled statement or unique filesystem cause established.",
+    "No actual candidate Windows 107-case pass, full CARR pass, model acceptance, publication or integration."
+  ],
+  "actions": {
+    "source_read_only": true,
+    "proof_blob_only": true,
+    "code_edits": false,
+    "tests": false,
+    "refs": false,
+    "commits": false,
+    "workflow_activation": false
+  }
+}

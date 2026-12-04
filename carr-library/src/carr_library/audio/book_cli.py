@@ -10,7 +10,7 @@ import threading
 from ..application import open_existing_library
 from ..installation_lease import installed_entrypoint
 from ..operations import ResourceBroker, ResourceCancelled, ResourceRequest
-from .book_audio import BookAudioService
+from .book_audio import BookAudioService, accepted_book_exports
 from .book_batch import (BookBatchService, MAX_BOOKS, MAX_TOTAL_CHARACTERS, MAX_TOTAL_PARTS,
                          select_books)
 from .book_plan import FORMATS, SplitOptions, _short, capture_plan
@@ -300,17 +300,19 @@ def main(argv=None):
                                                output=args.output, cancelled=cancelled)
             _write(result)
             return 130 if result.get('status') in ('paused', 'cancelled') else 0
-    except (KeyboardInterrupt, InterruptedError, ResourceCancelled):
+    except (KeyboardInterrupt, InterruptedError, ResourceCancelled) as error:
         _write({'status': 'interrupted', 'saved_plans': committed_plans, 'saved_batch': committed_batch,
                 'candidate_plans': candidate_plans, 'candidate_batch': candidate_batch,
-                'notice': 'Existing source reviews, managed checkpoints and accepted publications remain retained.'},
+                'notice': 'Existing source reviews, managed checkpoints and accepted publications remain retained.',
+                **accepted_book_exports(error)},
                stream=sys.stderr)
         return 130
     except (OSError, ValueError, RuntimeError) as error:
         from .book_export import BookExportPublished
         result = {'status': 'error', 'message': str(error),
                   'saved_plans': committed_plans, 'saved_batch': committed_batch,
-                  'candidate_plans': candidate_plans, 'candidate_batch': candidate_batch}
+                  'candidate_plans': candidate_plans, 'candidate_batch': candidate_batch,
+                  **accepted_book_exports(error)}
         if isinstance(error, BookExportPublished):
             result.update(status='published_durability_unconfirmed', destination=str(error.destination))
         _write(result, stream=sys.stderr)

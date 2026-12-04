@@ -1,0 +1,145 @@
+{
+  "schema": "resonance-canonical-legacy-fixture-independent-peer/1",
+  "status": "SOURCE_REVIEW_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewer": "native_playback_finish",
+  "base": {
+    "commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+    "tree": "f6a3b10ad9dca81edbf227aa3af02ed124da0580",
+    "leaf_count": 4536
+  },
+  "reviewed_inputs": {
+    "before": {
+      "git_blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "bytes": 11210,
+      "sha256": "0e55c8af1c0a6e4c6870f2bd7b54a2aad1c5c1a54885c0ba0d1286d00d7aa3aa"
+    },
+    "after": {
+      "git_blob": "8cffb9c7c95e52f674f9dd7fee924e475908b666",
+      "bytes": 12766,
+      "sha256": "f375d419b97bcb6e7e3e5c0cd3265d5d94ac2ebcb7e4343fe8183d779a506da6"
+    },
+    "patch": {
+      "git_blob": "53167b1373385e732794097e7cd6f70d390503aa",
+      "bytes": 2570,
+      "sha256": "f7d7506eec7f57224554e29d653a793a9072b6e336100b32664d564fa2d0391e"
+    },
+    "review": {
+      "git_blob": "a1184a18aca3316918b1caa77604c7d3bf8c155e",
+      "bytes": 9125,
+      "sha256": "d49c59613472bb9c350c253b6ec8ed9ae341e371b49928864b891be9b04a8456"
+    },
+    "overlay": {
+      "git_blob": "1f094e0af802c55afc0a6a419c6d781c00a1394a",
+      "bytes": 2044,
+      "sha256": "51fa836bd9a38d205a8428f5b2681c4b80947296241926893c332c8dc0e3cc89"
+    }
+  },
+  "actual_original_failures": [
+    {
+      "job_id": 145334322867,
+      "run_id": 47416735755,
+      "original_blob": "55a4b8260018de90c8572060789989df97fd3444",
+      "bytes": 68492,
+      "sha256": "377f17f1b2451a9f0f41da8479294b36f44183a4b60966a7f6ab4bbbce45683b",
+      "observed_exception": "ValueError: Unsupported historical state manifest.",
+      "observed_phase": "verify_actual_historical_backup",
+      "exact_original_hash_readback": true
+    },
+    {
+      "job_id": 145334322547,
+      "run_id": 47416735755,
+      "original_blob": "6b1556c5f0ca2526d112b4eeb24548a038248392",
+      "bytes": 70004,
+      "sha256": "96e1b90cdfe848f7729d6d5892d097542d63ce91a106820577498fbdf9b2cba3",
+      "observed_exception": "ValueError: Unsupported historical state manifest.",
+      "observed_phase": "verify_actual_historical_backup",
+      "exact_original_hash_readback": true
+    }
+  ],
+  "independently_verified": {
+    "exact_two_operations_forward_and_reverse": {
+      "forward": true,
+      "reverse": true,
+      "operation_counts": [
+        1,
+        1
+      ]
+    },
+    "supplied_unified_patch": {
+      "forward": true,
+      "reverse": true,
+      "hunks": 2,
+      "checks_unchanged": 11,
+      "tail_after_seed_byte_exact": true
+    },
+    "new_payload_git_blob_and_sha256_recomputed": true,
+    "original_main_after_fixture_seed_byte_exact": true,
+    "original_eleven_check_calls_byte_exact": true,
+    "original_disk_admission_physical_writer_deadlines_and_budgets_byte_exact": true,
+    "proposed_overlay": [
+      {
+        "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8cffb9c7c95e52f674f9dd7fee924e475908b666"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/fixture-only.patch",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "53167b1373385e732794097e7cd6f70d390503aa"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/source-correspondence.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a1184a18aca3316918b1caa77604c7d3bf8c155e"
+      }
+    ],
+    "overlay_has_only_one_script_change_and_two_document_additions": true
+  },
+  "source_findings": [
+    {
+      "source": "7f601b8114b187ed6efba7822c2a66eeae627070",
+      "path": "carr-library/src/carr_library/application.py",
+      "finding": "LibraryApp creates its catalog through Storage(..., schema_version=application.CURRENT_SCHEMA_VERSION). The temporary application binding therefore selects actual V5 schema bytes, not merely a manifest label."
+    },
+    {
+      "source": "465051d14b498b37de0268d7f46fd390b64c912e",
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "finding": "create_backup defaults selected_schema to its own CURRENT_SCHEMA_VERSION, constructs both source/snapshot Storage with that exact selected_schema, and records the measured schema fingerprint. Patching this second module only while producing the fixture keeps its declared schema and database bytes consistent."
+    },
+    {
+      "source": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+      "path": "carr-library/src/carr_library/backup_historical.py",
+      "finding": "The observed rejection is the unchanged historical manifest guard requiring schema_version in (3,4,5). The old test constructed a current V6 base then changed only envelope version to4. No production compatibility guard is relaxed."
+    },
+    {
+      "source": "9af28f3ee7a7e900dc70481979fdc2ebc264ef9b",
+      "path": "carr-library/tests/storage/test_legacy_state_portability.py",
+      "finding": "Existing historical_catalog_v5 uses the same two temporary module bindings, and assert_v5_snapshot checks both catalog PRAGMA user_version=5 and the exact c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220 fingerprint. The new script follows that established source fixture contract."
+    },
+    {
+      "source": "8cffb9c7c95e52f674f9dd7fee924e475908b666",
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "finding": "stdlib patch context exits before manifest/SQLite validation and before all verify/restore/import/rebackup phases. Both bindings are restored on ordinary completion or an exception/cancellation. The two validation connections use mode=ro and contextlib.closing; no writable source validation or retained connection was introduced."
+    },
+    {
+      "source": "8cffb9c7c95e52f674f9dd7fee924e475908b666",
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "finding": "The post-seed script tail is exactly unchanged: real physical PCM >512MiB, current installed package admission, every historical/raw/provenance/controls/order/relocation assertion, actual complete rebackup, and explicit NOT_RUN audio-output/NVDA/4GiB boundaries remain."
+    }
+  ],
+  "limits": {
+    "corrected_513_mib_execution": "NOT_RUN",
+    "independent_functional_or_model_execution": "NOT_RUN",
+    "full_product_or_hardware_acceptance": "NOT_CLAIMED",
+    "production_bootstrap_packaging_tests_or_workflows_edited": false,
+    "historical_failed_jobs_preserved": true,
+    "source_peer_does_not_relabel_original_failure_as_pass": true,
+    "refs_commits_issues_or_runs_changed": false,
+    "full_proposed_tree_creation": "Not repeated; this peer independently verified the complete three-entry supplied overlay and exact single-file inverse."
+  },
+  "conclusion": "No blocking source finding. The minimal test-only producer creates and verifies genuine historical V5 inputs, restores current globals before exercising current runtime, and leaves all original checks and bounds intact. Actual corrected qualification remains pending."
+}

@@ -1,0 +1,227 @@
+{
+  "schema": "resonance.public-research-nvda-owned-gate-source-review/1",
+  "status": "SOURCE_FIX_PREPARED_PENDING_INDEPENDENT_REVIEW",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_source": "a4427b6336b4315a3153900d48a19e3015873470",
+  "source_proof_donor": "0f2dca58968e71414931d3f414617fa2a21f665a",
+  "inputs": [
+    {
+      "path": "carr-library/tests/nvda/native_nvda_research_smoke.py",
+      "before_blob": "52374d81329ffb46072b7e714bf0e8692177c7c6",
+      "after_blob": "ce5409803119b3921127928ec4b802de3e8fc1a2",
+      "bytes": 32905,
+      "sha256": "b211fc92c93b62be3abfe394d94cb50c62aff2e91045ce076ad7c99fedd03d47",
+      "git_blob": "ce5409803119b3921127928ec4b802de3e8fc1a2",
+      "readback": true
+    },
+    {
+      "path": ".github/workflows/resonance-owner-install.yml",
+      "before_blob": "2f9d40ccf6f42e9bf25601b3e0b61eb4edf4171d",
+      "after_blob": "1ab95ed11bf4a9f5d5ea3cd3bb52fad3b6ce4629",
+      "bytes": 40535,
+      "sha256": "4c7e45f731dc06b397e90c1876cd86f366926573de50268c7902a5b5d43ac333",
+      "git_blob": "1ab95ed11bf4a9f5d5ea3cd3bb52fad3b6ce4629",
+      "readback": true
+    },
+    {
+      "path": "carr-library/tests/nvda/run_owned_research_probe.py",
+      "before_blob": null,
+      "after_blob": "78547f7cc87a81841bd7c6df3d353b47073636a0",
+      "bytes": 5373,
+      "sha256": "c84e62a2cb23f949072b128cfdf939a4657b7ededd32eb2947cc1af9baa852ff",
+      "git_blob": "78547f7cc87a81841bd7c6df3d353b47073636a0",
+      "readback": true
+    }
+  ],
+  "already_public_ownership_implementations": [
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "api": [
+        "start_owned_process",
+        "stop_owned_process"
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "api": [
+        "JobProcess",
+        "wait",
+        "close"
+      ]
+    }
+  ],
+  "changes": [
+    "The existing speech predicate gains an optional forbidden-text tuple; checked-state admission excludes 'not checked' without altering any of the 12 named speech or existing keyboard/selection checks.",
+    "The independent generated-text verifier repeats the negative-state rejection.",
+    "The unchanged public installed activation/probe command runs as a child of installed JobProcess ownership APIs, with explicit regular binary logs and a 300-second execution/poll deadline. Existing 180-second GUI, 15-minute step and 90-minute job caps are unchanged.",
+    "A per-language ownership receipt is written before launch and updated after actual stop_owned_process settlement. Nonzero probe exits retain their actual exit code; primary exceptions retain secondary cleanup/evidence exceptions as notes.",
+    "The next language and firewall restoration are blocked unless the preceding family is confirmed settled. Synchronous existing cleanup retains ownership while it retries; no PID scan, global kill or private helper is introduced.",
+    "During the bounded wait, JobProcess._capture_members retains exact handles of the private job members. Every new handle is independently admitted with IsProcessInJob before its PID enters the ownership receipt. Handles remain retained through stop/close, preventing PID reuse; no _drain_members is called while active. The final focused application PID must belong to that admitted family, allowing the Windows venv launcher/interpreter distinction.",
+    "Successful ownership receipts are required in addition to every original observer, installed origin, source hash and raw speech assertion; text-only scope is unchanged.",
+    "Bound the newly captured combined stdout/stderr file to 8 MiB before and after each process poll and again after confirmed family settlement. Retain the complete original log with its actual final byte count and SHA256; overflow remains a primary or attached failure and is never relayed. Independently verify these log bytes/hash in final admission.",
+    "To remain within GitHub's 21000-character run-script limit, place the new public supervisor in tests/nvda/run_owned_research_probe.py, add its exact Git-blob pin to existing source admission, and AST-parse it in the existing early source gate. The installed interpreter flags and six arguments are unchanged; the helper does not use __file__ or argv[0]."
+  ],
+  "checks": {
+    "prior_workflow_caps_unchanged": [
+      "timeout-minutes: 90",
+      "timeout-minutes: 35",
+      "timeout-minutes: 20",
+      "timeout-minutes: 25",
+      "timeout-minutes: 15",
+      "timeout-minutes: 8"
+    ],
+    "all_original_workflow_assertion_lines_retained": 39,
+    "all_original_named_steps_unchanged": [
+      "      - name: Require current owner-setup and transfer contracts",
+      "      - name: Assemble current complete source and transferable first-party base",
+      "      - name: Execute the shipped bootstrap with no installed Python dependency",
+      "      - name: Exercise installed native desktop and real local runtime with egress blocked",
+      "      - name: Qualify installed Search Center with actual NVDA text in both languages",
+      "      - name: Archive only the unchanged transferable base after native acceptance",
+      "      - name: Retain the exact complete ZIP for one extraction",
+      "      - name: Require the consumer download to preserve the verified ZIP bytes",
+      "      - name: Collect owned setup failure logs",
+      "      - name: Retain exact-source owner-install evidence"
+    ],
+    "original_native_activation_bytes_unchanged": true,
+    "archive_and_all_following_regions_byte_identical": true,
+    "forward_and_inverse_patch_roundtrips": true,
+    "original_nvda_version_installer_identity_unchanged": true,
+    "text_only_mode_unchanged": true,
+    "original_gui_driver_deadline_milliseconds": 180000,
+    "new_outer_child_wait_seconds": 300,
+    "public_runtime_source_unchanged": true,
+    "launcher_pid_not_assumed_to_equal_application_pid": true,
+    "native_membership_checks_use_retained_handles_before_close": true,
+    "no_active_drain_members_call": true,
+    "no_global_pid_enumeration": true,
+    "new_child_combined_stream_cap_bytes": 8388608,
+    "output_bound_before_and_after_poll": true,
+    "output_bound_after_settlement_before_relay": true,
+    "final_output_bytes_and_sha256_independently_admitted": true,
+    "all_run_body_characters": [
+      1423,
+      790,
+      1303,
+      7960,
+      16871,
+      2177,
+      1374,
+      856
+    ],
+    "research_run_body_characters": 16871,
+    "all_run_bodies_below_21000": true,
+    "new_helper_git_pin": true,
+    "new_helper_ast_gate_before_assembly": true,
+    "helper_six_arguments_and_interpreter_flags_unchanged": true,
+    "helper_file_location_does_not_change_semantics": true
+  },
+  "patch": {
+    "bytes": 16146,
+    "sha256": "daa825706ddfbed3818144a60182cbd3113e4014e43fb642dffc855411020fb3",
+    "git_blob": "80ab69d63966a70f47322eefc6b579d35d9a7b8f",
+    "probe_hunks": [
+      {
+        "oldStart": 323,
+        "oldCount": 9,
+        "newStart": 323,
+        "newCount": 10
+      },
+      {
+        "oldStart": 373,
+        "oldCount": 8,
+        "newStart": 374,
+        "newCount": 9
+      },
+      {
+        "oldStart": 462,
+        "oldCount": 7,
+        "newStart": 464,
+        "newCount": 8
+      }
+    ],
+    "workflow_hunks": [
+      {
+        "oldStart": 49,
+        "oldCount": 6,
+        "newStart": 49,
+        "newCount": 8
+      },
+      {
+        "oldStart": 227,
+        "oldCount": 10,
+        "newStart": 229,
+        "newCount": 12
+      },
+      {
+        "oldStart": 246,
+        "oldCount": 6,
+        "newStart": 250,
+        "newCount": 7
+      },
+      {
+        "oldStart": 315,
+        "oldCount": 9,
+        "newStart": 320,
+        "newCount": 13
+      },
+      {
+        "oldStart": 356,
+        "oldCount": 6,
+        "newStart": 365,
+        "newCount": 26
+      },
+      {
+        "oldStart": 393,
+        "oldCount": 10,
+        "newStart": 422,
+        "newCount": 13
+      },
+      {
+        "oldStart": 411,
+        "oldCount": 7,
+        "newStart": 443,
+        "newCount": 8
+      },
+      {
+        "oldStart": 429,
+        "oldCount": 8,
+        "newStart": 462,
+        "newCount": 12
+      }
+    ],
+    "new_helper_lines": 117,
+    "insertions": 168,
+    "deletions": 11
+  },
+  "validation": {
+    "actual_windows_run": "NOT_RUN",
+    "local_python_or_powershell_execution": "NOT_RUN_EXECUTOR_HTTP_502",
+    "new_model_build_or_runtime_runs": 0,
+    "source_only_roundtrip_and_assertion_checks": "PASS",
+    "independent_peer": "PENDING"
+  },
+  "limits": "This change continues to qualify actual NVDA-generated text with its No speech driver, not audio synthesis, manual listening, physical devices or the separate official spy matrix.",
+  "private_code_or_payload_copied": false,
+  "refs_changed": false,
+  "source_runtime_files_changed": false,
+  "supersedes_candidates": [
+    {
+      "workflow_blob": "39dcc5b5bce8e1ce7771f8616d559c3441f6d728",
+      "reason": "The launcher PID need not equal the application interpreter PID on Windows. Equality was replaced with actual retained-handle private-job membership evidence before cleanup.",
+      "actual_run": "NOT_RUN"
+    },
+    {
+      "workflow_blob": "1446e6433be6819309029c4c18009e190af974df",
+      "reason": "Bound the new combined stdout/stderr stream during execution and before final relay.",
+      "actual_run": "NOT_RUN"
+    },
+    {
+      "workflow_blob": "0f29339a1c2f4d42cc48fab0cdb7ea3219e79899",
+      "reason": "Externalize the new public supervisor to satisfy the existing 21000-character GitHub run-script limit; also check the bound immediately after each process poll.",
+      "actual_run": "NOT_RUN"
+    }
+  ]
+}

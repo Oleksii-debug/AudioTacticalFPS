@@ -1,0 +1,172 @@
+{
+  "schema": "resonance-canonical-legacy-fixture-source-fix/1",
+  "status": "SOURCE_REVIEW_READY_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+    "tree": "f6a3b10ad9dca81edbf227aa3af02ed124da0580",
+    "leaf_count": 4536
+  },
+  "actual_failure": {
+    "run_id": 47416735755,
+    "attempt": 1,
+    "head_branch": "carr-library",
+    "terminal_jobs": [
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/originals/job-145334322867.log",
+        "sha": "55a4b8260018de90c8572060789989df97fd3444",
+        "bytes": 68492,
+        "sha256": "377f17f1b2451a9f0f41da8479294b36f44183a4b60966a7f6ab4bbbce45683b",
+        "job_id": 145334322867,
+        "run_id": 47416735755,
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/originals/job-145334322547.log",
+        "sha": "6b1556c5f0ca2526d112b4eeb24548a038248392",
+        "bytes": 70004,
+        "sha256": "96e1b90cdfe848f7729d6d5892d097542d63ce91a106820577498fbdf9b2cba3",
+        "job_id": 145334322547,
+        "run_id": 47416735755,
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ],
+    "phase": "verify_actual_historical_backup",
+    "exception": "ValueError: Unsupported historical state manifest.",
+    "contracts_before_each_failure": {
+      "modules": 4,
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "installed_python_file_identities": 474
+    },
+    "overall_run_at_last_observation": "IN_PROGRESS; failed jobs already terminal"
+  },
+  "diagnosis": {
+    "kind": "invalid acceptance fixture, not a demonstrated product guard regression",
+    "facts": [
+      "Legacy acceptance script 2742a69f constructs a current LibraryApp and default current backup, whose catalog schema is 6.",
+      "It then relabels only the backup envelope version from 2 to historical 4, leaving genuine catalog schema 6 and its database bytes.",
+      "backup_historical.validate_manifest accepts the historical root envelope only with catalog schema 3, 4 or 5; exact C rejects schema 6 at line 86.",
+      "Existing real compatibility tests create an actual V5 source database and V5 backup before attaching historical queue sidecars, and verify both schemas and fingerprint.",
+      "The proposed test-only producer follows this existing fixture contract; current runtime schema remains 6 and all verification guards remain exact."
+    ]
+  },
+  "source_correspondence": [
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "sha": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "sha256": "0e55c8af1c0a6e4c6870f2bd7b54a2aad1c5c1a54885c0ba0d1286d00d7aa3aa"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "sha": "7f601b8114b187ed6efba7822c2a66eeae627070",
+      "sha256": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "sha": "b11d33d2da0aecad41db80652624561836a65162",
+      "sha256": "81d868b08e017a0cb6187f1189c1ddcacbc5da3caa7829718c15a7374c29a452"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "sha": "465051d14b498b37de0268d7f46fd390b64c912e",
+      "sha256": "f4644ce2fb23633cd1f76df8774e52d389ea26fce0cadc3d3010b4a20ba522de"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_historical.py",
+      "sha": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+      "sha256": "860658622ea83a6d5aa7f77d856ac50a3ebb81c718ca20f28216caa261da63fa"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_state_portability.py",
+      "sha": "9af28f3ee7a7e900dc70481979fdc2ebc264ef9b",
+      "sha256": "f1696bd5d8beb7094bfaa85571f747846a35b3b365cbf0ce5ea582a852cbbc81"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_backup.py",
+      "sha": "2760f5bd89443b845b6ce909dc16d69cd0141992",
+      "sha256": "9297c8b69ddf72ae3eb3eb85ed0718add21791f6b39eddfbb5760dbda3a0a43c"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_acceptance.py",
+      "sha": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+      "sha256": "60376a24c72f2be773e0c5726d6c9284a00aa2fedba71901e265153a6b10f5fd"
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "sha": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
+      "sha256": "575fafc41c40eddcf43f2909bf3b414b84ab9b31a5a158d261cd41ddc5de8f20"
+    }
+  ],
+  "file": {
+    "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+    "before": {
+      "sha": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "bytes": 11210,
+      "sha256": "0e55c8af1c0a6e4c6870f2bd7b54a2aad1c5c1a54885c0ba0d1286d00d7aa3aa"
+    },
+    "after": {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "sha": "8cffb9c7c95e52f674f9dd7fee924e475908b666",
+      "bytes": 12766,
+      "sha256": "f375d419b97bcb6e7e3e5c0cd3265d5d94ac2ebcb7e4343fe8183d779a506da6"
+    }
+  },
+  "operations": [
+    {
+      "kind": "insert_exactly_once",
+      "before": "def main(argv=None):\n",
+      "after": "def _historical_base(root, archive, stopping):\n    \"\"\"Create a genuine V5 fixture, then restore the current installed reader.\"\"\"\n    from contextlib import closing\n    import sqlite3\n    from unittest.mock import patch\n\n    from carr_library import application, library_backup\n    from carr_library.storage.schema_identity import schema_fingerprint\n\n    # Match the existing real compatibility fixtures: build V5 database bytes,\n    # never relabel a current V6 snapshot as an older historical envelope.\n    with patch.object(application, 'CURRENT_SCHEMA_VERSION', 5), \\\n            patch.object(library_backup, 'CURRENT_SCHEMA_VERSION', 5):\n        app = application.LibraryApp(root)\n        library_backup.create_backup(app, archive, cancelled=stopping)\n    expected = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'\n    manifest = json.loads((archive / 'manifest.json').read_bytes())\n    if manifest['schema_version'] != 5 or manifest['schema_fingerprint'] != expected:\n        raise AssertionError('The historical fixture requires an exact V5 catalog manifest.')\n    for database in (app.database, archive / 'library.sqlite'):\n        stopping()\n        with closing(sqlite3.connect(Path(database).resolve().as_uri() + '?mode=ro',\n                                      uri=True, isolation_level=None)) as db:\n            if (db.execute('PRAGMA user_version').fetchone()[0] != 5\n                    or schema_fingerprint(db) != expected):\n                raise AssertionError('The historical fixture requires real V5 database bytes.')\n    return app\n\n\ndef main(argv=None):\n"
+    },
+    {
+      "kind": "replace_exactly_once",
+      "before": "    app = LibraryApp(work / 'source-library')\n    archive = work / 'canonical-backup'\n    phase('create_empty_base', lambda: create_backup(app, archive, cancelled=stopping))\n",
+      "after": "    archive = work / 'canonical-backup'\n    app = phase('create_empty_base', lambda: _historical_base(\n        work / 'source-library', archive, stopping))\n"
+    }
+  ],
+  "patch": {
+    "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/fixture-only.patch",
+    "sha": "53167b1373385e732794097e7cd6f70d390503aa",
+    "bytes": 2570,
+    "sha256": "f7d7506eec7f57224554e29d653a793a9072b6e336100b32664d564fa2d0391e"
+  },
+  "verification": {
+    "local_python_ast_parse": "PASS",
+    "exact_forward_inverse": "PASS",
+    "supplied_patch_forward_reverse": "PASS",
+    "patch_hunks": 2,
+    "original_nonmain_functions_unchanged": {
+      "estimate_disk_bytes": true,
+      "_hash": true,
+      "_json": true,
+      "_physical_pcm": true
+    },
+    "all_11_existing_acceptance_check_calls_byte_equivalent_ast": true,
+    "all_original_main_exception_guards_exact_ast": true,
+    "physical_pcm_writer_and_disk_admission_exact": true,
+    "all_original_time_caps_and_byte_caps_exact": true,
+    "all_runtime_bootstrap_packaging_and_tests_unchanged": true,
+    "full_functional_test_or_513_MiB_rerun": "NOT_RUN"
+  },
+  "scope": {
+    "fixture_only": true,
+    "new_source_behavior": "Only seed a genuine V5 fixture and assert actual source/snapshot identities; current product resumes before historical verification/restore/import/rebackup.",
+    "temporary_bindings": "stdlib unittest.mock.patch restores both module globals on success, cancellation and exception",
+    "runtime_changes": 0,
+    "test_files_changed": 0,
+    "workflow_changes": 0,
+    "refs_or_runs_changed": false,
+    "model_or_device_execution": "NOT_RUN",
+    "historical_failures_retained": true,
+    "source_schema_not_relabelled": true
+  },
+  "local_files": {
+    "root": "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204",
+    "before": "before/legacy_playlist_acceptance.py",
+    "after": "after/legacy_playlist_acceptance.py",
+    "patch": "fixture-only.patch"
+  }
+}

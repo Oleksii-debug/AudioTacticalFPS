@@ -1,0 +1,178 @@
+{
+  "schema": "resonance-canonical-repair-root-review/1",
+  "status": "SOURCE_AND_RELEVANT_LOCAL_EXECUTION_PASS_WINDOWS_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+    "tree": "f6a3b10ad9dca81edbf227aa3af02ed124da0580",
+    "leaves": 4536
+  },
+  "code_entries": [
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f380f932d497c2bf42aacfa5c8718437b05d8c1f"
+    },
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61d1b58af9d0ff1ecb653957f53e6e83edb8fe2d"
+    },
+    {
+      "path": "carr-library/tests/audio/test_local_setup_runtime.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94fd612185fbffc949de7c3a687d90fb00ea1ec3"
+    }
+  ],
+  "legacy": {
+    "source_review": {
+      "status": "SOURCE_AND_LOCAL_ACTUAL_PASS",
+      "exact_one_line_vs_v1": true,
+      "final_read_only_reader_unchanged": true,
+      "existing_supported_LibraryApp_restore_caller": "tests/storage/test_legacy_playlist_backup.py:85",
+      "production_guard_unchanged": true,
+      "full_base_patch_roundtrip": "PASS",
+      "actual_execution": {
+        "local_strict_4_modules": "PASS_56",
+        "local_actual_513": "PASS",
+        "corrected_windows_actual_513": "NOT_RUN"
+      },
+      "scope": "Acceptance fixture only; no runtime changes",
+      "base": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+      "source": "f380f932d497c2bf42aacfa5c8718437b05d8c1f",
+      "source_sha256": "87737e8cf1934fb9ed024740201c13b360c88e3812c8ddcb3438a723ea89f630",
+      "full_patch": "df85cc5fe5b16f741e50a2cd8251baddc4d96e0a",
+      "prior_source_peer": "af21dcdeab066be070b2de853ccacd53738eb0f8",
+      "incremental_peer": "30af626f1695cbe8bb3763c4c62a39aae8b57b41",
+      "preserved_original_failures": {
+        "canonical_C_jobs": [
+          145334322867,
+          145334322547
+        ],
+        "local_v1_source": "8cffb9c7c95e52f674f9dd7fee924e475908b666",
+        "local_v1_raw": "0e50ddb4b2c3c7aa6689b774575f69c07b764fa5"
+      },
+      "qualification": {
+        "existing_strict_modules": 4,
+        "existing_strict_passed": 56,
+        "strict_repeated": false,
+        "actual_513": {
+          "status": "PASS",
+          "seconds": 36.093,
+          "bytes": 537919532,
+          "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+          "checks": 11,
+          "python": "3.11.18",
+          "platform": "Linux",
+          "installed_product": "exact C",
+          "actual_audio_output": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      }
+    },
+    "packet": "48e8def3dde8ab784b4655dbaf72282faa3d7d03",
+    "final_receipt": "919a79851a91883263fa2ee6c059784604bfebd6",
+    "actual_report": "03e13a10a3cba4a0d3d5c2e2c0214a6b78456896",
+    "actual_exit_code": 0,
+    "actual_checks": 11
+  },
+  "audio": {
+    "source_review": {
+      "status": "SOURCE_REVIEW_PASS",
+      "paths": 2,
+      "exact_import_qualifications": 2,
+      "exact_parameter_labels": 4,
+      "payloads_assertions_other_bytes": "UNCHANGED",
+      "patch_full_forward_and_inverse": "PASS",
+      "source_and_installed_import_modes": "Qualified same existing shared helpers; installed two-module execution and whole collection receipts independently read back.",
+      "production_and_workflows": "UNCHANGED",
+      "actual_windows": "PENDING_NEXT_NORMAL_CI"
+    },
+    "packet": "64b399296dbaf5498f15ff2bd04b2bef967b8273",
+    "independent_peer": "6a4d2439f136d1538a009781ff8fd00ef17b16e2",
+    "receipt": "a0356954c172199966aa900b3bba4188b630c8a6",
+    "local_result": {
+      "strict_rows": [
+        {
+          "suite": "tests/audio/test_dordiai_native_child.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 16.49
+        },
+        {
+          "suite": "tests/audio/test_local_setup_runtime.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "seconds": 0.66
+        }
+      ],
+      "passed": 76,
+      "installed_identity_occurrences": 2,
+      "complete": true,
+      "collection_preflight": {
+        "collected": 25127,
+        "limit_utf16_units": 32767,
+        "max_assignment_utf16_units_with_nul": 25548,
+        "max_value_utf16_units_with_nul": 25528,
+        "oversized_count": 0,
+        "oversized_labels": []
+      },
+      "collected_only_parent_footer": [
+        [
+          "25127",
+          "10.75"
+        ]
+      ],
+      "no_collection_errors": true,
+      "case_execution_markers": 0,
+      "platform_scope": "Linux3.11.18 only; Windows future normal source run pending"
+    }
+  },
+  "root_verification": {
+    "three_exact_source_transformations_and_inverse": "PASS",
+    "critical_execution_and_report_blobs_read_back": true,
+    "baseline_product_projection": {
+      "src": 528,
+      "bootstrap": 22,
+      "packaging": 134,
+      "total": 684,
+      "fingerprint": "7b96a06d50782c912a9fae167fff58d6bea3daf297a17e82bc8e7d8fd3d14785"
+    },
+    "final_full_tree_check": "REQUIRED_BEFORE_REF_UPDATE",
+    "workflows_unchanged": 76,
+    "version": "0.2.0.dev3",
+    "source_and_windows_execution_scopes_separate": true
+  },
+  "retained_failures": {
+    "canonical_legacy_jobs": [
+      145334322867,
+      145334322547
+    ],
+    "canonical_audio_run": 47416735824,
+    "canonical_audio_job": 145334322818,
+    "local_legacy_v1_source": "8cffb9c7c95e52f674f9dd7fee924e475908b666",
+    "failures_relabelled": false
+  },
+  "current_fixed_windows_outcome": "NOT_RUN_BEFORE_THIS_COMMIT",
+  "unrelated_actual_qualification": "Existing full U SUCCESS and owner e56 archive remain at their exact original identities.",
+  "no_repeat": [
+    "Hy long",
+    "96-case corpus",
+    "standalone79",
+    "standalone20",
+    "standalone27"
+  ],
+  "root_status": {
+    "old_blob": "448511e2119d27487b899d4a84aaf3ee6667a545",
+    "new_blob": "4adaa5e3547505e4da73fd1b137f658d500c154f",
+    "append_only": true,
+    "append_bytes": 3476
+  }
+}

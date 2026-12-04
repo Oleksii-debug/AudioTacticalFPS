@@ -1,0 +1,235 @@
+{
+  "schema": "resonance.controller27-and-original-M-reader-source/1",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "c9353a6fce2fdf7159525a8a29d4f518467bc4de",
+    "tree": "a528f32023273ae3299ceea2e9844a19228ddc83",
+    "leaves": 4349
+  },
+  "source_files": [
+    {
+      "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+      "preimage": "f6c1c0097da83f5f444034d3a0f8180520f059cd",
+      "blob": "b269d20dc7568abf3a603b162f98e0512ffb419f",
+      "bytes": 12615,
+      "sha256": "c8b7c7e451346108724837cc8475a0fcae353ea6020d441738c9a3c8e851ee43"
+    },
+    {
+      "path": "carr-library/scripts/read_installed_bulk_original.py",
+      "preimage": null,
+      "blob": "5706592f5c9b4b6724938988b351fecdba4ab544",
+      "bytes": 12926,
+      "sha256": "718d3bd8550baeb13f7808577c35d72f2971f99ff71bc012d06a7418a56ed43d"
+    }
+  ],
+  "required_composed_inputs": [
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "preimage": "7699072b1c076a298cf145937d6d056e1950969f",
+      "blob": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e",
+      "bytes": 51808,
+      "sha256": "4eecea037682b856a877a63e43f3657a4f9a5ac6337856dcb574ed8275aef45c",
+      "source_peer": "e5870f00baf0ed5bc8c7852ce89998a0b867651c"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "preimage": "01d7a00ee7ce72df226f2dfb86fe4509350e11d9",
+      "blob": "16525ccf67bcfb874213b1e4f3bb7e827f7105f2",
+      "bytes": 31470,
+      "sha256": "2352013b0af6149986fd1ac352b3c3024f82fc5ba911b144357b154bf82c4d88",
+      "source_receipt": "0470fab7c58b98278a7c942a50d2e588d2f34e8b",
+      "patch": "5db3b239130d747b74d0f682185af0d6d9ad3745"
+    }
+  ],
+  "workflow_delta": {
+    "original_six_source_pins_retained": true,
+    "changed_helper_test_pins": 2,
+    "standalone_outer_count_replacements": 11,
+    "old_count": 20,
+    "new_count": 27,
+    "footer_key_replacement": 1,
+    "full_workflow_exact_inverse": true,
+    "new_permission": "actions: read",
+    "existing_permission": "contents: read",
+    "new_step": "Read the exact original failed M artifact without executing payloads",
+    "new_step_if": "always()",
+    "new_step_minutes": 2,
+    "token_scope": "new read-only step only",
+    "actions_unchanged": true,
+    "branch_repository_guard_unchanged": true,
+    "cancel_in_progress": false
+  },
+  "preserved_contract": {
+    "python_selector": "3.11",
+    "architecture": "x64",
+    "pytest": "9.0.2",
+    "python_patch": "OBSERVED_NOT_PINNED",
+    "utf8_mode": "OBSERVED_NOT_NEWLY_ASSERTED",
+    "job_minutes": 10,
+    "test_step_minutes": 5,
+    "owned_test_deadline_seconds": 180,
+    "source_pin_count": 6,
+    "full_ast_derived_id_comparison": true,
+    "final_OK_and_zero_exit_required": true,
+    "original_20_ids_retained": true,
+    "expected_outer_ids": [
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_keeps_original_duplicate_argument_collection_semantics",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_subtest_failures_skips_and_xfail_keep_original_reasons",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_close_and_evidence_failures_do_not_replace_original_failure",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_completed_leader_cannot_leave_a_descendant_alive",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_deferred_cleanup_retains_both_streams_until_actual_family_settlement",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_failure_marker_cancels_both_before_the_leader_exits",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_failure_stops_parallel_waiting_family_and_preserves_original_trace",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_output_overrun_stops_both_without_accepting_truncation",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_second_stream_open_failure_closes_first_and_stops_existing_family",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_shared_deadline_stops_both_real_families_before_logs_close",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_two_real_children_complete_without_default_600_second_wrapper",
+      "test_installed_bulk_qualification.SelectionAndResults.test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_duplicate_ordinary_call_report_is_still_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_equal_junit_count_with_wrong_case_or_failure_is_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_junit_refuses_forged_totals_or_a_foreign_parent_allowance",
+      "test_installed_bulk_qualification.SelectionAndResults.test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence",
+      "test_installed_bulk_qualification.SelectionAndResults.test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate",
+      "test_installed_bulk_qualification.SelectionAndResults.test_missing_reordered_extra_or_filter_argument_is_refused_before_launch",
+      "test_installed_bulk_qualification.SelectionAndResults.test_missing_teardown_is_not_complete_despite_equal_counts",
+      "test_installed_bulk_qualification.SelectionAndResults.test_partition_keeps_every_occurrence_and_both_real_duplicates",
+      "test_installed_bulk_qualification.SelectionAndResults.test_prefix_only_or_swapped_completed_occurrence_is_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour",
+      "test_installed_bulk_qualification.SelectionAndResults.test_subreport_ledger_rejects_adverse_or_foreign_parent_records"
+    ],
+    "added_outer_ids": [
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_subtest_failures_skips_and_xfail_keep_original_reasons",
+      "test_installed_bulk_qualification.SelectionAndResults.test_duplicate_ordinary_call_report_is_still_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_junit_refuses_forged_totals_or_a_foreign_parent_allowance",
+      "test_installed_bulk_qualification.SelectionAndResults.test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence",
+      "test_installed_bulk_qualification.SelectionAndResults.test_subreport_ledger_rejects_adverse_or_foreign_parent_records"
+    ]
+  },
+  "reader": {
+    "transport": {
+      "path": "carr-library/scripts/retain_owner_release.py",
+      "blob": "9817a586e34de43caef56dc44f9202d6779bc4d8",
+      "bytes": 28708,
+      "sha256": "e083965f922d2883b9eda460d547264377dacd38f84f44d555a86b38ed9a14c2",
+      "complete_Client_body_exact_to_b433": true,
+      "entry": "captured-byte non-main module; Client.api GET and Client.download only",
+      "perform_main_upload_release_calls": 0
+    },
+    "original": {
+      "source": "e0730143282e89d6dce82d64f50ffabdaf547ef1",
+      "tree": "7f85d0714ed4dbef3b09a6d4bb51c6194484ff03",
+      "run": 47340339987,
+      "attempt": 1,
+      "job": 145066232332,
+      "result": "FAILURE",
+      "artifact": 15853475331,
+      "name": "carr-windows-e0730143282e89d6dce82d64f50ffabdaf547ef1-1",
+      "bytes": 1194075,
+      "sha256": "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18",
+      "original_metadata_blob": "dd6a2760252517d6e1b54d614c9a5c4b4d9708c8"
+    },
+    "api_paths": [
+      "GET git/commits/<exact M>",
+      "GET actions/runs/47340339987",
+      "GET actions/jobs/145066232332",
+      "GET actions/artifacts/15853475331",
+      "GET actions/artifacts/15853475331/zip"
+    ],
+    "deadlines": {
+      "inner_monotonic_seconds": 110,
+      "outer_step_seconds": 120,
+      "includes": "API admission, download, base64 relay and streamed member inspection"
+    },
+    "bounds": {
+      "compressed_exact_bytes": 1194075,
+      "members": 2048,
+      "expanded_total": 134217728,
+      "selected_each": 2097152,
+      "member_read_chunk": 65536,
+      "zip_base64_output_chunk": 4096
+    },
+    "member_checks": [
+      "unique portable relative names",
+      "nonencrypted regular files or directories",
+      "bounded declared expanded bytes",
+      "actual exact size, CRC32 and SHA256 for every member",
+      "unique selected suffix matches"
+    ],
+    "selected": [
+      "installed-bulk-workers/A/failure.json",
+      "installed-bulk-workers/A/junit.xml",
+      "installed-bulk-workers/A/execution.json",
+      "installed-bulk-workers/processes.json"
+    ],
+    "retention": [
+      "original-full-M.zip",
+      "provenance.json",
+      "member-manifest.json",
+      "selected-originals.json",
+      "readback.json",
+      "original-full-M-console.txt"
+    ],
+    "absent_members": "explicit ABSENT; no synthesized source evidence",
+    "zip_console": "lossless numbered base644096 chunks plus beginning/end original byte/hash receipt",
+    "payload_execution": false,
+    "payload_extraction": false,
+    "application_install": false,
+    "model_run": false,
+    "release_mutation": false,
+    "actual_download_or_member_existence": "NOT_RUN",
+    "selected_console": "Each PRESENT target: small BEGIN metadata, numbered4096 base64 chunks and small END byte/hash receipt; explicit ABSENT marker. No giant original-text or combined base64/text console line.",
+    "console_correction": {
+      "preimage_reader": "4152720e423134357890353f7ee3b7e4ae96ccd7",
+      "preimage_workflow": "196c51dd8f58c576085dccdc79acd8deafd87cbe",
+      "reader_change": "only selected console loop",
+      "retained_selected_originals_json": "unchanged format with complete base64 and UTF8 text",
+      "workflow_changes": "two reader Git/SHA pins only",
+      "exact_forward_inverse": true
+    }
+  },
+  "patch": {
+    "blob": "4f08edfac6d11344958d61270ed78695b4c209b5",
+    "bytes": 22341,
+    "sha256": "9b7d3cc9aa3b96157450849730e2b8cf069c76a96871ee481d5c8eb9f38ee9c4",
+    "scope": "two owned files only; composed helper/test have their separate source proofs",
+    "hunks": 9,
+    "files": [
+      {
+        "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+        "hunks": 8,
+        "added": 27,
+        "deleted": 12
+      },
+      {
+        "path": "carr-library/scripts/read_installed_bulk_original.py",
+        "hunks": 1,
+        "added": 248,
+        "deleted": 0
+      }
+    ],
+    "exact_apply_forward_reverse": true
+  },
+  "validation": {
+    "published_code_readback": "EXACT",
+    "old_new_method_inventory": "27 unique; all20 retained and7 added",
+    "workflow_forward_inverse": "EXACT",
+    "supplied_patch_forward_reverse": "EXACT",
+    "six_pin_shape": "PRESERVED",
+    "runtime_syntax_tests": "NOT_RUN; local executor returned502",
+    "artifact_readback": "NOT_RUN",
+    "refs_commits_jobs": "NONE"
+  },
+  "superseded_source_preparation": {
+    "receipt": "16d94d1ca24a1fbe4724a287ebfc095422a8f5f3",
+    "patch": "b3c177755ab7e924b8b591d8c6a6ee7f87f827bb",
+    "overlay": "4769b54c28b39d134032ba82bed34e5219d21103",
+    "reason": "Bounded per-line lossless relay for selected members; no execution occurred."
+  }
+}

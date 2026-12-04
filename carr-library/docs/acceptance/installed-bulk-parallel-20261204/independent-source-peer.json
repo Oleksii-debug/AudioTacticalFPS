@@ -1,0 +1,136 @@
+{
+  "schema": "resonance.installed-bulk-independent-source-peer/1",
+  "status": "SOURCE_REVIEW_PASS",
+  "reviewer": "native_playback_finish",
+  "input_entries": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "bytes": 135409,
+      "git_blob": "88854f3a8d3d7580416c57b9a09dd2c32156723e",
+      "sha256": "280820f4a81b209302c6a38c4aa1157ec733c7c03f9c18cdcb7eff0d6e06f230"
+    },
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "bytes": 49140,
+      "git_blob": "7699072b1c076a298cf145937d6d056e1950969f",
+      "sha256": "77363bc1e326f01cf157f577316ee67b6beb03de52d1534ccc14a6d165bc5eca"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "bytes": 21242,
+      "git_blob": "01d7a00ee7ce72df226f2dfb86fe4509350e11d9",
+      "sha256": "212d41e56da18aced6c2b99d11dd3d6d6cbdd5e3c0e25917e940283c26a92bd1"
+    }
+  ],
+  "baseline_workflow": {
+    "path": "original-workflow.yml",
+    "bytes": 156262,
+    "git_blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+    "sha256": "1b9539319851f9433ffedd56b27c0c9f60374837bc4423a9992fc8838e6731f6"
+  },
+  "mechanical_checks": {
+    "only_changed_yaml_field": "jobs.integrated-desktop.steps[45].run",
+    "full_workflow_inverse_exact": true,
+    "new_step_start_deadline_only_outside_replaced_bulk": true,
+    "original_cli_suffix_bytes_exact": true,
+    "base_selectors": 41,
+    "contents_selectors": 197,
+    "all_occurrences": 238,
+    "unique_selector_strings": 236,
+    "unique_modules": 233,
+    "all_duplicate_arguments_retained": true,
+    "original_prefix_exact_after_only_root_argument_and_moving_literal_contents": true,
+    "original_postfix_bytes_exact": true,
+    "all_six_original_seal_commands_exact": true,
+    "all_62_timeout_scalars_exact": true,
+    "original_required_name_and_271_job_case_validator_exact": true,
+    "helper_and_test_python_ast_parse": "PASS"
+  },
+  "partition": {
+    "A": {
+      "selector_occurrences": 233,
+      "expected_cases": 6512,
+      "gui_device_and_shared_process_state_tests": "all retained in original main order"
+    },
+    "B": {
+      "selector_occurrences": 5,
+      "expected_cases": 98,
+      "modules": [
+        "tests/audio/test_media_conversion.py",
+        "tests/storage/test_media_conversion_backup.py",
+        "tests/audio/test_measured_book_audio.py",
+        "tests/audio/test_publication_cleanup.py",
+        "tests/audio/test_book_batch.py"
+      ],
+      "source_safety": "Reviewed five modules and direct LibraryApp/Tone/book/publication helpers use fresh private tmp_path roots and read-only shared native FFmpeg/runtime. No unscoped ports, registry writes or native UI/input operations found."
+    },
+    "required_total_successful_cases": 6610
+  },
+  "ownership_review": {
+    "max_owned_families": 2,
+    "parent_clock": "original absolute 60-minute step, parent monotonic execution deadline, 60 seconds reserved; no new half-bulk execution allowance",
+    "child_invocation": "selected installed interpreter -I -B, no -X utf8; separate TMP/TEMP/TMPDIR/basetemp/cache",
+    "per_worker_identity": "exact 474 packaged Python files before and after, original module origin and DLL checks",
+    "native_dll_observation": "explicit existing onnxruntime import and telemetry disable in each worker; no model load or acquisition",
+    "cleanup_findings_closed": [
+      "register each stream immediately before next open",
+      "settle every same owned family before stream read/close or temp deletion",
+      "attempt every close and retention while preserving primary exception",
+      "defer KeyboardInterrupt/SystemExit during retained-family sleep until actual quiescence"
+    ],
+    "family_quiescence_api": "Uses existing capture_process _carr_family_quiescent flag only after Windows Job or POSIX family settlement; no alternate killer",
+    "success_admission": "complete ordered collection, all setup/call/teardown passed, no deselection/xfail/skip, exit0; exact JUnit case Counter and zero adverse totals; both installed/native receipts; merge only after both families settled",
+    "failure_behavior_change": "Root-approved fail-fast on an actual adverse worker report; stop both families, retain original traceback/partial evidence, do not emit accepted merged result. Successful acceptance still requires all 6610 cases."
+  },
+  "local_test_evidence_reviewed": {
+    "runner": "OCR integration",
+    "receipt": {
+      "command": [
+        "/workspace/scratch/resonance-finish-20261204-bulk/test-env/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "carr-library/tests/packaging",
+        "-p",
+        "test_installed_bulk_qualification.py",
+        "-v"
+      ],
+      "cwd": "/workspace/scratch/resonance-finish-20261204",
+      "exit_code": 0,
+      "elapsed_seconds": 2.5220706462860107,
+      "stdout_bytes": 8194,
+      "stdout_sha256": "0694981bbe0002054c5fef6d3a7164350d20f9a91d6340f10eba1aa3a7ea9b42",
+      "python": "Python 3.12.16",
+      "pytest": "9.0.2",
+      "scope": "local controller contracts only; no installed application/model/Windows acceptance"
+    },
+    "original_log": {
+      "path": "unittest-final-original.txt",
+      "bytes": 8194,
+      "git_blob": "e715945fe415a6df74cf70287c0fc7359116ea44",
+      "sha256": "0694981bbe0002054c5fef6d3a7164350d20f9a91d6340f10eba1aa3a7ea9b42"
+    },
+    "outer_method_count": 20,
+    "all_outer_method_ids_present": true,
+    "outer_final_summary": "Ran 20 tests; OK",
+    "nested_negative_pytest_output": "Expected FAIL/skip/XFAIL/tracebacks establish rejection semantics; not mistaken for outer failures",
+    "prior_local_duplicate_expectation_failure_retained": {
+      "path": "unittest-pytest-original.txt",
+      "bytes": 13500,
+      "git_blob": "9b206a0c80b527634346d624481df9274cda2eec",
+      "sha256": "08dd3c5dcac716c8e1feca5c68f1bb53d7df11206bda39233e16e22d60605c96"
+    }
+  },
+  "scope": {
+    "reviewer_executed_tests": false,
+    "actual_windows_controller_contracts": "NOT_RUN",
+    "actual_full_6610": "NOT_RUN",
+    "actual_installed_per_worker_identity": "NOT_RUN",
+    "actual_aggregate_duration": "NOT_MEASURED",
+    "product_changes": false,
+    "reference_or_workflow_activation": false,
+    "private_code_or_payloads": false
+  }
+}

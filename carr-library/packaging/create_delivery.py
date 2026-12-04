@@ -435,7 +435,7 @@ def _start_here(application_name, source_name, reused, *, setup=False,
             "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
             "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
             "утворити одну спільну папку Universal-Research-Library.\n\n"
-            "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
+            "3. У спільній папці повинні бути " + launcher + " та ocr-corresponding-source.tar. "
             "Лише після розпакування обох архівів запустіть " + launcher + " і дочекайтеся "
             "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
             + ("Якщо потрібні компоненти Microsoft, Setup спочатку запитає YES, а потім "
@@ -634,6 +634,8 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
             instructions = ("Extract the complete ZIP into a new destination. "
                             "All required corresponding sources are included. Only then run "
                             + entrypoint + ".")
+        if local_setup:
+            instructions += " This prepares and installs on this computer."
         report = {"schema": 1, "kind": "private-local-complete-delivery" if single_archive else "private-local-delivery",
                   "source_commit": expected_source_commit,
                   "source_tree": _tree(expected_source_commit), "manifest_sha256": hashlib.sha256(raw).hexdigest(),

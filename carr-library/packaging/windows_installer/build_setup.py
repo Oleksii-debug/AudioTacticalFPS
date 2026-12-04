@@ -133,24 +133,82 @@ def prepare(bundle: Path, output: Path, *, manifest_sha256: str, installed_bundl
     return record
 
 
+def _prepared_inputs(output, raw):
+    """Recheck captured compiler inputs without trusting a newly read receipt."""
+    record = maintenance.verifier._decode_metadata(raw)
+    fields = {'schema', 'status', 'source_commit', 'bundle_manifest_sha256',
+              'application_version', 'managed_upgrade_protocol', 'template_sha256',
+              'maintenance_sha256', 'release_status', 'authenticode_verified',
+              'windows_installation_verified', 'nvda_verified'}
+    if (type(record) is not dict or set(record) != fields
+            or type(record['schema']) is not int or record['schema'] != 1
+            or record['status'] != 'SOURCE_PREPARED'
+            or record['managed_upgrade_protocol'] != maintenance.upgrade_protocol.PROOF_SCHEMA
+            or record['release_status'] != 'unsigned-private-candidate'
+            or any(record[key] is not False for key in
+                   ('authenticode_verified', 'windows_installation_verified', 'nvda_verified'))
+            or type(record['maintenance_sha256']) is not dict
+            or set(record['maintenance_sha256']) != set(maintenance.HELPERS)):
+        raise ValueError('The prepared setup receipt differs from the compiler input contract.')
+    maintenance.plain(output, directory=True)
+    document = maintenance.bundle(output / 'payload', record['bundle_manifest_sha256'])
+    if (document['source_commit'] != record['source_commit']
+            or application_version(output / 'payload') != record['application_version']):
+        raise ValueError('The prepared setup payload has another source or version.')
+    if maintenance.sha(output / 'ResonanceSetup.iss') != maintenance.digest(record['template_sha256']):
+        raise ValueError('The prepared setup template changed before compiler admission.')
+    helpers = output / 'helpers'
+    maintenance.plain(helpers, directory=True)
+    if set(helpers.iterdir()) != {helpers / name for name in record['maintenance_sha256']}:
+        raise ValueError('The prepared setup helper inventory changed.')
+    for name, checksum in record['maintenance_sha256'].items():
+        if maintenance.sha(helpers / name) != maintenance.digest(checksum):
+            raise ValueError('The prepared setup helper bytes changed.')
+    if maintenance.read(output / 'setup-build.json', 128 * 1024) != raw:
+        raise ValueError('The prepared setup receipt changed during compilation.')
+    return record
+
+
 def compile_setup(output, *, iscc, toolchain_receipt):
     output, iscc = outside_repository(output), Path(iscc).absolute()
     lock = json.loads((HERE / 'toolchain.lock.json').read_text(encoding='utf-8'))
-    receipt = json.loads(maintenance.read(Path(toolchain_receipt), 64 * 1024), object_pairs_hook=maintenance.unique)
-    if (receipt.get('schema') != 1 or receipt.get('version') != lock['version']
+    toolchain_raw = maintenance.read(Path(toolchain_receipt), 64 * 1024)
+    receipt = maintenance.verifier._decode_metadata(toolchain_raw)
+    compiler_sha256 = maintenance.sha(iscc)
+    if (type(receipt) is not dict or type(receipt.get('schema')) is not int
+            or receipt['schema'] != 1 or receipt.get('version') != lock['version']
             or receipt.get('archive_sha256') != lock['sha256']
-            or receipt.get('iscc_sha256') != maintenance.sha(iscc)):
+            or receipt.get('iscc_sha256') != compiler_sha256):
         raise ValueError('The compiler does not match its pinned installation receipt.')
     if os.name != 'nt':
         raise RuntimeError('Actual Inno compilation requires Windows.')
+    prepared_raw = maintenance.read(output / 'setup-build.json', 128 * 1024)
+    record = _prepared_inputs(output, prepared_raw)
+    result = output / 'compiled/ResonanceSetup.exe'
+    if os.path.lexists(result.parent):
+        maintenance.plain(result.parent, directory=True)
+    if os.path.lexists(result):
+        raise FileExistsError('The compiler output already exists; choose a fresh prepared build.')
     subprocess.run([str(iscc), '/Qp', str(output / 'ResonanceSetup.iss')], check=True,
                    cwd=output, timeout=900, stdin=subprocess.DEVNULL)
-    result = output / 'compiled/ResonanceSetup.exe'
-    checksum = maintenance.sha(result)
-    record = json.loads((output / 'setup-build.json').read_text(encoding='utf-8'))
-    record.update(status='BUILT_NOT_INSTALLED', setup_sha256=checksum, setup_bytes=result.stat().st_size,
+    before = maintenance.plain(result)
+    if before.st_size <= 0:
+        raise ValueError('The compiler did not produce a nonempty setup.')
+    with maintenance._snapshot_reader(result, before) as stream:
+        checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+        # Retain this output reader throughout the potentially long source
+        # checks. Its exit rechecks identity before a built receipt is written;
+        # Windows also denies writes and replacements while it is held.
+        _prepared_inputs(output, prepared_raw)
+        if (maintenance.read(Path(toolchain_receipt), 64 * 1024) != toolchain_raw
+                or maintenance.sha(iscc) != compiler_sha256):
+            raise ValueError('The compiler or its installation receipt changed during compilation.')
+    record.update(status='BUILT_NOT_INSTALLED', setup_sha256=checksum, setup_bytes=before.st_size,
                   toolchain=receipt)
-    (output / 'setup-build.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+    built_raw = (json.dumps(record, indent=2, allow_nan=False) + '\n').encode('utf-8')
+    maintenance.write(output / 'setup-build.json', built_raw)
+    if maintenance.read(output / 'setup-build.json', 128 * 1024) != built_raw:
+        raise ValueError('The compiled setup receipt differs from the admitted result.')
     return record
 
 

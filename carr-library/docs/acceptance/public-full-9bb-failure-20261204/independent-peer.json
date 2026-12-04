@@ -1,0 +1,763 @@
+{
+  "schema": "resonance.independent-terminal-evidence-review/1",
+  "review_status": "PASS_FOR_ACCURACY_AND_BOUNDED_SCOPE",
+  "actual_run_verdict": "FAILURE",
+  "reviewer": "import_acceptance",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "identity": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "source_commit": "9bb2f02a974b165ce907636ef8ae188201046875",
+    "source_tree": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+    "workflow_path": ".github/workflows/carr-windows.yml",
+    "workflow_git_blob": "8a603e29820dd844a7c91d3345f95b4696c25ddd",
+    "workflow_sha256": "d95cce777d73f9c9e190cf35aace9cb4fc243c3b20f48c7cd5049ef24837b8a5",
+    "branch": "resonance/full-qualification-20261203",
+    "run_id": 47285069956,
+    "run_number": 1184,
+    "workflow_id": 431790676
+  },
+  "inputs": {
+    "observation": {
+      "git_blob": "587a44e996d854084a1dd69efea67c56f9bca39b",
+      "sha256": "b6dba99dd79e1613941e64ebc88c11b0036e8a8a44366370fe3b0406a5b37782"
+    },
+    "terminal_api": {
+      "git_blob": "4a51f60ae47f1136b40a9c24a5633e83cdcb2624",
+      "sha256": "c87c3214dfabe0df62633533c2ba13259e4b3cff0997b51c16d5d36cca5344e7"
+    },
+    "evidence_manifest": {
+      "git_blob": "df468c6c158c6a9a9f4ddd0031558c573eea5082",
+      "sha256": "3427a0506aad0d0b2b659edf42a5d9bea6dca2a8758366cf6e1e8f5afcace533"
+    },
+    "all_six_manifest_entries": [
+      {
+        "path": "carr-library/docs/acceptance/public-full-9bb-failure-20261204/README.md",
+        "git_blob": "2e600a5b078556014b794f1fbdbc4ad8ae111ccf",
+        "bytes": 6118,
+        "sha256": "99226dda7966b0f22e7c6eca068690ecf42abdf1e2b6a22629ec4bf4c154004b",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/acceptance/public-full-9bb-failure-20261204/observation.json",
+        "git_blob": "587a44e996d854084a1dd69efea67c56f9bca39b",
+        "bytes": 39285,
+        "sha256": "b6dba99dd79e1613941e64ebc88c11b0036e8a8a44366370fe3b0406a5b37782",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/acceptance/public-full-9bb-failure-20261204/terminal-api.json",
+        "git_blob": "4a51f60ae47f1136b40a9c24a5633e83cdcb2624",
+        "bytes": 23765,
+        "sha256": "c87c3214dfabe0df62633533c2ba13259e4b3cff0997b51c16d5d36cca5344e7",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/acceptance/public-full-9bb-failure-20261204/integrated-original.log",
+        "git_blob": "c3449c1c666613f10c8b68d226d0cdfff56e5607",
+        "bytes": 5506380,
+        "sha256": "9502915c9089af97004ff56e895487abc9ba79436bf4891417e5968a091ec609",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/acceptance/public-full-9bb-failure-20261204/keyboard-original.log",
+        "git_blob": "8298b3a0478949a6d083c4cc5f6ce31f3371a148",
+        "bytes": 199019,
+        "sha256": "08678006e5a6637877ac934907dae85842f7094c2322606ec36e4e8cb208fb11",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/acceptance/public-full-9bb-failure-20261204/linux-original.log",
+        "git_blob": "be9f31993b65311af26c92235a7cb4cb6ce63e0a",
+        "bytes": 1868643,
+        "sha256": "9b35b73077c8da3ba86bff19bfab217db6347e3e9599d8a91894b7abdb12397c",
+        "exact": true
+      }
+    ]
+  },
+  "method": {
+    "originals": "Independently fetched complete immutable original blobs, recomputed UTF-8 sizes, SHA256 and Git blob identities; no artifact ZIP decode.",
+    "terminal_metadata": "Compared the retained exact run/jobs snapshot to the observation; no additional live polling.",
+    "strict_results": "Parsed every actual RUN and PASS/JUnit row, required matching suite identities and zero failed/skipped/nonzero-exit results, reconciled each complete group count and the collection/JUnit/pytest passed-count multisets under concurrent output.",
+    "assistant_results": "Parsed all actual per-module JSON rows, required PASS and zero adverse results, reconciled selected/collected/deselected totals and no unexpected skips; retained complete-row digests.",
+    "native_reports": "Read the exact original JSON objects at the claimed original line positions; normalized status/result fields and counted a list of checks only where the original uses a list.",
+    "source_binding": "Checked current workflow SHA256/Git blob against the complete immutable 9bb tree and original sealed source/tree metadata.",
+    "counts_scope": "Counts are executed results within each scope, not a unique-case union."
+  },
+  "checks": {
+    "identity_exact": true,
+    "all_three_originals_bytes_and_sha256_exact": true,
+    "all_three_original_git_blobs_exact": true,
+    "terminal_metadata_exact": true,
+    "workflow_source_binding_exact": true,
+    "strict_counts": {
+      "modules": 444,
+      "cases": 12125
+    },
+    "strict_group_counts": [
+      {
+        "original_line": 1651,
+        "modules": 19,
+        "cases": 771
+      },
+      {
+        "original_line": 6807,
+        "modules": 119,
+        "cases": 2865
+      },
+      {
+        "original_line": 7088,
+        "modules": 4,
+        "cases": 150
+      },
+      {
+        "original_line": 7583,
+        "modules": 2,
+        "cases": 8
+      },
+      {
+        "original_line": 8138,
+        "modules": 4,
+        "cases": 250
+      },
+      {
+        "original_line": 9080,
+        "modules": 24,
+        "cases": 486
+      },
+      {
+        "original_line": 10585,
+        "modules": 1,
+        "cases": 26
+      },
+      {
+        "original_line": 32050,
+        "modules": 271,
+        "cases": 7569
+      },
+      {
+        "original_line": 34861,
+        "modules": 3,
+        "cases": 133
+      }
+    ],
+    "counts": {
+      "count_kind": "Executed case results within named runs; not a unique-case union.",
+      "integrated_source": {
+        "strict_module_results": 444,
+        "strict_passed_cases": 12125,
+        "assistant_whole_modules": 129,
+        "assistant_passed_cases": 5711,
+        "assistant_failed": 0,
+        "assistant_skipped": 0,
+        "assistant_explicit_platform_deselections": 55
+      },
+      "integrated_installed_preliminary": {
+        "strict_modules": 3,
+        "strict_passed_cases": 133,
+        "embedded_cases_passed": 5,
+        "encrypted_sync_passed": 383,
+        "encrypted_sync_explicit_platform_deselections": 15,
+        "failed_or_skipped": 0
+      },
+      "keyboard": {
+        "strict_modules": 10,
+        "strict_passed_cases": 302,
+        "failed_or_skipped": 0
+      },
+      "linux": {
+        "strict_modules": 233,
+        "strict_passed_cases": 6341,
+        "assistant_whole_modules": 5,
+        "assistant_passed_cases": 751,
+        "explicit_platform_deselections": 0,
+        "failed_or_skipped": 0
+      }
+    },
+    "all_run_and_pass_suite_identities_matched": true,
+    "all_strict_groups_collection_junit_pytest_count_multisets_equal": true,
+    "assistant_rows_and_selected_deselected_counts_reconciled": true,
+    "exact_reports": [
+      "previous seal",
+      "installed sync383/15",
+      "default-locale5",
+      "CMD6",
+      "installed source474x4",
+      "conversion65"
+    ],
+    "native_json_reports_exact": [
+      {
+        "line": 33256,
+        "status": "PASS",
+        "checks": 7,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33257,
+        "status": "PASS",
+        "checks": 9,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33260,
+        "status": "PASS",
+        "checks": 9,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33271,
+        "status": "PASS",
+        "checks": null,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33272,
+        "status": "PASS",
+        "checks": 6,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33273,
+        "status": "PASS",
+        "checks": 23,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33274,
+        "status": "PASS",
+        "checks": 8,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33316,
+        "status": "PASS",
+        "checks": 41,
+        "status_field": "result",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33493,
+        "status": "PASS",
+        "checks": 108,
+        "status_field": "result",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33545,
+        "status": "PASS",
+        "checks": 51,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33560,
+        "status": "PASS",
+        "checks": null,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33573,
+        "status": "PASS",
+        "checks": 12,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33586,
+        "status": "PASS",
+        "checks": 12,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33587,
+        "status": "PASS",
+        "checks": null,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33588,
+        "status": "PASS",
+        "checks": 9,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33595,
+        "status": "PASS",
+        "checks": null,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33602,
+        "status": "PASS",
+        "checks": null,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33603,
+        "status": "PASS",
+        "checks": null,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33604,
+        "status": "UNAVAILABLE",
+        "checks": null,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33640,
+        "status": "PASS",
+        "checks": 35,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33793,
+        "status": "PASS",
+        "checks": 152,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 33823,
+        "status": "PASS",
+        "checks": 29,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33859,
+        "status": "PASS",
+        "checks": 35,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33925,
+        "status": "PASS",
+        "checks": 65,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33971,
+        "status": "PASS",
+        "checks": 45,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 33991,
+        "status": "PASS",
+        "checks": 19,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 34022,
+        "status": "PASS",
+        "checks": 30,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 34072,
+        "status": "PASS",
+        "checks": 43,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 34137,
+        "status": "PASS",
+        "checks": 64,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 34186,
+        "status": "PASS",
+        "checks": 48,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 34453,
+        "status": "PASS",
+        "checks": 158,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 34507,
+        "status": "PASS",
+        "checks": 53,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 34508,
+        "status": "PASS",
+        "checks": 17,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 34555,
+        "status": "PASS",
+        "checks": 44,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 34556,
+        "status": "PASS",
+        "checks": 18,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 34557,
+        "status": "PASS",
+        "checks": 12,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 34558,
+        "status": "PASS",
+        "checks": 9,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 34586,
+        "status": "PASS",
+        "checks": 26,
+        "status_field": "status",
+        "check_representation": "list_length"
+      },
+      {
+        "line": 34643,
+        "status": "PASS",
+        "checks": 56,
+        "status_field": "status",
+        "check_representation": "original_value"
+      },
+      {
+        "line": 34644,
+        "status": "PASS",
+        "checks": null,
+        "status_field": "status",
+        "check_representation": "original_value"
+      }
+    ],
+    "all_original_traceback_lines_exact": true,
+    "unique_writer_not_established": true,
+    "artifact_metadata_only": true,
+    "installed_bulk_not_run": true,
+    "standard_installer_not_run": true,
+    "case_results_are_not_unique_union": true
+  },
+  "ordered_original_row_digests": [
+    {
+      "role": "integrated",
+      "strict_rows": 447,
+      "strict_ordered_suite_case_rows_sha256": "daa2cff233b3ded4f4800139a01ba02f8423858c17591f2b8a5e4ac8a5ef7e59",
+      "assistant_rows": 129,
+      "assistant_complete_rows_sha256": "70c81fa3a20b779ef46230cb733236217c5beaea89ae4726bb713ce183552992",
+      "groups": [
+        {
+          "original_line": 1651,
+          "modules": 19,
+          "passed_cases": 771,
+          "collection_junit_pytest_count_multisets_equal": true
+        },
+        {
+          "original_line": 6807,
+          "modules": 119,
+          "passed_cases": 2865,
+          "collection_junit_pytest_count_multisets_equal": true
+        },
+        {
+          "original_line": 7088,
+          "modules": 4,
+          "passed_cases": 150,
+          "collection_junit_pytest_count_multisets_equal": true
+        },
+        {
+          "original_line": 7583,
+          "modules": 2,
+          "passed_cases": 8,
+          "collection_junit_pytest_count_multisets_equal": true
+        },
+        {
+          "original_line": 8138,
+          "modules": 4,
+          "passed_cases": 250,
+          "collection_junit_pytest_count_multisets_equal": true
+        },
+        {
+          "original_line": 9080,
+          "modules": 24,
+          "passed_cases": 486,
+          "collection_junit_pytest_count_multisets_equal": true
+        },
+        {
+          "original_line": 10585,
+          "modules": 1,
+          "passed_cases": 26,
+          "collection_junit_pytest_count_multisets_equal": true
+        },
+        {
+          "original_line": 32050,
+          "modules": 271,
+          "passed_cases": 7569,
+          "collection_junit_pytest_count_multisets_equal": true
+        },
+        {
+          "original_line": 34861,
+          "modules": 3,
+          "passed_cases": 133,
+          "collection_junit_pytest_count_multisets_equal": true
+        }
+      ]
+    },
+    {
+      "role": "keyboard",
+      "strict_rows": 10,
+      "strict_ordered_suite_case_rows_sha256": "2007287f6190a31b35e5ddc7eefc90ac95e9c28754467ed594fefe21a1a52959",
+      "assistant_rows": 0,
+      "assistant_complete_rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "groups": [
+        {
+          "original_line": 1041,
+          "modules": 10,
+          "passed_cases": 302,
+          "collection_junit_pytest_count_multisets_equal": true
+        }
+      ]
+    },
+    {
+      "role": "linux",
+      "strict_rows": 233,
+      "strict_ordered_suite_case_rows_sha256": "7e4021abc630992004ec37657ed9478b748bf4f788ef5a9d2084c611714bc4f0",
+      "assistant_rows": 5,
+      "assistant_complete_rows_sha256": "1b75bd6ae1d21430f72de059368c1f1ffefb111003d69052f2eb282144fb7464",
+      "groups": [
+        {
+          "original_line": 11616,
+          "modules": 228,
+          "passed_cases": 6165,
+          "collection_junit_pytest_count_multisets_equal": true
+        },
+        {
+          "original_line": 11860,
+          "modules": 4,
+          "passed_cases": 150,
+          "collection_junit_pytest_count_multisets_equal": true
+        },
+        {
+          "original_line": 11927,
+          "modules": 1,
+          "passed_cases": 26,
+          "collection_junit_pytest_count_multisets_equal": true
+        }
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": 144879659777,
+      "name": "Windows x64 / CPython 3.11 / integrated desktop",
+      "status": "completed",
+      "conclusion": "failure",
+      "first_failed_step": {
+        "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 47
+      }
+    },
+    {
+      "id": 144879660112,
+      "name": "Windows x64 / native commands and draft recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "first_failed_step": null
+    },
+    {
+      "id": 144879660292,
+      "name": "Linux / portable shared state and process boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "first_failed_step": null
+    }
+  ],
+  "failure": {
+    "timestamp": "2026-12-04T07:57:33.6138980Z",
+    "message": "bundle checksum failed: runtime/Lib/__pycache__/copyreg.cpython-311.pyc",
+    "traceback": [
+      "2026-12-04T07:57:33.6126658Z Traceback (most recent call last):",
+      "2026-12-04T07:57:33.6137586Z   File \"<string>\", line 1, in <module>",
+      "2026-12-04T07:57:33.6138177Z   File \"D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\install_windows.py\", line 344, in verify",
+      "2026-12-04T07:57:33.6138597Z     raise ValueError(f\"bundle checksum failed: {name}\")",
+      "2026-12-04T07:57:33.6138980Z ValueError: bundle checksum failed: runtime/Lib/__pycache__/copyreg.cpython-311.pyc"
+    ],
+    "previous_successful_seal": {
+      "original_line": 34644,
+      "timestamp": "2026-12-04T07:53:26.1905764Z",
+      "report": {
+        "status": "PASS",
+        "runtime_sbom": "VERIFIED",
+        "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+        "manifest_unchanged": true,
+        "sealed_files_verified": true,
+        "model": "INCLUDED",
+        "ocr": "INCLUDED",
+        "private_native_runtime": "INCLUDED",
+        "audio_runtime": "INCLUDED",
+        "nvda": "NOT_RUN"
+      }
+    },
+    "intervening_commands": [
+      "Offline installation of pytest==9.0.2 and reportlab==4.4.9 into the installed environment",
+      "Five embedded-interpreter fixtures",
+      "Installed local adapter60, Qwen38 and local-model setup35 cases",
+      "Installed sync383 cases with15 explicit POSIX deselections"
+    ],
+    "last_completed_report": {
+      "original_line": 34895,
+      "timestamp": "2026-12-04T07:57:31.8929007Z",
+      "tests": 383,
+      "selected": 383,
+      "collected": 398,
+      "explicit_posix_deselections": 15,
+      "failed_or_skipped": 0
+    },
+    "writer": "NOT_ESTABLISHED_BY_ORIGINAL_LOG",
+    "guard": "The existing physical-runtime -I -B verifier refused the changed sealed member; its assertion is preserved.",
+    "fixture_followup": {
+      "source_review": "c79e0156ba1b144de80b4def241297b434dd7147",
+      "new_test_blob": "5166b1e93de16e962cb06fc63d362f5fa33dc522",
+      "status": "Separate source-only one-argument correction; not executed by this original run and not a proven unique writer attribution."
+    }
+  },
+  "bundle_scope": {
+    "original_object_lines": {
+      "initial_build": 33130,
+      "sealed_metadata": 33149,
+      "native_dependency_report": 33256,
+      "production_install_message": 33259
+    },
+    "fresh_build_wheel_records": 57,
+    "packaged_physical_python": "3.11.18",
+    "source_windows_test_host_observation": "Original strict source pytest banners identify Python3.11.9; do not reinterpret them as the packaged3.11.18 interpreter.",
+    "source_tree": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+    "original_sealed_metadata": {
+      "manifest_sha256": "659917560000046c3745d42ec42002920feed92ef892ffcf96a252311e5f8593",
+      "metadata_files": 13,
+      "source_commit": "9bb2f02a974b165ce907636ef8ae188201046875",
+      "source_tree": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+      "status": "SEALED_NOT_INSTALLED",
+      "wheel_sha256": "712ca9ccfb51cde6c5b4973e26fc9127bcf82b73c2ac267dd9b3038cf828b14c"
+    },
+    "installed_python_files_verified": 474,
+    "installed_identity_observations": 4,
+    "original_cmd_decline_checks": 6,
+    "installed_desktop_checks": 23,
+    "document_conversion": {
+      "original_line": 33925,
+      "timestamp": "2026-12-04T07:52:04.1687699Z",
+      "status": "PASS",
+      "checks": 65,
+      "interface_languages": [
+        "en",
+        "uk"
+      ],
+      "actual_conversions": 4,
+      "conversion_done_callbacks": 2,
+      "nested_reader_jobs": 1,
+      "saved_and_reopened_projects": 2,
+      "installed": true,
+      "manual_nvda": "NOT_RUN",
+      "speech_playback": "NOT_RUN"
+    },
+    "final_bundle_verdict": "NOT_ACCEPTED",
+    "not_run": [
+      "Remaining installed bulk workflow suite and its strict JUnit receipt",
+      "Post-bulk complete bundle verification",
+      "Final tested-wheel/bundle handoff promotion after those gates",
+      "Step48 standard installer install, repair and uninstall"
+    ]
+  },
+  "artifact_metadata": [
+    {
+      "id": 15820531912,
+      "name": "carr-windows-9bb2f02a974b165ce907636ef8ae188201046875-1",
+      "size_in_bytes": 937721,
+      "digest": "sha256:ccd35a247bfab72cc67af1db46afb65eaffc1ea42ce626e5ec814a3355096597",
+      "expired_at_snapshot": false,
+      "workflow_run": {
+        "id": 47285069956,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/full-qualification-20261203",
+        "head_sha": "9bb2f02a974b165ce907636ef8ae188201046875"
+      },
+      "bytes_downloaded_by_reviewer": false
+    },
+    {
+      "id": 15816429215,
+      "name": "portable-shared-9bb2f02a974b165ce907636ef8ae188201046875",
+      "size_in_bytes": 166458,
+      "digest": "sha256:f862b81a5e9d1d63d6530d32adbcdbf529547823508c762350f0d8bd0a7b6eba",
+      "expired_at_snapshot": false,
+      "workflow_run": {
+        "id": 47285069956,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/full-qualification-20261203",
+        "head_sha": "9bb2f02a974b165ce907636ef8ae188201046875"
+      },
+      "bytes_downloaded_by_reviewer": false
+    },
+    {
+      "id": 15816428355,
+      "name": "carr-keyboard-9bb2f02a974b165ce907636ef8ae188201046875-1",
+      "size_in_bytes": 26441,
+      "digest": "sha256:ad4f6e7184bff1cd729e722c3c0abbd9f67df72bc1f8bd11b3e80def981d474a",
+      "expired_at_snapshot": false,
+      "workflow_run": {
+        "id": 47285069956,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/full-qualification-20261203",
+        "head_sha": "9bb2f02a974b165ce907636ef8ae188201046875"
+      },
+      "bytes_downloaded_by_reviewer": false
+    }
+  ],
+  "limits": [
+    "The overall run and integrated job remain FAILURE; successful source, native and preliminary installed portions do not turn it into delivery acceptance.",
+    "A late sealed stdlib pyc changed. The retained output identifies the interval, not the writer, write operation or changed bytecode content.",
+    "One native audio probe reports UNAVAILABLE because the host has no audio output device; physical playback and listening are not claimed.",
+    "NVDA, Braille and human linguistic/listening acceptance are not inferred from these native fixtures. Owner e56 and earlier Hy receipts keep their separate original identities.",
+    "Artifact fields are API metadata; no whole archive readback, private core tuple, publisher readiness or recipient success is claimed.",
+    "The earlier e56/f15/511 failures remain preserved. No tests, model executions, refs, issues, workflows or publishers were activated by this review."
+  ]
+}

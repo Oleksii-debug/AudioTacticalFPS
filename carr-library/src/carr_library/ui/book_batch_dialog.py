@@ -3,10 +3,19 @@ from dataclasses import asdict
 from pathlib import Path
 import threading
 
-from ..audio.book_audio import BookAudioService, BookReview
+from ..audio.book_audio import BookAudioService, BookReview, accepted_book_exports
 from ..audio.book_batch import BookBatchService, BookBatchReview, select_books, validate_plans
 from ..audio.book_plan import SplitOptions, capture_plan, MODES, FORMATS
 from ..audio.models import Role
+from .studio_dialog_language import dialog_translator
+
+
+_EXPORT_FAILURE_UK = {
+    'The invocation failed after {count} confirmed part exports.':
+        'Операція завершилася помилкою. Підтверджених експортів частин: {count}.',
+    'Completed files remain available. Review the batch before retrying.':
+        'Готові файли залишаються доступними. Перед повторною спробою перевірте добірку книг.',
+}
 
 
 HELP = (
@@ -371,7 +380,16 @@ class BookBatchDialog:
             try:
                 self.guard()
                 if error is not None:
-                    self.report(error)
+                    accepted = accepted_book_exports(error)
+                    if accepted:
+                        tr = dialog_translator(self.frame, _EXPORT_FAILURE_UK)
+                        self.report(str(error) + '\n' +
+                            tr('The invocation failed after {count} confirmed part exports.',
+                               count=accepted['accepted_parts']) + '\n' +
+                            '\n'.join(accepted['accepted_destinations']) + '\n' +
+                            tr('Completed files remain available. Review the batch before retrying.'))
+                    else:
+                        self.report(error)
                 elif accept_after_stop or not self.stopped():
                     done(value)
                 else:

@@ -1,0 +1,28 @@
+{
+  "observed_at": "2026-12-04T20:58:47.902539+00:00",
+  "source_commit": "4a5975d260822cd61f4b4c7bf8acd5c6a68ec698",
+  "ffmpeg_version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "processor": {
+    "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "ffprobe_sha256": "cefc5f81c0b18429cdbf8fa5a89e1e9c759235e10f93f9b329ff1b2fdff26f46"
+  },
+  "synthetic_source_frames": 144000,
+  "complete_bytes": 289992,
+  "complete_sha256": "a61f42b33f6d899a991d109c0a2f1642c8a1363745681a542dec69fca9e933d9",
+  "truncated_bytes": 8731,
+  "truncated_sha256": "d3ceba9c7b9e9db0af2e34ac9c41b9558b78a01aa5f446e83c8c02a4249ee9d2",
+  "direct_decoder_exit": 0,
+  "direct_decoder_stderr": "[matroska,webm @ 0x55be25ee8380] File ended prematurely at pos. 8731 (0x221b)",
+  "returned_verified_result": {
+    "path": "000001-truncated.wav",
+    "bytes": 8306,
+    "sha256": "a67a00e585b58f628789cbc73f491ea25136be250f31135357e1878b358b42f4",
+    "codec": "pcm_s16le",
+    "sample_rate": 48000,
+    "channels": 1,
+    "pcm_bits": 16,
+    "decoded_frames": 4096
+  },
+  "expected": "reject finite Segment truncation before encoding",
+  "verdict": "FAIL: truncated input accepted and 4096 of 144000 source frames returned"
+}

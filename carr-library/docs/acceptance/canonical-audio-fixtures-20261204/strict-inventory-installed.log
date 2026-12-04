@@ -1,0 +1,71 @@
+RUN: required suite: tests/audio/test_res04_output_inventory.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7096a59715ad/canonical-audio-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/canonical-audio-fixtures/carr-library
+configfile: pyproject.toml
+collecting ... collected 51 items
+
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-stem-8000] PASSED [  1%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-stem-48000] PASSED [  3%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-stem-96000] PASSED [  5%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-file-8000] PASSED [  7%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-file-48000] PASSED [  9%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-file-96000] PASSED [ 11%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-directory-8000] PASSED [ 13%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-directory-48000] PASSED [ 15%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-directory-96000] PASSED [ 17%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-stem-8000] PASSED [ 19%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-stem-48000] PASSED [ 21%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-stem-96000] PASSED [ 23%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-file-8000] PASSED [ 25%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-file-48000] PASSED [ 27%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-file-96000] PASSED [ 29%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-directory-8000] PASSED [ 31%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-directory-48000] PASSED [ 33%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-directory-96000] PASSED [ 35%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-8000] PASSED [ 37%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-48000] PASSED [ 39%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-96000] PASSED [ 41%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-file-8000] PASSED [ 43%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-file-48000] PASSED [ 45%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-file-96000] PASSED [ 47%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-directory-8000] PASSED [ 49%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-directory-48000] PASSED [ 50%]
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-directory-96000] PASSED [ 52%]
+tests/audio/test_res04_output_inventory.py::test_declared_music_companion_reusable[8000] PASSED [ 54%]
+tests/audio/test_res04_output_inventory.py::test_declared_music_companion_reusable[48000] PASSED [ 56%]
+tests/audio/test_res04_output_inventory.py::test_declared_music_companion_reusable[96000] PASSED [ 58%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_cancellation[8000] PASSED [ 60%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_cancellation[48000] PASSED [ 62%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_cancellation[96000] PASSED [ 64%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000] PASSED [ 66%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-48000] PASSED [ 68%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-96000] PASSED [ 70%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-8000] PASSED [ 72%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-48000] PASSED [ 74%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-96000] PASSED [ 76%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-8000] PASSED [ 78%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-48000] PASSED [ 80%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-96000] PASSED [ 82%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-8000] PASSED [ 84%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-48000] PASSED [ 86%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-96000] PASSED [ 88%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-8000] PASSED [ 90%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-48000] PASSED [ 92%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-96000] PASSED [ 94%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-8000] PASSED [ 96%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-48000] PASSED [ 98%]
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-96000] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-keq34342/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/audio/test_res04_output_inventory.py::test_declared_music_companion_reusable[8000]
+0.01s call     tests/audio/test_res04_output_inventory.py::test_declared_music_companion_reusable[48000]
+0.01s call     tests/audio/test_res04_output_inventory.py::test_declared_music_companion_reusable[96000]
+0.00s call     tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-directory-48000]
+0.00s call     tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-file-8000]
+============================== 51 passed in 0.35s ==============================
+PASS: tests/audio/test_res04_output_inventory.py: junit_passed=51, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+Required suites complete: 1; passed=1; failed=0

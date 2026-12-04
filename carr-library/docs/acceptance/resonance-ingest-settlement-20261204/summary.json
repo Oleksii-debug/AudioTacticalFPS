@@ -1,0 +1,180 @@
+{
+  "schema": "resonance-ingest-settlement/1",
+  "status": "DONE_SOURCE_IMPLEMENTATION_AND_LOCAL_QUALIFICATION",
+  "scope": "Truthful import acknowledgement, current-journal validation, explicit SQLite reader lifetime and post-publication integrity-COMMIT recovery. Native release acceptance is separate.",
+  "source": {
+    "canonical_base": "d7fecbbf68d4857ca2956ec44414e25935139dd6",
+    "representation": "working-tree overlay; publication commit assigned separately",
+    "scoped_files": 2549,
+    "before_sha256": "fbc686f1fcb61a0e04c8768236e26df17d2da40a4f770a3aec1d782d2df4ba5d",
+    "after_sha256": "fbc686f1fcb61a0e04c8768236e26df17d2da40a4f770a3aec1d782d2df4ba5d",
+    "unchanged": true,
+    "owned_file_sha256": {
+      "src/carr_library/application.py": "619c3aeffc49d5dbbd0b783d8db1dce3e03b7d659f780a46242640df08d9eb21",
+      "src/carr_library/ingest/file_pdf_ingest.py": "37a4bf7461b975b1e9d01550f9b8fb93ab497654255ae0cf7c3637a753295e46",
+      "src/carr_library/ingest/pipeline.py": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+      "src/carr_library/ingest/publication_settlement.py": "a355eaab8fd08f63aa3560c2522196b51965b296751f47b892c1dc40b7b5f56c",
+      "src/carr_library/ingest/streamed_ingest.py": "acf565e6a234c015a8cad0a4048ec76ad89b595e5242adc0e2cec4bd09110833",
+      "tests/ingest/test_res12_catalog_acknowledgement.py": "700bb3f4788f0c2917f0d7203db3b9aa25fd1d61a9d52540cd4293edd94a78e1",
+      "tests/ingest/test_res12_catalog_commit.py": "3da277d84f54c973bf70ed9f909b3646d568b18d17df6c4beb9a55979c7e0a28",
+      "tests/ingest/test_res12_catalog_commit_receipt.py": "5f6385ce9ee597cf6ce8165ab6db34974b90c69fe244e2e9a1ddaf475758bb2c",
+      "tests/ingest/test_res12_catalog_postcheck.py": "456795b81e2e5136f60784b992e77546400b477db1bc46695fba4c953943f955",
+      "tests/ingest/test_res12_sqlite_commit_death.py": "d9cca926faeb87921648f79d40f644df4b719eeaf7ec50d110ddb1f59a4a7ac0"
+    }
+  },
+  "qualification": {
+    "status": "PASS",
+    "complete_modules": 21,
+    "passed": 544,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "elapsed_seconds": 137.07,
+    "case_groups": {
+      "root_acknowledgement": 40,
+      "retained_PR2136": 45,
+      "retained_PR2140_f90": 36,
+      "independent_PR2139_postcheck": 12,
+      "adjacent_ingest_storage": 411
+    },
+    "primary_log_bytes": 121478,
+    "primary_log_sha256": "53b31e81f84289f77bf7ba1122ba124c332283291d1ef93a60f536e6d3f85ff8",
+    "validation_summary_sha256": "614edfff40e99165a5dbfaa45f81f05d62fc1c61e1302fe1de7b72409c767618",
+    "primary_log": "strict-source.log"
+  },
+  "implementation": {
+    "single_helper": "src/carr_library/ingest/publication_settlement.py",
+    "verified_commit": "Return recovered complete/superseded after current journal, sealed source, page and catalog validation; never republish or reactivate an older revision.",
+    "uncertain_recovery": "Preserve original exception and actual durable receipt; no false cancellation or completion.",
+    "application": "Actual LibraryApp acknowledges verified durable completion despite late cancellation; deliberate replay still validates metadata/membership.",
+    "reader_lifetime": "Close streamed/PDF catalog cursors and checkpoint generators while retaining exception/context/traceback.",
+    "postcheck": "Keep publication flag set until storage.check returns; corrupted-index controls must still fail closed."
+  },
+  "adoption": [
+    {
+      "pr": 2136,
+      "commit": "e8352ccc370332d2e495bafe8f7424a7a209793f",
+      "retained_cases": 45,
+      "case_parameters_and_faults_preserved": true,
+      "expectation_changes": "Explicit recovered-success, unresolved-state and diagnostic-note contract."
+    },
+    {
+      "pr": 2140,
+      "commit": "f90bf30a7798121249df04002bf570bb34155e5c",
+      "retained_cases": 36,
+      "lifetime_methods_match_donor_ast": true,
+      "six_reader_reopen_cases_byte_identical": true,
+      "all16_added_catalog_modules_included": true,
+      "expectation_changes": "Six healthy returns and twelve diagnostic notes only.",
+      "boundary": "Adoption through this exact commit only. Later revisions of PR2140 are outside this acceptance."
+    },
+    {
+      "comparison_pr": 2139,
+      "comparison_commit": "1575b509f59e7168103bd0dfe3fb82b709c5d31e",
+      "independent_cases": 12,
+      "fault_classes_and_parameters_preserved": true,
+      "negative_controls": 6,
+      "scope": "Direct storage and actual publisher schemas5/6; OSError and InterruptedError; valid publication versus persisted index corruption. SaveAll remains separate."
+    }
+  ],
+  "independent_baselines": {
+    "PR2136_original_7ac": {
+      "donor39_passed": 39,
+      "root40_cross_passed": 6,
+      "root40_cross_failed": 34,
+      "cross_failure_classes": {
+        "successful_result_not_returned": 18,
+        "unresolved_journal_state_difference": 10,
+        "diagnostic_note_difference": 6
+      },
+      "root_control_passed": 40
+    },
+    "PR2136_latest45_unadapted_against_root": {
+      "passed": 9,
+      "failed": 36,
+      "meaning": "Declared contract disagreements, not36 separate defects."
+    },
+    "PR2140_f90": {
+      "donor36_passed": 36,
+      "cross_passed": 14,
+      "cross_failed": 22,
+      "failure_classes": {
+        "retained_reader_database_locked": 4,
+        "return_contract": 6,
+        "diagnostic_note": 12
+      },
+      "cross_log_sha256": "03f809bbac1bf2588a27116e36dfd8b314a60e684763a7febb4915e170b96344",
+      "donor_log_sha256": "39247bfe5e51109c307ed067b5e03bd1925f6b1728cfdfb0690e41f923e8c3c2"
+    },
+    "postcheck12": {
+      "original_candidate_passed": 6,
+      "original_candidate_failed": 6,
+      "donor_passed": 12,
+      "healthy_failure": "The second catalog COMMIT lost acknowledgement and left a failed receipt despite durable publication.",
+      "negative_controls": "Persistent indexed-row deletion keeps exact primary error and nonterminal receipt, preserves source/checkpoints and fails a fresh integrity check.",
+      "clean_comparison_summary_sha256": "3e473de907258ff7e9d4a11c094a8a0327dba1fdcc9ecdb38a3d6eb6042af583"
+    }
+  },
+  "historical_evidence": {
+    "prior_composition": {
+      "base": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+      "modules": 20,
+      "passed": 544,
+      "failed": 0,
+      "skipped": 0,
+      "breakdown": {
+        "ingest_boundaries": 153,
+        "adjacent_import": 226,
+        "installer": 165
+      },
+      "input_digest": "25d64a625462428adc61d1e63b07b8de4b8db389e91567109f5587ed8d3d0aca",
+      "summary_sha256": "2a2f86ce0abf4ffadefbf65beec0013c231d4b25e84722a48924fe6d3ec4c7c3",
+      "applicability": "Earlier composition before reader/postcheck changes; different selection from final21. Counts are not added."
+    },
+    "pre_lifetime_final_tree": {
+      "modules": 9,
+      "passed": 198,
+      "failed": 0,
+      "skipped": 0,
+      "input_digest": "39888e93ba412738a6bc10df948a762df9d515bf66f7384b509a62f8dea6accc",
+      "applicability": "Superseded by current21-module validation."
+    }
+  },
+  "unaccepted_attempts": [
+    {
+      "scope": "Initial PR2139 donor comparison",
+      "status": "NOT_ACCEPTED",
+      "reason": "ENOSPC interrupted pytest/JUnit reporting; superseded by clean reruns recorded separately."
+    },
+    {
+      "scope": "Twenty-module retained-reader composition",
+      "status": "NOT_ACCEPTED",
+      "exit_code": 130,
+      "reason": "Real large_source_profiles disk-reserve failures; interrupted incomplete gate. Individual passing modules do not qualify the composition.",
+      "partial_log_sha256": "539bbe3f62321d4d385191c9a42f5f0aba4488aceb3d9c8ea7fc4d41306df5e3"
+    }
+  ],
+  "ci": {
+    "workflow": ".github/workflows/resonance-ingest-settlement.yml",
+    "sha256": "1479b3b638c495753b75a4cbe6841d35980899d25e7c3054a8e7079f3b24dc7d",
+    "event": "pull_request",
+    "base_branch": "resonance/cloud-handoff",
+    "checkout": "github.event.pull_request.head.sha",
+    "platforms": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "modules": 21,
+    "push_trigger": false,
+    "skip_or_xfail_allowed": false,
+    "source_hashes_before_and_after": true,
+    "static_review": "PASS: YAML and four embedded Python blocks compile; all21 complete modules exist; all16 f90 donor catalog modules included; no duplicate recovery helper.",
+    "execution_status": "NOT_RUN"
+  },
+  "release_acceptance": {
+    "native_installer": "NOT_RUN",
+    "installed_application": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "external_model_qualification": "NOT_RUN"
+  }
+}

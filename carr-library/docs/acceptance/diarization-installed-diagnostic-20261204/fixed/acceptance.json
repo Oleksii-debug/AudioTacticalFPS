@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Whole installed diarization fixture under the unmasked Windows locale. This closes the fixture decoder failure; full-bundle qualification and real model inference remain outside this targeted run.",
+  "run": 47336457410,
+  "job": 145052959566,
+  "attempt": 1,
+  "source_commit": "50b433ac9ec27716a369d164b256a40f8512d845",
+  "source_tree": "8d5ff60ddf786096f556b9dc4e8bcaf8f8b5fdb0",
+  "workflow_blob": "a35d7d93da8dcf67f69cb6bed43965179248ae1a",
+  "controller_blob": "ccb7d37ec0ff95d62486f6dd50564fe2b3d32397",
+  "test_blob": "0b95a5285510df372986bbca29f7f047b332a641",
+  "actual_github": {
+    "status": "completed",
+    "conclusion": "success",
+    "all_reported_job_steps_success": true
+  },
+  "actual_result": {
+    "errors": [],
+    "execution_mode": "isolated-installed",
+    "expected_cases": 79,
+    "failed": 0,
+    "failed_cases": [],
+    "full_bundle_qualification": "NOT_RUN",
+    "installed_identity_sha256": "928e4b1ed180d05e47a2a6054eaa65028bdca18a787e44c22f7cdf470dc98a78",
+    "job": "diarization-installed",
+    "junit_cases": 79,
+    "junit_sha256": "d4f1794baba918a53a641c53dd0ac8d087a52b9a36bf7469bd7dee7887ebf5ae",
+    "models": "NOT_RUN",
+    "module_timeout_seconds": 600,
+    "network_policy": "offline",
+    "passed": 79,
+    "pytest_exit": 0,
+    "python_scope": "hosted Windows x64 CPython 3.11.x; actual version recorded",
+    "run_attempt": "1",
+    "run_id": "47336457410",
+    "schema": "resonance.diarization-installed-diagnostic/1",
+    "skipped": 0,
+    "source_commit": "50b433ac9ec27716a369d164b256a40f8512d845",
+    "source_tree": "8d5ff60ddf786096f556b9dc4e8bcaf8f8b5fdb0",
+    "status": "PASS",
+    "suite": "tests/test_transcription_diarization.py",
+    "wall_seconds": 15.235000000000014
+  },
+  "runtime": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "utf8_mode": 0,
+    "locale_encoding": "cp1252",
+    "preferred_encoding": "cp1252",
+    "stdout_encoding": "cp1252",
+    "isolated": 1,
+    "verified_python_files": 474,
+    "status": "PASS"
+  },
+  "comparison_to_original": {
+    "run": 47335420747,
+    "job": 145049414710,
+    "source_commit": "4237e60e83f568228c911a73a58f4cf2cb95137c",
+    "conclusion": "FAIL",
+    "original_counts": {
+      "cases": 79,
+      "passed": 78,
+      "failed": 1,
+      "skipped": 0
+    },
+    "ordered_79_unique_case_ids_exact": true,
+    "all_474_python_path_length_sha_rows_exact": true,
+    "dependency_package_inventory_bytes_exact": true,
+    "actual_runtime_json_bytes_exact": true,
+    "previous_failing_case": "test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation",
+    "previous_traceback_line": 230,
+    "previous_failure_preserved": true,
+    "fixed_case_status": "PASS"
+  },
+  "timing": {
+    "pytest_seconds": 14.51,
+    "controller_wall_seconds": 15.235000000000014,
+    "unchanged_owned_module_seconds": 600,
+    "unchanged_step_minutes": 12,
+    "unchanged_job_minutes": 25
+  },
+  "artifact": {
+    "id": 15842181664,
+    "name": "resonance-diarization-installed-47336457410-1",
+    "bytes": 33342,
+    "sha256": "708af2dabc905509f34efd3a873fe113152a3e05aa82e9997fbb448c7d946694",
+    "whole_archive_hash_verified": true,
+    "all_9_members_crc_size_sha_verified": true,
+    "members": [
+      {
+        "path": "diarization-installed-identity.json",
+        "bytes": 82316,
+        "sha256": "928e4b1ed180d05e47a2a6054eaa65028bdca18a787e44c22f7cdf470dc98a78",
+        "blob": "b5b61a609b7088bbfa445c946a746e03f0b98e70"
+      },
+      {
+        "path": "diarization-invocation.json",
+        "bytes": 136,
+        "sha256": "fde8d85900881f3bbe34c1c1931877c2e228e22d87f9f9eeb1ec1de934ed5715",
+        "blob": "6f1cf180598f8c18c7ba40ad1429c47156eae419"
+      },
+      {
+        "path": "diarization-junit.xml",
+        "bytes": 23170,
+        "sha256": "d4f1794baba918a53a641c53dd0ac8d087a52b9a36bf7469bd7dee7887ebf5ae",
+        "blob": "0363cadb93b2cace51a0923109ecef98e02b4f82"
+      },
+      {
+        "path": "diarization-module.txt",
+        "bytes": 33408,
+        "sha256": "0c053badb6d8187829f7d4ed3c9b8991921c7bbfdad7ec6931ce5b95d2c3e2aa",
+        "blob": "9b99acf9b27f8ee5a7e352a3d4a98429d6e78b84"
+      },
+      {
+        "path": "diarization-result.json",
+        "bytes": 968,
+        "sha256": "3f1c8869b8b48eb9a3064fec421304947c17a945d891e410a6b6f78f23af5554",
+        "blob": "df87a9b8dae3721d7c3415068a371155c5c16755"
+      },
+      {
+        "path": "diarization-source.json",
+        "bytes": 1718,
+        "sha256": "d4b6c3a5c9ca231ba1481a2bb7b63336ad7efd1a7bc135534f8dad9b4d319ac4",
+        "blob": "d73517f2d93fc3cb1530243dc0d57126f83a787d"
+      },
+      {
+        "path": "installed-packages.json",
+        "bytes": 1441,
+        "sha256": "7c06710c8b4f719ee583d746e1d61f81bbb43e87f025a9112f2bb779b0078b8b",
+        "blob": "f2b55054513874c8245437aa5c6204d7f56a41c7"
+      },
+      {
+        "path": "native-runtime.json",
+        "bytes": 201,
+        "sha256": "64281eeb3711297f6bd32a6778396ab3ad7ff4ea689a9a34c070916f16b0d182",
+        "blob": "fe80de3e7665bfc6e5a976a6d6030d94e40b85b1"
+      },
+      {
+        "path": "tested-commit.txt",
+        "bytes": 42,
+        "sha256": "c7952d89701843220feb029316032999e8ca8982e05c166b8cce1d40ceaa91b9",
+        "blob": "5e687351f7f23da154ce40405d9c6a06f629a33a"
+      }
+    ]
+  },
+  "original_job": {
+    "blob": "e3dd90b2274035e5fed15a9c84f84cfbc549c292",
+    "bytes": 87956,
+    "sha256": "7561799e8fb64701c2eb009af3d3f8027858fef76f1240b784b9ef6856e4461a"
+  },
+  "retention": "All nine original artifact members and the original decoded job log have exact PUBLIC blob readbacks. CRLF and any BOM are preserved; no reconstruction from summary projections.",
+  "limitations": {
+    "hosted_cpython": "3.11.9 as actually recorded, not an assertion of 3.11.18",
+    "utf8_mode_masking": "NONE; UTF-8 mode remained 0 and locale remained cp1252",
+    "full_bundle": "NOT_RUN in this diagnostic",
+    "models": "NOT_RUN",
+    "reruns": 0,
+    "ref_mutations_by_this_agent": 0
+  }
+}

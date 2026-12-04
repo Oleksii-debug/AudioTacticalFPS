@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "kind": "public-owner-release-publisher-source-review",
+  "status": "SOURCE_PREPARED_EXECUTION_PENDING",
+  "base": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "a935da8c50d016cdc0f53c0d782975e6256415cb",
+    "tree": "6a5b9f5dd2ee24da9be52c943ddddc4d48be4998",
+    "leaves": 4168
+  },
+  "source_files": [
+    {
+      "path": "carr-library/scripts/retain_owner_release.py",
+      "bytes": 28708,
+      "sha256": "e1f454c96fb83135dc2ff15a5d27cd60d6a0460761eed13095a4e1cc28533078",
+      "git_blob": "09cfb255eb5aac6cc95ed6ea1574ecbd2f3150f8"
+    },
+    {
+      "path": ".github/workflows/resonance-retain-owner-release.yml",
+      "bytes": 2875,
+      "sha256": "b87b11cba4094b37bc1263ea92f7820f7c55b990bbce16c5df347d0519ccd5a3",
+      "git_blob": "a10b00f7a276431e72ba87cbfcb11a8efaea5b29"
+    }
+  ],
+  "patch": {
+    "bytes": 32651,
+    "sha256": "bb8511360aa105b2a6c7e76c4b171064e6a2d925d2258f14a389f83dcda265b2",
+    "git_blob": "6b0a41cbc5d8c6954ddb83cc810cbb0200fbf346"
+  },
+  "branches": {
+    "preflight": "resonance/release-preflight-e56-20261204",
+    "publish": "resonance/release-publish-e56-20261204",
+    "same_publisher_commit_required": true
+  },
+  "permissions": {
+    "preflight": {
+      "contents": "read",
+      "actions": "read"
+    },
+    "publish": {
+      "contents": "write",
+      "actions": "read"
+    }
+  },
+  "binding": {
+    "owner": {
+      "run": 47261873316,
+      "job": 144803025494,
+      "attempt": 1,
+      "source": "e56b7926ee5c88a72066a96650868f100a14afbd",
+      "tree": "e97f338c3d839aae660617f9528cbf910782077b",
+      "workflow": "167264bec72708b653c76758b1ca2bfae9fc2fd8"
+    },
+    "full_carr": {
+      "run": 47264682033,
+      "jobs": [
+        144812302803,
+        144812303096,
+        144812303190
+      ],
+      "attempt": 1,
+      "source": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+      "tree": "7dc781d67aaf5526b6dc794e3ae0714a8d273114",
+      "workflow": "b795d33f8217f380c217741e82a24f8c4887ff27",
+      "all_jobs_success_required_at_execution": true
+    },
+    "files": [
+      {
+        "id": 15808027692,
+        "name": "START_HERE_UK.txt",
+        "bytes": 1479,
+        "sha256": "e0a6ffd9a88e5de5682e8d76c49f4f4dd6cc95971dfc793af8ca809c42a232ae"
+      },
+      {
+        "id": 15808002833,
+        "name": "Resonance-Windows-e56b7926ee5c.zip",
+        "bytes": 676686901,
+        "sha256": "943944bb5d4ae04d9b7e5039dec73e0d9f390e11453e3d758862f8c7248b9e94"
+      },
+      {
+        "id": 15807843217,
+        "name": "delivery-verification.json",
+        "bytes": 1172,
+        "sha256": "39ead779b69ada5209cce6b7f77398a0ca2cfe1b9f92643739d3ab63ffaf556c"
+      }
+    ]
+  },
+  "checks": {
+    "raw_originals_only": true,
+    "no_zip_extract_or_rewrite": true,
+    "literal_repository_and_execution_branches": true,
+    "attempt_one_only": true,
+    "own_script_and_workflow_git_blob_readback": true,
+    "both_required_actual_runs_and_all_exact_jobs_required_success": true,
+    "fixed_source_tree_and_workflow_blob_validation": true,
+    "artifact_metadata_and_producer_binding_before_download_and_before_mutation": true,
+    "streamed_exact_size_and_sha256_download": true,
+    "redirects_maximum": 5,
+    "https_only": true,
+    "authorization_permanently_removed_after_cross_origin_redirect": true,
+    "signed_urls_not_logged": true,
+    "json_bytes_maximum": 2097152,
+    "file_deadline_seconds": 900,
+    "overall_code_deadline_seconds": 1500,
+    "job_cap_minutes": 30,
+    "separate_actual_successful_preflight_same_publisher_commit_before_publish": true,
+    "fixed_version": "0.2.0.dev3",
+    "fixed_tag": "resonance-v0.2.0.dev3-e56b7926ee5c",
+    "draft": true,
+    "prerelease": true,
+    "expected_tag_target_if_present": "e56b7926ee5c88a72066a96650868f100a14afbd",
+    "normal_create_draft_allowed_when_absent": true,
+    "permission_failure_policy": "Preserve actual API rejection; no wider token, alternate target or retry.",
+    "existing_draft_and_asset_identity_validation": true,
+    "streamed_upload_originals_only": true,
+    "independent_asset_digest_readback": true,
+    "unknown_duplicate_or_different_assets_rejected": true,
+    "failed_partial_draft_retained_no_delete_or_overwrite": true,
+    "preflight_release_mutations": "NONE"
+  },
+  "scope": {
+    "application_runtime_changes": 0,
+    "existing_workflow_changes": 0,
+    "private_files_or_assets": 0,
+    "release_mutations_performed": 0,
+    "workflow_activations_performed": 0,
+    "local_execution": "NOT_RUN: executor transport unavailable",
+    "actual_preflight": "PENDING",
+    "actual_publish": "PENDING",
+    "independent_peer": "PENDING"
+  },
+  "official_api_docs": [
+    "https://docs.github.com/en/rest/releases/releases?apiVersion=2022-11-28#create-a-release",
+    "https://docs.github.com/en/rest/releases/assets?apiVersion=2022-11-28#upload-a-release-asset",
+    "https://docs.github.com/en/rest/actions/artifacts?apiVersion=2022-11-28#download-an-artifact"
+  ],
+  "notes": [
+    "Only loose source blobs and this source proof were created; no ref, release, tag or runner was mutated.",
+    "Preflight branch must complete successfully at the same commit later activated on the publish branch.",
+    "Both upstream required runs must be completed/success at execution; this source review does not assert full-CARR terminal success.",
+    "Existing tag absence is permitted for the standard documented create-release request; any actual HTTP403/404 is retained and stops.",
+    "Draft downloads remain limited to repository users who can access drafts; public publication is outside this script."
+  ]
+}

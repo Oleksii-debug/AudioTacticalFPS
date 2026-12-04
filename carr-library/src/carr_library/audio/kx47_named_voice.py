@@ -1,13 +1,16 @@
 """Present an approved OpenVoice profile as a local speech-registry voice."""
+from contextlib import ExitStack
 from hashlib import sha256
 from pathlib import Path
 import os
 import re
 from tempfile import TemporaryDirectory
 
+from ..native_file_metadata import stream_change_time
 from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
-                      _invoke, _number, _output, _publish, _wave_info)
-from .jobs import _json_bytes, atomic_json, checked_directory, publish_noreplace
+                      _invoke, _number, _output, _wave_info)
+from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
+                   file_identity, publish_noreplace, regular_file, verified_reader)
 from .kx47_voice_profile import (
     MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _stopped,
     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
@@ -244,7 +247,7 @@ class NamedOpenVoiceEngine:
         if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
             raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
-                'adapter': 'kx47-registered-voice-4'}
+                'adapter': 'kx47-registered-voice-6'}
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
         _cancelled(cancelled)
@@ -271,19 +274,49 @@ class NamedOpenVoiceEngine:
                                      cancelled=cancelled, volume=1, **settings)
             transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
                 expected_runtime=manifest.settings['runtime'], expected_profile_sha256=dict(manifest.files)[_PROFILE])
-            _wave_info(ready, cancelled=cancelled)
-            if volume < 1:
-                adjusted = ready.with_name('gain.wav')
-                _apply_pcm16_gain(ready, adjusted, volume, cancelled)
-                ready = adjusted
-                _wave_info(ready, cancelled=cancelled)
-            current, _, _, _ = self._selected(voice, cancelled)
-            if current.manifest_sha256 != manifest.manifest_sha256:
-                raise EngineUnavailable('The local voice registration changed during synthesis.')
-            self._verified_carrier(carriers[selected_language], selected_language, cancelled)
-            if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
-                raise EngineUnavailable('The OpenVoice model changed during synthesis.')
+            # Keep the admitted transfer and gain output under the same reader
+            # fence used by OmniVoice until registration/runtime checks settle.
+            with ExitStack() as guard:
+                raw_stat = regular_file(ready)
+                output_reader = guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
+                output_change_time = stream_change_time(output_reader)
+                info = _wave_info(ready, cancelled=cancelled)
+                if info['channels'] != 1:
+                    raise ValueError('Unexpected OpenVoice output geometry.')
+                output_identity = _replacement_identity(raw_stat)
+                if volume < 1:
+                    adjusted = ready.with_name('gain.wav')
+                    _apply_pcm16_gain(ready, adjusted, volume, cancelled)
+                    adjusted_stat = regular_file(adjusted)
+                    output_reader = guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
+                    output_change_time = stream_change_time(output_reader)
+                    if _wave_info(adjusted, cancelled=cancelled) != info:
+                        raise ValueError('OpenVoice gain changed output geometry.')
+                    ready = adjusted
+                    output_identity = _replacement_identity(adjusted_stat)
+                current, _, _, _ = self._selected(voice, cancelled)
+                if current.manifest_sha256 != manifest.manifest_sha256:
+                    raise EngineUnavailable('The local voice registration changed during synthesis.')
+                self._verified_carrier(carriers[selected_language], selected_language, cancelled)
+                if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
+                    raise EngineUnavailable('The OpenVoice model changed during synthesis.')
+            # Windows publication needs the readers closed for its writable
+            # flush and rename. Retain native ChangeTime across that interval:
+            # ordinary Windows stat identity contains creation time and can
+            # miss a same-size write whose mtime was restored by caller code.
+            def publication_cancelled():
+                _cancelled(cancelled)
+                if _replacement_identity(regular_file(ready)) != output_identity:
+                    raise ValueError('Publication stage changed before admission.')
+                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
+                    if stream_change_time(stream) != output_change_time:
+                        raise ValueError('OpenVoice output changed after validation.')
+                return False
+
+            publication_cancelled()
             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                 raise ValueError('The selected voice output directory changed during synthesis.')
-            _publish(ready, output, cancelled=cancelled)
+            publish_noreplace(ready, output, cancelled=publication_cancelled,
+                              expected_stage_identity=output_identity,
+                              expected_parent_identity=(parent.st_dev, parent.st_ino))
         return output

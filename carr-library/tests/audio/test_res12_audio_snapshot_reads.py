@@ -1,7 +1,5 @@
 """Source-bound admission tests; no private audio or inference required."""
-from contextlib import contextmanager
 import os
-from pathlib import Path
 import subprocess
 import sys
 

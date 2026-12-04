@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "kind": "installed-native-diagnostic-utf8-correction",
+  "status": "SOURCE_REVIEW_PASS_ACTUAL_RUN_PENDING",
+  "source_before": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+  "original_run": 47274848013,
+  "original_job": 144846003600,
+  "original_verdict": "FAILURE_PRESERVED",
+  "failure": {
+    "step": 47,
+    "script": "carr-library/scripts/windows_document_conversion_smoke.py",
+    "script_blob": "cef0ecaa644eb5f573523eed970354896001df47",
+    "first_error": "UnicodeEncodeError in cp1252.py while printing the Ukrainian native button label, before dispatch of its event.",
+    "source_observation": "e23ef980f2643ea9e07619c7979126ac24df7edb",
+    "original_log_blob": "979bdc152fa908395290209c6a96043e75ff1887",
+    "original_log_bytes": 5301263,
+    "original_log_sha256": "c64867ed0287e05e40c2be75cbe4246ef8c7b0550ef103513578d64b599ca2a5"
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-windows.yml",
+    "before_blob": "b795d33f8217f380c217741e82a24f8c4887ff27",
+    "before_bytes": 154318,
+    "before_sha256": "d3c927f059f65287aa2ce90240382ff49b75cd573ea243d8901dd143034ba705",
+    "after_blob": "8a603e29820dd844a7c91d3345f95b4696c25ddd",
+    "after_bytes": 154638,
+    "after_sha256": "d95cce777d73f9c9e190cf35aace9cb4fc243c3b20f48c7cd5049ef24837b8a5"
+  },
+  "correction": "Add explicit -X utf8 to the 40 installedPython -I -B diagnostic invocations that lacked it. -I ignores the workflow PYTHONUTF8 environment setting; explicit interpreter selection preserves isolated mode while making intended native Unicode diagnostics usable.",
+  "exact_scope": {
+    "added_flags": 40,
+    "already_correct_installed_audio_invocation_unchanged": 1,
+    "all_41_installed_diagnostic_calls_explicit_utf8": true,
+    "all_other_workflow_bytes_unchanged": true,
+    "full_inverse_exact": true,
+    "application_and_script_bytes_unchanged": true
+  },
+  "preserved": {
+    "deliberate_unmasked_default_locale_embedded_fixture_gate": true,
+    "five_later_installed_python_alias_calls_unchanged": true,
+    "all_test_selectors_assertions_and_budgets": true,
+    "job165_minutes": true,
+    "source45_minutes": true,
+    "bundle60_minutes": true,
+    "standard_installer20_minutes": true,
+    "source600_seconds_per_file": true,
+    "owner_e56_zip_and_sidecars_unchanged": true,
+    "previous_hy_long_qualification_not_repeated": true
+  },
+  "patch_blob": "34b04f541cb1683e7ae5a68c56c9c5f0658447b7",
+  "source_peer": "e89937e82fcc20d201845563fe5f5e59eb6755cf",
+  "prior_decline_fix": {
+    "script": "92559bf3e5496eb41ac7fb117276f6a49ba60d18",
+    "actual_run": 47274848013,
+    "checks": 6,
+    "status": "ACTUAL_PASS",
+    "both_qwen_declines": true,
+    "inference": "NOT_RUN"
+  },
+  "validation": {
+    "source_only": true,
+    "corrected_runtime": "NOT_RUN",
+    "local_execution": "Unavailable: executor HTTP502 before process creation"
+  },
+  "next": "Run the existing complete qualification on the corrected workflow; preserve all earlier failures and do not claim later conversion, semantic or installer gates before actual completion."
+}

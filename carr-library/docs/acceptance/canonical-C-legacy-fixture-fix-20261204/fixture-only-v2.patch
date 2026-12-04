@@ -1,0 +1,59 @@
+--- a/carr-library/scripts/legacy_playlist_acceptance.py
++++ b/carr-library/scripts/legacy_playlist_acceptance.py
+@@ -57,6 +57,35 @@
+         os.fsync(output.fileno())
+     if count != pcm_bytes or path.stat().st_size != pcm_bytes + 44:
+         raise AssertionError('The physical fixture does not contain the selected complete PCM payload.')
++
++
++def _historical_base(root, archive, stopping):
++    """Create a genuine V5 fixture, then restore the current installed reader."""
++    from contextlib import closing
++    import sqlite3
++    from unittest.mock import patch
++
++    from carr_library import application, library_backup
++    from carr_library.storage.schema_identity import schema_fingerprint
++
++    # Match the existing real compatibility fixtures: build V5 database bytes,
++    # never relabel a current V6 snapshot as an older historical envelope.
++    with patch.object(application, 'CURRENT_SCHEMA_VERSION', 5), \
++            patch.object(library_backup, 'CURRENT_SCHEMA_VERSION', 5):
++        app = application.LibraryApp(root)
++        library_backup.create_backup(app, archive, cancelled=stopping)
++    expected = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'
++    manifest = json.loads((archive / 'manifest.json').read_bytes())
++    if manifest['schema_version'] != 5 or manifest['schema_fingerprint'] != expected:
++        raise AssertionError('The historical fixture requires an exact V5 catalog manifest.')
++    for database in (app.database, archive / 'library.sqlite'):
++        stopping()
++        with closing(sqlite3.connect(Path(database).resolve().as_uri() + '?mode=ro',
++                                      uri=True, isolation_level=None)) as db:
++            if (db.execute('PRAGMA user_version').fetchone()[0] != 5
++                    or schema_fingerprint(db) != expected):
++                raise AssertionError('The historical fixture requires real V5 database bytes.')
++    return app
+ 
+ 
+ def main(argv=None):
+@@ -109,9 +138,9 @@
+         checks.append(name)
+         print('PASS:', name, flush=True)
+ 
+-    app = LibraryApp(work / 'source-library')
+     archive = work / 'canonical-backup'
+-    phase('create_empty_base', lambda: create_backup(app, archive, cancelled=stopping))
++    app = phase('create_empty_base', lambda: _historical_base(
++        work / 'source-library', archive, stopping))
+     metadata = json.loads((archive / 'manifest.json').read_bytes())
+     if metadata['version'] != 2:
+         raise AssertionError('The empty canonical compatibility fixture must start from basic schema 2.')
+@@ -144,7 +173,7 @@
+     phase('verify_actual_historical_backup', lambda: verify_backup(archive, manifest_pin, cancelled=stopping))
+     restored_path = phase('restore_inert_history', lambda: restore_backup(
+         archive, work / 'restored-library', manifest_pin, cancelled=stopping))
+-    restored = open_existing_library(restored_path)
++    restored = LibraryApp(restored_path)
+     check('restore leaves historical queue inactive', not (restored.root / legacy_playlist_state.NAME).exists())
+     historical = restored.root / DIRECTORY / manifest_pin
+     raw_member = historical / 'files' / sha256(legacy_playlist_state.NAME.encode()).hexdigest()

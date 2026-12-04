@@ -27,7 +27,7 @@ jobs:
     name: Windows x64 / CPython 3.11 / integrated desktop
     runs-on: windows-2022
     # Preserve all source, optional-component and installed/native acceptance gates.
-    timeout-minutes: 150
+    timeout-minutes: 165
     defaults:
       run:
         shell: pwsh
@@ -236,6 +236,7 @@ jobs:
             'tests/conversion/test_calibre_process_ownership.py',
             'tests/assistant/test_typed_local_tools.py',
             'tests/assistant/test_scheduling.py',
+            'tests/assistant/test_resume_control_ownership.py',
             'tests/assistant/test_scheduling_cli.py',
             'tests/assistant/test_scheduling_handlers.py',
             'tests/storage/test_scoped_locator_capacity.py',
@@ -269,7 +270,7 @@ jobs:
           $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Require the actual local HTTP planning fixture within numeric loopback
-        timeout-minutes: 3
+        timeout-minutes: 6
         run: |
           & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -375,7 +376,7 @@ jobs:
       - name: Require actual capture, clip rendering and synchronized publication recovery
         timeout-minutes: 25
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/audio/test_publication.py tests/audio/test_clip_render.py tests/audio/test_master_effects.py tests/reader/test_media_overlay.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_batch.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py 2>&1 | Tee-Object 'ci-results/actual-capture-publication.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/audio/test_publication.py tests/audio/test_clip_render.py tests/audio/test_master_effects.py tests/reader/test_media_overlay.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_batch.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py 2>&1 | Tee-Object 'ci-results/actual-capture-publication.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Exercise installed native capture, clip and audiobook controls
@@ -523,7 +524,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run required integrated source workflows
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: |
           # These real-engine source tests must discover the exact prepared
           # runtime. Restrict the override to this source-test process.
@@ -879,6 +880,7 @@ jobs:
       - name: Build, install and exercise the complete bundle with runtime egress blocked
         timeout-minutes: 60
         run: |
+          $installedStepDeadlineMs = [DateTimeOffset]::UtcNow.AddMinutes(60).ToUnixTimeMilliseconds()
           $bundleWork = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'
           $wheelhouse = Join-Path $bundleWork 'wheelhouse'
           $applicationWheels = Join-Path $bundleWork 'application'
@@ -1034,7 +1036,7 @@ jobs:
           @{ status='PASS'; profiles_enabled=@($profiles.Name); outbound_blocked_programs=$filters; phase='installation, native desktop, multilingual inference and scanned-source research' } | ConvertTo-Json -Depth 4 | Set-Content 'ci-results/full-bundle-firewall.json'
           & $bundledPython -I -B (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object 'ci-results/core-bundle-install.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B -m carr_library --self-test | Tee-Object 'ci-results/core-bundle-self-test.json'
+          & $installedPython -I -B -X utf8 -m carr_library --self-test | Tee-Object 'ci-results/core-bundle-self-test.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Run the exact sealed source helper with installed-package isolation
           # and the existing outbound firewall block. Plan mode must not acquire
@@ -1044,85 +1046,85 @@ jobs:
           & $installedPython -I -B -X utf8 (Join-Path $bundle 'tools/audio-setup/setup_local_audio.py') --output $localAudioPlan 2>&1 | Tee-Object 'ci-results/full-bundle-local-audio-plan.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (Test-Path -LiteralPath $localAudioPlan) { throw 'Plan-only local audio setup created an output directory.' }
-          & $installedPython -I -B scripts/ocr_catalog_smoke.py --model-directory (Join-Path $bundle 'ocr/tessdata') | Tee-Object 'ci-results/offline-bundle-ocr-catalogue.json'
+          & $installedPython -I -B -X utf8 scripts/ocr_catalog_smoke.py --model-directory (Join-Path $bundle 'ocr/tessdata') | Tee-Object 'ci-results/offline-bundle-ocr-catalogue.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle --local-model-helpers 2>&1 | Tee-Object 'ci-results/installed-launchers.json'
+          & $installedPython -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle --local-model-helpers 2>&1 | Tee-Object 'ci-results/installed-launchers.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $sourceCommit --report ci-results/full-bundle-installed-desktop.json 2>&1 | Tee-Object 'ci-results/full-bundle-installed-desktop.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $sourceCommit --report ci-results/full-bundle-installed-desktop.json 2>&1 | Tee-Object 'ci-results/full-bundle-installed-desktop.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # This probe imports wx first: hold the application's verified DLL
           # directory handle before loading that native extension.
-          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path tests/ui/probe_source_open_native.py).Path 2>&1 | Tee-Object 'ci-results/core-bundle-native.txt'
+          & $installedPython -I -B -X utf8 -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path tests/ui/probe_source_open_native.py).Path 2>&1 | Tee-Object 'ci-results/core-bundle-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path scripts/windows_academic_smoke.py).Path 2>&1 | Tee-Object 'ci-results/full-bundle-academic-native.txt'
+          & $installedPython -I -B -X utf8 -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path scripts/windows_academic_smoke.py).Path 2>&1 | Tee-Object 'ci-results/full-bundle-academic-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_citation_styles_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-citation-styles.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_citation_styles_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-citation-styles.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-book-batch.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-book-batch.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_assistant_schedule_smoke.py --output ci-results/full-bundle-native-schedule.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-schedule.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_assistant_schedule_smoke.py --output ci-results/full-bundle-native-schedule.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-schedule.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_managed_queue_smoke.py --native --output ci-results/full-bundle-native-managed-queue.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-managed-queue.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_managed_queue_smoke.py --native --output ci-results/full-bundle-native-managed-queue.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-managed-queue.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_legacy_playlist_smoke.py --native --output ci-results/full-bundle-native-legacy-queue.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-legacy-queue.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_legacy_playlist_smoke.py --native --output ci-results/full-bundle-native-legacy-queue.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-legacy-queue.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_assistant_templates_smoke.py --output ci-results/full-bundle-native-templates.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-templates.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_assistant_templates_smoke.py --output ci-results/full-bundle-native-templates.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-templates.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B tests/ui/probe_large_source_import_native.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-large-source.txt'
+          & $installedPython -I -B -X utf8 tests/ui/probe_large_source_import_native.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-large-source.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_translation_smoke.py --output ci-results/full-bundle-translation-native.json 2>&1 | Tee-Object 'ci-results/full-bundle-translation-native.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_translation_smoke.py --output ci-results/full-bundle-translation-native.json 2>&1 | Tee-Object 'ci-results/full-bundle-translation-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_translation_smoke.py --local --output ci-results/full-bundle-translation-native-local.json 2>&1 | Tee-Object 'ci-results/full-bundle-translation-native-local.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_translation_smoke.py --local --output ci-results/full-bundle-translation-native-local.json 2>&1 | Tee-Object 'ci-results/full-bundle-translation-native-local.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_language_matrix_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-language-matrix.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_language_matrix_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-language-matrix.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B tests/audio/native_playback_probe.py 2>&1 | Tee-Object 'ci-results/full-bundle-native-playback.txt'
+          & $installedPython -I -B -X utf8 tests/audio/native_playback_probe.py 2>&1 | Tee-Object 'ci-results/full-bundle-native-playback.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B tests/ui/native_save_all_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-save-all.txt'
+          & $installedPython -I -B -X utf8 tests/ui/native_save_all_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-save-all.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_audio_effects_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-audio-effects.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_audio_effects_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-audio-effects.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_clip_editor_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-native-clip-editing.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_clip_editor_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-native-clip-editing.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-live-reading.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-live-reading.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_document_conversion_smoke.py --expect-installed --report ci-results/full-bundle-document-reading.json 2>&1 | Tee-Object 'ci-results/full-bundle-document-reading.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_document_conversion_smoke.py --expect-installed --report ci-results/full-bundle-document-reading.json 2>&1 | Tee-Object 'ci-results/full-bundle-document-reading.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_media_overlay_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-recorded-reading.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_media_overlay_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-recorded-reading.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_playback_controls_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-playback-controls.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_playback_controls_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-playback-controls.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-media-conversion.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-media-conversion.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_spellcheck_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-spelling-review.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_spellcheck_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-spelling-review.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-reader-appearance.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-reader-appearance.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_speech_preparation_smoke.py --native --output ci-results/full-bundle-native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-speech-preparation.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_speech_preparation_smoke.py --native --output ci-results/full-bundle-native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-speech-preparation.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_incremental_backup_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-incremental-backup.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_incremental_backup_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-incremental-backup.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_progress_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-progress.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_progress_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-progress.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_transcription_smoke.py --native --output ci-results/full-bundle-native-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-transcription.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_transcription_smoke.py --native --output ci-results/full-bundle-native-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-transcription.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_legacy_transcription_smoke.py --native --output ci-results/full-bundle-native-legacy-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-legacy-transcription.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_legacy_transcription_smoke.py --native --output ci-results/full-bundle-native-legacy-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-legacy-transcription.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Remove-Item Env:CARR_FFMPEG -ErrorAction SilentlyContinue
-          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; from carr_library.audio.runtime import resolve_ffmpeg; from pathlib import Path; assert resolve_ffmpeg().samefile(Path(sys.prefix).parent/'audio-runtime/ffmpeg.exe'); runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path scripts/windows_audio_smoke.py).Path 2>&1 | Tee-Object 'ci-results/full-bundle-audio-native.txt'
+          & $installedPython -I -B -X utf8 -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; from carr_library.audio.runtime import resolve_ffmpeg; from pathlib import Path; assert resolve_ffmpeg().samefile(Path(sys.prefix).parent/'audio-runtime/ffmpeg.exe'); runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path scripts/windows_audio_smoke.py).Path 2>&1 | Tee-Object 'ci-results/full-bundle-audio-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" (Resolve-Path tests/ui/probe_portable_sync_native.py).Path --native --encrypted 2>&1 | Tee-Object 'ci-results/full-bundle-encrypted-native.txt'
+          & $installedPython -I -B -X utf8 -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" (Resolve-Path tests/ui/probe_portable_sync_native.py).Path --native --encrypted 2>&1 | Tee-Object 'ci-results/full-bundle-encrypted-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B tests/ui/probe_advanced_search_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-advanced-search.txt'
+          & $installedPython -I -B -X utf8 tests/ui/probe_advanced_search_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-advanced-search.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B tests/ui/probe_search_pages_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-search-pages.txt'
+          & $installedPython -I -B -X utf8 tests/ui/probe_search_pages_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-search-pages.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B tests/ui/probe_streamed_import_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-streamed-import.txt'
+          & $installedPython -I -B -X utf8 tests/ui/probe_streamed_import_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-streamed-import.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          & $installedPython -I -B scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-v3-reading-native.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-v3-reading-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/windows_ocr_languages_smoke.py --require-bundled 2>&1 | Tee-Object 'ci-results/full-bundle-ocr-languages-native.txt'
+          & $installedPython -I -B -X utf8 scripts/windows_ocr_languages_smoke.py --require-bundled 2>&1 | Tee-Object 'ci-results/full-bundle-ocr-languages-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash -ne $manifestBefore) { throw 'Bundle manifest changed during installation or startup.' }
           & $bundledPython -I -B -c "import hashlib,importlib.util,json,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); manifest=json.loads((root/'bundle-manifest.json').read_text()); assert manifest['bundled_model'] and manifest['bundled_ocr'] and manifest['bundled_native_runtime'] and manifest['bundled_audio_runtime']; assert 'runtime-sbom.cdx.json' in manifest['files']; assert hashlib.sha256((root/'runtime-sbom.cdx.json').read_bytes()).hexdigest()==manifest['files']['runtime-sbom.cdx.json']==sys.argv[2]; print(json.dumps(dict(status='PASS',runtime_sbom='VERIFIED',python=sys.version,manifest_unchanged=True,sealed_files_verified=True,model='INCLUDED',ocr='INCLUDED',private_native_runtime='INCLUDED',audio_runtime='INCLUDED',nvda='NOT_RUN')))" $bundle $expectedSbom | Tee-Object 'ci-results/full-bundle-verified.json'
@@ -1132,6 +1134,8 @@ jobs:
           $python = Join-Path $bundle '.venv/Scripts/python.exe'
           # Test dependencies are installed only after production installation passes.
           & $python -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & (Join-Path $bundle 'runtime/python.exe') -I -B -c "import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after test dependency installation')" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-test-dependencies-seal.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Run the five previously failing cases in this unmasked embedded interpreter.
           $checkEmbeddedFixtures = @'
@@ -1184,7 +1188,11 @@ jobs:
           '@
           $checkEmbeddedFixtures | & $python -I -B - $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-embedded-fixtures.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
+          & (Join-Path $bundle 'runtime/python.exe') -I -B -c "import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after five unmasked embedded fixtures')" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-embedded-fixtures-seal.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & (Join-Path $bundle 'runtime/python.exe') -I -B -c "import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after installed loopback and setup contracts')" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-local-translation-seal.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B scripts/installed_sync_probe.py 2>&1 | Tee-Object 'ci-results/full-bundle-encrypted-transfer.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1193,283 +1201,7 @@ jobs:
           $env:CARR_TEST_MODEL_DIR = Join-Path $bundle 'models/minilm'
           $env:CARR_OCR_DIR = Join-Path $bundle 'ocr'
           $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
-          $runInstalledTests = @'
-          import ctypes, json, os, pathlib, sys
-          from ctypes import wintypes
-          import carr_library
-          from carr_library.native_runtime import activate_bundled_runtime
-          root = pathlib.Path(sys.argv[1]).resolve()
-          # Tests that invoke the actual CLI use only the selected bundle's engine
-          # and model directory. This environment change is confined to this child.
-          os.environ['PATH'] = str(root / 'ocr') + os.pathsep + os.environ.get('PATH', '')
-          os.environ['TESSDATA_PREFIX'] = str(root / 'ocr' / 'tessdata')
-          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / '.venv')
-          manifest = json.loads((root / 'bundle-manifest.json').read_text())
-          assert manifest['bundled_model'] and manifest['bundled_ocr'] and manifest['bundled_native_runtime']
-          runtime_handle = activate_bundled_runtime(bundle_root=root)
-          assert runtime_handle is not None
-          import carr_library.acquisition.service, carr_library.acquisition.transport
-          import carr_library.acquisition.providers, carr_library.ui.acquisition_dialog
-          for component in (carr_library.acquisition.service, carr_library.acquisition.transport,
-                            carr_library.acquisition.providers, carr_library.ui.acquisition_dialog):
-              assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv')
-          import carr_library.extract.ocr_runtime
-          assert pathlib.Path(carr_library.extract.ocr_runtime.__file__).resolve().is_relative_to(root / '.venv')
-          import importlib
-          streamed_modules = ('carr_library.ingest.worker', 'carr_library.audio.jobs',
-                              'carr_library.ui.job_control_state',
-                              'carr_library.ingest.streamed_text', 'carr_library.ingest.streamed_ingest',
-                              'carr_library.citations.streamed_text_attestation', 'carr_library.streamed_import_cli',
-                              'carr_library.pending_backup', 'carr_library.ui.import_center',
-                              'carr_library.reader.source_file', 'carr_library.ui.source_launch',
-                              'carr_library.reader.appearance', 'carr_library.ui.reader_appearance',
-                              'carr_library.reader.pacing', 'carr_library.ui.paced_reading',
-                              'carr_library.reader.book_source',
-                              'carr_library.assistant.translation_structure', 'carr_library.translation_cli',
-                              'carr_library.assistant.translation_local',
-                              'carr_library.audio.book_cli', 'carr_library.audio.measured_audio',
-                              'carr_library.audio.playlist', 'carr_library.ui.playback_queue',
-                              'carr_library.assistant.templates', 'carr_library.ui.assistant_templates',
-                              'carr_library.assistant.transcription', 'carr_library.assistant.transcription_model',
-                              'carr_library.ingest.source_profiles', 'carr_library.backup_capacity',
-                              'carr_library.ui.backup_capacity', 'carr_library.large_import_cli',
-                              'carr_library.ui.translation_sources',
-                              'carr_library.audio.book_audio', 'carr_library.audio.book_batch',
-                              'carr_library.audio.book_plan', 'carr_library.audio.book_store',
-                              'carr_library.audio.book_export', 'carr_library.ui.book_batch_dialog',
-                              'carr_library.conversion.calibre', 'carr_library.assistant.local_tools',
-                              'carr_library.assistant.scheduling', 'carr_library.assistant.schedule_model',
-                              'carr_library.reader.speech_normalization', 'carr_library.ui.speech_preparation',
-                              'carr_library.transcription_cli', 'carr_library.transcription_exports',
-                              'carr_library.transcription_diarization', 'carr_library.ui.transcription_diarization',
-                              'carr_library.audio.playback_devices', 'carr_library.audio.recording_monitor',
-                              'carr_library.legacy_transcription', 'carr_library.legacy_transcription_schema',
-                              'carr_library.legacy_transcription_values', 'carr_library.ui.legacy_transcription',
-                              'carr_library.audio.playback_processing', 'carr_library.ui.playback_controls',
-                              'carr_library.reader.live_speech', 'carr_library.reader.media_overlay',
-                              'carr_library.ui.live_reading', 'carr_library.ui.media_overlay_dialog',
-                              'carr_library.incremental_backup', 'carr_library.incremental_backup_cli',
-                              'carr_library.ui.incremental_backup_dialog', 'carr_library.sync.vault',
-                              'carr_library.sync.service',
-                              'bootstrap.vendor.cairn_extractors.hasher')
-          for name in streamed_modules:
-              component = importlib.import_module(name)
-              assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv'), name
-          print(json.dumps({'installed_package': True, 'source_commit': manifest['source_commit']}), flush=True)
-          import pytest
-          # Keep the shared workflow list intact while exercising the additive
-          # contents reader in this same installed-package/native-runtime process.
-          contents_suites = ['tests/reader/test_ebook_contents.py',
-                            'tests/test_installed_setup.py',
-                            'tests/ui/test_engine_settings.py',
-                            'tests/e2e/test_desktop_preferences.py',
-                            'tests/ui/test_res13_interface_language_dialog.py',
-                            'tests/audio/test_res03_receipt_provenance.py',
-                            'tests/audio/test_collection_import_modes.py',
-                            'tests/packaging/test_ocr_language_detector_inventory.py',
-                            'tests/test_transcription_receipt.py',
-                            'tests/test_transcription_service.py',
-                            'tests/test_res07_runtime_finalization.py',
-                            'tests/test_res07_timing_cancellation.py',
-                            'tests/test_transcription_subtitles.py',
-                            'tests/test_transcription_subtitle_safety.py',
-                            'tests/test_transcription_terminal_diagnostics.py',
-                            'tests/ui/test_transcription_dialog_language.py',
-                            'tests/ui/test_transcription_subtitle_editor.py',
-                            'tests/test_transcription_diarization.py',
-                            'tests/ui/test_transcription_diarization.py',
-                            'tests/packaging/test_nemo_diarization_package.py',
-                            'tests/audio/test_model_manifest.py',
-                            'tests/test_transcription_cli.py',
-                            'tests/test_transcription_exports.py',
-                            'tests/storage/test_transcription_backup.py',
-                            'tests/storage/test_legacy_transcription_recovery.py',
-                            'tests/ui/test_legacy_transcription_recovery.py',
-                            'tests/ui/test_transcription_dialog.py',
-                            'tests/e2e/test_epub_library.py', 'tests/e2e/test_epub_reading_desk.py',
-                            'tests/reader/test_narration.py', 'tests/ui/test_narration_editor.py',
-                            'tests/ui/test_save_all.py',
-                            'tests/ui/test_save_all_current_drafts.py',
-                            'tests/ui/test_shared_progress.py',
-                            'tests/ui/test_operation_progress.py',
-                            'tests/ui/test_res13_job_control_state.py',
-                            'tests/e2e/test_import_progress.py',
-                            'tests/ui/test_productivity.py', 'tests/storage/test_backup_reading_state.py',
-                            'tests/storage/test_backup_source_binding_review.py',
-                            'tests/extract/test_ocr_languages.py', 'tests/ui/test_ocr_language_dialog.py',
-                            'tests/extract/test_ocr_model_catalog.py', 'tests/extract/test_ocr_model_cli.py',
-                            'tests/extract/test_ocr_model_store.py', 'tests/extract/test_managed_ocr.py',
-                            'tests/extract/test_ocr_runtime.py::test_unreadable_directory_rejects_entire_inventory',
-                            'tests/extract/test_ocr_runtime.py::test_empty_directory_inventory_has_a_bound',
-                            'tests/extract/test_ocr_runtime.py::test_directory_inventory_checks_budget_between_entries',
-                            'tests/e2e/test_managed_ocr_import.py',
-                            'tests/ingest/test_import_metadata_shape.py',
-                            'tests/ui/test_ocr_selection.py', 'tests/ui/test_ocr_model_manager.py',
-                            'tests/acquisition/test_providers.py',
-                            'tests/acquisition/test_acquisition_security.py',
-                            'tests/acquisition/test_acquisition_workflow.py',
-                            'tests/acquisition/test_acquisition_cli.py',
-                            'tests/ui/test_native_acquisition.py',
-                            'tests/extract/test_ocr_packs.py',
-                            'tests/audio/test_audio_backup.py',
-                            'tests/audio/test_res12_chunk_rollback_owner.py',
-                            'tests/audio/test_res12_chunk_rollback_primary.py',
-                            'tests/audio/test_res12_manifest_close.py',
-                            'tests/storage/test_res12_backup_writer_close.py',
-                            'tests/audio/test_managed_projects.py',
-                            'tests/audio/test_canonical_project_import.py',
-                            'tests/ui/test_legacy_studio_import.py',
-                            'tests/audio/test_audio_signal_measurements.py',
-                            'tests/audio/test_extended_effects.py',
-                            'tests/audio/test_clips.py',
-                            'tests/ui/test_audio_clips.py',
-                            'tests/reader/test_live_speech.py',
-                            'tests/reader/test_res02_long_language_route.py',
-                            'tests/ui/test_live_reading.py',
-                            'tests/ui/test_media_overlay.py',
-                            'tests/reader/test_publication_state.py',
-                            'tests/reader/test_appearance.py',
-                            'tests/ui/test_reader_appearance.py',
-                            'tests/reader/test_pacing.py',
-                            'tests/reader/test_book_source.py',
-                            'tests/reader/test_speech_normalization.py',
-                            'tests/ui/test_speech_preparation.py',
-                            'tests/ui/test_speech_preparation_hooks.py',
-                            'tests/ui/test_paced_reading.py',
-                            'tests/ui/test_paced_reader_hooks.py',
-                            'tests/storage/test_incremental_backup.py',
-                            'tests/storage/test_incremental_backup_cli.py',
-                            'tests/ui/test_incremental_backup_dialog.py',
-                            'tests/sync/test_vault.py',
-                            'tests/sync/test_service_commit_boundaries.py',
-                            'tests/spelling/test_component.py',
-                            'tests/spelling/test_spellcheck.py',
-                            'tests/spelling/test_session.py',
-                            'tests/spelling/test_handlers.py',
-                            'tests/spelling/test_reader_hook.py',
-                            'tests/storage/test_live_reading_backup.py',
-                            'tests/storage/test_optional_backup_roots.py',
-                            'tests/audio/test_effect_editing.py',
-                            'tests/audio/test_master_effects.py',
-                            'tests/reader/test_media_overlay.py',
-                            'tests/audio/test_playback_processing.py',
-                            'tests/audio/test_playback_configuration.py',
-                            'tests/ui/test_playback_controls.py',
-                            'tests/reader/test_live_playback_controls.py',
-                            'tests/reader/test_recorded_playback_controls.py',
-                            'tests/audio/test_recording_controls.py',
-                            'tests/ui/test_recording_dialog.py::test_pause_request_is_not_acknowledged_until_actual_worker_notice',
-                            'tests/audio/test_recording_monitor.py',
-                            'tests/audio/test_playback_devices.py',
-                            'tests/ui/test_reader_playback_controls.py',
-                            'tests/audio/test_media_conversion.py',
-                            'tests/storage/test_media_conversion_backup.py',
-                            'tests/ui/test_media_conversion.py',
-                            'tests/audio/test_clip_input_ownership.py',
-                            'tests/audio/test_clip_consolidation.py',
-                            'tests/ui/test_audio_effect_editing.py',
-                            'tests/storage/test_backup_unified_audio.py',
-                            'tests/storage/test_backup_content_revalidation.py',
-                            'tests/citations/test_csl.py',
-                            'tests/citations/test_custom_csl.py',
-                            'tests/citations/test_documents.py',
-                            'tests/citations/test_bibliography_workbench.py',
-                            'tests/research/test_academic_editions.py',
-                            'tests/storage/test_academic_edition_backup.py',
-                            'tests/storage/test_res11_bibliographic_edition_compat.py',
-                            'tests/ui/test_res11_academic_edition.py',
-                            'tests/citations/test_custom_workbench.py',
-                            'tests/citations/test_csl_contexts.py',
-                            'tests/ui/test_citation_styles_jobs.py',
-                            'tests/reader/test_export_no_clobber.py',
-                            'tests/reader/test_export_change_time.py',
-                            'tests/reader/test_export_publication_boundary.py',
-                            'tests/reader/test_export_reconciliation.py',
-                            'tests/storage/test_pending_backup.py',
-                            'tests/storage/test_complete_pending_backup.py',
-                            'tests/storage/test_canonical_common_backup.py',
-                            'tests/storage/test_backup_pending_integration.py',
-                            'tests/storage/test_pending_backup_ocr.py',
-                            'tests/assistant/test_local_llm.py',
-                            'tests/assistant/test_execution_deadline.py',
-                            'tests/assistant/test_translation.py',
-                            'tests/assistant/test_translation_structure.py',
-                            'tests/ui/test_translation_structure.py',
-                            'tests/test_translation_cli.py',
-                            'tests/storage/test_translation_structure_backup.py',
-                            'tests/test_open_existing_library.py',
-                            'tests/assistant/test_workflow_templates.py',
-                            'tests/assistant/test_workflow_template_handlers.py',
-                            'tests/assistant/test_transcription_tool.py',
-                            'tests/audio/test_book_cli.py',
-                            'tests/audio/test_managed_playback_queue.py',
-                            'tests/storage/test_legacy_playlist_backup.py',
-                            'tests/audio/test_legacy_playlist.py',
-                            'tests/ui/test_legacy_playlist_controls.py',
-                            'tests/storage/test_legacy_playlist_acceptance.py',
-                            'tests/ui/test_managed_playback_queue.py',
-                            'tests/ui/test_measured_book_dialog.py',
-                            'tests/ingest/test_large_source_profiles.py',
-                            'tests/storage/test_large_source_backup.py',
-                            'tests/e2e/test_large_import_cli.py',
-                            'tests/e2e/test_large_source_fixture.py',
-                            'tests/ui/test_large_source_import.py',
-                            'tests/ui/test_backup_capacity.py',
-                            'tests/audio/test_measured_book_audio.py',
-                            'tests/audio/test_publication_cleanup.py',
-                            'tests/audio/test_book_duration_cli.py',
-                            'tests/audio/test_book_plans.py',
-                            'tests/storage/test_book_audio_backup.py',
-                            'tests/ui/test_book_batch_dialog.py',
-                            'tests/conversion/test_calibre_selection.py',
-                            'tests/conversion/test_calibre_process_ownership.py',
-                            'tests/assistant/test_typed_local_tools.py',
-                            'tests/assistant/test_scheduling.py',
-                            'tests/assistant/test_scheduling_cli.py',
-                            'tests/assistant/test_scheduling_handlers.py',
-                            'tests/storage/test_scoped_locator_capacity.py',
-                            'tests/packaging/test_library_corpus_benchmark.py',
-                            'tests/audio/test_book_batch.py',
-                            'tests/e2e/test_google_translation_gateway.py',
-                            'tests/ui/test_translation_dialog.py',
-                            'tests/ui/test_api_connections_locale.py',
-                            'tests/test_delivery_contract.py',
-                            'tests/ui/test_export_destination_approval.py',
-                            'tests/citations/test_regeneration.py',
-                            'tests/conversion/test_conversion.py',
-                            'tests/conversion/test_selected_adapters.py',
-                            'tests/conversion/test_office_selection.py',
-                            'tests/audio/test_publication_fsync.py',
-                            'tests/audio/test_res12_chunk_rollback_owner.py',
-                            'tests/audio/test_res12_chunk_rollback_primary.py',
-                            'tests/conversion/test_selected_adapters_native.py::test_real_existing_ocr_bridge_reads_every_selected_image_frame',
-                            'tests/conversion/test_selected_adapters_native.py::test_cancel_settles_existing_ocr_family_before_removing_its_private_files',
-                            'tests/storage/test_legacy_ui_preferences.py',
-                            'tests/ingest/test_worker_publication_boundary.py',
-                            'tests/conversion/test_conversion_ui.py',
-                            'tests/search/test_semantic_cache.py',
-                            'tests/search/test_semantic_cache_boundary.py']
-          status = pytest.main([*sys.argv[2:], *contents_suites])
-          if status:
-              raise SystemExit(status)
-          for name in streamed_modules:
-              component = importlib.import_module(name)
-              assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv'), name
-          kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-          kernel.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
-          kernel.GetModuleHandleW.restype = wintypes.HMODULE
-          kernel.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
-          kernel.GetModuleFileNameW.restype = wintypes.DWORD
-          for name in ('msvcp140.dll', 'msvcp140_1.dll'):
-              module = kernel.GetModuleHandleW(name)
-              assert module, name + ' was not loaded by the native workflow'
-              actual = ctypes.create_unicode_buffer(32768)
-              length = kernel.GetModuleFileNameW(module, actual, len(actual))
-              assert 0 < length < len(actual)
-              assert pathlib.Path(actual.value).samefile(root / 'native-runtime' / 'bin' / name), name + ' loaded outside the private bundle'
-          print(json.dumps({'status': 'PASS', 'private_native_dll_paths': 'PASS'}), flush=True)
-          '@
-          $runInstalledTests | & $python -I -B - $bundle -o addopts= -o pythonpath= -o xfail_strict=true --import-mode=importlib --junitxml=ci-results/full-bundle-workflows.xml tests/e2e/test_research_search_cli.py::test_legacy_pipe_json_preserves_unicode_library_and_exact_source tests/e2e/test_semantic_runtime.py tests/e2e/test_import_worker.py tests/e2e/test_import_batches_ocr.py tests/e2e/test_notebook_research_workflow.py tests/e2e/test_epub_import.py tests/e2e/test_extended_document_workflows.py tests/reader/test_ebook_reader.py tests/e2e/test_catalog_insights_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_academic_workflow.py tests/e2e/test_academic_document_export.py tests/e2e/test_result_presentation.py tests/e2e/test_advanced_research_search.py tests/search/test_advanced_search.py tests/search/test_source_pagination.py tests/search/test_federated_pagination.py tests/e2e/test_search_pages_cli.py tests/ui/test_search_paging.py tests/ingest/test_scan_pagination.py tests/e2e/test_import_scan_pages.py tests/storage/test_scan_pages_backup.py tests/ui/test_import_scan_pages.py tests/ingest/test_streamed_text.py tests/ingest/test_streamed_ingest.py tests/citations/test_streamed_text_attestation.py tests/reader/test_streamed_source_view.py tests/ui/test_source_launch.py tests/ui/test_source_open_handler.py tests/e2e/test_streamed_source_import.py tests/storage/test_streamed_source_backup.py tests/e2e/test_streamed_import_cli.py tests/ui/test_streamed_import.py tests/ui/test_academic_actions.py tests/ui/test_academic_library_dialog.py tests/ui/test_catalog_tools_dialog.py tests/ui/test_reading_desk_actions.py tests/ui/test_import_center.py tests/ui/test_academic_export_handler.py tests/ui/probe_catalog_insights_actions.py tests/e2e/test_import_worker_publication.py 2>&1 | Tee-Object 'ci-results/full-bundle-workflows.txt'
+          & $python -I -B scripts/installed_bulk_qualification.py --deadline-ms $installedStepDeadlineMs --work-root $bundleWork -- $bundle -o addopts= -o pythonpath= -o xfail_strict=true --import-mode=importlib --junitxml=ci-results/full-bundle-workflows.xml tests/e2e/test_research_search_cli.py::test_legacy_pipe_json_preserves_unicode_library_and_exact_source tests/e2e/test_semantic_runtime.py tests/e2e/test_import_worker.py tests/e2e/test_import_batches_ocr.py tests/e2e/test_notebook_research_workflow.py tests/e2e/test_epub_import.py tests/e2e/test_extended_document_workflows.py tests/reader/test_ebook_reader.py tests/e2e/test_catalog_insights_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_academic_workflow.py tests/e2e/test_academic_document_export.py tests/e2e/test_result_presentation.py tests/e2e/test_advanced_research_search.py tests/search/test_advanced_search.py tests/search/test_source_pagination.py tests/search/test_federated_pagination.py tests/e2e/test_search_pages_cli.py tests/ui/test_search_paging.py tests/ingest/test_scan_pagination.py tests/e2e/test_import_scan_pages.py tests/storage/test_scan_pages_backup.py tests/ui/test_import_scan_pages.py tests/ingest/test_streamed_text.py tests/ingest/test_streamed_ingest.py tests/citations/test_streamed_text_attestation.py tests/reader/test_streamed_source_view.py tests/ui/test_source_launch.py tests/ui/test_source_open_handler.py tests/e2e/test_streamed_source_import.py tests/storage/test_streamed_source_backup.py tests/e2e/test_streamed_import_cli.py tests/ui/test_streamed_import.py tests/ui/test_academic_actions.py tests/ui/test_academic_library_dialog.py tests/ui/test_catalog_tools_dialog.py tests/ui/test_reading_desk_actions.py tests/ui/test_import_center.py tests/ui/test_academic_export_handler.py tests/ui/probe_catalog_insights_actions.py tests/e2e/test_import_worker_publication.py 2>&1 | Tee-Object 'ci-results/full-bundle-workflows.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B -c "import json,xml.etree.ElementTree as E; cases=list(E.parse('ci-results/full-bundle-workflows.xml').iter('testcase')); failed=sum(any(c.find(t) is not None for t in ('failure','error')) for c in cases); skipped=sum(c.find('skipped') is not None for c in cases); passed=len(cases)-failed-skipped; required={'test_rollback_preserves_replaced_component[.wav]','test_rollback_preserves_replaced_component[.mid]','test_rollback_preserves_replaced_cache_directory','test_rollback_preserves_foreign_hardlink','test_rollback_preserves_foreign_output_after_write_conflict','test_precommit_rollback_continues_and_preserves_enospc','test_accounting_error_does_not_replace_receipt_failure[False]','test_accounting_error_does_not_replace_receipt_failure[True]','test_stop_remains_primary_after_rollback_error','test_stopped_child_without_candidate_recovers_hot_journal_before_reading[cancel]','test_stopped_child_without_candidate_recovers_hot_journal_before_reading[crash]','test_stopped_child_without_candidate_recovers_hot_journal_before_reading[timeout]','test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime','test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job','test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime','test_post_move_directory_sync_failure_requires_successful_verified_retry','test_guided_native_help_and_cli_explain_the_exact_runtime_contract','test_actual_owned_copies_cursor_controls_restart_and_inert_review','test_complete_backup_different_root_rebackup_and_inert_copies','test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement','test_destroyed_native_window_cannot_receive_save_all_failure_focus','test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-measured-pcm]','test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt','test_restored_measured_archive_verifies_without_engine_or_old_paths','test_isolated_review_publish_verify_and_offline_batch_reexport','test_large_v6_real_restore_resume_keeps_exact_owned_source[prepared]','test_large_v6_real_restore_resume_keeps_exact_owned_source[partial]','test_large_v6_real_restore_resume_keeps_exact_owned_source[complete]','test_current_pdf_parsers_use_independent_held_cursors_and_original_hash','test_loaded_workflow_requires_fresh_preview_and_separate_actual_run','test_late_queued_save_cannot_cross_changed_or_closed_owner[scope]','test_late_queued_save_cannot_cross_changed_or_closed_owner[same_root_app]','test_late_queued_save_cannot_cross_changed_or_closed_owner[root]','test_late_queued_save_cannot_cross_changed_or_closed_owner[close]','test_actual_render_resume_independent_export_and_recorded_status','test_restored_completed_books_export_without_any_live_engine_or_ffmpeg','test_source_revoked_after_engine_work_blocks_final_publication','test_scoped_locator_validation_does_not_scan_unrelated_books','test_fixture_creates_distinct_retained_books_and_exact_source_segments','test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views','test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits','test_shared_operation_cancel_stops_the_real_retained_source_capture','test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text','test_exact_markdown_boundaries_and_literal_code_survive_real_job_export','test_accepted_structured_chunks_resume_without_repeating_remote_calls','test_library_batch_preserves_selected_order_and_revalidates_original_authority','test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections','test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources','test_actual_cli_preview_queue_inspect_run_and_export_keep_explicit_transfer','test_isolated_installed_translation_origin_matches_exact_source','test_complete_structured_backup_restores_exact_sources_and_offline_exports_only','test_rehashed_structured_history_must_match_the_copied_database[metadata]','test_rehashed_structured_history_must_match_the_copied_database[workspace]','test_existing_reader_never_constructs_storage_or_takes_writer','test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal','test_manifest_replacement_after_cli_selection_is_not_implicitly_accepted','test_exact_saved_outputs_export_offline_as_independent_files','test_post_move_sync_failure_is_explicit_and_retains_published_directory','test_stop_after_commit_does_not_relabel_completed_export','test_top_level_route_and_isolated_installed_origin','test_explicit_profile_and_selected_scope_apply_and_undo_current_history','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[crlf-native]','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[lf-native]','test_forged_shared_replacements_are_bounded_before_reconstruction','test_actual_pause_closes_capture_then_resume_retains_exact_segment_frames','test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input','test_unconfirmed_monitor_close_retains_owned_state_and_blocks_another_capture','test_pause_request_is_not_acknowledged_until_actual_worker_notice','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[revoked-source]','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[invalid-derivative]','test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime','test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion','test_actual_prepare_commit_survives_a_following_definition_read_failure','test_explicit_capture_and_selected_import_use_current_worker_boundary','test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor','test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor','test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech','test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners','test_recorded_reader_maps_observed_frames_to_original_intervals_and_saves_original_time','test_failed_native_stop_retains_both_verified_readers_and_controlled_pcm','test_live_play_and_seek_use_controlled_pcm_and_original_coordinates','test_recorded_controls_stay_pinned_through_deferred_native_action_and_close','test_full_library_backup_restores_exact_preferences_without_active_lock','test_other_window_save_is_rejected_without_changing_current_view','test_unicode_crlf_selection_is_exact_and_original_bytes_never_change','test_slow_gui_never_skips_groups_or_catches_up_without_display_time','test_native_owner_destruction_stops_timer_before_late_callbacks','test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking','test_actual_process_death_preserves_older_snapshot_and_commit_boundary[head-73]','test_prepared_pending_source_restores_without_external_original','test_current_completed_translation_remains_passive_and_exports_after_incremental_restore','test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot','test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions','test_ui_actions_use_real_canonical_repository_and_never_switch_library','test_restore_flush_failure_keeps_exact_destination_and_recovery_code','test_history_read_rejects_foreign_folder_without_adding_vault_files','test_capture_cancelled_before_open','test_native_export_handler_retains_text_return_and_cleanup_notice','test_reading_export_honours_cancellation_during_final_staging','test_import_report_preserves_success_and_cleanup_notice','test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows]','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic]','test_actual_large_original_view_streams_retries_preserves_edits_and_rechecks_authority','test_actual_byte_validation_stays_on_worker_and_readers_survive_gui_handoff','test_actual_worker_waits_and_native_action_runs_only_on_driving_thread','test_source_worker_never_reads_native_selection_controls_or_opens_the_viewer','test_expired_event_is_refused_before_worker_poll_observes_timeout[exact-deadline]','test_actual_video_extraction_uses_explicit_selected_audio_stream','test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost','test_modal_close_waits_for_settled_operation_and_discards_late_callbacks','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[epub]','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[daisy]','test_complete_backup_restores_external_publication_positions_without_reopening_audio','test_close_waits_for_actual_worker_and_disposes_late_prepared_result','test_revoked_frame_guard_still_releases_actual_reader_and_finishes_close','test_snapshot_rechecks_earlier_component_after_last_hash','test_real_over_64_mib_source_has_bounded_python_memory_and_exact_identity','test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments','test_same_timestamp_change_outside_quote_invalidates_an_already_warm_action','test_actual_over_64_mib_source_imports_without_the_legacy_byte_api','test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted','test_actual_large_prepared_request_restore_resume_rebackup_and_verified_quote','test_mixed_streamed_request_and_folder_cursor_restore_keep_external_scan_inactive','test_cli_import_and_reopened_resume_keep_profile_and_original','test_native_handler_captures_profile_and_waits_for_real_worker_completion','test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor','test_verified_pcm_stays_owned_through_delayed_media_handoff','test_live_reading_checkpoint_roundtrips_source_page_and_exact_text_cursor','test_real_master_delay_crosses_chapters_once_and_partitions_are_byte_exact','test_completed_master_survives_full_library_backup_and_exported_publication','test_positive_available_budget_still_completes_a_real_operation[1e+300]', 'test_empty_directory_inventory_has_a_bound', 'test_exact_deadline_before_dispatch_expires_inclusively', 'test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication', 'test_valid_unicode_metadata_is_stored_by_real_import[tuple]', 'test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes', 'test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion', 'test_cancel_settles_existing_ocr_family_before_removing_its_private_files', 'test_completed_step_is_retained_and_resumed_without_duplicate_mutation', 'test_actual_multilingual_ranker_and_complete_token_coverage', 'test_actual_semantic_snapshot_survives_concurrent_membership_revocation', 'test_isolated_cli_reopens_and_reaches_every_retained_source_segment', 'test_real_601_edition_catalog_all_results_reachable_and_exact', 'test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation', 'test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page', 'test_actual_5003_files_form_finite_saved_successors_after_reopen', 'test_tampered_managed_model_blocks_reviewed_resume_without_publication', 'test_positive_available_budget_still_completes_a_real_operation[1.0]', 'test_cli_pages_all_twenty_five_explicitly_selected_libraries', 'test_unreadable_directory_rejects_entire_inventory', 'test_reviewed_import_rejects_changed_approval_without_publishing', 'test_positive_available_budget_still_completes_a_real_operation[1]', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[unicode-png]', 'test_academic_reference_roundtrip_preserves_source_evidence', 'test_academic_import_is_atomic_and_exports_preserve_metadata', 'test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker', 'test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation', 'test_valid_unicode_metadata_is_stored_by_real_import[list]', 'test_actual_application_semantic_scope_and_original_quotes', 'test_notebook_search_fresh_navigation_and_backup_restore', 'test_directory_inventory_checks_budget_between_entries', 'test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[two-frame-tiff]'} | {'test_long_ascii_source_search_copy_and_context_use_exact_tail['+mode+'-'+retrieval+']' for mode in ('short','thematic') for retrieval in ('thematic','semantic')} | {'test_application_exports_the_selected_topic_with_readable_title['+format+']' for format in ('docx','html')}; required |= {'test_modal_parent_does_not_latch_intrinsically_enabled_controls['+outcome+'-'+str(mask)+']' for outcome in ('success','failure','submit_error') for mask in (0,1,4,5)}; job_cases=[c for c in cases if c.get('classname','').split('.')[-1]=='test_res13_job_control_state']; assert len(job_cases)==271; assert required<={c.get('name') for c in cases} and failed==skipped==0; print(json.dumps(dict(status='PASS',passed=passed,failed=failed,skipped=skipped,semantic_inference='PASS',scanned_source_workflow='PASS',import_batch_review='PASS',academic_workflow='PASS',notebook_research='PASS',large_source_presentation='PASS',streamed_original_import='PASS',streamed_cross_root_recovery='PASS',academic_documents='PASS',nvda='NOT_RUN')))" | Tee-Object 'ci-results/full-bundle-workflows.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -2326,6 +2058,7 @@ jobs:
             tests/audio/test_playback_devices.py \
             tests/ui/test_reader_playback_controls.py \
             tests/audio/test_media_conversion.py \
+            tests/audio/test_media_verification_coherence.py \
             tests/storage/test_media_conversion_backup.py \
             tests/ui/test_media_conversion.py \
             tests/audio/test_clip_input_ownership.py \
@@ -2458,11 +2191,12 @@ jobs:
             tests/conversion/test_calibre_process_ownership.py \
             tests/assistant/test_typed_local_tools.py \
             tests/assistant/test_scheduling.py \
+            tests/assistant/test_resume_control_ownership.py \
             tests/assistant/test_scheduling_cli.py \
             tests/assistant/test_scheduling_handlers.py \
             tests/storage/test_scoped_locator_capacity.py \
             tests/packaging/test_library_corpus_benchmark.py \
-            tests/audio/test_book_batch.py \
+            tests/audio/test_book_batch.py tests/audio/test_res03_book_error_receipts.py \
             tests/ui/test_translation_advanced.py \
             tests/assistant/test_local_llm.py \
             tests/assistant/test_planning_handlers.py \

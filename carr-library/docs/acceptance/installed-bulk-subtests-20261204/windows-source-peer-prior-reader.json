@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS",
+  "scope": "Independent workflow-only review of the 27-contract Windows qualification and its separate original-M artifact-reader invocation.",
+  "baseline": {
+    "bytes": 11644,
+    "sha256": "b7a6cb419e8d9858dfe38aebb287fe2ec381e1f34fbdd07cb9a88dae56b3bd96",
+    "git_blob": "f6c1c0097da83f5f444034d3a0f8180520f059cd"
+  },
+  "candidate": {
+    "bytes": 12615,
+    "sha256": "c5ef78c1362d1cc4bd3ae9fa124f72550316b691ac97c437b77b4483a1badcf9",
+    "git_blob": "196c51dd8f58c576085dccdc79acd8deafd87cbe"
+  },
+  "full_inverse_exact": true,
+  "inverse_substitutions": [
+    {
+      "from": "  actions: read\n",
+      "to": "",
+      "count": 1
+    },
+    {
+      "from": "Windows x64 / all 27 owned controller contracts",
+      "to": "Windows x64 / all 20 owned controller contracts",
+      "count": 1
+    },
+    {
+      "from": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e",
+      "to": "7699072b1c076a298cf145937d6d056e1950969f",
+      "count": 1
+    },
+    {
+      "from": "16525ccf67bcfb874213b1e4f3bb7e827f7105f2",
+      "to": "01d7a00ee7ce72df226f2dfb86fe4509350e11d9",
+      "count": 1
+    },
+    {
+      "from": "expected_outer_cases = 27",
+      "to": "expected_outer_cases = 20",
+      "count": 2
+    },
+    {
+      "from": "Require all 27 controller contracts",
+      "to": "Require all 20 controller contracts",
+      "count": 1
+    },
+    {
+      "from": "assert len(methods) == len(set(methods)) == 27",
+      "to": "assert len(methods) == len(set(methods)) == 20",
+      "count": 1
+    },
+    {
+      "from": "Ran 27 tests",
+      "to": "Ran 20 tests",
+      "count": 2
+    },
+    {
+      "from": "$actualIds.Count -eq 27",
+      "to": "$actualIds.Count -eq 20",
+      "count": 1
+    },
+    {
+      "from": "$expectedIds.Count -eq 27",
+      "to": "$expectedIds.Count -eq 20",
+      "count": 1
+    },
+    {
+      "from": "Select-Object -Unique).Count -eq 27",
+      "to": "Select-Object -Unique).Count -eq 20",
+      "count": 1
+    },
+    {
+      "from": "exact_outer_27_and_final_OK",
+      "to": "exact_outer_20_and_final_OK",
+      "count": 1
+    },
+    {
+      "from": "exactly 27 outer tests",
+      "to": "exactly 20 outer tests",
+      "count": 1
+    }
+  ],
+  "reader_insertion_identity": {
+    "bytes": 955,
+    "sha256": "5062dd746c7a6097323029c5ad239ce20cadbe0b810a33baf16346ae5c188003",
+    "git_blob": "1ad8f099c4903be68fd1c418adaf155cd1ec322a"
+  },
+  "old_timeouts_minutes": [
+    10,
+    5
+  ],
+  "new_timeouts_minutes": [
+    10,
+    5,
+    2
+  ],
+  "owned_timeout180_mentions": 4,
+  "old_pins": [
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "sha": "7699072b1c076a298cf145937d6d056e1950969f"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "sha": "01d7a00ee7ce72df226f2dfb86fe4509350e11d9"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "sha": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "sha": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "sha": "a94b63e644f800b80b0cb507d52377c8416052bb"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "sha": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    }
+  ],
+  "new_pins": [
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "sha": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "sha": "16525ccf67bcfb874213b1e4f3bb7e827f7105f2"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "sha": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "sha": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "sha": "a94b63e644f800b80b0cb507d52377c8416052bb"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "sha": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    }
+  ],
+  "reader_pin": {
+    "bytes": 12039,
+    "sha256": "61e90b384500c5307ec0d244c3b1cf57f25701f4d53935d0c937a2c4b11e410f",
+    "git_blob": "4152720e423134357890353f7ee3b7e4ae96ccd7"
+  },
+  "old_steps": 7,
+  "new_steps": 8,
+  "expected_method_ids": [
+    "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases",
+    "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count",
+    "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused",
+    "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_keeps_original_duplicate_argument_collection_semantics",
+    "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent",
+    "test_installed_bulk_qualification.ActualPytestObserver.test_real_subtest_failures_skips_and_xfail_keep_original_reasons",
+    "test_installed_bulk_qualification.RealOwnedWorkers.test_close_and_evidence_failures_do_not_replace_original_failure",
+    "test_installed_bulk_qualification.RealOwnedWorkers.test_completed_leader_cannot_leave_a_descendant_alive",
+    "test_installed_bulk_qualification.RealOwnedWorkers.test_deferred_cleanup_retains_both_streams_until_actual_family_settlement",
+    "test_installed_bulk_qualification.RealOwnedWorkers.test_failure_marker_cancels_both_before_the_leader_exits",
+    "test_installed_bulk_qualification.RealOwnedWorkers.test_failure_stops_parallel_waiting_family_and_preserves_original_trace",
+    "test_installed_bulk_qualification.RealOwnedWorkers.test_output_overrun_stops_both_without_accepting_truncation",
+    "test_installed_bulk_qualification.RealOwnedWorkers.test_second_stream_open_failure_closes_first_and_stops_existing_family",
+    "test_installed_bulk_qualification.RealOwnedWorkers.test_shared_deadline_stops_both_real_families_before_logs_close",
+    "test_installed_bulk_qualification.RealOwnedWorkers.test_two_real_children_complete_without_default_600_second_wrapper",
+    "test_installed_bulk_qualification.SelectionAndResults.test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused",
+    "test_installed_bulk_qualification.SelectionAndResults.test_duplicate_ordinary_call_report_is_still_refused",
+    "test_installed_bulk_qualification.SelectionAndResults.test_equal_junit_count_with_wrong_case_or_failure_is_refused",
+    "test_installed_bulk_qualification.SelectionAndResults.test_junit_refuses_forged_totals_or_a_foreign_parent_allowance",
+    "test_installed_bulk_qualification.SelectionAndResults.test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence",
+    "test_installed_bulk_qualification.SelectionAndResults.test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate",
+    "test_installed_bulk_qualification.SelectionAndResults.test_missing_reordered_extra_or_filter_argument_is_refused_before_launch",
+    "test_installed_bulk_qualification.SelectionAndResults.test_missing_teardown_is_not_complete_despite_equal_counts",
+    "test_installed_bulk_qualification.SelectionAndResults.test_partition_keeps_every_occurrence_and_both_real_duplicates",
+    "test_installed_bulk_qualification.SelectionAndResults.test_prefix_only_or_swapped_completed_occurrence_is_refused",
+    "test_installed_bulk_qualification.SelectionAndResults.test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour",
+    "test_installed_bulk_qualification.SelectionAndResults.test_subreport_ledger_rejects_adverse_or_foreign_parent_records"
+  ],
+  "no_X_flag": true,
+  "findings": {
+    "trigger": "Exact existing repository, push event and sole qualification branch retained. No general branch trigger or dispatch was added.",
+    "permissions": "contents:read retained; actions:read added for the authorized artifact GET. No write permission. GITHUB_TOKEN is set only on the separate reader step.",
+    "command": "Pinned checkout/setup-python/upload actions, Windows2022/x64, python-version3.11, pytest9.0.2, owned unittest discovery command and installed-free environment remain unchanged. No -X flag was added.",
+    "admission": "The exact helper399869 and tests16525 replace their two old pins. The other four ownership/runner pins remain unchanged. All six are hashed before and after; actual event HEAD/tree context and unchanged-HEAD requirement remain.",
+    "outer_result": "AST-derived27 unique methods must equal exactly27 observed outer method IDs, with owned invocation return, exit0, one Ran27 summary and finalOK. Nested deliberate pytest failures remain permitted only inside passing outer contracts. All20 original methods remain.",
+    "budgets": "Original job10min, contract step5min and owned180s cap remain. Only the separate always-run reader gets a2min step cap.",
+    "reader_call": "The exact reader Git blob and SHA256 are independently checked before -I -B execution. Its nonzero exit is propagated. This step neither overwrites the controller acceptance logic nor supplies a controller PASS.",
+    "retention": "The original always upload step and evidence directory remain unchanged; the new reader console is retained beneath that directory.",
+    "errors": "No continue-on-error or status suppression was introduced. A failed controller step remains failed even if subsequent read-only extraction succeeds."
+  },
+  "protected_method_proof": {
+    "test_blob": "16525ccf67bcfb874213b1e4f3bb7e827f7105f2",
+    "original20_bodies_exact": true,
+    "tests_source_review": "0470fab7c58b98278a7c942a50d2e588d2f34e8b",
+    "helper_source_peer": "e5870f00baf0ed5bc8c7852ce89998a0b867651c"
+  },
+  "boundary": {
+    "reader_implementation": "Independent OCR peer owns its internal archive/transport review; this receipt verifies workflow admission, invocation, scope and exact source pins.",
+    "actual_windows27": "NOT_RUN",
+    "actual_original_M_extraction": "NOT_RUN",
+    "full_installed6610": "NOT_RUN",
+    "runtime_parser_execution": "NOT_RUN",
+    "refs_commits_or_workflow_runs_changed": false
+  }
+}

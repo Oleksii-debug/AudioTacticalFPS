@@ -40,7 +40,7 @@ def context(tmp_path, monkeypatch):
     translated = 'Name: Olena; 2026.\r\n# Quotation\n'
     original = root / 'source.txt'
     original.write_bytes(source.encode())
-    job = {'status': 'complete', 'source_text': source,
+    job = {'schema': 'carr-translation-job/4', 'status': 'complete', 'source_text': source,
            'source_sha256': sha256(source.encode()).hexdigest(),
            'source_language': 'uk', 'target_language': 'en',
            'profile': {'provider': 'libretranslate-local', 'endpoint': 'http://127.0.0.1:5000', 'model': 'fixture'},
@@ -51,6 +51,10 @@ def context(tmp_path, monkeypatch):
     service.jobs = SimpleNamespace(lock=lambda identity: nullcontext(), load=lambda identity: deepcopy(job))
     monkeypatch.setattr(tr, 'NarrationDraft', Draft)
     monkeypatch.setattr(tr, 'job_parts', lambda job: ((job['source_text'],), (True,)))
+    # This suite isolates the folder coordinator with controlled rendering;
+    # actual checkpoint assembly is exercised by the chunk-separator suites.
+    monkeypatch.setattr(tr, 'rendered_translation',
+                        lambda job, **kwargs: ''.join(row['text'] for row in job['receipts']))
     monkeypatch.setattr(tr, 'is_advanced_job', lambda job: False)
     monkeypatch.setattr(tr, 'structure_hash', lambda value: 'a' * 64)
     monkeypatch.setattr(tr, 'export_structure', lambda structure, receipts, **kwargs: {

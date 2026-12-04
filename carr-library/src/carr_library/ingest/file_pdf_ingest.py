@@ -1,5 +1,5 @@
 """File-backed PDF planning/checkpoints using the existing journal and publisher."""
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from hashlib import sha256
 import importlib.metadata
 import json
@@ -11,6 +11,7 @@ from ..extract.runtime_identity import runtime_identity
 from ..storage.revisions import Page
 from .file_pdf import inspect_pdf, open_pdf
 from .pipeline import IngestError, canonical, digest
+from .publication_settlement import settle_publication_error
 from .source_profiles import PdfProfile, profile_from_value
 from .streamed_text import check_cancelled
 from .worker import RuntimeBoundIngest
@@ -91,20 +92,22 @@ class FilePdfIngest(RuntimeBoundIngest):
 
     def _records(self, row, *, eligible=False):
         total, count = 0, 0
-        for count, saved in enumerate(self._rows(row['id']), 1):
-            check_cancelled(self._cancelled)
-            value = self._record(saved, row, count)
-            total += len(saved['payload'].encode('utf-8'))
-            if total > self.profile.maximum_checkpoint_bytes:
-                raise IngestError('PDF checkpoint metadata exceeds its selected aggregate budget')
-            if eligible and not self._eligible(value):
-                raise IngestError('unverified file-backed PDF checkpoint')
-            yield value
+        with closing(self._rows(row['id'])) as rows:
+            for count, saved in enumerate(rows, 1):
+                check_cancelled(self._cancelled)
+                value = self._record(saved, row, count)
+                total += len(saved['payload'].encode('utf-8'))
+                if total > self.profile.maximum_checkpoint_bytes:
+                    raise IngestError('PDF checkpoint metadata exceeds its selected aggregate budget')
+                if eligible and not self._eligible(value):
+                    raise IngestError('unverified file-backed PDF checkpoint')
+                yield value
 
     def _pages(self, row):
         count = 0
-        for count, value in enumerate(self._records(row), 1):
-            yield Page(value['raw_text'], value['physical_index'])
+        with closing(self._records(row)) as records:
+            for count, value in enumerate(records, 1):
+                yield Page(value['raw_text'], value['physical_index'])
         if count != row['count']:
             raise IngestError('file-backed PDF checkpoint count mismatch')
 
@@ -117,15 +120,18 @@ class FilePdfIngest(RuntimeBoundIngest):
             raise IngestError('published file-backed PDF identity mismatch')
         if self.storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (row['id'],)).fetchone() is None:
             raise IngestError('file-backed PDF publication is incomplete')
-        actual = iter(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
-                         'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],)))
-        count = 0
-        for count, value in enumerate(self._records(row, eligible=True), 1):
-            saved = next(actual, None)
-            if saved is None or tuple(saved) != (count, count, None, 0, value['raw_text'], digest(value['raw_text'])):
-                raise IngestError('published file-backed PDF differs from its checkpoints')
-        if count != row['count'] or next(actual, None) is not None:
-            raise IngestError('published file-backed PDF count mismatch')
+        # Explicitly settle both readers even when their exception traceback
+        # survives closing the journal and catalog connections.
+        with closing(self.storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
+                'FROM page WHERE revision=? ORDER BY ordinal', (row['id'],))) as actual, \
+                closing(self._records(row, eligible=True)) as records:
+            count = 0
+            for count, value in enumerate(records, 1):
+                saved = next(actual, None)
+                if saved is None or tuple(saved) != (count, count, None, 0, value['raw_text'], digest(value['raw_text'])):
+                    raise IngestError('published file-backed PDF differs from its checkpoints')
+            if count != row['count'] or next(actual, None) is not None:
+                raise IngestError('published file-backed PDF count mismatch')
         self.storage.check()
         return True
 
@@ -135,6 +141,16 @@ class FilePdfIngest(RuntimeBoundIngest):
         if not isinstance(self.review_asset, (str, Path)):
             return None
         return inspect_pdf(self.review_asset, self.profile, cancelled=self._cancelled).digest
+
+    def _settle_publication_error(self, row, primary):
+        # Cancellation cannot undo the catalog COMMIT. Reuse all source,
+        # checkpoint and review checks while settling that committed outcome.
+        cancelled = self._cancelled
+        self._cancelled = lambda: False
+        try:
+            return settle_publication_error(self, row, primary, lambda: self._published(row))
+        finally:
+            self._cancelled = cancelled
 
     def _render_review(self, physical):
         from ..citations.pdf_review_attestation import render_document_fingerprint
@@ -162,6 +178,7 @@ class FilePdfIngest(RuntimeBoundIngest):
         row = self._job(workspace, job)
         self._cancelled = cancelled
         completion_write = False
+        publishing = False
         try:
             path = self._path(root, relative)
             with self._open(path, asset=row['asset'], cancelled=cancelled) as (reader, document, snapshot):
@@ -216,16 +233,26 @@ class FilePdfIngest(RuntimeBoundIngest):
                 with self.transaction():
                     self._set(job, 'conflict', 'active_revision_changed')
                 return self.inspect(workspace, job)
+            publishing = True
             self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
                                           self._pages(row))
+            publishing = False
             completion_write = True
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)
         except InterruptedError as primary:
+            if publishing:
+                recovered = self._settle_publication_error(row, primary)
+                if recovered is not None:
+                    return recovered
             self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
             return self.inspect(workspace, job)
         except Exception as primary:
+            if publishing:
+                recovered = self._settle_publication_error(row, primary)
+                if recovered is not None:
+                    return recovered
             self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary,
                                  preserve_terminal=completion_write)
             raise

@@ -1,0 +1,69 @@
+{
+  "schema": "resonance.installed-bulk-controller-windows-independent-source-peer/1",
+  "status": "SOURCE_PASS",
+  "workflow": {
+    "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+    "blob": "f6c1c0097da83f5f444034d3a0f8180520f059cd",
+    "bytes": 11644,
+    "sha256": "b7a6cb419e8d9858dfe38aebb287fe2ec381e1f34fbdd07cb9a88dae56b3bd96"
+  },
+  "reviewed_by": "ocr_integration",
+  "scope": "Independent complete source/API/argument/acceptance review; no workflow execution or product/model acceptance.",
+  "observations": [
+    "Exact single push branch resonance/installed-bulk-controller-qualification-20261204 and matching repository/event/ref job condition; contents:read, no secrets/private repository inputs, persisted checkout credentials disabled.",
+    "Pinned checkout/setup-python/upload actions match the existing public CARR choices. Fresh x64 Python3.11 venv installs only pytest9.0.2 and its normal dependencies; application is not installed.",
+    "Six exact source blob identities are checked before and after. Exact event commit/tree is recorded; post-run HEAD must still equal the event commit. All six independently matched reviewed local bytes.",
+    "Command starts at repository root: installed venv Python -B -m unittest discover -s carr-library/tests/packaging -p test_installed_bulk_qualification.py -v. It uses all20 methods, no selection/filter/skip modification.",
+    "Existing ci_check._run_test_process(command,cwd=root,env=...,timeout=180) owns the actual Windows process family and bounded regular stdout/stderr spools. Existing stop_owned_process settlement precedes relay/stream close. An exception preserves original invocation traceback and cannot set owned_process_returned true.",
+    "Job10min and test step5min contain the explicit180-second owned timeout; no default600-second controller timeout, no model runtime, no public full6610 invocation.",
+    "Outer successful admission requires exit0, clean owned return, all20 expected method IDs exactly once, exactly one Ran20 summary, plain finalOK and unchanged source. Nested expected pytest failure/skip/XFAIL output is retained; it is not incorrectly treated as a failed outer contract.",
+    "Independent static replay of the actual retained local20 output accepted LF and simulated CRLF, and rejected outer FAILED, skipped OK footer and changed method identity. This is parser replay only, not a Windows test execution.",
+    "Original source/runtime/invocation/log/qualification files are uploaded under one bounded evidence directory even after failure. No product ZIP or model data is included."
+  ],
+  "independent_static_checks": {
+    "workflow_bytes": 11644,
+    "workflow_sha256": "b7a6cb419e8d9858dfe38aebb287fe2ec381e1f34fbdd07cb9a88dae56b3bd96",
+    "six_source_pins_exact": {
+      "carr-library/scripts/installed_bulk_qualification.py": "7699072b1c076a298cf145937d6d056e1950969f",
+      "carr-library/tests/packaging/test_installed_bulk_qualification.py": "01d7a00ee7ce72df226f2dfb86fe4509350e11d9",
+      "carr-library/scripts/ci_check.py": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+      "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    "python_block_ast": "PASS_PARSE_ONLY",
+    "outer_unittest_methods": 20,
+    "static_regex_replay": {
+      "original_LF": true,
+      "simulated_CRLF": true,
+      "reject_outer_failure": true,
+      "reject_outer_skip": true,
+      "reject_missing_duplicate_method_identity": true
+    },
+    "execution": "NOT_RUN",
+    "samefile_workflow_actions": "reviewed exact public CARR pins",
+    "limits": {
+      "job_minutes": 10,
+      "step_minutes": 5,
+      "owned_child_seconds": 180
+    }
+  },
+  "related_receipts": {
+    "author_source_review": "a0d4a9c9f1f5a6f5af431bf2ad5342d251ba7f06",
+    "author_trigger_headers": "5b9ac8c579546fd69c57a836713166df7a25aa23",
+    "helper_independent_source_peer": "ad75664e9d91d0af3ee547dee997a1b3b6fae1c8",
+    "implementation_entry_manifest": "bd25e74bea94b7a709aea3ea3928cd09bf5261f5"
+  },
+  "findings": [],
+  "limits": {
+    "powershell_parse_or_execution": "NOT_RUN",
+    "windows20": "NOT_RUN",
+    "full_installed6610": "NOT_RUN",
+    "models": "NOT_RUN",
+    "tests_rerun_by_reviewer": false,
+    "source_edits": 0,
+    "commits": 0,
+    "refs": 0,
+    "triggers": 0
+  }
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.196" timestamp="2026-12-04T21:18:00.175988+00:00" hostname="f1a2af1ffb2d"><testcase classname="" name="test_actual_book_publication_receipt_survives_native_lock_cleanup" time="1.336"><failure message="AssertionError: Acknowledged export was lost after native lock cleanup failed&#10;assert False&#10; +  where False = hasattr(OSError('Injected native lock cleanup acknowledgement failure'), 'book_audio_receipts')&#10; +    where OSError('Injected native lock cleanup acknowledgement failure') = &lt;ExceptionInfo OSError('Injected native lock cleanup acknowledgement failure') tblen=7&gt;.value">library = (&lt;carr_library.application.LibraryApp object at 0x7f27ddbe4410&gt;, '5cfa52a7d0e745729443b43bb52813a8', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': 'c5206b935f3547c099c20fda4450483e', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-221/test_actual_book_publication_r0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f27dd3ed490&gt;
+
+    def test_actual_book_publication_receipt_survives_native_lock_cleanup(library, tmp_path, monkeypatch):
+        books, batches, engine, plans, batch, outputs, ready = prepared(library, tmp_path)
+        plan = plans[0]
+        _, _, audio = books.managed.paths(plan.job_id(1))
+        selected_lock = str(audio / '.render.lock')
+        published = []
+        real_export = book_audio.export_part
+        real_close = jobs.os.close
+    
+        def export(*args, **kwargs):
+            value = real_export(*args, **kwargs)
+            published.append(value)
+            return value
+    
+        def close(descriptor):
+            try:
+                path = jobs.os.readlink('/proc/self/fd/' + str(descriptor))
+            except OSError:
+                path = None
+            real_close(descriptor)
+            if path == selected_lock and published:
+                raise OSError('Injected native lock cleanup acknowledgement failure')
+    
+        monkeypatch.setattr(book_audio, 'export_part', export)
+        monkeypatch.setattr(jobs.os, 'close', close)
+        with pytest.raises(OSError, match='native lock cleanup') as failure:
+            books.run(plan.id, outputs[0], approval=ready.books[0].fingerprint)
+        assert len(published) == 1 and published[0]['status'] == 'complete'
+        destination = Path(published[0]['destination'])
+        assert (destination / 'complete.json').is_file()
+        assert (destination / 'master.wav').stat().st_size &gt; 44
+&gt;       assert hasattr(failure.value, 'book_audio_receipts'), 'Acknowledged export was lost after native lock cleanup failed'
+E       AssertionError: Acknowledged export was lost after native lock cleanup failed
+E       assert False
+E        +  where False = hasattr(OSError('Injected native lock cleanup acknowledgement failure'), 'book_audio_receipts')
+E        +    where OSError('Injected native lock cleanup acknowledgement failure') = &lt;ExceptionInfo OSError('Injected native lock cleanup acknowledgement failure') tblen=7&gt;.value
+
+book_lock_receipt_regression.py:41: AssertionError</failure></testcase></testsuite></testsuites>

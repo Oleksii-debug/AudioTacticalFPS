@@ -2,7 +2,7 @@ name: RES-15 receiver recovery and audio source regressions
 
 on:
   push:
-    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification']
+    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification', 'resonance/res03-reconcile-book-lock-*']
     paths:
       - 'carr-library/src/**'
       - 'carr-library/tests/**'
@@ -136,10 +136,22 @@ jobs:
         run: |
           set -euo pipefail
           python -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_resume_control_ownership.py \
+            tests/assistant/test_local_assistant.py \
+            tests/assistant/test_scheduling.py \
+            tests/assistant/test_checkpoint_publication.py \
+            tests/assistant/test_state_validation.py \
             tests/audio/test_publication.py \
             tests/audio/test_res03_receipt_provenance.py \
             tests/audio/test_production_integrity.py \
             tests/audio/test_res03_render_stop.py \
+            tests/audio/test_res03_book_error_receipts.py \
+            tests/audio/test_book_cli.py \
+            tests/ui/test_book_batch_dialog.py \
+            tests/audio/test_res03_batch_run.py \
+            tests/audio/test_res03_batch_stop.py \
+            tests/audio/test_book_batch.py \
+            tests/audio/test_res03_book_admission.py \
             tests/audio/test_legacy_playlist.py \
             tests/storage/test_legacy_playlist_backup.py \
             tests/ingest/test_publication_config_compatibility.py \

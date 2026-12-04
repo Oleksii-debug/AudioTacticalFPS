@@ -631,12 +631,13 @@ def audit(lock, sbom, wheelhouse, notices=None):
     if notices is not None:
         with tempfile.TemporaryDirectory(prefix="carr-notice-audit-") as directory:
             stage = Path(directory)
-            bundle.copy_wheel_notices(Path(notices),
-                                      {name: str(version) for name, (_, version, _) in selected.items()}, stage)
-            source = stage / "notices" / "wheels" / "SOURCES.json"
-            if source.exists():
-                for entry in json.loads(source.read_text(encoding="utf-8")):
-                    extra_notices.setdefault(entry["component"], []).append(entry)
+            approved, _ = bundle.copy_wheel_notices(
+                Path(notices),
+                {name: str(version) for name, (_, version, _) in selected.items()}, stage)
+            # The verified source records, not another read of a mutable
+            # temporary manifest, are the authority for evidence.
+            for entry in approved:
+                extra_notices.setdefault(entry["component"], []).append(entry)
     sbom_components = {bundle.canonicalize_name(item['name']): item for item in bom['components']}
     records = []
     for name, (path, version, metadata) in sorted(selected.items()):

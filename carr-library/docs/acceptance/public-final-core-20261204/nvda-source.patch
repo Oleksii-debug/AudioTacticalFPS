@@ -1,0 +1,272 @@
+--- a/carr-library/tests/nvda/native_nvda_research_smoke.py
++++ b/carr-library/tests/nvda/native_nvda_research_smoke.py
+@@ -323,9 +323,10 @@
+         def mark(name):
+             marks[name] = len(read_events(events_path))
+ 
+-        def spoken(mark_name, required):
+-            text = " ".join(row["text"] for row in speech_since(mark_name))
+-            return all(part.casefold() in text.casefold() for part in required)
++        def spoken(mark_name, required, *, forbidden=()):
++            text = " ".join(row["text"] for row in speech_since(mark_name)).casefold()
++            return (all(part.casefold() in text for part in required)
++                    and not any(part.casefold() in text for part in forbidden))
+ 
+         def press(code, modifiers=wx.MOD_NONE):
+             focus = wx.Window.FindFocus()
+@@ -373,8 +374,9 @@
+         def wait(predicate, label, timeout=12):
+             yield (predicate, label, timeout)
+ 
+-        def speech(mark_name, parts, label, *, timeout=12):
+-            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label, timeout)
++        def speech(mark_name, parts, label, *, timeout=12, forbidden=()):
++            yield from wait(lambda: spoken(mark_name, parts, forbidden=forbidden),
++                            "NVDA speech: " + label, timeout)
+             rows = speech_since(mark_name)
+             report.setdefault("speech_assertions", []).append({
+                 "name": label, "required_text": parts,
+@@ -462,7 +464,8 @@
+                 mark("checked")
+                 press(wx.WXK_SPACE)
+                 yield from wait(lambda: libraries.IsChecked(0), "Space checks source")
+-                yield from speech("checked", ["checked"], "checked source state")
++                yield from speech("checked", ["checked"], "checked source state",
++                                  forbidden=("not checked",))
+                 press(wx.WXK_TAB)
+                 yield from wait(lambda: wx.Window.FindFocus() == query, "Tab returns to query")
+                 type_query("Railway")
+--- a/.github/workflows/resonance-owner-install.yml
++++ b/.github/workflows/resonance-owner-install.yml
+@@ -49,6 +49,8 @@
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           python -m pip install --no-build-isolation '.[test,desktop]'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++          python -I -B -c "import ast; from pathlib import Path; ast.parse(Path('tests/nvda/run_owned_research_probe.py').read_text(encoding='utf-8'))"
++          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           $testWheels = Join-Path $env:RUNNER_TEMP 'owner-test-wheels'
+@@ -227,10 +229,12 @@
+           New-Item -ItemType Directory -Path $work | Out-Null
+           $portable = Join-Path $work 'portable'
+           $probe = (Resolve-Path 'tests/nvda/native_nvda_research_smoke.py').Path
++          $ownedProbe = (Resolve-Path 'tests/nvda/run_owned_research_probe.py').Path
+           $inputs = [ordered]@{}
+           $expectedHelpers = [ordered]@{
+-            'tests/nvda/native_nvda_research_smoke.py' = '52374d81329ffb46072b7e714bf0e8692177c7c6'
++            'tests/nvda/native_nvda_research_smoke.py' = 'ce5409803119b3921127928ec4b802de3e8fc1a2'
+             'tests/nvda/nvda_capture_plugin.py' = '81461ceb09294396ce7ccbc39954719a38c2ab31'
++            'tests/nvda/run_owned_research_probe.py' = '78547f7cc87a81841bd7c6df3d353b47073636a0'
+           }
+           $paths = @($expectedHelpers.Keys) + @('src/carr_library/application.py', 'src/carr_library/ui/desktop_app.py', 'src/carr_library/ui/federated_search.py')
+           foreach ($relative in $paths) {
+@@ -246,6 +250,7 @@
+           $profilesBefore = @()
+           $rules = @()
+           $failed = $false
++          $ownedFamiliesSettled = $true
+           $diagnostics = @'
+           import hashlib, json, pathlib, sys
+           root = pathlib.Path(sys.argv[1])
+@@ -315,9 +320,13 @@
+               handle.close()
+           '@
+             foreach ($language in @('en', 'uk')) {
+-              & $installed -I -B -X utf8 -c $nativeProbe $bundle $probe --nvda-root $portable --output (Join-Path $evidence $language) --ui-language $language --speech-output text 2>&1 | Tee-Object (Join-Path $evidence "$language.log")
++              $ownedFamiliesSettled = $false
++              & $installed -I -B -X utf8 $ownedProbe $nativeProbe $bundle $probe $portable (Join-Path $evidence $language) $language 2>&1 | Tee-Object (Join-Path $evidence "$language.log")
+               $code = $LASTEXITCODE
+               $code | Set-Content (Join-Path $evidence "$language-exit.txt")
++              $owner = Get-Content -LiteralPath (Join-Path $evidence "$language-ownership.json") -Raw -ErrorAction Stop | ConvertFrom-Json
++              if ($owner.source_sha -cne $env:GITHUB_SHA -or $owner.language -cne $language -or $owner.family_settled -ne $true) { throw 'Research process family has not confirmed settlement; the next language and firewall cleanup remain blocked.' }
++              $ownedFamiliesSettled = $true
+               if ($code -ne 0) { $failed = $true }
+             }
+             $verify = @'
+@@ -356,6 +365,26 @@
+               folder = root / language
+               raw = (folder / "result.json").read_bytes()
+               result = json.loads(raw)
++              owner_raw = (root / (language + "-ownership.json")).read_bytes()
++              owner = json.loads(owner_raw)
++              assert owner["schema"] == 1 and owner["status"] == "PASS"
++              assert owner["source_sha"] == os.environ["GITHUB_SHA"] and owner["language"] == language
++              assert owner["process_type"] == "JobProcess" and owner["family_settled"] is True
++              assert type(owner["pid"]) is int and owner["pid"] > 0
++              assert type(owner["returncode"]) is int and owner["returncode"] == 0
++              assert owner["timeout_seconds"] == 300 and not owner["errors"]
++              assert owner["membership_method"] == "retained_handle_IsProcessInJob"
++              owned_pids = owner["verified_family_pids"]
++              assert type(owned_pids) is list and owned_pids
++              assert all(type(pid) is int and pid > 0 for pid in owned_pids)
++              assert owned_pids == sorted(set(owned_pids))
++              assert owner["log_limit_bytes"] == 8 * 1024 * 1024
++              child_log = root / (language + "-child.log")
++              assert child_log.stat().st_size <= owner["log_limit_bytes"]
++              log_raw = child_log.read_bytes()
++              assert type(owner["log_bytes"]) is int and len(log_raw) == owner["log_bytes"]
++              assert len(log_raw) <= owner["log_limit_bytes"]
++              assert hashlib.sha256(log_raw).hexdigest() == owner["log_sha256"]
+               assert (root / (language + "-exit.txt")).read_text(encoding="utf-8-sig").strip() == "0"
+               assert result["status"] == "PASS" and not result["failures"]
+               assert result["ui_language"] == language and result["source_override"] is None
+@@ -393,10 +422,13 @@
+                   assert actual == item["actual_text"]
+                   joined = " ".join(actual).casefold()
+                   assert item["required_text"] and all(part.casefold() in joined for part in item["required_text"])
++                  if item["name"] == "checked source state":
++                      assert "not checked" not in joined
+                   app_pids.update(event["focus"]["process_id"] for event in rows)
+                   speech.append({"name": item["name"], "required_text": item["required_text"],
+                                  "sequences": sequence, "actual_text": actual})
+               assert len(app_pids) == 1 and all(type(pid) is int and pid > 0 for pid in app_pids)
++              assert app_pids.issubset(set(owned_pids))
+               assert any(event["kind"] == "focus" and event.get("process_id") in app_pids for event in events)
+               assert events[-1]["kind"] == "observer_stopped" and events[-1]["pid"] == identity["pid"]
+               assert set(result["origins"]) == {
+@@ -411,7 +443,8 @@
+                   "status": "PASS", "app_pid": next(iter(app_pids)), "nvda_pid": identity["pid"],
+                   "observations": speech, "origins": result["origins"],
+                   "result_sha256": hashlib.sha256(raw).hexdigest(),
+-                  "events_sha256": hashlib.sha256(event_raw).hexdigest()}
++                  "events_sha256": hashlib.sha256(event_raw).hexdigest(),
++                  "owned_family": owner, "ownership_sha256": hashlib.sha256(owner_raw).hexdigest()}
+           report = {
+               "schema": 1, "status": "PASS", "source_sha": os.environ["GITHUB_SHA"],
+               "scope": "INSTALLED_RESEARCH_NVDA_GENERATED_TEXT", "cases": cases,
+@@ -429,8 +462,12 @@
+             git diff --exit-code HEAD -- @paths
+             if ($LASTEXITCODE -ne 0) { throw 'Research NVDA changed tracked inputs.' }
+           } finally {
+-            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+-            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
++            if ($ownedFamiliesSettled) {
++              foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
++              foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
++            } else {
++              Write-Host 'Research ownership is unconfirmed; retain its outbound blocks and original failure evidence.'
++            }
+             try {
+               & $installed -I -B -X utf8 -c $diagnostics $evidence
+               if ($LASTEXITCODE -ne 0) { Write-Host 'Research NVDA diagnostic printing failed; original evidence remains in the artifact.' }
+--- /dev/null
++++ b/carr-library/tests/nvda/run_owned_research_probe.py
+@@ -0,0 +1,117 @@
++import ctypes, json, os, subprocess, sys, traceback
++from hashlib import sha256
++from pathlib import Path
++from time import monotonic, sleep
++from carr_library.audio.capture_process import start_owned_process, stop_owned_process
++from carr_library.audio.windows_job import BOOL, JobProcess
++
++activation, bundle, probe, portable, output, language = sys.argv[1:]
++assert sys.platform == "win32" and language in ("en", "uk")
++environment = (Path(bundle) / ".venv").resolve(strict=True)
++assert Path(sys.prefix).resolve(strict=True) == environment
++assert Path(sys.executable).resolve(strict=True) == (environment / "Scripts/python.exe").resolve(strict=True)
++assert sys.flags.isolated and sys.flags.dont_write_bytecode and sys.flags.utf8_mode
++folder = Path(output).resolve()
++receipt_path = folder.parent / (language + "-ownership.json")
++log_path = folder.parent / (language + "-child.log")
++assert folder.name == language and not folder.exists() and not receipt_path.exists()
++receipt = {"schema": 1, "status": "RUNNING", "source_sha": os.environ["GITHUB_SHA"],
++           "language": language, "pid": None, "returncode": None, "process_type": None,
++           "timeout_seconds": 300, "family_settled": False,
++           "verified_family_pids": [], "membership_method": "retained_handle_IsProcessInJob",
++           "log_limit_bytes": 8 * 1024 * 1024, "log_bytes": None, "log_sha256": None,
++           "errors": []}
++def save_receipt():
++    receipt_path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++failures = []
++def remember(error):
++    receipt["errors"].append("".join(traceback.format_exception(error)))
++    if failures:
++        failures[0].add_note("Additional ownership or evidence failure: " + repr(error))
++    else:
++        failures.append(error)
++save_receipt()
++child = None
++stream = None
++try:
++    stream = log_path.open("xb")
++    command = [sys.executable, "-I", "-B", "-X", "utf8", "-c", activation,
++               bundle, probe, "--nvda-root", portable, "--output", output,
++               "--ui-language", language, "--speech-output", "text"]
++    child = start_owned_process(command, stdout=stream, stderr=stream)
++    assert isinstance(child, JobProcess)
++    receipt["pid"], receipt["process_type"] = child.pid, "JobProcess"
++    save_receipt()
++    deadline = monotonic() + receipt["timeout_seconds"]
++    verified = set()
++    while True:
++        if monotonic() >= deadline:
++            raise subprocess.TimeoutExpired(command, receipt["timeout_seconds"])
++        if log_path.stat().st_size > receipt["log_limit_bytes"]:
++            raise RuntimeError("Owned research stdout/stderr exceeded its 8 MiB limit.")
++        child._capture_members(min(deadline, monotonic() + 5))
++        changed = False
++        for pid, handle in tuple(child._members.items()):
++            if pid in verified:
++                continue
++            belongs = BOOL()
++            if not child._api.IsProcessInJob(handle, child._job, ctypes.byref(belongs)):
++                raise ctypes.WinError(ctypes.get_last_error())
++            if belongs.value:
++                verified.add(pid)
++                changed = True
++        if changed:
++            receipt["verified_family_pids"] = sorted(verified)
++            save_receipt()
++        code = child.poll()
++        if log_path.stat().st_size > receipt["log_limit_bytes"]:
++            raise RuntimeError("Owned research stdout/stderr exceeded its 8 MiB limit.")
++        if code is not None:
++            receipt["returncode"] = code
++            break
++        sleep(min(.05, max(0, deadline - monotonic())))
++except BaseException as error:
++    remember(error)
++finally:
++    if child is not None:
++        try:
++            if stop_owned_process(child) is not True:
++                raise RuntimeError("Owned research process family did not confirm settlement.")
++            receipt["family_settled"] = True
++        except BaseException as error:
++            remember(error)
++    if stream is not None and receipt["family_settled"]:
++        try:
++            stream.close()
++        except BaseException as error:
++            remember(error)
++if receipt["family_settled"]:
++    try:
++        digest, size, parts = sha256(), 0, []
++        with log_path.open("rb") as saved:
++            for block in iter(lambda: saved.read(65536), b""):
++                size += len(block)
++                digest.update(block)
++                if size <= receipt["log_limit_bytes"]:
++                    parts.append(block)
++        receipt["log_bytes"], receipt["log_sha256"] = size, digest.hexdigest()
++        if size != log_path.stat().st_size:
++            raise RuntimeError("Settled research stdout/stderr changed during retention.")
++        if size > receipt["log_limit_bytes"]:
++            raise RuntimeError("Owned research stdout/stderr exceeded its 8 MiB limit.")
++        for block in parts:
++            sys.stdout.buffer.write(block)
++        sys.stdout.buffer.flush()
++    except BaseException as error:
++        remember(error)
++receipt["status"] = ("PASS" if receipt["family_settled"]
++                     and receipt["returncode"] == 0 and not failures else "FAIL")
++try:
++    save_receipt()
++except BaseException as error:
++    remember(error)
++if failures:
++    raise failures[0]
++if not receipt["family_settled"]:
++    raise RuntimeError("Research process family remains unconfirmed; do not release its scopes.")
++raise SystemExit(receipt["returncode"])

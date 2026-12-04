@@ -251,68 +251,85 @@ class BookBatchService:
     def run(self, identity, outputs, *, approval, cancelled=lambda: False,
             cancel_action=lambda: 'pause', guard=lambda: None, progress=None):
         from ..operations import ResourceCancelled
+        from .book_audio import _retain_book_error_receipts
         from .jobs import checked_directory, project_lock
         stopping = lambda: self.books._stopping(cancelled)
-        self._check(cancelled, guard)
-        batch = self.load(identity)
-        self._check(cancelled, guard)
-        plans = self.plans(batch, cancelled=stopping)
-        self._check(cancelled, guard)
-        review = self.review(batch, outputs, plans=plans, cancelled=stopping, guard=guard)
-        if not review.prepared or approval != review.fingerprint:
-            raise ValueError('Prepare and explicitly review this exact batch before Run.')
-        self._check(cancelled, guard)
-        runtime = checked_directory(self.books.library.root / 'runtime' / 'book-batches' / batch.id, create=True)
+        try:
+            self._check(cancelled, guard)
+            batch = self.load(identity)
+            self._check(cancelled, guard)
+            plans = self.plans(batch, cancelled=stopping)
+            self._check(cancelled, guard)
+            review = self.review(batch, outputs, plans=plans, cancelled=stopping, guard=guard)
+            if not review.prepared or approval != review.fingerprint:
+                raise ValueError('Prepare and explicitly review this exact batch before Run.')
+            self._check(cancelled, guard)
+            runtime = checked_directory(self.books.library.root / 'runtime' / 'book-batches' / batch.id, create=True)
+        except BaseException as error:
+            _retain_book_error_receipts(error, ())
+            raise
         rows = []
-        with project_lock(runtime):
-            for number, (plan, book_review) in enumerate(zip(plans, review.books), 1):
-                if stopping():
-                    break
-                def current():
-                    self._check(cancelled, guard)
-                    if self.load(identity).fingerprint != batch.fingerprint:
-                        raise ValueError('The saved ordered selection changed during production.')
-                    self._check(cancelled, guard)
-                def notify(message):
-                    if progress is not None:
-                        try:
-                            progress('Book %d/%d: %s' % (number, len(plans), message))
-                        except Exception:
-                            pass
+        partial = ()
+        try:
+            with project_lock(runtime):
+                for number, (plan, book_review) in enumerate(zip(plans, review.books), 1):
+                    if stopping():
+                        break
+                    def current():
+                        self._check(cancelled, guard)
+                        if self.load(identity).fingerprint != batch.fingerprint:
+                            raise ValueError('The saved ordered selection changed during production.')
+                        self._check(cancelled, guard)
+                    def notify(message):
+                        if progress is not None:
+                            try:
+                                progress('Book %d/%d: %s' % (number, len(plans), message))
+                            except Exception:
+                                pass
+                    try:
+                        items = self.books.run(plan.id, book_review.output_parent,
+                            approval=book_review.fingerprint, cancelled=stopping, guard=current, progress=notify)
+                    except BaseException as error:
+                        # Only this invocation's current book can supply partial
+                        # receipts; a batch callback may reuse an older error.
+                        partial = tuple(row for row in getattr(error, 'book_audio_receipts', ())
+                                        if row['plan'] == plan.id)
+                        if (isinstance(error, (InterruptedError, ResourceCancelled))
+                                and not partial and stopping()):
+                            break
+                        raise
+                    rows.append({'plan': plan.id, 'items': list(items)})
+                    if len(items) != len(plan.parts) or any(item['status'] != 'complete' for item in items):
+                        break
+            complete = len(rows) == len(plans) and all(
+                len(row['items']) == len(plan.parts) and all(item['status'] == 'complete' for item in row['items'])
+                for row, plan in zip(rows, plans))
+            action = cancel_action()
+            if action not in ('pause', 'cancel'):
+                raise ValueError('Choose the current invocation pause or cancel action.')
+            # Status is a separate passive read, not a publication receipt. Do not
+            # start or finish a full queue scan after a user stop. Keep the actual
+            # accepted rows, even if cancellation arrives after the last export.
+            stored = {'batch': batch.id, 'books': [], 'verified_outputs': False,
+                      'scan_completed': False, 'notice': 'Status scan stopped; use Status separately to read recorded states.'}
+            if not stopping():
                 try:
-                    items = self.books.run(plan.id, book_review.output_parent,
-                        approval=book_review.fingerprint, cancelled=stopping, guard=current, progress=notify)
+                    current_status = self.status(batch.id, cancelled=stopping)
+                    if not stopping():
+                        stored = dict(current_status, scan_completed=True)
                 except (InterruptedError, ResourceCancelled):
                     if not stopping():
                         raise
-                    break
-                rows.append({'plan': plan.id, 'items': list(items)})
-                if len(items) != len(plan.parts) or any(item['status'] != 'complete' for item in items):
-                    break
-        complete = len(rows) == len(plans) and all(
-            len(row['items']) == len(plan.parts) and all(item['status'] == 'complete' for item in row['items'])
-            for row, plan in zip(rows, plans))
-        action = cancel_action()
-        if action not in ('pause', 'cancel'):
-            raise ValueError('Choose the current invocation pause or cancel action.')
-        # Status is a separate passive read, not a publication receipt. Do not
-        # start or finish a full queue scan after a user stop. Keep the actual
-        # accepted rows, even if cancellation arrives after the last export.
-        stored = {'batch': batch.id, 'books': [], 'verified_outputs': False,
-                  'scan_completed': False, 'notice': 'Status scan stopped; use Status separately to read recorded states.'}
-        if not stopping():
-            try:
-                current_status = self.status(batch.id, cancelled=stopping)
-                if not stopping():
-                    stored = dict(current_status, scan_completed=True)
-            except (InterruptedError, ResourceCancelled):
-                if not stopping():
-                    raise
-            except (OSError, ValueError) as error:
-                # A failed passive read must not retract the acknowledged
-                # publications. Preserve an explicit failed scan, never
-                # infer verified output or conceal an unsafe/damaged state.
-                stored.update(scan_error=type(error).__name__,
-                              notice='Status scan failed: ' + str(error))
-        return {'batch': batch.id, 'status': 'complete' if complete else 'cancelled' if action == 'cancel' else 'paused',
-                'books': rows, 'stored': stored}
+                except (OSError, ValueError) as error:
+                    # A failed passive read must not retract the acknowledged
+                    # publications. Preserve an explicit failed scan, never
+                    # infer verified output or conceal an unsafe/damaged state.
+                    stored.update(scan_error=type(error).__name__,
+                                  notice='Status scan failed: ' + str(error))
+            return {'batch': batch.id, 'status': 'complete' if complete else 'cancelled' if action == 'cancel' else 'paused',
+                    'books': rows, 'stored': stored}
+        except BaseException as error:
+            # Include only the current book's acknowledged parts in addition to
+            # books that returned normally. An unconfirmed publication is absent.
+            _retain_book_error_receipts(error, (*rows, *partial))
+            raise

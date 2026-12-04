@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "status": "INDEPENDENT_SOURCE_PEER_PASS_ONLY_INACTIVE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewer": "/root/native_playback_finish",
+  "source": {
+    "commit": "9bb2f02a974b165ce907636ef8ae188201046875",
+    "tree": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+    "leaves": 4208,
+    "full_commit_and_tree_read": true
+  },
+  "publisher": {
+    "path": "carr-library/scripts/retain_owner_release.py",
+    "before": {
+      "bytes": 28708,
+      "sha256": "e85cf5b77c92d8bc47b5b6b05a7afc739c539449b028b9dd6b31a5e496ca1d32",
+      "git_blob": "aa809549de726bc2f6cce7f8d0e2b6256e80c1c3"
+    },
+    "after": {
+      "bytes": 28708,
+      "sha256": "75acc5d037d9a9af515032072f7a0d0486bbc8e637c579e2a41484d7e60a4b45",
+      "git_blob": "0ed270ef6283847e98826f9886bc117c22e73aa9"
+    }
+  },
+  "reviewed_inputs": {
+    "patch": {
+      "bytes": 2186,
+      "sha256": "77251a12129f910cb172b63e610a04032ae51ebd7c1f2299befbe7b657c7c90f",
+      "git_blob": "b995c3b6afeafc6b620ea689cf6e22b29edf7a95"
+    },
+    "author_receipt": {
+      "bytes": 7300,
+      "sha256": "ceefc477e86e7834e5c43afe6316f7aee7d216ac4f4441a9cf974ea7f579bd61",
+      "git_blob": "c715a391cfe1f81f262e133aa70b53bce34e33fc"
+    },
+    "overlay": {
+      "bytes": 3335,
+      "sha256": "91ac3f05634006dad4e98ab11118782b8315ed7859f40b1f3c7babfa5c2cc20c",
+      "git_blob": "7a6e1a6496aa4d0d7d967e4e298ceca16b9091c0"
+    }
+  },
+  "checks": {
+    "literal_forward_and_full_inverse": true,
+    "literal_occurrences": 9,
+    "changed_lines": [
+      37,
+      38,
+      39,
+      43,
+      45,
+      46,
+      47,
+      70,
+      71
+    ],
+    "actual_two_hunk_patch_forward_and_reverse": true,
+    "body_from_class_Failure_exact": true,
+    "body_sha256": "d54f8862cd6291438fb6845173753593195373acb5ea2ea20df961e11942ebaa",
+    "owner_exact": true,
+    "files_exact": true,
+    "source_preimage_exact": true,
+    "publisher_workflow_unchanged": true,
+    "full_workflow_pin_matches_exact_current_tree": true,
+    "overlay_entries": 3,
+    "proposed_leaves": 4210
+  },
+  "substitutions": [
+    {
+      "from": "47274848013",
+      "to": "47285069956",
+      "count": 2,
+      "purpose": "actual full CARR run and release-body reference"
+    },
+    {
+      "from": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+      "to": "9bb2f02a974b165ce907636ef8ae188201046875",
+      "count": 2,
+      "purpose": "full CARR source and release-body reference"
+    },
+    {
+      "from": "de8771627c4d1c23dbe04e2abe7e8ee42d6153b5",
+      "to": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+      "count": 1,
+      "purpose": "full CARR source tree"
+    },
+    {
+      "from": "b795d33f8217f380c217741e82a24f8c4887ff27",
+      "to": "8a603e29820dd844a7c91d3345f95b4696c25ddd",
+      "count": 1,
+      "purpose": "exact full CARR workflow Git blob"
+    },
+    {
+      "from": "144846004037",
+      "to": "144879660112",
+      "count": 1,
+      "purpose": "actual Windows keyboard job"
+    },
+    {
+      "from": "144846004019",
+      "to": "144879660292",
+      "count": 1,
+      "purpose": "actual Linux portable job"
+    },
+    {
+      "from": "144846003600",
+      "to": "144879659777",
+      "count": 1,
+      "purpose": "actual Windows integrated job"
+    }
+  ],
+  "unchanged_authority": {
+    "owner_run": 47261873316,
+    "owner_source": "e56b7926ee5c88a72066a96650868f100a14afbd",
+    "owner_job": 144803025494,
+    "owner_artifact_ids": [
+      15808002833,
+      15808027692,
+      15807843217
+    ],
+    "publisher_workflow": "a10b00f7a276431e72ba87cbfcb11a8efaea5b29",
+    "original_owner_and_FILES_blocks": "BYTE_EXACT",
+    "release_target": "e56b7926ee5c88a72066a96650868f100a14afbd",
+    "budgets_and_transport_and_permission_logic": "BYTE_EXACT",
+    "actual_full_SUCCESS_and_same_commit_preflight_required": true
+  },
+  "current_required_full": {
+    "run_id": 47285069956,
+    "workflow_blob": "8a603e29820dd844a7c91d3345f95b4696c25ddd",
+    "jobs": {
+      "integrated": 144879659777,
+      "keyboard": 144879660112,
+      "linux": 144879660292
+    },
+    "id_provenance": "Exact root/OCR observation delivered to this reviewer at06:55:51 UTC. No new job polling or execution here.",
+    "success_claim": false
+  },
+  "limits": {
+    "source_only": true,
+    "python_or_product_tests_run": 0,
+    "artifact_downloads": 0,
+    "release_mutations": 0,
+    "refs_or_commits": 0,
+    "preflight": "NOT_RUN",
+    "publication": "NOT_RUN"
+  },
+  "conclusion": "The supplied script is the exact nine-occurrence authority projection. Existing live guards still require successful actual full qualification and same-control-commit preflight before publication."
+}

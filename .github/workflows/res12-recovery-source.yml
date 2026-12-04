@@ -1,0 +1,202 @@
+name: RES-12 durable import and Save All source acceptance
+
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff, carr-library]
+    paths:
+      - '.github/workflows/res12-recovery-source.yml'
+      - 'carr-library/src/carr_library/ingest/pipeline.py'
+      - 'carr-library/src/carr_library/ingest/streamed_ingest.py'
+      - 'carr-library/src/carr_library/ingest/file_pdf_ingest.py'
+      - 'carr-library/src/carr_library/ui/save_all.py'
+      - 'carr-library/src/carr_library/ui/audio_studio.py'
+      - 'carr-library/src/carr_library/ui/narration_editor.py'
+      - 'carr-library/src/carr_library/ui/productivity.py'
+      - 'carr-library/src/carr_library/ui/playback_queue.py'
+      - 'carr-library/src/carr_library/ui/desktop_evidence_panel.py'
+      - 'carr-library/tests/ingest/test_res12_*.py'
+      - 'carr-library/tests/ingest/test_res10_checkpoint_canonical.py'
+      - 'carr-library/src/carr_library/storage/**'
+      - 'carr-library/tests/storage/test_res12_*.py'
+      - 'carr-library/tests/ui/native_save_all_smoke.py'
+      - 'carr-library/tests/ui/test_save_all*.py'
+      - 'carr-library/tests/ui/test_res12_*.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res12-recovery-source-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  recovery:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    name: ${{ matrix.os }} / import, drafts and separate-root restoration
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES12_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit the exact source and install dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-source-results
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git rev-parse HEAD > res12-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-source-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > res12-source-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sqlite3
+          import sys
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires uninstalled application source.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          Path('res12-source-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
+              'scope': 'source, native Windows controls and synthetic persistent recovery',
+              'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
+              'model_inference': 'NOT_RUN', 'physical_power_cut': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-source-results/dependencies.json
+      - name: Require exact durable import and cancellation regressions
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/ingest/test_res12_catalog_commit_receipt.py \
+            tests/ingest/test_res12_post_commit_validation.py \
+            tests/ingest/test_res12_retained_verifier_readers.py \
+            tests/ingest/test_res12_catalog_commit.py \
+            tests/ingest/test_res12_catalog_commit_ack.py \
+            tests/ingest/test_res12_catalog_publication_recovery.py \
+            tests/ingest/test_res12_catalog_publisher_receipt.py \
+            tests/ingest/test_res12_terminal_receipt.py \
+            tests/ingest/test_res12_sqlite_commit_death.py \
+            tests/ingest/test_res12_ingest_journal_owners.py \
+            tests/ingest/test_pipeline.py \
+            tests/ingest/test_streamed_ingest.py \
+            tests/ingest/test_large_source_profiles.py \
+            tests/ingest/test_publication_config_compatibility.py \
+            tests/ingest/test_res10_txt_checkpoint_source.py \
+            tests/ingest/test_res10_checkpoint_canonical.py \
+            tests/storage/test_res12_revision_savepoint_owners.py \
+            tests/storage/test_res12_storage_transaction_owners.py \
+            tests/storage/test_res12_outer_transaction_owners.py \
+            2>&1 | tee res12-source-results/import.txt
+      - name: Require Save All reentry, receipt and deferred-close regressions
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/ui/test_res12_cross_draft_reentry.py \
+            tests/ui/test_res12_save_revision.py \
+            tests/ui/test_productivity.py \
+            tests/ui/test_audio_studio.py \
+            tests/ui/test_narration_editor.py \
+            tests/ui/test_managed_playback_queue.py \
+            tests/ui/test_evidence_draft_recovery.py \
+            tests/ui/test_desktop_evidence_jobs.py \
+            tests/ui/test_save_all.py \
+            tests/ui/test_save_all_current_drafts.py \
+            tests/ui/test_save_all_receipt_delivery.py \
+            tests/ui/test_res12_dirty_predicate_boundary.py \
+            tests/ui/test_res12_save_final_stop.py \
+            tests/ui/test_res12_save_generation.py \
+            tests/ui/test_res12_save_admission.py \
+            tests/ui/test_res12_final_stop_dirty_recheck.py \
+            2>&1 | tee res12-source-results/save-all.txt
+      - name: Require full graph, protected permissions and retained input restoration
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/storage/test_res12_real_complete_graph.py \
+            tests/storage/test_backup_unified_audio.py \
+            tests/storage/test_transcription_backup.py \
+            tests/storage/test_complete_pending_backup.py \
+            tests/storage/test_backup_pending_integration.py \
+            tests/storage/test_res12_pending_restore_route.py \
+            tests/storage/test_res12_final_pending_recheck.py \
+            tests/storage/test_res12_restore_final_stop.py \
+            tests/audio/test_res12_restore_tree_integrity.py \
+            tests/audio/test_res12_snapshot_restore_route.py \
+            2>&1 | tee res12-source-results/restoration.txt
+      - name: Native Windows Save All, Ctrl+S and safe closing in English and Ukrainian
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python -B tests/ui/native_save_all_smoke.py --native --source-only \
+            --expected-source-commit "$RES12_TESTED_SHA" --language en --output res12-source-results/save-en.json \
+            2>&1 | tee res12-source-results/native-en.txt
+          python -B tests/ui/native_save_all_smoke.py --native --source-only \
+            --expected-source-commit "$RES12_TESTED_SHA" --language uk --output res12-source-results/save-uk.json \
+            2>&1 | tee res12-source-results/native-uk.txt
+      - name: Verify the tested source remains unchanged
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/res12-source-results/
+          if-no-files-found: error
+          retention-days: 30

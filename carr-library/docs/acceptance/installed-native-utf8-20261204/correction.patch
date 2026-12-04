@@ -1,0 +1,144 @@
+--- a/.github/workflows/carr-windows.yml
++++ b/.github/workflows/carr-windows.yml
+@@ -1034,7 +1034,7 @@
+           @{ status='PASS'; profiles_enabled=@($profiles.Name); outbound_blocked_programs=$filters; phase='installation, native desktop, multilingual inference and scanned-source research' } | ConvertTo-Json -Depth 4 | Set-Content 'ci-results/full-bundle-firewall.json'
+           & $bundledPython -I -B (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object 'ci-results/core-bundle-install.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B -m carr_library --self-test | Tee-Object 'ci-results/core-bundle-self-test.json'
++          & $installedPython -I -B -X utf8 -m carr_library --self-test | Tee-Object 'ci-results/core-bundle-self-test.json'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           # Run the exact sealed source helper with installed-package isolation
+           # and the existing outbound firewall block. Plan mode must not acquire
+@@ -1044,85 +1044,85 @@
+           & $installedPython -I -B -X utf8 (Join-Path $bundle 'tools/audio-setup/setup_local_audio.py') --output $localAudioPlan 2>&1 | Tee-Object 'ci-results/full-bundle-local-audio-plan.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           if (Test-Path -LiteralPath $localAudioPlan) { throw 'Plan-only local audio setup created an output directory.' }
+-          & $installedPython -I -B scripts/ocr_catalog_smoke.py --model-directory (Join-Path $bundle 'ocr/tessdata') | Tee-Object 'ci-results/offline-bundle-ocr-catalogue.json'
++          & $installedPython -I -B -X utf8 scripts/ocr_catalog_smoke.py --model-directory (Join-Path $bundle 'ocr/tessdata') | Tee-Object 'ci-results/offline-bundle-ocr-catalogue.json'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle --local-model-helpers 2>&1 | Tee-Object 'ci-results/installed-launchers.json'
++          & $installedPython -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle --local-model-helpers 2>&1 | Tee-Object 'ci-results/installed-launchers.json'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $sourceCommit --report ci-results/full-bundle-installed-desktop.json 2>&1 | Tee-Object 'ci-results/full-bundle-installed-desktop.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $sourceCommit --report ci-results/full-bundle-installed-desktop.json 2>&1 | Tee-Object 'ci-results/full-bundle-installed-desktop.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           # This probe imports wx first: hold the application's verified DLL
+           # directory handle before loading that native extension.
+-          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path tests/ui/probe_source_open_native.py).Path 2>&1 | Tee-Object 'ci-results/core-bundle-native.txt'
++          & $installedPython -I -B -X utf8 -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path tests/ui/probe_source_open_native.py).Path 2>&1 | Tee-Object 'ci-results/core-bundle-native.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path scripts/windows_academic_smoke.py).Path 2>&1 | Tee-Object 'ci-results/full-bundle-academic-native.txt'
++          & $installedPython -I -B -X utf8 -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path scripts/windows_academic_smoke.py).Path 2>&1 | Tee-Object 'ci-results/full-bundle-academic-native.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_citation_styles_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-citation-styles.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_citation_styles_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-citation-styles.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-book-batch.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-book-batch.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_assistant_schedule_smoke.py --output ci-results/full-bundle-native-schedule.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-schedule.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_assistant_schedule_smoke.py --output ci-results/full-bundle-native-schedule.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-schedule.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_managed_queue_smoke.py --native --output ci-results/full-bundle-native-managed-queue.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-managed-queue.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_managed_queue_smoke.py --native --output ci-results/full-bundle-native-managed-queue.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-managed-queue.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_legacy_playlist_smoke.py --native --output ci-results/full-bundle-native-legacy-queue.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-legacy-queue.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_legacy_playlist_smoke.py --native --output ci-results/full-bundle-native-legacy-queue.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-legacy-queue.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_assistant_templates_smoke.py --output ci-results/full-bundle-native-templates.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-templates.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_assistant_templates_smoke.py --output ci-results/full-bundle-native-templates.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-templates.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B tests/ui/probe_large_source_import_native.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-large-source.txt'
++          & $installedPython -I -B -X utf8 tests/ui/probe_large_source_import_native.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-large-source.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_translation_smoke.py --output ci-results/full-bundle-translation-native.json 2>&1 | Tee-Object 'ci-results/full-bundle-translation-native.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_translation_smoke.py --output ci-results/full-bundle-translation-native.json 2>&1 | Tee-Object 'ci-results/full-bundle-translation-native.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_translation_smoke.py --local --output ci-results/full-bundle-translation-native-local.json 2>&1 | Tee-Object 'ci-results/full-bundle-translation-native-local.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_translation_smoke.py --local --output ci-results/full-bundle-translation-native-local.json 2>&1 | Tee-Object 'ci-results/full-bundle-translation-native-local.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_language_matrix_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-language-matrix.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_language_matrix_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-language-matrix.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B tests/audio/native_playback_probe.py 2>&1 | Tee-Object 'ci-results/full-bundle-native-playback.txt'
++          & $installedPython -I -B -X utf8 tests/audio/native_playback_probe.py 2>&1 | Tee-Object 'ci-results/full-bundle-native-playback.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B tests/ui/native_save_all_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-save-all.txt'
++          & $installedPython -I -B -X utf8 tests/ui/native_save_all_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-save-all.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_audio_effects_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-audio-effects.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_audio_effects_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-audio-effects.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_clip_editor_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-native-clip-editing.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_clip_editor_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-native-clip-editing.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-live-reading.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-live-reading.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_document_conversion_smoke.py --expect-installed --report ci-results/full-bundle-document-reading.json 2>&1 | Tee-Object 'ci-results/full-bundle-document-reading.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_document_conversion_smoke.py --expect-installed --report ci-results/full-bundle-document-reading.json 2>&1 | Tee-Object 'ci-results/full-bundle-document-reading.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_media_overlay_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-recorded-reading.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_media_overlay_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-recorded-reading.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_playback_controls_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-playback-controls.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_playback_controls_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-playback-controls.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-media-conversion.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-media-conversion.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_spellcheck_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-spelling-review.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_spellcheck_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-spelling-review.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-reader-appearance.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-reader-appearance.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_speech_preparation_smoke.py --native --output ci-results/full-bundle-native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-speech-preparation.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_speech_preparation_smoke.py --native --output ci-results/full-bundle-native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-speech-preparation.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_incremental_backup_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-incremental-backup.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_incremental_backup_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-incremental-backup.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_progress_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-progress.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_progress_smoke.py --native 2>&1 | Tee-Object 'ci-results/full-bundle-native-progress.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_transcription_smoke.py --native --output ci-results/full-bundle-native-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-transcription.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_transcription_smoke.py --native --output ci-results/full-bundle-native-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-transcription.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_legacy_transcription_smoke.py --native --output ci-results/full-bundle-native-legacy-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-legacy-transcription.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_legacy_transcription_smoke.py --native --output ci-results/full-bundle-native-legacy-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-legacy-transcription.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           Remove-Item Env:CARR_FFMPEG -ErrorAction SilentlyContinue
+-          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; from carr_library.audio.runtime import resolve_ffmpeg; from pathlib import Path; assert resolve_ffmpeg().samefile(Path(sys.prefix).parent/'audio-runtime/ffmpeg.exe'); runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path scripts/windows_audio_smoke.py).Path 2>&1 | Tee-Object 'ci-results/full-bundle-audio-native.txt'
++          & $installedPython -I -B -X utf8 -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; from carr_library.audio.runtime import resolve_ffmpeg; from pathlib import Path; assert resolve_ffmpeg().samefile(Path(sys.prefix).parent/'audio-runtime/ffmpeg.exe'); runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path scripts/windows_audio_smoke.py).Path 2>&1 | Tee-Object 'ci-results/full-bundle-audio-native.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" (Resolve-Path tests/ui/probe_portable_sync_native.py).Path --native --encrypted 2>&1 | Tee-Object 'ci-results/full-bundle-encrypted-native.txt'
++          & $installedPython -I -B -X utf8 -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" (Resolve-Path tests/ui/probe_portable_sync_native.py).Path --native --encrypted 2>&1 | Tee-Object 'ci-results/full-bundle-encrypted-native.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B tests/ui/probe_advanced_search_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-advanced-search.txt'
++          & $installedPython -I -B -X utf8 tests/ui/probe_advanced_search_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-advanced-search.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B tests/ui/probe_search_pages_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-search-pages.txt'
++          & $installedPython -I -B -X utf8 tests/ui/probe_search_pages_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-search-pages.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B tests/ui/probe_streamed_import_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-streamed-import.txt'
++          & $installedPython -I -B -X utf8 tests/ui/probe_streamed_import_native.py 2>&1 | Tee-Object 'ci-results/full-bundle-streamed-import.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+-          & $installedPython -I -B scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-v3-reading-native.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'ci-results/full-bundle-v3-reading-native.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/windows_ocr_languages_smoke.py --require-bundled 2>&1 | Tee-Object 'ci-results/full-bundle-ocr-languages-native.txt'
++          & $installedPython -I -B -X utf8 scripts/windows_ocr_languages_smoke.py --require-bundled 2>&1 | Tee-Object 'ci-results/full-bundle-ocr-languages-native.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash -ne $manifestBefore) { throw 'Bundle manifest changed during installation or startup.' }
+           & $bundledPython -I -B -c "import hashlib,importlib.util,json,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); manifest=json.loads((root/'bundle-manifest.json').read_text()); assert manifest['bundled_model'] and manifest['bundled_ocr'] and manifest['bundled_native_runtime'] and manifest['bundled_audio_runtime']; assert 'runtime-sbom.cdx.json' in manifest['files']; assert hashlib.sha256((root/'runtime-sbom.cdx.json').read_bytes()).hexdigest()==manifest['files']['runtime-sbom.cdx.json']==sys.argv[2]; print(json.dumps(dict(status='PASS',runtime_sbom='VERIFIED',python=sys.version,manifest_unchanged=True,sealed_files_verified=True,model='INCLUDED',ocr='INCLUDED',private_native_runtime='INCLUDED',audio_runtime='INCLUDED',nvda='NOT_RUN')))" $bundle $expectedSbom | Tee-Object 'ci-results/full-bundle-verified.json'
+@@ -1184,7 +1184,7 @@
+           '@
+           $checkEmbeddedFixtures | & $python -I -B - $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-embedded-fixtures.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
++          & $installedPython -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           & $python -I -B scripts/installed_sync_probe.py 2>&1 | Tee-Object 'ci-results/full-bundle-encrypted-transfer.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
