@@ -431,7 +431,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     document = candidate.to_dict()
                     if source_goal is not None:
                         from ..assistant.proposal_review import format_model_proposal_review
-                        _, review_text = format_model_proposal_review(
+                        _review_caption, review_text = format_model_proposal_review(
                             source_goal, document, language=getattr(frame, 'ui_language', 'en'), reviewed=True)
                     else:
                         review_text = ('LOCAL ONLY — no remote services or charges.\n\n' +

@@ -47,7 +47,7 @@ def test_nonportable_device_or_stream_name(tmp_path, name, monkeypatch):
         pytest.fail('A nonportable filename reached filesystem admission')
     monkeypatch.setattr(Path, 'lstat', forbidden)
     monkeypatch.setattr(os, 'open', forbidden)
-    with pytest.raises(ValueError, match='Windows devices or alternate streams'):
+    with pytest.raises(ValueError, match='Windows devices, alternate streams or trailing dots/spaces'):
         ris_apply.read_ris_file(path)
 
 

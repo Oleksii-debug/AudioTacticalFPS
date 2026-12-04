@@ -63,24 +63,6 @@ def _rank_entry(entry):
     return code, score
 
 
-def _rank_entry(entry):
-    if not isinstance(entry, (tuple, list)) or len(entry) != 2:
-        raise ValueError(_INVALID_RANKING)
-    code, score = entry
-    # LangID returns lowercase ISO 639 codes and real-valued log scores,
-    # including NumPy floating scalars. A boolean is not a score.
-    if (not isinstance(code, str) or re.fullmatch('[a-z]{2,3}', code) is None
-            or isinstance(score, bool) or not isinstance(score, Real)):
-        raise ValueError(_INVALID_RANKING)
-    try:
-        score = float(score)
-    except (OverflowError, TypeError, ValueError) as exc:
-        raise ValueError(_INVALID_RANKING) from exc
-    if not isfinite(score):
-        raise ValueError(_INVALID_RANKING)
-    return code, score
-
-
 def detect_language(text):
     """Return a language for a clear sample; ambiguity alone permits fallback."""
     if (not isinstance(text, str) or len(text) > MAX_TEXT_CHARACTERS

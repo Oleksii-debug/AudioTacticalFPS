@@ -89,7 +89,19 @@ def test_detached_plan_preserves_unavailable_native_control(tmp_path, monkeypatc
 
 
 @pytest.mark.parametrize('controls', ['volume', ('volume', None), 123])
-def test_malformed_control_inventory_is_rejected(tmp_path, monkeypatch, controls):
-    adapter, _, _ = setup(tmp_path, monkeypatch, controls)
-    with pytest.raises(ValueError, match='valid native control inventory'):
+@pytest.mark.parametrize('registry_kind', ['validated', 'legacy'])
+def test_malformed_control_inventory_is_rejected(tmp_path, monkeypatch, controls, registry_kind):
+    adapter, engine, output = setup(tmp_path, monkeypatch, controls)
+    if registry_kind == 'legacy':
+        adapter.registry = engine
+    # The shared registry rejects malformed metadata before publishing voices;
+    # a compatible custom catalogue is checked by the assistant itself.
+    message = ('valid native control inventory' if registry_kind == 'legacy'
+               else 'currently available, unambiguous local voice')
+    with pytest.raises(ValueError, match=message):
         adapter.review_audio_choices(args_for('volume=0.5'), max_bytes=BUDGET, render=True)
+    assert engine.reads == 1 and not list(output.iterdir())
+    if registry_kind == 'validated':
+        assert adapter.registry.voices() == ()
+        assert adapter.registry.notices == [{'engine': engine.id, 'available': False,
+            'reason': 'The configured local engine could not enumerate usable voices.'}]

@@ -2,8 +2,14 @@
 from types import SimpleNamespace as NS
 
 import pytest
-from carr_library.ui.desktop_app import DesktopFrame
 from carr_library.ui.menu_localization import capture_menu_labels, _ACTION_UK, _MENU_UK
+from tests.ui.probe_paged_search_panel import load_class
+
+
+# Exercise the selected package's complete class without loading native wx.
+DesktopFrame = load_class('desktop_app.py', 'DesktopFrame', {
+    'WorkspaceFrame': object, '__name__': __name__, '__package__': 'carr_library.ui',
+})
 
 
 class Item:
