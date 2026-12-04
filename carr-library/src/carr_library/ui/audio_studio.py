@@ -2659,8 +2659,8 @@ class AudioStudioDialog:
             self._error(exc)
 
     def _relative_playback_action(self, method):
-        # A deferred relative command may follow cursor progress within the
-        # same session, but must never navigate a replacement queue or recording.
+        # A deferred bound command may follow cursor progress within the
+        # same session, but must never affect a replacement queue or recording.
         try:
             player, require_current = self._selected_playback_context()
             self._playback_action(getattr(player, method), require_current=require_current)
@@ -2675,16 +2675,26 @@ class AudioStudioDialog:
         self._relative_playback_action('next_track')
 
     def apply_loop(self, event=None):
-        self._playback_action(lambda: self.playback.set_ab_loop(float(self.loop_start.GetValue()), float(self.loop_end.GetValue())))
+        try:
+            player, require_current = self._selected_playback_context()
+            start, end = float(self.loop_start.GetValue()), float(self.loop_end.GetValue())
+            self._playback_action(lambda: player.set_ab_loop(start, end), require_current=require_current)
+        except Exception as exc:
+            self._cancel_content_request()
+            self._error(exc)
 
     def clear_loop(self, event=None):
-        self._playback_action(self.playback.clear_ab_loop)
+        self._relative_playback_action('clear_ab_loop')
 
     def apply_sleep(self, event=None):
-        def apply():
+        try:
+            player, require_current = self._selected_playback_context()
             minutes = float(self.sleep_minutes.GetValue())
-            self.playback.set_sleep_timer(None if minutes == 0 else minutes * 60)
-        self._playback_action(apply)
+            seconds = None if minutes == 0 else minutes * 60
+            self._playback_action(lambda: player.set_sleep_timer(seconds), require_current=require_current)
+        except Exception as exc:
+            self._cancel_content_request()
+            self._error(exc)
 
     def selected_segment(self, event=None):
         try:
