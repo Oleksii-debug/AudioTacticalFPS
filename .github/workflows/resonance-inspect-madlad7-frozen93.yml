@@ -32,14 +32,14 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15864942195
-          EXPECTED_SIZE = 6109
-          EXPECTED_SHA = "29bef57ea984cc3c548f4e68998637b74ef27b14135d26f7ef7d558f3a3f88a3"
-          EXPECTED_FILES = 9
-          SOURCE = "f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1"
-          ORIGINAL_RUN = 47383751160
-          ORIGINAL_STATUS = "FAILURE"
-          REQUIRED_SUFFIXES = ("source-admission.json", "runtime-source17.json", "prepare-child.json", "prepare.stdout.log", "prepare.stderr.log", "evidence-inventory.json")
+          ARTIFACT_ID = 15868582529
+          EXPECTED_SIZE = 3300
+          EXPECTED_SHA = "2c6026cf7f33dd5483cda3df7fcbcab5d4e4c741b7ceca7c64bb61a895e11e1b"
+          EXPECTED_FILES = 4
+          SOURCE = "ec083f99ba066720a00387ff45c7ef77fecbca88"
+          ORIGINAL_RUN = 47386863540
+          ORIGINAL_STATUS = "SUCCESS"
+          REQUIRED_SUFFIXES = ("source-admission.json", "four-wheel-inspection.json", "inspection.stdout.log", "inspection.stderr.log")
           
           def require(value, message):
               if not value:
@@ -223,19 +223,8 @@ jobs:
                   matches = [name for name in files if name == suffix or name.endswith("/" + suffix)]
                   require(len(matches) == 1, "An exact original required native member is missing or ambiguous.")
               evidence_presence = {}
-              for suffix in ("source-admission.json", "runtime-source17.json",
-                             "prepare-child.json", "native-child.json", "prepare.stdout.log",
-                             "prepare.stderr.log", "native.stdout.log", "native.stderr.log",
-                             "preparation/wheel-audit.json", "preparation/preparation.json",
-                             "preparation/preparation-failure.json", "runtime-context/runtime-admission.json",
-                             "runtime-context/runtime-after.json", "runtime-context/runtime-after-failure.json",
-                             "diagnostic/events.jsonl", "diagnostic/summary.json", "diagnostic/failure.json",
-                             "diagnostic/cleanup-failure.json", "diagnostic/all64-review.json",
-                             "diagnostic/en-uk/quality-review.json", "diagnostic/uk-en/quality-review.json",
-                             "diagnostic/en-uk/long-review.json", "diagnostic/uk-en/long-review.json",
-                             "diagnostic/en-uk/note-introduction-review.json",
-                             "diagnostic/uk-en/note-introduction-review.json",
-                             "diagnostic-qualification.json", "evidence-inventory.json"):
+              for suffix in ("source-admission.json", "four-wheel-inspection.json",
+                             "inspection.stdout.log", "inspection.stderr.log"):
                   matches = [name for name in files if name == suffix or name.endswith("/" + suffix)]
                   require(len(matches) <= 1, "Original partial native evidence is ambiguous.")
                   evidence_presence[suffix] = matches[0] if matches else None
