@@ -1,0 +1,95 @@
+name: RES12 actual SQLite commit death qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-sqlite-commit-death-ci.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0bb7d504caca05e837384c07da6afcefa33fc9e1
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source and dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = 0bb7d504caca05e837384c07da6afcefa33fc9e1
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/storage/revisions.py)" = c50d4ffed0c64a1c5125b70167e47f31ec2a9201
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 3bb27b87a471e2d107dfbf29e48b0ce372929c3c
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/ingest/pipeline.py)" = 95e4eec9b7ec68bc4651d5901091af99a2531b2d
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/ingest/streamed_ingest.py)" = 07d1083c3399c4eaa0288e2f09e00985595e8ea7
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/ingest/streamed_text.py)" = bd3cacd5de9e3c213f5b6e692419352e72c4e352
+          test "$(git rev-parse HEAD:carr-library/tests/ingest/test_res12_sqlite_commit_death.py)" = 0ee80d6d54334eb627c2fe337e253844d715faa7
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Actual process death and post-COMMIT fault regressions
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/ingest/test_res12_sqlite_commit_death.py --junitxml=res12-native-results/commit-death.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/commit-death.xml').findall('.//testcase')
+          assert len(cases) == 10, len(cases)
+          assert not any(c.find(k) is not None for c in cases for k in ('failure','error','skipped'))
+          PY
+      - name: Existing ingest and storage recovery adjacency
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/ingest/test_pipeline.py tests/ingest/test_streamed_ingest.py tests/ingest/test_application_atomic_gate.py tests/ingest/test_application_atomic_docx_gate.py tests/storage/test_res12_outer_transaction_owners.py tests/storage/test_res12_revision_savepoint_owners.py --junitxml=res12-native-results/adjacent.xml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: res12-commit-death-${{ matrix.os }}
+          path: carr-library/res12-native-results/
+          if-no-files-found: error
