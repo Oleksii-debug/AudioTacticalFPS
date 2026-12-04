@@ -1316,10 +1316,8 @@ def test_invalid_wheel_inventory_never_copies(fixture, monkeypatch, damage):
     elif damage == "extra":
         (wheels / "zzz.txt").write_text("extra")
     elif damage == "missing":
-        wheel.unlink()
-        # The admitted wheel sorts before the missing pin. Keep it as a valid
-        # input so this checks preflight of the complete set, not an empty folder.
-        wheel.write_bytes(b"placeholder")
+        # Keep the original admitted wheel valid. The second declared pin
+        # is deliberately absent; preflight must not copy the existing wheel.
         digest = sha256(wheel.read_bytes()).hexdigest()
         lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n"
                         "second==1.0 --hash=sha256:" + "0" * 64 + "\n")
