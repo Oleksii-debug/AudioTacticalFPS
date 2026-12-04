@@ -1,0 +1,80 @@
+{
+  "schema": "resonance.public-owner-sidecar-packaging-review/1",
+  "status": "SOURCE_PREPARED_NO_ACTIVATION",
+  "source": {
+    "commit": "a4427b6336b4315a3153900d48a19e3015873470",
+    "tree": "a65b906376c57d0d0be422ea772a28691186d09c"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-owner-install.yml",
+    "preimage": "2f9d40ccf6f42e9bf25601b3e0b61eb4edf4171d",
+    "sha": "91ef72c79fc79869de91902c09d61307640b3fc7",
+    "bytes": 42324,
+    "sha256": "815d82c62e7dd216163869885ca8b3800af335385f0767016efe331dd18d441c"
+  },
+  "patch": "3edaab517a292bea680c90147cc72978d200be0a",
+  "fragment": "e75ad5a2ef74d07e46bc4480ef362344e22e2de2",
+  "inverse_exact": true,
+  "added_lines": 57,
+  "preserved": {
+    "original_zip_create_and_source_gates": true,
+    "original_archive_false_upload": true,
+    "original_zip_artifact_digest_identity_gate": true,
+    "original_zip_bytes_not_written_or_rearchived": true,
+    "NVDA_region_byte_identical": true,
+    "all_non_inserted_bytes": true
+  },
+  "new_artifacts": [
+    "START_HERE_UK.txt",
+    "delivery-verification.json"
+  ],
+  "new_receipt": "owner-install-results/user-delivery-files.json",
+  "gate": {
+    "sidecars": 2,
+    "max_each_bytes": 1048576,
+    "digest_vs_original_and_retained_copy": true,
+    "distinct_positive_artifact_ids": true,
+    "source_tree_manifest_archive_binding": true
+  },
+  "primary_inputs": [
+    {
+      "path": "packaging/assemble_owner_delivery.py",
+      "blob": "002a832fdc47682172e58e57946c90c92c003342"
+    },
+    {
+      "path": "packaging/build_windows_bundle.py",
+      "blob": "a3853716f2db5edfc91a981d748eef1ad3342adb"
+    },
+    {
+      "path": "packaging/create_delivery.py",
+      "blob": "a6b1dbe00e48d887924c8780531898431fb40138"
+    },
+    {
+      "path": "packaging/setup_local_install.py",
+      "blob": "8a11189d6d30b9cd03fcd9e2f661ad474e4706b3"
+    },
+    {
+      "path": "packaging/SetupOnThisPC.cmd",
+      "blob": "27ded38ca43536533d296c713e5b24f68a5fe982"
+    },
+    {
+      "repository": "actions/upload-artifact",
+      "ref": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "path": "action.yml",
+      "blob": "7cb4d1e81db55320b41217e1a78a1a46e3d2baef",
+      "semantics": "archive:false accepts one file, uses filename, uploads without ZIP wrapping; artifact-digest is SHA256"
+    }
+  ],
+  "checks_executed": "Pure-JavaScript whole-file inverse, exact unchanged-region comparisons, and complete remote blob readback.",
+  "not_executed": [
+    "PowerShell ParseInput",
+    "GitHub job",
+    "native tests",
+    "models",
+    "new artifact upload"
+  ],
+  "execution_blocker": "Local executor unavailable before process start (HTTP502).",
+  "source_draft_only": true,
+  "refs_changed": false,
+  "activation": false
+}

@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_COMPLETE_WITH_EXPLICIT_FINDINGS",
+  "source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "a4427b6336b4315a3153900d48a19e3015873470",
+    "tree": "a65b906376c57d0d0be422ea772a28691186d09c"
+  },
+  "observed_branch": {
+    "name": "resonance/owner-delivery-20261203",
+    "head": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+    "merge_base": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+    "ahead": 431,
+    "behind": 0,
+    "decision": "Expected-head guarded fast-forward preserves all observed branch history; re-read the live head before mutation."
+  },
+  "source_blobs": {
+    ".github/workflows/resonance-owner-install.yml": "2f9d40ccf6f42e9bf25601b3e0b61eb4edf4171d",
+    ".github/workflows/carr-windows.yml": "df0ac262ff274e5714210ddf90e81416f34fa404",
+    "carr-library/packaging/assemble_owner_delivery.py": "002a832fdc47682172e58e57946c90c92c003342",
+    "carr-library/packaging/res10_private_package.py": "73bfbf5f6501fbd5ff3d598c13cc6e1059af82bd",
+    "carr-library/packaging/build_windows_bundle.py": "a3853716f2db5edfc91a981d748eef1ad3342adb",
+    "carr-library/packaging/create_delivery.py": "a6b1dbe00e48d887924c8780531898431fb40138",
+    "carr-library/packaging/Setup.cmd": "29b284598eebfa45444aa52204613c63f710ead5",
+    "carr-library/packaging/Install.cmd": "247965e14caa8a0d3a0cb4a701074b313fed6aee",
+    "carr-library/packaging/SetupOnThisPC.cmd": "27ded38ca43536533d296c713e5b24f68a5fe982",
+    "carr-library/packaging/setup_local_native.py": "23e320e961667c60231eb340ca7185dce556eedf",
+    "carr-library/packaging/setup_local_install.py": "8a11189d6d30b9cd03fcd9e2f661ad474e4706b3",
+    "carr-library/packaging/install_windows.py": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8",
+    "carr-library/packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+    "carr-library/packaging/native-runtime/source-lock.json": "f6452ed7bd1c13da81b04835edf546038e4ee1b6",
+    "carr-library/packaging/audio-runtime/source-lock.json": "53ab236497ca4644713a86714317198853ac9e17",
+    "carr-library/packaging/native-launcher/toolchain.lock.json": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91",
+    "carr-library/packaging/model_bundle.py": "9108bcd44fd3ebedec4d288bd6927b0cb4caab0a",
+    "carr-library/packaging/local-install-helper.lock.json": "dccc22eccf88b9fe3946c3d00424df39562af77f",
+    "carr-library/tests/nvda/native_nvda_research_smoke.py": "52374d81329ffb46072b7e714bf0e8692177c7c6",
+    "carr-library/tests/nvda/nvda_capture_plugin.py": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+    "carr-library/docs/START_UK.txt": "a01fcef1518d220f8cee803c993e9ebb28921aee",
+    "carr-library/docs/START_V3_UK.txt": "cb19ce2fcf831ddb8a2d0fbb66e755e68ce6aa50"
+  },
+  "official_action": {
+    "repository": "actions/upload-artifact",
+    "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    "action_blob": "7cb4d1e81db55320b41217e1a78a1a46e3d2baef",
+    "supports_archive_false": true,
+    "single_original_file": true,
+    "returned_digest_compared_to_original_zip": true
+  },
+  "dependencies": {
+    "all_source_and_acquisition_inputs_public": true,
+    "private_assets_credentials_or_private_main_source_used": false,
+    "package_profile": "Existing exact 55-package Windows lock and corresponding notices",
+    "shipped_python": "Pinned physical CPython 3.11.18",
+    "minilm": {
+      "repository": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+      "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0"
+    },
+    "launcher": "Pinned official Zig 0.14.1 archive and public first-party launcher sources",
+    "optional_local_only": "Existing pinned Microsoft supplemental runtime and FFmpeg are prepared for local qualification, not included in the transferable base.",
+    "nvda": "Pinned official NVDA 2026.3.2; Authenticode and original executable hash checked."
+  },
+  "route": {
+    "checkout": "Exact github.sha",
+    "job": "windows-2022, 90 minutes",
+    "permissions": "contents: read",
+    "cancel_in_progress": false,
+    "stages": [
+      "source contracts",
+      "public sealed transfer assembly",
+      "actual shipped owner-local setup helper",
+      "installed native/semantic/OCR/reader qualification with egress blocked",
+      "mandatory EN and UK actual generated-speech NVDA",
+      "unchanged-base complete archive",
+      "original ZIP direct upload and SHA256 equality"
+    ],
+    "archive_for_base": "Resonance-Windows-a4427b6336b4.zip",
+    "carr_windows_push_matches_owner_branch": false,
+    "setup_cmd_route_currently_qualified": false,
+    "source_a442_owner_install_execution": "NOT_RUN"
+  },
+  "observations": [
+    {
+      "id": "setup_route",
+      "finding": "Generated START_HERE correctly prefers present Setup.cmd; the original workflow instead qualifies the separate SetupOnThisPC helper route. No missing Setup file was found.",
+      "resolution": "Separate public Setup.cmd candidate prepared; no existing gate replaced.",
+      "candidate_script": "e18ba07688fcb50c0ec416fda93a7a7705b7fcc2",
+      "candidate_patch": "5403f09eea3feb0c8c8bc672ac875b2fee44a060"
+    },
+    {
+      "id": "handoff_sidecars",
+      "finding": "START_HERE_UK.txt and delivery-verification.json are written after ZIP assembly as sidecars, retained in the evidence artifact. The direct delivery artifact is ZIP-only. START_UK.txt and START_V3_UK.txt are inside the sealed bundle.",
+      "resolution": "Provide the two original sidecars separately; no claim they are inside the ZIP."
+    },
+    {
+      "id": "checked_state",
+      "finding": "Baseline public probe and verifier accept required checked as substring of not checked.",
+      "resolution": "Peer-authored public correction is pending final independent review; no new native PASS."
+    },
+    {
+      "id": "process_family",
+      "finding": "Baseline public language probe lacks outer owned-family settlement; UK can be started after an EN failure without that explicit admission.",
+      "resolution": "Peer-authored public JobProcess supervisor is pending corrected actual-member binding; no new native PASS."
+    },
+    {
+      "id": "nvda_scope",
+      "finding": "Actual EN+UK NVDA generated text and 24 ordered assertions are mandatory; silence synth is deliberate. Audio synthesis/listening, physical keyboard/audio and Braille remain NOT_RUN."
+    },
+    {
+      "id": "aggregate_marker",
+      "finding": "Baseline aggregate qualification actual_nvda remains SEPARATE_GATE; the actual research acceptance.json is the concrete scoped receipt."
+    }
+  ],
+  "prior_route_evidence": {
+    "source_commit": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+    "run": 47119916002,
+    "job": 144300864361,
+    "status": "SUCCESS",
+    "current_source_claim": false
+  },
+  "execution": {
+    "tests": "NOT_RUN_BY_REVIEWER",
+    "native": "NOT_RUN_BY_REVIEWER",
+    "downloads": "NO_BINARY_OR_MODEL_DOWNLOAD",
+    "refs_changed": false
+  }
+}

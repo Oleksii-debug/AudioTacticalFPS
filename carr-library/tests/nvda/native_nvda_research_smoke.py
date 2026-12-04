@@ -323,9 +323,10 @@ def main():
         def mark(name):
             marks[name] = len(read_events(events_path))
 
-        def spoken(mark_name, required):
-            text = " ".join(row["text"] for row in speech_since(mark_name))
-            return all(part.casefold() in text.casefold() for part in required)
+        def spoken(mark_name, required, *, forbidden=()):
+            text = " ".join(row["text"] for row in speech_since(mark_name)).casefold()
+            return (all(part.casefold() in text for part in required)
+                    and not any(part.casefold() in text for part in forbidden))
 
         def press(code, modifiers=wx.MOD_NONE):
             focus = wx.Window.FindFocus()
@@ -373,8 +374,9 @@ def main():
         def wait(predicate, label, timeout=12):
             yield (predicate, label, timeout)
 
-        def speech(mark_name, parts, label, *, timeout=12):
-            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label, timeout)
+        def speech(mark_name, parts, label, *, timeout=12, forbidden=()):
+            yield from wait(lambda: spoken(mark_name, parts, forbidden=forbidden),
+                            "NVDA speech: " + label, timeout)
             rows = speech_since(mark_name)
             report.setdefault("speech_assertions", []).append({
                 "name": label, "required_text": parts,
@@ -462,7 +464,8 @@ def main():
                 mark("checked")
                 press(wx.WXK_SPACE)
                 yield from wait(lambda: libraries.IsChecked(0), "Space checks source")
-                yield from speech("checked", ["checked"], "checked source state")
+                yield from speech("checked", ["checked"], "checked source state",
+                                  forbidden=("not checked",))
                 press(wx.WXK_TAB)
                 yield from wait(lambda: wx.Window.FindFocus() == query, "Tab returns to query")
                 type_query("Railway")

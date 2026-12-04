@@ -1,0 +1,67 @@
+diff --git a/.github/workflows/resonance-owner-install.yml b/.github/workflows/resonance-owner-install.yml
+--- a/.github/workflows/resonance-owner-install.yml
++++ b/.github/workflows/resonance-owner-install.yml
+@@ -489,6 +489,63 @@
+             user_extractions_required = 1; payload_rebuilt = $false; payload_rearchived = $false
+             transferred_supplemental_runtime = $false; transferred_ffmpeg = $false
+           } | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/direct-delivery.json'
++      - name: Retain the exact installation instructions beside the complete ZIP
++        id: delivery-guide-upload
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
++        with:
++          path: ${{ env.RESONANCE_OWNER_DELIVERY }}/START_HERE_UK.txt
++          archive: false
++          if-no-files-found: error
++          retention-days: 30
++
++      - name: Retain the exact delivery verification beside the complete ZIP
++        id: delivery-verification-upload
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
++        with:
++          path: ${{ env.RESONANCE_OWNER_DELIVERY }}/delivery-verification.json
++          archive: false
++          if-no-files-found: error
++          retention-days: 30
++
++      - name: Require both user-facing sidecar uploads to preserve their original bytes
++        env:
++          DELIVERY_GUIDE_ARTIFACT_ID: ${{ steps.delivery-guide-upload.outputs.artifact-id }}
++          DELIVERY_GUIDE_ARTIFACT_URL: ${{ steps.delivery-guide-upload.outputs.artifact-url }}
++          DELIVERY_GUIDE_ARTIFACT_DIGEST: ${{ steps.delivery-guide-upload.outputs.artifact-digest }}
++          DELIVERY_VERIFICATION_ARTIFACT_ID: ${{ steps.delivery-verification-upload.outputs.artifact-id }}
++          DELIVERY_VERIFICATION_ARTIFACT_URL: ${{ steps.delivery-verification-upload.outputs.artifact-url }}
++          DELIVERY_VERIFICATION_ARTIFACT_DIGEST: ${{ steps.delivery-verification-upload.outputs.artifact-digest }}
++        run: |
++          $ErrorActionPreference = 'Stop'
++          $output = $env:RESONANCE_OWNER_DELIVERY
++          $delivery = Get-Content (Join-Path $output 'delivery-verification.json') -Raw | ConvertFrom-Json
++          $direct = Get-Content 'owner-install-results/direct-delivery.json' -Raw | ConvertFrom-Json
++          if ($direct.status -cne 'PASS' -or $direct.source_commit -cne $env:GITHUB_SHA -or $delivery.source_commit -cne $env:GITHUB_SHA -or $delivery.source_tree -cne $direct.source_tree -or $delivery.manifest_sha256 -cne $direct.manifest_sha256 -or $delivery.archives.complete.path -cne $direct.archive_name -or [long]$delivery.archives.complete.bytes -ne [long]$direct.archive_bytes -or $delivery.archives.complete.sha256 -cne $direct.archive_sha256) { throw 'User-facing sidecars do not identify the already verified direct ZIP.' }
++          $sidecars = @(
++            @{ name='START_HERE_UK.txt'; id=$env:DELIVERY_GUIDE_ARTIFACT_ID; url=$env:DELIVERY_GUIDE_ARTIFACT_URL; digest=$env:DELIVERY_GUIDE_ARTIFACT_DIGEST },
++            @{ name='delivery-verification.json'; id=$env:DELIVERY_VERIFICATION_ARTIFACT_ID; url=$env:DELIVERY_VERIFICATION_ARTIFACT_URL; digest=$env:DELIVERY_VERIFICATION_ARTIFACT_DIGEST }
++          )
++          $files = @()
++          $ids = @([long]$direct.artifact_id)
++          foreach ($sidecar in $sidecars) {
++            $path = Join-Path $output $sidecar.name
++            $copy = Join-Path (Resolve-Path 'owner-install-results').Path $sidecar.name
++            $item = Get-Item -LiteralPath $path -ErrorAction Stop
++            if ($item.PSIsContainer -or $item.Length -le 0 -or $item.Length -gt 1048576) { throw 'User-facing sidecar is missing or exceeds its finite text bound.' }
++            $expected = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
++            if ($expected -cnotmatch '^[0-9a-f]{64}$' -or $sidecar.digest -cne $expected -or (Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'A user-facing sidecar upload differs from its exact original and retained copy.' }
++            [long]$artifactId = 0
++            if (![long]::TryParse([string]$sidecar.id, [ref]$artifactId) -or $artifactId -le 0 -or !$sidecar.url -or $ids -contains $artifactId) { throw 'A sidecar upload did not return its own artifact identity.' }
++            $ids += $artifactId
++            $files += [ordered]@{ name=$sidecar.name; bytes=[long]$item.Length; sha256=$expected; artifact_id=$artifactId; artifact_url=$sidecar.url; artifact_digest=$sidecar.digest }
++          }
++          [ordered]@{
++            schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; source_tree=$delivery.source_tree
++            archive_name=$direct.archive_name; archive_sha256=$direct.archive_sha256; archive_artifact_id=[long]$direct.artifact_id
++            archive_artifact_url=$direct.artifact_url; files=$files
++            user_extractions_required=1; payload_rebuilt=$false; payload_rearchived=$false
++          } | ConvertTo-Json -Depth 5 | Set-Content 'owner-install-results/user-delivery-files.json'
++
+       - name: Collect owned setup failure logs
+         if: always()
+         run: |

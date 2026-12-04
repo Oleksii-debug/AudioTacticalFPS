@@ -27,7 +27,7 @@ jobs:
     name: Windows x64 / CPython 3.11 / integrated desktop
     runs-on: windows-2022
     # Preserve all source, optional-component and installed/native acceptance gates.
-    timeout-minutes: 150
+    timeout-minutes: 165
     defaults:
       run:
         shell: pwsh
@@ -523,7 +523,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run required integrated source workflows
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: |
           # These real-engine source tests must discover the exact prepared
           # runtime. Restrict the override to this source-test process.

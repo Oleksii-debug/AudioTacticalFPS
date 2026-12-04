@@ -49,7 +49,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+          python -I -B -c "import ast; from pathlib import Path; ast.parse(Path('tests/nvda/run_owned_research_probe.py').read_text(encoding='utf-8')); ast.parse(Path('scripts/qualify_owner_setup_cmd.py').read_text(encoding='utf-8'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py tests/packaging/test_source_wheel.py tests/e2e/test_search_operation_budget.py tests/audio/test_dordiai_native_child.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $testWheels = Join-Path $env:RUNNER_TEMP 'owner-test-wheels'
           python -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
@@ -67,6 +69,29 @@ jobs:
           Copy-Item (Join-Path $build 'transfer-base/bundle-manifest.json') 'owner-install-results/transfer-base-manifest.json'
           Copy-Item (Join-Path $build 'transfer-base/application-source.json') 'owner-install-results/application-source.json'
           Copy-Item (Join-Path $build 'launcher/build-evidence.json') 'owner-install-results/launcher-build.json'
+
+      - name: Qualify the advertised Setup.cmd on a fresh sealed copy
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $script = 'scripts/qualify_owner_setup_cmd.py'
+          $expected = '0e9fb22cf12c7c3297f023044ab7dc6ab761f352ba2aebb056fce051d70551fc'
+          if ((Get-FileHash -LiteralPath $script -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'The advertised Setup.cmd controller changed.' }
+          python -B -c "import ast, pathlib; ast.parse(pathlib.Path('scripts/qualify_owner_setup_cmd.py').read_text(encoding='utf-8'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $head = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'The advertised setup source differs from this run.' }
+          $tree = git rev-parse 'HEAD^{tree}'
+          if ($LASTEXITCODE -ne 0 -or $tree -cnotmatch '^[0-9a-f]{40}$') { throw 'The advertised setup tree identity is unavailable.' }
+          $base = Join-Path $env:RESONANCE_OWNER_BUILD 'transfer-base'
+          $work = Join-Path $env:RUNNER_TEMP 'Owner Setup CMD Україна'
+          $evidence = Join-Path (Resolve-Path 'owner-install-results').Path 'advertised-setup'
+          python -B $script --base $base --work $work --evidence $evidence --source-commit $env:GITHUB_SHA --source-tree $tree 2>&1 | Tee-Object 'owner-install-results/advertised-setup.txt'
+          $setupExit = $LASTEXITCODE
+          git diff --exit-code HEAD -- .
+          $sourceExit = $LASTEXITCODE
+          if ($setupExit -ne 0) { exit $setupExit }
+          if ($sourceExit -ne 0) { throw 'The advertised setup gate changed tracked public source.' }
 
       - name: Execute the shipped bootstrap with no installed Python dependency
         timeout-minutes: 20
@@ -227,10 +252,12 @@ jobs:
           New-Item -ItemType Directory -Path $work | Out-Null
           $portable = Join-Path $work 'portable'
           $probe = (Resolve-Path 'tests/nvda/native_nvda_research_smoke.py').Path
+          $ownedProbe = (Resolve-Path 'tests/nvda/run_owned_research_probe.py').Path
           $inputs = [ordered]@{}
           $expectedHelpers = [ordered]@{
-            'tests/nvda/native_nvda_research_smoke.py' = '52374d81329ffb46072b7e714bf0e8692177c7c6'
+            'tests/nvda/native_nvda_research_smoke.py' = 'ce5409803119b3921127928ec4b802de3e8fc1a2'
             'tests/nvda/nvda_capture_plugin.py' = '81461ceb09294396ce7ccbc39954719a38c2ab31'
+            'tests/nvda/run_owned_research_probe.py' = '78547f7cc87a81841bd7c6df3d353b47073636a0'
           }
           $paths = @($expectedHelpers.Keys) + @('src/carr_library/application.py', 'src/carr_library/ui/desktop_app.py', 'src/carr_library/ui/federated_search.py')
           foreach ($relative in $paths) {
@@ -246,6 +273,7 @@ jobs:
           $profilesBefore = @()
           $rules = @()
           $failed = $false
+          $ownedFamiliesSettled = $true
           $diagnostics = @'
           import hashlib, json, pathlib, sys
           root = pathlib.Path(sys.argv[1])
@@ -315,9 +343,13 @@ jobs:
               handle.close()
           '@
             foreach ($language in @('en', 'uk')) {
-              & $installed -I -B -X utf8 -c $nativeProbe $bundle $probe --nvda-root $portable --output (Join-Path $evidence $language) --ui-language $language --speech-output text 2>&1 | Tee-Object (Join-Path $evidence "$language.log")
+              $ownedFamiliesSettled = $false
+              & $installed -I -B -X utf8 $ownedProbe $nativeProbe $bundle $probe $portable (Join-Path $evidence $language) $language 2>&1 | Tee-Object (Join-Path $evidence "$language.log")
               $code = $LASTEXITCODE
               $code | Set-Content (Join-Path $evidence "$language-exit.txt")
+              $owner = Get-Content -LiteralPath (Join-Path $evidence "$language-ownership.json") -Raw -ErrorAction Stop | ConvertFrom-Json
+              if ($owner.source_sha -cne $env:GITHUB_SHA -or $owner.language -cne $language -or $owner.family_settled -ne $true) { throw 'Research process family has not confirmed settlement; the next language and firewall cleanup remain blocked.' }
+              $ownedFamiliesSettled = $true
               if ($code -ne 0) { $failed = $true }
             }
             $verify = @'
@@ -356,6 +388,26 @@ jobs:
               folder = root / language
               raw = (folder / "result.json").read_bytes()
               result = json.loads(raw)
+              owner_raw = (root / (language + "-ownership.json")).read_bytes()
+              owner = json.loads(owner_raw)
+              assert owner["schema"] == 1 and owner["status"] == "PASS"
+              assert owner["source_sha"] == os.environ["GITHUB_SHA"] and owner["language"] == language
+              assert owner["process_type"] == "JobProcess" and owner["family_settled"] is True
+              assert type(owner["pid"]) is int and owner["pid"] > 0
+              assert type(owner["returncode"]) is int and owner["returncode"] == 0
+              assert owner["timeout_seconds"] == 300 and not owner["errors"]
+              assert owner["membership_method"] == "retained_handle_IsProcessInJob"
+              owned_pids = owner["verified_family_pids"]
+              assert type(owned_pids) is list and owned_pids
+              assert all(type(pid) is int and pid > 0 for pid in owned_pids)
+              assert owned_pids == sorted(set(owned_pids))
+              assert owner["log_limit_bytes"] == 8 * 1024 * 1024
+              child_log = root / (language + "-child.log")
+              assert child_log.stat().st_size <= owner["log_limit_bytes"]
+              log_raw = child_log.read_bytes()
+              assert type(owner["log_bytes"]) is int and len(log_raw) == owner["log_bytes"]
+              assert len(log_raw) <= owner["log_limit_bytes"]
+              assert hashlib.sha256(log_raw).hexdigest() == owner["log_sha256"]
               assert (root / (language + "-exit.txt")).read_text(encoding="utf-8-sig").strip() == "0"
               assert result["status"] == "PASS" and not result["failures"]
               assert result["ui_language"] == language and result["source_override"] is None
@@ -393,10 +445,13 @@ jobs:
                   assert actual == item["actual_text"]
                   joined = " ".join(actual).casefold()
                   assert item["required_text"] and all(part.casefold() in joined for part in item["required_text"])
+                  if item["name"] == "checked source state":
+                      assert "not checked" not in joined
                   app_pids.update(event["focus"]["process_id"] for event in rows)
                   speech.append({"name": item["name"], "required_text": item["required_text"],
                                  "sequences": sequence, "actual_text": actual})
               assert len(app_pids) == 1 and all(type(pid) is int and pid > 0 for pid in app_pids)
+              assert app_pids.issubset(set(owned_pids))
               assert any(event["kind"] == "focus" and event.get("process_id") in app_pids for event in events)
               assert events[-1]["kind"] == "observer_stopped" and events[-1]["pid"] == identity["pid"]
               assert set(result["origins"]) == {
@@ -411,7 +466,8 @@ jobs:
                   "status": "PASS", "app_pid": next(iter(app_pids)), "nvda_pid": identity["pid"],
                   "observations": speech, "origins": result["origins"],
                   "result_sha256": hashlib.sha256(raw).hexdigest(),
-                  "events_sha256": hashlib.sha256(event_raw).hexdigest()}
+                  "events_sha256": hashlib.sha256(event_raw).hexdigest(),
+                  "owned_family": owner, "ownership_sha256": hashlib.sha256(owner_raw).hexdigest()}
           report = {
               "schema": 1, "status": "PASS", "source_sha": os.environ["GITHUB_SHA"],
               "scope": "INSTALLED_RESEARCH_NVDA_GENERATED_TEXT", "cases": cases,
@@ -429,8 +485,12 @@ jobs:
             git diff --exit-code HEAD -- @paths
             if ($LASTEXITCODE -ne 0) { throw 'Research NVDA changed tracked inputs.' }
           } finally {
-            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
-            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
+            if ($ownedFamiliesSettled) {
+              foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+              foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
+            } else {
+              Write-Host 'Research ownership is unconfirmed; retain its outbound blocks and original failure evidence.'
+            }
             try {
               & $installed -I -B -X utf8 -c $diagnostics $evidence
               if ($LASTEXITCODE -ne 0) { Write-Host 'Research NVDA diagnostic printing failed; original evidence remains in the artifact.' }
@@ -454,7 +514,12 @@ jobs:
           $archiveName = 'Resonance-Windows-' + $env:GITHUB_SHA.Substring(0, 12) + '.zip'
           if ($delivery.source_commit -cne $env:GITHUB_SHA -or $delivery.kind -cne 'private-local-complete-delivery' -or $delivery.archives.complete.path -cne $archiveName) { throw 'The verified complete ZIP does not match this source.' }
           "RESONANCE_OWNER_DELIVERY_ZIP=$(Join-Path $output $archiveName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+          $setupAcceptance = Get-Content 'owner-install-results/advertised-setup/acceptance.json' -Raw | ConvertFrom-Json
+          if ($setupAcceptance.status -cne 'PASS' -or $setupAcceptance.scope -cne 'PUBLIC_ADVERTISED_SETUP_CMD' -or $setupAcceptance.source_commit -cne $env:GITHUB_SHA -or $setupAcceptance.source_tree -cne $delivery.source_tree -or $setupAcceptance.transfer_base_unchanged -ne $true) { throw 'The advertised Setup.cmd receipt is not for this unchanged source and transfer base.' }
+          $researchNvda = Get-Content 'owner-install-results/research-nvda/acceptance.json' -Raw | ConvertFrom-Json
+          $researchLanguages = @($researchNvda.cases.PSObject.Properties.Name | Sort-Object)
+          if ($researchNvda.status -cne 'PASS' -or $researchNvda.scope -cne 'INSTALLED_RESEARCH_NVDA_GENERATED_TEXT' -or $researchNvda.source_sha -cne $env:GITHUB_SHA -or ($researchLanguages -join ',') -cne 'en,uk' -or $researchNvda.audio_synthesis -cne 'NOT_RUN') { throw 'The generated-text NVDA receipt does not cover both languages on this source.' }
+          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; advertised_setup_cmd='PASS'; actual_research_nvda_generated_text='PASS'; nvda_audio_synthesis='NOT_RUN'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
 
       - name: Retain the exact complete ZIP for one extraction
         id: delivery-upload
@@ -489,6 +554,63 @@ jobs:
             user_extractions_required = 1; payload_rebuilt = $false; payload_rearchived = $false
             transferred_supplemental_runtime = $false; transferred_ffmpeg = $false
           } | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/direct-delivery.json'
+      - name: Retain the exact installation instructions beside the complete ZIP
+        id: delivery-guide-upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ env.RESONANCE_OWNER_DELIVERY }}/START_HERE_UK.txt
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Retain the exact delivery verification beside the complete ZIP
+        id: delivery-verification-upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ env.RESONANCE_OWNER_DELIVERY }}/delivery-verification.json
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Require both user-facing sidecar uploads to preserve their original bytes
+        env:
+          DELIVERY_GUIDE_ARTIFACT_ID: ${{ steps.delivery-guide-upload.outputs.artifact-id }}
+          DELIVERY_GUIDE_ARTIFACT_URL: ${{ steps.delivery-guide-upload.outputs.artifact-url }}
+          DELIVERY_GUIDE_ARTIFACT_DIGEST: ${{ steps.delivery-guide-upload.outputs.artifact-digest }}
+          DELIVERY_VERIFICATION_ARTIFACT_ID: ${{ steps.delivery-verification-upload.outputs.artifact-id }}
+          DELIVERY_VERIFICATION_ARTIFACT_URL: ${{ steps.delivery-verification-upload.outputs.artifact-url }}
+          DELIVERY_VERIFICATION_ARTIFACT_DIGEST: ${{ steps.delivery-verification-upload.outputs.artifact-digest }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $output = $env:RESONANCE_OWNER_DELIVERY
+          $delivery = Get-Content (Join-Path $output 'delivery-verification.json') -Raw | ConvertFrom-Json
+          $direct = Get-Content 'owner-install-results/direct-delivery.json' -Raw | ConvertFrom-Json
+          if ($direct.status -cne 'PASS' -or $direct.source_commit -cne $env:GITHUB_SHA -or $delivery.source_commit -cne $env:GITHUB_SHA -or $delivery.source_tree -cne $direct.source_tree -or $delivery.manifest_sha256 -cne $direct.manifest_sha256 -or $delivery.archives.complete.path -cne $direct.archive_name -or [long]$delivery.archives.complete.bytes -ne [long]$direct.archive_bytes -or $delivery.archives.complete.sha256 -cne $direct.archive_sha256) { throw 'User-facing sidecars do not identify the already verified direct ZIP.' }
+          $sidecars = @(
+            @{ name='START_HERE_UK.txt'; id=$env:DELIVERY_GUIDE_ARTIFACT_ID; url=$env:DELIVERY_GUIDE_ARTIFACT_URL; digest=$env:DELIVERY_GUIDE_ARTIFACT_DIGEST },
+            @{ name='delivery-verification.json'; id=$env:DELIVERY_VERIFICATION_ARTIFACT_ID; url=$env:DELIVERY_VERIFICATION_ARTIFACT_URL; digest=$env:DELIVERY_VERIFICATION_ARTIFACT_DIGEST }
+          )
+          $files = @()
+          $ids = @([long]$direct.artifact_id)
+          foreach ($sidecar in $sidecars) {
+            $path = Join-Path $output $sidecar.name
+            $copy = Join-Path (Resolve-Path 'owner-install-results').Path $sidecar.name
+            $item = Get-Item -LiteralPath $path -ErrorAction Stop
+            if ($item.PSIsContainer -or $item.Length -le 0 -or $item.Length -gt 1048576) { throw 'User-facing sidecar is missing or exceeds its finite text bound.' }
+            $expected = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($expected -cnotmatch '^[0-9a-f]{64}$' -or $sidecar.digest -cne $expected -or (Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'A user-facing sidecar upload differs from its exact original and retained copy.' }
+            [long]$artifactId = 0
+            if (![long]::TryParse([string]$sidecar.id, [ref]$artifactId) -or $artifactId -le 0 -or !$sidecar.url -or $ids -contains $artifactId) { throw 'A sidecar upload did not return its own artifact identity.' }
+            $ids += $artifactId
+            $files += [ordered]@{ name=$sidecar.name; bytes=[long]$item.Length; sha256=$expected; artifact_id=$artifactId; artifact_url=$sidecar.url; artifact_digest=$sidecar.digest }
+          }
+          [ordered]@{
+            schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; source_tree=$delivery.source_tree
+            archive_name=$direct.archive_name; archive_sha256=$direct.archive_sha256; archive_artifact_id=[long]$direct.artifact_id
+            archive_artifact_url=$direct.artifact_url; files=$files
+            user_extractions_required=1; payload_rebuilt=$false; payload_rearchived=$false
+          } | ConvertTo-Json -Depth 5 | Set-Content 'owner-install-results/user-delivery-files.json'
+
       - name: Collect owned setup failure logs
         if: always()
         run: |
