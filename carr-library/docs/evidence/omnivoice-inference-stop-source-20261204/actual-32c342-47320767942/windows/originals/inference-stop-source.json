@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "kind": "resonance-omnivoice-inference-stop-controller-source-qualification",
+  "status": "PASS",
+  "started_at": "2026-12-04T10:58:47.015879+00:00",
+  "scope": "One complete 44-case controller module against exact75ff source; the accepted complete full320 product gate is not repeated or replaced. No model, voice native, application build or install.",
+  "required_controller_suite": {
+    "path": "tests/packaging/test_omnivoice_product_qualifier.py",
+    "cases": 44,
+    "git_blob_sha1": "4294e907fa62c4722bf24920d8125bcc11557d8b"
+  },
+  "controller_functions": [
+    "test_input_source_and_output_alias_scopes_are_refused",
+    "test_disjoint_fixed_locations_are_admitted_without_creating_paths",
+    "test_bounded_public_input_rejects_real_hard_link",
+    "test_pcm_geometry_and_hash_come_from_the_same_real_bytes",
+    "test_silent_partial_or_wrong_geometry_pcm_cannot_pass",
+    "test_evidence_failure_retains_exact_first_cancellation_and_restores_hooks",
+    "test_successful_product_result_cannot_hide_missing_original_evidence",
+    "test_existing_profile_hook_is_preserved_when_observer_refuses",
+    "test_expected_product_refusal_does_not_make_observation_errors_a_pass",
+    "test_unsettled_native_owner_preserves_exact_binary_streams_and_refuses",
+    "test_native_original_result_must_be_complete_and_successful",
+    "test_original_error_survives_final_evidence_inventory_failure",
+    "test_git_identity_uses_actual_selected_worktree_despite_inherited_overrides",
+    "test_final_inventory_checks_stat_and_remaining_allowance_before_opening",
+    "test_final_inventory_accepts_empty_original_streams_with_verified_exact_bytes",
+    "test_final_inventory_file_count_is_bounded_before_any_payload_read",
+    "test_actual_profile_events_observe_real_borrowed_lease_close_and_stop",
+    "test_inference_witness_binds_exact_lf_and_crlf_offsets_and_original_hashes",
+    "test_every_partial_first_native_step_waits_for_the_real_line_terminator",
+    "test_loader_only_and_start_only_cannot_become_an_inference_stop",
+    "test_malformed_duplicate_or_out_of_order_native_phase_records_are_refused",
+    "test_completed_or_zero_remaining_native_phase_is_never_a_stop_witness",
+    "test_inference_parser_keeps_the_existing_finite_byte_and_line_allowances",
+    "test_retained_nonfinal_extension_readmits_the_same_first_trigger_bytes",
+    "test_post_trigger_terminal_race_changed_prefix_and_incomplete_originals_refuse",
+    "test_inference_mode_requires_an_explicit_event_before_entering_any_operation",
+    "test_real_ordinary_child_callback_stops_nonfinal_inference_and_reuses_the_same_broker",
+    "test_real_loader_only_child_cannot_pass_the_inference_stop_contract",
+    "test_real_already_terminal_child_cannot_pass_the_inference_stop_contract",
+    "test_real_terminal_stream_race_after_stop_preserves_first_error_and_is_refused",
+    "test_real_malformed_post_trigger_stream_cannot_overwrite_the_actual_stop_error",
+    "test_real_stop_preserves_first_error_if_the_final_observation_receipt_cannot_be_written",
+    "test_actual_closed_child_trigger_cannot_be_rebound_to_another_lease_request_or_owner"
+  ],
+  "controller_cases": 44,
+  "accepted_product_source": {
+    "control_commit": "b8e604298f47af384e2352a958a7f6557e36c13a",
+    "run_id": 47297077535,
+    "run_attempt": 1,
+    "original_proof_commit": "1d117a1f2ee06f5ec8960a9a82aa723a545a25c0",
+    "original_proof_tree": "8e43d5d4739e2373eb479821f39002d56f4897a1",
+    "root_acceptance_commit": "0d17c8ef436d11de5d47fef010c49fc5227abe9a",
+    "scope": "Previously root-accepted full320 exact75ff source; not executed by this controller-only gate."
+  },
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "model_execution": "NOT_RUN",
+  "native_gui_acceptance": "NOT_RUN",
+  "full_product_qualification": "NOT_REPEATED",
+  "identity_before": {
+    "product": {
+      "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
+      "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
+      "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61"
+    },
+    "control_commit": "32c34236f400adedc9383e8e7e20ef185b6d0752",
+    "control_tree": "fae36697e1d7026ddb2acb144639422901b2af6f",
+    "manifest_sha256": "6cd8dde3254e72e8818af488cd13803888a096a1a9fd7c8b90b3c32ac638ec0a",
+    "driver_sha256": "63e6cafb434f2f78d2d207afb7c9d7690bf3ac2c45486e633acdd85e8814ea33"
+  },
+  "runtime": {
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "application_distribution": "ABSENT"
+  },
+  "controller_tests": {
+    "command": [
+      "D:\\a\\_temp\\omnivoice-inference-stop-source-runtime\\environment\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_omnivoice_inference_stop_source.py",
+      "--project",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library",
+      "--evidence",
+      "D:\\a\\_temp\\omnivoice-inference-stop-source-evidence",
+      "--control-commit",
+      "32c34236f400adedc9383e8e7e20ef185b6d0752",
+      "--controller-only"
+    ],
+    "exit_code": 0,
+    "original_log": {
+      "path": "controller-original.log",
+      "bytes": 13587,
+      "sha256": "07b0a4d60e26ed538e9f557ea025e7c65f7effffef7f85bb2dfc53ff3d5b58e9"
+    },
+    "module_results": [
+      {
+        "status": "PASS",
+        "path": "tests/packaging/test_omnivoice_product_qualifier.py",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "status": "PASS"
+  },
+  "identity_after": {
+    "product": {
+      "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
+      "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
+      "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61"
+    },
+    "control_commit": "32c34236f400adedc9383e8e7e20ef185b6d0752",
+    "control_tree": "fae36697e1d7026ddb2acb144639422901b2af6f",
+    "manifest_sha256": "6cd8dde3254e72e8818af488cd13803888a096a1a9fd7c8b90b3c32ac638ec0a",
+    "driver_sha256": "63e6cafb434f2f78d2d207afb7c9d7690bf3ac2c45486e633acdd85e8814ea33"
+  },
+  "finished_at": "2026-12-04T10:59:03.220044+00:00"
+}
