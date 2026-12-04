@@ -94,6 +94,23 @@ def _paragraph_ranges(text):
     yield start, len(text)
 
 
+def _sentence_ranges(text, pattern):
+    # Coalesce punctuation-based ranges across a period between decimal
+    # digits. Stream matches rather than backtracking over an entire number
+    # or changing the source (dates and version numbers retain their dots).
+    start = None
+    for match in re.finditer(pattern, text):
+        if start is None:
+            start = match.start()
+        end = match.end()
+        if (end < len(text) and end - match.start() >= 2
+                and text[end - 1] == '.' and text[end - 2].isdecimal()
+                and text[end].isdecimal()):
+            continue
+        yield start, end
+        start = None
+
+
 def select_range(text, mode, *, cursor=0, selection=None):
     """Resolve a finite reading command without changing the source text."""
     _text(text)
@@ -123,6 +140,7 @@ def select_range(text, mode, *, cursor=0, selection=None):
         }
         point = min(cursor, len(text) - 1)
         ranges = (_paragraph_ranges(text) if mode == 'paragraph' else
+                  _sentence_ranges(text, patterns[mode]) if mode == 'sentence' else
                   (match.span() for match in re.finditer(patterns[mode], text)))
         for start, end in ranges:
             if end > point and text[start:end].strip():
