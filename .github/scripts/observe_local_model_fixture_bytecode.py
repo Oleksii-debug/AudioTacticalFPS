@@ -427,17 +427,38 @@ def supervise(args):
             command = [str(arm / ".venv/Scripts/python.exe"), "-I", "-B", "-X", "utf8",
                        str(Path(__file__).resolve()), "case", "--source", str(source),
                        "--work", str(arm), "--dependencies", str(dependencies), "--arm", name]
-            outcome = None
+            outcome, original_failure, observed_after = None, None, {}
             try:
                 outcome = run_process(command, cwd=str(arm), env=environment, owned_tree=True,
                     allow_failure=True, budget=AudioBudget(timeout=60, max_log_bytes=1024*1024))
-            finally:
-                after, cache_after = inventory(runtime), cache_state(runtime)
-                write_json(arm / "after-inventory.json", after)
-                write_json(arm / "copyreg-after.json", cache_after)
-                if outcome is not None:
-                    (arm / "stdout.txt").write_bytes(outcome.stdout)
-                    (arm / "stderr.txt").write_bytes(outcome.stderr)
+            except BaseException as error:
+                original_failure = error
+            for filename, observe in (
+                    ("after-inventory.json", lambda: inventory(runtime)),
+                    ("copyreg-after.json", lambda: cache_state(runtime))):
+                try:
+                    value = observe()
+                    write_json(arm / filename, value)
+                    observed_after[filename] = value
+                except BaseException as secondary:
+                    if original_failure is None:
+                        original_failure = secondary
+                    else:
+                        original_failure.add_note("After-observation also failed (" + filename + "): "
+                                                  + str(secondary)[:1024])
+            if outcome is not None:
+                for filename, data in (("stdout.txt", outcome.stdout), ("stderr.txt", outcome.stderr)):
+                    try:
+                        (arm / filename).write_bytes(data)
+                    except BaseException as secondary:
+                        if original_failure is None:
+                            original_failure = secondary
+                        else:
+                            original_failure.add_note("Original stream retention also failed (" + filename + "): "
+                                                      + str(secondary)[:1024])
+            if original_failure is not None:
+                raise original_failure
+            after, cache_after = observed_after["after-inventory.json"], observed_after["copyreg-after.json"]
             require(outcome is not None and outcome.returncode == 0, "Original owned fixture failed: " + name)
             case = json.loads(raw(arm / "case.json"))
             require(case["status"] == "PASS" and case["all_owned_families_settled"]
