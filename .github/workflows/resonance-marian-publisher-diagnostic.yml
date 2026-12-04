@@ -1,4 +1,4 @@
-name: Observe private publisher status without model payload
+name: Qualify bounded server waits with the original harmless private probe
 on:
   push:
     branches: ["resonance/marian-publisher-diagnostic-20261204-764ac38"]
@@ -8,7 +8,7 @@ permissions:
 jobs:
   observe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 86
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
@@ -16,7 +16,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Admit exact source and all nineteen observer and unchanged publisher contracts
+      - name: Admit exact source and all43 unchanged publisher observer and server-wait contracts
         timeout-minutes: 3
         shell: bash
         run: |
@@ -34,11 +34,22 @@ jobs:
               "carr-library/scripts/observe_owner_publisher.py":"2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
               "carr-library/tests/packaging/test_owner_publisher_observation.py":"0eefac5232fcbb126aed709b217a21ee8805eb48",
               "carr-library/scripts/publish_owner_draft.py":"7abbd74f15771e593894add35c5b6873ea5d23b0",
-              "carr-library/tests/packaging/test_owner_draft_delivery.py":"5200ea7f3539e827d108e8721896d9749a3ecf32"}
-          added=set(list(expected)[:2])|{".github/workflows/resonance-marian-publisher-diagnostic.yml"}
+              "carr-library/tests/packaging/test_owner_draft_delivery.py":"5200ea7f3539e827d108e8721896d9749a3ecf32",
+              "carr-library/scripts/wait_owner_publisher.py":"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+              "carr-library/tests/packaging/test_owner_publisher_rate_wait.py":"99c17c07dff4d869570e4b819f1df46e4ef725bd"}
+          added=set(list(expected)[:2])|{".github/workflows/resonance-marian-publisher-diagnostic.yml",
+              "carr-library/scripts/wait_owner_publisher.py",
+              "carr-library/tests/packaging/test_owner_publisher_rate_wait.py"}
           def git(*arguments):
               return subprocess.check_output(["git","--no-replace-objects",*arguments],timeout=30).decode().strip()
+          parent="0487042290ae0665bacae82059d9ea0432df093e"
+          assert git("rev-parse","HEAD^")==parent
+          assert git("rev-parse",parent+"^{tree}")=="7a7e823c4637f9d22dd442d10d652c9bdd0023fd"
           assert set(git("diff","--name-status",baseline,"HEAD","--").splitlines())=={"A\t"+name for name in added}
+          assert set(git("diff","--name-status",parent,"HEAD","--").splitlines())=={
+              "M\t.github/workflows/resonance-marian-publisher-diagnostic.yml",
+              "A\tcarr-library/scripts/wait_owner_publisher.py",
+              "A\tcarr-library/tests/packaging/test_owner_publisher_rate_wait.py"}
           def sources():
               result={}
               for name in expected:
@@ -53,7 +64,8 @@ jobs:
           reports=[]
           for index,(name,count) in enumerate((
               ("carr-library/tests/packaging/test_owner_publisher_observation.py",6),
-              ("carr-library/tests/packaging/test_owner_draft_delivery.py",13))):
+              ("carr-library/tests/packaging/test_owner_draft_delivery.py",13),
+              ("carr-library/tests/packaging/test_owner_publisher_rate_wait.py",24))):
               spec=importlib.util.spec_from_file_location("_owner_diagnostic_contract_"+str(index),root/name)
               module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
               suite=unittest.defaultTestLoader.loadTestsFromModule(module)
@@ -63,16 +75,16 @@ jobs:
               reports.append({"path":name,"tests":count,"skipped":0})
           assert sources()==before and not git("diff","--name-only","HEAD","--")
           (pathlib.Path(os.environ["MARIAN_PUBLISHER_EVIDENCE"])/"source-contracts.json").write_text(
-              json.dumps({"status":"PASS","tests":19,"modules":reports,"source":before},indent=2)+"\n",encoding="utf-8")
+              json.dumps({"status":"PASS","tests":43,"modules":reports,"source":before},indent=2)+"\n",encoding="utf-8")
           PY
-      - name: Observe the exact original harmless draft probe and its strict privacy guards
-        timeout-minutes: 6
+      - name: Exercise the original harmless draft probe with explicit bounded server waits
+        timeout-minutes: 80
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          python3 -I -B carr-library/scripts/observe_owner_publisher.py \
+          python3 -I -B carr-library/scripts/wait_owner_publisher.py \
             --qualification-root "$GITHUB_WORKSPACE" --qualification-commit "$GITHUB_SHA" \
             --observation "$MARIAN_PUBLISHER_EVIDENCE/request-observation.json" -- \
             --repository "$GITHUB_REPOSITORY" --application-repository Oleksii-debug/AudioTacticalFPS \
