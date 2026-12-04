@@ -5,6 +5,7 @@ portable project storage and exports; it does not perform or qualify ASR.
 """
 from copy import deepcopy
 import hashlib
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -127,6 +128,51 @@ def synthetic_project(media, duration_ms, name):
         cues=cues, speaker_annotation=None))
 
 
+def verify_exports(project, folder):
+    """Check semantics as well as receipt integrity, independently of render()."""
+    folder = Path(folder)
+    expected_names = {'transcript.txt', 'transcript.srt', 'transcript.vtt',
+                      'transcript.json', 'subtitle-project.json'}
+    receipt = json.loads((folder / 'edited-export.json').read_text('utf-8'))
+    rows = receipt['outputs']
+    if (len(rows) != len(expected_names) or {r['path'] for r in rows} != expected_names
+            or {p.name for p in folder.iterdir()} != expected_names | {'edited-export.json'}):
+        raise ValueError('Incorrect or duplicate replay export inventory.')
+    if (receipt['schema'] != 'carr-edited-transcription-export/1'
+            or receipt['project_id'] != project['id'] or receipt['source'] != project['source']
+            or receipt['inference_performed'] is not False or receipt['edited'] is not True
+            or receipt['speaker_labels'] != 'project_edits_with_native_observation'):
+        raise ValueError('Incorrect replay export provenance.')
+    for row in rows:
+        raw = (folder / row['path']).read_bytes()
+        if len(raw) != row['bytes'] or hashlib.sha256(raw).hexdigest() != row['sha256']:
+            raise ValueError('A saved product export differs from its exact receipt.')
+    for name in ('transcript.json', 'subtitle-project.json'):
+        if json.loads((folder / name).read_text('utf-8')) != project:
+            raise ValueError('Incorrect replay JSON project.')
+    intervals = project['speaker_annotation']['observation']['speakers']
+    texts, srt, vtt = [], [], []
+    def stamp(ms, sep):
+        return f'{ms//3600000:02d}:{ms//60000%60:02d}:{ms//1000%60:02d}{sep}{ms%1000:03d}'
+    for cue in project['cues']:
+        a, b = cue['start_ms'], cue['end_ms']
+        expected = sorted({r['speaker'] for r in intervals if a < b and r['start_ms'] < b and a < r['end_ms']})
+        if cue['speakers'] != expected:
+            raise ValueError('Incorrect replay cue speaker assignment.')
+        text = '\n'.join(line for line in cue['text'].splitlines() if line.strip())
+        if not text.strip():
+            continue
+        if expected:
+            text = '[' + ' + '.join(expected) + '] ' + text
+        texts.append(text + '\n')
+        for parts, sep in ((srt, ','), (vtt, '.')):
+            parts.append(f'{len(texts)}\n{stamp(a, sep)} --> {stamp(b, sep)}\n{escape(text, quote=False)}\n\n')
+    for name, value in (('transcript.txt', ''.join(texts)), ('transcript.srt', ''.join(srt)),
+                        ('transcript.vtt', 'WEBVTT\n\n' + ''.join(vtt))):
+        if (folder / name).read_bytes() != value.encode('utf-8'):
+            raise ValueError('Incorrect replay export semantics: ' + name)
+
+
 def observe_case(name, media, duration_ms, reviewed, private_root, evidence, *, silence=False,
                  inference_mode='streaming'):
     case_dir = Path(evidence) / name
@@ -157,13 +203,7 @@ def observe_case(name, media, duration_ms, reviewed, private_root, evidence, *, 
     if reopened != revised or checksum != saved['sha256']:
         raise ValueError('The actual speaker project did not round-trip through storage.')
     result = subtitles.export_project(reopened, case_dir / 'exports', private_root=private_root)
-    receipt = json.loads((case_dir / 'exports/edited-export.json').read_text('utf-8'))
-    for row in receipt['outputs']:
-        path = case_dir / 'exports' / admitted._relative(row['path'])
-        if path.stat().st_size != row['bytes'] or admitted._digest(path) != row['sha256']:
-            raise ValueError('A saved product export differs from its exact receipt.')
-    if json.loads((case_dir / 'exports/subtitle-project.json').read_text('utf-8')) != revised:
-        raise ValueError('Portable native provenance was not retained in the export.')
+    verify_exports(revised, case_dir / 'exports')
     expected = not speakers if silence else bool(speakers and any(cue['speakers'] for cue in revised['cues']))
     report = dict(name=name, status='PASS' if expected else 'FAIL', functional_execution='PASS',
         duration_ms=duration_ms, elapsed_seconds=elapsed,

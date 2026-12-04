@@ -116,6 +116,59 @@ class ProductProbeContracts(unittest.TestCase):
         self.assertFalse(receipt['inference_performed'])
         self.assertEqual(receipt['speaker_labels'], 'project_edits_with_native_observation')
 
+    def test_independent_export_semantics_reject_rehashed_payloads(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe.native, 'diarize_project',
+                side_effect=lambda project, *a, **kw: self.result(project, reviewed)):
+            probe.observe_case('audit', self.media, 5000, reviewed, self.private, self.evidence)
+        case = self.evidence / 'audit'
+        project = json.loads((case / 'saved-project.json').read_text('utf-8'))
+        folder = case / 'exports'
+        receipt_path = folder / 'edited-export.json'
+        original_receipt = receipt_path.read_bytes()
+        for name in ('transcript.txt', 'transcript.srt', 'transcript.vtt',
+                     'transcript.json', 'subtitle-project.json'):
+            with self.subTest(name=name):
+                path = folder / name
+                original = path.read_bytes()
+                raw = b'{}' if name.endswith('.json') else b'wrong'
+                path.write_bytes(raw)
+                receipt = json.loads(original_receipt)
+                for row in receipt['outputs']:
+                    if row['path'] == name:
+                        row.update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+                receipt_path.write_text(json.dumps(receipt), encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    probe.verify_exports(project, folder)
+                path.write_bytes(original)
+                receipt_path.write_bytes(original_receipt)
+        probe.verify_exports(project, folder)
+
+    def test_independent_export_inventory_and_truthful_provenance(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe.native, 'diarize_project',
+                side_effect=lambda project, *a, **kw: self.result(project, reviewed)):
+            probe.observe_case('audit', self.media, 5000, reviewed, self.private, self.evidence)
+        case = self.evidence / 'audit'
+        project = json.loads((case / 'saved-project.json').read_text('utf-8'))
+        folder = case / 'exports'
+        path = folder / 'edited-export.json'
+        original = path.read_bytes()
+        receipt = json.loads(original)
+        receipt['outputs'][-1] = receipt['outputs'][0]
+        path.write_text(json.dumps(receipt), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'inventory'):
+            probe.verify_exports(project, folder)
+        receipt = json.loads(original)
+        receipt['inference_performed'] = True
+        path.write_text(json.dumps(receipt), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'provenance'):
+            probe.verify_exports(project, folder)
+        path.write_bytes(original)
+        (folder / 'transcript.vtt').unlink()
+        with self.assertRaisesRegex(ValueError, 'inventory'):
+            probe.verify_exports(project, folder)
+
     def test_full_attention_mode_must_reach_product_and_retained_provenance(self):
         reviewed = self.reviewed()
         def execute(project, media, manifest, **kwargs):
