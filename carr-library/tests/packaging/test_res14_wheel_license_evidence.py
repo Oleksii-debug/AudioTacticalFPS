@@ -1121,3 +1121,107 @@ def test_notice_archive_unrepresentable_member_refused(fixture, name):
         archive.writestr("example_fixture-1.0.dist-info/licenses/" + name, b"Synthetic notice")
     with pytest.raises(ValueError, match="unsafe license archive member"):
         audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+
+
+@pytest.fixture
+def invoke(tmp_path, monkeypatch):
+    output = tmp_path / "evidence.json"
+    evidence = {"components": [{"name": "fixture", "notice_review_required": True}],
+                "redistribution_clearance": "NOT_ESTABLISHED", "text": "Ліцензія"}
+    monkeypatch.setattr(audit, "audit", lambda *args: evidence)
+    monkeypatch.setattr(sys, "argv", ["audit", "--lock", "fixture.lock", "--sbom", "fixture.json",
+                                      "--wheelhouse", "wheels", "--output", str(output)])
+    return output, evidence
+
+
+def test_success_preserves_utf8_and_complete_json(invoke):
+    output, evidence = invoke
+    audit.main()
+    raw = output.read_bytes()
+    assert json.loads(raw) == evidence
+    assert "Ліцензія".encode() in raw
+    assert raw.endswith(b"\n")
+    assert list(output.parent.iterdir()) == [output]
+
+
+@pytest.mark.parametrize("value,error", [(object(), TypeError), (float("nan"), ValueError),
+    (float("inf"), ValueError), (float("-inf"), ValueError), ("\ud800", UnicodeEncodeError)])
+def test_invalid_report_never_publishes_and_retry_works(invoke, value, error):
+    output, evidence = invoke
+    evidence["zz_invalid"] = value
+    with pytest.raises(error):
+        audit.main()
+    assert not output.exists()
+    assert not list(output.parent.iterdir())
+    del evidence["zz_invalid"]
+    audit.main()
+    assert json.loads(output.read_bytes()) == evidence
+
+
+def test_existing_report_preserved(invoke):
+    output, _ = invoke
+    output.write_bytes(b"previous receipt")
+    with pytest.raises(FileExistsError):
+        audit.main()
+    assert output.read_bytes() == b"previous receipt"
+    assert list(output.parent.iterdir()) == [output]
+
+
+def test_fsync_failure_leaves_no_receipt(invoke, monkeypatch):
+    output, evidence = invoke
+    def fail(_):
+        raise OSError("synthetic sync failure")
+    with monkeypatch.context() as m:
+        m.setattr(audit.os, "fsync", fail)
+        with pytest.raises(OSError, match="synthetic sync failure"):
+            audit.main()
+    assert not list(output.parent.iterdir())
+    audit.main()
+    assert json.loads(output.read_bytes()) == evidence
+
+
+def test_link_failure_leaves_no_receipt(invoke, monkeypatch):
+    output, evidence = invoke
+    def fail(*args):
+        raise OSError("synthetic publication failure")
+    with monkeypatch.context() as m:
+        m.setattr(audit.os, "link", fail)
+        with pytest.raises(OSError, match="synthetic publication failure"):
+            audit.main()
+    assert not list(output.parent.iterdir())
+    audit.main()
+    assert json.loads(output.read_bytes()) == evidence
+
+
+def test_competing_writer_is_not_replaced(invoke, monkeypatch):
+    output, _ = invoke
+    real_link = audit.os.link
+    def compete(source, destination):
+        assert json.loads(Path(source).read_bytes())["redistribution_clearance"] == "NOT_ESTABLISHED"
+        Path(destination).write_bytes(b"competing receipt")
+        real_link(source, destination)
+    monkeypatch.setattr(audit.os, "link", compete)
+    with pytest.raises(FileExistsError):
+        audit.main()
+    assert output.read_bytes() == b"competing receipt"
+    assert list(output.parent.iterdir()) == [output]
+
+
+def test_audit_failure_never_publishes(invoke, monkeypatch):
+    output, _ = invoke
+    def fail(*args):
+        raise ValueError("untrusted input")
+    monkeypatch.setattr(audit, "audit", fail)
+    with pytest.raises(ValueError, match="untrusted input"):
+        audit.main()
+    assert not list(output.parent.iterdir())
+
+
+def test_existing_directory_preserved(invoke):
+    output, _ = invoke
+    output.mkdir()
+    (output / "keep.txt").write_bytes(b"keep")
+    with pytest.raises(OSError):
+        audit.main()
+    assert (output / "keep.txt").read_bytes() == b"keep"
+    assert list(output.parent.iterdir()) == [output]
