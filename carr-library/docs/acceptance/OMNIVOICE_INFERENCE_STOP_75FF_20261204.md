@@ -1,0 +1,144 @@
+# Prospective current75ff OmniVoice inference Stop
+
+## Status and exact authorities
+
+This candidate is source preparation only. The new complete source44 gate and
+new native inference Stop are **NOT_RUN**. No branch or CI run is created by this
+candidate. The prospective native workflow has `SOURCE_GATE_SHA=UNBOUND` and
+`SOURCE_GATE_RUN=UNBOUND`; its first step refuses those values before checkout or
+runtime preparation. Root review and actual source44 original acceptance must
+precede binding or publication.
+
+| Authority | Exact immutable input |
+| --- | --- |
+| Current product | `75ffb29717a42551e1d248a17be595ac572446fc` |
+| Product tree | `91200dafa2634699c4347e22eeb56348857ebe52` |
+| Product source tree | `832bfac916a5b0eb40007cdb0031b9f9670eab10` |
+| Product bootstrap tree | `f0122ae5349f55ccf39137ca85961e230bfc2212` |
+| Product process/test owner | `426cb9191f1a84710b2c0a5d4ddcad3766617e61` |
+| Root-accepted full320 control and run | `b8e604298f47af384e2352a958a7f6557e36c13a`; 47297077535 / attempt1 |
+| Full320 original14 proof | `1d117a1f2ee06f5ec8960a9a82aa723a545a25c0` / tree `8e43d5d4739e2373eb479821f39002d56f4897a1` |
+| Full320 root acceptance | `0d17c8ef436d11de5d47fef010c49fc5227abe9a` |
+| Previous native controller | `74f5473403ec124a2c2adade8a5f8e1c280b7aa9` / tree `f1f9816894c6f695b77b12787f582c37c782f99a` |
+| Previous native run/job | 47267196038 / 144820618743 |
+| Previous exact original proof | `fe58dec295e0a6da094e642ac31772fd44a9daa3` / tree `010ee8a45fc59db1b5f3ce8c5f4ff3bfbee63a0b` |
+| Source/test checkpoint | `495bec10cc3178f1bcf91ce2077ccb840f071271` / tree `39b3dc00aaf8acac88912607f13f2050941d7423` |
+
+The old native proof belongs to exact0c. It does not qualify current75ff. The
+current product and its accepted full320 implementation are unchanged by this
+controller graph. The separate first-party build is not installed/native proof.
+
+## Concrete missing behavior and discriminator
+
+The old `reader-stop-native.json` retained an actual live owned worker Stop at
+3.094 seconds with `inference_phase=NOT_OBSERVED`. Its original stderr ends in
+loader messages; it contains no MaskGIT start or step. That independent original
+three-second Stop remains an additional scenario in this candidate.
+
+The same original successful Reader stderr contains the fixed native
+`[MaskGIT] Start` line and complete ordered `[MaskGIT-Step] 1/8` through
+`8/8` lines. The product's real capture reader already retains live stderr
+through `read1(4096)`. The new controller observes those actual buffers at the
+existing real cancellation callback; it does not replace a product function,
+native callback, or model request.
+
+A new inference Stop requires the first admissible complete non-final progress
+witness with the exact eight-step/CFG2 grammar, contiguous step order and
+consistent remaining-mask accounting. It binds that prefix to the exact
+selected child, command, request hash, live whole-pool lease and current broker.
+Loading alone, elapsed time, incomplete first records, terminal records,
+malformed records and an already published output cannot trigger acceptance.
+
+The real SpeechSession cancellation event is set while that selected owned
+worker remains alive. After the actual JobProcess family returns positive
+closure with the same lease retained, and after diagnostic readers are stopped,
+the controller saves and re-reads exact request/stdout/stderr plus the trigger
+prefix. The final stream must preserve that prefix and still end in a complete,
+ordered non-final phase. A late terminal, malformed, incomplete or changed
+stream is a refusal, even when the original cancellation did occur. A completed
+worker result or zero exit is also refused. The first product error is retained
+if later evidence or receipt publication fails.
+
+This is explicitly a **log-observed phase**. It does not assert an instruction
+pointer, an exact native CPU/GPU instruction, or the time at which a buffered
+native message was emitted. The final-stream rejection limits the completion
+race; it does not turn log observation into instruction-level telemetry.
+
+The Reader must remain at cursor0 with no current or acknowledged PCM and must
+settle its owned directory and broker lease. Only after the same accepted
+inference Stop may the existing subsequent real Studio synthesis and cached
+reopen count as recovery/reuse. They use the same saved profile/cache identity
+and broker, a fresh operation lease, one actual Studio native call and zero
+native calls on reopening the completed Studio project.
+
+## Complete source44 entrance
+
+The original 19,926-byte complete controller test file (blob
+`aa404cbfa021b31d88b1f87b349022007225e07a`) remains an unchanged byte prefix.
+Its original28 cases are preserved. Sixteen complete methods are appended, for
+**44 cases in one whole module**, with all33 actual test function names pinned.
+No method filter is treated as a whole module.
+
+The appended contracts cover partial and CRLF records, exact byte offsets and
+hashes, loading-only refusal, malformed/order/accounting/terminal refusal,
+final-stream races, an explicit real event, exact owner/lease/request binding,
+and first-error preservation. Finite ordinary Python children exercise the
+actual current product capture callback, real pipes, broker lease and OS family
+closure; a separate post-trigger child handshake forces terminal/malformed
+stream races. The Windows fixture uses actual JobProcess; the POSIX fixture
+confirms its actual process group's quiescence before exposing the inert
+Windows-shaped handle fields. These tests do not execute a voice DLL or model.
+
+The source gate uses the same isolated CPython3.11.18 bootstrap, existing
+dependencies, current75ff process owner and complete required-test policy.
+It pins the entire product/source/bootstrap identity, the current ci_check blob,
+three relevant complete product files and three controller files, and records
+every actual loaded source origin before accepting the one complete module.
+It preserves the original 45-minute jobs and 10-minute source step. The six
+unchanged product modules from the prior source350 are not rerun; current75ff
+already has root-accepted full320 evidence. This narrow gate does not replace or
+claim to reproduce full320.
+
+Prospective source branch:
+`verification/res14-omnivoice-inference-stop-source-20261204`.
+
+## Prospective native input and evidence scope
+
+Prospective native branch:
+`verification/res14-omnivoice-inference-stop-native-20261204`.
+
+The existing exact4658 acquisition and its historical4fb helper checkout remain
+separate from current75ff. The complete old acquisition/owned-runtime handoff
+block is byte-identical (SHA256 `5f500d033fdfd7e82fda8c4074ad5b3a6dd8ba3384000bc09411070e9c96c3e0`).
+It admits the same exact original f724 AVX2 ZIP, fixed GGUF revision, fixed
+synthetic Piper reference and exact existing FFmpeg9.1 runtime. No new model,
+version, personal recording, reference generation or distribution input is
+introduced. All three Actions token environment names remain unset before
+the fresh current-product interpreter starts.
+
+Two CPU slots, the complete declared positive memory pool, 600 seconds per
+native worker, seed19/eight steps/CFG2, the fixed two Ukrainian texts and
+reference transcript, the 2MiB diagnostic bound and 8MiB worker output bound
+remain unchanged. The current-product cooperative deadline stays2400 seconds;
+the native job and acquisition/current-product step remain115 and92 minutes.
+Whole-pool memory reservation is cooperative admission, not a measured RSS or
+physical-memory limit.
+
+The old40 primary original leaves remain in the fixed plan. The new operation
+adds five finite leaves:
+
+- `product/reader-inference-stop-native.json`
+- `product/reader-inference-stop-1-request.json`
+- `product/reader-inference-stop-1-stdout.bin`
+- `product/reader-inference-stop-1-stderr.bin`
+- `product/reader-inference-stop-trigger-stderr.bin`
+
+The fixed combined plan is45 leaves. Its existing64-file and64MiB combined byte
+caps, per-file caps, bounded framing and failure-original retention remain.
+The actual product report must include admitted inference Stop and subsequent
+Studio reuse, and its exact file inventory must equal the retained originals.
+The original loading/live-worker Stop remains independently present.
+
+No application build/install, native GUI/NVDA, physical playback, listening
+quality, English synthesis, private full release, signing or personal cloning
+acceptance is added by this prospective controller.

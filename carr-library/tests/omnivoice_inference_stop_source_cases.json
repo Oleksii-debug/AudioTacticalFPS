@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "kind": "resonance-omnivoice-inference-stop-controller-source-qualification",
+  "scope": "One complete 44-case controller module against exact75ff source; the accepted complete full320 product gate is not repeated or replaced. No model, voice native, application build or install.",
+  "product": {
+    "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
+    "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
+    "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61"
+  },
+  "accepted_product_source": {
+    "control_commit": "b8e604298f47af384e2352a958a7f6557e36c13a",
+    "run_id": 47297077535,
+    "run_attempt": 1,
+    "original_proof_commit": "1d117a1f2ee06f5ec8960a9a82aa723a545a25c0",
+    "original_proof_tree": "8e43d5d4739e2373eb479821f39002d56f4897a1",
+    "root_acceptance_commit": "0d17c8ef436d11de5d47fef010c49fc5227abe9a",
+    "scope": "Previously root-accepted full320 exact75ff source; not executed by this controller-only gate."
+  },
+  "compile_files": [
+    {
+      "path": "src/carr_library/audio/capture_process.py",
+      "git_blob_sha1": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+    },
+    {
+      "path": "src/carr_library/audio/omnivoice_avx2.py",
+      "git_blob_sha1": "65840fe0b8e0a386c92ffc4f54f968a407504344"
+    },
+    {
+      "path": "src/carr_library/audio/omnivoice_avx2_contract.py",
+      "git_blob_sha1": "14e0fbc6af8969fec161e46a67a233386d0ac73f"
+    }
+  ],
+  "controller_module": {
+    "path": "tests/packaging/test_omnivoice_product_qualifier.py",
+    "cases": 44,
+    "git_blob_sha1": "4294e907fa62c4722bf24920d8125bcc11557d8b"
+  },
+  "controller_files": [
+    {
+      "path": "scripts/qualify_omnivoice_avx2_product.py",
+      "git_blob_sha1": "e0a1f48c5ebc5e4ea402556978d5859bd87de215"
+    },
+    {
+      "path": "tests/packaging/test_omnivoice_product_qualifier.py",
+      "git_blob_sha1": "4294e907fa62c4722bf24920d8125bcc11557d8b"
+    },
+    {
+      "path": "tests/conftest.py",
+      "git_blob_sha1": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e"
+    }
+  ],
+  "controller_cases": 44,
+  "controller_functions": [
+    "test_input_source_and_output_alias_scopes_are_refused",
+    "test_disjoint_fixed_locations_are_admitted_without_creating_paths",
+    "test_bounded_public_input_rejects_real_hard_link",
+    "test_pcm_geometry_and_hash_come_from_the_same_real_bytes",
+    "test_silent_partial_or_wrong_geometry_pcm_cannot_pass",
+    "test_evidence_failure_retains_exact_first_cancellation_and_restores_hooks",
+    "test_successful_product_result_cannot_hide_missing_original_evidence",
+    "test_existing_profile_hook_is_preserved_when_observer_refuses",
+    "test_expected_product_refusal_does_not_make_observation_errors_a_pass",
+    "test_unsettled_native_owner_preserves_exact_binary_streams_and_refuses",
+    "test_native_original_result_must_be_complete_and_successful",
+    "test_original_error_survives_final_evidence_inventory_failure",
+    "test_git_identity_uses_actual_selected_worktree_despite_inherited_overrides",
+    "test_final_inventory_checks_stat_and_remaining_allowance_before_opening",
+    "test_final_inventory_accepts_empty_original_streams_with_verified_exact_bytes",
+    "test_final_inventory_file_count_is_bounded_before_any_payload_read",
+    "test_actual_profile_events_observe_real_borrowed_lease_close_and_stop",
+    "test_inference_witness_binds_exact_lf_and_crlf_offsets_and_original_hashes",
+    "test_every_partial_first_native_step_waits_for_the_real_line_terminator",
+    "test_loader_only_and_start_only_cannot_become_an_inference_stop",
+    "test_malformed_duplicate_or_out_of_order_native_phase_records_are_refused",
+    "test_completed_or_zero_remaining_native_phase_is_never_a_stop_witness",
+    "test_inference_parser_keeps_the_existing_finite_byte_and_line_allowances",
+    "test_retained_nonfinal_extension_readmits_the_same_first_trigger_bytes",
+    "test_post_trigger_terminal_race_changed_prefix_and_incomplete_originals_refuse",
+    "test_inference_mode_requires_an_explicit_event_before_entering_any_operation",
+    "test_real_ordinary_child_callback_stops_nonfinal_inference_and_reuses_the_same_broker",
+    "test_real_loader_only_child_cannot_pass_the_inference_stop_contract",
+    "test_real_already_terminal_child_cannot_pass_the_inference_stop_contract",
+    "test_real_terminal_stream_race_after_stop_preserves_first_error_and_is_refused",
+    "test_real_malformed_post_trigger_stream_cannot_overwrite_the_actual_stop_error",
+    "test_real_stop_preserves_first_error_if_the_final_observation_receipt_cannot_be_written",
+    "test_actual_closed_child_trigger_cannot_be_rebound_to_another_lease_request_or_owner"
+  ],
+  "inherited_controller_cases": 28,
+  "inherited_controller_test_blob": "aa404cbfa021b31d88b1f87b349022007225e07a",
+  "appended_controller_cases": 16
+}
