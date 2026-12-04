@@ -109,7 +109,11 @@ jobs:
               return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args], timeout=30).decode().strip()
           head = git("rev-parse", "HEAD")
           assert head == os.environ["GITHUB_SHA"]
-          assert git("rev-list", "--parents", "-n", "1", head).split() == [head, base]
+          parent = "48f08eea2b57d42e83d45493fda24c9df9db3898"
+          original = "f166e8755a3808cb4470dc42a9bb6451cd0b7819"
+          assert git("rev-list", "--parents", "-n", "1", head).split() == [head, parent]
+          assert git("rev-list", "--parents", "-n", "1", parent).split() == [parent, original]
+          assert git("rev-list", "--parents", "-n", "1", original).split() == [original, base]
           assert git("rev-parse", base + "^{tree}") == tree
           assert set(git("diff", "--name-only", base, head, "--").splitlines()) == set(expected) | {workflow}
           subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"], check=True)
