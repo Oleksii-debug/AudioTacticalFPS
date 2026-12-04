@@ -180,7 +180,7 @@ jobs:
           } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 'carr-library/ci-results/controller-contracts/qualification.json'
           if (-not $accepted) { throw 'The full owned controller module did not finish with exactly 27 outer tests, exit 0, final OK, and unchanged reviewed source.' }
 
-      - name: Read the exact original failed M artifact without executing payloads
+      - name: Read the exact original failed T artifact without executing payloads
         if: always()
         timeout-minutes: 2
         env:
@@ -189,9 +189,9 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $reader = 'carr-library/scripts/read_installed_bulk_original.py'
           $observed = (git hash-object -- $reader).Trim()
-          if ($LASTEXITCODE -ne 0 -or $observed -ne 'af6900d6e7dca4825c80ea2431847c6e3e9ee79a') { throw 'The reviewed original-artifact reader changed.' }
-          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce') { throw 'The original-artifact reader digest changed.' }
-          & $env:CARR_CONTROLLER_PYTHON -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-M-console.txt'
+          if ($LASTEXITCODE -ne 0 -or $observed -ne '7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9') { throw 'The reviewed original-artifact reader changed.' }
+          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '42e00aa8985f4c94df90e4c8fdbbc5efa2e9750e7dcd7961a2bd06b11e5e37ad') { throw 'The original-artifact reader digest changed.' }
+          & $env:CARR_CONTROLLER_PYTHON -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-T-console.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Retain original controller qualification text

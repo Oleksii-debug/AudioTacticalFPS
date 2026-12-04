@@ -62,7 +62,7 @@ jobs:
           }
           $readerPins = [ordered]@{
             'carr-library/scripts/retain_owner_release.py' = 'ecc42d1aa5aee912ce927955d599782c77acc5ac'
-            'carr-library/scripts/read_installed_bulk_original.py' = 'af6900d6e7dca4825c80ea2431847c6e3e9ee79a'
+            'carr-library/scripts/read_installed_bulk_original.py' = '7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9'
           }
           foreach ($pins in @($acceptedPins, $readerPins)) {
             foreach ($path in $pins.Keys) {
@@ -78,20 +78,20 @@ jobs:
             prior_controller_run = 47361725494; prior_controller_job = 145140752201;
             prior_controller_cases = 27; prior_controller_step = 'SUCCESS'; prior_job = 'FAILURE_AT_READER_HTTP_415';
             controller_tests_this_job = 'NOT_RUN'; application = 'NOT_INSTALLED'; models = 'NOT_RUN';
-            original_artifact = 15853475331; original_source = 'e0730143282e89d6dce82d64f50ffabdaf547ef1'
+            original_artifact = 15862699206; original_source = 'a23d033720d1917d99fd27113c48e69ce02df9c2'
           } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 'carr-library/ci-results/controller-contracts/source.json'
           & python -I -B -c "import json,platform,struct,sys; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),utf8_mode=sys.flags.utf8_mode)))" | Tee-Object 'carr-library/ci-results/controller-contracts/runtime.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Read the exact original failed M artifact without executing payloads
+      - name: Read the exact original failed T artifact without executing payloads
         timeout-minutes: 2
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $reader = 'carr-library/scripts/read_installed_bulk_original.py'
-          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce') { throw 'The original-artifact reader digest changed.' }
-          & python -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-M-console.txt'
+          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '42e00aa8985f4c94df90e4c8fdbbc5efa2e9750e7dcd7961a2bd06b11e5e37ad') { throw 'The original-artifact reader digest changed.' }
+          & python -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-T-console.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Retain source identity after the read-only attempt

@@ -15,20 +15,20 @@ import zipfile
 import zlib
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-SOURCE = "e0730143282e89d6dce82d64f50ffabdaf547ef1"
-TREE = "7f85d0714ed4dbef3b09a6d4bb51c6194484ff03"
-RUN = 47340339987
-JOB = 145066232332
-ARTIFACT = 15853475331
+SOURCE = "a23d033720d1917d99fd27113c48e69ce02df9c2"
+TREE = "c1c00ea9b05b61abdea5681e036160314d05a996"
+RUN = 47365789504
+JOB = 145155079924
+ARTIFACT = 15862699206
 ARTIFACT_NAME = "carr-windows-" + SOURCE + "-1"
-ZIP_BYTES = 1194075
-ZIP_SHA256 = "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18"
+ZIP_BYTES = 1303478
+ZIP_SHA256 = "a85bb0f637a4190764ab99bd3a128c2bef311182eba9bd2ee0ea3179c7d67546"
 TRANSPORT_GIT = "ecc42d1aa5aee912ce927955d599782c77acc5ac"
 TRANSPORT_SHA256 = "71f9b7c33028899ee68c3aefcb0241a124ff9a60d1ce51da54f4517d4fda7bd1"
 TARGETS = (
     "installed-bulk-workers/A/failure.json",
-    "installed-bulk-workers/A/junit.xml",
-    "installed-bulk-workers/A/execution.json",
+    "installed-bulk-workers/result.json",
+    "installed-bulk-workers/B/result.json",
     "installed-bulk-workers/processes.json",
 )
 MAX_MEMBERS = 2048
@@ -49,7 +49,7 @@ def main():
     started = time.monotonic()
     deadline = started + 110.0  # The enclosing Actions step still has a hard 120-second cap.
     root = Path(__file__).resolve().parents[2]
-    output = root / "carr-library/ci-results/controller-contracts/original-full-M"
+    output = root / "carr-library/ci-results/controller-contracts/original-full-T"
     output.mkdir(exist_ok=False)
     report = {
         "schema": "resonance.original-installed-bulk-artifact/1",
@@ -131,7 +131,7 @@ def main():
             "transport_git": TRANSPORT_GIT, "transport_sha256": TRANSPORT_SHA256,
         }
         retain("provenance.json", report["provenance"])
-        item = {"id": ARTIFACT, "name": "original-full-M.zip",
+        item = {"id": ARTIFACT, "name": "original-full-T.zip",
                 "bytes": ZIP_BYTES, "sha256": ZIP_SHA256}
         report["download"] = client.download(item, output)
         raw = (output / item["name"]).read_bytes()
@@ -139,15 +139,15 @@ def main():
                 "Retained original ZIP changed")
         encoded = base64.b64encode(raw).decode("ascii")
         chunks = (len(encoded) + 4095) // 4096
-        emit("ORIGINAL_FULL_M_ZIP_BEGIN", {
+        emit("ORIGINAL_FULL_T_ZIP_BEGIN", {
             "artifact": ARTIFACT, "bytes": len(raw), "sha256": ZIP_SHA256,
             "encoding": "base64", "chunk_characters": 4096, "chunks": chunks,
         })
         for index, offset in enumerate(range(0, len(encoded), 4096), 1):
             check_time()
-            print("ORIGINAL_FULL_M_ZIP_BASE64 %04d/%04d %s" %
+            print("ORIGINAL_FULL_T_ZIP_BASE64 %04d/%04d %s" %
                   (index, chunks, encoded[offset:offset + 4096]), flush=True)
-        emit("ORIGINAL_FULL_M_ZIP_END", {"chunks": chunks, "sha256": ZIP_SHA256})
+        emit("ORIGINAL_FULL_T_ZIP_END", {"chunks": chunks, "sha256": ZIP_SHA256})
 
         inventory = []
         selected = {target: {"status": "ABSENT"} for target in TARGETS}
@@ -239,7 +239,7 @@ def main():
     finally:
         report["elapsed_seconds"] = time.monotonic() - started
         retain("readback.json", report)
-        print("ORIGINAL_FULL_M_READBACK " + json.dumps(
+        print("ORIGINAL_FULL_T_READBACK " + json.dumps(
             report, ensure_ascii=True, sort_keys=True), flush=True)
     return 0 if report["status"] == "ORIGINAL_READ_COMPLETE" else 1
 
