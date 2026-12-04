@@ -275,6 +275,8 @@ def read_archive(raw, pin):
         require(1 <= len(entries) <= MAX_ENTRIES
                 and sum(item.file_size for item in entries) <= MAX_EXPANDED,
                 "The archive exceeds its entry or expanded byte bound.")
+        require(sum(item.file_size for item in entries if item.filename in ORIGINALS) <= MAX_ORIGINALS,
+                "The declared complete original inventory exceeds its total bound.")
         for item in entries:
             path = PurePosixPath(item.filename)
             canonical = str(path) + ("/" if item.is_dir() else "")

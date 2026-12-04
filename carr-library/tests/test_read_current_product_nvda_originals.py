@@ -152,6 +152,11 @@ class NativeOriginalCollectionContracts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "member bound"):
                 subject.read_archive(raw, pin)
             opened.assert_not_called()
+        with mock.patch.object(subject, "MAX_ORIGINALS", 1), \
+                mock.patch.object(zipfile.ZipFile, "open", side_effect=AssertionError("No payload read")) as opened:
+            with self.assertRaisesRegex(ValueError, "declared complete original"):
+                subject.read_archive(raw, pin)
+            opened.assert_not_called()
         for key, limit in (("MAX_ENTRIES", 1), ("MAX_EXPANDED", 1), ("MAX_MEMBER", 1)):
             with self.subTest(bound=key), mock.patch.object(subject, key, limit):
                 with self.assertRaises(ValueError):
