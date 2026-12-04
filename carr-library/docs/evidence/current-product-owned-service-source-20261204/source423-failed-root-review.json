@@ -1,0 +1,330 @@
+{
+  "schema": "res02-source423-actual-failed-root-review/1",
+  "status": "SOURCE423_FAILED_NATIVE_NOT_ADMITTED",
+  "control": {
+    "commit": "074ad7ce3008a4529f3123115ef77da6ff6eac31",
+    "tree": "dd6b006a3d3b5f57519e657454512994d52c0bd8"
+  },
+  "run_id": 47368469747,
+  "run_attempt": 1,
+  "each_primary_fetched_once": true,
+  "originals_complete": true,
+  "results": [
+    {
+      "os": "linux",
+      "job_id": 145164611732,
+      "primary": {
+        "encoding": "utf-8",
+        "bytes": 299547,
+        "sha256": "9ba6fec769b07809181cbbc9183d610d742069761a6d2dc3f354e1859234a336",
+        "git_blob": "bd45e0eb3a0f60c5f0532ab0831a3fc1bb4c16d8"
+      },
+      "result": {
+        "helper": {
+          "run": 163,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        },
+        "current": {
+          "run": 260,
+          "failures": 4,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        },
+        "status": "FAIL",
+        "error": "ValueError: The complete new current-product source contracts did not pass.",
+        "failure_sections": [
+          {
+            "heading": "FAIL: test_failed_baseline_outer_result_retains_original_failure_and_never_writes_ordinary_commands (_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_failed_baseline_outer_result_retains_original_failure_and_never_writes_ordinary_commands)",
+            "exception_lines": [
+              "AssertionError: 'dependent' not found in 'valueerror: the exact owned child exited 7.'"
+            ]
+          },
+          {
+            "heading": "FAIL: test_outer_exit_failure_remains_primary_when_its_final_owner_receipt_cannot_be_written (_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_outer_exit_failure_remains_primary_when_its_final_owner_receipt_cannot_be_written)",
+            "exception_lines": [
+              "AssertionError: ValueError not raised"
+            ]
+          },
+          {
+            "heading": "FAIL: test_actual_operation_primary_survives_held_source_close_and_final_receipt_write_failures (_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_actual_operation_primary_survives_held_source_close_and_final_receipt_write_failures) (failure='close')",
+            "exception_lines": [
+              "AssertionError: False is not true"
+            ]
+          },
+          {
+            "heading": "FAIL: test_actual_operation_primary_survives_held_source_close_and_final_receipt_write_failures (_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_actual_operation_primary_survives_held_source_close_and_final_receipt_write_failures) (failure='receipt')",
+            "exception_lines": [
+              "AssertionError: ValueError not raised"
+            ]
+          }
+        ],
+        "compile_inputs": 31,
+        "interpreted_inputs": 2,
+        "identity_unchanged": true,
+        "source_only": true,
+        "native": "NOT_RUN"
+      },
+      "originals": {
+        "product-source/unittest-original.log": {
+          "bytes": 63667,
+          "sha256": "6b6d27ee8f6e713d776adfc697f52d5787a13297bb0bcae5ef7ecf77316a1b5b",
+          "git_blob": "dd81f3a9cc894a5b597aafffaff8edb8bfb12a33",
+          "chunks": 11
+        },
+        "product-source/qualification.json": {
+          "bytes": 55607,
+          "sha256": "2142b10b2ee3196eb918013d5a6cbec7ba2484231382868a75602a73ba0f3ebb",
+          "git_blob": "020c489348a34f9e5b0a1f2edf6ce35ce0fc188e",
+          "chunks": 10
+        },
+        "source163/unittest-original.log": {
+          "bytes": 35299,
+          "sha256": "cb37a7b31d5c02eb558ac87496d8c6c8dcd07c52c2511304d1ffdb1e7f1c6388",
+          "git_blob": "0b56d2637f924fc0f16151f1ece5fe6103a5904b",
+          "reconstructed_from": "Exact timestamp-stripped original stdout block; original receipt bytes+SHA matched"
+        },
+        "source163/emitted-qualification.json": {
+          "bytes": 30090,
+          "sha256": "3c22055df46e14f95eccbc55041d791cdb13d49341a213061ca5aecaf7899006",
+          "git_blob": "7a6d8e4ee4267772ee3295d6c8d5a4eb8114d365",
+          "scope": "Exact full emitted JSON value; not a claim of raw on-disk qualification.json serialization"
+        }
+      },
+      "container": {
+        "path": "carr-library/docs/evidence/current-product-owned-service-source-20261204/failed-linux-originals.json",
+        "git_blob": "dcce0c53949a14014141b533d3a770e8132e934a",
+        "bytes": 494448,
+        "sha256": "13651660bc8c16f210745f6dd32adf1c3cebbd1acd0153489c8bb3061ba5bf1d"
+      }
+    },
+    {
+      "os": "windows",
+      "job_id": 145164611217,
+      "primary": {
+        "encoding": "utf-8",
+        "bytes": 432757,
+        "sha256": "41cfe89dafccf4f0038fbeb15ff7f0f487a67fb797bd1fbec2d25c26f952aac9",
+        "git_blob": "a78f1c54b8cf4609cdf43a9fc2220df0051a2467"
+      },
+      "result": {
+        "helper": {
+          "run": 163,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        },
+        "current": {
+          "run": 260,
+          "failures": 12,
+          "errors": 3,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0
+        },
+        "status": "FAIL",
+        "error": "ValueError: The complete new current-product source contracts did not pass.",
+        "failure_sections": [
+          {
+            "heading": "ERROR: test_clock_expiry_during_actual_last_executable_read_retains_fail_after_positive_physical_absence (_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_clock_expiry_during_actual_last_executable_read_retains_fail_after_positive_physical_absence)",
+            "exception_lines": [
+              "KeyError: 'family_settlement'"
+            ]
+          },
+          {
+            "heading": "ERROR: test_late_outer_family_changed_final_audio_or_missing_parent_owner_cannot_be_readmitted (_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_late_outer_family_changed_final_audio_or_missing_parent_owner_cannot_be_readmitted)",
+            "exception_lines": [
+              "KeyError: 'family_settled_clock'"
+            ]
+          },
+          {
+            "heading": "ERROR: test_failed_actual_baseline_retains_native_originals_and_has_no_ordinary_authority (_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_failed_actual_baseline_retains_native_originals_and_has_no_ordinary_authority)",
+            "exception_lines": [
+              "KeyError: 'worker_first_error'"
+            ]
+          },
+          {
+            "heading": "FAIL: test_absence_clock_before_family_at_deadline_wrong_frequency_or_extra_poll_is_refused (_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_absence_clock_before_family_at_deadline_wrong_frequency_or_extra_poll_is_refused)",
+            "exception_lines": [
+              {
+                "type": "AssertionError",
+                "full_line_bytes": 14832,
+                "first_errors": [
+                  "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+                ],
+                "retained_owner_pids": [
+                  8000
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "FAIL: test_actual_outer_family_and_all_inner_originals_complete_before_parent_acceptance (_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_actual_outer_family_and_all_inner_originals_complete_before_parent_acceptance)",
+            "exception_lines": [
+              "AssertionError: 'FAIL' != 'COMPLETE_OWNED_CLEANUP'"
+            ]
+          },
+          {
+            "heading": "FAIL: test_all_service_dispositions_still_require_actual_package_and_both_exact_keys_absent (_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_all_service_dispositions_still_require_actual_package_and_both_exact_keys_absent)",
+            "exception_lines": [
+              {
+                "type": "AssertionError",
+                "full_line_bytes": 14832,
+                "first_errors": [
+                  "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+                ],
+                "retained_owner_pids": [
+                  5968
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "FAIL: test_failed_baseline_outer_result_retains_original_failure_and_never_writes_ordinary_commands (_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_failed_baseline_outer_result_retains_original_failure_and_never_writes_ordinary_commands)",
+            "exception_lines": [
+              "AssertionError: 'dependent' not found in 'valueerror: the exact owned child exited 7.'"
+            ]
+          },
+          {
+            "heading": "FAIL: test_outer_exit_failure_remains_primary_when_its_final_owner_receipt_cannot_be_written (_current_product_nvda_source_6.ServiceAbsenceAndOuterContracts.test_outer_exit_failure_remains_primary_when_its_final_owner_receipt_cannot_be_written)",
+            "exception_lines": [
+              "AssertionError: ValueError not raised"
+            ]
+          },
+          {
+            "heading": "FAIL: test_actual_baseline_child_is_complete_and_exclusive_request_cannot_be_reused (_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_actual_baseline_child_is_complete_and_exclusive_request_cannot_be_reused)",
+            "exception_lines": [
+              "AssertionError: 'FAIL' != 'COMPLETE_BASELINE'"
+            ]
+          },
+          {
+            "heading": "FAIL: test_actual_operation_primary_survives_held_source_close_and_final_receipt_write_failures (_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_actual_operation_primary_survives_held_source_close_and_final_receipt_write_failures) (failure='close')",
+            "exception_lines": [
+              "AssertionError: False is not true"
+            ]
+          },
+          {
+            "heading": "FAIL: test_actual_operation_primary_survives_held_source_close_and_final_receipt_write_failures (_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_actual_operation_primary_survives_held_source_close_and_final_receipt_write_failures) (failure='receipt')",
+            "exception_lines": [
+              "AssertionError: ValueError not raised"
+            ]
+          },
+          {
+            "heading": "FAIL: test_original_operation_requires_claim_before_api_and_close_before_actual_family_settlement (_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_original_operation_requires_claim_before_api_and_close_before_actual_family_settlement)",
+            "exception_lines": [
+              {
+                "type": "AssertionError",
+                "full_line_bytes": 14832,
+                "first_errors": [
+                  "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+                ],
+                "retained_owner_pids": [
+                  1664
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "FAIL: test_original_ordinary_command_flags_target_source_bytes_and_family_are_not_replaceable (_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_original_ordinary_command_flags_target_source_bytes_and_family_are_not_replaceable)",
+            "exception_lines": [
+              {
+                "type": "AssertionError",
+                "full_line_bytes": 14832,
+                "first_errors": [
+                  "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+                ],
+                "retained_owner_pids": [
+                  1816
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "FAIL: test_real_completed_ordinary_wires_and_finalizer_originals_replay_under_same_exact_handoff (_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_real_completed_ordinary_wires_and_finalizer_originals_replay_under_same_exact_handoff)",
+            "exception_lines": [
+              {
+                "type": "AssertionError",
+                "full_line_bytes": 14832,
+                "first_errors": [
+                  "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+                ],
+                "retained_owner_pids": [
+                  2984
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "FAIL: test_shifted_self_consistent_final_request_is_refused_against_the_unchanged_ps_handoff (_current_product_nvda_source_6.ServiceOriginalAdmissionContracts.test_shifted_self_consistent_final_request_is_refused_against_the_unchanged_ps_handoff)",
+            "exception_lines": [
+              {
+                "type": "AssertionError",
+                "full_line_bytes": 14832,
+                "first_errors": [
+                  "ValueError: The exact worker creation claim belongs to another process, request or deadline."
+                ],
+                "retained_owner_pids": [
+                  7392
+                ]
+              }
+            ]
+          }
+        ],
+        "compile_inputs": 31,
+        "interpreted_inputs": 2,
+        "identity_unchanged": true,
+        "source_only": true,
+        "native": "NOT_RUN"
+      },
+      "originals": {
+        "product-source/unittest-original.log": {
+          "bytes": 162184,
+          "sha256": "021b592c84d748f3ff156a8d9bd120ba17558ea890e8a40261f2996550081ad3",
+          "git_blob": "683e02f3dd275c2b9afa9c1ee66643e2d50f4fb7",
+          "chunks": 27
+        },
+        "product-source/qualification.json": {
+          "bytes": 55620,
+          "sha256": "61b9c623013b814692cfaee4855c5d8ee718838af3eac1d5bb213d5dd8aa67d7",
+          "git_blob": "d5e172612f0f9d81b2875b237179a25f05ad2a78",
+          "chunks": 10
+        },
+        "source163/unittest-original.log": {
+          "bytes": 35299,
+          "sha256": "0bb6a9711b7c57be581d6694aee8c3c829afd99b108b7ef7ef21cb2dae7f2421",
+          "git_blob": "c0d76b441ce3a0ead3d098dd2a507098b2b2dcd8",
+          "reconstructed_from": "Exact timestamp-stripped original stdout block; original receipt bytes+SHA matched"
+        },
+        "source163/emitted-qualification.json": {
+          "bytes": 30119,
+          "sha256": "9782215a6b41be868926c4950411a1cb647a00eed87f8010195d7d31df929ee6",
+          "git_blob": "43a71700d83368a73f9fb93b126deb2fe550a44e",
+          "scope": "Exact full emitted JSON value; not a claim of raw on-disk qualification.json serialization"
+        }
+      },
+      "container": {
+        "path": "carr-library/docs/evidence/current-product-owned-service-source-20261204/failed-windows-originals.json",
+        "git_blob": "74a96797a3258d1b2dc07501ea30142e23f58bca",
+        "bytes": 737284,
+        "sha256": "6a6b0ee697337c2c297c024147d770045ead52a92f84940ecc8570bdf324b8c2"
+      }
+    }
+  ],
+  "root_observations": {
+    "both_helper163_pass": true,
+    "both_current260_executed_with_zero_skips": true,
+    "all31compiled_and2interpreted_inputs_retained": true,
+    "source_identities_before_after_equal": true,
+    "linux": "Four failures in three whole new receiver methods: actual admitted caller fault seams were not reached; outer first exit7 and nested native error expected in different channels.",
+    "windows": "Twelve failures and three errors. Additional real finite worker creation claim refused; raw claim was not yet retained before admission. Actual differing operand unresolved. Windows venv launcher PID is a hypothesis, not an observed fact from this original.",
+    "all_other_claims": "No native execution, service action, driver preparation, application build or final product acceptance from source runs."
+  },
+  "next": "Review minimal claim-before-validation diagnostic retention and reachable sourcefixture corrections; retain strict claim predicates; new source-only run must observe actual Windows operands before any runtime/identity change."
+}
