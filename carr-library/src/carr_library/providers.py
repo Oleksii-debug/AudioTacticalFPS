@@ -1141,6 +1141,14 @@ def _await_local_llm_headers(sock, active):
             return
 
 
+class _ProviderResponseAbort(Exception):
+    """Carry a safe provider stop through HTTP parsers that catch ValueError."""
+
+    def __init__(self, error):
+        super().__init__()
+        self.provider_error = error
+
+
 class _ProviderResponseInput(io.RawIOBase):
     """Check the one request deadline around each actual socket receive."""
 
@@ -1154,18 +1162,26 @@ class _ProviderResponseInput(io.RawIOBase):
     def readable(self):
         return not self.closed
 
+    def _remaining(self):
+        try:
+            return self._active()
+        except ProviderError as error:
+            # HTTPResponse's chunk-size parser treats ValueError as malformed
+            # framing. ProviderError must survive that parser unchanged.
+            raise _ProviderResponseAbort(error) from None
+
     def readinto(self, buffer):
         if self.closed:
             raise ValueError('I/O operation on closed provider response.')
-        self._socket.settimeout(self._active())
+        self._socket.settimeout(self._remaining())
         try:
             count = self._input.readinto(buffer)
         except TimeoutError:
             # A shorter ordinary I/O timeout remains an ordinary failure.
             # If the complete budget expired, retain its safe specific error.
-            self._active()
+            self._remaining()
             raise
-        self._active()
+        self._remaining()
         return count
 
     def close(self):
@@ -1336,6 +1352,8 @@ class DirectTransport:
             if length is not None and len(data) != length:
                 raise ProviderError('Provider response was truncated.')
             return bytes(data)
+        except _ProviderResponseAbort as stopped:
+            raise stopped.provider_error from None
         except ProviderError:
             raise
         except Exception:

@@ -46,13 +46,18 @@ def finite_server(mode):
                     self.connection.sendall(b'b')
                     sleep(1.5)
                     self.connection.sendall(b'c')
-                elif mode == 'slow-chunks':
+                elif mode in ('slow-chunks', 'cancel-chunks'):
                     self.connection.sendall(b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n'
                                             b'Connection: close\r\n\r\n1\r\na\r\n')
                     sleep(1.5)
+                    if mode == 'cancel-chunks':
+                        state.cancelled.set()
                     self.connection.sendall(b'1\r\nb\r\n')
                     sleep(1.5)
                     self.connection.sendall(b'1\r\nc\r\n0\r\n\r\n')
+                elif mode == 'malformed-chunks':
+                    self.connection.sendall(b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n'
+                                            b'Connection: close\r\n\r\nsynthetic-secret\r\n')
                 else:
                     headers = b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n'
                     if mode == 'length':
@@ -129,13 +134,24 @@ class AbsoluteProviderDeadlineTests(unittest.TestCase):
                 self.assertEqual(sockets[0].fileno(), -1)
 
     def test_cancellation_is_checked_between_underlying_body_receives(self):
-        with finite_server('cancel-body') as (profile, state), observed_connections() as sockets:
-            began = monotonic()
-            with self.assertRaisesRegex(api.ProviderError, 'cancelled'):
-                api.DirectTransport().post(profile, '/chat/completions', b'{}', {},
-                                           cancelled=state.cancelled.is_set)
-            self.assertLess(monotonic() - began, 2.8)
-            self.assertEqual(len(state.calls), 1)
+        for mode in ('cancel-body', 'cancel-chunks'):
+            with self.subTest(mode=mode), finite_server(mode) as (profile, state), observed_connections() as sockets:
+                began = monotonic()
+                with self.assertRaisesRegex(api.ProviderError, 'cancelled'):
+                    api.DirectTransport().post(profile, '/chat/completions', b'{}', {},
+                                               cancelled=state.cancelled.is_set)
+                self.assertLess(monotonic() - began, 2.8)
+                self.assertEqual(len(state.calls), 1)
+                self.assertEqual(len(sockets), 1)
+                self.assertEqual(sockets[0].fileno(), -1)
+
+    def test_malformed_chunk_framing_keeps_its_sanitized_transport_failure(self):
+        with finite_server('malformed-chunks') as (profile, state), observed_connections() as sockets:
+            with self.assertRaisesRegex(api.ProviderError, 'request failed') as caught:
+                api.DirectTransport().post(profile, '/chat/completions', b'{}', {})
+            self.assertNotIn('synthetic-secret', str(caught.exception))
+            self.assertNotIn('elapsed-time', str(caught.exception))
+            self.assertEqual(state.calls, [('/v1/chat/completions', b'{}')])
             self.assertEqual(len(sockets), 1)
             self.assertEqual(sockets[0].fileno(), -1)
 
