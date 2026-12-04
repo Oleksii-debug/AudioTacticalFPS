@@ -6,6 +6,7 @@ caller supplies an independently reviewed complete local asset manifest.
 from __future__ import annotations
 
 import argparse
+from array import array
 import hashlib
 import json
 import math
@@ -108,9 +109,10 @@ def checkpoint(work, frames, engine, digest, expected_settings):
     return identities, settings_hash
 
 
-def pcm_digest(paths):
-    """Compare concatenated sample bytes, independently of WAV headers."""
+def pcm_summary(paths):
+    """Independently measure concatenated PCM16 bytes and integer peak in bounded blocks."""
     result = hashlib.sha256()
+    peak = 0
     for path in paths:
         with wave.open(str(path), 'rb') as audio:
             remaining = audio.getnframes()
@@ -119,8 +121,17 @@ def pcm_digest(paths):
                 block = audio.readframes(count)
                 require(len(block) == count * 2, 'Truncated PCM payload.')
                 result.update(block)
+                values = array("h")
+                values.frombytes(block)
+                if sys.byteorder != "little":
+                    values.byteswap()
+                peak = max(peak, abs(min(values)), abs(max(values)))
                 remaining -= count
-    return result.hexdigest()
+    return result.hexdigest(), peak
+
+
+def pcm_digest(paths):
+    return pcm_summary(paths)[0]
 
 
 def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
@@ -135,9 +146,12 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
     require(not output.resolve().is_relative_to(root), 'Output must be outside the model installation.')
     work = output.with_name(output.stem + '.music-work')
     receipt_path = output.with_suffix('.music.json')
-    family = (output, work, receipt_path, output.with_suffix('.mid'), output.with_suffix('.sfx.json'),
+    forbidden = (output.with_suffix('.mid'), output.with_suffix('.sfx.json'))
+    def absent(paths):
+        return not any(p.exists() or p.is_symlink() for p in paths)
+    family = (output, work, receipt_path, *forbidden,
               output.with_name(output.stem + '.wav.music.lock'))
-    require(not any(p.exists() or p.is_symlink() for p in family), 'Choose a completely new probe output stem.')
+    require(absent(family), 'Choose a completely new probe output stem.')
     manifest.verify(require_complete=True)
     model_identity = canonical(manifest.cache_identity())
     settings = dict(duration=duration, sample_rate=RATE, mood='bright', tempo=100.0, seed=107,
@@ -161,7 +175,7 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
             require(stopped, 'Interrupted before the first accepted chunk callback.')
         else:
             raise ValueError('The renderer did not stop after the first accepted chunk.')
-        require(not output.exists() and not receipt_path.exists(), 'Cancellation published final output.')
+        require(absent((output, receipt_path, *forbidden)), 'Cancellation published final output or a companion.')
         partial, first_settings_hash = checkpoint(work, frames[:1], engine, digest, expected_settings)
         first = partial[0]
     result = render(output, **settings)
@@ -170,6 +184,7 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
     if first is not None:
         require(first == actual[0] and first_settings_hash == settings_hash,
                 'Resume rewrote or substituted the accepted first chunk or its settings.')
+    require(absent(forbidden), 'Neural generation published an unrelated companion.')
     provenance = result['provenance']
     receipt_identity = identity(receipt_path, digest)
     state_identity = identity(work / 'state.json', digest)
@@ -194,19 +209,25 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
     with wave.open(str(output), 'rb') as audio:
         require((audio.getnframes(), audio.getframerate(), audio.getnchannels(), audio.getsampwidth())
                 == (sum(frames), RATE, 1, 2), 'Final PCM geometry differs.')
-    require(pcm_digest([work / f'part-{n:08d}.wav' for n in range(len(frames))]) == pcm_digest([output]),
+    actual_pcm = pcm_summary([output])
+    require(pcm_summary([work / f'part-{n:08d}.wav' for n in range(len(frames))]) == actual_pcm,
             'Final PCM differs from the accepted chunk sequence.')
+    measured_sample_peak = actual_pcm[1]
     peak = measure_peak(output)
-    require((peak['frames'], peak['sample_rate'], peak['channels']) == (sum(frames), RATE, 1)
-            and 0 < peak['peak'] < 1 and not peak['clipped'], 'Silent, clipped or wrong-geometry PCM.')
+    require(all(type(peak[k]) is int for k in ('frames', 'sample_rate', 'channels'))
+            and (peak['frames'], peak['sample_rate'], peak['channels']) == (sum(frames), RATE, 1)
+            and type(peak['peak']) in (int, float) and peak['peak'] == measured_sample_peak / 32768
+            and 0 < measured_sample_peak < 32767 and peak['clipped'] is False,
+            'Silent, clipped, misreported peak or wrong-geometry PCM.')
     loudness = measure_loudness(output, ffmpeg=ffmpeg)
     require(all(type(loudness[k]) in (int, float) and math.isfinite(loudness[k])
                 for k in ('integrated_lufs', 'true_peak_dbfs', 'loudness_range_lu'))
-            and loudness['true_peak_dbfs'] < 0, 'Nonfinite loudness or true-peak overload.')
+            and loudness['true_peak_dbfs'] < 0 and loudness['loudness_range_lu'] >= 0,
+            'Nonfinite loudness, negative loudness range or true-peak overload.')
     manifest.verify(require_complete=True)
     require(canonical(manifest.cache_identity()) == model_identity,
             'Model identity changed during qualification.')
-    require(identity(output, digest) == output_identity
+    require(absent(forbidden) and identity(output, digest) == output_identity
             and identity(receipt_path, digest) == receipt_identity
             and identity(work / 'state.json', digest) == state_identity
             and checkpoint(work, frames, engine, digest, expected_settings) == (actual, settings_hash),
@@ -215,7 +236,7 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
                 duration_seconds=duration, frames=sum(frames), sample_rate=RATE, chunks=len(frames),
                 reused_chunks=provenance['reused_chunks'], first_chunk_retained=first is not None,
                 chunk_sha256=[x[1] for x in actual], audio_sha256=expected_sha,
-                elapsed_seconds=round(render_elapsed, 3), peak_pcm16=round(peak['peak'] * 32768),
+                elapsed_seconds=round(render_elapsed, 3), peak_pcm16=measured_sample_peak,
                 **{k: loudness[k] for k in ('integrated_lufs', 'true_peak_dbfs', 'loudness_range_lu')},
                 full_duration_neural_composition='NOT_RUN', listening='NOT_RUN', nvda='NOT_RUN',
                 os_network_isolation='NOT_ASSERTED', asset_uploads='NONE')
