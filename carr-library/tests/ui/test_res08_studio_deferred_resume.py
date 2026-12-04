@@ -1,6 +1,7 @@
 """Studio quiet-output actions must not resume a different recording or owner."""
 from dataclasses import replace
 from pathlib import Path
+from threading import RLock
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -36,7 +37,9 @@ def view():
     owner.seek_seconds = SimpleNamespace(GetValue=lambda: '0.5', ChangeValue=Mock())
     path = Path('Україна.wav')
     owner.playback = SimpleNamespace(
-        native=object(), path=path, resume=Mock(return_value=True),
+        native=SimpleNamespace(_lock=RLock(), _thread=object(), _stop_generation=0),
+        path=path, _queue=(path,), playlist_index=0, segments=(), _device_id=1,
+        process=None, resume=Mock(return_value=True),
         pause=Mock(return_value=True), seek=Mock(),
         status=Mock(return_value=PlaybackStatus(state='paused', path=str(path),
             total_frames=8000, sample_rate=8000, channels=1, device_id=1)),
@@ -168,3 +171,40 @@ def test_delayed_callback_after_close_cannot_reach_player(view):
     view.closed = True
     request.action()  # Defense at the action boundary even if delivery was already scheduled.
     view.playback.resume.assert_not_called()
+
+
+@pytest.mark.parametrize('change', ['queue', 'index', 'segments', 'output', 'process',
+                                     'thread', 'stop-generation', 'project'])
+def test_deferred_resume_requires_exact_session_identity(view, change):
+    request = pending(view)
+    player = view.playback
+    if change == 'queue':
+        player._queue = tuple(list(player._queue))
+    elif change == 'index':
+        player.playlist_index = 1
+    elif change == 'segments':
+        player.segments = ((80, 'New chapter'),)
+    elif change == 'output':
+        player._device_id = 2
+    elif change == 'process':
+        player.process = object()
+    elif change == 'thread':
+        player.native._thread = object()
+    elif change == 'stop-generation':
+        player.native._stop_generation += 1
+    else:
+        view.controller.project_id = 'replacement'
+    request.fire()
+    player.resume.assert_not_called()
+    player.pause.assert_not_called()
+    view._message.assert_not_called()
+    assert 'Playback changed' in str(view._error.call_args.args[0])
+
+
+def test_duplicate_deferred_delivery_resumes_only_once(view):
+    request = pending(view)
+    request.fire()
+    request.fire()
+    request.action()
+    view.playback.resume.assert_called_once_with()
+    view._error.assert_not_called()
