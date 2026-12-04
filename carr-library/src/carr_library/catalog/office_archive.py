@@ -271,6 +271,16 @@ def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
                 names[key] = info.is_dir()
                 if info.flag_bits & 1 or info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
                     raise ValueError('encrypted or unsupported compression')
+                # Only descriptor and UTF-8 flags are common to our two
+                # supported methods. Deflate additionally defines bits 1/2
+                # as compression-level hints. Do not silently interpret
+                # reserved bits, enhanced deflate, or masked/encrypted headers
+                # as ordinary unencrypted stored/deflated document contents.
+                supported_flags = (1 << 3) | (1 << 11)
+                if info.compress_type == zipfile.ZIP_DEFLATED:
+                    supported_flags |= (1 << 1) | (1 << 2)
+                if info.flag_bits & ~supported_flags:
+                    raise ValueError('unsupported archive member flags')
                 total += info.file_size
                 if info.file_size > max_member or total > max_expanded:
                     raise ValueError('archive expansion limit')
