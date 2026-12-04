@@ -255,3 +255,59 @@ def test_staged_notice_inventory_preserves_platform_bytes(notice_fixture):
     run(source, staged, [record])
     expected = (json.dumps([record], indent=2) + "\n").replace("\n", os.linesep).encode("utf-8")
     assert (staged / "notices/wheels/SOURCES.json").read_bytes() == expected
+
+
+@pytest.mark.parametrize("damage", [
+    "none", "body", "body-same-size", "body-missing", "manifest", "manifest-missing",
+    "extra", "nested-extra", "none-selected", "injected-unselected", "case-alias", "root-file",
+])
+def test_final_bundle_notice_authority(notice_fixture, damage):
+    source, staged, record, body = notice_fixture
+    (staged / "wheelhouse").mkdir()
+    lock = b"fixture lock\n"
+    (staged / "install.lock").write_bytes(lock)
+    (source / "SOURCES.json").write_text(json.dumps([record]), encoding="utf-8")
+    selected = {} if damage in ("none-selected", "injected-unselected", "case-alias", "root-file") else {"fixture": "1.0"}
+    approved, expected = builder.copy_wheel_notices(source, selected, staged)
+    target = staged / "notices" / "wheels"
+    file = target / record["file"]
+    manifest = target / "SOURCES.json"
+    assert approved == ([record] if selected else [])
+    if selected:
+        assert expected == {
+            "notices/wheels/" + record["file"]: record["sha256"],
+            "notices/wheels/SOURCES.json": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+        }
+    else:
+        assert expected == {}
+    if damage == "body":
+        file.write_bytes(b"changed")
+    elif damage == "body-same-size":
+        file.write_bytes(b"X" + body[1:])
+    elif damage == "body-missing":
+        file.unlink()
+    elif damage == "manifest":
+        manifest.write_bytes(b"[]")
+    elif damage == "manifest-missing":
+        manifest.unlink()
+    elif damage == "extra":
+        (target / "unexpected.txt").write_bytes(b"extra")
+    elif damage == "nested-extra":
+        (target / "extra").mkdir()
+        (target / "extra" / "notice.txt").write_bytes(b"extra")
+    elif damage == "injected-unselected":
+        target.mkdir(parents=True)
+        manifest.write_bytes(b"[]")
+    elif damage == "case-alias":
+        alias = staged / "Notices" / "WHEELS"
+        alias.mkdir(parents=True)
+        (alias / "SOURCES.json").write_bytes(b"[]")
+    elif damage == "root-file":
+        target.parent.mkdir()
+        target.write_bytes(b"unexpected non-directory")
+    if damage in ("none", "none-selected"):
+        files = builder.admitted_staged_inventory(staged, {}, lock, notice_inventory=expected)
+        assert {k: v for k, v in files.items() if k.startswith("notices/wheels/")} == expected
+    else:
+        with pytest.raises(ValueError, match="notice inventory differs"):
+            builder.admitted_staged_inventory(staged, {}, lock, notice_inventory=expected)

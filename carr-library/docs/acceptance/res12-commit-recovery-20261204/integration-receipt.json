@@ -1,0 +1,245 @@
+{
+  "scope": "RES-12 preserved accepted catalog authority, retained reader closure and cross-draft Save All",
+  "accepted_catalog_commit": "85a7dda924f72388388ed4516159ad88ebe24718",
+  "tested_checkout_base": "d7fecbbf68d4857ca2956ec44414e25935139dd6",
+  "integration_parent": "0891677355cf9ea7b89a1285fdb15485572cbd88",
+  "historical_candidate": "1575b509f59e7168103bd0dfe3fb82b709c5d31e",
+  "source_and_test_blobs": {
+    "carr-library/src/carr_library/ingest/pipeline.py": "130cc6afebbb4111a51f43f97fe3840cd6974c86",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "60805355e9ecec9025a0e91368dd70e95aea98b4",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "32fc08aa3730e21e4d3f20726036d9d846d0c629",
+    "carr-library/src/carr_library/ui/save_all.py": "8c60716028efd60b3decba333a9f4a9817635785",
+    "carr-library/tests/ingest/test_res12_catalog_commit_receipt.py": "98af9b67a760ea229da5ed6ee18fb8be9ee2bdfa",
+    "carr-library/tests/ingest/test_res12_catalog_ack_reconciliation.py": "a6e947ee8cee7e988454aabfc379285b950c74f5",
+    "carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py": "aab5fbcbb9f59d0c9e229140ed33a713b47db512",
+    "carr-library/tests/ingest/test_res12_post_commit_validation.py": "ee679b6b137d3c36fe3236154f45b3be2987100b",
+    "carr-library/tests/ingest/test_res12_retained_verifier_readers.py": "30ef7be9bcad97c926e70b7ae47c683a431bccb1",
+    "carr-library/tests/ingest/test_res12_sqlite_commit_death.py": "174897d7c9cc6c881fb97a6f1373baadc6c78fc1",
+    "carr-library/tests/ui/test_res12_cross_draft_reentry.py": "bcee38d5e972fb3b02918fcdf73aebf90b8d5aa7",
+    "carr-library/tests/ui/native_save_all_smoke.py": "a37342bd84273e2a1657bb91aaeda015547cc985"
+  },
+  "source_status": "DONE",
+  "independent_review": "APPROVE: accepted fresh journal identity and checkpoint contracts preserved; bounded cursor ownership; original exception and no duplicate publication.",
+  "required_source_groups": {
+    "import": {
+      "modules": 15,
+      "cases": 385,
+      "failed": 0,
+      "skipped": 0,
+      "suites": [
+        {
+          "module": "tests/ingest/test_res12_catalog_commit_receipt.py",
+          "passed": 45
+        },
+        {
+          "module": "tests/ingest/test_res12_catalog_ack_reconciliation.py",
+          "passed": 51
+        },
+        {
+          "module": "tests/ingest/test_res12_post_commit_validation.py",
+          "passed": 4
+        },
+        {
+          "module": "tests/ingest/test_res12_retained_verifier_readers.py",
+          "passed": 3
+        },
+        {
+          "module": "tests/ingest/test_res12_terminal_receipt.py",
+          "passed": 24
+        },
+        {
+          "module": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+          "passed": 32
+        },
+        {
+          "module": "tests/ingest/test_res12_ingest_journal_owners.py",
+          "passed": 23
+        },
+        {
+          "module": "tests/ingest/test_res12_sqlite_commit_death.py",
+          "passed": 15
+        },
+        {
+          "module": "tests/ingest/test_streamed_ingest.py",
+          "passed": 10
+        },
+        {
+          "module": "tests/ingest/test_pipeline.py",
+          "passed": 9
+        },
+        {
+          "module": "tests/ingest/test_publication_config_compatibility.py",
+          "passed": 14
+        },
+        {
+          "module": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29
+        },
+        {
+          "module": "tests/storage/test_res12_storage_transaction_owners.py",
+          "passed": 12
+        },
+        {
+          "module": "tests/storage/test_res12_outer_transaction_owners.py",
+          "passed": 14
+        },
+        {
+          "module": "tests/ingest/test_res10_txt_checkpoint_source.py",
+          "passed": 100
+        }
+      ],
+      "log_sha256": "00bd8b8c328a61df1c5a3c51ad1a7c32811776ea8f8eb2dfa28723aa49db2325",
+      "log_bytes": 93637
+    },
+    "save": {
+      "modules": 9,
+      "cases": 108,
+      "failed": 0,
+      "skipped": 0,
+      "suites": [
+        {
+          "module": "tests/ui/test_res12_cross_draft_reentry.py",
+          "passed": 10
+        },
+        {
+          "module": "tests/ui/test_save_all.py",
+          "passed": 33
+        },
+        {
+          "module": "tests/ui/test_save_all_receipt_delivery.py",
+          "passed": 12
+        },
+        {
+          "module": "tests/ui/test_save_all_current_drafts.py",
+          "passed": 3
+        },
+        {
+          "module": "tests/ui/test_res12_dirty_predicate_boundary.py",
+          "passed": 8
+        },
+        {
+          "module": "tests/ui/test_res12_save_final_stop.py",
+          "passed": 7
+        },
+        {
+          "module": "tests/ui/test_res12_save_generation.py",
+          "passed": 16
+        },
+        {
+          "module": "tests/ui/test_res12_save_admission.py",
+          "passed": 14
+        },
+        {
+          "module": "tests/ui/test_res12_final_stop_dirty_recheck.py",
+          "passed": 5
+        }
+      ],
+      "log_sha256": "cb12703735a321055fb43e386d90d935dc1304e3c3842c4bc6932d409ce6d7b0",
+      "log_bytes": 25097
+    },
+    "restore": {
+      "modules": 10,
+      "cases": 165,
+      "failed": 0,
+      "skipped": 0,
+      "suites": [
+        {
+          "module": "tests/storage/test_backup_unified_audio.py",
+          "passed": 18
+        },
+        {
+          "module": "tests/storage/test_transcription_backup.py",
+          "passed": 72
+        },
+        {
+          "module": "tests/storage/test_complete_pending_backup.py",
+          "passed": 2
+        },
+        {
+          "module": "tests/storage/test_res12_real_complete_graph.py",
+          "passed": 4
+        },
+        {
+          "module": "tests/storage/test_res12_pending_restore_route.py",
+          "passed": 8
+        },
+        {
+          "module": "tests/storage/test_backup_pending_integration.py",
+          "passed": 16
+        },
+        {
+          "module": "tests/storage/test_res12_final_pending_recheck.py",
+          "passed": 6
+        },
+        {
+          "module": "tests/audio/test_res12_restore_tree_integrity.py",
+          "passed": 26
+        },
+        {
+          "module": "tests/storage/test_res12_restore_final_stop.py",
+          "passed": 8
+        },
+        {
+          "module": "tests/audio/test_res12_snapshot_restore_route.py",
+          "passed": 5
+        }
+      ],
+      "log_sha256": "5f8f4564eec153c486ead8551713417f93300e5d6218cc96841b64d0a52b1ae5",
+      "log_bytes": 35503
+    }
+  },
+  "total_distinct_selected_modules": 34,
+  "total_selected_cases": 658,
+  "baseline": {
+    "post_publication_integrity_check_commit": {
+      "failed": 4,
+      "passed": 0
+    },
+    "persistent_stop_from_reconciliation": {
+      "failed": 2,
+      "passed": 4,
+      "scope": "selected six persistent fault controls"
+    },
+    "retained_traceback_readers": {
+      "failed": 2,
+      "passed": 1
+    }
+  },
+  "environment_recovery": {
+    "earlier_adjacent_selection": "84 PASS / 3 FAIL due to actual ResourceBroker admission timeout with insufficient local scratch disk; original failures retained.",
+    "resolution": "Unchanged strict full suites ran successfully using an existing filesystem with sufficient free space for their declared reservations; no guard or test weakened."
+  },
+  "reconciliation": {
+    "accepted_test_module_cases": 45,
+    "preserved_additional_catalog_cases": 51,
+    "production_publisher_cases": 32,
+    "post_check_cases": 4,
+    "retained_reader_cases": 3,
+    "peer_reader_scope": "Five explicit closing scopes from PR2140/f90bf30a7798121249df04002bf570bb34155e5c, preserving the accepted recovery algorithm.",
+    "later_upstream": "Nonoverlapping accepted media, bibliography and installer changes carried forward after the local source suites; final CI qualifies the exact published merge head."
+  },
+  "windows_native": "PENDING exact published head CI",
+  "limits": [
+    "No final application installation, NVDA speech, model quality or physical power-cut acceptance claimed.",
+    "Bounded Save All forward/reverse observation fixes reproduced callbacks; arbitrary hidden final-callback mutation still needs a separate edit epoch contract.",
+    "Historical 1851/32 results belong only to1575b509 and are not added into the new suite total."
+  ],
+  "additional_evidence_hashes": {
+    "cursor-review-baseline.xml": {
+      "bytes": 4984,
+      "sha256": "ec93b6383a5ad55cd032b328b850eb5d85e193d678ab66e15fb9563b49d57bbb"
+    },
+    "cursor-review-fixed.xml": {
+      "bytes": 752,
+      "sha256": "63499e8629d151b3218701321ef02973975a9d8cf88dfea592f757735d69e382"
+    },
+    "cursor-review-regressions.xml": {
+      "bytes": 26360,
+      "sha256": "692a72f98d646d0ea7607598eecc06a0a0d8f2879fdd67f504bb2e8e10082c7d"
+    },
+    "cursor-review-component.xml": {
+      "bytes": 13862,
+      "sha256": "cd49ed95a1440b137caec17084c3f01f60b345e64f3eb3390e046ea8bd3a0ae1"
+    }
+  }
+}

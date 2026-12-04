@@ -12,6 +12,7 @@ on:
       - 'carr-library/tests/ingest/test_res12_*.py'
       - 'carr-library/tests/ui/test_save_all*.py'
       - 'carr-library/tests/ui/test_res12_*.py'
+      - 'carr-library/tests/ui/native_save_all_smoke.py'
   workflow_dispatch:
 
 permissions:
@@ -110,6 +111,9 @@ jobs:
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
             tests/ingest/test_res12_catalog_commit_receipt.py \
+            tests/ingest/test_res12_catalog_ack_reconciliation.py \
+            tests/ingest/test_res12_post_commit_validation.py \
+            tests/ingest/test_res12_retained_verifier_readers.py \
             tests/ingest/test_res12_catalog_publisher_receipt.py \
             tests/ingest/test_res12_terminal_receipt.py \
             tests/ingest/test_res12_sqlite_commit_death.py \

@@ -95,26 +95,31 @@ class Ingest:
                                          'transaction invalidated, reopen journal.')
 
     def _record_failure(self, job, state, error, primary, *, preserve_terminal=False,
-                        recover_publication=None):
+                        publication=None):
         """Do not let a secondary status write hide the original operation error."""
         if getattr(self, '_journal_transaction_failed', False):
             raise primary
-        # Only callers that already verified publication and attempted its
-        # terminal status may retain a committed completion receipt. A failed
+        # A known publication boundary may retain its terminal receipt or
+        # independently reconcile a lost catalog acknowledgement. Failed
         # source/checkpoint validation must still fail closed.
         retained = recovery_failed = False
         try:
             with self.transaction():
-                if preserve_terminal:
+                if publication is not None:
+                    try:
+                        retained = self._reconcile_publication(*publication)
+                    except (OSError, sqlite3.Error, RuntimeError, ValueError,
+                            KeyError, TypeError) as recovery:
+                        recovery_failed = True
+                        # A successful catalog COMMIT can lose its acknowledgement.
+                        # Only a complete independent verification may repair the
+                        # receipt; malformed recovery rows must also retain the
+                        # primary failure when verification is unavailable.
+                        primary.add_note('Catalog publication recovery could not be verified '
+                                         f'({type(recovery).__name__}); reopen and inspect both stores.')
+                if not retained and preserve_terminal:
                     receipt = self.db.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
                     retained = receipt is not None and receipt[0] in ('complete', 'superseded')
-                if not retained and recover_publication is not None:
-                    try:
-                        retained = recover_publication()
-                    except Exception as recovery:
-                        recovery_failed = True
-                        primary.add_note('Import catalog publication reconciliation failed '
-                                         f'({type(recovery).__name__}); reopen and inspect catalog and import journal.')
                 if not retained:
                     self._set(job, state, error)
         except (OSError, sqlite3.Error, RuntimeError) as cleanup:
@@ -128,20 +133,16 @@ class Ingest:
         if recovery_failed:
             raise primary from None
 
-    def _reconcile_publication(self, row, validate):
-        """Record only an independently revalidated, settled catalog commit.
-
-        Called inside the failure-status journal transaction, and only after
-        the run reached publication with a verified source and checkpoints.
-        """
+    def _reconcile_publication(self, row, verify):
+        """Repair only the attempted publication, after both owners have settled."""
         if (getattr(self.storage, '_revision_transaction_failed', False)
                 or self.storage.db.in_transaction):
-            raise RuntimeError('catalog transaction is not settled; reopen storage')
+            raise RuntimeError('catalog transaction is not available for publication recovery')
         current = self._job(row['workspace'], row['id'])
-        identity = ('workspace', 'edition', 'asset', 'config', 'count', 'expected_active')
+        identity = ('id', 'workspace', 'edition', 'asset', 'config', 'count', 'expected_active')
         if any(current[key] != row[key] for key in identity):
             raise IngestError('publication journal identity changed')
-        if not validate(current):
+        if not verify(current):
             return False
         self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id']
                   else 'superseded')
@@ -303,7 +304,7 @@ class Ingest:
                 raise IngestError('staging digest mismatch')
             for _ in range(max_steps):
                 completion_write = False
-                recover_publication = None
+                publication = None
                 try:
                     with self.transaction():
                         row = self._job(workspace, job)
@@ -332,17 +333,17 @@ class Ingest:
                             if self._active(workspace, row['edition']) != row['expected_active']:
                                 self._set(job, 'conflict', 'active_revision_changed')
                                 break
-                            def verify_publication(current):
-                                durable = self._validated(current)
-                                if durable != records:
-                                    raise IngestError('publication checkpoints changed')
-                                return self._recover(current, durable, write_receipt=False)
 
-                            recover_publication = lambda: self._reconcile_publication(row, verify_publication)
+                            def verify_publication(current):
+                                if self._validated(current) != records:
+                                    raise IngestError('publication checkpoints changed')
+                                return self._recover(current, records, write_receipt=False)
+
+                            publication = (row, verify_publication)
                             self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
                                                           [Page(p['raw_text'], p['physical_index']) for p in records])
                             self.storage.check()
-                            recover_publication = None
+                            publication = None
                             completion_write = True
                             self._set(job, 'complete')
                             break
@@ -364,7 +365,6 @@ class Ingest:
                     # If the journal is unusable, retain the original failure and
                     # its last durable checkpoint rather than masking it.
                     self._record_failure(job, 'failed', 'step_failed', primary,
-                                         preserve_terminal=completion_write,
-                                         recover_publication=recover_publication)
+                                         preserve_terminal=completion_write, publication=publication)
                     raise
         return self.inspect(workspace, job)

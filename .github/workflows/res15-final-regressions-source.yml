@@ -136,6 +136,11 @@ jobs:
         run: |
           set -euo pipefail
           python -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_resume_control_ownership.py \
+            tests/assistant/test_local_assistant.py \
+            tests/assistant/test_scheduling.py \
+            tests/assistant/test_checkpoint_publication.py \
+            tests/assistant/test_state_validation.py \
             tests/audio/test_publication.py \
             tests/audio/test_res03_receipt_provenance.py \
             tests/audio/test_production_integrity.py \

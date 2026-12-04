@@ -533,7 +533,7 @@ def _canonical_notice_version(value):
 
 
 def copy_wheel_notices(notices_root, selected_versions, staged):
-    """Seal bounded notices for the exact selected wheel versions."""
+    """Seal notices and return the admitted records and exact staged file hashes."""
     if (not isinstance(selected_versions, Mapping)
             or any(not _canonical_notice_version(version) for version in selected_versions.values())):
         raise ValueError("invalid selected wheel notice version")
@@ -585,6 +585,7 @@ def copy_wheel_notices(notices_root, selected_versions, staged):
         if not notice_text_candidate(text):
             raise ValueError("wheel notice is blank or not an ordinary text document")
         snapshots.append((record, body))
+    approved = {}
     if snapshots:
         notices_destination = staged / "notices" / "wheels"
         notices_destination.mkdir(parents=True, exist_ok=True)
@@ -607,6 +608,10 @@ def copy_wheel_notices(notices_root, selected_versions, staged):
         with regular(manifest).open("rb") as stream:
             if stream.read(len(expected) + 1) != expected:
                 raise OSError("wheel notice inventory differs from approved records")
+        approved = {f"notices/wheels/{record['file']}": record["sha256"]
+                    for record in included}
+        approved["notices/wheels/SOURCES.json"] = hashlib.sha256(expected).hexdigest()
+    return included, approved
 
 
 def publish_bundle(stage, output):
@@ -618,8 +623,9 @@ def publish_bundle(stage, output):
     publication.publish_directory_no_replace(stage, output)
 
 
-def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=None, omit_manifest=False):
-    """Seal regular staged files and retain the original wheel/lock authority."""
+def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=None,
+                              omit_manifest=False, notice_inventory=None):
+    """Seal regular staged files and retain the original wheel/lock/notice authority."""
     files = {}
     for path in sorted(staged.rglob("*")):
         info = path.lstat()
@@ -644,6 +650,15 @@ def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=No
     expected_sbom = None if sbom_bytes is None else hashlib.sha256(sbom_bytes).hexdigest()
     if files.get("runtime-sbom.cdx.json") != expected_sbom:
         raise ValueError("staged runtime SBOM differs from admission")
+    if notice_inventory is not None:
+        # Match Windows-equivalent paths, but compare the original names.
+        # An alternate spelling must not introduce an unapproved notice.
+        actual_notices = {
+            name: digest for name, digest in files.items()
+            if any(key[:2] == ("notices", "wheels") for key in _archive_path_keys(name))
+        }
+        if actual_notices != notice_inventory:
+            raise ValueError("staged wheel notice inventory differs from admission")
     return files
 
 
@@ -846,8 +861,9 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(model_manifest, manifest_path)
             verify_model_bundle(destination, manifest_path)
             shutil.copyfile(HERE / "MODEL_LICENSE.txt", destination.parent / "MODEL_LICENSE.txt")
-        copy_wheel_notices(HERE / "wheel-notices",
-                           {name: str(version) for name, (_, version, _) in selected.items()}, staged)
+        _, notice_inventory = copy_wheel_notices(
+            HERE / "wheel-notices",
+            {name: str(version) for name, (_, version, _) in selected.items()}, staged)
         if ocr_dir is not None:
             # The runtime verifier validates every payload file and rejects
             # links and unlisted additions. Copy only its admitted inventory.
@@ -935,7 +951,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             # sealed payload. Use deterministic LF bytes on either build host.
             (staged / "application-source.json").write_bytes(
                 (json.dumps(source_evidence, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-        files = admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes)
+        files = admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes,
+                                          notice_inventory=notice_inventory)
         manifest = {"schema": 1, "target": TARGET, "bundled_python": python_archive is not None,
                     "bundled_launcher": launcher_snapshot is not None,
                     "bundled_model": model_dir is not None,
@@ -949,7 +966,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         manifest_path = staged / "bundle-manifest.json"
         manifest_path.write_bytes(manifest_bytes)
         manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
-        if admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes, omit_manifest=True) != files:
+        if admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes,
+                                     omit_manifest=True, notice_inventory=notice_inventory) != files:
             raise ValueError("staged bundle changed after manifest preparation")
         if sha256(regular(manifest_path)) != manifest_sha256:
             raise ValueError("staged manifest differs from prepared bytes")
