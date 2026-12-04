@@ -1,0 +1,207 @@
+[
+  {
+    "argv": [
+      "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\runtime\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "import json, socket\nvalue = socket.socket()\nvalue.settimeout(3)\ntry:\n    value.connect((\"1.1.1.1\", 443))\nexcept OSError as error:\n    result = {\"external_socket\": \"DENIED\", \"errno\": error.errno, \"winerror\": getattr(error, \"winerror\", None)}\n    print(json.dumps(result, ensure_ascii=True), flush=True)\n    if result[\"winerror\"] != 10013:\n        raise SystemExit(\"The socket did not fail with Windows access denied.\")\nelse:\n    raise SystemExit(\"An external socket succeeded despite the required firewall.\")\nfinally:\n    value.close()\n"
+    ],
+    "cwd": "D:\\a\\_temp\\resonance-canonical-receiver",
+    "elapsed_seconds": 0.141,
+    "family_quiescent": true,
+    "label": "received-base-socket",
+    "owned_launcher_pid": 5648,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "received-base-socket.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 63,
+      "file": "received-base-socket.stdout.txt",
+      "sha256": "5a2025f29eaefd7fa29bc95ca2e8d11e2fd16e79cec080c55aacf63a028809cc"
+    },
+    "timeout_seconds": 30
+  },
+  {
+    "argv": [
+      "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\runtime\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\install_windows.py"
+    ],
+    "cwd": "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library",
+    "elapsed_seconds": 27.64,
+    "family_quiescent": true,
+    "label": "received-original-offline-install",
+    "owned_launcher_pid": 764,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "received-original-offline-install.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 26449,
+      "file": "received-original-offline-install.stdout.txt",
+      "sha256": "8e57f13e6980f68ec91163200079294765808a32d1f8e6aafba663a1a8892263"
+    },
+    "timeout_seconds": 600
+  },
+  {
+    "argv": [
+      "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\receive_canonical_core.py",
+      "installed-observe",
+      "--product",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+      "--work",
+      "D:\\a\\_temp\\resonance-canonical-receiver",
+      "--plan",
+      "D:\\a\\_temp\\resonance-canonical-receiver\\native-core-plan.json",
+      "--plan-sha256",
+      "a0b66615f491347658a9d87241b25094b13627dfef261436856adffc0f8e7392",
+      "--observation",
+      "before"
+    ],
+    "cwd": "D:\\a\\_temp\\resonance-canonical-receiver",
+    "elapsed_seconds": 26.86,
+    "family_quiescent": true,
+    "label": "received-installed-before",
+    "owned_launcher_pid": 4680,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "received-installed-before.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 63,
+      "file": "received-installed-before.stdout.txt",
+      "sha256": "5a2025f29eaefd7fa29bc95ca2e8d11e2fd16e79cec080c55aacf63a028809cc"
+    },
+    "timeout_seconds": 120
+  },
+  {
+    "argv": [
+      "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_installed_desktop_smoke.py",
+      "--bundle",
+      "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library",
+      "--source-commit",
+      "14003785610c18b625a24cdd12f6ce65115f8159",
+      "--report",
+      "D:\\a\\_temp\\resonance-canonical-receiver\\evidence\\desktop.json"
+    ],
+    "cwd": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library",
+    "elapsed_seconds": 3.437,
+    "family_quiescent": true,
+    "label": "received-installed-desktop",
+    "owned_launcher_pid": 1820,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "received-installed-desktop.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 32369,
+      "file": "received-installed-desktop.stdout.txt",
+      "sha256": "eb036aa31180fbb94f51d563cd3af34950450d9fdd237e32493c07a3311429b0"
+    },
+    "timeout_seconds": 120
+  },
+  {
+    "argv": [
+      "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py",
+      "--nvda-exe",
+      "D:\\a\\_temp\\resonance-canonical-receiver\\nvda\\nvda.exe",
+      "--synthesizer",
+      "oneCore",
+      "--source-commit",
+      "14003785610c18b625a24cdd12f6ce65115f8159",
+      "--output",
+      "D:\\a\\_temp\\resonance-canonical-receiver\\evidence\\nvda"
+    ],
+    "cwd": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library",
+    "elapsed_seconds": 13.672,
+    "family_quiescent": true,
+    "label": "received-actual-nvda",
+    "owned_launcher_pid": 6812,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "received-actual-nvda.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 880,
+      "file": "received-actual-nvda.stdout.txt",
+      "sha256": "991f42714a08202f88880d238db500548c8fb6c97e6e389433991d27aa5922d3"
+    },
+    "timeout_seconds": 540
+  },
+  {
+    "argv": [
+      "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\receive_canonical_core.py",
+      "installed-observe",
+      "--product",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+      "--work",
+      "D:\\a\\_temp\\resonance-canonical-receiver",
+      "--plan",
+      "D:\\a\\_temp\\resonance-canonical-receiver\\native-core-plan.json",
+      "--plan-sha256",
+      "a0b66615f491347658a9d87241b25094b13627dfef261436856adffc0f8e7392",
+      "--observation",
+      "after"
+    ],
+    "cwd": "D:\\a\\_temp\\resonance-canonical-receiver",
+    "elapsed_seconds": 26.719,
+    "family_quiescent": true,
+    "label": "received-installed-after",
+    "owned_launcher_pid": 2056,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "received-installed-after.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 63,
+      "file": "received-installed-after.stdout.txt",
+      "sha256": "5a2025f29eaefd7fa29bc95ca2e8d11e2fd16e79cec080c55aacf63a028809cc"
+    },
+    "timeout_seconds": 120
+  }
+]
