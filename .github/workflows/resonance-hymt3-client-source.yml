@@ -1,0 +1,177 @@
+name: Resonance Hy-MT3 client and durable translation integration
+on:
+  push:
+    branches: ['resonance/hymt3-client-source-20261204']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-hymt3-client-source-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  client-contracts:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      SOURCE_COMMIT: be568a5c8325dd9262eaa99886b21a2a5e83282a
+      SOURCE_TREE: 58a050ae4fa1fb5e66f2f5dd618c463de6b65da8
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product/carr-library
+    steps:
+      - name: Keep original line endings on both source hosts
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_COMMIT }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind all ten client changes and compile before dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:CLIENT_REPORTS = Join-Path $env:RUNNER_TEMP 'hymt3-client-source'
+          New-Item -ItemType Directory -Path $env:CLIENT_REPORTS -ErrorAction Stop | Out-Null
+          "CLIENT_REPORTS=$env:CLIENT_REPORTS" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $code = @'
+          import ast,hashlib,json,os,pathlib,subprocess,sys
+          root=pathlib.Path.cwd().parent
+          assert sys.version_info[:2]==(3,11) and sys.flags.isolated and sys.flags.no_site and sys.flags.utf8_mode
+          assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()==os.environ['SOURCE_COMMIT']
+          assert subprocess.check_output(['git','rev-parse','HEAD^{tree}'],cwd=root,text=True).strip()==os.environ['SOURCE_TREE']
+          pins={"carr-library/src/carr_library/providers.py":"389e2a2bee93bda395d6ed58eb7d4ff01090a8a2","carr-library/src/carr_library/assistant/translation_state.py":"5ac93eb31acc4568b30fa48f0b5e82f9d621854e","carr-library/src/carr_library/assistant/translation.py":"0517c3f2db3b1dd55063527ecc822159fe486271","carr-library/src/carr_library/ui/translation_dialog.py":"641096d04c496e14882dcb6faa334698e9e0b4b9","carr-library/src/carr_library/ui/api_connections.py":"f1c3a65edc50efae7b16e207e66e66c8976386b0","carr-library/src/carr_library/ui/api_connection_labels.py":"ec9a4672b602fa1e4085881b5c135f11b289270b","carr-library/scripts/ci_check.py":"ccfe191b1999cc68719663a633896b28587807b5","carr-library/tests/ui/test_api_connections_locale.py":"b003b714cae6282ec9033f398d62cb9fe687004c","carr-library/src/carr_library/assistant/translation_hymt.py":"d9bee629b0719500046a69f937adefb3c0083bce","carr-library/tests/loopback/test_translation_hymt_adapter.py":"735861f2077b72062cfae63afdead77b38902283"}
+          observed=[]
+          for name,expected in pins.items():
+              path=root/name
+              raw=path.read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,name
+              ast.parse(raw,filename=name)
+              observed.append({'path':name,'bytes':len(raw),'git_blob':expected,'sha256':hashlib.sha256(raw).hexdigest()})
+          for name in ('local_translation_runtime.py','local_planner_runtime.py'):
+              module=ast.parse((root/'carr-library/src/carr_library'/name).read_bytes())
+              values=[node.value for node in module.body if isinstance(node,ast.Assign)
+                  and any(isinstance(target,ast.Name) and target.id=='QUALIFIED_MANIFESTS' for target in node.targets)]
+              assert len(values)==1 and isinstance(values[0],ast.Call)
+              assert isinstance(values[0].func,ast.Name) and values[0].func.id=='frozenset'
+              assert not values[0].args and not values[0].keywords
+          record={'source':os.environ['SOURCE_COMMIT'],'tree':os.environ['SOURCE_TREE'],
+              'changed_files':observed,'python':sys.version,'native_inference':'NOT_RUN',
+              'model_acquisition':'NONE','product_admission':False}
+          (pathlib.Path(os.environ['CLIENT_REPORTS'])/'source.json').write_text(json.dumps(record,sort_keys=True)+'\n',encoding='utf-8')
+          print(json.dumps(record,sort_keys=True))
+          '@
+          python -I -S -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { throw 'Exact client source identity or compilation failed.' }
+      - name: Install the existing source-test dependencies only
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -B -X utf8 -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies'],*p['project']['optional-dependencies']['test']])" 2>&1 | Tee-Object (Join-Path $env:CLIENT_REPORTS 'dependencies.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Existing exact source dependencies failed.' }
+      - name: Require every affected offline source and UI contract
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $suites = @(
+            'tests/assistant/test_translation.py',
+            'tests/assistant/test_translation_advanced.py',
+            'tests/assistant/test_translation_local_wire.py',
+            'tests/assistant/test_translation_structure.py',
+            'tests/assistant/test_translation_markdown_boundaries.py',
+            'tests/assistant/test_translation_retained_page_fences.py',
+            'tests/storage/test_translation_structure_backup.py',
+            'tests/e2e/test_provider_gateway.py',
+            'tests/e2e/test_provider_transport_boundaries.py',
+            'tests/e2e/test_provider_transport_contract.py',
+            'tests/e2e/test_provider_budget_transitions.py',
+            'tests/e2e/test_provider_ledger_lifetime.py',
+            'tests/e2e/test_google_translation_gateway.py',
+            'tests/e2e/test_google_translation_v3.py',
+            'tests/ui/test_api_connections.py',
+            'tests/ui/test_api_connections_locale.py',
+            'tests/ui/test_translation_dialog.py',
+            'tests/ui/test_translation_locale.py',
+            'tests/ui/test_translation_advanced.py',
+            'tests/ui/test_translation_structure.py',
+            'tests/test_translation_cli.py'
+          )
+          python -B -X utf8 scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $env:CLIENT_REPORTS 'source-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'A required offline contract failed, skipped or did not settle.' }
+      - name: Require all three local protocols and the complete new sixty-one cases
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $suites = @(
+            'tests/loopback/test_translation_local_adapter.py',
+            'tests/loopback/test_translation_qwen_adapter.py',
+            'tests/loopback/test_translation_hymt_adapter.py'
+          )
+          python -B -X utf8 scripts/ci_check.py --jobs 2 --allow-loopback @suites 2>&1 | Tee-Object (Join-Path $env:CLIENT_REPORTS 'loopback-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'A required loopback contract failed, skipped or did not settle.' }
+          $code = @'
+          import json,os,pathlib,re
+          root=pathlib.Path(os.environ['CLIENT_REPORTS'])
+          expected={'source-contracts.txt':["tests/assistant/test_translation.py","tests/assistant/test_translation_advanced.py","tests/assistant/test_translation_local_wire.py","tests/assistant/test_translation_structure.py","tests/assistant/test_translation_markdown_boundaries.py","tests/assistant/test_translation_retained_page_fences.py","tests/storage/test_translation_structure_backup.py","tests/e2e/test_provider_gateway.py","tests/e2e/test_provider_transport_boundaries.py","tests/e2e/test_provider_transport_contract.py","tests/e2e/test_provider_budget_transitions.py","tests/e2e/test_provider_ledger_lifetime.py","tests/e2e/test_google_translation_gateway.py","tests/e2e/test_google_translation_v3.py","tests/ui/test_api_connections.py","tests/ui/test_api_connections_locale.py","tests/ui/test_translation_dialog.py","tests/ui/test_translation_locale.py","tests/ui/test_translation_advanced.py","tests/ui/test_translation_structure.py","tests/test_translation_cli.py"],'loopback-contracts.txt':["tests/loopback/test_translation_local_adapter.py","tests/loopback/test_translation_qwen_adapter.py","tests/loopback/test_translation_hymt_adapter.py"]}
+          inventory=[]
+          for name,paths in expected.items():
+              raw=(root/name).read_bytes()
+              assert 0<len(raw)<=4*1024**2
+              matches=re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$',raw.decode('utf-8-sig'),re.M)
+              matches=[(path,count) for path,count in matches]
+              assert len(matches)==len(paths) and {row[0] for row in matches}==set(paths),(name,matches)
+              for path,count in matches:
+                  assert int(count)>0
+                  if path=='tests/loopback/test_translation_hymt_adapter.py': assert int(count)==61
+                  inventory.append({'path':path,'cases':int(count),'failures':0,'skipped':0})
+          record={'status':'PASS','modules':24,'cases':sum(row['cases'] for row in inventory),
+              'inventory':inventory,'model_acquisition':'NONE','native_inference':'NOT_RUN','product_admission':False}
+          (root/'contracts.json').write_text(json.dumps(record,sort_keys=True)+'\n',encoding='utf-8')
+          print(json.dumps(record,sort_keys=True))
+          '@
+          python -I -S -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { throw 'The complete strict source contract inventory is absent.' }
+      - name: Require original source after the contracts
+        if: always()
+        run: |
+          git diff --exit-code HEAD -- .
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked client source changed.' }
+      - name: Retain complete bounded source receipts including failures
+        if: always()
+        run: |
+          $code = @'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'hymt3-client-source'
+          for name in ('source.json','dependencies.txt','source-contracts.txt','loopback-contracts.txt','contracts.json'):
+              path=root/name
+              if not path.exists():
+                  print(json.dumps({'member':name,'status':'NOT_PRODUCED'}))
+                  continue
+              info=path.lstat()
+              assert stat.S_ISREG(info.st_mode) and not path.is_symlink() and info.st_nlink==1
+              assert 0<info.st_size<=4*1024**2
+              raw=path.read_bytes()
+              assert len(raw)==info.st_size
+              print(json.dumps({'member':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                  'complete':True,'text':raw.decode('utf-8-sig')},ensure_ascii=True),flush=True)
+          '@
+          python -I -S -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { throw 'Complete source evidence could not be retained.' }
