@@ -43,6 +43,16 @@ on:
       - 'carr-library/tests/packaging/test_res14_delivery_publication.py'
       - 'carr-library/pyproject.toml'
       - 'carr-library/tests/conftest.py'
+      - 'carr-library/src/carr_library/security/anchors.py'
+      - 'carr-library/src/carr_library/security/credentials.py'
+      - 'carr-library/src/carr_library/security/windows_registration.py'
+      - 'carr-library/src/carr_library/security/maintenance.py'
+      - 'carr-library/src/carr_library/providers.py'
+      - 'carr-library/src/carr_library/library_backup.py'
+      - 'carr-library/src/carr_library/managed_installation.py'
+      - 'carr-library/src/carr_library/installation_lease.py'
+      - 'carr-library/tests/security/test_managed_maintenance_entry.py'
+      - 'carr-library/tests/security/test_managed_installation.py'
 permissions:
   contents: read
 jobs:
@@ -150,6 +160,31 @@ jobs:
           python -m pytest -ra -q tests/packaging/test_res14_delivery_shared_admission.py tests/packaging/test_res14_update_metadata_admission.py tests/packaging/test_res14_runtime_transfer_rights.py --junitxml=res14-update-results/delivery-focused.xml 2>&1 | tee res14-update-results/delivery-focused.txt
           python -m pytest -ra -q tests/packaging/test_delivery_archive.py tests/packaging/test_res14_update_target_admission.py tests/packaging/test_res14_delivery_publication.py --junitxml=res14-update-results/delivery-existing.xml 2>&1 | tee res14-update-results/delivery-existing.txt
           python -m pytest -ra -q tests/storage/test_res12_nested_pending_schema.py tests/storage/test_res12_pending_cancel_admission.py --junitxml=res14-update-results/pending.xml 2>&1 | tee res14-update-results/pending.txt
+      - name: Require complete successful source qualification reports
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          
+          minimum = {'focused': 82, 'trust-paths': 44, 'admission': 60,
+                     'authority': 52, 'recovery': 84, 'academic': 73,
+                     'delivery-focused': 119, 'delivery-existing': 92, 'pending': 168}
+          if sys.platform == 'linux':
+              minimum['bundle-fixtures'] = 65
+          elif sys.platform != 'win32':
+              raise SystemExit('Unexpected RES-14 qualification platform.')
+          root = Path('res14-update-results')
+          for name, count in minimum.items():
+              cases = list(ET.parse(root / f'{name}.xml').getroot().iter('testcase'))
+              if len(cases) < count:
+                  raise SystemExit(f'{name}: expected at least {count} executed cases; found {len(cases)}.')
+              if any(case.find(tag) is not None for case in cases for tag in ('skipped', 'failure', 'error')):
+                  raise SystemExit(f'{name}: skipped, failed or errored qualification case.')
+              print(f'{name}: {len(cases)} passed.')
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
