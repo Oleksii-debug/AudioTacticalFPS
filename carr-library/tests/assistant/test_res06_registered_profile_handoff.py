@@ -353,3 +353,66 @@ def test_direct_journal_receipt_requires_strict_numeric_types_and_regular_output
     else:
         with pytest.raises(ValueError, match='Direct output|Direct job|Invalid direct'):
             probe.verify_direct_receipt(actual, scope, plan)
+
+
+@pytest.mark.parametrize('which', ['library', 'ffmpeg', 'output-parent'])
+def test_handoff_rejects_reparse_alias_before_resolution(tmp_path, probe, monkeypatch, which):
+    from types import SimpleNamespace
+    root = tmp_path.resolve()
+    private, binary, target, repo = (root / name for name in
+                                     ('library', 'ffmpeg.exe', 'output-parent', 'checkout'))
+    private.mkdir()
+    target.mkdir()
+    repo.mkdir()
+    binary.write_bytes(b'fixture')
+    alias = {'library': private, 'ffmpeg': binary, 'output-parent': target}[which]
+    original = Path.lstat
+
+    def flagged(path, *args, **kwargs):
+        info = original(path, *args, **kwargs)
+        if path == alias:
+            return SimpleNamespace(st_mode=info.st_mode, st_file_attributes=0x400)
+        return info
+
+    monkeypatch.setattr(Path, 'lstat', flagged)
+    with pytest.raises(ValueError, match='Reparse points'):
+        probe.admit_handoff_paths(private, binary, target / 'result', repo)
+    assert not (target / 'result').exists()
+
+
+@pytest.mark.parametrize('variant', ['valid', 'existing', 'inside-library', 'ancestor-library',
+                                    'inside-checkout', 'library-in-checkout', 'ffmpeg-directory',
+                                    'missing-binary', 'missing-parent', 'ambiguous-component'])
+def test_handoff_admits_only_isolated_local_destination(tmp_path, probe, variant):
+    root = tmp_path.resolve()
+    private, binary, repo = root / 'library', root / 'ffmpeg.exe', root / 'checkout'
+    private.mkdir()
+    repo.mkdir()
+    binary.write_bytes(b'fixture')
+    output = root / 'result'
+    if variant == 'existing':
+        output.mkdir()
+    elif variant == 'inside-library':
+        output = private / 'result'
+    elif variant == 'ancestor-library':
+        output = root
+    elif variant == 'inside-checkout':
+        output = repo / 'result'
+    elif variant == 'library-in-checkout':
+        private = repo / 'library'
+        private.mkdir()
+    elif variant == 'ffmpeg-directory':
+        binary = repo
+    elif variant == 'missing-binary':
+        binary = root / 'missing.exe'
+    elif variant == 'missing-parent':
+        output = root / 'missing-parent' / 'result'
+    elif variant == 'ambiguous-component':
+        output = root / 'NUL'
+    before = sorted(str(path.relative_to(root)) for path in root.rglob('*'))
+    if variant == 'valid':
+        assert probe.admit_handoff_paths(private, binary, output, repo) == (private, binary, output)
+    else:
+        with pytest.raises((ValueError, FileNotFoundError)):
+            probe.admit_handoff_paths(private, binary, output, repo)
+    assert sorted(str(path.relative_to(root)) for path in root.rglob('*')) == before
