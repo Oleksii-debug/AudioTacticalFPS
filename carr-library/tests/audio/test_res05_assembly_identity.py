@@ -195,3 +195,59 @@ def test_concat_same_geometry_collision_never_publishes(tmp_path, ffmpeg, monkey
     assert not target.with_suffix('.mid').exists()
     assert not target.with_suffix('.music.json').exists()
     assert len(json.loads((workdir(target) / 'state.json').read_text())['chunks']) == 2
+
+
+def _collision_pcm(path, rate, frames, sample=-777):
+    with wave.open(str(path), 'wb') as stream:
+        stream.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+        stream.writeframes(sample.to_bytes(2, 'little', signed=True) * frames)
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+def test_procedural_render_refusal_is_not_success(tmp_path, ffmpeg, rate):
+    frames = rate
+    target = tmp_path / 'stage.wav'
+    _collision_pcm(target, rate, frames)
+    before = target.read_bytes()
+    with pytest.raises(music.EngineUnavailable):
+        music._render_procedural_chunk(
+            target, first_bar=0, start_frame=0, frame_count=frames,
+            total_frames=frames, sample_rate=rate, tempo=120, mood='calm',
+            seed=13, gain=.18, ffmpeg=ffmpeg, cancelled=lambda: False,
+            legacy_filter_script=music._legacy_filter_script(
+                music._run([ffmpeg, '-version']).decode('utf-8', 'replace')))
+    assert target.read_bytes() == before
+    assert not list(tmp_path.glob('.music-*.filters'))
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+def test_chunk_conversion_refusal_is_not_success(tmp_path, ffmpeg, rate):
+    source, target = tmp_path / 'raw.wav', tmp_path / 'stage.wav'
+    _collision_pcm(source, rate, rate, sample=777)
+    _collision_pcm(target, rate, rate)
+    before = source.read_bytes(), target.read_bytes()
+    with pytest.raises(music.EngineUnavailable):
+        music._convert_music_chunk(source, target, frame_count=rate, sample_rate=rate,
+                                   gain=.18, ffmpeg=ffmpeg, cancelled=lambda: False)
+    assert (source.read_bytes(), target.read_bytes()) == before
+
+
+@pytest.mark.parametrize('cue', music.SOUND_CUES)
+def test_sound_cue_same_geometry_collision_never_publishes(tmp_path, ffmpeg, monkeypatch, cue):
+    target = tmp_path / 'cue.wav'
+    original = music._run
+    fired = []
+
+    def run(command, **kwargs):
+        if 'lavfi' in command:
+            fired.append(True)
+            _collision_pcm(Path(command[-1]), 24000, 240)
+        return original(command, **kwargs)
+
+    monkeypatch.setattr(music, '_run', run)
+    with pytest.raises(music.EngineUnavailable):
+        music.render_sound_cue(target, cue=cue, duration=.01, seed=2, ffmpeg=ffmpeg)
+    assert fired == [True]
+    assert not target.exists()
+    assert not target.with_suffix('.sfx.json').exists()
+    assert not list(tmp_path.glob('.carr-sound-cue-*'))
