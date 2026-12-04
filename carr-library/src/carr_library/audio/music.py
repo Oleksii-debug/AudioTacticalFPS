@@ -290,11 +290,13 @@ def _render_procedural_chunk(path, *, first_bar, start_frame, frame_count, total
     if len(filters) > 24000:
         raise ValueError('The bounded music filter graph exceeds its size budget.')
     with _temporary_music_text(Path(path).parent, suffix='.filters', text=filters) as script:
-        _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-filter_complex_threads', '1',
+        diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-filter_complex_threads', '1',
               filter_option, script, '-map', '[music]', '-ar', str(sample_rate), '-ac', '1',
               '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
              timeout=max(120, frame_count / sample_rate * 10), cancelled=cancelled,
-             env=offline_environment())
+             env=offline_environment(), return_stderr=True)
+        if diagnostics:
+            raise EngineUnavailable('Local procedural music rendering reported an error.')
 
 
 _MUSICGEN_WORKER = r'''
@@ -637,10 +639,12 @@ def _convert_music_chunk(raw, output, *, frame_count, sample_rate, gain, ffmpeg,
         raise ValueError('The local music engine returned a truncated chunk.')
     filters = (f'aresample={sample_rate},atrim=start_sample={skip_frames},asetpts=PTS-STARTPTS,'
                f'volume={gain:.8f},apad=whole_len={frame_count},atrim=end_sample={frame_count}')
-    _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+    diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
           '-f', 'wav', '-i', raw, '-af', filters, '-ar', str(sample_rate), '-ac', '1',
           '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', output],
-         cancelled=cancelled, timeout=120, env=offline_environment())
+         cancelled=cancelled, timeout=120, env=offline_environment(), return_stderr=True)
+    if diagnostics:
+        raise EngineUnavailable('Local music chunk conversion reported an error.')
 
 
 def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
@@ -1717,10 +1721,13 @@ def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
     with tempfile.TemporaryDirectory(prefix='.carr-sound-cue-', dir=target.parent) as temporary:
         root = Path(temporary)
         rendered, receipt = root / 'cue.wav', root / 'provenance.json'
-        _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+        diagnostics = _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
               '-filter_threads', '1', '-f', 'lavfi', '-i', graph, '-af', f'apad=whole_len={frames},atrim=end_sample={frames}',
               '-ac', '1', '-ar', '24000', '-threads', '1', '-c:a', 'pcm_s16le', '-f', 'wav', '-n', rendered],
-             timeout=max(30, seconds), cancelled=cancelled, env=offline_environment(), output=rendered)
+             timeout=max(30, seconds), cancelled=cancelled, env=offline_environment(), output=rendered,
+             return_stderr=True)
+        if diagnostics:
+            raise EngineUnavailable('Local sound cue rendering reported an error.')
         rendered_identity = file_identity(regular_file(rendered))
         info = wav_info(rendered)
         if (info.frames, info.rate, info.channels) != (frames, 24000, 1):
