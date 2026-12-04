@@ -347,3 +347,111 @@ def test_publication_delayed_ready_after_destroy_is_inert(monkeypatch, language,
     callback, args = wx.pending.pop()
     callback(*args)
     assert not seen and captured[0].result is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('first', ['add', 'edit', 'remove'])
+def test_marker_single_settlement_duplicate_command(language, first):
+    plan = marker_plan()
+    seen = []
+    def ready(dialog, fields, buttons, status):
+        seen.append(dialog)
+        fields['label'].ChangeValue('First {marker}&')
+        fields['position'].ChangeValue('1')
+        buttons[first].click()
+        assert not dialog.IsModal()
+        fields['label'].ChangeValue('Late marker')
+        fields['position'].ChangeValue('2')
+        buttons['edit' if first == 'remove' else 'remove'].click()
+    actual = show_marker_editor(owner(language), plan, selected_id='marker-a', on_ready=ready)
+    expected = {'action': first}
+    expected.update({'scene_id': 'scene-a'} if first == 'add' else {'marker_id': 'marker-a'})
+    if first != 'remove':
+        expected.update(label='First {marker}&', position=1.0)
+    assert actual == expected and seen[0].destroyed
+    assert plan.markers[0].label == 'Мітка {A}&'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action', ['add', 'edit', 'remove'])
+def test_marker_single_settlement_deferred_command_after_cancel(language, action):
+    seen = []
+    def ready(dialog, fields, buttons, status):
+        seen.append(dialog)
+        fields['label'].ChangeValue('Unapproved')
+        fields['position'].ChangeValue('1')
+        dialog.EndModal(wx.ID_CANCEL)
+        wx.CallAfter(buttons[action].click)
+    assert show_marker_editor(owner(language), marker_plan(),
+                              selected_id='marker-a', on_ready=ready) is None
+    assert seen[0].result == wx.ID_CANCEL and seen[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_marker_single_settlement_delayed_ready_after_destroy(monkeypatch, language):
+    captured, seen = [], []
+    def cancel_before_dispatch(dialog):
+        captured.append(dialog)
+        return wx.ID_CANCEL
+    monkeypatch.setattr(Widget, 'ShowModal', cancel_before_dispatch)
+    assert show_marker_editor(owner(language), marker_plan(),
+                              on_ready=lambda *args: seen.append(args)) is None
+    assert captured[0].destroyed and not captured[0].IsModal()
+    assert len(wx.pending) == 1
+    callback, args = wx.pending.pop()
+    callback(*args)
+    assert not seen
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('raise_error', [False, True])
+def test_marker_single_settlement_cancel_during_current_check(language, raise_error):
+    captured = []
+    armed = False
+    def current():
+        if armed and captured[0].IsModal():
+            captured[0].EndModal(wx.ID_CANCEL)
+            if raise_error:
+                raise InterruptedError('Cancelled')
+    def ready(dialog, fields, buttons, status):
+        nonlocal armed
+        captured.append(dialog)
+        fields['label'].ChangeValue('Unapproved')
+        fields['position'].ChangeValue('1')
+        before = status.value
+        armed = True
+        buttons['edit'].click()
+        assert status.value == before and not status.focused
+    assert show_marker_editor(owner(language), marker_plan(), selected_id='marker-a',
+                              current=current, on_ready=ready) is None
+    assert captured[0].result == wx.ID_CANCEL and captured[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('choice', ['scene', 'marker'])
+def test_marker_single_settlement_late_selection_is_inert(language, choice):
+    def ready(dialog, fields, buttons, status):
+        fields['label'].ChangeValue('Do not replace')
+        fields['position'].ChangeValue('3')
+        fields[choice].SetSelection(-1)
+        dialog.EndModal(wx.ID_CANCEL)
+        wx.CallAfter(fields[choice].handlers[wx.EVT_CHOICE, None], object())
+        wx.CallAfter(lambda: (
+            fields['label'].value == 'Do not replace' and fields['position'].value == '3'
+        ) or pytest.fail('A late selection mutated a closed form'))
+    assert show_marker_editor(owner(language), marker_plan(),
+                              selected_id='marker-a', on_ready=ready) is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_marker_single_settlement_invalid_then_valid(language):
+    def ready(dialog, fields, buttons, status):
+        fields['position'].ChangeValue('bad')
+        buttons['edit'].click()
+        assert dialog.IsModal() and status.focused
+        fields['label'].ChangeValue('Corrected')
+        fields['position'].ChangeValue('2')
+        buttons['edit'].click()
+    assert show_marker_editor(owner(language), marker_plan(), selected_id='marker-a',
+                              on_ready=ready) == {
+        'action': 'edit', 'marker_id': 'marker-a', 'label': 'Corrected', 'position': 2.0}
