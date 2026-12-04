@@ -1,0 +1,561 @@
+name: Installed MusicGen thirty-second continuation on the received canonical core
+
+on:
+  push:
+    branches: ['resonance/canonical-musicgen-received-native-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-musicgen-received-native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: canonical-musicgen-received-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  installed:
+    name: Windows / received final core / original MusicGen 25 plus 5 seconds
+    runs-on: windows-2022
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_PYTHON: '3.11.9'
+      CORE_BINDING_JSON: '{"artifact":{"bytes":1342569227,"id":15859546886,"name":"Resonance-canonical-core-candidate-14003785610c18b625a24cdd12f6ce65115f8159","sha256":"f0a144ff4789c37423396d6d3a523f4f55dfbf071708924a680527b3fb532593"},"producer_attempt":1,"producer_job":145122587200,"producer_run":47356574839,"repository":"Oleksii-debug/AudioTacticalFPS","retained_files":{"INSTALLER_SCOPE.txt":{"bytes":1007,"sha256":"cfb2c41e12189cdc667ede25481cf8646c532b9a9cdaca2b0a0b7b828e1f0c4a"},"ResonanceSetup.exe":{"bytes":665259652,"sha256":"fedd14886c9f890ecfc417eb556de6e392e0059e7095e64a57ad2b62ea7407d5"},"START_HERE_UK.txt":{"bytes":1947,"sha256":"6293d8c070e7c7e471cbf9ff3d253abd2a37dd558b9defe87322d51b13265525"},"Universal-Research-Library-Application-14003785610c.zip":{"bytes":365128056,"sha256":"f6d9b283a25ea17e14bb00d95d16b86d7934e5cf7e38aa7c842cb353754ca644"},"Universal-Research-Library-Sources-14003785610c.zip":{"bytes":311594934,"sha256":"65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243"},"bundle-manifest.json":{"bytes":549301,"sha256":"80e0f0fc894952a8097f2367a2e613fd99b9e0f3315f476dd8e4d06fab933542"},"canonical-delivery.json":{"bytes":3210,"sha256":"6c6b8cc275bdc1bc28de01d1585b5de24463934f48181248dff12b78b196e8a7"},"core-relationship.json":{"bytes":9295,"sha256":"1b12494962ee2a39285bf4c1d619555fa74d28060f76fb27e9c4f0ab403fd22d"},"delivery-verification.json":{"bytes":1550,"sha256":"a1cc7f21567a97c746bcad409cab308d876e017c43479e1f543b9560b22787fa"},"owner-local-install-receipt.json":{"bytes":3256,"sha256":"9e3567f803a13ded71ac9c366c896d5c1d83315620780995f48b9c5cca74379c"},"owner-local-native-checks.json":{"bytes":9848,"sha256":"4fd2e3eda660aa0bd78f6305e2d631e664243a8cda3aef446c4d47edb2d5f4fd"},"owner-local-qualification.json":{"bytes":2003,"sha256":"bfbcb0fffd2d89d60415f2fd403dc1e7b0181959bc9967d3f76a120248cafead"},"setup-build.json":{"bytes":1678,"sha256":"35745494e085b2f4b0f40a25775aa42f0c26c4fc91d7aa7005c174587679deb7"},"standard-installer-qualification.json":{"bytes":968,"sha256":"9e7db9e6e05b0b69b82c2a56e6ee9272e8de54660fa131c2e514da0ed0ddd9a3"},"toolchain-receipt.json":{"bytes":284,"sha256":"9409b0db28daf495c6f042c3713c4710019d4a02718ad9239b2628b76798ff8c"}},"schema":"resonance.canonical-core-provider/1","source_commit":"14003785610c18b625a24cdd12f6ce65115f8159","source_tree":"bb836a361fb1afee0854ca05186c9cfb8a31fb56"}' # Held closed until the exact successful producer artifact is independently bound.
+      PRODUCT_SHA: 14003785610c18b625a24cdd12f6ce65115f8159
+      PRODUCT_TREE: bb836a361fb1afee0854ca05186c9cfb8a31fb56
+      SOURCE_SHA: 69ce95a61d5009271ba92bb393e2a1c6535cdaf4
+      SOURCE_TREE: aec05e8e4485329826cc2e22c225a84606667d8d
+      SOURCE_PINS: >-
+        {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/qualify_musicgen_continuation.py":"f1536cccbe0a5aba87ef6bd64cca673f82f88009","tests/packaging/test_musicgen_continuation_probe.py":"c9a07b673118baafea8f3e3f7ae792ef24edf592","scripts/prepare_musicgen_windows_runtime.py":"80dfea28d6b38324f2b93090ec6f95e20326a032","packaging/setup_musicgen_models.py":"4cf8932531fab87f0cd7cd00450e3da230f59373","src/carr_library/audio/music.py":"2918ce6962e3f017f4cd40d359ac4bba4d785c9e","src/carr_library/audio/engines.py":"2494df057a05e7526cda671c32bb931444e38be4","src/carr_library/audio/jobs.py":"d542630569f30541e30fa628e3f3435fb19f746f","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/model_manifest.py":"15fb8234f64a53b9261765ef42cde9ce7f66f2d2","src/carr_library/audio/ffmpeg.py":"2895e13568f04be6b6627eb71205c50ca9066729","src/carr_library/security/_files.py":"a9bbef6b387d38bceba11c21861fa0eeaa16086b","src/carr_library/native_file_metadata.py":"148a20112a70b0543d14782061c83a9426246a18","src/carr_library/file_publication.py":"9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8","tests/packaging/test_musicgen_continuation_installed.py":"0dfa1b85805e925b72f97466e8c0d91dc1b11366","scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","../.github/scripts/musicgen_continuation_carrier.py":"c40d501139af1fd9c33bc15f74d9603e13d05ce0","../.github/scripts/invoke-musicgen-continuation-offline.ps1":"081a45599a08597ead607a7d35460a65fc2a6329","../.github/scripts/retain_musicgen_continuation.py":"eff74b0c269d876752437b397741ac21a75c7bea","tests/packaging/test_musicgen_continuation_carrier.py":"f6b9e5c7c10524ca2e9bc37702db8bbcfd9e213d","scripts/receive_canonical_core.py":"a630beaca662425033a67902b4347205682a30ba","scripts/qualify_hymt3_workstation_public.py":"eaba5bd9a2d54e618db688daaed50f1b874d1a28","../.github/scripts/invoke-canonical-receiver-offline.ps1":"da5888b461407dd5067939b4b5f49c675f6489a8","../.github/scripts/package_musicgen_installed_companion.py":"d63c4fef58025962075fcbd28cd45c99e1f94491","tests/packaging/test_musicgen_installed_companion.py":"831f4655a64c043f02dfb9076674ca1a3a225d6c","packaging/package_musicgen_companion.py":"7a0775c648386aeea682732023d63a4700b32346","scripts/build_ffmpeg6_msvc_sdk.py":"cb86df9254a7227f9f3792cbd2a8bdbadeccd58f","scripts/ffmpeg6-msvc-source.json":"575d4bb17d562133118c242a238224fb3ec0ec31","scripts/musicgen-windows-build.json":"a463c9b78ea9a73d3ed6496bc87a11c96839076a","docs/START_MUSICGEN_UK.md":"595293b0b493a2583c77cec4d0333be04f9b4d28","packaging/musicgen-setup/native-acquisitions.json":"75aa639241c08507c93daf448477364563c91c0b","packaging/SetupMusicGenModels.cmd":"0d97195d228f3ec2ddbb18898637e3b312f5d2f8","packaging/create_delivery.py":"a6b1dbe00e48d887924c8780531898431fb40138","packaging/SetupMusicGenOnThisPC.cmd":"8d3b3535a59d9b5fad5761854bbb0a197c33a173","tests/packaging/test_musicgen_owner_local_launcher_windows.py":"d65a6bec92b182af68fca43acf57e5e4df86db34","scripts/windows_installer_launchers_smoke.py":"0ba2ab49c2f5fbd1d5300bc56b7b13dfc7a5d0a9"}
+    steps:
+      - name: Preserve exact original LF bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 14003785610c18b625a24cdd12f6ce65115f8159
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 69ce95a61d5009271ba92bb393e2a1c6535cdaf4
+          path: qa
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Reserve only this run's original MusicGen work
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, sys
+          temporary = pathlib.Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          assert os.environ['RUNNER_ENVIRONMENT'] == 'github-hosted'
+          work = temporary / ('resonance-musicgen-continuation-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])
+          assert not os.path.lexists(work)
+          work.mkdir()
+          (work / 'evidence').mkdir()
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+          qa = root / 'qa'
+          paths = {
+              'MUSICGEN_WORK': work,
+              'MUSICGEN_RECEIVER_WORK': temporary / 'resonance-canonical-receiver',
+              'MUSICGEN_RETAINED': temporary / ('musicgen-continuation-retained-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']),
+              'MUSICGEN_PRODUCT': root / 'product',
+              'MUSICGEN_QA': qa,
+              'MUSICGEN_CONTROL_PYTHON': pathlib.Path(sys.executable).resolve(strict=True),
+              'MUSICGEN_DRIVER': qa / '.github/scripts/musicgen_continuation_carrier.py',
+              'MUSICGEN_POLICY': qa / '.github/scripts/invoke-musicgen-continuation-offline.ps1',
+              'MUSICGEN_HELPER': qa / 'carr-library/scripts/qualify_musicgen_continuation.py',
+              'MUSICGEN_RECEIVER': qa / 'carr-library/scripts/receive_canonical_core.py',
+              'MUSICGEN_RETAINER': qa / '.github/scripts/retain_musicgen_continuation.py',
+              'MUSICGEN_ASSEMBLER': qa / '.github/scripts/package_musicgen_installed_companion.py',
+              'MUSICGEN_DELIVERY': temporary / ('musicgen-companion-delivery-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']),
+          }
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              for name, path in paths.items():
+                  value = str(path)
+                  assert '\n' not in value and '\r' not in value
+                  stream.write(name + '=' + value + '\n')
+          PY
+      - name: Bind the complete source delta and original product dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p ../../musicgen-continuation-source-results
+          python -I -B -X utf8 - <<'PY'
+          import ast, hashlib, json, os, pathlib, stat, struct, subprocess, sys
+          qa = pathlib.Path.cwd().resolve()
+          product = qa.parents[1] / 'product/carr-library'
+          output = qa.parents[1] / 'musicgen-continuation-source-results'
+          assert '.'.join(map(str, sys.version_info[:3])) == os.environ['EXPECTED_PYTHON']
+          assert struct.calcsize('P') == 8 and sys.platform in ('linux', 'win32')
+          def git(root, *args):
+              return subprocess.check_output(['git', *args], cwd=root)
+          def tree(root):
+              rows = {}
+              for item in git(root, 'ls-tree', '--full-tree', '-r', '-z', 'HEAD').split(b'\0'):
+                  if item:
+                      header, name = item.split(b'\t', 1)
+                      mode, kind, blob = header.decode('ascii').split()
+                      assert mode == '100644' and kind == 'blob'
+                      rows[name.decode('utf-8')] = blob
+              return rows
+          for root, prefix in ((product, 'PRODUCT'), (qa, 'SOURCE')):
+              assert git(root, 'rev-parse', 'HEAD').decode().strip() == os.environ[prefix + '_SHA']
+              assert git(root, 'rev-parse', 'HEAD^{tree}').decode().strip() == os.environ[prefix + '_TREE']
+              assert not git(root, 'status', '--porcelain', '--untracked-files=no').strip()
+          original, candidate = tree(product), tree(qa)
+          additions = {'carr-library/scripts/qualify_musicgen_continuation.py',
+                       'carr-library/tests/packaging/test_musicgen_continuation_probe.py',
+                       'carr-library/tests/packaging/test_musicgen_continuation_installed.py',
+                       'carr-library/scripts/res09_installed_hymt3_service.py',
+                       '.github/scripts/musicgen_continuation_carrier.py',
+                       '.github/scripts/invoke-musicgen-continuation-offline.ps1',
+                       '.github/scripts/retain_musicgen_continuation.py',
+                       'carr-library/tests/packaging/test_musicgen_continuation_carrier.py',
+                       'carr-library/scripts/receive_canonical_core.py',
+                       'carr-library/scripts/qualify_hymt3_workstation_public.py',
+                       '.github/scripts/invoke-canonical-receiver-offline.ps1',
+                       '.github/scripts/package_musicgen_installed_companion.py',
+                       'carr-library/tests/packaging/test_musicgen_installed_companion.py',
+                       'carr-library/packaging/SetupMusicGenOnThisPC.cmd',
+                       'carr-library/tests/packaging/test_musicgen_owner_local_launcher_windows.py'}
+          assert len(original) == 4143 and len(candidate) == 4158
+          assert set(candidate) - set(original) == additions and not set(original) - set(candidate)
+          assert all(candidate[path] == blob for path, blob in original.items())
+          def raw(root, name, expected):
+              path = root.parent / name
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert 0 <= before.st_size <= 2 * 1024**2
+              with path.open('rb', buffering=0) as stream:
+                  data = stream.read(2 * 1024**2 + 1)
+                  after = os.fstat(stream.fileno())
+              identity = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+              assert identity(before) == identity(after) == identity(path.lstat())
+              assert len(data) == before.st_size
+              assert hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest() == expected
+              return data
+          production = {p: b for p, b in original.items()
+                        if p.startswith(('carr-library/src/carr_library/', 'carr-library/bootstrap/'))}
+          assert len(production) == 556 and sum(p.endswith('.py') for p in production) == 482
+          production_rows = {}
+          for path, blob in production.items():
+              data = raw(product, path, blob)
+              assert raw(qa, path, blob) == data
+              production_rows[path] = {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+          pins = json.loads(os.environ['SOURCE_PINS'])
+          assert len(pins) == 37
+          for relative, blob in pins.items():
+              data = raw(qa, 'carr-library/' + relative, blob)
+              if relative.endswith('.py'):
+                  compile(data, relative, 'exec', dont_inherit=True)
+          helper = ast.parse((qa / 'scripts/qualify_musicgen_continuation.py').read_bytes())
+          constants = {}
+          wanted = ('PRODUCT', 'PRODUCT_TREE', 'PREPARER', 'SETUP', 'MUSIC', 'RATE',
+                    'FIRST_FRAMES', 'FINAL_FRAMES', 'SEED', 'SCHEMA', 'INSTALLED_FILES', 'IDENTITY_BLOB')
+          for node in helper.body:
+              if isinstance(node, ast.Assign):
+                  for target in node.targets:
+                      if isinstance(target, ast.Name) and target.id in wanted:
+                          if isinstance(node.value, ast.BinOp):
+                              assert target.id in ('FIRST_FRAMES', 'FINAL_FRAMES')
+                              assert isinstance(node.value.op, ast.Mult)
+                              assert isinstance(node.value.left, ast.Constant) and type(node.value.left.value) is int
+                              assert isinstance(node.value.right, ast.Name) and node.value.right.id == 'RATE'
+                              constants[target.id] = node.value.left.value * constants['RATE']
+                          else:
+                              constants[target.id] = ast.literal_eval(node.value)
+          assert constants['PRODUCT'] == os.environ['PRODUCT_SHA']
+          assert constants['PRODUCT_TREE'] == os.environ['PRODUCT_TREE']
+          assert constants['PREPARER'] == pins['scripts/prepare_musicgen_windows_runtime.py']
+          assert constants['SETUP'] == pins['packaging/setup_musicgen_models.py']
+          assert constants['MUSIC'] == pins['src/carr_library/audio/music.py']
+          assert (constants['RATE'], constants['FIRST_FRAMES'], constants['FINAL_FRAMES'], constants['SEED']) == (
+              48000, 1200000, 1440000, 107)
+          assert constants['SCHEMA'] == 'resonance.canonical-musicgen-continuation/1'
+          assert constants['INSTALLED_FILES'] == 480
+          assert constants['IDENTITY_BLOB'] == pins['scripts/res09_installed_hymt3_service.py']
+          carrier = ast.parse((qa.parent / '.github/scripts/musicgen_continuation_carrier.py').read_bytes())
+          bound = {target.id: ast.literal_eval(node.value) for node in carrier.body
+                   if isinstance(node, ast.Assign) for target in node.targets
+                   if isinstance(target, ast.Name) and target.id in (
+                       'PRODUCT', 'PRODUCT_TREE', 'HELPER_BLOB', 'RECEIVER_BLOB', 'PYTHON_SHA')}
+          assert bound == {'PRODUCT': os.environ['PRODUCT_SHA'], 'PRODUCT_TREE': os.environ['PRODUCT_TREE'],
+              'HELPER_BLOB': pins['scripts/qualify_musicgen_continuation.py'],
+              'RECEIVER_BLOB': pins['scripts/receive_canonical_core.py'],
+              'PYTHON_SHA': 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f'}
+          delivery = ast.parse((qa.parent / '.github/scripts/package_musicgen_installed_companion.py').read_bytes())
+          delivery_bound = {target.id: ast.literal_eval(node.value) for node in delivery.body
+              if isinstance(node, ast.Assign) for target in node.targets
+              if isinstance(target, ast.Name) and target.id in (
+                  'PRODUCT', 'PRODUCT_TREE', 'CARRIER_BLOB', 'PACKAGER_BLOB', 'PUBLISHER_BLOB', 'GUIDE_BLOB', 'LAUNCHER_BLOB', 'SOURCE_CASES', 'SCHEMA')}
+          assert delivery_bound == {'PRODUCT': os.environ['PRODUCT_SHA'], 'PRODUCT_TREE': os.environ['PRODUCT_TREE'],
+              'CARRIER_BLOB': pins['../.github/scripts/musicgen_continuation_carrier.py'],
+              'PACKAGER_BLOB': pins['packaging/package_musicgen_companion.py'],
+              'PUBLISHER_BLOB': pins['packaging/create_delivery.py'],
+              'GUIDE_BLOB': pins['docs/START_MUSICGEN_UK.md'],
+              'LAUNCHER_BLOB': pins['packaging/SetupMusicGenOnThisPC.cmd'], 'SOURCE_CASES': 48,
+              'SCHEMA': 'resonance.musicgen-installed-companion/1'}
+          inventory, = [node.value for node in delivery.body if isinstance(node, ast.Assign)
+                        and any(isinstance(target, ast.Name) and target.id == 'DIAGNOSTICS' for target in node.targets)]
+          assert isinstance(inventory, ast.Call) and isinstance(inventory.func, ast.Name)
+          assert inventory.func.id == 'frozenset' and len(inventory.args) == 1 and not inventory.keywords
+          assert set(ast.literal_eval(inventory.args[0])) == additions
+          tests = ast.parse((qa / 'tests/packaging/test_musicgen_continuation_probe.py').read_bytes())
+          methods = {node.name for node in tests.body if isinstance(node, ast.FunctionDef) and node.name.startswith('test_')}
+          assert methods == {
+              'test_real_pcm_checkpoint_binds_exact_geometry_and_parent',
+              'test_actual_checkpoint_refuses_changed_boundaries',
+              'test_actual_snapshot_refuses_a_second_hardlink_without_changing_either',
+              'test_actual_unbuffered_second_read_detects_same_size_rewrite_with_frozen_metadata',
+              'test_observer_delegates_original_owned_path_argv_and_restores',
+              'test_scoped_restore_does_not_replace_an_existing_primary_error'}
+          receipt = {'schema': 'resonance.musicgen-continuation-source/1', 'status': 'SOURCE_BOUND',
+              'product_commit': os.environ['PRODUCT_SHA'], 'source_commit': os.environ['SOURCE_SHA'],
+              'workflow_commit': os.environ['GITHUB_SHA'], 'source_pins': pins,
+              'production_files': production_rows, 'source_cases': 48,
+              'fixture_scope': 'ORIGINAL_PCM_OWNED_CHILDREN_REAL_LEASE_AND_ZIP_WITH_EXPLICIT_INERT_NATIVE_IDENTITY',
+              'models_or_runtime_acquired': False, 'actual_neural_generation': 'NOT_RUN'}
+          (output / 'source-before.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps({'source': os.environ['SOURCE_SHA'], 'source_cases': 48,
+                            'original_product_files': len(production_rows), 'models_acquired': False}))
+          PY
+      - name: Parse the exact policy with both original Windows PowerShell hosts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:MUSICGEN_POLICY = Join-Path $env:GITHUB_WORKSPACE 'qa/.github/scripts/invoke-musicgen-continuation-offline.ps1'
+          $parse = '[object]$tokens=$null;[object]$errors=$null;$ast=[Management.Automation.Language.Parser]::ParseFile($env:MUSICGEN_POLICY,[ref]$tokens,[ref]$errors);if($errors.Count -ne 0){$errors | Format-List | Out-String | Write-Error;exit 1};Write-Output ("MUSICGEN_POLICY_PARSE_PASS " + $PSVersionTable.PSVersion)'
+          & powershell.exe -NoLogo -NoProfile -NonInteractive -Command $parse
+          if ($LASTEXITCODE -ne 0) { throw 'The original Windows PowerShell parser refused the exact policy.' }
+          & pwsh.exe -NoLogo -NoProfile -NonInteractive -Command $parse
+          if ($LASTEXITCODE -ne 0) { throw 'The current hosted PowerShell parser refused the exact policy.' }
+      - name: Install only the original public source-test dependency profile
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import pathlib, subprocess, sys, tomllib
+          project = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(project['dependencies'])
+          for name in ('pytest', 'packaging'):
+              matches = [row for row in project['optional-dependencies']['test']
+                         if row.startswith(name + '==') or row.startswith(name + '>=')]
+              assert len(matches) == 1
+              requirements.extend(matches)
+          subprocess.check_call([sys.executable, '-I', '-B', '-m', 'pip', 'install', *requirements])
+          subprocess.check_call([sys.executable, '-I', '-B', '-m', 'pip', 'check'])
+          PY
+          python -I -B -m pip list --format=json > ../../musicgen-continuation-source-results/dependencies.json
+      - name: Require all 48 source contracts through the original owned offline runner
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/ci_check.py --jobs 1 \
+            tests/packaging/test_musicgen_continuation_probe.py \
+            tests/packaging/test_musicgen_continuation_installed.py \
+            tests/packaging/test_musicgen_continuation_carrier.py \
+            tests/packaging/test_musicgen_installed_companion.py \
+            tests/packaging/test_musicgen_owner_local_launcher_windows.py \
+            2>&1 | tee ../../musicgen-continuation-source-results/source-tests.txt
+      - name: Close strict counts and unchanged product/source bytes
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess
+          qa = pathlib.Path.cwd().resolve()
+          product = qa.parents[1] / 'product/carr-library'
+          output = qa.parents[1] / 'musicgen-continuation-source-results'
+          before = json.loads((output / 'source-before.json').read_bytes())
+          raw = (output / 'source-tests.txt').read_bytes()
+          assert len(raw) <= 8 * 1024**2
+          text = raw.decode('utf-8-sig')
+          pattern = re.compile(r'^(PASS|FAIL): (.+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), elapsed_seconds=[0-9]+\.[0-9]{2}$')
+          rows = [match.groups() for line in text.splitlines() if (match := pattern.fullmatch(line))]
+          expected = {'tests/packaging/test_musicgen_continuation_probe.py': 12,
+                      'tests/packaging/test_musicgen_continuation_installed.py': 7,
+                      'tests/packaging/test_musicgen_continuation_carrier.py': 10,
+                      'tests/packaging/test_musicgen_installed_companion.py': 15,
+                      'tests/packaging/test_musicgen_owner_local_launcher_windows.py': 4}
+          assert len(rows) == len(expected) and {row[1] for row in rows} == set(expected)
+          for status, module, passed, failed, skipped, code in rows:
+              assert (status, int(passed), int(failed), int(skipped), int(code)) == (
+                  'PASS', expected[module], 0, 0, 0)
+          assert [line for line in text.splitlines() if line.startswith('Required suites complete:')] == [
+              'Required suites complete: 5; passed=5; failed=0']
+          for relative, expected in before['production_files'].items():
+              for root in (product, qa):
+                  data = (root.parent / relative).read_bytes()
+                  assert len(data) == expected['bytes'] and hashlib.sha256(data).hexdigest() == expected['sha256'], relative
+          for relative, blob in before['source_pins'].items():
+              data = (qa / relative).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest() == blob, relative
+          for root, prefix in ((product, 'PRODUCT'), (qa, 'SOURCE')):
+              assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root).decode().strip() == os.environ[prefix + '_SHA']
+              assert subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], cwd=root).decode().strip() == os.environ[prefix + '_TREE']
+              assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=root).strip()
+          receipt = {'schema': 'resonance.musicgen-continuation-source/1', 'status': 'PASS',
+              'product_commit': os.environ['PRODUCT_SHA'], 'source_commit': os.environ['SOURCE_SHA'],
+              'workflow_commit': os.environ['GITHUB_SHA'], 'passed': 48, 'failed': 0, 'skipped': 0,
+              'pytest_exit': 0, 'production_files_unchanged': 556,
+              'log_bytes': len(raw), 'log_sha256': hashlib.sha256(raw).hexdigest(),
+              'actual_neural_generation': 'NOT_RUN', 'model_acquisition': False,
+              'native_windows_qualification': 'NOT_RUN'}
+          (output / 'qualification.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(receipt, sort_keys=True))
+          PY
+
+      - name: Require the actual final public core declaration before any acquisition
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib
+          receiver_path = pathlib.Path(os.environ['MUSICGEN_RECEIVER'])
+          spec = importlib.util.spec_from_file_location('_musicgen_original_receiver_declaration', receiver_path)
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          declaration = json.loads(os.environ['CORE_BINDING_JSON'])
+          module.validate_binding(declaration)
+          assert declaration['source_commit'] == os.environ['PRODUCT_SHA']
+          assert declaration['source_tree'] == os.environ['PRODUCT_TREE']
+          raw = (json.dumps(declaration, sort_keys=True, ensure_ascii=True, indent=2) + '\n').encode('utf-8')
+          path = pathlib.Path(os.environ['MUSICGEN_WORK']) / 'core-provider.json'
+          with path.open('xb') as stream:
+              stream.write(raw)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('MUSICGEN_CORE_BINDING=' + str(path) + '\n')
+              for name in ('DRIVER', 'HELPER', 'POLICY'):
+                  data = pathlib.Path(os.environ['MUSICGEN_' + name]).read_bytes()
+                  stream.write('MUSICGEN_' + name + '_SHA256=' + hashlib.sha256(data).hexdigest() + '\n')
+          print(json.dumps({'status': 'ACTUAL_PROVIDER_DECLARATION_BOUND',
+                            'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}))
+          PY
+      - name: Receive the exact original fifteen-file core and source inverse
+        timeout-minutes: 40
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:MUSICGEN_CONTROL_PYTHON -I -B -X utf8 $env:MUSICGEN_RECEIVER receive --product $env:MUSICGEN_PRODUCT --work $env:MUSICGEN_RECEIVER_WORK --binding $env:MUSICGEN_CORE_BINDING 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:MUSICGEN_WORK 'evidence/core-receiver-controller.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact public producer/core inverse was not received.' }
+          $plan = Join-Path $env:MUSICGEN_RECEIVER_WORK 'native-core-plan.json'
+          ('MUSICGEN_CORE_PLAN_SHA256=' + (Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash.ToLowerInvariant()) |
+            Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Bind the existing ordinary x64 compiler and source-MSYS2 tools
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          if (-not (Test-Path -LiteralPath $vswhere -PathType Leaf)) { throw 'The existing hosted MSVC discovery tool is absent.' }
+          $installation = (& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1)
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrEmpty($installation)) { throw 'The existing x64 MSVC toolchain is absent.' }
+          Import-Module (Join-Path $installation 'Common7/Tools/Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $installation -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
+          $cl = (Get-Command cl.exe -CommandType Application -ErrorAction Stop).Source
+          $programs = @($cl, 'C:\msys64\usr\bin\bash.exe', 'C:\msys64\usr\bin\make.exe', 'C:\msys64\usr\bin\cygpath.exe')
+          $rows = @()
+          foreach ($program in $programs) {
+            $item = Get-Item -LiteralPath $program -ErrorAction Stop
+            if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'A selected original tool is not ordinary.' }
+            $rows += @{ path=$item.FullName; bytes=$item.Length; sha256=(Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+          }
+          @{scope='EXISTING_HOSTED_X64_SOURCE_MSVC'; installation=$installation; tools=$rows} |
+            ConvertTo-Json -Depth 8 | Out-File -LiteralPath (Join-Path $env:MUSICGEN_WORK 'evidence/toolchain.json') -Encoding utf8
+          foreach ($name in @('Path','INCLUDE','LIB','LIBPATH','WindowsSdkDir','WindowsSDKVersion','VCToolsInstallDir','VCINSTALLDIR','VisualStudioVersion','VSINSTALLDIR','UniversalCRTSdkDir','UCRTVersion','VSCMD_ARG_TGT_ARCH','VSCMD_ARG_HOST_ARCH')) {
+            $value = [Environment]::GetEnvironmentVariable($name)
+            if ($null -ne $value) {
+              if ($value.Contains([char]10) -or $value.Contains([char]13)) { throw 'Unexpected compiler environment line break.' }
+              ($name + '=' + $value) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            }
+          }
+      - name: Prepare only the original public FFmpeg command-line runtime
+        timeout-minutes: 15
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:MUSICGEN_CONTROL_PYTHON -I -B -X utf8 $env:MUSICGEN_DRIVER prepare-audio --product $env:MUSICGEN_PRODUCT --work $env:MUSICGEN_WORK --helper $env:MUSICGEN_HELPER 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:MUSICGEN_WORK 'evidence/prepare-audio-controller.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Original public audio runtime preparation failed.' }
+      - name: Build the original public source-MSVC inference companion without models
+        timeout-minutes: 100
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:MUSICGEN_CONTROL_PYTHON -I -B -X utf8 $env:MUSICGEN_DRIVER prepare-code --product $env:MUSICGEN_PRODUCT --work $env:MUSICGEN_WORK --helper $env:MUSICGEN_HELPER 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:MUSICGEN_WORK 'evidence/prepare-code-controller.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Original source-MSVC companion preparation failed.' }
+      - name: Audit the actual original code before acquiring any model weights
+        timeout-minutes: 20
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:MUSICGEN_POLICY -Phase audit -Product $env:MUSICGEN_PRODUCT -Work $env:MUSICGEN_WORK -ControlPython $env:MUSICGEN_CONTROL_PYTHON -Driver $env:MUSICGEN_DRIVER -Helper $env:MUSICGEN_HELPER -DriverSha256 $env:MUSICGEN_DRIVER_SHA256 -HelperSha256 $env:MUSICGEN_HELPER_SHA256 -PolicySha256 $env:MUSICGEN_POLICY_SHA256 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:MUSICGEN_WORK 'evidence/audit-controller.txt')
+          if (-not $?) { throw 'Original pre-weight native import audit failed.' }
+          ('MUSICGEN_CODE_SHA256=' + (Get-FileHash -LiteralPath (Join-Path $env:MUSICGEN_WORK 'code-companion/runtime-code.json') -Algorithm SHA256).Hash.ToLowerInvariant()) |
+            Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Install the unchanged received core under exact eleven-program policy
+        timeout-minutes: 15
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:MUSICGEN_POLICY -Phase install -Product $env:MUSICGEN_PRODUCT -Work $env:MUSICGEN_WORK -ControlPython $env:MUSICGEN_CONTROL_PYTHON -Driver $env:MUSICGEN_DRIVER -Helper $env:MUSICGEN_HELPER -DriverSha256 $env:MUSICGEN_DRIVER_SHA256 -HelperSha256 $env:MUSICGEN_HELPER_SHA256 -PolicySha256 $env:MUSICGEN_POLICY_SHA256 -CodeSha256 $env:MUSICGEN_CODE_SHA256 -CorePlanSha256 $env:MUSICGEN_CORE_PLAN_SHA256 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:MUSICGEN_WORK 'evidence/install-controller.txt')
+          if (-not $?) { throw 'The received original offline installation or installed-byte identity failed.' }
+      - name: Prepare the six original public model inputs through the received installed application
+        timeout-minutes: 75
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:MUSICGEN_CONTROL_PYTHON -I -B -X utf8 $env:MUSICGEN_DRIVER models --product $env:MUSICGEN_PRODUCT --work $env:MUSICGEN_WORK --helper $env:MUSICGEN_HELPER --code-sha256 $env:MUSICGEN_CODE_SHA256 --core-plan-sha256 $env:MUSICGEN_CORE_PLAN_SHA256 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:MUSICGEN_WORK 'evidence/models-controller.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Original installed model preparation failed.' }
+      - name: Generate the accepted first twenty-five seconds then request ordinary checkpoint cancellation
+        timeout-minutes: 70
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:MUSICGEN_POLICY -Phase first -Product $env:MUSICGEN_PRODUCT -Work $env:MUSICGEN_WORK -ControlPython $env:MUSICGEN_CONTROL_PYTHON -Driver $env:MUSICGEN_DRIVER -Helper $env:MUSICGEN_HELPER -DriverSha256 $env:MUSICGEN_DRIVER_SHA256 -HelperSha256 $env:MUSICGEN_HELPER_SHA256 -PolicySha256 $env:MUSICGEN_POLICY_SHA256 -CodeSha256 $env:MUSICGEN_CODE_SHA256 -CorePlanSha256 $env:MUSICGEN_CORE_PLAN_SHA256 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:MUSICGEN_WORK 'evidence/first-controller.txt')
+          if (-not $?) { throw 'The installed original first-chunk/cancel oracle failed.' }
+      - name: Resume in a fresh installed process with the exact five-second accepted parent context
+        timeout-minutes: 70
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:MUSICGEN_POLICY -Phase resume -Product $env:MUSICGEN_PRODUCT -Work $env:MUSICGEN_WORK -ControlPython $env:MUSICGEN_CONTROL_PYTHON -Driver $env:MUSICGEN_DRIVER -Helper $env:MUSICGEN_HELPER -DriverSha256 $env:MUSICGEN_DRIVER_SHA256 -HelperSha256 $env:MUSICGEN_HELPER_SHA256 -PolicySha256 $env:MUSICGEN_POLICY_SHA256 -CodeSha256 $env:MUSICGEN_CODE_SHA256 -CorePlanSha256 $env:MUSICGEN_CORE_PLAN_SHA256 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:MUSICGEN_WORK 'evidence/resume-controller.txt')
+          if (-not $?) { throw 'The installed original thirty-second continuation oracle failed.' }
+      - name: Require both original PCM receipts and all installed and policy context exits
+        timeout-minutes: 10
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:MUSICGEN_CONTROL_PYTHON -I -B -X utf8 $env:MUSICGEN_DRIVER finalize --product $env:MUSICGEN_PRODUCT --work $env:MUSICGEN_WORK --helper $env:MUSICGEN_HELPER --code-sha256 $env:MUSICGEN_CODE_SHA256 --core-plan-sha256 $env:MUSICGEN_CORE_PLAN_SHA256 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:MUSICGEN_WORK 'evidence/finalize-controller.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Installed MusicGen continuation final verification failed.' }
+      - name: Recheck removal of only the actual independently recorded owned policy
+        if: always()
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrEmpty($env:MUSICGEN_WORK) -or -not (Test-Path -LiteralPath $env:MUSICGEN_WORK)) { exit 0 }
+          $errors = @()
+          foreach ($phase in @('audit','install','first','resume')) {
+            $hash = [Environment]::GetEnvironmentVariable('MUSICGEN_' + $phase.ToUpperInvariant() + '_INTENT_SHA256')
+            if (-not [string]::IsNullOrEmpty($hash)) {
+              try {
+                & $env:MUSICGEN_POLICY -Phase $phase -Product $env:MUSICGEN_PRODUCT -Work $env:MUSICGEN_WORK -ControlPython $env:MUSICGEN_CONTROL_PYTHON -Driver $env:MUSICGEN_DRIVER -Helper $env:MUSICGEN_HELPER -DriverSha256 $env:MUSICGEN_DRIVER_SHA256 -HelperSha256 $env:MUSICGEN_HELPER_SHA256 -PolicySha256 $env:MUSICGEN_POLICY_SHA256 -RestoreOnly -IntentSha256 $hash
+              } catch { $errors += $_.Exception.Message }
+            }
+          }
+          if ($errors.Count -ne 0) { throw ($errors -join [Environment]::NewLine) }
+      - name: Assemble the usable compiled companion only after actual installed native closure
+        id: assemble
+        timeout-minutes: 20
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:MUSICGEN_CONTROL_PYTHON -I -B -X utf8 $env:MUSICGEN_ASSEMBLER --product $env:MUSICGEN_PRODUCT --work $env:MUSICGEN_WORK --helper $env:MUSICGEN_HELPER --code-sha256 $env:MUSICGEN_CODE_SHA256 --core-plan-sha256 $env:MUSICGEN_CORE_PLAN_SHA256 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:MUSICGEN_WORK 'evidence/companion-delivery-controller.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The complete same-source code companion or its ZIP inverse failed.' }
+      - name: Retain only the fixed original text records and source observations
+        id: retain
+        if: always()
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import os, pathlib, stat
+          if not os.environ.get('MUSICGEN_WORK'):
+              raise SystemExit(0)
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'musicgen-continuation-source-results'
+          destination = pathlib.Path(os.environ['MUSICGEN_WORK']) / 'evidence'
+          for source_name, output_name in (
+              ('source-before.json', 'source-before.json'), ('dependencies.json', 'dependencies.json'),
+              ('source-tests.txt', 'source-tests.txt'), ('qualification.json', 'source-qualification.json')):
+              path = root / source_name
+              if not path.exists():
+                  continue
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert 0 <= before.st_size <= 8 * 1024**2
+              with path.open('rb', buffering=0) as stream:
+                  raw = stream.read(8 * 1024**2 + 1)
+                  after = os.fstat(stream.fileno())
+              stamp = lambda v: (v.st_dev, v.st_ino, v.st_size, v.st_mtime_ns, v.st_ctime_ns)
+              assert stamp(before) == stamp(after) == stamp(path.lstat()) and len(raw) == before.st_size
+              with (destination / output_name).open('xb') as stream:
+                  stream.write(raw)
+          PY
+          if [ -n "${MUSICGEN_WORK:-}" ]; then
+            python -I -B -X utf8 "$MUSICGEN_RETAINER" --work "$MUSICGEN_WORK" --output "$MUSICGEN_RETAINED"
+          fi
+      - name: Keep the admitted fixed diagnostic originals without model, runtime or audio payloads
+        if: always() && steps.retain.outcome == 'success' && env.MUSICGEN_RETAINED != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: MusicGen-installed-continuation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.MUSICGEN_RETAINED }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 9
+      - name: Retain only the five admitted companion files for the final public distribution
+        if: always() && steps.assemble.outcome == 'success' && steps.retain.outcome == 'success' && env.MUSICGEN_DELIVERY != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: MusicGen-CPU-compiled-companion-${{ env.PRODUCT_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.MUSICGEN_DELIVERY }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
