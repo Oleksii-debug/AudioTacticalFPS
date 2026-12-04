@@ -1,0 +1,235 @@
+name: Canonical profile-list native accessible label
+
+on:
+  push:
+    branches: ['resonance/canonical-profile-label-native-20694eb-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-profile-label.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-profile-label-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Source contracts and actual EN/UK profile-list providers
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_CONFIG_FILE: NUL
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PRODUCT_SHA: 20694eb4286c04f57822da6e9ff83089eefb4d0d
+      PRODUCT_TREE: ee4a546873484da6c5ca718a83dcfa22ba3d45b3
+      PROBE_BLOB: 25c1d73dda2929b35686aa4551e09e4398ed657e
+      SOURCE_PINS: >-
+        {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","src/carr_library/ui/api_connections.py":"b9a640a43930cd631eeaa3d60b3650d01472dd88","src/carr_library/ui/api_connection_labels.py":"6cc85430618b9f677ef9cb48d7bcd26a4ff20179","src/carr_library/ui/studio_dialog_language.py":"7b36b90dd7da4b5cae2bda8e794068ec53f5e066","src/carr_library/providers.py":"61e4569c3f7dd51cedafe1efd1fb0cca9a5cf6ee","src/carr_library/application.py":"7f601b8114b187ed6efba7822c2a66eeae627070","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/cleanup.py":"f73a023a1078cce32138bfe0d8ba88076f40da4c","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","scripts/windows_standard_installer_smoke.py":"f7ad5d260eb4c30809cbcb536094c13cc7b4c023","tests/ui/probe_catalog_quality_providers.py":"c8e9390cb991e038442c7d3cd756effdd05c6b1f","tests/ui/native_federated_provider_smoke.py":"b2385fa2cdb567c10b3847959a8f530df695dbb4","tests/ui/test_api_connections.py":"0b0872fd5871c0a671be2a8652d880ac3c5d6325","tests/ui/test_api_connections_locale.py":"f74d4f0edb6b582f2129a0ae3c5b07778878f554"}
+    steps:
+      - name: Preserve exact source line endings
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve source bytes.' }
+      - name: Read the reviewed public diagnostic
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Read the exact repaired product source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 20694eb4286c04f57822da6e9ff83089eefb4d0d
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Use the existing ordinary Windows source host
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind source and original provider helpers before dependencies
+        timeout-minutes: 2
+        env:
+          OBSERVED_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:OBSERVED_RUNNER_ENVIRONMENT -cne 'github-hosted') { throw 'Ordinary hosted Windows is required.' }
+          [IO.File]::AppendAllText($env:GITHUB_ENV, 'RUNNER_ENVIRONMENT=' + $env:OBSERVED_RUNNER_ENVIRONMENT + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+          $bind = @'
+          import hashlib, importlib.util, json, os, pathlib, struct, subprocess, sys
+          work = pathlib.Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          product = work / 'product/carr-library'
+          control = work / 'control'
+          evidence = work / 'profile-label-evidence'
+          evidence.mkdir(exist_ok=False)
+          assert sys.platform == 'win32' and sys.version_info[:3] == (3,11,9)
+          assert sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode and struct.calcsize('P') == 8
+          def git(root, *args):
+              return subprocess.check_output(['git','--no-replace-objects','-C',str(root),*args], timeout=10).decode().strip()
+          assert git(control, 'rev-parse','HEAD') == os.environ['GITHUB_SHA']
+          assert git(product,'rev-parse','HEAD') == os.environ['PRODUCT_SHA']
+          assert git(product,'rev-parse','HEAD^{tree}') == os.environ['PRODUCT_TREE']
+          assert not git(control,'status','--porcelain','--untracked-files=no')
+          assert not git(product,'status','--porcelain','--untracked-files=no')
+          pins = json.loads(os.environ['SOURCE_PINS'])
+          assert len(pins) == 15
+          rows = {}
+          for relative, expected in pins.items():
+              raw = (product / relative).read_bytes()
+              assert len(raw) <= 256 * 1024
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected, relative
+              if relative.endswith('.py'):
+                  compile(raw, str(product / relative), 'exec', dont_inherit=True)
+              rows[relative] = {'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'blob':expected}
+          path = control / 'carr-library/tests/ui/native_api_connections_label_smoke.py'
+          raw = path.read_bytes()
+          assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == os.environ['PROBE_BLOB']
+          compile(raw, str(path), 'exec', dont_inherit=True)
+          spec = importlib.util.spec_from_file_location('_label_probe_bound', path)
+          probe = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(probe)
+          assert probe.PRODUCT == os.environ['PRODUCT_SHA'] and probe.TREE == os.environ['PRODUCT_TREE']
+          assert probe.source_snapshot(product) == {name: rows[name] for name in probe.PINS}
+          record = {'status':'SOURCE_BOUND','product':os.environ['PRODUCT_SHA'],'tree':os.environ['PRODUCT_TREE'],
+              'workflow':os.environ['GITHUB_SHA'],'files':rows,'probe_blob':os.environ['PROBE_BLOB'],
+              'scope':'Source dialog only; application install, model and NVDA NOT_RUN'}
+          (evidence/'source-before.json').write_text(json.dumps(record,ensure_ascii=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(record,ensure_ascii=True),flush=True)
+          '@
+          $bind | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source binding failed.' }
+      - name: Prepare only canonical declared source and desktop dependencies
+        timeout-minutes: 10
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dependencies = @'
+          import importlib.metadata as metadata, pathlib, subprocess, sys, tomllib
+          p = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          assert not list(metadata.distributions(name=p['name'])), 'No application installation is admitted.'
+          requirements = [*p['dependencies'], *p['optional-dependencies']['test'], *p['optional-dependencies']['desktop']]
+          subprocess.check_call([sys.executable,'-I','-B','-X','utf8','-m','pip','--isolated',
+              '--disable-pip-version-check','install','--no-cache-dir',*requirements])
+          '@
+          $dependencies | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Source/desktop dependencies failed.' }
+          python -I -B -X utf8 -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency consistency failed.' }
+          python -I -B -X utf8 -m pip list --format=json > ../../profile-label-evidence/dependencies.json
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot retain source dependency profile.' }
+      - name: Require all five controller and eighteen complete locale cases
+        timeout-minutes: 3
+        working-directory: product/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py 2>&1 | Tee-Object -FilePath ../../profile-label-evidence/source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { throw 'A complete profile dialog source suite failed.' }
+          $verify = @'
+          import json, os, pathlib, re
+          output = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'profile-label-evidence'
+          text = (output/'source-contracts.txt').read_text(encoding='utf-8-sig')
+          expected = {'tests/ui/test_api_connections.py':5,'tests/ui/test_api_connections_locale.py':18}
+          for suite, count in expected.items():
+              rows = re.findall(r'^PASS: '+re.escape(suite)+r': junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',text,re.M)
+              assert rows == [(str(count),'0','0','0')], (suite,rows)
+          assert not re.search(r'^FAIL:',text,re.M)
+          record = {'status':'PASS','whole_suites':expected,'passed':23,'failed':0,'skipped':0,'pytest_exit':0}
+          (output/'source-results.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(record),flush=True)
+          '@
+          $verify | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source counts failed.' }
+      - name: Observe actual EN and UK list names and normal native Close
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $native = @'
+          import hashlib, importlib.util, json, os, pathlib, subprocess, sys
+          work = pathlib.Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          product = work/'product/carr-library'
+          evidence = work/'profile-label-evidence'
+          helper = work/'control/carr-library/tests/ui/native_api_connections_label_smoke.py'
+          sys.path[:0] = [str(product/'src'),str(product)]
+          def load(path,name):
+              spec=importlib.util.spec_from_file_location(name,path)
+              module=importlib.util.module_from_spec(spec)
+              sys.modules[name]=module
+              spec.loader.exec_module(module)
+              return module
+          probe=load(helper,'_label_probe_outer')
+          source=probe.source_snapshot(product)
+          owner=load(product/'scripts/windows_standard_installer_smoke.py','_label_owned_outer')
+          rows=[]
+          for language in ('en','uk'):
+              owner.owned_process([sys.executable,'-I','-B','-X','utf8',helper,'--product',product,
+                  '--language',language,'--output',evidence/language],
+                  cwd=evidence,log=evidence/('native-'+language+'.log'),timeout=105)
+              raw=(evidence/language/'qualification.json').read_bytes()
+              value=json.loads(raw)
+              assert value['status']=='PASS' and value['owned_cleanup']=='PASS'
+              assert value['source_commit']==os.environ['PRODUCT_SHA'] and value['source_tree']==os.environ['PRODUCT_TREE']
+              assert value['language']==language and len(value['checks'])==3 and value['keyboard']
+              assert value['model_inference']==value['application_install']==value['nvda']=='NOT_RUN'
+              assert value['source_files']==source
+              rows.append({'language':language,'status':'PASS','sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw)})
+          assert probe.source_snapshot(product)==source
+          assert not subprocess.check_output(['git','-C',str(work/'control'),'status','--porcelain','--untracked-files=no']).strip()
+          record={'status':'PASS','scope':'PRODUCTION_API_DIALOG_NATIVE_LABEL_ONLY','locales':rows,
+              'source_unchanged':True,'application_install':'NOT_RUN','model_inference':'NOT_RUN','nvda':'NOT_RUN'}
+          (evidence/'native-summary.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(record),flush=True)
+          '@
+          $native | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'A genuine native profile-label observation or cleanup failed.' }
+      - name: Retain only fixed bounded original diagnostic text
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $retain = @'
+          import base64, hashlib, json, os, pathlib, stat
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'profile-label-evidence'
+          names=['source-before.json','dependencies.json','source-contracts.txt','source-results.json',
+                 'en/qualification.json','en/providers.json','native-en.log',
+                 'uk/qualification.json','uk/providers.json','native-uk.log','native-summary.json']
+          total=0
+          for name in names:
+              path=root/name
+              if not path.exists():
+                  print(json.dumps({'fixed_name':name,'status':'ABSENT'}),flush=True)
+                  continue
+              before=path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and not path.is_symlink()
+              assert not getattr(before,'st_file_attributes',0)&0x400
+              assert before.st_size<=1024*1024
+              raw=path.read_bytes()
+              assert len(raw)==before.st_size
+              after=path.lstat()
+              assert (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns)==(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns)
+              assert path.read_bytes()==raw
+              total+=len(raw)
+              assert total<=4*1024*1024
+              row={'fixed_name':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'status':'COMPLETE_RAW'}
+              try: row['content']=raw.decode('utf-8')
+              except UnicodeDecodeError: row['base64']=base64.b64encode(raw).decode('ascii')
+              print('PROFILE_LABEL_RAW_JSON '+json.dumps(row,ensure_ascii=True),flush=True)
+          '@
+          $retain | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Fixed diagnostic retention failed.' }
