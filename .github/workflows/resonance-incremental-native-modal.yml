@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -54,7 +54,8 @@ jobs:
               return hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
           head = git('rev-parse', 'HEAD').decode().strip()
           assert head == os.environ['GITHUB_SHA']
-          assert git('rev-parse', 'HEAD^').decode().strip() == parent
+          assert git('rev-parse', 'HEAD^').decode().strip() == '70ce718986778d30a6a9569f84ff1684228fc56d'
+          assert git('rev-parse', 'HEAD^^').decode().strip() == parent
           assert git('rev-parse', parent + '^{tree}').decode().strip() == expected_tree
           pins = {
               'carr-library/scripts/windows_incremental_backup_smoke.py': '67f5a0d619985893bcdc64c621d4ba5f8455e2b9',
@@ -93,7 +94,7 @@ jobs:
                     'application': parent, 'application_tree': expected_tree, 'qualification': head,
                     'source_and_packaging_unchanged': True, 'pins': pins,
                     'matching_files': len(files), 'matching_lines': len(hits), 'files': files}
-          encoded = json.dumps(report, ensure_ascii=True, indent=2).replace('#', '\\u0023').replace(':', '\\u003a')
+          encoded = json.dumps(report, ensure_ascii=True, indent=2).replace('#', '\\u0023').replace('::', '\\u003a\\u003a')
           assert json.loads(encoded) == report and len(encoded) <= 1024 * 1024
           (project / 'incremental-native-results/lookup-scan.json').write_text(encoded + '\n', encoding='ascii')
           print(encoded)
