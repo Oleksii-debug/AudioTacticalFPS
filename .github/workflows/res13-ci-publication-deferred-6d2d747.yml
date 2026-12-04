@@ -1,0 +1,173 @@
+name: RES-13 expanded source qualification 6d2d747
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-ci-publication-deferred-6d2d747.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  source-windows:
+    if: github.head_ref == 'res13/ci-publication-deferred-6d2d747'
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: 6d2d7477996562bc27b8881ff7bcfb76a95cf045
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6d2d7477996562bc27b8881ff7bcfb76a95cf045
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        id: source_identity
+        run: |
+          New-Item -ItemType Directory -Force res13-convergence-results | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          $actual | Set-Content res13-convergence-results/source-sha.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Prepare verified real Liblouis from official NVDA (test-only)
+        timeout-minutes: 8
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'nvda_2026.3.1.exe'
+          $runtime = Join-Path $env:ProgramFiles 'NVDA'
+          if (Test-Path -LiteralPath $runtime) { throw 'Refusing to overwrite an existing NVDA directory.' }
+          $url = 'https://download.nvaccess.org/releases/2026.3.1/nvda_2026.3.1.exe'
+          $expected = '6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $observed = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($observed -ne $expected) { throw 'NVDA archive hash mismatch.' }
+          $signature = Get-AuthenticodeSignature -LiteralPath $archive
+          if ($signature.Status -ne 'Valid') { throw 'NVDA installer signature validation failed.' }
+          $portableArgument = '--portable-path="' + $runtime + '"'
+          $setup = Start-Process -FilePath $archive -ArgumentList @('--create-portable-silent', $portableArgument) -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "NVDA runtime preparation failed: $($setup.ExitCode)" }
+          $dll = Join-Path $runtime 'liblouis.dll'
+          $tables = Join-Path $runtime 'louis\tables'
+          if (!(Test-Path -LiteralPath $dll -PathType Leaf)) { throw 'Liblouis DLL missing.' }
+          $tableHashes = [ordered]@{}
+          foreach ($name in @('en-ueb-g1.ctb','en-ueb-g2.ctb','uk.utb','sk-g1.ctb')) {
+            $table = Join-Path $tables $name
+            if (!(Test-Path -LiteralPath $table -PathType Leaf)) { throw "Missing table: $name" }
+            $tableHashes[$name] = (Get-FileHash -LiteralPath $table -Algorithm SHA256).Hash.ToLowerInvariant()
+          }
+          [ordered]@{version='2026.3.1';url=$url;archive_sha256=$observed;signer=$signature.SignerCertificate.Subject;dll_sha256=(Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash.ToLowerInvariant();tables=$tableHashes;scope='portable runtime extracted into application discovery location on disposable runner; no user NVDA profile'} | ConvertTo-Json -Depth 4 | Set-Content res13-convergence-results/liblouis-identity.json
+          python -B -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path('src').resolve())); from carr_library.reader.braille_export import _installed_runtime; print(_installed_runtime())"
+          if ($LASTEXITCODE -ne 0) { throw 'Product discovery of actual Liblouis failed.' }
+      - name: Strict combined source
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_reader_key_locale_lifetime.py tests/ui/test_res13_job_control_lifetime.py tests/ui/test_res13_sync_dialog_locale.py tests/ui/test_res13_assistant_shell_locale.py tests/test_res13_publication_dialog.py tests/ui/test_res13_workflow_templates_locale.py tests/assistant/test_res13_schedule_review.py tests/ui/test_res13_edition_handoff.py tests/reader/test_res13_braille_abi.py tests/ui/test_res13_braille_dialog.py tests/reader/test_res02_braille_admission.py tests/ui/test_audio_publication.py tests/ui/test_keyboard_labels.py tests/ui/test_keyboard_manager.py tests/ui/test_main_menu_language.py tests/ui/test_portable_sync.py tests/ui/test_progress_labels.py tests/ui/test_res13_desktop_status_locale.py tests/ui/test_res13_job_control_state.py tests/ui/test_res13_dynamic_menu_registration.py tests/ui/test_res11_exact_edition_search.py tests/reader/test_braille_export.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_workflow_templates.py tests/ui/test_literal_static_text.py tests/ui/test_res13_native_reader_receipt.py tests/ui/test_res13_literal_edit_name.py tests/ui/test_ebook_dialog.py tests/reader/test_ebook_reader.py tests/reader/test_ebook_contents.py 2>&1 | Tee-Object res13-convergence-results/source-tests.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/exit-code.txt
+          if ($rc -ne 0) { throw 'Source regression gate failed' }
+      - name: Native keyboard simulation (source only)
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I tests/ui/native_keyboard_settings_smoke.py --native --source . 2>&1 | Tee-Object res13-convergence-results/native-keyboard.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/native-keyboard-exit.txt
+          if ($rc -ne 0) { throw "Native keyboard returned $rc; not accepted" }
+      - name: Native encrypted portable sync (source only)
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I tests/ui/probe_portable_sync_native.py --native --encrypted --source . 2>&1 | Tee-Object res13-convergence-results/native-sync.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/native-sync-exit.txt
+          if ($rc -ne 0) { throw "Native sync returned $rc; not accepted" }
+      - name: Native Reader keymap and focus
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I -B tests/ui/native_reader_keymap_smoke.py --native --source . 2>&1 | Tee-Object res13-convergence-results/reader-keymap.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/reader-keymap-exit.txt
+          if ($rc -ne 0) { throw "Reader keymap failed: $rc" }
+      - name: Independent native Reader UIA and MSAA
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I -B tests/ui/native_reading_provider_smoke.py --source-commit $env:TESTED_SHA --report res13-convergence-results/reader-providers.json 2>&1 | Tee-Object res13-convergence-results/reader-providers.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/reader-providers-exit.txt
+          if ($rc -ne 0) { throw "Reader provider failed: $rc" }
+      - name: Edition selection in EN and UK
+        if: always() && steps.source_identity.outcome == 'success'
+        timeout-minutes: 5
+        run: |
+          $env:PYTHONPATH = (Resolve-Path src).Path + ';' + (Get-Location).Path
+          $failed = $false
+          foreach ($language in @('en','uk')) {
+            python -B tests/ui/native_res11_exact_edition_smoke.py --language $language 2>&1 | Tee-Object "res13-convergence-results/edition-$language.txt"
+            $rc = $LASTEXITCODE
+            $rc | Set-Content "res13-convergence-results/edition-$language-exit.txt"
+            if ($rc -ne 0) { $failed = $true }
+          }
+          if ($failed) { throw 'Edition provider or native keyboard gate failed' }
+      - name: Native EPUB navigation
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I -B tests/ui/native_ebook_reader_smoke.py --native --source . 2>&1 | Tee-Object res13-convergence-results/ebook-reader.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/ebook-reader-exit.txt
+          if ($rc -ne 0) { throw "EPUB navigation failed: $rc" }
+      - name: Additional required source batch 1 (20 modules)
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_academic_locale.py tests/ui/test_res13_academic_native_label_order.py tests/ui/test_res13_academic_outline_locale.py tests/ui/test_res13_appearance_export_locale.py tests/ui/test_res13_cancel_feedback.py tests/ui/test_res13_catalog_locale.py tests/ui/test_res13_catalog_tools_lifecycle.py tests/ui/test_res13_catalog_tools_locale.py tests/ui/test_res13_composed_menu_contract.py tests/ui/test_res13_desktop_search_locale.py tests/ui/test_res13_effect_help_locale.py tests/ui/test_res13_engine_locale.py tests/ui/test_res13_engine_projection.py tests/ui/test_res13_epub_navigation.py tests/ui/test_res13_fallback_menu_access.py tests/ui/test_res13_fallback_menu_locale.py tests/ui/test_res13_import_tags_locale.py tests/ui/test_res13_interface_language_dialog.py tests/ui/test_res13_job_status_locale.py tests/ui/test_res13_keyboard_live_selection.py 2>&1 | Tee-Object res13-convergence-results/expanded-1.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/expanded-1-exit.txt
+          if ($rc -ne 0) { throw "Required expanded batch 1 failed: $rc" }
+      - name: Additional required source batch 2 (20 modules)
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_launcher_selection.py tests/ui/test_res13_legacy_queue_locale.py tests/ui/test_res13_literature_matrix_locale.py tests/ui/test_res13_live_menu_locale.py tests/ui/test_res13_main_menu_caption_coverage.py tests/ui/test_res13_marker_publication.py tests/ui/test_res13_metadata_dialog.py tests/ui/test_res13_metadata_selection.py tests/ui/test_res13_nested_command_access.py tests/ui/test_res13_ocr_job_lifetime.py tests/ui/test_res13_ocr_selector_locale.py tests/ui/test_res13_progress_choice.py tests/ui/test_res13_progress_query_validation.py tests/ui/test_res13_progress_reporter_identity.py tests/ui/test_res13_progress_voice_task.py tests/ui/test_res13_project_lifecycle_locale.py tests/ui/test_res13_rename_scope_locale.py tests/ui/test_res13_research_menu_access.py tests/ui/test_res13_save_topic_locale.py 2>&1 | Tee-Object res13-convergence-results/expanded-2.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/expanded-2-exit.txt
+          if ($rc -ne 0) { throw "Required expanded batch 2 failed: $rc" }
+      - name: Additional required source batch 3 (18 modules)
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_saved_search_locale.py tests/ui/test_res13_search_action_locale.py tests/ui/test_res13_search_labels.py tests/ui/test_res13_spelling_locale.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_res13_studio_output_locale.py tests/ui/test_res13_studio_preview_locale.py tests/ui/test_res13_studio_progress_titles.py tests/ui/test_res13_studio_remaining_locale.py tests/ui/test_res13_voice_locale.py tests/ui/test_res13_word_ris_native_labels.py tests/ui/test_res12_final_stop_dirty_recheck.py tests/reader/test_live_speech.py tests/ui/test_progress_presenter.py tests/ui/test_accessibility_provider_values.py tests/ui/test_reading_desk_accessibility.py tests/ui/test_search_panel_accessibility.py tests/ui/test_backup_dialog_accessibility.py 2>&1 | Tee-Object res13-convergence-results/expanded-3.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/expanded-3-exit.txt
+          if ($rc -ne 0) { throw "Required expanded batch 3 failed: $rc" }
+      - name: Native Save All and deferred close in EN and UK
+        if: always() && steps.source_identity.outcome == 'success'
+        timeout-minutes: 8
+        run: |
+          $failed = $false
+          foreach ($language in @('en','uk')) {
+            python -I -B -c "import runpy, sys; from pathlib import Path; sys.path.insert(0, str(Path.cwd().resolve())); sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')" tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit $env:TESTED_SHA --language $language --output "res13-convergence-results/save-all-$language.json" 2>&1 | Tee-Object "res13-convergence-results/save-all-$language.txt"
+            $rc = $LASTEXITCODE
+            $rc | Set-Content "res13-convergence-results/save-all-$language-exit.txt"
+            if ($rc -ne 0) { $failed = $true }
+          }
+          if ($failed) { throw 'Save All native gate failed' }
+      - name: Native Library tools
+        if: always() && steps.source_identity.outcome == 'success'
+        timeout-minutes: 3
+        run: |
+          python -I -B -c "import runpy, sys; from pathlib import Path; sys.path.insert(0, str(Path.cwd().resolve())); sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')" tests/ui/native_catalog_tools_smoke.py --native --source . 2>&1 | Tee-Object res13-convergence-results/catalog-tools.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/catalog-tools-exit.txt
+          if ($rc -ne 0) { throw "Catalog tools native gate failed: $rc" }
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-convergence-6d2d747
+          path: carr-library/res13-convergence-results/
+          if-no-files-found: warn
