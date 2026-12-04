@@ -1,0 +1,80 @@
+{
+  "schema": "setup6556-private-draft-job-permission-continuation/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "original_observed_failure": "af0998587d88d98c467c2e3af21643646568c9f6",
+  "original_four_file_recovery": "247cc46aa9727f441795abc4f1060e343aa0d95c",
+  "original_observed_request": {
+    "authenticated": true,
+    "closed": true,
+    "host": "api.github.com",
+    "method": "GET",
+    "numeric_headers": {
+      "retry-after": null,
+      "x-ratelimit-limit": 5000,
+      "x-ratelimit-remaining": 4934,
+      "x-ratelimit-reset": 1796365433
+    },
+    "rate_wait_header_validity": {
+      "retry-after": null,
+      "x-ratelimit-limit": true,
+      "x-ratelimit-remaining": true,
+      "x-ratelimit-reset": true
+    },
+    "request_url_or_body_recorded": false,
+    "responded_at_epoch": 1796365086,
+    "sequence": 1,
+    "stage": "draft_metadata",
+    "started_at_epoch": 1796365086,
+    "status": 403
+  },
+  "reason": "Authenticated draft metadata GET refused403 with4934/5000 remaining. Original body was intentionally not retained; precise policy reason is not claimed. Align this isolated job token with draft-access repository role, then require same original successful request and all subsequent hidden-draft guards.",
+  "official_reference": "https://docs.github.com/en/rest/releases/releases",
+  "official_role_statement": "Draft release listings are restricted to users with push access; endpoint fine-grained contents read is listed separately.",
+  "source": {
+    "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+    "before": "4fbde4fbf97a921979736ff06ac92f97f0221fad",
+    "after": "5b738c41e433cefe1a99c95486a2f3dc27198989",
+    "bytes": 22304,
+    "sha256": "b6fc639312030ae0ce82a16cb69790315180fee39432ee00d6a5f5753e320701",
+    "transforms": [
+      {
+        "before": "  actual-retained-setup:\n    runs-on: windows-2022",
+        "after": "  actual-retained-setup:\n    permissions:\n      contents: write\n    runs-on: windows-2022",
+        "count": 1
+      },
+      {
+        "before": "          assert git(\"rev-parse\", \"HEAD^\") == \"7debec1663cebb5631c802d2246859933cccad14\"",
+        "after": "          assert git(\"rev-parse\", \"HEAD^\") == \"27d09d51c98b7f0db308b6ecfb582ce665f17254\"",
+        "count": 1
+      },
+      {
+        "before": "          assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"4f4c20f432ff7d1789569208c49025017c9ed768\"",
+        "after": "          assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"7bdc19777cb8d9b696bc2a4c9dda4069c5462475\"",
+        "count": 1
+      }
+    ],
+    "full_forward_inverse": true,
+    "only_job_scoped_permission_and_parent_tree_literals": true,
+    "all_source92_native16_and_bounds_unchanged": true,
+    "all_acquisition_operations_remain_GET": true,
+    "original_materializer_downloader_publisher_observer_wait_sources_unchanged": true,
+    "token_still_only_input_step_and_removed_before_native": true
+  },
+  "candidate": {
+    "commit": "707d17808763a9102269fec66b72ed381f40b2d0",
+    "tree": "2d2eccfbbde8d39afa65387dc82305638c1ba671",
+    "parent": "27d09d51c98b7f0db308b6ecfb582ce665f17254",
+    "parent_tree": "7bdc19777cb8d9b696bc2a4c9dda4069c5462475",
+    "leaves_before": 3273,
+    "leaves_after": 3273,
+    "only_workflow_modified": true,
+    "other3272_leaves_exact": true,
+    "all3258_original_application_leaves_exact": true,
+    "full_untruncated_union_verified": true,
+    "ref_unchanged": true
+  },
+  "branch": "resonance/standard-setup-native-20261203-764ac38",
+  "first_attempt_cause": "UNOBSERVED",
+  "execution": "NOT_RUN"
+}

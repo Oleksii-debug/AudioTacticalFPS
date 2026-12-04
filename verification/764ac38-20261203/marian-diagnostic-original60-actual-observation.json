@@ -1,0 +1,163 @@
+{
+  "schema": "resonance-marian-original-startup-phase-failure/1",
+  "status": "ORIGINAL_NATIVE_FAILURE_PRESERVED",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "original": {
+    "commit": "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e",
+    "run": 47278390167,
+    "job": 144857655402,
+    "raw_blob": "64867735253626b5b4f165a613ab673006589679",
+    "raw_sha256": "d43f861495adacc863a09586ac301c35466914c386f3d7e412d016e146092d3d",
+    "artifact": {
+      "id": 15814498607,
+      "bytes": 2463616,
+      "sha256": "22b507923a70c1dd4d5e60b9b860331863b35ef89a3d942c4731bd4ca6361113",
+      "members": 60
+    }
+  },
+  "reader": {
+    "commit": "7bb05ddcb1be355db4c8e418416bb7f95b9203a5",
+    "tree": "d9da7581283fdbbf7b48e753237e690a1244d44e",
+    "source": "bae30dff5f30a066e93a5fd1ad8644f67cd58d93",
+    "packet": "c6931b0b17a6d2202cd3173724997f31f18fe47a",
+    "run": 47280013557,
+    "job": 144863026070,
+    "status": "SUCCESS",
+    "original_report": "597e21b76eb77832f101d9e7dbb53edbce39a284",
+    "raw_blob": "734a4842be770d6ea3496fe75a3b678bda24ec46",
+    "all_58_full_text_hashes_independently_recomputed": true,
+    "full_text_bytes": 175973,
+    "large_projections": [
+      "kit-build.json",
+      "native/qualification.json"
+    ]
+  },
+  "source": {
+    "original109": "PASS",
+    "publisher30": "PASS",
+    "startup39": "PASS",
+    "total178": true,
+    "all_source_snapshots_equal": true
+  },
+  "native": {
+    "status": "FAIL",
+    "setup": "PASS",
+    "relocation_verified": true,
+    "elapsed_seconds": 385.844,
+    "start_cli_exit": 1,
+    "aggregate_error": "AssertionError: The delivered Start CLI did not complete its actual owned lifetime.",
+    "underlying_error": "TimeoutError: The owned translator did not become ready within five minutes.",
+    "core_before_after_equal": true,
+    "source_before_after_equal": true,
+    "firewall_apply": "PASS",
+    "firewall_check": "PASS",
+    "firewall_cleanup": "PASS",
+    "cleanup_errors": [],
+    "restoration": "PASS",
+    "health_observations": []
+  },
+  "observed_phase_log": {
+    "identity": {
+      "bytes": 987,
+      "sha256": "f947d8382b7838705c0a2267295eb55d78efbd8e06f7960e728896cbb781b8bf"
+    },
+    "phases": [
+      {
+        "phase": "script_enter",
+        "elapsed_ms": 0
+      },
+      {
+        "phase": "stdlib_ready",
+        "elapsed_ms": 187
+      },
+      {
+        "phase": "lease_read",
+        "elapsed_ms": 187
+      },
+      {
+        "phase": "lease_received",
+        "elapsed_ms": 187
+      },
+      {
+        "phase": "parent_lease_started",
+        "elapsed_ms": 187
+      },
+      {
+        "phase": "runtime_verify",
+        "elapsed_ms": 187
+      },
+      {
+        "phase": "runtime_verified",
+        "elapsed_ms": 4687
+      },
+      {
+        "phase": "network_guarded",
+        "elapsed_ms": 4687
+      },
+      {
+        "phase": "native_admission",
+        "elapsed_ms": 4687
+      },
+      {
+        "phase": "native_admitted",
+        "elapsed_ms": 4750
+      },
+      {
+        "phase": "listener_bound",
+        "elapsed_ms": 4750
+      },
+      {
+        "phase": "tokenizer_source_verified",
+        "elapsed_ms": 4750
+      },
+      {
+        "phase": "core_loaded",
+        "elapsed_ms": 4750
+      },
+      {
+        "phase": "ctranslate2_import",
+        "elapsed_ms": 4750
+      },
+      {
+        "phase": "ctranslate2_imported",
+        "elapsed_ms": 4859
+      },
+      {
+        "phase": "sentencepiece_import",
+        "elapsed_ms": 4859
+      },
+      {
+        "phase": "sentencepiece_imported",
+        "elapsed_ms": 4859
+      },
+      {
+        "phase": "transformers_import",
+        "elapsed_ms": 4859
+      }
+    ],
+    "verbatim": "MARIAN_STARTUP phase=script_enter elapsed_ms=0\r\nMARIAN_STARTUP phase=stdlib_ready elapsed_ms=187\r\nMARIAN_STARTUP phase=lease_read elapsed_ms=187\r\nMARIAN_STARTUP phase=lease_received elapsed_ms=187\r\nMARIAN_STARTUP phase=parent_lease_started elapsed_ms=187\r\nMARIAN_STARTUP phase=runtime_verify elapsed_ms=187\r\nMARIAN_STARTUP phase=runtime_verified elapsed_ms=4687\r\nMARIAN_STARTUP phase=network_guarded elapsed_ms=4687\r\nMARIAN_STARTUP phase=native_admission elapsed_ms=4687\r\nMARIAN_STARTUP phase=native_admitted elapsed_ms=4750\r\nMARIAN_STARTUP phase=listener_bound elapsed_ms=4750\r\nMARIAN_STARTUP phase=tokenizer_source_verified elapsed_ms=4750\r\nMARIAN_STARTUP phase=core_loaded elapsed_ms=4750\r\nMARIAN_STARTUP phase=ctranslate2_import elapsed_ms=4750\r\nMARIAN_STARTUP phase=ctranslate2_imported elapsed_ms=4859\r\nMARIAN_STARTUP phase=sentencepiece_import elapsed_ms=4859\r\nMARIAN_STARTUP phase=sentencepiece_imported elapsed_ms=4859\r\nMARIAN_STARTUP phase=transformers_import elapsed_ms=4859\r\n"
+  },
+  "conclusion": "Full runtime byte admission and native admission complete, CTranslate2 and SentencePiece import successfully. Execution enters import transformers at4859ms and emits no completion phase before the original300s readiness timeout. This establishes the stalled boundary, not the underlying native/import cause.",
+  "quality": {
+    "presence": {
+      "native/run/all64-review.json": null,
+      "native/run/matrix/quality-review-en-uk.json": null,
+      "native/run/matrix/quality-review-uk-en.json": null,
+      "native/run/owned-server.log": "native/run/owned-server.log",
+      "native/setup-stderr.log": "native/setup-stderr.log",
+      "native/setup-stdout.log": "native/setup-stdout.log"
+    },
+    "completed64": false,
+    "semantic_verdict": "NOT_REVIEWED",
+    "default_promotion": "NOT_QUALIFIED"
+  },
+  "preserved": {
+    "original55_failure": "f029f146f730edc5ff5e59ec1d74382e118f2766",
+    "private2": "cbe8266e6af306b8dde00d7e512e152a233259e9",
+    "further_native_rerun": "NOT_PERFORMED",
+    "model_recipe_or_timeout_change": "NONE"
+  }
+}

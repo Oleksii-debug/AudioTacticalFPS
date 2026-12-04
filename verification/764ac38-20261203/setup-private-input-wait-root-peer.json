@@ -1,0 +1,104 @@
+{
+  "schema": "resonance-setup-private-input-observed-wait-root-peer/1",
+  "status": "CLEAR_SOURCE_CALLER_TREE_SCOPE",
+  "packet": "96f30f715a82adab5dff24be82718f24ffbe88f4",
+  "candidate": "27d09d51c98b7f0db308b6ecfb582ce665f17254",
+  "tree": "7bdc19777cb8d9b696bc2a4c9dda4069c5462475",
+  "parent": "7debec1663cebb5631c802d2246859933cccad14",
+  "source_peer": "78ac1e6bbaf161c25203183a640107ed72e885f2",
+  "source_checks": {
+    "adapter_sha256": "980e8fea4d119182be43e4bfe15217ca9757c52f3c18b82dd1f32cf41eb5ccbd",
+    "adapter_bytes": 12730,
+    "tests_sha256": "e98af587bfa0293c4f36c9428e96ebf3992abb4fe23f121b0e1cb91a6f73e9f9",
+    "tests_bytes": 11220,
+    "test_methods": [
+      "test_no_wait_preserves_exact_shared_absolute_deadline_operations",
+      "test_snapshot_excludes_prior_wait_and_credits_only_completed_later_wait",
+      "test_invalid_clock_wait_type_nonfinite_bound_and_regression_refused",
+      "test_unchanged_download_two_assets_share_budget_and_exact_bytes",
+      "test_unchanged_download_refuses_exhausted_normal_work_before_second_asset",
+      "test_original_guard_failure_propagates_without_download_and_restores_context",
+      "test_safe_observation_keeps_http_code_without_exception_text",
+      "test_measured_wait_never_restores_consumed_nonwait_budget"
+    ],
+    "original_guard_order": true,
+    "unmodified_downloader_only_two_deadline_operations": [
+      "deadline):",
+      "deadline, \"input_deadline\")",
+      "deadline - time.monotonic())),",
+      "deadline, \"input_deadline\")",
+      "deadline, rows = time.monotonic() + SECONDS, {}",
+      "deadline)"
+    ],
+    "original_result_schema_unchanged": true,
+    "same_private_inputs": true,
+    "source_restoration": true,
+    "no_original_file_mutation": true,
+    "no_clock_patch": true
+  },
+  "workflow": {
+    "blob": "4fbde4fbf97a921979736ff06ac92f97f0221fad",
+    "bytes": 22265,
+    "sha256": "c57db050ea65075f8500387fbac420e392e5ea84f51db910411e08138eba9b99",
+    "exact_forward_and_inverse": [
+      {
+        "before_bytes": 25,
+        "after_bytes": 25,
+        "count": 1
+      },
+      {
+        "before_bytes": 80,
+        "after_bytes": 101,
+        "count": 1
+      },
+      {
+        "before_bytes": 128,
+        "after_bytes": 842,
+        "count": 1
+      },
+      {
+        "before_bytes": 75,
+        "after_bytes": 260,
+        "count": 1
+      },
+      {
+        "before_bytes": 93,
+        "after_bytes": 363,
+        "count": 1
+      },
+      {
+        "before_bytes": 103,
+        "after_bytes": 122,
+        "count": 1
+      },
+      {
+        "before_bytes": 258,
+        "after_bytes": 326,
+        "count": 1
+      }
+    ],
+    "all_source_pins_match": 18,
+    "unchanged_actual_native_actions_and_budgets": true,
+    "active_transfer_seconds": 900,
+    "cumulative_server_wait_seconds": 3605
+  },
+  "full_union": {
+    "before": 3267,
+    "after": 3273,
+    "additions": 6,
+    "replacements": 1,
+    "application_leaves_unchanged": 3258,
+    "sole_parent": true,
+    "untruncated": true
+  },
+  "findings": [
+    "Original reader, downloader, strict private draft/asset checks, token redirect boundary and result schema are preserved byte-for-byte.",
+    "Only the exact original eligible anonymous exhausted-quota GET may wait, under independently executed existing24 plus observer6 controls.",
+    "The shared original900-second download budget is advanced only by measured completed waits after the first draft guard; no initial-guard double credit and no nonwait extension.",
+    "Eight new controls exercise the actual unchanged streaming downloader with exact bytes, timeout and connection closure plus refusal/error-redaction boundaries.",
+    "Both actual Setup inputs and all original6556 application leaves remain exact."
+  ],
+  "first_attempt_cause": "UNOBSERVED; no quota or token cause inferred",
+  "execution": "SOURCE_REVIEW_ONLY; actual92/source/private input/native result pending",
+  "authority": "Existing task authorization; clear for exact7debec CAS and actual run."
+}

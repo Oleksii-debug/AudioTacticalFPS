@@ -1,0 +1,78 @@
+{
+  "schema": "resonance-marian-startup-phase-original60-reader/1",
+  "status": "SOURCE_PREPARED",
+  "before": "b15f474b0d1a96a652b4210602b597501aab4a75",
+  "after": {
+    "blob": "bae30dff5f30a066e93a5fd1ad8644f67cd58d93",
+    "bytes": 11684,
+    "sha256": "8ac1757736c2c9e70246f58d40897f4152e4089033cb93c016637bc786ff8009"
+  },
+  "transforms": [
+    {
+      "from": "ARTIFACT_ID = 15812748317",
+      "to": "ARTIFACT_ID = 15814498607",
+      "count": 1
+    },
+    {
+      "from": "EXPECTED_SIZE = 2456645",
+      "to": "EXPECTED_SIZE = 2463616",
+      "count": 1
+    },
+    {
+      "from": "EXPECTED_SHA = \"9d68b01fa957a6d17e30e254209003a444a07e5c9b0aa24cd230c68db5a51f02\"",
+      "to": "EXPECTED_SHA = \"22b507923a70c1dd4d5e60b9b860331863b35ef89a3d942c4731bd4ca6361113\"",
+      "count": 1
+    },
+    {
+      "from": "SOURCE = \"84b962da45fdfb27868347c1a90f1324f48ce223\"",
+      "to": "SOURCE = \"45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e\"",
+      "count": 1
+    },
+    {
+      "from": "len(files) == 55",
+      "to": "len(files) == 60",
+      "count": 1
+    },
+    {
+      "from": "\"original_run\": 47273383738",
+      "to": "\"original_run\": 47278390167",
+      "count": 1
+    },
+    {
+      "from": "required = (\"source/source-contracts.json\", \"core/source-wheel-before.json\",",
+      "to": "required = (\"source/source-contracts.json\", \"source/worker-startup-contracts.json\", \"core/source-wheel-before.json\",",
+      "count": 1
+    }
+  ],
+  "all_unique_forward_inverse_exact": true,
+  "candidate": {
+    "commit": "7bb05ddcb1be355db4c8e418416bb7f95b9203a5",
+    "tree": "d9da7581283fdbbf7b48e753237e690a1244d44e",
+    "parent": "88c8ebfd41541e3286dbfd99b412527697f02154",
+    "branch": "resonance/inspect-marian-native-start-failure-20261204-764ac38"
+  },
+  "union": {
+    "before_tree": "4e5774f2951a2e56e6ea0a4c3cf5b77d98f2ebdd",
+    "after_tree": "d9da7581283fdbbf7b48e753237e690a1244d44e",
+    "leaves": 3259,
+    "exactly_one_replacement": ".github/workflows/resonance-inspect-marian-native-start-failure.yml",
+    "all_other_entries_unchanged": true,
+    "original_APP3258_unchanged": true
+  },
+  "actual_source": {
+    "run": 47278390167,
+    "job": 144857655402,
+    "head": "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e",
+    "status": "FAILURE",
+    "raw": "64867735253626b5b4f165a613ab673006589679",
+    "uploaded_files": 60,
+    "artifact": {
+      "id": 15814498607,
+      "bytes": 2463616,
+      "sha256": "22b507923a70c1dd4d5e60b9b860331863b35ef89a3d942c4731bd4ca6361113",
+      "expired": false
+    }
+  },
+  "preserved": "All original read-only API/token-stripped redirect/ZIP CRC/path/mode/hash/text bounds and two explicit projections unchanged. Retains nullable exact64 presence and original FAILURE. Adds strict startup source report presence; no model/extraction/execution/quality inference.",
+  "authorization": "Parent explicitly requested immediate recovery with the already-cleared reader; no new approval gate or native rerun."
+}

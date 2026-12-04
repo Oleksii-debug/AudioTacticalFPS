@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "scope": "Read-only original23-file retained Setup foreground failure recovery; no installer/model extraction or execution",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline_workflow": "ff63f36d52a298fcaa760520bb20cb58762aa39e",
+  "workflow": "17d8b6e34e924631e5c499c2f5a2dc705214e88f",
+  "path": ".github/workflows/resonance-inspect-setup-foreground.yml",
+  "source_sha256": "bd82dc0ec064d1782b5397819b47bb452388987cc3f09c109be5a0b762ccf216",
+  "source_bytes": 13415,
+  "base_commit": "707d17808763a9102269fec66b72ed381f40b2d0",
+  "base_tree": "2d2eccfbbde8d39afa65387dc82305638c1ba671",
+  "candidate_commit": "afeceea98495df536b3d2e303526a0454780c635",
+  "candidate_tree": "845d7675e3e63c65ab68091029cd0eab0408e828",
+  "branch": "resonance/inspect-setup-foreground-20261204-764ac38",
+  "full_union": {
+    "base": 3273,
+    "candidate": 3274,
+    "all_old_mode_type_sha_unchanged": true,
+    "added": [
+      {
+        "path": ".github/workflows/resonance-inspect-setup-foreground.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "17d8b6e34e924631e5c499c2f5a2dc705214e88f",
+        "size": 13415,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/17d8b6e34e924631e5c499c2f5a2dc705214e88f"
+      }
+    ]
+  },
+  "actual": {
+    "run": 47281569723,
+    "job": 144868190465,
+    "attempt": 1,
+    "head": "707d17808763a9102269fec66b72ed381f40b2d0",
+    "original_log": "78f11961e74664193cb30167371793a789143c17",
+    "artifact": {
+      "id": 15814869408,
+      "name": "standard-setup-native-47281569723-1",
+      "size_in_bytes": 105696,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15814869408",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15814869408/zip",
+      "expired": false,
+      "created_at": "2026-12-04T06:34:04Z",
+      "expires_at": "2026-12-18T06:34:04Z",
+      "updated_at": "2026-12-04T06:34:04Z",
+      "digest": "sha256:1376f5495bc5c98fc038972d806dc8d253cb949356a9921544698b16cd29457d",
+      "workflow_run": {
+        "id": 47281569723,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/standard-setup-native-20261203-764ac38",
+        "head_sha": "707d17808763a9102269fec66b72ed381f40b2d0"
+      }
+    }
+  },
+  "transforms": [
+    {
+      "before": "name: Inspect the original Setup input access observation",
+      "after": "name: Inspect the original retained Setup foreground observation"
+    },
+    {
+      "before": "branches: [resonance/inspect-setup-input-observation-20261204-764ac38]",
+      "after": "branches: [resonance/inspect-setup-foreground-20261204-764ac38]"
+    },
+    {
+      "before": "paths: [.github/workflows/resonance-inspect-setup-input-observation.yml]",
+      "after": "paths: [.github/workflows/resonance-inspect-setup-foreground.yml]"
+    },
+    {
+      "before": "Read the exact four original source and request observations as data",
+      "after": "Read all23 original Setup and NVDA observations as bounded data"
+    },
+    {
+      "before": "ARTIFACT_ID = 15814624729",
+      "after": "ARTIFACT_ID = 15814869408"
+    },
+    {
+      "before": "EXPECTED_SIZE = 8544",
+      "after": "EXPECTED_SIZE = 105696"
+    },
+    {
+      "before": "EXPECTED_SHA = \"d96845486cda20ea9f969137f4a28ce9683fb85d287aa0a53d15dabaf472dcc1\"",
+      "after": "EXPECTED_SHA = \"1376f5495bc5c98fc038972d806dc8d253cb949356a9921544698b16cd29457d\""
+    },
+    {
+      "before": "SOURCE = \"27d09d51c98b7f0db308b6ecfb582ce665f17254\"",
+      "after": "SOURCE = \"707d17808763a9102269fec66b72ed381f40b2d0\""
+    },
+    {
+      "before": "RUN_ID = 47280171314",
+      "after": "RUN_ID = 47281569723"
+    },
+    {
+      "before": "JOB_ID = 144863556209",
+      "after": "JOB_ID = 144868190465"
+    },
+    {
+      "before": "          require(all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                      for number in range(1, 8))\n                  and steps[8][\"name\"] == \"Materialize exact retained Setup inputs with observed server-directed GET waits\"\n                  and steps[8][\"status\"] == \"completed\" and steps[8][\"conclusion\"] == ORIGINAL_CONCLUSION\n                  and all(steps[number][\"conclusion\"] == \"skipped\" for number in range(9, 14))\n                  and all(steps[number][\"conclusion\"] == \"success\" for number in (14, 15)),\n                  \"The original source-pass/input-failure/native-not-run boundary differs.\")",
+      "after": "          require(all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                      for number in range(1, 12))\n                  and steps[12][\"name\"] == \"Use native keys and generated NVDA speech through the actual visible Setup\"\n                  and steps[12][\"status\"] == \"completed\" and steps[12][\"conclusion\"] == ORIGINAL_CONCLUSION\n                  and all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                          for number in (13, 14, 15)),\n                  \"The original source/input/CORE/NVDA preparation and visible-wizard failure boundary differs.\")"
+    },
+    {
+      "before": "The original artifact bytes differ from the actual Setup source and input-failure run.",
+      "after": "The original artifact bytes differ from the actual visible-wizard failure run."
+    },
+    {
+      "before": "0 < len(entries) <= 16",
+      "after": "0 < len(entries) <= 64"
+    },
+    {
+      "before": "sum(row.file_size for row in entries) <= 512 * 1024",
+      "after": "sum(row.file_size for row in entries) <= 8 * 1024**2"
+    },
+    {
+      "before": "0 <= entry.file_size <= 256 * 1024",
+      "after": "0 <= entry.file_size <= 4 * 1024**2"
+    },
+    {
+      "before": "                      require(type(value) is dict and name.name not in decoded,\n                              \"An original JSON report is not one unambiguous object.\")\n                      decoded[name.name] = value",
+      "after": "                      require(entry.filename not in decoded, \"An original JSON path is duplicated.\")\n                      decoded[entry.filename] = value"
+    },
+    {
+      "before": "name.suffix in (\".json\", \".txt\", \".log\")",
+      "after": "name.suffix in (\".json\", \".txt\", \".log\", \".jsonl\")"
+    },
+    {
+      "before": "sum(len(value.encode(\"utf-8\")) for value in retained.values()) <= 512 * 1024",
+      "after": "sum(len(value.encode(\"utf-8\")) for value in retained.values()) <= 8 * 1024**2"
+    },
+    {
+      "before": "              require(set(files) == {\n                      \"source/result.json\", \"source/contracts.log\",\n                      \"execution/private-input-requests.json\", \"inventory.json\"\n                  } and len(retained) == 4,\n                  \"The complete original four-file Setup observation differs.\")\n              source = decoded[\"result.json\"]\n              observation = decoded[\"private-input-requests.json\"]",
+      "after": "              require(len(files) == len(retained) == 23 and {\n                      \"source/result.json\", \"source/contracts.log\",\n                      \"execution/private-input-requests.json\", \"execution/nvda-run.json\",\n                      \"execution/nvda-prepare.json\", \"wizard/nvda.log\",\n                      \"wizard/resonance-speech.jsonl\", \"inventory.json\"\n                  }.issubset(files),\n                  \"The complete original23-file Setup observation differs.\")\n              source = decoded[\"source/result.json\"]\n              observation = decoded[\"execution/private-input-requests.json\"]\n              native = decoded[\"execution/nvda-run.json\"]"
+    },
+    {
+      "before": "                      and observation[\"status\"] == \"FAIL_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT\"\n                      and observation[\"stage\"] == \"PRIVATE_RELEASE\"\n                      and observation[\"bounded_error_code\"] == \"http_403\"\n                      and len(observation[\"records\"]) == 1 and observation[\"waits\"] == []\n                      and observation[\"publisher_class_restored\"] is True\n                      and observation[\"source_before\"] == observation[\"source_after\"],\n                      \"The original one-request failure or restoration differs.\")",
+      "after": "                      and observation[\"publisher_class_restored\"] is True\n                      and observation[\"source_before\"] == observation[\"source_after\"],\n                      \"The original input observation source or restoration differs.\")\n              require(native[\"status\"] == \"FAIL\"\n                      and native[\"source_commit\"] == source[\"application_commit\"]\n                      and native[\"source_tree\"] == source[\"application_tree\"]\n                      and native[\"error_type\"] == \"AssertionError\"\n                      and native[\"error\"] == \"The owned wizard did not receive foreground.\"\n                      and native[\"native_uninstall_cleanup\"] == \"PASS\",\n                      \"The exact original visible-wizard failure differs.\")"
+    },
+    {
+      "before": "\"SETUP_INPUT_OBSERVATION_JSON_BEGIN\"",
+      "after": "\"SETUP_FOREGROUND_OBSERVATION_JSON_BEGIN\""
+    },
+    {
+      "before": "\"first_original_failure\": \"02b3c980a84ae14e2643d164bab9f1503e0df935\"",
+      "after": "\"original_full_job_log\": \"78f11961e74664193cb30167371793a789143c17\""
+    },
+    {
+      "before": "len(encoded.encode(\"ascii\")) <= 1024**2",
+      "after": "len(encoded.encode(\"ascii\")) <= 16 * 1024**2"
+    },
+    {
+      "before": "\"SETUP_INPUT_OBSERVATION_JSON_END\"",
+      "after": "\"SETUP_FOREGROUND_OBSERVATION_JSON_END\""
+    }
+  ],
+  "forward_unique": true,
+  "inverse_exact": true,
+  "transport": "Unchanged API-only auth, credential-free one-hop HTTPS redirect, no extraction/exec; full ZIP SHA/CRC/23 original text identities",
+  "execution": "NOT_RUN",
+  "ref": "NOT_CHANGED"
+}

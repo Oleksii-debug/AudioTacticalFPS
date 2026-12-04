@@ -1,0 +1,162 @@
+{
+  "schema": "setup6556-observed-server-wait-caller-source/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "application_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+  "first_attempt": {
+    "run": 47278130665,
+    "job": 144856784633,
+    "receipt": "02b3c980a84ae14e2643d164bab9f1503e0df935",
+    "raw": "3c9cbf844ab7bd7fb3be89bec5b6966c0a10b057",
+    "original54": "PASS",
+    "stage": "PRIVATE_RELEASE",
+    "cause": "UNOBSERVED",
+    "native": "NOT_RUN"
+  },
+  "adapter": {
+    "path": "carr-library/scripts/read_standard_setup_with_server_wait.py",
+    "blob": "183416bd2f508c8f9e4a40e7522a9663fa15f172",
+    "bytes": 12730,
+    "sha256": "980e8fea4d119182be43e4bfe15217ca9757c52f3c18b82dd1f32cf41eb5ccbd",
+    "new_source": true,
+    "active_transfer_seconds": 900,
+    "one_budget_shared_across_two_assets": true,
+    "max_cumulative_server_wait_seconds": 3605,
+    "deadline_credit": "Only measured completed cumulative wait after the first draft guard; initial guard wait is excluded from the snapshot.",
+    "module_or_global_clock_changes": false,
+    "original_source_and_download_changed": false,
+    "request_bodies_retained": false
+  },
+  "new_tests": {
+    "path": "carr-library/tests/packaging/test_standard_setup_waited_assets.py",
+    "blob": "780111756c27d52647f3fd845aba7c7470fb6d8d",
+    "bytes": 11220,
+    "sha256": "e98af587bfa0293c4f36c9428e96ebf3992abb4fe23f121b0e1cb91a6f73e9f9",
+    "methods": 8,
+    "scope": "Finite HTTP drives actual unchanged streaming downloader; shared900, prior/later measured waits, completed-only credit, exhaustion, finite/bounded/nondecreasing values, exact bytes/closure, original guard refusal and safe errors."
+  },
+  "unchanged": {
+    "materializer": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+    "streaming_reader": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "observer": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "server_wait": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "observer_contracts6": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+    "server_wait_contracts24": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+    "input_contract": "f8d79f159d69d7bd659e5c52dc1488a2cc238064",
+    "wizard": "842738c3257ee658bfa9082d2c90808050010abe"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+    "before": "bdb0275d4b9fd2964249cd0a66da97d58295d8a6",
+    "blob": "4fbde4fbf97a921979736ff06ac92f97f0221fad",
+    "bytes": 22265,
+    "sha256": "c57db050ea65075f8500387fbac420e392e5ea84f51db910411e08138eba9b99",
+    "transforms": [
+      {
+        "before": "    timeout-minutes: 120\n",
+        "after": "    timeout-minutes: 190\n",
+        "count": 1
+      },
+      {
+        "before": "      - name: Require exact original source and all54 complete stdlib contracts\n",
+        "after": "      - name: Require all54 original contracts and30 reviewed wait contracts plus8 deadline controls\n",
+        "count": 1
+      },
+      {
+        "before": "              \"carr-library/tests/packaging/test_standard_setup_private_assets.py\": \"3530a6c7538c2e9a56b4b0af49c7ba689041b9d1\",\n",
+        "after": "              \"carr-library/tests/packaging/test_standard_setup_private_assets.py\": \"3530a6c7538c2e9a56b4b0af49c7ba689041b9d1\",\n              \"carr-library/scripts/read_standard_setup_with_server_wait.py\": \"183416bd2f508c8f9e4a40e7522a9663fa15f172\",\n              \"carr-library/tests/packaging/test_standard_setup_waited_assets.py\": \"780111756c27d52647f3fd845aba7c7470fb6d8d\",\n              \"carr-library/scripts/observe_owner_publisher.py\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n              \"carr-library/tests/packaging/test_owner_publisher_observation.py\": \"0eefac5232fcbb126aed709b217a21ee8805eb48\",\n              \"carr-library/scripts/wait_owner_publisher.py\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n              \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\": \"99c17c07dff4d869570e4b819f1df46e4ef725bd\",\n",
+        "count": 1
+      },
+      {
+        "before": "          workflow = \".github/workflows/resonance-standard-setup-nvda.yml\"\n",
+        "after": "          workflow = \".github/workflows/resonance-standard-setup-nvda.yml\"\n          assert git(\"rev-parse\", \"HEAD^\") == \"7debec1663cebb5631c802d2246859933cccad14\"\n          assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"4f4c20f432ff7d1789569208c49025017c9ed768\"\n",
+        "count": 1
+      },
+      {
+        "before": "              (\"carr-library/tests/packaging\", \"test_standard_setup_private_assets.py\", 11),\n",
+        "after": "              (\"carr-library/tests/packaging\", \"test_standard_setup_private_assets.py\", 11),\n              (\"carr-library/tests/packaging\", \"test_owner_publisher_observation.py\", 6),\n              (\"carr-library/tests/packaging\", \"test_owner_publisher_rate_wait.py\", 24),\n              (\"carr-library/tests/packaging\", \"test_standard_setup_waited_assets.py\", 8),\n",
+        "count": 1
+      },
+      {
+        "before": "      - name: Materialize only the two exact private retained Setup inputs\n        timeout-minutes: 16\n",
+        "after": "      - name: Materialize exact retained Setup inputs with observed server-directed GET waits\n        timeout-minutes: 80\n",
+        "count": 1
+      },
+      {
+        "before": "          python -I -B -X utf8 qualification/carr-library/scripts/read_standard_setup_owner_assets.py --qualification-root qualification --qualification-commit $env:GITHUB_SHA --output \"$env:SETUP_RUN_ROOT/inputs\" --receipt \"$env:SETUP_EVIDENCE/assets.json\"\n",
+        "after": "          python -I -B -X utf8 qualification/carr-library/scripts/read_standard_setup_with_server_wait.py --qualification-root qualification --qualification-commit $env:GITHUB_SHA --output \"$env:SETUP_RUN_ROOT/inputs\" --receipt \"$env:SETUP_EVIDENCE/assets.json\" --observation \"$env:SETUP_EVIDENCE/private-input-requests.json\"\n",
+        "count": 1
+      }
+    ],
+    "full_forward_inverse": true,
+    "original_contracts": 54,
+    "unchanged_wait_observer_contracts": 30,
+    "new_contracts": 8,
+    "total_contracts": 92,
+    "materialization_step_minutes_before": 16,
+    "materialization_step_minutes_after": 80,
+    "job_minutes_before": 120,
+    "job_minutes_after": 190,
+    "remaining_native_actions_deadlines": "BYTE_EXACT"
+  },
+  "candidate": {
+    "parent": "7debec1663cebb5631c802d2246859933cccad14",
+    "parent_tree": "4f4c20f432ff7d1789569208c49025017c9ed768",
+    "commit": "27d09d51c98b7f0db308b6ecfb582ce665f17254",
+    "tree": "7bdc19777cb8d9b696bc2a4c9dda4069c5462475",
+    "before_leaves": 3267,
+    "after_leaves": 3273,
+    "additions": 6,
+    "replacements": 1,
+    "entries": [
+      {
+        "path": "carr-library/scripts/read_standard_setup_with_server_wait.py",
+        "sha": "183416bd2f508c8f9e4a40e7522a9663fa15f172",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_waited_assets.py",
+        "sha": "780111756c27d52647f3fd845aba7c7470fb6d8d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/observe_owner_publisher.py",
+        "sha": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "sha": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/wait_owner_publisher.py",
+        "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4fbde4fbf97a921979736ff06ac92f97f0221fad"
+      }
+    ],
+    "full_untruncated_union": true,
+    "all_original_application_leaves_retained": true,
+    "ref_updated": false
+  },
+  "source_readbacks": true,
+  "execution": "NOT_RUN"
+}

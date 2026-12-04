@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "scope": "Qualifier-only exact exit-confirmation selection repair, same retained6556 Setup and all original native16 actions",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/standard-setup-native-20261203-764ac38",
+  "parent": "707d17808763a9102269fec66b72ed381f40b2d0",
+  "parent_tree": "2d2eccfbbde8d39afa65387dc82305638c1ba671",
+  "candidate": "8f05b4e56afbd8e83faf0d2029f2197686d7cf09",
+  "tree": "0c7936a12c497f5f884f1c5c1e950f7c4807cf4a",
+  "base_leaves": 3273,
+  "candidate_leaves": 3273,
+  "exact_changed_paths": [
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e4a45c04852dc32ab63aea4765f4410b7c1dc30"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d8f1e1851bdb5e14dace2f8125de5431cde0def"
+    },
+    {
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9cf05dd2779804105c06c080c387064e9857d0d"
+    }
+  ],
+  "all_other_leaves_mode_type_sha_unchanged": true,
+  "all3258_application_leaves_unchanged": true,
+  "original_failure": "7714b4138001121c42aec9e2b75c56338130f175",
+  "original23_data": "b7759ebf94191e389065cce8d573fd87f2c81721",
+  "original23_receipt": "28875da53195fd80102c40c6790bf525542854fb",
+  "source_findings": {
+    "actual": "NVDA spoke exact Exit Setup question and focused No for owned PID8184/HWND66260 after Escape; helper foreground selection still failed.",
+    "limit": "Original selected nonwizard HWND/class was not retained; exact wrong-root identity remains unknown.",
+    "correction": "Own/enabled exact title, unique enabled Yes/No and complete observed question required before attempting foreground. All original foreground/default-No/action/ownership assertions remain. Four selected root metadata records retained."
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e4a45c04852dc32ab63aea4765f4410b7c1dc30",
+      "base": "842738c3257ee658bfa9082d2c90808050010abe",
+      "utf8_bytes": 46879,
+      "sha256": "d2a43a0ecf9fa6693c64dc52c16b36cd27161c28cefa7a6b73ccfda61d7c336e",
+      "transforms": [
+        {
+          "before": "    def control(self, root, predicate):\n",
+          "after": "    def exit_confirmation(self, root):\n        # The owned Setup process also exposes non-dialog application windows.\n        # Admit the actual question before attempting foreground or keyboard input.\n        self.owned(root)\n        if not self.api.IsWindowEnabled(root) or caption(self.text(root)) != \"Exit Setup\":\n            return False\n        rows = self.controls(root)\n        yes = [row for row in rows if row[\"class\"].endswith(\"Button\")\n               and caption(row[\"text\"]) == \"Yes\"]\n        no = [row for row in rows if row[\"class\"].endswith(\"Button\")\n              and caption(row[\"text\"]) == \"No\"]\n        message = any(\"Setup is not complete.\" in row[\"text\"] and \"Exit Setup?\" in row[\"text\"]\n                      for row in rows if not row[\"class\"].endswith(\"Button\"))\n        return (len(yes) == len(no) == 1 and yes[0][\"enabled\"] and no[0][\"enabled\"] and message)\n\n    def control(self, root, predicate):\n"
+        },
+        {
+          "before": "            values = [hwnd for hwnd in self.native.roots()\n                      if (self.native.name(hwnd) == \"TWizardForm\") == wizard]",
+          "after": "            values = [hwnd for hwnd in self.native.roots()\n                      if (self.native.name(hwnd) == \"TWizardForm\") == wizard\n                      and (wizard or self.native.exit_confirmation(hwnd))]"
+        },
+        {
+          "before": "        root = self.wait(find, seconds, \"The expected owned native wizard did not appear.\")\n        require(int(self.native.api.GetForegroundWindow() or 0) == root",
+          "after": "        root = self.wait(find, seconds, \"The expected owned native wizard did not appear.\")\n        selected = self.report.setdefault(\"native_root_selections\", [])\n        require(len(selected) < 4, \"The fixed wizard root sequence exceeds its bound.\")\n        selected.append({\"wizard\": wizard, \"hwnd\": root, \"class\": self.native.name(root),\n                         \"title\": self.native.text(root), \"setup_pid\": self.native.owned(root),\n                         \"foreground_before\": int(self.native.api.GetForegroundWindow() or 0)})\n        require(int(self.native.api.GetForegroundWindow() or 0) == root"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d8f1e1851bdb5e14dace2f8125de5431cde0def",
+      "base": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+      "utf8_bytes": 24307,
+      "sha256": "08d36c30388384dbec3c68fd3785cad574c4ecfd491b5c7ca8084b46585fe552",
+      "transforms": [
+        {
+          "before": "\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "after": "\n\nclass ExitConfirmationSelectionContracts(unittest.TestCase):\n    def fixture(self, *, frames=None, foreground=30):\n        message = (\"Setup is not complete. If you exit now, the program will not be installed.\"\n                   \"\\r\\n\\r\\nYou may run Setup again at another time to complete the installation.\"\n                   \"\\r\\n\\r\\nExit Setup?\")\n        windows = {\n            10: {\"class\": \"TWizardForm\", \"title\": \"Setup - Resonance version 0.2.0.dev3\",\n                 \"enabled\": True, \"owned\": True, \"controls\": []},\n            20: {\"class\": \"TApplication\", \"title\": \"Setup\",\n                 \"enabled\": True, \"owned\": True, \"controls\": []},\n            30: {\"class\": \"#32770\", \"title\": \"Exit Setup\", \"enabled\": True, \"owned\": True,\n                 \"controls\": [\n                     {\"class\": \"Button\", \"text\": \"&Yes\", \"enabled\": True, \"hwnd\": 31},\n                     {\"class\": \"Button\", \"text\": \"&No\", \"enabled\": True, \"hwnd\": 32},\n                     {\"class\": \"Static\", \"text\": message, \"enabled\": True, \"hwnd\": 33},\n                 ]},\n        }\n        state = {\"frames\": frames or [[30]], \"reads\": 0, \"foreground\": foreground,\n                 \"foreground_requests\": [], \"control_reads\": []}\n        native = subject.Native.__new__(subject.Native)\n        def owned(hwnd):\n            subject.require(windows[hwnd][\"owned\"], \"The native window is outside the exact owned Setup job.\")\n            return 88\n        def roots():\n            value = state[\"frames\"][min(state[\"reads\"], len(state[\"frames\"]) - 1)]\n            state[\"reads\"] += 1\n            return value\n        def controls(hwnd):\n            owned(hwnd)\n            state[\"control_reads\"].append(hwnd)\n            return windows[hwnd][\"controls\"]\n        def foreground_request(hwnd):\n            state[\"foreground_requests\"].append(hwnd)\n            return True\n        native.owned, native.roots, native.controls = owned, roots, controls\n        native.name = lambda hwnd: windows[hwnd][\"class\"]\n        native.text = lambda hwnd: windows[hwnd][\"title\"]\n        native.api = SimpleNamespace(\n            IsWindowEnabled=lambda hwnd: windows[hwnd][\"enabled\"],\n            GetForegroundWindow=lambda: state[\"foreground\"],\n            SetForegroundWindow=foreground_request)\n        observer = subject.Observer.__new__(subject.Observer)\n        observer.native, observer.report = native, {}\n        def wait(predicate, seconds, message):\n            self.assertGreater(seconds, 0)\n            for _ in range(4):\n                value = predicate()\n                if value:\n                    return value\n            raise AssertionError(message)\n        observer.wait = wait\n        return observer, native, windows, state\n\n    def test_exact_confirmation_requires_enabled_unique_buttons_and_complete_question(self):\n        observer, native, windows, state = self.fixture()\n        self.assertTrue(native.exit_confirmation(30))\n        variants = (\"disabled-root\", \"wrong-title\", \"missing-yes\", \"duplicate-no\",\n                    \"disabled-no\", \"wrong-button-class\", \"wrong-question\")\n        for variant in variants:\n            with self.subTest(variant=variant):\n                observer, native, windows, state = self.fixture()\n                target = windows[30]\n                if variant == \"disabled-root\":\n                    target[\"enabled\"] = False\n                elif variant == \"wrong-title\":\n                    target[\"title\"] = \"Exit another application\"\n                elif variant == \"missing-yes\":\n                    target[\"controls\"].pop(0)\n                elif variant == \"duplicate-no\":\n                    target[\"controls\"].append(dict(target[\"controls\"][1], hwnd=34))\n                elif variant == \"disabled-no\":\n                    target[\"controls\"][1][\"enabled\"] = False\n                elif variant == \"wrong-button-class\":\n                    target[\"controls\"][0][\"class\"] = \"Static\"\n                else:\n                    target[\"controls\"][2][\"text\"] = \"Do you want to delete a document?\"\n                self.assertFalse(native.exit_confirmation(30))\n                self.assertEqual(state[\"foreground_requests\"], [])\n\n    def test_foreign_process_identity_is_refused_before_confirmation_or_focus(self):\n        observer, native, windows, state = self.fixture()\n        windows[30][\"owned\"] = False\n        with self.assertRaisesRegex(AssertionError, \"outside the exact owned Setup job\"):\n            observer.root(wizard=False, seconds=10)\n        self.assertEqual(state[\"control_reads\"], [])\n        self.assertEqual(state[\"foreground_requests\"], [])\n        self.assertEqual(observer.report, {})\n\n    def test_transient_owned_application_window_is_not_selected_before_actual_confirmation(self):\n        observer, native, windows, state = self.fixture(frames=[[10, 20], [10, 20, 30]])\n        self.assertEqual(observer.root(wizard=False, seconds=10), 30)\n        self.assertEqual(state[\"reads\"], 2)\n        self.assertNotIn(20, state[\"control_reads\"])\n        self.assertEqual(state[\"foreground_requests\"], [])\n        self.assertEqual(observer.report[\"native_root_selections\"], [{\n            \"wizard\": False, \"hwnd\": 30, \"class\": \"#32770\", \"title\": \"Exit Setup\",\n            \"setup_pid\": 88, \"foreground_before\": 30}])\n\n    def test_two_exact_owned_confirmations_remain_ambiguous(self):\n        observer, native, windows, state = self.fixture(frames=[[30, 40]])\n        windows[40] = copy.deepcopy(windows[30])\n        with self.assertRaisesRegex(AssertionError, \"ownership is ambiguous\"):\n            observer.root(wizard=False, seconds=10)\n        self.assertEqual(state[\"foreground_requests\"], [])\n        self.assertEqual(observer.report, {})\n\n    def test_confirmation_still_requires_real_foreground_after_a_positive_request(self):\n        observer, native, windows, state = self.fixture(foreground=99)\n        with self.assertRaisesRegex(AssertionError, \"did not receive foreground\"):\n            observer.root(wizard=False, seconds=10)\n        self.assertEqual(state[\"foreground_requests\"], [30])\n        selected = observer.report[\"native_root_selections\"]\n        self.assertEqual(len(selected), 1)\n        self.assertEqual((selected[0][\"hwnd\"], selected[0][\"foreground_before\"]), (30, 99))\n\n    def test_wizard_class_path_keeps_its_original_admission_without_confirmation_buttons(self):\n        observer, native, windows, state = self.fixture(frames=[[20, 10]], foreground=10)\n        def unexpected(root):\n            self.fail(\"The original TWizardForm path must not require confirmation controls.\")\n        native.exit_confirmation = unexpected\n        self.assertEqual(observer.root(wizard=True), 10)\n        self.assertEqual(state[\"foreground_requests\"], [])\n        self.assertEqual(observer.report[\"native_root_selections\"][0][\"class\"], \"TWizardForm\")\n\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9cf05dd2779804105c06c080c387064e9857d0d",
+      "base": "5b738c41e433cefe1a99c95486a2f3dc27198989",
+      "utf8_bytes": 22294,
+      "sha256": "ea574934bc73295164d93ad81075289b5ebc6be3a3f17de7780aeaef057fb8d5",
+      "transforms": [
+        {
+          "before": "Require all54 original contracts and30 reviewed wait contracts plus8 deadline controls",
+          "after": "Require all92 original contracts plus6 exact confirmation-selection controls"
+        },
+        {
+          "before": "842738c3257ee658bfa9082d2c90808050010abe",
+          "after": "6e4a45c04852dc32ab63aea4765f4410b7c1dc30"
+        },
+        {
+          "before": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+          "after": "4d8f1e1851bdb5e14dace2f8125de5431cde0def"
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^\") == \"27d09d51c98b7f0db308b6ecfb582ce665f17254\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^\") == \"707d17808763a9102269fec66b72ed381f40b2d0\""
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"7bdc19777cb8d9b696bc2a4c9dda4069c5462475\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"2d2eccfbbde8d39afa65387dc82305638c1ba671\""
+        },
+        {
+          "before": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 17)",
+          "after": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 23)"
+        }
+      ]
+    }
+  ],
+  "contracts": {
+    "old_wizard": 17,
+    "new": 6,
+    "complete_wizard": 23,
+    "all_original": 92,
+    "complete": 98,
+    "all16_native_required": true
+  },
+  "inverse_exact": true,
+  "full_readback": true,
+  "execution": "NOT_RUN",
+  "ref": "UNCHANGED",
+  "boundaries": "No product/Setup rebuild, payload substitution, focus-lock change, added keyboard action, timeout change, input or token boundary change"
+}

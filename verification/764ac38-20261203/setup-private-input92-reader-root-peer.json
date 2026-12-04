@@ -1,0 +1,55 @@
+{
+  "schema": "setup-original92-input-observation-recovery-root-peer/1",
+  "status": "CLEAR_DATA_ONLY_READER",
+  "packet": "85eaecdf2a6a7af3bb047b77054b6db2addc7200",
+  "source": {
+    "blob": "ff63f36d52a298fcaa760520bb20cb58762aa39e",
+    "bytes": 13033,
+    "sha256": "ebc38a69a0d862c2e35f66817c25686e155d56845d3601aef7bb055e0555850a",
+    "all27_forward_inverse_exact": true,
+    "baseline": "08f598ce5ada6eed9ca371017654cb37f2ccec9a"
+  },
+  "candidate": {
+    "commit": "f5b6ec2759393e289d01cb0595ce695560752ab2",
+    "tree": "9d09de40929bf4726fd0f94f192a1c5d3c6d8a31",
+    "parent": "27d09d51c98b7f0db308b6ecfb582ce665f17254",
+    "base_tree": "7bdc19777cb8d9b696bc2a4c9dda4069c5462475",
+    "base_leaves": 3273,
+    "final_leaves": 3274,
+    "exactly_one_add": true,
+    "full_union_verified": true
+  },
+  "full_tree_union": {
+    "before": 3273,
+    "after": 3274,
+    "only_one_addition": ".github/workflows/resonance-inspect-setup-input-observation.yml",
+    "all_existing_unchanged": true,
+    "sole_parent": true,
+    "untruncated": true
+  },
+  "actual_original": {
+    "run": 47280171314,
+    "job": 144863556209,
+    "head": "27d09d51c98b7f0db308b6ecfb582ce665f17254",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "source_steps1to7": "SUCCESS",
+    "input_step8": "FAILURE",
+    "native9to13": "SKIPPED",
+    "retention14to15": "SUCCESS",
+    "artifact": {
+      "id": 15814624729,
+      "bytes": 8544,
+      "sha256": "d96845486cda20ea9f969137f4a28ce9683fb85d287aa0a53d15dabaf472dcc1"
+    }
+  },
+  "findings": [
+    "Only the original four exact bounded text files are read and emitted; archive metadata, whole bytes, CRC, digest and original execution identities are mandatory.",
+    "No archive extraction or execution; original authenticated API request and credential-free HTTPS object retrieval remain unchanged.",
+    "Original92 source and complete one-request observer/source restoration are admitted before output; current HTTP row is recovered, not re-created.",
+    "Output escapes Actions command syntax without changing decoded JSON; original failure remains distinct from subsequent correction."
+  ],
+  "execution": "NOT_RUN; exact source clear for isolated branch publication",
+  "first_attempt_cause": "UNOBSERVED"
+}

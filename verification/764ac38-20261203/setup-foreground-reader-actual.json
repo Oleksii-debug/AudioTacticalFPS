@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "scope": "Complete original23-member data recovery; no new native execution",
+  "reader_commit": "afeceea98495df536b3d2e303526a0454780c635",
+  "reader_run": 47283467455,
+  "reader_job": 144874393239,
+  "source_packet": "aff18d2ab6600215c17b62c4d92f601e2de67298",
+  "peer": "a08d305aa94f2c9d28be1a6fd1877e0351ebd6fe",
+  "publication": "bc07fcca983c75b821b74b604c7917d0afca322e",
+  "status": "PASS",
+  "original_run": 47281569723,
+  "original_job": 144868190465,
+  "original_status": "FAIL",
+  "original_receipt": "7714b4138001121c42aec9e2b75c56338130f175",
+  "artifact_id": 15814869408,
+  "artifact_bytes": 105696,
+  "artifact_sha256": "1376f5495bc5c98fc038972d806dc8d253cb949356a9921544698b16cd29457d",
+  "complete_members": 23,
+  "full_report": "b7759ebf94191e389065cce8d573fd87f2c81721",
+  "raw_log": "73d3aca05620d1ae73647560115b5263099f1610",
+  "original_observations": [
+    {
+      "key": "cancel-button",
+      "root": 197246,
+      "hwnd": 131670,
+      "pid": 8184
+    }
+  ],
+  "actual_events": [
+    {
+      "sequence": 13,
+      "kind": "generated_speech",
+      "pid": 7072,
+      "monotonic": 1340.3458599,
+      "text": "Exit Setup діалог Setup is not complete. If you exit now, the program will not be installed.\r\n\r\nYou may run Setup again at another time to complete the installation.\r\n\r\nExit Setup?",
+      "commands": [
+        "FocusLossCancellableSpeechCommand"
+      ],
+      "synth": "silence",
+      "focus": {
+        "name": "No",
+        "role": "BUTTON",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED"
+        ],
+        "process_id": 8184,
+        "window_handle": 66260,
+        "app_name": "resonancesetup-6556e370c7b1"
+      }
+    },
+    {
+      "sequence": 14,
+      "kind": "synth_speech",
+      "pid": 7072,
+      "monotonic": 1340.348061,
+      "text": "Exit Setup   діалог   Setup is not complete. If you exit now, the program will not be installed.    You may run Setup again at another time to complete the installation.    Exit Setup?  ",
+      "commands": [
+        "LangChangeCommand",
+        "IndexCommand"
+      ],
+      "synth": "silence",
+      "focus": {
+        "name": "No",
+        "role": "BUTTON",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED"
+        ],
+        "process_id": 8184,
+        "window_handle": 66260,
+        "app_name": "resonancesetup-6556e370c7b1"
+      }
+    },
+    {
+      "sequence": 15,
+      "kind": "focus",
+      "pid": 7072,
+      "monotonic": 1340.3482424,
+      "name": "No",
+      "role": "BUTTON",
+      "states": [
+        "FOCUSABLE",
+        "FOCUSED"
+      ],
+      "process_id": 8184,
+      "window_handle": 66260,
+      "app_name": "resonancesetup-6556e370c7b1"
+    },
+    {
+      "sequence": 16,
+      "kind": "generated_speech",
+      "pid": 7072,
+      "monotonic": 1340.3491176,
+      "text": "No кнопка Alt+ n",
+      "commands": [
+        "CharacterModeCommand",
+        "CharacterModeCommand",
+        "FocusLossCancellableSpeechCommand"
+      ],
+      "synth": "silence",
+      "focus": {
+        "name": "No",
+        "role": "BUTTON",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED"
+        ],
+        "process_id": 8184,
+        "window_handle": 66260,
+        "app_name": "resonancesetup-6556e370c7b1"
+      }
+    }
+  ],
+  "finding": "Actual original NVDA saw Exit Setup confirmation and focused No after Escape, while helper selected a non-TWizardForm root and failed its foreground equality. The selected root HWND/class was not retained, so its exact identity remains unknown.",
+  "proposed_scope": "Require enabled owned exact Yes/No/content confirmation before root selection; retain original default-No, foreground, ownership and all16 native observations; no product/Setup changes"
+}

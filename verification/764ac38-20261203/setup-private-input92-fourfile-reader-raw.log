@@ -1,0 +1,432 @@
+﻿2026-12-04T06:24:22.8801390Z Current runner version: '2.338.2'
+2026-12-04T06:24:22.8819756Z ##[group]Runner Image Provisioner
+2026-12-04T06:24:22.8820452Z Hosted Compute Agent
+2026-12-04T06:24:22.8820876Z Version: 20261111.635
+2026-12-04T06:24:22.8821318Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T06:24:22.8821824Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T06:24:22.8822622Z Worker ID: {b2085698-c8ab-4a6c-899c-8919cb1b6a9a}
+2026-12-04T06:24:22.8823135Z Region: us-west-2
+2026-12-04T06:24:22.8823532Z Cloud: AWS
+2026-12-04T06:24:22.8823922Z ##[endgroup]
+2026-12-04T06:24:22.8824917Z ##[group]Operating System
+2026-12-04T06:24:22.8825355Z Ubuntu
+2026-12-04T06:24:22.8825723Z 24.04.5
+2026-12-04T06:24:22.8826088Z LTS
+2026-12-04T06:24:22.8826428Z ##[endgroup]
+2026-12-04T06:24:22.8826826Z ##[group]Runner Image
+2026-12-04T06:24:22.8827228Z Image: ubuntu-24.04
+2026-12-04T06:24:22.8827609Z Version: 20261129.29.1
+2026-12-04T06:24:22.8828537Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T06:24:22.8829772Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T06:24:22.8830466Z ##[endgroup]
+2026-12-04T06:24:22.8831239Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T06:24:22.8833227Z Actions: read
+2026-12-04T06:24:22.8833657Z Metadata: read
+2026-12-04T06:24:22.8834036Z ##[endgroup]
+2026-12-04T06:24:22.8835521Z Secret source: Actions
+2026-12-04T06:24:22.8836213Z Cache mode: write
+2026-12-04T06:24:22.8836768Z Prepare workflow directory
+2026-12-04T06:24:22.9065815Z Prepare all required actions
+2026-12-04T06:24:22.9144356Z Complete job name: inspect
+2026-12-04T06:24:22.9839006Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-04T06:24:22.9840278Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-04T06:24:22.9840766Z [36;1mimport hashlib[0m
+2026-12-04T06:24:22.9841220Z [36;1mimport io[0m
+2026-12-04T06:24:22.9841625Z [36;1mimport json[0m
+2026-12-04T06:24:22.9842257Z [36;1mimport os[0m
+2026-12-04T06:24:22.9842779Z [36;1mfrom pathlib import PurePosixPath, PureWindowsPath[0m
+2026-12-04T06:24:22.9843361Z [36;1mimport stat[0m
+2026-12-04T06:24:22.9843806Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-04T06:24:22.9844347Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-04T06:24:22.9845024Z [36;1mfrom urllib.request import HTTPRedirectHandler, Request, build_opener[0m
+2026-12-04T06:24:22.9845705Z [36;1mimport zipfile[0m
+2026-12-04T06:24:22.9846163Z [36;1m[0m
+2026-12-04T06:24:22.9846554Z [36;1mARTIFACT_ID = 15814624729[0m
+2026-12-04T06:24:22.9847013Z [36;1mEXPECTED_SIZE = 8544[0m
+2026-12-04T06:24:22.9847711Z [36;1mEXPECTED_SHA = "d96845486cda20ea9f969137f4a28ce9683fb85d287aa0a53d15dabaf472dcc1"[0m
+2026-12-04T06:24:22.9848481Z [36;1mSOURCE = "27d09d51c98b7f0db308b6ecfb582ce665f17254"[0m
+2026-12-04T06:24:22.9849004Z [36;1mRUN_ID = 47280171314[0m
+2026-12-04T06:24:22.9849412Z [36;1mJOB_ID = 144863556209[0m
+2026-12-04T06:24:22.9849869Z [36;1mORIGINAL_CONCLUSION = "failure"[0m
+2026-12-04T06:24:22.9850317Z [36;1m[0m
+2026-12-04T06:24:22.9850702Z [36;1mdef require(value, message):[0m
+2026-12-04T06:24:22.9851154Z [36;1m    if not value:[0m
+2026-12-04T06:24:22.9851603Z [36;1m        raise RuntimeError(message)[0m
+2026-12-04T06:24:22.9852200Z [36;1m[0m
+2026-12-04T06:24:22.9852616Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-04T06:24:22.9853253Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-04T06:24:22.9853838Z [36;1m        return None[0m
+2026-12-04T06:24:22.9854229Z [36;1m[0m
+2026-12-04T06:24:22.9854594Z [36;1mdef unique(pairs):[0m
+2026-12-04T06:24:22.9855003Z [36;1m    result = {}[0m
+2026-12-04T06:24:22.9855419Z [36;1m    for key, value in pairs:[0m
+2026-12-04T06:24:22.9856152Z [36;1m        require(key not in result, "Duplicate JSON field in the original receipt.")[0m
+2026-12-04T06:24:22.9856793Z [36;1m        result[key] = value[0m
+2026-12-04T06:24:22.9857251Z [36;1m    return result[0m
+2026-12-04T06:24:22.9857659Z [36;1m[0m
+2026-12-04T06:24:22.9858692Z [36;1mdef bad_constant(value):[0m
+2026-12-04T06:24:22.9859298Z [36;1m    raise ValueError("Nonfinite JSON value in the original receipt.")[0m
+2026-12-04T06:24:22.9859877Z [36;1m[0m
+2026-12-04T06:24:22.9860240Z [36;1mdef api_json(path):[0m
+2026-12-04T06:24:22.9860943Z [36;1m    request = Request("https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS" + path,[0m
+2026-12-04T06:24:22.9861851Z [36;1m        headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-04T06:24:22.9862802Z [36;1m                 "X-GitHub-Api-Version": "2022-11-28",[0m
+2026-12-04T06:24:22.9863436Z [36;1m                 "User-Agent": "Resonance-original-Setup-observation"})[0m
+2026-12-04T06:24:22.9864001Z [36;1m    try:[0m
+2026-12-04T06:24:22.9864474Z [36;1m        with opener.open(request, timeout=30) as response:[0m
+2026-12-04T06:24:22.9865256Z [36;1m            require(response.status == 200, "Original public execution metadata was not returned.")[0m
+2026-12-04T06:24:22.9866047Z [36;1m            raw_metadata = response.read(1024**2 + 1)[0m
+2026-12-04T06:24:22.9866606Z [36;1m    except HTTPError as error:[0m
+2026-12-04T06:24:22.9867057Z [36;1m        error.close()[0m
+2026-12-04T06:24:22.9867692Z [36;1m        raise RuntimeError("Original public execution metadata request failed.") from None[0m
+2026-12-04T06:24:22.9868417Z [36;1m    except (URLError, TimeoutError, OSError):[0m
+2026-12-04T06:24:22.9869137Z [36;1m        raise RuntimeError("Original public execution metadata was not retrieved.") from None[0m
+2026-12-04T06:24:22.9870093Z [36;1m    require(len(raw_metadata) <= 1024**2, "Execution metadata exceeds the fixed bound.")[0m
+2026-12-04T06:24:22.9870889Z [36;1m    value = json.loads(raw_metadata.decode("utf-8"), object_pairs_hook=unique,[0m
+2026-12-04T06:24:22.9871565Z [36;1m                       parse_constant=bad_constant)[0m
+2026-12-04T06:24:22.9872351Z [36;1m    require(type(value) is dict, "Execution metadata is not an object.")[0m
+2026-12-04T06:24:22.9872959Z [36;1m    return value[0m
+2026-12-04T06:24:22.9873342Z [36;1m[0m
+2026-12-04T06:24:22.9873702Z [36;1mopener = build_opener(NoRedirect())[0m
+2026-12-04T06:24:22.9874227Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-04T06:24:22.9874771Z [36;1mrun = api_json("/actions/runs/" + str(RUN_ID))[0m
+2026-12-04T06:24:22.9875408Z [36;1mjobs = api_json("/actions/runs/" + str(RUN_ID) + "/jobs?per_page=100")[0m
+2026-12-04T06:24:22.9876087Z [36;1martifact = api_json("/actions/artifacts/" + str(ARTIFACT_ID))[0m
+2026-12-04T06:24:22.9876844Z [36;1mrequire(run["id"] == RUN_ID and run["head_sha"] == SOURCE and run["run_attempt"] == 1[0m
+2026-12-04T06:24:22.9877682Z [36;1m        and run["status"] == "completed" and run["conclusion"] == ORIGINAL_CONCLUSION[0m
+2026-12-04T06:24:22.9878462Z [36;1m        and run["path"] == ".github/workflows/resonance-standard-setup-nvda.yml",[0m
+2026-12-04T06:24:22.9879246Z [36;1m        "The original failed run identity differs.")[0m
+2026-12-04T06:24:22.9880023Z [36;1mrequire(jobs["total_count"] == 1 and len(jobs["jobs"]) == 1, "Original Setup qualification job is ambiguous.")[0m
+2026-12-04T06:24:22.9880734Z [36;1mjob = jobs["jobs"][0][0m
+2026-12-04T06:24:22.9881366Z [36;1mrequire(job["id"] == JOB_ID and job["run_id"] == RUN_ID and job["run_attempt"] == 1[0m
+2026-12-04T06:24:22.9882304Z [36;1m        and job["head_sha"] == SOURCE and job["name"] == "actual-retained-setup"[0m
+2026-12-04T06:24:22.9883107Z [36;1m        and job["status"] == "completed" and job["conclusion"] == ORIGINAL_CONCLUSION,[0m
+2026-12-04T06:24:22.9883802Z [36;1m        "The original failed job identity differs.")[0m
+2026-12-04T06:24:22.9884385Z [36;1msteps = {row["number"]: row for row in job["steps"]}[0m
+2026-12-04T06:24:22.9885184Z [36;1mrequire(all(steps[number]["status"] == "completed" and steps[number]["conclusion"] == "success"[0m
+2026-12-04T06:24:22.9885985Z [36;1m            for number in range(1, 8))[0m
+2026-12-04T06:24:22.9886850Z [36;1m        and steps[8]["name"] == "Materialize exact retained Setup inputs with observed server-directed GET waits"[0m
+2026-12-04T06:24:22.9887855Z [36;1m        and steps[8]["status"] == "completed" and steps[8]["conclusion"] == ORIGINAL_CONCLUSION[0m
+2026-12-04T06:24:22.9888667Z [36;1m        and all(steps[number]["conclusion"] == "skipped" for number in range(9, 14))[0m
+2026-12-04T06:24:22.9889445Z [36;1m        and all(steps[number]["conclusion"] == "success" for number in (14, 15)),[0m
+2026-12-04T06:24:22.9890213Z [36;1m        "The original source-pass/input-failure/native-not-run boundary differs.")[0m
+2026-12-04T06:24:22.9890870Z [36;1mrequire(artifact["id"] == ARTIFACT_ID[0m
+2026-12-04T06:24:22.9891508Z [36;1m        and artifact["name"] == "standard-setup-native-" + str(RUN_ID) + "-1"[0m
+2026-12-04T06:24:22.9892265Z [36;1m        and artifact["size_in_bytes"] == EXPECTED_SIZE[0m
+2026-12-04T06:24:22.9892994Z [36;1m        and artifact["digest"] == "sha256:" + EXPECTED_SHA and artifact["expired"] is False[0m
+2026-12-04T06:24:22.9893682Z [36;1m        and artifact["workflow_run"]["id"] == RUN_ID[0m
+2026-12-04T06:24:22.9894251Z [36;1m        and artifact["workflow_run"]["head_sha"] == SOURCE,[0m
+2026-12-04T06:24:22.9894879Z [36;1m        "The exact original evidence artifact metadata differs.")[0m
+2026-12-04T06:24:22.9895435Z [36;1mrequest = Request([0m
+2026-12-04T06:24:22.9896079Z [36;1m    "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"[0m
+2026-12-04T06:24:22.9896734Z [36;1m    + str(ARTIFACT_ID) + "/zip",[0m
+2026-12-04T06:24:22.9897441Z [36;1m    headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-04T06:24:22.9898447Z [36;1m             "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})[0m
+2026-12-04T06:24:22.9899213Z [36;1mresponse = None[0m
+2026-12-04T06:24:22.9899629Z [36;1mtry:[0m
+2026-12-04T06:24:22.9900060Z [36;1m    response = opener.open(request, timeout=30)[0m
+2026-12-04T06:24:22.9900618Z [36;1mexcept HTTPError as error:[0m
+2026-12-04T06:24:22.9901086Z [36;1m    if error.code != 302:[0m
+2026-12-04T06:24:22.9901548Z [36;1m        error.close()[0m
+2026-12-04T06:24:22.9902373Z [36;1m        raise RuntimeError("The GitHub artifact API did not return the expected download.") from None[0m
+2026-12-04T06:24:22.9903150Z [36;1m    location = error.headers.get("Location", "")[0m
+2026-12-04T06:24:22.9903647Z [36;1m    error.close()[0m
+2026-12-04T06:24:22.9904118Z [36;1m    parsed = urlsplit(location)[0m
+2026-12-04T06:24:22.9904779Z [36;1m    require(parsed.scheme == "https" and parsed.hostname and not parsed.username[0m
+2026-12-04T06:24:22.9905543Z [36;1m            and not parsed.password and not parsed.fragment,[0m
+2026-12-04T06:24:22.9906205Z [36;1m            "The artifact redirect is not an ordinary HTTPS download.")[0m
+2026-12-04T06:24:22.9907052Z [36;1m    request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})[0m
+2026-12-04T06:24:22.9907810Z [36;1m    try:[0m
+2026-12-04T06:24:22.9908266Z [36;1m        response = opener.open(request, timeout=30)[0m
+2026-12-04T06:24:22.9908837Z [36;1m    except (HTTPError, URLError, TimeoutError):[0m
+2026-12-04T06:24:22.9909611Z [36;1m        raise RuntimeError("The original artifact object could not be retrieved.") from None[0m
+2026-12-04T06:24:22.9910271Z [36;1mexcept (URLError, TimeoutError):[0m
+2026-12-04T06:24:22.9911202Z [36;1m    raise RuntimeError("The GitHub artifact API could not be reached.") from None[0m
+2026-12-04T06:24:22.9911842Z [36;1mfinally:[0m
+2026-12-04T06:24:22.9912390Z [36;1m    del token[0m
+2026-12-04T06:24:22.9912803Z [36;1mtry:[0m
+2026-12-04T06:24:22.9913182Z [36;1m    with response:[0m
+2026-12-04T06:24:22.9913675Z [36;1m        raw = response.read(EXPECTED_SIZE + 1)[0m
+2026-12-04T06:24:22.9914231Z [36;1mexcept (OSError, TimeoutError):[0m
+2026-12-04T06:24:22.9914890Z [36;1m    raise RuntimeError("The original artifact download did not complete.") from None[0m
+2026-12-04T06:24:22.9915844Z [36;1mrequire(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,[0m
+2026-12-04T06:24:22.9916745Z [36;1m        "The original artifact bytes differ from the actual Setup source and input-failure run.")[0m
+2026-12-04T06:24:22.9917459Z [36;1m[0m
+2026-12-04T06:24:22.9917893Z [36;1mwith zipfile.ZipFile(io.BytesIO(raw)) as archive:[0m
+2026-12-04T06:24:22.9918419Z [36;1m    entries = archive.infolist()[0m
+2026-12-04T06:24:22.9919017Z [36;1m    names = [row.filename for row in entries][0m
+2026-12-04T06:24:22.9919615Z [36;1m    require(0 < len(entries) <= 16 and len(set(names)) == len(names),[0m
+2026-12-04T06:24:22.9920258Z [36;1m            "Unexpected original evidence inventory.")[0m
+2026-12-04T06:24:22.9920854Z [36;1m    require(sum(row.file_size for row in entries) <= 512 * 1024,[0m
+2026-12-04T06:24:22.9921461Z [36;1m            "Original evidence exceeds the read-only bound.")[0m
+2026-12-04T06:24:22.9922144Z [36;1m    files, retained, decoded = {}, {}, {}[0m
+2026-12-04T06:24:22.9922641Z [36;1m    for entry in entries:[0m
+2026-12-04T06:24:22.9923171Z [36;1m        name = PurePosixPath(entry.filename)[0m
+2026-12-04T06:24:22.9923826Z [36;1m        require(not name.is_absolute() and not PureWindowsPath(entry.filename).drive[0m
+2026-12-04T06:24:22.9924537Z [36;1m                and ".." not in name.parts and "\\" not in entry.filename[0m
+2026-12-04T06:24:22.9925128Z [36;1m                and not entry.flag_bits & 1[0m
+2026-12-04T06:24:22.9925945Z [36;1m                and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)[0m
+2026-12-04T06:24:22.9926636Z [36;1m                and 0 <= entry.file_size <= 256 * 1024,[0m
+2026-12-04T06:24:22.9927214Z [36;1m                "Unexpected original archive member.")[0m
+2026-12-04T06:24:22.9927702Z [36;1m        if entry.is_dir():[0m
+2026-12-04T06:24:22.9928143Z [36;1m            continue[0m
+2026-12-04T06:24:22.9928589Z [36;1m        data = archive.read(entry)[0m
+2026-12-04T06:24:22.9929226Z [36;1m        require(len(data) == entry.file_size, "Truncated evidence member.")[0m
+2026-12-04T06:24:22.9930037Z [36;1m        files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),[0m
+2026-12-04T06:24:22.9930896Z [36;1m                                "crc32": format(entry.CRC, "08x"), "compressed_bytes": entry.compress_size}[0m
+2026-12-04T06:24:22.9931622Z [36;1m        if name.suffix == ".json" and data:[0m
+2026-12-04T06:24:22.9932399Z [36;1m            value = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique,[0m
+2026-12-04T06:24:22.9933077Z [36;1m                               parse_constant=bad_constant)[0m
+2026-12-04T06:24:22.9933715Z [36;1m            require(type(value) is dict and name.name not in decoded,[0m
+2026-12-04T06:24:22.9934399Z [36;1m                    "An original JSON report is not one unambiguous object.")[0m
+2026-12-04T06:24:22.9935018Z [36;1m            decoded[name.name] = value[0m
+2026-12-04T06:24:22.9935587Z [36;1m        require(name.suffix in (".json", ".txt", ".log"),[0m
+2026-12-04T06:24:22.9936296Z [36;1m                "The fixed original observation includes an unexpected payload.")[0m
+2026-12-04T06:24:22.9936999Z [36;1m        retained[entry.filename] = data.decode("utf-8-sig")[0m
+2026-12-04T06:24:22.9937740Z [36;1m    require(sum(len(value.encode("utf-8")) for value in retained.values()) <= 512 * 1024,[0m
+2026-12-04T06:24:22.9938530Z [36;1m            "The complete original observation exceeds its output bound.")[0m
+2026-12-04T06:24:22.9939148Z [36;1m    require(set(files) == {[0m
+2026-12-04T06:24:22.9939648Z [36;1m            "source/result.json", "source/contracts.log",[0m
+2026-12-04T06:24:22.9940351Z [36;1m            "execution/private-input-requests.json", "inventory.json"[0m
+2026-12-04T06:24:22.9940951Z [36;1m        } and len(retained) == 4,[0m
+2026-12-04T06:24:22.9941547Z [36;1m        "The complete original four-file Setup observation differs.")[0m
+2026-12-04T06:24:22.9942393Z [36;1m    source = decoded["result.json"][0m
+2026-12-04T06:24:22.9942956Z [36;1m    observation = decoded["private-input-requests.json"][0m
+2026-12-04T06:24:22.9943574Z [36;1m    require(source["status"] == "PASS"[0m
+2026-12-04T06:24:22.9944251Z [36;1m            and source["application_commit"] == "6556e370c7b179161148c03ee74c375ccdf99be5"[0m
+2026-12-04T06:24:22.9945024Z [36;1m            and source["qualification_commit"] == SOURCE[0m
+2026-12-04T06:24:22.9945691Z [36;1m            and sum(row["passed"] for row in source["full_source_contracts"]) == 92[0m
+2026-12-04T06:24:22.9946477Z [36;1m            and all(row["failed"] == row["skipped"] == 0 for row in source["full_source_contracts"]),[0m
+2026-12-04T06:24:22.9947272Z [36;1m            "The exact complete92 original source contracts differ.")[0m
+2026-12-04T06:24:22.9948025Z [36;1m    require(observation["schema"] == "resonance-standard-setup-input-observation/1"[0m
+2026-12-04T06:24:22.9948765Z [36;1m            and observation["qualification_commit"] == SOURCE[0m
+2026-12-04T06:24:22.9949520Z [36;1m            and observation["status"] == "FAIL_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT"[0m
+2026-12-04T06:24:22.9950220Z [36;1m            and observation["stage"] == "PRIVATE_RELEASE"[0m
+2026-12-04T06:24:22.9950823Z [36;1m            and observation["bounded_error_code"] == "http_403"[0m
+2026-12-04T06:24:22.9951476Z [36;1m            and len(observation["records"]) == 1 and observation["waits"] == [][0m
+2026-12-04T06:24:22.9952359Z [36;1m            and observation["publisher_class_restored"] is True[0m
+2026-12-04T06:24:22.9953037Z [36;1m            and observation["source_before"] == observation["source_after"],[0m
+2026-12-04T06:24:22.9953746Z [36;1m            "The original one-request failure or restoration differs.")[0m
+2026-12-04T06:24:22.9954412Z [36;1m    print("SETUP_INPUT_OBSERVATION_JSON_BEGIN", flush=True)[0m
+2026-12-04T06:24:22.9955095Z [36;1m    output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,[0m
+2026-12-04T06:24:22.9955816Z [36;1m        "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-04T06:24:22.9956589Z [36;1m        "original_qualification_commit": SOURCE, "original_run": RUN_ID, "original_job": JOB_ID,[0m
+2026-12-04T06:24:22.9957541Z [36;1m        "original_attempt": 1, "original_status": ORIGINAL_CONCLUSION.upper(), "new_native_execution": "NOT_RUN",[0m
+2026-12-04T06:24:22.9958446Z [36;1m        "first_original_failure": "02b3c980a84ae14e2643d164bab9f1503e0df935",[0m
+2026-12-04T06:24:22.9959096Z [36;1m        "original_steps": job["steps"], "files": files,[0m
+2026-12-04T06:24:22.9959655Z [36;1m        "retained_original_text": retained},[0m
+2026-12-04T06:24:22.9960188Z [36;1m        ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T06:24:22.9960880Z [36;1m    encoded = output.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T06:24:22.9961555Z [36;1m    require("##[" not in encoded and "::" not in encoded[0m
+2026-12-04T06:24:22.9962256Z [36;1m            and json.loads(encoded) == json.loads(output),[0m
+2026-12-04T06:24:22.9962940Z [36;1m            "Log transport changed the selected original evidence.")[0m
+2026-12-04T06:24:22.9963762Z [36;1m    require(len(encoded.encode("ascii")) <= 1024**2, "Complete evidence output exceeds its fixed bound.")[0m
+2026-12-04T06:24:22.9965389Z [36;1m    print(encoded, flush=True)[0m
+2026-12-04T06:24:22.9966080Z [36;1m    print("SETUP_INPUT_OBSERVATION_JSON_END", flush=True)[0m
+2026-12-04T06:24:22.9966682Z [36;1mPY[0m
+2026-12-04T06:24:24.3777810Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T06:24:24.3779177Z env:
+2026-12-04T06:24:24.3787908Z   GH_TOKEN: ***
+2026-12-04T06:24:24.3788664Z ##[endgroup]
+2026-12-04T06:24:25.9665622Z SETUP_INPUT_OBSERVATION_JSON_BEGIN
+2026-12-04T06:24:25.9666402Z {
+2026-12-04T06:24:25.9666731Z   "artifact_bytes": 8544,
+2026-12-04T06:24:25.9667355Z   "artifact_id": 15814624729,
+2026-12-04T06:24:25.9667780Z   "artifact_sha256": "d96845486cda20ea9f969137f4a28ce9683fb85d287aa0a53d15dabaf472dcc1",
+2026-12-04T06:24:25.9668251Z   "files": {
+2026-12-04T06:24:25.9668554Z     "execution/private-input-requests.json": {
+2026-12-04T06:24:25.9668904Z       "bytes": 5214,
+2026-12-04T06:24:25.9669191Z       "compressed_bytes": 1556,
+2026-12-04T06:24:25.9669473Z       "crc32": "682f1cb0",
+2026-12-04T06:24:25.9669859Z       "sha256": "e24a2269a2de826140eb2a4158ca1c269e0d4f92f45ecc6f1632dd141c363bea"
+2026-12-04T06:24:25.9670238Z     },
+2026-12-04T06:24:25.9670498Z     "inventory.json": {
+2026-12-04T06:24:25.9670793Z       "bytes": 809,
+2026-12-04T06:24:25.9671117Z       "compressed_bytes": 450,
+2026-12-04T06:24:25.9671518Z       "crc32": "4c3c7dbd",
+2026-12-04T06:24:25.9671890Z       "sha256": "a3d236f2ea031b5ca720cf7fe3a1380eaeec76f25169b10688f08dd297038ec1"
+2026-12-04T06:24:25.9672570Z     },
+2026-12-04T06:24:25.9672842Z     "source/contracts.log": {
+2026-12-04T06:24:25.9673177Z       "bytes": 22336,
+2026-12-04T06:24:25.9673447Z       "compressed_bytes": 4551,
+2026-12-04T06:24:25.9673728Z       "crc32": "a3856379",
+2026-12-04T06:24:25.9674101Z       "sha256": "44481b6259289448b3af7907f7e166588fe2ad56236b0ce2fa67c0aeb56070b7"
+2026-12-04T06:24:25.9674503Z     },
+2026-12-04T06:24:25.9674741Z     "source/result.json": {
+2026-12-04T06:24:25.9675041Z       "bytes": 4086,
+2026-12-04T06:24:25.9675375Z       "compressed_bytes": 1419,
+2026-12-04T06:24:25.9675650Z       "crc32": "5f4e6a1d",
+2026-12-04T06:24:25.9676100Z       "sha256": "2b0963325c7dbbbd7274b5254a850714b64151e63b1ee14f340a13c55acf97d6"
+2026-12-04T06:24:25.9676475Z     }
+2026-12-04T06:24:25.9676751Z   },
+2026-12-04T06:24:25.9677090Z   "first_original_failure": "02b3c980a84ae14e2643d164bab9f1503e0df935",
+2026-12-04T06:24:25.9677450Z   "inspection": "COMPLETE",
+2026-12-04T06:24:25.9677760Z   "new_native_execution": "NOT_RUN",
+2026-12-04T06:24:25.9678047Z   "original_attempt": 1,
+2026-12-04T06:24:25.9678307Z   "original_job": 144863556209,
+2026-12-04T06:24:25.9678705Z   "original_qualification_commit": "27d09d51c98b7f0db308b6ecfb582ce665f17254",
+2026-12-04T06:24:25.9679078Z   "original_run": 47280171314,
+2026-12-04T06:24:25.9679352Z   "original_status": "FAILURE",
+2026-12-04T06:24:25.9679635Z   "original_steps": [
+2026-12-04T06:24:25.9679878Z     {
+2026-12-04T06:24:25.9680154Z       "completed_at": "2026-12-04T06:17:34Z",
+2026-12-04T06:24:25.9680448Z       "conclusion": "success",
+2026-12-04T06:24:25.9680747Z       "name": "Set up job",
+2026-12-04T06:24:25.9681010Z       "number": 1,
+2026-12-04T06:24:25.9681270Z       "started_at": "2026-12-04T06:17:33Z",
+2026-12-04T06:24:25.9681627Z       "status": "completed"
+2026-12-04T06:24:25.9681885Z     },
+2026-12-04T06:24:25.9682294Z     {
+2026-12-04T06:24:25.9682579Z       "completed_at": "2026-12-04T06:17:35Z",
+2026-12-04T06:24:25.9682872Z       "conclusion": "success",
+2026-12-04T06:24:25.9683227Z       "name": "Preserve exact qualification and application source",
+2026-12-04T06:24:25.9683645Z       "number": 2,
+2026-12-04T06:24:25.9683887Z       "started_at": "2026-12-04T06:17:34Z",
+2026-12-04T06:24:25.9684198Z       "status": "completed"
+2026-12-04T06:24:25.9684447Z     },
+2026-12-04T06:24:25.9684686Z     {
+2026-12-04T06:24:25.9684936Z       "completed_at": "2026-12-04T06:17:53Z",
+2026-12-04T06:24:25.9685233Z       "conclusion": "success",
+2026-12-04T06:24:25.9685671Z       "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+2026-12-04T06:24:25.9686052Z       "number": 3,
+2026-12-04T06:24:25.9686314Z       "started_at": "2026-12-04T06:17:35Z",
+2026-12-04T06:24:25.9686680Z       "status": "completed"
+2026-12-04T06:24:25.9686936Z     },
+2026-12-04T06:24:25.9687167Z     {
+2026-12-04T06:24:25.9687410Z       "completed_at": "2026-12-04T06:17:59Z",
+2026-12-04T06:24:25.9687708Z       "conclusion": "success",
+2026-12-04T06:24:25.9688073Z       "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+2026-12-04T06:24:25.9688417Z       "number": 4,
+2026-12-04T06:24:25.9688760Z       "started_at": "2026-12-04T06:17:53Z",
+2026-12-04T06:24:25.9689059Z       "status": "completed"
+2026-12-04T06:24:25.9689336Z     },
+2026-12-04T06:24:25.9689593Z     {
+2026-12-04T06:24:25.9689832Z       "completed_at": "2026-12-04T06:17:59Z",
+2026-12-04T06:24:25.9690124Z       "conclusion": "success",
+2026-12-04T06:24:25.9690485Z       "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+2026-12-04T06:24:25.9690866Z       "number": 5,
+2026-12-04T06:24:25.9691134Z       "started_at": "2026-12-04T06:17:59Z",
+2026-12-04T06:24:25.9691415Z       "status": "completed"
+2026-12-04T06:24:25.9691659Z     },
+2026-12-04T06:24:25.9691906Z     {
+2026-12-04T06:24:25.9692381Z       "completed_at": "2026-12-04T06:18:00Z",
+2026-12-04T06:24:25.9692698Z       "conclusion": "success",
+2026-12-04T06:24:25.9693029Z       "name": "Reserve separate empty acquisition and evidence paths",
+2026-12-04T06:24:25.9693357Z       "number": 6,
+2026-12-04T06:24:25.9693630Z       "started_at": "2026-12-04T06:17:59Z",
+2026-12-04T06:24:25.9694048Z       "status": "completed"
+2026-12-04T06:24:25.9694681Z     },
+2026-12-04T06:24:25.9694915Z     {
+2026-12-04T06:24:25.9695157Z       "completed_at": "2026-12-04T06:18:05Z",
+2026-12-04T06:24:25.9695453Z       "conclusion": "success",
+2026-12-04T06:24:25.9695894Z       "name": "Require all54 original contracts and30 reviewed wait contracts plus8 deadline controls",
+2026-12-04T06:24:25.9696299Z       "number": 7,
+2026-12-04T06:24:25.9696560Z       "started_at": "2026-12-04T06:18:00Z",
+2026-12-04T06:24:25.9696845Z       "status": "completed"
+2026-12-04T06:24:25.9697100Z     },
+2026-12-04T06:24:25.9697418Z     {
+2026-12-04T06:24:25.9697651Z       "completed_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9697960Z       "conclusion": "failure",
+2026-12-04T06:24:25.9698346Z       "name": "Materialize exact retained Setup inputs with observed server-directed GET waits",
+2026-12-04T06:24:25.9698793Z       "number": 8,
+2026-12-04T06:24:25.9699041Z       "started_at": "2026-12-04T06:18:05Z",
+2026-12-04T06:24:25.9699316Z       "status": "completed"
+2026-12-04T06:24:25.9699583Z     },
+2026-12-04T06:24:25.9699800Z     {
+2026-12-04T06:24:25.9700053Z       "completed_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9700353Z       "conclusion": "skipped",
+2026-12-04T06:24:25.9700683Z       "name": "Build and install the separate original sealed CORE driver",
+2026-12-04T06:24:25.9701035Z       "number": 9,
+2026-12-04T06:24:25.9701313Z       "started_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9701608Z       "status": "completed"
+2026-12-04T06:24:25.9701868Z     },
+2026-12-04T06:24:25.9702287Z     {
+2026-12-04T06:24:25.9702577Z       "completed_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9702869Z       "conclusion": "skipped",
+2026-12-04T06:24:25.9703187Z       "name": "Acquire the exact already selected NVDA installer",
+2026-12-04T06:24:25.9703533Z       "number": 10,
+2026-12-04T06:24:25.9703783Z       "started_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9704119Z       "status": "completed"
+2026-12-04T06:24:25.9704404Z     },
+2026-12-04T06:24:25.9704630Z     {
+2026-12-04T06:24:25.9704938Z       "completed_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9705238Z       "conclusion": "skipped",
+2026-12-04T06:24:25.9705563Z       "name": "Prepare the pinned dedicated portable NVDA profile",
+2026-12-04T06:24:25.9705903Z       "number": 11,
+2026-12-04T06:24:25.9706173Z       "started_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9706462Z       "status": "completed"
+2026-12-04T06:24:25.9706718Z     },
+2026-12-04T06:24:25.9706932Z     {
+2026-12-04T06:24:25.9707221Z       "completed_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9707527Z       "conclusion": "skipped",
+2026-12-04T06:24:25.9707906Z       "name": "Use native keys and generated NVDA speech through the actual visible Setup",
+2026-12-04T06:24:25.9708277Z       "number": 12,
+2026-12-04T06:24:25.9708520Z       "started_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9708823Z       "status": "completed"
+2026-12-04T06:24:25.9709305Z     },
+2026-12-04T06:24:25.9709526Z     {
+2026-12-04T06:24:25.9709772Z       "completed_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9710085Z       "conclusion": "skipped",
+2026-12-04T06:24:25.9710488Z       "name": "Recheck the complete source wheel and separate driver after native execution",
+2026-12-04T06:24:25.9710887Z       "number": 13,
+2026-12-04T06:24:25.9711147Z       "started_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9711447Z       "status": "completed"
+2026-12-04T06:24:25.9711702Z     },
+2026-12-04T06:24:25.9711936Z     {
+2026-12-04T06:24:25.9712352Z       "completed_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9712646Z       "conclusion": "success",
+2026-12-04T06:24:25.9713024Z       "name": "Retain only bounded source and authored native observations",
+2026-12-04T06:24:25.9713415Z       "number": 14,
+2026-12-04T06:24:25.9713684Z       "started_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9713989Z       "status": "completed"
+2026-12-04T06:24:25.9714239Z     },
+2026-12-04T06:24:25.9714485Z     {
+2026-12-04T06:24:25.9714727Z       "completed_at": "2026-12-04T06:18:08Z",
+2026-12-04T06:24:25.9715025Z       "conclusion": "success",
+2026-12-04T06:24:25.9715406Z       "name": "Preserve observed Setup and NVDA evidence",
+2026-12-04T06:24:25.9715737Z       "number": 15,
+2026-12-04T06:24:25.9716032Z       "started_at": "2026-12-04T06:18:07Z",
+2026-12-04T06:24:25.9716318Z       "status": "completed"
+2026-12-04T06:24:25.9716576Z     },
+2026-12-04T06:24:25.9716820Z     {
+2026-12-04T06:24:25.9717066Z       "completed_at": "2026-12-04T06:18:08Z",
+2026-12-04T06:24:25.9717449Z       "conclusion": "skipped",
+2026-12-04T06:24:25.9717822Z       "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+2026-12-04T06:24:25.9718194Z       "number": 28,
+2026-12-04T06:24:25.9718496Z       "started_at": "2026-12-04T06:18:08Z",
+2026-12-04T06:24:25.9718958Z       "status": "completed"
+2026-12-04T06:24:25.9719253Z     },
+2026-12-04T06:24:25.9719478Z     {
+2026-12-04T06:24:25.9719716Z       "completed_at": "2026-12-04T06:18:10Z",
+2026-12-04T06:24:25.9720047Z       "conclusion": "success",
+2026-12-04T06:24:25.9720405Z       "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+2026-12-04T06:24:25.9720771Z       "number": 29,
+2026-12-04T06:24:25.9721040Z       "started_at": "2026-12-04T06:18:08Z",
+2026-12-04T06:24:25.9721325Z       "status": "completed"
+2026-12-04T06:24:25.9721608Z     },
+2026-12-04T06:24:25.9721855Z     {
+2026-12-04T06:24:25.9722250Z       "completed_at": "2026-12-04T06:18:11Z",
+2026-12-04T06:24:25.9722567Z       "conclusion": "success",
+2026-12-04T06:24:25.9722956Z       "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+2026-12-04T06:24:25.9723330Z       "number": 30,
+2026-12-04T06:24:25.9723590Z       "started_at": "2026-12-04T06:18:10Z",
+2026-12-04T06:24:25.9723867Z       "status": "completed"
+2026-12-04T06:24:25.9724145Z     },
+2026-12-04T06:24:25.9724366Z     {
+2026-12-04T06:24:25.9724633Z       "completed_at": "2026-12-04T06:18:11Z",
+2026-12-04T06:24:25.9724961Z       "conclusion": "success",
+2026-12-04T06:24:25.9725229Z       "name": "Complete job",
+2026-12-04T06:24:25.9725516Z       "number": 31,
+2026-12-04T06:24:25.9725897Z       "started_at": "2026-12-04T06:18:11Z",
+2026-12-04T06:24:25.9726253Z       "status": "completed"
+2026-12-04T06:24:25.9726524Z     }
+2026-12-04T06:24:25.9726755Z   ],
+2026-12-04T06:24:25.9727006Z   "retained_original_text": {
+2026-12-04T06:24:25.9739866Z     "execution/private-input-requests.json": "{\n  \"active_transfer_seconds\": 900,\n  \"application_commit\": \"6556e370c7b179161148c03ee74c375ccdf99be5\",\n  \"application_tree\": \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\",\n  \"bounded_error_code\": \"http_403\",\n  \"contract_sha256\": \"dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee\",\n  \"cumulative_wait_seconds\": 0.0,\n  \"error_type\": \"DeliveryError\",\n  \"first_attempt_cause\": \"UNOBSERVED\",\n  \"genuine_visibility_guards_changed\": false,\n  \"original_downloader_changed\": false,\n  \"original_materializer_changed\": false,\n  \"publisher_class_restored\": true,\n  \"qualification_commit\": \"27d09d51c98b7f0db308b6ecfb582ce665f17254\",\n  \"records\": [\n    {\n      \"authenticated\": true,\n      \"closed\": true,\n      \"host\": \"api.github.com\",\n      \"method\": \"GET\",\n      \"numeric_headers\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": 5000,\n        \"x-ratelimit-remaining\": 4934,\n        \"x-ratelimit-reset\": 1796365433\n      },\n      \"rate_wait_header_validity\": {\n        \"retry-after\": null,\n        \"x-ratelimit-limit\": true,\n        \"x-ratelimit-remaining\": true,\n        \"x-ratelimit-reset\": true\n      },\n      \"request_url_or_body_recorded\": false,\n      \"responded_at_epoch\": 1796365086,\n      \"sequence\": 1,\n      \"stage\": \"draft_metadata\",\n      \"started_at_epoch\": 1796365086,\n      \"status\": 403\n    }\n  ],\n  \"response_bodies_retained\": false,\n  \"schema\": \"resonance-standard-setup-input-observation/1\",\n  \"server_wait_policy\": {\n    \"credentials_changed\": false,\n    \"eligible\": \"anonymous_api_get_exhausted_quota_with_explicit_reset\",\n    \"genuine_original_expected_status_required\": true,\n    \"max_cumulative_wait_seconds\": 3605,\n    \"max_retries_per_identical_get\": 2,\n    \"max_sleep_seconds\": 30,\n    \"max_wait_events\": 8,\n    \"post_delete_upload_retries\": false\n  },\n  \"source_after\": {\n    \"carr-library/packaging/setup-nvda-owner-inputs.json\": {\n      \"bytes\": 827,\n      \"git_blob\": \"f8d79f159d69d7bd659e5c52dc1488a2cc238064\",\n      \"sha256\": \"dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee\"\n    },\n    \"carr-library/scripts/observe_owner_publisher.py\": {\n      \"bytes\": 10634,\n      \"git_blob\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n      \"sha256\": \"245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f\"\n    },\n    \"carr-library/scripts/publish_owner_draft.py\": {\n      \"bytes\": 17101,\n      \"git_blob\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n      \"sha256\": \"313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef\"\n    },\n    \"carr-library/scripts/read_setup_asset_bytes.py\": {\n      \"bytes\": 11688,\n      \"git_blob\": \"267df4222b79fc6e9e975a62bb308dc1348e3445\",\n      \"sha256\": \"c86d22f32e4415b49f294ba9fd7504ab6abf494172a73a0e2e76474ae40b7e4e\"\n    },\n    \"carr-library/scripts/read_standard_setup_owner_assets.py\": {\n      \"bytes\": 8370,\n      \"git_blob\": \"5fda85837b2eeaf49dec049ee4e5760f78c2b1f3\",\n      \"sha256\": \"b82c0abbd0a1b3cb34815c8cd5b79e27f28554c667051afc2944de6e80dcf583\"\n    },\n    \"carr-library/scripts/read_standard_setup_with_server_wait.py\": {\n      \"bytes\": 12730,\n      \"git_blob\": \"183416bd2f508c8f9e4a40e7522a9663fa15f172\",\n      \"sha256\": \"980e8fea4d119182be43e4bfe15217ca9757c52f3c18b82dd1f32cf41eb5ccbd\"\n    },\n    \"carr-library/scripts/wait_owner_publisher.py\": {\n      \"bytes\": 15402,\n      \"git_blob\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n      \"sha256\": \"4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500\"\n    }\n  },\n  \"source_before\": {\n    \"carr-library/packaging/setup-nvda-owner-inputs.json\": {\n      \"bytes\": 827,\n      \"git_blob\": \"f8d79f159d69d7bd659e5c52dc1488a2cc238064\",\n      \"sha256\": \"dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee\"\n    },\n    \"carr-library/scripts/observe_owner_publisher.py\": {\n      \"bytes\": 10634,\n      \"git_blob\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n      \"sha256\": \"245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f\"\n    },\n    \"carr-library/scripts/publish_owner_draft.py\": {\n      \"bytes\": 17101,\n      \"git_blob\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n      \"sha256\": \"313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef\"\n    },\n    \"carr-library/scripts/read_setup_asset_bytes.py\": {\n      \"bytes\": 11688,\n      \"git_blob\": \"267df4222b79fc6e9e975a62bb308dc1348e3445\",\n      \"sha256\": \"c86d22f32e4415b49f294ba9fd7504ab6abf494172a73a0e2e76474ae40b7e4e\"\n    },\n    \"carr-library/scripts/read_standard_setup_owner_assets.py\": {\n      \"bytes\": 8370,\n      \"git_blob\": \"5fda85837b2eeaf49dec049ee4e5760f78c2b1f3\",\n      \"sha256\": \"b82c0abbd0a1b3cb34815c8cd5b79e27f28554c667051afc2944de6e80dcf583\"\n    },\n    \"carr-library/scripts/read_standard_setup_with_server_wait.py\": {\n      \"bytes\": 12730,\n      \"git_blob\": \"183416bd2f508c8f9e4a40e7522a9663fa15f172\",\n      \"sha256\": \"980e8fea4d119182be43e4bfe15217ca9757c52f3c18b82dd1f32cf41eb5ccbd\"\n    },\n    \"carr-library/scripts/wait_owner_publisher.py\": {\n      \"bytes\": 15402,\n      \"git_blob\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n      \"sha256\": \"4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500\"\n    }\n  },\n  \"stage\": \"PRIVATE_RELEASE\",\n  \"status\": \"FAIL_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT\",\n  \"waits\": []\n}\n",
+2026-12-04T06:24:25.9755554Z     "inventory.json": "{\r\n  \"application_commit\": \"6556e370c7b179161148c03ee74c375ccdf99be5\",\r\n  \"application_tree\": \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\",\r\n  \"files\": {\r\n    \"execution/private-input-requests.json\": {\r\n      \"bytes\": 5214,\r\n      \"sha256\": \"e24a2269a2de826140eb2a4158ca1c269e0d4f92f45ecc6f1632dd141c363bea\"\r\n    },\r\n    \"source/contracts.log\": {\r\n      \"bytes\": 22336,\r\n      \"sha256\": \"44481b6259289448b3af7907f7e166588fe2ad56236b0ce2fa67c0aeb56070b7\"\r\n    },\r\n    \"source/result.json\": {\r\n      \"bytes\": 4086,\r\n      \"sha256\": \"2b0963325c7dbbbd7274b5254a850714b64151e63b1ee14f340a13c55acf97d6\"\r\n    }\r\n  },\r\n  \"qualification_commit\": \"27d09d51c98b7f0db308b6ecfb582ce665f17254\",\r\n  \"schema\": 1,\r\n  \"scope\": \"Bounded source and authored native observations only; no original executable or archive payload\"\r\n}\r\n",
+2026-12-04T06:24:25.9812483Z     "source/contracts.log": "test_all_original_lifecycle_gates_remain_mandatory (test_standard_setup_nvda.StandardSetupNvdaContracts.test_all_original_lifecycle_gates_remain_mandatory) ... ok\r\ntest_another_application_or_prior_nvda_claim_cannot_be_relabelled (test_standard_setup_nvda.StandardSetupNvdaContracts.test_another_application_or_prior_nvda_claim_cannot_be_relabelled) ... ok\r\ntest_cancel_and_finish_are_distinct_required_keyboard_observations (test_standard_setup_nvda.StandardSetupNvdaContracts.test_cancel_and_finish_are_distinct_required_keyboard_observations) ... ok\r\ntest_changed_compiled_setup_is_refused_before_any_native_operation (test_standard_setup_nvda.StandardSetupNvdaContracts.test_changed_compiled_setup_is_refused_before_any_native_operation) ... ok\r\ntest_changed_outer_evidence_digest_is_refused (test_standard_setup_nvda.StandardSetupNvdaContracts.test_changed_outer_evidence_digest_is_refused) ... ok\r\ntest_complete_original_evidence_is_read_as_data_without_changing_its_scope (test_standard_setup_nvda.StandardSetupNvdaContracts.test_complete_original_evidence_is_read_as_data_without_changing_its_scope) ... ok\r\ntest_complete_retained_input_and_speech_ranges_rederive_every_observation (test_standard_setup_nvda.StandardSetupNvdaContracts.test_complete_retained_input_and_speech_ranges_rederive_every_observation) ... ok\r\ntest_disabled_native_tab_target_fails_before_any_keyboard_action (test_standard_setup_nvda.StandardSetupNvdaContracts.test_disabled_native_tab_target_fails_before_any_keyboard_action) ... ok\r\ntest_exclusive_report_and_hardlink_admission_keep_existing_bytes (test_standard_setup_nvda.StandardSetupNvdaContracts.test_exclusive_report_and_hardlink_admission_keep_existing_bytes) ... ok\r\ntest_native_api_construction_failure_stops_setup_before_its_log_closes (test_standard_setup_nvda.StandardSetupNvdaContracts.test_native_api_construction_failure_stops_setup_before_its_log_closes) ... ok\r\ntest_native_callback_errors_escape_ctypes_instead_of_becoming_a_partial_inventory (test_standard_setup_nvda.StandardSetupNvdaContracts.test_native_callback_errors_escape_ctypes_instead_of_becoming_a_partial_inventory) ... ok\r\ntest_native_mnemonics_are_removed_without_changing_literal_ampersands (test_standard_setup_nvda.StandardSetupNvdaContracts.test_native_mnemonics_are_removed_without_changing_literal_ampersands) ... ok\r\ntest_only_actual_current_owned_nvda_generated_speech_can_satisfy_a_target (test_standard_setup_nvda.StandardSetupNvdaContracts.test_only_actual_current_owned_nvda_generated_speech_can_satisfy_a_target) ... ok\r\ntest_partial_event_tail_is_retried_but_complete_invalid_or_reordered_rows_fail (test_standard_setup_nvda.StandardSetupNvdaContracts.test_partial_event_tail_is_retried_but_complete_invalid_or_reordered_rows_fail) ... ok\r\ntest_repacked_member_tamper_cannot_inherit_the_original_member_receipt (test_standard_setup_nvda.StandardSetupNvdaContracts.test_repacked_member_tamper_cannot_inherit_the_original_member_receipt) ... ok\r\ntest_unknown_and_case_aliased_evidence_members_are_refused (test_standard_setup_nvda.StandardSetupNvdaContracts.test_unknown_and_case_aliased_evidence_members_are_refused) ... ok\r\ntest_zip_paths_and_nonordinary_types_are_never_extracted_or_executed (test_standard_setup_nvda.StandardSetupNvdaContracts.test_zip_paths_and_nonordinary_types_are_never_extracted_or_executed) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 17 tests in 0.098s\r\n\r\nOK\r\ntest_native_post_failure_is_retained_once_instead_of_silent_daemon_death (test_windows_installed_nvda_smoke.ObserverLifetimeContracts.test_native_post_failure_is_retained_once_instead_of_silent_daemon_death) ... ok\r\ntest_parent_fails_on_observer_marker_without_waiting_for_process_timeout (test_windows_installed_nvda_smoke.ObserverLifetimeContracts.test_parent_fails_on_observer_marker_without_waiting_for_process_timeout) ... ok\r\ntest_partial_wx_import_waits_for_complete_running_application (test_windows_installed_nvda_smoke.ObserverLifetimeContracts.test_partial_wx_import_waits_for_complete_running_application) ... ok\r\ntest_readiness_deadline_retains_failure_without_posting (test_windows_installed_nvda_smoke.ObserverLifetimeContracts.test_readiness_deadline_retains_failure_without_posting) ... ok\r\ntest_stop_before_start_never_touches_or_queues_an_application (test_windows_installed_nvda_smoke.ObserverLifetimeContracts.test_stop_before_start_never_touches_or_queues_an_application) ... ok\r\ntest_waits_for_main_loop_before_touching_application_wrapper (test_windows_installed_nvda_smoke.ObserverLifetimeContracts.test_waits_for_main_loop_before_touching_application_wrapper) ... ok\r\ntest_handles_utf8_and_nonliteral_speech_commands_without_execution (test_windows_installed_nvda_smoke.RetainedAnnouncementContracts.test_handles_utf8_and_nonliteral_speech_commands_without_execution) ... ok\r\ntest_launch_is_profile_scoped_and_never_uses_global_quit (test_windows_installed_nvda_smoke.RetainedAnnouncementContracts.test_launch_is_profile_scoped_and_never_uses_global_quit) ... ok\r\ntest_missing_case_cannot_be_a_success (test_windows_installed_nvda_smoke.RetainedAnnouncementContracts.test_missing_case_cannot_be_a_success) ... ok\r\ntest_non_windows_never_creates_a_portable_copy_or_reports_pass (test_windows_installed_nvda_smoke.RetainedAnnouncementContracts.test_non_windows_never_creates_a_portable_copy_or_reports_pass) ... ok\r\ntest_parent_rederives_every_retained_announcement (test_windows_installed_nvda_smoke.RetainedAnnouncementContracts.test_parent_rederives_every_retained_announcement) ... ok\r\ntest_requires_an_actual_focus_query_before_speech (test_windows_installed_nvda_smoke.RetainedAnnouncementContracts.test_requires_an_actual_focus_query_before_speech) ... ok\r\ntest_stale_log_ranges_and_missing_focus_are_refused (test_windows_installed_nvda_smoke.RetainedAnnouncementContracts.test_stale_log_ranges_and_missing_focus_are_refused) ... ok\r\ntest_wrong_input_and_incomplete_logger_records_are_not_evidence (test_windows_installed_nvda_smoke.RetainedAnnouncementContracts.test_wrong_input_and_incomplete_logger_records_are_not_evidence) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 14 tests in 0.029s\r\n\r\nOK\r\ntest_actual_windows_native_receipt_path_maps_to_the_same_relative_file (test_setup_owner_retention.StandardSetupRetentionContracts.test_actual_windows_native_receipt_path_maps_to_the_same_relative_file) ... ok\r\ntest_all_original_full55_transfer_and_native_gates_remain_required (test_setup_owner_retention.StandardSetupRetentionContracts.test_all_original_full55_transfer_and_native_gates_remain_required) ... ok\r\ntest_both_original_native_research_locales_must_pass (test_setup_owner_retention.StandardSetupRetentionContracts.test_both_original_native_research_locales_must_pass) ... ok\r\ntest_compilation_only_or_a_different_executable_is_not_retained (test_setup_owner_retention.StandardSetupRetentionContracts.test_compilation_only_or_a_different_executable_is_not_retained) ... ok\r\ntest_every_actual_install_repair_uninstall_preservation_check_is_required (test_setup_owner_retention.StandardSetupRetentionContracts.test_every_actual_install_repair_uninstall_preservation_check_is_required) ... ok\r\ntest_every_record_must_bind_the_same_exact_application_source (test_setup_owner_retention.StandardSetupRetentionContracts.test_every_record_must_bind_the_same_exact_application_source) ... ok\r\ntest_exact_original_records_remain_unchanged_and_unsigned (test_setup_owner_retention.StandardSetupRetentionContracts.test_exact_original_records_remain_unchanged_and_unsigned) ... ok\r\ntest_installer_signature_and_separate_human_scope_cannot_be_relabelled (test_setup_owner_retention.StandardSetupRetentionContracts.test_installer_signature_and_separate_human_scope_cannot_be_relabelled) ... ok\r\ntest_native_receipt_path_cannot_escape_or_use_device_drive_or_stream_alias (test_setup_owner_retention.StandardSetupRetentionContracts.test_native_receipt_path_cannot_escape_or_use_device_drive_or_stream_alias) ... ok\r\ntest_standard_setup_keeps_every_original_full_payload_component (test_setup_owner_retention.StandardSetupRetentionContracts.test_standard_setup_keeps_every_original_full_payload_component) ... ok\r\ntest_transferred_and_compiled_application_wheels_are_the_same_bytes (test_setup_owner_retention.StandardSetupRetentionContracts.test_transferred_and_compiled_application_wheels_are_the_same_bytes) ... ok\r\ntest_tree_and_original_complete_manifest_cannot_be_substituted (test_setup_owner_retention.StandardSetupRetentionContracts.test_tree_and_original_complete_manifest_cannot_be_substituted) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 12 tests in 0.004s\r\n\r\nOK\r\ntest_asset_digests_and_distinct_positive_ids_are_required (test_standard_setup_private_assets.PrivateSetupContracts.test_asset_digests_and_distinct_positive_ids_are_required) ... ok\r\ntest_asset_names_cannot_select_another_head_or_path (test_standard_setup_private_assets.PrivateSetupContracts.test_asset_names_cannot_select_another_head_or_path) ... ok\r\ntest_duplicate_json_fields_and_oversized_contracts_are_rejected (test_standard_setup_private_assets.PrivateSetupContracts.test_duplicate_json_fields_and_oversized_contracts_are_rejected) ... ok\r\ntest_exact_identity_roundtrip_binds_original_contract_bytes (test_standard_setup_private_assets.PrivateSetupContracts.test_exact_identity_roundtrip_binds_original_contract_bytes) ... ok\r\ntest_failure_observation_never_contains_private_exception_text (test_standard_setup_private_assets.PrivateSetupContracts.test_failure_observation_never_contains_private_exception_text) ... ok\r\ntest_measured_asset_sizes_are_positive_bounded_integers (test_standard_setup_private_assets.PrivateSetupContracts.test_measured_asset_sizes_are_positive_bounded_integers) ... ok\r\ntest_missing_or_extra_top_level_contract_fields_are_rejected (test_standard_setup_private_assets.PrivateSetupContracts.test_missing_or_extra_top_level_contract_fields_are_rejected) ... ok\r\ntest_only_exact_private_draft_identity_is_admitted (test_standard_setup_private_assets.PrivateSetupContracts.test_only_exact_private_draft_identity_is_admitted) ... ok\r\ntest_only_the_two_selected_asset_records_are_admitted (test_standard_setup_private_assets.PrivateSetupContracts.test_only_the_two_selected_asset_records_are_admitted) ... ok\r\ntest_unknown_error_class_or_stage_cannot_expand_public_diagnostics (test_standard_setup_private_assets.PrivateSetupContracts.test_unknown_error_class_or_stage_cannot_expand_public_diagnostics) ... ok\r\ntest_wrong_schema_repository_application_or_tree_is_rejected (test_standard_setup_private_assets.PrivateSetupContracts.test_wrong_schema_repository_application_or_tree_is_rejected) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 11 tests in 0.005s\r\n\r\nOK\r\ntest_genuine404_passes_only_through_the_unchanged_original_check (test_owner_publisher_observation.PublisherObservationContracts.test_genuine404_passes_only_through_the_unchanged_original_check) ... ok\r\ntest_malformed_numeric_headers_and_excess_requests_are_refused_or_omitted (test_owner_publisher_observation.PublisherObservationContracts.test_malformed_numeric_headers_and_excess_requests_are_refused_or_omitted) ... ok\r\ntest_metadata_observation_forwards_exact_request_without_url_body_or_credentials (test_owner_publisher_observation.PublisherObservationContracts.test_metadata_observation_forwards_exact_request_without_url_body_or_credentials) ... ok\r\ntest_original_anonymous403_remains_refusal_and_class_is_restored (test_owner_publisher_observation.PublisherObservationContracts.test_original_anonymous403_remains_refusal_and_class_is_restored) ... ok\r\ntest_streaming_upload_method_headers_and_arguments_are_unchanged (test_owner_publisher_observation.PublisherObservationContracts.test_streaming_upload_method_headers_and_arguments_are_unchanged) ... ok\r\ntest_transport_failure_reports_only_type_and_keeps_original_cleanup (test_owner_publisher_observation.PublisherObservationContracts.test_transport_failure_reports_only_type_and_keeps_original_cleanup) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 6 tests in 0.002s\r\n\r\nOK\r\ntest_429_needs_the_same_explicit_exhausted_server_reset (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_429_needs_the_same_explicit_exhausted_server_reset) ... ok\r\ntest_cancellation_during_wait_closes_and_restores_without_replay (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_cancellation_during_wait_closes_and_restores_without_replay) ... ok\r\ntest_cumulative_seconds_bound_is_shared_across_separate_gets (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_cumulative_seconds_bound_is_shared_across_separate_gets) ... ok\r\ntest_forward_wall_clock_jump_does_not_skip_monotonic_wait (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_forward_wall_clock_jump_does_not_skip_monotonic_wait) ... ok\r\ntest_global_event_cap_is_shared_across_separate_gets (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_global_event_cap_is_shared_across_separate_gets) ... ok\r\ntest_hidden_metadata_and_binary_wait_for_actual_404 (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_hidden_metadata_and_binary_wait_for_actual_404) ... ok\r\ntest_measured_102_second_reset_closes_then_replays_the_exact_get (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_measured_102_second_reset_closes_then_replays_the_exact_get) ... ok\r\ntest_missing_invalid_or_nonexhausted_rate_fields_never_wait (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_missing_invalid_or_nonexhausted_rate_fields_never_wait) ... ok\r\ntest_monotonic_regression_refuses_and_restores (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_monotonic_regression_refuses_and_restores) ... ok\r\ntest_nonfresh_observation_is_refused_before_any_connection (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_nonfresh_observation_is_refused_before_any_connection) ... ok\r\ntest_nonquota_status_wrong_stage_host_auth_body_and_expected_type_do_not_wait (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_nonquota_status_wrong_stage_host_auth_body_and_expected_type_do_not_wait) ... ok\r\ntest_observation_failure_during_wait_restores_without_another_request (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_observation_failure_during_wait_restores_without_another_request) ... ok\r\ntest_original_body_and_size_failures_are_never_retried (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_original_body_and_size_failures_are_never_retried) ... ok\r\ntest_past_or_overbudget_reset_is_refused_but_exact_total_bound_is_finite (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_past_or_overbudget_reset_is_refused_but_exact_total_bound_is_finite) ... ok\r\ntest_per_get_cap_preserves_all_three_actual_failures (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_per_get_cap_preserves_all_three_actual_failures) ... ok\r\ntest_post_delete_and_real_stream_upload_are_never_retried (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_post_delete_and_real_stream_upload_are_never_retried) ... ok\r\ntest_present_malformed_retry_after_is_a_refusal (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_present_malformed_retry_after_is_a_refusal) ... ok\r\ntest_reports_omit_request_paths_bodies_tokens_and_unparsed_header_text (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_reports_omit_request_paths_bodies_tokens_and_unparsed_header_text) ... ok\r\ntest_stalled_clock_hits_slice_bound_without_retry_or_real_sleep (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_stalled_clock_hits_slice_bound_without_retry_or_real_sleep) ... ok\r\ntest_successful_original_200_and_genuine_hidden_404_remain_unchanged (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_successful_original_200_and_genuine_hidden_404_remain_unchanged) ... ok\r\ntest_transport_failure_preserves_original_exception_and_cleanup (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_transport_failure_preserves_original_exception_and_cleanup) ... ok\r\ntest_valid_retry_after_uses_later_boundary_without_changing_request (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_valid_retry_after_uses_later_boundary_without_changing_request) ... ok\r\ntest_visible_200_after_wait_still_fails_original_privacy_verdict (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_visible_200_after_wait_still_fails_original_privacy_verdict) ... ok\r\ntest_wall_clock_rollback_cannot_expand_the_total_wait_budget (test_owner_publisher_rate_wait.PublisherServerWaitContracts.test_wall_clock_rollback_cannot_expand_the_total_wait_budget) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 24 tests in 0.053s\r\n\r\nOK\r\ntest_invalid_clock_wait_type_nonfinite_bound_and_regression_refused (test_standard_setup_waited_assets.SetupWaitContracts.test_invalid_clock_wait_type_nonfinite_bound_and_regression_refused) ... ok\r\ntest_measured_wait_never_restores_consumed_nonwait_budget (test_standard_setup_waited_assets.SetupWaitContracts.test_measured_wait_never_restores_consumed_nonwait_budget) ... ok\r\ntest_no_wait_preserves_exact_shared_absolute_deadline_operations (test_standard_setup_waited_assets.SetupWaitContracts.test_no_wait_preserves_exact_shared_absolute_deadline_operations) ... ok\r\ntest_original_guard_failure_propagates_without_download_and_restores_context (test_standard_setup_waited_assets.SetupWaitContracts.test_original_guard_failure_propagates_without_download_and_restores_context) ... ok\r\ntest_safe_observation_keeps_http_code_without_exception_text (test_standard_setup_waited_assets.SetupWaitContracts.test_safe_observation_keeps_http_code_without_exception_text) ... ok\r\ntest_snapshot_excludes_prior_wait_and_credits_only_completed_later_wait (test_standard_setup_waited_assets.SetupWaitContracts.test_snapshot_excludes_prior_wait_and_credits_only_completed_later_wait) ... ok\r\ntest_unchanged_download_refuses_exhausted_normal_work_before_second_asset (test_standard_setup_waited_assets.SetupWaitContracts.test_unchanged_download_refuses_exhausted_normal_work_before_second_asset) ... ok\r\ntest_unchanged_download_two_assets_share_budget_and_exact_bytes (test_standard_setup_waited_assets.SetupWaitContracts.test_unchanged_download_two_assets_share_budget_and_exact_bytes) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.731s\r\n\r\nOK\r\n{\"application_commit\": \"6556e370c7b179161148c03ee74c375ccdf99be5\", \"application_tree\": \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\", \"full_source_contracts\": [{\"failed\": 0, \"module\": \"carr-library/tests/packaging/test_standard_setup_nvda.py\", \"passed\": 17, \"skipped\": 0}, {\"failed\": 0, \"module\": \"carr-library/tests/ui/test_windows_installed_nvda_smoke.py\", \"passed\": 14, \"skipped\": 0}, {\"failed\": 0, \"module\": \"carr-library/tests/packaging/test_setup_owner_retention.py\", \"passed\": 12, \"skipped\": 0}, {\"failed\": 0, \"module\": \"carr-library/tests/packaging/test_standard_setup_private_assets.py\", \"passed\": 11, \"skipped\": 0}, {\"failed\": 0, \"module\": \"carr-library/tests/packaging/test_owner_publisher_observation.py\", \"passed\": 6, \"skipped\": 0}, {\"failed\": 0, \"module\": \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\", \"passed\": 24, \"skipped\": 0}, {\"failed\": 0, \"module\": \"carr-library/tests/packaging/test_standard_setup_waited_assets.py\", \"passed\": 8, \"skipped\": 0}], \"human_acceptance\": \"NOT_RUN\", \"installer_acquisition\": \"NOT_RUN\", \"model_acquisition\": \"NOT_RUN\", \"native_execution\": \"NOT_RUN\", \"qualification_commit\": \"27d09d51c98b7f0db308b6ecfb582ce665f17254\", \"scope\": \"Source contracts only\", \"source_sha256\": {\"carr-library/packaging/setup-nvda-owner-inputs.json\": \"dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee\", \"carr-library/scripts/observe_owner_publisher.py\": \"245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f\", \"carr-library/scripts/prepare_setup_nvda_core.ps1\": \"3c274408a8135d8ffb0e965f292ab03218e7a426d37a998ba340a19ccc862700\", \"carr-library/scripts/qualify_setup_nvda_installed_identity.py\": \"fb3c32284b67c739235b445363e99f1bb880712003599d9942c9d1a59d3baa20\", \"carr-library/scripts/read_setup_asset_bytes.py\": \"c86d22f32e4415b49f294ba9fd7504ab6abf494172a73a0e2e76474ae40b7e4e\", \"carr-library/scripts/read_standard_setup_owner_assets.py\": \"b82c0abbd0a1b3cb34815c8cd5b79e27f28554c667051afc2944de6e80dcf583\", \"carr-library/scripts/read_standard_setup_with_server_wait.py\": \"980e8fea4d119182be43e4bfe15217ca9757c52f3c18b82dd1f32cf41eb5ccbd\", \"carr-library/scripts/retain_standard_setup.py\": \"d19a577477948e547b9e9474b4617b0cd779d878345b7f1c6827b1779addfd21\", \"carr-library/scripts/wait_owner_publisher.py\": \"4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500\", \"carr-library/scripts/windows_installed_nvda_smoke.py\": \"1c0ab8f4b1eb8ae25894b602f7e29ef7bbcfdb9859edac2c0569d5b7f4107725\", \"carr-library/scripts/windows_setup_nvda_smoke.py\": \"6aab97889239b4cd08f7cc42d08d3022adef7968e3804ce3caf882b8ea2bc0e4\", \"carr-library/scripts/windows_standard_installer_smoke.py\": \"fdef711f3a5f5b3be507833449e636fb1feefb0bccfc9ca3cdef2d7f2646a713\", \"carr-library/tests/packaging/test_owner_publisher_observation.py\": \"02143be33d475dbbd3e5623c2731474ed5a2af6d34411f5c115d3932cf8bcf74\", \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\": \"1581e6935634a3bff3795d7c1eb44c4664e46379b434d3f47de3f3957867482d\", \"carr-library/tests/packaging/test_setup_owner_retention.py\": \"fc4227b52f8c46ecde34e2c91c5a1c883ac6366250983a67471f738b530dc53a\", \"carr-library/tests/packaging/test_standard_setup_nvda.py\": \"36231000e4864e7aeea11bbde9d966d344cd4133fcd62214e1164d1d38b2af72\", \"carr-library/tests/packaging/test_standard_setup_private_assets.py\": \"dc42f28ca13823a0dc8bf78b114dce3dada6d8bb2a2d418cfac08229405de9cc\", \"carr-library/tests/packaging/test_standard_setup_waited_assets.py\": \"e98af587bfa0293c4f36c9428e96ebf3992abb4fe23f121b0e1cb91a6f73e9f9\", \"carr-library/tests/ui/test_windows_installed_nvda_smoke.py\": \"f02f687128f856600aab56b07f97305a3acf697cb299d6342222cfb9f736d269\"}, \"status\": \"PASS\"}\r\n",
+2026-12-04T06:24:25.9875494Z     "source/result.json": "{\r\n  \"status\": \"PASS\",\r\n  \"scope\": \"Source contracts only\",\r\n  \"application_commit\": \"6556e370c7b179161148c03ee74c375ccdf99be5\",\r\n  \"application_tree\": \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\",\r\n  \"qualification_commit\": \"27d09d51c98b7f0db308b6ecfb582ce665f17254\",\r\n  \"full_source_contracts\": [\r\n    {\r\n      \"module\": \"carr-library/tests/packaging/test_standard_setup_nvda.py\",\r\n      \"passed\": 17,\r\n      \"failed\": 0,\r\n      \"skipped\": 0\r\n    },\r\n    {\r\n      \"module\": \"carr-library/tests/ui/test_windows_installed_nvda_smoke.py\",\r\n      \"passed\": 14,\r\n      \"failed\": 0,\r\n      \"skipped\": 0\r\n    },\r\n    {\r\n      \"module\": \"carr-library/tests/packaging/test_setup_owner_retention.py\",\r\n      \"passed\": 12,\r\n      \"failed\": 0,\r\n      \"skipped\": 0\r\n    },\r\n    {\r\n      \"module\": \"carr-library/tests/packaging/test_standard_setup_private_assets.py\",\r\n      \"passed\": 11,\r\n      \"failed\": 0,\r\n      \"skipped\": 0\r\n    },\r\n    {\r\n      \"module\": \"carr-library/tests/packaging/test_owner_publisher_observation.py\",\r\n      \"passed\": 6,\r\n      \"failed\": 0,\r\n      \"skipped\": 0\r\n    },\r\n    {\r\n      \"module\": \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\",\r\n      \"passed\": 24,\r\n      \"failed\": 0,\r\n      \"skipped\": 0\r\n    },\r\n    {\r\n      \"module\": \"carr-library/tests/packaging/test_standard_setup_waited_assets.py\",\r\n      \"passed\": 8,\r\n      \"failed\": 0,\r\n      \"skipped\": 0\r\n    }\r\n  ],\r\n  \"source_sha256\": {\r\n    \"carr-library/scripts/prepare_setup_nvda_core.ps1\": \"3c274408a8135d8ffb0e965f292ab03218e7a426d37a998ba340a19ccc862700\",\r\n    \"carr-library/scripts/qualify_setup_nvda_installed_identity.py\": \"fb3c32284b67c739235b445363e99f1bb880712003599d9942c9d1a59d3baa20\",\r\n    \"carr-library/scripts/windows_setup_nvda_smoke.py\": \"6aab97889239b4cd08f7cc42d08d3022adef7968e3804ce3caf882b8ea2bc0e4\",\r\n    \"carr-library/tests/packaging/test_standard_setup_nvda.py\": \"36231000e4864e7aeea11bbde9d966d344cd4133fcd62214e1164d1d38b2af72\",\r\n    \"carr-library/scripts/read_standard_setup_owner_assets.py\": \"b82c0abbd0a1b3cb34815c8cd5b79e27f28554c667051afc2944de6e80dcf583\",\r\n    \"carr-library/scripts/read_setup_asset_bytes.py\": \"c86d22f32e4415b49f294ba9fd7504ab6abf494172a73a0e2e76474ae40b7e4e\",\r\n    \"carr-library/tests/packaging/test_standard_setup_private_assets.py\": \"dc42f28ca13823a0dc8bf78b114dce3dada6d8bb2a2d418cfac08229405de9cc\",\r\n    \"carr-library/scripts/read_standard_setup_with_server_wait.py\": \"980e8fea4d119182be43e4bfe15217ca9757c52f3c18b82dd1f32cf41eb5ccbd\",\r\n    \"carr-library/tests/packaging/test_standard_setup_waited_assets.py\": \"e98af587bfa0293c4f36c9428e96ebf3992abb4fe23f121b0e1cb91a6f73e9f9\",\r\n    \"carr-library/scripts/observe_owner_publisher.py\": \"245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f\",\r\n    \"carr-library/tests/packaging/test_owner_publisher_observation.py\": \"02143be33d475dbbd3e5623c2731474ed5a2af6d34411f5c115d3932cf8bcf74\",\r\n    \"carr-library/scripts/wait_owner_publisher.py\": \"4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500\",\r\n    \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\": \"1581e6935634a3bff3795d7c1eb44c4664e46379b434d3f47de3f3957867482d\",\r\n    \"carr-library/packaging/setup-nvda-owner-inputs.json\": \"dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee\",\r\n    \"carr-library/scripts/windows_installed_nvda_smoke.py\": \"1c0ab8f4b1eb8ae25894b602f7e29ef7bbcfdb9859edac2c0569d5b7f4107725\",\r\n    \"carr-library/scripts/windows_standard_installer_smoke.py\": \"fdef711f3a5f5b3be507833449e636fb1feefb0bccfc9ca3cdef2d7f2646a713\",\r\n    \"carr-library/scripts/retain_standard_setup.py\": \"d19a577477948e547b9e9474b4617b0cd779d878345b7f1c6827b1779addfd21\",\r\n    \"carr-library/tests/ui/test_windows_installed_nvda_smoke.py\": \"f02f687128f856600aab56b07f97305a3acf697cb299d6342222cfb9f736d269\",\r\n    \"carr-library/tests/packaging/test_setup_owner_retention.py\": \"fc4227b52f8c46ecde34e2c91c5a1c883ac6366250983a67471f738b530dc53a\"\r\n  },\r\n  \"installer_acquisition\": \"NOT_RUN\",\r\n  \"native_execution\": \"NOT_RUN\",\r\n  \"model_acquisition\": \"NOT_RUN\",\r\n  \"human_acceptance\": \"NOT_RUN\"\r\n}\r\n"
+2026-12-04T06:24:25.9885139Z   }
+2026-12-04T06:24:25.9885393Z }
+2026-12-04T06:24:25.9885755Z SETUP_INPUT_OBSERVATION_JSON_END
+2026-12-04T06:24:26.0008303Z Cleaning up orphan processes

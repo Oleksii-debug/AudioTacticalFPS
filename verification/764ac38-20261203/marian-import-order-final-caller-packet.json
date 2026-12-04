@@ -1,0 +1,299 @@
+{
+  "schema": "resonance-marian-verified-import-watchdog-native-continuation/1",
+  "status": "SOURCE_PREPARED_NOT_PUBLISHED",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "candidate": {
+    "commit": "ec4ca44af3d3d79c59fb92f7205bf9d6e9010326",
+    "tree": "140df82191479510e9b57a4e91eb2eaafecc25dd",
+    "parent": "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e",
+    "branch": "resonance/marian-owner-native-20261204-764ac38",
+    "expected_lease": "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e"
+  },
+  "observed_basis": {
+    "original60": "597e21b76eb77832f101d9e7dbb53edbce39a284",
+    "observation": "522133f281a1c65eaff360f120372f6deffecbde",
+    "last_phase": "transformers_import",
+    "elapsed_ms": 4859,
+    "readiness_limit_seconds": 300,
+    "earlier_empty_log_failure": "f029f146f730edc5ff5e59ec1d74382e118f2766"
+  },
+  "worker_correction": {
+    "source_packet": "d7c1b57844efcba63523279e4c985622c7f799d6",
+    "worker": "4bf77526df8796b557d4099da1ed5656a57ea871",
+    "tests": "4cb27f8afc072adbbe1dca75d69afb897559fad8",
+    "root_primary_source_and_lifetime_peer": "9ea7661e387d1eb11b223a0e4dff49c92c1e50ae",
+    "full19_contract_peer": "234cf1b216be156048eb7e6aa53da3409d0f86c5",
+    "delta": "Move the exact existing watchdog start and its phase to after admitted runtime imports/version/origin/protocol checks, before tokenizer/model loading.",
+    "early_EOF_scope": "An independently closed stdin pipe during initial verification/import is now observed when the watchdog starts. The supported parent still owns the child from creation via the unchanged Windows Job, including parent death, cancel and the same300-second failure cleanup. No arbitrary early-EOF equivalence is claimed."
+  },
+  "dependent_changes": [
+    {
+      "name": "builder",
+      "path": "carr-library/packaging/build_marian_owner_kit.py",
+      "before": {
+        "blob": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+        "bytes": 34008,
+        "sha256": "06841856788797f507db52fc7894b2a91e92feb6c1151de0bd8f563929a33e31"
+      },
+      "after": {
+        "blob": "83e68c681c7040f18ba9b3286fd47d540be40104",
+        "bytes": 34008,
+        "sha256": "d145fa12e52d07d5090292bf86b58bbddb83d21b0d76129d450f7db762226619"
+      },
+      "transforms": [
+        {
+          "from": "78bc72869f9c43661c5f1e53eb5148a710568146",
+          "to": "4bf77526df8796b557d4099da1ed5656a57ea871",
+          "count": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "name": "controller",
+      "path": "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py",
+      "before": {
+        "blob": "4e0b5d0ae606237bca6b29fdfca6afcab5089986",
+        "bytes": 39746,
+        "sha256": "781f342df24ba57960cefe3100cdc0d3ac491d2b0632b4deae6081846336c655"
+      },
+      "after": {
+        "blob": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
+        "bytes": 39746,
+        "sha256": "d823d98230ff81f5d5ebb931effb1a21c9ce38dccb71c2e82abff13c74771c04"
+      },
+      "transforms": [
+        {
+          "from": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+          "to": "83e68c681c7040f18ba9b3286fd47d540be40104",
+          "count": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "name": "materializer",
+      "path": "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py",
+      "before": {
+        "blob": "2d93ea6c7c04aa1b2645bf22a6cd2e305f992ad5",
+        "bytes": 13644,
+        "sha256": "38c9a9c2ac9c7593e982f5bd6e518f3a991e8b1c376132938a5a4fe9ea051f56"
+      },
+      "after": {
+        "blob": "aea9b656b23e892c082d294cad07a6818dd15b76",
+        "bytes": 13644,
+        "sha256": "5e67fdb67474fbd4f89619f374bb591bb8286202f2e12fd6f99c96a882089535"
+      },
+      "transforms": [
+        {
+          "from": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+          "to": "83e68c681c7040f18ba9b3286fd47d540be40104",
+          "count": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "name": "binder",
+      "path": "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py",
+      "before": {
+        "blob": "1f9f886d7512fb0af36caebd2e19349049ce4836",
+        "bytes": 20926,
+        "sha256": "2df17437aa2836821ce2131538d929be89189429d5d60f575a4a9976c174c774"
+      },
+      "after": {
+        "blob": "3aa35d0c3fca704eb5c765828f22026381f47c57",
+        "bytes": 20926,
+        "sha256": "9b8bac54ab1ae00c107266ff324148f53c0ff5732b0dc8c7e2d388f69946d7a4"
+      },
+      "transforms": [
+        {
+          "from": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+          "to": "83e68c681c7040f18ba9b3286fd47d540be40104",
+          "count": 1
+        },
+        {
+          "from": "4e0b5d0ae606237bca6b29fdfca6afcab5089986",
+          "to": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
+          "count": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "name": "workflow",
+      "path": ".github/workflows/resonance-marian-owner-native.yml",
+      "before": {
+        "blob": "aba24bb882d93b33230183c9451d1b132e22fe5f",
+        "bytes": 28479,
+        "sha256": "c11c61859949993d3b288f55c54c97fd861e8c7f2268661e527aefb3323a863c"
+      },
+      "after": {
+        "blob": "ed059a0a9859252d1955efbf6b63422f7469720d",
+        "bytes": 28479,
+        "sha256": "6ba5114e1e7c65ce7a100f886c9c68a8963ea47f5fc5d8b90c1edfaa0b3fb826"
+      },
+      "transforms": [
+        {
+          "from": "78bc72869f9c43661c5f1e53eb5148a710568146",
+          "to": "4bf77526df8796b557d4099da1ed5656a57ea871",
+          "count": 1
+        },
+        {
+          "from": "469f2129f500a9eb5c413063cadd50af45b1ec6e",
+          "to": "4cb27f8afc072adbbe1dca75d69afb897559fad8",
+          "count": 1
+        },
+        {
+          "from": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+          "to": "83e68c681c7040f18ba9b3286fd47d540be40104",
+          "count": 1
+        },
+        {
+          "from": "4e0b5d0ae606237bca6b29fdfca6afcab5089986",
+          "to": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
+          "count": 1
+        },
+        {
+          "from": "2d93ea6c7c04aa1b2645bf22a6cd2e305f992ad5",
+          "to": "aea9b656b23e892c082d294cad07a6818dd15b76",
+          "count": 1
+        },
+        {
+          "from": "1f9f886d7512fb0af36caebd2e19349049ce4836",
+          "to": "3aa35d0c3fca704eb5c765828f22026381f47c57",
+          "count": 1
+        },
+        {
+          "from": "(\"carr-library/tests/qualification/test_marian_startup_diagnostics.py\",13)",
+          "to": "(\"carr-library/tests/qualification/test_marian_startup_diagnostics.py\",19)",
+          "count": 1
+        },
+        {
+          "from": "assert startup_report[\"tests\"]==39",
+          "to": "assert startup_report[\"tests\"]==45",
+          "count": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    }
+  ],
+  "source_pin_map": {
+    "carr-library/packaging/build_marian_owner_kit.py": "83e68c681c7040f18ba9b3286fd47d540be40104",
+    "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in": "ce3099a60cfb5b18df5d944d590bf15100562965",
+    "carr-library/packaging/marian-pair-setup/MARIAN_OWNER_SETUP.txt": "48eb8337b8b74d290826ecc2ed9bfb36054eaf71",
+    "carr-library/packaging/marian-owner.ps1": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
+    "carr-library/packaging/SetupMarianTranslation.cmd": "653c359a9dc623454bbeda00125a78fd176ec434",
+    "carr-library/packaging/StartMarianTranslation.cmd": "8e4135c7ddd3adf761fea59bde8a041488c9f6f6",
+    "carr-library/scripts/prepare_owner_engine_core.ps1": "103dcc68c6894d8947d108922d369f82c61a65eb",
+    "carr-library/scripts/qualify_musicgen_owner_kit.py": "504248217e601b2a4aea79e6515c1ef88adc44c4",
+    "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+    "carr-library/scripts/qualification/marian_pair/probe_installed_marian_pair.py": "f4ccf855a7109eb781d7654669da629acc4c9cf6",
+    "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
+    "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py": "aea9b656b23e892c082d294cad07a6818dd15b76",
+    "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py": "3aa35d0c3fca704eb5c765828f22026381f47c57",
+    "carr-library/scripts/materialize_marian_conversion_input.py": "456056fdfd29346c3779f0b727322e5b3d0b9045",
+    "carr-library/tests/qualification/test_marian_owner_setup.py": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+    "carr-library/tests/qualification/test_marian_owner_builder.py": "fc91294fbbf32937af55eed3350f38e0408538c3",
+    "carr-library/tests/qualification/test_marian_installed_probe.py": "5ffce2f793165a0c294702392e47051ede795f96",
+    "carr-library/tests/qualification/test_marian_owner.py": "b2de7874d10526ea32eccaaf67f67a46274e7834",
+    "carr-library/tests/qualification/test_marian_exports.py": "ea9b6993bb7b3a40fe00b6a302d52da7c3e98d52",
+    "carr-library/tests/qualification/test_marian_conversion_materializer.py": "8c0aae49e687adc6551d88c654f28419372379f2",
+    "carr-library/tests/qualification/test_marian_owner_delivery.py": "2d205a4b9399b0580bc91e442de6c44ff62de190",
+    "carr-library/tests/packaging/test_marian_conversion_inputs.py": "21602d545f85172d08c46a64ee67aed04dd688e3",
+    "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+    "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+    "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+    "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
+    "carr-library/tests/qualification/test_marian_pair_contracts.py": "b86227bd9e83bab25352a2ae979790e1f663b821",
+    "carr-library/tests/qualification/test_marian_startup_diagnostics.py": "4cb27f8afc072adbbe1dca75d69afb897559fad8",
+    "carr-library/scripts/qualification/marian_pair/marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",
+    "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "4bf77526df8796b557d4099da1ed5656a57ea871",
+    "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+    "carr-library/scripts/qualification/marian_pair/marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",
+    "carr-library/scripts/qualification/marian_pair/marian-official-inputs.json": "cca48cf4f96c8715887cdfcde8b6ce4884db4a6c",
+    "carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock": "c181c3f92c0a264293258060dfbb254ac6674852",
+    "carr-library/scripts/qualification/marian_pair/marian-runtime-wheels.lock": "9b250e6fd94d3032588007cce7458979cedfe6b5",
+    "carr-library/scripts/qualification/marian_pair/APACHE-2.0.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "carr-library/packaging/owner-engine-inputs/marian-conversion.json": "cbe8266e6af306b8dde00d7e512e152a233259e9"
+  },
+  "full_union": {
+    "before_tree": "36ca951cc3b6903e33ffeb1485dfe5fde8606646",
+    "after_tree": "140df82191479510e9b57a4e91eb2eaafecc25dd",
+    "before_leaves": 3297,
+    "after_leaves": 3297,
+    "exact_replacements": [
+      "carr-library/packaging/build_marian_owner_kit.py",
+      "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py",
+      "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py",
+      "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py",
+      ".github/workflows/resonance-marian-owner-native.yml",
+      "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py",
+      "carr-library/tests/qualification/test_marian_startup_diagnostics.py"
+    ],
+    "additions": [],
+    "all_unlisted_base_entries_unchanged": true,
+    "unlisted_base_entries": 3290,
+    "original_APP_entries": 3258,
+    "all_APP_mode_type_sha_unchanged": true,
+    "source_pins": 40,
+    "all_candidate_sources_remotely_read_back": true,
+    "truncated": false
+  },
+  "caller": {
+    "original_source_contracts": 109,
+    "unchanged_publisher_contracts": 30,
+    "separate_startup_contracts": {
+      "original_runtime": 26,
+      "complete_diagnostics": 19,
+      "total": 45
+    },
+    "total": 184,
+    "source_report_name": "source/source-contracts.json",
+    "source_report_count": 109,
+    "publisher_report_count": 30,
+    "startup_report": "source/worker-startup-contracts.json",
+    "startup_report_count": 45,
+    "binder_required_source_count": 109,
+    "per_module_seconds": 150,
+    "all_contracts_before_private_input": true
+  },
+  "preserved": {
+    "private_contract": "cbe8266e6af306b8dde00d7e512e152a233259e9",
+    "reader": "456056fdfd29346c3779f0b727322e5b3d0b9045",
+    "release": 468720228,
+    "private_assets": [
+      830583130,
+      830583858
+    ],
+    "linux_conversion": "NOT_REPEATED",
+    "models": "Both measured converted directions remain exact.",
+    "model_recipe": "Unchanged beam4/beam6,CPUint8,2 threads,512 token admission,full raw segmentation.",
+    "stdout_readiness_stdin_lease_nonce_and_health": "Unchanged, except documented start ordering.",
+    "native_post_requests": 80,
+    "quality_rows": 64,
+    "exports": 14,
+    "startup_seconds": 300,
+    "owner_total_seconds": 3000,
+    "setup_seconds": 900,
+    "core_counts": [
+      475,
+      564,
+      563
+    ],
+    "numeric_firewall_and_cleanup": "Unchanged",
+    "publisher": "Unchanged original7abb with reviewed observer/GET-only rate wait.",
+    "source_and_runtime_before_after_identity": "Unchanged strict gates",
+    "application_sources_and_packaging": "All original3258 mode/type/SHA retained."
+  },
+  "original_failures_preserved": true,
+  "execution": "NOT_RUN",
+  "quality": "NOT_REVIEWED",
+  "default_promotion": "NOT_QUALIFIED"
+}

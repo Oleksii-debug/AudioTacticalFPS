@@ -1,0 +1,45 @@
+{
+  "schema": "resonance-standard-setup-wait-deadline-contract-independent-peer/1",
+  "status": "CLEAR_SOURCE_AND_EIGHT_CONTRACT_SCOPE",
+  "adapter": {
+    "sha": "183416bd2f508c8f9e4a40e7522a9663fa15f172",
+    "bytes": 12730,
+    "sha256": "980e8fea4d119182be43e4bfe15217ca9757c52f3c18b82dd1f32cf41eb5ccbd"
+  },
+  "tests": {
+    "sha": "780111756c27d52647f3fd845aba7c7470fb6d8d",
+    "bytes": 11220,
+    "sha256": "e98af587bfa0293c4f36c9428e96ebf3992abb4fe23f121b0e1cb91a6f73e9f9",
+    "methods": 8,
+    "all_full_source_read": true
+  },
+  "originals": {
+    "materializer": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+    "downloader": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "waiter": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "observer": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "exact_source_APIs_independently_read": true
+  },
+  "findings": {
+    "shared_deadline_after_first_guard_snapshots_prior_wait": true,
+    "only_actual_completed_cumulative_wait_delta_credited": true,
+    "finite_type_nonnegative_regression_and3605_bounds": true,
+    "reflected_greater_than_and_subtraction_fit_all_unchanged_download_uses": true,
+    "all8_test_fixture_API_and_expected_arithmetic_coherent": true,
+    "real_original_download_and_stock_asset_verifier_used": true,
+    "synthetic_HTTP_clock_guard_wait_doubles_explicit": true,
+    "normal_transfer_work_and_all_guard_work_after_deadline_count_toward900": true,
+    "no_wait_equivalence_and_no_per_asset_reset": true,
+    "first_file_retained_and_second_refused_after900_normal_work_fixture_correct": true,
+    "real_byte_sizes_hashes_partial_removal_and_connection_close_assertions_coherent": true,
+    "guard_error_same_object_and_context_restoration_preserved": true,
+    "safe_error_suppresses_untrusted_error_strings_and_types": true,
+    "source_cli_and_contract_constants_match_original_reader": true,
+    "production_no_global_module_clock_patch": true,
+    "original_real_status_credential_redirect_and_visibility_guards_remain_delegated": true
+  },
+  "blockers": [],
+  "execution": "NOT_RUN",
+  "scope": "Bounded independent adapter and eight source contracts review; parent owns full workflow/tree review and release_state owns publication."
+}

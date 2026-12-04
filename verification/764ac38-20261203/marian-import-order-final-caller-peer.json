@@ -1,0 +1,104 @@
+{
+  "schema": "resonance-marian-post-import-lease-final-caller-peer/1",
+  "status": "CLEAR_SOURCE_CALLER_AND_FULL_TREE",
+  "source_packet": "b9e8a15ed8212f3e1ef606ea644f131c3cd13ebb",
+  "worker_packet": "d7c1b57844efcba63523279e4c985622c7f799d6",
+  "worker_peer": "9ea7661e387d1eb11b223a0e4dff49c92c1e50ae",
+  "regression19_peer": "234cf1b216be156048eb7e6aa53da3409d0f86c5",
+  "candidate": {
+    "commit": "ec4ca44af3d3d79c59fb92f7205bf9d6e9010326",
+    "tree": "140df82191479510e9b57a4e91eb2eaafecc25dd",
+    "parent": "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e",
+    "branch": "resonance/marian-owner-native-20261204-764ac38",
+    "expected_lease": "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e"
+  },
+  "full_independent_verification": {
+    "dependent": [
+      {
+        "name": "builder",
+        "before": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+        "after": "83e68c681c7040f18ba9b3286fd47d540be40104",
+        "transforms": 1,
+        "exact": true
+      },
+      {
+        "name": "controller",
+        "before": "4e0b5d0ae606237bca6b29fdfca6afcab5089986",
+        "after": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
+        "transforms": 1,
+        "exact": true
+      },
+      {
+        "name": "materializer",
+        "before": "2d93ea6c7c04aa1b2645bf22a6cd2e305f992ad5",
+        "after": "aea9b656b23e892c082d294cad07a6818dd15b76",
+        "transforms": 1,
+        "exact": true
+      },
+      {
+        "name": "binder",
+        "before": "1f9f886d7512fb0af36caebd2e19349049ce4836",
+        "after": "3aa35d0c3fca704eb5c765828f22026381f47c57",
+        "transforms": 2,
+        "exact": true
+      },
+      {
+        "name": "workflow",
+        "before": "aba24bb882d93b33230183c9451d1b132e22fe5f",
+        "after": "ed059a0a9859252d1955efbf6b63422f7469720d",
+        "transforms": 8,
+        "exact": true
+      }
+    ],
+    "leaf_counts": [
+      3297,
+      3297
+    ],
+    "changed": [
+      ".github/workflows/resonance-marian-owner-native.yml",
+      "carr-library/packaging/build_marian_owner_kit.py",
+      "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py",
+      "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py",
+      "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py",
+      "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py",
+      "carr-library/tests/qualification/test_marian_startup_diagnostics.py"
+    ],
+    "all_other_3290_unchanged": true,
+    "source_pins": 40,
+    "all_source_pins_match": true,
+    "commit": "ec4ca44af3d3d79c59fb92f7205bf9d6e9010326",
+    "tree": "140df82191479510e9b57a4e91eb2eaafecc25dd",
+    "parent": "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e"
+  },
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+    "leaf_count": 3258,
+    "all_original_mode_type_sha_unchanged": true
+  },
+  "workflow": {
+    "blob": "ed059a0a9859252d1955efbf6b63422f7469720d",
+    "complete_source_read": true,
+    "all40_pins_independently_parsed_and_matched": true,
+    "all_contracts_before_core_or_private_input": true,
+    "source109_and_publisher30_preserved": true,
+    "separate_startup45": {
+      "original26": "b86227bd9e83bab25352a2ae979790e1f663b821",
+      "diagnostics19": "4cb27f8afc072adbbe1dca75d69afb897559fad8",
+      "env": "MARIAN_PREPARATION_ROOT",
+      "per_module_seconds": 150,
+      "all_no_skip_and_exact_count": true
+    },
+    "complete_source_before_after": true,
+    "source_step_minutes": 20,
+    "native_step_minutes": 90,
+    "publication_total_minutes": 80,
+    "job_minutes": 272
+  },
+  "dependent_pins": "Builder binds worker4bf; controller/materializer bind builder83e; delivery binder binds builder83e/controllerbf78. All five full before/after UTF8 hashes match packet and all1+1+1+2+8 transforms reverse byte-exact. The source-only report retained by delivery is still109, with45 and30 separate.",
+  "preserved": "Same actual private2 contract/release/assets; no conversion. Same application9bb, CORE475/564/563, exact original80POST/64corpus/14exports and300s readiness. Full owner Setup/move/Start, WFP cleanup, byte inventories, final CORE verification and original private publisher with bounded server-directed wait remain unchanged.",
+  "material_semantic_change": "The existing stdin watchdog starts after runtime import/version/origin/protocol admission and before model/tokenizer loading; initial pre-import lifetime is the unchanged creation-time Windows Job. Early stdin-only EOF semantics are explicitly disclosed by the source packet; no false equivalence claim.",
+  "native_execution": "NOT_RUN",
+  "quality": "NOT_REVIEWED",
+  "blocking_findings": []
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "resonance-marian-stdin-order-contract-peer/1",
+  "verdict": "CLEAR_SOURCE_SCOPE",
+  "packet": "d7c1b57844efcba63523279e4c985622c7f799d6",
+  "source_proof": [
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py",
+      "before": "78bc72869f9c43661c5f1e53eb5148a710568146",
+      "after": "4bf77526df8796b557d4099da1ed5656a57ea871",
+      "transforms": 2,
+      "all_declared_occurrences_exact": true,
+      "full_forward_inverse_exact": true,
+      "bytes": 18732,
+      "sha256": "e24f7716e3848bd800bab162ed4750497f6845ed270f1eb58be4908224db0b84"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_startup_diagnostics.py",
+      "before": "469f2129f500a9eb5c413063cadd50af45b1ec6e",
+      "after": "4cb27f8afc072adbbe1dca75d69afb897559fad8",
+      "transforms": 10,
+      "all_declared_occurrences_exact": true,
+      "full_forward_inverse_exact": true,
+      "bytes": 26554,
+      "sha256": "694d5c2b2f262676d0ef644f26942260563dc104e616232fc3124e1a884d0c0c"
+    }
+  ],
+  "full_module_read": true,
+  "all_original_13_methods_retained": true,
+  "complete_tests": 19,
+  "new_methods": [
+    "test_runtime_imports_and_identity_checks_finish_before_stdin_reader_starts",
+    "test_dependency_import_failure_never_starts_stdin_reader_or_loads_models",
+    "test_unadmitted_runtime_version_never_starts_stdin_reader_or_loads_models",
+    "test_stdin_reader_start_failure_closes_listener_before_models_or_readiness",
+    "test_pipe_eof_still_ends_real_child_while_parent_remains_alive",
+    "test_unexpected_pipe_byte_still_ends_real_child_without_waiting_for_eof"
+  ],
+  "findings": [
+    "The unchanged real _parent_lifetime target is now reached only after all four package imports, two tokenizer-class imports, five exact version checks, package origins and protocol checks, before any tokenizer/model construction.",
+    "Direct serve fixtures install a finite Thread double and verify target/daemon; no real os._exit watchdog runs inside the unittest process.",
+    "The original13 assertions preserve exact readiness stdout, both directions/CPU recipes, original error identity/refusals, privacy and native handle/listener cleanup. Only truthful moved-thread event expectations and fixture imports change.",
+    "Four module-import refusal variants and five wrong-version variants verify zero watchdog start, tokenizer/model construction and readiness; failed Thread.start closes the listener with the identical error.",
+    "Two independent real child-process tests use the unchanged watchdog under -I -S -B -X utf8, binary LF readiness, finite5-second reads/waits, process.kill in finally and settled output reader. Both EOF and an unexpected byte must exit0 while the open empty pipe remains alive.",
+    "No model/framework/network import is performed by the source fixtures; fake package modules have actual ordinary paths beneath the fixture site.",
+    "All2 worker and10 test full forward/inverse transformations, Git IDs, UTF8 sizes/SHA256 and19 method count independently match the supplied packet."
+  ],
+  "lifetime_scope": "Root peer9ea7661e387d1eb11b223a0e4dff49c92c1e50ae verifies creation-time Windows Job ownership. This review does not claim arbitrary early-EOF equivalence: an independently closed stdin during initial import is observed when the unchanged watchdog starts.",
+  "execution": "NOT_RUN_BY_PEER",
+  "expected_source_counts": {
+    "original109": 109,
+    "publisher30": 30,
+    "separate_runtime26_plus_diagnostic19": 45,
+    "total": 184
+  },
+  "native": "Actual Windows continuation still required; no new native/linguistic claim."
+}

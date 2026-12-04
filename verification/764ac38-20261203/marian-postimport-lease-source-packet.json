@@ -1,0 +1,212 @@
+{
+  "schema": "resonance-marian-numpy-piped-stdin-startup-correction/1",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "application_commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "actual_failure": {
+    "qualification": "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e",
+    "run": 47278390167,
+    "job": 144857655402,
+    "read_complete": "597e21b76eb77832f101d9e7dbb53edbce39a284",
+    "independent_full60_peer": "43d19c610d63c80a6639dbe1898468a09ed12c59",
+    "phase": "transformers_import",
+    "elapsed_ms": 4859,
+    "owned_log_bytes": 987,
+    "owned_log_sha256": "f947d8382b7838705c0a2267295eb55d78efbd8e06f7960e728896cbb781b8bf",
+    "original_300_second_readiness": "FAILURE",
+    "original_source178": "PASS",
+    "matrix": "NOT_RUN"
+  },
+  "primary_sources": [
+    {
+      "url": "https://github.com/numpy/numpy/issues/24290",
+      "finding": "Primary NumPy bug reproduces a first NumPy import stall on Windows when a background thread already reads piped stdin. A subsequent report explicitly identifies NumPy1.26.4. This matches the observed import/pipe arrangement but is not a native stack from our run."
+    },
+    {
+      "url": "https://github.com/modelcontextprotocol/python-sdk/issues/2832",
+      "finding": "Contributor reproduction distinguishes synchronous stdin ReadFile versus a runtime PeekNamedPipe during DLL initialization from the initially proposed thread-pool mechanism; pre-import before starting the stdin pump removes that arrangement. Replacing only BufferedReader with os.read would retain the pending OS read."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-peeknamedpipe",
+      "finding": "Microsoft documents that PeekNamedPipe on a synchronous handle in a multi-threaded process can block."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "finding": "Microsoft documents termination of all associated processes when the last handle of a kill-on-close Job is closed."
+    },
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/__init__.py",
+      "bytes": 47000,
+      "sha256": "aa8cb54da488cf43ba37b9955bb6c0d84d2000db0306f6a5f1c20b6842482d04",
+      "finding": "Pinned4.57.6 initializer imports dependency_versions_check and utils."
+    },
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/utils/__init__.py",
+      "bytes": 10400,
+      "sha256": "46e7a2353a583661a492dfe940d119de003526799e56851d8beb4537a1e65263",
+      "finding": "Pinned4.57.6 utils initializer imports generic."
+    },
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/utils/generic.py",
+      "bytes": 41945,
+      "sha256": "94728825190dff491f2e0b93beb59c8246adb0b6049e3203c511405f43bb7e30",
+      "finding": "Pinned4.57.6 generic unconditionally imports NumPy at line31."
+    }
+  ],
+  "ownership_sources": [
+    {
+      "blob": "ce3099a60cfb5b18df5d944d590bf15100562965",
+      "path": "setup_marian_pair.template.py",
+      "finding": "_own_session uses start_owned_process with stdin_pipe=True, retains300-second readiness and always stop_owned_process before Output.finish."
+    },
+    {
+      "blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "path": "src/carr_library/audio/capture_process.py",
+      "finding": "Windows start_owned_process constructs JobProcess; no ordinary unowned fallback."
+    },
+    {
+      "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "path": "src/carr_library/audio/windows_job.py",
+      "finding": "Private Job KILL_ON_JOB_CLOSE0x2000 and PROC_THREAD_ATTRIBUTE_JOB_LIST0x0002000D are configured before CreateProcessW. Explicit inherited HANDLE_LIST contains only stdin/stdout/stderr, not the Job. No launch-to-assignment gap."
+    }
+  ],
+  "change": "Move the exact existing blocking stdin daemon start and fixed phase from immediately after the admitted lease to after complete runtime imports, version/origin/recipe admission, before tokenizer/model construction. The watchdog function itself is unchanged.",
+  "scope_note": "An independently closed stdin pipe during initial verification/import is now observed when the watchdog starts. The supported parent still owns the child from creation via the unchanged Windows Job, including parent death, cancel and the same300-second failure cleanup. No arbitrary early-EOF equivalence is claimed.",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py",
+      "before": "78bc72869f9c43661c5f1e53eb5148a710568146",
+      "after": "4bf77526df8796b557d4099da1ed5656a57ea871",
+      "bytes": 18732,
+      "sha256": "e24f7716e3848bd800bab162ed4750497f6845ed270f1eb58be4908224db0b84",
+      "transforms": [
+        {
+          "from": "    _startup_phase('lease_received')\n    threading.Thread(target=_parent_lifetime, daemon=True).start()\n    _startup_phase('parent_lease_started')\n    root = Path(sys.argv[1]).absolute()\n",
+          "to": "    _startup_phase('lease_received')\n    root = Path(sys.argv[1]).absolute()\n",
+          "count": 1
+        },
+        {
+          "from": "        _startup_phase('runtime_versions_verified')\n        tokenizers, translators = {}, {}\n",
+          "to": "        _startup_phase('runtime_versions_verified')\n        # A pending synchronous stdin read can block NumPy's Windows DLL import.\n        # The parent's creation-time kill-on-close Job already owns this startup;\n        # start the unchanged pipe lease after verified imports, before models.\n        threading.Thread(target=_parent_lifetime, daemon=True).start()\n        _startup_phase('parent_lease_started')\n        tokenizers, translators = {}, {}\n",
+          "count": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_startup_diagnostics.py",
+      "before": "469f2129f500a9eb5c413063cadd50af45b1ec6e",
+      "after": "4cb27f8afc072adbbe1dca75d69afb897559fad8",
+      "bytes": 26554,
+      "sha256": "694d5c2b2f262676d0ef644f26942260563dc104e616232fc3124e1a884d0c0c",
+      "transforms": [
+        {
+          "from": "from pathlib import Path\nimport runpy\nimport sys\nimport tempfile\n",
+          "to": "from pathlib import Path\nimport queue\nimport runpy\nimport subprocess\nimport sys\nimport tempfile\nimport threading\n",
+          "count": 1
+        },
+        {
+          "from": "        class Server:\n            def __init__(self, address, handler):\n",
+          "to": "        class Thread:\n            def __init__(self, *, target, daemon):\n                owner.assertIs(target, worker._parent_lifetime)\n                owner.assertIs(daemon, True)\n\n            def start(self):\n                server_events.append('parent_lease_started')\n\n        class Server:\n            def __init__(self, address, handler):\n",
+          "count": 1
+        },
+        {
+          "from": "                    (worker, 'LoopbackServer', Server),\n                    (worker, '_digest', lambda path: worker.TOKENIZER_SOURCE_SHA256),\n",
+          "to": "                    (worker, 'LoopbackServer', Server),\n                    (worker.threading, 'Thread', Thread),\n                    (worker, '_digest', lambda path: worker.TOKENIZER_SOURCE_SHA256),\n",
+          "count": 1
+        },
+        {
+          "from": "        self.assertEqual(observed.events, ['parent_lease_started', 'verify',\n            ('network_guard', 18091), 'native', 'serve', 'native_close'])\n        self.assertEqual(self.phases(observed.err), ['stdlib_ready', 'lease_read',\n            'lease_received', 'parent_lease_started', 'runtime_verify', 'runtime_verified',\n",
+          "to": "        self.assertEqual(observed.events, ['verify',\n            ('network_guard', 18091), 'native', 'serve', 'native_close'])\n        self.assertEqual(self.phases(observed.err), ['stdlib_ready', 'lease_read',\n            'lease_received', 'runtime_verify', 'runtime_verified',\n",
+          "count": 1
+        },
+        {
+          "from": "        self.assertEqual(observed.events, ['parent_lease_started', 'verify'])\n",
+          "to": "        self.assertEqual(observed.events, ['verify'])\n",
+          "count": 1
+        },
+        {
+          "from": "        self.assertEqual(observed.events, ['bind', 'serve', 'close'])\n",
+          "to": "        self.assertEqual(observed.events, ['bind', 'parent_lease_started', 'serve', 'close'])\n",
+          "count": 1
+        },
+        {
+          "from": "            'runtime_versions_verified', 'tokenizer_en_uk_load', 'tokenizer_en_uk_loaded',\n",
+          "to": "            'runtime_versions_verified', 'parent_lease_started', 'tokenizer_en_uk_load', 'tokenizer_en_uk_loaded',\n",
+          "count": 1
+        },
+        {
+          "from": "        self.assertEqual(observed.events, ['bind', 'close'])\n",
+          "to": "        self.assertEqual(observed.events, ['bind', 'parent_lease_started', 'close'])\n",
+          "count": 2
+        },
+        {
+          "from": "                self.assertEqual(observed.events, ['parent_lease_started', 'verify',\n                    ('network_guard', 18091), 'native', 'native_close'])\n",
+          "to": "                self.assertEqual(observed.events, ['verify',\n                    ('network_guard', 18091), 'native', 'native_close'])\n",
+          "count": 1
+        },
+        {
+          "from": "\nif __name__ == '__main__':\n    unittest.main()\n",
+          "to": "\n    def test_runtime_imports_and_identity_checks_finish_before_stdin_reader_starts(self):\n        original_import = builtins.__import__\n        imports, versions = [], []\n        expected = {'ctranslate2': '4.9.1', 'sentencepiece': '0.2.3',\n                    'transformers': '4.57.6', 'sacremoses': '0.1.1', 'numpy': '1.26.4'}\n        with self.serve_context() as observed:\n            def watched_import(name, globals=None, locals=None, fromlist=(), level=0):\n                if name in ('ctranslate2', 'sentencepiece', 'transformers', 'sacremoses'):\n                    self.assertNotIn('parent_lease_started', observed.events)\n                    imports.append((name, tuple(fromlist or ())))\n                return original_import(name, globals, locals, fromlist, level)\n\n            def checked_version(name):\n                self.assertNotIn('parent_lease_started', observed.events)\n                versions.append(name)\n                return expected[name]\n\n            with patch.object(builtins, '__import__', watched_import), \\\n                    patch.object(worker.importlib.metadata, 'version', checked_version):\n                worker.serve(self.root, observed.manifest, self.lease, 18091)\n        self.assertEqual(imports, [('ctranslate2', ()), ('sentencepiece', ()),\n            ('transformers', ()), ('sacremoses', ()),\n            ('transformers', ('MarianTokenizer',)), ('sacremoses', ('MosesPunctNormalizer',))])\n        self.assertEqual(versions, list(expected))\n        self.assertEqual(observed.events, ['bind', 'parent_lease_started', 'serve', 'close'])\n        phases = self.phases(observed.err)\n        self.assertEqual(phases.index('parent_lease_started'), phases.index('runtime_versions_verified') + 1)\n        self.assertEqual(phases.index('tokenizer_en_uk_load'), phases.index('parent_lease_started') + 1)\n        self.assertEqual(len(observed.constructions), 2)\n\n    def test_dependency_import_failure_never_starts_stdin_reader_or_loads_models(self):\n        original_import = builtins.__import__\n        for rejected in ('ctranslate2', 'sentencepiece', 'transformers', 'sacremoses'):\n            failure = RuntimeError('private import failure detail')\n            with self.subTest(module=rejected), tempfile.TemporaryDirectory() as folder:\n                with patch.object(self, 'root', Path(folder).resolve(strict=True)), self.serve_context() as observed:\n                    def refused_import(name, globals=None, locals=None, fromlist=(), level=0):\n                        if name == rejected:\n                            raise failure\n                        return original_import(name, globals, locals, fromlist, level)\n                    with patch.object(builtins, '__import__', refused_import):\n                        with self.assertRaises(RuntimeError) as raised:\n                            worker.serve(self.root, observed.manifest, self.lease, 18091)\n                        self.assertIs(raised.exception, failure)\n                self.assertEqual(observed.events, ['bind', 'close'])\n                self.assertEqual(observed.constructions, [])\n                self.assertEqual(observed.tokenizers, [])\n                self.assertEqual(observed.out.getvalue(), '')\n                self.assertNotIn(str(failure), observed.err.getvalue())\n\n    def test_unadmitted_runtime_version_never_starts_stdin_reader_or_loads_models(self):\n        expected = {'ctranslate2': '4.9.1', 'sentencepiece': '0.2.3',\n                    'transformers': '4.57.6', 'sacremoses': '0.1.1', 'numpy': '1.26.4'}\n        for rejected in expected:\n            with self.subTest(module=rejected), tempfile.TemporaryDirectory() as folder:\n                with patch.object(self, 'root', Path(folder).resolve(strict=True)), self.serve_context() as observed:\n                    def wrong_version(name):\n                        return '0.0.0' if name == rejected else expected[name]\n                    with patch.object(worker.importlib.metadata, 'version', wrong_version):\n                        with self.assertRaisesRegex(ValueError, 'runtime version changed'):\n                            worker.serve(self.root, observed.manifest, self.lease, 18091)\n                self.assertEqual(observed.events, ['bind', 'close'])\n                self.assertEqual(observed.constructions, [])\n                self.assertEqual(observed.tokenizers, [])\n                self.assertEqual(observed.out.getvalue(), '')\n\n    def test_stdin_reader_start_failure_closes_listener_before_models_or_readiness(self):\n        failure = OSError('private thread startup detail')\n\n        class RefusedThread:\n            def __init__(self, *, target, daemon):\n                self.target, self.daemon = target, daemon\n\n            def start(self):\n                raise failure\n\n        with self.serve_context() as observed, patch.object(worker.threading, 'Thread', RefusedThread):\n            with self.assertRaises(OSError) as raised:\n                worker.serve(self.root, observed.manifest, self.lease, 18091)\n            self.assertIs(raised.exception, failure)\n        self.assertEqual(observed.events, ['bind', 'close'])\n        self.assertEqual(observed.constructions, [])\n        self.assertEqual(observed.tokenizers, [])\n        self.assertEqual(observed.out.getvalue(), '')\n        self.assertEqual(self.phases(observed.err)[-1], 'runtime_versions_verified')\n        self.assertNotIn(str(failure), observed.err.getvalue())\n\n    def check_actual_lifetime_pipe(self, closing):\n        child_source = (\n            'import importlib.util, sys, threading, time\\n'\n            'spec = importlib.util.spec_from_file_location(\"lease_worker\", sys.argv[1])\\n'\n            'worker = importlib.util.module_from_spec(spec)\\n'\n            'spec.loader.exec_module(worker)\\n'\n            'threading.Thread(target=worker._parent_lifetime, daemon=True).start()\\n'\n            'sys.stdout.buffer.write(b\"LEASE_READY\\\\n\")\\n'\n            'sys.stdout.buffer.flush()\\n'\n            'while True: time.sleep(.05)\\n'\n        )\n        process = subprocess.Popen(\n            [sys.executable, '-I', '-S', '-B', '-X', 'utf8', '-c', child_source, str(WORKER)],\n            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,\n            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))\n        result = queue.Queue(maxsize=1)\n\n        def read_ready():\n            try:\n                result.put(process.stdout.readline())\n            except BaseException as error:\n                result.put(error)\n\n        reader = threading.Thread(target=read_ready, daemon=True)\n        reader_started = False\n        try:\n            reader.start()\n            reader_started = True\n            self.assertEqual(result.get(timeout=5), b'LEASE_READY\\n')\n            self.assertIsNone(process.poll(), 'The open, empty pipe must keep the lease alive.')\n            if closing:\n                process.stdin.close()\n            else:\n                process.stdin.write(b'!')\n                process.stdin.flush()\n            self.assertEqual(process.wait(timeout=5), 0)\n            reader.join(timeout=5)\n            self.assertFalse(reader.is_alive())\n            self.assertEqual(process.stdout.read(), b'')\n            self.assertEqual(process.stderr.read(), b'')\n        finally:\n            if process.poll() is None:\n                process.kill()\n            process.wait(timeout=5)\n            for stream in (process.stdin, process.stdout, process.stderr):\n                if stream is not None:\n                    stream.close()\n            if reader_started:\n                reader.join(timeout=5)\n                self.assertFalse(reader.is_alive(), 'The real child reader must settle before fixture cleanup.')\n\n    def test_pipe_eof_still_ends_real_child_while_parent_remains_alive(self):\n        self.check_actual_lifetime_pipe(closing=True)\n\n    def test_unexpected_pipe_byte_still_ends_real_child_without_waiting_for_eof(self):\n        self.check_actual_lifetime_pipe(closing=False)\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+          "count": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    }
+  ],
+  "tests": {
+    "old_runtime26": {
+      "path": "carr-library/tests/qualification/test_marian_pair_contracts.py",
+      "blob": "b86227bd9e83bab25352a2ae979790e1f663b821",
+      "status": "UNCHANGED"
+    },
+    "diagnostic19": {
+      "blob": "4cb27f8afc072adbbe1dca75d69afb897559fad8",
+      "original_methods": 13,
+      "added_methods": 6,
+      "methods": [
+        "test_import_is_silent_and_does_not_import_any_model_package",
+        "test_fixed_phase_has_only_ascii_elapsed_and_is_flushed",
+        "test_unknown_or_untrusted_phase_is_refused_before_any_output",
+        "test_main_preserves_exact_lease_admission_order_and_native_cleanup",
+        "test_invalid_lease_is_still_refused_before_any_admission",
+        "test_verification_error_keeps_original_exception_and_does_not_claim_success",
+        "test_native_admission_error_never_enters_serve",
+        "test_serve_error_still_closes_original_native_handle",
+        "test_model_free_serve_preserves_exact_readiness_and_both_model_recipes",
+        "test_original_tokenizer_refusal_does_not_claim_model_loading",
+        "test_second_model_failure_retains_phase_and_original_exception",
+        "test_actual_script_entry_preserves_fixed_failure_stdout_and_exit",
+        "test_post_admission_diagnostic_write_or_flush_failure_closes_native_handle",
+        "test_runtime_imports_and_identity_checks_finish_before_stdin_reader_starts",
+        "test_dependency_import_failure_never_starts_stdin_reader_or_loads_models",
+        "test_unadmitted_runtime_version_never_starts_stdin_reader_or_loads_models",
+        "test_stdin_reader_start_failure_closes_listener_before_models_or_readiness",
+        "test_pipe_eof_still_ends_real_child_while_parent_remains_alive",
+        "test_unexpected_pipe_byte_still_ends_real_child_without_waiting_for_eof"
+      ],
+      "truthful_existing_expectations": "Moved-thread event/phase now occurs in serve after pinned imports; direct model-free serve fixtures explicitly stub Thread and verify target/daemon, preventing a real stdin reader in the source runner."
+    },
+    "actual_pipe_cases": "Two separately owned isolated stdlib child processes run the unchanged watchdog. Open empty stdin keeps each alive, actual EOF or an unexpected byte terminates exit0. Exact binary LF marker and finite readiness/wait/cleanup; no model/network/framework import.",
+    "expected_separate_gate": 45,
+    "original_source109": "UNCHANGED",
+    "separate_publisher30": "UNCHANGED",
+    "total_expected": 184,
+    "actual_new_execution": "NOT_RUN"
+  },
+  "preserved": [
+    "exact private2 and all input/model/tokenizer/core hashes",
+    "all original models, directions, beam/CPU/int8/thread choices",
+    "original80POST/64corpus/14exports and long sources",
+    "full runtime/source/native admission and loopback/network restrictions",
+    "unchanged _parent_lifetime read1 and os._exit semantics once started",
+    "readiness JSON/stdout and fixed error output",
+    "original native handle/server finally ownership",
+    "parent300-second readiness and all operation limits",
+    "all app/CORE/package bytes"
+  ],
+  "peer": {
+    "worker_lifetime": "9ea7661e387d1eb11b223a0e4dff49c92c1e50ae",
+    "regression_tests": "PENDING_PRODUCT_INDEPENDENT_REVIEW"
+  },
+  "qualification": "Product owns exact seven-path child of45a8 and actual184+originalnative route; no model reconversion or new private acquisition."
+}

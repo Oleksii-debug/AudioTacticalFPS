@@ -1,0 +1,95 @@
+{
+  "schema": "resonance-marian-postimport-lease-worker-root-peer/1",
+  "status": "CLEAR_TARGETED_WORKER_AND_OWNERSHIP_SCOPE",
+  "before": "78bc72869f9c43661c5f1e53eb5148a710568146",
+  "after": {
+    "blob": "4bf77526df8796b557d4099da1ed5656a57ea871",
+    "bytes": 18732,
+    "sha256": "e24f7716e3848bd800bab162ed4750497f6845ed270f1eb58be4908224db0b84"
+  },
+  "complete_two_forward_inverse": true,
+  "actual_failure": "522133f281a1c65eaff360f120372f6deffecbde",
+  "observed_stall": "Original45a8 enters transformers_import at4859ms after runtime/native/CT2/SentencePiece admission, then original300s timeout; no model/quality output.",
+  "verified_primary_import_chain": [
+    {
+      "repository": "huggingface/transformers",
+      "ref": "v4.57.6",
+      "path": "src/transformers/__init__.py",
+      "bytes": 47000,
+      "sha256": "aa8cb54da488cf43ba37b9955bb6c0d84d2000db0306f6a5f1c20b6842482d04",
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/__init__.py"
+    },
+    {
+      "repository": "huggingface/transformers",
+      "ref": "v4.57.6",
+      "path": "src/transformers/dependency_versions_check.py",
+      "bytes": 2115,
+      "sha256": "e876e0b53d96a7e41918e01dc943a4947bcd038ace5484c61eb5f7e1db4c3aa8",
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/dependency_versions_check.py"
+    },
+    {
+      "repository": "huggingface/transformers",
+      "ref": "v4.57.6",
+      "path": "src/transformers/utils/__init__.py",
+      "bytes": 10400,
+      "sha256": "46e7a2353a583661a492dfe940d119de003526799e56851d8beb4537a1e65263",
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/utils/__init__.py"
+    },
+    {
+      "repository": "huggingface/transformers",
+      "ref": "v4.57.6",
+      "path": "src/transformers/utils/generic.py",
+      "bytes": 41945,
+      "sha256": "94728825190dff491f2e0b93beb59c8246adb0b6049e3203c511405f43bb7e30",
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/utils/generic.py"
+    }
+  ],
+  "primary_basis": [
+    {
+      "url": "https://github.com/numpy/numpy/issues/24290",
+      "finding": "NumPy upstream includes a Windows1.26.4 reproduction with a background piped-stdin read and a native import stall."
+    },
+    {
+      "url": "https://github.com/modelcontextprotocol/python-sdk/issues/2832",
+      "finding": "Contributor follow-up distinguishes the native stdin probe behind pending synchronous input from the initially proposed BLAS thread-pool explanation; early import is the stated workaround."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-peeknamedpipe",
+      "finding": "Microsoft documents that a synchronous pipe handle in a multithreaded application may block PeekNamedPipe."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute",
+      "finding": "JOB_LIST assigns specified jobs at process creation; HANDLE_LIST specifies inherited handles."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-createjobobjectw",
+      "finding": "A null security-attributes parameter yields a noninheritable job handle."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "finding": "KILL_ON_JOB_CLOSE terminates associated processes when the last job handle closes; default descendants stay associated unless breakaway is enabled."
+    }
+  ],
+  "ownership_sources": {
+    "setup": "ce3099a60cfb5b18df5d944d590bf15100562965",
+    "capture_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+    "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+  },
+  "ownership_checks": {
+    "job_creation_noninheritable": true,
+    "kill_on_close_before_creation": true,
+    "creation_time_job_list": true,
+    "three_stream_handles_only": true,
+    "windows_entry_uses_JobProcess": true,
+    "parent_stop_before_output_finish": true,
+    "unchanged_300s": true,
+    "exact_two_worker_changes": true
+  },
+  "behavioral_change": "Only the start of the unchanged secondary stdin watchdog is delayed until all selected runtime imports and version checks finish, before tokenizers/models/ready. EOF solely on that pipe before imports finish is observed when the watchdog starts; supported parent death/cancellation remains covered from creation by the existing Job and parent cleanup.",
+  "preserved": [
+    "Initial nonce/threads lease validation and full runtime/native admission precede dependency imports.",
+    "Original import sequence, dependency versions, model source/recipe, HTTP handlers, ready identity, watchdog body, native_handle finally and parent300-second deadline are byte-exact.",
+    "No model conversion, alternative package, Win32 polling subsystem or global clock/stream patch."
+  ],
+  "scope": "Source and lifetime review only; exact import hang diagnosis is corroborated, its actual correction still requires native continuation. Product independently reviews focused regression contracts."
+}

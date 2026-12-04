@@ -1,0 +1,72 @@
+{
+  "schema": "setup-original-input403-fourfile-recovery/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reader_run": 47281039142,
+  "reader_job": 144866416189,
+  "status": "PASS_DATA_ONLY_RECOVERY",
+  "reader_source": "ff63f36d52a298fcaa760520bb20cb58762aa39e",
+  "reader_publication": "dc4c1b9c2c84580b3964301db30ff77a5321e4be",
+  "original_run": 47280171314,
+  "original_job": 144863556209,
+  "original_qualification": "27d09d51c98b7f0db308b6ecfb582ce665f17254",
+  "original_status": "FAIL",
+  "original92source": "PASS",
+  "original_request": {
+    "authenticated": true,
+    "closed": true,
+    "host": "api.github.com",
+    "method": "GET",
+    "numeric_headers": {
+      "retry-after": null,
+      "x-ratelimit-limit": 5000,
+      "x-ratelimit-remaining": 4934,
+      "x-ratelimit-reset": 1796365433
+    },
+    "rate_wait_header_validity": {
+      "retry-after": null,
+      "x-ratelimit-limit": true,
+      "x-ratelimit-remaining": true,
+      "x-ratelimit-reset": true
+    },
+    "request_url_or_body_recorded": false,
+    "responded_at_epoch": 1796365086,
+    "sequence": 1,
+    "stage": "draft_metadata",
+    "started_at_epoch": 1796365086,
+    "status": 403
+  },
+  "original_waits": [],
+  "source_before_after_equal": true,
+  "publisher_class_restored": true,
+  "complete_original_four_files": {
+    "execution/private-input-requests.json": {
+      "bytes": 5214,
+      "compressed_bytes": 1556,
+      "crc32": "682f1cb0",
+      "sha256": "e24a2269a2de826140eb2a4158ca1c269e0d4f92f45ecc6f1632dd141c363bea"
+    },
+    "inventory.json": {
+      "bytes": 809,
+      "compressed_bytes": 450,
+      "crc32": "4c3c7dbd",
+      "sha256": "a3d236f2ea031b5ca720cf7fe3a1380eaeec76f25169b10688f08dd297038ec1"
+    },
+    "source/contracts.log": {
+      "bytes": 22336,
+      "compressed_bytes": 4551,
+      "crc32": "a3856379",
+      "sha256": "44481b6259289448b3af7907f7e166588fe2ad56236b0ce2fa67c0aeb56070b7"
+    },
+    "source/result.json": {
+      "bytes": 4086,
+      "compressed_bytes": 1419,
+      "crc32": "5f4e6a1d",
+      "sha256": "2b0963325c7dbbbd7274b5254a850714b64151e63b1ee14f340a13c55acf97d6"
+    }
+  },
+  "full": "a4f4262ce1bce6f1dd8b4ef122e24cf597d1ea3f",
+  "raw": "f42f2b92e9be1d2c86293bdb0ab8057d46700fa9",
+  "first_attempt_cause": "UNOBSERVED",
+  "finding": "Authenticated exact draft metadata GET returned403 with4934/5000 remaining, zero waits. It is not an exhausted-quota response. Original response body was intentionally not retained.",
+  "next_scope": "Align only this isolated job's existing repository token with draft push-access requirement, retaining all actual GET/404/hash guards and original inputs. The precise server policy reason remains unquoted/unobserved."
+}

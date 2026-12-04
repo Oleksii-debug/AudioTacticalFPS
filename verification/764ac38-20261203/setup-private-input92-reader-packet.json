@@ -1,0 +1,177 @@
+{
+  "schema": "setup-original-authenticated-access-observation-reader/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "original_run": 47280171314,
+  "original_job": 144863556209,
+  "original_head": "27d09d51c98b7f0db308b6ecfb582ce665f17254",
+  "original_raw": "fc83029352b7d0e1bf9e5dc7cbe68cee3d09ccf8",
+  "artifact": {
+    "id": 15814624729,
+    "bytes": 8544,
+    "sha256": "d96845486cda20ea9f969137f4a28ce9683fb85d287aa0a53d15dabaf472dcc1"
+  },
+  "source": {
+    "before": "08f598ce5ada6eed9ca371017654cb37f2ccec9a",
+    "after": "ff63f36d52a298fcaa760520bb20cb58762aa39e",
+    "path": ".github/workflows/resonance-inspect-setup-input-observation.yml",
+    "transforms": [
+      {
+        "before": "name: Inspect measured Marian conversion reconstruction",
+        "after": "name: Inspect the original Setup input access observation",
+        "count": 1
+      },
+      {
+        "before": "resonance/inspect-marian-reconstruction-20261204-764ac38",
+        "after": "resonance/inspect-setup-input-observation-20261204-764ac38",
+        "count": 1
+      },
+      {
+        "before": ".github/workflows/resonance-inspect-marian-reconstruction.yml",
+        "after": ".github/workflows/resonance-inspect-setup-input-observation.yml",
+        "count": 1
+      },
+      {
+        "before": "      - name: Read the exact conversion evidence without executing any archive content",
+        "after": "      - name: Read the exact four original source and request observations as data",
+        "count": 1
+      },
+      {
+        "before": "          ARTIFACT_ID = 15809788889",
+        "after": "          ARTIFACT_ID = 15814624729",
+        "count": 1
+      },
+      {
+        "before": "          EXPECTED_SIZE = 6493703",
+        "after": "          EXPECTED_SIZE = 8544",
+        "count": 1
+      },
+      {
+        "before": "          EXPECTED_SHA = \"a0f925a4b66c4aa8dbf697d35f1727ff85910ed925a95424ef53705110e51c57\"",
+        "after": "          EXPECTED_SHA = \"d96845486cda20ea9f969137f4a28ce9683fb85d287aa0a53d15dabaf472dcc1\"",
+        "count": 1
+      },
+      {
+        "before": "          SOURCE = \"f73d7df4d4edcf7298a43f5a41811f04e956148f\"",
+        "after": "          SOURCE = \"27d09d51c98b7f0db308b6ecfb582ce665f17254\"",
+        "count": 1
+      },
+      {
+        "before": "          RUN_ID = 47266899827",
+        "after": "          RUN_ID = 47280171314",
+        "count": 1
+      },
+      {
+        "before": "          JOB_ID = 144819643741",
+        "after": "          JOB_ID = 144863556209",
+        "count": 1
+      },
+      {
+        "before": "          def inventory_summary(value):\n              require(type(value) in (dict, list), \"An original identity inventory is not a collection.\")\n              encoded = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(\",\", \":\"),\n                                   allow_nan=False).encode(\"utf-8\")\n              rows = list(value.values()) if type(value) is dict else value\n              result = {\"entries\": len(rows), \"canonical_json_bytes\": len(encoded),\n                        \"canonical_json_sha256\": hashlib.sha256(encoded).hexdigest()}\n              if all(type(row) is dict and type(row.get(\"bytes\")) is int for row in rows):\n                  result[\"member_bytes\"] = sum(row[\"bytes\"] for row in rows)\n              return result\n\n          def installed_summary(value):\n              require(type(value) is dict and type(value.get(\"original_wheels\")) is list\n                      and type(value.get(\"installed_files\")) is list,\n                      \"Original installed-wheel identity shape differs.\")\n              result = {key: item for key, item in value.items()\n                        if key not in (\"original_wheels\", \"installed_files\")}\n              result[\"original_wheels\"] = []\n              for wheel in value[\"original_wheels\"]:\n                  require(type(wheel) is dict and type(wheel.get(\"members\")) is list,\n                          \"Original wheel members are missing.\")\n                  result[\"original_wheels\"].append({\n                      **{key: item for key, item in wheel.items() if key != \"members\"},\n                      \"members_summary\": inventory_summary(wheel[\"members\"])})\n              result[\"installed_files_summary\"] = inventory_summary(value[\"installed_files\"])\n              return result\n\n",
+        "after": "",
+        "count": 1,
+        "inverse_insert_before": "          def api_json"
+      },
+      {
+        "before": "\"User-Agent\": \"Resonance-original-Marian-evidence\"",
+        "after": "\"User-Agent\": \"Resonance-original-Setup-observation\"",
+        "count": 1
+      },
+      {
+        "before": "and run[\"path\"] == \".github/workflows/resonance-marian-pair-conversion.yml\"",
+        "after": "and run[\"path\"] == \".github/workflows/resonance-standard-setup-nvda.yml\"",
+        "count": 1
+      },
+      {
+        "before": "\"Original conversion job is ambiguous.\"",
+        "after": "\"Original Setup qualification job is ambiguous.\"",
+        "count": 1
+      },
+      {
+        "before": "and job[\"head_sha\"] == SOURCE and job[\"name\"] == \"conversion\"",
+        "after": "and job[\"head_sha\"] == SOURCE and job[\"name\"] == \"actual-retained-setup\"",
+        "count": 1
+      },
+      {
+        "before": "          require(all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                      for number in range(1, 16))\n                  and steps[16][\"name\"] == \"Retain the exact pair and runtime inputs in the proven private container\"\n                  and steps[16][\"status\"] == \"completed\" and steps[16][\"conclusion\"] == ORIGINAL_CONCLUSION\n                  and steps[17][\"conclusion\"] == \"success\", \"The original conversion/publication boundary differs.\")\n",
+        "after": "          require(all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                      for number in range(1, 8))\n                  and steps[8][\"name\"] == \"Materialize exact retained Setup inputs with observed server-directed GET waits\"\n                  and steps[8][\"status\"] == \"completed\" and steps[8][\"conclusion\"] == ORIGINAL_CONCLUSION\n                  and all(steps[number][\"conclusion\"] == \"skipped\" for number in range(9, 14))\n                  and all(steps[number][\"conclusion\"] == \"success\" for number in (14, 15)),\n                  \"The original source-pass/input-failure/native-not-run boundary differs.\")\n",
+        "count": 1
+      },
+      {
+        "before": "and artifact[\"name\"] == \"marian-pair-conversion-evidence-\" + str(RUN_ID)",
+        "after": "and artifact[\"name\"] == \"standard-setup-native-\" + str(RUN_ID) + \"-1\"",
+        "count": 1
+      },
+      {
+        "before": "\"The original artifact bytes differ from the actual conversion and failed handoff run.\"",
+        "after": "\"The original artifact bytes differ from the actual Setup source and input-failure run.\"",
+        "count": 1
+      },
+      {
+        "before": "0 < len(entries) <= 2000",
+        "after": "0 < len(entries) <= 16",
+        "count": 1
+      },
+      {
+        "before": "sum(row.file_size for row in entries) <= 160 * 1024**2",
+        "after": "sum(row.file_size for row in entries) <= 512 * 1024",
+        "count": 1
+      },
+      {
+        "before": "0 <= entry.file_size <= 64 * 1024**2",
+        "after": "0 <= entry.file_size <= 256 * 1024",
+        "count": 1
+      },
+      {
+        "before": "              files, retained, selected, decoded = {}, {}, {}, {}",
+        "after": "              files, retained, decoded = {}, {}, {}",
+        "count": 1
+      },
+      {
+        "before": "                  if name.name in (\"conversion-wheel-audit.json\", \"runtime-wheel-audit.json\"):\n                      value = decoded[name.name]\n                      require(type(value.get(\"wheels\")) is list, \"Original complete wheel audit is missing.\")\n                      summary = {key: item for key, item in value.items() if key != \"wheels\"}\n                      summary[\"wheels\"] = []\n                      for wheel in value[\"wheels\"]:\n                          require(type(wheel) is dict and type(wheel.get(\"files\")) is dict,\n                                  \"Original complete wheel members are missing.\")\n                          summary[\"wheels\"].append({\n                              **{key: item for key, item in wheel.items() if key != \"files\"},\n                              \"files_summary\": inventory_summary(wheel[\"files\"])})\n                      selected[entry.filename] = summary\n                  elif name.name == \"abi.json\":\n                      value = decoded[name.name]\n                      summary = {key: item for key, item in value.items()\n                                 if key not in (\"installed_before\", \"installed_after\")}\n                      summary[\"installed_before_summary\"] = installed_summary(value[\"installed_before\"])\n                      summary[\"installed_after_summary\"] = installed_summary(value[\"installed_after\"])\n                      summary[\"installed_before_after_equal\"] = value[\"installed_before\"] == value[\"installed_after\"]\n                      selected[entry.filename] = summary\n                  elif name.name == \"installed-after.json\":\n                      selected[entry.filename] = installed_summary(decoded[name.name])\n                  elif name.suffix in (\".json\", \".txt\", \".log\"):\n                      require(len(data) <= 1024**2,\n                              \"The selected original conversion evidence exceeds its read-only output bound.\")\n                      retained[entry.filename] = data.decode(\"utf-8-sig\")\n              require(sum(len(value.encode(\"utf-8\")) for value in retained.values()) <= 2 * 1024**2,\n                      \"Selected original conversion evidence exceeds its output bound.\")\n              expected_names = {\n                  \"source-contracts.json\", \"source-contracts.log\",\n                  \"conversion-wheel-acquisition.json\", \"conversion-wheel-audit.json\",\n                  \"runtime-wheel-acquisition.json\", \"runtime-wheel-audit.json\",\n                  \"abi-owner.json\", \"abi.json\", \"abi.log\", \"model-acquisition.json\",\n                  \"conversion-en-uk-owner.json\", \"conversion-en-uk.json\", \"conversion-en-uk.log\",\n                  \"conversion-uk-en-owner.json\", \"conversion-uk-en.json\", \"conversion-uk-en.log\",\n                  \"long-sources-owner.json\", \"long-sources.json\", \"long-sources.log\",\n                  \"installed-after.json\", \"private-input-binding.json\", \"private-input-publication.json\",\n                  \"publisher-observer-contracts.json\", \"publisher-request-observation.json\",\n              }\n              require(len(files) == 24 and {PurePosixPath(name).name for name in files} == expected_names,\n                      \"The complete original twenty-four-file reconstruction inventory differs.\")\n              require(len(retained) == 20 and {PurePosixPath(name).name for name in selected} == {\n                      \"conversion-wheel-audit.json\", \"runtime-wheel-audit.json\", \"abi.json\", \"installed-after.json\"},\n                      \"The exact full-text and large-identity selections differ.\")\n              require(len(json.dumps(selected, ensure_ascii=True).encode(\"utf-8\")) <= 2 * 1024**2,\n                      \"Selected original identity fields exceed their output bound.\")\n              identities = {\n                  \"abi_before_after_equal\": decoded[\"abi.json\"][\"installed_before\"] == decoded[\"abi.json\"][\"installed_after\"],\n                  \"final_installed_matches_abi_after\": all(\n                      decoded[\"installed-after.json\"].get(key) == value\n                      for key, value in decoded[\"abi.json\"][\"installed_after\"].items()),\n                  \"projection\": \"Large identity collections are summarized; all original member byte counts, CRC32 and SHA256 are retained.\",\n              }\n",
+        "after": "                  require(name.suffix in (\".json\", \".txt\", \".log\"),\n                          \"The fixed original observation includes an unexpected payload.\")\n                  retained[entry.filename] = data.decode(\"utf-8-sig\")\n              require(sum(len(value.encode(\"utf-8\")) for value in retained.values()) <= 512 * 1024,\n                      \"The complete original observation exceeds its output bound.\")\n              require(set(files) == {\n                      \"source/result.json\", \"source/contracts.log\",\n                      \"execution/private-input-requests.json\", \"inventory.json\"\n                  } and len(retained) == 4,\n                  \"The complete original four-file Setup observation differs.\")\n              source = decoded[\"result.json\"]\n              observation = decoded[\"private-input-requests.json\"]\n              require(source[\"status\"] == \"PASS\"\n                      and source[\"application_commit\"] == \"6556e370c7b179161148c03ee74c375ccdf99be5\"\n                      and source[\"qualification_commit\"] == SOURCE\n                      and sum(row[\"passed\"] for row in source[\"full_source_contracts\"]) == 92\n                      and all(row[\"failed\"] == row[\"skipped\"] == 0 for row in source[\"full_source_contracts\"]),\n                      \"The exact complete92 original source contracts differ.\")\n              require(observation[\"schema\"] == \"resonance-standard-setup-input-observation/1\"\n                      and observation[\"qualification_commit\"] == SOURCE\n                      and observation[\"status\"] == \"FAIL_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT\"\n                      and observation[\"stage\"] == \"PRIVATE_RELEASE\"\n                      and observation[\"bounded_error_code\"] == \"http_403\"\n                      and len(observation[\"records\"]) == 1 and observation[\"waits\"] == []\n                      and observation[\"publisher_class_restored\"] is True\n                      and observation[\"source_before\"] == observation[\"source_after\"],\n                      \"The original one-request failure or restoration differs.\")\n",
+        "count": 1
+      },
+      {
+        "before": "print(\"MARIAN_RECONSTRUCTION_EVIDENCE_JSON_BEGIN\", flush=True)",
+        "after": "print(\"SETUP_INPUT_OBSERVATION_JSON_BEGIN\", flush=True)",
+        "count": 1
+      },
+      {
+        "before": "                  \"prior_failed_conversion_recovery\": \"e19640cccf384a9e6d29832490637da828683ba7\",\n                  \"original_steps\": job[\"steps\"], \"identity_observations\": identities,\n                  \"files\": files, \"retained_original_text\": retained,\n                  \"selected_original_identity_fields\": selected},",
+        "after": "                  \"first_original_failure\": \"02b3c980a84ae14e2643d164bab9f1503e0df935\",\n                  \"original_steps\": job[\"steps\"], \"files\": files,\n                  \"retained_original_text\": retained},",
+        "count": 1
+      },
+      {
+        "before": "len(encoded.encode(\"ascii\")) <= 5 * 1024**2",
+        "after": "len(encoded.encode(\"ascii\")) <= 1024**2",
+        "count": 1
+      },
+      {
+        "before": "print(\"MARIAN_RECONSTRUCTION_EVIDENCE_JSON_END\", flush=True)",
+        "after": "print(\"SETUP_INPUT_OBSERVATION_JSON_END\", flush=True)",
+        "count": 1
+      }
+    ],
+    "full_forward_inverse": true,
+    "only_four_texts_full_read": true,
+    "no_archive_execution_or_extraction": true,
+    "all_transports_auth_isolation_and_time_bounds_unchanged": true,
+    "byte_bounds_tightened": true,
+    "actions_permission": "read"
+  },
+  "candidate": {
+    "commit": "f5b6ec2759393e289d01cb0595ce695560752ab2",
+    "tree": "9d09de40929bf4726fd0f94f192a1c5d3c6d8a31",
+    "parent": "27d09d51c98b7f0db308b6ecfb582ce665f17254",
+    "base_tree": "7bdc19777cb8d9b696bc2a4c9dda4069c5462475",
+    "base_leaves": 3273,
+    "final_leaves": 3274,
+    "exactly_one_add": true,
+    "full_union_verified": true
+  },
+  "branch": "resonance/inspect-setup-input-observation-20261204-764ac38",
+  "publication": "NONE",
+  "execution": "NOT_RUN",
+  "first_attempt_cause": "UNOBSERVED",
+  "observed_attempt": "One initial authenticated metadata request returned403, original numeric fields await this recovery."
+}
