@@ -433,6 +433,17 @@ def main() -> int:
                         help='Use isolated installed packages and verify their Python bytes against this checkout')
     parser.add_argument('suites', nargs='+', help='Explicit required test paths relative to carr-library')
     args = parser.parse_args()
+    # Reject repeated suite identities before launching any child. Otherwise
+    # aliases or accidental repeated workflow selectors inflate the receipt count.
+    selected_paths = {}
+    for suite in args.suites:
+        try:
+            identity = (ROOT / suite).resolve()
+        except (OSError, RuntimeError) as exc:
+            parser.error(f'Cannot resolve required suite {suite!r}: {exc}')
+        if identity in selected_paths:
+            parser.error(f'Duplicate required suite: {suite!r} aliases {selected_paths[identity]!r}')
+        selected_paths[identity] = suite
     runner = partial(run_suite, allow_loopback=args.allow_loopback, installed=args.installed)
     if args.jobs == 1:
         results = [runner(suite) for suite in args.suites]

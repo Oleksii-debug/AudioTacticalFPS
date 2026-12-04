@@ -40,3 +40,44 @@ def test_unique_selected_nodeid(tmp_path, runner, mode, expected):
     assert run.returncode == expected, (run.stdout + run.stderr).decode(errors='replace')
     if expected:
         assert b'duplicate selected pytest node ID' in run.stdout
+
+
+@pytest.mark.parametrize('jobs', [1, 2])
+@pytest.mark.parametrize('mode', ['literal', 'dot', 'parent', 'distinct', 'failed-distinct'])
+def test_required_suite_identity(tmp_path, monkeypatch, capsys, jobs, mode):
+    from collections import Counter
+
+    script = SCRIPTS / 'ci_check.py'
+    (tmp_path / 'tests' / 'nested').mkdir(parents=True)
+    for name in ('test_one.py', 'test_two.py'):
+        (tmp_path / 'tests' / name).write_text('def test_ok(): pass\n', encoding='utf-8')
+    first = 'tests/test_one.py'
+    second = {
+        'literal': first,
+        'dot': 'tests/./test_one.py',
+        'parent': 'tests/nested/../test_one.py',
+        'distinct': 'tests/test_two.py',
+        'failed-distinct': 'tests/test_two.py',
+    }[mode]
+    main = runpy.run_path(str(script))['main']
+    called = []
+
+    def run_suite(suite, *, allow_loopback, installed):
+        called.append((suite, allow_loopback, installed))
+        return not (mode == 'failed-distinct' and suite == first)
+
+    monkeypatch.setitem(main.__globals__, 'ROOT', tmp_path)
+    monkeypatch.setitem(main.__globals__, 'run_suite', run_suite)
+    monkeypatch.setattr(sys, 'argv', [str(script), '--jobs', str(jobs), first, second])
+    if mode in ('literal', 'dot', 'parent'):
+        with pytest.raises(SystemExit) as exc:
+            main()
+        assert exc.value.code == 2
+        assert called == []
+        assert 'Duplicate required suite' in capsys.readouterr().err
+    else:
+        assert main() == int(mode == 'failed-distinct')
+        assert Counter(called) == Counter([(first, False, False), (second, False, False)])
+        output = capsys.readouterr().out
+        assert ('Required suites complete: 2; passed=1; failed=1' if mode == 'failed-distinct'
+                else 'Required suites complete: 2; passed=2; failed=0') in output
