@@ -88,7 +88,8 @@ def _stopped(cancelled):
         raise InterruptedError('KX-47 voice operation cancelled.')
 
 
-def _read_wav(path, *, minimum=0, maximum=None, cancelled=lambda: False, fingerprint=False):
+def _read_wav(path, *, minimum=0, maximum=None, cancelled=lambda: False, fingerprint=False,
+              transfer_result=False):
     _stopped(cancelled)
     try:
         with verified_reader(path) as source, wave.open(source, 'rb') as stream:
@@ -146,6 +147,10 @@ def _read_wav(path, *, minimum=0, maximum=None, cancelled=lambda: False, fingerp
             if not has_signal:
                 raise ValueError('The selected WAV recording is silent.')
             _stopped(cancelled)
+            # The pinned transfer worker writes mono PCM16, not the broad
+            # integer PCM geometry admitted for user-selected references.
+            if transfer_result and (stream.getnchannels(), stream.getsampwidth()) != (1, 2):
+                raise ValueError('OpenVoice transfer output must be mono PCM16.')
             if checksum is not None:
                 return (rate, stream.getnchannels(), stream.getsampwidth(), frames, checksum.hexdigest())
     except (EOFError, wave.Error) as exc:
@@ -351,7 +356,7 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                 if action == 'enroll':
                     _check_profile(result, generated=True)
                 else:
-                    _read_wav(result, cancelled=cancelled)
+                    _read_wav(result, cancelled=cancelled, transfer_result=True)
                 if (digest_file(script, cancelled=cancelled, max_bytes=512 * 1024) != SCRIPT_SHA256
                         or digest_file(executable, cancelled=cancelled) != interpreter):
                     raise ValueError('The KX-47 entry files changed during the operation.')
