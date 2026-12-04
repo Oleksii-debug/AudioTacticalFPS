@@ -174,3 +174,88 @@ def test_actual_embedded_chapters(tmp_path, boundary, fault):
     else:
         with pytest.raises(subprocess.CalledProcessError if fault == 'corrupt' else ValueError):
             probe.verify_embedded_chapters(result, FFMPEG)
+
+
+@pytest.mark.parametrize('frames,level', [(576, 5000), (1153, 32767), (16385, 32767)])
+@pytest.mark.parametrize('fault', [None, 'wrong-label', 'wrong-mix', 'wrong-effect',
+    'wrong-master-hash', 'changed-stem', 'inverted-stem', 'missing-chapter', 'wrong-frames'])
+def test_pre_master_stem_reconstruction(tmp_path, frames, level, fault):
+    from carr_library.audio.mastering import process_master
+
+    folder = tmp_path / 'render'
+    folder.mkdir()
+    parts = [samples(frames, 211, level), samples(frames + 23, 389, level)]
+    total = sum(len(part) // 4 for part in parts)
+    stem = b''.join(parts)
+    mixed = []
+    for i, part in enumerate(parts, 1):
+        source, target = tmp_path / f'in-{i}.wav', tmp_path / f'mix-{i}.wav'
+        pcm(source, part)
+        mix(source, target, len(part) // 4)
+        with wave.open(str(target), 'rb') as audio:
+            mixed.append(audio.readframes(audio.getnframes()))
+    pcm(tmp_path / 'assembled.wav', b''.join(mixed))
+    master = folder / 'master.wav'
+    process_master(tmp_path / 'assembled.wav', master, ffmpeg=FFMPEG)
+    result = {'output': str(folder / 'master.mp3'), 'frames': total,
+              'stem_labels': {'stem-001.wav': 'Narrator (pre-master)'},
+              'chapters': [{'start_frame': 0, 'end_frame': frames},
+                           {'start_frame': frames, 'end_frame': total}],
+              'master_processing': {'effects': [], 'mix': 1, 'sample_rate': 24000,
+                                    'frames': total, 'output_sha256': probe.sha(master)}}
+    if fault == 'wrong-label':
+        result['stem_labels']['stem-001.wav'] = 'Narrator'
+    if fault == 'wrong-mix':
+        result['master_processing']['mix'] = .5
+    if fault == 'wrong-effect':
+        result['master_processing']['effects'] = [{'kind': 'compressor'}]
+    if fault == 'wrong-master-hash':
+        result['master_processing']['output_sha256'] = '0' * 64
+    if fault == 'changed-stem':
+        stem = samples(total, 701, level)
+    if fault == 'inverted-stem':
+        stem = b''.join(struct.pack('<hh', -a, -b) for a,b in struct.iter_unpack('<hh', stem))
+    if fault == 'missing-chapter':
+        result['chapters'].pop()
+    if fault == 'wrong-frames':
+        result['master_processing']['frames'] += 1
+    pcm(folder / 'stem-001.wav', stem)
+    if fault is None:
+        probe.verify_dry_stem(result, FFMPEG, tmp_path, pre_master=True)
+    else:
+        with pytest.raises(ValueError):
+            probe.verify_dry_stem(result, FFMPEG, tmp_path, pre_master=True)
+    assert not list(tmp_path.glob('.res01-stem-*'))
+
+
+@pytest.mark.parametrize('languages', [('en', 'uk'), ('uk', 'en')])
+def test_actual_current_script_render_receipt(tmp_path, languages):
+    from carr_library.audio.production import parse_script, render_project
+
+    class Tone:
+        def cache_identity(self, voice, **kwargs):
+            return {'fixture': 'res01-v3-receipt-only', 'voice': voice}
+
+        def segment_limit(self, voice):
+            return 400
+
+        def synthesize(self, text, output, **kwargs):
+            with wave.open(str(output), 'wb') as audio:
+                audio.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+                audio.writeframes(b''.join(struct.pack('<h', int(18000 * math.sin(
+                    i * 2 * math.pi * (220 + sum(map(ord, text)) % 200) / 24000)))
+                    for i in range(24000)))
+            return output
+
+    project = tmp_path / 'project'
+    project.mkdir()
+    (project / 'assets').mkdir()
+    voice = 'local-test:voice'
+    plan = parse_script(probe.script_for(voice, languages), title='Local OmniVoice acceptance')
+    assert plan.render_schema_version >= 3
+    expected = [probe.CASES[lang][0] for lang in languages]
+    result = render_project(plan, project, engine=Tone(), ffmpeg=FFMPEG)
+    assert len(probe.verify_scene_render(result, expected, plan, FFMPEG, project)) == 2
+    # The unmodified legacy verifier must still reject a pre-master label.
+    with pytest.raises(ValueError, match='stem identity'):
+        probe.verify_render(result, expected)

@@ -6,6 +6,7 @@ on:
       - '.github/workflows/res01-omnivoice-receiver-source.yml'
       - 'carr-library/docs/reference/kx47/unified_model.py'
       - 'carr-library/src/carr_library/audio/kx47_omnivoice.py'
+      - 'carr-library/src/carr_library/operations/broker.py'
       - 'carr-library/tests/audio/test_kx47_pinned_loader_abi.py'
       - 'carr-library/pyproject.toml'
       - 'carr-library/src/carr_library/runtime_settings.py'
@@ -120,7 +121,9 @@ jobs:
                    if case.get('classname', '').endswith('test_res01_dry_stem')]
           for function, expected in (('test_actual_stem_reconstruction', 64),
                                      ('test_actual_listening_copy', 15),
-                                     ('test_actual_embedded_chapters', 14)):
+                                     ('test_actual_embedded_chapters', 14),
+                                     ('test_pre_master_stem_reconstruction', 27),
+                                     ('test_actual_current_script_render_receipt', 2)):
               selected = [case for case in cases if case.get('name', '').startswith(function + '[')]
               if (len(selected) != expected or len({case.get('name') for case in selected}) != expected
                       or any(case.find(tag) is not None
