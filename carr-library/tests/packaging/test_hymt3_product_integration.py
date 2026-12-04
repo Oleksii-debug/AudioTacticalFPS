@@ -847,3 +847,42 @@ def test_failed_job_retention_uses_actual_submitted_ids_and_never_promotes_or_re
         assert set(public.rows) == {probe.carrier_public_name(probe.CARRIER_TEXT[0])}
         assert (public_dir / probe.carrier_public_name(probe.CARRIER_TEXT[0])).read_bytes() == raw
         assert not (public_dir / "original-presence.json").exists()
+    # The fixed upload flag remains append-only, but its later writer close
+    # cannot replace an actual write/flush failure already observed.
+    for fault in ("write", "flush"):
+        output = tmp_path / ("github-output-" + fault + ".txt")
+        output.write_text("preexisting=true\n", encoding="utf-8")
+        actual_open = Path.open
+        closed, writers = [], []
+        class FlagWriter:
+            def __init__(self, actual):
+                self.actual = actual
+                writers.append(actual)
+            def write(self, text):
+                if fault == "write":
+                    raise OSError("finite first artifact flag write")
+                return self.actual.write(text)
+            def flush(self):
+                if fault == "flush":
+                    raise OSError("finite first artifact flag flush")
+                return self.actual.flush()
+            def fileno(self):
+                return self.actual.fileno()
+            def close(self):
+                self.actual.close()
+                closed.append(True)
+                raise RuntimeError("finite secondary artifact flag close")
+        def flag_open(path, *args, **kwargs):
+            opened = actual_open(path, *args, **kwargs)
+            if path == output and args == ("a",):
+                return FlagWriter(opened)
+            return opened
+        with monkeypatch.context() as scoped:
+            scoped.setenv("GITHUB_OUTPUT", str(output))
+            scoped.setattr(Path, "open", flag_open)
+            with pytest.raises(OSError, match="finite first artifact flag " + fault) as caught:
+                probe.github_output("text_artifact", "true")
+        assert closed == [True] and len(writers) == 1 and writers[0].closed
+        assert any("finite secondary artifact flag close" in note for note in caught.value.__notes__)
+        expected = "preexisting=true\n" + ("text_artifact=true\n" if fault == "flush" else "")
+        assert output.read_text(encoding="utf-8") == expected

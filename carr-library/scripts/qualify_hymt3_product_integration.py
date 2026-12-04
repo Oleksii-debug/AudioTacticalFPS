@@ -1827,10 +1827,22 @@ def github_output(name, value):
     require(name == "text_artifact" and value == "true", "Only the fixed text artifact flag may be emitted.")
     path = Path(os.environ["GITHUB_OUTPUT"])
     plain(path)
-    with path.open("a", encoding="utf-8", newline="\n") as stream:
+    first, stream = None, None
+    try:
+        stream = path.open("a", encoding="utf-8", newline="\n")
         require(stream.write("text_artifact=true\n") == 19, "The exact artifact flag write was short.")
         stream.flush()
         os.fsync(stream.fileno())
+    except BaseException as error:
+        first = error
+    finally:
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as error:
+                first = keep(first, error, "Artifact flag writer close")
+    if first is not None:
+        raise first.with_traceback(first.__traceback__)
 
 
 def native_qualification(product, root, admission_path, physical_donor):
