@@ -19,11 +19,11 @@ from time import monotonic
 import urllib.parse
 import urllib.request
 
-FAMILY = 'translategemma-12b-it-q6_k-public-prospective'
+FAMILY = 'translategemma-27b-it-i1-iq3_xxs-public-prospective'
 ORIGIN = 'http://127.0.0.1:18095'
 HOST, PORT = '127.0.0.1', 18095
-LOCK_SHA256 = '4bc90e49164ac153a3b099b52189b733edcca3832ad47063983fd8a2417e7239'
-MODEL_NAME = 'translategemma-12b-it-Q6_K.gguf'
+LOCK_SHA256 = '916a95f5a1e33d12aeaa82f6ce7cec71ce8090548eda7d62e21dce5890af671b'
+MODEL_NAME = 'translategemma-27b-it.i1-IQ3_XXS.gguf'
 MAX_SMALL = 128 * 1024
 MAX_FILE = 10 * 1024**3
 RESERVE = 512 * 1024**2
@@ -208,9 +208,9 @@ class NoticeRedirects(urllib.request.HTTPRedirectHandler):
                 or after.port not in (None, 443) or after.fragment):
             raise ValueError('A public notice redirected outside its fixed HTTPS origin.')
         if before.hostname == 'huggingface.co':
-            prefix = '/api/resolve-cache/models/bullerwins/translategemma-12b-it-GGUF/'
+            prefix = '/api/resolve-cache/models/mradermacher/translategemma-27b-it-i1-GGUF/'
             if (after.path != before.path and not after.path.startswith(
-                    prefix + 'd7d1d8cc4ff53d4bc883ef33eae3894f07833b63/README.md')):
+                    prefix + 'cfd0eeb71f384d79f07a33d3cb7b2a096e969e62/README.md')):
                 raise ValueError('The publisher notice left its fixed revision/path.')
         elif after.path != before.path:
             raise ValueError('An official terms/policy notice changed path.')

@@ -146,7 +146,7 @@ def admit(observed):
     template = metadata.get('tokenizer.chat_template')
     if (metadata.get('general.architecture') != 'gemma3'
             or type(metadata.get('gemma3.block_count')) is not int
-            or metadata['gemma3.block_count'] != 48
+            or metadata['gemma3.block_count'] != 62
             or metadata.get('tokenizer.ggml.model') != 'llama'
             or type(metadata.get('gemma3.context_length')) is not int
             or metadata['gemma3.context_length'] < wire.CONTEXT_TOKENS
@@ -161,7 +161,7 @@ def admit(observed):
             or type(metadata.get('tokenizer.ggml.eos_token_id')) is not int
             or metadata['tokenizer.ggml.eos_token_id'] not in
                (control['<eos>'], control['<end_of_turn>'])):
-        raise ValueError('The actual GGUF does not match the prospective Gemma3 12B/tokenizer contract.')
+        raise ValueError('The actual GGUF does not match the prospective Gemma3 27B/tokenizer contract.')
     if (type(observed.get('vocabulary_size')) is not int
             or not 4 <= observed['vocabulary_size'] <= MAX_ARRAY
             or any(type(value) is not int or not 0 <= value < observed['vocabulary_size']
