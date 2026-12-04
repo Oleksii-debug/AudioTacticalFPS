@@ -29,6 +29,7 @@ SOURCES = {
 MAX_TENSOR_BYTES = 4 * 1024**2
 MAX_RETAINED_BYTES = 24 * 1024**2
 MAX_REFERENCE_BYTES = 32 * 1024**2
+MAX_TOTAL_NEW_BUFFER_BYTES = 2*MAX_RETAINED_BYTES + MAX_REFERENCE_BYTES + 3*MAX_TENSOR_BYTES
 MAX_RECORDS = 20
 _MISSING = object()
 
@@ -43,7 +44,8 @@ def blob(raw):
 
 
 def stamp(info):
-    return info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns,
+            info.st_ctime_ns, info.st_nlink, getattr(info, "st_file_attributes", 0))
 
 
 def checked_directory(path):
@@ -154,14 +156,18 @@ def f32_values(raw):
 
 def statistics(raw):
     values = f32_values(raw)
-    finite = [x for x in values if math.isfinite(x)]
-    row = {"elements": len(values), "finite": len(finite), "nonfinite": len(values) - len(finite),
+    finite_count = sum(math.isfinite(x) for x in values)
+    row = {"elements": len(values), "finite": finite_count, "nonfinite": len(values) - finite_count,
+           "nan": sum(math.isnan(x) for x in values),
+           "positive_infinity": sum(x == math.inf for x in values),
+           "negative_infinity": sum(x == -math.inf for x in values),
            "sha256": sha256(raw).hexdigest(), "bytes": len(raw)}
-    if finite:
-        mean = math.fsum(finite) / len(finite)
-        row.update(mean=mean, rms=math.sqrt(math.fsum(x*x for x in finite) / len(finite)),
-                   temporal_unclassified_ac_rms=math.sqrt(math.fsum((x-mean)**2 for x in finite) / len(finite)),
-                   peak=max(abs(x) for x in finite), nonzero=sum(x != 0 for x in finite))
+    if finite_count:
+        mean = math.fsum(x for x in values if math.isfinite(x)) / finite_count
+        row.update(mean=mean, rms=math.sqrt(math.fsum(x*x for x in values if math.isfinite(x)) / finite_count),
+                   global_ac_rms=math.sqrt(math.fsum((x-mean)**2 for x in values if math.isfinite(x)) / finite_count),
+                   peak=max(abs(x) for x in values if math.isfinite(x)),
+                   nonzero=sum(math.isfinite(x) and x != 0 for x in values))
     return row
 
 
@@ -244,11 +250,14 @@ class FirstAttention:
             "learned_or_derived_state_modified": False,
             "maximum_tensor_bytes": MAX_TENSOR_BYTES, "maximum_retained_bytes": MAX_RETAINED_BYTES,
             "maximum_reference_bytes": MAX_REFERENCE_BYTES,
+            "maximum_total_new_buffer_bytes": MAX_TOTAL_NEW_BUFFER_BYTES,
         }
 
     def error(self, phase, error):
-        require(len(self.report["errors"]) < 32, "Too many observer errors.")
-        self.report["errors"].append({"phase": phase, "type": type(error).__name__, "message": str(error)[:1024]})
+        if len(self.report["errors"]) < 32:
+            self.report["errors"].append({"phase": phase, "type": type(error).__name__, "message": str(error)[:1024]})
+        else:
+            self.report["additional_observer_errors_omitted"] = True
 
     def observe(self, phase, function, *args):
         try:
@@ -288,7 +297,12 @@ class FirstAttention:
         row = statistics(raw)
         row.update(shape=list(shape), dtype="FLOAT32", device="cpu")
         self.report["tensors"][name] = row
-        require(row["nonfinite"] == 0, "The original activation is nonfinite: " + name)
+        if name == "mask":
+            require(row["nan"] == row["positive_infinity"] == 0,
+                    "The additive mask contains NaN or positive infinity.")
+            row["negative_infinity_scope"] = "ORIGINAL_ADDITIVE_MASK_EXCLUSION_ONLY"
+        else:
+            require(row["nonfinite"] == 0, "The original activation is nonfinite: " + name)
         return raw
 
     def recheck(self, names):
@@ -315,7 +329,7 @@ class FirstAttention:
                 "Require exactly one original first-layer cross-attention.")
         require(kwargs.get("dropout") == 0.0 and kwargs.get("scaling") == module.scaling
                 and kwargs.get("sliding_window") is None and not kwargs.get("output_attentions", False)
-                and kwargs.get("head_mask") is None,
+                and kwargs.get("head_mask") is None and kwargs.get("is_causal") in (None, False),
                 "The original cross-attention mode changed.")
         shapes = [self.metadata(x)[0] for x in (query, key, value)]
         mask_shape = None if mask is None else self.metadata(mask)[0]
@@ -470,7 +484,8 @@ class FirstAttention:
             self.report["hooks_restored"] = not failures
             for message in failures:
                 self.error("restoration", ValueError(message))
-            complete = (not self.report["errors"] and self.report.get("stopped_before_second_decoder")
+            complete = (not self.report["errors"] and "original_error" not in self.report
+                        and self.report.get("stopped_before_second_decoder")
                         and self.decoder_calls == 2 and self.attention_calls == 1
                         and self.report["original_attention_result_returned"]
                         and self.report["original_decoder_result_returned"]
