@@ -219,13 +219,15 @@ def observe_case(name, media, duration_ms, reviewed, private_root, evidence, *, 
     return report
 
 
-def observe_cases(reviewed, public_media, private_root, evidence, *, inference_mode='streaming'):
+def observe_cases(reviewed, public_media, private_root, evidence, *, inference_mode='streaming',
+                  fixture_name='baseline'):
+    fixture = admitted.fixture_for(fixture_name)
     private_root, evidence = Path(private_root), Path(evidence)
     private_root.mkdir(mode=0o700)
     evidence.mkdir(mode=0o700)
     ResourceBroker.for_app(private_root, limits=ResourceLimits(cpu_slots=2,
         memory_bytes=4 * 1024**3, disk_bytes=1024**3, min_free_disk_bytes=64 * 1024**2))
-    results = [observe_case('ami-public', public_media, admitted.DURATION_MS,
+    results = [observe_case('ami-public', public_media, fixture['duration_ms'],
                            reviewed, private_root, evidence, inference_mode=inference_mode)]
     silence = evidence / 'silence-control.wav'
     with wave.open(str(silence), 'wb') as output:
@@ -243,35 +245,40 @@ def observe_cases(reviewed, public_media, private_root, evidence, *, inference_m
     return results
 
 
-def prepare(work, evidence, manifest_sha256, source_commit):
+def prepare(work, evidence, manifest_sha256, source_commit, *, fixture_name='baseline'):
     source_identity(source_commit)
-    meta = admitted.review_pack(work, manifest_sha256, source_commit)
+    meta = admitted.review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name)
     reviewed = materialize_runtime(Path(work) / 'pack', Path(work) / 'product-pack',
         meta['files'], platform='windows-x86_64', executable=admitted.EXE)
     report = dict(schema=SCHEMA, phase='prepared', source_commit=source_commit,
-        qualification_manifest_sha256=manifest_sha256,
+        qualification_manifest_sha256=manifest_sha256, fixture=admitted.fixture_for(fixture_name),
         product_manifest_sha256=reviewed.manifest.manifest_sha256,
         executable=str(reviewed.executable), native_inference='NOT_RUN', mode='source')
     admitted._json(Path(evidence) / 'product-prepare-report.json', report)
     return report
 
 
-def score_product_case(work, evidence, case):
+def score_product_case(work, evidence, case, *, fixture_name='baseline'):
     """Score the actual saved product observation against the original pinned PCM."""
-    media = work / 'pack' / admitted.PCM_FILE
-    reference = work / 'pack' / admitted.REFERENCE_FILE
+    fixture = admitted.fixture_for(fixture_name)
+    media = work / 'pack' / fixture['pcm']
+    reference = work / 'pack' / fixture['reference']
     media_sha = admitted._digest(media)
     if case['media_sha256'] != media_sha or case['runtime']['decoded_sha256'] != media_sha:
         raise ValueError('Product observation is not bound to the exact public PCM.')
+    if case['duration_ms'] != fixture['duration_ms']:
+        raise ValueError('Product observation has the wrong fixture duration.')
     project, checksum = subtitles.load_project(evidence / 'product/ami-public/saved-project.json')
+    if project['duration_ms'] != fixture['duration_ms']:
+        raise ValueError('Saved product project has the wrong fixture duration.')
     if checksum != case['project_sha256']:
         raise ValueError('Saved product observation changed before scoring.')
     annotation = project['speaker_annotation']
     if annotation['sha256'] != case['native_observation_sha256'] or annotation['runtime'] != case['runtime']:
         raise ValueError('Saved product provenance changed before scoring.')
     ref = admitted.rttm_observation(media, reference, expected_media_sha256=media_sha,
-        expected_rttm_sha256=admitted._digest(reference), duration_ms=admitted.DURATION_MS,
-        recording_id=admitted.RECORDING_ID, role='reference', origin='independent_review')
+        expected_rttm_sha256=admitted._digest(reference), duration_ms=fixture['duration_ms'],
+        recording_id=fixture['recording_id'], role='reference', origin='independent_review')
     ref_path = evidence / 'product-reference.observation.json'
     hyp_path = evidence / 'product-hypothesis.observation.json'
     admitted._json(ref_path, ref)
@@ -282,35 +289,37 @@ def score_product_case(work, evidence, case):
 
 
 def qualify(work, evidence, manifest_sha256, product_sha256, source_commit, firewall_rule=None,
-            *, inference_mode='streaming'):
+            *, inference_mode='streaming', fixture_name='baseline'):
+    fixture = admitted.fixture_for(fixture_name)
     work, evidence = Path(work), Path(evidence)
     report = dict(schema=SCHEMA, status='FAIL', phase='preflight', source_commit=source_commit,
-        mode='source', inference_mode=inference_mode, synthetic_timed_text=True, asr_inference='NOT_RUN',
+        mode='source', inference_mode=inference_mode, fixture=fixture, synthetic_timed_text=True, asr_inference='NOT_RUN',
         native_inference='NOT_RUN', listening='NOT_RUN', ukrainian_quality='NOT_RUN',
         os_network_isolation=False, os_network_isolation_scope='ADMITTED_PRIMARY_EXECUTABLE_ONLY',
         quality_gate='NOT_DEFINED', general_acceptance='NOT_CERTIFIED', cases=[])
     started = time.monotonic()
     try:
         report['source'] = source_identity(source_commit)
-        meta = admitted.review_pack(work, manifest_sha256, source_commit)
+        meta = admitted.review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name)
         reviewed = native.inspect_runtime(work / 'product-pack' / MANIFEST, expected_sha256=product_sha256)
         report['product_manifest_sha256'] = reviewed.manifest.manifest_sha256
         before = admitted.inventory(reviewed.manifest.root)
         report['firewall_before'] = admitted.observe_firewall(firewall_rule, reviewed.executable)
         report['phase'] = 'actual_product_operations'
         report['native_inference'] = 'ATTEMPTED'
-        report['cases'] = observe_cases(reviewed, work / 'pack' / admitted.PCM_FILE,
-            work / 'product-library', evidence / 'product', inference_mode=inference_mode)
-        report['public_pcm_score'] = score_product_case(work, evidence, report['cases'][0])
+        report['cases'] = observe_cases(reviewed, work / 'pack' / fixture['pcm'],
+            work / 'product-library', evidence / 'product', inference_mode=inference_mode,
+            fixture_name=fixture_name)
+        report['public_pcm_score'] = score_product_case(work, evidence, report['cases'][0], fixture_name=fixture_name)
         reviewed.manifest.verify(require_complete=True, require_unlinked=True)
-        if admitted.inventory(reviewed.manifest.root) != before or admitted.review_pack(work, manifest_sha256, source_commit) != meta:
+        if admitted.inventory(reviewed.manifest.root) != before or admitted.review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name) != meta:
             raise ValueError('The measured or product native input inventory changed.')
         report['firewall_after'] = admitted.observe_firewall(firewall_rule, reviewed.executable)
         report['os_network_isolation'] = bool(report['firewall_before'].get('enforced') and
                                                report['firewall_after'].get('enforced'))
         report.update(status='PASS', phase='complete', native_inference='ACTUAL_NATIVE_MODEL',
             original_qualification_pack_unchanged=True, product_runtime_unchanged=True,
-            scope='Actual source-loaded product service on one public English AMI crop and one synthetic silence control; timed text is synthetic, not ASR.')
+            scope='Actual source-loaded product service on one fixed public English AMI excerpt and one synthetic silence control; timed text is synthetic, not ASR.')
     except BaseException as error:
         report.update(error_type=type(error).__name__, error=str(error)[:512])
         raise
@@ -336,14 +345,17 @@ def main():
     parser.add_argument('--product-sha256')
     parser.add_argument('--firewall-rule')
     parser.add_argument('--inference-mode', choices=('streaming', 'full-attention'), default='streaming')
+    parser.add_argument('--fixture', choices=('baseline', 'first-half', 'full-recording'), default='baseline')
     args = parser.parse_args()
     if args.mode == 'prepare':
-        result = prepare(args.work_dir, args.evidence_dir, args.manifest_sha256, args.source_commit)
+        result = prepare(args.work_dir, args.evidence_dir, args.manifest_sha256, args.source_commit,
+                         fixture_name=args.fixture)
     else:
         if args.product_sha256 is None:
             parser.error('qualify requires the exact --product-sha256 from preparation')
         result = qualify(args.work_dir, args.evidence_dir, args.manifest_sha256,
-            args.product_sha256, args.source_commit, args.firewall_rule, inference_mode=args.inference_mode)
+            args.product_sha256, args.source_commit, args.firewall_rule, inference_mode=args.inference_mode,
+            fixture_name=args.fixture)
     print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
 
 
