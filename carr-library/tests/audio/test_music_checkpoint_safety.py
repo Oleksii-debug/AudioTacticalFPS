@@ -190,3 +190,68 @@ def test_resume_refuses_alias_added_after_status_callback(tmp_path, checkpoint_f
     assert os.path.samefile(source, alias)
     assert alias.read_bytes() == original
     assert not target.exists() and not target.with_suffix('.music.json').exists()
+
+
+@pytest.mark.parametrize('kind', ['midi', 'manifest'])
+@pytest.mark.parametrize('fault', ['existing-link', 'late-link', 'late-replacement'])
+def test_retained_companion_must_keep_private_identity(tmp_path, checkpoint_ffmpeg,
+                                                       monkeypatch, kind, fault):
+    target = tmp_path / 'Музика.wav'
+    options = dict(duration=.2, sample_rate=8000, tempo=120, seed=19,
+                   ffmpeg=checkpoint_ffmpeg)
+    first = music.render_music(target, **options)
+    target.unlink()  # Simulate interruption after publication of companions.
+    path = first[kind]
+    original = path.read_bytes()
+    alias = tmp_path / 'independent-file'
+    if fault != 'late-replacement':
+        try:
+            os.link(path, alias)
+        except OSError:
+            pytest.skip('Hard links unavailable.')
+        if fault == 'late-link':
+            alias.unlink()
+
+    publish = music._publish_wave_and_receipts
+    fired = []
+    def intercept(*args, **kwargs):
+        fired.append(True)
+        if fault == 'late-link':
+            os.link(path, alias)
+        elif fault == 'late-replacement':
+            alias.write_bytes(original)
+            os.replace(alias, path)
+        return publish(*args, **kwargs)
+
+    monkeypatch.setattr(music, '_publish_wave_and_receipts', intercept)
+    with pytest.raises(FileExistsError):
+        music.render_music(target, **options)
+    assert bool(fired) == (fault != 'existing-link')
+    assert not target.exists()
+    assert path.read_bytes() == original
+    if fault != 'late-replacement':
+        assert os.path.samefile(path, alias)
+        assert alias.read_bytes() == original
+    other = first['manifest' if kind == 'midi' else 'midi']
+    assert other.is_file()
+
+
+def test_retained_private_companions_are_preserved(tmp_path, checkpoint_ffmpeg):
+    target = tmp_path / 'score.wav'
+    options = dict(duration=.2, sample_rate=8000, tempo=120, seed=19,
+                   ffmpeg=checkpoint_ffmpeg)
+    first = music.render_music(target, **options)
+    target.unlink()
+    # Semantically identical JSON, including reformatting before the new run,
+    # remains eligible. The original bytes and inode must not be rewritten.
+    receipt = first['manifest']
+    data = json.loads(receipt.read_text(encoding='utf-8'))
+    data['reused_chunks'] = data['chunks']
+    receipt.write_text(json.dumps(data, indent=2), encoding='utf-8')
+    companions = [first['midi'], receipt]
+    before = [(p.read_bytes(), p.stat()) for p in companions]
+    result = music.render_music(target, **options)
+    assert target.is_file() and result['provenance']['reused_chunks'] == 1
+    for p, (raw, info) in zip(companions, before):
+        assert p.read_bytes() == raw
+        assert os.path.samestat(info, p.stat())

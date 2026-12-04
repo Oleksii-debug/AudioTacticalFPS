@@ -1102,6 +1102,21 @@ def _require_private_music_checkpoint(path):
         raise ValueError(f'Music checkpoint has a hard-link alias: {path.name}. Choose a new output file.')
 
 
+def _retained_music_identity(path, expected=None):
+    """Admit only a private companion, retaining its original file identity."""
+    from .jobs import file_identity
+    try:
+        info = regular_file(path)
+        identity = file_identity(info)
+        if info.st_nlink != 1 or (expected is not None and identity != expected):
+            raise FileExistsError(path)
+        return identity
+    except InterruptedError:
+        raise
+    except (OSError, ValueError) as exc:
+        raise FileExistsError(path) from exc
+
+
 def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_binary, frames,
                         mood, tempo, seed, engine, gain, sample_rate, manifest, cancelled, on_status,
                         description, direction, direction_options, fade_in_frames, fade_out_frames,
@@ -1359,6 +1374,13 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             raise ValueError('Music exceeds the selected output disk budget including WAV headers.')
         midi = None
         reuse_midi = False
+        midi_identity = None
+        def check_midi(expected=None):
+            identity = _retained_music_identity(midi, expected)
+            if digest_file(midi, cancelled=cancelled) != midi_digest:
+                raise FileExistsError(midi)
+            return _retained_music_identity(midi, identity)
+
         if engine in ('procedural', 'fluidsynth'):
             midi = local_path(target.with_suffix('.mid'), must_exist=False)
             midi_tmp = work / 'score.partial.mid'
@@ -1368,8 +1390,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                         seed=seed, cancelled=cancelled, **direction_options)
             midi_digest = digest_file(midi_tmp, cancelled=cancelled)
             if midi.exists():
-                if not midi.is_file() or digest_file(midi, cancelled=cancelled) != midi_digest:
-                    raise FileExistsError(midi)
+                midi_identity = check_midi()
                 reuse_midi = True
         kinds = {'procedural': 'procedural original notes / FFmpeg sine synthesis',
                  'fluidsynth': 'procedural original MIDI notes / reviewed FluidSynth SoundFont rendering',
@@ -1396,10 +1417,12 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 fade_frames={'in': fade_in_frames, 'out': fade_out_frames})
         metadata = local_path(target.with_suffix('.music.json'), must_exist=False)
         reuse_metadata = False
-        def check_metadata():
+        metadata_identity = None
+        def check_metadata(expected=None):
             if cancelled():
                 raise InterruptedError('Music generation cancelled; verified chunks are saved.')
             try:
+                identity = _retained_music_identity(metadata, expected)
                 previous_metadata = read_json(metadata)
                 previous_reused = previous_metadata.get('reused_chunks')
                 if type(previous_reused) is not int or not 0 <= previous_reused <= chunk_count:
@@ -1410,6 +1433,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 if json.dumps(previous_comparable, sort_keys=True, separators=(',', ':'), allow_nan=False) != json.dumps(
                         comparable, sort_keys=True, separators=(',', ':'), allow_nan=False):
                     raise ValueError('Different provenance')
+                _retained_music_identity(metadata, identity)
             except InterruptedError:
                 raise
             except (ValueError, OSError, AttributeError, TypeError) as exc:
@@ -1417,8 +1441,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             if cancelled():
                 raise InterruptedError('Music generation cancelled; verified chunks are saved.')
 
+            return identity
+
         if metadata.exists():
-            check_metadata()
+            metadata_identity = check_metadata()
             reuse_metadata = True
         if cancelled():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
@@ -1446,10 +1472,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             # sides of the final WAV flush, including cached-only resumes.
             if model is not None:
                 model.verify(cancelled=cancelled, require_complete=True)
-            if reuse_midi and digest_file(midi, cancelled=cancelled) != midi_digest:
-                raise FileExistsError(midi)
+            if reuse_midi:
+                check_midi(midi_identity)
             if reuse_metadata:
-                check_metadata()
+                check_metadata(metadata_identity)
             if sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity) != binary_digest:
                 raise ValueError('Music FFmpeg executable changed before publication.')
         verify_retained()
