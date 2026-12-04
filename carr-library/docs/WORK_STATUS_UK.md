@@ -1,5 +1,17 @@
 # Реєстр виконання «Резонансу»
 
+## 4 грудня 2026 — DONE: зведений продукт і перевірений встановлений пакет
+
+**DONE — композиція канонічного продукту й повної Windows-гілки.** [5767a372](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5767a3721044915c3deb1f67074d310fd1df6621) зберігає обох публічних батьків та exact tree `db98388fa2107613e5c77539d2469be1030aae5a`. Поєднано SAPI4/OCR, CPU/AVX2, читалку, транскрипційні майстри, бібліотеки, голосові профілі та аудіостудію. Старі Qwen schemas 5/6 збережені; новий HyMT має schema 7, історичний HyMT 6 розпізнається лише за точним provider/model.
+
+**DONE — однакові повні 12 модулів у двох справжніх режимах.** Source і свіжовстановлений wheel на CPython 3.11.18: окремо **333 PASS + 26 subtests, 0 FAIL/SKIP**. Усі 564 source files / 489 Python звірені; фактично поставляються 559 files / 487 Python, із явними п'ятьма source-only винятками. Дві незалежні збірки з pinned toolchain та epoch 315532800 дали побайтово однаковий wheel SHA256 `6682680ca56ab59ab9d1a847734c2d644b9714032c631d8a397494a10ae4ed42`.
+
+**DONE — scoped приймання композиції.** 13 повних модулів перекладу/відновлення/пакування: 694 PASS; 36 runtime-модулів: 1843 PASS; окреме UI source-приймання: 217 PASS. Packaging на своєму точному e4b55: 282 PASS + 67 subtests та 1 явний native-only SKIP. Ці набори перекриваються, їх не додають у вигаданий загальний підсумок; первинні невдалі спроби збережено.
+
+**DONE — готовий і незалежно перевірений Windows producer.** [98d096f6](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/98d096f63d1592aec3f2d305c4c1f623a292ff56), tree `a60cc83a793cf5100d0e5b6cb6c093059c9e595c`: рівно 4 control files, незмінні 105/81/19 selections та 109 paths, лише 23 відбитки оновлених модулів. Збережені всі початкові installed/native/install/repair/uninstall gates; corrected source 564 і installed 487 перевіряються також за exact wrapper bytes. 32 модулі / 2118 node IDs та 1006 retained audio nodes зібрані, це не execution PASS.
+
+[Повні первинні журнали й контрольні суми](../review/product-composition-20261204/review.json) збережено. **IN_PROGRESS — фактична Windows-поставка цього самого 98d:** [повна збірка 47435945595](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47435945595) та [source/installed/native 47435396874](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47435396874). Остаточне отримання артефакту та private installed join на новому точному CORE M ще мають власні gates. Увесь продукт цим scoped записом не позначено DONE.
+
 ## 4 грудня 2026 — завершені відновлення аудіо, життєвий цикл бібліотек і локальний запуск приватного приймання
 
 - **DONE — збереження первинної помилки аудіовиробництва.** Помилка запису журналу або очищення тимчасового аудіо більше не приховує «Стоп», помилку рушія чи переривання. Готові фрагменти зберігаються й повторно використовуються. Нові 19 регресій виконують реальний FFmpeg; успішне виробництво з невдалим cleanup не отримує неправдивий PASS.

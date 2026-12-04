@@ -1,0 +1,336 @@
+{
+  "schema": 1,
+  "scope": "Exact product completion workflow full12 source and freshly installed firstparty wheel on Linux CPython3.11.18",
+  "source_commit": "f6aea2c7d8bb42d619ddad76519c0d3ea47726e3",
+  "source_tree": "db98388fa2107613e5c77539d2469be1030aae5a",
+  "public_binding": {
+    "local_commit": "f6aea2c7d8bb42d619ddad76519c0d3ea47726e3",
+    "public_commit": "5767a3721044915c3deb1f67074d310fd1df6621",
+    "shared_tree": "db98388fa2107613e5c77539d2469be1030aae5a",
+    "readback_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/commits/5767a3721044915c3deb1f67074d310fd1df6621",
+    "commit_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5767a3721044915c3deb1f67074d310fd1df6621",
+    "verification": "Public Git commit tree read back independently through GitHub GET"
+  },
+  "public_workflow_followup": {
+    "local_source_commit": "f6aea2c7d8bb42d619ddad76519c0d3ea47726e3",
+    "qualified_public_commit": "5767a3721044915c3deb1f67074d310fd1df6621",
+    "current_public_commit": "a30ac4e821a24b4a69a034d05f6187630f79346f",
+    "current_tree": "e5ec4be938ac5e5cb178d4a471fc0e0bda68b57e",
+    "readback_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/compare/5767a3721044915c3deb1f67074d310fd1df6621...a30ac4e821a24b4a69a034d05f6187630f79346f",
+    "files": [
+      {
+        "filename": ".github/workflows/resonance-product-completion.yml",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "patch": "@@ -17,7 +17,7 @@ permissions:\n \n concurrency:\n   group: resonance-product-completion-${{ github.ref }}\n-  cancel-in-progress: false\n+  cancel-in-progress: true\n \n env:\n   PRODUCT_SOURCE_SHA: ${{ github.sha }}"
+      }
+    ],
+    "product_tests_packaging_unchanged": true,
+    "verification": "Public GitHub comparison returned exactly one workflow-only file change"
+  },
+  "results": {
+    "source": {
+      "modules": 12,
+      "passed": 333,
+      "failed": 0,
+      "skipped": 0,
+      "subtests_passed": 26,
+      "per_module": [
+        {
+          "module": "tests/audio/test_res12_production_journal_failure.py",
+          "result": "PASS",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.81
+        },
+        {
+          "module": "tests/audio/test_res12_production_stage_failure.py",
+          "result": "PASS",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 8.37
+        },
+        {
+          "module": "tests/audio/test_production_integrity.py",
+          "result": "PASS",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.43
+        },
+        {
+          "module": "tests/audio/test_res12_chunk_recovery.py",
+          "result": "PASS",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.3
+        },
+        {
+          "module": "tests/audio/test_res12_media_recovery.py",
+          "result": "PASS",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.65
+        },
+        {
+          "module": "tests/audio/test_music_directions.py",
+          "result": "PASS",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.89
+        },
+        {
+          "module": "tests/ui/test_library_lifecycle.py",
+          "result": "PASS",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.06
+        },
+        {
+          "module": "tests/ui/test_desktop_handlers.py",
+          "result": "PASS",
+          "passed": 73,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.02
+        },
+        {
+          "module": "tests/ui/test_nvda_probe_contracts.py",
+          "result": "PASS",
+          "passed": 68,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.56
+        },
+        {
+          "module": "tests/ui/test_res13_desktop_status_locale.py",
+          "result": "PASS",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.67
+        },
+        {
+          "module": "tests/packaging/test_local_private_qualification.py",
+          "result": "PASS",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.49
+        },
+        {
+          "module": "tests/audio/test_production.py",
+          "result": "PASS",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 22.16
+        }
+      ]
+    },
+    "installed": {
+      "modules": 12,
+      "passed": 333,
+      "failed": 0,
+      "skipped": 0,
+      "subtests_passed": 26,
+      "per_module": [
+        {
+          "module": "tests/audio/test_res12_production_journal_failure.py",
+          "result": "PASS",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.33
+        },
+        {
+          "module": "tests/audio/test_res12_production_stage_failure.py",
+          "result": "PASS",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.81
+        },
+        {
+          "module": "tests/audio/test_production_integrity.py",
+          "result": "PASS",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.36
+        },
+        {
+          "module": "tests/audio/test_res12_chunk_recovery.py",
+          "result": "PASS",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.34
+        },
+        {
+          "module": "tests/audio/test_res12_media_recovery.py",
+          "result": "PASS",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.62
+        },
+        {
+          "module": "tests/audio/test_music_directions.py",
+          "result": "PASS",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.71
+        },
+        {
+          "module": "tests/ui/test_library_lifecycle.py",
+          "result": "PASS",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.02
+        },
+        {
+          "module": "tests/ui/test_desktop_handlers.py",
+          "result": "PASS",
+          "passed": 73,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.77
+        },
+        {
+          "module": "tests/ui/test_nvda_probe_contracts.py",
+          "result": "PASS",
+          "passed": 68,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.49
+        },
+        {
+          "module": "tests/ui/test_res13_desktop_status_locale.py",
+          "result": "PASS",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.75
+        },
+        {
+          "module": "tests/packaging/test_local_private_qualification.py",
+          "result": "PASS",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.33
+        },
+        {
+          "module": "tests/audio/test_production.py",
+          "result": "PASS",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 19.95
+        }
+      ]
+    }
+  },
+  "wheel": {
+    "source_commit": "f6aea2c7d8bb42d619ddad76519c0d3ea47726e3",
+    "source_tree": "db98388fa2107613e5c77539d2469be1030aae5a",
+    "wheel_sha256": "6682680ca56ab59ab9d1a847734c2d644b9714032c631d8a397494a10ae4ed42",
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "payload_files": 559,
+    "required_runtime_files": 487,
+    "bytes": 2847885,
+    "reproducible": true,
+    "SOURCE_DATE_EPOCH": 315532800
+  },
+  "source_inventory": {
+    "source_commit": "f6aea2c7d8bb42d619ddad76519c0d3ea47726e3",
+    "tracked_production_files": 564,
+    "tracked_python_files": 489,
+    "shipped_files": 559,
+    "shipped_required_python": 487,
+    "source_only_exclusions": [
+      "carr-library/bootstrap/requirements-external.txt",
+      "carr-library/bootstrap/semantic_compat/README.md",
+      "carr-library/bootstrap/semantic_compat/probe.py",
+      "carr-library/bootstrap/semantic_compat/requirements-upstream.txt",
+      "carr-library/bootstrap/semantic_compat/test_probe.py"
+    ]
+  },
+  "installed_payload_before": {
+    "files": 559,
+    "python_files": 487,
+    "site": "/workspace/scratch/ffe71a5fc013/runtime-final-installed-env/lib/python3.11/site-packages",
+    "exact_payload": true
+  },
+  "installed_payload_after": {
+    "files": 559,
+    "python_files": 487,
+    "site": "/workspace/scratch/ffe71a5fc013/runtime-final-installed-env/lib/python3.11/site-packages",
+    "exact_payload": true
+  },
+  "source_unchanged": true,
+  "tests_unchanged": true,
+  "windows_native": "NOT_RUN",
+  "actual_model_inference": "NOT_RUN",
+  "whole_product_final_acceptance": false,
+  "evidence_sha256": {
+    "source.json": "77dd000de01a055302bedb9aab40d54268e3e7618563b4984ed55dac832e7570",
+    "source-tests-process.json": "107c1c57f1d4c65579ef6620fd4a01e954d193289161dd5b2966f9f45004988b",
+    "wheel-reproducibility-build.txt": "d6537bbcf3da005fd370f3c6e3e36a4bc5edecbb4b59fc86203f36e1435c4e2b",
+    "wheel-reproducibility.json": "773e942de4762ef9bd7930998acde54c82966315a1f899e17fdb25fc2c3713e2",
+    "ffmpeg-version.txt": "b241942a091ee91966e5b04017a34f1f2a3bcfb1cf80a195e274db03874459d9",
+    "installed-tests-process.json": "0d4052519ea23db5f6f8aabc8c6be43793899652f3cda4c4b704218dcf15c34b",
+    "dependencies.json": "fd26f70ab9db6c2b01c1222d34cf1ac99c5ae1a0abb257810f29a86cb2be6d25",
+    "source-tests.txt": "bc724167df9f0eb529efb291e9c4447c8eed5c5f3246cef0b8e8cb047dd1839b",
+    "full-source-inventory.json": "d2620930ecf6646b18a457df44f6fad55994969952669657a5dae8c7a10ed6b4",
+    "fresh-python.json": "9b4d03cefb509e9f589c1e2f5642adf3663632655166a4cf9313fba20d9fc3aa",
+    "requirements.txt": "9c475f52d7abb7ec3c9d51b412510aeb158955567d0d52e86a0ea24a62752751",
+    "wheel-install.txt": "ec331690c566ae31709446d09256caf12539467d997ad67056ee6634e497193c",
+    "installed-packages.json": "e96ac4e63c56516f4b79fe90586891789803ef56d1835f79f4aa956af68a1c3d",
+    "public-workflow-followup.json": "46aa378c3127d1521c7a859faf15e2df7990888f205e3a79ddfec20fed0af999",
+    "installed-payload-before.json": "b334ce357ff8e28a634efbfdc65145488084585cc510dd11049c642560acb174",
+    "public-source-binding.json": "2bf3e845c14614072a1a9478d965313fe5349a9985071c292f0cac1389367d67",
+    "dependency-install.txt": "254d75efbff7ca43ca8b6292710940bf4d8d58d15fbfb13073def5ac5b4ab6ec",
+    "installed-payload-after.json": "b334ce357ff8e28a634efbfdc65145488084585cc510dd11049c642560acb174",
+    "wheel-source-proof.json": "58bb50a9149cb403885541b2b8a9e1a6c3f4eeaecfe916040d87808086af0ed6",
+    "wheel-payload-inventory.json": "1bc663fd1ef7a4790b8d8726a1102d2ce752c5e8a8c14760067a8cb075e92601",
+    "installed-tests.txt": "a6f9dbc8a146974fe78ff3d4b9b78fe8cd8e99e3ee3bae28eab0983c613d8a84",
+    "wheel-build.txt": "53b58ed4bf881ae1df2dccb0789df8f469131d7f7baf78dc857f7f26e1b9016e",
+    "wheel-build-command.json": "44098c7a8078d8ec7549c0dbf8b161e3c4563f04ae0796ad0f88b94b3a3da43d"
+  }
+}
