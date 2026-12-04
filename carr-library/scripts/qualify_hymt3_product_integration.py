@@ -719,14 +719,32 @@ class OwnedCommands:
             first = keep(first, error, "Owned command body")
         finally:
             if process is not None:
-                try:
-                    require(self.capture.stop_owned_process(process) is True
-                            and getattr(process, "_carr_family_quiescent", False) is True,
-                            "The exact command family has no positive settlement.")
-                    record["owned_family_settled"] = True
-                    record["family_settled_ns"] = self.clock()
-                except BaseException as error:
-                    first = keep(first, error, "Exact command family settlement")
+                # A product pending-owner thread can be interrupted before its
+                # synchronous wait starts. Keep this exact process, spools and
+                # every outer source holder here until actual quiescence.
+                while True:
+                    try:
+                        require(self.capture.stop_owned_process(process) is True
+                                and getattr(process, "_carr_family_quiescent", False) is True,
+                                "The exact command family has no positive settlement.")
+                    except BaseException as error:
+                        first = keep(first, error, "Exact command family settlement")
+                    if getattr(process, "_carr_family_quiescent", False) is True:
+                        # A delayed interrupt after the product's positive
+                        # close remains an error; do not launch another retry.
+                        record["owned_family_settled"] = True
+                        try:
+                            record["family_settled_ns"] = self.clock()
+                        except BaseException as error:
+                            first = keep(first, error, "Actual family settlement clock")
+                        break
+                    try:
+                        # Cleanup waiting creates no new execution/acceptance
+                        # allowance. The unchanged final clock still refuses
+                        # any completion after the original command deadline.
+                        threading.Event().wait(.25)
+                    except BaseException as error:
+                        first = keep(first, error, "Retained exact family wait")
             # Retain even a timed-out/failed command's complete originals. A
             # pending family never grants permission to close live output owners.
             if record["owned_family_settled"] or process is None:

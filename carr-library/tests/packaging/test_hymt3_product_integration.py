@@ -886,3 +886,77 @@ def test_failed_job_retention_uses_actual_submitted_ids_and_never_promotes_or_re
         assert any("finite secondary artifact flag close" in note for note in caught.value.__notes__)
         expected = "preexisting=true\n" + ("text_artifact=true\n" if fault == "flush" else "")
         assert output.read_text(encoding="utf-8") == expected
+
+
+def test_real_family_and_outer_sources_stay_owned_through_escaped_cleanup_interrupt(tmp_path, monkeypatch):
+    from carr_library.audio import capture_process
+    from carr_library.audio.jobs import verified_reader
+    actual_start, actual_stop = capture_process.start_owned_process, capture_process.stop_owned_process
+    cases = (("pre-keyboard", KeyboardInterrupt), ("pre-system-exit", SystemExit),
+             ("delayed-keyboard", KeyboardInterrupt), ("pre-late", KeyboardInterrupt))
+    for label, error_type in cases:
+        directory = tmp_path / label
+        directory.mkdir()
+        source = directory / "held-source.py"
+        source.write_bytes(b"FINITE_OWNED_SOURCE = True\n")
+        raw = source.read_bytes()
+        tick = [1_000_000_000]
+        owner = ordinary_owner(directory, clock=lambda: tick[0])
+        holders, spools, stops, processes = [], [], [], []
+        @contextmanager
+        def actual_reader(path):
+            with verified_reader(path) as stream:
+                holders.append(stream)
+                yield stream
+        first_error = error_type("finite escaped exact cleanup " + label)
+        def start(*args, **kwargs):
+            spools.extend((kwargs["stdout"], kwargs["stderr"]))
+            result = actual_start(*args, **kwargs)
+            processes.append(result)
+            return result
+        def stop(process):
+            assert process is processes[0]
+            assert all(not stream.closed for stream in holders + spools)
+            stops.append(process.pid)
+            assert owner.records["finite"]["owned_family_settled"] is False
+            if label.startswith("pre-") and len(stops) == 1:
+                assert getattr(process, "_carr_family_quiescent", False) is not True
+                raise first_error
+            assert actual_stop(process) is True
+            assert process._carr_family_quiescent is True
+            if label == "pre-late":
+                tick[0] = owner.records["finite"]["deadline_ns"]
+            if label == "delayed-keyboard":
+                raise first_error
+            return True
+        with monkeypatch.context() as patch:
+            patch.setattr(capture_process, "start_owned_process", start)
+            patch.setattr(capture_process, "stop_owned_process", stop)
+            with probe.held_inputs([dict(path=str(source.resolve(strict=True)), **probe.identity(raw))],
+                                   actual_reader, lambda: False):
+                command, environment = ordinary_command(
+                    "print('finite cleanup stdout',flush=True); "
+                    "import sys; print('finite cleanup stderr',file=sys.stderr,flush=True)")
+                with pytest.raises(error_type) as caught:
+                    owner("finite", command, cwd=directory.resolve(strict=True),
+                          environment=environment, timeout=30)
+                assert caught.value is first_error
+                assert holders and all(not stream.closed for stream in holders)
+                assert spools and all(stream.closed for stream in spools)
+                assert processes[0]._carr_family_quiescent is True
+        assert all(stream.closed for stream in holders)
+        assert len(stops) == (1 if label == "delayed-keyboard" else 2)
+        assert len(set(stops)) == 1 and len(processes) == 1
+        record = first_error._owned_command_record
+        assert record["returncode"] == 0 and record["owned_family_settled"] is True
+        assert record["status"] == "FAIL" and record["error"].startswith(error_type.__name__ + ":")
+        assert record["stdout"]["complete"] is True and record["stderr"]["complete"] is True
+        assert b"finite cleanup stdout" in Path(record["stdout"]["path"]).read_bytes()
+        assert b"finite cleanup stderr" in Path(record["stderr"]["path"]).read_bytes()
+        if label == "pre-late":
+            assert record["family_settled_ns"] == record["deadline_ns"]
+            assert record["completed_ns"] is None
+            assert any("original deadline" in note for note in first_error.__notes__)
+        else:
+            assert record["family_settled_ns"] < record["deadline_ns"]
+        source.write_bytes(b"actual source reader released only after positive family settlement")
