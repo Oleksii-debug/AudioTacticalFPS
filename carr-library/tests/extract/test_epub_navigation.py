@@ -276,3 +276,53 @@ def test_repeated_navigation_fallback_does_not_relax_text_budget(monkeypatch):
     monkeypatch.setattr(epub_ordered, 'MAX_TEXT', 9)
     with pytest.raises(EpubError, match='text or section metadata budget'):
         extract_epub(data)
+
+
+@pytest.mark.parametrize('label', [
+    '<a href="one.xhtml">One<a href="two.xhtml">Two</a></a>',
+    '<span>Part<a href="two.xhtml">Two</a></span>',
+    '<a href="one.xhtml">One<ol><li><a href="two.xhtml">Two</a></li></ol></a>',
+    '<span>Part<ul><li>Unmapped item</li></ul></span>',
+])
+def test_navigation_label_cannot_hide_additional_entries(label):
+    nav = navigation('<li>' + label + '</li>')
+    with pytest.raises(EpubError, match='nested navigation structure'):
+        extract_epub(build_epub(nav=nav))
+
+
+@pytest.mark.parametrize('extra', [
+    '<div><ol><li><a href="two.xhtml">Two</a></li></ol></div>',
+    '<p>Unmapped prose</p>',
+    'Unmapped prose',
+    '<h2>Misplaced heading</h2>',
+])
+def test_navigation_container_cannot_discard_extra_content(extra):
+    nav = navigation('<li><a href="one.xhtml">One</a></li>').replace('</nav>', extra + '</nav>')
+    with pytest.raises(EpubError, match='list structure'):
+        extract_epub(build_epub(nav=nav))
+
+
+def test_optional_heading_and_nested_lists_remain_supported():
+    nav = navigation('<li><span>Part</span><ol><li><a href="one.xhtml">One</a></li></ol></li>')
+    nav = nav.replace('<nav epub:type="toc">', '<nav epub:type="toc"><h2>Contents</h2>')
+    assert extract_epub(build_epub(nav=nav))['toc'] == [
+        dict(title='Part', ordinal=None, offset=None, depth=0, heading_only=True),
+        dict(title='One', ordinal=1, offset=0, depth=1),
+    ]
+
+
+def test_navigation_head_uses_same_document_structure_guard():
+    nav = navigation('<li><a href="one.xhtml">One</a></li>', head='<p>Discarded prose</p>')
+    with pytest.raises(EpubError, match='head structure'):
+        extract_epub(build_epub(nav=nav))
+
+
+@pytest.mark.parametrize('extra', [
+    '<navMap/>',
+    '<pageList/>',
+])
+def test_ncx_nested_empty_navigation_containers_are_not_ignored(extra):
+    ncx = (f'<ncx xmlns="{NCX}"><navMap><navPoint id="a"><navLabel><text>One</text></navLabel>'
+           '<content src="one.xhtml#one"/>' + extra + '</navPoint></navMap></ncx>')
+    with pytest.raises(EpubError, match='containers are ambiguous'):
+        extract_epub(build_epub(version='2.0', ncx=ncx))
