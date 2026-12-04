@@ -60,28 +60,36 @@ def test_stale_probe_primary(tmp_path, monkeypatch, mode):
     coordinator = _coordinator(tmp_path)
     receipt = coordinator.leases_root / ('a' * 32 + '.json')
     receipt.write_bytes(b'{}')
+    lock_path = receipt.with_suffix('.lock')
+    seed = NativeLock(lock_path, retain_path=True)
+    assert seed.acquire()
+    seed.release()
+    lock_identity = broker._slot_identity(lock_path)
     primary = _primary(mode)
-    calls = _inject_release(monkeypatch, lambda lock: lock.path == receipt.with_suffix('.lock'))
-    original = broker.regular
-    triggered = False
+    calls = _inject_release(monkeypatch, lambda lock: lock.path == lock_path)
+    original = broker._slot_identity
+    visits = 0
 
-    def regular(path, **kwargs):
-        nonlocal triggered
-        # The first visit is enumeration; the second is stale-owner cleanup.
-        if Path(path) == receipt:
-            if triggered:
+    def identify(path):
+        nonlocal visits
+        if Path(path) == lock_path:
+            visits += 1
+            # First visit is preflight; second is inside the acquired probe.
+            if visits == 2:
                 raise primary
-            triggered = True
-        return original(path, **kwargs)
+        return original(path)
 
-    monkeypatch.setattr(broker, 'regular', regular)
+    monkeypatch.setattr(broker, '_slot_identity', identify)
     with pytest.raises(type(primary)) as caught:
         coordinator.snapshot()
     _assert_primary(caught, primary)
-    assert len(calls) == 1 and receipt.read_bytes() == b'{}'
-    monkeypatch.setattr(broker, 'regular', original)
+    assert visits == 2 and len(calls) == 1
+    assert receipt.read_bytes() == b'{}'
+    assert original(lock_path) == lock_identity
+    monkeypatch.setattr(broker, '_slot_identity', original)
     assert coordinator.snapshot()['leases'] == []
-    assert not receipt.exists()
+    assert receipt.read_bytes() == b'{}'
+    assert original(lock_path) == lock_identity
 
 
 @pytest.mark.parametrize('mode', ['disk', 'stop'])

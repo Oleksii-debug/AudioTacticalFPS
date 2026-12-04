@@ -1,0 +1,329 @@
+{
+  "schema": "resonance-ocr-runtime-qualification/1",
+  "status": "DONE_SOURCE_AND_ACTUAL_LINUX_OCR_QUALIFICATION",
+  "created_utc": "2026-12-04T21:56:22.398037+00:00",
+  "selected_modules": 10,
+  "counts": {
+    "tests": 1041,
+    "passed": 1041,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "source_input_sha256": "b39c424257740bd0de5e01266c94206882c9efba22c62f1cbd744d3b613646dc",
+  "source_changes_during_run": {},
+  "summary": {
+    "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/summary.json",
+    "sha256": "72799feec6590122bed7055a2eaeb5c0db4c18963092940954aa5e1dff2138a6",
+    "bytes": 22697
+  },
+  "manifest": {
+    "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/manifest.json",
+    "sha256": "27b4e8831f77f12a9c1f6da15954ef11e209735fd656a4255039ae0bde5a9041",
+    "bytes": 265240
+  },
+  "runner": {
+    "path": "/workspace/scratch/2f628550db2f/run_bounded_pytest_v2.py",
+    "sha256": "0c71ca7c1804d6d01a7e2d68112f26fea934352d67fe5f4421c15f19008c4e22",
+    "bytes": 13848
+  },
+  "combined_junit": {
+    "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified.xml",
+    "sha256": "5050169ab2c369458e4e57dd5295c2a108478d11f0eeaadcfde1af64bea2d234",
+    "bytes": 158634
+  },
+  "full_log": {
+    "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified.log",
+    "sha256": "5c06ac0727081edc15b94687f6b5d572b4a437343f770bbdfaaffd6117dd8713",
+    "bytes": 2699
+  },
+  "runtime_provisioning": {
+    "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-provisioning.json",
+    "sha256": "bb9ad031a86a7a03039c346e0a7990aaeef57ad6cafd6870f713e4933180e2a7",
+    "bytes": 3926
+  },
+  "test_fixture_patch": {
+    "path": "/workspace/scratch/2f628550db2f/integration-ocr-fixture-fixes.patch",
+    "sha256": "bc088d1fd15a5ad9b135c325c0e29d44a34818fc55829aac44b4d0bcbd1348c6",
+    "bytes": 4084
+  },
+  "test_fixture_blobs": {
+    "tests/extract/test_automatic_ocr_native.py": {
+      "sha256": "7fd4a3d1e7004e44f4455df35dab9f71f6cb053d2951098b558bc525b41fccc7",
+      "git_blob": "481766ccb45dda813fa6e7b750555069650a73f3"
+    },
+    "tests/conversion/test_automatic_ocr.py": {
+      "sha256": "885d6caaaae09f83b45296a00764276a8526a96beffc8fc0f631dbe2a8f78db6",
+      "git_blob": "0a91774506b88b6d1b707ccb7560c1f5e6e8a8da"
+    },
+    "tests/extract/test_res10_region_inventory.py": {
+      "sha256": "087221dcf4ac230e855214f39b3bb9cf1fbebb56c03080c21fcf332f513cc05d",
+      "git_blob": "25f536b1685a0ad388f2b3bc696ad13b206e7a94"
+    }
+  },
+  "modules": [
+    {
+      "module": "tests/conversion/test_automatic_ocr.py",
+      "counts": {
+        "tests": 6,
+        "passed": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "module_sha256": "885d6caaaae09f83b45296a00764276a8526a96beffc8fc0f631dbe2a8f78db6",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_conversion_test_automatic_ocr_py-059a4ab075.xml",
+        "sha256": "ccc9fd99735e132e60933af8ebccdd6290587a7ba4437841dec987d12c9f8a4a",
+        "bytes": 1218
+      },
+      "log": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_conversion_test_automatic_ocr_py-059a4ab075.log",
+        "sha256": "c61ad25c994ad50a942441ca593cb1cd20e4d20d261f8793ed209b10de7f654f",
+        "bytes": 98
+      },
+      "seconds": 6.941
+    },
+    {
+      "module": "tests/extract/test_automatic_ocr_native.py",
+      "counts": {
+        "tests": 9,
+        "passed": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "module_sha256": "7fd4a3d1e7004e44f4455df35dab9f71f6cb053d2951098b558bc525b41fccc7",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_automatic_ocr_native_py-4863e185ba.xml",
+        "sha256": "99a1cb1b55c45d040b0b7a6d158c449b894bcabb398ae8095be9c5c8986f9b14",
+        "bytes": 1737
+      },
+      "log": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_automatic_ocr_native_py-4863e185ba.log",
+        "sha256": "2536c08031c885eb922b4b063ca50b9d149c2ceef4113ea7b7135b4c433f585f",
+        "bytes": 98
+      },
+      "seconds": 5.492
+    },
+    {
+      "module": "tests/extract/test_managed_ocr.py",
+      "counts": {
+        "tests": 40,
+        "passed": 40,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "module_sha256": "81c65cda123f839337a8a453ac8b0301794f63456d90fcebe6f5afc27d933e82",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_managed_ocr_py-889467fa49.xml",
+        "sha256": "81a2757cb013043e5471420dbcee892c2716dcfa08a848675c6883b898f01c3a",
+        "bytes": 5974
+      },
+      "log": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_managed_ocr_py-889467fa49.log",
+        "sha256": "b393f62da4d360d0ec2badcfa8c93bbf69118707a79bf9928aa5c72dd3039d4b",
+        "bytes": 99
+      },
+      "seconds": 4.388
+    },
+    {
+      "module": "tests/extract/test_ocr_language_detection.py",
+      "counts": {
+        "tests": 35,
+        "passed": 35,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "module_sha256": "672a58742a2b43bb0a4188755728c5dc37d3a224251046e8df9a3ef826845948",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_ocr_language_detection_py-d5b5d167e2.xml",
+        "sha256": "d2f4ba1f6c5c8579ef3d649d30d985060934bf159dc4fa6dd834b30b93deffe2",
+        "bytes": 5657
+      },
+      "log": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_ocr_language_detection_py-d5b5d167e2.log",
+        "sha256": "cc65b93fea5584b43b5f139bd1ba0d7338e15a40da716b8ec0c6eeeaf778041b",
+        "bytes": 99
+      },
+      "seconds": 1.383
+    },
+    {
+      "module": "tests/extract/test_ocr_language_regions.py",
+      "counts": {
+        "tests": 31,
+        "passed": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "module_sha256": "0e2ab007a9edba3488c4c7b02b057a9bb60a618649606d6d528431b617478b3d",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_ocr_language_regions_py-cfa1a75dd1.xml",
+        "sha256": "9354ece837430861300b894d852527ea60527de5a2512820a55172955df87b8e",
+        "bytes": 5132
+      },
+      "log": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_ocr_language_regions_py-cfa1a75dd1.log",
+        "sha256": "bee4349aec6e09a2825592342e483af3288b7efb1cba390b57e6a5b20535fdd6",
+        "bytes": 99
+      },
+      "seconds": 1.067
+    },
+    {
+      "module": "tests/extract/test_ocr_orientation_bridge.py",
+      "counts": {
+        "tests": 9,
+        "passed": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "module_sha256": "0ee4a8e9463a64164b5b5057b62489f5db9b3a9a9c4619666207525f1e34617d",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_ocr_orientation_bridge_py-381a91988a.xml",
+        "sha256": "251e261c1b53520c9fc5c2320a8e81dac8dc6b2b584550dbf21f2677ccc1ed53",
+        "bytes": 1292
+      },
+      "log": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_ocr_orientation_bridge_py-381a91988a.log",
+        "sha256": "f00258fa34d42b4b9300b5df9947a07b32aa725c1a0b82d99381b78ba02e4656",
+        "bytes": 99
+      },
+      "seconds": 11.363
+    },
+    {
+      "module": "tests/extract/test_pinned_multilingual.py",
+      "counts": {
+        "tests": 12,
+        "passed": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "module_sha256": "9838be739bb38e582cd9e47ec31ca2dd1bba7437b35c5d19e9d60ebebb85ec76",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_pinned_multilingual_py-045c6ca8cb.xml",
+        "sha256": "f87ff7f3308e74e84bbac60177cba632689dbb993e3fa29180857ae6835e49f7",
+        "bytes": 1809
+      },
+      "log": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_pinned_multilingual_py-045c6ca8cb.log",
+        "sha256": "4a2551b2106eaa47ce58876418144badbe29425c182c2bbf34e4ebd1b242c1fb",
+        "bytes": 99
+      },
+      "seconds": 5.594
+    },
+    {
+      "module": "tests/extract/test_pinned_tessdata.py",
+      "counts": {
+        "tests": 8,
+        "passed": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "module_sha256": "b0a86d121312d86e96a417459185e4d5c38e88accf9ae1426cfc6bedda39a50d",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_pinned_tessdata_py-42ec4418c5.xml",
+        "sha256": "f010b804267bc22e9394f3c46f08a30d3764628ac48b93793fed32070c27004a",
+        "bytes": 1741
+      },
+      "log": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_pinned_tessdata_py-42ec4418c5.log",
+        "sha256": "69175938ec95054a5988c7146e3aa5965d163ad9acef5185363648eb4544461e",
+        "bytes": 98
+      },
+      "seconds": 1.469
+    },
+    {
+      "module": "tests/extract/test_res10_region_inventory.py",
+      "counts": {
+        "tests": 877,
+        "passed": 877,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "module_sha256": "087221dcf4ac230e855214f39b3bb9cf1fbebb56c03080c21fcf332f513cc05d",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_res10_region_inventory_py-c808d72e95.xml",
+        "sha256": "3e298ab1846a3ab2aa649edfd4b04ee893f8a83fb881b56fb5441016663f1473",
+        "bytes": 132240
+      },
+      "log": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_res10_region_inventory_py-c808d72e95.log",
+        "sha256": "55ed10011ea4c1f0784ce5cb26a1cfe35a0bef720158fc74720bc9f9b2675b92",
+        "bytes": 1060
+      },
+      "seconds": 2.784
+    },
+    {
+      "module": "tests/extract/test_runtime_identity.py",
+      "counts": {
+        "tests": 14,
+        "passed": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "module_sha256": "43f21ab12cbc8dbf1541f586b6d7cfbd00f25a148ffefb19b744b7013a075680",
+      "junit": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_runtime_identity_py-68a6ae4d80.xml",
+        "sha256": "31c6a93a5b39c720b53dca326ba34e578187e4e7e81ea375d13068971a0827be",
+        "bytes": 2175
+      },
+      "log": {
+        "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified/runs/20261204T215412Z-323e698a/tests_extract_test_runtime_identity_py-68a6ae4d80.log",
+        "sha256": "7ca1357b1585c9070d3286487daabd5a76755cd024e392d053dd3159aa102b37",
+        "bytes": 99
+      },
+      "seconds": 0.616
+    }
+  ],
+  "production_source_changes": false,
+  "original_test_and_production_timeouts_retained": true,
+  "scopes": {
+    "actual": "Existing Linux Tesseract5.5.0, exact official Fast English/Ukrainian/Slovak and OSD bytes, exact py3langid0.4.0 model/source; actual recognition, mixed-language permutations, orientation and cancellation cases within selected modules.",
+    "synthetic": "877-case bounded region inventory module already uses synthetic classifier/geometry boundaries; no native recognition is inferred from those cases.",
+    "not_claimed": "Windows runtime, NVDA, broad OCR accuracy or arbitrary document/language acceptance."
+  },
+  "fixes": [
+    {
+      "files": [
+        "tests/extract/test_automatic_ocr_native.py",
+        "tests/conversion/test_automatic_ocr.py"
+      ],
+      "cause": "Existing62-column scan layout created an orphan review. line containing6 letters. The newer per-line language policy correctly retained baseline and denied regional inference.",
+      "change": "Preserve original244-character TEXT and every outcome assertion; wrap at65 into4 fitting lines containing52/54/52/49letters and explicitly assert MIN_LETTERS. Actual pinned classifier identifies every line as confidentEnglish; real OCR candidates and cancellation now pass."
+    },
+    {
+      "files": [
+        "tests/extract/test_res10_region_inventory.py"
+      ],
+      "cause": "Two horizontally separated word boxes at identical y were encoded as distinct short lines, conflicting with the intended region inventory geometry.",
+      "change": "Use one explicit physical-line ID only for the interleaved-word positive fixture; preserve all original word text, boxes, counts, truncation and empty-candidate assertions. Remaining864 parametrized inventory cases keep their original helper behavior."
+    }
+  ],
+  "diagnostics": {
+    "original_core": "Original bounded core failures are retained under integration-core-bounded; missing classifier and Ukrainian/Slovak assets were real prerequisite gaps.",
+    "first_runtime_retry": {
+      "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-retry/summary.json",
+      "sha256": "5a190b8750df18d3da9798991427938bbdaa41ec31507262d905c112f9a40d52",
+      "bytes": 13395
+    },
+    "expanded_runtime_retry": {
+      "path": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-expanded/summary.json",
+      "sha256": "eca3eec6266613dfe75fcee5cdc8130bc4ac56dfd1ef2f74ccee279532e2688f",
+      "bytes": 15109
+    },
+    "workspace_exhaustion": "First final run under workspace temp-root hit observed ENOSPC while writing evidence. No successful qualification inferred from that incomplete run; log preserved as integration-ocr-runtime-final.log.",
+    "final_run": "Repeated exactly the10 required full modules with unique temporary/output paths on /tmp, then copied original XML/log/JSON byte-identically into workspace after cleanup.",
+    "native_timeout": "Original managed OCR20-second timeout did not recur with OMP_THREAD_LIMIT=1 and unchanged deadlines; no claim that its exact earlier cause was proven."
+  },
+  "copied_evidence_origin": "/tmp/resonance-ocr-qualification-2f628550db2f-final/evidence",
+  "copied_evidence_directory": "/workspace/scratch/2f628550db2f/integration-ocr-runtime-qualified",
+  "note": "Copied original per-module JSON preserves original/tmp execution paths; module entries in this report give workspace artifact paths and matching SHA256 values."
+}

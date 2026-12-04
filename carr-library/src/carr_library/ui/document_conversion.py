@@ -285,59 +285,108 @@ def convert_documents(frame):
     frame.run_job('Converting reading documents', operation, done=done, failed=failed)
 
 
+_BRAILLE_UK = {
+    'An operation is already running. Wait or choose Cancel current operation.':
+        'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».',
+    'Open a library first.': 'Спочатку відкрийте бібліотеку.',
+    'The library changed. Open Braille export again.':
+        'Бібліотека змінилася. Відкрийте експорт шрифтом Брайля знову.',
+    'Choose UTF-8 reading text for Braille export': 'Виберіть текст UTF-8 для експорту шрифтом Брайля',
+    'UTF-8 text (*.txt)|*.txt': 'Текст UTF-8 (*.txt)|*.txt',
+    'Choose an available Braille translation table.': 'Виберіть доступну таблицю перетворення шрифту Брайля.',
+    'Choose a Braille translation table': 'Виберіть таблицю перетворення шрифту Брайля',
+    'Choose the table for the language and grade of this text.':
+        'Виберіть таблицю відповідно до мови тексту та ступеня скорочення.',
+    'English, Unified English Braille, uncontracted': 'Англійська, UEB, без скорочень',
+    'English, Unified English Braille, contracted': 'Англійська, UEB, зі скороченнями',
+    'Slovenčina': 'Словацька',
+    'Export Unicode Braille as UTF-8 text': 'Експорт шрифту Брайля Unicode як тексту UTF-8',
+    'Braille text (*.txt)|*.txt': 'Текст шрифтом Брайля (*.txt)|*.txt',
+    'Braille export could not start: {error}': 'Не вдалося розпочати експорт шрифтом Брайля: {error}',
+    'Unicode Braille exported to {path}.': 'Шрифт Брайля Unicode експортовано до {path}.',
+}
+
+
 def export_braille(frame):
     import wx
     from ..reader.braille_export import TABLES, export_reading_file
     from ..reader.narration import protect_original_path
     from .export_destination import approve_export_destination
     from .research_actions import NativeDialogs
+    from .studio_dialog_language import dialog_translator
 
-    if getattr(frame, '_closing', False):
+    tr = dialog_translator(frame, _BRAILLE_UK)
+    library = getattr(frame, 'library', None)
+    private_root = getattr(library, 'root', None)
+
+    def current():
+        if getattr(frame, '_closing', False):
+            return False
+        if getattr(frame, 'working', False) or getattr(frame, 'busy', False):
+            frame.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
+            return False
+        if library is None or private_root is None:
+            frame.report(tr('Open a library first.'))
+            return False
+        if frame.library is not library or library.root != private_root:
+            frame.report(tr('The library changed. Open Braille export again.'))
+            return False
+        return True
+
+    if not current():
         return
-    if getattr(frame, 'working', False):
-        frame.report('An operation is already running. Wait or choose Cancel current operation.')
-        return
-    library = frame.library
-    source_dialog = wx.FileDialog(frame, 'Choose UTF-8 reading text for Braille export',
-        wildcard='UTF-8 text (*.txt)|*.txt', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+    source_dialog = wx.FileDialog(frame, tr('Choose UTF-8 reading text for Braille export'),
+        wildcard=tr('UTF-8 text (*.txt)|*.txt'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
         if source_dialog.ShowModal() != wx.ID_OK:
             return
         source = Path(source_dialog.GetPath())
     finally:
         source_dialog.Destroy()
+    if not current():
+        return
 
-    index = NativeDialogs().choose(frame, 'Choose a Braille translation table',
-        'Choose the table for the language and grade of this text.',
-        tuple(label for _, label in TABLES))
-    if index is None:
-        return
-    table = TABLES[index][0]
-    target_dialog = wx.FileDialog(frame, 'Export Unicode Braille as UTF-8 text',
-        defaultFile=source.stem + '.braille.txt', wildcard='Braille text (*.txt)|*.txt', style=wx.FD_SAVE)
     try:
-        if target_dialog.ShowModal() != wx.ID_OK or frame.library is not library:
+        index = NativeDialogs().choose(frame, tr('Choose a Braille translation table'),
+            tr('Choose the table for the language and grade of this text.'),
+            tuple(tr(label) for _, label in TABLES))
+        if index is None or not current():
             return
-        target = Path(target_dialog.GetPath())
+        if type(index) is not int or not 0 <= index < len(TABLES):
+            raise ValueError(tr('Choose an available Braille translation table.'))
+        table = TABLES[index][0]
+        target_dialog = wx.FileDialog(frame, tr('Export Unicode Braille as UTF-8 text'),
+            defaultFile=source.stem + '.braille.txt', wildcard=tr('Braille text (*.txt)|*.txt'), style=wx.FD_SAVE)
+        try:
+            if target_dialog.ShowModal() != wx.ID_OK:
+                return
+            target = Path(target_dialog.GetPath())
+        finally:
+            target_dialog.Destroy()
+        if not current():
+            return
         protect_original_path(str(source), target)
-        approval = approve_export_destination(frame, target, private_root=library.root)
+        approval = approve_export_destination(frame, target, private_root=private_root)
     except (OSError, ValueError) as exc:
-        frame.report(str(exc))
+        if current():
+            frame.report(tr('Braille export could not start: {error}', error=exc))
         return
-    finally:
-        target_dialog.Destroy()
-    if approval is None:
+    if approval is None or not current():
         return
 
     def stopped():
-        return frame.cancel_event.is_set() or frame.library is not library
+        return (frame.cancel_event.is_set() or getattr(frame, '_closing', False)
+                or frame.library is not library or library.root != private_root)
 
     def operation():
-        return export_reading_file(source, target, table=table, private_root=library.root,
+        return export_reading_file(source, target, table=table, private_root=private_root,
                                    cancelled=stopped, approval=approval)
 
-    frame.run_job('Translating reading text to Unicode Braille locally', operation,
-                  done=lambda result: frame.report('Unicode Braille exported to ' + str(target) + '.'))
+    def done(result):
+        translate = dialog_translator(frame, _BRAILLE_UK)
+        frame.report(translate('Unicode Braille exported to {path}.', path=result))
+
+    frame.run_job('Translating reading text to Unicode Braille locally', operation, done=done)
 
 
 def install_conversion_actions(frame):

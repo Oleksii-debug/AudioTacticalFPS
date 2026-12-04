@@ -345,3 +345,792 @@ def test_encoded_recipe_revision(format, title):
     plan = replace(plan_for(title, 0, 22050), output_format=format)
     result = production._chapter_metadata_revision(plan)
     assert result == (2 if format == 'mp3' else 1 if title != 'Title' else None)
+
+
+# Reuse the actual two-chapter local FFmpeg fixture from publication acceptance.
+from tests.audio.test_publication import rendered, _export as export_test_book
+
+
+def test_epub_v2_exact_chapter_navigation_and_smil_graph(rendered, tmp_path, monkeypatch):
+    """Actual exported archive; corrupt only XML hierarchy, not PCM or receipts."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-structure.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    assert len(tone.calls) == 2
+    ns = '{' + publishing.XHTML + '}'
+    smil = '{' + publishing.SMIL + '}'
+    textref = '{' + publishing.OPS + '}textref'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = (
+        ('EPUB/nav.xhtml', 'missing-chapter'),
+        ('EPUB/nav.xhtml', 'reversed-chapters'),
+        ('EPUB/nav.xhtml', 'missing-toc'),
+        ('EPUB/overlay.smil', 'nested-sequence'),
+        ('EPUB/overlay.smil', 'wrong-textref'),
+        ('EPUB/overlay.smil', 'wrong-par-id'),
+        ('EPUB/content.xhtml', 'moved-interval'),
+    )
+    for member_name, fault in cases:
+        target = tmp_path / (fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == member_name:
+                    root = ET.fromstring(raw)
+                    if fault in ('missing-chapter', 'reversed-chapters', 'missing-toc'):
+                        body = root.find(ns + 'body')
+                        nav = body.find(ns + 'nav')
+                        listing = nav.find(ns + 'ol')
+                        assert len(listing) >= 3
+                        if fault == 'missing-chapter':
+                            listing.remove(listing[0])
+                        elif fault == 'reversed-chapters':
+                            first = listing[0]
+                            listing.remove(first)
+                            listing.insert(1, first)
+                        else:
+                            body.remove(nav)
+                    elif fault in ('nested-sequence', 'wrong-textref', 'wrong-par-id'):
+                        body = root.find(smil + 'body')
+                        assert len(body) >= 2
+                        if fault == 'nested-sequence':
+                            second = body[1]
+                            body.remove(second)
+                            body[0].append(second)
+                        elif fault == 'wrong-textref':
+                            body[0].set(textref, body[1].get(textref))
+                        else:
+                            body[0][0].set('id', 'wrong-interval')
+                    else:
+                        body = root.find(ns + 'body')
+                        first, second = body.findall(ns + 'section')[:2]
+                        paragraph = next(p for p in first.findall(ns + 'p')
+                                         if any(span.get('id') for span in p.iter(ns + 'span')))
+                        first.remove(paragraph)
+                        second.insert(1, paragraph)
+                    raw = ET.tostring(root, encoding='utf-8', xml_declaration=True)
+                output.writestr(info, raw)
+        mutated_hash = sha256(target.read_bytes()).hexdigest()
+        # The previous verifier is exactly the current path with the new
+        # v2 structural check removed. Prove the old false acceptance on disk.
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_structure', lambda *args: None)
+            legacy.setattr(publishing, '_epub_v2_package', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted
+        with pytest.raises(ValueError, match='EPUB (navigation|overlay|chapter) structure'):
+            publishing.inspect_epub(target)
+        assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted
+    assert len(tone.calls) == 2
+
+
+@pytest.mark.parametrize('count', [1, 64, 4096])
+def test_daisy_chapter_targets_single_pass(count):
+    from carr_library.audio.daisy import _chapter_targets
+
+    class Counted(list):
+        visits = 0
+
+        def __iter__(self):
+            for row in super().__iter__():
+                self.visits += 1
+                yield row
+
+    chapters = [{'id': f'chapter-{i}', 'title': f'Розділ {i}'} for i in range(count)]
+    rows = Counted({'chapter': ch['id'], 'id': f'line-{i}-{j}'}
+                   for i, ch in enumerate(chapters) for j in range(2))
+    checks = []
+    actual = _chapter_targets({'title': 'Книга', 'chapters': chapters}, rows,
+                              lambda: checks.append(True))
+    assert actual == [('title', 'Книга', 'heading')] + [
+        (ch['id'], ch['title'], f'par-line-{i}-0') for i, ch in enumerate(chapters)]
+    assert rows.visits == 2 * count
+    assert len(checks) == 3 * count
+
+
+@pytest.mark.parametrize('stop_at', [1, 100, 8193, 9000])
+def test_daisy_chapter_target_cancellation(stop_at):
+    from carr_library.audio.daisy import _chapter_targets, AudioCancelled
+
+    chapters = [{'id': f'chapter-{i}', 'title': str(i)} for i in range(4096)]
+    rows = [{'chapter': ch['id'], 'id': f'line-{i}-{j}'}
+            for i, ch in enumerate(chapters) for j in range(2)]
+    checks = 0
+
+    def check():
+        nonlocal checks
+        checks += 1
+        if checks == stop_at:
+            raise AudioCancelled('cancelled')
+
+    with pytest.raises(AudioCancelled):
+        _chapter_targets({'title': 'Book', 'chapters': chapters}, rows, check)
+    assert checks == stop_at
+
+
+@pytest.mark.parametrize('rows,chapters,message', [
+    ([{'id': 'line-1'}], [{'id': 'chapter-1', 'title': 'One'}], 'interval chapter'),
+    ([{'id': 'line-1', 'chapter': []}], [{'id': 'chapter-1', 'title': 'One'}], 'interval chapter'),
+    ([{'id': 'line-1', 'chapter': 'chapter-1'}], [{'id': 'chapter-2', 'title': 'Two'}], 'no measured audio target'),
+    ([{'id': 'line-1', 'chapter': 'chapter-1'}], [None], 'chapter provenance'),
+])
+def test_daisy_chapter_target_invalid_provenance(rows, chapters, message):
+    from carr_library.audio.daisy import _chapter_targets
+    with pytest.raises(ValueError, match=message):
+        _chapter_targets({'title': 'Book', 'chapters': chapters}, rows, lambda: None)
+
+
+def test_daisy_real_archive_cancel_during_chapter_target_index(rendered, tmp_path, monkeypatch):
+    from carr_library.audio import daisy
+    _, _, tone, service, result = rendered
+    output = tmp_path / 'daisy-chapter-index.zip'
+    export_test_book(service, result, output, kind='daisy')
+    accepted = daisy.inspect_daisy(output)
+    original_hash = sha256(output.read_bytes()).hexdigest()
+    original_index = daisy._chapter_targets
+    stop = False
+    checks = 0
+
+    def injected(provenance, intervals, check):
+        def stop_inside_index():
+            nonlocal stop, checks
+            checks += 1
+            if checks == 2:
+                stop = True
+            check()
+        return original_index(provenance, intervals, stop_inside_index)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(daisy, '_chapter_targets', injected)
+        with pytest.raises(daisy.AudioCancelled):
+            daisy.inspect_daisy(output, cancelled=lambda: stop)
+    assert checks == 2
+    assert sha256(output.read_bytes()).hexdigest() == original_hash
+    assert daisy.inspect_daisy(output) == accepted
+    assert len(tone.calls) == 2
+
+
+@pytest.mark.parametrize('fault', [
+    'moved-interval', 'reversed-chapters', 'reversed-paragraphs', 'wrong-heading',
+    'missing-heading', 'nested-chapter', 'wrong-role', 'wrong-paragraph-class', 'extra-paragraph',
+    'body-text', 'title-tail', 'notice-tail', 'chapter-text', 'chapter-tail',
+    'heading-tail', 'paragraph-text', 'paragraph-tail', 'role-tail', 'interval-tail',
+])
+def test_daisy_v2_exact_chapter_content_graph(rendered, tmp_path, monkeypatch, fault):
+    """Alter only content hierarchy or labels, leaving the measured audio intact."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import daisy
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-daisy.zip'
+    export_test_book(service, result, original, kind='daisy')
+    accepted = daisy.inspect_daisy(original)
+    assert accepted['schema'] == 'resonance-daisy-2.02/2'
+    original_hash = sha256(original.read_bytes()).hexdigest()
+    ns = '{' + daisy.XHTML + '}'
+    target = tmp_path / (fault + '.zip')
+    with ZipFile(original) as source, ZipFile(target, 'x') as output:
+        for info in source.infolist():
+            raw = source.read(info.filename)
+            if info.filename == 'content.html':
+                root = ET.fromstring(raw.replace(daisy.HTML_DTD, b'', 1))
+                body = root.find(ns + 'body')
+                first, second = body.findall(ns + 'div')
+                if fault == 'moved-interval':
+                    paragraph = first[1]
+                    first.remove(paragraph)
+                    second.append(paragraph)
+                elif fault == 'reversed-chapters':
+                    body.remove(first)
+                    body.append(first)
+                elif fault == 'reversed-paragraphs':
+                    paragraph = first[1]
+                    first.remove(paragraph)
+                    first.append(paragraph)
+                elif fault == 'wrong-heading':
+                    first[0].text = 'Unrelated chapter title'
+                elif fault == 'missing-heading':
+                    first.remove(first[0])
+                elif fault == 'nested-chapter':
+                    body.remove(second)
+                    first.append(second)
+                elif fault == 'wrong-role':
+                    first[1][0].text = 'Wrong speaker: '
+                elif fault == 'wrong-paragraph-class':
+                    first[1].set('class', 'audio-interval')
+                elif fault == 'extra-paragraph':
+                    ET.SubElement(first, ns + 'p').text = 'Unexpected text'
+                else:
+                    spoken = first[1]
+                    node, field = {
+                        'body-text': (body, 'text'), 'title-tail': (body[0], 'tail'),
+                        'notice-tail': (body[1], 'tail'), 'chapter-text': (first, 'text'),
+                        'chapter-tail': (first, 'tail'), 'heading-tail': (first[0], 'tail'),
+                        'paragraph-text': (spoken, 'text'), 'paragraph-tail': (spoken, 'tail'),
+                        'role-tail': (spoken[0], 'tail'), 'interval-tail': (spoken[-1], 'tail'),
+                    }[fault]
+                    setattr(node, field, ' Незв’язаний текст')
+                raw = daisy._serialize(root, daisy.HTML_DTD)
+            output.writestr(info, raw)
+    mutated_hash = sha256(target.read_bytes()).hexdigest()
+    # With only the new structure guard bypassed, the prior verifier
+    # accepts these real archives: per-ID hashes alone are insufficient.
+    with monkeypatch.context() as legacy:
+        legacy.setattr(daisy, '_daisy_v2_structure', lambda *args: None)
+        assert daisy.inspect_daisy(target) == accepted
+    with pytest.raises(ValueError, match='DAISY chapter structure'):
+        daisy.inspect_daisy(target)
+    assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == original_hash
+    assert daisy.inspect_daisy(original) == accepted
+    assert len(tone.calls) == 2
+
+
+def test_daisy_v2_content_graph_cancellation(rendered, tmp_path, monkeypatch):
+    from carr_library.audio import daisy
+
+    _, _, tone, service, result = rendered
+    target = tmp_path / 'chapter-content-cancel.zip'
+    export_test_book(service, result, target, kind='daisy')
+    accepted = daisy.inspect_daisy(target)
+    before = sha256(target.read_bytes()).hexdigest()
+    original = daisy._daisy_v2_structure
+    stopped = False
+    visits = 0
+
+    def injected(content, provenance, intervals, check):
+        def stop_inside_content():
+            nonlocal stopped, visits
+            visits += 1
+            if visits == len(intervals) + 2:
+                stopped = True
+            check()
+        return original(content, provenance, intervals, stop_inside_content)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(daisy, '_daisy_v2_structure', injected)
+        with pytest.raises(daisy.AudioCancelled):
+            daisy.inspect_daisy(target, cancelled=lambda: stopped)
+    assert visits == len(accepted['intervals']) + 2
+    assert sha256(target.read_bytes()).hexdigest() == before
+    assert daisy.inspect_daisy(target) == accepted
+    assert len(tone.calls) == 2
+
+
+@pytest.mark.parametrize('fault', [
+    'title-nested', 'title-class', 'notice-nested', 'notice-mismatch',
+    'notice-empty', 'notice-class', 'notice-provenance-missing',
+    'notice-provenance-blank', 'notice-provenance-wrong-type',
+])
+def test_daisy_v2_header_binding(rendered, tmp_path, fault):
+    """The visible disclaimer must match retained metadata, with exact leaf markup."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import daisy
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'header-original.zip'
+    export_test_book(service, result, original, kind='daisy')
+    accepted = daisy.inspect_daisy(original)
+    assert accepted['schema'] == 'resonance-daisy-2.02/2'
+    original_hash = sha256(original.read_bytes()).hexdigest()
+    ns = '{' + daisy.XHTML + '}'
+    target = tmp_path / (fault + '.zip')
+    with ZipFile(original) as source, ZipFile(target, 'x') as output:
+        for info in source.infolist():
+            raw = source.read(info.filename)
+            if info.filename == 'content.html':
+                root = ET.fromstring(raw.replace(daisy.HTML_DTD, b'', 1))
+                title, notice = root.find(ns + 'body')[:2]
+                assert notice.text == accepted['timing_notice']
+                if fault == 'title-nested':
+                    ET.SubElement(title, ns + 'span').text = title.text
+                    title.text = None
+                    assert ''.join(title.itertext()) == accepted['title']
+                elif fault == 'title-class':
+                    title.set('class', 'role')
+                elif fault == 'notice-nested':
+                    ET.SubElement(notice, ns + 'span').text = notice.text
+                    notice.text = None
+                elif fault == 'notice-mismatch':
+                    notice.text = 'Unsupported word-alignment claim'
+                elif fault in ('notice-empty', 'notice-provenance-missing'):
+                    notice.text = None
+                elif fault == 'notice-class':
+                    notice.set('class', 'role')
+                elif fault == 'notice-provenance-blank':
+                    notice.text = ' \n'
+                raw = daisy._serialize(root, daisy.HTML_DTD)
+            elif info.filename == 'provenance.json' and fault.startswith('notice-provenance-'):
+                value = json.loads(raw)
+                if fault == 'notice-provenance-missing':
+                    del value['timing_notice']
+                elif fault == 'notice-provenance-blank':
+                    value['timing_notice'] = ' \n'
+                else:
+                    value['timing_notice'] = 7
+                raw = daisy.encode(value)
+            output.writestr(info, raw)
+    mutated_hash = sha256(target.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match='DAISY chapter structure'):
+        daisy.inspect_daisy(target)
+    assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == original_hash
+    assert daisy.inspect_daisy(original) == accepted
+    assert len(tone.calls) == 2
+
+
+@pytest.mark.parametrize('fault', [
+    'wrong-creator', 'missing-creator', 'depth', 'multimedia', 'generator',
+    'extra-meta', 'wrong-doc-title', 'wrong-xml-lang', 'duplicate-head', 'body-text',
+    'heading-text', 'heading-tail', 'link-tail', 'nested-link-label',
+    'wrong-heading-class', 'link-in-head', 'head-text',
+])
+def test_daisy_v2_ncc_exact_navigation(rendered, tmp_path, monkeypatch, fault):
+    """Keep all measured audio intact while corrupting the visible navigation."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import daisy
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'ncc-original.zip'
+    export_test_book(service, result, original, kind='daisy')
+    accepted = daisy.inspect_daisy(original)
+    assert accepted['schema'] == 'resonance-daisy-2.02/2'
+    original_hash = sha256(original.read_bytes()).hexdigest()
+    ns = '{' + daisy.XHTML + '}'
+    target = tmp_path / (fault + '.zip')
+    with ZipFile(original) as source, ZipFile(target, 'x') as output:
+        for info in source.infolist():
+            raw = source.read(info.filename)
+            if info.filename == 'ncc.html':
+                root = ET.fromstring(raw.replace(daisy.HTML_DTD, b'', 1))
+                head, body = root
+                def meta(name):
+                    return head.find(ns + 'meta[@name="' + name + '"]')
+                if fault == 'wrong-creator':
+                    meta('dc:creator').set('content', 'Wrong author')
+                elif fault == 'missing-creator':
+                    head.remove(meta('dc:creator'))
+                elif fault in ('depth', 'multimedia', 'generator'):
+                    name = {'depth': 'ncc:depth', 'multimedia': 'ncc:multimediaType',
+                            'generator': 'ncc:generator'}[fault]
+                    meta(name).set('content', 'wrong')
+                elif fault == 'extra-meta':
+                    ET.SubElement(head, ns + 'meta', name='ncc:unexpected', content='false')
+                elif fault == 'wrong-doc-title':
+                    head[0].text = 'Wrong title'
+                elif fault == 'wrong-xml-lang':
+                    root.set('{http://www.w3.org/XML/1998/namespace}lang', 'en')
+                elif fault == 'duplicate-head':
+                    ET.SubElement(root, ns + 'head')
+                elif fault == 'body-text':
+                    body.text = 'Extra'
+                elif fault == 'heading-text':
+                    body[0].text = 'Extra'
+                elif fault == 'heading-tail':
+                    body[0].tail = 'Extra'
+                elif fault == 'link-tail':
+                    body[0][0].tail = 'Extra'
+                elif fault == 'nested-link-label':
+                    link = body[0][0]
+                    ET.SubElement(link, ns + 'span').text = link.text
+                    link.text = None
+                elif fault == 'wrong-heading-class':
+                    body[1].set('class', 'title')
+                elif fault == 'link-in-head':
+                    ET.SubElement(head, ns + 'link', href='master.mp3', rel='related', type='audio/mpeg')
+                else:
+                    head.text = 'Extra'
+                raw = daisy._serialize(root, daisy.HTML_DTD)
+            output.writestr(info, raw)
+    mutated_hash = sha256(target.read_bytes()).hexdigest()
+    # The exact prior checks are still present; bypass only the new guard.
+    with monkeypatch.context() as legacy:
+        legacy.setattr(daisy, '_daisy_v2_ncc', lambda *args: None)
+        assert daisy.inspect_daisy(target) == accepted
+    with pytest.raises(ValueError, match='DAISY v2 navigation'):
+        daisy.inspect_daisy(target)
+    assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == original_hash
+    assert daisy.inspect_daisy(original) == accepted
+    assert len(tone.calls) == 2
+
+
+def test_daisy_v2_ncc_empty_creator(rendered, tmp_path):
+    from carr_library.audio import daisy
+    _, _, tone, service, result = rendered
+    target = tmp_path / 'ncc-no-creator.zip'
+    export_test_book(service, result, target, kind='daisy', creator='')
+    assert daisy.inspect_daisy(target)['creator'] == ''
+    assert len(tone.calls) == 2
+
+
+def test_epub_v2_readable_content_binding(rendered, tmp_path, monkeypatch):
+    """Mutate actual EPUB XML without changing measured speech or audio hashes."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'readable-binding.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    ns = '{' + publishing.XHTML + '}'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = (
+        ('EPUB/content.xhtml', 'body-text'),
+        ('EPUB/content.xhtml', 'extra-paragraph'),
+        ('EPUB/content.xhtml', 'section-tail'),
+        ('EPUB/content.xhtml', 'heading-tail'),
+        ('EPUB/content.xhtml', 'notice'),
+        ('EPUB/content.xhtml', 'speaker'),
+        ('EPUB/content.xhtml', 'role-tail'),
+        ('EPUB/content.xhtml', 'paragraph-text'),
+        ('EPUB/content.xhtml', 'speech-tail'),
+        ('EPUB/content.xhtml', 'nested-speech'),
+        ('EPUB/content.xhtml', 'paragraph-class'),
+        ('EPUB/nav.xhtml', 'chapter-label'),
+        ('EPUB/nav.xhtml', 'source-label'),
+        ('EPUB/nav.xhtml', 'nav-text'),
+        ('EPUB/nav.xhtml', 'nav-heading'),
+        ('EPUB/nav.xhtml', 'nav-link-tail'),
+    )
+    for member_name, fault in cases:
+        target = tmp_path / (fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == member_name:
+                    root = ET.fromstring(raw)
+                    body = root.find(ns + 'body')
+                    if member_name == 'EPUB/content.xhtml':
+                        section = body.find(ns + 'section')
+                        para = next(p for p in section.findall(ns + 'p')
+                                    if p.get('class') == 'spoken')
+                        label, speech = para
+                        if fault == 'body-text':
+                            body.text = 'Unmeasured preface'
+                        elif fault == 'extra-paragraph':
+                            ET.SubElement(section, ns + 'p').text = 'Unmeasured passage'
+                        elif fault == 'section-tail':
+                            section.tail = 'Unmeasured chapter tail'
+                        elif fault == 'heading-tail':
+                            section[0].tail = 'Unmeasured heading tail'
+                        elif fault == 'notice':
+                            body[1].text = 'False synchronization claim'
+                        elif fault == 'speaker':
+                            label.text = 'Different speaker:'
+                        elif fault == 'role-tail':
+                            label.tail = 'Unmeasured role suffix'
+                        elif fault == 'paragraph-text':
+                            para.text = 'Unmeasured paragraph prefix'
+                        elif fault == 'speech-tail':
+                            speech.tail = 'Unmeasured speech suffix'
+                        elif fault == 'nested-speech':
+                            ET.SubElement(speech, ns + 'span').text = speech.text
+                            speech.text = None
+                        else:
+                            para.set('class', 'audio-interval')
+                    else:
+                        nav = body.find(ns + 'nav')
+                        listing = nav.find(ns + 'ol')
+                        if fault == 'chapter-label':
+                            listing[0][0].text = 'Different chapter'
+                        elif fault == 'source-label':
+                            listing[-1][0].text = 'Different source'
+                        elif fault == 'nav-text':
+                            nav.text = 'Unmeasured navigation prefix'
+                        elif fault == 'nav-heading':
+                            nav[0].text = 'Different contents'
+                        else:
+                            listing[0][0].tail = 'Unmeasured navigation suffix'
+                    raw = publishing._xml(root)
+                output.writestr(info, raw)
+        mutated_hash = sha256(target.read_bytes()).hexdigest()
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_content', lambda *args: None)
+            legacy.setattr(publishing, '_epub_v2_package', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted, fault
+        with pytest.raises(ValueError, match='EPUB content binding'):
+            publishing.inspect_epub(target)
+        assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted
+    assert len(tone.calls) == 2
+
+
+def test_epub_v2_exact_source_page_binding(rendered, tmp_path, monkeypatch):
+    """A matching first pre is insufficient when the readable source page lies."""
+    import xml.etree.ElementTree as ET
+    from copy import deepcopy
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-source.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    ns = '{' + publishing.XHTML + '}'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = ('root-text', 'extra-body', 'head-title', 'head-meta', 'head-tail',
+             'body-text', 'body-tail', 'heading', 'notice', 'proof',
+             'extra-paragraph', 'pre-tail', 'pre-id', 'pre-class',
+             'nested-pre', 'duplicate-pre', 'formatting')
+    for fault in cases:
+        target = tmp_path / (fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == 'EPUB/source.xhtml':
+                    root = ET.fromstring(raw)
+                    head, body = root
+                    if fault == 'root-text':
+                        root.text = 'Foreign text'
+                    elif fault == 'extra-body':
+                        ET.SubElement(root, ns + 'body')
+                    elif fault == 'head-title':
+                        head[0].text = 'Wrong title'
+                    elif fault == 'head-meta':
+                        head[1].set('charset', 'latin1')
+                    elif fault == 'head-tail':
+                        head.tail = 'Foreign text'
+                    elif fault == 'body-text':
+                        body.text = 'Foreign text'
+                    elif fault == 'body-tail':
+                        body.tail = 'Foreign text'
+                    elif fault == 'heading':
+                        body[0].text = 'Wrong source title'
+                    elif fault == 'notice':
+                        body[1].text = 'False synchronization claim'
+                    elif fault == 'proof':
+                        body[2].text = 'Source job: another job'
+                    elif fault == 'extra-paragraph':
+                        ET.SubElement(body, ns + 'p').text = 'Foreign text'
+                    elif fault == 'pre-tail':
+                        body[3].tail = 'Foreign text'
+                    elif fault == 'pre-id':
+                        body[3].set('id', 'another')
+                    elif fault == 'pre-class':
+                        body[3].set('class', 'another')
+                    elif fault == 'nested-pre':
+                        ET.SubElement(body[3], ns + 'span').text = body[3].text
+                        body[3].text = None
+                    elif fault == 'duplicate-pre':
+                        body.append(deepcopy(body[3]))
+                    elif fault == 'formatting':
+                        for node in (root, head, body):
+                            node.text = '\n  '
+                        for node in (*head, *body, head, body):
+                            node.tail = '\n  '
+                    else:
+                        raise AssertionError(fault)
+                    raw = publishing._xml(root)
+                output.writestr(info, raw)
+        mutated_hash = sha256(target.read_bytes()).hexdigest()
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_source', lambda *args: None)
+            legacy.setattr(publishing, '_epub_v2_package', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted, fault
+        if fault == 'formatting':
+            assert publishing.inspect_epub(target) == accepted
+        else:
+            with pytest.raises(ValueError, match='EPUB source binding'):
+                publishing.inspect_epub(target)
+        assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted
+    assert len(tone.calls) == 2
+
+
+def test_epub_v2_exact_package_binding(rendered, tmp_path, monkeypatch):
+    """Retain measured audio while corrupting package identity or reader metadata."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-package.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    ns, opf, dc = ('{' + uri + '}' for uri in (publishing.XHTML, publishing.OPF, publishing.DC))
+    xml_lang = '{http://www.w3.org/XML/1998/namespace}lang'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = (
+        ('META-INF/container.xml', 'container-media'),
+        ('META-INF/container.xml', 'container-version'),
+        ('EPUB/package.opf', 'unique-id'),
+        ('EPUB/package.opf', 'package-prefix'),
+        ('EPUB/package.opf', 'metadata-title'),
+        ('EPUB/package.opf', 'identifier'),
+        ('EPUB/package.opf', 'source-hash'),
+        ('EPUB/package.opf', 'modified'),
+        ('EPUB/package.opf', 'access-mode'),
+        ('EPUB/package.opf', 'active-class'),
+        ('EPUB/package.opf', 'summary'),
+        ('EPUB/package.opf', 'false-hazard'),
+        ('EPUB/package.opf', 'extra-meta'),
+        ('EPUB/package.opf', 'duplicate-creator'),
+        ('EPUB/package.opf', 'manifest-extra-attr'),
+        ('EPUB/package.opf', 'manifest-nested'),
+        ('EPUB/package.opf', 'spine-linear'),
+        ('EPUB/package.opf', 'spine-direction'),
+        ('EPUB/nav.xhtml', 'doc-lang'),
+        ('EPUB/source.xhtml', 'doc-xml-lang'),
+        ('EPUB/content.xhtml', 'head-title'),
+        ('EPUB/nav.xhtml', 'head-meta'),
+        ('EPUB/content.xhtml', 'extra-head'),
+        ('EPUB/package.opf', 'formatting'),
+    )
+    for member_name, fault in cases:
+        target = tmp_path / (fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == member_name:
+                    root = ET.fromstring(raw)
+                    if fault == 'container-media':
+                        root[0][0].set('media-type', 'text/html')
+                    elif fault == 'container-version':
+                        root.set('version', '9')
+                    elif member_name == 'EPUB/package.opf':
+                        metadata, manifest, spine = root
+                        def meta(name):
+                            return metadata.find(opf + 'meta[@property="' + name + '"]')
+                        if fault == 'unique-id':
+                            root.set('unique-identifier', 'unbound')
+                        elif fault == 'package-prefix':
+                            root.set('prefix', 'schema: https://wrong.invalid/')
+                        elif fault == 'metadata-title':
+                            metadata.find(dc + 'title').text = 'Wrong title'
+                        elif fault == 'identifier':
+                            metadata.find(dc + 'identifier').text = 'urn:uuid:bad'
+                        elif fault == 'source-hash':
+                            metadata.find(dc + 'source').text = 'urn:sha256:' + 'b' * 64
+                        elif fault == 'modified':
+                            meta('dcterms:modified').text = 'wrong'
+                        elif fault == 'access-mode':
+                            meta('schema:accessMode').text = 'visual'
+                        elif fault == 'active-class':
+                            meta('media:active-class').text = 'wrong'
+                        elif fault == 'summary':
+                            meta('schema:accessibilitySummary').text = 'Fully certified'
+                        elif fault == 'false-hazard':
+                            meta('schema:accessibilityHazard').text = 'none'
+                        elif fault == 'extra-meta':
+                            ET.SubElement(metadata, opf + 'meta', property='schema:accessibilityFeature').text = 'braille'
+                        elif fault == 'duplicate-creator':
+                            for name in ('First', 'Second'):
+                                ET.SubElement(metadata, dc + 'creator').text = name
+                        elif fault == 'manifest-extra-attr':
+                            manifest[0].set('fallback', 'audio')
+                        elif fault == 'manifest-nested':
+                            ET.SubElement(manifest[0], opf + 'item')
+                        elif fault == 'spine-linear':
+                            spine[1].set('linear', 'yes')
+                        elif fault == 'spine-direction':
+                            spine.set('page-progression-direction', 'rtl')
+                        elif fault == 'formatting':
+                            for node in root.iter():
+                                if len(node):
+                                    node.text = '\n  '
+                                node.tail = '\n '
+                            metadata[:] = list(reversed(list(metadata)))
+                            manifest[:] = list(reversed(list(manifest)))
+                    elif fault == 'doc-lang':
+                        root.set('lang', 'fr')
+                    elif fault == 'doc-xml-lang':
+                        root.set(xml_lang, 'fr')
+                    elif fault == 'head-title':
+                        root[0][0].text = 'Wrong title'
+                    elif fault == 'head-meta':
+                        root[0][1].set('charset', 'latin1')
+                    elif fault == 'extra-head':
+                        ET.SubElement(root, ns + 'head')
+                    else:
+                        raise AssertionError(fault)
+                    raw = publishing._xml(root)
+                output.writestr(info, raw)
+        mutated_hash = sha256(target.read_bytes()).hexdigest()
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_package', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted, fault
+        if fault == 'formatting':
+            assert publishing.inspect_epub(target) == accepted
+        else:
+            with pytest.raises(ValueError, match='EPUB package binding'):
+                publishing.inspect_epub(target)
+        assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted
+    assert len(tone.calls) == 2
+
+
+def test_epub_v2_exact_provenance_envelope(rendered, tmp_path, monkeypatch):
+    """Reject ambiguous provenance without changing the measured audio or original."""
+    import json
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-envelope.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = ('root-tag', 'root-attr', 'root-text', 'extra-sibling', 'duplicate',
+             'node-attr', 'node-child', 'node-tail', 'float-size', 'formatting')
+    for fault in cases:
+        target = tmp_path / ('envelope-' + fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == 'META-INF/metadata.xml':
+                    root = ET.fromstring(raw)
+                    node = root[0]
+                    if fault == 'root-tag':
+                        root.tag = 'metadata'
+                    elif fault == 'root-attr':
+                        root.set('href', 'outside.xml')
+                    elif fault == 'root-text':
+                        root.text = 'unbound metadata'
+                    elif fault == 'extra-sibling':
+                        ET.SubElement(root, 'unbound').text = 'extra'
+                    elif fault == 'duplicate':
+                        ET.SubElement(root, node.tag, format='application/json').text = '{}'
+                    elif fault == 'node-attr':
+                        node.set('href', 'outside.xml')
+                    elif fault == 'node-child':
+                        ET.SubElement(node, 'unbound').text = 'extra'
+                    elif fault == 'node-tail':
+                        node.tail = 'unbound metadata'
+                    elif fault == 'float-size':
+                        data = json.loads(node.text)
+                        data['audio']['identity']['size'] = float(data['audio']['identity']['size'])
+                        node.text = json.dumps(data, ensure_ascii=False)
+                    else:
+                        ET.indent(root)
+                    raw = ET.tostring(root, encoding='utf-8', xml_declaration=True)
+                output.writestr(info, raw)
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_metadata', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted, fault
+        if fault == 'formatting':
+            assert publishing.inspect_epub(target) == accepted
+        else:
+            with pytest.raises(ValueError, match='EPUB (provenance envelope|audio identity)'):
+                publishing.inspect_epub(target)
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted

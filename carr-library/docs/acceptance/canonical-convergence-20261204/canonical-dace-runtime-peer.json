@@ -1,0 +1,180 @@
+{
+  "verdict": "ACCEPTED source composition and CI-control preservation at exact candidate2ca3ba14. Final source-only delivery acceptance remains conditional on root 28-module source/ordinary-installed parity and newly built exact payload proof.",
+  "review_scope": "Independent read-only review; no product edits, builds, pytest execution, remote mutations or historical evidence relabelling.",
+  "baseline": "35f8a0789fdebad22935596be64d512862c8c720",
+  "canonical_donor": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+  "owner_source": "298fb737a7db456c369206512faabd2d91eb13a8",
+  "runtime": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "4cd41a722e08783b0ff4e6f161f9935dcdd2f2c0",
+      "sha256": "619c3aeffc49d5dbbd0b783d8db1dce3e03b7d659f780a46242640df08d9eb21",
+      "exact_canonical_dace": true,
+      "exact_owner298": true,
+      "removed_functions": [],
+      "new_functions": [],
+      "changed_functions": [
+        "LibraryApp._import_file"
+      ],
+      "unchanged_functions": 83
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+      "sha256": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+      "exact_canonical_dace": true,
+      "exact_owner298": true,
+      "removed_functions": [
+        "Ingest._reconcile_publication"
+      ],
+      "new_functions": [
+        "Ingest._recover_current_checkpoints"
+      ],
+      "changed_functions": [
+        "Ingest._record_failure",
+        "Ingest._recover",
+        "Ingest.run"
+      ],
+      "unchanged_functions": 16
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "blob": "9bb1d4ec9e60b06ac4cf2e33eda91be55db5720e",
+      "sha256": "acf565e6a234c015a8cad0a4048ec76ad89b595e5242adc0e2cec4bd09110833",
+      "exact_canonical_dace": true,
+      "exact_owner298": true,
+      "removed_functions": [],
+      "new_functions": [],
+      "changed_functions": [
+        "StreamedTextIngest._published",
+        "StreamedTextIngest.run"
+      ],
+      "unchanged_functions": 8
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "blob": "53fc899c9d8782b12f061ed867f31aea369ba1cc",
+      "sha256": "37a4bf7461b975b1e9d01550f9b8fb93ab497654255ae0cf7c3637a753295e46",
+      "exact_canonical_dace": true,
+      "exact_owner298": true,
+      "removed_functions": [],
+      "new_functions": [
+        "FilePdfIngest._settle_publication_error"
+      ],
+      "changed_functions": [
+        "FilePdfIngest._published",
+        "FilePdfIngest.run"
+      ],
+      "unchanged_functions": 12
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_settlement.py",
+      "blob": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+      "sha256": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+      "exact_canonical_dace": true,
+      "exact_owner298": true
+    }
+  ],
+  "pipeline_resolution": "Remove obsolete recovery_failed tail and _reconcile_publication method together. Keep exact donor pipeline plus new shared settlement helper; no stale callbacks remain.",
+  "durability_invariants": [
+    "Settlement is entered only after this run reached publication with admitted source/checkpoints, after the enclosing journal transaction has exited.",
+    "An active or unavailable catalog handle is not accepted. The initial catalog read and every secondary verification/write failure preserve the original exception.",
+    "Current durable journal identity is compared across id/workspace/edition/asset/config/count/expected_active inside a new immediate journal transaction.",
+    "Ordinary checkpoint content is reread from durable rows and compared with the prepublication source-validated records. Streamed and PDF routes retain exact checkpoint/source/review validators.",
+    "All three recovery validators call storage.check() before success. _CatalogPublisher.check delegates to unchanged Storage.check(), which enters unchanged Storage.transaction() and rejects _revision_transaction_failed before BEGIN.",
+    "Verified post-COMMIT acknowledgement failure returns complete or superseded without republishing. A late cancellation does not undo a durable catalog commit.",
+    "If verification or journal receipt commit fails, helper raises the original publication exception and never falls through to a failed/cancelled overwrite. Last durable pending/complete/superseded state survives.",
+    "Result receipt is reread after journal COMMIT and state plus completed/total are validated.",
+    "Catalog cursor and streamed/PDF checkpoint generator close explicitly even when failure tracebacks are retained.",
+    "Application transient publication_recovered flag suppresses only duplicate same-attempt registration/cancellation. Existing authorization, sealed identity, active revision and ordinary replay registration checks remain."
+  ],
+  "runner": {
+    "path": "carr-library/scripts/ci_check.py",
+    "blob": "daae210d5b34f516da18a874d323db65fcafeb25",
+    "sha256": "2db70d005abe65cdc9ad05cfccb64da8ac9274e85a08ce2d5d0428ea6565ba53",
+    "changed_function_ast": [
+      "run_suite"
+    ],
+    "other_function_ast_unchanged": 8,
+    "network_policy_exact_baseline": true,
+    "installed_identity_exact_baseline": true,
+    "child_ast_exact_after_removing_single_spawn_guard": true,
+    "embedded_child_compiles": true,
+    "existing_70_test_module_exact_baseline": true,
+    "spawn_guard_scope": "Only installed mode. Bind verified package roots in owned temporary main before unpickling spawned targets, validate each package file/path, restore original test helper path order."
+  },
+  "tests_review": {
+    "changed_existing_ingest_modules": 5,
+    "original_outer_test_functions_retained": 16,
+    "new_ingest_modules": 5,
+    "assertion_changes": "Only intentional verified-success return vs old acknowledgement exception and corresponding diagnostic note wording; negative corruption/unknown-state/no-republish/checkpoint/source/catalog graph assertions retained. Fault injection is moved to the new recovery boundary and strengthened by published/changed assertions.",
+    "new_spawn_parameter_cases": 3,
+    "root_import_scope_file": "/workspace/scratch/2f628550db2f/canonical-dace-import-modules.txt",
+    "root_import_scope_whole_modules": 28,
+    "coverage_assessment": "The selected 28 whole modules include every changed/new ingest module plus source canonicalization, replay identity, atomic catalog gate, terminal receipt, transaction/savepoint ownership, worker/review boundary and recovery dependencies. This is sufficient focused runtime risk scope; no broad retest requested."
+  },
+  "execution_requirements": [
+    "CI-controller requirement complete: independently verified100 actual cases70+3+27.",
+    "Runtime source28 and ordinary installed28 plus fresh482-Python payload and actual child-origin proof remain root-owned pending evidence at review sealing."
+  ],
+  "remaining_limits": [
+    "Owner298 accepted1813 distinct cases per mode are historical donor evidence, not execution evidence for the new composed receiver.",
+    "This static review does not certify queued native Windows jobs or ordinary installed rebuilt payload until those jobs/receipts exist."
+  ],
+  "candidate_commit": "2ca3ba1422066b17f706104289f49e8c8ee55a36",
+  "candidate_tree": "ddfe5e126bb57fb72405ec1614e38be0f99fe432",
+  "independently_verified_ci_execution": {
+    "summary": "/workspace/scratch/2f628550db2f/integration-dace-ci-qualified/summary.json",
+    "summary_sha256": "6b5928a9d7bff29062e05c8d177c394a08321853ff9d74130e16858c1170749b",
+    "whole_modules": 3,
+    "distinct_cases": 100,
+    "passed": 100,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "module_counts": {
+      "test_ci_check.py": 70,
+      "test_ci_check_spawn_origins.py": 3,
+      "test_installed_bulk_qualification.py": 27
+    },
+    "xml_and_log_hashes_verified": true,
+    "current_module_hashes_verified": true,
+    "input_sha256_before_and_after": "288ffc71ea4596f406a2f939db122a10d005ca8634b05cd3fae5ffff16d54ef1",
+    "source_drift": false
+  },
+  "independently_verified_ci_composition": {
+    "static_author_report": "/workspace/scratch/2f628550db2f/dace-ci-static-composition.json",
+    "concurrency_only_workflows": 10,
+    "only_concurrency_diff_vs_baseline": true,
+    "concurrency_exact_donor": true,
+    "owner_workflow_exact_donor": true,
+    "res12_diff": "Five path filters and four required complete-module selectors added; old job guards, permissions, budgets and source admission retained.",
+    "actual_current_final_plan_pins": 109,
+    "actual_current_bulk_pins": 6,
+    "actual_current_diagnostic_pins": 9,
+    "declared_python_inventory": 482,
+    "bulk_cases": {
+      "A": 6665,
+      "B": 118,
+      "total": 6783
+    },
+    "bulk_selector_change": false,
+    "diagnostic_expected_cases": 94,
+    "diagnostic_source_blob": "50e7b4917e37c3fc45a18acbfee225cc20d3abb5",
+    "literal_selector_scan_author_report": "/workspace/scratch/2f628550db2f/dace-workflow-selector-scan.json",
+    "literal_selector_scan_reported": {
+      "workflows": 87,
+      "commands": 197,
+      "ps_arrays": 10,
+      "inline_python_blocks": 95,
+      "issues": 0
+    },
+    "scan_limit": "Embedded plans and pinned diagnostic references are classified separately; the197 literal/resolved command count does not claim that every embedded string is an executed command."
+  },
+  "source_only_acceptance_conditions": [
+    "Root-selected28 whole import/storage modules pass on exact candidate source with zero skips/errors and no source drift.",
+    "The same28 whole modules pass through ordinary strict --installed execution against newly built payload; verify actual package bytes and spawned child origins, with no source prebinding or reuse of frozen owner298 installed artifacts.",
+    "Keep historical35f8 comprehensive scope and owner298 delivery receipts separately identified. Do not sum source/installed duplicates or claim pending Windows/SAPI/native acceptance from Linux evidence.",
+    "Do not bypass required repository checks or weaken the exact-head CI gates; source-only acceptance is a limited scope statement and does not change remote branch protection."
+  ]
+}

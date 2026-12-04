@@ -14,6 +14,11 @@ _UK = {
     'Stopped. The subtitle project was not changed.': 'Операцію зупинено. Проєкт субтитрів не змінено.',
     'Choose the original recording and the installed local speaker model. For MP3 or video, choose FFmpeg if it is not already available. Review the model, then start. The resulting labels can be corrected in the subtitle editor.': 'Виберіть початковий запис і встановлену локальну модель мовців. Для MP3 або відео виберіть FFmpeg, якщо він ще недоступний. Перевірте модель, потім запустіть обробку. Отримані позначення можна виправити в редакторі субтитрів.',
     'Original recording': 'Початковий запис',
+    'Speaker detection mode': 'Режим розрізнення мовців',
+    'Streaming (default)': 'Потоковий (типовий)',
+    'Full attention (experimental, up to 30 seconds)': 'Повна увага (експериментально, до 30 секунд)',
+    'Full attention is available only for recordings up to 30 seconds.': 'Повна увага доступна лише для записів тривалістю до 30 секунд.',
+    'Choose a supported speaker detection mode.': 'Виберіть підтримуваний режим розрізнення мовців.',
     'Speaker runtime manifest': 'Маніфест локального рушія мовців',
     'FFmpeg executable (optional)': 'Виконуваний файл FFmpeg (необов’язково)',
     'Choose &FFmpeg...': 'Вибрати FFmpeg... (&F)',
@@ -33,6 +38,9 @@ _UK = {
     'JSON files (*.json)|*.json': 'Файли JSON (*.json)|*.json',
     'Reviewing local speaker model': 'Перевірка локальної моделі мовців',
     'Detecting speakers in the original recording': 'Розрізнення мовців у початковому записі',
+    'Verifying original recording and local speaker runtime': 'Перевірка початкового запису та локального рушія мовців',
+    'Decoding the recording locally': 'Локальне декодування запису',
+    'Validating detected speaker intervals': 'Перевірка виявлених інтервалів мовців',
     'Choose a local speaker runtime manifest first.': 'Спочатку виберіть маніфест локального рушія мовців.',
     'Choose the original recording first.': 'Спочатку виберіть початковий запис.',
     'Review the selected speaker model before starting.': 'Перед запуском перевірте вибрану модель мовців.',
@@ -41,6 +49,27 @@ _UK = {
     'Model verified. Start detection when the original recording is selected.': 'Модель перевірено. Виберіть початковий запис і запустіть розрізнення.',
     'The speaker result belongs to a different subtitle project.': 'Результат розрізнення мовців належить іншому проєкту субтитрів.',
 }
+
+
+_PHASE_MESSAGES = {
+    'verifying': 'Verifying original recording and local speaker runtime',
+    'decoding': 'Decoding the recording locally',
+    'detecting_speakers': 'Detecting speakers in the original recording',
+    'validating_speakers': 'Validating detected speaker intervals',
+}
+
+
+def _mode_choices(duration_ms):
+    choices = [('streaming', 'Streaming (default)')]
+    if type(duration_ms) is int and 1 <= duration_ms <= subtitles.MAX_FULL_ATTENTION_MS:
+        choices.append(('full-attention', 'Full attention (experimental, up to 30 seconds)'))
+    return tuple(choices)
+
+
+def _selected_mode(choices, index, translate):
+    if type(index) is not int or not 0 <= index < len(choices):
+        raise ValueError(translate('Choose a supported speaker detection mode.'))
+    return choices[index][0]
 
 
 def _status_translator(original, translate):
@@ -107,6 +136,16 @@ class DiarizationDialog:
         retained = self.private_root / DIRECTORY / source['job_id'] / source['input_path']
         if retained.is_file():
             self.fields['media'].ChangeValue(str(retained))
+        self.mode_choices = _mode_choices(self.project['duration_ms'])
+        label = t('Speaker detection mode')
+        layout.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 7)
+        self.mode = wx.Choice(dialog, choices=[t(caption) for _, caption in self.mode_choices])
+        self.mode.SetName(label)
+        self.mode.SetSelection(0)
+        layout.Add(self.mode, 0, wx.EXPAND | wx.ALL, 7)
+        if len(self.mode_choices) == 1:
+            layout.Add(wx.StaticText(dialog, label=t('Full attention is available only for recordings up to 30 seconds.')),
+                       0, wx.EXPAND | wx.LEFT | wx.RIGHT, 7)
         layout.Add(wx.StaticText(dialog, label=t('Reviewed speaker model')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 7)
         self.details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 110))
         self.details.SetName(t('Reviewed speaker model'))
@@ -138,6 +177,7 @@ class DiarizationDialog:
         self.fields['manifest'].Bind(wx.EVT_TEXT, self.model_changed)
         self.fields['media'].Bind(wx.EVT_TEXT, lambda event: self.controls())
         self.fields['ffmpeg'].Bind(wx.EVT_TEXT, lambda event: self.controls())
+        self.mode.Bind(wx.EVT_CHOICE, lambda event: self.controls())
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
 
     def report(self, message):
@@ -145,18 +185,29 @@ class DiarizationDialog:
             self.status.ChangeValue(str(message))
             self.status.SetInsertionPoint(0)
 
+    def _progress(self, generation, phase):
+        session = self.session
+        if (session.closed or not session.busy or session.operation_finished
+                or session.kind != 'diarization' or generation != session.generation
+                or session.stopped()):
+            return
+        if type(phase) is str and phase in _PHASE_MESSAGES:
+            self.report(self.t(_PHASE_MESSAGES[phase]))
+
     def controls(self):
         if not hasattr(self, 'session') or self.session.closed:
             return
         idle = not self.session.busy and self.session.current()
         for field in self.fields.values():
             field.Enable(idle)
+        self.mode.Enable(idle and len(self.mode_choices) > 1)
         for key in ('media', 'ffmpeg', 'manifest'):
             self.buttons[key].Enable(idle)
         self.buttons['review'].Enable(idle and bool(self.fields['manifest'].GetValue()))
         self.buttons['start'].Enable(idle and self.reviewed is not None
             and self.reviewed_path == self.fields['manifest'].GetValue()
-            and bool(self.fields['media'].GetValue()))
+            and bool(self.fields['media'].GetValue())
+            and 0 <= self.mode.GetSelection() < len(self.mode_choices))
         self.buttons['stop'].Enable(self.session.busy and not self.session.cancel.is_set())
 
     def model_changed(self, event=None):
@@ -239,6 +290,8 @@ class DiarizationDialog:
             ffmpeg_value = self.fields['ffmpeg'].GetValue()
             ffmpeg = Path(ffmpeg_value) if ffmpeg_value else None
             project = deepcopy(self.project)
+            inference_mode = _selected_mode(_mode_choices(project['duration_ms']),
+                                            self.mode.GetSelection(), self.t)
 
             def completed(value):
                 self.guard()
@@ -252,12 +305,19 @@ class DiarizationDialog:
                 self.session.closed = True
                 self.dialog.EndModal(self.wx.ID_OK)
 
-            self.session.submit(self.t('Detecting speakers in the original recording'),
-                lambda: diarization.diarize_project(project, Path(media), reviewed.manifest.path,
+            def run():
+                generation = self.session.generation
+
+                def advanced(phase):
+                    self.session.dispatch(self._progress, generation, phase)
+
+                return diarization.diarize_project(project, Path(media), reviewed.manifest.path,
                     expected_manifest_sha256=reviewed.manifest.manifest_sha256,
                     private_root=self.private_root, cancelled=self.session.stopped,
-                    ffmpeg=ffmpeg),
-                completed, kind='diarization')
+                    ffmpeg=ffmpeg, inference_mode=inference_mode, progress=advanced)
+
+            self.session.submit(self.t('Detecting speakers in the original recording'),
+                run, completed, kind='diarization')
         except Exception as error:
             self.report(_speaker_error(error, self.t))
 

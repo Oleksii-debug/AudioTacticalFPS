@@ -2,7 +2,11 @@
 from math import ceil
 
 _UK = {
+    "Registering the local OpenVoice profile": "Реєстрація локального профілю OpenVoice",
+    "Finding installed carrier voices": "Пошук установлених голосів-носіїв",
+    "Checking and registering the local OmniVoice GGUF profile": "Перевірка й реєстрація локального профілю OmniVoice GGUF",
     "Discovering installed local voices": "Пошук установлених локальних голосів",
+    "Translating reading text to Unicode Braille locally": "Локальне перетворення тексту на шрифт Брайля Unicode",
     "Reviewing Ukrainian word stress": "Перевірка наголосів в українських словах",
     "Preparing local KX-47 voice processing": "Підготовка локальної обробки голосу KX-47",
     "Verifying saved audiobook bytes and provenance": "Перевірка байтів і походження збереженої аудіокнижки",
@@ -46,6 +50,15 @@ _UK = {
     'Local progress voice discovery exceeded its time limit.': 'Перевищено час пошуку локального голосу для повідомлень.',
     'Wait for voice verification to finish or cancel these settings.': 'Дочекайтеся завершення перевірки голосу або скасуйте ці налаштування.',
 
+    'Wait for the current operation or cancel it before changing OCR models.': 'Дочекайтеся завершення поточної операції або скасуйте її, перш ніж змінювати моделі OCR.',
+    'Open a library or research topic before building a query.': 'Відкрийте бібліотеку або дослідницьку тему, перш ніж створювати запит.',
+    'There are no archived libraries.': 'Немає архівованих бібліотек.',
+    'Import cancelled.': 'Імпорт скасовано.',
+    'There are no interrupted imports in this library.': 'У цій бібліотеці немає перерваних імпортів.',
+    'There are no pending imported pages in this library.': 'У цій бібліотеці немає імпортованих сторінок, що очікують перевірки.',
+    'This import has no page awaiting review. Choose Resume interrupted import to continue it.': 'У цьому імпорті немає сторінки, що очікує перевірки. Виберіть «Продовжити перерваний імпорт».',
+    'Evidence tags saved. Your research note is unchanged.': 'Мітки джерельних свідчень збережено. Вашу дослідницьку нотатку не змінено.',
+    'An operation is running. Cancel it or wait before closing.': 'Операція триває. Скасуйте її або дочекайтеся завершення, перш ніж закривати програму.',
     'An operation is already running. Wait or choose Cancel current operation.': 'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».',
     '{title}: could not start: {error}': '{title}: не вдалося розпочати: {error}',
     '{title}: result returned.': '{title}: отримано результат.',

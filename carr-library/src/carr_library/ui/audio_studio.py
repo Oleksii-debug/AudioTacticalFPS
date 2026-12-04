@@ -4,6 +4,7 @@ The controller has no wx dependency. Native windows delegate synthesis and
 mixing to the reviewed local production service, never execute script text,
 and preserve original text separately from explicit performance edits.
 """
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from dataclasses import asdict, is_dataclass, replace
@@ -353,6 +354,8 @@ class StudioController:
         return self._saved_value != _json_text(self.to_dict())
 
     def _write_checked(self, selected, value, expected, *, cancelled=lambda: False, approval=None):
+        if cancelled():
+            raise TimeoutError('Export cancelled; the destination was not changed.')
         if expected is not None or approval is not None:
             if approval is None:
                 approval = capture_export_destination(selected, private_root=self.private_root, cancelled=cancelled)
@@ -375,18 +378,31 @@ class StudioController:
         # then stage through the existing text-export safeguards and publish
         # with the OS's atomic no-replace operation.
         _filename(selected.name)
-        target, parent_identity, previous = _destination(selected, self.private_root)
+        target, parent_identity, previous = _destination(
+            selected, self.private_root, reject_existing=FileExistsError(
+                'The destination appeared while saving. Choose another filename.'))
         if previous is not None:
             raise FileExistsError('The destination appeared while saving. Choose another filename.')
+        if cancelled():
+            raise TimeoutError('Export cancelled; the destination was not changed.')
+
+        def final_check():
+            if unchanged():
+                raise TimeoutError('Export cancelled; the destination was not changed.')
+            checked, parent, current = _destination(
+                selected, self.private_root, reject_existing=FileExistsError(
+                    'The destination appeared while saving. Choose another filename.'),
+                expected=(target, parent_identity, None))
+            if checked != target or parent != parent_identity or current is not None:
+                raise ValueError('The save destination changed. Choose another filename.')
+            if cancelled():
+                raise TimeoutError('Export cancelled; the destination was not changed.')
+            return False
+
         with TemporaryDirectory(prefix='.audio-save-', dir=target.parent) as folder:
             stage = Path(folder) / 'document.json'
             write_export(stage, value, private_root=self.private_root, cancelled=unchanged)
-            if unchanged():
-                raise TimeoutError('Export cancelled; the destination was not changed.')
-            checked, parent, current = _destination(selected, self.private_root)
-            if checked != target or parent != parent_identity or current is not None:
-                raise ValueError('The save destination changed. Choose another filename.')
-            publish_noreplace(stage, target)
+            publish_noreplace(stage, target, cancelled=final_check)
 
     def save(self, path=None, *, overwrite=False, cancelled=lambda: False, approval=None):
         def check_stop():
@@ -1922,7 +1938,7 @@ class AudioStudioDialog:
             self._error(exc)
 
     def kx47_voice(self, event=None):
-        if self.busy or self.closed:
+        if self.busy or self.closed or getattr(self, 'close_pending', False):
             return
         from ..audio.kx47_voice_profile import create_voice_profile, transfer_voice_profile
         from ..operations import ResourceRequest
@@ -1930,12 +1946,26 @@ class AudioStudioDialog:
         from .speech_preparation import choose_kx47_installation
         from uuid import uuid4
 
-        wx = self.wx
+        wx, window = self.wx, self.dialog
+        controller = getattr(self, 'controller', None)
+        job_token = getattr(self, '_job_token', None)
+        # A new explicit command may follow a previously cancelled job.
+        # Clear its old signal only here, never between the modal steps.
+        self.cancelled.clear()
+
+        def abandoned():
+            return (self.cancelled.is_set() or self.closed or self.busy
+                    or getattr(self, 'close_pending', False)
+                    or self.dialog is not window
+                    or getattr(self, 'controller', None) is not controller
+                    or getattr(self, '_job_token', None) is not job_token)
 
         def choose_file(title, wildcard, style, default_file=''):
-            picker = wx.FileDialog(self.dialog, _studio_text(self, title), wildcard=wildcard, style=style, defaultFile=default_file)
+            if abandoned():
+                return ()
+            picker = wx.FileDialog(window, _studio_text(self, title), wildcard=wildcard, style=style, defaultFile=default_file)
             try:
-                if picker.ShowModal() != wx.ID_OK:
+                if picker.ShowModal() != wx.ID_OK or abandoned():
                     return ()
                 if style & wx.FD_MULTIPLE:
                     return tuple(map(Path, picker.GetPaths()))
@@ -1944,53 +1974,53 @@ class AudioStudioDialog:
                 picker.Destroy()
 
         try:
-            mode = wx.SingleChoiceDialog(self.dialog, _studio_text(self, 'Choose a local voice operation.'), _studio_text(self, 'KX-47 voices'),
+            mode = wx.SingleChoiceDialog(window, _studio_text(self, 'Choose a local voice operation.'), _studio_text(self, 'KX-47 voices'),
                 [_studio_text(self, 'Create a profile from same-speaker PCM WAV references'), _studio_text(self, 'Transfer a profile to recorded speech'),
                  _studio_text(self, 'Register an OpenVoice profile as a local speaking voice'),
                  _studio_text(self, 'Create and register a local speaking voice from WAV recordings'),
                  _studio_text(self, 'Register a multilingual OmniVoice GGUF voice from a WAV and transcript')])
             try:
-                if mode.ShowModal() != wx.ID_OK:
+                if mode.ShowModal() != wx.ID_OK or abandoned():
                     return
                 selected = mode.GetSelection()
             finally:
                 mode.Destroy()
-            if selected not in (0, 1, 2, 3, 4):
+            if abandoned() or type(selected) is not int or selected not in (0, 1, 2, 3, 4):
                 return
             enroll = selected == 0
-            root = choose_kx47_installation(self.dialog, wx)
-            if root is None:
+            root = choose_kx47_installation(window, wx)
+            if root is None or abandoned():
                 return
             wav, npz = 'PCM WAV (*.wav)|*.wav', 'OpenVoice profile (*.npz)|*.npz'
             load = wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
             if selected == 4:
                 recording = choose_file('Select the authorized mono 24 kHz PCM16 voice WAV', wav, load)
-                if recording:
+                if recording and not abandoned():
                     from .kx47_omnivoice_dialog import show_omnivoice
                     show_omnivoice(self, root, recording[0])
                 return
             if selected == 2:
                 profile = choose_file('Select the authorized local OpenVoice profile', npz, load)
-                if profile:
+                if profile and not abandoned():
                     from .kx47_named_voice_dialog import show_named_voice
                     show_named_voice(self, root, profile[0])
                 return
             if selected == 3:
                 recordings = choose_file('Select WAV references of one authorized speaker', wav, load | wx.FD_MULTIPLE)
-                if recordings:
+                if recordings and not abandoned():
                     from .kx47_named_voice_dialog import show_named_voice
                     show_named_voice(self, root, recordings=recordings)
                 return
             reference = choose_file('Select WAV references of one authorized speaker' if enroll else 'Select a PCM speech WAV',
                                     wav, load | wx.FD_MULTIPLE if enroll else load)
-            if not reference:
+            if not reference or abandoned():
                 return
             profile = () if enroll else choose_file('Select the local OpenVoice profile', npz, load)
-            if not enroll and not profile:
+            if abandoned() or (not enroll and not profile):
                 return
             destination = choose_file('Save a new voice profile' if enroll else 'Save a new transferred WAV',
                                       npz if enroll else wav, wx.FD_SAVE, 'voice.npz' if enroll else 'take.wav')
-            if not destination:
+            if not destination or abandoned():
                 return
 
             def work():
@@ -2220,7 +2250,29 @@ class AudioStudioDialog:
                 pending.pop_all()  # The request owns the retained source now.
 
     def play(self, event=None):
-        self._with_quiet_output(lambda: self._play_after_progress(event))
+        try:
+            selector, inventory = self.playback_device, self.playback_device_ids
+            devices = tuple(inventory)
+            selected = selector.GetSelection()
+            if type(selected) is not int or not 0 <= selected < len(devices):
+                raise ValueError('Choose an available playback output.')
+            player, native = self.playback, self.playback.native
+
+            def play_current():
+                try:
+                    if (self.closed or self.playback is not player or player.native is not native
+                            or self.playback_device is not selector
+                            or self.playback_device_ids is not inventory
+                            or tuple(inventory) != devices or selector.GetSelection() != selected):
+                        raise ValueError('Playback changed while this command was waiting. Choose the command again.')
+                    self._play_after_progress(event)
+                except Exception as exc:
+                    self._error(exc)
+
+            self._with_quiet_output(play_current)
+        except Exception as exc:
+            self._cancel_content_request()
+            self._error(exc)
 
     def _play_after_progress(self, event=None):
         try:
@@ -2230,7 +2282,9 @@ class AudioStudioDialog:
                 raise ValueError('The script has unsaved edits. Preview and render it before playing a current result.')
             result_file = Path(self.controller.result['output'])
             selected = self.playback_device.GetSelection()
-            device = self.playback_device_ids[selected] if 0 <= selected < len(self.playback_device_ids) else None
+            if type(selected) is not int or not 0 <= selected < len(self.playback_device_ids):
+                raise ValueError('Choose an available playback output.')
+            device = self.playback_device_ids[selected]
             labels = {}
             chapters = self.controller.result.get('chapters', ())
             if chapters:
@@ -2301,7 +2355,9 @@ class AudioStudioDialog:
                     raise ValueError('Choose an explicit local playlist recording first.')
                 source = original_choices[original_selection]
             selected = self.playback_device.GetSelection()
-            device = self.playback_device_ids[selected] if 0 <= selected < len(self.playback_device_ids) else None
+            if type(selected) is not int or not 0 <= selected < len(self.playback_device_ids):
+                raise ValueError('Choose an available playback output.')
+            device = self.playback_device_ids[selected]
             self.cancelled.clear()
             def current():
                 return (not self.closed and self.controller is controller
@@ -2391,15 +2447,20 @@ class AudioStudioDialog:
             if native is None:
                 raise ValueError('Pause and resume use the native Windows player.')
             if status.state == 'paused':
-                path = player.path
+                # The same path and output can belong to a newer PCM worker.
+                # Bind resume to the original paused session, not its filename.
+                player, require_current = self._selected_playback_context()
+
                 def resume():
-                    if (self.closed or self.playback is not player or player.native is not native
-                            or player.path != path):
-                        return
-                    current = player.status()
-                    if (current.state == 'paused' and current.path == status.path
-                            and current.device_id == status.device_id and player.resume()):
-                        self._message(_studio_text(self, 'Playback resume requested.'))
+                    try:
+                        require_current()
+                        current = player.status()
+                        if (current.state == 'paused' and current.path == status.path
+                                and current.device_id == status.device_id and player.resume()):
+                            self._message(_studio_text(self, 'Playback resume requested.'))
+                    except Exception as exc:
+                        self._error(exc)
+
                 self._with_quiet_output(resume)
             elif status.state in ('playing', 'starting'):
                 self._cancel_content_request()
@@ -2482,15 +2543,47 @@ class AudioStudioDialog:
         self._message(self.playback_status.GetValue(), focus=True)
 
     def _refresh_playback_choices(self):
-        self.playlist_choice.SetItems([f'{index + 1}. {path.name}' for index, path in enumerate(self.playback.playlist)])
-        if self.playback.playlist_index is not None:
-            self.playlist_choice.SetSelection(self.playback.playlist_index)
-        elif self.playback.playlist:
-            self.playlist_choice.SetSelection(0)
-        self.segment_choice.SetItems([_studio_text(self, '{seconds:.2f} seconds — {title}', seconds=seconds, title=title)
-                                      for seconds, title in self.playback.segments])
-        if self.playback.segments:
-            self.segment_choice.SetSelection(0)
+        player = self.playback
+        playlist = tuple(player.playlist)
+        queue = getattr(player, '_queue', None)
+        active = player.playlist_index
+        labels = [f'{index + 1}. {path.name}' for index, path in enumerate(playlist)]
+        previous = getattr(self, '_displayed_playlist_binding', None)
+        same = (previous is not None and previous[0] is player
+                and previous[1] is queue and previous[2] == playlist
+                and previous[3] == active)
+        default = active if type(active) is int and 0 <= active < len(playlist) else 0
+        selection = self.playlist_choice.GetSelection() if same else default
+        # An unrelated playback refresh must not overwrite the user's pending
+        # recording choice or rebuild an unchanged native list. A changed queue
+        # owner or active recording, however, requires a fresh selection.
+        if not same or list(self.playlist_choice.GetItems()) != labels:
+            self.playlist_choice.SetItems(labels)
+        if playlist:
+            selection = selection if 0 <= selection < len(playlist) else default
+            if self.playlist_choice.GetSelection() != selection:
+                self.playlist_choice.SetSelection(selection)
+        self._displayed_playlist_binding = (player, queue, playlist, active)
+        segments = self.playback.segments
+        path = self.playback.path
+        labels = [_studio_text(self, '{seconds:.2f} seconds — {title}', seconds=seconds, title=title)
+                  for seconds, title in segments]
+        # Distinguish adjacent frames with identical rounded, localized labels.
+        counts = Counter(labels)
+        labels = [f'{index + 1}. {label}' if counts[label] > 1 else label
+                  for index, label in enumerate(labels)]
+        previous = getattr(self, '_displayed_segment_binding', None)
+        same = previous is not None and previous[0] == path and previous[1] is segments
+        selection = self.segment_choice.GetSelection() if same else 0
+        # Do not rebuild an unchanged native choice or silently jump to the first
+        # chapter when another playback action merely refreshes the controls.
+        if not same or list(self.segment_choice.GetItems()) != labels:
+            self.segment_choice.SetItems(labels)
+        if segments:
+            selection = selection if 0 <= selection < len(segments) else 0
+            if self.segment_choice.GetSelection() != selection:
+                self.segment_choice.SetSelection(selection)
+        self._displayed_segment_binding = (path, segments)
 
     def add_recordings(self, event=None):
         wx = self.wx
@@ -2504,15 +2597,18 @@ class AudioStudioDialog:
         finally:
             dialog.Destroy()
 
-    def _playback_action(self, action, *, retained=None):
-        invoke = lambda: self._playback_action_after_progress(action)
+    def _playback_action(self, action, *, retained=None, require_current=None):
+        invoke = (lambda: self._playback_action_after_progress(action)) if require_current is None else (
+            lambda: self._playback_action_after_progress(action, require_current=require_current))
         if retained is None:
             self._with_quiet_output(invoke)
         else:
             self._with_quiet_output(invoke, retained=retained)
 
-    def _playback_action_after_progress(self, action):
+    def _playback_action_after_progress(self, action, *, require_current=None):
         try:
+            if require_current is not None:
+                require_current()
             result = action()
             self._refresh_playback_choices()
             self.read_playback_status()
@@ -2586,23 +2682,43 @@ class AudioStudioDialog:
             self._cancel_content_request()
             self._error(exc)
 
+    def _relative_playback_action(self, method):
+        # A deferred bound command may follow cursor progress within the
+        # same session, but must never affect a replacement queue or recording.
+        try:
+            player, require_current = self._selected_playback_context()
+            self._playback_action(getattr(player, method), require_current=require_current)
+        except Exception as exc:
+            self._cancel_content_request()
+            self._error(exc)
+
     def previous_recording(self, event=None):
-        self._playback_action(self.playback.previous_track)
+        self._relative_playback_action('previous_track')
 
     def next_recording(self, event=None):
-        self._playback_action(self.playback.next_track)
+        self._relative_playback_action('next_track')
 
     def apply_loop(self, event=None):
-        self._playback_action(lambda: self.playback.set_ab_loop(float(self.loop_start.GetValue()), float(self.loop_end.GetValue())))
+        try:
+            player, require_current = self._selected_playback_context()
+            start, end = float(self.loop_start.GetValue()), float(self.loop_end.GetValue())
+            self._playback_action(lambda: player.set_ab_loop(start, end), require_current=require_current)
+        except Exception as exc:
+            self._cancel_content_request()
+            self._error(exc)
 
     def clear_loop(self, event=None):
-        self._playback_action(self.playback.clear_ab_loop)
+        self._relative_playback_action('clear_ab_loop')
 
     def apply_sleep(self, event=None):
-        def apply():
+        try:
+            player, require_current = self._selected_playback_context()
             minutes = float(self.sleep_minutes.GetValue())
-            self.playback.set_sleep_timer(None if minutes == 0 else minutes * 60)
-        self._playback_action(apply)
+            seconds = None if minutes == 0 else minutes * 60
+            self._playback_action(lambda: player.set_sleep_timer(seconds), require_current=require_current)
+        except Exception as exc:
+            self._cancel_content_request()
+            self._error(exc)
 
     def selected_segment(self, event=None):
         try:
@@ -2621,10 +2737,10 @@ class AudioStudioDialog:
             self._error(exc)
 
     def previous_segment(self, event=None):
-        self._playback_action(self.playback.previous_segment)
+        self._relative_playback_action('previous_segment')
 
     def next_segment(self, event=None):
-        self._playback_action(self.playback.next_segment)
+        self._relative_playback_action('next_segment')
 
     def close(self, event=None):
         if self.closed:

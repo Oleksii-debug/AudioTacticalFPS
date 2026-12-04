@@ -175,7 +175,7 @@ def test_manifest_path_rules_reject_aliases_before_file_admission(name):
 
 def test_explicit_unknown_runtime_never_falls_back_to_a_local_interpreter(runtime):
     root, _, _ = runtime
-    with pytest.raises(ModelManifestError, match='exact reviewed'):
+    with pytest.raises(ModelManifestError, match='not reviewed'):
         with omni._runtime(root, lambda: False, runtime='0' * 64):
             pytest.fail('Unknown runtime identity must be refused.')
 

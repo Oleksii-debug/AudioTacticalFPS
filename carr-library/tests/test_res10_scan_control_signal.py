@@ -1,12 +1,13 @@
 """Verify archive control signals at the two real preflight entry points."""
 from hashlib import sha256
 from io import BytesIO
-from zipfile import ZipFile, ZipExtFile, ZIP_STORED, ZIP_DEFLATED
+from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
 
 import pytest
 from carr_library.catalog.office_archive import FORMATS
 from carr_library.ingest.batch_scan import scan_paths
 from carr_library.ingest.scan_pages import scan_page
+from tests.archive_read_faults import interrupt_member_read
 
 MEMBER = 'Матеріали/Čerešňa.txt'
 
@@ -24,17 +25,8 @@ def make_archive(suffix, compression):
     return out.getvalue()
 
 
-def fault(monkeypatch, signal):
-    original = ZipExtFile.read
-    error = signal('synthetic parser interruption')
-    calls = []
-    def interrupted(self, *args, **kwargs):
-        if self.name == MEMBER:
-            calls.append(self.name)
-            raise error
-        return original(self, *args, **kwargs)
-    monkeypatch.setattr(ZipExtFile, 'read', interrupted)
-    return error, calls
+def fault(monkeypatch, signal, data):
+    return interrupt_member_read(monkeypatch, data, MEMBER, signal, call_value=MEMBER)
 
 
 @pytest.mark.parametrize('suffix', tuple(FORMATS))
@@ -62,10 +54,11 @@ def test_preflight_control_signal_and_retry(tmp_path, monkeypatch, suffix, compr
             return scan_paths([root])
         expected = sources
     with monkeypatch.context() as patch:
-        error, calls = fault(patch, signal)
+        error, calls, opened = fault(patch, signal, target.read_bytes())
         with pytest.raises(signal) as exc:
             run()
         assert exc.value is error and calls == [MEMBER]
+        assert len(opened) == 1 and opened[0].closed
     rows = run()
     assert [r['source'] for r in rows] == list(map(str, expected))
     assert all(r['state'] == 'queued' for r in rows)

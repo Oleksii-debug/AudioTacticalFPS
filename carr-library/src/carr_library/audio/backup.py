@@ -727,7 +727,9 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
         raise ValueError('The restore destination cannot contain its source snapshot.')
     parent_id = file_identity(_safe(target.parent, directory=True))[:2]
     check_cancelled(cancelled)
-    with tempfile.TemporaryDirectory(prefix='.audio-restore-', dir=target.parent) as temporary:
+    with _close_stage_resource(tempfile.TemporaryDirectory(prefix='.audio-restore-', dir=target.parent),
+                               label='Audio restore stage', close=lambda directory: directory.cleanup()) as directory:
+        temporary = directory.name
         stage = Path(temporary) / 'project'
         stage.mkdir(mode=0o700)
         with verified_reader(source, expected_identity=source_identity) as snapshot_stream, \

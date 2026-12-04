@@ -58,24 +58,30 @@ def _name(info):
     return unicodedata.normalize('NFC', '/'.join(parts)).casefold()
 
 
-def _local_sizes(extra, compressed, expanded):
-    """Resolve the local ZIP64 size fields when their 32-bit slots overflow."""
-    if 0xffffffff not in (compressed, expanded):
-        return compressed, expanded
+def _zip64_extra(extra, location):
+    """Check every extra-field TLV, even when no ZIP64 sizes are required."""
     extended = None
     cursor = 0
     while cursor < len(extra):
         if cursor + 4 > len(extra):
-            raise ValueError('truncated archive local extra field')
+            raise ValueError(f'truncated archive {location} extra field')
         tag, length = struct.unpack_from('<HH', extra, cursor)
         cursor += 4
         if cursor + length > len(extra):
-            raise ValueError('truncated archive local extra field')
+            raise ValueError(f'truncated archive {location} extra field')
         if tag == 1:
             if extended is not None:
-                raise ValueError('duplicate archive ZIP64 local extra field')
+                raise ValueError(f'duplicate archive ZIP64 {location} extra field')
             extended = extra[cursor:cursor + length]
         cursor += length
+    return extended
+
+
+def _local_sizes(extra, compressed, expanded):
+    """Resolve the local ZIP64 size fields when their 32-bit slots overflow."""
+    extended = _zip64_extra(extra, 'local')
+    if 0xffffffff not in (compressed, expanded):
+        return compressed, expanded
     needed = 8 * sum(size == 0xffffffff for size in (compressed, expanded))
     if extended is None or len(extended) < needed:
         raise ValueError('missing archive ZIP64 local sizes')
@@ -158,9 +164,14 @@ def _check_member(raw, archive, info, end_offset):
     if descriptor:
         fmt = '<IQQ' if extended or max(info.compress_size, info.file_size) >= 0xffffffff else '<III'
         expected = struct.pack(fmt, *receipt)
-        actual = raw.read(min(len(expected) + 4, end_offset - raw.tell()))
-        if not (actual.startswith(expected) or actual.startswith(b'PK\x07\x08' + expected)):
+        size = end_offset - raw.tell()
+        if size not in (len(expected), len(expected) + 4):
+            raise ValueError('archive data descriptor extent mismatch')
+        actual = raw.read(size)
+        if actual not in (expected, b'PK\x07\x08' + expected):
             raise ValueError('archive data descriptor mismatch')
+    elif raw.tell() != end_offset:
+        raise ValueError('archive local record extent mismatch')
 
 
 def _open_checked_archive(raw, max_members):
@@ -253,12 +264,23 @@ def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
             files = set()
             total = 0
             for info in members:
+                _zip64_extra(info.extra, 'central')
                 key = _name(info)
                 if key in names:
                     raise ValueError('duplicate or aliased archive member')
                 names[key] = info.is_dir()
                 if info.flag_bits & 1 or info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
                     raise ValueError('encrypted or unsupported compression')
+                # Only descriptor and UTF-8 flags are common to our two
+                # supported methods. Deflate additionally defines bits 1/2
+                # as compression-level hints. Do not silently interpret
+                # reserved bits, enhanced deflate, or masked/encrypted headers
+                # as ordinary unencrypted stored/deflated document contents.
+                supported_flags = (1 << 3) | (1 << 11)
+                if info.compress_type == zipfile.ZIP_DEFLATED:
+                    supported_flags |= (1 << 1) | (1 << 2)
+                if info.flag_bits & ~supported_flags:
+                    raise ValueError('unsupported archive member flags')
                 total += info.file_size
                 if info.file_size > max_member or total > max_expanded:
                     raise ValueError('archive expansion limit')

@@ -4,15 +4,76 @@ import json
 from pathlib import Path
 import threading
 
+from .studio_dialog_language import dialog_translator, accessible_caption
+
+
+_UK = {
+    "Local assistant — review and run a bounded plan": "Локальний асистент — перегляд і виконання обмеженого плану",
+    "&Library scope": "Область бібліотеки (&L)",
+    "Create a new library / list libraries only": "Створити нову бібліотеку / лише перелічити бібліотеки",
+    "Allowed &input folder (optional; no other folders are readable)": "Дозволена вхідна папка (необов’язково; інші папки не читаються) (&I)",
+    "Chosen &output folder (required for audio, extraction or backup)": "Вибрана вихідна папка (обов’язково для аудіо, вилучення даних або резервування) (&O)",
+    "Choose input folder": "Вибрати вхідну папку",
+    "Choose output folder": "Вибрати вихідну папку",
+    "Choose a local folder": "Виберіть локальну папку",
+    "Allow a complete backup of all my libraries for this plan": "Дозволити повну резервну копію всіх моїх бібліотек для цього плану",
+    "Allow a complete backup of all libraries for this plan": "Дозволити повну резервну копію всіх бібліотек для цього плану",
+    "Per-operation output and audio working-disk budget (MiB)": "Ліміт дискового простору для результатів і робочих аудіофайлів на операцію (МіБ)",
+    "Maximum files per operation": "Максимум файлів на операцію",
+    "Time budget for each run or resume (seconds)": "Ліміт часу кожного запуску або продовження (секунди)",
+    "&Goal — guided English/Ukrainian commands or typed JSON plan": "Мета — команди англійською чи українською або типізований план JSON (&G)",
+    "Plan pre&view and actual results": "Перегляд плану та фактичні результати (&V)",
+    "LOCAL ONLY. Nothing executes until you review the plan and choose Run.": "ЛИШЕ ЛОКАЛЬНО. Нічого не виконується, доки ви не переглянете план і не виберете «Запустити».",
+    "&Preview plan": "Переглянути план (&P)",
+    "Propose with local &model": "Запропонувати план локальною моделлю (&M)",
+    "&Run / resume": "Запустити / продовжити (&R)",
+    "P&ause": "Призупинити (&A)",
+    "Saved &jobs": "Збережені завдання (&J)",
+    "&Help": "Довідка (&H)",
+    "&Close": "Закрити (&C)",
+    "Schedule reviewed plan...": "Запланувати переглянутий план...",
+    "Local schedules...": "Локальні розклади...",
+    "Disarm this window": "Вимкнути автоматичний запуск у цьому вікні",
+    "Workflow templates...": "Шаблони робочих процесів...",
+    "Open result in Audio Studio...": "Відкрити результат в аудіостудії...",
+    "Choose a completed audio plan.": "Виберіть завершений аудіоплан.",
+    "Open result in Audio Studio": "Відкрити результат в аудіостудії",
+    "Choose the default local voice for this production.": "Виберіть типовий локальний голос для цієї постановки.",
+    "Production voice": "Голос постановки",
+    "Choose the local service that may receive this goal. Only a proposal is requested.": "Виберіть локальний сервіс, якому дозволено передати цю мету. Запитується лише пропозиція плану.",
+    "Local model proposal": "Пропозиція локальної моделі",
+    "Request a local proposal": "Запитати локальну пропозицію",
+    "Send this goal to {endpoint} using {model}?\n\nOnly the goal and fixed planning instructions are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.": "Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються лише мета й фіксовані інструкції планування. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.",
+    "Choose a saved local plan.": "Виберіть збережений локальний план.",
+    "Assistant jobs": "Завдання асистента",
+    "Local assistant commands": "Команди локального асистента",
+    "Checking the proposed operations and configured local voices. Nothing has run.": "Перевіряються запропоновані операції й налаштовані локальні голоси. Нічого не виконано.",
+    "Preview cancelled or discarded because the goal, scope or library changed. Preview again.": "Перегляд скасовано або відкинуто через зміну мети, області дозволів чи бібліотеки. Перегляньте план повторно.",
+    "Preview cancelled before choosing a voice. Nothing has run.": "Перегляд скасовано до вибору голосу. Нічого не виконано.",
+    "Waiting for the selected local model. No assistant operation has been approved.": "Очікування вибраної локальної моделі. Жодну операцію асистента не затверджено.",
+    "Local proposal cancelled or discarded because the goal, scope or library changed. Nothing was submitted.": "Локальну пропозицію скасовано або відкинуто через зміну мети, області дозволів чи бібліотеки. Нічого не подано на виконання.",
+    "The library changed. Reopen the assistant to review schedules.": "Бібліотека змінилася. Відкрийте асистента повторно, щоб переглянути розклади.",
+    "The library changed. Saved schedules remain unarmed.": "Бібліотека змінилася. Автоматичний запуск збережених розкладів не активовано.",
+    "Schedule action stopped. Inspect the retained job before another action.": "Дію розкладу зупинено. Перегляньте збережене завдання перед наступною дією.",
+    "Preview the current exact goal and scope before saving a time.": "Перегляньте поточну мету й точну область дозволів перед збереженням часу.",
+    "The selected job or plan changed. Review its time again.": "Вибране завдання або план змінилися. Перегляньте час повторно.",
+    "The selected job or scope changed during review. Nothing was scheduled.": "Вибране завдання або область дозволів змінилися під час перегляду. Нічого не заплановано.",
+    "The library changed. All foreground schedules were disarmed.": "Бібліотека змінилася. Автоматичний запуск усіх розкладів цього вікна вимкнено.",
+    "The library location changed. Reopen the assistant.": "Розташування бібліотеки змінилося. Відкрийте асистента повторно.",
+    "The current plan changed. Preview it again before opening workflow templates.": "Поточний план змінився. Перегляньте його повторно перед відкриттям шаблонів.",
+}
+
 
 def show_assistant(frame, *, production=None, on_ready=None):
     import wx
     from ..assistant import AssistantService, Scope, HELP, Plan, Step
     from ..assistant.production import LocalProduction
     from ..assistant.studio_handoff import studio_results as studio_result_snapshot, current_studio_result
+    _ = dialog_translator(frame, _UK)
     cancel = threading.Event()
-    dialog = wx.Dialog(frame, title='Local assistant — review and run a bounded plan', size=(900, 850),
+    dialog = wx.Dialog(frame, title=_('Local assistant — review and run a bounded plan'), size=(900, 850),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    dialog.SetName(_('Local assistant — review and run a bounded plan'))
     layout = wx.BoxSizer(wx.VERTICAL)
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='local-assistant')
     alive, busy, plan, job_id = True, False, None, None
@@ -28,14 +89,15 @@ def show_assistant(frame, *, production=None, on_ready=None):
     workspaces = frame.library.workspaces()
 
     def field(label, cls=wx.TextCtrl, proportion=0, **kwargs):
+        label = _(label)
         layout.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.TOP, 5)
         control = cls(dialog, **kwargs)
-        control.SetName(label.replace('&', ''))
+        control.SetName(accessible_caption(label))
         layout.Add(control, proportion, wx.ALL | wx.EXPAND, 5)
         return control
 
     scope_choice = field('&Library scope', wx.Choice,
-        choices=['Create a new library / list libraries only'] + [row.name for row in workspaces])
+        choices=[_('Create a new library / list libraries only')] + [row.name for row in workspaces])
     current = frame.active[0] if frame.active else None
     scope_choice.SetSelection(next((i + 1 for i, row in enumerate(workspaces) if row.id == current), 0))
     input_folder = field('Allowed &input folder (optional; no other folders are readable)')
@@ -43,9 +105,11 @@ def show_assistant(frame, *, production=None, on_ready=None):
     choose_row = wx.BoxSizer(wx.HORIZONTAL)
     folder_buttons = []
     for label, target in [('Choose input folder', input_folder), ('Choose output folder', output_folder)]:
+        label = _(label)
         button = wx.Button(dialog, label=label)
+        button.SetName(accessible_caption(label))
         def choose(event, target=target):
-            picker = wx.DirDialog(dialog, 'Choose a local folder')
+            picker = wx.DirDialog(dialog, _('Choose a local folder'))
             try:
                 if picker.ShowModal() == wx.ID_OK:
                     target.SetValue(picker.GetPath())
@@ -55,23 +119,24 @@ def show_assistant(frame, *, production=None, on_ready=None):
         choose_row.Add(button, 0, wx.ALL, 4)
         folder_buttons.append(button)
     layout.Add(choose_row)
-    full_backup = wx.CheckBox(dialog, label='Allow a complete backup of all my libraries for this plan')
-    full_backup.SetName('Allow a complete backup of all libraries for this plan')
+    full_backup = wx.CheckBox(dialog, label=_('Allow a complete backup of all my libraries for this plan'))
+    full_backup.SetName(_('Allow a complete backup of all libraries for this plan'))
     layout.Add(full_backup, 0, wx.ALL, 5)
     budget = field('Per-operation output and audio working-disk budget (MiB)', value='1024')
     file_budget = field('Maximum files per operation', value='5000')
     deadline = field('Time budget for each run or resume (seconds)', value='3600')
     instruction = field('&Goal — guided English/Ukrainian commands or typed JSON plan', proportion=1,
                         style=wx.TE_MULTILINE, value='Покажи бібліотеки')
-    review = field('Plan &preview and actual results', proportion=1, style=wx.TE_MULTILINE | wx.TE_READONLY,
-                   value='LOCAL ONLY. Nothing executes until you review the plan and choose Run.')
+    review = field('Plan pre&view and actual results', proportion=1, style=wx.TE_MULTILINE | wx.TE_READONLY,
+                   value=_('LOCAL ONLY. Nothing executes until you review the plan and choose Run.'))
     row = wx.BoxSizer(wx.HORIZONTAL)
     buttons = {}
     for identity, label in [('preview', '&Preview plan'), ('model', 'Propose with local &model'),
-                             ('run', '&Run / resume'), ('pause', '&Pause'),
+                             ('run', '&Run / resume'), ('pause', 'P&ause'),
                              ('jobs', 'Saved &jobs'), ('help', '&Help'), ('close', '&Close')]:
+        label = _(label)
         button = wx.Button(dialog, label=label)
-        button.SetName(label.replace('&', ''))
+        button.SetName(accessible_caption(label))
         buttons[identity] = button
         row.Add(button, 0, wx.ALL, 4)
     layout.Add(row)
@@ -81,8 +146,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
                             ('disarm', 'Disarm this window'),
                             ('templates', 'Workflow templates...'),
                             ('studio', 'Open result in Audio Studio...')):
+        label = _(label)
         button = wx.Button(dialog, label=label)
-        button.SetName(label)
+        button.SetName(accessible_caption(label))
         buttons[identity] = button
         schedule_row.Add(button, 0, wx.ALL, 4)
     layout.Add(schedule_row)
@@ -164,8 +230,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
         try:
             selected = 0
             if len(captured) > 1:
-                picker = wx.SingleChoiceDialog(dialog, 'Choose a completed audio plan.',
-                    'Open result in Audio Studio', [f'Plan from result {index}' for index, _, _ in captured])
+                picker = wx.SingleChoiceDialog(dialog, _('Choose a completed audio plan.'),
+                    _('Open result in Audio Studio'), [f'Plan from result {index}' for index, _, _ in captured])
                 try:
                     selected = picker.GetSelection() if picker.ShowModal() == wx.ID_OK else None
                 finally:
@@ -273,7 +339,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             selected_inputs, selected_revision = input_identity(), revision
             cancel.clear()
             change_busy('preview')
-            report('Checking the proposed operations and configured local voices. Nothing has run.')
+            report(_('Checking the proposed operations and configured local voices. Nothing has run.'))
             def work():
                 if stopped():
                     raise InterruptedError('Plan preview cancelled.')
@@ -308,7 +374,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                         or selected_inputs != input_identity()):
                     change_busy(None)
                     invalidate()
-                    report('Preview cancelled or discarded because the goal, scope or library changed. Preview again.')
+                    report(_('Preview cancelled or discarded because the goal, scope or library changed. Preview again.'))
                     return
                 try:
                     candidate, voices = done.result()
@@ -316,12 +382,12 @@ def show_assistant(frame, *, production=None, on_ready=None):
                         if not voices:
                             raise ValueError('Install and choose a local voice before narration.')
                         choice = wx.SingleChoiceDialog(dialog,
-                            'Choose the default local voice for this production.', 'Production voice',
+                            _('Choose the default local voice for this production.'), _('Production voice'),
                             [v.name + '; ' + ', '.join(v.languages) for v in voices])
                         try:
                             if choice.ShowModal() != wx.ID_OK:
                                 change_busy(None)
-                                report('Preview cancelled before choosing a voice. Nothing has run.')
+                                report(_('Preview cancelled before choosing a voice. Nothing has run.'))
                                 return
                             selected = choice.GetSelection()
                         finally:
@@ -365,7 +431,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     document = candidate.to_dict()
                     if source_goal is not None:
                         from ..assistant.proposal_review import format_model_proposal_review
-                        _, review_text = format_model_proposal_review(
+                        _review_caption, review_text = format_model_proposal_review(
                             source_goal, document, language=getattr(frame, 'ui_language', 'en'), reviewed=True)
                     else:
                         review_text = ('LOCAL ONLY — no remote services or charges.\n\n' +
@@ -407,8 +473,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 raise ValueError('Add an explicit loopback language-model profile in AI and API connections first. '
                                  'No model or service is started automatically.')
             picker = wx.SingleChoiceDialog(dialog,
-                'Choose the local service that may receive this goal. Only a proposal is requested.',
-                'Local model proposal', [profile.name + '; ' + profile.endpoint + '; ' + profile.model
+                _('Choose the local service that may receive this goal. Only a proposal is requested.'),
+                _('Local model proposal'), [profile.name + '; ' + profile.endpoint + '; ' + profile.model
                                          for profile in profiles])
             try:
                 if picker.ShowModal() != wx.ID_OK:
@@ -420,10 +486,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 raise ValueError('Choose an available local model profile.')
             profile = profiles[index]
             confirmation = wx.MessageDialog(dialog,
-                'Send this goal to ' + profile.endpoint + ' using ' + profile.model + '?\n\n'
-                'Only the goal and fixed planning instructions are sent. No library or source document is attached. '
-                'Returned steps remain unapproved until you preview and run them.',
-                'Request a local proposal', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+                _("Send this goal to {endpoint} using {model}?\n\nOnly the goal and fixed planning instructions are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.",
+                  endpoint=profile.endpoint, model=profile.model),
+                _('Request a local proposal'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
             try:
                 if confirmation.ShowModal() != wx.ID_YES:
                     return
@@ -438,7 +503,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             selected_revision = revision
             cancel.clear()
             change_busy('model')
-            report('Waiting for the selected local model. No assistant operation has been approved.')
+            report(_('Waiting for the selected local model. No assistant operation has been approved.'))
             operation_id = uuid4().hex
             def work():
                 if stopped():
@@ -462,7 +527,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 if (stopped() or selected_revision != revision
                         or selected_inputs != input_identity()):
                     invalidate()
-                    report('Local proposal cancelled or discarded because the goal, scope or library changed. Nothing was submitted.')
+                    report(_('Local proposal cancelled or discarded because the goal, scope or library changed. Nothing was submitted.'))
                     return
                 invalidate()
                 try:
@@ -565,7 +630,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         if busy or not alive:
             return False
         if not library_current():
-            report('The library changed. Reopen the assistant to review schedules.')
+            report(_('The library changed. Reopen the assistant to review schedules.'))
             return False
         cancel.clear()
         change_busy('schedule-review')
@@ -588,7 +653,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 if not library_current():
                     schedule_session.disarm()
                     change_busy(None)
-                    report('The library changed. Saved schedules remain unarmed.')
+                    report(_('The library changed. Saved schedules remain unarmed.'))
                     return
                 try:
                     result = done.result()
@@ -597,7 +662,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                         if schedule_timer is not None:
                             schedule_timer.Stop()
                         change_busy(None)
-                        report('Schedule action stopped. Inspect the retained job before another action.')
+                        report(_('Schedule action stopped. Inspect the retained job before another action.'))
                         return
                     complete(result)
                 except Exception as error:
@@ -619,7 +684,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         selected_inputs, selected_revision = input_identity(), revision
         if selected_plan is not None and approved_inputs != (selected_inputs, selected_revision):
             invalidate()
-            report('Preview the current exact goal and scope before saving a time.')
+            report(_('Preview the current exact goal and scope before saving a time.'))
             return
         def read_review():
             if selected_id is None:
@@ -633,7 +698,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         def reviewed(captured):
             if (selected_revision != revision or selected_inputs != input_identity()
                     or selected_id != job_id or selected_plan is not plan):
-                report('The selected job or plan changed. Review its time again.')
+                report(_('The selected job or plan changed. Review its time again.'))
                 return
             from .assistant_schedule import choose_time
             value, plan_sha, previous_sha = captured
@@ -643,7 +708,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             if (not alive or not library_current() or selected_revision != revision
                     or selected_inputs != input_identity()
                     or selected_id != job_id or selected_plan is not plan):
-                report('The selected job or scope changed during review. Nothing was scheduled.')
+                report(_('The selected job or scope changed during review. Nothing was scheduled.'))
                 return
             due, lateness = selected_time
             def save():
@@ -674,7 +739,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             if schedule_timer is not None:
                 schedule_timer.Stop()
             change_busy(None)
-            report('The library changed. All foreground schedules were disarmed.')
+            report(_('The library changed. All foreground schedules were disarmed.'))
             return
         try:
             if schedule_session.has_due():
@@ -739,7 +804,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             return
         if not alive or busy:
             return
-        choice = wx.SingleChoiceDialog(dialog, 'Choose a saved local plan.', 'Assistant jobs',
+        choice = wx.SingleChoiceDialog(dialog, _('Choose a saved local plan.'), _('Assistant jobs'),
             [f'{row.id}; {row.status}; {row.completed}/{row.total}' for row in rows])
         try:
             answer = choice.ShowModal()
@@ -747,7 +812,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 return
             if not library_current():
                 invalidate()
-                report('The library location changed. Reopen the assistant.')
+                report(_('The library location changed. Reopen the assistant.'))
                 review.SetFocus()
                 return
             selected = choice.GetSelection() if answer == wx.ID_OK else -1
@@ -812,7 +877,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             return (alive and library_current() and selected_revision == revision
                     and selected_plan is plan and selected_job == job_id)
         if not current():
-            report('The current plan changed. Preview it again before opening workflow templates.')
+            report(_('The current plan changed. Preview it again before opening workflow templates.'))
             return
         from .assistant_templates import create_templates_dialog
         picker = None
@@ -868,7 +933,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
 
     def help_text(event):
         from .desktop_app import show_text
-        show_text(dialog, 'Local assistant commands', HELP)
+        show_text(dialog, _('Local assistant commands'), HELP)
 
     for identity, callback in {'preview': preview, 'model': propose, 'run': run, 'pause': pause,
                                'jobs': jobs, 'help': help_text, 'close': close,

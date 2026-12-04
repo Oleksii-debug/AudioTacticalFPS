@@ -1,0 +1,164 @@
+name: RES-15 receiver recovery and audio source regressions
+
+on:
+  push:
+    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification']
+    paths:
+      - 'carr-library/src/**'
+      - 'carr-library/tests/**'
+      - 'carr-library/scripts/**'
+      - '.github/workflows/res15-final-regressions-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res15-final-regressions-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  regressions:
+    name: ${{ matrix.os }} / exact source recovery
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Install the declared dependencies and bind the tested source
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p final-regression-results
+          git rev-parse HEAD > final-regression-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > final-regression-results/tested-tree.txt
+          python -X utf8 - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import subprocess
+          import sys
+          import tomllib
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['GITHUB_SHA']
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(project['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection', 'trusted-client'):
+              requirements.extend(project['optional-dependencies'][group])
+          requirements.extend(('setuptools==84.2.1', 'wheel==0.48.0'))
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *requirements])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('The source gate requires an uninstalled application.')
+          Path('final-regression-results/runtime.json').write_text(json.dumps(
+              {'python': sys.version, 'platform': platform.platform(),
+               'test_scope': 'finite receiver source regressions; no application build or install'},
+              indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > final-regression-results/dependencies.json
+      - name: Prepare real Linux FFmpeg
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python -X utf8 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+          binary = Path(shutil.which('ffmpeg')).resolve(strict=True)
+          result = subprocess.run([str(binary), '-version'], check=True, capture_output=True, text=True, timeout=20)
+          Path('final-regression-results/ffmpeg.json').write_text(json.dumps(
+              {'path': str(binary), 'sha256': hashlib.sha256(binary.read_bytes()).hexdigest(),
+               'version': result.stdout}, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('CARR_FFMPEG=' + str(binary) + '\n')
+          PY
+      - name: Prepare the exact Windows FFmpeg used by native acceptance
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONPATH = (Resolve-Path 'src').Path
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'resonance-final-regression-audio'
+          New-Item -ItemType Directory $audioRoot | Out-Null
+          $pin = python -X utf8 -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'final-regression-results/ffmpeg.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Require source regressions without skips
+        id: source
+        run: |
+          set -euo pipefail
+          python -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_resume_control_ownership.py \
+            tests/assistant/test_local_assistant.py \
+            tests/assistant/test_scheduling.py \
+            tests/assistant/test_checkpoint_publication.py \
+            tests/assistant/test_state_validation.py \
+            tests/audio/test_publication.py \
+            tests/audio/test_res03_receipt_provenance.py \
+            tests/audio/test_production_integrity.py \
+            tests/audio/test_res03_render_stop.py \
+            tests/audio/test_legacy_playlist.py \
+            tests/storage/test_legacy_playlist_backup.py \
+            tests/ingest/test_publication_config_compatibility.py \
+            tests/test_transcription_service.py \
+            tests/packaging/test_res15_nvda_console.py \
+            tests/test_transcription_terminal_diagnostics.py \
+            2>&1 | tee final-regression-results/source-contracts.txt
+      - name: Preserve original text evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-receiver-source-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            carr-library/final-regression-results/*.txt
+            carr-library/final-regression-results/*.json
+          if-no-files-found: error
+          retention-days: 7

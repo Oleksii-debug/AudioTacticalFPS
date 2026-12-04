@@ -290,11 +290,13 @@ def _render_procedural_chunk(path, *, first_bar, start_frame, frame_count, total
     if len(filters) > 24000:
         raise ValueError('The bounded music filter graph exceeds its size budget.')
     with _temporary_music_text(Path(path).parent, suffix='.filters', text=filters) as script:
-        _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-filter_complex_threads', '1',
+        diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-filter_complex_threads', '1',
               filter_option, script, '-map', '[music]', '-ar', str(sample_rate), '-ac', '1',
               '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
              timeout=max(120, frame_count / sample_rate * 10), cancelled=cancelled,
-             env=offline_environment())
+             env=offline_environment(), return_stderr=True)
+        if diagnostics:
+            raise EngineUnavailable('Local procedural music rendering reported an error.')
 
 
 _MUSICGEN_WORKER = r'''
@@ -333,10 +335,12 @@ with torch.no_grad():
     samples = generated.detach().float().cpu()
     if samples.ndim != 2 or samples.shape[0] not in (1, 2) or not torch.isfinite(samples).all():
         raise ValueError('MusicGen returned invalid PCM')
-    pcm = (samples.clamp(-1,1).transpose(0,1).numpy() * 32767).round().astype('<i2').tobytes()
-    with wave.open(request['output'], 'wb') as target:
-        target.setnchannels(samples.shape[0]); target.setsampwidth(2)
-        target.setframerate(model.sample_rate); target.writeframes(pcm)
+    # Keep finite decoder samples above full scale until the parent applies
+    # the selected source gain. Quantizing here would irreversibly flatten
+    # those samples even when the final attenuated PCM would not clip.
+    import soundfile as sf
+    sf.write(request['output'], samples.transpose(0,1).contiguous().numpy(),
+             model.sample_rate, format='WAV', subtype='FLOAT')
 print(json.dumps({'frames': samples.shape[1], 'sample_rate': model.sample_rate,
                   'channels':samples.shape[0], 'engine':'musicgen'}))
 '''
@@ -417,13 +421,21 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     if not isinstance(python_path, str):
         raise ModelManifestError('Select the manifest-listed Python executable for local MusicGen.')
     executable = _binary(manifest.asset(python_path))
+    if cancelled():
+        raise InterruptedError('Music generation cancelled before cache validation.')
     cache = manifest.root / 'hf-cache'
     if not cache.is_dir():
         raise ModelManifestError('Install the required local text-encoder cache before using MusicGen.')
     local_path(cache)
+    # Build the inventory index once: rebuilding it for every cache file is quadratic.
+    listed = dict(manifest.files)
     for file in cache.rglob('*'):
-        if file.is_file() and file.relative_to(manifest.root).as_posix() not in dict(manifest.files):
+        if cancelled():
+            raise InterruptedError('Music generation cancelled during cache validation.')
+        if file.is_file() and file.relative_to(manifest.root).as_posix() not in listed:
             raise ModelManifestError('Every text-encoder cache asset must be listed in the verified manifest.')
+    if cancelled():
+        raise InterruptedError('Music generation cancelled before worker preparation.')
     environment = offline_environment()
     environment.update(HF_HOME=str(cache), HUGGINGFACE_HUB_CACHE=str(cache / 'hub'),
                        AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
@@ -457,7 +469,7 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
         except (ValueError, RecursionError) as exc:
             raise ValueError(error) from exc
         from .ffmpeg import wav_info
-        info = wav_info(raw)
+        info = wav_info(raw, allow_float32=True)
         expected = {'engine': 'musicgen', 'frames': info.frames,
                     'sample_rate': info.rate, 'channels': info.channels}
         if (not isinstance(receipt, dict) or receipt != expected or
@@ -465,11 +477,13 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
             raise ValueError(error)
         if info.seconds + .04 < frame_count / sample_rate:
             raise ValueError('MusicGen returned a truncated chunk.')
-        _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
+        diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
               '-f', 'wav', '-i', raw, '-af', f'volume={gain:.8f},aresample={sample_rate},'
               f'apad=whole_len={frame_count},atrim=end_sample={frame_count}', '-ar', str(sample_rate),
               '-ac', '1', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
-             cancelled=cancelled, timeout=120, env=offline_environment())
+             cancelled=cancelled, timeout=120, env=offline_environment(), return_stderr=True)
+        if diagnostics:
+            raise EngineUnavailable('Local MusicGen chunk conversion reported an error.')
 
 
 # Reused public interfaces from PR103, adapted to this renderer's manifest,
@@ -620,17 +634,19 @@ print(json.dumps({'engine': 'fluidsynth', 'runtime_version': version}))
 
 
 def _convert_music_chunk(raw, output, *, frame_count, sample_rate, gain, ffmpeg, cancelled,
-                         skip_frames=0):
+                         skip_frames=0, allow_float32=False):
     from .ffmpeg import wav_info
-    info = wav_info(raw)
+    info = wav_info(raw, allow_float32=True) if allow_float32 else wav_info(raw)
     if info.seconds + .05 < (skip_frames + frame_count) / sample_rate:
         raise ValueError('The local music engine returned a truncated chunk.')
     filters = (f'aresample={sample_rate},atrim=start_sample={skip_frames},asetpts=PTS-STARTPTS,'
                f'volume={gain:.8f},apad=whole_len={frame_count},atrim=end_sample={frame_count}')
-    _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+    diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
           '-f', 'wav', '-i', raw, '-af', filters, '-ar', str(sample_rate), '-ac', '1',
           '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', output],
-         cancelled=cancelled, timeout=120, env=offline_environment())
+         cancelled=cancelled, timeout=120, env=offline_environment(), return_stderr=True)
+    if diagnostics:
+        raise EngineUnavailable('Local music chunk conversion reported an error.')
 
 
 def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
@@ -821,6 +837,22 @@ _ACESTEP_WORKER = r'''
 import contextlib, json, os, pathlib, shutil, sys, wave
 job = json.loads(sys.stdin.buffer.read())
 stage = pathlib.Path(job['stage']).resolve()
+def stage_path(value, dir_fd=-1):
+    if not isinstance(value, (str, bytes)):
+        return False
+    target = pathlib.Path(os.fsdecode(value))
+    # On Linux, shutil.rmtree uses directory-relative mutations. Bind the
+    # descriptor to its real directory before allowing such operations.
+    if not target.is_absolute() and dir_fd not in (None, -1):
+        try:
+            base = (pathlib.Path('/proc/self/fd') / str(dir_fd)).resolve(strict=True)
+            if not base.is_dir() or not os.path.samestat(os.fstat(dir_fd), base.stat()):
+                return False
+            target = base / target
+        except (OSError, RuntimeError, ValueError):
+            return False
+    return target.resolve().is_relative_to(stage)
+
 def audit(event, args):
     if event in {'socket.connect', 'socket.connect_ex', 'socket.bind', 'socket.getaddrinfo',
                  'socket.sendto', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'}:
@@ -830,8 +862,25 @@ def audit(event, args):
         flags = args[2] if len(args) > 2 else 0
         writing = ((isinstance(mode, str) and any(c in mode for c in 'wax+')) or
                    (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC)))
-        if writing and not pathlib.Path(os.fsdecode(args[0])).resolve().is_relative_to(stage):
+        if writing and not stage_path(args[0]):
             raise PermissionError('ACE-Step worker may only write its staging directory')
+    # Opening files is not the only way Python code can mutate a reviewed
+    # model installation. Guard ordinary path-based mutations as well.
+    # This is defense in depth, not a native-code or hostile-package sandbox.
+    if event in {'os.link', 'os.symlink'}:
+        raise PermissionError('ACE-Step worker denies filesystem links')
+    if event == 'os.rename':
+        allowed = stage_path(args[0], args[2]) and stage_path(args[1], args[3])
+    elif event in {'os.remove', 'os.rmdir', 'os.mkdir'}:
+        allowed = stage_path(args[0], args[-1])
+    elif event in {'os.chmod', 'os.chown', 'os.utime'} and isinstance(args[0], (str, bytes)):
+        allowed = stage_path(args[0], args[-1])
+    elif event in {'os.truncate', 'os.chflags', 'os.setxattr', 'os.removexattr'} and isinstance(args[0], (str, bytes)):
+        allowed = stage_path(args[0])
+    else:
+        allowed = True
+    if not allowed:
+        raise PermissionError('ACE-Step worker may only mutate its staging directory')
 sys.addaudithook(audit)
 # -S disabled startup .pth and sitecustomize execution. Only this completely
 # inventoried package directory is added; no user-site or project import path.
@@ -849,6 +898,14 @@ with contextlib.redirect_stdout(sys.stderr):
         raise RuntimeError('ACE-Step checkpoint code differs from the reviewed installed code')
     torch.manual_seed(job['seed']); torch.set_num_threads(job['threads'])
     class OfflineAceStepHandler(AceStepHandler):
+        # The pinned upstream resolver normally falls back from unavailable CUDA
+        # to MPS, XPU or CPU. Reject that before loading any model: the Studio
+        # resource lease and the recipe identify the explicitly selected device.
+        def _resolve_initialize_device(self, requested_device):
+            resolved = super()._resolve_initialize_device(requested_device)
+            if resolved != job['device'] or requested_device != job['device']:
+                raise RuntimeError('The selected ACE-Step device is unavailable; automatic fallback is disabled')
+            return resolved
         # The exact reviewed initializer ordinarily downloads absent components
         # (including an unused LM) and rewrites mismatched checkpoint code.
         # Its two verified extension hooks enforce read-only local assets here.
@@ -886,11 +943,27 @@ with contextlib.redirect_stdout(sys.stderr):
             raise RuntimeError('ACE-Step output uses a redirected path')
     if candidate.stat().st_size > 128 * 1024**2:
         raise RuntimeError('ACE-Step output exceeds the selected chunk budget')
-    with wave.open(str(candidate), 'rb') as source:
-        if source.getsampwidth() != 2 or source.getnchannels() not in (1, 2):
-            raise RuntimeError('ACE-Step WAV output must be PCM16 mono or stereo')
-        receipt = {'engine': 'ace-step', 'frames': source.getnframes(),
-                   'sample_rate': source.getframerate(), 'channels': source.getnchannels()}
+    try:
+        with wave.open(str(candidate), 'rb') as source:
+            if source.getsampwidth() != 2 or source.getnchannels() not in (1, 2):
+                raise RuntimeError('ACE-Step WAV output must be PCM16 mono or stereo')
+            receipt = {'engine': 'ace-step', 'frames': source.getnframes(),
+                       'sample_rate': source.getframerate(), 'channels': source.getnchannels()}
+    except wave.Error:
+        # The pinned upstream passes float tensors to TorchAudio 2.7.1's
+        # soundfile backend without specifying WAV encoding. That backend
+        # legitimately emits IEEE float32, which stdlib wave cannot decode.
+        # SoundFile is already a declared ACE-Step runtime dependency.
+        import soundfile
+        info = soundfile.info(str(candidate))
+        if (info.format not in ('WAV', 'WAVEX') or info.subtype != 'FLOAT'
+                or info.channels not in (1, 2) or not 8000 <= info.samplerate <= 192000
+                or info.frames <= 0):
+            raise RuntimeError('ACE-Step WAV output must be PCM16 or IEEE float32 mono or stereo')
+        receipt = {'engine': 'ace-step', 'frames': info.frames,
+                   'sample_rate': info.samplerate, 'channels': info.channels}
+    # Preserve the raw float samples until the parent applies source gain.
+    # The parent validates the entire container and rejects non-finite floats.
     shutil.copyfile(candidate, job['output'])
 print(json.dumps(receipt))
 '''
@@ -917,7 +990,10 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
             request['prompt'] += ' ' + description
         environment = offline_environment()
         # Caller environment cannot select another model, backend or remote cache.
-        environment = {k: v for k, v in environment.items() if not k.upper().startswith('ACESTEP_')}
+        # The pinned inference module treats even an empty SPACE_ID as a
+        # hosted Hugging Face Space and selects its optional GPU decorator.
+        environment = {k: v for k, v in environment.items()
+                       if not k.upper().startswith('ACESTEP_') and k.upper() != 'SPACE_ID'}
         environment.update(ACESTEP_CHECKPOINTS_DIR=str(manifest.root / 'checkpoints'),
             ACESTEP_DISABLE_TQDM='1', HF_HOME=str(stage / 'hf-cache'), TORCH_HOME=str(stage / 'torch-cache'),
             TRANSFORMERS_CACHE=str(stage / 'transformers-cache'), TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
@@ -937,7 +1013,7 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         except (ValueError, RecursionError) as exc:
             raise ValueError(error) from exc
         from .ffmpeg import wav_info
-        info = wav_info(raw)
+        info = wav_info(raw, allow_float32=True)
         expected = {'engine': 'ace-step', 'frames': info.frames,
                     'sample_rate': info.rate, 'channels': info.channels}
         if (not isinstance(receipt, dict) or receipt != expected or
@@ -948,7 +1024,7 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         if info.seconds + .05 < request['duration']:
             raise ValueError('ACE-Step worker returned less audio than its requested generation duration.')
         _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
-                             gain=gain, ffmpeg=ffmpeg, cancelled=cancelled)
+                             gain=gain, ffmpeg=ffmpeg, cancelled=cancelled, allow_float32=True)
 
 
 def music_capabilities():
@@ -971,10 +1047,15 @@ def _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_
     # Keep relative, fixed chunk names in the same directory as their playlist.
     listing = ''.join(f"file 'part-{n:08d}.wav'\n" for n in range(chunk_count))
     with _temporary_music_text(work, suffix='.concat', text=listing) as playlist:
-        _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+        diagnostics = _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
               '-f', 'concat', '-safe', '1', '-i', playlist, '-map', '0:a:0', '-c:a', 'copy',
               '-rf64', 'auto', '-f', 'wav', '-n', assembled],
-             timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())
+             timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment(),
+             return_stderr=True)
+        # FFmpeg 7.1.5 may refuse an existing destination with exit status 0.
+        # At loglevel=error, diagnostics are a failure even on that status.
+        if diagnostics:
+            raise EngineUnavailable('Local music assembly reported an error.')
 
 
 def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
@@ -1026,6 +1107,27 @@ def _reject_unclaimed_music_workspace(work, cancelled):
             raise FileExistsError(f'Unclaimed music workspace contains a reserved entry: {entry.name}. Choose a new output file.')
 
 
+def _require_private_music_checkpoint(path):
+    """Do not adopt a checkpoint that aliases an independently owned file."""
+    if regular_file(path).st_nlink != 1:
+        raise ValueError(f'Music checkpoint has a hard-link alias: {path.name}. Choose a new output file.')
+
+
+def _retained_music_identity(path, expected=None):
+    """Admit only a private companion, retaining its original file identity."""
+    from .jobs import file_identity
+    try:
+        info = regular_file(path)
+        identity = file_identity(info)
+        if info.st_nlink != 1 or (expected is not None and identity != expected):
+            raise FileExistsError(path)
+        return identity
+    except InterruptedError:
+        raise
+    except (OSError, ValueError) as exc:
+        raise FileExistsError(path) from exc
+
+
 def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_binary, frames,
                         mood, tempo, seed, engine, gain, sample_rate, manifest, cancelled, on_status,
                         description, direction, direction_options, fade_in_frames, fade_out_frames,
@@ -1069,7 +1171,9 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # MusicGen checkpoints admitted before bounded, unambiguous receipts
     # were not qualified under the current worker contract.
     if engine == 'musicgen':
-        settings['musicgen_receipt_revision'] = 2
+        # Old intermediates clipped decoder peaks before source attenuation.
+        # Preserve their files, but do not reuse them under the float contract.
+        settings['musicgen_receipt_revision'] = 3
         # Preserve short single-chunk identities; old multi-chunk contexts
         # were not bound to the exact accepted parent bytes.
         if frames > sample_rate * 25:
@@ -1078,6 +1182,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # Reject legacy checkpoints without deleting their audio or state.
     elif engine == 'ace-step':
         settings['acestep_receipt_revision'] = 1
+        # The former CUDA path could silently produce audio on CPU/MPS/XPU.
+        # Preserve its files but reject those ambiguous direct-job checkpoints.
+        if model.settings.get('device', 'cpu') == 'cuda':
+            settings['acestep_device_revision'] = 1
     if description:
         settings['description'] = description
     if direction is not None:
@@ -1098,7 +1206,9 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     work.mkdir(exist_ok=True)
     state_path = work / 'state.json'
     if state_path.exists():
+        _require_private_music_checkpoint(state_path)
         state = read_json(state_path, max_bytes=16 * 1024 * 1024)
+        _require_private_music_checkpoint(state_path)
         if (not isinstance(state, dict) or type(state.get('schema_version')) is not int
                 or state['schema_version'] != 1 or state.get('settings_sha256') != settings_hash
                 or not isinstance(state.get('settings'), dict)
@@ -1126,7 +1236,9 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         # after its initial validation. Never consume a different PCM input.
         try:
             chunk = local_path(work / f'part-{number:08d}.wav')
+            _require_private_music_checkpoint(chunk)
             actual = digest_file(chunk, cancelled=cancelled)
+            _require_private_music_checkpoint(chunk)
         except InterruptedError:
             raise
         except (OSError, ValueError) as exc:
@@ -1148,8 +1260,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         record = state['chunks'].get(str(number))
         valid = False
         expected_parent = previous_digest if engine == 'musicgen' else None
-        if (chunk.is_file() and isinstance(record, dict) and record.get('frames') == count
-                and record.get('parent_sha256') == expected_parent):
+        if chunk.exists():
+            _require_private_music_checkpoint(chunk)
+        if (chunk.is_file() and isinstance(record, dict) and type(record.get('frames')) is int
+                and record['frames'] == count and record.get('parent_sha256') == expected_parent):
             try:
                 info = _wave_frames(chunk)
                 valid = (info['frames'] == count and info['sample_rate'] == sample_rate and
@@ -1168,6 +1282,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 model.verify(cancelled=cancelled, require_complete=True)
             # Only the deterministic generated cache filename is replaced. Source
             # audio, other files and any linked paths are never removed.
+            if chunk.exists():
+                _require_private_music_checkpoint(chunk)
             chunk.unlink(missing_ok=True)
             partial = work / f'part-{number:08d}.partial.wav'
             local_path(partial, must_exist=False)
@@ -1253,10 +1369,13 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 filters.append(f'afade=t=out:ss={frames - fade_out_frames}:ns={fade_out_frames}')
             try:
                 check_binary()
-                _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+                diagnostics = _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
                       '-f', 'wav', '-i', assembled, '-af', ','.join(filters), '-ar', str(sample_rate), '-ac', '1',
                       '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', faded],
-                     timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())
+                     timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment(),
+                     return_stderr=True)
+                if diagnostics:
+                    raise EngineUnavailable('Local music transition processing reported an error.')
                 check_binary()
                 if _wave_frames(faded) != info:
                     raise ValueError('Music transition processing changed the measured PCM geometry.')
@@ -1269,6 +1388,13 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             raise ValueError('Music exceeds the selected output disk budget including WAV headers.')
         midi = None
         reuse_midi = False
+        midi_identity = None
+        def check_midi(expected=None):
+            identity = _retained_music_identity(midi, expected)
+            if digest_file(midi, cancelled=cancelled) != midi_digest:
+                raise FileExistsError(midi)
+            return _retained_music_identity(midi, identity)
+
         if engine in ('procedural', 'fluidsynth'):
             midi = local_path(target.with_suffix('.mid'), must_exist=False)
             midi_tmp = work / 'score.partial.mid'
@@ -1278,8 +1404,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                         seed=seed, cancelled=cancelled, **direction_options)
             midi_digest = digest_file(midi_tmp, cancelled=cancelled)
             if midi.exists():
-                if not midi.is_file() or digest_file(midi, cancelled=cancelled) != midi_digest:
-                    raise FileExistsError(midi)
+                midi_identity = check_midi()
                 reuse_midi = True
         kinds = {'procedural': 'procedural original notes / FFmpeg sine synthesis',
                  'fluidsynth': 'procedural original MIDI notes / reviewed FluidSynth SoundFont rendering',
@@ -1306,10 +1431,12 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 fade_frames={'in': fade_in_frames, 'out': fade_out_frames})
         metadata = local_path(target.with_suffix('.music.json'), must_exist=False)
         reuse_metadata = False
-        def check_metadata():
+        metadata_identity = None
+        def check_metadata(expected=None):
             if cancelled():
                 raise InterruptedError('Music generation cancelled; verified chunks are saved.')
             try:
+                identity = _retained_music_identity(metadata, expected)
                 previous_metadata = read_json(metadata)
                 previous_reused = previous_metadata.get('reused_chunks')
                 if type(previous_reused) is not int or not 0 <= previous_reused <= chunk_count:
@@ -1320,6 +1447,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 if json.dumps(previous_comparable, sort_keys=True, separators=(',', ':'), allow_nan=False) != json.dumps(
                         comparable, sort_keys=True, separators=(',', ':'), allow_nan=False):
                     raise ValueError('Different provenance')
+                _retained_music_identity(metadata, identity)
             except InterruptedError:
                 raise
             except (ValueError, OSError, AttributeError, TypeError) as exc:
@@ -1327,8 +1455,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             if cancelled():
                 raise InterruptedError('Music generation cancelled; verified chunks are saved.')
 
+            return identity
+
         if metadata.exists():
-            check_metadata()
+            metadata_identity = check_metadata()
             reuse_metadata = True
         if cancelled():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
@@ -1356,10 +1486,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             # sides of the final WAV flush, including cached-only resumes.
             if model is not None:
                 model.verify(cancelled=cancelled, require_complete=True)
-            if reuse_midi and digest_file(midi, cancelled=cancelled) != midi_digest:
-                raise FileExistsError(midi)
+            if reuse_midi:
+                check_midi(midi_identity)
             if reuse_metadata:
-                check_metadata()
+                check_metadata(metadata_identity)
             if sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity) != binary_digest:
                 raise ValueError('Music FFmpeg executable changed before publication.')
         verify_retained()
@@ -1436,8 +1566,12 @@ def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pro
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
                  on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
     """Serialize writes to one cue while allowing independent cues to render."""
+    if cancelled():
+        raise InterruptedError('Music generation cancelled.')
     target = _output(output)
     with _audio_cue_lock(target):
+        if cancelled():
+            raise InterruptedError('Music generation cancelled.')
         _reject_other_cue_family(target, sound=False)
         return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
@@ -1538,6 +1672,8 @@ def _check_sound_cue_capacity(target, frames):
 
 def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
     """Serialize WAV-last sound cue publication with the music renderer."""
+    if cancelled():
+        raise InterruptedError('Sound cue generation cancelled.')
     target = _output(output)
     frames = _sound_cue_frames(cue, duration, seed)
     if cancelled():
@@ -1546,6 +1682,8 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
     # The locked implementation repeats capacity/cancellation checks.
     _check_sound_cue_capacity(target, frames)
     with _audio_cue_lock(target):
+        if cancelled():
+            raise InterruptedError('Sound cue generation cancelled.')
         _reject_other_cue_family(target, sound=True)
         return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
                                        ffmpeg=ffmpeg, cancelled=cancelled)
@@ -1588,10 +1726,13 @@ def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
     with tempfile.TemporaryDirectory(prefix='.carr-sound-cue-', dir=target.parent) as temporary:
         root = Path(temporary)
         rendered, receipt = root / 'cue.wav', root / 'provenance.json'
-        _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+        diagnostics = _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
               '-filter_threads', '1', '-f', 'lavfi', '-i', graph, '-af', f'apad=whole_len={frames},atrim=end_sample={frames}',
               '-ac', '1', '-ar', '24000', '-threads', '1', '-c:a', 'pcm_s16le', '-f', 'wav', '-n', rendered],
-             timeout=max(30, seconds), cancelled=cancelled, env=offline_environment(), output=rendered)
+             timeout=max(30, seconds), cancelled=cancelled, env=offline_environment(), output=rendered,
+             return_stderr=True)
+        if diagnostics:
+            raise EngineUnavailable('Local sound cue rendering reported an error.')
         rendered_identity = file_identity(regular_file(rendered))
         info = wav_info(rendered)
         if (info.frames, info.rate, info.channels) != (frames, 24000, 1):

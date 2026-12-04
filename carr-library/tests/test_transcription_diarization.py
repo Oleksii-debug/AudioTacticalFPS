@@ -39,7 +39,9 @@ p.add_argument('command', choices=['diarize'])
 p.add_argument('media')
 p.add_argument('--model', required=True)
 p.add_argument('--backend', choices=['cpu'], required=True)
-p.add_argument('--preset', choices=['v3-offline'], required=True)
+mode_flags = p.add_mutually_exclusive_group(required=True)
+mode_flags.add_argument('--preset', choices=['v3-offline'])
+mode_flags.add_argument('--offline', action='store_true')
 p.add_argument('--no-batching', action='store_true', required=True)
 p.add_argument('--format', choices=['rttm'], required=True)
 p.add_argument('--recording-id', required=True)
@@ -681,3 +683,101 @@ def test_native_rttm_preserves_valid_empty_observations(project, raw):
 def test_native_rttm_honors_cancel_before_decoding(project):
     with pytest.raises(InterruptedError):
         native._observation(b'\xff', project, 'recording', cancelled=lambda: True)
+
+
+@pytest.mark.parametrize('mode,duration,expected', [
+    ('streaming', 30001, ['--preset', 'v3-offline']),
+    ('full-attention', 1, ['--offline']),
+    ('full-attention', 30000, ['--offline']),
+])
+def test_explicit_native_mode_options(mode, duration, expected):
+    assert native._inference_options(mode, duration) == expected
+
+
+@pytest.mark.parametrize('mode,duration', [
+    ('full-attention', 0), ('full-attention', 30001), ('full-attention', True),
+    ('full-attention', 30000.0), ('auto', 5000), (None, 5000), ([], 5000),
+])
+def test_unknown_or_unmeasured_native_mode_refused(mode, duration):
+    with pytest.raises(ValueError):
+        native._inference_options(mode, duration)
+
+
+def test_full_attention_native_child_retains_mode_through_save_reopen_export(environment, tmp_path):
+    env = environment
+    before = deepcopy(env['project'])
+    result = env['run'](inference_mode='full-attention')
+    assert env['project'] == before
+    args, _ = env['calls'][0]
+    assert '--offline' in args and '--preset' not in args
+    assert result['speaker_annotation']['runtime']['inference_mode'] == 'full-attention'
+    saved = tmp_path / 'full-attention.json'
+    subtitles.save_project(result, saved, private_root=env['root'])
+    reopened, _ = subtitles.load_project(saved)
+    assert reopened == result
+    subtitles.export_project(reopened, tmp_path / 'full-attention-export', private_root=env['root'])
+    assert json.loads((tmp_path / 'full-attention-export/subtitle-project.json').read_text()) == result
+    for invalid in ('streaming', 'unknown', None, [], True):
+        damaged = deepcopy(result)
+        damaged['speaker_annotation']['runtime']['inference_mode'] = invalid
+        with pytest.raises(ValueError):
+            subtitles.validate_project(damaged)
+    assert_clean(env)
+
+
+def test_invalid_mode_never_launches_owned_child(environment):
+    env = environment
+    with pytest.raises(ValueError, match='supported local speaker detection mode'):
+        env['run'](inference_mode='unknown')
+    assert env['calls'] == []
+    assert_clean(env)
+
+
+@pytest.mark.parametrize('duration_ms', [30001, 60000])
+def test_long_streaming_recording_is_one_owned_call_with_global_timestamps(
+        environment, tmp_path, monkeypatch, duration_ms):
+    """Source/owned synthetic child contract; not a neural identity-quality claim."""
+    env = environment
+    frames = duration_ms * 16
+    write_wav(env['media'], frames=frames)
+    env['project']['duration_ms'] = duration_ms
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    start_ms = duration_ms - 1000
+    env['project']['cues'][-1].update(start_ms=start_ms, end_ms=duration_ms)
+    start = f'{start_ms // 1000}.{start_ms % 1000:03d}'
+    anchor = "        ('4.000', '1.000', 'speaker_1'),"
+    assert WORKER.count(anchor) == 1
+    worker = WORKER.replace(anchor, anchor + "\n        (" + repr(start) + ", '1.000', 'speaker_1'),")
+    (tmp_path / 'native_protocol.py').write_text(worker, encoding='utf-8')
+    original_run = native.capture_process.run_process
+    observed_frames = []
+    def inspect(args, **kwargs):
+        with wave.open(args[2], 'rb') as audio:
+            observed_frames.append(audio.getnframes())
+        return original_run(args, **kwargs)
+    monkeypatch.setattr(native.capture_process, 'run_process', inspect)
+    before = deepcopy(env['project'])
+    result = env['run']()
+    assert env['project'] == before
+    assert observed_frames == [frames]
+    assert len(env['calls']) == 1
+    args, _ = env['calls'][0]
+    assert '--preset' in args and '--offline' not in args
+    annotation = result['speaker_annotation']['observation']
+    assert annotation['duration_ms'] == duration_ms
+    assert annotation['speakers'][-1] == dict(
+        speaker='speaker_1', start_ms=start_ms, end_ms=duration_ms)
+    assert 'speaker_1' in result['cues'][0]['speakers']
+    assert result['cues'][-1]['speakers'] == ['speaker_1']
+    assert_clean(env)
+
+
+def test_long_full_attention_refusal_cannot_fallback_or_launch(environment):
+    env = environment
+    env['project']['duration_ms'] = 30001
+    before = deepcopy(env['project'])
+    with pytest.raises(ValueError, match='30-second'):
+        env['run'](inference_mode='full-attention')
+    assert env['project'] == before
+    assert env['calls'] == []
+    assert_clean(env)

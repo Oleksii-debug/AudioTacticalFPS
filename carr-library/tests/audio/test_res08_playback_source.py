@@ -83,45 +83,47 @@ def mutate(path, kind):
         path.unlink()
 
 
-@pytest.mark.skipif(os.name == 'nt', reason='Windows write/delete exclusion has a separate test')
-@pytest.mark.parametrize('rate', [8000, 44100, 48000, 192000])
-@pytest.mark.parametrize('channels', [1, 2])
-@pytest.mark.parametrize('rf64', [False, True])
-@pytest.mark.parametrize('phase', ['before-worker', 'during-device-open', 'playing'])
-@pytest.mark.parametrize('kind', ['rewrite', 'replace', 'truncate', 'disappear'])
-def test_source_change_stops_exact_worker(tmp_path, rate, channels, rf64, phase, kind):
-    path = make_pcm(tmp_path / 'Аудіо.wav', rate, channels, rf64)
-    devices, changed = [], []
+# Collect only the applicable OS-specific cases so the strict runner can
+# reject every unexpected skip without suppressing a supported scenario.
+if os.name != 'nt':
+    @pytest.mark.parametrize('rate', [8000, 44100, 48000, 192000])
+    @pytest.mark.parametrize('channels', [1, 2])
+    @pytest.mark.parametrize('rf64', [False, True])
+    @pytest.mark.parametrize('phase', ['before-worker', 'during-device-open', 'playing'])
+    @pytest.mark.parametrize('kind', ['rewrite', 'replace', 'truncate', 'disappear'])
+    def test_source_change_stops_exact_worker(tmp_path, rate, channels, rf64, phase, kind):
+        path = make_pcm(tmp_path / 'Аудіо.wav', rate, channels, rf64)
+        devices, changed = [], []
 
-    def change():
-        mutate(path, kind)
-        changed.append(True)
+        def change():
+            mutate(path, kind)
+            changed.append(True)
 
-    def observer(status):
-        if phase == 'before-worker' and status.state == 'starting' and not changed:
-            change()
+        def observer(status):
+            if phase == 'before-worker' and status.state == 'starting' and not changed:
+                change()
 
-    def factory(info, device_id):
-        device = Device()
-        devices.append(device)
-        if phase == 'during-device-open':
-            change()
-        return device
+        def factory(info, device_id):
+            device = Device()
+            devices.append(device)
+            if phase == 'during-device-open':
+                change()
+            return device
 
-    player = playback.PCMPlayer(buffer_ms=10, buffer_count=2, on_status=observer, _backend_factory=factory)
-    try:
-        player.play(path)
-        if phase == 'playing':
-            wait_state(player, 'playing')
-            change()
-        result = wait_state(player, 'error')
-        assert changed and result.error
-        assert result.buffered_bytes == 0
-        assert all(device.closed and not device.active for device in devices)
-        if phase == 'before-worker':
-            assert not devices
-    finally:
-        player.close()
+        player = playback.PCMPlayer(buffer_ms=10, buffer_count=2, on_status=observer, _backend_factory=factory)
+        try:
+            player.play(path)
+            if phase == 'playing':
+                wait_state(player, 'playing')
+                change()
+            result = wait_state(player, 'error')
+            assert changed and result.error
+            assert result.buffered_bytes == 0
+            assert all(device.closed and not device.active for device in devices)
+            if phase == 'before-worker':
+                assert not devices
+        finally:
+            player.close()
 
 
 @pytest.mark.parametrize('rate', [8000, 44100, 48000, 192000])
@@ -142,18 +144,18 @@ def test_unchanged_source_keeps_bounded_playback(tmp_path, rate, channels, rf64)
     assert path.read_bytes() == original
 
 
-@pytest.mark.skipif(os.name != 'nt', reason='Requires the real Windows file-sharing API')
-@pytest.mark.parametrize('rf64', [False, True])
-def test_windows_payload_handle_excludes_writers_until_stop(tmp_path, rf64):
-    path = make_pcm(tmp_path / 'Захищене.wav', 48000, 2, rf64)
-    device = Device()
-    with playback.PCMPlayer(_backend_factory=lambda *_: device) as player:
-        player.play(path)
-        wait_state(player, 'playing')
-        with pytest.raises(OSError):
+if os.name == 'nt':
+    @pytest.mark.parametrize('rf64', [False, True])
+    def test_windows_payload_handle_excludes_writers_until_stop(tmp_path, rf64):
+        path = make_pcm(tmp_path / 'Захищене.wav', 48000, 2, rf64)
+        device = Device()
+        with playback.PCMPlayer(_backend_factory=lambda *_: device) as player:
+            player.play(path)
+            wait_state(player, 'playing')
+            with pytest.raises(OSError):
+                with path.open('r+b'):
+                    pass
+            player.stop()
             with path.open('r+b'):
                 pass
-        player.stop()
-        with path.open('r+b'):
-            pass
-    assert device.closed
+        assert device.closed

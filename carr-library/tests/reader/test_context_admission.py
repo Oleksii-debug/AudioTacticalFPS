@@ -112,4 +112,4 @@ def test_missing_optional_metadata_still_has_accessible_fallback():
     entry = replace(anchor(1), metadata=Metadata(None, None))
     context = open_context('A', [entry], load)
     assert context.clipboard('A', 0, 'citation', load) == (
-        'Unknown author, Unknown title, Segment 1 (unpaginated)')
+        'Unknown author, Unknown title, edition unknown, Segment 1 (unpaginated)')

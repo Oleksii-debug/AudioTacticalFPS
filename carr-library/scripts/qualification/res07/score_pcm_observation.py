@@ -8,7 +8,7 @@ from score_observation import (MAX_ANNOTATION, check, read_bound, score,
 from verify_pcm_observation import verify_pcm_observation
 
 
-def score_pcm(media, reference, hypothesis, *, cancelled=lambda: False):
+def score_pcm(media, reference, hypothesis, *, cancelled=lambda: False, speaker_diagnostics=False):
     # The first parse supplies hints only. The existing scorer subsequently
     # validates the complete strict annotation schema and all metric inputs.
     reference_hash, raw = read_bound(reference, MAX_ANNOTATION, cancelled, retain=True)
@@ -31,7 +31,10 @@ def score_pcm(media, reference, hypothesis, *, cancelled=lambda: False):
     verified = verify_pcm_observation(media, hints.get('media_sha256'),
                                       hints.get('duration_ms'), cancelled=cancelled)
     check(cancelled)
-    report = score(media, reference, hypothesis, cancelled=cancelled)
+    options = dict(cancelled=cancelled)
+    if speaker_diagnostics:
+        options['speaker_diagnostics'] = True
+    report = score(media, reference, hypothesis, **options)
     if (report['reference_sha256'] != reference_hash
             or report['hypothesis_sha256'] != hypothesis_hash
             or report['media_sha256'] != verified['media_sha256']
@@ -45,8 +48,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('media', 'reference', 'hypothesis'):
         parser.add_argument(name, type=Path)
+    parser.add_argument('--speaker-diagnostics', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(score_pcm(args.media, args.reference, args.hypothesis),
+    print(json.dumps(score_pcm(args.media, args.reference, args.hypothesis,
+                               speaker_diagnostics=args.speaker_diagnostics),
                      ensure_ascii=True, allow_nan=False, indent=2))
 
 

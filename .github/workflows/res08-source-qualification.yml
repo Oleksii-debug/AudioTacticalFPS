@@ -116,12 +116,67 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | Tee-Object res08-source-results/strict-device-and-admission.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require retained PCM source, immutable selections, portable names and queue activation
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_duration_disclosure.py tests/audio/test_res08_playback_source.py tests/test_res08_playlist_snapshot.py tests/test_res08_portable_media_names.py tests/ui/test_res08_queue_activation.py 2>&1 | Tee-Object res08-source-results/strict-source-and-selection.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require exact AAC presentation and chapters, long streaming and cache upgrade
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 25
+        run: |
+          $probe = Join-Path (Split-Path $env:CARR_FFMPEG) 'ffprobe.exe'
+          if (!(Test-Path -LiteralPath $probe -PathType Leaf)) { throw 'Pinned FFprobe is missing.' }
+          & $probe -version | Set-Content res08-source-results/ffprobe-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_aac_mov_timescale.py tests/audio/test_res08_aac_cache_upgrade.py 2>&1 | Tee-Object res08-source-results/strict-aac-presentation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise actual native player controls and focus without an output device
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 5
         run: |
           python -B scripts/windows_playback_controls_smoke.py --native --focus --source . 2>&1 | Tee-Object res08-source-results/native-player.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require existing media dialog, conversion backup and shared reader control suites
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 20
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py 2>&1 | Tee-Object res08-source-results/strict-media-ui-backup-reader.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise native converter controls and all five required audio output formats
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          foreach ($format in @('flac', 'wav', 'mp3', 'opus', 'm4a')) {
+            $stem = if ($format -eq 'flac') { 'native-converter' } else { "native-converter-$format" }
+            $json = "res08-source-results/$stem.json"
+            python -B scripts/windows_media_conversion_smoke.py --native --source . --format $format --output $json 2>&1 | Tee-Object "res08-source-results/$stem.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
+            if ($receipt.status -ne 'PASS' -or $receipt.output_format -ne $format -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.checks.Count -lt 30 -or $receipt.output.decoded_frames -le 0) { throw "Invalid native converter source receipt: $format" }
+            if ($format -in @('flac', 'wav') -and $receipt.exact_lossless_frames -ne 'PASS') { throw "Missing exact lossless extent: $format" }
+          }
+      - name: Require explicit soundtrack selection and exact exported audio from a two-track video
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          python -B scripts/windows_media_conversion_smoke.py --native --source . --format flac --video --output res08-source-results/native-converter-video.json 2>&1 | Tee-Object res08-source-results/native-converter-video.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $receipt = Get-Content -Raw -LiteralPath res08-source-results/native-converter-video.json | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.input_kind -ne 'two-audio-track-video' -or $receipt.selected_stream_index -ne 2 -or $receipt.exact_selected_signal -ne 'PASS' -or $receipt.exact_lossless_frames -ne 'PASS' -or $receipt.output.decoded_frames -ne 6000 -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.checks.Count -lt 40) { throw 'Invalid video soundtrack qualification receipt.' }
+      - name: Require exact stereo channel order and samples after native lossless export
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          foreach ($format in @('flac', 'wav')) {
+            $stem = "native-converter-stereo-$format"
+            $json = "res08-source-results/$stem.json"
+            python -B scripts/windows_media_conversion_smoke.py --native --source . --format $format --stereo --output $json 2>&1 | Tee-Object "res08-source-results/$stem.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
+            if ($receipt.status -ne 'PASS' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.output_format -ne $format -or $receipt.input_kind -ne 'stereo-wav' -or $receipt.selected_stream_index -ne 0 -or $receipt.exact_selected_signal -ne 'PASS' -or $receipt.exact_lossless_frames -ne 'PASS' -or $receipt.output.channels -ne 2 -or $receipt.output.sample_rate -ne 24000 -or $receipt.output.pcm_bits -ne 24 -or $receipt.output.decoded_frames -ne 6000 -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.checks.Count -lt 38) { throw "Invalid stereo lossless source receipt: $format" }
+          }
       - name: Preserve source-only qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -210,6 +265,12 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_res08_queue_files.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | tee res08-linux-results/strict-device-and-admission.txt
+      - name: Require POSIX source mutation, immutable selections, portable names and queue activation
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_duration_disclosure.py tests/audio/test_res08_playback_source.py tests/test_res08_playlist_snapshot.py tests/test_res08_portable_media_names.py tests/ui/test_res08_queue_activation.py 2>&1 | tee res08-linux-results/strict-source-and-selection.txt
       - name: Preserve isolated Linux qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

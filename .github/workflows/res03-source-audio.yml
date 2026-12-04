@@ -29,6 +29,7 @@ on:
       - 'carr-library/tests/audio/test_book_cli.py'
       - 'carr-library/tests/ui/test_book_batch_dialog.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
+      - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
@@ -36,6 +37,9 @@ on:
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
       - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
+      - 'carr-library/tests/audio/test_res03_publication_admission.py'
+      - 'carr-library/tests/audio/test_measured_book_audio.py'
+      - 'carr-library/tests/audio/test_res03_measured_mapping_cancel.py'
       - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
       - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/pyproject.toml'
@@ -43,7 +47,13 @@ on:
   pull_request:
     branches:
       - 'resonance/cloud-handoff'
+      - 'carr-library'
     paths:
+      - 'carr-library/src/carr_library/audio/**'
+      - 'carr-library/src/carr_library/ui/audio_studio*.py'
+      - 'carr-library/src/carr_library/ui/book_batch_dialog.py'
+      - 'carr-library/src/carr_library/reader/speech_normalization.py'
+      - 'carr-library/pyproject.toml'
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
       - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'
       - 'carr-library/tests/audio/test_res03_stem_inventory.py'
@@ -62,6 +72,7 @@ on:
       - 'carr-library/tests/audio/test_book_cli.py'
       - 'carr-library/tests/ui/test_book_batch_dialog.py'
       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
+      - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
@@ -69,6 +80,9 @@ on:
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
       - 'carr-library/tests/audio/test_res03_dialogue_admission.py'
+      - 'carr-library/tests/audio/test_res03_publication_admission.py'
+      - 'carr-library/tests/audio/test_measured_book_audio.py'
+      - 'carr-library/tests/audio/test_res03_measured_mapping_cancel.py'
       - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
       - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
@@ -82,7 +96,10 @@ permissions:
 
 jobs:
   source-audio:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3'
+    if: >-
+      (github.event_name != 'pull_request' || github.base_ref != 'carr-library') &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348')
+      || (github.event_name == 'pull_request' && github.base_ref == 'carr-library' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -175,6 +192,39 @@ jobs:
           assert sum(int(x.get('tests', '0')) for x in suites) >= 8, suites
           assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
+      - name: Stop book publication and measured review at admission boundaries
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_publication_admission.py --junitxml=res03-source-results/publication-admission.xml 2>&1 | tee res03-source-results/publication-admission.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/publication-admission.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 15, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Exact JSON types in actual measured PCM archive
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_measured_book_audio.py::test_exact_manifest_json_types_in_actual_measured_archive --junitxml=res03-source-results/measured-exact-types.xml 2>&1 | tee res03-source-results/measured-exact-types.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/measured-exact-types.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 1, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Stop measured PCM mapping review at exact cancellation boundaries
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_measured_mapping_cancel.py --junitxml=res03-source-results/measured-mapping-cancel.xml 2>&1 | tee res03-source-results/measured-mapping-cancel.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/measured-mapping-cancel.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 8, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
       - name: Bind dialogue PCM bytes to exact master receipt
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
@@ -183,7 +233,7 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/dialogue-pcm-binding.xml').getroot().iter('testsuite'))
-          assert sum(int(x.get('tests', '0')) for x in suites) == 34, suites
+          assert sum(int(x.get('tests', '0')) for x in suites) == 41, suites
           assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
           PY
       - name: Exact publication timeline offsets and cancellation
@@ -217,7 +267,7 @@ jobs:
           import xml.etree.ElementTree as ET
           suites = ET.parse('res03-source-results/chapter-metadata.xml').getroot()
           counts = [suite.attrib for suite in suites.iter('testsuite')]
-          assert sum(int(x.get('tests', '0')) for x in counts) >= 495, counts
+          assert sum(int(x.get('tests', '0')) for x in counts) >= 508, counts
           assert all(int(x.get('skipped', '0')) == 0 for x in counts), counts
           PY
       - name: Measured marker projection and retained completion
@@ -283,6 +333,17 @@ jobs:
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/publication-verify-boundary.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) == 20, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
+      - name: Exact completed publication source receipt types
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_publication_source_types.py --junitxml=res03-source-results/publication-source-types.xml 2>&1 | tee res03-source-results/publication-source-types.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/publication-source-types.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 8, suites
           assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Two-chapter selective render

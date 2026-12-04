@@ -80,17 +80,23 @@ def test_stopped_empty_lookup_is_not_miss(project):
 
 def test_stop_arrives_during_cache_miss(project, monkeypatch):
     cache, _, state = project
-    original = Path.exists
+    # Cache admission now uses lstat to include dangling links and all
+    # companion paths; Path.exists no longer observes an empty cache lookup.
+    original = Path.lstat
+    observed = []
 
-    def exists(path):
-        value = original(path)
-        if path == cache.root / (KEY + '.wav'):
-            state.stop = True
-        return value
+    def lstat(path, *args, **kwargs):
+        try:
+            return original(path, *args, **kwargs)
+        finally:
+            if path == cache.root / (KEY + '.wav'):
+                observed.append(path)
+                state.stop = True
 
-    monkeypatch.setattr(Path, 'exists', exists)
+    monkeypatch.setattr(Path, 'lstat', lstat)
     with pytest.raises(jobs.RenderCancelled):
         cache.get(KEY)
+    assert observed, 'The fixture must exercise the actual cache admission boundary.'
     assert not list(cache.root.iterdir())
 
 

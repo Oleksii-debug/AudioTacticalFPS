@@ -32,11 +32,16 @@ def actual_runtime(monkeypatch):
 
 
 def raster(path, *, frames=1):
+    # The positive automatic-review fixture needs independently classifiable
+    # physical lines, including its final line, under the real detector policy.
+    lines = textwrap.wrap(TEXT, 65)
+    assert all(sum(char.isalpha() for char in line) >= language_detection.MIN_LETTERS
+               for line in lines)
     images = []
     try:
         for index in range(frames):
             image = Image.new('RGB', (1600, 650), 'white')
-            ImageDraw.Draw(image).multiline_text((55, 55), '\n'.join(textwrap.wrap(TEXT, 62)),
+            ImageDraw.Draw(image).multiline_text((55, 55), '\n'.join(lines),
                 font=ImageFont.load_default(size=40), fill='black', spacing=25)
             images.append(image)
         images[0].save(path, format='TIFF' if frames > 1 else 'PNG',

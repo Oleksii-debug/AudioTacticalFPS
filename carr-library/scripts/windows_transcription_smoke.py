@@ -615,7 +615,7 @@ def run_native(*, source=False):
             finally:
                 frame.ui_language = 'en'
 
-        def speaker_probe(language, *, cancel=False):
+        def speaker_probe(language, *, cancel=False, inference_mode='streaming'):
             frame.ui_language = language
             project, _ = subtitles.load_project(Path(public_directory) / 'Український-проєкт.json')
             expected = deepcopy(project)
@@ -635,11 +635,16 @@ def run_native(*, source=False):
                     raise AssertionError('Unexpected synthetic speaker model review.')
                 return reviewed
 
-            def detect(project_arg, media, manifest, *, expected_manifest_sha256, private_root, cancelled, ffmpeg=None):
+            expected_mode = inference_mode
+
+            def detect(project_arg, media, manifest, *, expected_manifest_sha256, private_root, cancelled,
+                       ffmpeg=None, inference_mode='streaming', progress=None):
                 if (project_arg != project or media != media_path or manifest != manifest_path
                         or expected_manifest_sha256 != 'a' * 64 or private_root != root
-                        or ffmpeg != ffmpeg_path):
+                        or ffmpeg != ffmpeg_path or inference_mode != expected_mode or not callable(progress)):
                     raise AssertionError('Native speaker action did not retain its reviewed inputs.')
+                progress('verifying')
+                progress('decoding')
                 entered.set()
                 try:
                     while not release.wait(.01):
@@ -680,6 +685,21 @@ def run_native(*, source=False):
                                         for button in view.buttons.values() if '&' in button.GetLabel()]
                         check(language + ' native speaker mnemonics are distinct',
                               len(accelerators) == len(view.buttons) == len(set(accelerators)))
+                        mode_name = 'Режим розрізнення мовців' if language == 'uk' else 'Speaker detection mode'
+                        mode_labels = (['Потоковий (типовий)', 'Повна увага (експериментально, до 30 секунд)']
+                                       if language == 'uk' else
+                                       ['Streaming (default)', 'Full attention (experimental, up to 30 seconds)'])
+                        check(language + ' native speaker mode is a named enabled choice with streaming default',
+                              isinstance(view.mode, wx.Choice) and view.mode.GetName() == mode_name
+                              and list(view.mode.GetStrings()) == mode_labels
+                              and view.mode.GetSelection() == 0 and view.mode.IsEnabled())
+                        if expected_mode == 'full-attention':
+                            view.mode.SetSelection(1)
+                            event = wx.CommandEvent(wx.EVT_CHOICE.typeId, view.mode.GetId())
+                            event.SetEventObject(view.mode)
+                            event.SetInt(1)
+                            check(language + ' native speaker mode choice dispatch',
+                                  view.mode.GetEventHandler().ProcessEvent(event))
                         check(language + ' native speaker start requires a reviewed model',
                               not view.buttons['start'].IsEnabled())
                         view.fields['media'].SetValue(str(media_path))
@@ -700,13 +720,23 @@ def run_native(*, source=False):
                         schedule_speaker()
                     elif speaker_state['phase'] == 2:
                         if not entered.is_set():
+                            if not view.session.busy:
+                                raise AssertionError('Speaker operation ended before entering the fixture: '
+                                                     + view.status.GetValue())
                             schedule_speaker()
                             return
+                        phase_label = ('Локальне декодування запису' if language == 'uk'
+                                       else 'Decoding the recording locally')
+                        if view.status.GetValue() != phase_label:
+                            schedule_speaker()
+                            return
+                        check(language + ' native speaker status exposes the current local phase',
+                              view.status.GetValue() == phase_label and not view.status.IsEditable())
                         check(language + ' native running speaker operation freezes selections and permits Stop',
                               view.session.busy and view.buttons['stop'].IsEnabled()
                               and not view.buttons['start'].IsEnabled()
                               and all(not field.IsEnabled() for field in view.fields.values())
-                              and not view.buttons['ffmpeg'].IsEnabled())
+                              and not view.buttons['ffmpeg'].IsEnabled() and not view.mode.IsEnabled())
                         if cancel:
                             press(view, 'close')
                             check('native speaker Close waits for owned cancellation to settle',
@@ -759,7 +789,8 @@ def run_native(*, source=False):
             ukrainian_probe()
             speaker_probe('en', cancel=True)
             speaker_probe('en')
-            speaker_probe('uk')
+            speaker_probe('uk', inference_mode='full-attention')
+            speaker_probe('en', cancel=True, inference_mode='full-attention')
             if errors:
                 raise AssertionError('\n'.join(errors))
         finally:

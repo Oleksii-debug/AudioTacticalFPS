@@ -92,20 +92,33 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
     monkeypatch.setattr(ResourceBroker, 'for_app', admit)
     monkeypatch.setattr(runtime_settings, 'EngineProfileStore',
                         lambda root: SimpleNamespace(music_manifest=resolve))
-    def publish(folder):
-        folder.mkdir()
+    def publish(folder, plan=None):
+        run_key = 'a' * 64
+        if plan is not None:
+            folder = folder / 'renders' / run_key
+        folder.mkdir(parents=True)
         master = folder / 'master.wav'
         raw = b'Synthetic checked artifact; no WAV or voice qualification.'
         master.write_bytes(raw)
-        return {'status': 'complete', 'output': str(master),
-                'files': [{'name': master.name, 'size': len(raw), 'sha256': sha256(raw).hexdigest()}]}
+        files = [{'name': master.name, 'size': len(raw), 'sha256': sha256(raw).hexdigest()}]
+        if plan is None:
+            return {'status': 'complete', 'output': str(master), 'files': files}
+        from carr_library.audio.jobs import atomic_json
+        from carr_library.audio.models import digest
+        from carr_library.audio.production import _public_result
+        published = {'schema_version': 1, 'status': 'complete', 'run_key': run_key,
+                     'output_name': master.name, 'stem_names': [], 'duration_seconds': 1.0,
+                     'source_sha256': plan.source_sha256, 'plan_sha256': digest(plan.to_dict()),
+                     'input_kind': plan.input_kind, 'files': files}
+        atomic_json(folder / 'complete.json', published)
+        return _public_result(published, folder)
     def managed(plan, folder, *, engine, ffmpeg, cancelled, on_status,
                 broker, operation_id, music_manifest_resolver):
         assert broker is admitted and operation_id == 'assistant:' + identity
         assert engine is registry and ffmpeg == binary and on_status is progress
         assert music_manifest_resolver('profiles/' + 'a' * 32 + '.json', 'fluidsynth',
                                        cancelled=cancelled) is model
-        return publish(folder)
+        return publish(folder, plan)
     def legacy(plan, folder, *, engine, ffmpeg, cancelled, on_status):
         assert engine is registry and ffmpeg == binary
         return publish(folder)

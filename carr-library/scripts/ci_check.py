@@ -39,6 +39,7 @@ LOOPBACK_SUITES = frozenset((
     'tests/loopback/test_local_planning.py',
     'tests/loopback/test_translation_local_adapter.py',
     'tests/loopback/test_translation_qwen_adapter.py',
+    'tests/loopback/test_translation_schema_convergence.py',
     'tests/packaging/test_local_model_setup.py',
     'tests/packaging/test_local_translation_setup.py',
     'tests/security/test_update_https.py',
@@ -328,12 +329,30 @@ else:
     onnxruntime.disable_telemetry_events()
 
 import pytest
+from collections import Counter
 
 class RejectExpectedFailures:
     seen = False
 
+    def __init__(self):
+        self.selected = Counter()
+        self.completed = Counter()
+
+    def pytest_collection_finish(self, session):
+        self.selected = Counter(item.nodeid for item in session.items)
+        if any(count != 1 for count in self.selected.values()):
+            self.seen = True
+            print('FAIL: duplicate selected pytest node ID', flush=True)
+
     def pytest_runtest_logreport(self, report):
-        if hasattr(report, 'wasxfail'):
+        # Subtest reports are not independent lifecycle phases.
+        if report.passed and type(report) is pytest.TestReport:
+            self.completed[(report.nodeid, report.when)] += 1
+        if hasattr(report, 'wasxfail') or report.failed or report.skipped:
+            self.seen = True
+
+    def pytest_collectreport(self, report):
+        if report.failed or report.skipped:
             self.seen = True
 
     def pytest_deselected(self, items):
@@ -342,8 +361,13 @@ class RejectExpectedFailures:
 
 policy = RejectExpectedFailures()
 status = pytest.main(sys.argv[1:], plugins=[policy])
+expected = Counter((nodeid, phase) for nodeid in policy.selected.elements()
+                   for phase in ('setup', 'call', 'teardown'))
+if status == pytest.ExitCode.OK and (not expected or expected != policy.completed):
+    print('FAIL: missing required test execution', flush=True)
+    status = pytest.ExitCode.TESTS_FAILED
 if policy.seen:
-    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection', flush=True)
+    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection', flush=True)
     if status == pytest.ExitCode.OK:
         status = pytest.ExitCode.TESTS_FAILED
 raise SystemExit(status)
@@ -414,16 +438,45 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
                 '--basetemp', str(Path(tmp) / 'pytest'),
                 '--', target,
             ], env=env)
-            cases = list(ET.parse(report).iter('testcase'))
+            receipt = ET.parse(report).getroot()
+            suites = [receipt] if receipt.tag == 'testsuite' else list(receipt) if receipt.tag == 'testsuites' else []
+            if not suites or any(s.tag != 'testsuite' for s in suites):
+                raise ValueError('Missing or unexpected JUnit suites')
+            cases = []
+            identities = set()
+            summary_clean = True
+            for receipt_suite in suites:
+                suite_cases = receipt_suite.findall('testcase')
+                # Pytest 9 counts successful subtests in tests, but does not
+                # emit a separate testcase for each successful subtest.
+                if not suite_cases or int(receipt_suite.attrib['tests']) < len(suite_cases):
+                    raise ValueError('Missing or inconsistent JUnit cases')
+                if (len(list(receipt_suite.iter('testcase'))) != len(suite_cases)
+                        or len(list(receipt_suite.iter('testsuite'))) != 1):
+                    raise ValueError('Unexpected nested JUnit case or suite')
+                counters = [int(receipt_suite.attrib[k]) for k in ('errors', 'failures', 'skipped')]
+                if any(count < 0 for count in counters):
+                    raise ValueError('Negative JUnit outcome counter')
+                summary_clean = summary_clean and not any(counters) and not any(
+                    node.tag in ('error', 'failure', 'skipped') for node in receipt_suite.iter())
+                for case in suite_cases:
+                    name = case.get('name')
+                    if not name or not name.strip():
+                        raise ValueError('Missing JUnit case name')
+                    identity = (case.get('classname', ''), name)
+                    if identity in identities:
+                        raise ValueError('Duplicate JUnit case identity')
+                    identities.add(identity)
+                cases.extend(suite_cases)
             failed = sum(any(c.find(tag) is not None for tag in ('failure', 'error')) for c in cases)
             skipped = sum(c.find('skipped') is not None for c in cases)
             passed = len(cases) - failed - skipped
-            ok = returncode == 0 and passed > 0 and failed == skipped == 0
+            ok = returncode == 0 and summary_clean and passed > 0 and failed == skipped == 0
         # Report PASS only after native-family and temporary-data cleanup.
         print(f'{"PASS" if ok else "FAIL"}: {suite}: junit_passed={passed}, failed={failed}, '
               f'skipped={skipped}, pytest_exit={returncode}, elapsed_seconds={time.monotonic() - started:.2f}', flush=True)
         return ok
-    except (OSError, RuntimeError, ImportError, subprocess.TimeoutExpired, ET.ParseError) as exc:
+    except (OSError, RuntimeError, ImportError, subprocess.TimeoutExpired, ET.ParseError, KeyError, ValueError) as exc:
         print(f'FAIL: {suite}: required suite did not complete cleanly: '
               f'{type(exc).__name__}: {exc}', flush=True)
         return False
@@ -439,19 +492,25 @@ def main() -> int:
                         help='Use isolated installed packages and verify their Python bytes against this checkout')
     parser.add_argument('suites', nargs='+', help='Explicit required paths, optionally file.py::test_function, relative to carr-library')
     args = parser.parse_args()
-    selected = {}
+    # Reject repeated suite identities before launching any child. Otherwise
+    # aliases or accidental repeated workflow selectors inflate the receipt count.
+    selected_paths = {}
     for suite in args.suites:
         relative, separator, function = suite.partition('::')
-        identity = (ROOT / relative).resolve()
-        function = function if separator else None
-        selection = (identity, function)
-        if selection in selected:
-            parser.error(f'Duplicate required suite: {suite!r} (same as {selected[selection]!r})')
-        for (previous, previous_function), label in selected.items():
-            if (identity in previous.parents or previous in identity.parents
-                    or (identity == previous and (function is None or previous_function is None))):
+        try:
+            path = (ROOT / relative).resolve()
+        except (OSError, RuntimeError) as exc:
+            parser.error(f'Cannot resolve required suite {suite!r}: {exc}')
+        identity = (path, function if separator else None)
+        if identity in selected_paths:
+            parser.error(f'Duplicate required suite: {suite!r} aliases {selected_paths[identity]!r}')
+        for (selected, selected_function), label in selected_paths.items():
+            # Different explicitly selected functions in one file are disjoint;
+            # selecting the whole file as well would repeat their test cases.
+            if ((path == selected and (not separator or selected_function is None))
+                    or path in selected.parents or selected in path.parents):
                 parser.error(f'Overlapping required suites: {suite!r} and {label!r}')
-        selected[selection] = suite
+        selected_paths[identity] = suite
     runner = partial(run_suite, allow_loopback=args.allow_loopback, installed=args.installed)
     if args.jobs == 1:
         results = [runner(suite) for suite in args.suites]

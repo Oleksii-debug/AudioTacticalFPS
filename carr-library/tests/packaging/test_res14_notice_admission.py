@@ -213,3 +213,101 @@ def test_reviewed_utf8_notice_bytes_are_preserved(notice_fixture,body):
     record['sha256']=hashlib.sha256(body).hexdigest()
     run(source,staged,[record])
     assert (staged/'notices'/'wheels'/record['file']).read_bytes()==body
+
+
+@pytest.mark.parametrize("damage", ["short", "same-length", "extra-byte"])
+def test_staged_notice_inventory_write_fault_refused(notice_fixture, monkeypatch, damage):
+    source, staged, record, _ = notice_fixture
+    manifest = staged / "notices" / "wheels" / "SOURCES.json"
+    original = Path.open
+
+    class CorruptWriter:
+        def __init__(self, path, args, kwargs):
+            self.stream = original(path, *args, **kwargs)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def write(self, data):
+            extra = b"x" if isinstance(data, bytes) else "x"
+            if damage == "short":
+                return self.stream.write(data[:-1])
+            changed = extra + data[1:] if damage == "same-length" else data + extra
+            self.stream.write(changed)
+            return len(data)
+
+    def patched(path, *args, **kwargs):
+        if path == manifest and args and args[0] in ("x", "xb"):
+            return CorruptWriter(path, args, kwargs)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", patched)
+    with pytest.raises(OSError, match="notice inventory"):
+        run(source, staged, [record])
+
+
+def test_staged_notice_inventory_preserves_platform_bytes(notice_fixture):
+    import os
+    source, staged, record, _ = notice_fixture
+    run(source, staged, [record])
+    expected = (json.dumps([record], indent=2) + "\n").replace("\n", os.linesep).encode("utf-8")
+    assert (staged / "notices/wheels/SOURCES.json").read_bytes() == expected
+
+
+@pytest.mark.parametrize("damage", [
+    "none", "body", "body-same-size", "body-missing", "manifest", "manifest-missing",
+    "extra", "nested-extra", "none-selected", "injected-unselected", "case-alias", "root-file",
+])
+def test_final_bundle_notice_authority(notice_fixture, damage):
+    source, staged, record, body = notice_fixture
+    (staged / "wheelhouse").mkdir()
+    lock = b"fixture lock\n"
+    (staged / "install.lock").write_bytes(lock)
+    (source / "SOURCES.json").write_text(json.dumps([record]), encoding="utf-8")
+    selected = {} if damage in ("none-selected", "injected-unselected", "case-alias", "root-file") else {"fixture": "1.0"}
+    approved, expected = builder.copy_wheel_notices(source, selected, staged)
+    target = staged / "notices" / "wheels"
+    file = target / record["file"]
+    manifest = target / "SOURCES.json"
+    assert approved == ([record] if selected else [])
+    if selected:
+        assert expected == {
+            "notices/wheels/" + record["file"]: record["sha256"],
+            "notices/wheels/SOURCES.json": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+        }
+    else:
+        assert expected == {}
+    if damage == "body":
+        file.write_bytes(b"changed")
+    elif damage == "body-same-size":
+        file.write_bytes(b"X" + body[1:])
+    elif damage == "body-missing":
+        file.unlink()
+    elif damage == "manifest":
+        manifest.write_bytes(b"[]")
+    elif damage == "manifest-missing":
+        manifest.unlink()
+    elif damage == "extra":
+        (target / "unexpected.txt").write_bytes(b"extra")
+    elif damage == "nested-extra":
+        (target / "extra").mkdir()
+        (target / "extra" / "notice.txt").write_bytes(b"extra")
+    elif damage == "injected-unselected":
+        target.mkdir(parents=True)
+        manifest.write_bytes(b"[]")
+    elif damage == "case-alias":
+        alias = staged / "Notices" / "WHEELS"
+        alias.mkdir(parents=True)
+        (alias / "SOURCES.json").write_bytes(b"[]")
+    elif damage == "root-file":
+        target.parent.mkdir()
+        target.write_bytes(b"unexpected non-directory")
+    if damage in ("none", "none-selected"):
+        files = builder.admitted_staged_inventory(staged, {}, lock, notice_inventory=expected)
+        assert {k: v for k, v in files.items() if k.startswith("notices/wheels/")} == expected
+    else:
+        with pytest.raises(ValueError, match="notice inventory differs"):
+            builder.admitted_staged_inventory(staged, {}, lock, notice_inventory=expected)

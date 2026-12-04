@@ -13,6 +13,7 @@ on:
       - 'carr-library/src/carr_library/runtime_settings.py'
       - 'carr-library/src/carr_library/audio/engines.py'
       - 'carr-library/src/carr_library/audio/jobs.py'
+      - 'carr-library/src/carr_library/audio/paths.py'
       - 'carr-library/src/carr_library/audio/ffmpeg.py'
       - 'carr-library/src/carr_library/audio/models.py'
       - 'carr-library/src/carr_library/audio/model_manifest.py'
@@ -26,6 +27,13 @@ on:
       - 'carr-library/tests/audio/test_openvoice_cancel.py'
       - 'carr-library/tests/audio/test_kx47_input_cancellation.py'
       - 'carr-library/src/carr_library/ui/kx47_named_voice_dialog.py'
+      - 'carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py'
+      - 'carr-library/src/carr_library/ui/audio_studio.py'
+      - 'carr-library/src/carr_library/ui/speech_preparation.py'
+      - 'carr-library/src/carr_library/ui/studio_labels.py'
+      - 'carr-library/src/carr_library/ui/progress_labels.py'
+      - 'carr-library/src/carr_library/ui/research_actions.py'
+      - 'carr-library/tests/ui/test_res13_kx47_registration_locale.py'
       - 'carr-library/tests/audio/test_res01_named_manifest_authority.py'
       - 'carr-library/tests/audio/test_res01_named_publication.py'
       - 'carr-library/tests/audio/test_openvoice_admission_boundaries.py'
@@ -82,7 +90,7 @@ jobs:
       - name: Run existing and received OpenVoice source contracts
         run: |
           set -euo pipefail
-          python -m pytest -q -rs tests/audio/test_openvoice_direct_semantics.py tests/audio/test_res01_direct_stage_authority.py tests/audio/test_openvoice_npz_dispatch.py tests/audio/test_openvoice_reference_signal.py tests/audio/test_openvoice_pcm_output.py tests/audio/test_kx47_voice_profile.py tests/audio/test_res01_voice_final_admission.py tests/audio/test_openvoice_cancel.py tests/audio/test_kx47_input_cancellation.py tests/audio/test_res01_named_publication.py tests/audio/test_res01_named_manifest_authority.py tests/audio/test_openvoice_admission_boundaries.py tests/audio/test_res01_copy_enrollment.py tests/audio/test_res01_omnivoice_reference_abi.py tests/audio/test_voice_profiles.py tests/audio/test_voiceworkshop_complete_pcm.py tests/audio/test_voiceworkshop_contour_seal.py tests/audio/test_res01_ci_scope.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
+          python -m pytest -q -rs tests/audio/test_openvoice_direct_semantics.py tests/audio/test_res01_direct_stage_authority.py tests/audio/test_openvoice_npz_dispatch.py tests/audio/test_openvoice_reference_signal.py tests/audio/test_openvoice_pcm_output.py tests/audio/test_kx47_voice_profile.py tests/audio/test_res01_voice_final_admission.py tests/audio/test_openvoice_cancel.py tests/audio/test_kx47_input_cancellation.py tests/audio/test_res01_named_publication.py tests/audio/test_res01_named_manifest_authority.py tests/audio/test_openvoice_admission_boundaries.py tests/audio/test_res01_copy_enrollment.py tests/audio/test_res01_omnivoice_reference_abi.py tests/audio/test_voice_profiles.py tests/audio/test_voiceworkshop_complete_pcm.py tests/audio/test_voiceworkshop_contour_seal.py tests/audio/test_res01_ci_scope.py tests/ui/test_res13_kx47_registration_locale.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
       - name: Preserve source-only evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -334,20 +334,31 @@ def test_directory_case_alias(tmp_path, direction):
 
 @pytest.mark.parametrize('direction', CANDIDATES)
 def test_mutation_during_hash(tmp_path, monkeypatch, direction):
-    archive, root, files = package(tmp_path, direction)
-    expected = inspect_archive(archive, direction)
-    original = audit.file_digest
-    def mutate(stream, maximum):
-        result = original(stream, maximum)
-        path = root / 'model/model.bin'
-        if Path(stream.name) == path:
-            value = files['model/model.bin']
-            path.write_bytes(bytes([value[0] ^ 1]) + value[1:])
-        return result
-    monkeypatch.setattr(audit, 'file_digest', mutate)
-    with pytest.raises(ValueError, match='digest or identity'):
-        audit.verify_tree(root, expected)
-
+    # Exercise every member with a same-size write after its first digest,
+    # including the final member. Simulate coalesced Windows timestamps on
+    # every host instead of depending on filesystem timing.
+    for index, asset in enumerate(ASSETS):
+        folder = tmp_path / str(index)
+        folder.mkdir()
+        archive, root, files = package(folder, direction)
+        expected = inspect_archive(archive, direction)
+        original = audit.file_digest
+        path = root / asset
+        changed = False
+        with monkeypatch.context() as patch:
+            blind_write_timestamps(patch)
+            def mutate(stream, maximum):
+                nonlocal changed
+                result = original(stream, maximum)
+                if Path(stream.name) == path and not changed:
+                    rewrite_same_size(path)
+                    changed = True
+                return result
+            patch.setattr(audit, 'file_digest', mutate)
+            with pytest.raises(ValueError, match='digest or identity'):
+                audit.verify_tree(root, expected)
+        assert changed, asset
+        assert path.read_bytes() != files[asset]
 
 
 @pytest.mark.parametrize('direction', CANDIDATES)
@@ -392,8 +403,11 @@ def test_held_native_change_time_with_blind_stat(
     else:
         report, _ = audit.verify_tree(root, expected)
         assert report['status'] == 'SELECTED_TREE_MATCH'
-    assert observations and len(observations) == 2
-    assert observations[0] == observations[1]
+    # A rejected first read stops immediately. Successful standalone audits
+    # re-open every member for a second content-verification round.
+    assert len(observations) == (2 if mutate_after_digest else 4)
+    for before_read, after_read in zip(observations[::2], observations[1::2]):
+        assert before_read == after_read
     assert changed == mutate_after_digest
     assert audit.identity(target.stat()) == baseline
     assert target.read_bytes() == (

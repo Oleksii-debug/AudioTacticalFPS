@@ -762,7 +762,8 @@ class DesktopFrame(WorkspaceFrame):
 
     def ocr_language_models(self, event):
         if self.working:
-            self.report('Wait for the current operation or cancel it before changing OCR models.')
+            from .progress_labels import caption
+            self.report(caption(getattr(self, 'ui_language', 'en'), 'Wait for the current operation or cancel it before changing OCR models.'))
             return
         from .ocr_model_manager import show_ocr_model_manager
         show_ocr_model_manager(self)
@@ -843,7 +844,8 @@ class DesktopFrame(WorkspaceFrame):
 
     def build_advanced_query(self, event=None):
         if self.working:
-            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            from .progress_labels import caption
+            self.report(caption(getattr(self, 'ui_language', 'en'), 'An operation is already running. Wait or choose Cancel current operation.'))
             return
         if self.book is not None and self.active is not None:
             for index in range(self.book.GetPageCount()):
@@ -853,7 +855,8 @@ class DesktopFrame(WorkspaceFrame):
                     self.book.ChangeSelection(index)
                     panel.on_build_query(event)
                     return
-        self.report('Open a library or research topic before building a query.')
+        from .progress_labels import caption
+        self.report(caption(getattr(self, 'ui_language', 'en'), 'Open a library or research topic before building a query.'))
 
     def make_evidence_panel(self,parent,services):
         return DesktopEvidencePanel(parent,self,services.workspace,services.topic,services.evidence_tx)
@@ -1104,7 +1107,8 @@ class DesktopFrame(WorkspaceFrame):
         if self._closing:
             return False
         if self.working:
-            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            from .progress_labels import caption
+            self.report(caption(getattr(self, 'ui_language', 'en'), 'An operation is already running. Wait or choose Cancel current operation.'))
             return False
         from ..ingest.writer_guard import _private_root, _regular_if_present
 
@@ -1243,7 +1247,8 @@ class DesktopFrame(WorkspaceFrame):
     def unarchive_library(self, event):
         rows = [w for w in self.library.workspaces(include_archived=True) if w.archived]
         if not rows:
-            self.report('There are no archived libraries.')
+            from .progress_labels import caption
+            self.report(caption(getattr(self, 'ui_language', 'en'), 'There are no archived libraries.'))
             return
         dialog = wx.SingleChoiceDialog(self, 'Choose a library to restore.', 'Archived libraries', [w.name for w in rows])
         try:
@@ -1283,7 +1288,8 @@ class DesktopFrame(WorkspaceFrame):
             self.report(f'Import not started: {exc}')
             return
         if config is None:
-            self.report('Import cancelled.')
+            from .progress_labels import caption
+            self.report(caption(getattr(self, 'ui_language', 'en'), 'Import cancelled.'))
             return
         def done(rows):
             completed = sum(r['state'] == 'complete' for r in rows)
@@ -1328,7 +1334,8 @@ class DesktopFrame(WorkspaceFrame):
             rows = tuple(row for row in self.library.import_requests(workspace)
                          if row['state'] not in ('complete','superseded'))
             if not rows:
-                self.report('There are no interrupted imports in this library.')
+                from .progress_labels import caption
+                self.report(caption(getattr(self, 'ui_language', 'en'), 'There are no interrupted imports in this library.'))
                 return
             dialog = wx.SingleChoiceDialog(self,'Choose an import to resume from its retained original.',
                 'Resume import',[f'{i}. {row["file"]}: {row["state"].replace("_"," ")}' for i,row in enumerate(rows,1)])
@@ -1356,7 +1363,8 @@ class DesktopFrame(WorkspaceFrame):
             rows = tuple(row for row in self.library.import_requests(workspace)
                          if row['state'] not in ('complete','superseded'))
             if not rows:
-                self.report('There are no pending imported pages in this library.')
+                from .progress_labels import caption
+                self.report(caption(getattr(self, 'ui_language', 'en'), 'There are no pending imported pages in this library.'))
                 return
             dialog = wx.SingleChoiceDialog(self,'Choose the import whose current page you want to review.',
                 'Review imported page',[f'{i}. {row["file"]}: {row["state"].replace("_"," ")}'
@@ -1371,7 +1379,8 @@ class DesktopFrame(WorkspaceFrame):
 
             def prepared(page):
                 if page is None:
-                    self.report('This import has no page awaiting review. Choose Resume interrupted import to continue it.')
+                    from .progress_labels import caption
+                    self.report(caption(getattr(self, 'ui_language', 'en'), 'This import has no page awaiting review. Choose Resume interrupted import to continue it.'))
                     return
                 show_text(self,'Imported page to compare with the original',
                     f'{selected["file"]}\nPhysical PDF page {page["physical"]}\n\n'
@@ -1418,6 +1427,7 @@ class DesktopFrame(WorkspaceFrame):
         edit_selected_book(self)
 
     def edit_tags(self,event):
+        from .progress_labels import caption
         try:
             workspace,topic = self._topic()
             if self.evidence is None or self.book.GetCurrentPage() is not self.evidence:
@@ -1432,7 +1442,7 @@ class DesktopFrame(WorkspaceFrame):
                 return
             names = tuple(line.strip() for line in value.splitlines() if line.strip())
             self.run_job('Saving evidence tags',lambda: self.library.set_evidence_tags(
-                workspace,topic,row.evidence_id,names),lambda result: self.report('Evidence tags saved. Your research note is unchanged.'))
+                workspace,topic,row.evidence_id,names),lambda result: self.report(caption(getattr(self, 'ui_language', 'en'), 'Evidence tags saved. Your research note is unchanged.')))
         except Exception as exc:
             self.report(str(exc))
 
@@ -1734,7 +1744,8 @@ class DesktopFrame(WorkspaceFrame):
         if self.working:
             if event.CanVeto():
                 event.Veto()
-                self.report('An operation is running. Cancel it or wait before closing.')
+                from .progress_labels import caption
+                self.report(caption(getattr(self, 'ui_language', 'en'), 'An operation is running. Cancel it or wait before closing.'))
                 return
         super().on_close(event)
         if not event.GetVeto():

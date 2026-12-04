@@ -51,6 +51,12 @@ def saved(store, states=('queued',), *, paused=False):
         config=batches.config_dict(batches.Config()),
         rows=[row(store.root, i, state) for i, state in enumerate(states)],
         counts={}, total=0)
+    # A completed row must carry its own publication identity. Keep these
+    # fixtures valid so the tests reach the summary/count invariant under test.
+    for item in record['rows']:
+        if item['state'] == 'complete':
+            item['result'] = dict(state='complete', edition=item['edition_id'],
+                workspace=record['workspace'], asset=item['manifest']['sha256'])
     store._store(record, paused=paused)
     return record
 
@@ -159,3 +165,27 @@ def test_plain_plan_cannot_create_unlistable_number_of_journals(store, monkeypat
     assert {path.name: path.read_bytes() for path in store._directory().glob('*.json')} == before
     assert len(store.list(first['workspace'])) == 2
     assert first['batch_id'] != second['batch_id']
+
+
+@pytest.mark.parametrize('field,value', [
+    ('state', 'queued'), ('edition', 'other-edition'),
+    ('workspace', 'other-library'), ('asset', '0' * 64),
+])
+def test_completed_fixture_rejects_mismatched_publication(store, field, value):
+    record = saved(store, ('complete',))
+    path = store._path(record['batch_id'])
+    before = path.read_bytes()
+    record['rows'][0]['result'][field] = value
+    with pytest.raises(ValueError, match='result differs from its row identity'):
+        store._store(record)
+    assert path.read_bytes() == before
+
+
+def test_completed_fixture_rejects_missing_publication(store):
+    record = saved(store, ('complete',))
+    path = store._path(record['batch_id'])
+    before = path.read_bytes()
+    record['rows'][0]['result'] = None
+    with pytest.raises(ValueError, match='result differs from its row identity'):
+        store._store(record)
+    assert path.read_bytes() == before

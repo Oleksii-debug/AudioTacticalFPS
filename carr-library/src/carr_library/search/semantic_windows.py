@@ -125,18 +125,19 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
         return []
     refs, seen = [], set()
     size = 0
-    # Validate every input before sending any source text to the tokenizer.
+    # Admit structure and the complete scope budget before encoding or hashing
+    # any page. A late oversized or duplicate entry must not trigger earlier
+    # expensive page work. All digests still precede tokenization.
     for p in passages:
         check()
         if (type(p) is not Passage or p.workspace != workspace
                 or any(not _source_id(v) or len(v) > 256
                        for v in (p.workspace, p.work_id, p.edition_id, p.revision_id, p.passage_id))
-                or not isinstance(p.raw_page, str) or '\x00' in p.raw_page
+                or not isinstance(p.raw_page, str)
                 or type(p.start) is not int or type(p.end) is not int
                 or not 0 <= p.start < p.end <= len(p.raw_page)
                 or not ((type(p.physical_index) is int and p.physical_index >= 1 and p.segment_index is None)
-                        or (p.physical_index is None and type(p.segment_index) is int and p.segment_index >= 1))
-                or sha256(p.raw_page.encode('utf-8')).hexdigest() != p.page_sha256):
+                        or (p.physical_index is None and type(p.segment_index) is int and p.segment_index >= 1))):
             raise ValueError('unverified or foreign passage')
         key = (p.edition_id, p.revision_id, p.passage_id)
         size += len(p.raw_page)
@@ -144,6 +145,14 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
             raise ValueError('duplicate or excessive source scope')
         seen.add(key)
         refs.append(p)
+    for p in refs:
+        check()
+        if '\x00' in p.raw_page:
+            raise ValueError('unverified or foreign passage')
+        digest = sha256(p.raw_page.encode('utf-8')).hexdigest()
+        check()
+        if digest != p.page_sha256:
+            raise ValueError('unverified or foreign passage')
     check()
     if not refs:
         return []

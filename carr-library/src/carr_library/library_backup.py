@@ -1127,8 +1127,10 @@ def _preserved_source_schema(app, version, expected=None):
                 database_info.st_dev, database_info.st_ino)
     if expected is not None and identity != expected:
         raise RestoreError('The source root or database changed during the historical snapshot.')
-    with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True,
-                                 isolation_level=None, timeout=5)) as db:
+    with file_jobs._close_stage_resource(
+            sqlite3.connect(database.as_uri() + '?mode=ro', uri=True,
+                            isolation_level=None, timeout=5),
+            label='Historical schema reader', close_errors=(OSError, sqlite3.Error)) as db:
         db.execute('PRAGMA query_only=ON')
         db.execute('BEGIN')
         if (db.execute('PRAGMA user_version').fetchone()[0] != version
@@ -1300,8 +1302,8 @@ def _preserved_source_graph(app, source, expected_manifest_sha256, *,
                 raise RestoreError('Preserved import journal presence changed.')
 
             with ExitStack() as readers:
-                catalog = readers.enter_context(closing(pending._catalog(database, limits=limits)))
-                archive = readers.enter_context(closing(pending._catalog(source / DATABASE, limits=limits)))
+                catalog = readers.enter_context(pending._pending_db(pending._catalog(database, limits=limits)))
+                archive = readers.enter_context(pending._pending_db(pending._catalog(source / DATABASE, limits=limits)))
                 if (catalog.execute('PRAGMA user_version').fetchone()[0] not in (5, 6)
                         or archive.execute('PRAGMA user_version').fetchone()[0] != 5):
                     raise RestoreError('The preserved graph is outside the exact V5-to-V6 transition.')
@@ -1337,16 +1339,20 @@ def _preserved_source_graph(app, source, expected_manifest_sha256, *,
                     journal_info = regular(local_path(root / 'imports.sqlite', exists=True))
                     journal_stamp = _identity(journal_info)
                     journal, jobs = pending._journal(root / 'imports.sqlite', catalog, never, limits=limits)
-                    readers.enter_context(closing(journal))
+                    readers.enter_context(pending._pending_db(journal))
                     journal_version = journal.execute('PRAGMA data_version').fetchone()[0]
                     archived_journal, _ = pending._journal(source / PENDING / 'imports.sqlite',
                                                           archive, never, limits=limits)
-                    readers.enter_context(closing(archived_journal))
+                    readers.enter_context(pending._pending_db(archived_journal))
                     missing = object()
                     for table, order in (('job', 'id'), ('checkpoint', 'job,ordinal')):
                         query = 'SELECT * FROM ' + table + ' ORDER BY ' + order
-                        with closing(journal.execute(query)) as live_rows, \
-                                closing(archived_journal.execute(query)) as saved_rows:
+                        with file_jobs._close_stage_resource(
+                                journal.execute(query), label='Live journal rows',
+                                close_errors=(OSError, sqlite3.Error)) as live_rows, \
+                                file_jobs._close_stage_resource(
+                                    archived_journal.execute(query), label='Archived journal rows',
+                                    close_errors=(OSError, sqlite3.Error)) as saved_rows:
                             for live, saved in zip_longest(live_rows, saved_rows, fillvalue=missing):
                                 if (live is missing or saved is missing or len(live) != len(saved)
                                         or any(type(a) is not type(b) or a != b for a, b in zip(live, saved))):
@@ -1447,15 +1453,19 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             raise RestoreError('the source library restore is incomplete')
         source_identity = (_preserved_source_schema(app, selected_schema)
                            if source_schema_version is not None else None)
-        with TemporaryDirectory(prefix='.carr-library-backup-', dir=destination.parent) as tmp:
-            stage = Path(tmp)
+        with file_jobs._close_stage_resource(
+                TemporaryDirectory(prefix='.carr-library-backup-', dir=destination.parent),
+                label='Library backup staging directory', close=lambda directory: directory.cleanup()) as temporary:
+            stage = Path(temporary.name)
             inventory = _sidecar_inventory(app.root, max_sidecar_files, max_sidecar_bytes, cancelled)
             snapshot = stage / DATABASE
             if source_identity is not None:
                 # Inventory callbacks precede this final, callback-free check;
                 # no older schema may reach Storage's legitimate upgrade path.
                 _preserved_source_schema(app, selected_schema, source_identity)
-            with closing(Storage(app.database, schema_version=selected_schema, **storage_options)) as storage:
+            with file_jobs._close_stage_resource(
+                    Storage(app.database, schema_version=selected_schema, **storage_options),
+                    label='Live backup catalog', close_errors=(OSError, sqlite3.Error)) as storage:
                 if capacity_profile is not None:
                     import shutil
                     asset_total = storage.db.execute('SELECT coalesce(sum(size),0) FROM catalog_asset').fetchone()[0]
@@ -1469,7 +1479,9 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             size = _plain(snapshot).st_size
             if not 0 < size <= limits['database']:
                 raise RestoreError('database exceeds backup size limit')
-            with closing(Storage(snapshot, schema_version=selected_schema, **storage_options)) as snapshot_storage:
+            with file_jobs._close_stage_resource(
+                    Storage(snapshot, schema_version=selected_schema, **storage_options),
+                    label='Backup snapshot catalog', close_errors=(OSError, sqlite3.Error)) as snapshot_storage:
                 entries = copy_catalog_assets(snapshot_storage.db, app.assets, stage / ORIGINALS,
                     include_all_workspaces=True, max_assets=limits['asset_count'], max_bytes=limits['assets'],
                     cancelled=cancelled)
@@ -1929,7 +1941,9 @@ def _copy_database(source, target, library_manifest, *, cancelled=lambda: False)
     if count != manifest['size_bytes'] or digest.hexdigest() != manifest['sha256']:
         raise RestoreError('database digest mismatch')
     # Inspect the closed private copy before allowing writable Storage access.
-    with closing(sqlite3.connect(target.as_uri() + '?mode=ro', uri=True)) as db:
+    with file_jobs._close_stage_resource(
+            sqlite3.connect(target.as_uri() + '?mode=ro', uri=True),
+            label='Restored schema reader', close_errors=(OSError, sqlite3.Error)) as db:
         db.execute('PRAGMA trusted_schema=OFF')
         fingerprint = schema_fingerprint(db)
         if fingerprint != expected_schema_fingerprint(library_manifest['schema_version']):
@@ -1957,7 +1971,9 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
             raise RestoreError('sidecar size or digest mismatch')
     snapshot = stage / DATABASE
     _copy_database(source / DATABASE, snapshot, manifest, cancelled=cancelled)
-    with closing(Storage(snapshot, schema_version=manifest['schema_version'])) as storage:
+    with file_jobs._close_stage_resource(
+            Storage(snapshot, schema_version=manifest['schema_version']),
+            label='Restored catalog verifier', close_errors=(OSError, sqlite3.Error)) as storage:
         storage.db.set_progress_handler(lambda: int(bool(cancelled())), 10000)
         try:
             storage.check()
@@ -2028,8 +2044,10 @@ def verify_backup(source, expected_manifest_sha256, *, max_sidecar_files=MAX_SID
     _plain(source, directory=True)
     manifest = _read_manifest(source, expected_manifest_sha256,
         max_sidecar_files=max_sidecar_files, max_sidecar_bytes=max_sidecar_bytes, cancelled=cancelled)
-    with TemporaryDirectory(prefix='carr-backup-verify-') as tmp:
-        _verify_contents(source, Path(tmp), manifest,
+    with file_jobs._close_stage_resource(
+            TemporaryDirectory(prefix='carr-backup-verify-'),
+            label='Library verification staging directory', close=lambda directory: directory.cleanup()) as temporary:
+        _verify_contents(source, Path(temporary.name), manifest,
                          expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled)
     return manifest
 
@@ -2059,8 +2077,10 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
             raise RestoreError('Pending import destination must be separate from private restore staging.')
     manifest = _read_manifest(source, expected_manifest_sha256,
         max_sidecar_files=max_sidecar_files, max_sidecar_bytes=max_sidecar_bytes, cancelled=cancelled)
-    with TemporaryDirectory(prefix='.carr-library-restore-', dir=destination.parent) as tmp:
-        stage = Path(tmp)
+    with file_jobs._close_stage_resource(
+            TemporaryDirectory(prefix='.carr-library-restore-', dir=destination.parent),
+            label='Library restore staging directory', close=lambda directory: directory.cleanup()) as temporary:
+        stage = Path(temporary.name)
         entries, sidecars, output_directories = _verify_contents(source, stage, manifest,
             copy_files=True, expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled)
         pending = {'assets': [], 'paths': [], 'publication_files': []}

@@ -6,6 +6,40 @@ from importlib.metadata import version
 from carr_library.catalog.office_archive import validate_office
 
 
+def _require_visible_text_paths(root, qn):
+    """Reject literal body text omitted by python-docx's ordered iterators."""
+    bodies = root.iter(qn('w:body'))
+    body = next(bodies, None)
+    if body is None or body.getparent() is not root or next(bodies, None) is not None:
+        raise ValueError('unsupported body structure requires review')
+    run, paragraph, hyperlink = (qn(name) for name in ('w:r', 'w:p', 'w:hyperlink'))
+    cell, row, table = (qn(name) for name in ('w:tc', 'w:tr', 'w:tbl'))
+    text_tag = qn('w:t')
+    unsupported = {qn(name) for name in ('w:instrText', 'w:delInstrText', 'w:delText')}
+    for element in root.iter():
+        if element.tag in unsupported:
+            raise ValueError('unsupported body structure requires review')
+        if element.tag != text_tag:
+            continue
+        owner = element.getparent()
+        if owner is None or owner.tag != run:
+            raise ValueError('unsupported body text path requires review')
+        owner = owner.getparent()
+        if owner is not None and owner.tag == hyperlink:
+            owner = owner.getparent()
+        if owner is None or owner.tag != paragraph:
+            raise ValueError('unsupported body text path requires review')
+        owner = owner.getparent()
+        if owner is body:
+            continue
+        for tag in (cell, row, table):
+            if owner is None or owner.tag != tag:
+                raise ValueError('unsupported body text path requires review')
+            owner = owner.getparent()
+        if owner is not body:
+            raise ValueError('unsupported body text path requires review')
+
+
 def extract_docx(data: bytes):
     """Return separate logical paragraphs, never invented page numbers.
 
@@ -28,6 +62,9 @@ def extract_docx(data: bytes):
     # source document is free to choose its own XML prefixes.
     unsupported = {qn(name) for name in (
         'w:ins', 'w:del', 'w:sdt', 'w:moveFrom', 'w:moveTo', 'w:altChunk',
+        # Table cell revisions are not w:ins/w:del wrappers. The row/cell
+        # iterators do not choose an accepted or rejected revision view.
+        'w:cellIns', 'w:cellDel', 'w:cellMerge',
         'w:drawing', 'w:pict', 'w:object', 'w:fldSimple', 'w:fldChar',
         'w:footnoteReference', 'w:endnoteReference', 'w:vanish',
         'w:webHidden', 'w:specVanish',
@@ -59,6 +96,7 @@ def extract_docx(data: bytes):
             raise ValueError('external styles require review')
         if any(element.tag in hidden for element in parse_xml(rel.target_part.blob).iter()):
             raise ValueError('unsupported hidden text style requires review')
+    _require_visible_text_paths(doc.element, qn)
     records = []
     total = 0
 
@@ -79,8 +117,20 @@ def extract_docx(data: bytes):
         elif isinstance(block, Table):
             if block._tbl.xpath('.//w:gridSpan | .//w:vMerge | .//w:tbl'):
                 raise ValueError('complex table requires review')
+            # A row's cell iterator does not enforce the declared table grid.
+            # Without this check a ragged row can acquire misleading locators.
+            grids = block._tbl.xpath('./w:tblGrid')
+            columns = len(block._tbl.xpath('./w:tblGrid/w:gridCol'))
+            if len(grids) != 1 or not columns or not block._tbl.tr_lst:
+                raise ValueError('nonrectangular table requires review')
             for j, row in enumerate(block.rows, 1):
-                if row.grid_cols_before or row.grid_cols_after:
+                # python-docx reads the first matching row property. Reject
+                # conflicting or repeated declarations before using its view.
+                if (len(row._tr.xpath('./w:trPr')) > 1
+                        or len(row._tr.xpath('./w:trPr/w:gridBefore')) > 1
+                        or len(row._tr.xpath('./w:trPr/w:gridAfter')) > 1
+                        or row.grid_cols_before or row.grid_cols_after
+                        or len(row._tr.tc_lst) != columns):
                     raise ValueError('nonrectangular table requires review')
                 for k, cell in enumerate(row.cells, 1):
                     for n, paragraph in enumerate(cell.paragraphs, 1):

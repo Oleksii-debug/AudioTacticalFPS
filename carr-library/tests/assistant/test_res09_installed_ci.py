@@ -75,3 +75,48 @@ def test_observed_windows_device_name_reasons(direction):
     con.find('skipped').set('message', 'Filesystem rejects this name.')
     with pytest.raises(ValueError, match='Unexpected installed-evidence exclusion'):
         policy.verify_cases(cases, windows=True)
+
+
+
+@pytest.mark.parametrize('windows,body,extra,expected', [
+    (True, 'def test_one(): pytest.skip("native")', [], 0),
+    (False, 'def test_one(): pytest.skip("native")', [], 1),
+    (True, '@pytest.mark.skip(reason="setup")\ndef test_one(): pass', [], 1),
+    (True, '@pytest.fixture\ndef resource():\n    yield\n    pytest.skip("teardown")\ndef test_one(resource): pass', [], 1),
+    (True, '@pytest.mark.xfail(reason="xfail")\ndef test_one(): assert False', [], 1),
+    (True, '@pytest.mark.xfail(reason="xpass", strict=False)\ndef test_one(): pass', [], 1),
+    (True, 'def test_one(): assert False', [], 1),
+    (True, 'def test_one(): pass\ndef test_two(): pass', ['-k', 'test_one'], 1),
+    (True, 'def test_one(): pass', [], 0),
+])
+def test_scoped_child_lifecycle(tmp_path, windows, body, extra, expected):
+    import os
+    import subprocess
+    source = tmp_path / 'test_sample.py'
+    source.write_text('import pytest\n' + body + '\n', encoding='utf-8')
+    env = dict(os.environ)
+    for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS'):
+        env.pop(key, None)
+    env['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
+    # Isolate pytest discovery from concurrent CI report directories sharing TEMP.
+    # Explicit config and root also prevent unrelated ancestor configuration/hooks.
+    config = tmp_path / 'pytest.ini'
+    config.write_text('[pytest]\n', encoding='utf-8')
+    result = subprocess.run([
+        sys.executable, '-c', policy.scoped_pytest_child(windows=windows),
+        'offline', 'source', str(policy.ci_check.ROOT), '-o', 'addopts=',
+        '-c', str(config), '--rootdir', str(tmp_path), '--confcutdir', str(tmp_path),
+        '--basetemp', str(tmp_path / 'child-temp'), '-p', 'no:cacheprovider',
+        '-q', *extra, '--', str(source),
+    ], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60)
+    assert result.returncode == expected, result.stdout + result.stderr
+    if extra == ['-k', 'test_one']:
+        assert '1 deselected' in result.stdout, result.stdout + result.stderr
+        assert '1 passed' in result.stdout, result.stdout + result.stderr
+        assert 'FAIL: pytest reported' in result.stdout, result.stdout + result.stderr
+
+
+def test_changed_shared_child_fails_closed(monkeypatch):
+    monkeypatch.setattr(policy.ci_check, 'PYTEST_CHILD', 'pass')
+    with pytest.raises(ValueError, match='Shared strict pytest child changed'):
+        policy.scoped_pytest_child(windows=True)

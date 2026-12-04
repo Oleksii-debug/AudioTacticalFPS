@@ -196,3 +196,47 @@ def test_repeated_ocr_text_with_distinct_word_identity(different_line):
     tsv[2] = '\t'.join(cells)
     blocks = _matching_ocr_blocks('\n'.join(tsv) + '\n', (100, 100), 'alpha alpha')
     assert [item['text'] for item in blocks] == ['alpha', 'alpha']
+
+
+@pytest.mark.parametrize('physical_index', [2, 4])
+@pytest.mark.parametrize('malformation', ['structural_payload', 'empty_word'])
+def test_ignored_tsv_payload_retains_raw_candidates(mixed_pdf, monkeypatch, physical_index, malformation):
+    """Native OCR is required; reject only malformed geometry, not raw evidence."""
+    import hashlib
+    from carr_library.extract import page_ocr
+    assert shutil.which('tesseract'), 'native Tesseract required'
+    original_read = page_ocr._read_ocr_output
+    original = hashlib.sha256(mixed_pdf.read_bytes()).hexdigest()
+
+    def malformed_read(path, maximum):
+        actual = original_read(path, maximum)
+        if path.suffix != '.tsv':
+            return actual
+        lines = actual.splitlines()
+        if malformation == 'structural_payload':
+            cells = next(line.split('\t') for line in lines[1:] if line.startswith('1\t'))
+            assert cells[-1] == ''
+            cells[-1] = 'hidden structural text'
+            lines[1] = '\t'.join(cells)
+        else:
+            cells = next(line.split('\t') for line in lines[1:] if line.startswith('5\t'))
+            cells[5] = '999'
+            cells[-1] = ''
+            lines.append('\t'.join(cells))
+        return '\n'.join(lines) + '\n'
+
+    monkeypatch.setattr(page_ocr, '_read_ocr_output', malformed_read)
+    result = extract_page(mixed_pdf, physical_index)
+    assert result['status'] == 'review_required'
+    assert 'ocr_layout_invalid' in result['warnings']
+    assert result['blocks'] == []
+    assert 'Railway bridge' in result['provenance']['ocr_text']
+    assert result['provenance']['ocr_tsv']
+    if malformation == 'structural_payload':
+        assert 'hidden structural text' in result['provenance']['ocr_tsv']
+    assert result['printed_label'] is None
+    assert hashlib.sha256(mixed_pdf.read_bytes()).hexdigest() == original
+    if physical_index == 4:
+        assert 'Native header' in result['raw_text']
+    else:
+        assert 'Railway bridge' in result['raw_text']

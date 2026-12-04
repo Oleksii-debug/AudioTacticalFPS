@@ -45,8 +45,8 @@ def regions(monkeypatch):
     return module
 
 
-def word(group, n, script):
-    return {'line': (group, 1, n + 1), 'text': f'{script}-{group}-{n}',
+def word(group, n, script, *, line=None):
+    return {'line': (group, 1, n + 1 if line is None else line), 'text': f'{script}-{group}-{n}',
             'bbox': (10 + n * 2, group * 4, 2, 3), 'confidence': 90.0}
 
 
@@ -85,8 +85,10 @@ def test_admitted_groups_keep_late_rows(regions, monkeypatch, limit, excess, rev
 @pytest.mark.parametrize('script', ['ґанок', 'ľúbiť', 'source'])
 def test_truncated_inventory_retains_baseline_and_complete_admitted_crops(regions, monkeypatch, limit, script):
     monkeypatch.setattr(regions, 'MAX_REGIONS', limit)
-    blocks = [word(g, 0, script) for g in range(1, limit + 2)]
-    blocks += [word(g, 5, script) for g in range(1, limit + 1)]
+    # These horizontal, equal-y word boxes belong to one physical line. This
+    # inventory fixture must preserve that geometry when late words arrive.
+    blocks = [word(g, 0, script, line=1) for g in range(1, limit + 2)]
+    blocks += [word(g, 5, script, line=1) for g in range(1, limit + 1)]
     page = types.ModuleType(regions.__package__ + '.page_ocr')
     page._matching_ocr_blocks = lambda tsv, size, raw: blocks if tsv == 'baseline' else []
     monkeypatch.setitem(sys.modules, page.__name__, page)

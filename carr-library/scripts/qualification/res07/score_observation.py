@@ -159,7 +159,7 @@ def annotation(path, role, media_hash, cancelled):
     return digest, row
 
 
-def score(media, reference, hypothesis, *, cancelled=lambda: False):
+def score(media, reference, hypothesis, *, cancelled=lambda: False, speaker_diagnostics=False):
     media_hash, _ = read_bound(media, MAX_MEDIA, cancelled)
     ref_hash, ref = annotation(reference, 'reference', media_hash, cancelled)
     hyp_hash, hyp = annotation(hypothesis, 'hypothesis', media_hash, cancelled)
@@ -183,6 +183,8 @@ def score(media, reference, hypothesis, *, cancelled=lambda: False):
             options['allow_empty_reference'] = (a == '')
         else:
             options['duration_ms'] = duration
+        if key == 'speakers' and speaker_diagnostics:
+            options['include_diagnostics'] = True
         metrics[name] = {'status': 'MEASURED', 'result': evaluator(a, b, **options)}
     require_bound_digests(((media, media_hash, MAX_MEDIA),
                            (reference, ref_hash, MAX_ANNOTATION),
@@ -198,8 +200,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('media', 'reference', 'hypothesis'):
         parser.add_argument(name, type=Path)
+    parser.add_argument('--speaker-diagnostics', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(score(args.media, args.reference, args.hypothesis),
+    print(json.dumps(score(args.media, args.reference, args.hypothesis,
+                           speaker_diagnostics=args.speaker_diagnostics),
                      ensure_ascii=True, allow_nan=False, indent=2))
 
 

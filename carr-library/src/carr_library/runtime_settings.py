@@ -244,7 +244,8 @@ class EngineProfileStore:
             if (toolkit.is_relative_to(self.library_root)
                     or self.library_root.is_relative_to(toolkit)):
                 raise ModelManifestError('Choose an engine installation separate from the library and its portable projects.')
-            with _runtime(toolkit, cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
+            with _runtime(toolkit, cancelled, interpreter_sha=cfg['interpreter_sha256'],
+                          device=cfg['device'], runtime_sha=cfg['runtime']) as (_, _, _, codes):
                 _languages(languages, codes)
         _cancel(cancelled)
         self._root()

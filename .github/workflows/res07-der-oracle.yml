@@ -7,6 +7,15 @@ on:
       - 'carr-library/src/carr_library/transcription_timing.py'
       - 'carr-library/src/carr_library/__init__.py'
       - 'carr-library/scripts/qualification/res07/test_der_capacity_oracle.py'
+      - 'carr-library/tests/test_transcription_timing.py'
+      - 'carr-library/scripts/qualification/res07/native_diarization_probe.py'
+      - 'carr-library/scripts/qualification/res07/test_native_diarization_probe.py'
+      - 'carr-library/scripts/qualification/res07/score_observation.py'
+      - 'carr-library/scripts/qualification/res07/test_score_observation.py'
+      - 'carr-library/scripts/qualification/res07/score_pcm_observation.py'
+      - 'carr-library/scripts/qualification/res07/test_score_pcm_observation.py'
+      - 'carr-library/scripts/qualification/res07/verify_pcm_observation.py'
+      - 'carr-library/scripts/qualification/res07/rttm_observation.py'
       - 'carr-library/tests/conftest.py'
       - 'carr-library/pyproject.toml'
       - '.github/workflows/res07-der-oracle.yml'
@@ -58,3 +67,4 @@ jobs:
           test "$(git rev-parse HEAD)" = "$RES07_SOURCE_SHA"
           git rev-parse HEAD:carr-library
           python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_der_capacity_oracle.py
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' tests/test_transcription_timing.py scripts/qualification/res07/test_native_diarization_probe.py scripts/qualification/res07/test_score_observation.py scripts/qualification/res07/test_score_pcm_observation.py

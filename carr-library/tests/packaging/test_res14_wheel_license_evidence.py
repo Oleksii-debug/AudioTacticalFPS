@@ -1006,3 +1006,594 @@ def test_qualified_source_has_one_selected_digest(monkeypatch, source, mutation)
     else:
         with pytest.raises(ValueError, match="selected digest"):
             audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [])
+
+
+@pytest.mark.parametrize("profile,version", [("windows", "2.4.6"), ("windows-semantic", "2.3.5")])
+@pytest.mark.parametrize("mutation", ["valid", "missing", "foreign-version", "sha256", "commit",
+                                      "source", "file", "duplicate", "wheel"])
+def test_numpy_native_supplemental_notice_exact_profile(tmp_path, profile, version, mutation):
+    from email.parser import BytesParser
+    root = Path(__file__).resolve().parents[2] / "packaging"
+    pins = audit.bundle.read_lock(root / (profile + "-cp311.lock"))
+    bom = json.loads((root / (profile + "-sbom.cdx.json")).read_text(encoding="utf-8"))
+    component, = [row for row in bom["components"] if row["name"] == "numpy"]
+    digest, = [row["content"] for row in component["hashes"] if row["alg"] == "SHA-256"]
+    assert pins["numpy"][0] == version and digest in pins["numpy"][1]
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    audit.bundle.copy_wheel_notices(root / "wheel-notices",
+                                  {name: pin[0] for name, pin in pins.items()}, stage)
+    target = stage / "notices/wheels"
+    records = json.loads((target / "SOURCES.json").read_text(encoding="utf-8"))
+    notices = [row for row in records if row["component"] == "numpy"]
+    record, = notices
+    assert record["version"] == version
+    assert sha256((target / record["file"]).read_bytes()).hexdigest() == record["sha256"]
+    assert b"1992-2023" in (target / record["file"]).read_bytes()
+    assert b"2000-2023" in (target / record["file"]).read_bytes()
+    assert b"2006-2023" in (target / record["file"]).read_bytes()
+    all_notices = json.loads((root / "wheel-notices/SOURCES.json").read_text(encoding="utf-8"))
+    other, = [row for row in all_notices if row["component"] == "numpy" and row["version"] != version]
+    assert not (target / other["file"]).exists()
+    if version == "2.3.5":
+        metadata = _embedded_metadata("numpy")
+        expected = next(case for case in _EMBEDDED_CASES if case[0] == "numpy")
+        files = [dict(path=p, sha256=h, text_candidate=True, nonblank=True)
+                 for p, h in expected[4]]
+    else:
+        expression = component["licenses"][0]["expression"]
+        metadata = BytesParser().parsebytes(("License-Expression: " + expression + "\n\n").encode())
+        files = []
+    if mutation == "missing":
+        notices = []
+    elif mutation == "foreign-version":
+        notices = [other]
+    elif mutation in ("sha256", "commit", "source", "file"):
+        notices = [dict(record, **{mutation: "changed"})]
+    elif mutation == "duplicate":
+        notices *= 2
+    elif mutation == "wheel":
+        digest = "0" * 64
+    if mutation == "valid":
+        audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [],
+                                                   require_native_supplemental=True)
+        # Declaration-only review is still allowed, without pretending that the
+        # missing native supplement has been supplied.
+        audit._validate_wheel_license_declaration(component, metadata, digest, [], files, [])
+    else:
+        with pytest.raises(ValueError, match="native supplemental notice"):
+            audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [],
+                                                       require_native_supplemental=True)
+
+
+@pytest.mark.parametrize("name,valid", [
+    ("A" * 255, True), ("A" * 256, False),
+    ("\U0001f600" * 127 + "x", True), ("\U0001f600" * 128, False),
+    ("dir/" + "A" * 255, True), ("dir/" + "A" * 256, False),
+    ("normal/ліцензія.txt", True), ("dir/CON.txt", False),
+    ("dir/\ud800.txt", False), ("dir/\u0085.txt", False),
+    ("dir/a\x00.txt", False),
+])
+def test_notice_path_windows_utf16_components(name, valid):
+    assert audit._safe_notice_path(name) is valid
+
+
+@pytest.mark.parametrize("raw,expected", [
+    (b"LICENSE", "LICENSE"),
+    ("ліцензія.txt".encode(), "ліцензія.txt"),
+    ("\U0001f600.txt".encode(), "\U0001f600.txt"),
+    (b"\xff.txt", None),
+    (b"=?utf-8?b?0LvRltGG0LXQvdC30ZbRjy50eHQ=?=", None),
+    (b"A" * 256, None),
+])
+def test_notice_declaration_utf8_exact_zip_member(fixture, raw, expected):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    metadata = BytesParser().parsebytes(b"License-File: " + raw + b"\n\n")
+    if expected is None:
+        with pytest.raises(ValueError, match="unsafe declared"):
+            audit._license_members(wheel, metadata)
+        return
+    member = "example_fixture-1.0.dist-info/licenses/" + expected
+    if expected != "LICENSE":
+        with ZipFile(wheel, "a") as archive:
+            archive.writestr(member, b"Synthetic license fixture")
+    declared, missing, records = audit._license_members(wheel, metadata)
+    assert declared == [expected]
+    assert missing == []
+    assert member in {row["path"] for row in records}
+
+
+def test_notice_unicode_casefold_duplicate(fixture):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    metadata = BytesParser().parsebytes(
+        "License-File: ЛІЦЕНЗІЯ.txt\nLicense-File: ліцензія.txt\n\n".encode())
+    with pytest.raises(ValueError, match="ambiguous declared"):
+        audit._license_members(wheel, metadata)
+
+
+@pytest.mark.parametrize("name", ["A" * 256, "\U0001f600" * 128, "nested/\u0085.txt"])
+def test_notice_archive_unrepresentable_member_refused(fixture, name):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    with ZipFile(wheel, "a") as archive:
+        archive.writestr("example_fixture-1.0.dist-info/licenses/" + name, b"Synthetic notice")
+    with pytest.raises(ValueError, match="unsafe license archive member"):
+        audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+
+
+@pytest.fixture
+def invoke(tmp_path, monkeypatch):
+    output = tmp_path / "evidence.json"
+    evidence = {"components": [{"name": "fixture", "notice_review_required": True}],
+                "redistribution_clearance": "NOT_ESTABLISHED", "text": "Ліцензія"}
+    monkeypatch.setattr(audit, "audit", lambda *args: evidence)
+    monkeypatch.setattr(sys, "argv", ["audit", "--lock", "fixture.lock", "--sbom", "fixture.json",
+                                      "--wheelhouse", "wheels", "--output", str(output)])
+    return output, evidence
+
+
+def test_success_preserves_utf8_and_complete_json(invoke):
+    output, evidence = invoke
+    audit.main()
+    raw = output.read_bytes()
+    assert json.loads(raw) == evidence
+    assert "Ліцензія".encode() in raw
+    assert raw.endswith(b"\n")
+    assert list(output.parent.iterdir()) == [output]
+
+
+@pytest.mark.parametrize("value,error", [(object(), TypeError), (float("nan"), ValueError),
+    (float("inf"), ValueError), (float("-inf"), ValueError), ("\ud800", UnicodeEncodeError)])
+def test_invalid_report_never_publishes_and_retry_works(invoke, value, error):
+    output, evidence = invoke
+    evidence["zz_invalid"] = value
+    with pytest.raises(error):
+        audit.main()
+    assert not output.exists()
+    assert not list(output.parent.iterdir())
+    del evidence["zz_invalid"]
+    audit.main()
+    assert json.loads(output.read_bytes()) == evidence
+
+
+def test_existing_report_preserved(invoke):
+    output, _ = invoke
+    output.write_bytes(b"previous receipt")
+    with pytest.raises(FileExistsError):
+        audit.main()
+    assert output.read_bytes() == b"previous receipt"
+    assert list(output.parent.iterdir()) == [output]
+
+
+def test_fsync_failure_leaves_no_receipt(invoke, monkeypatch):
+    output, evidence = invoke
+    def fail(_):
+        raise OSError("synthetic sync failure")
+    with monkeypatch.context() as m:
+        m.setattr(audit.os, "fsync", fail)
+        with pytest.raises(OSError, match="synthetic sync failure"):
+            audit.main()
+    assert not list(output.parent.iterdir())
+    audit.main()
+    assert json.loads(output.read_bytes()) == evidence
+
+
+def test_link_failure_leaves_no_receipt(invoke, monkeypatch):
+    output, evidence = invoke
+    def fail(*args):
+        raise OSError("synthetic publication failure")
+    with monkeypatch.context() as m:
+        m.setattr(audit.os, "link", fail)
+        with pytest.raises(OSError, match="synthetic publication failure"):
+            audit.main()
+    assert not list(output.parent.iterdir())
+    audit.main()
+    assert json.loads(output.read_bytes()) == evidence
+
+
+def test_competing_writer_is_not_replaced(invoke, monkeypatch):
+    output, _ = invoke
+    real_link = audit.os.link
+    def compete(source, destination):
+        assert json.loads(Path(source).read_bytes())["redistribution_clearance"] == "NOT_ESTABLISHED"
+        Path(destination).write_bytes(b"competing receipt")
+        real_link(source, destination)
+    monkeypatch.setattr(audit.os, "link", compete)
+    with pytest.raises(FileExistsError):
+        audit.main()
+    assert output.read_bytes() == b"competing receipt"
+    assert list(output.parent.iterdir()) == [output]
+
+
+def test_audit_failure_never_publishes(invoke, monkeypatch):
+    output, _ = invoke
+    def fail(*args):
+        raise ValueError("untrusted input")
+    monkeypatch.setattr(audit, "audit", fail)
+    with pytest.raises(ValueError, match="untrusted input"):
+        audit.main()
+    assert not list(output.parent.iterdir())
+
+
+def test_existing_directory_preserved(invoke):
+    output, _ = invoke
+    output.mkdir()
+    (output / "keep.txt").write_bytes(b"keep")
+    with pytest.raises(OSError):
+        audit.main()
+    assert (output / "keep.txt").read_bytes() == b"keep"
+    assert list(output.parent.iterdir()) == [output]
+
+
+def _replace_fixture_license_metadata(fixture, headers):
+    lock, sbom, wheels, wheel = fixture
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr("example_fixture-1.0.dist-info/METADATA",
+                         b"Metadata-Version: 2.4\nName: example-fixture\nVersion: 1.0\n"
+                         + headers + b"\n\n")
+        archive.writestr("example_fixture-1.0.dist-info/licenses/LICENSE", b"Synthetic notice bytes")
+    digest = sha256(wheel.read_bytes()).hexdigest()
+    lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n")
+    data = json.loads(sbom.read_text())
+    data["components"][0]["hashes"] = [{"alg": "SHA-256", "content": digest}]
+    sbom.write_text(json.dumps(data))
+    return lock, sbom, wheels
+
+
+@pytest.mark.parametrize("value", ["MIT", "Ліцензія", "授權 🧾", "MIT\n  Дозвіл",
+                                  "Л" * 4097, "=?utf-8?b?0LvRltGG0LXQvdC30ZbRjy50eHQ=?="],
+                         ids=["ascii", "ukrainian", "cjk-emoji", "folded", "long", "literal-mime"])
+def test_utf8_legacy_license_report_exact(fixture, tmp_path, value):
+    paths = _replace_fixture_license_metadata(fixture, ("License: " + value).encode())
+    result = audit.audit(*paths)
+    row, = result["components"]
+    assert row["legacy_license"] == value[:4096]
+    assert row["legacy_license_sha256"] == sha256(value.encode()).hexdigest()
+    assert row["source_sbom_licenses"] == []
+    assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+    output = tmp_path / "receipt.json"
+    audit._publish_evidence(output, result)
+    assert json.loads(output.read_bytes()) == result
+
+
+@pytest.mark.parametrize("value", ["MIT", "МІТ"])
+def test_utf8_unqualified_expression_remains_inventory_only(fixture, tmp_path, value):
+    paths = _replace_fixture_license_metadata(fixture, ("License-Expression: " + value).encode())
+    result = audit.audit(*paths)
+    row, = result["components"]
+    assert row["license_expression"] == value
+    assert row["source_sbom_licenses"] == []
+    assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+    output = tmp_path / "receipt.json"
+    audit._publish_evidence(output, result)
+    assert json.loads(output.read_bytes()) == result
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("License :: OSI Approved :: MIT License", ["License :: OSI Approved :: MIT License"]),
+    ("License :: Автор", ["License :: Автор"]),
+    ("Topic :: Музика", []),
+])
+def test_utf8_classifiers_report_exact(fixture, tmp_path, value, expected):
+    paths = _replace_fixture_license_metadata(fixture, ("Classifier: " + value).encode())
+    result = audit.audit(*paths)
+    assert result["components"][0]["license_classifiers"] == expected
+    output = tmp_path / "receipt.json"
+    audit._publish_evidence(output, result)
+    assert json.loads(output.read_bytes()) == result
+
+
+@pytest.mark.parametrize("field", [b"License", b"License-Expression", b"Classifier"])
+def test_invalid_utf8_license_metadata_refused(fixture, field):
+    paths = _replace_fixture_license_metadata(fixture, field + b": \xff")
+    with pytest.raises(ValueError, match="encoding"):
+        audit.audit(*paths)
+
+
+def test_absent_license_metadata_report(fixture):
+    paths = _replace_fixture_license_metadata(fixture, b"")
+    row, = audit.audit(*paths)["components"]
+    assert row["license_expression"] is None
+    assert row["legacy_license"] is None
+    assert row["legacy_license_sha256"] is None
+    assert row["license_classifiers"] == []
+
+
+@pytest.mark.parametrize("damage", ["unknown", "version", "platform", "duplicate",
+                                   "extra", "missing", "malformed"])
+def test_invalid_wheel_inventory_never_copies(fixture, monkeypatch, damage):
+    lock, sbom, wheels, wheel = fixture
+    if damage == "unknown":
+        (wheels / "zzz-1.0-py3-none-any.whl").write_bytes(b"unexpected")
+    elif damage == "version":
+        wheel.rename(wheels / "example_fixture-2.0-py3-none-any.whl")
+    elif damage == "platform":
+        wheel.rename(wheels / "example_fixture-1.0-cp311-cp311-manylinux_2_17_x86_64.whl")
+    elif damage == "duplicate":
+        (wheels / "example_fixture-1.0-1-py3-none-any.whl").write_bytes(wheel.read_bytes())
+    elif damage == "extra":
+        (wheels / "zzz.txt").write_text("extra")
+    elif damage == "missing":
+        # Keep the original admitted wheel valid. The second declared pin
+        # is deliberately absent; preflight must not copy the existing wheel.
+        digest = sha256(wheel.read_bytes()).hexdigest()
+        lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n"
+                        "second==1.0 --hash=sha256:" + "0" * 64 + "\n")
+        data = json.loads(sbom.read_text())
+        data["components"][0]["hashes"][0]["content"] = digest
+        data["components"].append(dict(name="second", version="1.0",
+                                       hashes=[dict(alg="SHA-256", content="0" * 64)]))
+        sbom.write_text(json.dumps(data))
+    else:
+        (wheels / "zzz.whl").write_bytes(b"malformed")
+    calls = []
+    original = audit._copy_wheel_snapshot
+
+    def spy(*args):
+        calls.append(args[0])
+        return original(*args)
+
+    monkeypatch.setattr(audit, "_copy_wheel_snapshot", spy)
+    with pytest.raises(ValueError):
+        audit.audit(lock, sbom, wheels)
+    assert calls == []
+
+
+def test_short_wheel_snapshot_write_refused(fixture, monkeypatch, tmp_path):
+    _, _, _, wheel = fixture
+    snapshot = tmp_path / "snapshot.whl"
+    original = Path.open
+
+    class ShortWriter:
+        def __enter__(self):
+            self.stream = original(snapshot, "xb")
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def write(self, data):
+            return self.stream.write(data[:-1])
+
+    def patched(path, *args, **kwargs):
+        if path == snapshot:
+            return ShortWriter()
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", patched)
+    with pytest.raises(OSError, match="short wheel snapshot write"):
+        audit._copy_wheel_snapshot(wheel, snapshot)
+
+
+def test_complete_wheel_snapshot_identity(fixture, tmp_path):
+    _, _, _, wheel = fixture
+    snapshot = tmp_path / "snapshot.whl"
+    digest, size = audit._copy_wheel_snapshot(wheel, snapshot)
+    assert snapshot.read_bytes() == wheel.read_bytes()
+    assert digest == sha256(snapshot.read_bytes()).hexdigest()
+    assert size == snapshot.stat().st_size
+
+
+@pytest.mark.parametrize("damage", ["short", "same-length"])
+def test_lock_snapshot_write_fault_refused_before_parse(fixture, monkeypatch, damage):
+    lock, sbom, wheels, _ = fixture
+    original = Path.write_bytes
+    original_parse = audit.bundle.read_lock
+    parsed = []
+
+    def damaged_write(path, data):
+        if path.name == "runtime.lock" and path != lock:
+            if damage == "short":
+                return original(path, data[:-1])
+            return original(path, data[:-1] + b" ")
+        return original(path, data)
+
+    def spy(path):
+        parsed.append(path)
+        return original_parse(path)
+
+    monkeypatch.setattr(Path, "write_bytes", damaged_write)
+    monkeypatch.setattr(audit.bundle, "read_lock", spy)
+    with pytest.raises(OSError, match="lock snapshot"):
+        audit.audit(lock, sbom, wheels)
+    assert parsed == []
+
+
+@pytest.mark.parametrize("damage", ["same-length", "extra-byte"])
+def test_wheel_snapshot_full_count_write_corruption_refused(fixture, monkeypatch, tmp_path, damage):
+    _, _, _, wheel = fixture
+    snapshot = tmp_path / "snapshot.whl"
+    original = Path.open
+
+    class CorruptWriter:
+        def __enter__(self):
+            self.stream = original(snapshot, "xb")
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def write(self, data):
+            corrupted = (bytes([data[0] ^ 1]) + data[1:]
+                         if damage == "same-length" else data + b"x")
+            self.stream.write(corrupted)
+            return len(data)
+
+    def patched(path, *args, **kwargs):
+        if path == snapshot and args == ("xb",):
+            return CorruptWriter()
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", patched)
+    with pytest.raises(OSError, match="wheel snapshot differs"):
+        audit._copy_wheel_snapshot(wheel, snapshot)
+
+
+@pytest.mark.parametrize("damage", ["same-length", "extra-byte", "short-full-count"])
+def test_report_persisted_bytes_refused_before_publication(tmp_path, monkeypatch, damage):
+    output = tmp_path / "evidence.json"
+    evidence = {"components": [], "text": "Ліцензія", "redistribution_clearance": "NOT_ESTABLISHED"}
+    original_open = Path.open
+    original_link = audit.os.link
+    published = []
+
+    class CorruptWriter:
+        def __init__(self, path):
+            self.stream = original_open(path, "xb")
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.stream.close()
+        def write(self, data):
+            changed = {"same-length": b"x" + data[1:], "extra-byte": data + b"x",
+                       "short-full-count": data[:-1]}[damage]
+            self.stream.write(changed)
+            return len(data)
+        def flush(self):
+            self.stream.flush()
+        def fileno(self):
+            return self.stream.fileno()
+
+    def patched(path, *args, **kwargs):
+        if path.name == "report.json" and args == ("xb",):
+            return CorruptWriter(path)
+        return original_open(path, *args, **kwargs)
+
+    def link(*args, **kwargs):
+        published.append(args)
+        return original_link(*args, **kwargs)
+
+    with monkeypatch.context() as m:
+        m.setattr(Path, "open", patched)
+        m.setattr(audit.os, "link", link)
+        with pytest.raises(OSError, match="evidence report differs"):
+            audit._publish_evidence(output, evidence)
+        assert published == []
+        assert list(tmp_path.iterdir()) == []
+    audit._publish_evidence(output, evidence)
+    assert json.loads(output.read_bytes()) == evidence
+    assert list(tmp_path.iterdir()) == [output]
+
+
+@pytest.mark.parametrize("damage", ["stable", "same-size", "missing", "short", "long"])
+def test_exact_final_wheel_identity(tmp_path, damage):
+    wheel = tmp_path / "fixture.whl"
+    data = b"wheel fixture"
+    wheel.write_bytes(data)
+    if damage == "missing":
+        wheel.unlink()
+    elif damage != "stable":
+        wheel.write_bytes({"same-size": b"x" + data[1:], "short": data[:-1],
+                           "long": data + b"x"}[damage])
+    if damage == "stable":
+        audit._verify_selected_wheel(wheel, len(data), sha256(data).hexdigest())
+    else:
+        with pytest.raises(ValueError, match="changed during the evidence audit"):
+            audit._verify_selected_wheel(wheel, len(data), sha256(data).hexdigest())
+
+
+@pytest.mark.parametrize("damage", ["short", "long"])
+def test_final_size_mismatch_refused_without_reading_payload(tmp_path, monkeypatch, damage):
+    wheel = tmp_path / "fixture.whl"
+    data = b"wheel fixture"
+    wheel.write_bytes(data[:-1] if damage == "short" else data + b"x")
+    original_open = Path.open
+
+    class NoRead:
+        def __enter__(self):
+            self.stream = original_open(wheel, "rb")
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, *args):
+            raise AssertionError("size mismatch must fail before reading payload")
+
+        def readable(self):
+            return True
+
+        def readinto(self, *args):
+            raise AssertionError("size mismatch must fail before reading payload")
+
+    def patched(path, *args, **kwargs):
+        if path == wheel and args == ("rb",):
+            return NoRead()
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", patched)
+    with pytest.raises(ValueError, match="wheel bytes changed"):
+        audit._verify_selected_wheel(wheel, len(data), sha256(data).hexdigest())
+
+
+@pytest.mark.parametrize("damage", ["append", "truncate"])
+def test_final_growth_or_truncation_after_fstat(tmp_path, monkeypatch, damage):
+    wheel = tmp_path / "fixture.whl"
+    data = b"a" * (1024 * 1024 + 19)
+    wheel.write_bytes(data)
+    original_open = Path.open
+    requests = []
+
+    class MutatingReader:
+        def __enter__(self):
+            self.stream = original_open(wheel, "rb")
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, n=-1):
+            requests.append(n)
+            if len(requests) == 1:
+                with original_open(wheel, "r+b") as out:
+                    if damage == "append":
+                        out.seek(0, 2)
+                        out.write(b"extra")
+                    else:
+                        out.truncate(1)
+            return self.stream.read(n)
+
+        def readable(self):
+            return True
+
+        def readinto(self, buffer):
+            block = self.read(len(buffer))
+            buffer[:len(block)] = block
+            return len(block)
+
+    def patched(path, *args, **kwargs):
+        if path == wheel and args == ("rb",):
+            return MutatingReader()
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", patched)
+    with pytest.raises(ValueError, match="wheel bytes changed"):
+        audit._verify_selected_wheel(wheel, len(data), sha256(data).hexdigest())
+    assert all(0 < n <= 1024 * 1024 for n in requests)
+    if damage == "append":
+        assert sum(requests) <= len(data) + 1
+    else:
+        assert len(requests) <= 3
+
+
+def test_audit_binds_final_check_to_original_wheel_size_and_digest(fixture, monkeypatch):
+    lock, sbom, wheels, wheel = fixture
+    data = wheel.read_bytes()
+    original = audit._verify_selected_wheel
+    checks = []
+
+    def spy(path, expected_size, expected_digest):
+        checks.append((path, expected_size, expected_digest))
+        return original(path, expected_size, expected_digest)
+
+    monkeypatch.setattr(audit, "_verify_selected_wheel", spy)
+    audit.audit(lock, sbom, wheels)
+    assert checks == [(wheel, len(data), sha256(data).hexdigest())]

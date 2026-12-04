@@ -256,6 +256,7 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
         required = {name.removeprefix('carr-library/') for name in admitted.values()}
         required.update(configuration['project']['license-files'])
         required.update({
+            'docs/RUNNING.md',
             'scripts/ci_check.py',
             'scripts/ocr_catalog_smoke.py',
             'scripts/windows_academic_smoke.py',
@@ -283,8 +284,18 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             'src/carr_library/audio/synthetic-recording.wav',
             'docs/acceptance/synthetic-job.log',
             'docs/evidence/synthetic-job.log',
+            'docs/acceptance/synthetic-job.txt',
+            'docs/acceptance/synthetic-artifact.base64.txt',
+            'docs/evidence/synthetic-job.txt',
+            'docs/evidence/synthetic-artifact.base64.txt',
         }
-        for name in excluded:
+        retained_documents = {
+            'docs/synthetic-job.txt',
+            'docs/synthetic-artifact.base64.txt',
+            'docs/acceptance/synthetic-review.txt',
+            'docs/evidence/synthetic-review.txt',
+        }
+        for name in excluded | retained_documents:
             destination = project / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(b'Synthetic exclusion fixture.\n')
@@ -311,9 +322,12 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             assert not excluded.intersection(names)
             assert not any(name.startswith(history_roots) and name.endswith('.log')
                            for name in names)
+            assert not any(name.startswith(history_roots)
+                           and name.endswith(('-job.txt', '.base64.txt')) for name in names)
+            assert retained_documents <= names
             for member in members:
                 name = member.name.partition('/')[2]
-                if name in required:
+                if name in required or name in retained_documents:
                     assert archive.extractfile(member).read() == (project / name).read_bytes(), name
 
 
@@ -355,8 +369,8 @@ def test_development_version_matches_package_and_build_metadata():
 
 
 @pytest.mark.parametrize('prefix,count,reviewed_blob', [
-    ('windows', 18, '9999ae35146cc13ffc070e9407829e795eb4df5f'),
-    ('windows-semantic', 55, 'a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415'),
+    ('windows', 18, '03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd'),
+    ('windows-semantic', 55, '5ff64eb6788fc059cad5b2b23559f2582414423b'),
 ], ids=['base-18', 'semantic-55'])
 def test_development_sbom_matches_reviewed_inventory_and_root_revision(
         prefix, count, reviewed_blob):
@@ -377,6 +391,8 @@ def test_development_sbom_matches_reviewed_inventory_and_root_revision(
     # 17/53-component development-version fixture predates those additions.
     # Revision 6 also retains the accepted exact wheel-license declarations,
     # their source evidence and the reviewed wxPython notice expression.
+    # Accepted notice authority d7fecbbf adds the exact pypdfium2 wheel hash;
+    # every other inventory, license and dependency field is unchanged.
     # Pin the complete inventory, hashes, licenses and graph; no lock rebuild
     # or distribution-rights decision is performed by this test.
     assert _git_blob_identity(raw) == reviewed_blob

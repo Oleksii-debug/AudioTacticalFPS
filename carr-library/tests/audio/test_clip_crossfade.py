@@ -155,6 +155,8 @@ def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
     real_info, real_replace = clips.audio.wav_info, editor._replace
     real_open, streams = jobs._open_payload_file, []
     def opened(path):
+        # Observe the actual returned resource; verified_reader alone owns
+        # its close, including when a real mutation aborts the edit.
         stream = real_open(path)
         streams.append(stream)
         return stream
