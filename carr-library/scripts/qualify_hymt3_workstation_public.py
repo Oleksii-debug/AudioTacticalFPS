@@ -29,8 +29,8 @@ import urllib.request
 import zipfile
 
 CONFIG = {
-  "source_commit": "a4427b6336b4315a3153900d48a19e3015873470",
-  "source_tree": "a65b906376c57d0d0be422ea772a28691186d09c",
+  "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+  "source_tree": "9693dd478440b531950d87b06655c2620129a6c7",
   "required": {
     "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
     "carr-library/packaging/build_windows_bundle.py": "a3853716f2db5edfc91a981d748eef1ad3342adb",

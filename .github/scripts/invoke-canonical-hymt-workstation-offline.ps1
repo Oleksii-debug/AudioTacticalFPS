@@ -6,8 +6,8 @@ param(
     [switch]$RestoreOnly
 )
 $ErrorActionPreference = 'Stop'
-$SourceCommit = 'a4427b6336b4315a3153900d48a19e3015873470'
-$SourceTree = 'a65b906376c57d0d0be422ea772a28691186d09c'
+$SourceCommit = '5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec'
+$SourceTree = '9693dd478440b531950d87b06655c2620129a6c7'
 $Product = (Resolve-Path -LiteralPath $Product -ErrorAction Stop).Path
 $Work = (Resolve-Path -LiteralPath $Work -ErrorAction Stop).Path
 $Controller = (Resolve-Path -LiteralPath $Controller -ErrorAction Stop).Path
