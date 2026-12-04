@@ -465,8 +465,13 @@ def test_relative_navigation_cannot_retarget_pending_command(scenario, command, 
     from unittest.mock import Mock
 
     s = scenario
-    s.prepare('selected_segment')
     player = s.owner.playback
+    # WavePlayer.play() replaces the queue with one item. Keep the two-item
+    # fixture queue so the recording-change case really changes selection.
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    player.set_segments([(.1, 'Requested chapter A'), (.35, 'Highlighted chapter B')])
+    assert tuple(player.playlist) == s.paths and player.playlist_index == 0
     action = Mock(return_value=False)
     setattr(player, method, action)
     request = s.issue(command)
