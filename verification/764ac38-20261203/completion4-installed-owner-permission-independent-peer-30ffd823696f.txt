@@ -1,0 +1,41 @@
+{
+  "schema": "resonance-madlad7-v2-installed-owner-permission-peer/1",
+  "status": "CLEAR_ONE_SCOPED_PERMISSION_LITERAL",
+  "reviewer": "independent release_state",
+  "base_peer": "7157247487bafe97ec7898f3a207f94ba5682850",
+  "addendum": "cedc69355c106de17a7d65461f8d4d95fc48812e",
+  "base": {
+    "path": ".github/workflows/resonance-madlad7-v2-installed-owner.yml",
+    "blob": "15c0d1016b94b54c6aa54694c32b49f76ec3b093",
+    "bytes": 55578,
+    "sha256": "15399ea8e958496ed6b76d16590fca8f1c146487e5998906e9e6c53fe1af5576"
+  },
+  "current": {
+    "path": ".github/workflows/resonance-madlad7-v2-installed-owner.yml",
+    "blob": "7e45e3db3ca512e61a3f57e4638bd44f4a921db3",
+    "bytes": 55617,
+    "sha256": "c51e69d803a2af120114bf649c9a2d5b2b23fd6a5668454d5911e72530177e72"
+  },
+  "change": {
+    "before": "  installed-owner:\n    runs-on: windows-2022\n",
+    "after": "  installed-owner:\n    permissions:\n      contents: write\n    runs-on: windows-2022\n"
+  },
+  "full_unique_forward_inverse": true,
+  "all_other_bytes_exact": true,
+  "authority": {
+    "current_qualifier": "ba7d1f056e747907f6c1207ca61103910a2c75e0",
+    "current_workflow": "c768fcebba1faa7bbbb0f35461967a2450c44793",
+    "root_independently_confirmed_same_job_permission": true
+  },
+  "scope": "Necessary exact draft metadata/download permission only. Top-level read remains; GH_TOKEN remains only in setup_inputs; no source/model/release mutation or publisher added.",
+  "unchanged": {
+    "bound_source_entries": 49,
+    "planned_source_pins": 53,
+    "unbound_actual_authorities": 4,
+    "source24": "UNCHANGED_NOT_RUN",
+    "prior40_62_22": "UNCHANGED_ORIGINAL_ONLY",
+    "native93_model": "UNCHANGED_NOT_RUN",
+    "tree_commit_ref": "NOT_CREATED"
+  },
+  "finding_closed": "The operational draft GET permission issue recorded in715724 is closed by this exact source change; actual measured authorities and final tree remain separate gates."
+}

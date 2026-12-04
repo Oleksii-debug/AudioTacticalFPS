@@ -1,0 +1,44 @@
+{
+  "schema": "resonance-madlad7-v2-installed-owner-permission-addendum/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED_NOT_PUBLISHED",
+  "base": {
+    "path": ".github/workflows/resonance-madlad7-v2-installed-owner.yml",
+    "blob": "15c0d1016b94b54c6aa54694c32b49f76ec3b093",
+    "bytes": 55578,
+    "sha256": "15399ea8e958496ed6b76d16590fca8f1c146487e5998906e9e6c53fe1af5576"
+  },
+  "successor": {
+    "path": ".github/workflows/resonance-madlad7-v2-installed-owner.yml",
+    "blob": "7e45e3db3ca512e61a3f57e4638bd44f4a921db3",
+    "bytes": 55617,
+    "sha256": "c51e69d803a2af120114bf649c9a2d5b2b23fd6a5668454d5911e72530177e72"
+  },
+  "base_structural_packet": "2d2efc97081a51295350967eac2b7b21619d39b2",
+  "base_binding_addendum": "ff67841e77f06520a6db01e1457ec291d01aa7bb",
+  "structural_peer": "7157247487bafe97ec7898f3a207f94ba5682850",
+  "change": {
+    "before": "  installed-owner:\n    runs-on: windows-2022\n",
+    "after": "  installed-owner:\n    permissions:\n      contents: write\n    runs-on: windows-2022\n"
+  },
+  "source_authority": {
+    "executed_current_setup_workflow": "c768fcebba1faa7bbbb0f35461967a2450c44793",
+    "qualifier_commit": "ba7d1f056e747907f6c1207ca61103910a2c75e0",
+    "scope": "Match the current executed retained-Setup job-level contents:write admission for the exact private draft asset GET route; top-level contents:read remains unchanged."
+  },
+  "validation": {
+    "one_unique_forward": true,
+    "one_unique_inverse": true,
+    "full_readback": true,
+    "all_other_bytes_exact": true,
+    "bound_source_pins_unchanged": 49,
+    "unbound_actual_authorities_unchanged": 4,
+    "no_tree_or_ref_created": true,
+    "no_trigger": true
+  },
+  "unchanged": [
+    "GH_TOKEN remains only in setup_inputs step.",
+    "No publisher or repository mutation step added.",
+    "All source maps, fresh24, acquisition, native, cleanup, evidence and time bounds remain byte-exact.",
+    "Actual full diagnostic semantics and source40/62/22 original aggregates remain deliberately unbound."
+  ]
+}

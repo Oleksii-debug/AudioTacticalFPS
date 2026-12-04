@@ -1,0 +1,45 @@
+{
+  "schema": "resonance-madlad7-v2-installed-owner-caller-binding-addendum/1",
+  "status": "SOURCE_ONLY_FOUR_ACTUAL_AUTHORITIES_UNBOUND",
+  "base_packet": {
+    "blob": "2d2efc97081a51295350967eac2b7b21619d39b2",
+    "bytes": 28569,
+    "sha256": "bcc014c1f7735a7f3c595e9b2e5d9362943d53bee04e2792a1ccb801b1c2919a"
+  },
+  "base_workflow": {
+    "path": ".github/workflows/resonance-madlad7-v2-installed-owner.yml",
+    "blob": "43fe377b57bafe776cf8eaccaa207ff57c321c7f",
+    "bytes": 55241,
+    "sha256": "d75c2223f8f6096a084b1ce29c8be6c66b7d90befe531af60d2cfa99d4b93df5"
+  },
+  "current_workflow": {
+    "path": ".github/workflows/resonance-madlad7-v2-installed-owner.yml",
+    "blob": "15c0d1016b94b54c6aa54694c32b49f76ec3b093",
+    "bytes": 55578,
+    "sha256": "15399ea8e958496ed6b76d16590fca8f1c146487e5998906e9e6c53fe1af5576"
+  },
+  "transforms": [
+    {
+      "before": "          $hostPython = (Get-Command python -CommandType Application).Source\n          & $hostPython -I -B -X utf8 -c \"import importlib.metadata,sys; assert importlib.metadata.version('packaging') == '26.4'; print(sys.version)\"\n",
+      "after": "          $hostPython = (Get-Command python -CommandType Application).Source\n          & $hostPython -I -B -m pip install --disable-pip-version-check --only-binary=:all: --no-deps packaging==26.4 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/build-host-packaging.log')\n          if ($LASTEXITCODE -ne 0) { throw 'The exact existing build-host verifier dependency could not be selected.' }\n          & $hostPython -I -B -X utf8 -c \"import importlib.metadata,sys; assert importlib.metadata.version('packaging') == '26.4'; print(sys.version)\"\n",
+      "count": 1,
+      "reason": "Select exactly the existing packaging26.4 build-host verifier after unchanged d58 range installation. No package is added to either CORE or model site."
+    },
+    {
+      "before": "__CURRENT_SETUP_CORE_HELPER_BLOB__",
+      "after": "e0166c13ae0cd97449cf9aea2670629f8c11b1f7",
+      "count": 1,
+      "peer": "b8f44c3383cc9a476c9fc2c031e58f815791fd93"
+    }
+  ],
+  "complete_forward_inverse": true,
+  "unchanged": "All source24/prior40+62+22/native93/328/2624/cleanup/source-after/permissions/timeout/evidence logic stays byte-exact.",
+  "remaining_unbound": [
+    "__SOURCE40_ORIGINAL_AGGREGATE_BLOB__",
+    "__SOURCE62_ORIGINAL_AGGREGATE_BLOB__",
+    "__SOURCE22_ORIGINAL_AGGREGATE_BLOB__",
+    "__FULL_DIAGNOSTIC_SEMANTIC_ACCEPTANCE_BLOB__"
+  ],
+  "core_seam_peer": "b8f44c3383cc9a476c9fc2c031e58f815791fd93",
+  "tree_commit_ref_or_execution": "NOT_CREATED"
+}
