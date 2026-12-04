@@ -44,10 +44,10 @@ jobs:
       EXPECTED_PYTHON: ${{ matrix.python }}
       PRODUCT_SHA: 5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec
       PRODUCT_TREE: 9693dd478440b531950d87b06655c2620129a6c7
-      SOURCE_SHA: 84c7d06b416d13a9b18182263c9b8b2c3a4db7df
-      SOURCE_TREE: ea6d10ca5d1b247614d90895123e58d154edaf8e
+      SOURCE_SHA: e9b92fd189b755a3819002a0475c00032b8321a3
+      SOURCE_TREE: f0422b4dd991c071db487e31f879e7e3be1972e4
       SOURCE_PINS: >-
-        {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/qualify_qwen_selected_fields_installed.py":"f3e55077485dcdc1f18a416f8576a76cf1b49a8d","scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","tests/packaging/test_qwen_selected_fields_probe.py":"85cd52e260a0e23279e03058e2aecb35d443e3fa","packaging/setup_local_model.py":"4368425132eb7ac37d9b7e6fd3889ea1f71b1982","packaging/SetupLocalModel.cmd":"2ee28480a523c5f1e0e2ac9df76dee01eec8c3d4","packaging/StartLocalModel.cmd":"2f6b91bcbcfdb277beaf12294f5b709024e7baf6","packaging/qwen-setup/source-lock.json":"fe41486242086f745062a45c06d460fbad36c749","packaging/qwen-setup/LLAMA_LICENSE.txt":"acb96ce78e0486e9dc7602cdcdd2f491c34f335a","packaging/qwen-setup/LLVM_LICENSE.txt":"fa6ac540007032cbd0ec772a1c72e6cb5527a4fe","packaging/qwen-setup/QWEN_LICENSE.txt":"6634c8cc3133b3848ec74b9f275acaaa1ea618ab","packaging/qwen-setup/QWEN_MODEL_CARD.md":"4e9536cebaeb5cac673952ad5d0eeae469900f81","src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","src/carr_library/providers.py":"61e4569c3f7dd51cedafe1efd1fb0cca9a5cf6ee","src/carr_library/assistant/production.py":"8d9c769d2edd23b3bead4c976629d3ee224d6a5d","src/carr_library/assistant/service.py":"ff9203a0223b673d546b940462882ac9c4a59bdf","src/carr_library/assistant/studio_handoff.py":"703a79fa37b4d5475c71349780830f918cbee886","src/carr_library/ui/audio_studio.py":"e6b571114bd7bd231c0ea01be28b4e7a4009c7b0","src/carr_library/audio/capture_process.py":"ab51ef39e38ef55577d4c631ef22f66b0cff67f8","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/installed_setup.py":"b47167f2a0e2885e47852a4c5a91d52645a41c1d"}
+        {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/qualify_qwen_selected_fields_installed.py":"f3e55077485dcdc1f18a416f8576a76cf1b49a8d","scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","tests/packaging/test_qwen_selected_fields_probe.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0","packaging/setup_local_model.py":"4368425132eb7ac37d9b7e6fd3889ea1f71b1982","packaging/SetupLocalModel.cmd":"2ee28480a523c5f1e0e2ac9df76dee01eec8c3d4","packaging/StartLocalModel.cmd":"2f6b91bcbcfdb277beaf12294f5b709024e7baf6","packaging/qwen-setup/source-lock.json":"fe41486242086f745062a45c06d460fbad36c749","packaging/qwen-setup/LLAMA_LICENSE.txt":"acb96ce78e0486e9dc7602cdcdd2f491c34f335a","packaging/qwen-setup/LLVM_LICENSE.txt":"fa6ac540007032cbd0ec772a1c72e6cb5527a4fe","packaging/qwen-setup/QWEN_LICENSE.txt":"6634c8cc3133b3848ec74b9f275acaaa1ea618ab","packaging/qwen-setup/QWEN_MODEL_CARD.md":"4e9536cebaeb5cac673952ad5d0eeae469900f81","src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","src/carr_library/providers.py":"61e4569c3f7dd51cedafe1efd1fb0cca9a5cf6ee","src/carr_library/assistant/production.py":"8d9c769d2edd23b3bead4c976629d3ee224d6a5d","src/carr_library/assistant/service.py":"ff9203a0223b673d546b940462882ac9c4a59bdf","src/carr_library/assistant/studio_handoff.py":"703a79fa37b4d5475c71349780830f918cbee886","src/carr_library/ui/audio_studio.py":"e6b571114bd7bd231c0ea01be28b4e7a4009c7b0","src/carr_library/audio/capture_process.py":"ab51ef39e38ef55577d4c631ef22f66b0cff67f8","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/installed_setup.py":"b47167f2a0e2885e47852a4c5a91d52645a41c1d"}
     steps:
       - name: Preserve exact original LF bytes
         working-directory: ${{ github.workspace }}
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Oleksii-debug/AudioTacticalFPS
-          ref: 84c7d06b416d13a9b18182263c9b8b2c3a4db7df
+          ref: e9b92fd189b755a3819002a0475c00032b8321a3
           path: qa
           persist-credentials: false
           fetch-depth: 1

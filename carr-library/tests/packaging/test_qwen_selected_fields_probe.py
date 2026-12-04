@@ -153,6 +153,7 @@ class ProbeContracts(unittest.TestCase):
                                           script, hashlib.sha256(script.read_bytes()).hexdigest())
 
         def policy(command):
+            outer.assertEqual(Path(command[0]), outer.root / "inert-windows/System32/WindowsPowerShell/v1.0/powershell.exe")
             trace.append("policy")
             request_path = Path(command[command.index("-Request") + 1])
             response_path = Path(command[command.index("-Response") + 1])
@@ -169,6 +170,7 @@ class ProbeContracts(unittest.TestCase):
             return types.SimpleNamespace(returncode=0, stdout=b"source-only\n", stderr=b"")
 
         context = ExitStack()
+        context.enter_context(patch.dict(self.module.os.environ, {"SystemRoot": str(self.root / "inert-windows")}))
         context.enter_context(patch.object(self.module, "SERVER_BYTES", len(original)))
         context.enter_context(patch.object(self.module, "SERVER_SHA256", sha))
         context.enter_context(patch.object(self.module.tempfile, "gettempdir", return_value=str(temp_root)))
