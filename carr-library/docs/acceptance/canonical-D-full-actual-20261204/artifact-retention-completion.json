@@ -1,0 +1,97 @@
+{
+  "schema": "resonance.original-artifact-retention-completion/1",
+  "observed_utc": "2026-12-04 23:09:04 UTC",
+  "status": "LOSSLESS_ORIGINAL_RETENTION_COMPLETED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 47421489836,
+  "job_id": 145350888194,
+  "source_commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "source_tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+  "artifact": {
+    "id": 15899006644,
+    "bytes": 4749130,
+    "sha256": "2b1018abf6b03be3b108944f86226f5e708029dc5bf70f56c5880e5b15419dc5",
+    "members": 467,
+    "uncompressed_bytes": 20606251,
+    "all_member_sizes_crc_sha256": "PASS",
+    "whole_archive_losslessly_retained_in_git": true
+  },
+  "entries": [
+    {
+      "path": "carr-library/docs/acceptance/canonical-D-full-actual-20261204/artifact-readback.json",
+      "blob": "15ebac2d82ae2e39d7181e4d4215eaa2c2139bf4",
+      "bytes": 107702,
+      "sha256": "c6059ef4257ddd89912370b871040246668f01c469809ee1a66392e18aae599c",
+      "readback": "EXACT",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-D-full-actual-20261204/evidence-inspection.json",
+      "blob": "e037c830526e41b8722202b4dff509a9fa145a9f",
+      "bytes": 131917,
+      "sha256": "201dd60cd37be63920f9a942b0be9447007e4638464244abdbca312d8ae16421",
+      "readback": "EXACT",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-D-full-actual-20261204/selected-originals.json",
+      "blob": "8f565252ce20dc456c8abc8b35287927f7fa1984",
+      "bytes": 23637,
+      "sha256": "2c47a0925c7c27b246548f21ac473ffd43728e2e525c1eeb6a746a5d61dbd895",
+      "readback": "EXACT",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-D-full-actual-20261204/artifact-original-base64.json",
+      "blob": "0b48779b7d13745dce1510fbbd107ce54711b579",
+      "bytes": 6332400,
+      "sha256": "d0f30071fe2b09e0a42672aa0a43c8941453ee35f64797f9241a86f08a5a131d",
+      "readback": "EXACT",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "historical_record": {
+    "observation_blob": "636a006a8447d5a67599ffd7ab2994625922c3b4",
+    "manifest_blob": "c99683c4c3d9eef327f8ce44218121a6d96e9959",
+    "unchanged": true,
+    "prior_limit": "Two file-copy commands failed before execution with executor capability HTTP502 after the original ZIP/inspector had already completed. That original observation remains byte-exact; this receipt records the later successful copy."
+  },
+  "copy_method": {
+    "local_container_bytes": 6332400,
+    "local_container_sha256": "d0f30071fe2b09e0a42672aa0a43c8941453ee35f64797f9241a86f08a5a131d",
+    "slices": 13,
+    "maximum_slice_bytes": 524288,
+    "complete_concatenation_length_sha256": "PASS",
+    "all_four_git_blob_readbacks": "BYTE_EXACT",
+    "selected_originals": 16,
+    "selected_lengths_sha256_match_member_inventory": "PASS",
+    "assistant_129_log_records_match_archive_by_suite": "EXACT",
+    "assistant_list_order_note": "The archive summary sorts records by suite; streamed console records start with the isolated Studio module and then completion order. Initial array-order comparison was corrected to exact unique suite-key comparison; all 129 record values match."
+  },
+  "actual_evidence": {
+    "worker_counts": [
+      6512,
+      98
+    ],
+    "merged_junit_sha256": "9f50b887f78b414d5221b8a5ad4d20efc2024ff994aae8697b433774cf9313ed",
+    "merged_junit_cases": 6610,
+    "res13_subset_cases": 271,
+    "adverse": 0,
+    "source_wheel_payload_files": 545,
+    "installed_python_files": 474,
+    "standard_installer_status": "PASS"
+  },
+  "actions": {
+    "new_tests": false,
+    "new_workflow_runs": false,
+    "model_execution": false,
+    "payload_execution": false,
+    "refs_changed": false,
+    "commits_created": false
+  },
+  "scope": "Copy and cross-read already-created original evidence only. The actual D qualification and previously retained historical limitation are unchanged."
+}
