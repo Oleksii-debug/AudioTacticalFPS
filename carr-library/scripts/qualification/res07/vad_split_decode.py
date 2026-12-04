@@ -9,6 +9,7 @@ RATE = 16000
 MAX_SPANS = 512
 TOLERANCE = 0.020000001
 TAIL_CONTEXT_MS = 120
+FINAL_MULTI_SPAN_TAIL_CONTEXT_MS = 320
 
 
 def _finite(value):
@@ -32,10 +33,11 @@ def validate_spans(spans, frames):
 
 
 def extend_span_tails(spans, frames):
-    """Use at most 120 ms of real PCM context, never the next span or synthetic padding."""
+    """Use bounded real PCM, with extra context only after the final multi-span chunk."""
     validate_spans(spans, frames)
     tail = RATE * TAIL_CONTEXT_MS // 1000
-    return [{'start': span['start'], 'end': min(span['end'] + tail,
+    return [{'start': span['start'], 'end': min(span['end'] + (RATE * FINAL_MULTI_SPAN_TAIL_CONTEXT_MS // 1000
+             if len(spans) > 1 and i == len(spans) - 1 else tail),
              spans[i + 1]['start'] if i + 1 < len(spans) else frames)}
             for i, span in enumerate(spans)]
 

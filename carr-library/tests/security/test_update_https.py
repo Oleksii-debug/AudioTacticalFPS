@@ -162,7 +162,12 @@ def test_configured_ca_validation_does_not_create_or_modify_ambient_keylog(tmp_p
         assert not ambient.exists()
 
 
-def test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache(tmp_path):
+def test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache(tmp_path, monkeypatch):
+    # Exercise the actual isolated TLS child, not only parent CA parsing.
+    ambient = tmp_path / 'outside-cache-keylog.txt'
+    marker = b'pre-existing synthetic log\n'
+    ambient.write_bytes(marker)
+    monkeypatch.setenv('SSLKEYLOGFILE', str(ambient))
     repository = Repository(tmp_path / 'repo')
     package = b'Synthetic signed update bytes' * 3000
     repository.publish(package)
@@ -178,10 +183,14 @@ def test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_ca
         again = client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256)
         assert again == result
         assert [row for row in requests if '/targets/' in row[0]] == targets
+    assert ambient.read_bytes() == marker
+    assert os.environ['SSLKEYLOGFILE'] == str(ambient)
 
 
 @pytest.mark.parametrize('behavior', ['slow', 'ignore-range'])
-def test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification(tmp_path, behavior):
+def test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification(tmp_path, behavior, monkeypatch):
+    ambient = tmp_path / 'outside-cache-keylog.txt'
+    monkeypatch.setenv('SSLKEYLOGFILE', str(ambient))
     repository = Repository(tmp_path / 'repo')
     package = bytes(range(256)) * 3500
     repository.publish(package)
@@ -207,6 +216,8 @@ def test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_ver
         targets = [row for row in requests if '/targets/' in row[0]]
         assert len(targets) == 2 and targets[1][1] == f'bytes={len(prefix)}-'
         assert not partial.exists()
+    assert not ambient.exists()
+    assert os.environ['SSLKEYLOGFILE'] == str(ambient)
 
 
 @pytest.mark.parametrize('behavior', ['redirect', 'compressed', 'tamper', 'duplicate-encoding', 'empty-transfer', 'empty-range'])
@@ -224,7 +235,9 @@ def test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating
         assert len([row for row in requests if '/targets/' in row[0]]) == 1
 
 
-def test_actual_tls_certificate_is_required_before_any_signed_metadata(tmp_path):
+def test_actual_tls_certificate_is_required_before_any_signed_metadata(tmp_path, monkeypatch):
+    ambient = tmp_path / 'outside-cache-keylog.txt'
+    monkeypatch.setenv('SSLKEYLOGFILE', str(ambient))
     repository = Repository(tmp_path / 'repo')
     repository.publish(b'Synthetic')
     with site(tmp_path, repository) as (endpoint, ca, requests):
@@ -233,6 +246,8 @@ def test_actual_tls_certificate_is_required_before_any_signed_metadata(tmp_path)
         with pytest.raises(TrustError):
             client.check(endpoint, repository.target_path)
         assert requests == [] and not tuple(client.downloads.glob('*.zip'))
+    assert not ambient.exists()
+    assert os.environ['SSLKEYLOGFILE'] == str(ambient)
 
 
 def test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site(tmp_path):

@@ -235,7 +235,7 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
     repairs a mismatch. One stateful full-file pass retains stable speaker IDs.
     An explicitly selected FFmpeg executable is used only when decoding is needed.
     """
-    if type(timeout) not in (int, float) or not math.isfinite(timeout) or not 1 <= timeout <= 604800:
+    if type(timeout) not in (int, float) or not 1 <= timeout <= 604800:
         raise ValueError('Choose a speaker detection deadline between one second and seven days.')
     content_hash(expected_manifest_sha256)
     started = time.monotonic()

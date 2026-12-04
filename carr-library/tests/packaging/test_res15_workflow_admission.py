@@ -1,0 +1,55 @@
+"""Prevent same-repository RES-15 PRs from silently skipping both source jobs.
+
+This tests the checkout's workflow text, not the live Actions scheduler.
+"""
+from pathlib import Path
+import re
+
+import pytest
+
+WORKFLOW = (Path(__file__).resolve().parents[3] /
+            '.github/workflows/res15-integrated-source.yml')
+PREFIXES = (
+    'resonance/res15-pr-',
+    'resonance/res15-qualification-',
+    'resonance/res03-stem-label-authority-',
+)
+REPO_GUARD = (
+    "github.event_name != 'pull_request' || "
+    "(github.event.pull_request.head.repo.full_name == github.repository && ("
+)
+
+
+@pytest.mark.parametrize('job', ['windows-source', 'linux-retention'])
+def test_exact_source_pr_admission(job):
+    source = WORKFLOW.read_text(encoding='utf-8')
+    match = re.search(r'^  ' + re.escape(job) + r':\n    if: (.+)$',
+                      source, flags=re.MULTILINE)
+    assert match is not None, job
+    required = REPO_GUARD + ' || '.join(
+        "startsWith(github.head_ref, '" + prefix + "')" for prefix in PREFIXES
+    ) + '))'
+    assert match.group(1).strip() == required
+    section = source.split('  ' + job + ':\n', 1)[1]
+    section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
+    assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in section
+
+
+def test_qualification_branch_has_both_event_routes():
+    source = WORKFLOW.read_text(encoding='utf-8')
+    triggers = source.split('\npermissions:', 1)[0]
+    assert "      - 'resonance/res15-qualification-*'" in triggers
+    assert re.search(r'(?m)^  pull_request:\n    branches:\n'
+                     r'      - resonance/cloud-handoff\n    paths:\n'
+                     r"      - '\.github/workflows/res15-integrated-source\.yml'$",
+                     triggers)
+
+
+def test_admission_regression_is_selected_on_both_platforms():
+    source = WORKFLOW.read_text(encoding='utf-8')
+    selector = 'tests/packaging/test_res15_workflow_admission.py'
+    commands = [line for line in source.splitlines()
+                if selector in line and 'python -B scripts/' in line]
+    assert len(commands) == 2
+    assert sum('Tee-Object' in line for line in commands) == 1
+    assert sum('| tee ' in line for line in commands) == 1
