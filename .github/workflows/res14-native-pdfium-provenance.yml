@@ -14,7 +14,7 @@ permissions:
 jobs:
   native-notices:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 18
     defaults:
       run:
         shell: bash
@@ -181,4 +181,17 @@ jobs:
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/native-attestation-receipt.json
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/native-attestation-positive-control.json
           if-no-files-found: error
+          retention-days: 7
+
+      - name: Audit nine DEPS-pinned candidate notices
+        run: |
+          set -euo pipefail
+          python -m unittest -v test_verify_pdfium_deps_notices.py
+          python verify_pdfium_deps_notices.py pdfium-verified-public-notices.json --download | tee pdfium-deps-notices.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-pdfium-deps-notices
+          path: carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-deps-notices.json
+          if-no-files-found: warn
           retention-days: 7
