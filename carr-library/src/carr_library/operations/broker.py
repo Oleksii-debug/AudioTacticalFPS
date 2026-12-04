@@ -30,6 +30,8 @@ _SLOT_GENERATION = re.compile(r'([0-9a-f]{3})[0-9a-f]{9}8[0-9a-f]{19}')
 _SLOT_LEAF = re.compile(r'slot-([0-9a-f]{3})\.lock')
 _MAX_SLOTS = 4096
 _POLL_SECONDS = .05
+# Keep the pre-upgrade UUID inventory bound. The new protocol adds at most
+# one retained native leaf and one live generation receipt per bounded slot.
 _MAX_RECORDS = 8192
 _MAX_RECORD_BYTES = 32768
 _PROCESS_ID, _PROCESS_TOKEN = os.getpid(), uuid4().hex
@@ -329,10 +331,11 @@ class ResourceBroker:
         local_path(self.leases_root, exists=True)
         _check_stop(cancelled)
         identities, slots, generations = set(), {}, {}
+        legacy_entries = 0
         with os.scandir(self.leases_root) as entries:
             for index, entry in enumerate(entries):
                 _check_stop(cancelled)
-                if index >= _MAX_RECORDS:
+                if index >= _MAX_RECORDS + 2 * _MAX_SLOTS:
                     raise ResourceStateError('Resource lease inventory exceeds its safety limit.')
                 path = self.leases_root / entry.name
                 try:
@@ -347,6 +350,9 @@ class ResourceBroker:
                     regular(self.leases_root, directory=True)
                 _check_stop(cancelled)
                 if entry.name.startswith('.pending-'):
+                    legacy_entries += 1
+                    if legacy_entries > _MAX_RECORDS:
+                        raise ResourceStateError('Legacy resource inventory exceeds its safety limit.')
                     # All publications in this private namespace hold _gate.
                     path.unlink()
                     continue
@@ -366,6 +372,9 @@ class ResourceBroker:
                         raise ResourceStateError('Multiple generations claim the same native reservation slot.')
                     generations[slot] = path
                 else:
+                    legacy_entries += 1
+                    if legacy_entries > _MAX_RECORDS:
+                        raise ResourceStateError('Legacy resource inventory exceeds its safety limit.')
                     identities.add(path.stem)
         if not generations.keys() <= slots.keys():
             raise ResourceStateError('A retained resource reservation lost its native slot.')

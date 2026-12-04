@@ -16,7 +16,7 @@ import unicodedata
 import uuid
 
 from . import ffmpeg as audio
-from .engines import speech_segment_limit
+from .engines import speech_segment_limit, synthesize_with_resources
 from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measurement_matches
 from .peak_guard import encode_peak_guard, peak_guard_matches
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
@@ -1189,7 +1189,8 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
                         raise ResourceConflict('A selected sound changed while waiting for resources.')
                 return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg,
                     cancelled=lease.cancelled, on_status=on_status,
-                    music_manifest_resolver=admitted_music, source_guard=source_guard, pause_requested=pause_requested)
+                    music_manifest_resolver=admitted_music, source_guard=source_guard,
+                    pause_requested=pause_requested, resource_lease=lease)
         except ResourceCancelled as exc:
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
 
@@ -1303,7 +1304,7 @@ def _guard_render_budget(cache, requested_cancelled, *, clock=time.monotonic):
 
 
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
-                   source_guard=lambda: None, pause_requested=None):
+                   source_guard=lambda: None, pause_requested=None, resource_lease=None):
     check_cancelled(cancelled)
     source_guard()
     cache = ChunkCache(root / 'cache', cancelled=cancelled, disk_budget_bytes=plan.disk_budget_bytes,
@@ -1591,8 +1592,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                                'language': spoken_language, 'rate': role.rate, 'pitch': role.pitch,
                                                'volume': role.volume, 'engine': identities[role.name]}
                             raw, raw_info = cached(speech_settings,
-                                lambda path, content=piece, r=role, locale=spoken_language: engine.synthesize(
-                                    content, path, voice=r.voice, language=locale, rate=r.rate,
+                                lambda path, content=piece, r=role, locale=spoken_language: synthesize_with_resources(
+                                    engine, content, path, resource_lease=resource_lease,
+                                    voice=r.voice, language=locale, rate=r.rate,
                                     pitch=r.pitch, volume=r.volume, cancelled=cancelled),
                                 provenance={'kind': 'speech', 'engine': identities[role.name], 'text_sha256': hashlib.sha256(piece.encode('utf-8')).hexdigest()})
                             processing = {'kind': 'voice_processing', 'raw_sha256': raw_info['sha256'],

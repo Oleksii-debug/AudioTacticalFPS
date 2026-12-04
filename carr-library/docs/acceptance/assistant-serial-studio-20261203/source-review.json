@@ -1,0 +1,644 @@
+{
+  "schema": "resonance.assistant-isolated-studio-source-review/1",
+  "status": "SOURCE_REVIEW_ONLY_NOT_EXECUTED",
+  "base_source": "501fd6ebb2c8c5c6132e22a2c8a554326dfcd550",
+  "base_tree": "762020e5935c17460b2f0484e16ec56d39b9cb23",
+  "changed_file": {
+    "path": "carr-library/scripts/ci_assistant_check.py",
+    "preimage": "d8b96d62e1efec83b44f109fb738276ba4dece89",
+    "preimage_sha256": "d329c3fe268557d57ea01b96fdad5ecb5ab1c75eec4f5557e0c73a00134dad57",
+    "postimage": {
+      "sha": "4c9e4b38c176a131366def754b94bb87068806eb",
+      "bytes": 12177,
+      "sha256": "d49078a093fe36bb1fa9f84a12c5e7247b3e4a8717eccf663d9cae2926f0d125"
+    }
+  },
+  "patch": {
+    "path": "carr-library/docs/acceptance/assistant-serial-studio-20261203/controller.patch",
+    "sha": "3cc34e7bcce5c6157279984be88514dae93cbd0f",
+    "bytes": 2703,
+    "sha256": "e6ffd5b77eaadad6da70364ce42dc396e131d04deb5ab972731280eacf6ac3e3"
+  },
+  "exact_forward_inverse": true,
+  "changes": [
+    {
+      "reason": "One exact complete native studio module is isolated.",
+      "before": "MIXED_MODULES = frozenset(node.split('::', 1)[0] for node in WINDOWS_EXCLUDED)\n_state = {}\n",
+      "after": "MIXED_MODULES = frozenset(node.split('::', 1)[0] for node in WINDOWS_EXCLUDED)\nISOLATED_MODULE = 'tests/assistant/test_res06_real_studio_production.py'\n_state = {}\n"
+    },
+    {
+      "reason": "Reuse existing ci_check stack diagnostic; the600-second process deadline is unchanged.",
+      "before": "                '-o', 'addopts=', '-o', 'xfail_strict=true', '-vv', '--durations=5',\n",
+      "after": "                '-o', 'addopts=', '-o', 'xfail_strict=true',\n                '-o', 'faulthandler_timeout=120', '-vv', '--durations=5',\n"
+    },
+    {
+      "reason": "Missing/renamed exact isolated module refuses before either scheduler path.",
+      "before": "    if not modules or not MIXED_MODULES <= set(modules):\n",
+      "after": "    if not modules or not (MIXED_MODULES | {ISOLATED_MODULE}) <= set(modules):\n"
+    },
+    {
+      "reason": "Run whole16 first, then original128 pool3, consume every result and restore original sorted129 order.",
+      "before": "    with ThreadPoolExecutor(max_workers=3, thread_name_prefix='assistant-suite') as executor:\n        records = list(executor.map(\n            lambda suite: run_module(suite, checked=checked, destination=destination), modules))\n",
+      "after": "    # Finish the native studio suite before starting any concurrent modules.\n    records = [\n        run_module(suite, checked=checked, destination=destination)\n        for suite in modules if suite == ISOLATED_MODULE\n    ]\n    parallel_modules = [suite for suite in modules if suite != ISOLATED_MODULE]\n    with ThreadPoolExecutor(max_workers=3, thread_name_prefix='assistant-suite') as executor:\n        records.extend(executor.map(\n            lambda suite: run_module(suite, checked=checked, destination=destination),\n            parallel_modules))\n    records.sort(key=lambda row: row['suite'])\n"
+    }
+  ],
+  "source_inventory": {
+    "modules": 129,
+    "isolated_suite": "tests/assistant/test_res06_real_studio_production.py",
+    "isolated_original_blob": "d5acc3204f20d79b4fdb29f814f3e3804712cbf0",
+    "expected_original_cases": 16,
+    "other_modules": 128,
+    "other_workers": 3,
+    "expected_applicable_windows_cases": 5703,
+    "expected_original_collected_windows_cases": 5758,
+    "reviewed_windows_deselections": 55,
+    "mixed_only_linux_modules": [
+      "tests/assistant/test_backup_receipt_open.py",
+      "tests/assistant/test_res06_artifact_receipts.py",
+      "tests/assistant/test_res06_renderer_identity.py",
+      "tests/assistant/test_res09_argos_archive_evidence.py",
+      "tests/assistant/test_res09_argos_installed_evidence.py"
+    ],
+    "mixed_module_exclusion_counts": {
+      "tests/assistant/test_backup_receipt_open.py": 8,
+      "tests/assistant/test_res06_artifact_receipts.py": 1,
+      "tests/assistant/test_res06_renderer_identity.py": 1,
+      "tests/assistant/test_res09_argos_archive_evidence.py": 1,
+      "tests/assistant/test_res09_argos_installed_evidence.py": 44
+    },
+    "all_module_git_blobs": [
+      {
+        "suite": "tests/assistant/test_backup_receipt.py",
+        "blob": "0fb3da14881b400b71409567eb7d5a96c07d0f41"
+      },
+      {
+        "suite": "tests/assistant/test_backup_receipt_open.py",
+        "blob": "9f3185a9d481529dc787604ef94c55a2dc599554"
+      },
+      {
+        "suite": "tests/assistant/test_canonical_backup.py",
+        "blob": "84070eb6c678d85fd2c0268d4b65aa8d4f85a143"
+      },
+      {
+        "suite": "tests/assistant/test_checkpoint_publication.py",
+        "blob": "a9f6d3020df2e56ca5d7bdc7f0f5297249d6c363"
+      },
+      {
+        "suite": "tests/assistant/test_dialog_lifecycle.py",
+        "blob": "e56758fa97849e1dab329931b214dcae0bed5cb5"
+      },
+      {
+        "suite": "tests/assistant/test_execution_deadline.py",
+        "blob": "f6c67db6b88bcde44ca454152f552c99b9483751"
+      },
+      {
+        "suite": "tests/assistant/test_local_assistant.py",
+        "blob": "1472b0562c04e479c47ca60bcbe2d36454eab2bf"
+      },
+      {
+        "suite": "tests/assistant/test_local_llm.py",
+        "blob": "e03323ad41cf924e1a141e186994d6948b39b743"
+      },
+      {
+        "suite": "tests/assistant/test_planning_handlers.py",
+        "blob": "6959200d508b31fea3aac1fd17706627f693a2d7"
+      },
+      {
+        "suite": "tests/assistant/test_planning_runtime.py",
+        "blob": "9911e15dc75342e706bed5d04b94ba82b409e3aa"
+      },
+      {
+        "suite": "tests/assistant/test_production_bridge.py",
+        "blob": "4db06d587593525b5f516450991b3ceb6da998cf"
+      },
+      {
+        "suite": "tests/assistant/test_res06_artifact_receipts.py",
+        "blob": "0dd645403426ff16b7d17cb63264544f259c33d4"
+      },
+      {
+        "suite": "tests/assistant/test_res06_asset_dispatch.py",
+        "blob": "41dc42592536f8bb50fe96f2f4986f3a8c64ad49"
+      },
+      {
+        "suite": "tests/assistant/test_res06_audio_plan_studio_defaults.py",
+        "blob": "164c63493680429db8b795a7be859d72c5530b45"
+      },
+      {
+        "suite": "tests/assistant/test_res06_audio_production_boundary.py",
+        "blob": "e13005e5c276ba8622e49cb10358b4b4170407c3"
+      },
+      {
+        "suite": "tests/assistant/test_res06_bound_parser_language.py",
+        "blob": "062a6c593f3081d0cb40cf9f00b1096b51a88c35"
+      },
+      {
+        "suite": "tests/assistant/test_res06_catalogue_refresh.py",
+        "blob": "cf7d4430e079a23e5c5d15ce4ca08f870f5036c2"
+      },
+      {
+        "suite": "tests/assistant/test_res06_checkpoint_admission.py",
+        "blob": "4e9cfa0d4a2e6dcd08bead31301079db59b8e2e3"
+      },
+      {
+        "suite": "tests/assistant/test_res06_complex_model_replay.py",
+        "blob": "46e78be4d0ebf4522acc9e67d51404b1c84fcf96"
+      },
+      {
+        "suite": "tests/assistant/test_res06_concrete_sapi_voice.py",
+        "blob": "bd69b428c63b90c477f4c5dcdc5889830f5aab92"
+      },
+      {
+        "suite": "tests/assistant/test_res06_control_admission.py",
+        "blob": "af8faf18187227a38a9feb285542d39a447f1b28"
+      },
+      {
+        "suite": "tests/assistant/test_res06_cross_receipt.py",
+        "blob": "64abfbd07f4f9679f9741806fd0d0680e1151f20"
+      },
+      {
+        "suite": "tests/assistant/test_res06_durable_review_handoff.py",
+        "blob": "29ad370e9f54aef0dc64e44c1f98b436e50ca5d5"
+      },
+      {
+        "suite": "tests/assistant/test_res06_editable_source_authority.py",
+        "blob": "72081a531a0ae101ec7fc952ab5df48c7cefa7a6"
+      },
+      {
+        "suite": "tests/assistant/test_res06_final_model_review.py",
+        "blob": "c41943d8f821d497a3b9c341e92bcde9bbfed1ef"
+      },
+      {
+        "suite": "tests/assistant/test_res06_final_review_admission.py",
+        "blob": "4a1f522cc9912c08ef5701a9c88d1454ddcf81b1"
+      },
+      {
+        "suite": "tests/assistant/test_res06_guided_admission.py",
+        "blob": "1e558b17cfc549065d49a4fc17d538ab81153d9d"
+      },
+      {
+        "suite": "tests/assistant/test_res06_guided_editable.py",
+        "blob": "305a7733f250fc0e744a71b59d78454694e77f37"
+      },
+      {
+        "suite": "tests/assistant/test_res06_guided_geometry.py",
+        "blob": "2c65bb6892274391274996d373adbf7b6ad04edb"
+      },
+      {
+        "suite": "tests/assistant/test_res06_guided_source.py",
+        "blob": "283d9662b9491046623679eebbf649bb3191bb06"
+      },
+      {
+        "suite": "tests/assistant/test_res06_initial_preview_cancellation.py",
+        "blob": "d1c6b78ce3962e3bd90ed05e548fe1d31e554c17"
+      },
+      {
+        "suite": "tests/assistant/test_res06_inspection_identity.py",
+        "blob": "3a16015b311684c656906512b8d0dcf056166c4f"
+      },
+      {
+        "suite": "tests/assistant/test_res06_integrated_review_handoff.py",
+        "blob": "67a6f2f8297f6d4ad35041236302fbfeae3f84c0"
+      },
+      {
+        "suite": "tests/assistant/test_res06_json_object_planning.py",
+        "blob": "b5735038c733eb34cd9d12b79b9e80a3f9fd9b81"
+      },
+      {
+        "suite": "tests/assistant/test_res06_language_admission.py",
+        "blob": "8523012e4138f725a6f1aa4cbfa6f5895c5fa5c0"
+      },
+      {
+        "suite": "tests/assistant/test_res06_literal_mode_regression.py",
+        "blob": "6bcef691dad215782341eb12841a7a1738bf3dec"
+      },
+      {
+        "suite": "tests/assistant/test_res06_local_budget_review_handoff.py",
+        "blob": "358e5e99e075a9b69e2eb6d9eb9c5d11c49ecdf1"
+      },
+      {
+        "suite": "tests/assistant/test_res06_local_director_piper.py",
+        "blob": "18aae009575015c62437fa37d49b5343b7cbcb73"
+      },
+      {
+        "suite": "tests/assistant/test_res06_local_envelope_budget.py",
+        "blob": "db6f949b62906fe527d7399a1f9bd0a5e80aca35"
+      },
+      {
+        "suite": "tests/assistant/test_res06_local_wire_budget.py",
+        "blob": "3582ad315e6a97ac5e21ab527e4a628a918a0028"
+      },
+      {
+        "suite": "tests/assistant/test_res06_managed_studio_handoff.py",
+        "blob": "018a438be684c27208ceeca2af6825115f3eba33"
+      },
+      {
+        "suite": "tests/assistant/test_res06_music_profile_admission.py",
+        "blob": "1d70fae6ddec21e2fc197e6be18f83334bceb8ac"
+      },
+      {
+        "suite": "tests/assistant/test_res06_music_profile_files.py",
+        "blob": "3676d678fe25d6c12890da097368acb94e58b6c1"
+      },
+      {
+        "suite": "tests/assistant/test_res06_plan_admission.py",
+        "blob": "723adb65e6563864ce8f5617fa824b7b52ec2ad2"
+      },
+      {
+        "suite": "tests/assistant/test_res06_plan_file_roundtrip.py",
+        "blob": "c8868bd5a53f397893b29086769748534ba7d88f"
+      },
+      {
+        "suite": "tests/assistant/test_res06_project_cache_budget.py",
+        "blob": "84212a7de951a40aa5273d0185401aa83eb74ec6"
+      },
+      {
+        "suite": "tests/assistant/test_res06_prompt_studio_contract.py",
+        "blob": "55a0e2e1d08ab2fd69e35601f34864de591b9f02"
+      },
+      {
+        "suite": "tests/assistant/test_res06_proposal_authority.py",
+        "blob": "98b0ad3390f70524b5b5ce86f53d5b2412f91d10"
+      },
+      {
+        "suite": "tests/assistant/test_res06_proposal_review_source.py",
+        "blob": "acdbbc0d22ca67157421577f0f355ddcf3272fab"
+      },
+      {
+        "suite": "tests/assistant/test_res06_queue_catalogue_admission.py",
+        "blob": "2114e829ae335800829effd667106fbaaefa4a1c"
+      },
+      {
+        "suite": "tests/assistant/test_res06_real_loopback_review.py",
+        "blob": "64df6e36e69b74ad7472ab5d87850ae571a228f6"
+      },
+      {
+        "suite": "tests/assistant/test_res06_real_studio_production.py",
+        "blob": "d5acc3204f20d79b4fdb29f814f3e3804712cbf0"
+      },
+      {
+        "suite": "tests/assistant/test_res06_registered_profile_handoff.py",
+        "blob": "bfe508166ef1a4e402fd32c1a3850628092234c5"
+      },
+      {
+        "suite": "tests/assistant/test_res06_render_dispatch_cancel.py",
+        "blob": "f201064d4b77bfe2e41ca77aa78c11ecd6295af0"
+      },
+      {
+        "suite": "tests/assistant/test_res06_render_stop_contract.py",
+        "blob": "a06e9d50863ac7b6391fa4c0b35effef4d8eeab5"
+      },
+      {
+        "suite": "tests/assistant/test_res06_renderer_identity.py",
+        "blob": "2cf9777de3af683f6b6da2f7adee60f4da12a4a9"
+      },
+      {
+        "suite": "tests/assistant/test_res06_response_envelope.py",
+        "blob": "48455a93a1ef67cf9798acb614ac02bc19e1bfa8"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_caller_cancellation.py",
+        "blob": "1c8a12aea96965ecd8fbd21c7d03574650f13722"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_cancellation.py",
+        "blob": "0def64f4b40052f84458d53017f5d6692d32d842"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_edit_target.py",
+        "blob": "9470c7cf30fef39f1367714db0ffb881cf3de784"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_to_studio.py",
+        "blob": "846cc5443bb8ddc63c4b0f5d87c111d20ce0f52a"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_voice_binding.py",
+        "blob": "5a811590835687047b087ab1f5a0da14665ca759"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_voice_loopback.py",
+        "blob": "577b6af489129df6210bd71afd4a254d75f3cbc1"
+      },
+      {
+        "suite": "tests/assistant/test_res06_saved_job_review.py",
+        "blob": "a38302043f2a01469dd3ea4c5a2d11fbb4ea8735"
+      },
+      {
+        "suite": "tests/assistant/test_res06_script_disk_budget.py",
+        "blob": "c29064466854c467fcc4026e68b44599c9d9e19a"
+      },
+      {
+        "suite": "tests/assistant/test_res06_studio_document_contract.py",
+        "blob": "1e1c0a7044de6490733b5fe61ee168c355afb967"
+      },
+      {
+        "suite": "tests/assistant/test_res06_typed_scene_handoff.py",
+        "blob": "7852b91b14417c9678a176d8f01c95bf7603fe69"
+      },
+      {
+        "suite": "tests/assistant/test_res06_unicode_scalar_boundary.py",
+        "blob": "4d6c2f132db9e12e6d1a3c9daf8fec99022c254c"
+      },
+      {
+        "suite": "tests/assistant/test_res06_voice_inventory.py",
+        "blob": "2288cfd94a9cc467be08991af66d9d5e123a7e59"
+      },
+      {
+        "suite": "tests/assistant/test_res07_assistant_checkpoint.py",
+        "blob": "b50ab15b01e4b128b79537bc8adbf2137b606440"
+      },
+      {
+        "suite": "tests/assistant/test_res09_archive_pair_cli.py",
+        "blob": "2a9b4d5465378051c88d1d10d6b02807dd06ca32"
+      },
+      {
+        "suite": "tests/assistant/test_res09_archive_pair_content.py",
+        "blob": "69c8832474c0fa6b8d8eca6d7982e64ef6b911b9"
+      },
+      {
+        "suite": "tests/assistant/test_res09_archive_pair_freshness.py",
+        "blob": "6c7c279e652b1b27d2129667ef020906431ceb35"
+      },
+      {
+        "suite": "tests/assistant/test_res09_argos_archive_evidence.py",
+        "blob": "890aaacff18bb2ea777d3d6ac0f7a0c2ab953591"
+      },
+      {
+        "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+        "blob": "4788bde0a3ee8f7f37b760953c3e96db426a0c21"
+      },
+      {
+        "suite": "tests/assistant/test_res09_cache_commit.py",
+        "blob": "b7a8cc0f31065d69e1936f5735fef1416d836fe6"
+      },
+      {
+        "suite": "tests/assistant/test_res09_capture_cancellation.py",
+        "blob": "2edebcf745daeedd87cc128b10c9915355885e81"
+      },
+      {
+        "suite": "tests/assistant/test_res09_capture_deadline.py",
+        "blob": "fcbb54904258bcad5aec8f45dd04c89679a62def"
+      },
+      {
+        "suite": "tests/assistant/test_res09_catalog_and_ledger.py",
+        "blob": "58ed33ba8e537f6fd33f9ca0e67cb6593ff05636"
+      },
+      {
+        "suite": "tests/assistant/test_res09_cli_boundaries.py",
+        "blob": "0def0cbec0e939739a9f7d7f6a44c8fccf0b91ca"
+      },
+      {
+        "suite": "tests/assistant/test_res09_escaped_backticks.py",
+        "blob": "acc626ebb0fb91fda14a65630541199e8dd2cf7d"
+      },
+      {
+        "suite": "tests/assistant/test_res09_escaped_shared_index.py",
+        "blob": "86ef41e6e1799c51117cdaa336f3424c819512a1"
+      },
+      {
+        "suite": "tests/assistant/test_res09_export_folder_binding.py",
+        "blob": "1245756fbd9e0936c78b916a8f88a5cd77bd4481"
+      },
+      {
+        "suite": "tests/assistant/test_res09_fence_boundaries.py",
+        "blob": "f06c06713420ea5bfa3e930d8e7b7d81c25429ec"
+      },
+      {
+        "suite": "tests/assistant/test_res09_gateway_loopback.py",
+        "blob": "49e223e38c2f1be07b4492b4b72837551ea262f8"
+      },
+      {
+        "suite": "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+        "blob": "ddaded6b6abd9baa50825bcc9411cd76caecbdf3"
+      },
+      {
+        "suite": "tests/assistant/test_res09_inline_literals.py",
+        "blob": "26955f35e0d05022bea68562b24109caa5e43f7c"
+      },
+      {
+        "suite": "tests/assistant/test_res09_installed_ci.py",
+        "blob": "058f8e1169712e1d5003cfbd0c3d84705e2619d1"
+      },
+      {
+        "suite": "tests/assistant/test_res09_inventory_case_boundaries.py",
+        "blob": "221124eec4547f01171da7dbc8378f9463eef6f7"
+      },
+      {
+        "suite": "tests/assistant/test_res09_ledger_inventory.py",
+        "blob": "fdbab505a6380361725e1a47098c66d4dcfb45e6"
+      },
+      {
+        "suite": "tests/assistant/test_res09_literal_cancellation.py",
+        "blob": "ed8d1d536e9f5d85fe5393280eee10b3878ea630"
+      },
+      {
+        "suite": "tests/assistant/test_res09_literal_reconciliation.py",
+        "blob": "ab02e182b389ba9f5fab1bc69e8c9603cb6da4a8"
+      },
+      {
+        "suite": "tests/assistant/test_res09_live_catalog_receipt.py",
+        "blob": "72ce4ae2f88411255e804da29ba75b81523401b9"
+      },
+      {
+        "suite": "tests/assistant/test_res09_local_detection_receipts.py",
+        "blob": "1a049e177c6e0d17512e4f6e4a092950a9d7b40c"
+      },
+      {
+        "suite": "tests/assistant/test_res09_local_header_budget.py",
+        "blob": "a7f97f3ffe05431be35a9245cd4a2a701721c096"
+      },
+      {
+        "suite": "tests/assistant/test_res09_observer_schema.py",
+        "blob": "31fed60bc78d8c9eeea16aa29e8882aafed955e8"
+      },
+      {
+        "suite": "tests/assistant/test_res09_probe_export_binding.py",
+        "blob": "7614e184696f9c418c7a39776d727eea6240b12f"
+      },
+      {
+        "suite": "tests/assistant/test_res09_quality_capture.py",
+        "blob": "138e977cc71f405358e3560bc0090b2d00d18563"
+      },
+      {
+        "suite": "tests/assistant/test_res09_quality_cases.py",
+        "blob": "04bbdb3cb34eebf06a7dd8d75925b6e783258bf2"
+      },
+      {
+        "suite": "tests/assistant/test_res09_quality_literal_slices.py",
+        "blob": "3e12e9ee9407ec09bb90493ab6c16f963007f8fb"
+      },
+      {
+        "suite": "tests/assistant/test_res09_qwen_control_preflight.py",
+        "blob": "3b7f08cdf41ca189926fbb87691f64775dacb562"
+      },
+      {
+        "suite": "tests/assistant/test_res09_qwen_receipt_json.py",
+        "blob": "0a236e2299dc640822db671716178fd2aaed52d0"
+      },
+      {
+        "suite": "tests/assistant/test_res09_resume_admission.py",
+        "blob": "255b04076d506844d94cc3f2d2ab6413e57a5d87"
+      },
+      {
+        "suite": "tests/assistant/test_res09_resume_catalog.py",
+        "blob": "47d5f5d5515f6a5ba808b38326380c35e07f5899"
+      },
+      {
+        "suite": "tests/assistant/test_res09_runtime_probe.py",
+        "blob": "2c539db98f3532d312b2d7e5fe65964919f250fa"
+      },
+      {
+        "suite": "tests/assistant/test_res09_runtime_probe_wire.py",
+        "blob": "e1b759fe89a9aa007b4d3deb9493d1fbc3efb63e"
+      },
+      {
+        "suite": "tests/assistant/test_res09_section_receipts.py",
+        "blob": "64ef1aca3e95f3d4e1430a4ad6edc735b4ba7957"
+      },
+      {
+        "suite": "tests/assistant/test_res09_snapshot_cancel.py",
+        "blob": "6bd0c293161550802b108e5853d52a5565a6e3d7"
+      },
+      {
+        "suite": "tests/assistant/test_res09_structure_admission.py",
+        "blob": "17d84de4407f96468bc0a74abb9d2b05352a7a98"
+      },
+      {
+        "suite": "tests/assistant/test_res09_structure_job_compatibility.py",
+        "blob": "71b94c725b0d8adf35c06a2060d69f7a78c558ec"
+      },
+      {
+        "suite": "tests/assistant/test_res09_structured_export_cancellation.py",
+        "blob": "0fd98d0480f09263ad16f2c7613268d135216e26"
+      },
+      {
+        "suite": "tests/assistant/test_res09_wire_response_binding.py",
+        "blob": "0ed1c0235fa40fb9af3eecf904c5adc5c3b4c504"
+      },
+      {
+        "suite": "tests/assistant/test_res12_translation_preflight.py",
+        "blob": "41a645a0d36101a784e57d835939a84c936114a1"
+      },
+      {
+        "suite": "tests/assistant/test_res15_combined_voice_checkpoint.py",
+        "blob": "9540e02ea9de77a8211d4146d5121e747f5627bf"
+      },
+      {
+        "suite": "tests/assistant/test_scheduling.py",
+        "blob": "afa69500852894f3e6bd0944302db9c45228dab0"
+      },
+      {
+        "suite": "tests/assistant/test_scheduling_cli.py",
+        "blob": "759982edb1b1d5c69fbe60aef2a02658a1d807b7"
+      },
+      {
+        "suite": "tests/assistant/test_scheduling_handlers.py",
+        "blob": "00420469ef90487fc3faa8922d10cab00e11e6d8"
+      },
+      {
+        "suite": "tests/assistant/test_state_validation.py",
+        "blob": "3a6c4396ad78ceb161c8d9b08498c4591e1ef869"
+      },
+      {
+        "suite": "tests/assistant/test_transcription_tool.py",
+        "blob": "5f5c0a61b1a1e2b45d49f9bba4b2a6c13ba0e752"
+      },
+      {
+        "suite": "tests/assistant/test_translation.py",
+        "blob": "fc702cc97b487f0c3a6b176e780f27a7f0fc2917"
+      },
+      {
+        "suite": "tests/assistant/test_translation_advanced.py",
+        "blob": "721cfd55dfd08561f1f94efe8724a4fbdd36ff81"
+      },
+      {
+        "suite": "tests/assistant/test_translation_checkpoint_validation.py",
+        "blob": "1202d35fc29c4b39a317be462b8683f48a589a62"
+      },
+      {
+        "suite": "tests/assistant/test_translation_local_wire.py",
+        "blob": "32ce732bcbd79bce26bb4b1870ef3557be5cf74c"
+      },
+      {
+        "suite": "tests/assistant/test_translation_markdown_boundaries.py",
+        "blob": "9ae363d688d0eb02b8761cc7c71aaa1ced9793c4"
+      },
+      {
+        "suite": "tests/assistant/test_translation_retained_page_fences.py",
+        "blob": "7392a76a91fa86ebe8c02885e9f41e9dce39a530"
+      },
+      {
+        "suite": "tests/assistant/test_translation_structure.py",
+        "blob": "f04d575656d57b45dbcbe51bb3317c9704ef7124"
+      },
+      {
+        "suite": "tests/assistant/test_typed_local_tools.py",
+        "blob": "babaac57f352b950dcf3ceaa3babeb2c4e5d4612"
+      },
+      {
+        "suite": "tests/assistant/test_workflow_template_handlers.py",
+        "blob": "32a8b3286dd28a07fcb6ff2f7f652a45188fa934"
+      },
+      {
+        "suite": "tests/assistant/test_workflow_templates.py",
+        "blob": "cfb72c60390ce2495f7642ddf9cacc44a2720759"
+      }
+    ]
+  },
+  "preserved": {
+    "all_tests_byte_identical": true,
+    "policy_test_blob": "150c1209c5288a4efbb236ff1f1dfcb3e5b4d989",
+    "ci_check_blob": "8d34103e95bd52863b54789f56646abaeefdfc5f",
+    "run_module_except_existing_diagnostic_byte_identical": true,
+    "all_pytest_plugin_platform_and_junit_functions_byte_identical": true,
+    "all_network_policies_unchanged": true,
+    "owned_process_lifetime_unchanged": true,
+    "per_module_seconds": 600,
+    "workflow_step_minutes": 20,
+    "job_minutes": 180,
+    "summary_schema_unchanged": true,
+    "original_sorted_summary_order": true,
+    "heavy_fail_record_does_not_cancel_other_modules": true,
+    "linux_mixed_only_still_exact_five": true
+  },
+  "diagnostic": {
+    "argv": [
+      "-o",
+      "faulthandler_timeout=120"
+    ],
+    "origin": "Existing unchanged ci_check.run_suite option",
+    "effect": "Stack dump only; no assertion, skip, process deadline or termination policy change."
+  },
+  "actual_original_failure": {
+    "repository": "Oleksii-debug/kx-47",
+    "producer": "2f89296ced4cadbae01d1a5605050d0b8bb2c3c8",
+    "run": 47226494523,
+    "job": 144682056793,
+    "workflow_blob": "eb5af5bb37aafa506bc26d2ae1c3a02d36530f7d",
+    "log_blob": "afa3b2835eb0402d33a9f8036a25072c5309bf49",
+    "log_bytes": 2743811,
+    "log_sha256": "7b5ef42f595f9b0992b19d2d0c5d3ccfd25114e12173b032f5c056742d789cdc",
+    "completed_modules": 128,
+    "passed": 5687,
+    "failed": 0,
+    "skipped": 0,
+    "reviewed_deselections": 55,
+    "incomplete_module": "tests/assistant/test_res06_real_studio_production.py",
+    "incomplete_module_individual_passes": 14,
+    "remaining_case": "test_voice_free_manual_and_agent_render_without_speech_runtime[True-48000-flac]",
+    "not_started_final_case": "test_voice_free_manual_and_agent_render_without_speech_runtime[True-48000-mp3]",
+    "failure_kind": "whole-child600-second watchdog; not an assertion failure",
+    "contended_interval": "Other128 module rows continued until23:57:21.803; isolated candidate is intended to remove this overlap, not prove a previous individual hang."
+  },
+  "validation": {
+    "static_inverse_and_inventory": "PASS",
+    "candidate_python_execution": "NOT_RUN",
+    "candidate_actual_studio_cases": "NOT_RUN",
+    "new_tests_authored": 0,
+    "tests_changed": 0,
+    "workflow_edits": 0,
+    "refs_changed": 0,
+    "source_checked_with": "Git connector raw bytes and full immutable tree; pureJS SHA256 helper with empty/abc known-answer checks",
+    "local_executor": "Unavailable502; no execution inferred"
+  }
+}

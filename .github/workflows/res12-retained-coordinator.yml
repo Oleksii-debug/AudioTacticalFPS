@@ -1,0 +1,278 @@
+name: RES12 retained resource coordinator source regressions
+
+on:
+  push:
+    branches: [review/res12-retained-coordinator-20261203]
+    paths:
+      - .github/workflows/res12-retained-coordinator.yml
+      - carr-library/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res12-retained-source-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  RES12_SOURCE: 94152230d36efaed5fafff06d10caa0f8d57bb84
+  RES12_TREE: a440b86fda9d6afd9bfbfff1c21626a7fd3efd01
+
+jobs:
+  source:
+    if: github.ref == 'refs/heads/review/res12-retained-coordinator-20261203'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            bootstrap: '3.11.18'
+          - runner: windows-2022
+            bootstrap: '3.11.9'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 94152230d36efaed5fafff06d10caa0f8d57bb84
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.bootstrap }}
+          architecture: x64
+      - name: Bind exact source and finite host selections
+        id: source
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib,json,os,pathlib,stat,subprocess
+          root=pathlib.Path.cwd().parent.resolve(strict=True)
+          def git(*args):
+              return subprocess.check_output(['git','-C',str(root),*args],timeout=30)
+          assert git('rev-parse','HEAD').decode().strip()==os.environ['RES12_SOURCE']
+          assert git('rev-parse','HEAD^{tree}').decode().strip()==os.environ['RES12_TREE']
+          plans={"Linux":{"tests/operations/test_resources.py":55,"tests/test_res12_resource_boundaries.py":32,"tests/test_res12_broker_io_cleanup.py":13,"tests/test_res12_retained_legacy_leases.py":8,"tests/security/test_res12_retained_lease_maintenance.py":2,"tests/packaging/test_ci_check.py":58,"tests/test_res12_per_lease_release_race.py":4,"tests/test_res12_retained_lease_slots.py":8},"Windows":{"tests/operations/test_resources.py":55,"tests/test_res12_resource_boundaries.py":32,"tests/test_res12_broker_io_cleanup.py":13,"tests/test_res12_retained_legacy_leases.py":8,"tests/security/test_res12_retained_lease_maintenance.py":2,"tests/packaging/test_ci_check.py":58,"tests/test_res12_per_lease_release_race.py::test_repeated_reservations_keep_fresh_ids_and_bounded_lock_inventory":1,"tests/test_res12_retained_lease_slots.py::test_two_live_slots_and_new_generation_reuse":1,"tests/test_res12_retained_lease_slots.py::test_crashed_generation_reaped_without_removing_slot":1,"tests/test_res12_retained_lease_slots.py::test_duplicate_generation_receipts_are_not_deleted":1,"tests/test_res12_retained_lease_slots.py::test_live_slot_without_record_fails_closed":1,"tests/test_res12_retained_lease_slots.py::test_v1_live_receipt_remains_visible_during_v2_admission":1,"tests/test_res12_retained_lease_slots.py::test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner":1}}
+          pins={"carr-library/src/carr_library/operations/broker.py":"a821ff068a60d153bff45fc91f211ec45d449e72","carr-library/tests/test_res12_per_lease_release_race.py":"1806157bec613b6c1656f606d8fd29aebf0a404b","carr-library/tests/test_res12_retained_lease_slots.py":"e149eaeb0b3396e7da8949d92f3439f76f976c26","carr-library/tests/test_res12_retained_legacy_leases.py":"4ae2abbda907ae2b82993a8f1a1e9178995d79dc","carr-library/tests/security/test_res12_retained_lease_maintenance.py":"50b887107424a8c7a8d8fbf3adbdbc8e61e5f0d2","carr-library/tests/test_res12_resource_boundaries.py":"a0b2e4ad5a128c2b2eb1baf50efa01da7158a93b","carr-library/tests/operations/test_resources.py":"a4fc9f4b84c97a8b74b05eb6402da27611856e19","carr-library/scripts/current_calibre_acceptance.py":"f1595fc865c928ed66b877e7384537b638aad253","carr-library/tests/test_res12_broker_io_cleanup.py":"23bf419e3a3ebb8919ef5366c5336b6dcd443df1","carr-library/tests/packaging/test_ci_check.py":"af18019e4b967db6893db59b23806e6617f50a77","carr-library/scripts/ci_check.py":"31685ee854e5cf7832857ea17f4785954300890c","carr-library/packaging/windows-python.json":"3945fc762a831fcf59c66a5f8afe88f7fef6c97a"}
+          rows,total={},0
+          items=git('ls-files','-s','-z').split(b'\0')
+          assert 1<len(items)<=10001 and items[-1]==b''
+          for item in items[:-1]:
+              header,raw_name=item.split(b'\t',1)
+              mode,expected,stage=header.decode('ascii').split()
+              name=raw_name.decode('utf-8')
+              parts=pathlib.PurePosixPath(name)
+              assert mode=='100644' and stage=='0'
+              assert not parts.is_absolute() and '..' not in parts.parts and '\\' not in name
+              path=root.joinpath(*parts.parts)
+              info=path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink==1 and not path.is_symlink()
+              assert 0<=info.st_size<=64*1024**2
+              raw=path.read_bytes()
+              assert len(raw)==info.st_size
+              digest=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+              assert digest==expected,name
+              total+=len(raw)
+              assert total<=256*1024**2
+              rows[name]={'git_blob':digest,'bytes':len(raw)}
+          assert len(rows)==3638
+          assert all(rows[name]['git_blob']==value for name,value in pins.items())
+          platform='Windows' if os.name=='nt' else 'Linux'
+          plan=plans[platform]
+          assert len(plan)==(13 if platform=='Windows' else 8)
+          assert sum(plan.values())==(175 if platform=='Windows' else 180)
+          assert all('carr-library/'+name.partition('::')[0] in rows for name in plan)
+          output=pathlib.Path('res12-source-results')
+          output.mkdir()
+          receipt={'schema':'resonance.res12-source-input/1','source':os.environ['RES12_SOURCE'],
+                   'tree':os.environ['RES12_TREE'],'workflow':os.environ['GITHUB_SHA'],
+                   'run':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],
+                   'platform':platform,'source_files':rows,'pins':pins,'plan':plan,
+                   'scope':'Current source filesystem/process regressions; no installed setup execution.'}
+          (output/'input.json').write_text(json.dumps(receipt,ensure_ascii=False,sort_keys=True,indent=2)+'\n',encoding='utf-8',newline='\n')
+          print(json.dumps({key:value for key,value in receipt.items() if key!='source_files'},ensure_ascii=False,sort_keys=True))
+          print(json.dumps({'source_files':len(rows),'source_bytes':total,'source_identity':'PASS'}))
+          PY
+      - name: Prepare physical pinned CPython 3.11.18 on Windows
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $runtime = Get-Content 'packaging/windows-python.json' -Raw | ConvertFrom-Json
+          $stage = Join-Path $env:RUNNER_TEMP "res12-python-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          if (Test-Path -LiteralPath $stage) { throw 'Python staging already exists.' }
+          New-Item -ItemType Directory $stage | Out-Null
+          $archive = Join-Path $stage 'python.tar.gz'
+          Invoke-WebRequest -Uri $runtime.download.url -OutFile $archive -TimeoutSec 300
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $runtime.download.sha256) { throw 'Pinned Python archive checksum mismatch.' }
+          $extract = @'
+          import hashlib,json,pathlib,sys,tarfile
+          root=pathlib.Path(sys.argv[1])
+          archive=root/'python.tar.gz'
+          lock=json.loads(pathlib.Path('packaging/windows-python.json').read_bytes())
+          assert (lock['download']['major'],lock['download']['minor'],lock['download']['patch'])==(3,11,18)
+          assert hashlib.sha256(archive.read_bytes()).hexdigest()==lock['download']['sha256']
+          with tarfile.open(archive,'r:gz') as source:
+              members=source.getmembers()
+              assert len(members)<=50000 and sum(item.size for item in members)<=512*1024**2
+              for item in members:
+                  parts=pathlib.Path(item.name).parts
+                  assert parts and parts[0]=='python' and '..' not in parts
+                  assert item.isfile() or item.isdir()
+              source.extractall(root/'expanded',filter='data')
+          print(json.dumps(lock,sort_keys=True))
+          '@
+          $extract | python -I -B -X utf8 - $stage
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $physical = Join-Path $stage 'expanded/python/python.exe'
+          & $physical -I -B -X utf8 -c "import sys; assert sys.version_info[:3] == (3,11,18); print(sys.version); print(sys.executable)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $physical -I -B -X utf8 -m venv (Join-Path $stage 'environment')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $selected = (Join-Path $stage 'environment/Scripts/python.exe').Replace('\','/')
+          "RES12_PYTHON=$selected" | Out-File -LiteralPath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare exact Linux source interpreter
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import os,pathlib,subprocess,sys
+          assert sys.version_info[:3]==(3,11,18)
+          directory=pathlib.Path(os.environ['RUNNER_TEMP'])/('res12-python-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'])
+          assert not directory.exists()
+          subprocess.run([sys.executable,'-I','-B','-m','venv',str(directory)],check=True,timeout=120)
+          selected=directory/'bin/python'
+          with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as stream:
+              stream.write('RES12_PYTHON='+str(selected)+'\n')
+          PY
+      - name: Install only declared core, trust and test tooling
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import json,os,pathlib,subprocess,tomllib
+          selected=os.environ['RES12_PYTHON']
+          project=tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+          requirements=project['project']['dependencies']+project['project']['optional-dependencies']['trusted-client']
+          requirements+=['pytest==9.0.2','packaging==26.4','installer==0.7.0']+project['build-system']['requires']
+          subprocess.run([selected,'-I','-B','-X','utf8','-c','import sys; assert sys.version_info[:3]==(3,11,18); print(sys.version); print(sys.executable); print(sys.base_prefix)'],check=True,timeout=30)
+          subprocess.run([selected,'-I','-B','-m','pip','install',*requirements],check=True,timeout=600)
+          subprocess.run([selected,'-I','-B','-m','pip','check'],check=True,timeout=60)
+          subprocess.run([selected,'-I','-B','-m','pip','list','--format=json'],check=True,timeout=60)
+          print(json.dumps({'requirements':requirements,'application_installed':False},sort_keys=True))
+          PY
+      - name: Run all selected cases through the existing strict source runner
+        id: contracts
+        timeout-minutes: 15
+        run: |
+          set -uo pipefail
+          set +e
+          "$RES12_PYTHON" -I -B -X utf8 - <<'PY' 2>&1 | tee res12-source-results/ci_check.stdout.txt
+          import ctypes,json,os,pathlib,runpy,sys
+          assert sys.version_info[:3]==(3,11,18)
+          record=json.loads(pathlib.Path('res12-source-results/input.json').read_bytes())
+          if os.name=='nt':
+              kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+              kernel.GetCurrentProcess.restype=ctypes.c_void_p
+              kernel.GetProcessAffinityMask.argtypes=[ctypes.c_void_p,ctypes.POINTER(ctypes.c_size_t),ctypes.POINTER(ctypes.c_size_t)]
+              kernel.GetProcessAffinityMask.restype=ctypes.c_int
+              kernel.SetProcessAffinityMask.argtypes=[ctypes.c_void_p,ctypes.c_size_t]
+              kernel.SetProcessAffinityMask.restype=ctypes.c_int
+              process=kernel.GetCurrentProcess()
+              available,total=ctypes.c_size_t(),ctypes.c_size_t()
+              if not kernel.GetProcessAffinityMask(process,ctypes.byref(available),ctypes.byref(total)):
+                  raise ctypes.WinError(ctypes.get_last_error())
+              cpus=[bit for bit in range(ctypes.sizeof(ctypes.c_size_t)*8) if available.value & (1<<bit)][:2]
+              assert cpus
+              expected=sum(1<<bit for bit in cpus)
+              if not kernel.SetProcessAffinityMask(process,expected):
+                  raise ctypes.WinError(ctypes.get_last_error())
+              observed,system=ctypes.c_size_t(),ctypes.c_size_t()
+              if not kernel.GetProcessAffinityMask(process,ctypes.byref(observed),ctypes.byref(system)):
+                  raise ctypes.WinError(ctypes.get_last_error())
+              assert observed.value==expected
+          else:
+              cpus=sorted(os.sched_getaffinity(0))[:2]
+              assert cpus
+              os.sched_setaffinity(0,cpus)
+              assert os.sched_getaffinity(0)==set(cpus)
+          print(json.dumps({'physical_python':sys.version,'executable':sys.executable,'prefix':sys.prefix,'base_prefix':sys.base_prefix,'cpu_affinity':cpus,'source':record['source']},sort_keys=True),flush=True)
+          sys.argv=['scripts/ci_check.py','--jobs','1',*record['plan']]
+          runpy.run_path('scripts/ci_check.py',run_name='__main__')
+          PY
+          statuses=("${PIPESTATUS[@]}")
+          printf '%s\n' "${statuses[0]}" > res12-source-results/ci_check.exit.txt
+          printf '%s\n' "${statuses[1]}" > res12-source-results/tee.exit.txt
+          test "${statuses[0]}" -eq 0 && test "${statuses[1]}" -eq 0
+      - name: Require exact counts and unchanged source after owned cases settle
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          "$RES12_PYTHON" -I -B -X utf8 - <<'PY'
+          import hashlib,json,os,pathlib,re,stat,subprocess
+          output=pathlib.Path('res12-source-results')
+          record=json.loads((output/'input.json').read_bytes())
+          root=pathlib.Path.cwd().parent.resolve(strict=True)
+          assert subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],timeout=30).decode().strip()==record['source']
+          assert subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD^{tree}'],timeout=30).decode().strip()==record['tree']
+          for name,row in record['source_files'].items():
+              path=root.joinpath(*pathlib.PurePosixPath(name).parts)
+              info=path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink==1 and not path.is_symlink(),name
+              assert info.st_size==row['bytes']
+              raw=path.read_bytes()
+              assert len(raw)==row['bytes']
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==row['git_blob'],name
+          raw=(output/'ci_check.stdout.txt').read_bytes()
+          assert len(raw)<=32*1024**2
+          text=raw.decode('utf-8').replace('\r\n','\n')
+          rows=re.findall(r'^(PASS|FAIL): (tests/[^\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), elapsed_seconds=[0-9.]+$',text,re.M)
+          expected=record['plan']
+          observed={}
+          for status,name,passed,failed,skipped,code in rows:
+              assert name not in observed
+              observed[name]={'status':status,'passed':int(passed),'failed':int(failed),'skipped':int(skipped),'exit':int(code)}
+          problems=[]
+          if (output/'ci_check.exit.txt').read_text().strip()!='0' or (output/'tee.exit.txt').read_text().strip()!='0':
+              problems.append('controller or original-output retention failed')
+          if set(observed)!=set(expected):
+              problems.append('required selector inventory differs')
+          for name,count in expected.items():
+              if observed.get(name)!={'status':'PASS','passed':count,'failed':0,'skipped':0,'exit':0}:
+                  problems.append('required complete result differs: '+name)
+          summary=re.findall(r'^Required suites complete: (\d+); passed=(\d+); failed=(\d+)$',text,re.M)
+          if summary!=[(str(len(expected)),str(len(expected)),'0')]:
+              problems.append('strict runner summary differs')
+          if re.search(r'^FAIL:',text,re.M):
+              problems.append('runner reported an additional failure')
+          result={'schema':'resonance.res12-source-result/1','status':'FAIL' if problems else 'PASS',
+                  'source':record['source'],'tree':record['tree'],'workflow':record['workflow'],
+                  'run':record['run'],'attempt':record['attempt'],'platform':record['platform'],
+                  'expected_cases':sum(expected.values()),'selectors':observed,
+                  'source_readback':'PASS','original_stdout_bytes':len(raw),
+                  'original_stdout_sha256':hashlib.sha256(raw).hexdigest(),'problems':problems,
+                  'scope':'Source-only actual host filesystem/process tests; native setup, installed product and old-binary-after-V2 rollback NOT_RUN.'}
+          (output/'result.json').write_text(json.dumps(result,ensure_ascii=False,sort_keys=True,indent=2)+'\n',encoding='utf-8',newline='\n')
+          print(json.dumps(result,ensure_ascii=False,sort_keys=True,indent=2),flush=True)
+          if problems:
+              raise SystemExit(1)
+          PY

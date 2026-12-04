@@ -1,0 +1,7 @@
+# Durable Hy translation compatibility — actual source acceptance
+
+The exact source `7244551aecb0d0bb32792c63ffa5f1738a0d3a4c` passed all nine selected complete modules on both Windows 2022 and Ubuntu 24.04 under physical CPython 3.11.9 and fresh virtual environments. Run 47210350993 executed 220 cases on each system: 122 in seven offline modules and 98 in the two existing numeric-loopback modules. Both jobs reported zero failures and zero skips; all 20 newly added regression nodes executed exactly once and passed on each system.
+
+The controller checked all 3767 tracked source files before and after execution, including 26 explicitly pinned inputs. Every owned command family settled. Windows also observed the real virtual-environment redirector child. Full original job and suite logs, original command/acceptance receipts, and independent complete node readbacks are retained here. `proof.json` binds every retained original byte sequence. Both complete 25-member source-only artifacts were independently downloaded, verified against GitHub's SHA256, and read with finite exact member guards.
+
+This closes the bounded source compatibility gate for the new persisted schema 6 / 512 UTF-8-byte Hy policy and historical schema 4 continuation/export semantics. The separate genuine pre-edit historical-job local evidence remains in the frozen source acceptance. Real installed model execution, translation meaning and final private recipient acceptance remain separate gates. No model, GUI, FFmpeg or installed application was exercised by this source run.

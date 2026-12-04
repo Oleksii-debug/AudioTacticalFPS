@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "kind": "independent-owner-key-edge-and-quotation-fixture-source-review",
+  "base_source": "90aa27a1d34a980db4d8b989a2ffe6ab52c281c3",
+  "verdict": "ACCEPT_FOR_OWNER_ONLY_NATIVE_QUALIFICATION",
+  "files": [
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "before": "a4be90f978aff870f78efd6158a98ed9dcba5530",
+      "after": "97c9954fb1906fa6a11349742de60c69d902a3b7"
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_nvda_research_keyboard.py",
+      "before": "c58474e2b2bf89530845f27a35e5e5df2c871c2b",
+      "after": "118b96693e024659aef8c2371ce9c767dadca591"
+    },
+    {
+      "path": ".github/workflows/resonance-owner-install.yml",
+      "before": "aff9d4e822fa656c834f2678a6f30bf7c7b699fc",
+      "after": "d754d6518381f6e478c29bd9d9137c337c299357"
+    }
+  ],
+  "actual_original_failure_proof": "5d287c818d4c96a905cea7e63528122cb1a808dd",
+  "independent_inverse": {
+    "probe_exact_inverse": true,
+    "workflow_exact_inverse": true
+  },
+  "findings": [
+    "Each normal reader callback emits at most one native key edge. The existing120ms GUI timer separates down/up turns; no sleeps or synthetic text/selection/speech setters are added.",
+    "Every pending down is preceded by the unchanged exact read-only control/HWND/foreground guard and is owned before calling the simulator. A failed call remains owned for reverse-order cleanup.",
+    "A failed release remains owned until close attempts it again and releases the other acquired keys. Cleanup logs every outcome and preserves the primary input failure.",
+    "Close clears pending input and prevents resumed injection. Explicit active-reader cleanup covers fail() including local/global deadline, generator finally and outer teardown; state/actions exist before the outer try.",
+    "Successful selection reports require the actual selected text to remain unchanged after the NVDA reporting gesture, contain the unchanged source target and stay strictly below512 characters after CRLF expansion.",
+    "All12 existing speech predicates, exact source text, observer/plugin/profile, PID/path/focus checks,120ms timer,12s selection-plus-speech budget,180s scenario budget and final native/source/clipboard immutability predicates remain.",
+    "The EN observed6-extension path takes4 Ctrl+End edges +24 extension edges +6 report edges +1 observation =35 timer callbacks, about4.2 seconds at the unchanged nominal120ms cadence. This is timing arithmetic, not new native execution.",
+    "A separate expected_hit explicitly requests phrase/short and must equal the complete immutable QUOTE with verified/workspace/imported-revision/edition bindings. Details containment and clipboard equality use it. The original literal hit and saved evidence are untouched.",
+    "The entire owner workflow differs only in the exact pinned research probe blob ID. Observer identity, all producer/native/rights/archive/direct ZIP digest gates are retained.",
+    "All16 dedicated test definitions and parameterizations were inspected: expected35 collected cases. They cover per-turn input, source-backed reinjection-window regression double, failure/release precedence, bounded and stable actual selection, and extracted real fail/read_selected_text cleanup paths."
+  ],
+  "execution": {
+    "local_python": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "new_windows_native": "NOT_RUN",
+    "expected_source_cases": 35,
+    "meaning": "This is independent source acceptance for actual owner qualification; neither a new native PASS nor final consumer readiness."
+  },
+  "scope": {
+    "product_runtime_changed": false,
+    "main_qualification_inputs_changed": false,
+    "official_f66_nvda_inputs_changed": false,
+    "new_dispatch_performed_by_reviewer": false
+  }
+}

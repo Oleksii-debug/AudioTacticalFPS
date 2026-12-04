@@ -64,12 +64,23 @@ class Control(Mock):
         self.checked = set()
         self.GetSelection.return_value = -1
         self.GetValue.return_value = ''
-        self.SetSelection.side_effect = lambda index: setattr(self.GetSelection, 'return_value', index)
+        self.caret_index = 0
+        self.SetSelection.side_effect = self.select
         self.Check.side_effect = self.check
         self.IsChecked.side_effect = lambda index: index in self.checked
+        self.GetCount.return_value = len(self.choices)
+        self.IsSelected.side_effect = lambda index: self.GetSelection() == index
+        self.IsEnabled.return_value = True
+        self.IsShownOnScreen.return_value = True
+        self.IsFocusable.return_value = True
+        self.HasFocus.return_value = False
 
     def _get_child_mock(self, **kwargs):
         return Mock(**kwargs)
+
+    def select(self, index):
+        self.GetSelection.return_value = index
+        self.caret_index = index
 
     def check(self, index, value=True):
         if value:
@@ -78,7 +89,7 @@ class Control(Mock):
             self.checked.discard(index)
 
 
-def native_dialog(monkeypatch, rows, active, *, language='en'):
+def native_dialog(monkeypatch, rows, active, *, language='en', platform='__WXGTK__'):
     flags = ('VERTICAL HORIZONTAL EXPAND ALL ALIGN_CENTER_VERTICAL LEFT RIGHT '
              'ALIGN_RIGHT TE_PROCESS_ENTER TE_READONLY TE_MULTILINE LB_SINGLE').split()
     events = ('EVT_BUTTON EVT_TEXT_ENTER EVT_LISTBOX EVT_LISTBOX_DCLICK EVT_CHECKLISTBOX '
@@ -86,9 +97,29 @@ def native_dialog(monkeypatch, rows, active, *, language='en'):
     wx = N(**{name: 0 for name in flags + events},
            **{name: Control for name in ('Dialog', 'BoxSizer', 'StaticText', 'FlexGridSizer',
                                         'CheckListBox', 'TextCtrl', 'Choice', 'Button', 'ListBox')})
+    wx.Platform = platform
+    if platform == '__WXMSW__':
+        class Accessible:
+            NotifyEvent = Mock()
+
+            def __init__(self, window):
+                self.window = window
+
+        wx.Accessible = Accessible
+        monkeypatch.setattr(module, '_listbox_caret_reader',
+                            lambda control: lambda: control.caret_index)
+        for name, value in {
+            'ACC_OK': 0, 'ACC_INVALID_ARG': 1, 'ACC_NOT_IMPLEMENTED': 2,
+            'ROLE_NONE': 0, 'ROLE_SYSTEM_LIST': 1, 'ROLE_SYSTEM_CHECKBUTTON': 2,
+            'ACC_EVENT_OBJECT_STATECHANGE': 0x800A, 'OBJID_CLIENT': -4,
+        }.items():
+            setattr(wx, name, value)
+        for index, name in enumerate(('SELECTABLE', 'UNAVAILABLE', 'INVISIBLE',
+                                     'FOCUSABLE', 'SELECTED', 'FOCUSED', 'CHECKED')):
+            setattr(wx, 'ACC_STATE_SYSTEM_' + name, 1 << index)
     monkeypatch.setitem(sys.modules, 'wx', wx)
     # The current controller exposes a page cursor even before its first search.
-    controller = N(selection_changed=Mock(), search_page=Mock(), next_cursor=None)
+    controller = N(selection_changed=Mock(), options_changed=Mock(), search_page=Mock(), next_cursor=None)
     monkeypatch.setattr(module, 'SearchCenter', lambda frame, view: controller)
     view = NativeSearchCenter(N(active=(active, None), ui_language=language), rows)
     return view, controller
@@ -377,3 +408,156 @@ def test_native_provider_refused_escape_remains_failed_when_watchdog_cleans_up()
     assert boundary.codes == [boundary.view.wx.ID_CANCEL]
     boundary.unwind_modal()
     assert boundary.failures  # Cleanup cannot turn refusal into acceptance.
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_native_checklist_accessible_roles_and_root_fallback(monkeypatch, language):
+    view, _ = native_dialog(monkeypatch, [N(id='first', name='One'), N(id='second', name='Two')],
+                            'first', language=language, platform='__WXMSW__')
+    wx, control = view.wx, view.libraries_control
+    provider = view._libraries_accessible
+    assert isinstance(provider, wx.Accessible) and provider.window is control
+    control.SetAccessible.assert_called_once_with(provider)
+    assert provider.GetRole(0) == (wx.ACC_OK, wx.ROLE_SYSTEM_LIST)
+    assert provider.GetState(0) == (wx.ACC_NOT_IMPLEMENTED, 0)
+    for child_id in (1, 2):
+        assert provider.GetRole(child_id) == (wx.ACC_OK, wx.ROLE_SYSTEM_CHECKBUTTON)
+    control.SetName.assert_called_once_with(
+        module.search_caption('Libraries to search (Space selects)', language))
+    assert control.checked == {0}
+    wx.Accessible.NotifyEvent.assert_not_called()
+
+
+def test_native_checklist_accessible_checked_state_is_not_row_selection(monkeypatch):
+    view, _ = native_dialog(monkeypatch, [N(id='first', name='One'), N(id='second', name='Two')],
+                            'first', platform='__WXMSW__')
+    wx, control, provider = view.wx, view.libraries_control, view._libraries_accessible
+    control.SetSelection(1)
+    control.HasFocus.return_value = True
+    common = wx.ACC_STATE_SYSTEM_SELECTABLE | wx.ACC_STATE_SYSTEM_FOCUSABLE
+    assert provider.GetState(1) == (wx.ACC_OK, common | wx.ACC_STATE_SYSTEM_CHECKED)
+    assert provider.GetState(2) == (
+        wx.ACC_OK, common | wx.ACC_STATE_SYSTEM_SELECTED | wx.ACC_STATE_SYSTEM_FOCUSED)
+    # Re-read real control state on every query; neither checked state nor the
+    # focused row is inferred from the previous accessibility observation.
+    control.Check(0, False)
+    control.Check(1, True)
+    control.SetSelection(0)
+    assert provider.GetState(1) == (
+        wx.ACC_OK, common | wx.ACC_STATE_SYSTEM_SELECTED | wx.ACC_STATE_SYSTEM_FOCUSED)
+    assert provider.GetState(2) == (wx.ACC_OK, common | wx.ACC_STATE_SYSTEM_CHECKED)
+    # The actual Windows initial focus event can identify an unselected item.
+    control.GetSelection.return_value = -1
+    control.caret_index = 1
+    assert provider.GetState(1) == (wx.ACC_OK, common)
+    assert provider.GetState(2) == (
+        wx.ACC_OK, common | wx.ACC_STATE_SYSTEM_CHECKED | wx.ACC_STATE_SYSTEM_FOCUSED)
+    control.caret_index = -1
+    assert all(not provider.GetState(child_id)[1] & wx.ACC_STATE_SYSTEM_FOCUSED
+               for child_id in (1, 2))
+
+
+@pytest.mark.parametrize('enabled,shown,focusable,focused', [
+    (True, True, True, True), (False, True, False, False),
+    (True, False, False, False), (True, True, True, False),
+])
+def test_native_checklist_accessible_availability_and_focus(
+        monkeypatch, enabled, shown, focusable, focused):
+    view, _ = native_dialog(monkeypatch, [N(id='only', name='Library')], 'only',
+                            platform='__WXMSW__')
+    wx, control = view.wx, view.libraries_control
+    control.SetSelection(0)
+    control.IsEnabled.return_value = enabled
+    control.IsShownOnScreen.return_value = shown
+    control.IsFocusable.return_value = focusable
+    control.HasFocus.return_value = focused
+    expected = wx.ACC_STATE_SYSTEM_SELECTABLE | wx.ACC_STATE_SYSTEM_SELECTED | wx.ACC_STATE_SYSTEM_CHECKED
+    for include, bit in (
+        (not enabled, wx.ACC_STATE_SYSTEM_UNAVAILABLE),
+        (not shown, wx.ACC_STATE_SYSTEM_INVISIBLE),
+        (focusable, wx.ACC_STATE_SYSTEM_FOCUSABLE),
+        (focused, wx.ACC_STATE_SYSTEM_FOCUSED),
+    ):
+        if include:
+            expected |= bit
+    assert view._libraries_accessible.GetState(1) == (wx.ACC_OK, expected)
+
+
+@pytest.mark.parametrize('child_id', [-1, 3, True])
+def test_native_checklist_accessible_rejects_invalid_child_ids(monkeypatch, child_id):
+    view, _ = native_dialog(monkeypatch, [N(id='first', name='One'), N(id='second', name='Two')],
+                            'first', platform='__WXMSW__')
+    wx, control, provider = view.wx, view.libraries_control, view._libraries_accessible
+    assert provider.GetRole(child_id) == (wx.ACC_INVALID_ARG, wx.ROLE_NONE)
+    assert provider.GetState(child_id) == (wx.ACC_INVALID_ARG, 0)
+    control.IsChecked.assert_not_called()
+    control.IsSelected.assert_not_called()
+
+
+@pytest.mark.parametrize('checked', [False, True])
+def test_native_checklist_notifies_actual_state_after_withdrawing_results(monkeypatch, checked):
+    view, controller = native_dialog(
+        monkeypatch, [N(id='first', name='One'), N(id='second', name='Two')],
+        'first', platform='__WXMSW__')
+    wx, control, provider = view.wx, view.libraries_control, view._libraries_accessible
+    control.SetSelection(1)
+    control.HasFocus.return_value = True
+    # The native control has already performed its keyboard/mouse transition
+    # before emitting EVT_CHECKLISTBOX. The handler must not toggle it again.
+    control.Check(1, checked)
+    before_checks = control.Check.call_count
+    events = []
+    controller.options_changed.side_effect = lambda: events.append(('withdraw', control.IsChecked(1)))
+    wx.Accessible.NotifyEvent.side_effect = lambda *args: events.append(
+        ('notify', args, provider.GetState(2)))
+    event_type, handler = control.Bind.call_args.args
+    assert event_type == wx.EVT_CHECKLISTBOX
+    handler(N(GetInt=lambda: 1))
+    controller.options_changed.assert_called_once_with()
+    wx.Accessible.NotifyEvent.assert_called_once_with(
+        wx.ACC_EVENT_OBJECT_STATECHANGE, control, wx.OBJID_CLIENT, 2)
+    assert events[0] == ('withdraw', checked) and events[1][0] == 'notify'
+    assert bool(events[1][2][1] & wx.ACC_STATE_SYSTEM_CHECKED) is checked
+    assert control.Check.call_count == before_checks
+    assert control.GetSelection() == 1 and control.HasFocus()
+    control.SetFocus.assert_not_called()
+    view.query.GetValue.return_value = 'railway'
+    view._search()
+    options, = controller.search_page.call_args.args
+    assert options.workspaces == (('first', 'second') if checked else ('first',))
+
+
+@pytest.mark.parametrize('index', [-1, 2])
+def test_native_checklist_does_not_notify_an_invalid_event_item(monkeypatch, index):
+    view, controller = native_dialog(
+        monkeypatch, [N(id='first', name='One'), N(id='second', name='Two')],
+        'first', platform='__WXMSW__')
+    view._libraries_changed(N(GetInt=lambda: index))
+    controller.options_changed.assert_called_once_with()
+    view.wx.Accessible.NotifyEvent.assert_not_called()
+
+
+@pytest.mark.parametrize('platform', ['__WXGTK__', '__WXMAC__'])
+def test_native_checklist_other_platforms_keep_their_existing_native_provider(monkeypatch, platform):
+    view, controller = native_dialog(monkeypatch, [N(id='only', name='Library')], 'only',
+                                     platform=platform)
+    assert view._libraries_accessible is None and not hasattr(view.wx, 'Accessible')
+    view.libraries_control.SetAccessible.assert_not_called()
+    view._libraries_changed(N())
+    controller.options_changed.assert_called_once_with()
+    assert view.libraries_control.checked == {0}
+
+
+def test_native_listbox_caret_reader_binds_pointer_sized_owned_window_query(monkeypatch):
+    import ctypes
+    send = Mock(side_effect=[1, 0, -1, 2])
+    library = N(SendMessageW=send)
+    loader = Mock(return_value=library)
+    monkeypatch.setattr(ctypes, 'WinDLL', loader, raising=False)
+    handle = (1 << 40) + 0x1234
+    control = N(GetHandle=lambda: handle, GetCount=lambda: 2)
+    read = module._listbox_caret_reader(control)
+    assert [read() for _ in range(4)] == [1, 0, None, None]
+    loader.assert_called_once_with('user32', use_last_error=True)
+    assert send.argtypes == (ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t)
+    assert send.restype is ctypes.c_ssize_t
+    assert [entry.args for entry in send.call_args_list] == [(handle, 0x019F, 0, 0)] * 4

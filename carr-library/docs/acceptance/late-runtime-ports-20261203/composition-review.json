@@ -1,0 +1,605 @@
+{
+  "schema": "resonance.late-runtime-ports/1",
+  "status": "SOURCE_REVIEW_AND_DONOR_EVIDENCE_BOUND",
+  "base": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "ab5947bbf65c0a7f8754c45588a2a78f0a983294",
+    "tree": "078d8a32a0f6df88dbb72e3aa7cf1a84dfce8d1e"
+  },
+  "entries": [
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "preimage": "f94ab4b71aee2a040a6b71dcb285deeb5b432602",
+      "sha": "2918ce6962e3f017f4cd40d359ac4bba4d785c9e",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 92337,
+      "sha256": "9cacb7fc6ecd3bbacf044f1c966b33bfc4d9af6e2d76baf3812aa438244fd52c"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_musicgen_context.py",
+      "preimage": "4bc0880f92e193c1ebc900d63c693953d3a15beb",
+      "sha": "c4a375f840b5fbe413f4a77125927749534e655e",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 12598,
+      "sha256": "03d184fa97d9b585d1fb3170f7721b7144bb19a5a1e6d134a397f57501d76dbf"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_neural_checkpoint_revision.py",
+      "preimage": "1586e31c3958b9acc12a9e20b8cdc6636b4f454a",
+      "sha": "831b6fb6806a9f59ab0d39da261268bc746ebb15",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 5199,
+      "sha256": "bd02e38df7424f9a2eff8b091ea58090d67ec751fcaf074ff0d6aa64b911fa0c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/job_control_state.py",
+      "preimage": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+      "sha": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2308,
+      "sha256": "901ca5cad398ed10bbdf8eec70216fe2d43fce775f819b8d0bf2bfe3264de488"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_job_control_state.py",
+      "preimage": "4a43af702ae25aa83a3d9e917c953a3757a34560",
+      "sha": "12ec76c69317c97279f9b3593f7848ad7ead5f09",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 8605,
+      "sha256": "160eff2f22257fe163c242da0f5b7220523ea20f1d4a7871629e8bf81c1d441e"
+    },
+    {
+      "path": "carr-library/scripts/final_core_windows_selectors.json",
+      "preimage": "5aa54f97c81725e6689e0c8b2c61881a69c3545a",
+      "sha": "40fb37d14436ada5ba58e8079d5d033cefa5a9e8",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 30621,
+      "sha256": "b6926fbaa4614ad63aa2d98b302a5e25e99c74ba7c9559d515a41b13f1ae7bfd"
+    },
+    {
+      "path": "carr-library/scripts/final_core_selectors.py",
+      "preimage": "0a7a1667efdc6d0011ca16c91030320b578d5217",
+      "sha": "6a6062a2de24f1ca528928b9f56f09ee45d1b2c2",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 5416,
+      "sha256": "b36f90c8727e8fab3a3cf5fcf5e278b4581c11cdb48d3b076ecb6a53b3b95c41"
+    }
+  ],
+  "preservation": {
+    "music": "Exactly six forward/reverse-matched hunks from 40eae8b51fb772b13c00ce041b7aea1f5e8117fb; every other byte of current f94ab4b preserved. No donor-wide cache, ACE-Step or other-lane production overwrite.",
+    "job_controls": "Only IsEnabled to IsThisEnabled and its two comments; retained all control identity/terminal settlement/menu restoration logic.",
+    "tests": "Two exact MusicGen donor test blobs and one exact modal-state donor test blob; existing bodies and assertions retained except meaningful parent-digest and intrinsic/effective-flag augmentation.",
+    "selectors": "All previous 103/80/17 prefixes and 106 pins retained; source adds context99 and controls271; installed adds controls271; installed_media adds context99 and checkpoint6. Existing original source checkpoint module remains selected there; no duplicate.",
+    "private_workflow": "UNCHANGED",
+    "calibre_pins": "UNCHANGED; neither changed production path occurs in the existing verifier table."
+  },
+  "donors": {
+    "musicgen": {
+      "production_commit": "40eae8b51fb772b13c00ce041b7aea1f5e8117fb",
+      "test_commits": [
+        "62036d58fc46b04fc699f4032fd67715a6dcc8cd",
+        "cacaff889b9553c9c6dc359f96c02e9ecf42f1e2"
+      ],
+      "qualified_head": "0144c8d4076aefb1131d2e90cd44f82a34a7bbba",
+      "qualified_tree": "75d19a148950aaf2c4ba24eeae57bc37fc609f39",
+      "later_head": "8db4dc4c5497761f23a9b953734a0cb8dc2c2366",
+      "production_blob": "b02e63d4289b68c23aca91c7f85c0917b168dab5",
+      "workflow_run": 47161814253,
+      "jobs": [
+        {
+          "id": 144451084688,
+          "platform": "Windows",
+          "python": "3.11.9",
+          "status": "SUCCESS",
+          "donor_summary": {
+            "passed": 1100,
+            "skipped": 1
+          },
+          "recovery_summary": {
+            "passed": 689,
+            "skipped": 21
+          },
+          "selected_modules": {
+            "context": {
+              "passed": 99,
+              "failed": 0,
+              "skipped": 0
+            },
+            "checkpoint": {
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        },
+        {
+          "id": 144451085099,
+          "platform": "Linux",
+          "python": "3.11.18",
+          "status": "SUCCESS",
+          "donor_summary": {
+            "passed": 1101,
+            "skipped": 0
+          },
+          "recovery_summary": {
+            "passed": 708,
+            "skipped": 2
+          },
+          "selected_modules": {
+            "context": {
+              "passed": 99,
+              "failed": 0,
+              "skipped": 0
+            },
+            "checkpoint": {
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0
+            }
+          }
+        }
+      ],
+      "junit_originals": "Raw archive members are retained verbatim, not reconstructed. Full recovery populations include declared skips, while both selected modules have zero skips on each platform."
+    },
+    "job_controls": {
+      "head": "6330a6669101a5ae5c474fee3399a3b34491f039",
+      "tree": "ab058b4b08803079613884ebc5901186ed4db957",
+      "workflow_run": 47167291913,
+      "job": 144470759861,
+      "platform": "Linux",
+      "python": "3.11.18",
+      "module": "tests/ui/test_res13_job_control_state.py",
+      "passed": 271,
+      "failed": 0,
+      "skipped": 0,
+      "new_disabled_modal_parent_cases": 12,
+      "individual_pass_lines": 271,
+      "scope": "Portable real JobControlState/run_job orchestration with synthetic control parents; this targeted module is not claimed as a native wx execution."
+    }
+  },
+  "behavior": {
+    "musicgen": "A continuation copies and hashes the same verified descriptor, compares the accepted parent digest, and reads only that bounded private snapshot. Changed prefix or tail, excessive bytes and cancellation refuse before worker execution. Multi-chunk checkpoints gain context revision1; previous mismatching state/audio are retained. Single-chunk identities and worker code are unchanged.",
+    "job_controls": "Record each control's own enabled flag while its modal ancestor is disabled, so completion/failure/submit failure restores usable controls when the modal closes without enabling controls disabled before the job."
+  },
+  "artifact_readback": [
+    {
+      "id": 15754554395,
+      "bytes": 23855,
+      "sha256": "2d40ef3a89bdc35847bfce72b03cdc6a9d439592cca9adb71441f32d038c61f6",
+      "inventory": [
+        {
+          "name": "donor.txt",
+          "bytes": 1492,
+          "sha256": "21a2ea6aaf7f640912a54fa1085c2457415e8dd172e3ff1901d52f059050aa88"
+        },
+        {
+          "name": "dependencies.json",
+          "bytes": 1152,
+          "sha256": "11b792e89dadae78debafe16ff5227edcca026608026e56cd05045a552f2b77b"
+        },
+        {
+          "name": "donor.xml",
+          "bytes": 153322,
+          "sha256": "b2fca1f152fbee0551ffe728fddac9cf982ce09df9c0a0a18224120617f15f53"
+        },
+        {
+          "name": "ffmpeg-runtime.json",
+          "bytes": 8718,
+          "sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661"
+        },
+        {
+          "name": "ffmpeg-version.txt",
+          "bytes": 2400,
+          "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+        },
+        {
+          "name": "native-environment.json",
+          "bytes": 182,
+          "sha256": "b092214fbff145b5437755c6fe6a564d6d4dd9b09e9e38756d9737170bdd65c3"
+        },
+        {
+          "name": "recovery.txt",
+          "bytes": 2355,
+          "sha256": "f65d0065ec9b88ff0e7c8122e86a5a8ff7b97cd19623fb95bb5b3759cbb8e8ba"
+        },
+        {
+          "name": "recovery.xml",
+          "bytes": 113572,
+          "sha256": "ff2f1898df2449e566d969ccb59e4cbce23aea9dd1f7148154108ce58dc58dcd"
+        },
+        {
+          "name": "tested-commit.txt",
+          "bytes": 42,
+          "sha256": "652bf5c234732e02286d2ae833e1b78cfd39b3c9a978e183263d8f3574921265"
+        }
+      ],
+      "target_cases": {
+        "test_res05_musicgen_context": {
+          "count": 99,
+          "failed": 0,
+          "skipped": 0,
+          "names": [
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-96000]",
+            "test_no_context_for_initial_chunk",
+            "test_cancelled_context_does_not_leave_scratch[1]",
+            "test_cancelled_context_does_not_leave_scratch[2]",
+            "test_cancelled_context_does_not_leave_scratch[3]",
+            "test_cancelled_context_does_not_leave_scratch[5]",
+            "test_reject_stereo_and_cleanup",
+            "test_reject_truncated_and_cleanup",
+            "test_worker_exception_cleans_staged_context",
+            "test_musicgen_worker_receives_staged_context[pcm]",
+            "test_musicgen_worker_receives_staged_context[extensible]",
+            "test_musicgen_worker_receives_staged_context[rf64]",
+            "test_musicgen_worker_receives_staged_context[None]",
+            "test_header_to_copy_replacement_fails_closed",
+            "test_native_ffmpeg_context_is_portable_and_exact[auto-8000]",
+            "test_native_ffmpeg_context_is_portable_and_exact[auto-22050]",
+            "test_native_ffmpeg_context_is_portable_and_exact[auto-48000]",
+            "test_native_ffmpeg_context_is_portable_and_exact[auto-96000]",
+            "test_native_ffmpeg_context_is_portable_and_exact[always-8000]",
+            "test_native_ffmpeg_context_is_portable_and_exact[always-22050]",
+            "test_native_ffmpeg_context_is_portable_and_exact[always-48000]",
+            "test_native_ffmpeg_context_is_portable_and_exact[always-96000]",
+            "test_context_bound_to_exact_parent_bytes[8000]",
+            "test_context_bound_to_exact_parent_bytes[16000]",
+            "test_context_bound_to_exact_parent_bytes[22050]",
+            "test_context_bound_to_exact_parent_bytes[24000]",
+            "test_context_bound_to_exact_parent_bytes[44100]",
+            "test_context_bound_to_exact_parent_bytes[48000]",
+            "test_context_bound_to_exact_parent_bytes[96000]",
+            "test_context_rejects_changed_parent_even_with_valid_geometry[before_tail]",
+            "test_context_rejects_changed_parent_even_with_valid_geometry[tail]",
+            "test_bound_context_cancellation_removes_snapshot[1]",
+            "test_bound_context_cancellation_removes_snapshot[2]",
+            "test_bound_context_cancellation_removes_snapshot[5]",
+            "test_bound_context_cancellation_removes_snapshot[10]",
+            "test_bound_context_byte_budget",
+            "test_musicgen_worker_not_launched_for_wrong_parent"
+          ]
+        },
+        "test_res05_neural_checkpoint_revision": {
+          "count": 6,
+          "failed": 0,
+          "skipped": 0,
+          "names": [
+            "test_receipt_revision_and_continuation[musicgen-None]",
+            "test_receipt_revision_and_continuation[musicgen-1]",
+            "test_receipt_revision_and_continuation[ace-step-None]",
+            "test_receipt_revision_and_continuation[ace-step-0]",
+            "test_receipt_revision_and_continuation[fluidsynth-None]",
+            "test_receipt_revision_and_continuation[procedural-None]"
+          ]
+        }
+      }
+    },
+    {
+      "id": 15753074216,
+      "bytes": 18593,
+      "sha256": "6031a26ecb31512351a412132753330c26669cdee578c0979d24bd760033392a",
+      "inventory": [
+        {
+          "name": "dependencies.json",
+          "bytes": 2462,
+          "sha256": "690fe6b3bcbb0b6b52b092bc3119fdfae31726c9b8e3fefc8fdd599668ec72b2"
+        },
+        {
+          "name": "donor.xml",
+          "bytes": 153139,
+          "sha256": "605b7961c34210e840364ea0be965ffb9bbc0132f35d8676e4226f27d9cb12b2"
+        },
+        {
+          "name": "donor.txt",
+          "bytes": 1302,
+          "sha256": "e0972748705ca9774ee6e365ceba55e468994cfe3b6ddadc9d9aba9a955718df"
+        },
+        {
+          "name": "ffmpeg-sha256.txt",
+          "bytes": 82,
+          "sha256": "f953ca44d057cc84b79b9535cdd8f889a2208c220712c136aa2b8a43e4bc60c3"
+        },
+        {
+          "name": "ffmpeg-version.txt",
+          "bytes": 1838,
+          "sha256": "5b320c97f515e79171f10a2147d875ffb6b14bd2b25681047b73c46fe0a527ee"
+        },
+        {
+          "name": "recovery.txt",
+          "bytes": 1675,
+          "sha256": "769bf93f90d3b4d074144121c49cbb7007d3c743396125cd4df31dd4b964f703"
+        },
+        {
+          "name": "recovery.xml",
+          "bytes": 109127,
+          "sha256": "f79bf16530a4287af4071a48eb04ffa384e0f2f6a1a20eba59c8698fd755e8ab"
+        },
+        {
+          "name": "source-identity.json",
+          "bytes": 678,
+          "sha256": "a4ad9a3961fedad6f007fa32c4c12631e9a8212b1063ec346a15d007494686d9"
+        },
+        {
+          "name": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "db31bb5dab42d8997c2d1ed8d7cae39f4448c36b3a77c6c06278ed8f4a4beee3"
+        }
+      ],
+      "target_cases": {
+        "test_res05_musicgen_context": {
+          "count": 99,
+          "failed": 0,
+          "skipped": 0,
+          "names": [
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-one-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-five-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[pcm-long-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-one-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-five-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[extensible-long-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-one-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-five-96000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-8000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-16000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-22050]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-24000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-44100]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-48000]",
+            "test_context_is_bounded_canonical_and_bit_exact[rf64-long-96000]",
+            "test_no_context_for_initial_chunk",
+            "test_cancelled_context_does_not_leave_scratch[1]",
+            "test_cancelled_context_does_not_leave_scratch[2]",
+            "test_cancelled_context_does_not_leave_scratch[3]",
+            "test_cancelled_context_does_not_leave_scratch[5]",
+            "test_reject_stereo_and_cleanup",
+            "test_reject_truncated_and_cleanup",
+            "test_worker_exception_cleans_staged_context",
+            "test_musicgen_worker_receives_staged_context[pcm]",
+            "test_musicgen_worker_receives_staged_context[extensible]",
+            "test_musicgen_worker_receives_staged_context[rf64]",
+            "test_musicgen_worker_receives_staged_context[None]",
+            "test_header_to_copy_replacement_fails_closed",
+            "test_native_ffmpeg_context_is_portable_and_exact[auto-8000]",
+            "test_native_ffmpeg_context_is_portable_and_exact[auto-22050]",
+            "test_native_ffmpeg_context_is_portable_and_exact[auto-48000]",
+            "test_native_ffmpeg_context_is_portable_and_exact[auto-96000]",
+            "test_native_ffmpeg_context_is_portable_and_exact[always-8000]",
+            "test_native_ffmpeg_context_is_portable_and_exact[always-22050]",
+            "test_native_ffmpeg_context_is_portable_and_exact[always-48000]",
+            "test_native_ffmpeg_context_is_portable_and_exact[always-96000]",
+            "test_context_bound_to_exact_parent_bytes[8000]",
+            "test_context_bound_to_exact_parent_bytes[16000]",
+            "test_context_bound_to_exact_parent_bytes[22050]",
+            "test_context_bound_to_exact_parent_bytes[24000]",
+            "test_context_bound_to_exact_parent_bytes[44100]",
+            "test_context_bound_to_exact_parent_bytes[48000]",
+            "test_context_bound_to_exact_parent_bytes[96000]",
+            "test_context_rejects_changed_parent_even_with_valid_geometry[before_tail]",
+            "test_context_rejects_changed_parent_even_with_valid_geometry[tail]",
+            "test_bound_context_cancellation_removes_snapshot[1]",
+            "test_bound_context_cancellation_removes_snapshot[2]",
+            "test_bound_context_cancellation_removes_snapshot[5]",
+            "test_bound_context_cancellation_removes_snapshot[10]",
+            "test_bound_context_byte_budget",
+            "test_musicgen_worker_not_launched_for_wrong_parent"
+          ]
+        },
+        "test_res05_neural_checkpoint_revision": {
+          "count": 6,
+          "failed": 0,
+          "skipped": 0,
+          "names": [
+            "test_receipt_revision_and_continuation[musicgen-None]",
+            "test_receipt_revision_and_continuation[musicgen-1]",
+            "test_receipt_revision_and_continuation[ace-step-None]",
+            "test_receipt_revision_and_continuation[ace-step-0]",
+            "test_receipt_revision_and_continuation[fluidsynth-None]",
+            "test_receipt_revision_and_continuation[procedural-None]"
+          ]
+        }
+      }
+    }
+  ],
+  "original_evidence": [
+    {
+      "path": "carr-library/docs/acceptance/late-runtime-ports-20261203/musicgen-windows-original-job.log",
+      "sha": "2ec9d9b796d63084fa4e887b04bed1e936627e6a",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 55383,
+      "sha256": "bcb8d35e092b1d81b33f87d25eb92e825ea15de20b436b94f78a62066bac8eb4"
+    },
+    {
+      "path": "carr-library/docs/acceptance/late-runtime-ports-20261203/musicgen-linux-original-job.log",
+      "sha": "7c9729a172300ec0c58f0412ab0db9134e99a3bb",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 109860,
+      "sha256": "4897462970309e627299da2a214648d52129a671cb8dc40e3e55ff366a04c994"
+    },
+    {
+      "path": "carr-library/docs/acceptance/late-runtime-ports-20261203/job-controls-linux-original-job.log",
+      "sha": "d7132e4bbe3c4ab58059cbe45c1cdd897dec232e",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 1874174,
+      "sha256": "42b7b56068cb23d53a73042799ad6b3ce06bdc2f8f67c3f8e21e868c1b0b98de"
+    },
+    {
+      "path": "carr-library/docs/acceptance/late-runtime-ports-20261203/musicgen-windows-recovery.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37e60bc489c45b16666a00d85bd32bd59bb1adac",
+      "bytes": 113572,
+      "sha256": "ff2f1898df2449e566d969ccb59e4cbce23aea9dd1f7148154108ce58dc58dcd"
+    },
+    {
+      "path": "carr-library/docs/acceptance/late-runtime-ports-20261203/musicgen-windows-recovery.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd2e8c84bc7246ceb39b3e6074c2fb8dd87898e2",
+      "bytes": 2355,
+      "sha256": "f65d0065ec9b88ff0e7c8122e86a5a8ff7b97cd19623fb95bb5b3759cbb8e8ba"
+    },
+    {
+      "path": "carr-library/docs/acceptance/late-runtime-ports-20261203/musicgen-windows-tested-commit.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eba158360be1cd3a4a53e994fadc75ee2b4b03fd",
+      "bytes": 42,
+      "sha256": "652bf5c234732e02286d2ae833e1b78cfd39b3c9a978e183263d8f3574921265"
+    },
+    {
+      "path": "carr-library/docs/acceptance/late-runtime-ports-20261203/musicgen-linux-recovery.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "22ee18e2bc8b0aa7f15716f85b3cbcb8ce095012",
+      "bytes": 109127,
+      "sha256": "f79bf16530a4287af4071a48eb04ffa384e0f2f6a1a20eba59c8698fd755e8ab"
+    },
+    {
+      "path": "carr-library/docs/acceptance/late-runtime-ports-20261203/musicgen-linux-recovery.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8fab00a89d729c7371b1d68a6f719a416a64d7f",
+      "bytes": 1675,
+      "sha256": "769bf93f90d3b4d074144121c49cbb7007d3c743396125cd4df31dd4b964f703"
+    },
+    {
+      "path": "carr-library/docs/acceptance/late-runtime-ports-20261203/musicgen-linux-tested-commit.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "047e962199f9ff9d8a331dfecc7dbb6f06e4f0ae",
+      "bytes": 41,
+      "sha256": "db31bb5dab42d8997c2d1ed8d7cae39f4448c36b3a77c6c06278ed8f4a4beee3"
+    }
+  ],
+  "populations": {
+    "source": 105,
+    "installed": 81,
+    "installed_media": 19,
+    "module_pins": 109
+  },
+  "limitations": {
+    "new_composed_source_execution": "NOT_RUN",
+    "installed_product": "NOT_RUN",
+    "native_long_musicgen_inference": "NOT_RUN",
+    "current_windows_job_control_module": "NOT_CLAIMED_FROM_PENDING_DONOR_JOB",
+    "product_release_or_delivery": "NOT_CLAIMED"
+  }
+}

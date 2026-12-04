@@ -121,7 +121,7 @@ def test_enrollment_counts_distinct_reference_bytes(model_pair, tmp_path, monkey
     def fake_child(*args, output, **kwargs):
         calls.append(output)
         # Use the same valid NPY payload as the direct-admission regressions.
-        from test_openvoice_direct_semantics import profile
+        from tests.audio.test_openvoice_direct_semantics import profile
         profile(output)
 
     monkeypatch.setattr(module, 'run_engine', fake_child)

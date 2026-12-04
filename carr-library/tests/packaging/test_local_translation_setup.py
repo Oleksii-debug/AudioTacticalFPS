@@ -1,0 +1,516 @@
+"""Real filesystem/loopback contracts for installed local translator setup.
+
+Tiny archive/model fixtures never execute native code. Model-language quality is
+not inferred from these tests. Application imports must use the current source or
+the actual installed package selected by ci_check.
+"""
+from contextlib import ExitStack
+import http.client
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import socket
+import stat
+import threading
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location(
+    'resonance_local_translator_contracts', ROOT / 'packaging/setup_local_translation.py')
+subject = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(subject)
+SUPPORT = ROOT / 'packaging/hymt3-setup'
+PROTOCOL_RAW = (SUPPORT / 'resonance_hymt3_protocol.py').read_bytes()
+BRIDGE_RAW = (SUPPORT / 'resonance_hymt3_bridge.py').read_bytes()
+protocol = subject._module('resonance_hymt3_protocol', PROTOCOL_RAW)
+bridge = subject._module('resonance_hymt3_bridge', BRIDGE_RAW)
+
+
+def encoded(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8')
+
+
+def archive(files):
+    value = io.BytesIO()
+    with zipfile.ZipFile(value, 'w', compression=zipfile.ZIP_DEFLATED) as target:
+        for name, raw in files:
+            target.writestr(name, raw)
+    return value.getvalue()
+
+
+def tcp_pair():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(('127.0.0.1', 0))
+        listener.listen(1)
+        client = socket.create_connection(listener.getsockname(), timeout=2)
+        accepted, _ = listener.accept()
+        return client, accepted
+
+
+class PreparedFixture(unittest.TestCase):
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name).resolve()
+        self.support = self.root / 'support'
+        self.support.mkdir()
+        self.output = self.root / 'prepared translator'
+        self.calls, self.payloads = [], {}
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.support_bytes = {
+            'resonance_hymt3_protocol.py': PROTOCOL_RAW,
+            'resonance_hymt3_bridge.py': BRIDGE_RAW,
+            'NOTICES.txt': b'Fixture notices; no model-language qualification.\n'}
+        self.native_bytes = archive([
+            ('cpu/llama-server.exe', b'fixture nonexecutable bytes'),
+            ('cpu/ggml.dll', b'fixture nonexecutable library'),
+            ('LICENSE', b'fixture original native notice')])
+        runtime = self.asset('native.zip', 'downloads/native.zip', self.native_bytes)
+        assets = {
+            'model': self.asset('model.gguf', 'models/model.gguf', b'fixture model, never executed'),
+            'model_card': self.asset('README.md', 'notices/model/README.md', b'fixture card'),
+            'model_license': self.asset('LICENSE.txt', 'notices/model/LICENSE.txt', b'fixture model notice'),
+            'runtime_license': self.asset('LICENSE', 'notices/llama/LICENSE', b'fixture native notice')}
+        self.lock = {'schema': 'resonance.hymt3-setup-lock/1', 'family': subject.FAMILY,
+            'platform': 'win_amd64', 'python': '3.11.18', 'runtime': runtime,
+            'assets': assets, 'support': {name: subject._row(raw) for name, raw in self.support_bytes.items()},
+            'qualification': {'status': 'ACCEPTED_FOR_EN_UK_PROFILE', 'cases': 96,
+                'corpus_sha256': protocol.CORPUS_SHA256,
+                'runtime_receipt_sha256': 'e' * 64, 'quality_receipt_sha256': 'f' * 64,
+                'machine_translation': True, 'review_required': True,
+                'known_errors': ['en-uk/Q004', 'en-uk/Q028', 'uk-en/H005']}}
+        for name, raw in self.support_bytes.items():
+            (self.support / name).write_bytes(raw)
+        self.stack.enter_context(patch.object(subject, 'SUPPORT', self.support))
+        self.reseal_support()
+
+    def asset(self, name, destination, raw):
+        url = 'https://huggingface.co/fixture/resolve/immutable/' + name
+        self.payloads[url] = raw
+        return {'filename': name, 'destination': destination, 'url': url, **subject._row(raw)}
+
+    def reseal_support(self):
+        raw = encoded(self.lock)
+        (self.support / 'source-lock.json').write_bytes(raw)
+        self.stack.enter_context(patch.object(subject, 'LOCK_SHA256', subject._row(raw)['sha256']))
+
+    def download(self, row, destination, cancelled):
+        subject._cancel(cancelled)
+        self.calls.append((row['url'], Path(destination)))
+        raw = self.payloads[row['url']]
+        with Path(destination).open('xb') as stream:
+            stream.write(raw)
+        self.assertEqual(subject._row(raw), {key: row[key] for key in subject.COLUMNS})
+        return subject._row(raw)
+
+    def prepare(self, **options):
+        with patch.object(subject, '_windows'), \
+                patch.object(subject, '_download', side_effect=self.download), \
+                patch.object(subject.shutil, 'disk_usage', return_value=SimpleNamespace(free=32 * 1024**3)):
+            return subject.prepare(self.output, **options)
+
+    def manifest(self):
+        return self.output / subject.MANIFEST
+
+    def edit_manifest_row(self, name):
+        value = subject._decode(self.manifest().read_bytes())
+        value['files'][name] = subject._row((self.output / name).read_bytes())
+        self.manifest().write_bytes(encoded(value))
+
+    def test_complete_prepare_derives_and_holds_original_archive_inventory(self):
+        result = self.prepare(port=18127)
+        self.assertEqual(result['status'], 'PREPARED')
+        self.assertEqual(result['endpoint'], 'http://127.0.0.1:18127')
+        self.assertIs(result['registered'], False)
+        self.assertEqual(len(self.calls), 5)
+        with subject.verified_runtime(self.manifest()) as (root, value, identity):
+            self.assertEqual(root, self.output)
+            self.assertEqual(value['port'], 18127)
+            self.assertEqual(identity['manifest_sha256'], subject._row(self.manifest().read_bytes())['sha256'])
+            self.assertEqual((root / 'native/cpu/ggml.dll').read_bytes(), b'fixture nonexecutable library')
+            self.assertEqual(set(value['files']), subject._complete_inventory(
+                root, root / subject.MANIFEST, cancelled=lambda: False))
+
+    def test_offline_original_assets_perform_no_network_acquisition(self):
+        assets = self.root / 'originals'
+        assets.mkdir()
+        for row in [self.lock['runtime'], *self.lock['assets'].values()]:
+            (assets / row['filename']).write_bytes(self.payloads[row['url']])
+        with patch.object(subject, '_windows'), \
+                patch.object(subject, '_download', side_effect=AssertionError('Network is forbidden')), \
+                patch.object(subject.shutil, 'disk_usage', return_value=SimpleNamespace(free=32 * 1024**3)):
+            subject.prepare(self.output, assets=assets)
+        with subject.verified_runtime(self.manifest()):
+            pass
+
+    def test_pending_quality_refuses_before_output_or_download(self):
+        accepted = subject._decode(encoded(self.lock['qualification']))
+        self.lock['qualification']['status'] = 'PENDING'
+        self.lock['qualification']['quality_receipt_sha256'] = None
+        self.reseal_support()
+        with self.assertRaisesRegex(ValueError, 'awaiting actual'):
+            self.prepare()
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.calls, [])
+        for key, bad in [('machine_translation', False), ('review_required', False),
+                         ('known_errors', [])]:
+            with self.subTest(changed_scope=key):
+                self.lock['qualification'] = dict(accepted)
+                self.lock['qualification'][key] = bad
+                self.reseal_support()
+                with self.assertRaisesRegex(ValueError, 'awaiting actual'):
+                    self.prepare()
+                self.assertFalse(self.output.exists())
+                self.assertEqual(self.calls, [])
+
+    def test_an_existing_output_is_never_replaced(self):
+        self.output.mkdir()
+        (self.output / 'keep.txt').write_bytes(b'owned existing content')
+        with self.assertRaises(FileExistsError):
+            self.prepare()
+        self.assertEqual((self.output / 'keep.txt').read_bytes(), b'owned existing content')
+        self.assertEqual(self.calls, [])
+
+    def test_changed_model_cannot_be_authorized_by_editing_manifest(self):
+        self.prepare()
+        name = 'models/model.gguf'
+        (self.output / name).write_bytes(b'changed model')
+        self.edit_manifest_row(name)
+        with self.assertRaises(ValueError):
+            with subject.verified_runtime(self.manifest()):
+                self.fail('Changed original model admitted.')
+
+    def test_changed_native_library_cannot_be_authorized_by_manifest(self):
+        self.prepare()
+        name = 'native/cpu/ggml.dll'
+        (self.output / name).write_bytes(b'changed native code')
+        self.edit_manifest_row(name)
+        with self.assertRaises(ValueError):
+            with subject.verified_runtime(self.manifest()):
+                self.fail('Changed native code admitted.')
+
+    def test_changed_original_zip_is_not_a_new_execution_authority(self):
+        self.prepare()
+        name = self.lock['runtime']['destination']
+        (self.output / name).write_bytes(archive([('llama-server.exe', b'changed code')]))
+        self.edit_manifest_row(name)
+        with self.assertRaises(ValueError):
+            with subject.verified_runtime(self.manifest()):
+                self.fail('Changed original ZIP admitted.')
+
+    def test_missing_and_unlisted_native_files_are_refused(self):
+        self.prepare()
+        extra = self.output / 'native/extra.dll'
+        extra.write_bytes(b'unlisted')
+        with self.assertRaises(ValueError):
+            with subject.verified_runtime(self.manifest()):
+                self.fail('Unlisted native file admitted.')
+        extra.unlink()
+        (self.output / 'native/cpu/ggml.dll').unlink()
+        with self.assertRaises((ValueError, OSError)):
+            with subject.verified_runtime(self.manifest()):
+                self.fail('Missing native file admitted.')
+
+    def test_actual_hardlinked_asset_is_refused(self):
+        self.prepare()
+        model = self.output / 'models/model.gguf'
+        os.link(model, self.root / 'second-model-name.gguf')
+        self.assertEqual(model.lstat().st_nlink, 2)
+        with self.assertRaises((ValueError, OSError)):
+            with subject.verified_runtime(self.manifest()):
+                self.fail('Hardlinked model admitted.')
+
+    def test_support_mutation_is_refused_before_acquisition(self):
+        (self.support / 'resonance_hymt3_bridge.py').write_bytes(b'# changed helper\n')
+        with self.assertRaisesRegex(ValueError, 'helper or notice'):
+            self.prepare()
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.calls, [])
+
+    def test_archive_traversal_case_alias_and_file_parent_are_refused(self):
+        for rows in (
+            [('llama-server.exe', b'x'), ('../outside', b'x')],
+            [('llama-server.exe', b'x'), ('A.dll', b'x'), ('a.dll', b'x')],
+            [('llama-server.exe', b'x'), ('data', b'x'), ('data/child', b'x')]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                subject._layout(io.BytesIO(archive(rows)), protocol)
+        self.assertFalse((self.root / 'outside').exists())
+
+    def test_actual_zip_link_member_is_refused(self):
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, 'w') as selected:
+            info = zipfile.ZipInfo('llama-server.exe')
+            info.create_system = 3
+            info.external_attr = (stat.S_IFLNK | 0o777) << 16
+            selected.writestr(info, b'other.exe')
+        raw.seek(0)
+        with self.assertRaises(ValueError):
+            subject._layout(raw, protocol)
+
+    def test_changed_extracted_code_is_refused_before_publication(self):
+        original = subject._layout
+        def mutate(archive_file, selected_protocol, **options):
+            rows = original(archive_file, selected_protocol, **options)
+            stage = options.get('destination')
+            if stage is not None:
+                (stage / 'native/cpu/ggml.dll').write_bytes(b'changed before retained readback')
+            return rows
+        with patch.object(subject, '_layout', side_effect=mutate):
+            with self.assertRaises(ValueError):
+                self.prepare()
+        self.assertFalse(self.output.exists())
+        self.assertFalse(any(p.name.startswith('.translator-prepare-') for p in self.root.iterdir()))
+
+    def test_cancellation_removes_only_owned_private_preparation(self):
+        def cancel_download(row, target, cancelled):
+            target.write_bytes(b'partial')
+            raise InterruptedError('explicit fixture cancellation')
+        with patch.object(subject, '_windows'), \
+                patch.object(subject, '_download', side_effect=cancel_download), \
+                patch.object(subject.shutil, 'disk_usage', return_value=SimpleNamespace(free=32 * 1024**3)):
+            with self.assertRaises(InterruptedError):
+                subject.prepare(self.output)
+        self.assertFalse(self.output.exists())
+        self.assertFalse(any(p.name.startswith('.translator-prepare-') for p in self.root.iterdir()))
+
+    def test_offline_missing_asset_never_falls_back_to_network(self):
+        assets = self.root / 'empty originals'
+        assets.mkdir()
+        with patch.object(subject, '_windows'), \
+                patch.object(subject, '_download', side_effect=AssertionError('No fallback')), \
+                patch.object(subject.shutil, 'disk_usage', return_value=SimpleNamespace(free=32 * 1024**3)):
+            with self.assertRaises((OSError, ValueError)):
+                subject.prepare(self.output, assets=assets)
+        self.assertFalse(self.output.exists())
+
+    def test_decline_and_eof_never_prepare(self):
+        for answer in ('NO', EOFError()):
+            with self.subTest(answer=type(answer).__name__), \
+                    patch('builtins.input', side_effect=['', '', '', answer]), \
+                    patch.object(subject, '_default_root', return_value=self.output), \
+                    patch.object(subject, 'prepare', side_effect=AssertionError('No consent')):
+                self.assertEqual(subject.main(['--interactive']), 0)
+        self.assertFalse(self.output.exists())
+
+    def test_explicit_consent_passes_selected_path_port_and_asset_mode(self):
+        assets = self.root / 'originals'
+        with patch('builtins.input', side_effect=['18129', str(assets), 'YES']), \
+                patch.object(subject, 'prepare', return_value={'status': 'FIXTURE_ONLY'}) as prepare:
+            self.assertEqual(subject.main(['--interactive', '--output', str(self.output)]), 0)
+        prepare.assert_called_once_with(self.output, port=18129, assets=assets)
+        self.assertFalse(self.output.exists())
+
+    def test_noninteractive_acquisition_requires_license_argument(self):
+        with patch.object(subject, 'prepare', side_effect=AssertionError('No consent')):
+            with self.assertRaises(SystemExit) as raised:
+                subject.main(['--download', '--output', str(self.output)])
+        self.assertEqual(raised.exception.code, 2)
+
+    def test_changed_runtime_refused_before_bridge_module_execution(self):
+        self.prepare()
+        (self.output / 'native/cpu/ggml.dll').write_bytes(b'changed code')
+        original = subject._module
+        calls = []
+        def module(name, raw):
+            calls.append(name)
+            return original(name, raw)
+        with patch.object(subject, '_windows'), patch.object(subject, '_module', side_effect=module):
+            with self.assertRaises(ValueError):
+                subject.run(self.manifest())
+        self.assertNotIn('resonance_hymt3_bridge', calls)
+
+
+class BridgeContracts(unittest.TestCase):
+    def session(self):
+        session = object.__new__(bridge.NativeSession)
+        session.protocol, session.port = protocol, 18091
+        session.cancelled = lambda: False
+        session.state_lock, session.cleanup_lock = threading.Lock(), threading.Lock()
+        session.failure, session.closed = None, False
+        session.process = SimpleNamespace(pid=217, poll=lambda: None)
+        session.stopped = threading.Event()
+        session.settle = Mock(side_effect=session.stopped.set)
+        return session
+
+    def test_actual_numeric_loopback_collision_never_starts_or_adopts_a_child(self):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+            listener.bind(('127.0.0.1', 0))
+            listener.listen(1)
+            with patch.object(bridge, 'NativeSession') as native:
+                with self.assertRaises(OSError):
+                    bridge.serve(protocol, Path('unused.exe'), Path('unused.gguf'), Path('.'),
+                        port=listener.getsockname()[1], cancelled=lambda: False,
+                        on_ready=lambda info: None, identity={})
+            native.assert_not_called()
+            self.assertGreater(listener.fileno(), -1)
+
+    def test_native_listener_must_belong_to_exact_physical_child(self):
+        session = self.session()
+        with patch.object(bridge, 'listener_pids', return_value={999}):
+            with self.assertRaisesRegex(ValueError, 'exact child'):
+                session.own_listener()
+
+    def test_failed_initial_readiness_still_closes_the_exact_child(self):
+        selected = Mock()
+        selected.ready.side_effect = RuntimeError('native initialization failed')
+        with patch.object(bridge, 'NativeSession', return_value=selected):
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as marker:
+                marker.bind(('127.0.0.1', 0))
+                port = marker.getsockname()[1]
+            with self.assertRaisesRegex(RuntimeError, 'initialization failed'):
+                bridge.serve(protocol, Path('unused.exe'), Path('unused.gguf'), Path('.'),
+                    port=port, cancelled=lambda: False, on_ready=lambda info: None, identity={})
+        selected.close.assert_called_once_with()
+
+    def test_request_disconnect_stops_only_current_owned_session(self):
+        session = self.session()
+        client, accepted = tcp_pair()
+        with client, accepted:
+            with self.assertRaises(InterruptedError):
+                with session.operation(3, accepted):
+                    client.close()
+                    self.assertTrue(session.stopped.wait(2))
+        session.settle.assert_called_once_with()
+
+    def test_completed_request_monitor_cannot_cancel_a_later_request(self):
+        session = self.session()
+        old_client, old_server = tcp_pair()
+        next_client, next_server = tcp_pair()
+        with old_client, old_server, next_client, next_server:
+            with session.operation(3, old_server):
+                pass
+            old_client.close()
+            with session.operation(3, next_server):
+                self.assertFalse(session.stopped.wait(.2))
+        session.settle.assert_not_called()
+
+
+    def test_observer_abort_during_context_exit_is_not_reported_as_success(self):
+        session = self.session()
+        entered, release = threading.Event(), threading.Event()
+        original_join = threading.Thread.join
+
+        def blocked_disconnect(client):
+            entered.set()
+            if not release.wait(2):
+                raise TimeoutError('Fixture observer was not released.')
+            return True
+
+        def join(thread, *args, **kwargs):
+            if thread.name == 'local-translation-request':
+                release.set()
+            return original_join(thread, *args, **kwargs)
+
+        with patch.object(bridge, 'client_disconnected', side_effect=blocked_disconnect), \
+                patch.object(threading.Thread, 'join', new=join):
+            with self.assertRaisesRegex(InterruptedError, 'client disconnected'):
+                with session.operation(3, object()):
+                    self.assertTrue(entered.wait(2))
+        self.assertTrue(session.stopped.is_set())
+        session.settle.assert_called_once_with()
+
+    def test_request_deadline_settles_the_same_owned_session(self):
+        session = self.session()
+        with self.assertRaises(TimeoutError):
+            with session.operation(.05):
+                self.assertTrue(session.stopped.wait(2))
+        session.settle.assert_called_once_with()
+
+    def test_child_environment_excludes_foreign_python_proxy_and_native_arguments(self):
+        with patch.dict(os.environ, {'PYTHONPATH': 'foreign', 'PYTHONHOME': 'foreign',
+                'HTTP_PROXY': 'http://foreign.invalid', 'PATH': 'foreign',
+                'LLAMA_ARG_MODEL_URL': 'https://foreign.invalid', 'HF_TOKEN': 'private'}):
+            actual = bridge.child_environment(Path('native'), Path('temporary'))
+        for key in ('PYTHONPATH', 'PYTHONHOME', 'HTTP_PROXY', 'LLAMA_ARG_MODEL_URL', 'HF_TOKEN'):
+            self.assertNotIn(key, actual)
+        self.assertEqual(actual['HF_HUB_OFFLINE'], '1')
+        self.assertTrue(actual['PATH'].startswith('native' + os.pathsep))
+
+
+    def test_actual_capacity_function_refuses_short_ram_before_native_spawn(self):
+        class Query:
+            def __init__(self, available):
+                self.available = available
+            def __call__(self, pointer):
+                pointer._obj.available_physical = self.available
+                return 1
+        for available, accepted in ((10 * bridge.GIB, True), (10 * bridge.GIB - 1, False)):
+            with self.subTest(available=available):
+                kernel = SimpleNamespace(GlobalMemoryStatusEx=Query(available))
+                with patch.object(bridge.ctypes, 'WinDLL', return_value=kernel, create=True):
+                    if accepted:
+                        self.assertEqual(bridge.memory_capacity()['available_memory_bytes'], available)
+                    else:
+                        with self.assertRaisesRegex(ValueError, '10 GiB'):
+                            bridge.memory_capacity()
+        with TemporaryDirectory() as directory:
+            model = Path(directory) / 'model.gguf'
+            model.write_bytes(b'no native inference')
+            with patch.object(bridge, 'memory_capacity', side_effect=ValueError('insufficient RAM')), \
+                    patch.object(bridge, 'start_owned_process') as spawn:
+                with self.assertRaisesRegex(ValueError, 'insufficient RAM'):
+                    bridge.NativeSession(protocol, Path('unused.exe'), model, Path(directory), 18091,
+                                         lambda: False)
+                spawn.assert_not_called()
+
+    def test_fixed_native_command_retains_qualified_prompt_context_and_cpu_settings(self):
+        argv = bridge.server_command(protocol, Path('native/llama-server.exe'), Path('model.gguf'), 18138)
+        for flag, expected in (('--host', '127.0.0.1'), ('--port', '18138'),
+                ('--alias', protocol.ALIAS), ('--ctx-size', '8192'), ('--predict', '4096'),
+                ('--threads', '2'), ('--parallel', '1'), ('--load-mode', 'mmap')):
+            self.assertEqual(argv[argv.index(flag) + 1], expected)
+        for flag in ('--no-repack', '--no-context-shift', '--no-ui', '--jinja'):
+            self.assertIn(flag, argv)
+        self.assertNotIn('--model-url', argv)
+
+    def exchange(self, *, body, origin=None):
+        native = SimpleNamespace(own_listener=Mock(), translate=Mock(return_value='  Незмінений результат.\n'))
+        with bridge.LocalServer(('127.0.0.1', 0), bridge.handler(protocol)) as server:
+            server.native, server.failure = native, None
+            server.timeout = 2
+            thread = threading.Thread(target=server.handle_request)
+            thread.start()
+            try:
+                connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=2)
+                headers = {'Content-Type': 'application/json', 'Connection': 'close'}
+                if origin is not None:
+                    headers['Origin'] = origin
+                connection.request('POST', '/translate', body=body, headers=headers)
+                response = connection.getresponse()
+                result = response.status, protocol.strict_json(response.read())
+                connection.close()
+            finally:
+                thread.join(timeout=3)
+            self.assertFalse(thread.is_alive())
+        return result, native
+
+    def test_real_http_bridge_retains_raw_complete_translation_and_source(self):
+        source = 'First line.\n\nSecond line.'
+        (status, result), native = self.exchange(body=encoded(
+            {'q': source, 'source': 'en', 'target': 'uk', 'format': 'text'}))
+        self.assertEqual((status, result), (200, {'translatedText': '  Незмінений результат.\n'}))
+        self.assertEqual(native.translate.call_args.args[:2], (source, 'en-uk'))
+
+    def test_real_http_invalid_request_never_starts_inference(self):
+        (status, result), native = self.exchange(body=encoded(
+            {'q': 'unchanged source', 'source': 'auto', 'target': 'uk', 'format': 'text'}))
+        self.assertEqual(status, 400)
+        native.translate.assert_not_called()
+
+    def test_real_http_browser_origin_is_refused_before_inference(self):
+        (status, result), native = self.exchange(body=encoded(
+            {'q': 'unchanged source', 'source': 'en', 'target': 'uk', 'format': 'text'}),
+            origin='https://foreign.invalid')
+        self.assertEqual(status, 400)
+        native.translate.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()

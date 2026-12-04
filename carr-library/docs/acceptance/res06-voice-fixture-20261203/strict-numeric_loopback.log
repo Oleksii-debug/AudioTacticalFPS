@@ -1,0 +1,23 @@
+RUN: required suite: tests/assistant/test_res06_review_voice_loopback.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/res06-fixture-repair-20261203/projection/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/assistant/test_res06_review_voice_loopback.py::test_loopback_proposal_respects_shared_review[bind-language] PASSED [ 25%]
+tests/assistant/test_res06_review_voice_loopback.py::test_loopback_proposal_respects_shared_review[unknown-voice] PASSED [ 50%]
+tests/assistant/test_res06_review_voice_loopback.py::test_loopback_proposal_respects_shared_review[missing-asset] PASSED [ 75%]
+tests/assistant/test_res06_review_voice_loopback.py::test_loopback_proposal_respects_shared_review[editable-asset] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-qniv2hlf/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/assistant/test_res06_review_voice_loopback.py::test_loopback_proposal_respects_shared_review[bind-language]
+0.01s call     tests/assistant/test_res06_review_voice_loopback.py::test_loopback_proposal_respects_shared_review[missing-asset]
+0.01s call     tests/assistant/test_res06_review_voice_loopback.py::test_loopback_proposal_respects_shared_review[unknown-voice]
+0.01s call     tests/assistant/test_res06_review_voice_loopback.py::test_loopback_proposal_respects_shared_review[editable-asset]
+0.00s setup    tests/assistant/test_res06_review_voice_loopback.py::test_loopback_proposal_respects_shared_review[bind-language]
+============================== 4 passed in 0.22s ===============================
+PASS: tests/assistant/test_res06_review_voice_loopback.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42
+Required suites complete: 1; passed=1; failed=0

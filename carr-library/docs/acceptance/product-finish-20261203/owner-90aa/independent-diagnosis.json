@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "kind": "independent-owner-terminal-evidence-review",
+  "source_commit": "90aa27a1d34a980db4d8b989a2ffe6ab52c281c3",
+  "run_id": 47108053089,
+  "job_id": 144259017051,
+  "attempt": 1,
+  "status": "FAIL",
+  "original_job_log": {
+    "blob": "edd09279f9669ffb897d3e8eb5657200c0b02c3e",
+    "chars": 442854,
+    "bytes": 446538,
+    "sha256": "8b214aad9e51bf1f0ed0fe1a213b5efda6639862b20bf4aaae6f36cd699161f4"
+  },
+  "original_files": [
+    {
+      "language": "en",
+      "path": "result.json",
+      "blob": "1d7c34deb490f1adc4e513a603ffaa04d1b2085f",
+      "bytes": 16465,
+      "sha256": "9dbb0974e64bb233927bd2038e44ddb3fc063cd417c466233355230c1b43e30b",
+      "recovery": "exact diagnostic text",
+      "readback": "EXACT"
+    },
+    {
+      "language": "en",
+      "path": "profile/resonance-speech.jsonl",
+      "blob": "0a3004ccccea1f3e1e71ed8ae52b9b451cd47282",
+      "bytes": 37945,
+      "sha256": "381ce02fa2111dcb1ced53bcb35560e9d9b6184864e6c943ceece9aa5c1b1e6c",
+      "recovery": "restored CRLF plus original final CRLF; producer hash verified",
+      "readback": "EXACT"
+    },
+    {
+      "language": "uk",
+      "path": "result.json",
+      "blob": "aed835dfcdf13f163a0f77991af80267df3b458d",
+      "bytes": 36076,
+      "sha256": "8a3ddd1037f325ef1988d28b591f5d819b5a876ba670127fd2e491e7536fbf7d",
+      "recovery": "exact diagnostic text",
+      "readback": "EXACT"
+    },
+    {
+      "language": "uk",
+      "path": "profile/resonance-speech.jsonl",
+      "blob": "213d77b9d38d855d4fc22713b5ad6e10dc5229ca",
+      "bytes": 21219,
+      "sha256": "107b6fd3c8155cac0150f89353371d2b3f53240b4bd803ca077797d7e4ec2306",
+      "recovery": "restored CRLF plus original final CRLF; producer hash verified",
+      "readback": "EXACT"
+    }
+  ],
+  "actual_locale_scope": [
+    {
+      "lang": "en",
+      "status": "FAIL",
+      "passedChecks": 37,
+      "passedSpeechAssertions": 10,
+      "observedSpeechAssertionNames": [
+        "dialog and search input",
+        "selected source library",
+        "unchecked source state",
+        "checked source state",
+        "source result identity",
+        "read-only details name",
+        "exact quotation in native details",
+        "original context window",
+        "original English and Ukrainian source text",
+        "result after context dismissal"
+      ],
+      "independentReferencedEventChecks": [],
+      "loggedKeyEdgeBalanceOnly": [],
+      "observedEventCount": 97,
+      "nvdaPid": 7524,
+      "lastEvent": {
+        "sequence": 97,
+        "kind": "observer_stopped",
+        "pid": 7524,
+        "monotonic": 1371.7930822
+      },
+      "uniqueObserverPids": [
+        7524
+      ],
+      "selectionReports": [
+        {
+          "name": "exact quotation in native details",
+          "hwnd": 131902,
+          "extension_steps": 6,
+          "nativeCRLFLength": 172,
+          "selected_text": "Railway libraries support academic research.\n\nCitation:\nNVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\n\nRetrieval information:\nliteral source match"
+        },
+        {
+          "name": "original English and Ukrainian source text",
+          "hwnd": 66426,
+          "extension_steps": 1,
+          "nativeCRLFLength": 90,
+          "selected_text": "\nRailway libraries support academic research. Український оригінал залишається незмінним."
+        }
+      ],
+      "firstFailure": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 515, in step\n    predicate, label, seconds = next(driver)\n                                ^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 472, in sequence\n    check(\"native copy publishes the exact source quotation\",\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 277, in check\n    raise AssertionError(name)\nAssertionError: native copy publishes the exact source quotation\n"
+    },
+    {
+      "lang": "uk",
+      "status": "FAIL",
+      "passedChecks": 21,
+      "passedSpeechAssertions": 6,
+      "observedSpeechAssertionNames": [
+        "dialog and search input",
+        "selected source library",
+        "unchecked source state",
+        "checked source state",
+        "source result identity",
+        "read-only details name"
+      ],
+      "independentReferencedEventChecks": [],
+      "loggedKeyEdgeBalanceOnly": [],
+      "observedEventCount": 52,
+      "nvdaPid": 4716,
+      "lastEvent": {
+        "sequence": 52,
+        "kind": "observer_stopped",
+        "pid": 4716,
+        "monotonic": 1556.1624789
+      },
+      "uniqueObserverPids": [
+        4716
+      ],
+      "selectionReports": [],
+      "firstFailure": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 509, in step\n    if predicate():\n       ^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 116, in __call__\n    raise TimeoutError(\"Native keyboard selection did not reach the exact source text.\")\nTimeoutError: Native keyboard selection did not reach the exact source text.\n"
+    }
+  ],
+  "primary_sources": [
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/msw/uiaction.cpp",
+      "blob": "9860d76b33296a7264ccc73e81b90a60ccd7ade6",
+      "finding": "The exact version reported by the installed test uses keybd_event and returns true unconditionally. True is not an acknowledgement that NVDA updated its modifier state."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/common/uiactioncmn.cpp",
+      "blob": "86972f9a0abfd601fd9988d64097714a554de644",
+      "finding": "Key/Char sends native edges consecutively without an acknowledgement or delay; default KeyDown/KeyUp have no implicit modifiers."
+    },
+    {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/keyboardHandler.py",
+      "blob": "e078e774330084b4ab58719cf5e8ad944de9f842",
+      "finding": "ignoreInjection sets the global ignoreInjected flag. An injected key-up during that window returns before currentModifiers.discard. Gesture.send reinjects edges under the same window with a 10ms completion wait."
+    },
+    {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/editableText.py",
+      "blob": "2c8d4efde7d17490cd0df6200fc371373023fb9c",
+      "finding": "Ctrl+End and selection gestures use gesture.send; this creates a source-supported overlap mechanism for trailing externally injected modifier release."
+    }
+  ],
+  "actual_input_observations": {
+    "en": "The retained NVDA log tail reports Ctrl+End then Ctrl+Shift+Up, Ctrl+NVDA+Shift+Up, Ctrl+Escape, three Ctrl+Tab and Ctrl+Space despite the helper logging paired successful key-ups. The original result has two exact source selections:172 and90 native CRLF characters.",
+    "uk": "The retained tail repeatedly reports Ctrl+Shift+Up while the helper intends Shift+Up. The result has64 extension attempts and no accepted short selection.",
+    "distinction": "These originals directly prove unintended Ctrl in NVDA gesture interpretation. The injection-window race is a source-supported causal explanation, not an instrumented observation of the internal ignoreInjected branch. No OS or NVDA internal modifier reset is authorized."
+  },
+  "proposed_bounded_direction": {
+    "verdict": "SOURCE_SUPPORTED; implementation and native execution pending",
+    "description": "Issue one owned key edge per existing120ms GUI turn; preserve strict focus/foreground guards, acquisition before native down, reverse release on every termination path, actual selection text/<512 admission, all12 speech predicates,12s per-selection total and180s scenario limit. Do not change NVDA configuration, speech, application data, clipboard content or runtime.",
+    "required_terminal_evidence": "A succeeding exact-source owner run must show intended gestures, exact source and clipboard behavior, all12 observations in both locales, and final complete-ZIP/digest gates."
+  },
+  "limitations": [
+    "The full nvda.log files were not recovered. Only normalized bounded tails exist in the original job log; their producer hashes are metadata, not independently verified full content.",
+    "EN's actual clipboard content was not included in this result, so this review does not infer the clipboard assertion cause from the sticky modifier alone. A separate fixture-result-mode investigation is assigned to reader.",
+    "No consumer ZIP or final product acceptance is claimed for this failed run.",
+    "No local or new native test was executed during this review."
+  ]
+}

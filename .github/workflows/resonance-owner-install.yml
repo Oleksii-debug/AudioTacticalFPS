@@ -1,0 +1,515 @@
+name: Resonance owner-local Windows installation and delivery
+on:
+  push:
+    branches: ['resonance/owner-delivery-20261203', 'resonance/product-finish-20261202']
+    paths: ['carr-library/**', '.github/workflows/resonance-owner-install.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-owner-install-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  owner-install:
+    name: Windows x64 / real owner setup and transferred base
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Require current owner-setup and transfer contracts
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force 'owner-install-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'owner-install-results/source.txt'
+          python -m pip install setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-build-isolation '.[test,desktop]'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $testWheels = Join-Path $env:RUNNER_TEMP 'owner-test-wheels'
+          python -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble current complete source and transferable first-party base
+        timeout-minutes: 35
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $build = Join-Path $env:RUNNER_TEMP 'owner-delivery-build'
+          "RESONANCE_OWNER_BUILD=$build" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -B packaging/assemble_owner_delivery.py --work $build --source-commit $env:GITHUB_SHA 2>&1 | Tee-Object 'owner-install-results/assembly.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $build 'assembly.json') 'owner-install-results/assembly.json'
+          Copy-Item (Join-Path $build 'transfer-base/bundle-manifest.json') 'owner-install-results/transfer-base-manifest.json'
+          Copy-Item (Join-Path $build 'transfer-base/application-source.json') 'owner-install-results/application-source.json'
+          Copy-Item (Join-Path $build 'launcher/build-evidence.json') 'owner-install-results/launcher-build.json'
+
+      - name: Execute the shipped bootstrap with no installed Python dependency
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = Join-Path $env:RESONANCE_OWNER_BUILD 'transfer-base'
+          $bootstrap = Join-Path $base 'runtime/python.exe'
+          $helper = Join-Path $base 'tools/install-setup/setup_local_install.py'
+          $plan = Join-Path $env:RUNNER_TEMP 'owner-plan-no-write'
+          & $bootstrap -I -B -X utf8 $helper --output $plan 2>&1 | Tee-Object 'owner-install-results/plan-only.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path -LiteralPath $plan) { throw 'Unconfirmed setup created its proposed output.' }
+          $work = Join-Path $env:RUNNER_TEMP 'Owner Resonance Україна'
+          "RESONANCE_OWNER_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          & $bootstrap -I -B -X utf8 $helper --download --with-audio --output $work 2>&1 | Tee-Object 'owner-install-results/actual-owner-setup.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $work 'local-install-receipt.json') 'owner-install-results/local-install-receipt.json'
+          $receipt = Get-Content (Join-Path $work 'local-install-receipt.json') -Raw | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.source_commit -ne $env:GITHUB_SHA) { throw 'Owner setup did not confirm this exact installed source.' }
+          if (Test-Path -LiteralPath (Join-Path $base '.venv')) { throw 'Owner setup changed the transferred base.' }
+
+      - name: Exercise installed native desktop and real local runtime with egress blocked
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RESONANCE_OWNER_WORK
+          $bundle = Join-Path $work 'bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $audio = Join-Path $work 'audio/runtime'
+          $env:CARR_PROGRAM_DIR = $bundle
+          $env:CARR_TEST_MODEL_DIR = Join-Path $bundle 'models/minilm'
+          $env:CARR_OCR_DIR = Join-Path $bundle 'ocr'
+          $env:CARR_CI_OCR_DIR = $env:CARR_OCR_DIR
+          $env:TESSDATA_PREFIX = Join-Path $bundle 'ocr/tessdata'
+          $env:PATH = "$($env:CARR_OCR_DIR);$env:PATH"
+          $programs = @(
+            (Join-Path $bundle 'runtime/python.exe'),
+            (Join-Path $bundle 'runtime/pythonw.exe'),
+            $installed,
+            (Join-Path $bundle '.venv/Scripts/pythonw.exe'),
+            (Join-Path $bundle 'ocr/tesseract.exe'),
+            (Join-Path $audio 'ffmpeg.exe'),
+            (Join-Path $audio 'ffprobe.exe')
+          )
+          $profilesBefore = @(Get-NetFirewallProfile | Select-Object Name, Enabled)
+          $rules = @()
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw "Required installed runtime missing: $program" }
+              $rule = 'Resonance-owner-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Runtime outbound blocks are not active.' }
+            @{status='PASS'; phase='installed runtime after explicit setup acquisition'; blocked_programs=$programs} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/runtime-firewall.json'
+            & $installed -I -B -X utf8 -m pip check 2>&1 | Tee-Object 'owner-install-results/pip-check.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object 'owner-install-results/native-checks.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m carr_library --self-test 2>&1 | Tee-Object 'owner-install-results/self-test.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path (Resolve-Path 'owner-install-results').Path 'native-desktop.json') 2>&1 | Tee-Object 'owner-install-results/native-desktop.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object 'owner-install-results/command-launchers.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report 'owner-install-results/native-launcher.json'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $activationCheck = @'
+          import json, os, sys
+          from pathlib import Path
+          from carr_library.audio.runtime import resolve_ffmpeg
+          if "CARR_FFMPEG" in os.environ:
+              raise RuntimeError("Automatic owner-runtime qualification requires no FFmpeg override.")
+          receipt = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          selected = resolve_ffmpeg()
+          expected = Path(receipt["ffmpeg"]).resolve(strict=True)
+          if selected is None or selected.resolve(strict=True) != expected:
+              raise RuntimeError("The installed application did not select the prepared owner audio runtime.")
+          print(json.dumps({"status": "PASS", "source_commit": receipt["source_commit"],
+                            "selected_ffmpeg": str(selected), "automatic_activation": True}))
+          '@
+            & $installed -I -B -X utf8 -c $activationCheck (Join-Path $work 'local-install-receipt.json') 2>&1 | Tee-Object 'owner-install-results/automatic-audio-activation.json'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $sealedHelpers = @'
+          import hashlib, json, sys
+          from pathlib import Path
+          from carr_library import transcription_setup as setup
+          environment = Path(sys.prefix).resolve(strict=True)
+          bundle = environment.parent
+          module = Path(setup.__file__).resolve(strict=True)
+          if environment.name != ".venv" or not module.is_relative_to(environment) or "site-packages" not in module.parts:
+              raise RuntimeError("Transcription preparation was not imported from the installed application.")
+          inventory = json.loads((bundle / "bundle-manifest.json").read_text(encoding="utf-8"))["files"]
+          checked = {}
+          for name, pinned in setup.HELPERS.items():
+              key = "tools/transcription-setup/" + name
+              raw = setup._helper_bytes(name)
+              digest = hashlib.sha256(raw).hexdigest()
+              if raw != (bundle / key).read_bytes() or digest != pinned or digest != inventory[key]:
+                  raise RuntimeError("Installed transcription helper is not the exact sealed file.")
+              checked[key] = digest
+          print(json.dumps({"schema": 1, "status": "PASS", "installed_module": str(module),
+                            "helpers": checked, "inference": "NOT_RUN"}, sort_keys=True))
+          '@
+            $helperCwd = Join-Path $env:RUNNER_TEMP ('sealed-helper-probe-' + [Guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory $helperCwd -ErrorAction Stop | Out-Null
+            $helperLog = Join-Path (Resolve-Path 'owner-install-results').Path 'installed-transcription-helpers.json'
+            Push-Location $helperCwd
+            try {
+              & $installed -I -B -X utf8 -c $sealedHelpers 2>&1 | Tee-Object $helperLog
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            } finally { Pop-Location }
+            $nativeProbe = @'
+          import runpy, sys
+          from carr_library.native_runtime import activate_bundled_runtime
+          handle = activate_bundled_runtime(bundle_root=sys.argv[1])
+          if handle is None:
+              raise RuntimeError("Installed native runtime was not activated.")
+          try:
+              probe = sys.argv[2]
+              sys.argv = sys.argv[2:]
+              runpy.run_path(probe, run_name="__main__")
+          finally:
+              handle.close()
+          '@
+            & $installed -I -B -X utf8 -c $nativeProbe $bundle (Resolve-Path scripts/windows_audio_smoke.py).Path 2>&1 | Tee-Object 'owner-install-results/native-sapi-studio-production.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -c $nativeProbe $bundle (Resolve-Path tests/ui/native_reading_desk_smoke.py).Path --native --ui-language uk 2>&1 | Tee-Object 'owner-install-results/native-reading-desk-uk.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -c $nativeProbe $bundle (Resolve-Path scripts/windows_live_reading_smoke.py).Path --native --ui-language uk 2>&1 | Tee-Object 'owner-install-results/native-live-reading-uk.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'owner-install-results/native-media-conversion.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
+          }
+
+      - name: Qualify installed Search Center with actual NVDA text in both languages
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Research NVDA checkout identity mismatch.' }
+          $bundle = Join-Path $env:RESONANCE_OWNER_WORK 'bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $env:CARR_PROGRAM_DIR = $bundle
+          $evidence = Join-Path (Resolve-Path 'owner-install-results').Path 'research-nvda'
+          if (Test-Path -LiteralPath $evidence) { throw 'Research NVDA evidence must be new.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          $work = Join-Path $env:RUNNER_TEMP 'owner-research-nvda'
+          if (Test-Path -LiteralPath $work) { throw 'Research NVDA runtime must be new.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $portable = Join-Path $work 'portable'
+          $probe = (Resolve-Path 'tests/nvda/native_nvda_research_smoke.py').Path
+          $inputs = [ordered]@{}
+          $expectedHelpers = [ordered]@{
+            'tests/nvda/native_nvda_research_smoke.py' = '52374d81329ffb46072b7e714bf0e8692177c7c6'
+            'tests/nvda/nvda_capture_plugin.py' = '81461ceb09294396ce7ccbc39954719a38c2ab31'
+          }
+          $paths = @($expectedHelpers.Keys) + @('src/carr_library/application.py', 'src/carr_library/ui/desktop_app.py', 'src/carr_library/ui/federated_search.py')
+          foreach ($relative in $paths) {
+            $blob = (git rev-parse "HEAD:carr-library/$relative").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -cnotmatch '^[0-9a-f]{40}$') { throw 'Research NVDA input Git identity is missing.' }
+            if ($expectedHelpers.Contains($relative) -and $blob -cne $expectedHelpers[$relative]) { throw 'The existing research NVDA probe or observer changed.' }
+            $inputs[$relative] = [ordered]@{ git_blob = $blob; sha256 = (Get-FileHash -LiteralPath $relative -Algorithm SHA256).Hash.ToLowerInvariant() }
+          }
+          git diff --exit-code HEAD -- @paths
+          if ($LASTEXITCODE -ne 0) { throw 'Research NVDA inputs differ from this exact source.' }
+          [ordered]@{ source_sha = $env:GITHUB_SHA; inputs = $inputs } | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $evidence 'inputs-before.json')
+          $manifestBefore = (Get-FileHash -LiteralPath (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash
+          $profilesBefore = @()
+          $rules = @()
+          $failed = $false
+          $diagnostics = @'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          for language in ("en", "uk"):
+              for relative, maximum in (("result.json", 1048576),
+                                        ("profile/resonance-speech.jsonl", 1048576),
+                                        ("nvda.log", 2097152)):
+                  path = root / language / relative
+                  if not path.is_file():
+                      print(json.dumps({"language": language, "file": relative, "status": "NOT_CREATED"}), flush=True)
+                      continue
+                  with path.open("rb") as stream:
+                      raw = stream.read(maximum + 1)
+                  if len(raw) > maximum:
+                      print(json.dumps({"language": language, "file": relative, "status": "EXCEEDS_PRINT_BOUND",
+                                        "bytes": path.stat().st_size, "retained_in_artifact": True}), flush=True)
+                      continue
+                  text = raw.decode("utf-8-sig", errors="replace")
+                  if relative != "result.json":
+                      text = "\n".join(text.splitlines()[-100:])[-64000:]
+                  print(json.dumps({"language": language, "file": relative, "bytes": len(raw),
+                                    "sha256": hashlib.sha256(raw).hexdigest(),
+                                    "actual_text": text}, ensure_ascii=False), flush=True)
+          '@
+          try {
+            $installer = Join-Path $work 'nvda_2026.3.2.exe'
+            $url = 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe'
+            Invoke-WebRequest -Uri $url -OutFile $installer -TimeoutSec 180
+            $digest = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($digest -cne 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e' -or (Get-Item -LiteralPath $installer).Length -ne 70215952) { throw 'Official research NVDA release identity mismatch.' }
+            $signature = Get-AuthenticodeSignature -LiteralPath $installer
+            if ($signature.Status -ne 'Valid') { throw 'The official research NVDA signature is not valid.' }
+            $setup = Start-Process -FilePath $installer -ArgumentList @('--create-portable-silent', "--portable-path=$portable") -Wait -PassThru
+            if ($setup.ExitCode -ne 0 -or !(Test-Path -LiteralPath (Join-Path $portable 'nvda.exe') -PathType Leaf)) { throw 'Portable research NVDA creation failed.' }
+            [ordered]@{
+              source_sha = $env:GITHUB_SHA; version = '2026.3.2'; source_url = $url
+              upstream_source = '4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42'
+              sha256 = $digest; bytes = 70215952
+              authenticode = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject
+              portable_path = $portable; observation = 'NVDA generated text; audio synthesis excluded'
+              transferred_runtime = $false
+            } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $evidence 'runtime.json')
+            $programs = @((Join-Path $bundle 'runtime/python.exe'), (Join-Path $bundle 'runtime/pythonw.exe'),
+                          $installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $portable 'nvda.exe'))
+            $profilesBefore = @(Get-NetFirewallProfile | Select-Object Name, Enabled)
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw "Required research runtime missing: $program" }
+              $rule = 'Resonance-owner-research-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Research runtime outbound blocks are not active.' }
+            @{status='PASS'; source_sha=$env:GITHUB_SHA; blocked_programs=$programs} | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $evidence 'firewall.json')
+            $nativeProbe = @'
+          import runpy, sys
+          from carr_library.native_runtime import activate_bundled_runtime
+          handle = activate_bundled_runtime(bundle_root=sys.argv[1])
+          if handle is None:
+              raise RuntimeError("Installed native runtime was not activated.")
+          try:
+              probe = sys.argv[2]
+              sys.argv = sys.argv[2:]
+              runpy.run_path(probe, run_name="__main__")
+          finally:
+              handle.close()
+          '@
+            foreach ($language in @('en', 'uk')) {
+              & $installed -I -B -X utf8 -c $nativeProbe $bundle $probe --nvda-root $portable --output (Join-Path $evidence $language) --ui-language $language --speech-output text 2>&1 | Tee-Object (Join-Path $evidence "$language.log")
+              $code = $LASTEXITCODE
+              $code | Set-Content (Join-Path $evidence "$language-exit.txt")
+              if ($code -ne 0) { $failed = $true }
+            }
+            $verify = @'
+          import hashlib, json, os, pathlib, sys
+          root, bundle, portable, source = map(pathlib.Path, sys.argv[1:5])
+          environment = (bundle / ".venv").resolve(strict=True)
+          site = environment / "Lib/site-packages"
+          assert pathlib.Path(sys.prefix).resolve(strict=True) == environment
+          assert pathlib.Path(sys.executable).resolve(strict=True) == (environment / "Scripts/python.exe").resolve(strict=True)
+          assert sys.platform == "win32" and sys.version_info[:2] == (3, 11)
+          assert sys.flags.isolated and sys.flags.dont_write_bytecode and sys.flags.utf8_mode
+          before = json.loads((root / "inputs-before.json").read_text(encoding="utf-8-sig"))
+          assert before["source_sha"] == os.environ["GITHUB_SHA"]
+          for relative, identity in before["inputs"].items():
+              assert hashlib.sha256((source / relative).read_bytes()).hexdigest() == identity["sha256"], relative
+          runtime = json.loads((root / "runtime.json").read_text(encoding="utf-8-sig"))
+          assert runtime["source_sha"] == os.environ["GITHUB_SHA"]
+          assert runtime["version"] == "2026.3.2" and runtime["authenticode"] == "Valid"
+          assert runtime["sha256"] == "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e"
+          assert runtime["bytes"] == 70215952 and runtime["transferred_runtime"] is False
+          executable = (portable / "nvda.exe").resolve(strict=True)
+          offline = json.loads((root / "firewall.json").read_text(encoding="utf-8-sig"))
+          assert offline["status"] == "PASS" and offline["source_sha"] == os.environ["GITHUB_SHA"]
+          assert executable in {pathlib.Path(path).resolve(strict=True) for path in offline["blocked_programs"]}
+          observer_hash = before["inputs"]["tests/nvda/nvda_capture_plugin.py"]["sha256"]
+          expected = (
+              "dialog and search input", "selected source library", "unchecked source state",
+              "checked source state", "source result identity", "read-only details name",
+              "exact quotation in native details", "original context window",
+              "original English and Ukrainian source text", "result after context dismissal",
+              "result after copying source", "original unsaved research note")
+          cases = {}
+          for language, dialog, query in (
+                  ("en", "Research Search Center", "Search query (Enter starts search)"),
+                  ("uk", "Центр наукового пошуку", "Пошуковий запит (Enter запускає пошук)")):
+              folder = root / language
+              raw = (folder / "result.json").read_bytes()
+              result = json.loads(raw)
+              assert (root / (language + "-exit.txt")).read_text(encoding="utf-8-sig").strip() == "0"
+              assert result["status"] == "PASS" and not result["failures"]
+              assert result["ui_language"] == language and result["source_override"] is None
+              assert result["speech_output"] == "text" and result["requested_synth"] == "silence"
+              assert result["nvda_ui_language"] == "en"
+              for key in ("manual_listening", "physical_audio", "physical_keyboard"):
+                  assert result[key] == "NOT_RUN"
+              identity = result["nvda"]
+              assert type(identity["pid"]) is int and identity["pid"] > 0
+              assert identity["nvda_version"] == "2026.3.2" and identity["synth"] == "silence"
+              assert pathlib.Path(identity["executable_path"]).resolve(strict=True) == executable
+              assert pathlib.Path(identity["config_path"]).resolve(strict=True) == (folder / "profile").resolve(strict=True)
+              assert result["observer_sha256"] == observer_hash
+              assert result["keyboard_events"] and result["checks"] and result["speech_event_count"] > 0
+              assertions = result["speech_assertions"]
+              assert tuple(item["name"] for item in assertions) == expected
+              query_assertion = assertions[0]
+              assert query_assertion["required_text"] == [dialog, query]
+              event_raw = (folder / "profile/resonance-speech.jsonl").read_bytes()
+              events = [json.loads(line) for line in event_raw.splitlines() if line]
+              generated = [event for event in events if event["kind"] == "generated_speech"]
+              assert len(generated) >= result["speech_event_count"]
+              assert all(event["pid"] == identity["pid"] and event["synth"] == "silence" for event in generated)
+              by_sequence = {event["sequence"]: event for event in generated}
+              assert len(by_sequence) == len(generated)
+              app_pids = set()
+              previous = 0
+              speech = []
+              for item in assertions:
+                  sequence = item["sequences"]
+                  assert sequence and sequence == sorted(set(sequence)) and sequence[0] > previous
+                  previous = sequence[-1]
+                  rows = [by_sequence[number] for number in sequence]
+                  actual = [event["text"] for event in rows]
+                  assert actual == item["actual_text"]
+                  joined = " ".join(actual).casefold()
+                  assert item["required_text"] and all(part.casefold() in joined for part in item["required_text"])
+                  app_pids.update(event["focus"]["process_id"] for event in rows)
+                  speech.append({"name": item["name"], "required_text": item["required_text"],
+                                 "sequences": sequence, "actual_text": actual})
+              assert len(app_pids) == 1 and all(type(pid) is int and pid > 0 for pid in app_pids)
+              assert any(event["kind"] == "focus" and event.get("process_id") in app_pids for event in events)
+              assert events[-1]["kind"] == "observer_stopped" and events[-1]["pid"] == identity["pid"]
+              assert set(result["origins"]) == {
+                  "carr_library.application", "carr_library.ui.desktop_app", "carr_library.ui.federated_search"}
+              for module, origin in result["origins"].items():
+                  installed = pathlib.Path(origin["path"]).resolve(strict=True)
+                  relative = "src/" + module.replace(".", "/") + ".py"
+                  assert installed.is_relative_to(site.resolve(strict=True))
+                  assert not installed.is_relative_to(source.resolve(strict=True))
+                  assert hashlib.sha256(installed.read_bytes()).hexdigest() == origin["sha256"] == before["inputs"][relative]["sha256"]
+              cases[language] = {
+                  "status": "PASS", "app_pid": next(iter(app_pids)), "nvda_pid": identity["pid"],
+                  "observations": speech, "origins": result["origins"],
+                  "result_sha256": hashlib.sha256(raw).hexdigest(),
+                  "events_sha256": hashlib.sha256(event_raw).hexdigest()}
+          report = {
+              "schema": 1, "status": "PASS", "source_sha": os.environ["GITHUB_SHA"],
+              "scope": "INSTALLED_RESEARCH_NVDA_GENERATED_TEXT", "cases": cases,
+              "inputs": before["inputs"], "nvda_runtime": runtime,
+              "audio_synthesis": "NOT_RUN", "manual_listening": "NOT_RUN",
+              "physical_audio": "NOT_RUN", "physical_keyboard": "NOT_RUN", "braille": "NOT_RUN",
+              "official_spy_matrix": "SEPARATE_REQUIRED_GATE"}
+          text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+          (root / "acceptance.json").write_text(text, encoding="utf-8")
+          print(text, flush=True)
+          '@
+            & $installed -I -B -X utf8 -c $verify $evidence $bundle $portable (Get-Location).Path 2>&1 | Tee-Object (Join-Path $evidence 'acceptance.log')
+            if ($LASTEXITCODE -ne 0 -or $failed) { throw 'Actual installed research NVDA did not pass both complete language scenarios.' }
+            if ((Get-FileHash -LiteralPath (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash -cne $manifestBefore) { throw 'The installed manifest changed during research NVDA acceptance.' }
+            git diff --exit-code HEAD -- @paths
+            if ($LASTEXITCODE -ne 0) { throw 'Research NVDA changed tracked inputs.' }
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
+            try {
+              & $installed -I -B -X utf8 -c $diagnostics $evidence
+              if ($LASTEXITCODE -ne 0) { Write-Host 'Research NVDA diagnostic printing failed; original evidence remains in the artifact.' }
+            } catch { Write-Host ('Research NVDA diagnostic printing failed: ' + $_.Exception.Message) }
+          }
+
+      - name: Archive only the unchanged transferable base after native acceptance
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = Join-Path $env:RESONANCE_OWNER_BUILD 'transfer-base'
+          $original = Get-Content 'owner-install-results/assembly.json' -Raw | ConvertFrom-Json
+          if ((Get-FileHash (Join-Path $base 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant() -ne $original.manifest_sha256) { throw 'The transferable base changed during local setup.' }
+          $output = Join-Path $env:RUNNER_TEMP 'Resonance-Windows-Delivery'
+          "RESONANCE_OWNER_DELIVERY=$output" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -B packaging/create_delivery.py --bundle $base --source-commit $env:GITHUB_SHA --output $output --single-archive --installation-route owner-local 2>&1 | Tee-Object 'owner-install-results/archive-creation.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $output 'delivery-verification.json') 'owner-install-results/delivery-verification.json'
+          Copy-Item (Join-Path $output 'START_HERE_UK.txt') 'owner-install-results/START_HERE_UK.txt'
+          $delivery = Get-Content (Join-Path $output 'delivery-verification.json') -Raw | ConvertFrom-Json
+          $archiveName = 'Resonance-Windows-' + $env:GITHUB_SHA.Substring(0, 12) + '.zip'
+          if ($delivery.source_commit -cne $env:GITHUB_SHA -or $delivery.kind -cne 'private-local-complete-delivery' -or $delivery.archives.complete.path -cne $archiveName) { throw 'The verified complete ZIP does not match this source.' }
+          if ($original.installation_route -cne 'owner-local' -or $delivery.installation_route -cne 'owner-local' -or $original.setup_entrypoint -cne 'SetupOnThisPC.cmd' -or $delivery.setup_entrypoint -cne $original.setup_entrypoint) { throw 'The delivered setup instructions must select the exact owner-local entrypoint exercised by this job.' }
+          "RESONANCE_OWNER_DELIVERY_ZIP=$(Join-Path $output $archiveName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+
+      - name: Retain the exact complete ZIP for one extraction
+        id: delivery-upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ env.RESONANCE_OWNER_DELIVERY_ZIP }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Require the consumer download to preserve the verified ZIP bytes
+        env:
+          DELIVERY_ARTIFACT_ID: ${{ steps.delivery-upload.outputs.artifact-id }}
+          DELIVERY_ARTIFACT_URL: ${{ steps.delivery-upload.outputs.artifact-url }}
+          DELIVERY_ARTIFACT_DIGEST: ${{ steps.delivery-upload.outputs.artifact-digest }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $delivery = Get-Content 'owner-install-results/delivery-verification.json' -Raw | ConvertFrom-Json
+          $expected = $delivery.archives.complete.sha256
+          if ($delivery.source_commit -cne $env:GITHUB_SHA -or $expected -cnotmatch '^[0-9a-f]{64}$' -or $env:DELIVERY_ARTIFACT_DIGEST -cne $expected) { throw 'The direct upload digest differs from the original verified complete ZIP.' }
+          [long]$artifactId = 0
+          if (![long]::TryParse($env:DELIVERY_ARTIFACT_ID, [ref]$artifactId) -or $artifactId -le 0 -or !$env:DELIVERY_ARTIFACT_URL) { throw 'The direct upload did not return its artifact identity.' }
+          [ordered]@{
+            schema = 1; status = 'PASS'; source_commit = $env:GITHUB_SHA
+            source_tree = $delivery.source_tree; source_run_id = [long]$env:GITHUB_RUN_ID
+            source_run_attempt = [int]$env:GITHUB_RUN_ATTEMPT
+            archive_name = $delivery.archives.complete.path
+            archive_bytes = [long]$delivery.archives.complete.bytes
+            archive_sha256 = $expected; manifest_sha256 = $delivery.manifest_sha256
+            artifact_id = $artifactId; artifact_url = $env:DELIVERY_ARTIFACT_URL
+            artifact_digest = $env:DELIVERY_ARTIFACT_DIGEST
+            user_extractions_required = 1; payload_rebuilt = $false; payload_rearchived = $false
+            transferred_supplemental_runtime = $false; transferred_ffmpeg = $false
+          } | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/direct-delivery.json'
+      - name: Collect owned setup failure logs
+        if: always()
+        run: |
+          $destination = Join-Path $env:GITHUB_WORKSPACE 'carr-library/owner-install-results'
+          New-Item -ItemType Directory -Force $destination | Out-Null
+          if ($env:RESONANCE_OWNER_WORK -and (Test-Path -LiteralPath $env:RESONANCE_OWNER_WORK -PathType Container)) {
+            $receipt = Join-Path $env:RESONANCE_OWNER_WORK 'local-install-receipt.json'
+            if (Test-Path -LiteralPath $receipt -PathType Leaf) { Copy-Item -LiteralPath $receipt -Destination (Join-Path $destination 'local-install-receipt.json') -Force }
+            $logs = Join-Path $env:RESONANCE_OWNER_WORK '.setup'
+            if (Test-Path -LiteralPath $logs -PathType Container) {
+              $saved = Join-Path $destination 'setup-logs'
+              New-Item -ItemType Directory -Force $saved | Out-Null
+              Get-ChildItem -LiteralPath $logs -File -Filter '*.log' | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $saved }
+            }
+          }
+      - name: Retain exact-source owner-install evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-owner-install-evidence-${{ github.sha }}
+          path: carr-library/owner-install-results/
+          if-no-files-found: warn
+          retention-days: 30

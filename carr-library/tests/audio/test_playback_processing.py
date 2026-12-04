@@ -14,7 +14,7 @@ from carr_library.audio import playback_processing as module
 from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending
 from carr_library.audio.ffmpeg import wav_info
 from carr_library.audio.runtime import resolve_ffmpeg
-from carr_library.operations import ResourceBroker
+from carr_library.operations import ResourceBroker, ResourceLimits
 
 
 @pytest.fixture
@@ -78,6 +78,51 @@ def prepared(tmp_path, ffmpeg, controls, *, frames=16000, channels=2, **options)
             value.release()
         finally:
             value.close()
+        assert source.read_bytes() == original
+        assert not list(scratch.iterdir())
+
+
+@pytest.mark.parametrize('slots,expected_threads', [(1, 1), (4, 2)])
+def test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls(
+        tmp_path, ffmpeg, monkeypatch, slots, expected_threads):
+    source = tone(tmp_path / 'original.wav')
+    original = source.read_bytes()
+    root, scratch = tmp_path / 'library', tmp_path / 'scratch'
+    root.mkdir()
+    scratch.mkdir()
+    broker = ResourceBroker(tmp_path / 'coordinator', limits=ResourceLimits(cpu_slots=slots))
+    budget = AudioBudget(max_output_bytes=16 * 1024**2, reserve_disk_bytes=0)
+    observed = []
+    run_process = module.run_process
+
+    def observe(command, *, budget, **kwargs):
+        leases = broker.snapshot()['leases']
+        assert len(leases) == 1
+        observed.append((leases[0]['request']['cpu_slots'], budget.threads,
+                         command[command.index('-threads') + 1],
+                         command[command.index('-filter_threads') + 1]))
+        return run_process(command, budget=budget, **kwargs)
+
+    monkeypatch.setattr(module, 'run_process', observe)
+    value = None
+    try:
+        value = module.prepare_playback(source,
+            module.PlaybackControls(speed=1.5, pitch_semitones=3, volume=.6, pan=-.25),
+            library_root=root, budget=budget, broker=broker, ffmpeg=ffmpeg,
+            temporary_parent=scratch)
+        assert observed == [(expected_threads, expected_threads,
+                             str(expected_threads), str(expected_threads))]
+        assert budget.threads == 2
+        info = wav_info(value.audio)
+        assert (info.frames, info.rate, info.channels) == (round(16000 / 1.5), 8000, 2)
+        assert abs(frequency(channel(value.audio)) - 311 * 2 ** .25) < 4
+        assert value.ready() == value.audio
+        assert value.source_to_audio(value.source_duration) == value.audio_duration
+    finally:
+        if value is not None:
+            value.release()
+            value.close()
+        assert broker.snapshot()['leases'] == []
         assert source.read_bytes() == original
         assert not list(scratch.iterdir())
 

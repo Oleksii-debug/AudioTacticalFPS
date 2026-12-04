@@ -300,8 +300,14 @@ def main():
                     check('archived references leave the default native results', not academic.rows)
                     academic.include_archived.SetValue(True)
                     academic.on_filter()
+                    archived_selection = academic.selected()
+                    check('native archive view selects the exact archived reference',
+                          archived_selection.id == archived.id and archived_selection.archived)
+                    restore_action = academic.actions['archive']
                     check('native archive view exposes a restore action for the correct reference',
                           academic.selected().id == archived.id
+                          and restore_action.IsEnabled()
+                          and restore_action.GetLabel().replace('&', '') == 'Restore reference'
                           and 'Restore' in academic.actions['archive'].GetLabelText())
                     controller.archive(archived, archived=False)
                     academic.refresh()

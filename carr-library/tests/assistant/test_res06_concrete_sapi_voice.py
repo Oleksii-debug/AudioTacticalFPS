@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 from carr_library.assistant import production as p
-from carr_library.audio.engines import VoiceRegistry
+from carr_library.audio.engines import Voice, VoiceRegistry
 from carr_library.audio.production import parse_script
 
 MIB = 1024 ** 2
@@ -20,8 +20,8 @@ class Catalogue:
 
     def voices(self, *, cancelled=lambda: False):
         self.reads += 1
-        return (SimpleNamespace(id=CONCRETE, engine='sapi5', available=True,
-                                languages=('en',), controls=('rate', 'volume')),)
+        return (Voice(id=CONCRETE, name=CONCRETE, engine='sapi5', available=True,
+                      languages=('en',), controls=('rate', 'volume')),)
 
 
 @pytest.fixture

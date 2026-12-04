@@ -2,7 +2,7 @@ name: RES-10 private OCR desktop package qualification
 
 on:
   push:
-    branches: [resonance/res10-product-completion-20261202, 'carr/v3-acceptance-*']
+    branches: [resonance/res10-product-completion-20261202, 'carr/v3-acceptance-*', 'resonance/product-finish-20261202', 'resonance/private-ocr-fix-20261203']
     paths:
       - carr-library/**
       - .github/workflows/res10-private-package-qualification.yml
@@ -47,16 +47,17 @@ jobs:
       - name: Prepare the declared build tools and separate test wheels
         run: |
           $ErrorActionPreference = 'Stop'
-          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_res10_private_package.py
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $work = Join-Path $env:RUNNER_TEMP 'res10-private-package'
-          New-Item -ItemType Directory -Force $work | Out-Null
+          $preflight = Join-Path $work 'preflight-evidence'
+          New-Item -ItemType Directory -Force $preflight | Out-Null
           "RES10_PACKAGE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 2>&1 | Tee-Object (Join-Path $preflight 'build-tools.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]' 2>&1 | Tee-Object (Join-Path $preflight 'source-dependencies.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/packaging/test_res10_private_package.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py 2>&1 | Tee-Object (Join-Path $preflight 'package-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0 2>&1 | Tee-Object (Join-Path $preflight 'test-wheels.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Assemble the exact private OCR profile through existing pinned builders
@@ -143,6 +144,7 @@ jobs:
         with:
           name: res10-private-package-evidence-${{ github.sha }}
           path: |
+            ${{ runner.temp }}/res10-private-package/preflight-evidence/*.txt
             ${{ runner.temp }}/res10-private-package/public-evidence/universal_research_library-*.whl
             ${{ runner.temp }}/res10-private-package/public-evidence/*.json
             ${{ runner.temp }}/res10-private-package/public-evidence/*.txt

@@ -9,6 +9,8 @@ Physical listening, manual NVDA use and language quality remain NOT_RUN.
 """
 from argparse import ArgumentParser
 from contextlib import contextmanager
+import base64
+import binascii
 import ctypes
 from hashlib import sha256
 import importlib.metadata
@@ -52,6 +54,50 @@ SCREAM_PINS = {
     'Install/driver/x64/Scream.sys': (37592, '2a904d9b09162beac9e975330f29712e009a710828e8cb6c63a6c2eff9152ce1'),
     'Install/driver/x64/scream.cat': (7270, '7154ae3ac1a65b1bcf400f1eedb3074c4c018b44a66e3230fc3943b02ceb0737'),
     'LICENSE': (2667, '474efa5ba118453c1f35231db3c3b351f7fbf3575aed105263ddb4e82f8a72b4'),
+}
+
+
+VBCABLE_URL = 'https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip'
+VBCABLE_BYTES = 1324680
+VBCABLE_SHA256 = 'bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90'
+VBCABLE_CATALOG = 'vbaudio_cable64_win10.cat'
+VBCABLE_SYS = 'vbaudio_cable64_win10.sys'
+VBCABLE_INF = 'vbMmeCable64_win10.inf'
+VBCABLE_KERNEL_POLICY = 'CURRENT_HOST_DEFAULT_WITH_EXPLICIT_KP_AND_MATCHING_CATALOG'
+VBCABLE_SIGNTOOL_BYTES = 543184
+VBCABLE_SIGNTOOL_SHA256 = '0d0189af3356554a462c2a60d0d59f6006b68d743f5c0cc93c530b083706f075'
+VBCABLE_PINS = {
+    "pin_in.ico": (7358, "934865449455103c1c5997d8220acd160c3891f8a870f8e745b743d12681ac42"),
+    "pin_out.ico": (7358, "e8728a811e1f1af7d2ba31f77e47d449d5bba091e3e89a0df325ac7a3e67652c"),
+    "readme.txt": (3846, "f865f3e78e37006d48e56c93f51eff4ca79acda9969854400d79bfa3db38a8d5"),
+    "vbaudio_cable_2003.cat": (8868, "23a10e3bcd6ffe0de6d3d67830be4c447724b3299e13e954dd6bd2257cf55da1"),
+    "vbaudio_cable_2003.sys": (34024, "9650e20c38429d4680a7e603ecbe6601914ec4c94f8473112f21515bf53b84cf"),
+    "vbaudio_cable_vista.cat": (8872, "810b30193a400b1559302c23f81ef8aaadf038b3caf3aff9bf200b59688a2def"),
+    "vbaudio_cable_vista.sys": (34024, "8b02c26313b75ceb8fb9bd16b6b167cf70d7f3bc977dfc1986c0859f8c72b49f"),
+    "vbaudio_cable_win7.cat": (8868, "1c38afacf115818c925bc26faf216e3563e85bbc4d6d793e5f76f2aa670d08e7"),
+    "vbaudio_cable_win7.sys": (34024, "d047e3ee66e3ee023e598232ea22aa28dbb39adeabe818adfb2a72ab738df0b9"),
+    "vbaudio_cable_xp.cat": (8860, "51434ebbda13caf3c7617ef3035126baacca3e523feaf6828b398d52503d70d2"),
+    "vbaudio_cable_xp.sys": (34024, "9f9bc80a96cc94c761887749e51d9b4fb7ee6741ce624b8b2f9f85cd2e3fb02e"),
+    "vbaudio_cable64_2003.cat": (8876, "70f88e34c857c999367eb5b0303e23f5676b15a79ed4054f374749232baa0e3a"),
+    "vbaudio_cable64_2003.sys": (41192, "5a726f3f1616f587c9f118bf337fd359df3f7cb9fc967a14229d59a31f2a9720"),
+    "vbaudio_cable64_vista.cat": (8880, "cc17731e91f2f071e4a108bba34a2b8dcb69ea5975f4b9c39fcbc670e5cf15fb"),
+    "vbaudio_cable64_vista.sys": (41192, "703572fa9e8aa1616e6b2abd36b91a4718de77eadc02ae05ed2c8f304d058afc"),
+    "vbaudio_cable64_win10.cat": (12993, "5d24c17858b49ad83bb856c66c24c5c2aecdb89cbaae2f8179c15d351124fa9f"),
+    "vbaudio_cable64_win10.sys": (144632, "7ebcbbe7004d185f7b29613cd27fdc2dd71c1712224b767a74d2f66bdc33a7ef"),
+    "vbaudio_cable64_win7.cat": (8876, "800b541f06bba3925ba058e7cc7ca837cfd4d845e073309eb2a9d36a2626403a"),
+    "vbaudio_cable64_win7.sys": (41192, "c7f3be383c81ab9aa642479f95872e40e19a4cfd72d4c8d7de80abc11b713e21"),
+    "vbaudio_cable64arm_win10.sys": (152824, "85c217af826c2e1d478b52afc7c2248889c8478030d44e8134bd4c23b8915216"),
+    "VBCABLE_ControlPanel.exe": (930848, "057d0965a633924acbb6bf6f74f3920e7abc65920f56976bb1d8d1e9fb8c43a1"),
+    "VBCABLE_Setup_x64.exe": (937728, "734c35dfa6d98f48782a451633ceb471166ec70d60482fd89a1123d0ee3c4f41"),
+    "VBCABLE_Setup.exe": (914176, "01ffc86b623ff3c75a883aa900c0215a89482988e1c8e55988fc0a9fb513dbed"),
+    "vbMmeCable_2003.inf": (4586, "64b67f80535d92a1a8625b4c9b9f7302ed959cb375947ca993b8cbaf205d3569"),
+    "vbMmeCable_vista.inf": (4142, "50761a7e817b3a5e96a4eb8e3d31fbc249b0601343dcb732dd3cbe0b0a70f232"),
+    "vbMmeCable_win7.inf": (4138, "5664f33116c1021f4280cfde1c571554fbb70b5480bd58a4fd53b281cd4f515c"),
+    "vbMmeCable_xp.inf": (4576, "58d9737fa732c11c8cc52839a3f61ecf2cb2a98a7dfffe423e3e591de7f56d46"),
+    "vbMmeCable64_2003.inf": (4596, "73aa40eef245da221c6fc6ea3299983421c9a9051df8da7414652304f01bb835"),
+    "vbMmeCable64_vista.inf": (4150, "340feb0ce66ffb7922595a763bf23d2fec07bed9e50b6cb6327e559174c515d4"),
+    "vbMmeCable64_win10.inf": (11361, "cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee"),
+    "vbMmeCable64_win7.inf": (4146, "da35387ccfe813f5c553bb7e0caf4e67adbb4429e742c2bd3c2014f80e6ec516"),
 }
 
 
@@ -108,7 +154,7 @@ def validate_devcon_receipt(devcon, work):
             'Installed, copied and used DevCon bytes or signature identity differ.')
 
 
-def validate_audio_receipt(audio, receipt):
+def validate_scream_audio_receipt(audio, receipt):
     require(type(audio) is dict, 'A complete native audio prerequisite receipt is required.')
     expected = dict(schema=1, status='PASS', preparation='ordinary_signed_scream_4.0_driver',
                     official_source=f'https://github.com/duncanthrax/scream/tree/{SCREAM_COMMIT}',
@@ -145,6 +191,172 @@ def validate_audio_receipt(audio, receipt):
             and states[0]['ConfigManagerErrorCode'] == 0,
             'The audio endpoint must identify one healthy actual native device.')
     validate_devcon_receipt(audio.get('devcon'), work)
+
+
+def _validate_verifier_log(item):
+    require(type(item) is dict and type(item.get('bytes')) is int
+            and 0 <= item['bytes'] <= 65536 and _receipt_hex(item.get('sha256'), 64)
+            and type(item.get('base64')) is str and len(item['base64']) <= 87384,
+            'The actual verifier output must be bounded original bytes.')
+    try:
+        raw = base64.b64decode(item['base64'], validate=True)
+    except (ValueError, binascii.Error) as error:
+        raise AssertionError('The actual verifier output has invalid base64.') from error
+    require(len(raw) == item['bytes'] and sha256(raw).hexdigest() == item['sha256'],
+            'The original verifier output bytes differ from their digest.')
+
+
+def validate_vbcable_audio_receipt(audio, receipt):
+    """Admit only the fixed official package and actual current-host catalog results."""
+    expected = dict(schema=2, status='PASS',
+                    preparation='ordinary_signed_vbcable_pack46_win10_x64',
+                    official_source='https://vb-audio.com/Cable/', initial_state='ABSENT',
+                    capture='wasapi-loopback', signing_policy='UNCHANGED',
+                    trust_store_changes='NOT_RUN', vendor_installers_executed='NOT_RUN',
+                    kernel_policy=VBCABLE_KERNEL_POLICY, physical_hearing='NOT_RUN',
+                    installation_started=True, held_inputs_unchanged='PASS')
+    require(all(type(audio.get(key)) is type(value) and audio.get(key) == value
+                for key, value in expected.items()),
+            'The exact VB-CABLE preparation contract changed.')
+    require(_receipt_text(audio.get('operating_system'))
+            and len(audio['operating_system']) <= 256,
+            'The actual kernel-policy host identity is absent.')
+    require(all(_receipt_text(receipt.get(key)) and audio.get(key) == receipt[key]
+                for key in ('run_id', 'run_attempt')),
+            'The audio endpoint belongs to another CI attempt.')
+    work = _local_windows_path(audio.get('work_directory'))
+    require(_local_windows_path(receipt['executable']) == work / 'portable' / 'nvda.exe',
+            'NVDA and the audio endpoint must share the exact owned work directory.')
+    download = audio.get('download')
+    require(type(download) is dict and type(download.get('bytes')) is int
+            and download == dict(url=VBCABLE_URL, bytes=VBCABLE_BYTES, sha256=VBCABLE_SHA256),
+            'The exact official VB-CABLE archive pin differs.')
+    files = audio.get('files')
+    expected_files = [dict(path=path, bytes=size, sha256=digest)
+                      for path, (size, digest) in VBCABLE_PINS.items()]
+    require(type(files) is list and len(files) == 31
+            and all(type(item) is dict and type(item.get('bytes')) is int for item in files)
+            and sorted(files, key=lambda item: str(item.get('path'))) ==
+                sorted(expected_files, key=lambda item: item['path']),
+            'The complete fixed VB-CABLE package inventory differs.')
+    signatures = audio.get('signatures')
+    require(type(signatures) is list and len(signatures) == 2
+            and all(type(item) is dict and item.get('status') == 'Valid'
+                    and item.get('signature_type') == 'Authenticode'
+                    and _receipt_text(item.get('subject')) for item in signatures)
+            and {item.get('path') for item in signatures} == {VBCABLE_CATALOG, VBCABLE_SYS},
+            'The actual original catalog and SYS require ordinary valid signatures.')
+    observed = {item['path']: item for item in signatures}
+    require(observed[VBCABLE_CATALOG].get('thumbprint') ==
+                '6022340C9F4CB00307DF8DB036D392ADAC766212'
+            and observed[VBCABLE_CATALOG]['subject'].startswith(
+                'CN=Microsoft Windows Hardware Compatibility Publisher,')
+            and observed[VBCABLE_SYS].get('thumbprint') ==
+                '762B6D6B2958E709F24C8DEA080150E2D4FB5889',
+            'The exact original catalog or driver publisher changed.')
+    tool = audio.get('signtool')
+    require(type(tool) is dict and type(tool.get('bytes')) is int
+            and tool['bytes'] == VBCABLE_SIGNTOOL_BYTES
+            and tool.get('sha256') == VBCABLE_SIGNTOOL_SHA256,
+            'The native kernel verifier differs from the qualified installed SDK.')
+    tool_path = _local_windows_path(tool.get('path'))
+    suffix = PureWindowsPath(r'Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe')
+    require(tuple(part.lower() for part in tool_path.parts[-len(suffix.parts):]) ==
+            tuple(part.lower() for part in suffix.parts),
+            'The exact installed SDK verifier path differs.')
+    signature = tool.get('signature')
+    require(type(signature) is dict and signature.get('status') == 'Valid'
+            and signature.get('signature_type') == 'Authenticode'
+            and _receipt_text(signature.get('subject'))
+            and re.search(r'(^|,\s*)O=Microsoft Corporation(,|$)', signature['subject'])
+            and _receipt_hex(signature.get('thumbprint'), 40),
+            'The actual SDK verifier lacks ordinary valid Microsoft trust.')
+    checks = audio.get('kernel_verifications')
+    require(type(checks) is list and len(checks) == 2
+            and all(type(item) is dict for item in checks)
+            and {item.get('member') for item in checks} == {VBCABLE_INF, VBCABLE_SYS},
+            'Both exact catalog-member kernel checks are required.')
+    package = work / 'audio' / 'package'
+    for check in checks:
+        result = check.get('result')
+        require(check.get('catalog') == VBCABLE_CATALOG and type(result) is dict
+                and result.get('executable') == str(tool_path)
+                and type(result.get('exit_code')) is int and result['exit_code'] == 0
+                and result.get('argv') == ['verify', '/kp', '/v', '/c',
+                    str(package / VBCABLE_CATALOG), str(package / check['member'])],
+                'The actual matching-catalog kernel command or successful exit differs.')
+        for stream in ('stdout', 'stderr'):
+            _validate_verifier_log(result.get(stream))
+    devices = audio.get('device_ids')
+    states = audio.get('device_status')
+    require(type(devices) is list and len(devices) == 1 and _receipt_text(devices[0])
+            and type(states) is list and len(states) == 1 and type(states[0]) is dict
+            and states[0].get('PNPDeviceID') == devices[0]
+            and type(states[0].get('ConfigManagerErrorCode')) is int
+            and states[0]['ConfigManagerErrorCode'] == 0
+            and states[0].get('Service') == 'VBAudioVACMME'
+            and type(states[0].get('HardwareID')) is list
+            and 'VBAudioVACWDM' in states[0]['HardwareID'],
+            'The endpoint must identify one healthy actual VB-CABLE native device.')
+    installed = audio.get('installed_driver')
+    require(type(installed) is dict and installed.get('service') == 'VBAudioVACMME'
+            and installed.get('state') == 'Running'
+            and installed.get('hardware_id') == 'VBAudioVACWDM'
+            and installed.get('version') == '3.5.2.0'
+            and type(installed.get('bytes')) is int
+            and (installed['bytes'], installed.get('sha256')) == VBCABLE_PINS[VBCABLE_SYS]
+            and type(installed.get('inf_name')) is str
+            and re.fullmatch(r'oem[0-9]+\.inf', installed['inf_name']) is not None,
+            'The running native service is not bound to the exact original driver.')
+    system_root = _local_windows_path(installed.get('system_root'))
+    installed_path = _local_windows_path(installed.get('path'))
+    require(installed_path.is_relative_to(system_root / 'System32' / 'DriverStore' / 'FileRepository')
+            and installed_path.name == VBCABLE_SYS,
+            'The native audio service is outside its normal DriverStore package.')
+    validate_devcon_receipt(audio.get('devcon'), work)
+    require(selected_render_endpoint(receipt) is not None,
+            'The VB-CABLE variant requires a real observed WASAPI render endpoint.')
+
+
+def validate_audio_receipt(audio, receipt):
+    require(type(audio) is dict, 'A complete native audio prerequisite receipt is required.')
+    if type(audio.get('schema')) is int and audio['schema'] == 2:
+        return validate_vbcable_audio_receipt(audio, receipt)
+    return validate_scream_audio_receipt(audio, receipt)
+
+
+def validate_vbcable_files(audio, runner_temp, program_files_x86, system_root):
+    """Re-read the admitted archive, full inventory, verifier and running driver."""
+    work = Path(audio['work_directory']).resolve(strict=True)
+    require(work.is_relative_to(runner_temp), 'Audio prerequisites are outside RUNNER_TEMP.')
+    expected = [(work / 'audio' / 'VBCABLE_Driver_Pack46.zip', VBCABLE_BYTES, VBCABLE_SHA256)]
+    expected.extend((work / 'audio' / 'package' / name, size, digest)
+                    for name, (size, digest) in VBCABLE_PINS.items())
+    tool = Path(audio['signtool']['path']).resolve(strict=True)
+    require(tool == Path(program_files_x86).resolve(strict=True) /
+            'Windows Kits/10/bin/10.0.26100.0/x64/signtool.exe',
+            'The recorded verifier is not the actual installed SDK on this runner.')
+    expected.append((tool, VBCABLE_SIGNTOOL_BYTES, VBCABLE_SIGNTOOL_SHA256))
+    installed = audio['installed_driver']
+    actual_root = Path(system_root).resolve(strict=True)
+    driver = Path(installed['path']).resolve(strict=True)
+    require(Path(installed['system_root']).resolve(strict=True) == actual_root
+            and driver.is_relative_to(actual_root / 'System32/DriverStore/FileRepository')
+            and driver.name == VBCABLE_SYS,
+            'The running driver is outside the actual system DriverStore.')
+    expected.append((driver, *VBCABLE_PINS[VBCABLE_SYS]))
+    for path, size, digest in expected:
+        require(path.is_file() and not path.is_symlink() and path.stat().st_size == size,
+                'An admitted native audio prerequisite is absent or changed.')
+        with path.open('rb', buffering=0) as stream:
+            value, remaining = sha256(), size
+            while remaining:
+                block = stream.read(min(65536, remaining))
+                require(bool(block), 'An admitted native audio prerequisite was truncated.')
+                remaining -= len(block)
+                value.update(block)
+            require(not stream.read(1) and value.hexdigest() == digest,
+                    'An admitted native audio prerequisite changed after preparation.')
 
 
 def validate_devcon_files(receipt, runner_temp, program_files_x86):
@@ -195,6 +407,9 @@ def selected_render_endpoint(receipt):
 def create_render_capture(receipt, path):
     support = render_capture_support()
     endpoint = support.receipt_endpoint(receipt)
+    audio = receipt.get('audio_endpoint')
+    if type(audio) is dict and audio.get('schema') == 2:
+        require(endpoint is not None, 'The VB-CABLE variant cannot fall back to legacy UDP capture.')
     return (LoopbackPcmCapture(path) if endpoint is None
             else support.OwnedWasapiCapture(endpoint, path))
 
@@ -686,6 +901,9 @@ def admit_owned_runtime(nvda_receipt, source_commit):
             and sha256(executable.read_bytes()).hexdigest() == receipt['executable_sha256'],
             'The owned extracted NVDA executable changed or is outside RUNNER_TEMP.')
     validate_devcon_files(receipt, runner_temp, os.environ['ProgramFiles(x86)'])
+    if receipt['audio_endpoint']['schema'] == 2:
+        validate_vbcable_files(receipt['audio_endpoint'], runner_temp,
+                              os.environ['ProgramFiles(x86)'], os.environ['SystemRoot'])
     return receipt, runner_temp, executable
 
 

@@ -1,0 +1,145 @@
+{
+  "schema": "resonance.ordinary-cpu-first-native-failure/1",
+  "status": "FAIL_PRESERVED",
+  "application_commit": "5c855dcea6b536aba860f6406bc1a40c2091b66a",
+  "application_tree": "d66875c0eb761bd78e2ccbdb79e16acde2b7f5d0",
+  "private_workflow": "4f4af3f3d4d368fb18a0f532737e1ac4e5ac5076",
+  "run": 47161057453,
+  "job": 144448312322,
+  "original_log": {
+    "private_blob": "577c1054343b5a88ea8d7f025eab143a5b72a67d",
+    "bytes": 89020,
+    "sha256": "a2515e56f54c03197a922abb84f36f3cdaad6a9a5b9f484a2ef8ce21d1cfc9db"
+  },
+  "exact_readback": {
+    "source": "0654685f859a4cd4ce5273285442f34a87d6b2dc",
+    "run": 47164721549,
+    "job": 144461529938,
+    "status": "SUCCESS",
+    "raw_log_bytes": 60620,
+    "raw_log_sha256": "fc7dc15ba05d8f34e9c6283b68234d5295c391c46285e2514f110d5112d025a7",
+    "archive": {
+      "release": 468104212,
+      "asset": 828261001,
+      "bytes": 82712,
+      "sha256": "edc0e783551e3812afa7d82afc34de8e6fad2553e9273b96ac710b6557cb15c9"
+    },
+    "complete_fixed_members": 34,
+    "selected_original_texts": [
+      {
+        "name": "evidence/actual-shipped-setup.owner.json",
+        "bytes": 742,
+        "sha256": "29973f46848204951b400fade3802ba2db622e97ad948caa6cd8a0a88b517dd1"
+      },
+      {
+        "name": "evidence/actual-shipped-setup.stdout.log",
+        "bytes": 2121,
+        "sha256": "9dbe8a7e0fdcd723b10f20c79e573f721a90e13a35609a7c516664b608b19e48"
+      },
+      {
+        "name": "evidence/ordinary-register.owner.json",
+        "bytes": 652,
+        "sha256": "bf7e34d72699ea88cc98b173db819793a76ad313fa359f11ba5b39fe754cbe89"
+      },
+      {
+        "name": "evidence/ordinary-render-en.stderr.log",
+        "bytes": 4662,
+        "sha256": "4e7901c01b803efb87533eaba4888f37ac44ad44d3400c72cc6e2d7427d1ea4d"
+      },
+      {
+        "name": "evidence/phase-render-en-failure.txt",
+        "bytes": 4434,
+        "sha256": "9d35be08f1c9f6323465971b76678a94762965a7a108978ca2677cc62107d4c0"
+      },
+      {
+        "name": "evidence/qualification.json",
+        "bytes": 10453,
+        "sha256": "3d2e4a78cbb99133d3525bab0b28f258b30d742dacabb6323b7db3956f3c1028"
+      },
+      {
+        "name": "evidence/registration.json",
+        "bytes": 5099,
+        "sha256": "2a2fdcc671bc72aaab424e9ca39801eb613c6f2e446d07fe7f6d900034c13da3"
+      },
+      {
+        "name": "evidence/windows-egress-isolation.json",
+        "bytes": 8767,
+        "sha256": "9d323ce91a8b2ed938f65dab83a8b76e1cb204c051592cb4115d4dde59f4c7f5"
+      }
+    ],
+    "all8_text_bytes_and_hashes_independently_verified": true,
+    "new_inference": 0
+  },
+  "accepted_bounded_steps": {
+    "shipped_setup": {
+      "status": "READY",
+      "files": 5002,
+      "archive_sha256": "0745ab29d579b518b8327e8d76373bc20c3d325b8dcaf861ced22af872df421a",
+      "manifest_sha256": "6a7f4fc0d635ed75fef4a6ee21eab19fa12fa1928636712c5ae42ac7c942510b",
+      "elapsed_seconds": 46.625,
+      "returncode": 0,
+      "family_quiescent": true
+    },
+    "ordinary_registration": {
+      "status": "PASS",
+      "ordinary_api": [
+        "LibraryApp",
+        "prepare_profile",
+        "EngineProfileStore.register",
+        "EngineProfileStore.snapshot"
+      ],
+      "installed_python_files": 471,
+      "enabled": true,
+      "runtime_before": {
+        "file_bytes": 795356761,
+        "files": 5002,
+        "manifest": {
+          "bytes": 732557,
+          "sha256": "6a7f4fc0d635ed75fef4a6ee21eab19fa12fa1928636712c5ae42ac7c942510b"
+        },
+        "python_sha256": "b9320a58fbdfcd88365dee9648aeee290fa5654919c7f7717578be3e479af809",
+        "runtime_id": "7fc8f3dc9fb7f4374ab62d00bc4ccee1cbce427fe32fabca5752d11032408455"
+      },
+      "runtime_after": {
+        "file_bytes": 795356761,
+        "files": 5002,
+        "manifest": {
+          "bytes": 732557,
+          "sha256": "6a7f4fc0d635ed75fef4a6ee21eab19fa12fa1928636712c5ae42ac7c942510b"
+        },
+        "python_sha256": "b9320a58fbdfcd88365dee9648aeee290fa5654919c7f7717578be3e479af809",
+        "runtime_id": "7fc8f3dc9fb7f4374ab62d00bc4ccee1cbce427fe32fabca5752d11032408455"
+      },
+      "elapsed_seconds": 157.296,
+      "returncode": 0,
+      "family_quiescent": true,
+      "reference": "Exact retained synthetic SAPI reference; not an owner voice recording."
+    }
+  },
+  "actual_failure": {
+    "type": "OSError",
+    "errno": 24,
+    "message": "Too many open files",
+    "sequence": [
+      "Successful model worker and PCM geometry/gain admission",
+      "OmniVoiceEngine.synthesize final _selected while first complete runtime scope remains active",
+      "EngineProfileStore.admit / review / inspect reopens complete5002-file runtime",
+      "msvcrt.open_osfhandle descriptor exhaustion"
+    ],
+    "published_qualified_results": 0,
+    "uk_attempt": "NOT_RUN"
+  },
+  "correction": {
+    "production_blob": "d82f7fcafa8208db9d9c99af3ab50a7c0d6daaab",
+    "regression_blob": "8af0a089184f276c035c2a3dbd5134fb2f48681c",
+    "scope": "Sequential complete runtime admission with output readers retained across final registry validation; original33 tests plus2 meaningful cases.",
+    "actual_corrected_execution": "NOT_RUN"
+  },
+  "not_claimed": [
+    "Ordinary rendered EN/UK success",
+    "Full Studio mix or export",
+    "Final desktop installation",
+    "Human listening",
+    "Owner voice similarity"
+  ]
+}

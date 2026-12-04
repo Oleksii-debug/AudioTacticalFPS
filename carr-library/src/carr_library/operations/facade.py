@@ -218,11 +218,11 @@ class OperationFacade:
             phase = ('Stored assistant checkpoint; completed steps.' if bound else
                      'Archived assistant approval needs review in Local assistant.')
         elif kind == 'translation':
-            from ..assistant.translation_state import validate_translation_job, split_text
+            from ..assistant.translation_state import validate_translation_job, job_parts
             validate_translation_job(data, identity=identity)
             bound = data['library_root'] == str(self.root)
             status = data['status'] if bound else 'attention'
-            completed, total = len(data['receipts']), len(split_text(data['source_text']))
+            completed, total = len(data['receipts']), len(job_parts(data)[0])
             updated, unit = _stamp(data['updated']), 'chunks'
             phase = ('Stored translation checkpoint; accepted chunks.' if bound else
                      'Archived translation binding; reopen Translation to review access.')

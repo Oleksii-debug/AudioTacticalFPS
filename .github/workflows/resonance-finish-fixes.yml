@@ -1,0 +1,55 @@
+name: Resonance current delivery and playback acceptance
+on:
+  push:
+    branches: ['resonance/finish-fixes-20261203', 'resonance/product-finish-20261202']
+    paths: ['carr-library/**', '.github/workflows/resonance-finish-fixes.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-finish-fixes-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install current source and test dependencies
+        run: |
+          set -e
+          python -m pip install setuptools==84.2.1 wheel==0.48.0
+          python -m pip install --no-build-isolation '.[test]'
+          mkdir -p finish-results
+          git rev-parse HEAD > finish-results/source.txt
+      - name: Require actual archive, rights and playback completion contracts
+        run: |
+          set -eo pipefail
+          python -B scripts/ci_check.py tests/packaging/test_delivery_archive.py tests/packaging/test_res10_private_package.py tests/packaging/test_res14_runtime_transfer_rights.py tests/ui/test_managed_playback_queue.py 2>&1 | tee finish-results/strict.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: resonance-finish-fixes-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/finish-results/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,276 @@
+{
+  "canonical_exact_copies": [
+    "audio/runtime.py",
+    "reader/live_speech.py",
+    "ui/live_reading.py",
+    "ui/reading_shortcuts.py",
+    "transcription_setup.py",
+    "ui/transcription_setup.py"
+  ],
+  "changed_from_afa": 10,
+  "checks": [
+    {
+      "added_functions": [
+        "TranscriptionDialog.setup_runtime"
+      ],
+      "all_other_original_functions_exact_ast": true,
+      "changed_existing_functions": [
+        "TranscriptionDialog._build",
+        "TranscriptionDialog._bind",
+        "TranscriptionDialog.controls"
+      ],
+      "original_named_functions": 52,
+      "path": "ui/transcription_dialog.py"
+    },
+    {
+      "added_functions": [
+        "NativeSearchCenter._libraries_changed",
+        "_library_accessibility",
+        "_listbox_caret_reader"
+      ],
+      "all_other_original_functions_exact_ast": true,
+      "changed_existing_functions": [
+        "NativeSearchCenter.__init__",
+        "NativeSearchCenter._bind"
+      ],
+      "original_named_functions": 54,
+      "path": "ui/federated_search.py"
+    },
+    {
+      "close_function_exact_ast": true,
+      "manual_review": "All canonical localization retained; all four post-modal continuation checks, original close/check ordering, visible StaticText creation ordering, and source-status caret updates retained.",
+      "modal_guard_calls": 4,
+      "path": "ui/reading_desk.py",
+      "reader_controller_functions_exact_ast": 17
+    },
+    {
+      "canonical_labels_preserved": 193,
+      "new_retained_afa_status_labels": {
+        "Bookmark management cancelled. No bookmark action was performed.": "Керування закладками скасовано. Жодної дії із закладками не виконано.",
+        "Current source location checked.": "Поточне місце в джерелі перевірено."
+      },
+      "path": "ui/reader_labels.py"
+    }
+  ],
+  "classification": {
+    "additional_capabilities": [
+      "Optional verified local setup FFmpeg discovery, with explicit selection priority unchanged.",
+      "An explicit owned preparation route for an already installed supplied Whisper runtime; no new automatic model/dependency acquisition."
+    ],
+    "already_retained": [
+      "Four canonical audio/jobs owner/rollback hunk postimages are already present in afa; the entire afa file is retained.",
+      "ingest/worker.py and ui/job_control_state.py already equal canonical and remain byte-identical."
+    ],
+    "bug_fixes": [
+      "The long reader language decision survives a hard 1200-character segmentation boundary; actual punctuation/newline boundaries still reset it.",
+      "Windows library checklist exposes real checked/selected/caret-focus states and sends the native state-change event.",
+      "Reader fixed UI text and native accessible captions inherit the existing interface language while authored text remains unchanged."
+    ]
+  },
+  "functional_tests": "NOT_RUN; Import owns the joint tests after all source scopes are stable.",
+  "integration_limits": [
+    "Canonical packaging must provide the new setup tools and guide; packaging remains a separate owned review.",
+    "Existing afa subtitle creation/opening/editing paths and translated error handling remain intact.",
+    "No behavior from the unrelated concurrent 8165 lane is imported or asserted."
+  ],
+  "manually_reviewed": [
+    "ui/federated_search.py",
+    "ui/reading_desk.py",
+    "ui/transcription_dialog.py",
+    "ui/reader_labels.py"
+  ],
+  "native_accessibility": "NOT_RUN; no NVDA claim from source review.",
+  "patch_bytes": 118547,
+  "patch_sha256": "e6a4ef723d62377df5afb1dc74240c19e748015e766bea3b8d4c1407a285e854",
+  "paths": [
+    {
+      "afa_blob": "d542630569f30541e30fa628e3f3435fb19f746f",
+      "bytes": 48957,
+      "candidate_blob": "d542630569f30541e30fa628e3f3435fb19f746f",
+      "canonical_blob": "9bda7272486d550604322ab7e888fcb3627bd2e5",
+      "changed_from_afa": false,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha256": "8c2f4a8b9a3130224674c6a8235f53765c2eba75f4599c2050ce3810727da39d"
+    },
+    {
+      "afa_blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "bytes": 18264,
+      "candidate_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "canonical_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "changed_from_afa": true,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "sha256": "f9febdfd4d2850ca62507b5b58ee1a6c66e5064b01da3b99d067478793eb565b"
+    },
+    {
+      "afa_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "bytes": 54916,
+      "candidate_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "canonical_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "changed_from_afa": false,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "sha256": "497cdaef3f00ec11c488e97a9c2c92a864abf28fb1d5f1fd651612ec02a397fa"
+    },
+    {
+      "afa_blob": "46fcb034b08d6fe2a478645eb85513b8a7a370bf",
+      "bytes": 35641,
+      "candidate_blob": "92225846a4accffe0c46b7aa34bd56d7d21ffae2",
+      "canonical_blob": "92225846a4accffe0c46b7aa34bd56d7d21ffae2",
+      "changed_from_afa": true,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "sha256": "3c88e64d6d03a52120cf15e3c2d31f3011bbcab1b37324cc9285713f9c1faf14"
+    },
+    {
+      "afa_blob": null,
+      "bytes": 20720,
+      "candidate_blob": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396",
+      "canonical_blob": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396",
+      "changed_from_afa": true,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/transcription_setup.py",
+      "sha256": "62c09e4360850d90e2f06fad8ec1dac918f93bd638d6616ba432dc89f4107877"
+    },
+    {
+      "afa_blob": "068425203bc4b81b902d026db4d4ab2c1b637fa2",
+      "bytes": 40654,
+      "candidate_blob": "e4b50db2686ad5e7130e9f22dc73460d2d5efa24",
+      "canonical_blob": "dc8592325b1a741262835489b65738771532b80d",
+      "changed_from_afa": true,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "sha256": "d753742ffbbc0a90acf5b75aa71e625b814de13fbd5bd7983e24a7fdaa4d3c64"
+    },
+    {
+      "afa_blob": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+      "bytes": 2308,
+      "candidate_blob": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+      "canonical_blob": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+      "changed_from_afa": false,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/ui/job_control_state.py",
+      "sha256": "901ca5cad398ed10bbdf8eec70216fe2d43fce775f819b8d0bf2bfe3264de488"
+    },
+    {
+      "afa_blob": "e4333c377372f6fc8ee508183c958bfeefb8070e",
+      "bytes": 44882,
+      "candidate_blob": "d987317241900754b0c384d785ce5e6158d11dea",
+      "canonical_blob": "d987317241900754b0c384d785ce5e6158d11dea",
+      "changed_from_afa": true,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "sha256": "5fc3ed0fb101fb0a0e6fa44f5fb7b7d57fe6ac8409516e65a18a8f65836bb1ff"
+    },
+    {
+      "afa_blob": null,
+      "bytes": 28563,
+      "candidate_blob": "b1a225000c282fc75aa658f24c499eb4d8906559",
+      "canonical_blob": "ef2e9e73705587522ef15971c1718de459f5a7f8",
+      "changed_from_afa": true,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/ui/reader_labels.py",
+      "sha256": "92860e6a94c673245ce73cefa2c9194b69bec31a04ed884564ec1605338cd4d5"
+    },
+    {
+      "afa_blob": "f5523bd10ccf6303c06e9591c59684884f91989b",
+      "bytes": 35910,
+      "candidate_blob": "a333b312cc4cb19b38636b51393df53b662c9cba",
+      "canonical_blob": "31e06c50e86d7a457b9a28629ac7db4e457840e9",
+      "changed_from_afa": true,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/ui/reading_desk.py",
+      "sha256": "4d15873dda5375d7d64a9b238973e48163eeaaed4cec3bef63067480089cc3f7"
+    },
+    {
+      "afa_blob": "93ae6d9bfa88c1faef6740b72aa357041b143be1",
+      "bytes": 3669,
+      "candidate_blob": "20e2bc193b947be87e9b3825f7434d369ba7bf98",
+      "canonical_blob": "20e2bc193b947be87e9b3825f7434d369ba7bf98",
+      "changed_from_afa": true,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+      "sha256": "a7edb076e9238435e938a09e4291e612572eb55c18a021d50ac6194a0e1c00ac"
+    },
+    {
+      "afa_blob": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8",
+      "bytes": 46332,
+      "candidate_blob": "39d0b4ef5b3139523373a289536638131f45fafc",
+      "canonical_blob": "115b69f23c51282459d8419795507da042504729",
+      "changed_from_afa": true,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "sha256": "86324b7310e94f1cdca70b4054e6da19bf5797d9e3c3cfb0de98a19f30b68c7b"
+    },
+    {
+      "afa_blob": null,
+      "bytes": 9579,
+      "candidate_blob": "5a2b657aa8452807d8ccb04135c8c04b31b05ffe",
+      "canonical_blob": "5a2b657aa8452807d8ccb04135c8c04b31b05ffe",
+      "changed_from_afa": true,
+      "mode": "100644",
+      "path": "carr-library/src/carr_library/ui/transcription_setup.py",
+      "sha256": "05d6c5055b2fd7886386a43aeb641d4e3a6b316d103de5f6442114ea6895e313"
+    }
+  ],
+  "retained_exact_afa": [
+    "audio/jobs.py",
+    "ingest/worker.py",
+    "ui/job_control_state.py"
+  ],
+  "reversible_patch": {
+    "commands": [
+      {
+        "args": [
+          "git",
+          "apply",
+          "--check",
+          "/workspace/scratch/resonance-final-reconcile/runtime-owned/runtime-only.patch"
+        ],
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      {
+        "args": [
+          "git",
+          "apply",
+          "/workspace/scratch/resonance-final-reconcile/runtime-owned/runtime-only.patch"
+        ],
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      {
+        "args": [
+          "git",
+          "apply",
+          "--reverse",
+          "/workspace/scratch/resonance-final-reconcile/runtime-owned/runtime-only.patch"
+        ],
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    ],
+    "forward_candidate_files": 13,
+    "reverse_added_files_absent": 3,
+    "reverse_afa_existing_files": 10,
+    "status": "PASS"
+  },
+  "schema": "resonance.canonical-runtime-reconciliation-review/1",
+  "scope": "Runtime-only three-way reconciliation; no source commit, ref, issue, CI trigger, native process, inference or functional test execution.",
+  "source_tuple": {
+    "automatic_tree": "f95198b8f2c91da9a5f63061cac23543c2b2b8d4",
+    "base": "5f517b42dfa1c208c13aff03cafbb0d378a7cfc0",
+    "canonical": "fe740581582df483254887bb1fcdfa65713a17a9",
+    "frozen": "afa9bf03f8ed3964d5edc1114d731d5479740e05"
+  },
+  "syntax": {
+    "files": 13,
+    "interpreter": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]",
+    "method": "compile raw source; no module execution",
+    "status": "PASS"
+  }
+}

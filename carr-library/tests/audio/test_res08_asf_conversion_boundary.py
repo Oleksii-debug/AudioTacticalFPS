@@ -11,7 +11,7 @@ import wave
 import pytest
 from carr_library.audio import media_worker as worker
 from carr_library.audio.capture_types import AudioError
-from test_res08_asf_extent import geometry, transform
+from tests.audio.test_res08_asf_extent import geometry, transform
 
 
 def truncate_with_matching_outer(path):

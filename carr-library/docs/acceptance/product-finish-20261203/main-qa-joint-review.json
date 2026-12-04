@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_ACCEPTED_EXECUTION_PENDING",
+  "scope": "Exactly three QA files on final593; consumer and NVDA inputs remain frozen",
+  "base_commit": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+  "base_tree": "3c99f57e25d972fb6c1a7faf100ac5ee898f3cac",
+  "files": [
+    {
+      "path": "carr-library/scripts/res09_argos_installed_evidence.py",
+      "before": "372a99797a84774ee3e3f050670fb113b2f37c32",
+      "after": "58a8970bb210e5736e70a2c20fd61819f7cab8f5"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_argos_installed_evidence.py",
+      "before": "171ece2ecf488ced51f62660ea0094b04a24a69d",
+      "after": "95ec1f0ad66593510ba54d76fa787371fcbd4383"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_source_wheel.py",
+      "before": "72adc10ed7ae227af084fcd2e282359de04bf75b",
+      "after": "89c8e8479ef4772e2720632044ac323836ff85c1"
+    }
+  ],
+  "evidence": {
+    "final593_failure_receipt": "862090078e747e37903e901eebc7e058de3ca287",
+    "final593_original_log": "a7f410dcd5c8c6b3ba59acd66b3a90a50a1d44d6",
+    "argos_review": "d644ab7b2101f4ce7c27ddbcaa5ad025694a3142",
+    "a17_source_wheel_failure_receipt": "4d9fb2f77d09b16af2fb8865ae4edba66117e2b5",
+    "source_wheel_review": "0cd330c8a4e2b4499d49dc0fad0206a39a32b62b"
+  },
+  "reviews": [
+    {
+      "reviewer": "reader_convergence",
+      "verdict": "ACCEPT",
+      "checks": "Full-file inverse comparisons, insertion-only tests, bounded same-descriptor rehash, unconditional second native query, original guards and all464 original Argos cases retained; exact full18/55 SBOM identity/graph/lock comparison."
+    },
+    {
+      "reviewer": "catalog_convergence",
+      "verdict": "ACCEPT",
+      "checks": "Independent full readback/inverse of all three exact blobs, existing file_digest bounded read, metadata-blind real-write regression design and all current SBOM hashes against exact name/version lock blocks."
+    },
+    {
+      "reviewer": "root",
+      "verdict": "ACCEPT",
+      "checks": "Independent full-file script inverse, insertion-only original test preservation, direct bounded file_digest source review and source-wheel four-span inverse equality."
+    }
+  ],
+  "limits": [
+    "Source review only for the correction; execution remains pending.",
+    "Original Windows failure evidence preserved; actual final593 Windows source rollback9/9 and import-publication37/37 PASS remain scoped separately.",
+    "No runtime, packaging, sealed guide, dependency or SBOM bytes change.",
+    "Complete main workflow/jobs/assertions must remain unchanged. No consumer or NVDA rerun is implied by these QA-only files.",
+    "No publication, branch mutation or workflow dispatch performed by this reviewer."
+  ]
+}

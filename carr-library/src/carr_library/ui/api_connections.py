@@ -103,6 +103,7 @@ def show_api_connections(frame):
             self.rows = []
             self.layout = wx.BoxSizer(wx.VERTICAL)
             self.layout.Add(wx.StaticText(self, label=t('Default: LOCAL ONLY. Profiles do not enable automatic external requests.')), 0, wx.ALL, 8)
+            self.layout.Add(wx.StaticText(self, label=t('Saved provider accounts')), 0, wx.ALL, 8)
             self.profiles = wx.ListBox(self)
             self.profiles.SetName(t('Saved provider accounts'))
             self.layout.Add(self.profiles, 1, wx.EXPAND | wx.ALL, 8)
@@ -178,12 +179,16 @@ def show_api_connections(frame):
                 'Google Cloud Translation Basic v2 (NMT)',
                 'Google Cloud Translation Advanced v3 (NMT; IAM/ADC OAuth)',
                 'Local LibreTranslate service (explicit loopback; no credentials)',
-                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)'])
+                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)',
+                'Local English/Ukrainian translator (Hy-MT3)'])
             if provider_index is None:
                 return
-            provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS)[provider_index]
+            provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS,
+                        LOCAL_TRANSLATION_PROVIDER)[provider_index]
+            hymt3 = provider_index == 2 + len(TRANSLATION_PROVIDERS)
             fields = {}
-            prompts = [('name', 'Friendly account name', '')]
+            prompts = [('name', 'Friendly account name',
+                        t('Local English/Ukrainian translator (Hy-MT3)') if hymt3 else '')]
             if provider == 'google-translation-v2':
                 # This adapter never accepts an arbitrary host, model or API key URL.
                 fields.update(endpoint=GOOGLE_TRANSLATION_ENDPOINT, model='nmt')
@@ -207,9 +212,14 @@ def show_api_connections(frame):
                 prompts.append(('endpoint', 'Selected llama.cpp b6000 origin; explicit loopback IP and port',
                                 'http://127.0.0.1:18089'))
             elif provider == LOCAL_TRANSLATION_PROVIDER:
-                prompts.extend([
-                    ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),
-                    ('model', 'Your reviewed local runtime label; the API does not attest model files', '')])
+                if hymt3:
+                    fields['model'] = 'hy-mt3-7b-q8_0-llama-cpu-1'
+                    prompts.append(('endpoint', 'Address shown by your local translator',
+                                    'http://127.0.0.1:18090'))
+                else:
+                    prompts.extend([
+                        ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),
+                        ('model', 'Your reviewed local runtime label; the API does not attest model files', '')])
             else:
                 prompts.extend([
                     ('endpoint', 'API base URL (loopback IP for local service)',

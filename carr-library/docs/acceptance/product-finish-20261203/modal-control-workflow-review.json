@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "kind": "independent-intrinsic-job-state-workflow-admission-review",
+  "verdict": "ACCEPT",
+  "base_source": "70df7d6c9edb4c9cdcc6e23a972ae0c94c87af03",
+  "runtime_and_tests_review": "13a9c2487506427f52713116a4cfb07ff82292e0",
+  "files": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+      "after": "daa51b55d55f78be19520367c2a619a8af3a14fd",
+      "additions": 5
+    },
+    {
+      "path": ".github/workflows/resonance-owner-install.yml",
+      "before": "d754d6518381f6e478c29bd9d9137c337c299357",
+      "after": "219b6c928df5f98660fbe48e1bf9ff6f7384fb08",
+      "added_full_module_arguments": 2
+    }
+  ],
+  "complete_inverse": {
+    "main_exact_inverse": true,
+    "owner_exact_inverse": true
+  },
+  "checks": [
+    "Main Windows source strict-suite list adds the complete test_res13_job_control_state module.",
+    "Main installed package origin list adds carr_library.ui.job_control_state; existing origin checks execute before and after actual pytest.",
+    "Main installed contents_suites adds the complete module, and this list is actually appended to pytest.main arguments.",
+    "Main installed JUnit verifier retains all old required cases and adds all12 outcome-mask IDs plus an exact271-case count for this module, with unchanged zero-failure/zero-skip requirement.",
+    "Main Linux required suite list adds the complete module.",
+    "Owner source and isolated installed strict ci_check invocations each add the complete module; existing source/installed mode and parent deadlines remain.",
+    "All original workflow code, suites, gate predicates, native helper/observer pins, runtime rights and direct archive digest checks are unchanged after these exact additive spans are reversed."
+  ],
+  "execution": "NOT_RUN: source review only. Corrected required source/native/main/owner outcomes must be recorded independently."
+}

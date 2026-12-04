@@ -263,7 +263,7 @@ def test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt(tmp_
     heartbeat = tmp_path / 'heartbeat'
     child_code = ('import pathlib,time; p=pathlib.Path(' + repr(str(heartbeat)) + '); '
                   'p.write_text("started");\nwhile True:\n p.write_text(str(time.time_ns())); time.sleep(.02)')
-    parent_code = ('import subprocess,sys,time; subprocess.Popen([sys.executable,"-c",' + repr(child_code) + ']); '
+    parent_code = ('import subprocess,sys,time; subprocess.Popen([sys.executable,"-B","-c",' + repr(child_code) + ']); '
         'print("HTTP server is listening, hostname: 127.0.0.1, port: 18089, http threads: 1",flush=True); '
         'time.sleep(60)')
     stopped, observed = Event(), []

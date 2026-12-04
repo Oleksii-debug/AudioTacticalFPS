@@ -277,5 +277,256 @@ class RealPcmFormatTests(unittest.TestCase):
                 probe.parse_scream_packet(bytes(header) + self.packet()[5:])
 
 
+
+class VbCablePinTests(unittest.TestCase):
+    """Synthetic receipt/file fixtures; no driver, signature or audio is qualified."""
+
+    @staticmethod
+    def native_log(payload=b'Synthetic parser fixture output.\r\n'):
+        import base64
+        from hashlib import sha256
+        return dict(bytes=len(payload), sha256=sha256(payload).hexdigest(),
+                    base64=base64.b64encode(payload).decode('ascii'),
+                    utf8_preview=payload.decode('utf-8'))
+
+    def receipt(self):
+        receipt = RuntimePinTests().receipt()
+        work = probe.PureWindowsPath(r'C:\runner\temp\owned')
+        tool = r'C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe'
+        previous = receipt['audio_endpoint']
+        audio = dict(schema=2, status='PASS',
+            preparation='ordinary_signed_vbcable_pack46_win10_x64',
+            official_source='https://vb-audio.com/Cable/',
+            download=dict(url=probe.VBCABLE_URL, bytes=probe.VBCABLE_BYTES,
+                          sha256=probe.VBCABLE_SHA256),
+            work_directory=str(work), initial_state='ABSENT', capture='wasapi-loopback',
+            signing_policy='UNCHANGED', trust_store_changes='NOT_RUN',
+            vendor_installers_executed='NOT_RUN', kernel_policy=probe.VBCABLE_KERNEL_POLICY,
+            operating_system='Synthetic parser fixture host', physical_hearing='NOT_RUN',
+            run_id='123', run_attempt='1', devcon=previous['devcon'],
+            installation_started=True, held_inputs_unchanged='PASS',
+            files=[dict(path=name, bytes=size, sha256=digest)
+                   for name, (size, digest) in probe.VBCABLE_PINS.items()],
+            signatures=[
+                dict(path=probe.VBCABLE_CATALOG, status='Valid', signature_type='Authenticode',
+                     subject='CN=Microsoft Windows Hardware Compatibility Publisher, O=Microsoft Corporation',
+                     thumbprint='6022340C9F4CB00307DF8DB036D392ADAC766212'),
+                dict(path=probe.VBCABLE_SYS, status='Valid', signature_type='Authenticode',
+                     subject='Synthetic parser fixture vendor',
+                     thumbprint='762B6D6B2958E709F24C8DEA080150E2D4FB5889')],
+            signtool=dict(path=tool, bytes=probe.VBCABLE_SIGNTOOL_BYTES,
+                          sha256=probe.VBCABLE_SIGNTOOL_SHA256,
+                          signature=dict(status='Valid', signature_type='Authenticode',
+                              subject='CN=Microsoft Corporation, O=Microsoft Corporation, C=US',
+                              thumbprint='A' * 40)),
+            kernel_verifications=[],
+            device_ids=previous['device_ids'],
+            device_status=[dict(PNPDeviceID=previous['device_ids'][0], ConfigManagerErrorCode=0,
+                                Service='VBAudioVACMME', HardwareID=['VBAudioVACWDM'])],
+            installed_driver=dict(service='VBAudioVACMME', state='Running',
+                hardware_id='VBAudioVACWDM', version='3.5.2.0', inf_name='oem17.inf',
+                system_root=r'C:\Windows',
+                path=r'C:\Windows\System32\DriverStore\FileRepository\synthetic\vbaudio_cable64_win10.sys',
+                bytes=probe.VBCABLE_PINS[probe.VBCABLE_SYS][0],
+                sha256=probe.VBCABLE_PINS[probe.VBCABLE_SYS][1]))
+        for member in (probe.VBCABLE_INF, probe.VBCABLE_SYS):
+            audio['kernel_verifications'].append(dict(member=member, catalog=probe.VBCABLE_CATALOG,
+                result=dict(executable=tool, argv=['verify', '/kp', '/v', '/c',
+                    str(work / 'audio' / 'package' / probe.VBCABLE_CATALOG),
+                    str(work / 'audio' / 'package' / member)],
+                    exit_code=0, stdout=self.native_log(), stderr=self.native_log(b''))))
+        receipt['audio_endpoint'] = audio
+        receipt['render_capture'] = dict(schema=1, backend='wasapi-loopback', endpoint=dict(
+            endpoint_id='{0.0.0.00000000}.{12345678-1234-1234-1234-123456789abc}',
+            adapter_device_id=r'\\?\ROOT#MEDIA#0000#{synthetic-adapter}',
+            adapter_instance_id=audio['device_ids'][0], state=1,
+            data_flow='eRender', connector_count=1))
+        return receipt
+
+    def test_complete_new_variant_requires_both_real_result_shapes(self):
+        probe.validate_runtime_receipt(self.receipt())
+
+    def test_new_variant_never_falls_back_to_legacy_udp_capture(self):
+        receipt = self.receipt()
+        receipt.pop('render_capture')
+        with self.assertRaises(AssertionError):
+            probe.validate_runtime_receipt(receipt)
+        with self.assertRaises(AssertionError):
+            probe.create_render_capture(receipt, Path('unused.wav'))
+        for value in (None, {}, dict(schema=1, backend='udp', endpoint={})):
+            with self.subTest(selection=value), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt({**receipt, 'render_capture': value})
+
+    def test_package_pin_and_exact_full_inventory_cannot_be_relabelled(self):
+        for field, value in (('url', 'https://example.test/package.zip'),
+                             ('bytes', True), ('bytes', probe.VBCABLE_BYTES + 1),
+                             ('sha256', '0' * 64)):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['download'][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for change in ('extra', 'same_count_extra', 'missing', 'byte_change', 'duplicate', 'bool_size'):
+            receipt = self.receipt()
+            files = receipt['audio_endpoint']['files']
+            if change == 'extra':
+                files.append(dict(path='unexpected.exe', bytes=0, sha256='0' * 64))
+            elif change == 'same_count_extra':
+                files[0]['path'] = 'unexpected.exe'
+            elif change == 'missing':
+                files.pop()
+            elif change == 'byte_change':
+                files[0]['sha256'] = '0' * 64
+            elif change == 'duplicate':
+                files[0] = deepcopy(files[1])
+            else:
+                files[0]['bytes'] = True
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_ordinary_catalog_and_sys_trust_cannot_be_substituted(self):
+        for index in (0, 1):
+            for field, value in (('status', 'NotTrusted'), ('thumbprint', 'F' * 40),
+                                 ('signature_type', 'None'), ('subject', '')):
+                receipt = self.receipt()
+                receipt['audio_endpoint']['signatures'][index][field] = value
+                with self.subTest(index=index, field=field), self.assertRaises(AssertionError):
+                    probe.validate_runtime_receipt(receipt)
+
+    def test_two_distinct_member_checks_and_integer_zero_exits_are_required(self):
+        for changes in ('missing', 'duplicate', 'wrong_member'):
+            receipt = self.receipt()
+            checks = receipt['audio_endpoint']['kernel_verifications']
+            if changes == 'missing':
+                checks.pop()
+            elif changes == 'duplicate':
+                checks[1] = deepcopy(checks[0])
+            else:
+                checks[1]['member'] = 'another.sys'
+            with self.subTest(change=changes), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for index in (0, 1):
+            for value in (None, False, 0.0, '0', 1):
+                receipt = self.receipt()
+                receipt['audio_endpoint']['kernel_verifications'][index]['result']['exit_code'] = value
+                with self.subTest(index=index, exit_code=value), self.assertRaises(AssertionError):
+                    probe.validate_runtime_receipt(receipt)
+
+    def test_catalog_command_cannot_use_authenticode_or_alternate_os_policy(self):
+        for change in ('pa', 'alternate_os', 'catalog', 'member', 'executable', 'extra'):
+            receipt = self.receipt()
+            check = receipt['audio_endpoint']['kernel_verifications'][0]
+            result = check['result']
+            if change == 'pa':
+                result['argv'][1] = '/pa'
+            elif change == 'alternate_os':
+                result['argv'][2:2] = ['/o', '2:10.0.17763']
+            elif change == 'catalog':
+                result['argv'][-2] = r'C:\unowned\another.cat'
+            elif change == 'member':
+                result['argv'][-1] = r'C:\unowned\another.inf'
+            elif change == 'executable':
+                result['executable'] = r'C:\unowned\signtool.exe'
+            else:
+                result['argv'].append('/a')
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_original_verifier_output_bytes_must_match_their_bounded_digests(self):
+        for field, value in (('bytes', True), ('bytes', 65537), ('bytes', 1),
+                             ('sha256', '0' * 64), ('base64', '%%%invalid%%%'),
+                             ('base64', 'A' * 87385)):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['kernel_verifications'][0]['result']['stdout'][field] = value
+            with self.subTest(field=field, value=str(value)[:40]), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        receipt = self.receipt()
+        receipt['audio_endpoint']['kernel_verifications'][1]['result'].pop('stderr')
+        with self.assertRaises(AssertionError):
+            probe.validate_runtime_receipt(receipt)
+
+    def test_installed_verifier_requires_exact_bytes_path_and_microsoft_trust(self):
+        for field, value in (('path', r'C:\unowned\signtool.exe'), ('bytes', True),
+                             ('bytes', 1), ('sha256', '0' * 64)):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['signtool'][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for field, value in (('status', 'NotSigned'), ('signature_type', 'None'),
+                             ('subject', 'CN=Other Corporation, O=Other Corporation'),
+                             ('thumbprint', 'not-a-thumbprint')):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['signtool']['signature'][field] = value
+            with self.subTest(signature=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_running_device_and_original_driver_bytes_are_bound_to_driverstore(self):
+        for field, value in (('service', 'Scream'), ('state', 'Stopped'),
+                             ('hardware_id', 'Other'), ('version', '1.0'),
+                             ('inf_name', 'another.inf'), ('bytes', True), ('sha256', '0' * 64),
+                             ('system_root', r'C:\OtherWindows'),
+                             ('path', r'C:\Windows\System32\drivers\vbaudio_cable64_win10.sys')):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['installed_driver'][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for field, value in (('ConfigManagerErrorCode', True), ('ConfigManagerErrorCode', 10),
+                             ('Service', 'Scream'), ('HardwareID', ['Other'])):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['device_status'][0][field] = value
+            with self.subTest(device=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_attempt_initial_state_and_all_devcon_phases_remain_required(self):
+        for field, value in (('schema', 2.0), ('run_id', 'different'), ('run_attempt', '2'),
+                             ('work_directory', r'C:\runner\temp\another'),
+                             ('initial_state', 'PRESENT'), ('installation_started', False),
+                             ('held_inputs_unchanged', 'FAIL'), ('trust_store_changes', 'IMPORTED'),
+                             ('vendor_installers_executed', 'PASS'),
+                             ('signing_policy', 'TESTSIGNING'), ('kernel_policy', '/pa')):
+            receipt = self.receipt()
+            receipt['audio_endpoint'][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for phase in ('source', 'copied', 'used'):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['devcon'].pop(phase)
+            with self.subTest(phase=phase), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_readback_detects_same_length_changes_to_each_native_prerequisite(self):
+        # Small synthetic files exercise only filesystem readback. They cannot
+        # satisfy validate_runtime_receipt's immutable official source pins.
+        from hashlib import sha256
+        from unittest.mock import patch
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            work, pf, system = root / 'owned', root / 'program-files', root / 'windows'
+            package = work / 'audio/package'
+            tool = pf / 'Windows Kits/10/bin/10.0.26100.0/x64/signtool.exe'
+            driver = system / 'System32/DriverStore/FileRepository/fixture' / probe.VBCABLE_SYS
+            archive = work / 'audio/VBCABLE_Driver_Pack46.zip'
+            data = b'parser-only readback payload'
+            digest = sha256(data).hexdigest()
+            paths = [archive, package / 'readme.txt', package / probe.VBCABLE_SYS, tool, driver]
+            for path in paths:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            audio = dict(work_directory=str(work), signtool=dict(path=str(tool)),
+                         installed_driver=dict(path=str(driver), system_root=str(system)))
+            with patch.multiple(probe, VBCABLE_BYTES=len(data), VBCABLE_SHA256=digest,
+                                VBCABLE_SIGNTOOL_BYTES=len(data), VBCABLE_SIGNTOOL_SHA256=digest,
+                                VBCABLE_PINS={'readme.txt': (len(data), digest),
+                                              probe.VBCABLE_SYS: (len(data), digest)}):
+                probe.validate_vbcable_files(audio, root, pf, system)
+                for path in paths:
+                    path.write_bytes(b'X' * len(data))
+                    try:
+                        with self.subTest(path=path.name), self.assertRaises(AssertionError):
+                            probe.validate_vbcable_files(audio, root, pf, system)
+                    finally:
+                        path.write_bytes(data)
+                probe.validate_vbcable_files(audio, root, pf, system)
+
+
 if __name__ == '__main__':
     unittest.main()

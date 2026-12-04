@@ -1,0 +1,392 @@
+{
+  "schema": 1,
+  "kind": "independent-owner-terminal-evidence-review",
+  "source_commit": "70df7d6c9edb4c9cdcc6e23a972ae0c94c87af03",
+  "run_id": 47114937618,
+  "job_id": 144283276934,
+  "attempt": 1,
+  "status": "FAIL",
+  "original_job_log": {
+    "blob": "cab6cb8809d9ef247fb6540bdda659340ee6a68c",
+    "bytes": 457989,
+    "sha256": "187c2f123d7e677277293d11dff296a5a810e9d889a7569f90663cf0be2e38bd",
+    "chars": 450258
+  },
+  "original_files": [
+    {
+      "language": "en",
+      "path": "result.json",
+      "blob": "a042e35fba33e61db394d254a09f124626b76fe7",
+      "bytes": 18769,
+      "sha256": "ed92562d7261d5848176b55b8fb42c91d1722123dcf0d39bb6412dc249ba6d76",
+      "recovery": "exact diagnostic text",
+      "readback": "EXACT"
+    },
+    {
+      "language": "en",
+      "path": "profile/resonance-speech.jsonl",
+      "blob": "6f98e7aad70895b3d4f15fc3f6896e9a495e74b1",
+      "bytes": 39322,
+      "sha256": "4d3fc33ac409b5b7f3cac46988beccbae0e7f5e592467aabf558b10792f9d79b",
+      "recovery": "restored CRLF plus original final CRLF; producer hash verified",
+      "readback": "EXACT"
+    },
+    {
+      "language": "uk",
+      "path": "result.json",
+      "blob": "6e57a6e0407df2bde7ca84cd732b2d6fc8cd3623",
+      "bytes": 20026,
+      "sha256": "08d4040bd90d58e13cfa04a35256c88ddffe5232b7b78a309f6b8e38244514b9",
+      "recovery": "exact diagnostic text",
+      "readback": "EXACT"
+    },
+    {
+      "language": "uk",
+      "path": "profile/resonance-speech.jsonl",
+      "blob": "a3b925dad2c191aaa2c27c9465eaeeb63841f387",
+      "bytes": 43419,
+      "sha256": "274f24b2e2d3ec392efb05b8a8eb1bc70152c8c0a6b2154b09eb07e3a8800b9b",
+      "recovery": "restored CRLF plus original final CRLF; producer hash verified",
+      "readback": "EXACT"
+    }
+  ],
+  "actual_locale_scope": [
+    {
+      "language": "en",
+      "status": "FAIL",
+      "checks": 40,
+      "speech_assertions": 11,
+      "independent_assertion_errors": [],
+      "independent_key_edge_errors": [],
+      "readers": [
+        {
+          "hwnd": 131902,
+          "lastTick": 34,
+          "stack": [],
+          "edges": 34
+        },
+        {
+          "hwnd": 66420,
+          "lastTick": 14,
+          "stack": [],
+          "edges": 14
+        }
+      ],
+      "event_count": 99,
+      "app_pid": 5012,
+      "nvda_pid": 3228,
+      "final_native_focus": {
+        "sequence": 93,
+        "kind": "focus",
+        "pid": 3228,
+        "monotonic": 776.7796625,
+        "name": "Resonance",
+        "role": "PANE",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED"
+        ],
+        "process_id": 5012,
+        "window_handle": 917668,
+        "app_name": "python"
+      },
+      "final_native_speech": {
+        "sequence": 94,
+        "kind": "generated_speech",
+        "pid": 3228,
+        "monotonic": 776.7802009,
+        "text": "Resonance",
+        "commands": [
+          "FocusLossCancellableSpeechCommand"
+        ],
+        "synth": "silence",
+        "focus": {
+          "name": "Resonance",
+          "role": "PANE",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED"
+          ],
+          "process_id": 5012,
+          "window_handle": 917668,
+          "app_name": "python"
+        }
+      },
+      "observer_stopped": {
+        "sequence": 99,
+        "kind": "observer_stopped",
+        "pid": 3228,
+        "monotonic": 789.0433213
+      },
+      "selections": [
+        {
+          "name": "exact quotation in native details",
+          "hwnd": 131902,
+          "extension_steps": 6,
+          "selected_text": "Railway libraries support academic research.\n\nCitation:\nNVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\n\nRetrieval information:\nliteral source match",
+          "nativeCRLFLength": 172
+        },
+        {
+          "name": "original English and Ukrainian source text",
+          "hwnd": 66420,
+          "extension_steps": 1,
+          "selected_text": "\nRailway libraries support academic research. Український оригінал залишається незмінним.",
+          "nativeCRLFLength": 90
+        }
+      ],
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 563, in step\n    raise TimeoutError(label)\nTimeoutError: Escape restores the original unsaved editor\n"
+      ]
+    },
+    {
+      "language": "uk",
+      "status": "FAIL",
+      "checks": 40,
+      "speech_assertions": 11,
+      "independent_assertion_errors": [],
+      "independent_key_edge_errors": [],
+      "readers": [
+        {
+          "hwnd": 197486,
+          "lastTick": 34,
+          "stack": [],
+          "edges": 34
+        },
+        {
+          "hwnd": 131956,
+          "lastTick": 14,
+          "stack": [],
+          "edges": 14
+        }
+      ],
+      "event_count": 99,
+      "app_pid": 6896,
+      "nvda_pid": 4752,
+      "final_native_focus": {
+        "sequence": 93,
+        "kind": "focus",
+        "pid": 4752,
+        "monotonic": 803.1106074,
+        "name": "Резонанс",
+        "role": "PANE",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED"
+        ],
+        "process_id": 6896,
+        "window_handle": 328382,
+        "app_name": "python"
+      },
+      "final_native_speech": {
+        "sequence": 94,
+        "kind": "generated_speech",
+        "pid": 4752,
+        "monotonic": 803.1112176,
+        "text": "Резонанс",
+        "commands": [
+          "FocusLossCancellableSpeechCommand"
+        ],
+        "synth": "silence",
+        "focus": {
+          "name": "Резонанс",
+          "role": "PANE",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED"
+          ],
+          "process_id": 6896,
+          "window_handle": 328382,
+          "app_name": "python"
+        }
+      },
+      "observer_stopped": {
+        "sequence": 99,
+        "kind": "observer_stopped",
+        "pid": 4752,
+        "monotonic": 815.411671
+      },
+      "selections": [
+        {
+          "name": "exact quotation in native details",
+          "hwnd": 197486,
+          "extension_steps": 6,
+          "selected_text": "Railway libraries support academic research.\n\nБібліографічне посилання:\nNVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\n\nВідомості про пошук:\nliteral source match",
+          "nativeCRLFLength": 186
+        },
+        {
+          "name": "original English and Ukrainian source text",
+          "hwnd": 131956,
+          "extension_steps": 1,
+          "selected_text": "\nRailway libraries support academic research. Український оригінал залишається незмінним.",
+          "nativeCRLFLength": 90
+        }
+      ],
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 563, in step\n    raise TimeoutError(label)\nTimeoutError: Escape restores the original unsaved editor\n"
+      ]
+    }
+  ],
+  "strict_suite_summaries": [
+    {
+      "module": "tests/packaging/test_owner_delivery_assembly.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.5
+    },
+    {
+      "module": "tests/packaging/test_local_install_setup.py",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 5.59
+    },
+    {
+      "module": "tests/packaging/test_delivery_archive.py",
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 6.69
+    },
+    {
+      "module": "tests/packaging/test_res14_runtime_transfer_rights.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.89
+    },
+    {
+      "module": "tests/packaging/test_windows_bundle.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 2.53
+    },
+    {
+      "module": "tests/packaging/test_native_launcher_bundle.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 2.7
+    },
+    {
+      "module": "tests/test_transcription_setup.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 8.16
+    },
+    {
+      "module": "tests/ui/test_transcription_setup.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.48
+    },
+    {
+      "module": "tests/ui/test_reader_localization.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 1.98
+    },
+    {
+      "module": "tests/ui/test_native_nvda_research_keyboard.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.48
+    },
+    {
+      "module": "tests/e2e/test_semantic_runtime.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 9.53
+    },
+    {
+      "module": "tests/e2e/test_epub_import.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 22.91
+    },
+    {
+      "module": "tests/reader/test_res02_long_language_route.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 15.31
+    },
+    {
+      "module": "tests/test_transcription_setup.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 13.2
+    },
+    {
+      "module": "tests/ui/test_transcription_setup.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 1.11
+    },
+    {
+      "module": "tests/ui/test_reader_localization.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 3.83
+    },
+    {
+      "module": "tests/e2e/test_managed_ocr_import.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 91.33
+    }
+  ],
+  "source_case_gate": {
+    "module": "tests/ui/test_native_nvda_research_keyboard.py",
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "pytest_seconds": 0.18,
+    "owned_runner_seconds": 0.48,
+    "evidence": "Exact original log lines921–923"
+  },
+  "findings": [
+    "Both locales complete40 native checks and11 of12 speech observations. Every recorded observation independently references the exact generated-speech rows with matching text, owned NVDA PID/silence driver, strictly ordered unique sequence IDs, and required phrases.",
+    "Each locale has34 normal details-selection key edges and14 normal context-selection key edges: one edge per increasing reader tick, all accepted=true, no error/cleanup rows, with empty owned-key stacks at completion.",
+    "Actual selected source suffixes are172CRLF chars in English and186 in Ukrainian, and90 for original bilingual context in both locales. Both report gestures observe unchanged exact selected text.",
+    "The actual retained NVDA gesture tails now show plain Shift+Up and NVDA+Shift+Up after Ctrl+End, followed by plain Escape/Tab/Space. The previous unintended Ctrl modifier is absent in these retained gestures.",
+    "Both scenarios pass the source-bound full short-QUOTE fixture guard, source details, original context, exact clipboard equality and spoken return to the copied result.",
+    "Both fail only at the unchanged12s predicate 'Escape restores the original unsaved editor'. After the final plain Escape, original event93 focuses the same application's root PANE and event94 speaks its root title. No note focus/speech arrives before the finite timeout.",
+    "The final unsaved-draft/source immutability checks and twelfth speech observation have not executed. No consumer ZIP/archive/direct-upload or final acceptance is claimed."
+  ],
+  "limitations": [
+    "This review proves the actual final focus destination, not yet the source-level cause. Catalog/parent own the bounded production-versus-harness diagnosis.",
+    "Full nvda.log contents remain unavailable; only normalized bounded tails in the original job log were inspected.",
+    "Actual source/installation checks are distinct from whole consumer success. Both language scenarios and the owner job remain FAIL."
+  ],
+  "changes_by_reviewer": "Evidence blobs only; no source, branch, workflow or run mutation."
+}

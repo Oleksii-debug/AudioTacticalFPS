@@ -26,7 +26,7 @@ class Catalogue:
 
     def voices(self, *, cancelled=lambda: False):
         self.reads += 1
-        return (Voice(VOICE, 'Fixture voice', self.languages, self.id),)
+        return (Voice(id=VOICE, name='Fixture voice', languages=self.languages, engine=self.id),)
 
 
 class SapiCatalogue:
@@ -39,8 +39,8 @@ class SapiCatalogue:
         self.owner.reads += 1
         if not self.owner.default:
             return ()
-        return (Voice('sapi5:default', 'Fixture default',
-                      (self.owner.default,), self.id),)
+        return (Voice(id='sapi5:default', name='Fixture default',
+                      languages=(self.owner.default,), engine=self.id),)
 
 
 @pytest.fixture

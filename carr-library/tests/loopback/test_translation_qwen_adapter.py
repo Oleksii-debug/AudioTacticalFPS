@@ -348,8 +348,8 @@ def test_versioned_qwen_checkpoint_keeps_legacy_receipts_and_new_identifier_boun
     with monkeypatch.context() as legacy:
         legacy.setattr(service_module, 'QWEN_SCHEMA', state_module.QWEN_LEGACY_SCHEMA)
         legacy.setattr(service_module, 'profile_splitter',
-                       lambda provider, **kwargs: state_module.profile_splitter(
-                           provider, schema=state_module.QWEN_LEGACY_SCHEMA))
+                       lambda provider, model=None, **kwargs: state_module.profile_splitter(
+                           provider, model, schema=state_module.QWEN_LEGACY_SCHEMA))
         old_identity = create_job()
 
     initial = local.service.jobs.load(old_identity)

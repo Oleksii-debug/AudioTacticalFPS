@@ -32,7 +32,7 @@ MODULE_PINS = {
     },
     "carr_library.audio.jobs": {
         "relative": "carr_library/audio/jobs.py",
-        "git_blob": "caf17087c45921044c027f4c232c02c8b8845299"
+        "git_blob": "d542630569f30541e30fa628e3f3435fb19f746f"
     },
     "carr_library.audio.paths": {
         "relative": "carr_library/audio/paths.py",
@@ -40,7 +40,7 @@ MODULE_PINS = {
     },
     "carr_library.audio.capture_process": {
         "relative": "carr_library/audio/capture_process.py",
-        "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6"
+        "git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
     },
     "carr_library.audio.capture_types": {
         "relative": "carr_library/audio/capture_types.py",
@@ -124,7 +124,7 @@ MODULE_PINS = {
     },
     "carr_library.operations.broker": {
         "relative": "carr_library/operations/broker.py",
-        "git_blob": "a8c381bb7c2dc9a4665f7dda87279acb6d73fcf3"
+        "git_blob": "a821ff068a60d153bff45fc91f211ec45d449e72"
     },
     "carr_library.operations.models": {
         "relative": "carr_library/operations/models.py",
@@ -132,11 +132,11 @@ MODULE_PINS = {
     },
     "carr_library.operations._locks": {
         "relative": "carr_library/operations/_locks.py",
-        "git_blob": "7f38fb21d69d99f18b93d43ee4b0d92ae01ed3be"
+        "git_blob": "7db0208259f6292dca7a60314ffc4a290b036812"
     },
     "carr_library.operations._state": {
         "relative": "carr_library/operations/_state.py",
-        "git_blob": "13ad19819a7ddc2fc8f1e5369edb1c9d8cd7e783"
+        "git_blob": "eb550c3b067f250043c12bfa45b2e5e475cfa741"
     },
     "carr_library.conversion.calibre": {
         "relative": "carr_library/conversion/calibre.py",

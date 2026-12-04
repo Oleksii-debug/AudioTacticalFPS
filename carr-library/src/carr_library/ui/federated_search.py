@@ -483,6 +483,64 @@ class SearchCenter:
             self.service.clear()
 
 
+def _listbox_caret_reader(control):
+    """Read the owned Windows list box caret independently of row selection."""
+    import ctypes
+    user32 = ctypes.WinDLL('user32', use_last_error=True)
+    user32.SendMessageW.argtypes = (ctypes.c_void_p, ctypes.c_uint,
+                                   ctypes.c_size_t, ctypes.c_ssize_t)
+    user32.SendMessageW.restype = ctypes.c_ssize_t
+
+    def read():
+        # LB_GETCARETINDEX; its two unused parameters must both be zero.
+        index = user32.SendMessageW(control.GetHandle(), 0x019F, 0, 0)
+        return index if 0 <= index < control.GetCount() else None
+
+    return read
+
+
+def _library_accessibility(wx, control):
+    """Expose real checklist state to Windows MSAA without replacing native input."""
+    if getattr(wx, 'Platform', None) != '__WXMSW__':
+        return None
+
+    caret_index = _listbox_caret_reader(control)
+
+    class LibraryAccessible(wx.Accessible):
+        # wxWidgets 3.2.8 draws checkmarks but exposes ordinary list-item
+        # accessibility. Other methods retain the standard Windows fallback.
+        def GetRole(self, child_id):
+            if type(child_id) is not int or not 0 <= child_id <= control.GetCount():
+                return wx.ACC_INVALID_ARG, wx.ROLE_NONE
+            return wx.ACC_OK, (wx.ROLE_SYSTEM_LIST if child_id == 0
+                               else wx.ROLE_SYSTEM_CHECKBUTTON)
+
+        def GetState(self, child_id):
+            if type(child_id) is not int or not 0 <= child_id <= control.GetCount():
+                return wx.ACC_INVALID_ARG, 0
+            if child_id == 0:
+                return wx.ACC_NOT_IMPLEMENTED, 0
+            index = child_id - 1
+            state = wx.ACC_STATE_SYSTEM_SELECTABLE
+            if not control.IsEnabled():
+                state |= wx.ACC_STATE_SYSTEM_UNAVAILABLE
+            if not control.IsShownOnScreen():
+                state |= wx.ACC_STATE_SYSTEM_INVISIBLE
+            if control.IsFocusable():
+                state |= wx.ACC_STATE_SYSTEM_FOCUSABLE
+            if control.IsSelected(index):
+                state |= wx.ACC_STATE_SYSTEM_SELECTED
+            if control.HasFocus() and caret_index() == index:
+                state |= wx.ACC_STATE_SYSTEM_FOCUSED
+            if control.IsChecked(index):
+                state |= wx.ACC_STATE_SYSTEM_CHECKED
+            return wx.ACC_OK, state
+
+    provider = LibraryAccessible(control)
+    control.SetAccessible(provider)
+    return provider
+
+
 class NativeSearchCenter:
     """Standard native controls; no custom rendering or assumed NVDA result."""
 
@@ -524,6 +582,7 @@ class NativeSearchCenter:
         selected = default_libraries(self.libraries, frame.active)
         for index, row in enumerate(self.libraries):
             self.libraries_control.Check(index, row.id in selected)
+        self._libraries_accessible = _library_accessibility(wx, self.libraries_control)
         self.query = field('Search query (Enter starts search)',
                            lambda: wx.TextCtrl(self.window, style=wx.TE_PROCESS_ENTER))
         self.retrieval = field('Retrieval method', lambda: wx.Choice(self.window, choices=[
@@ -609,7 +668,7 @@ class NativeSearchCenter:
         self.save_button.Bind(wx.EVT_BUTTON, lambda event: controller.save())
         self.results.Bind(wx.EVT_LISTBOX, lambda event: controller.selection_changed())
         self.results.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: controller.context())
-        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, lambda event: controller.options_changed())
+        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, self._libraries_changed)
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, lambda event: controller.options_changed())
         for control in (self.retrieval, self.presentation, self.limit):
@@ -618,6 +677,15 @@ class NativeSearchCenter:
         self.window.Bind(wx.EVT_CLOSE, self._close)
         self.window.Bind(wx.EVT_CHAR_HOOK, self._key)
         self.window.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
+
+    def _libraries_changed(self, event):
+        self.controller.options_changed()
+        if self._libraries_accessible is not None:
+            index = event.GetInt()
+            if type(index) is int and 0 <= index < self.libraries_control.GetCount():
+                self.wx.Accessible.NotifyEvent(self.wx.ACC_EVENT_OBJECT_STATECHANGE,
+                                              self.libraries_control,
+                                              self.wx.OBJID_CLIENT, index + 1)
 
     def _destroyed(self, event):
         if event.GetEventObject() is self.window:

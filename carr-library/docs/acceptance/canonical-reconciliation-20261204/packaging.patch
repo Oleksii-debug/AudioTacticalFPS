@@ -1,0 +1,1040 @@
+--- /dev/null
++++ b/carr-library/packaging/SetupOnThisPC.cmd
+@@ -0,0 +1,12 @@
++@echo off
++setlocal
++if not exist "%~dp0runtime\python.exe" (
++  echo This setup requires the complete Resonance bundle with its included Python runtime.
++  pause
++  exit /b 1
++)
++"%~dp0runtime\python.exe" -I -B -X utf8 "%~dp0tools\install-setup\setup_local_install.py" --interactive --with-audio %*
++set "CARR_LOCAL_INSTALL_EXIT=%ERRORLEVEL%"
++if not "%CARR_LOCAL_INSTALL_EXIT%"=="0" echo Local installation did not complete. Read the details above and keep the new folder for review.
++pause
++exit /b %CARR_LOCAL_INSTALL_EXIT%
+--- /dev/null
++++ b/carr-library/packaging/assemble_owner_delivery.py
+@@ -0,0 +1,157 @@
++"""Compose existing builders into the owner-local installation base.
++
++Run only on an explicit Windows build host. The transferred base excludes the
++supplemental Microsoft runtime and FFmpeg; SetupOnThisPC prepares them locally.
++The completed local installation is never passed to the delivery archiver.
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import importlib.util
++import json
++import os
++from pathlib import Path, PurePosixPath
++import stat
++import subprocess
++import sys
++import zipfile
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parent
++
++
++def load(name, path):
++    spec = importlib.util.spec_from_file_location(name, path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def extract_toolchain(archive: Path, target: Path, expected: dict):
++    """Extract the exact pinned compiler without inheriting PowerShell modules."""
++    if target.exists() or target.is_symlink():
++        raise FileExistsError("Choose a new compiler extraction directory.")
++    with archive.open("rb") as stream:
++        if (os.fstat(stream.fileno()).st_size != expected["bytes"] or
++                hashlib.file_digest(stream, "sha256").hexdigest() != expected["sha256"]):
++            raise ValueError("The compiler archive differs from its pinned identity.")
++        stream.seek(0)
++        with zipfile.ZipFile(stream) as packed:
++            seen = set()
++            for entry in packed.infolist():
++                name = entry.filename
++                path = PurePosixPath(name)
++                key = name.rstrip("/").casefold()
++                canonical = path.as_posix() + ("/" if entry.is_dir() else "")
++                kind = stat.S_IFMT(entry.external_attr >> 16)
++                if (entry.orig_filename != name or not path.parts or path.is_absolute() or "\\" in name or
++                        name != canonical or any(part in (".", "..") or ":" in part or
++                        part.rstrip(" .") != part for part in path.parts) or
++                        kind not in (0, stat.S_IFREG, stat.S_IFDIR) or key in seen):
++                    raise ValueError("The compiler archive contains an unsafe or ambiguous path.")
++                seen.add(key)
++            target.mkdir(parents=False, exist_ok=False)
++            packed.extractall(target)
++
++
++def assemble(work: Path, commit: str):
++    if sys.platform != "win32":
++        raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
++    existing = load("owner_existing_profile", HERE / "res10_private_package.py")
++    existing.source(commit)
++    work = work.absolute()
++    if work.exists():
++        raise FileExistsError("Use a new owner-delivery build directory.")
++    work.mkdir(parents=True, exist_ok=False)
++    # Reuse input acquisition, exact wheel provenance, OCR and notices. This
++    # local native-containing intermediate is never an upload/transfer input.
++    inputs = work / "inputs"
++    existing.assemble(inputs, commit)
++    wheels = list((inputs / "application").glob("universal_research_library-*.whl"))
++    if len(wheels) != 1:
++        raise ValueError("Exactly one current first-party application wheel is required.")
++
++    model, model_manifest = work / "model", work / "model-manifest.json"
++    acquire = r'''
++import importlib.util, json, pathlib, shutil, sys
++from huggingface_hub import hf_hub_download
++spec = importlib.util.spec_from_file_location('owner_model', pathlib.Path('packaging/model_bundle.py').resolve())
++helper = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(helper)
++target, manifest = map(pathlib.Path, sys.argv[1:])
++target.mkdir(parents=True, exist_ok=False)
++for name in sorted(helper.FILES):
++    source = hf_hub_download(helper.REPO, name, revision=helper.REVISION,
++                            cache_dir=target.parent / 'model-cache', token=False)
++    shutil.copyfile(source, target / name)
++proof = helper.seal(target)
++with manifest.open('x', encoding='utf-8') as stream:
++    json.dump(proof, stream, sort_keys=True)
++print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(proof['hashes'])}))
++'''
++    environment = dict(os.environ, HF_HUB_OFFLINE="0", HF_HUB_DISABLE_IMPLICIT_TOKEN="1",
++                       HF_HUB_DISABLE_TELEMETRY="1")
++    subprocess.run([sys.executable, "-I", "-B", "-c", acquire, str(model), str(model_manifest)],
++                   cwd=ROOT, env=environment, check=True, timeout=600)
++
++    launcher = work / "launcher"
++    toolchain = json.loads((HERE / "native-launcher/toolchain.lock.json").read_bytes())["x86_64-windows"]
++    archive = work / "zig-x86_64-windows-0.14.1.zip"
++    existing.download({**toolchain, "size": toolchain["bytes"]}, archive)
++    # Recheck the pinned bytes and extract with Python. A legacy PowerShell
++    # process can inherit incompatible PowerShell 7 archive modules from CI.
++    # The existing builder also verifies the selected compiler before execution.
++    tools = work / "launcher-tools"
++    extract_toolchain(archive, tools, toolchain)
++    existing.tool("native-launcher/build_launcher.py", "--zig",
++                  tools / "zig-x86_64-windows-0.14.1/zig.exe", "--toolchain-archive", archive,
++                  "--output-dir", launcher, "--build-probe")
++    existing.tool("native-launcher/probe_windows.py", "--launcher", launcher / "ResearchLibrary.exe",
++                  "--child", launcher / "windows_child_probe.exe", "--report", launcher / "windows-probe.json")
++
++    spelling = work / "spelling"
++    spelling.mkdir()
++    repacker = load("owner_spelling", ROOT / "scripts/repack_spellcheck.py")
++    upstream = spelling / repacker.UPSTREAM_NAME
++    existing.download({"url": "https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl",
++                       "sha256": repacker.UPSTREAM_SHA256, "size": repacker.UPSTREAM_SIZE}, upstream)
++    spelling_wheel = spelling / repacker.OUTPUT_NAME
++    repacker.repack(upstream, spelling_wheel)
++
++    base = work / "transfer-base"
++    existing.tool("build_windows_bundle.py", "--wheel", wheels[0],
++                  "--wheelhouse", inputs / "wheelhouse", "--lock", HERE / "windows-semantic-cp311.lock",
++                  "--sbom", HERE / "windows-semantic-sbom.cdx.json",
++                  "--python-archive", inputs / "cache/windows-python.tar.gz",
++                  "--model-dir", model, "--model-manifest", model_manifest,
++                  "--ocr-dir", inputs / "ocr", "--ocr-source-archive", inputs / "ocr-corresponding-source.tar",
++                  "--launcher-dir", launcher, "--spellcheck-wheel", spelling_wheel,
++                  "--source-commit", commit, "--output", base)
++    delivery = load("owner_delivery", HERE / "create_delivery.py")
++    manifest_raw = (base / "bundle-manifest.json").read_bytes()
++    manifest = delivery._manifest(manifest_raw, commit)
++    delivery._require_transferable_runtime_inventory(manifest)
++    delivery._trusted_verify(base, manifest_bytes=manifest_raw)
++    required = ("SetupOnThisPC.cmd", "tools/install-setup/setup_local_install.py",
++                "tools/install-setup/local-install-helper.lock.json")
++    if not all(name in manifest["files"] for name in required):
++        raise ValueError("Owner-local installation sources are missing from the sealed base.")
++    receipt = {"schema": 1, "status": "ASSEMBLED_NOT_QUALIFIED", "source_commit": commit,
++               "bundle": str(base), "manifest_sha256": existing.digest(base / "bundle-manifest.json"),
++               "source_wheel": str(wheels[0]), "local_native_runtime": "NOT_TRANSFERRED",
++               "local_audio_runtime": "NOT_TRANSFERRED"}
++    (work / "assembly.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
++    return receipt
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--work", required=True, type=Path)
++    parser.add_argument("--source-commit", required=True)
++    args = parser.parse_args(argv)
++    print(json.dumps(assemble(args.work, args.source_commit), sort_keys=True))
++
++
++if __name__ == "__main__":
++    main()
+--- a/carr-library/packaging/build_windows_bundle.py
++++ b/carr-library/packaging/build_windows_bundle.py
+@@ -852,7 +852,7 @@
+             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
+             verify_runtime(destination)
+         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
+-                     "SetupLocalAudio.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd",
++                     "SetupLocalAudio.cmd", "SetupOnThisPC.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd",
+                      "SetupLocalModel.cmd", "StartLocalModel.cmd",
+                      "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd"):
+             shutil.copyfile(regular(HERE / name), staged / name)
+@@ -919,6 +919,25 @@
+                         cpu_voice_setup / "setup_omnivoice_cpu.py")
+         for name in ("omnivoice-cpu-runtime.json", "README_UK.txt"):
+             shutil.copyfile(regular(HERE / "omnivoice-cpu-setup" / name), cpu_voice_setup / name)
++        # Only first-party setup source and reviewed pins travel here. The owner
++        # acquires the helper wheel and C++ supplement directly on this PC.
++        install_setup = staged / "tools" / "install-setup"
++        (install_setup / "native-runtime").mkdir(parents=True)
++        for name in ("setup_local_install.py", "local-install-helper.lock.json",
++                     "prepare_native_runtime.py", "add_native_runtime.py", "install_windows.py"):
++            shutil.copyfile(regular(HERE / name), install_setup / name)
++        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
++            shutil.copyfile(regular(HERE / "native-runtime" / name),
++                            install_setup / "native-runtime" / name)
++        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_INSTALL_SETUP_UK.md"),
++                        staged / "LOCAL_INSTALL_SETUP_UK.txt")
++        # Ship the existing first-party transcription preparation sources only.
++        # The supplied private worker, interpreter and models stay owner-local.
++        transcription_setup = staged / "tools" / "transcription-setup"
++        transcription_setup.mkdir(parents=True)
++        for name in ("prepare_supplied_asr.py", "supplied_asr_v43_bridge.py"):
++            shutil.copyfile(regular(HERE.parent / "scripts" / name),
++                            transcription_setup / name)
+         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
+         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
+         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
+--- a/carr-library/packaging/create_delivery.py
++++ b/carr-library/packaging/create_delivery.py
+@@ -1,6 +1,7 @@
+-"""Create a private two-archive delivery from an already sealed complete bundle.
+-
+-Extract BOTH archives into the same destination before running Install.cmd.
++"""Create a private verified delivery from an already sealed complete bundle.
++
++The default uses two archives. --single-archive includes the complete bundle
++and its corresponding sources in one ZIP. Extract completely before setup.
+ The unchanged bundle manifest requires their union. No supplied Python code,
+ native executable or model is loaded. Use private local build directories.
+ The currently reviewed FFmpeg packs and supplemental Microsoft runtime are
+@@ -331,6 +332,14 @@
+             "sources": _verify_archive(_absolute(source_companion), sources, cancelled)}
+ 
+ 
++def verify_complete_archive(archive, manifest_bytes, expected_source_commit, *, cancelled=lambda: False):
++    """Verify one complete archive, including the exact corresponding sources."""
++    data = _manifest(manifest_bytes, expected_source_commit)
++    expected = {PREFIX + name: digest for name, digest in data["files"].items()}
++    expected[PREFIX + MANIFEST] = hashlib.sha256(manifest_bytes).hexdigest()
++    return _verify_archive(_absolute(archive), expected, cancelled)
++
++
+ def _tree(commit):
+     # Provenance is a local read. A partial clone must not fetch missing
+     # objects, and no Git transport is authorized by delivery verification.
+@@ -376,7 +385,32 @@
+         shutil.rmtree(stage)
+ 
+ 
+-def _start_here(application_name, source_name, reused, *, setup=False):
++def _start_here(application_name, source_name, reused, *, setup=False,
++                local_setup=False, local_audio=False):
++    if local_setup and not setup:
++        source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
++                       "Візьміть його разом з архівом програми.\n" if reused else "")
++        installation = (
++            "3. У спільній папці повинні бути SetupOnThisPC.cmd та ocr-corresponding-source.tar. "
++            "Запустіть SetupOnThisPC.cmd. Прочитайте запропоновані папку й завантаження та "
++            "підтвердьте підготовку на цьому комп’ютері. Python уже є в комплекті. "
++            "Майстер завантажить лише закріплені допоміжні компоненти з їхніх вихідних "
++            "серверів, перевірить контрольні суми та встановить програму в новій папці. "
++            "Дочекайтеся повідомлення про успішне встановлення.\n\n"
++            "4. Запускайте ResearchLibrary.cmd з ПАПКИ, ЯКУ ПОКАЖЕ МАЙСТЕР "
++            "ПІСЛЯ ВСТАНОВЛЕННЯ. CheckInstallation.cmd у цій папці перевіряє встановлений комплект.\n\n")
++        if local_audio:
++            installation += ("Для окремого налаштування аудіо в установленій папці є "
++                             "SetupLocalAudio.cmd; він покаже точний шлях підготовленого FFmpeg.\n\n")
++        return ("Universal Research Library — встановлення у Windows x64\n\n"
++                "1. Потрібні обидва ZIP-архіви:\n"
++                + application_name + "\n" + source_name + "\n" + source_note + "\n"
++                "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
++                "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
++                "утворити одну спільну папку Universal-Research-Library.\n\n"
++                + installation +
++                "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
++                "Цей приватний пакет призначений для локального встановлення.\n")
+     launcher = 'Setup.cmd' if setup else 'Install.cmd'
+     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
+                    "Візьміть його разом з архівом програми.\n" if reused else "")
+@@ -401,6 +435,43 @@
+             "Цей приватний пакет призначений для локального встановлення.\n")
+ 
+ 
++def _start_here_complete(archive_name, *, setup=False, local_setup=False, local_audio=False, native_launcher=False):
++    launch = "ResearchLibrary.exe" if native_launcher else "ResearchLibrary.cmd"
++    if setup:
++        install = (
++            "3. У розпакованій папці Universal-Research-Library запустіть Setup.cmd "
++            "і дочекайтеся успішного завершення встановлення.\n\n"
++            "Якщо потрібні компоненти Microsoft, Setup спочатку запитає YES, а потім "
++            "відкриє офіційний інсталятор для перегляду ліцензії та дозволу Windows. "
++            "Після запиту перезапуску перезавантажте Windows і знову запустіть Setup.cmd.\n\n"
++            "4. Запускайте програму через " + launch + ".\n\n")
++    elif local_setup:
++        install = (
++            "3. Запустіть SetupOnThisPC.cmd у розпакованій папці Universal-Research-Library. "
++            "Python уже є в комплекті. Майстер покаже нову папку встановлення та "
++            "потрібні завантаження. Введіть YES, щоб підтвердити підготовку. "
++            "Дочекайтеся повідомлення про успішне встановлення.\n\n"
++            "4. Відкрийте " + launch + " з ПАПКИ, ЯКУ ПОКАЖЕ МАЙСТЕР "
++            "ПІСЛЯ ВСТАНОВЛЕННЯ.\n\n")
++        if local_audio:
++            install += "Підготовлений майстром аудіокомпонент підключається автоматично.\n\n"
++    else:
++        install = (
++            "3. У розпакованій папці Universal-Research-Library запустіть Install.cmd "
++            "і дочекайтеся успішного завершення.\n\n"
++            "4. Запускайте програму через " + launch + ".\n\n")
++    return (
++        "Резонанс — встановлення у Windows x64\n\n"
++        "1. Потрібен один повний архів:\n" + archive_name + "\n\n"
++        "2. Розпакуйте цей архів цілком у нову локальну папку. Він містить програму, "
++        "залежності, ліцензії та ocr-corresponding-source.tar. Поєднувати окремі "
++        "архіви не потрібно. Не запускайте програму з вікна перегляду ZIP.\n\n"
++        + install +
++        "CheckInstallation.cmd перевіряє встановлений комплект. Особисті бібліотеки "
++        "зберігайте окремо від папки програми. delivery-verification.json містить "
++        "точну версію коду й контрольну суму повного архіву.\n")
++
++
+ def _require_transferable_audio_inventory(data):
+     """Fail closed for both existing owner-local FFmpeg bundle layouts.
+ 
+@@ -454,9 +525,14 @@
+     return stamp
+ 
+ 
+-def create_delivery(bundle, expected_source_commit, output, *, source_companion=None, cancelled=lambda: False):
++def create_delivery(bundle, expected_source_commit, output, *, source_companion=None,
++                    single_archive=False, cancelled=lambda: False):
+     """Publish a new verified delivery directory; reuse a companion without copying it."""
+     _check(cancelled)
++    if type(single_archive) is not bool:
++        raise ValueError("The complete archive selection must be a boolean.")
++    if single_archive and source_companion is not None:
++        raise ValueError("A complete archive includes its sources; a separate companion cannot be reused.")
+     bundle, output = _absolute(bundle), _absolute(output)
+     _directories(bundle)
+     parents = _directories(output.parent)
+@@ -483,37 +559,68 @@
+         _unchanged_directories(parents)
+         stage = Path(tempfile.mkdtemp(prefix=".carr-delivery-", dir=output.parent))
+         identity = _identity(_plain(stage, directory=True))
+-        app_name = "Universal-Research-Library-Application-" + expected_source_commit[:12] + ".zip"
++        app_name = (("Resonance-Windows-" if single_archive else "Universal-Research-Library-Application-")
++                    + expected_source_commit[:12] + ".zip")
+         source_name = "Universal-Research-Library-Sources-" + expected_source_commit[:12] + ".zip"
+-        _write_archive(stage / app_name, bundle, (set(data["files"]) - {SOURCES}) | {MANIFEST},
++        names = (set(data["files"]) if single_archive else set(data["files"]) - {SOURCES}) | {MANIFEST}
++        _write_archive(stage / app_name, bundle, names,
+                        data["files"], raw, cancelled)
+-        if companion is None:
+-            companion = stage / source_name
+-            _write_archive(companion, bundle, {SOURCES}, data["files"], raw, cancelled)
+-        archives = verify_archives(stage / app_name, companion, raw, expected_source_commit, cancelled=cancelled)
+-        if original_companion is not None and archives["sources"] != original_companion:
+-            raise ValueError("Source companion changed during delivery creation.")
+-        app_stamp = archives["application"].pop("_verified_stamp")
+-        companion_stamp = archives["sources"].pop("_verified_stamp")
+-        archives["application"].update(path=app_name, reused=False)
+-        archives["sources"].update(path=str(companion) if source_companion is not None else source_name,
+-                                   reused=source_companion is not None)
+-        report = {"schema": 1, "kind": "private-local-delivery", "source_commit": expected_source_commit,
++        if single_archive:
++            archives = {"complete": verify_complete_archive(
++                stage / app_name, raw, expected_source_commit, cancelled=cancelled)}
++            app_stamp = archives["complete"].pop("_verified_stamp")
++            archives["complete"].update(path=app_name, reused=False)
++        else:
++            if companion is None:
++                companion = stage / source_name
++                _write_archive(companion, bundle, {SOURCES}, data["files"], raw, cancelled)
++            archives = verify_archives(stage / app_name, companion, raw, expected_source_commit, cancelled=cancelled)
++            if original_companion is not None and archives["sources"] != original_companion:
++                raise ValueError("Source companion changed during delivery creation.")
++            app_stamp = archives["application"].pop("_verified_stamp")
++            companion_stamp = archives["sources"].pop("_verified_stamp")
++            archives["application"].update(path=app_name, reused=False)
++            archives["sources"].update(path=str(companion) if source_companion is not None else source_name,
++                                       reused=source_companion is not None)
++        setup = "Setup.cmd" in data["files"]
++        local_setup = (not setup and data.get("bundled_python") is True
++                       and {"SetupOnThisPC.cmd", "runtime/python.exe",
++                            "tools/install-setup/setup_local_install.py",
++                            "tools/install-setup/local-install-helper.lock.json"}.issubset(data["files"]))
++        local_audio = {"SetupLocalAudio.cmd", "tools/audio-setup/setup_local_audio.py",
++                       "tools/audio-setup/prepare_ffmpeg_runtime.py",
++                       "tools/audio-setup/audio-runtime/source-lock.json"}.issubset(data["files"])
++        instructions = (INSTRUCTIONS.replace("Only then run Install.cmd.",
++                        "Only then run SetupOnThisPC.cmd to prepare and install on this computer.")
++                        if local_setup else INSTRUCTIONS)
++        if single_archive:
++            instructions = ("Extract the complete ZIP into a new destination. "
++                            "All required corresponding sources are included. Only then run "
++                            + ("Setup.cmd" if setup else "SetupOnThisPC.cmd" if local_setup else "Install.cmd") + ".")
++        report = {"schema": 1, "kind": "private-local-complete-delivery" if single_archive else "private-local-delivery",
++                  "source_commit": expected_source_commit,
+                   "source_tree": _tree(expected_source_commit), "manifest_sha256": hashlib.sha256(raw).hexdigest(),
+                   "manifest_bytes": len(raw), "manifest_payload_files": len(data["files"]),
+-                  "archive_prefix": PREFIX, "archives": archives, "instructions": INSTRUCTIONS,
+-                  "boundaries": {"manifest_unchanged": True, "both_archives_required": True,
++                  "archive_prefix": PREFIX, "archives": archives, "instructions": instructions,
++                  "boundaries": {"manifest_unchanged": True, "both_archives_required": not single_archive,
+                                  "inventory": "Only sealed files plus the exact bundle manifest",
+                                  "source_claim": "Matches the expected commit; upstream canonical builder verifies wheel source",
+                                  "native_execution": "NOT_RUN", "model_inference": "NOT_RUN", "nvda": "NOT_RUN"}}
+         report_raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
+         report_stamp = _write_verified_bytes(stage / "delivery-verification.json", report_raw, cancelled)
+-        instructions_raw = _start_here(app_name, json.dumps(companion.name, ensure_ascii=False),
+-                                       source_companion is not None, setup="Setup.cmd" in data["files"]).encode("utf-8")
++        instructions_text = (_start_here_complete(
++            app_name, setup=setup, local_setup=local_setup, local_audio=local_audio,
++            native_launcher=data.get("bundled_launcher") is True and "ResearchLibrary.exe" in data["files"])
++            if single_archive else _start_here(
++                app_name, json.dumps(companion.name, ensure_ascii=False), source_companion is not None,
++                setup=setup, local_setup=local_setup, local_audio=local_audio))
++        instructions_raw = instructions_text.encode("utf-8")
+         instructions_stamp = _write_verified_bytes(stage / "START_HERE_UK.txt", instructions_raw, cancelled)
+         _check(cancelled)
+-        if (_read_manifest(bundle, cancelled) != raw or _stamp(_plain(companion)) != companion_stamp
+-                or _stamp(_plain(stage / app_name)) != app_stamp
++        if (_read_manifest(bundle, cancelled) != raw
++                or ((_stamp(_plain(stage / app_name)) != app_stamp) if single_archive else
++                    (_stamp(_plain(companion)) != companion_stamp
++                     or _stamp(_plain(stage / app_name)) != app_stamp))
+                 or _stamp(_plain(stage / "delivery-verification.json")) != report_stamp
+                 or _stamp(_plain(stage / "START_HERE_UK.txt")) != instructions_stamp):
+             raise ValueError("Delivery inputs changed before publication.")
+@@ -521,7 +628,7 @@
+         if _identity(_plain(stage, directory=True)) != identity:
+             raise ValueError("Delivery staging directory changed before publication.")
+         expected_files = {app_name, "delivery-verification.json", "START_HERE_UK.txt"}
+-        if source_companion is None:
++        if not single_archive and source_companion is None:
+             expected_files.add(source_name)
+         if {p.name for p in stage.iterdir()} != expected_files:
+             raise ValueError("Unexpected delivery staging files.")
+@@ -544,9 +651,11 @@
+     parser.add_argument("--source-commit", required=True)
+     parser.add_argument("--output", required=True, type=Path)
+     parser.add_argument("--source-companion", type=Path, help="Reuse an existing verified single-entry Sources ZIP without copying it")
++    parser.add_argument("--single-archive", action="store_true", help="Include the complete sealed bundle and sources in one verified ZIP")
+     args = parser.parse_args(argv)
+     print(json.dumps(create_delivery(args.bundle, args.source_commit, args.output,
+-                                    source_companion=args.source_companion), indent=2))
++                                    source_companion=args.source_companion,
++                                    single_archive=args.single_archive), indent=2))
+ 
+ 
+ if __name__ == "__main__":
+--- /dev/null
++++ b/carr-library/packaging/local-install-helper.lock.json
+@@ -0,0 +1,17 @@
++{
++  "schema": 1,
++  "target": "Windows x64 / CPython 3.11",
++  "native_source_lock_sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad",
++  "helper_wheel": {
++    "name": "zstandard-0.25.0-cp311-cp311-win_amd64.whl",
++    "url": "https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl",
++    "bytes": 506183,
++    "sha256": "daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2"
++  },
++  "provenance": {
++    "publisher_metadata": "https://pypi.org/pypi/zstandard/0.25.0/json",
++    "publisher_file_details": "https://pypi.org/project/zstandard/0.25.0/#files",
++    "upstream_project": "https://github.com/indygreg/python-zstandard",
++    "purpose": "Owner-local unpacking of the existing reviewed native runtime archive. The helper wheel is downloaded directly from PyPI, not included in the transferable bundle."
++  }
++}
+--- /dev/null
++++ b/carr-library/packaging/setup_local_install.py
+@@ -0,0 +1,572 @@
++"""Prepare and install a fresh owner-local Windows bundle using included Python.
++
++The default is a read-only plan. --interactive requires YES; --download is
++explicit consent. Original offline installation and transfer gates are reused.
++"""
++from __future__ import annotations
++
++import argparse
++from datetime import datetime, timezone
++import hashlib
++import importlib
++import json
++import os
++from pathlib import Path, PurePosixPath
++import shutil
++import ssl
++import stat
++import struct
++import subprocess
++import sys
++import tempfile
++import time
++import types
++import urllib.parse
++import urllib.request
++from uuid import uuid4
++
++HERE = Path(__file__).absolute().parent
++PREFIX = "tools/install-setup/"
++MAX_SOURCE = 2 * 1024 * 1024
++MAX_LOCK = 64 * 1024
++DOWNLOAD_SECONDS = 180
++LOG_BYTES = 16 * 1024 * 1024
++RESERVE_BYTES = 512 * 1024 * 1024
++NATIVE_LOCK_SHA256 = "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad"
++HELPER_WHEEL = {
++    "name": "zstandard-0.25.0-cp311-cp311-win_amd64.whl",
++    "url": "https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl",
++    "bytes": 506183,
++    "sha256": "daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2",
++}
++DOWNLOAD_HOSTS = frozenset(("files.pythonhosted.org", "conda.anaconda.org"))
++SEALED_HELPERS = (
++    "SetupOnThisPC.cmd", PREFIX + "setup_local_install.py",
++    PREFIX + "local-install-helper.lock.json", PREFIX + "prepare_native_runtime.py",
++    PREFIX + "add_native_runtime.py", PREFIX + "install_windows.py",
++    PREFIX + "native-runtime/source-lock.json", PREFIX + "native-runtime/pe-compatibility.json",
++    PREFIX + "native-runtime/README.txt",
++)
++_RETAINED_PROCESSES = []
++
++
++def _unique(items):
++    result = {}
++    for key, value in items:
++        if key in result:
++            raise ValueError("Duplicate setup metadata field.")
++        result[key] = value
++    return result
++
++
++def _plain(path, *, directory=False):
++    info = path.lstat()
++    if (getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
++            or not (stat.S_ISDIR(info.st_mode) if directory else
++                    stat.S_ISREG(info.st_mode) and info.st_nlink == 1)):
++        raise ValueError("Use ordinary local paths without links or reparse points.")
++    return info
++
++
++def _identity(info):
++    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
++            getattr(info, "st_birthtime_ns", info.st_ctime_ns), info.st_nlink)
++
++
++def _path(value):
++    path = Path(value)
++    if not path.is_absolute() or ".." in path.parts:
++        raise ValueError("Choose an absolute local path without parent traversal.")
++    if os.name == "nt" and (len(path.drive) != 2 or path.drive[1:] != ":"
++                            or any(":" in part for part in path.parts[1:])):
++        raise ValueError("Use an ordinary local Windows drive, not a network or device path.")
++    for parent in reversed((path, *path.parents)):
++        if os.path.lexists(parent):
++            _plain(parent, directory=True)
++    return path
++
++
++def _read(path, maximum):
++    before = _plain(path)
++    if not 0 < before.st_size <= maximum:
++        raise ValueError("Setup metadata exceeds its byte budget.")
++    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
++    with os.fdopen(os.open(path, flags), "rb") as stream:
++        if _identity(os.fstat(stream.fileno())) != _identity(before):
++            raise ValueError("Setup input changed before reading.")
++        raw = stream.read(before.st_size + 1)
++        if (_identity(os.fstat(stream.fileno())) != _identity(before)
++                or _identity(_plain(path)) != _identity(before) or len(raw) != before.st_size):
++            raise ValueError("Setup input changed while reading.")
++    return raw
++
++
++def _load_installer(root, manifest):
++    # Execute the admitted bytes, not a second mutable open through a loader.
++    raw = _read(root / "install_windows.py", MAX_SOURCE)
++    if hashlib.sha256(raw).hexdigest() != manifest.get("files", {}).get("install_windows.py"):
++        raise ValueError("The offline installer differs from the sealed bundle.")
++    loaded = types.ModuleType("carr_owner_local_installer")
++    loaded.__file__ = str(root / "install_windows.py")
++    exec(compile(raw, loaded.__file__, "exec"), loaded.__dict__)
++    return loaded
++
++
++def _inputs(root, manifest, installer):
++    files = manifest["files"]
++    raw = installer._read_metadata(root, root / (PREFIX + "local-install-helper.lock.json"),
++                                   MAX_LOCK, expected=files[PREFIX + "local-install-helper.lock.json"])
++    lock = json.loads(raw, object_pairs_hook=_unique)
++    if (type(lock) is not dict or type(lock.get("schema")) is not int or lock["schema"] != 1
++            or lock.get("target") != "Windows x64 / CPython 3.11"
++            or lock.get("helper_wheel") != HELPER_WHEEL
++            or lock.get("native_source_lock_sha256") != NATIVE_LOCK_SHA256):
++        raise ValueError("The helper lock differs from the reviewed owner-local inputs.")
++    native_raw = installer._read_metadata(root, root / (PREFIX + "native-runtime/source-lock.json"),
++                                         MAX_LOCK, expected=NATIVE_LOCK_SHA256)
++    native = json.loads(native_raw, object_pairs_hook=_unique)
++    package = native["package"]
++    return (dict(HELPER_WHEEL), {
++        "name": PurePosixPath(urllib.parse.urlsplit(package["url"]).path).name,
++        "url": package["url"], "bytes": package["size"], "sha256": package["sha256"],
++    })
++
++
++def _admit(root):
++    root = _path(root)
++    raw = _read(root / "bundle-manifest.json", 8 * 1024 * 1024)
++    manifest = json.loads(raw, object_pairs_hook=_unique)
++    if type(manifest) is not dict:
++        raise ValueError("Invalid source bundle manifest.")
++    installer = _load_installer(root, manifest)
++    installer.verify(root, manifest_bytes=raw)
++    files = manifest["files"]
++    if not set(SEALED_HELPERS).issubset(files):
++        raise ValueError("The source bundle does not seal the complete local setup helpers.")
++    if files[PREFIX + "install_windows.py"] != files["install_windows.py"]:
++        raise ValueError("The native attachment helper must reuse the unchanged offline installer.")
++    if manifest.get("bundled_python") is not True:
++        raise ValueError("This setup requires the complete bundle with its included Python.")
++    if os.path.lexists(root / ".venv"):
++        raise ValueError("Use the original uninstalled source bundle.")
++    if (manifest.get("bundled_native_runtime") or manifest.get("bundled_audio_runtime")
++            or any(name.split("/", 1)[0].casefold() in ("native-runtime", "audio-runtime", "audio")
++                   for name in files)):
++        raise ValueError("Use the transferable base without native or audio runtime payloads.")
++    applications = [name for name in files if name.startswith("wheelhouse/universal_research_library-")
++                    and name.endswith(".whl")]
++    if len(applications) != 1 or "application-source.json" not in files:
++        raise ValueError("A source-bound application wheel is required.")
++    proof_raw = installer._read_metadata(root, root / "application-source.json", MAX_LOCK,
++                                         expected=files["application-source.json"])
++    proof = json.loads(proof_raw, object_pairs_hook=_unique)
++    if (type(proof) is not dict
++            or not all(isinstance(manifest.get(key), str) and len(manifest[key]) == 40
++                       and proof.get(key) == manifest[key] for key in ("source_commit", "source_tree"))
++            or proof.get("wheel_sha256") != files[applications[0]]
++            or proof.get("project_name") != "universal-research-library"
++            or not isinstance(proof.get("project_version"), str)
++            or not proof["project_version"]
++            or type(proof.get("payload_files")) is not int or proof["payload_files"] <= 0
++            or type(proof.get("required_runtime_files")) is not int
++            or not 0 < proof["required_runtime_files"] <= proof["payload_files"]):
++        raise ValueError("The application wheel does not match the recorded source provenance.")
++    inputs = _inputs(root, manifest, installer)
++    return {"root": root, "raw": raw, "manifest": manifest, "installer": installer,
++            "proof": proof, "wheel": applications[0], "inputs": inputs}
++
++
++def _unchanged(plan):
++    root, installer, files = plan["root"], plan["installer"], plan["manifest"]["files"]
++    if installer._read_metadata(root, root / "bundle-manifest.json", installer.MAX_MANIFEST) != plan["raw"]:
++        raise ValueError("The source bundle manifest changed after admission.")
++    for name in (*SEALED_HELPERS, "install_windows.py", "application-source.json", plan["wheel"],
++                 "runtime/python.exe"):
++        if installer._file_digest(root, root / name) != files[name]:
++            raise ValueError("A sealed setup input changed after admission: " + name)
++
++
++def _output(value, source):
++    output = _path(value)
++    if os.path.lexists(output):
++        raise FileExistsError("Choose a new output folder; existing data is never overwritten.")
++    if output.is_relative_to(source) or source.is_relative_to(output):
++        raise ValueError("The new output must stay outside the original source bundle.")
++    return output.resolve(strict=False)
++
++
++def _default_output():
++    base = os.environ.get("LOCALAPPDATA")
++    if not base:
++        raise ValueError("LOCALAPPDATA is unavailable. Choose a new folder with --output.")
++    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
++    return Path(base) / "Resonance" / "installations" / (stamp + "-" + uuid4().hex[:8])
++
++
++def _require_host(plan):
++    if sys.platform != "win32" or struct.calcsize("P") != 8 or sys.version_info[:2] != (3, 11):
++        raise ValueError("Local installation requires the bundle's Windows x64 CPython 3.11.")
++    if not os.path.samefile(sys.executable, plan["root"] / "runtime/python.exe"):
++        raise ValueError("Start SetupOnThisPC.cmd with the Python included in the original bundle.")
++
++
++def _remote_url(value):
++    parsed = urllib.parse.urlsplit(value)
++    if (parsed.scheme != "https" or parsed.hostname not in DOWNLOAD_HOSTS
++            or parsed.username is not None or parsed.password is not None
++            or parsed.port not in (None, 443) or parsed.fragment):
++        raise ValueError("The setup download left its reviewed HTTPS hosts.")
++    return value
++
++
++class _Redirects(urllib.request.HTTPRedirectHandler):
++    max_redirections = 3
++    max_repeats = 3
++
++    def redirect_request(self, request, fp, code, message, headers, newurl):
++        _remote_url(newurl)
++        return super().redirect_request(request, fp, code, message, headers, newurl)
++
++
++def _opener():
++    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
++    context.load_default_certs()
++    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _Redirects(),
++                                      urllib.request.HTTPSHandler(context=context))
++
++
++def _publish_download(stage, destination):
++    # Already loaded from the admitted first-party wheel before any download.
++    from carr_library.file_publication import publish_file_no_replace
++    publish_file_no_replace(stage, destination)
++
++
++def _download(record, directory):
++    _path(directory)
++    destination = directory / record["name"]
++    if (PurePosixPath(record["name"]).name != record["name"] or "\\" in record["name"]
++            or type(record["bytes"]) is not int or not 0 < record["bytes"] <= 8 * 1024 * 1024):
++        raise ValueError("Invalid fixed setup download.")
++    if os.path.lexists(destination):
++        raise FileExistsError("A setup download destination already exists.")
++    request = urllib.request.Request(_remote_url(record["url"]),
++        headers={"User-Agent": "Resonance-explicit-local-install/1", "Accept-Encoding": "identity"})
++    descriptor, name = tempfile.mkstemp(prefix=".download-", suffix=".partial", dir=directory)
++    stage, owned = Path(name), os.fstat(descriptor)
++    try:
++        with os.fdopen(descriptor, "wb") as stream:
++            checksum, count = hashlib.sha256(), 0
++            deadline = time.monotonic() + DOWNLOAD_SECONDS
++            with _opener().open(request, timeout=15) as response:
++                _remote_url(response.geturl())
++                if getattr(response, "status", 200) != 200:
++                    raise ValueError("The setup server did not return a complete response.")
++                while True:
++                    if time.monotonic() >= deadline:
++                        raise TimeoutError("The setup download exceeded its time budget.")
++                    block = response.read1(min(1024 * 1024, record["bytes"] - count + 1))
++                    if not block:
++                        break
++                    count += len(block)
++                    if count > record["bytes"]:
++                        raise ValueError("The setup download exceeded its pinned byte count.")
++                    if shutil.disk_usage(directory).free < RESERVE_BYTES + len(block):
++                        raise OSError("The setup download stopped to retain the free disk reserve.")
++                    checksum.update(block)
++                    stream.write(block)
++                if time.monotonic() >= deadline:
++                    raise TimeoutError("The setup download exceeded its time budget.")
++            if count != record["bytes"] or checksum.hexdigest() != record["sha256"]:
++                raise ValueError("The setup download failed its exact size or SHA-256 check.")
++            stream.flush()
++            os.fsync(stream.fileno())
++        if _identity(_plain(stage))[:2] != _identity(owned)[:2]:
++            raise ValueError("The owned setup download stage was replaced.")
++        # Reuse the application's atomic exclusive rename, including Windows
++        # filesystems without hard-link support. A competing destination stays.
++        _publish_download(stage, destination)
++        if hashlib.sha256(_read(destination, record["bytes"])).hexdigest() != record["sha256"]:
++            raise ValueError("The setup download changed during publication.")
++        return destination
++    finally:
++        if os.path.lexists(stage):
++            current = stage.lstat()
++            if (current.st_dev, current.st_ino) == (owned.st_dev, owned.st_ino):
++                stage.unlink()
++
++
++def _clean_environment():
++    env = {key: value for key, value in os.environ.items()
++           if not key.upper().startswith(("PYTHON", "PIP_", "CARR_"))
++           and key.upper() not in ("SSLKEYLOGFILE", "VIRTUAL_ENV")}
++    env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", PYTHONSAFEPATH="1",
++               PIP_NO_INDEX="1", PIP_CONFIG_FILE=os.devnull, ORT_DISABLE_TELEMETRY="1",
++               HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", TRANSFORMERS_OFFLINE="1",
++               DO_NOT_TRACK="1")
++    return env
++
++
++def _copy_wheel(plan, destination):
++    installer, root = plan["installer"], plan["root"]
++    source = root / plan["wheel"]
++    before = installer._file_info(root, source)
++    with installer._snapshot_reader(root, source, before) as source_stream:
++        with destination.open("xb") as target:
++            remaining = before.st_size
++            while remaining:
++                chunk = source_stream.read(min(remaining, 1024 * 1024))
++                if not chunk:
++                    raise ValueError("The admitted application wheel shortened while copying.")
++                remaining -= len(chunk)
++                target.write(chunk)
++            if source_stream.read(1):
++                raise ValueError("The admitted application wheel grew while copying.")
++            target.flush()
++            os.fsync(target.fileno())
++    if installer._file_digest(destination.parent, destination) != plan["proof"]["wheel_sha256"]:
++        raise ValueError("The application wheel changed while preparing the helper environment.")
++
++
++def _job_factory(wheel):
++    # This first-party module is pure Python. Import from the admitted wheel
++    # before creating any child; Windows job ownership covers even venv/pip.
++    if any(name == "carr_library" or name.startswith("carr_library.") for name in sys.modules):
++        raise ValueError("Start the setup in a fresh isolated bundled Python process.")
++    sys.path.insert(0, str(wheel))
++    module = importlib.import_module("carr_library.audio.windows_job")
++    importlib.import_module("carr_library.audio.cleanup")
++    return module.JobProcess
++
++
++def _run(arguments, *, stage, work, factory, receipt, timeout=600):
++    log = work / (stage + ".log")
++    row = {"name": stage, "status": "RUNNING", "log": str(log)}
++    receipt["steps"].append(row)
++    labels = {
++        "helper-venv": "Підготовка встановлення",
++        "helper-pip": "Підготовка інструментів встановлення",
++        "helper-wheel-install": "Перевірка допоміжних компонентів",
++        "native-prepare": "Перевірка системних бібліотек",
++        "native-attach": "Підготовка нового локального комплекту",
++        "offline-install": "Встановлення Resonance офлайн",
++        "local-audio": "Підготовка локального аудіо",
++    }
++    print("Resonance: " + labels.get(stage, stage) + "...", flush=True)
++    process = None
++    with log.open("xb") as stream:
++        try:
++            process = factory([str(value) for value in arguments], cwd=str(work),
++                              env=_clean_environment(), stdout=stream, stderr=stream)
++            _RETAINED_PROCESSES.append(process)
++            deadline = time.monotonic() + timeout
++            while True:
++                if os.fstat(stream.fileno()).st_size > LOG_BYTES:
++                    raise ValueError("The setup process exceeded its log byte budget.")
++                remaining = deadline - time.monotonic()
++                if remaining <= 0:
++                    raise TimeoutError("The setup process exceeded its time budget.")
++                try:
++                    code = process.wait(timeout=min(1, remaining))
++                    break
++                except subprocess.TimeoutExpired:
++                    continue
++            if os.fstat(stream.fileno()).st_size > LOG_BYTES:
++                raise ValueError("The setup process exceeded its log byte budget.")
++            row["exit_code"] = code
++            if code:
++                raise RuntimeError(stage + " failed; inspect " + str(log))
++            row["status"] = "PASS"
++        except BaseException:
++            row["status"] = "FAIL"
++            raise
++        finally:
++            if process is not None:
++                # A failed close retains ownership and propagates failure.
++                # No folder is deleted, no replacement install is attempted.
++                try:
++                    process.close()
++                except BaseException:
++                    row["status"] = "CLEANUP_PENDING"
++                    receipt["process_cleanup"] = "UNCONFIRMED"
++                    raise
++                _RETAINED_PROCESSES.remove(process)
++
++
++def _receipt(output, owned, report):
++    current = _plain(output, directory=True)
++    if (current.st_dev, current.st_ino) != (owned.st_dev, owned.st_ino):
++        raise ValueError("The owned setup folder was replaced; no report was written there.")
++    path = output / "local-install-receipt.json"
++    with path.open("x", encoding="utf-8", newline="\n") as stream:
++        json.dump(report, stream, indent=2, sort_keys=True, ensure_ascii=False)
++        stream.write("\n")
++        stream.flush()
++        os.fsync(stream.fileno())
++
++
++def _install(plan, output, *, with_audio=False):
++    _require_host(plan)
++    output = _output(output, plan["root"])
++    _unchanged(plan)
++    ancestor = output.parent
++    while not ancestor.exists():
++        ancestor = ancestor.parent
++    files, installer, root = plan["manifest"]["files"], plan["installer"], plan["root"]
++    # Allow for copied source payload, expanded installed wheels, and helpers.
++    payload_bytes = sum(installer._file_info(root, root / name).st_size for name in files)
++    wheel_bytes = sum(installer._file_info(root, root / name).st_size
++                      for name in files if name.startswith("wheelhouse/"))
++    if shutil.disk_usage(ancestor).free < payload_bytes + 4 * wheel_bytes + RESERVE_BYTES:
++        raise OSError("Not enough free space for the separate bundle, installed wheels and disk reserve.")
++    output.parent.mkdir(parents=True, exist_ok=True)
++    _path(output.parent)
++    output.mkdir(mode=0o700, exist_ok=False)
++    owned = _plain(output, directory=True)
++    bundle, work = output / "bundle", output / ".setup"
++    report = {
++        "schema": 1, "status": "FAIL", "installation": "NOT_RUN",
++        "audio": "NOT_REQUESTED" if not with_audio else "NOT_RUN",
++        "source_commit": plan["proof"]["source_commit"], "source_tree": plan["proof"]["source_tree"],
++        "wheel_sha256": plan["proof"]["wheel_sha256"], "source_bundle": str(root),
++        "source_manifest_sha256": hashlib.sha256(plan["raw"]).hexdigest(),
++        "bundle": str(bundle), "installed_python": str(bundle / ".venv/Scripts/python.exe"),
++        "inputs": list(plan["inputs"]), "steps": [], "process_cleanup": "CONFIRMED",
++        "public_signing": "NOT_PROVIDED",
++    }
++    try:
++        work.mkdir(mode=0o700)
++        downloads = work / "downloads"
++        downloads.mkdir()
++        wheel = downloads / Path(plan["wheel"]).name
++        _copy_wheel(plan, wheel)
++        factory = _job_factory(wheel)
++        acquired = [_download(record, downloads) for record in plan["inputs"]]
++        _unchanged(plan)
++        python = root / "runtime/python.exe"
++        helper_env = work / "helper-environment"
++        helper_python = helper_env / "Scripts/python.exe"
++        _run([python, "-I", "-B", "-X", "utf8", "-m", "venv", "--without-pip", "--copies", helper_env],
++             stage="helper-venv", work=work, factory=factory, receipt=report)
++        _run([helper_python, "-B", "-X", "utf8", "-s", "-P", "-m", "ensurepip",
++              "--upgrade", "--default-pip"],
++             stage="helper-pip", work=work, factory=factory, receipt=report)
++        helper_lock = work / "helper-install.lock"
++        with helper_lock.open("x", encoding="utf-8", newline="\n") as stream:
++            stream.write(wheel.as_uri() + " --hash=sha256:" + plan["proof"]["wheel_sha256"] + "\n")
++            stream.write(acquired[0].as_uri() + " --hash=sha256:" + HELPER_WHEEL["sha256"] + "\n")
++        _run([helper_python, "-I", "-B", "-X", "utf8", "-m", "pip", "--isolated",
++              "--disable-pip-version-check", "install", "--no-index", "--only-binary=:all:",
++              "--require-hashes", "--no-cache-dir", "--no-deps", "-r", helper_lock],
++             stage="helper-wheel-install", work=work, factory=factory, receipt=report)
++        _unchanged(plan)
++        prepared = work / "native-runtime"
++        _run([helper_python, "-I", "-B", "-X", "utf8", root / (PREFIX + "prepare_native_runtime.py"),
++              "--package", acquired[1], "--output", prepared],
++             stage="native-prepare", work=work, factory=factory, receipt=report)
++        _unchanged(plan)
++        _run([helper_python, "-I", "-B", "-X", "utf8", root / (PREFIX + "add_native_runtime.py"),
++              "--bundle", root, "--native-runtime", prepared, "--output", bundle],
++             stage="native-attach", work=work, factory=factory, receipt=report)
++        installer.verify(bundle)
++        attached = installer._manifest(bundle)
++        if (attached.get("bundled_native_runtime") is not True
++                or any(attached.get(key) != plan["manifest"][key] for key in ("source_commit", "source_tree"))
++                or any(attached["files"].get(name) != files[name]
++                       for name in (plan["wheel"], "application-source.json", "install_windows.py"))):
++            raise ValueError("Native attachment did not preserve the admitted source and wheel.")
++        report["installation"] = "FAIL"
++        _run([bundle / "runtime/python.exe", "-I", "-B", "-X", "utf8", bundle / "install_windows.py"],
++             stage="offline-install", work=work, factory=factory, receipt=report, timeout=1800)
++        _plain(bundle / ".venv/.installation-complete")
++        _plain(bundle / ".venv/Scripts/python.exe")
++        installer.verify(bundle)
++        _unchanged(plan)
++        report["installation"] = "PASS"
++        report["installed_manifest_sha256"] = hashlib.sha256(
++            installer._read_metadata(bundle, bundle / "bundle-manifest.json", installer.MAX_MANIFEST)).hexdigest()
++        report["launcher"] = str(bundle / ("ResearchLibrary.exe" if attached.get("bundled_launcher")
++                                         else "ResearchLibrary.cmd"))
++        if with_audio:
++            report["audio"] = "FAIL"
++            audio = output / "audio"
++            _run([bundle / ".venv/Scripts/python.exe", "-I", "-B", "-X", "utf8",
++                  bundle / "tools/audio-setup/setup_local_audio.py", "--download", "--output", audio],
++                 stage="local-audio", work=work, factory=factory, receipt=report, timeout=900)
++            audio_module = importlib.import_module("carr_library.audio.runtime")
++            audio_manifest = audio_module.verify_runtime(audio / "runtime")
++            report["audio"] = "PASS"
++            report["audio_runtime"] = str(audio / "runtime")
++            report["ffmpeg"] = str(audio / "runtime/ffmpeg.exe")
++            report["audio_archive_sha256"] = audio_manifest["archive_sha256"]
++            report["audio_source_commit"] = audio_manifest["source_commit"]
++        report["status"] = "PASS"
++        return report
++    except BaseException as error:
++        report["error"] = type(error).__name__ + ": " + str(error)
++        if isinstance(error, KeyboardInterrupt):
++            report["status"] = "INTERRUPTED"
++        raise
++    finally:
++        _receipt(output, owned, report)
++
++
++def _show_plan(plan, output, with_audio):
++    print("Resonance: встановлення на цьому комп’ютері")
++    print("Нова папка програми: " + str(output / "bundle"))
++    print("Версія вихідного коду: " + plan["proof"]["source_commit"])
++    for record in plan["inputs"]:
++        print("Завантаження: " + record["url"])
++        print("Байтів: " + str(record["bytes"]) + "; SHA-256: " + record["sha256"])
++    if with_audio:
++        audio_name = "tools/audio-setup/audio-runtime/source-lock.json"
++        audio_raw = plan["installer"]._read_metadata(plan["root"], plan["root"] / audio_name,
++            MAX_LOCK, expected=plan["manifest"]["files"][audio_name])
++        archive = json.loads(audio_raw, object_pairs_hook=_unique)["archive"]
++        print("Також завантажити FFmpeg FULL після встановлення: " + archive["url"])
++        print("Байтів: " + str(archive["size_bytes"]) + "; SHA-256: " + archive["sha256"])
++        print("Окрема папка аудіокомпонента: " + str(output / "audio"))
++    print("Оригінальні умови використання зберігаються. Початковий комплект не змінюється.")
++    print("Підготовлена програма з цими компонентами призначена для встановлення на цьому ПК.")
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--output", type=Path, help="New local work folder; installation is its bundle subfolder.")
++    parser.add_argument("--with-audio", action="store_true", help="Also consent to existing owner-local FFmpeg FULL setup.")
++    consent = parser.add_mutually_exclusive_group()
++    consent.add_argument("--interactive", action="store_true", help="Require YES before download or installation.")
++    consent.add_argument("--download", action="store_true", help="Explicit consent to pinned downloads and installation.")
++    args = parser.parse_args(argv)
++    try:
++        if HERE.name != "install-setup" or HERE.parent.name != "tools":
++            raise ValueError("Run the sealed setup helper from the complete original Windows bundle.")
++        plan = _admit(HERE.parent.parent)
++        output = _output(args.output if args.output is not None else _default_output(), plan["root"])
++        _show_plan(plan, output, args.with_audio)
++        if not args.download:
++            if not args.interactive:
++                print("Plan only: no downloads, processes or folders are created.")
++                return 0
++            if input("Введіть YES, щоб завантажити перелічені файли та встановити програму: ").strip() != "YES":
++                print("Cancelled before download or installation.")
++                return 0
++        report = _install(plan, output, with_audio=args.with_audio)
++        print("Встановлення завершено. Відкрийте: " + report["launcher"])
++        print("Звіт про встановлення: " + str(output / "local-install-receipt.json"))
++        if report["audio"] == "PASS":
++            print("Локальний аудіокомпонент підготовлено: " + report["audio_runtime"])
++        return 0
++    except EOFError:
++        print("Cancelled: no confirmation was received.")
++        return 0
++    except KeyboardInterrupt:
++        print("\nInterrupted. Keep the new folder and logs; retry with a different new folder.", file=sys.stderr)
++        return 130
++    except Exception as error:
++        print("Local installation failed: " + type(error).__name__ + ": " + str(error), file=sys.stderr)
++        print("Keep any new folder and its receipt/logs. Choose a new folder for a retry.", file=sys.stderr)
++        return 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

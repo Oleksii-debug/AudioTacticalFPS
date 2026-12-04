@@ -9,7 +9,7 @@ import pytest
 from carr_library.assistant.models import Plan, Scope, Step
 from carr_library.assistant.production import LocalProduction
 from carr_library.assistant.service import AssistantService
-from carr_library.audio.engines import VoiceRegistry
+from carr_library.audio.engines import Voice, VoiceRegistry
 from carr_library.audio.production import parse_script
 
 VOICE = 'fixture:voice'
@@ -17,7 +17,8 @@ MIB = 1024 ** 2
 
 
 def voice(identity=VOICE, *, available=True, languages=('en', 'uk'), controls=('rate', 'pitch', 'volume')):
-    return SimpleNamespace(id=identity, available=available, languages=languages, controls=controls)
+    return Voice(id=identity, name=identity, engine='fixture',
+                 available=available, languages=languages, controls=controls)
 
 
 class Catalogue:

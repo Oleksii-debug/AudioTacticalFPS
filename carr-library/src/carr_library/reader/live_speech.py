@@ -15,7 +15,7 @@ import threading
 import unicodedata
 from uuid import uuid4
 
-from ..audio.engines import Voice, _request, speech_segment_limit
+from ..audio.engines import Voice, _request, speech_segment_limit, synthesize_with_resources
 from ..audio.ffmpeg import wav_info
 from ..audio.capture_types import AudioBudget
 from ..audio.playback_processing import PlaybackControls, prepare_playback
@@ -36,6 +36,7 @@ MAX_POSITIONS = 10000
 MAX_TEXT_CHARACTERS = 2_000_000
 MAX_UTTERANCE_CHARACTERS = 1200
 MODES = ('selection', 'cursor', 'word', 'line', 'sentence', 'paragraph', 'page')
+_UTTERANCE_CLOSERS = frozenset("»”’\"')]】」』）")
 
 
 def text_hash(value):
@@ -155,11 +156,27 @@ def select_range(text, mode, *, cursor=0, selection=None):
 
 def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     """Return an exact bounded slice, preferring punctuation then whitespace."""
+    result = _utterance_bounds(text, start, end, maximum=maximum)
+    return None if result is None else result[0]
+
+
+def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
+    """Return the slice, logical end, crossed newline and pending terminator.
+
+    A size-limited slice is not the end of its sentence. ``None`` retains the
+    current language until a later bounded scan observes punctuation, a source
+    newline or the end of the selected range. Leading whitespace is consumed
+    once by the existing scan, including a newline just beyond a previous cap.
+    A terminator extending beyond that cap retains only its parser position,
+    punctuation family and closing-quote stage for the next bounded window.
+    """
     if (not isinstance(text, str) or len(text) > MAX_TEXT_CHARACTERS
             or type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
             or type(maximum) is not int or not 1 <= maximum <= MAX_UTTERANCE_CHARACTERS):
         raise ValueError('Invalid bounded speech range.')
+    crossed_newline = False
     while start < end and text[start].isspace():
+        crossed_newline = crossed_newline or text[start] in '\r\n\x85\u2028\u2029'
         start += 1
     if start == end:
         return None
@@ -174,12 +191,28 @@ def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     # Keep mixed ASCII/CJK terminal marks in one run. ASCII-only marks
     # still require whitespace or the true selected-range end (not the
     # artificial lookahead end); CJK marks and line breaks do not.
-    candidates = [match for match in re.finditer(boundary, text[start:min(end, stop + 1)])
-                  if match.end() <= stop - start and (
+    matches = list(re.finditer(boundary, text[start:min(end, stop + 1)]))
+    candidates = [match for match in matches if match.end() <= stop - start and (
                       match.group()[0] in '\r\n\x85\u2028\u2029'
                       or any(char in '。！？' for char in match.group())
                       or start + match.end() == end
                       or text[start + match.end()].isspace())]
+    pending = None
+    observed_end = None
+    if not candidates:
+        # A terminator plus closing quotes may straddle the hard reader cap.
+        # Ignore earlier in-word ASCII punctuation and retain only the parser
+        # state of a terminal run which actually crosses this bounded window.
+        match = next((item for item in matches
+                      if item.end() > stop - start and item.group()[0] in '.!?。！？'), None)
+        if match is not None:
+            position = start + match.end()
+            if position == end:
+                observed_end = position
+            else:
+                pending = (position, any(char in '。！？' for char in match.group()),
+                           text[position - 1] in _UTTERANCE_CLOSERS)
+    complete = bool(candidates) or stop == end
     if candidates:
         stop = start + candidates[0].end()
     elif stop < end:
@@ -190,13 +223,34 @@ def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     # mark from its preceding character. Do not extend an explicit range
     # or exceed the engine's hard utterance budget.
     if stop < end and unicodedata.category(text[stop]).startswith('M'):
+        complete = False
         while stop > start and unicodedata.category(text[stop]).startswith('M'):
             stop -= 1
         if stop == start:
             raise ValueError('A combined character exceeds the bounded speech range.')
     while stop > start and text[stop - 1].isspace():
         stop -= 1
-    return SpeechSelection(start, stop)
+    return (SpeechSelection(start, stop), stop if complete else observed_end,
+            crossed_newline, pending)
+
+
+def _continue_utterance_boundary(text, pending, end, stop):
+    """Advance only the pending punctuation/closers within this reader window."""
+    position, cjk, closing = pending
+    punctuation = '.!?。！？'
+    while position < min(end, stop):
+        char = text[position]
+        if not closing and char in punctuation:
+            cjk = cjk or char in '。！？'
+            position += 1
+        elif char in _UTTERANCE_CLOSERS:
+            closing = True
+            position += 1
+        else:
+            return (position if cjk or char.isspace() else None), None
+    if position == end:
+        return position, None
+    return None, (position, cjk, closing)
 
 
 @dataclass(frozen=True)
@@ -407,17 +461,30 @@ class SpeechSession:
                 raise RuntimeError('Stop and release the previous utterance before preparing the next one.')
             self.invalid_audio = False
             routed = self._routed_utterance
-            boundary = self.selection.end if routed is None else routed[0]
-            selected = next_utterance(self.text, self.cursor, boundary)
+            if routed is not None and routed[2] is not None:
+                logical_end, pending = _continue_utterance_boundary(
+                    self.text, routed[2], self.selection.end,
+                    self.cursor + MAX_UTTERANCE_CHARACTERS + 1)
+                routed = (logical_end, routed[1], pending)
+            boundary = self.selection.end if routed is None or routed[0] is None else routed[0]
+            bounds = _utterance_bounds(self.text, self.cursor, boundary)
             self._check()
-            if selected is None:
+            if bounds is None:
                 self.cursor = self.selection.end
+                self._routed_utterance = None
                 return None
+            selected, logical_end, crossed_newline, pending = bounds
+            if crossed_newline:
+                routed = None
             if self.registry is None:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             value = self.text[selected.start:selected.end]
-            utterance_end = selected.end if routed is None else routed[0]
+            utterance_end = logical_end if routed is None or routed[0] is None else routed[0]
+            if routed is not None and routed[2] is not None:
+                pending = routed[2]
+            if utterance_end is not None:
+                pending = None
             settings = self.settings if routed is None else routed[1]
             if self.language_voices and routed is None:
                 route = resolve_language(value, settings.language, self.language_voices)
@@ -454,7 +521,8 @@ class SpeechSession:
                         lease.checkpoint()
                         return False
                     stopped()
-                    self.registry.synthesize(value, path, **asdict(settings), cancelled=stopped)
+                    synthesize_with_resources(self.registry, value, path, resource_lease=lease,
+                                              **asdict(settings), cancelled=stopped)
                     stopped()
                     payload_identity = file_identity(regular_file(path))
                     info = wav_info(path)
@@ -473,8 +541,8 @@ class SpeechSession:
                 self._check()
                 self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,
                                                  text_hash(value), payload_identity, settings.language)
-                if self.language_voices and selected.end < utterance_end:
-                    self._routed_utterance = (utterance_end, settings)
+                if self.language_voices:
+                    self._routed_utterance = (utterance_end, settings, pending)
                 return self.current
             except BaseException:
                 # This worker never opened a device; all processor children have
@@ -660,7 +728,8 @@ class SpeechSession:
                 self.validate_source()
                 self._check()
                 self.cursor = completed_cursor
-                if self._routed_utterance is not None and completed_cursor >= self._routed_utterance[0]:
+                if (self._routed_utterance is not None and self._routed_utterance[0] is not None
+                        and completed_cursor >= self._routed_utterance[0]):
                     self._routed_utterance = None
 
     def checkpoint(self):

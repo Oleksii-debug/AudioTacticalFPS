@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "scope": "Superseded integrated Windows diagnostic",
+  "source_commit": "1ab9658f0d429c21c1381336794394447dd69b18",
+  "source_tree": "21c09a638187846035805c16dd8ef9e7fa3b8f85",
+  "run_id": 47045697684,
+  "job_id": 144044796309,
+  "raw_log_blob": "eea952454631575a5f1d30fce9de236b058bed68",
+  "raw_log_characters": 4140982,
+  "raw_log_preservation": "Created as one original unedited Git blob; no large-blob readback claim. The exact original decoded job log is retained in session memory.",
+  "first_log_timestamp": "2026-12-03T08:46:19.6113442Z",
+  "last_log_timestamp": "2026-12-03T09:49:36.5500554Z",
+  "counts": {
+    "earlier_strict": {
+      "modules": 156,
+      "passed_cases": 3971,
+      "failed_cases": 0,
+      "skipped_cases": 0
+    },
+    "assistant": {
+      "modules": 122,
+      "passed_cases": 5318,
+      "failed_cases": 0,
+      "skipped_cases": 0,
+      "declared_platform_exclusions": 55
+    },
+    "source43": {
+      "modules": 240,
+      "passed_modules": 239,
+      "failed_modules": 1,
+      "passed_cases": 6121,
+      "failed_cases_recorded": 2,
+      "skipped_cases_recorded": 0,
+      "incomplete_modules": 0
+    }
+  },
+  "failed_step": 43,
+  "failed_modules": [
+    {
+      "path": "tests/packaging/test_source_wheel.py",
+      "status": "FAIL",
+      "passed": 30,
+      "failed": 2,
+      "skipped": 0,
+      "pytest_exit": 1
+    }
+  ],
+  "earlier_steps": "All steps1–42 completed successfully. Source wheel fixture failure prevents44–47 build/install gates.",
+  "source_wheel_correction": {
+    "test_blob": "89c8e8479ef4772e2720632044ac323836ff85c1",
+    "review": "0cd330c8a4e2b4499d49dc0fad0206a39a32b62b",
+    "execution": "NOT_RUN"
+  },
+  "artifact": [
+    {
+      "id": 15705802636,
+      "name": "carr-windows-1ab9658f0d429c21c1381336794394447dd69b18-1",
+      "bytes": 555710,
+      "reported_digest": "sha256:3afa9692dd4e20ad3865ebe2f84f5cbd751c2fceff6c91e837dfda67c968e96e",
+      "independent_binary_download": "NOT_RUN"
+    }
+  ],
+  "limits": [
+    "Stage selections overlap and must not be added as unique cases.",
+    "These outcomes do not replace current full qualification at fe040a101140db52c12532fe94d3f3f506e3b573.",
+    "Full sealed-bundle installation and final setup lifecycle were not executed by this job."
+  ]
+}

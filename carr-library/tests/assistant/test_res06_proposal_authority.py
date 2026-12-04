@@ -144,7 +144,9 @@ def test_compatible_response_remains_review_only(endpoint, include_model):
     assert plan.scope == e.scope
     assert plan.steps[0].tool == 'audio.plan'
     assert e.service.validated == [plan.digest]
-    assert e.store.reads == 3
+    # Both pre-transmission checks, the response check, and both final review
+    # checks retain authority even when a cancellation probe returns False.
+    assert e.store.reads == 5
 
 
 def test_cancelled_before_profile_read(endpoint):
@@ -159,8 +161,8 @@ def test_cancelled_before_profile_read(endpoint):
 def test_profile_changed_during_request_construction(endpoint, monkeypatch):
     e = endpoint
     original = llm.local_plan_request
-    def change(instruction):
-        request = original(instruction)
+    def change(instruction, *, audio_selection=None):
+        request = original(instruction, audio_selection=audio_selection)
         e.store.profile = replace(e.profile, model='changed-model')
         return request
     monkeypatch.setattr(llm, 'local_plan_request', change)
@@ -173,8 +175,8 @@ def test_profile_changed_during_request_construction(endpoint, monkeypatch):
 def test_stop_after_request_construction_before_profile_read(endpoint, monkeypatch):
     e = endpoint
     original = llm.local_plan_request
-    def stop(instruction):
-        request = original(instruction)
+    def stop(instruction, *, audio_selection=None):
+        request = original(instruction, audio_selection=audio_selection)
         e.stopped = True
         return request
     monkeypatch.setattr(llm, 'local_plan_request', stop)
@@ -218,7 +220,9 @@ def test_stop_after_boundary_skips_next_review_work(endpoint, monkeypatch, bound
     with pytest.raises(InterruptedError, match='no assistant plan was approved'):
         e.request()
     assert_received(e)
-    assert e.store.reads == (1 if boundary == 'wire' else 2)
+    # Both checks before transmission remain required; later Stop boundaries
+    # also pass the response check but must never reach final review checks.
+    assert e.store.reads == (2 if boundary == 'wire' else 3)
     assert len(e.service.validated) == (1 if boundary == 'validation' else 0)
 
 

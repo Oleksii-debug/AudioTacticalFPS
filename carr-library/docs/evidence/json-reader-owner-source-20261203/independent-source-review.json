@@ -1,0 +1,67 @@
+{
+  "schema": "resonance.json-reader-source-gate-root-peer/1",
+  "status": "PASS_SOURCE_REVIEW",
+  "source": {
+    "commit": "ab5947bbf65c0a7f8754c45588a2a78f0a983294",
+    "tree": "078d8a32a0f6df88dbb72e3aa7cf1a84dfce8d1e",
+    "leaves": 3725
+  },
+  "reviewed": {
+    "controller_blob": "555c73c4f91b541a44788071ec86e5bead50740b",
+    "controller_sha256": "54f4aec6db690e009dff097027eabcdf25fd26e4b4955b2a759b36ccdde2b3dc",
+    "workflow_blob": "c81f28e470ac256b90ad948cee35875ff18e3461",
+    "workflow_sha256": "6ceca0cb4716b4ea42cc6d4343214de074ee2377d3777e22e82d987976b7b57e",
+    "basis_controller_blob": "c65adc71d80e8000c9337af2b9295e40a4ddf7b8"
+  },
+  "actual_original_failure": {
+    "producer": "281adbe1ca45701349236d67d460efa6775f18d7",
+    "run": 47169927612,
+    "job": 144480140461,
+    "retained_proof": "53a09a79e2ae62a4a38cbd62016be9a268669acc",
+    "first_group": "19modules771PASS",
+    "second_group": "116modules2834PASS2FAIL0SKIP"
+  },
+  "verified": {
+    "all_source_pins": {
+      "carr-library/tests/audio/test_job_integrity.py": "6e8ef3b94b49c2a23fdd52dcc9f158bc2bcd2a37",
+      "carr-library/tests/storage/test_state_json_reader.py": "7a4aac4898cf57687ec190b02dcc4218a556e288",
+      "carr-library/src/carr_library/audio/jobs.py": "d542630569f30541e30fa628e3f3435fb19f746f",
+      "carr-library/src/carr_library/audio/ffmpeg.py": "2895e13568f04be6b6627eb71205c50ca9066729",
+      "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "carr-library/scripts/ci_check.py": "8d34103e95bd52863b54789f56646abaeefdfc5f",
+      "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "carr-library/tests/conftest.py": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e"
+    },
+    "suites": {
+      "tests/audio/test_job_integrity.py": 26,
+      "tests/storage/test_state_json_reader.py": 34
+    },
+    "required_nodes": [
+      "tests/audio/test_job_integrity.py::test_json_read_stays_bounded_when_file_grows_after_stat",
+      "tests/storage/test_state_json_reader.py::test_in_place_mutation_during_read_is_rejected_before_json_decoding"
+    ],
+    "source_runtime_byte_equality": "All939 non-doc/non-test files unchanged from actual CPU-success f53.",
+    "unchanged_functions": [
+      "require",
+      "write_json",
+      "environment",
+      "git",
+      "ordinary_bytes",
+      "source_snapshot",
+      "load_module",
+      "affinity",
+      "venv_python",
+      "pip",
+      "wheel_inventory",
+      "main"
+    ],
+    "complete_controller_diff": "Only exact source/configuration and truthful scope wording; strict_result retains all existing conditions and applies the same exactly-once PASS predicate to each original failing node. qualify differs only in report schema/scope.",
+    "workflow_diff": "Only isolated branch/path/workdir/artifact/label identities and exact source pin; original actions, host3.11.9 matrix, bounds, execution and retention remain.",
+    "fixture_review": "Only obsolete contextmanager doubles replaced by owned stream wrappers with fileno/read/close; all other module bytes and test names retained, original mutations/bound3/decode refusal retained, underlying actual closed streams additionally asserted."
+  },
+  "execution": "NOT_RUN_BY_THIS_REVIEW",
+  "approval": "Trigger exactly one Windows/Linux source-only60 gate; do not rerun models or previous270 cases."
+}

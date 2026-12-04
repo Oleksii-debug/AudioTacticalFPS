@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_ACCEPT",
+  "scope": "Standalone installed Argos evidence member mutation guard",
+  "parent": "756f94969a0e57807993157137809cc522ff0f72",
+  "consumer_candidate": "906e8458c07864a9ba197465876b6aaec33cde27",
+  "failure_receipt": "main-windows-held-member-failure.json",
+  "changes": [
+    {
+      "path": "carr-library/scripts/res09_argos_installed_evidence.py",
+      "old_blob": "6edb23f420813525133e4da517293e4e64b32e26",
+      "new_blob": "372a99797a84774ee3e3f050670fb113b2f37c32"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_argos_installed_evidence.py",
+      "old_blob": "4788bde0a3ee8f7f37b760953c3e96db426a0c21",
+      "new_blob": "171ece2ecf488ced51f62660ea0094b04a24a69d"
+    }
+  ],
+  "root_review": "ACCEPT: original size, digest, selected-path and descriptor identity checks remain; before/after native change-time is queried on the same held stream. New tests mutate real same-size bytes after hashing with ordinary metadata blinded, and retain an unchanged successful pair.",
+  "expected_collection": {
+    "all_cases": 464,
+    "windows_selected": 420,
+    "existing_platform_exclusions": 44,
+    "existing_cases_retained": 460,
+    "new_cases": 4
+  },
+  "execution": "NOT_RUN for this correction until its own workflow completes.",
+  "runtime_build_scope": "No application runtime, packaging, installed dependency or model acquisition file changed from the prepared 906 convergence.",
+  "release_scope": "Keep the existing 906 consumer candidate fixed while correcting observed qualification failures. Newly advanced cloud-handoff work remains preserved separately and is not silently overwritten or claimed as tested."
+}

@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "status": "READ_ONLY_FALLBACK_ASSESSMENT_NOT_EXECUTED",
+  "scope": "Observed8178 timed faulthandler crash",
+  "source_commit": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+  "run_id": 47053402252,
+  "job_id": 144070704713,
+  "original_log_blob": "d0d13f7cf4cfea3857b5c5d4d94abd706a6c4554",
+  "failure_receipt": "9aa5ae1ad0ade80b18691e02a6779dd7e6965fc4",
+  "exact_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "pytest": "9.0.2",
+  "current_source_bindings": {
+    "ci_check": "54fceacfdd960df079be325c208bc0f0c72517d5",
+    "test_streamed_source_backup": "e4d2446acac1ac51d51dde7420242d1112422876",
+    "streamed_ingest": "07d1083c3399c4eaa0288e2f09e00985595e8ea7",
+    "pending_backup": "30183740a3417b97b3b00df7456503bb81f19a82"
+  },
+  "observed_facts": [
+    "The diagnostic begins at120s during the actual greater-than64MiB restore/resume/rebackup case.",
+    "The traceback contains a malformed filename followed by native access violation.",
+    "The child produces no JUnit; the case remains incomplete.",
+    "The separate600s owned-child deadline did not expire.",
+    "The same complete module passed on1ab and a17, including this case in132.69s and135.03s."
+  ],
+  "primary_source_analysis": [
+    {
+      "url": "https://github.com/python/cpython/blob/v3.11.9/Modules/faulthandler.c",
+      "finding": "The exact-version watchdog calls the C thread traceback dumper independently of normal Python execution."
+    },
+    {
+      "url": "https://github.com/python/cpython/blob/v3.11.9/Python/traceback.c",
+      "finding": "dump_frame directly reads frame code metadata. The later SafeGetCode/SafeAddr2Line guards are absent."
+    },
+    {
+      "url": "https://github.com/python/cpython/issues/116008",
+      "finding": "Upstream documents3.11 concurrent frame-dump crashes on Linux. This is related evidence, not proof of our exact Windows failure."
+    },
+    {
+      "url": "https://github.com/python/cpython/issues/140815",
+      "finding": "Maintainer explains that the timed dumper can inspect freed frames without synchronization, including GIL builds."
+    },
+    {
+      "url": "https://github.com/python/cpython/pull/140921",
+      "finding": "Later invalid/freed-frame mitigation merged November4,2025 into main with3.13/3.14 backports listed; no direct3.11.9 fix qualification is inferred."
+    },
+    {
+      "url": "https://github.com/pytest-dev/pytest/blob/9.0.2/src/_pytest/faulthandler.py",
+      "finding": "Timeout0 omits the automatic timed dump only; fatal-error handler setup remains. Default exit_on_timeout isFalse."
+    }
+  ],
+  "bounded_fallback_design": {
+    "status": "NOT_IMPLEMENTED",
+    "condition": "Only exact tests/storage/test_streamed_source_backup.py on Windows CPython3.11.9, if separately authorized after actual need.",
+    "change": "Disable its automatic120s timed faulthandler dump only.",
+    "retained": [
+      "All9 cases and their assertions",
+      "Native fatal-error handler",
+      "600s parent deadline",
+      "Owned-family termination and awaited cleanup",
+      "Bounded original output",
+      "Strict nonzero/JUnit/no-skip gates"
+    ],
+    "no_global_windows_setting_change": true
+  },
+  "current_decision": "Keep published fe040a101140db52c12532fe94d3f3f506e3b573 unchanged. Preserve this observation; no source change or new run.",
+  "limits": [
+    "No exact C stack or debugger evidence establishes the crash instruction.",
+    "No application runtime defect is asserted.",
+    "No prior failed attempt is relabeled PASS or hidden by retries."
+  ]
+}

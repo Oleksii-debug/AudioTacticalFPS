@@ -19,7 +19,8 @@ def layout(tmp_path, monkeypatch):
     here = tmp_path / 'fixture' / 'packaging'
     docs = here.parent / 'docs'
     for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime',
-                   here / 'native-runtime', here / 'qwen-setup', docs):
+                   here / 'native-runtime', here / 'qwen-setup', here / 'hymt3-setup',
+                   here / 'omnivoice-cpu-setup', here.parent / 'scripts', docs):
         folder.mkdir(parents=True, exist_ok=True)
     (here / 'wheel-notices/SOURCES.json').write_text('[]', encoding='utf-8')
     (here / 'audio-runtime/source-lock.json').write_text('{}', encoding='utf-8')
@@ -27,16 +28,27 @@ def layout(tmp_path, monkeypatch):
                  'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
                  'Setup.cmd', 'SetupUkrainianVoices.cmd', 'SetupLocalModel.cmd', 'StartLocalModel.cmd',
                  'setup_local_native.py', 'setup_local_piper.py', 'prepare_native_runtime.py',
-                 'setup_local_model.py'):
+                 'setup_local_model.py', 'SetupLocalTranslator.cmd', 'StartLocalTranslator.cmd',
+                 'setup_local_translation.py', 'SetupCpuVoice.cmd', 'setup_omnivoice_cpu.py',
+                 'SetupOnThisPC.cmd', 'setup_local_install.py', 'local-install-helper.lock.json',
+                 'add_native_runtime.py'):
         (here / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('prepare_supplied_asr.py', 'supplied_asr_v43_bridge.py'):
+        (here.parent / 'scripts' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
         (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'LLAMA_LICENSE.txt', 'LLVM_LICENSE.txt',
                  'QWEN_LICENSE.txt', 'QWEN_MODEL_CARD.md'):
         (here / 'qwen-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('source-lock.json', 'resonance_hymt3_protocol.py',
+                 'resonance_hymt3_bridge.py', 'NOTICES.txt'):
+        (here / 'hymt3-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('omnivoice-cpu-runtime.json', 'README_UK.txt'):
+        (here / 'omnivoice-cpu-setup' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('LOCAL_AUDIO_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt',
                  'LOCAL_NATIVE_SETUP.md', 'UKRAINIAN_VOICES_SETUP.txt',
-                 'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt'):
+                 'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt', 'START_MUSICGEN_UK.md',
+                 'LOCAL_TRANSLATOR_SETUP_UK.txt', 'LOCAL_TRANSLATOR_SETUP_EN.txt', 'LOCAL_INSTALL_SETUP_UK.md'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
     monkeypatch.setattr(mod, 'HERE', here)
     wheels = tmp_path / 'Колекція wheels'
@@ -233,6 +245,18 @@ def test_valid_runtime_and_bundle_manifest(layout):
 # sources introduced after the original synthetic fixture. These are plain
 # test bytes, never downloaded binaries, weights or real notices.
 _SETUP_FILES = (
+    ('packaging/SetupOnThisPC.cmd', 'SetupOnThisPC.cmd'),
+    ('packaging/setup_local_install.py', 'tools/install-setup/setup_local_install.py'),
+    ('packaging/local-install-helper.lock.json', 'tools/install-setup/local-install-helper.lock.json'),
+    ('packaging/add_native_runtime.py', 'tools/install-setup/add_native_runtime.py'),
+    ('packaging/install_windows.py', 'tools/install-setup/install_windows.py'),
+    ('packaging/prepare_native_runtime.py', 'tools/install-setup/prepare_native_runtime.py'),
+    ('packaging/native-runtime/source-lock.json', 'tools/install-setup/native-runtime/source-lock.json'),
+    ('packaging/native-runtime/pe-compatibility.json', 'tools/install-setup/native-runtime/pe-compatibility.json'),
+    ('packaging/native-runtime/README.txt', 'tools/install-setup/native-runtime/README.txt'),
+    ('docs/LOCAL_INSTALL_SETUP_UK.md', 'LOCAL_INSTALL_SETUP_UK.txt'),
+    ('scripts/prepare_supplied_asr.py', 'tools/transcription-setup/prepare_supplied_asr.py'),
+    ('scripts/supplied_asr_v43_bridge.py', 'tools/transcription-setup/supplied_asr_v43_bridge.py'),
     ('packaging/Setup.cmd', 'Setup.cmd'),
     ('packaging/SetupUkrainianVoices.cmd', 'SetupUkrainianVoices.cmd'),
     ('packaging/SetupLocalModel.cmd', 'SetupLocalModel.cmd'),
@@ -253,6 +277,20 @@ _SETUP_FILES = (
     ('packaging/qwen-setup/QWEN_MODEL_CARD.md', 'tools/qwen-setup/QWEN_MODEL_CARD.md'),
     ('docs/LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_UK.txt'),
     ('docs/LOCAL_MODEL_SETUP_EN.txt', 'LOCAL_MODEL_SETUP_EN.txt'),
+    ('docs/START_MUSICGEN_UK.md', 'START_MUSICGEN_UK.txt'),
+    ('packaging/SetupLocalTranslator.cmd', 'SetupLocalTranslator.cmd'),
+    ('packaging/StartLocalTranslator.cmd', 'StartLocalTranslator.cmd'),
+    ('packaging/setup_local_translation.py', 'tools/hymt3-setup/setup_local_translation.py'),
+    ('packaging/hymt3-setup/source-lock.json', 'tools/hymt3-setup/source-lock.json'),
+    ('packaging/hymt3-setup/resonance_hymt3_protocol.py', 'tools/hymt3-setup/resonance_hymt3_protocol.py'),
+    ('packaging/hymt3-setup/resonance_hymt3_bridge.py', 'tools/hymt3-setup/resonance_hymt3_bridge.py'),
+    ('packaging/hymt3-setup/NOTICES.txt', 'tools/hymt3-setup/NOTICES.txt'),
+    ('docs/LOCAL_TRANSLATOR_SETUP_UK.txt', 'LOCAL_TRANSLATOR_SETUP_UK.txt'),
+    ('docs/LOCAL_TRANSLATOR_SETUP_EN.txt', 'LOCAL_TRANSLATOR_SETUP_EN.txt'),
+    ('packaging/SetupCpuVoice.cmd', 'SetupCpuVoice.cmd'),
+    ('packaging/setup_omnivoice_cpu.py', 'tools/omnivoice-cpu-setup/setup_omnivoice_cpu.py'),
+    ('packaging/omnivoice-cpu-setup/omnivoice-cpu-runtime.json', 'tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json'),
+    ('packaging/omnivoice-cpu-setup/README_UK.txt', 'tools/omnivoice-cpu-setup/README_UK.txt'),
 )
 
 
@@ -260,7 +298,7 @@ def test_required_setup_sources_are_sealed_with_exact_bytes(layout):
     mod, dep, app, lock, output = layout
     expected = {}
     for number, (source, destination) in enumerate(_SETUP_FILES):
-        raw = f'synthetic distinct setup source {number}\n'.encode('utf-8')
+        raw = f'synthetic distinct setup source {source}\n'.encode('utf-8')
         (mod.HERE.parent / source).write_bytes(raw)
         expected[destination] = raw
     receipt = build(layout)

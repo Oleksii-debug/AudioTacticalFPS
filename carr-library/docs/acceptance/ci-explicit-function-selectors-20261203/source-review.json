@@ -1,0 +1,76 @@
+{
+  "schema": "resonance.ci-explicit-function-source-review/1",
+  "scope": "Minimal required-test function selectors for explicitly recorded Windows counterpart cases",
+  "entries": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31685ee854e5cf7832857ea17f4785954300890c",
+      "preimage": "889d7f304b532f5a2d97a91b92f55e72a642527a",
+      "bytes": 18791,
+      "sha256": "7f9a73131395942e0dd1c1add4f1dfd74391171416e2c1b1f9acabca4976d2e2"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af18019e4b967db6893db59b23806e6617f50a77",
+      "preimage": "71afd69c48f18da210f82feebfe79cffb77477c0",
+      "bytes": 53367,
+      "sha256": "2188e5e3484ec06ac200e8bc33c579d3c28953d8e6ea574ac8d0b4e5effc0f31"
+    }
+  ],
+  "guard_preservation": {
+    "old_runner_restored_by_reversing_four_edits": true,
+    "all_original_test_bytes_retained": true,
+    "pytest_child_unchanged": true,
+    "installed_identity_unchanged": true,
+    "exact_loopback_allowlist_unchanged": true,
+    "process_owner_limits_and_cleanup_unchanged": true,
+    "junit_zero_adverse_policy_unchanged": true,
+    "full_module_behavior_unchanged": true
+  },
+  "selection": {
+    "syntax": "file.py::test_[A-Za-z_][A-Za-z0-9_]*",
+    "parameters": "all variants of the named function are collected by pytest",
+    "rejected": [
+      "class or nested selectors",
+      "individual parameter identifiers",
+      "empty function selector",
+      "expressions and option fragments",
+      "missing or out-of-tree paths",
+      "directories and non-.py selected files",
+      "function-selector loopback grants"
+    ]
+  },
+  "authored_tests": {
+    "original_methods": 51,
+    "added_methods": 7,
+    "coverage": [
+      "actual three-parameter selection with unselected failing/skipped siblings",
+      "missing selected function fails without module fallback",
+      "selected SKIP, XFAIL, non-strict XPASS and failure remain fatal",
+      "parameter deselection remains fatal",
+      "invalid selector syntax rejected before process launch",
+      "existing path boundary and regular Python-file requirement",
+      "node selector cannot expand numeric-loopback allowlist"
+    ]
+  },
+  "windows_counterparts": [
+    {
+      "selector": "tests/test_res12_persistent_admission_gate.py::test_gate_reuses_one_empty_leaf",
+      "expected_cases": 1
+    },
+    {
+      "selector": "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close",
+      "expected_cases": 7
+    },
+    {
+      "selector": "tests/storage/test_res12_restore_writer_close.py::test_windows_directory_sync_is_noop",
+      "expected_cases": 1
+    }
+  ],
+  "execution": "NOT_RUN: executor unavailable; no source, Windows or installed execution inferred",
+  "refs_changed": false
+}

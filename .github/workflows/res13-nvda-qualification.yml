@@ -1,0 +1,234 @@
+name: RES-13 actual NVDA announcement qualification
+
+on:
+  push:
+    branches:
+      - resonance/nvda-real-20261203
+      - resonance/product-finish-20261202
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res13-nvda-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actual-nvda:
+    name: Windows / actual NVDA / installed literature controls EN and UK
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      RESONANCE_NVDA_DISPOSABLE: '1'
+      RESONANCE_NVDA_PROJECT: ${{ github.workspace }}/carr-library
+      RESONANCE_NVDA_RESULTS: ${{ github.workspace }}/carr-library/nvda-results
+      RESONANCE_NVDA_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - name: Check out the exact application event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Check out the exact official NVDA system-test source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: nvaccess/nvda
+          ref: 4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42
+          path: nvda-upstream
+          persist-credentials: false
+
+      - name: Set up application Python
+        id: app-python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Install exact application source and pinned desktop dependencies
+        timeout-minutes: 8
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'NVDA installation is restricted to this disposable hosted job.' }
+          New-Item -ItemType Directory -Force $env:RESONANCE_NVDA_RESULTS | Out-Null
+          $head = (git rev-parse HEAD).Trim()
+          if ($head -ne $env:RESONANCE_NVDA_SOURCE_SHA) { throw 'Application source identity mismatch.' }
+          $environment = Join-Path $env:RUNNER_TEMP 'res13-nvda-app'
+          & '${{ steps.app-python.outputs.python-path }}' -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "RESONANCE_NVDA_APP_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RESONANCE_NVDA_APP_BASE_PYTHON=${{ steps.app-python.outputs.python-path }}" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --no-build-isolation --no-deps .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B tests/ui/test_res13_nvda_receipt_admission.py 2>&1 | Tee-Object (Join-Path $env:RESONANCE_NVDA_RESULTS 'receipt-admission.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Set up the NVDA harness Python
+        id: robot-python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+          architecture: x64
+
+      - name: Prepare only the upstream pinned Robot dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $environment = Join-Path $env:RUNNER_TEMP 'res13-nvda-robot'
+          & '${{ steps.robot-python.outputs.python-path }}' -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "RESONANCE_NVDA_ROBOT_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          & $python -m pip install --only-binary=:all: --require-hashes -r carr-library/tests/nvda/requirements.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify the official source and release before disposable installation
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pins = Get-Content -Raw carr-library/tests/nvda/pins.json | ConvertFrom-Json
+          $upstream = Join-Path $env:GITHUB_WORKSPACE 'nvda-upstream'
+          if ((git -C $upstream rev-parse HEAD).Trim() -ne $pins.source_commit) { throw 'NVDA source identity mismatch.' }
+          foreach ($entry in $pins.source_blobs.PSObject.Properties) {
+            $observed = (git -C $upstream hash-object $entry.Name).Trim()
+            if ($LASTEXITCODE -ne 0 -or $observed -ne $entry.Value) { throw "NVDA helper changed: $($entry.Name)" }
+          }
+          if (Get-Process -Name nvda -ErrorAction SilentlyContinue) { throw 'An unowned NVDA process already exists.' }
+          if (Get-NetTCPConnection -LocalPort 8270 -State Listen -ErrorAction SilentlyContinue) { throw 'The upstream test port is already in use.' }
+          Copy-Item (Join-Path $upstream 'copying.txt') (Join-Path $env:RESONANCE_NVDA_RESULTS 'NVDA-copying.txt')
+          $installer = Join-Path $env:RUNNER_TEMP 'nvda_2026.3.2.exe'
+          Invoke-WebRequest -Uri $pins.installer_url -OutFile $installer
+          $digest = (Get-FileHash -Algorithm SHA256 $installer).Hash.ToLowerInvariant()
+          if ($digest -ne $pins.installer_sha256 -or (Get-Item $installer).Length -ne $pins.installer_size) { throw 'Official NVDA release bytes do not match the reviewed pin.' }
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid') { throw "NVDA installer signature is not valid: $($signature.Status)" }
+          [ordered]@{
+            source = $env:RESONANCE_NVDA_SOURCE_SHA
+            nvda_source = $pins.source_commit
+            version = $pins.version
+            url = $pins.installer_url
+            sha256 = $digest
+            size = (Get-Item $installer).Length
+            signature_status = [string]$signature.Status
+            signer = $signature.SignerCertificate.Subject
+            license = $pins.license
+          } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $env:RESONANCE_NVDA_RESULTS 'nvda-payload.json')
+          $process = Start-Process -FilePath $installer -ArgumentList @('--install-silent', '--enable-start-on-logon=False') -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "NVDA silent installation failed: $($process.ExitCode)" }
+          $executable = Join-Path $env:ProgramFiles 'nvda\nvda.exe'
+          if (!(Test-Path -LiteralPath $executable)) { throw 'The official installed NVDA executable is absent.' }
+          "RESONANCE_NVDA_EXECUTABLE=$executable" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Run actual NVDA announcements and independent native focus admission
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $profileTemp = Join-Path $env:RUNNER_TEMP 'res13-nvda-profile'
+          New-Item -ItemType Directory -Force $profileTemp | Out-Null
+          $env:TEMP = $profileTemp
+          $env:TMP = $profileTemp
+          $upstream = Join-Path $env:GITHUB_WORKSPACE 'nvda-upstream'
+          $project = $env:RESONANCE_NVDA_PROJECT
+          $results = $env:RESONANCE_NVDA_RESULTS
+          $arguments = @(
+            '-I', '-B', '-X', 'utf8', '-m', 'robot',
+            '--pythonpath', (Join-Path $upstream 'tests/system/libraries'),
+            '--pythonpath', (Join-Path $project 'tests/nvda'),
+            '--variable', 'whichNVDA:installed',
+            '--include', 'resonance_nvda',
+            '--loglevel', 'DEBUG',
+            '--outputdir', (Join-Path $results 'robot'),
+            '--xunit', 'nvda-tests.xml',
+            (Join-Path $project 'tests/nvda/qualification.robot')
+          )
+          Set-Location $upstream
+          & $env:RESONANCE_NVDA_ROBOT_PYTHON @arguments 2>&1 | Tee-Object (Join-Path $results 'nvda-console.txt')
+          $robotExit = $LASTEXITCODE
+          if ($robotExit -ne 0) { exit $robotExit }
+          & $env:RESONANCE_NVDA_APP_PYTHON -I -B (Join-Path $project 'tests/nvda/receipt.py') --report (Join-Path $results 'nvda-announcements.json') --source $env:RESONANCE_NVDA_SOURCE_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:RESONANCE_NVDA_APP_PYTHON -I -B -c "import sys,xml.etree.ElementTree as E; cases=list(E.parse(sys.argv[1]).iter('testcase')); assert len(cases)==2 and not any(c.find(t) is not None for c in cases for t in ('failure','error','skipped')), 'Both actual NVDA cases must pass without skips'" (Join-Path $results 'robot/nvda-tests.xml')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Settle the owned disposable NVDA process
+        if: always()
+        run: |
+          if ($env:RESONANCE_NVDA_EXECUTABLE -and (Test-Path -LiteralPath $env:RESONANCE_NVDA_EXECUTABLE)) {
+            & $env:RESONANCE_NVDA_EXECUTABLE -q --disable-addons
+          }
+
+      - name: Print bounded actual NVDA failure context
+        if: always()
+        run: |
+          $reader = $env:RESONANCE_NVDA_APP_PYTHON
+          if (!$reader -or !(Test-Path -LiteralPath $reader)) {
+            Write-Output 'The application Python was not created; no NVDA receipt can be inspected.'
+            exit 0
+          }
+          $diagnostic = @'
+          import hashlib, json, pathlib, sys, xml.etree.ElementTree as ET
+          root = pathlib.Path(sys.argv[1])
+          report = root / "nvda-announcements.json"
+          if report.is_file():
+              with report.open("rb") as stream:
+                  raw = stream.read(1024 * 1024 + 1)
+              if len(raw) <= 1024 * 1024:
+                  print(json.dumps({"actual_receipt": report.name, "bytes": len(raw),
+                                    "sha256": hashlib.sha256(raw).hexdigest()}))
+                  print(raw.decode("utf-8"))
+              else:
+                  print("Actual NVDA receipt exceeds the console bound; the complete artifact is retained.")
+          else:
+              print("Actual NVDA receipt was not created.")
+          output = root / "robot/output.xml"
+          if output.is_file():
+              with output.open("rb") as stream:
+                  raw = stream.read(16 * 1024 * 1024 + 1)
+              if len(raw) <= 16 * 1024 * 1024:
+                  messages = list(ET.fromstring(raw).iter("msg"))
+                  failures = [i for i, message in enumerate(messages)
+                              if message.get("level") in ("FAIL", "ERROR")][:8]
+                  selected = sorted({i for failure in failures
+                                     for i in range(max(0, failure - 12), min(len(messages), failure + 3))})
+                  remaining = 64000
+                  for i in selected:
+                      message = messages[i]
+                      text = "".join(message.itertext())
+                      value = json.dumps({"robot_message": i, "level": message.get("level"),
+                                          "text": text[:4000], "message_truncated": len(text) > 4000},
+                                         ensure_ascii=False)
+                      if len(value) > remaining:
+                          print("Robot context exceeds the console bound; the complete artifact is retained.")
+                          break
+                      print(value)
+                      remaining -= len(value)
+              else:
+                  print("Robot output exceeds the parse bound; the complete artifact is retained.")
+          '@
+          & $reader -I -B -X utf8 -c $diagnostic $env:RESONANCE_NVDA_RESULTS
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve exact speech, HWND, process, source and failure receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-actual-nvda-${{ github.sha }}
+          path: carr-library/nvda-results/
+          if-no-files-found: error
+          retention-days: 7

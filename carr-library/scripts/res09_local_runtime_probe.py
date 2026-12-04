@@ -346,7 +346,7 @@ def run(origin_url, model_label, output, *, quality_review=False):
         import res09_quality_cases as quality
     from carr_library.assistant.models import canonical
     from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
-    from carr_library.assistant.translation_state import job_parts
+    from carr_library.assistant.translation_state import job_parts, job_splitter
     from carr_library.assistant.translation_structure import capture_library, source_text, section_parts
     from carr_library.application import LibraryApp
     from carr_library.providers import BudgetLedger, DirectTransport, ProfileStore, ProviderGateway, ProviderProfile
@@ -456,7 +456,8 @@ def run(origin_url, model_label, output, *, quality_review=False):
             service.export(identity, folder)
             require(verify_retained_sources(workspace, sources, job['structure']) == retained, 'Retained source identity changed.')
             files = verify_export(folder, job)
-            verify_export_details(folder, job, parts, section_parts)
+            verify_export_details(folder, job, parts,
+                                  lambda section: section_parts(section, splitter=job_splitter(job)))
             quality_file = None
             if quality_review:
                 payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))

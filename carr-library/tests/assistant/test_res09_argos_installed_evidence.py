@@ -360,6 +360,100 @@ def test_mutation_during_hash(tmp_path, monkeypatch, direction):
         assert changed, asset
         assert path.read_bytes() != files[asset]
 
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+@pytest.mark.parametrize('mutate_after_digest', (False, True))
+def test_held_native_change_time_with_blind_stat(
+        tmp_path, monkeypatch, direction, mutate_after_digest):
+    archive, root, files = package(tmp_path, direction)
+    expected = inspect_archive(archive, direction)
+    target = root / 'model/model.bin'
+    before = target.stat()
+    original_identity, original_digest = audit.identity, audit.file_digest
+    baseline = original_identity(before)
+    changed, observations = False, []
+
+    def blind_identity(info):
+        value = original_identity(info)
+        return baseline if value[:2] == baseline[:2] else value
+
+    def native_change_time(stream):
+        assert not stream.closed
+        if Path(stream.name) == target:
+            observations.append((id(stream), stream.fileno()))
+            return 101 if changed else 100
+        return 100
+
+    def digest_then_write(stream, maximum):
+        nonlocal changed
+        result = original_digest(stream, maximum)
+        if mutate_after_digest and Path(stream.name) == target:
+            value = files['model/model.bin']
+            target.write_bytes(bytes([value[0] ^ 1]) + value[1:])
+            os.utime(target, ns=(before.st_atime_ns, before.st_mtime_ns))
+            changed = True
+        return result
+
+    monkeypatch.setattr(audit, 'identity', blind_identity)
+    monkeypatch.setattr(archive_audit._native_metadata, 'stream_change_time', native_change_time)
+    monkeypatch.setattr(audit, 'file_digest', digest_then_write)
+    if mutate_after_digest:
+        with pytest.raises(ValueError, match='digest or identity'):
+            audit.verify_tree(root, expected)
+    else:
+        report, _ = audit.verify_tree(root, expected)
+        assert report['status'] == 'SELECTED_TREE_MATCH'
+    assert observations and len(observations) == 2
+    assert observations[0] == observations[1]
+    assert changed == mutate_after_digest
+    assert audit.identity(target.stat()) == baseline
+    assert target.read_bytes() == (
+        bytes([files['model/model.bin'][0] ^ 1]) + files['model/model.bin'][1:]
+        if mutate_after_digest else files['model/model.bin'])
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+@pytest.mark.parametrize('mutate_after_digest', (False, True))
+def test_member_content_rechecked_when_all_metadata_is_blind(
+        tmp_path, monkeypatch, direction, mutate_after_digest):
+    archive, root, files = package(tmp_path, direction)
+    expected = inspect_archive(archive, direction)
+    target = root / 'model/model.bin'
+    before = target.stat()
+    original_identity, original_digest = audit.identity, audit.file_digest
+    baseline = original_identity(before)
+    changed = False
+
+    def blind_identity(info):
+        value = original_identity(info)
+        return baseline if value[:2] == baseline[:2] else value
+
+    def digest_then_write(stream, maximum):
+        nonlocal changed
+        result = original_digest(stream, maximum)
+        if mutate_after_digest and not changed and Path(stream.name) == target:
+            value = files['model/model.bin']
+            target.write_bytes(bytes([value[0] ^ 1]) + value[1:])
+            os.utime(target, ns=(before.st_atime_ns, before.st_mtime_ns))
+            changed = True
+        return result
+
+    monkeypatch.setattr(audit, 'identity', blind_identity)
+    monkeypatch.setattr(
+        archive_audit._native_metadata, 'stream_change_time', lambda stream: 100)
+    monkeypatch.setattr(audit, 'file_digest', digest_then_write)
+    if mutate_after_digest:
+        with pytest.raises(ValueError, match='digest or identity'):
+            audit.verify_tree(root, expected)
+    else:
+        report, _ = audit.verify_tree(root, expected)
+        assert report['status'] == 'SELECTED_TREE_MATCH'
+    assert changed == mutate_after_digest
+    assert audit.identity(target.stat()) == baseline
+    assert target.read_bytes() == (
+        bytes([files['model/model.bin'][0] ^ 1]) + files['model/model.bin'][1:]
+        if mutate_after_digest else files['model/model.bin'])
+
 @pytest.mark.parametrize('direction', CANDIDATES)
 def test_invalid_unicode_directory(tmp_path, direction):
     if os.name == 'nt':

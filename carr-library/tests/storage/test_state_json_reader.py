@@ -203,27 +203,35 @@ def test_repeated_open_races_are_bounded_and_close_every_handle(tmp_path, monkey
 
 
 def test_in_place_mutation_during_read_is_rejected_before_json_decoding(tmp_path, monkeypatch):
-    from contextlib import contextmanager
     target = tmp_path / 'state.json'
     target.write_bytes(b'{"done":0}')
-    original = state._open_json_file
-    @contextmanager
+    original, streams = state._open_json_file, []
+
     def mutate_during_read(path):
-        with original(path) as stream:
-            class Reader:
-                def fileno(self):
-                    return stream.fileno()
-                def read(self, count):
-                    data = stream.read(count)
-                    with path.open('ab') as writer:
-                        writer.write(b' ')
-                    return data
-            yield Reader()
+        stream = original(path)
+        streams.append(stream)
+
+        class Reader:
+            def fileno(self):
+                return stream.fileno()
+
+            def read(self, count):
+                data = stream.read(count)
+                with path.open('ab') as writer:
+                    writer.write(b' ')
+                return data
+
+            def close(self):
+                stream.close()
+
+        return Reader()
+
     monkeypatch.setattr(state, '_open_json_file', mutate_during_read)
     monkeypatch.setattr(state.json, 'loads',
                         lambda *args, **kwargs: pytest.fail('Changed state must not be decoded.'))
     with pytest.raises(ValueError, match='changed in place'):
         state.read_json(target)
+    assert len(streams) == 1 and streams[0].closed
 
 
 def test_strict_status_snapshot_does_not_block_child_publication_and_retains_identity_check(tmp_path, monkeypatch):

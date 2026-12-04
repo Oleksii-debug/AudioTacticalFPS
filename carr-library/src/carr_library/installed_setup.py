@@ -54,6 +54,35 @@ AUDIO_NOT_VERIFIED = ('Local audio setup could not be verified. '
 AUDIO_NOT_OPENED = 'Windows could not open local audio setup. Check this installation and try again.'
 
 
+TRANSLATOR_SETUP_LAUNCHER = 'SetupLocalTranslator.cmd'
+TRANSLATOR_START_LAUNCHER = 'StartLocalTranslator.cmd'
+TRANSLATOR_DIRECTORY = 'tools/hymt3-setup'
+TRANSLATOR_REQUIRED = frozenset((TRANSLATOR_SETUP_LAUNCHER, TRANSLATOR_START_LAUNCHER,
+    TRANSLATOR_DIRECTORY + '/setup_local_translation.py',
+    TRANSLATOR_DIRECTORY + '/source-lock.json',
+    TRANSLATOR_DIRECTORY + '/resonance_hymt3_protocol.py',
+    TRANSLATOR_DIRECTORY + '/resonance_hymt3_bridge.py',
+    TRANSLATOR_DIRECTORY + '/NOTICES.txt'))
+TRANSLATOR_NOT_INSTALLED = ('Local translator tools are not installed with this copy. '
+    'Install the Windows desktop package to use this command.')
+TRANSLATOR_NOT_VERIFIED = ('Local translator tools could not be verified. '
+    'Repair this installation and try again.')
+TRANSLATOR_NOT_OPENED = 'Windows could not open the local translator command. Check this installation and try again.'
+
+
+CPU_VOICE_LAUNCHER = 'SetupCpuVoice.cmd'
+CPU_VOICE_DIRECTORY = 'tools/omnivoice-cpu-setup'
+CPU_VOICE_REQUIRED = frozenset((CPU_VOICE_LAUNCHER,
+    CPU_VOICE_DIRECTORY + '/setup_omnivoice_cpu.py',
+    CPU_VOICE_DIRECTORY + '/omnivoice-cpu-runtime.json',
+    CPU_VOICE_DIRECTORY + '/README_UK.txt'))
+CPU_VOICE_NOT_INSTALLED = ('CPU voice setup is not installed with this copy. '
+    'Install the Windows desktop package to use this command.')
+CPU_VOICE_NOT_VERIFIED = ('CPU voice setup could not be verified. '
+    'Repair this installation and try again.')
+CPU_VOICE_NOT_OPENED = 'Windows could not open CPU voice setup. Check this installation and try again.'
+
+
 class SetupUnavailable(RuntimeError):
     """A missing or changed shipped setup must never become executable input."""
 
@@ -166,3 +195,27 @@ def open_local_audio_setup(opener):
     return _open_setup(opener, launcher=AUDIO_LAUNCHER, setup_directory=AUDIO_DIRECTORY,
         launchers=(AUDIO_LAUNCHER,), required=AUDIO_REQUIRED, not_installed=AUDIO_NOT_INSTALLED,
         not_verified=AUDIO_NOT_VERIFIED, not_opened=AUDIO_NOT_OPENED)
+
+
+def open_local_translator_setup(opener):
+    """Open fixed Hy-MT3 setup; download consent and provider registration stay explicit."""
+    return _open_setup(opener, launcher=TRANSLATOR_SETUP_LAUNCHER, setup_directory=TRANSLATOR_DIRECTORY,
+        launchers=(TRANSLATOR_SETUP_LAUNCHER, TRANSLATOR_START_LAUNCHER), required=TRANSLATOR_REQUIRED,
+        not_installed=TRANSLATOR_NOT_INSTALLED, not_verified=TRANSLATOR_NOT_VERIFIED,
+        not_opened=TRANSLATOR_NOT_OPENED)
+
+
+def open_local_translator_start(opener):
+    """Open fixed Hy-MT3 start; the helper verifies and owns its selected runtime."""
+    return _open_setup(opener, launcher=TRANSLATOR_START_LAUNCHER, setup_directory=TRANSLATOR_DIRECTORY,
+        launchers=(TRANSLATOR_SETUP_LAUNCHER, TRANSLATOR_START_LAUNCHER), required=TRANSLATOR_REQUIRED,
+        not_installed=TRANSLATOR_NOT_INSTALLED, not_verified=TRANSLATOR_NOT_VERIFIED,
+        not_opened=TRANSLATOR_NOT_OPENED)
+
+
+def open_cpu_voice_setup(opener):
+    """Open only the fixed local-package setup; voice registration stays explicit."""
+    return _open_setup(opener, launcher=CPU_VOICE_LAUNCHER, setup_directory=CPU_VOICE_DIRECTORY,
+        launchers=(CPU_VOICE_LAUNCHER,), required=CPU_VOICE_REQUIRED,
+        not_installed=CPU_VOICE_NOT_INSTALLED, not_verified=CPU_VOICE_NOT_VERIFIED,
+        not_opened=CPU_VOICE_NOT_OPENED)

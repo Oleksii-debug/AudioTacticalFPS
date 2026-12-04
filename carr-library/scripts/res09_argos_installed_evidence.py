@@ -14,7 +14,7 @@ import zipfile
 
 from res09_argos_archive_evidence import (
     MAX_FILES, archive_name, archive_pair_snapshot, file_digest, identity,
-    inspect_archive, require_archive_pair, selected_stat,
+    inspect_archive, require_archive_pair, selected_stat, _native_metadata,
 )
 
 
@@ -74,11 +74,20 @@ def verify_member(path, expected, before):
     if identity(selected) != before or selected.st_size != expected['bytes']:
         raise ValueError('Package file identity or length differs from archive.')
     flags = getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-    with open(path, 'rb', opener=lambda name, mode: os.open(name, mode | flags)) as stream:
+    with open(path, 'rb', buffering=0,
+              opener=lambda name, mode: os.open(name, mode | flags)) as stream:
         if identity(os.fstat(stream.fileno())) != before:
             raise ValueError('Package file changed before hashing.')
+        changed = _native_metadata.stream_change_time(stream)
         digest, count = file_digest(stream, expected['bytes'])
+        # Native timestamps can remain equal across a same-size write. Re-read
+        # the held, unbuffered descriptor within the same declared byte bound.
+        stream.seek(0)
+        confirmed_digest, confirmed_count = file_digest(stream, expected['bytes'])
+        changed_after = _native_metadata.stream_change_time(stream)
         if (digest != expected['sha256'] or count != expected['bytes'] or
+                (confirmed_digest, confirmed_count) != (digest, count) or
+                changed_after != changed or
                 identity(os.fstat(stream.fileno())) != before or
                 identity(selected_stat(path)) != before):
             raise ValueError('Package file digest or identity differs from archive.')

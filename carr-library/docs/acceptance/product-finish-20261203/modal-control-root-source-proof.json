@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "source_commit": "48ca157e7a2464914b24012e35255e2bc7a3c777",
+  "source_tree": "c5c3aac3d781fa4b74c56ff8666499a84766e028",
+  "base_commit": "d700d881ccf1067dcdaf85f6884c8f81662bd131",
+  "actual_delta": [
+    ".github/workflows/carr-windows.yml",
+    ".github/workflows/resonance-owner-install.yml",
+    "carr-library/docs/acceptance/product-finish-20261203/modal-control-catalog-review.json",
+    "carr-library/docs/acceptance/product-finish-20261203/modal-control-independent-review.json",
+    "carr-library/docs/acceptance/product-finish-20261203/modal-control-workflow-review.json",
+    "carr-library/docs/acceptance/product-finish-20261203/owner-70df/en-result.json",
+    "carr-library/docs/acceptance/product-finish-20261203/owner-70df/en-speech-events.jsonl",
+    "carr-library/docs/acceptance/product-finish-20261203/owner-70df/failure-record.json",
+    "carr-library/docs/acceptance/product-finish-20261203/owner-70df/independent-diagnosis.json",
+    "carr-library/docs/acceptance/product-finish-20261203/owner-70df/job.log",
+    "carr-library/docs/acceptance/product-finish-20261203/owner-70df/uk-result.json",
+    "carr-library/docs/acceptance/product-finish-20261203/owner-70df/uk-speech-events.jsonl",
+    "carr-library/src/carr_library/ui/job_control_state.py",
+    "carr-library/tests/ui/test_res13_job_control_state.py"
+  ],
+  "comparison_to_prior_owner": {
+    "source": "70df7d6c9edb4c9cdcc6e23a972ae0c94c87af03",
+    "groups": [
+      {
+        "prefix": "carr-library/src/",
+        "files": 507,
+        "equal": 506,
+        "changed": [
+          {
+            "path": "carr-library/src/carr_library/ui/job_control_state.py",
+            "before": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+            "after": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b"
+          }
+        ]
+      },
+      {
+        "prefix": "carr-library/packaging/",
+        "files": 94,
+        "equal": 94,
+        "changed": []
+      },
+      {
+        "prefix": "carr-library/bootstrap/",
+        "files": 22,
+        "equal": 22,
+        "changed": []
+      }
+    ]
+  },
+  "exact_code_review": {
+    "runtime_inverse": true,
+    "tests_inverse_except_trailing_separator": true,
+    "preserved_test_cases": 259,
+    "new_modal_parent_cases": 12,
+    "expected_full_module": 271,
+    "main_only_5_additions": true,
+    "owner_only_2_additions": true,
+    "execution": "NOT_RUN",
+    "runtime": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+    "tests": "12ec76c69317c97279f9b3593f7848ad7ead5f09",
+    "main": "daa51b55d55f78be19520367c2a619a8af3a14fd",
+    "owner": "219b6c928df5f98660fbe48e1bf9ff6f7384fb08"
+  },
+  "f66_consumed_closure": [
+    {
+      "path": "carr-library/src/carr_library/__init__.py",
+      "tested_f66_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "tested_mode": "100644",
+      "candidate_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/offline_policy.py",
+      "tested_f66_blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+      "tested_mode": "100644",
+      "candidate_blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/__init__.py",
+      "tested_f66_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "tested_mode": "100644",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/literature_matrix.py",
+      "tested_f66_blob": "c2d328e998c3a49e9186a03a00a0ce0af1787d72",
+      "tested_mode": "100644",
+      "candidate_blob": "c2d328e998c3a49e9186a03a00a0ce0af1787d72",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+      "tested_f66_blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066",
+      "tested_mode": "100644",
+      "candidate_blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": ".github/workflows/res13-nvda-qualification.yml",
+      "tested_f66_blob": "ed02098a0c127fba3a8e25c3293a68d1c27c80dd",
+      "tested_mode": "100644",
+      "candidate_blob": "ed02098a0c127fba3a8e25c3293a68d1c27c80dd",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/nvda/ResonanceNvda.py",
+      "tested_f66_blob": "988ee42eae6a8ae4b44c7f7deceb38e0020e16a6",
+      "tested_mode": "100644",
+      "candidate_blob": "988ee42eae6a8ae4b44c7f7deceb38e0020e16a6",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/nvda/fixture_host.py",
+      "tested_f66_blob": "d584c60df854297b1512548eea3cff5238e054ae",
+      "tested_mode": "100644",
+      "candidate_blob": "d584c60df854297b1512548eea3cff5238e054ae",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/nvda/receipt.py",
+      "tested_f66_blob": "32787460765ebaef53e70bd7097bf544c135b9e7",
+      "tested_mode": "100644",
+      "candidate_blob": "32787460765ebaef53e70bd7097bf544c135b9e7",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/nvda/qualification.robot",
+      "tested_f66_blob": "81fc9f262b76e76b493e426ce99737bcd262bb0d",
+      "tested_mode": "100644",
+      "candidate_blob": "81fc9f262b76e76b493e426ce99737bcd262bb0d",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/nvda/pins.json",
+      "tested_f66_blob": "4c5dbace7ddd37e3fd61caa123ce9f07c8ff43a8",
+      "tested_mode": "100644",
+      "candidate_blob": "4c5dbace7ddd37e3fd61caa123ce9f07c8ff43a8",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/nvda/requirements.lock",
+      "tested_f66_blob": "27ea2da6db32160c9062feae96b79ef023f7723f",
+      "tested_mode": "100644",
+      "candidate_blob": "27ea2da6db32160c9062feae96b79ef023f7723f",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_nvda_receipt_admission.py",
+      "tested_f66_blob": "90dd2944b66f31175b3ba5526ad6e6d71ed67ae1",
+      "tested_mode": "100644",
+      "candidate_blob": "90dd2944b66f31175b3ba5526ad6e6d71ed67ae1",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/ui/probe_literature_matrix_providers.py",
+      "tested_f66_blob": "4d5b343342df48771ee579839a2bcd99385e0c6a",
+      "tested_mode": "100644",
+      "candidate_blob": "4d5b343342df48771ee579839a2bcd99385e0c6a",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "tested_f66_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "tested_mode": "100644",
+      "candidate_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "candidate_mode": "100644",
+      "equal": true
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "tested_f66_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "tested_mode": "100644",
+      "candidate_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "candidate_mode": "100644",
+      "equal": true
+    }
+  ],
+  "source_review_files": [
+    "modal-control-independent-review.json",
+    "modal-control-catalog-review.json",
+    "modal-control-workflow-review.json",
+    "modal-control-implementation-review.json"
+  ],
+  "execution": {
+    "main_run": 47119911119,
+    "owner_run": 47119916002,
+    "status": "IN_PROGRESS",
+    "not_completed": [
+      "Complete271-case module (259 retained plus12 new), source and installed",
+      "corrected actual EN/UK dirty-editor focus and twelfth speech predicate",
+      "full current integrated qualification",
+      "consumer archive/direct upload/digest"
+    ]
+  }
+}

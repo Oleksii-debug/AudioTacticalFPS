@@ -1,0 +1,290 @@
+{
+  "schema": "resonance-literature-nvda-executed-qualification/1",
+  "status": "PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "f66eb79b80e33f2c680008792863e0738e19832c",
+  "source_tree": "690e8fcd07af0fb8c20ace384f6264390b982393",
+  "run": {
+    "id": 47068105250,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47068105250",
+    "job_id": 144120221950,
+    "head_branch": "resonance/nvda-real-20261203",
+    "event": "push",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-03T08:36:54Z",
+    "updated_at": "2026-12-03T10:56:19Z"
+  },
+  "source_contracts": {
+    "module": "carr-library/tests/ui/test_res13_nvda_receipt_admission.py",
+    "blob": "90dd2944b66f31175b3ba5526ad6e6d71ed67ae1",
+    "passed": 25,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 0.09,
+    "output": "Ran 25 tests in 0.090s; OK",
+    "execution": "Actual Windows x64 CPython3.11.9; full unittest module"
+  },
+  "actual_nvda": {
+    "version": "2026.3.2",
+    "source_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "installer_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+    "capture": "Unmodified upstream SpeechSpySynthDriver; no acoustic output",
+    "robot_cases": 2,
+    "passed_cases": 2,
+    "failed_cases": 0,
+    "skipped_cases": 0,
+    "observations": 12,
+    "validator_blob": "32787460765ebaef53e70bd7097bf544c135b9e7",
+    "validator_output": "PASS: 12 fresh actual-NVDA observations; manual/hearing/Braille remain NOT_RUN",
+    "cases": [
+      {
+        "language": "en",
+        "status": "PASS",
+        "observations": [
+          {
+            "step": "report_check",
+            "speech_start": 2,
+            "speech_end": 6,
+            "actual_speech": "Resonance NVDA synthetic host 76dd 7359846549c 7997bb 285443b 9c 0c  unavailable\nResonance NVDA synthetic host 76dd 7359846549c 7997bb 285443b 9c 0c  pane  unavailable\nCompare sources in this topic  dialog  Topic: Тема  literal  Compare saved source versions, quotations, research notes and themes. Each source version remains separate. Exports recheck the source and saved notes. Source comparison summary 1 source versions; 1 saved evidence items.\nInclude subtopics  check box  checked  Alt plus  s"
+          },
+          {
+            "step": "toggle_off",
+            "speech_start": 6,
+            "speech_end": 7,
+            "actual_speech": "not checked",
+            "native_check_state": 0
+          },
+          {
+            "step": "toggle_on",
+            "speech_start": 7,
+            "speech_end": 8,
+            "actual_speech": "checked",
+            "native_check_state": 1
+          },
+          {
+            "step": "tab_choice",
+            "speech_start": 8,
+            "speech_end": 9,
+            "actual_speech": "Theme or tag  combo box  All themes  collapsed"
+          },
+          {
+            "step": "shift_tab",
+            "speech_start": 9,
+            "speech_end": 10,
+            "actual_speech": "Include subtopics  check box  checked  Alt plus  s"
+          },
+          {
+            "step": "escape_owner",
+            "speech_start": 10,
+            "speech_end": 12,
+            "actual_speech": "Resonance NVDA synthetic host 76dd 7359846549c 7997bb 285443b 9c 0c\nResonance synthetic owner hgnnhdfjiegfejmhjjhllcifeedljmam  button"
+          }
+        ],
+        "identity": {
+          "pid": 5280,
+          "dialog_hwnd": 131682,
+          "frame_hwnd": 131644,
+          "owner_hwnd": 131640,
+          "check_hwnd": 131668,
+          "choice_hwnd": 131666,
+          "owner_name": "Resonance synthetic owner hgnnhdfjiegfejmhjjhllcifeedljmam"
+        },
+        "nvda_server": {
+          "pid": 1948,
+          "address": "127.0.0.1",
+          "port": 8270,
+          "exe_path": "C:\\Program Files\\nvda\\nvda.exe",
+          "exe_sha256": "f35ecb99964ea92d4ac874e947bd550637b781e7312a52bebca733c8566bb8d5",
+          "product_version": "2026.3.2"
+        },
+        "installed_origins": {
+          "carr_library.ui.literature_matrix": {
+            "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\literature_matrix.py",
+            "sha256": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5",
+            "matched_checkout": true,
+            "outside_checkout": true,
+            "inside_selected_environment": true
+          },
+          "carr_library.ui.studio_dialog_language": {
+            "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\studio_dialog_language.py",
+            "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b",
+            "matched_checkout": true,
+            "outside_checkout": true,
+            "inside_selected_environment": true
+          }
+        },
+        "fixture_exit": 0,
+        "app_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      },
+      {
+        "language": "uk",
+        "status": "PASS",
+        "observations": [
+          {
+            "step": "report_check",
+            "speech_start": 5,
+            "speech_end": 6,
+            "actual_speech": "Включити підтеми (S)  check box  focused  checked  Alt plus  s"
+          },
+          {
+            "step": "toggle_off",
+            "speech_start": 6,
+            "speech_end": 7,
+            "actual_speech": "not checked",
+            "native_check_state": 0
+          },
+          {
+            "step": "toggle_on",
+            "speech_start": 7,
+            "speech_end": 8,
+            "actual_speech": "checked",
+            "native_check_state": 1
+          },
+          {
+            "step": "tab_choice",
+            "speech_start": 8,
+            "speech_end": 9,
+            "actual_speech": "Тема або мітка  combo box  Усі теми  collapsed"
+          },
+          {
+            "step": "shift_tab",
+            "speech_start": 9,
+            "speech_end": 10,
+            "actual_speech": "Включити підтеми (S)  check box  checked  Alt plus  s"
+          },
+          {
+            "step": "escape_owner",
+            "speech_start": 10,
+            "speech_end": 12,
+            "actual_speech": "Resonance NVDA synthetic host af 277e 5126e 04f 6ca 9eb 6b 16cedf 926f\nResonance synthetic owner kpchhofbcgoaepgmkjolglbgmonpjcgp  button"
+          }
+        ],
+        "identity": {
+          "pid": 7572,
+          "dialog_hwnd": 262774,
+          "frame_hwnd": 262724,
+          "owner_hwnd": 262714,
+          "check_hwnd": 655506,
+          "choice_hwnd": 197240,
+          "owner_name": "Resonance synthetic owner kpchhofbcgoaepgmkjolglbgmonpjcgp"
+        },
+        "nvda_server": {
+          "pid": 6640,
+          "address": "127.0.0.1",
+          "port": 8270,
+          "exe_path": "C:\\Program Files\\nvda\\nvda.exe",
+          "exe_sha256": "f35ecb99964ea92d4ac874e947bd550637b781e7312a52bebca733c8566bb8d5",
+          "product_version": "2026.3.2"
+        },
+        "installed_origins": {
+          "carr_library.ui.literature_matrix": {
+            "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\literature_matrix.py",
+            "sha256": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5",
+            "matched_checkout": true,
+            "outside_checkout": true,
+            "inside_selected_environment": true
+          },
+          "carr_library.ui.studio_dialog_language": {
+            "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\studio_dialog_language.py",
+            "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b",
+            "matched_checkout": true,
+            "outside_checkout": true,
+            "inside_selected_environment": true
+          }
+        },
+        "fixture_exit": 0,
+        "app_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      }
+    ]
+  },
+  "interpreter_preflight": {
+    "schema": "resonance-nvda-runtime/1",
+    "phase": "runtime_preflight",
+    "pid": 1796,
+    "executable": "D:\\a\\_temp\\res13-nvda-app\\Scripts\\python.exe",
+    "base_executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "prefix": "D:\\a\\_temp\\res13-nvda-app",
+    "base_prefix": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+    "isolated": true,
+    "version": [
+      3,
+      11
+    ],
+    "pointer_bits": 64,
+    "implementation": "cpython",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "installed_origins": {
+      "carr_library.ui.literature_matrix": {
+        "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\literature_matrix.py",
+        "sha256": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5",
+        "matched_checkout": true,
+        "outside_checkout": true,
+        "inside_selected_environment": true
+      },
+      "carr_library.ui.studio_dialog_language": {
+        "origin": "D:\\a\\_temp\\res13-nvda-app\\Lib\\site-packages\\carr_library\\ui\\studio_dialog_language.py",
+        "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b",
+        "matched_checkout": true,
+        "outside_checkout": true,
+        "inside_selected_environment": true
+      }
+    }
+  },
+  "artifact": {
+    "id": 15711800292,
+    "name": "res13-actual-nvda-f66eb79b80e33f2c680008792863e0738e19832c",
+    "size_bytes": 206368,
+    "sha256": "d9257f9976bd2f387a88e16a9800fe230dd722572497eb9f9a67f102c93cce91",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47068105250/artifacts/15711800292",
+    "expires_at": "2026-12-10T10:56:12Z",
+    "identity_evidence": "Exact run/head and digest from GitHub artifact API; original archive bytes were not downloaded in this agent."
+  },
+  "preserved": {
+    "raw_job_log": {
+      "blob": "8404a0f178eeca82bb79b581dc1401cfbeb0e144",
+      "sha256": "c961cb8fd1492d6e14fefdb9e74a977f0cb5343d93fcfe7eb73f272d47138626",
+      "utf8_bytes": 117127
+    },
+    "exact_announcement_receipt": {
+      "blob": "f039e95058c909e36c7fb76b86548d4b1fbd1d6d",
+      "bytes": 15535,
+      "sha256": "aa91ed7947a9d31eb2eb6d2b0ab2c62b9be9da47f28e5904c1844cacbfaffb01",
+      "verification": "Reconstructed original CRLF JSON from bounded runner diagnostics. Full byte length and SHA-256 match producer read_bytes digest; all fields and observation text preserved."
+    }
+  },
+  "additional_review": {
+    "cases": 2,
+    "observations": 12,
+    "pid_hwnd_focus": true,
+    "fresh_speech": true,
+    "native_checkbox_state": true,
+    "exact_expected_text": true
+  },
+  "done_scopes": [
+    "Complete 25-case source admission module at exact f66",
+    "Both real installed Literature-dialog NVDA scenarios: 12 fresh speech/native-focus observations with clean teardown"
+  ],
+  "scope_boundary": "This executes the f66-installed application and only the Literature-controls scenarios. It does not execute a later consumer wheel and does not qualify the separate Search Center checklist correction.",
+  "source_dependency_proof_blob": "3216844e6e6575156fcbd7e563769c3c51106628",
+  "original_failure_retained": {
+    "source": "ac262b701a5b410a04671e643b920481e90f1245",
+    "run_id": 47029104465,
+    "status": "FAIL",
+    "receipt_blob": "5d4253ac6f6f5e2c37664f585d946bec38524aa8",
+    "diagnosis_blob": "d188e09cb3a8ab5396533e20ff50eb3196e99df2",
+    "diagnostic_raw_log_blob": "0c0e0e3d1a9c29424069dff65ee9398cda8c0091",
+    "cause": "Exact mixed hexadecimal synthetic owner label was split by pinned NVDA word-to-digit processing; all earlier observation predicates had passed."
+  },
+  "limitations": {
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_hearing": "NOT_RUN",
+    "braille": "NOT_RUN",
+    "search_center_new_provider": "NOT_RUN; requires separate exact installed owner acceptance"
+  }
+}

@@ -1,6 +1,6 @@
 """Public synthetic native-child contracts; no owner implementation or voice assets.
 
-The test interpreter is copied as a stand-in executable. It reads the synthetic
+The physical base interpreter is copied as a stand-in executable. It reads the synthetic
 serve-pipe script from the manifest-owned cwd. The actual adapter, admission
 bridge, subprocess and owned-family cleanup all run without process mocks.
 """
@@ -18,8 +18,8 @@ from carr_library.audio import engines
 from carr_library.audio.dordiai_worker import PROTOCOL
 from carr_library.audio.engines import DordiaiVoicesEngine, EngineUnavailable
 from carr_library.audio.model_manifest import ModelManifestError
-from test_dordiai_discovery import installed, write_manifest
-from test_owned_audio_processes import _running
+from tests.audio.test_dordiai_discovery import installed, write_manifest
+from tests.audio.test_owned_audio_processes import _running
 
 VOICE = 'dordiai-voices:fixture-alpha'
 
@@ -111,11 +111,14 @@ def native_installation(installed, tmp_path, monkeypatch, *, mode='audio', attem
     profiles.mkdir()
     (profiles / 'fixture-profile.bin').write_bytes(b'synthetic independent profile')
     executable = model / 'voice-child.exe'
-    shutil.copy2(Path(sys.executable).resolve(), executable)
+    # Windows venv python.exe is a redirector that requires pyvenv.cfg beside
+    # it or its parent. Copy the actual interpreter for this standalone child.
+    shutil.copy2(Path(sys._base_executable).resolve(), executable)
     executable.chmod(executable.stat().st_mode | 0o100)
     # The synthetic copied interpreter uses the same trusted standard library.
     # This does not represent or provision any separately installed voice Python.
     monkeypatch.setenv('PYTHONHOME', sys.base_prefix)
+    monkeypatch.setenv('PYTHONDONTWRITEBYTECODE', '1')
     if os.name == 'nt':
         for dll in Path(sys.base_prefix).glob('python*.dll'):
             shutil.copyfile(dll, model / dll.name)

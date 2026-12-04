@@ -18,6 +18,26 @@ appearing in a selected folder are not silently adopted.
 
 ## Connect the original V4.3 delivery
 
+For an already installed **standalone** Python/dependency/model package, the
+transcription window's **Prepare supplied Whisper...** action now selects the
+original private V4.3 worker and the existing installation folder. It finds
+Python and complete local models, shows an explicit preview, and prepares a new
+private folder after rights and language declarations. The source stays
+unchanged. The first-party preparer and receipt bridge are the existing ones;
+no private source, dependency or model is downloaded or redistributed.
+
+This bounded route rejects copied virtual environments (`pyvenv.cfg`), links,
+external Python paths and executable `.pth` startup hooks. It is not an installer
+for every supplied environment. A complete compatible dependency pack and local
+model must already exist; no approved automatic ASR dependency acquisition is
+claimed. The copied interpreter's locations are inspected without recognition.
+The manifest and a separate private receipt retain exact identities and the
+owner's verbatim provenance under a personal noncommercial preparation profile.
+The resulting status is `PREPARED_NOT_EXECUTED`, with inference and model quality
+`NOT_RUN`. The window selects the resulting manifest; an optional persistent
+registration still uses **Local engine profiles**. Preparing a model is not a
+real ASR or native Windows/NVDA acceptance result.
+
 For the reviewed 37,974-byte original source, use `scripts/prepare_supplied_asr.py`
 to write a private `supplied_v43.py` next to a private copy of
 `scripts/supplied_asr_v43_bridge.py`. The prepared file has SHA-256

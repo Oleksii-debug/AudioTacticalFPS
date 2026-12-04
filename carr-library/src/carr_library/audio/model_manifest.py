@@ -231,9 +231,11 @@ class LocalModelManifest:
     manifest_sha256: str
 
     @classmethod
-    def load(cls, path, *, engine=None, expected_sha256=None):
+    def load(cls, path, *, engine=None, expected_sha256=None, max_bytes=MAX_MODEL_MANIFEST_BYTES):
+        if type(max_bytes) is not int or not 0 < max_bytes <= MAX_MODEL_MANIFEST_BYTES:
+            raise ModelManifestError('Invalid local model manifest byte budget.')
         path = local_path(path)
-        raw, manifest_sha256 = _read_json_snapshot(path, max_bytes=MAX_MODEL_MANIFEST_BYTES)
+        raw, manifest_sha256 = _read_json_snapshot(path, max_bytes=max_bytes)
         if not isinstance(raw, dict) or type(raw.get('schema_version')) is not int or raw.get('schema_version') != 1:
             raise ModelManifestError('Expected local-model manifest schema version 1.')
         known = {'schema_version', 'engine', 'model_id', 'revision', 'license', 'files',

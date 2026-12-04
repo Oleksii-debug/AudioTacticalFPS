@@ -72,14 +72,18 @@ class WindowsBundleTests(unittest.TestCase):
     def test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle(self):
         names = {
             "CheckInstallation.cmd", "Install.cmd", "ResearchLibrary.cmd",
-            "Setup.cmd", "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd",
+            "Setup.cmd", "SetupOnThisPC.cmd", "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd",
             "SetupLocalModel.cmd", "StartLocalModel.cmd",
+            "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd",
         }
         packaging = ROOT / "packaging"
-        self.assertEqual({path.name for path in packaging.glob("*.cmd")}, names)
+        self.assertEqual({path.name for path in packaging.glob("*.cmd")},
+                         names | {"SetupMusicGenModels.cmd"})
         self.build()
         installer.verify(self.output)
         files = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        self.assertEqual({path.name for path in self.output.glob("*.cmd")}, names)
+        self.assertNotIn("SetupMusicGenModels.cmd", files)
         for name in sorted(names):
             with self.subTest(command=name):
                 # A Windows checkout can normalize line endings. Read the actual
@@ -166,6 +170,54 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertFalse(any(name.endswith("llama-server.exe") for name in manifest))
         helper = self.output / "tools/qwen-setup/source-lock.json"
         helper.write_bytes(helper.read_bytes() + b"\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
+    def test_cpu_voice_setup_seals_the_exact_local_package_verifier_and_guide(self):
+        self.build()
+        installer.verify(self.output)
+        files = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {
+            "SetupCpuVoice.cmd": ROOT / "packaging/SetupCpuVoice.cmd",
+            "tools/omnivoice-cpu-setup/setup_omnivoice_cpu.py": ROOT / "packaging/setup_omnivoice_cpu.py",
+            "tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json": ROOT / "packaging/omnivoice-cpu-setup/omnivoice-cpu-runtime.json",
+            "tools/omnivoice-cpu-setup/README_UK.txt": ROOT / "packaging/omnivoice-cpu-setup/README_UK.txt",
+        }
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), files[name], name)
+        self.assertEqual({name for name in files if name.startswith("tools/omnivoice-cpu-setup/")},
+                         {name for name in expected if name.startswith("tools/omnivoice-cpu-setup/")})
+        self.assertFalse(any(name.endswith((".gguf", ".dll", ".pyd", ".exe")) for name in files
+                             if name.startswith("tools/omnivoice-cpu-setup/")))
+        target = self.output / "tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json"
+        target.write_bytes(target.read_bytes() + b"\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
+    def test_translator_setup_and_start_seal_complete_source_only_graph(self):
+        self.build()
+        installer.verify(self.output)
+        files = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {name: ROOT / "packaging" / name
+                    for name in ("SetupLocalTranslator.cmd", "StartLocalTranslator.cmd")}
+        expected.update({name: ROOT / "docs" / name
+                         for name in ("LOCAL_TRANSLATOR_SETUP_UK.txt", "LOCAL_TRANSLATOR_SETUP_EN.txt")})
+        expected["tools/hymt3-setup/setup_local_translation.py"] = ROOT / "packaging/setup_local_translation.py"
+        for name in ("source-lock.json", "resonance_hymt3_protocol.py",
+                     "resonance_hymt3_bridge.py", "NOTICES.txt"):
+            expected["tools/hymt3-setup/" + name] = ROOT / "packaging/hymt3-setup" / name
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), files[name], name)
+        self.assertEqual({name for name in files if name.startswith("tools/hymt3-setup/")},
+                         {name for name in expected if name.startswith("tools/hymt3-setup/")})
+        self.assertFalse(any(name.endswith((".gguf", ".exe", ".dll", ".npz", ".spm", ".pyd")) for name in files
+                             if name.startswith("tools/hymt3-setup/")))
+        helper = self.output / "tools/hymt3-setup/resonance_hymt3_bridge.py"
+        helper.write_bytes(helper.read_bytes() + b"\n# changed fixed bridge\n")
         with self.assertRaises(ValueError):
             installer.verify(self.output)
 

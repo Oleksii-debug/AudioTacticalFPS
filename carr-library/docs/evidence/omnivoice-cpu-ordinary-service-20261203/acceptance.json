@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "scope": "Windows CPU AVX2/FMA ordinary installed-wheel voice service and independently remeasured stored output",
+  "application": {
+    "executed_commit": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db",
+    "executed_tree": "80182c86ac018523abbc5d6e4da88ef2b1b11843",
+    "current_equivalent_commit": "ab5947bbf65c0a7f8754c45588a2a78f0a983294",
+    "current_equivalent_tree": "078d8a32a0f6df88dbb72e3aa7cf1a84dfce8d1e",
+    "equivalence": "All 24 explicitly bound CPU integration files have identical Git blob, mode and type; this is source equivalence, not another native run",
+    "source_bindings": [
+      {
+        "path": "carr-library/src/carr_library/audio/omnivoice_cpu_runtime.py",
+        "git_blob": "98dc65388291654d73cf77a4cad95cbbda89f59a"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+        "git_blob": "d82f7fcafa8208db9d9c99af3ab50a7c0d6daaab"
+      },
+      {
+        "path": "carr-library/packaging/omnivoice-cpu-setup/omnivoice-cpu-runtime.json",
+        "git_blob": "e1362df8ba374b35b1bcdf967b7102419c3132c2"
+      },
+      {
+        "path": "carr-library/packaging/setup_omnivoice_cpu.py",
+        "git_blob": "09f658b118968c62e6fe3862ef3234f2395c9e76"
+      },
+      {
+        "path": "carr-library/packaging/SetupCpuVoice.cmd",
+        "git_blob": "0c3750d3ed779228dcac8c72063fedf417660a57"
+      },
+      {
+        "path": "carr-library/packaging/omnivoice-cpu-setup/README_UK.txt",
+        "git_blob": "c73ca99edc4191af30a12c1d43ce80bf469aefc5"
+      },
+      {
+        "path": "carr-library/tests/audio/test_omnivoice_cpu_runtime.py",
+        "git_blob": "8af0a089184f276c035c2a3dbd5134fb2f48681c"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_omnivoice_cpu_setup.py",
+        "git_blob": "31ab554d7b2e73fa2cb822c274887766a5e1e1ef"
+      },
+      {
+        "path": "carr-library/src/carr_library/installed_setup.py",
+        "git_blob": "b47167f2a0e2885e47852a4c5a91d52645a41c1d"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/engine_settings.py",
+        "git_blob": "883e7d4064d775bdc7fedec18c2790cf556d3957"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+        "git_blob": "0b9d78831fb49c28c814d2e3fc30a1bb5ca63608"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/menu_localization.py",
+        "git_blob": "d7629339426ef3ae5ec6291d1673db5972dc82f4"
+      },
+      {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "git_blob": "eada9b0ab42a23536e718f43d3b6e5a1cad14cdb"
+      },
+      {
+        "path": "carr-library/tests/test_installed_setup.py",
+        "git_blob": "d78d63d155fdd802a75675d3daa6e7b6f547dd01"
+      },
+      {
+        "path": "carr-library/tests/ui/test_engine_settings.py",
+        "git_blob": "f25104d587066227f2363f76c6929a96c30aba98"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_windows_bundle.py",
+        "git_blob": "a54c44499b7aa6c3abd03913df95996b4ae29534"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
+        "git_blob": "b07f27cff37d36ccb1121afbf6a070cce0768498"
+      },
+      {
+        "path": "carr-library/scripts/windows_installed_desktop_smoke.py",
+        "git_blob": "fe4e1554cdcb5bfc6766b8f8cad0827ce25e1d7b"
+      },
+      {
+        "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+        "git_blob": "4ee09fa8562a77ebb6b3e38e2d6af55d65417660"
+      },
+      {
+        "path": "carr-library/pyproject.toml",
+        "git_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "git_blob": "8d34103e95bd52863b54789f56646abaeefdfc5f"
+      },
+      {
+        "path": "carr-library/packaging/windows-python.json",
+        "git_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a"
+      },
+      {
+        "path": "carr-library/scripts/prepare_musicgen_windows_runtime.py",
+        "git_blob": "80dfea28d6b38324f2b93090ec6f95e20326a032"
+      },
+      {
+        "path": "carr-library/docs/reference/kx47/unified_model.py",
+        "git_blob": "97a040169071fa5c84440853df65c98785e57338"
+      }
+    ]
+  },
+  "execution": {
+    "platform": "Windows",
+    "python": "CPython 3.11.18 x64",
+    "native_job": "SUCCESS",
+    "readback_job": "SUCCESS",
+    "actual_model_inferences": 2,
+    "completed_ordinary_results": 2,
+    "installed_first_party_python_files": 471,
+    "runtime_files": 5002,
+    "full_runtime_expanded_bytes": 795356761,
+    "minimum_cpu": [
+      "AVX",
+      "AVX2",
+      "FMA3"
+    ],
+    "runtime_manifest_sha256": "6a7f4fc0d635ed75fef4a6ee21eab19fa12fa1928636712c5ae42ac7c942510b",
+    "unchanged_worker_sha256": "b6facc64fd26726b63fa58a361673738702cb545eca4fd4aa94da0b5a2f287c4",
+    "actual_shipped_setup": "PASS",
+    "profile_registration": "PASS",
+    "fresh_profile_reopen": "PASS",
+    "ordinary_voice_registry_dispatch": "PASS",
+    "complete_held_runtime_admission": "PASS",
+    "source_runtime_reference_unchanged": "PASS",
+    "owned_native_families": [
+      {
+        "phase": "actual-shipped-setup",
+        "exit_code": 0,
+        "family_quiescent": true,
+        "active_process_limit": 4,
+        "cpu_affinity_mask": 3,
+        "job_memory_bytes": 6442450944
+      },
+      {
+        "phase": "ordinary-register",
+        "exit_code": 0,
+        "family_quiescent": true,
+        "active_process_limit": 4,
+        "cpu_affinity_mask": 3,
+        "job_memory_bytes": 6442450944
+      },
+      {
+        "phase": "ordinary-render-en",
+        "exit_code": 0,
+        "family_quiescent": true,
+        "active_process_limit": 4,
+        "cpu_affinity_mask": 3,
+        "job_memory_bytes": 6442450944
+      },
+      {
+        "phase": "ordinary-render-uk",
+        "exit_code": 0,
+        "family_quiescent": true,
+        "active_process_limit": 4,
+        "cpu_affinity_mask": 3,
+        "job_memory_bytes": 6442450944
+      }
+    ],
+    "offline_executable_rules": 66,
+    "offline_rule_cleanup": "PASS"
+  },
+  "pcm_results": [
+    {
+      "language": "en",
+      "pcm": {
+        "bytes": 144044,
+        "channels": 1,
+        "frames": 72000,
+        "original_bytes_remeasured": true,
+        "peak": 0.5,
+        "rms": 0.0539910779209265,
+        "sample_rate": 24000,
+        "sample_width": 2,
+        "seconds": 3,
+        "sha256": "a784725292e12886863cda2219b2d839292af80a34a12ac78acec11627fe0d1b"
+      },
+      "ordinary_synthesis_seconds": 165.515
+    },
+    {
+      "language": "uk",
+      "pcm": {
+        "bytes": 132524,
+        "channels": 1,
+        "frames": 66240,
+        "original_bytes_remeasured": true,
+        "peak": 0.5,
+        "rms": 0.049613257326054025,
+        "sample_rate": 24000,
+        "sample_width": 2,
+        "seconds": 2.76,
+        "sha256": "79fa5b5ed9df4b0ca5f46cfcb1dc7a4c5ed3a6dcca49f6ab9128f5b52d9849b2"
+      },
+      "ordinary_synthesis_seconds": 158.75
+    }
+  ],
+  "independent_stored_bytes": {
+    "status": "PASS",
+    "archive_bytes": 404817,
+    "archive_sha256": "15355f8177fae955a4aee1f5e9393b032e074660cf46ada28682b842db34821b",
+    "complete_members": 40,
+    "expanded_bytes": 398739,
+    "original_texts_verified": 10,
+    "pcm_files_remeasured": 2,
+    "new_model_calls": 0,
+    "new_builds": 0,
+    "component_import_or_execution": false
+  },
+  "evidence_digests": {
+    "original_native_job_log": {
+      "bytes": 88109,
+      "sha256": "54c09ce4641cebdf682acf485b8efbfbed273ecc55ba7eed48193c52f1c82ca6"
+    },
+    "original_native_qualification": {
+      "bytes": 33755,
+      "sha256": "43d5eccc74bd5232d6481d06b08ca99110b51cccd57bbca260b4a9697c65bef1"
+    },
+    "original_readback_job_log": {
+      "bytes": 102468,
+      "sha256": "a73514191f223dcd1d1a0cf4064e3d872b096039baed9bc81068b9b31b68cc3a"
+    }
+  },
+  "corrected_observed_failure": {
+    "original_source": "5c855dcea6b536aba860f6406bc1a40c2091b66a",
+    "original_result": "FAIL: final profile readmission opened a second complete 5002-file runtime scope and raised Errno 24; setup and registration had completed, but no ordinary result was published",
+    "fix": "Complete runtime scopes are sequential. Ready and gain output readers remain held through final full profile readmission; publication follows all guards.",
+    "worker_models_and_reference_unchanged": true
+  },
+  "reference": {
+    "kind": "SYNTHETIC_WINDOWS_SAPI_NOT_OWNER_RECORDING",
+    "owner_recording_used": false
+  },
+  "boundaries": {
+    "full_transferable_desktop": "NOT_RUN_BY_THIS_QUALIFICATION",
+    "full_studio_mix_export": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "owner_voice_quality": "NOT_RUN",
+    "memory_peak": "NOT_MEASURED",
+    "other_cpu_instruction_sets": "NOT_QUALIFIED",
+    "whole_product": "NOT_CLOSED_BY_THIS_RECEIPT"
+  }
+}

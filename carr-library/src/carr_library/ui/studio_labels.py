@@ -88,6 +88,8 @@ _UK = {
     "Checking and registering the local OmniVoice GGUF profile": "Перевірка й реєстрація локального профілю OmniVoice GGUF",
     "Choose a local voice operation.": "Виберіть локальну операцію з голосом.",
     "KX-47 voices": "Голоси KX-47",
+    "Set up local OmniVoice from supplied files": "Налаштувати локальний OmniVoice із наданих файлів",
+    "Preparing local OmniVoice files": "Підготовка локальних файлів OmniVoice",
     "Create a profile from same-speaker PCM WAV references": "Створити профіль із референсів PCM WAV одного мовця",
     "Transfer a profile to recorded speech": "Перенести профіль на записане мовлення",
     "Register an OpenVoice profile as a local speaking voice": "Зареєструвати профіль OpenVoice як локальний голос синтезу",

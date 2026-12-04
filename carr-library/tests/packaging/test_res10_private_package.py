@@ -178,3 +178,55 @@ def test_captured_windows_receipt_cannot_authorize_native_transfer(prepared, mon
     assert not output.exists()
     assert not list(output.parent.rglob("*.zip"))
     assert not list(output.parent.glob("res10-qualified-*"))
+
+
+def test_qualified_native_profile_refuses_transfer_without_mutating_inputs(prepared):
+    bundle, evidence, commit, output = prepared
+    before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
+    observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()}
+    # Successful local Windows qualification proves execution and integrity;
+    # it does not authorize redistribution of the supplemental native runtime.
+    with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance"):
+        package.deliver(*prepared)
+    assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
+    assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()} == observed
+    assert not output.exists()
+    assert not list(output.parent.glob("res10-qualified-*"))
+    assert not list(output.parent.glob(".carr-delivery-*"))
+    assert not list(output.parent.rglob("*.zip"))
+
+
+
+def test_late_receipt_change_cannot_publish_qualified_native_profile(prepared, monkeypatch):
+    bundle, evidence, commit, output = prepared
+    original = (evidence / "qualification.json").read_bytes()
+    before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
+    observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()}
+    load = package.module
+    delivery = load("create_delivery")
+    create = delivery.create_delivery
+    calls = []
+
+    def mutate_after_validation(staged, *args, **kwargs):
+        calls.append(staged)
+        assert (evidence / "qualification.json").read_bytes() == original
+        # Metadata newline adaptation retains the observed Windows bytes even
+        # though the complete native profile cannot enter a transfer archive.
+        for relative in (*package.METADATA, "bundle-manifest.json"):
+            assert (staged / relative).read_bytes() == (evidence / relative).read_bytes()
+        (evidence / "qualification.json").write_bytes(b'{"status":"FAIL"}')
+        return create(staged, *args, **kwargs)
+
+    monkeypatch.setattr(delivery, "create_delivery", mutate_after_validation)
+    monkeypatch.setattr(package, "module", lambda name: delivery if name == "create_delivery" else load(name))
+    with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance"):
+        package.deliver(*prepared)
+    assert len(calls) == 1
+    assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
+    observed[Path("qualification.json")] = b'{"status":"FAIL"}'
+    assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()} == observed
+    assert not output.exists()
+    assert not list(output.parent.glob("res10-qualified-*"))
+    assert not list(output.parent.glob(".carr-delivery-*"))
+    assert not list(output.parent.rglob("*.zip"))
+

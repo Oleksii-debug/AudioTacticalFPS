@@ -214,7 +214,12 @@ class EngineSettingsDialog:
         def saved(profile):
             self.reviewed = None
             self.refresh()
-            self.report(self._text('Registered {name}. Reload Studio voices or choose this saved transcription runtime.', name=profile.name))
+            if profile.engine in MUSIC_ENGINES:
+                self.report(self._text(
+                    'Registered {name}. To generate music, open Audio Studio > Production > Generate local audio, choose Music and the matching engine, then select this manifest: {path}',
+                    name=profile.name, path=profile.manifest_path))
+            else:
+                self.report(self._text('Registered {name}. Reload Studio voices or choose this saved transcription runtime.', name=profile.name))
         self.session.submit(self._text('Saving reviewed local engine registration'),
             lambda: self.store.register(reviewed.manifest.path, name=name,
                 expected_sha256=reviewed.manifest.manifest_sha256, cancelled=self.session.stopped),
@@ -357,6 +362,27 @@ def show_local_audio_setup(frame, event=None):
         'Opening local audio setup. Review the licenses and confirm the download in its window. After preparation, choose ffmpeg.exe in Audio Studio > Production.')
 
 
+def show_local_translator_setup(frame, event=None):
+    from ..installed_setup import open_local_translator_setup
+
+    return _show_installed_command(frame, open_local_translator_setup,
+        'Opening local translator setup. Review the Hy-MT3 licenses, choose a new folder and confirm the download or original asset folder there. Provider registration remains a separate choice.')
+
+
+def show_local_translator_start(frame, event=None):
+    from ..installed_setup import open_local_translator_start
+
+    return _show_installed_command(frame, open_local_translator_start,
+        'Opening local translator start. Select local-translator-runtime.json and confirm there. Keep its window open, then add Local English/Ukrainian translator (Hy-MT3) in AI and API connections using the shown address.')
+
+
+def show_cpu_voice_setup(frame, event=None):
+    from ..installed_setup import open_cpu_voice_setup
+
+    return _show_installed_command(frame, open_cpu_voice_setup,
+        'Opening CPU voice setup. Confirm the model terms, choose the supplied CPU package and a new external folder. Then register your permitted reference and profile in Audio Studio.')
+
+
 def install_engine_settings_actions(frame):
     import wx
     from .command_registry import CommandSpec
@@ -378,7 +404,10 @@ def install_engine_settings_actions(frame):
     for command, caption, label, handler in (
             ('engines.local_audio_setup', 'Set up local audio', 'Set up local &audio...', show_local_audio_setup),
             ('engines.local_model_setup', 'Set up local model', 'Set up local &model...', show_local_model_setup),
-            ('engines.local_model_start', 'Start local model', 'Start local mo&del...', show_local_model_start)):
+            ('engines.local_model_start', 'Start local model', 'Start local mo&del...', show_local_model_start),
+            ('engines.local_translator_setup', 'Set up local translator', 'Set up local &translator...', show_local_translator_setup),
+            ('engines.local_translator_start', 'Start local translator', 'Start local trans&lator...', show_local_translator_start),
+            ('engines.cpu_voice_setup', 'Set up CPU voice cloning', 'Set up CPU &voice cloning...', show_cpu_voice_setup)):
         item = menu.Append(wx.ID_ANY, label)
         frame.Bind(wx.EVT_MENU, lambda event, handler=handler: handler(frame, event), item)
         register_menu_command(frame, CommandSpec(command, caption, 'main'), item)

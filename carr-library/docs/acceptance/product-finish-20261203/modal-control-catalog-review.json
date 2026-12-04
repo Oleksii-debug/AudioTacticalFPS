@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "kind": "independent_exact_source_review",
+  "reviewer": "catalog_convergence",
+  "verdict": "ACCEPT",
+  "source_runtime": {
+    "path": "carr-library/src/carr_library/ui/job_control_state.py",
+    "old_blob": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+    "candidate_blob": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+    "readback_reviewed": true,
+    "complete_inverse_exact": true,
+    "delta": "One snapshot accessor changes from the inherited effective enabled state to the control's own enabled state; two explanatory comment lines. All locking, restoring and native-identity/menu guards are unchanged."
+  },
+  "regression_tests": {
+    "path": "carr-library/tests/ui/test_res13_job_control_state.py",
+    "old_blob": "4a43af702ae25aa83a3d9e917c953a3757a34560",
+    "candidate_blob": "12ec76c69317c97279f9b3593f7848ad7ead5f09",
+    "complete_inverse_exact": true,
+    "prior_cases_retained": 259,
+    "new_cases": 12,
+    "expected_total": 271,
+    "new_scope": "Actual AST-extracted DesktopFrame.run_job with four intrinsic flag combinations, a disabled modal ancestor and descendant editor, each across success, operation failure and submit failure. Own states restore while the parent stays disabled; genuine own-disabled controls remain disabled; reenabling the parent restores the descendant according to the notebook's original flag."
+  },
+  "pinned_primary_source": [
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "include/wx/window.h",
+      "blob": "d7283458b1dd06356e629793aae0e362658c9938",
+      "finding": "IsThisEnabled returns intrinsic state; IsEnabled includes ancestor state; effective enabled state is required for focus eligibility."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/common/wincmn.cpp",
+      "blob": "203bf70629fe1fa8bfb259fce10ae2d1d008af67",
+      "finding": "Effective-state recursion and modal top-level disable behavior are explicit. Enable changes the control's own flag."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "interface/wx/window.h",
+      "blob": "2552fae5b28163d30191fcf5cc093e0118278835",
+      "finding": "Public IsThisEnabled declaration consumed by the Python binding generator."
+    },
+    {
+      "repository": "wxWidgets/Phoenix",
+      "ref": "wxPython-4.2.4",
+      "path": "etg/window.py",
+      "blob": "8fb0b95599aa9fbdc815c285583967a4c396a398",
+      "finding": "Imports public wxWindow declarations and does not suppress IsThisEnabled."
+    },
+    {
+      "repository": "wxWidgets/Phoenix",
+      "ref": "wxPython-4.2.4",
+      "path": "etgtools/tweaker_tools.py",
+      "blob": "58ca5f3af887a403f1e5975454a983f0f26e9575",
+      "finding": "Common window tweaks only change virtual metadata for this method; they do not remove the public binding."
+    }
+  ],
+  "exact_product_parentage": [
+    {
+      "path": "carr-library/src/carr_library/ui/workspace_shell.py",
+      "blob": "454e1986500ad9e886a22111f46613a55169e3fa",
+      "finding": "Notebook belongs to the frame's host panel; evidence panel is created with that notebook as parent."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "blob": "0fd5270ec7e7aa55446dc0f2208ee3d2e88fa5ed",
+      "finding": "Evidence factory forwards the notebook parent; actual run_job captures, locks and restores JobControlState before its completion callback."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+      "blob": "ba1b3e4cfe3c70435ab30243919350ab226d085c",
+      "finding": "Forwards its received parent to the evidence panel base."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/evidence_panel.py",
+      "blob": "d09f4ece276ce56fdf4908da7deb1e52afd75735",
+      "finding": "The dirty note TextCtrl is a child of the evidence panel."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "blob": "dc8592325b1a741262835489b65738771532b80d",
+      "finding": "Existing close caller captures the opener and attempts its exact SetFocus after the modal returns. Restoring the notebook's intrinsic state addresses an established obstacle to that existing path; no deferred-focus change is proposed."
+    }
+  ],
+  "actual_failure_binding": {
+    "source_commit": "70df7d6c9edb4c9cdcc6e23a972ae0c94c87af03",
+    "run_id": 47114937618,
+    "job_id": 144283276934,
+    "receipt_blob": "d52dfcbfc7422ad721eea98d1f241f26bf50147a",
+    "scope": "Both native cases reach40 checks/11 speech observations, then plain Escape reaches the application's PANE instead of the original note. The source defect is independently established; corrected native success is not yet measured."
+  },
+  "related_fixture_review": "Job-status locale tests import the enhanced shared frame/setup; inspected operation/shared-progress controls do not enter this snapshot path. Reader/readiness also audited the other known run_job doubles. No concrete missing-method regression found; this is not a claim of execution.",
+  "preserved_official_nvda_scope": "Neither changed path is among the16 frozen f66 inputs or its five-product-module Literature-control closure. Parent composition must still verify whole-tree inputs before reusing that bounded result.",
+  "execution": {
+    "source271": "NOT_RUN",
+    "native_corrected_focus": "NOT_RUN",
+    "local_executor": "UNAVAILABLE",
+    "new_refs_or_runs": "NONE"
+  },
+  "conclusion": "Accept the narrow own-enabled-state snapshot fix and regressions for the required native owner/main qualification. Keep all existing real speech, focus, source and clipboard predicates unchanged."
+}

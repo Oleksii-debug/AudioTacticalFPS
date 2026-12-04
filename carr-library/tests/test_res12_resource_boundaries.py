@@ -133,6 +133,13 @@ def test_snapshot_stop_during_native_probe_preserves_receipt(tmp_path, monkeypat
     assert receipt.read_bytes() == b'{}'
     assert broker._slot_identity(lock_path) == lock_identity
     monkeypatch.setattr(NativeLock, 'acquire', original)
+    # Cancellation closes the actual native owner but retains its empty leaf.
+    # Removing the pathname here would reintroduce the late-unlink race.
+    retained = receipt.with_suffix('.lock')
+    assert retained.read_bytes() == b''
+    probe = NativeLock(retained, retain_path=True, existing_only=True)
+    assert probe.acquire(), 'The cancelled stale probe must release its native owner.'
+    probe.release()
     assert coordinator.snapshot()['leases'] == []
     assert receipt.read_bytes() == b'{}'
     assert broker._slot_identity(lock_path) == lock_identity

@@ -1,0 +1,171 @@
+{
+  "schema": "resonance.hymt-schema6-independent-source-review/1",
+  "status": "SOURCE_REVIEW_PASS",
+  "baseline_source": "392546254f4e28057f253595ff4ab342306e5697",
+  "reviewed_runtime": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "preimage": "60ff34cb0714b37a1ca7723959768bb970853408",
+      "bytes": 28541,
+      "sha256": "7d17f37385dd28ef277f288c209d0f41129ec764fe679f3431c696eb7c8d7761",
+      "git_blob": "00d323fe37c248b492fa7f49d3276a4960e0c2d3"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "preimage": "c1da91e5b0098f73cf45fc6b43850d7354a441e0",
+      "bytes": 35156,
+      "sha256": "25b3e223782efd32222fad84f38e21e5654d11bbd5df20c1fe00d853f22fc1ad",
+      "git_blob": "085f18f7da5ec2a5098e75e9f4f3233e9a25aef5"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/facade.py",
+      "preimage": "5558d7e280505788ac100d1a406e92aa5126430b",
+      "bytes": 22692,
+      "sha256": "72c0af4ce17ad0f723a400ce2943ba1ee81157953eb11d19849ca04d13feebcd",
+      "git_blob": "fa18bf9ae29e7dada874226867b9089afd236d98"
+    }
+  ],
+  "reviewed_final_test": {
+    "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+    "preimage": "78e15b3231544f41ba3e8866af0b678eb74ccca1",
+    "bytes": 32989,
+    "sha256": "b723c48d7fdf6f35af011933a02a61ea80d5fa33ab2067cccedd2bd42548bb1a",
+    "git_blob": "c789c8806597b7f4529a4ac113b50e555879289a",
+    "original40_case_source_prefix_exact": true,
+    "added_cases_observed": 20,
+    "final_cases_observed": 60
+  },
+  "restored_offline_tests": [
+    {
+      "path": "carr-library/tests/storage/test_translation_structure_backup.py",
+      "exact_preimage_restored": true,
+      "bytes": 4767,
+      "sha256": "54bc4dd0286f63905fdfca5c4654153cee43296c370a75e414698307165c47fa",
+      "git_blob": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed"
+    },
+    {
+      "path": "carr-library/tests/operations/test_facade.py",
+      "exact_preimage_restored": true,
+      "bytes": 15467,
+      "sha256": "e22200833ac766d686affe489ecc358133ddfda5dad6c49e05a77bbe363a78b6",
+      "git_blob": "2846ac31fa3784c961388a944753a6bc33ab2376"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_probe_export_binding.py",
+      "exact_preimage_restored": true,
+      "bytes": 8061,
+      "sha256": "9febcc11d2dafd708c48f6f82366633b7545276d8c4752be22b0ff241124c1b3",
+      "git_blob": "7614e184696f9c418c7a39776d727eea6240b12f"
+    }
+  ],
+  "unchanged_checker": {
+    "bytes": 18846,
+    "sha256": "5b3551839c5502369505e48e05aa70618e8255f61643d6dd9f9a650d81f58358",
+    "git_blob": "8d34103e95bd52863b54789f56646abaeefdfc5f"
+  },
+  "separately_OCR_owned_probe": {
+    "bytes": 30450,
+    "sha256": "c60be9ad925451921b3a6fa76c5f9f45b564974c42249fa8f33269cd10c3da79",
+    "git_blob": "c6c5faec1c7f6764eb4936ea4bdb346f8aedf9a1"
+  },
+  "findings": [
+    {
+      "status": "CLOSED",
+      "finding": "Initial five added HTTP cases were placed in three offline modules, so strict socket.bind admission would refuse them.",
+      "resolution": "All five moved into the existing exact allowlisted local-adapter module; all assertions retained and the three offline files restored byte-exact. No loopback permission or audit change."
+    }
+  ],
+  "source_reasoning": [
+    "Preview, fresh approval and submission select512 UTF-8 bytes only for the exact Hy model alias on the existing local provider.",
+    "The persisted schema6 owns partition selection thereafter. Historical schema4 ignores the newer Hy model splitter and preserves original approvals, receipts and exports.",
+    "Each scalar advances a bounded splitter; Unicode characters are never cut into invalid bytes. Exact boundary whitespace is retained as non-request literal pieces. Existing total text/output/checkpoint budgets remain.",
+    "Validation still requires the selected provider/model, exact request identities, call count, integer reservations and complete ordered receipts; schema6 is included in historical source/database validation.",
+    "Export structure and dashboard counts use the saved job partition; all existing splitter call sites and structured history branches were inspected.",
+    "Qwen and remote schema1/2/3 paths, language cache versions, network timeouts, native ownership and model settings remain unchanged."
+  ],
+  "read_existing_author_execution": {
+    "kind": "Local source projection; actual strict ci_check with its network audit",
+    "platform": "Linux",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "modules": {
+      "tests/assistant/test_translation.py": 41,
+      "tests/assistant/test_translation_advanced.py": 17,
+      "tests/storage/test_translation_structure_backup.py": 3,
+      "tests/assistant/test_translation_structure.py": 17,
+      "tests/assistant/test_res09_probe_export_binding.py": 22,
+      "tests/operations/test_facade.py": 13,
+      "tests/storage/test_schema_boundary.py": 9,
+      "tests/loopback/test_translation_local_adapter.py": 60,
+      "tests/loopback/test_translation_qwen_adapter.py": 38
+    },
+    "unique_passed_nodes": 220,
+    "new_unique_passed_nodes": 20,
+    "failed": 0,
+    "skipped": 0,
+    "logs": [
+      {
+        "path": "hy-chunk-results/strict-offline.log",
+        "bytes": 24694,
+        "sha256": "301ebe0b6e6ebb3cf848a80964365ccbe706becf5b85a6f411bf69272ba3a1ec",
+        "git_blob": "55632ef2ff20f29e6e99778b841da0a2e6c6b29d",
+        "complete_modules": 7,
+        "passed": 122,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "hy-chunk-results/strict-loopback.log",
+        "bytes": 98434,
+        "sha256": "673c7ecca60636bf559adcfbc6f07944482466c35226a024dbd70cf1a23b3044",
+        "git_blob": "139eef740e00e664301edc537152254afb06af2e",
+        "complete_modules": 2,
+        "passed": 98,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "genuine_schema4_baseline": {
+      "bytes": 47533,
+      "sha256": "066e0aed5801e2655ec3d7623657f36cbf45cb2df13e6b045a6cd860358ef02b",
+      "git_blob": "662497f25305a409e783e7397c50a961d511aec8"
+    },
+    "genuine_schema4_reopen": {
+      "bytes": 2171,
+      "sha256": "3fd744518eadc7566f2dc225480c2bce81e94d5c94bde55f81cee74458035f3b",
+      "git_blob": "6c5976205cbf949477ee672bf0795e7ef303866b",
+      "results": {
+        "complete": {
+          "status": "PASS",
+          "original_job_bytes_unchanged": true,
+          "approval_and_receipts_unchanged": true,
+          "all_seven_exports_byte_identical": true,
+          "replayed_requests": 0
+        },
+        "paused": {
+          "status": "PASS",
+          "original_approval_and_accepted_receipts_unchanged": true,
+          "historical_parts_unchanged": true,
+          "remaining_requests": 1,
+          "remaining_request_characters": [
+            1714
+          ],
+          "all_six_derivatives_byte_identical": true,
+          "replayed_accepted_requests": 0
+        }
+      }
+    }
+  },
+  "reviewer_execution": "NOT_RUN; reviewed exact source, original logs and receipt hashes only.",
+  "pending": [
+    "One exact frozen public composition and dual-OS CPython3.11.9 source gate.",
+    "Actual installed Hy ordinary inference with the new policy.",
+    "Final main core assets and private recipient."
+  ],
+  "not_inferred": [
+    "Windows execution",
+    "Model language quality or completion time",
+    "Final delivery acceptance",
+    "Human listening or physical accessibility acceptance"
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "resonance.res09-export-cancellation-fixture/1",
+  "status": "STRICT_LOCAL_PASS",
+  "source_base": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
+  "path": "carr-library/tests/assistant/test_res09_structured_export_cancellation.py",
+  "actual_windows_baseline": {
+    "run_id": 47211466572,
+    "job_id": 144629687054,
+    "module_passed": 6,
+    "module_failed": 15,
+    "module_skipped": 0,
+    "overall": "FAIL",
+    "original_private_log_blob": "7302ff189fcb21ffe00f63be33ad0dbe0675ebfb",
+    "original_log_sha256": "1e90cac4acc64ef404479ed2a5bb359ac08327b834f8424b4445d5d9155d2529",
+    "cause": "The cancellation spy omitted the existing keyword-only splitter argument."
+  },
+  "runtime_change": false,
+  "production_translation_structure_blob": "14180814455addc6e47f9dbb0bf74fa62a291078",
+  "production_translation_structure_same_as_392": true,
+  "change": "Retain the original section_parts function and forward the existing splitter keyword through the cancellation spy.",
+  "invariants": {
+    "assertion_ast_unchanged": true,
+    "assertion_count": 11,
+    "all_cancellation_trigger_functions_unchanged": [
+      "validate",
+      "hash_text",
+      "escape",
+      "encode"
+    ],
+    "parameterized_cases_unchanged": 21,
+    "no_skip_xfail_or_selection_policy_change": true,
+    "network": "unchanged strict offline",
+    "product_runtime": "unchanged"
+  },
+  "preimage": {
+    "bytes": 3837,
+    "git_blob": "11ed287f06cb719699ff23f6cd0b2f688649882d",
+    "sha256": "d8a1b9adb1621231c2702f425c168ed9937b2aa98c68e0d96ba26da0b48f3325"
+  },
+  "postimage": {
+    "bytes": 3922,
+    "git_blob": "0fd98d0480f09263ad16f2c7613268d135216e26",
+    "sha256": "aba167e0f08a84e52d15df0f2223ccf7a1dd6df8962287684ab73f48fdcb6a8f"
+  },
+  "patch": {
+    "bytes": 630,
+    "git_blob": "b7f3ec525403c4ef2b1b9b5eb4fc65590d091aec",
+    "sha256": "6a839948252defb76ec92319c88143478144150eada4d3663951f980b8404e31",
+    "content_utf8": "--- a/carr-library/tests/assistant/test_res09_structured_export_cancellation.py\n+++ b/carr-library/tests/assistant/test_res09_structured_export_cancellation.py\n@@ -36,9 +36,10 @@\n         if cancelled():\n             raise InterruptedError('fixture stopped')\n         return value\n-    def parts(section):\n+    section_parts = structure.section_parts\n+    def parts(section, *, splitter=None):\n         calls.append('parts')\n-        return (section['text'],)\n+        return section_parts(section, splitter=splitter)\n     def hash_text(value):\n         seen.append(value)\n         if (stage == 'receipt_first' and len(seen) == 2\n"
+  },
+  "strict_check": {
+    "command": [
+      "/workspace/scratch/0f16c91ba746/qa-venv/bin/python",
+      "-B",
+      "scripts/ci_check.py",
+      "tests/assistant/test_res09_structured_export_cancellation.py"
+    ],
+    "cwd": "/workspace/scratch/fc3f3d8214b3/hy-chunk-review/carr-library",
+    "exit_code": 0,
+    "elapsed_seconds": 0.472,
+    "log_bytes": 4164,
+    "log_sha256": "3161c9a69626ee6d031c75df470d43c13d5ca383ffab6f787a676fe6091a5cb8",
+    "platform": "Linux CPython3.12 QA interpreter",
+    "ci_check_blob": "8d34103e95bd52863b54789f56646abaeefdfc5f",
+    "runtime_changed": false,
+    "assertion_ast_unchanged": true,
+    "source_base": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "executed_node_ids": [
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[before-1]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[before-2]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[before-8]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[validation-1]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[validation-2]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[validation-8]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_first-1]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_first-2]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_first-8]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_last-1]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_last-2]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_last-8]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[render-1]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[render-2]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[render-8]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[json-1]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[json-2]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[json-8]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[none-1]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[none-2]",
+      "tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[none-8]"
+    ],
+    "log_utf8": "RUN: required suite: tests/assistant/test_res09_structured_export_cancellation.py\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python\ncachedir: .pytest_cache\nrootdir: /workspace/scratch/fc3f3d8214b3/hy-chunk-review/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 21 items\n\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[before-1] PASSED [  4%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[before-2] PASSED [  9%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[before-8] PASSED [ 14%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[validation-1] PASSED [ 19%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[validation-2] PASSED [ 23%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[validation-8] PASSED [ 28%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_first-1] PASSED [ 33%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_first-2] PASSED [ 38%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_first-8] PASSED [ 42%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_last-1] PASSED [ 47%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_last-2] PASSED [ 52%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_last-8] PASSED [ 57%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[render-1] PASSED [ 61%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[render-2] PASSED [ 66%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[render-8] PASSED [ 71%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[json-1] PASSED [ 76%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[json-2] PASSED [ 80%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[json-8] PASSED [ 85%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[none-1] PASSED [ 90%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[none-2] PASSED [ 95%]\ntests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[none-8] PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-hky9zya8/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.00s setup    tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[before-1]\n0.00s call     tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[none-8]\n0.00s call     tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[json-8]\n0.00s call     tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[render-8]\n0.00s call     tests/assistant/test_res09_structured_export_cancellation.py::test_structured_export_stop_boundaries[receipt_last-8]\n============================== 21 passed in 0.11s ==============================\nPASS: tests/assistant/test_res09_structured_export_cancellation.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42\nRequired suites complete: 1; passed=1; failed=0\n"
+  },
+  "limits": [
+    "This fixture correction has an actual strict Linux source execution. Windows successor qualification is pending; the prior Windows run remains a failure.",
+    "No production, policy, timeout, assertion, expected output, cancellation boundary or test selection changed."
+  ]
+}

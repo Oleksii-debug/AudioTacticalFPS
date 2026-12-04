@@ -1,0 +1,97 @@
+{
+  "schema": "resonance.ffmpeg6-plain-c-admission-fix/1",
+  "status": "SOURCE_REVIEW_COMPLETE_EXECUTION_PENDING",
+  "base": {
+    "commit": "afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba",
+    "tree": "6f1c7115385af9f27ef7308ecc9145020630f1ae"
+  },
+  "original_failure": {
+    "source_commit": "d55c8ad92930343a7a4011d91b4b2314c172a54f",
+    "run_id": 47096428894,
+    "job_id": 144218516496,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47096428894/job/144218516496",
+    "log": {
+      "git_blob": "38040817cbcbd9afefcb53512dcfdf0c3de1e612",
+      "bytes": 64322,
+      "sha256": "221184de5903b766260a6ad5d35d6bc3b32b517cccdc85799a13680798ad09de"
+    },
+    "artifact": {
+      "id": 15717120883,
+      "bytes": 10815,
+      "sha256": "1c45758a9c7a41b2c946e6de8755fa6f5c8e2cda835638713e292824099ba431",
+      "bytes_read_in_this_review": false
+    },
+    "observed": "The fixed source builder returned from configure successfully, read config.h/config.mak, and failed validate_configuration at ARCH_X86_64 before SDK make/library compilation.",
+    "sdk_source_tests": {
+      "cases": 12,
+      "status": "PASS",
+      "applies_to": "original cddbc/6ce source only"
+    },
+    "generated_configuration_bytes": "NOT_RETAINED_BY_ORIGINAL_FAILURE_COLLECTOR"
+  },
+  "primary_source": {
+    "repository": "FFmpeg/FFmpeg",
+    "commit": "ea3d24bbe3c58b171e55fe2151fc7ffaca3ab3d2",
+    "path": "configure",
+    "git_blob": "b6616f00b6f5106052f7e2839b1d9df131e55960",
+    "bytes": 272037,
+    "sha256": "68ef721e64ad75ceb0fde0512b3a711a86fb75f3fe1ea713f9deb876c884ef35",
+    "source_lock_blob": "575d4bb17d562133118c242a238224fb3ec0ec31",
+    "immutable_url": "https://github.com/FFmpeg/FFmpeg/blob/ea3d24bbe3c58b171e55fe2151fc7ffaca3ab3d2/configure",
+    "rule_line": 7364,
+    "arch_list_lines": [
+      2024,
+      2053
+    ],
+    "print_config_lines": [
+      847,
+      866
+    ],
+    "diagnosis": "Pinned --disable-asm clears ARCH_LIST, which includes x86/x86_32/x86_64. ARCH_* selects optimized paths here, not pointer width. Requiring ARCH_X86_64=1 contradicts the fixed profile. This follows from the exact primary source; it is not a claim to have retained the failed generated header."
+  },
+  "changes": [
+    {
+      "path": "carr-library/scripts/build_ffmpeg6_msvc_sdk.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb86df9254a7227f9f3792cbd2a8bdbadeccd58f",
+      "preimage": "cddbc4f38c19b0b823576a695ee70240961cf288",
+      "bytes": 34235,
+      "sha256": "4bdb1e95321733056a7d08074dd29035528e8f3996292f6f9c08a16fe0976468"
+    },
+    {
+      "path": "carr-library/scripts/check_ffmpeg6_msvc_sdk.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07735d09ff6d972c4fca33d4589a03e649f921e1",
+      "preimage": "6ce18f5171e1348eff634696f1ca18c0a7df06cc",
+      "bytes": 13147,
+      "sha256": "2362e6a10e6b713e509553b5a3339659cc265be235e79de7c616d24c98f61065"
+    }
+  ],
+  "unchanged_target_guards": [
+    "fixed --arch=x86_64 and --toolchain=msvc",
+    "fixed Hostx64/x64 compiler paths and x64 developer environment",
+    "actual cl.exe /Bv x64 admission",
+    "all seven DLL PE machine=0x8664, PE32+ and DLL-bit checks before native loading and in verify_sdk",
+    "fixed configure flags, original source lock, external/GPL/nonfree/network prohibitions, compiler/dynamic-DLL allowlist and native C-API observations"
+  ],
+  "regression": {
+    "original_cases_retained": 12,
+    "total_authored_cases": 13,
+    "description": "The new case accepts the source-consistent no-assembly header, then changes a DLL to x86, reseals both complete inventory and per-library digest, and still requires actual x64 PE guard rejection.",
+    "execution": "NOT_RUN"
+  },
+  "diagnostics": "The already bounded original config.h/config.mak UTF-8 bytes are copied into existing .txt build logs before validation.",
+  "independent_review": {
+    "reviewer": "ocr_integration",
+    "status": "PASS",
+    "scope": "exact two source blobs and immutable primary configure; no material issue"
+  },
+  "source_execution": "NOT_RUN",
+  "sdk_native_build": "NOT_RUN_FOR_CORRECTION",
+  "pyav": "NOT_RUN_FOR_CORRECTION",
+  "musicgen": "NOT_RUN_FOR_CORRECTION",
+  "workflow_changes": 0,
+  "branch_or_producer_updates": 0
+}

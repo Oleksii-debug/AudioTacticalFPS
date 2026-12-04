@@ -107,10 +107,11 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
     monkeypatch.setattr(ui, 'show_engine_settings', show)
     action = ui.install_engine_settings_actions(frame)
     assert ui.install_engine_settings_actions(frame) is action
-    assert len(menu.items) == registered.call_count == 5
+    assert len(menu.items) == registered.call_count == 8
     assert [call.args[1].command_id for call in registered.call_args_list] == [
         'engines.local', 'engines.ukrainian_setup', 'engines.local_audio_setup',
-        'engines.local_model_setup', 'engines.local_model_start']
+        'engines.local_model_setup', 'engines.local_model_start',
+        'engines.local_translator_setup', 'engines.local_translator_start', 'engines.cpu_voice_setup']
     show.assert_not_called()
     action()
     show.assert_called_once_with(frame)
@@ -335,3 +336,109 @@ def test_sapi4_setup_is_explicit_and_reuses_current_store(tmp_path, monkeypatch)
     view.session.busy = True
     view.sapi4()
     assert show.call_count == 1
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action, caption, uk_caption', [
+    ('setup', 'Set up local translator', 'Налаштувати локальний перекладач'),
+    ('start', 'Start local translator', 'Запустити локальний перекладач'),
+])
+def test_translator_actions_keep_native_handoff_and_localized_search(
+        monkeypatch, language, action, caption, uk_caption):
+    from carr_library import installed_setup
+    from carr_library.ui.command_registry import CommandSpec
+    from carr_library.ui.keyboard_labels import command_label, matches_command
+    from carr_library.ui.menu_localization import localized_action_caption
+
+    native, opened = Mock(return_value=True), Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    monkeypatch.setattr(installed_setup, 'open_local_translator_' + action, opened)
+    frame = SimpleNamespace(ui_language=language, working=False, _closing=False, report=Mock())
+    getattr(ui, 'show_local_translator_' + action)(frame)
+    opened.assert_called_once_with(native)
+    native.assert_not_called()  # Only the final installed admission boundary is substituted.
+    status = frame.report.call_args.args[0]
+    assert ('перекладача' if language == 'uk' else 'translator') in status
+    assert ('підтвердьте' if language == 'uk' else 'confirm') in status
+    if action == 'setup':
+        assert 'Hy-MT3' in status and ('окремою' if language == 'uk' else 'separate') in status
+    else:
+        assert 'local-translator-runtime.json' in status and 'Hy-MT3' in status
+    spec = CommandSpec('engines.local_translator_' + action, caption)
+    assert command_label(language, spec) == (uk_caption if language == 'uk' else caption)
+    assert matches_command(language, spec, '', uk_caption if language == 'uk' else caption)
+    assert localized_action_caption(caption + '...') == uk_caption + '...'
+
+
+@pytest.mark.parametrize('action', ['setup', 'start'])
+def test_translator_actions_keep_unavailable_busy_and_close_refusal(monkeypatch, action):
+    from carr_library import installed_setup
+
+    native = Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    opened = Mock(side_effect=installed_setup.SetupUnavailable(installed_setup.TRANSLATOR_NOT_INSTALLED))
+    monkeypatch.setattr(installed_setup, 'open_local_translator_' + action, opened)
+    frame = SimpleNamespace(ui_language='uk', working=False, _closing=False, report=Mock())
+    handler = getattr(ui, 'show_local_translator_' + action)
+    handler(frame)
+    assert 'не встановлено' in frame.report.call_args.args[0]
+    opened.assert_called_once_with(native)
+    native.assert_not_called()
+    opened.reset_mock()
+    frame.working = True
+    handler(frame)
+    opened.assert_not_called()
+    assert 'поточну операцію' in frame.report.call_args.args[0]
+    frame.report.reset_mock()
+    frame.working, frame._closing = False, True
+    handler(frame)
+    opened.assert_not_called()
+    frame.report.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_cpu_voice_setup_has_localized_native_handoff_and_command_search(monkeypatch, language):
+    from carr_library import installed_setup
+    from carr_library.ui.command_registry import CommandSpec
+    from carr_library.ui.keyboard_labels import command_label, matches_command
+    from carr_library.ui.menu_localization import localized_action_caption
+
+    native, opened = Mock(return_value=True), Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    monkeypatch.setattr(installed_setup, 'open_cpu_voice_setup', opened)
+    frame = SimpleNamespace(ui_language=language, working=False, _closing=False, report=Mock())
+    ui.show_cpu_voice_setup(frame)
+    opened.assert_called_once_with(native)
+    native.assert_not_called()  # Real file and installation admission has separate coverage.
+    status = frame.report.call_args.args[0]
+    assert ('Підтвердьте' if language == 'uk' else 'Confirm') in status
+    assert ('нову зовнішню папку' if language == 'uk' else 'new external folder') in status
+    assert ('профіль в Аудіостудії' if language == 'uk' else 'profile in Audio Studio') in status
+    spec = CommandSpec('engines.cpu_voice_setup', 'Set up CPU voice cloning')
+    caption = 'Налаштувати клонування голосу на CPU' if language == 'uk' else 'Set up CPU voice cloning'
+    assert command_label(language, spec) == caption
+    assert matches_command(language, spec, '', caption)
+    assert localized_action_caption('Set up CPU &voice cloning...') == 'Налаштувати клонування голосу на CPU... (&V)'
+
+
+def test_cpu_voice_setup_keeps_unavailable_busy_and_closing_states(monkeypatch):
+    from carr_library import installed_setup
+
+    native = Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    opened = Mock(side_effect=installed_setup.SetupUnavailable(installed_setup.CPU_VOICE_NOT_INSTALLED))
+    monkeypatch.setattr(installed_setup, 'open_cpu_voice_setup', opened)
+    frame = SimpleNamespace(ui_language='uk', working=False, _closing=False, report=Mock())
+    ui.show_cpu_voice_setup(frame)
+    assert 'не встановлено' in frame.report.call_args.args[0]
+    opened.assert_called_once_with(native)
+    native.assert_not_called()
+    opened.reset_mock()
+    frame.working = True
+    ui.show_cpu_voice_setup(frame)
+    opened.assert_not_called()
+    assert 'поточну операцію' in frame.report.call_args.args[0]
+    frame.report.reset_mock()
+    frame.working, frame._closing = False, True
+    ui.show_cpu_voice_setup(frame)
+    opened.assert_not_called()
+    frame.report.assert_not_called()

@@ -1,17 +1,62 @@
-# Universal Research Library
+# Резонанс / Resonance
 
 An offline desktop research library with separate workspaces, books and
 collections, literal and thematic search, source context, saved evidence, notes,
 and exports. Quotations retain their source revision and page or text-segment
 reference. Unknown printed page numbers remain explicitly unknown.
 
-This is a development build. Windows and NVDA acceptance are recorded separately
-from automated checks; a successful installation is not an accessibility verdict.
-The prepared Windows bundle is for your private installation. Its Microsoft
-runtime terms are included; publishing or redistributing that binary package
-requires the applicable Microsoft redistribution grant.
+Windows and NVDA qualification are recorded for the exact build separately.
+A successful installation does not certify every accessibility or model scenario.
+Locally prepared native and audio components retain their original terms and
+are separate from the transferable archive.
 
-## Windows offline package
+## Application and Sources delivery
+
+When `START_HERE_UK.txt` names the two Application and Sources ZIP files, extract
+both into the same new folder so that they form one `Universal-Research-Library`
+directory. Open `Setup.cmd` there. It prepares the official Microsoft prerequisite
+when required, then installs the included program. If Windows requires a restart,
+restart it and open the same `Setup.cmd` again. After success, open
+`ResearchLibrary.exe` or `ResearchLibrary.cmd`. The full installed guide is
+`START_V3_UK.txt`; local prerequisite details are in `LOCAL_NATIVE_SETUP.txt`.
+
+## Optional complete Windows archive
+
+For a complete `Resonance-Windows-<revision>.zip` delivery, first read its
+`START_HERE_UK.txt` and use the setup command named there. If it names
+`Setup.cmd`, follow the steps above. The following separate route applies
+only when the received instructions name `SetupOnThisPC.cmd`:
+
+1. Extract the entire ZIP into a new local folder. Open the extracted
+   `Universal-Research-Library` folder. Do not launch files inside the ZIP viewer.
+2. Open `SetupOnThisPC.cmd`. Python is included. The setup shows its new local
+   installation folder and the pinned supporting downloads.
+3. With an internet connection available, enter `YES` once to approve the shown
+   downloads and installation. Wait for the successful completion message.
+4. Open `ResearchLibrary.exe` from the **new installed bundle folder shown by
+   setup**, rather than the initial extracted transfer folder. A package without
+   the native launcher uses `ResearchLibrary.cmd`.
+
+The initial setup prepares the supplemental native runtime and FFmpeg locally,
+checks their sizes and hashes, installs the included wheels and runs the installed
+checks. It does not alter the original extracted transfer folder or an existing
+installation. Its normal audio preparation is activated automatically.
+The included local features work offline after successful setup; separately
+selected voice, transcription or translation engines have their own setup.
+
+`CheckInstallation.cmd` in the installed bundle checks that installation without
+changing personal research. Keep the new installation folder and setup logs if
+setup fails; retry with a fresh destination. See `LOCAL_INSTALL_SETUP_UK.txt`
+for the Ukrainian setup guide and the recorded installed path.
+
+## Already prepared offline Windows package
+
+This separate route applies to a complete package whose supplemental native
+runtime has already been prepared locally. Follow the setup command named in the
+received `START_HERE_UK.txt`. The Application/Sources delivery uses `Setup.cmd`;
+for a complete archive, its instructions identify the appropriate setup route.
+Running an inner `Install.cmd` directly does not perform
+the prerequisite preparation.
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
 own Python runtime. Extract the complete package into a new folder, then open
@@ -66,6 +111,11 @@ a folder containing your only research copy. The application does not silently
 move existing data. The installer refuses to replace an existing environment.
 
 ## Optional local audio setup
+
+The optional complete-archive **SetupOnThisPC.cmd** route prepares and
+automatically activates its verified FFmpeg runtime after explicit confirmation.
+For the ordinary Application/Sources route, or an installation prepared without
+audio, use the separate setup below.
 
 The core transfer archive excludes the FFmpeg runtime. Choose **Tools → Set up
 local audio…**, also available through command search, to review the current

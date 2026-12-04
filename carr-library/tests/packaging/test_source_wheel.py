@@ -222,6 +222,13 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
         ['git', 'ls-files', '-z', '--', '.'], cwd=ROOT, timeout=30,
     ).decode('utf-8').split('\0')[:-1]
     assert 0 < len(tracked) < 10000
+    # Raw historical job logs remain in Git, but MANIFEST.in does not admit
+    # them to an sdist. Do not duplicate those unbounded execution transcripts
+    # in this bounded build fixture. The real manifest is checked below with
+    # synthetic .log canaries in both history directories.
+    history_roots = ('docs/acceptance/', 'docs/evidence/')
+    history_logs = {name for name in tracked
+                    if name.startswith(history_roots) and name.endswith('.log')}
     with TemporaryDirectory(prefix='carr-sdist-', dir=tmp_path) as directory:
         project = Path(directory) / 'source'
         project.mkdir()
@@ -232,8 +239,12 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             source_path = ROOT / relative
             info = source_path.lstat()
             assert stat.S_ISREG(info.st_mode), name
+            if name in history_logs:
+                continue
             total += info.st_size
-            assert total <= 64 * 1024 * 1024
+            # Bound copied build inputs independently of the delivered sdist,
+            # which keeps its separate 64 MiB limit below.
+            assert total <= 128 * 1024 * 1024
             destination = project / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source_path, destination)
@@ -270,6 +281,8 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             'scripts/__pycache__/synthetic.pyc',
             'bootstrap/semantic_compat/synthetic-model.onnx',
             'src/carr_library/audio/synthetic-recording.wav',
+            'docs/acceptance/synthetic-job.log',
+            'docs/evidence/synthetic-job.log',
         }
         for name in excluded:
             destination = project / name
@@ -296,6 +309,8 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             names = {member.name.partition('/')[2] for member in members if member.isfile()}
             assert required <= names, sorted(required - names)
             assert not excluded.intersection(names)
+            assert not any(name.startswith(history_roots) and name.endswith('.log')
+                           for name in names)
             for member in members:
                 name = member.name.partition('/')[2]
                 if name in required:

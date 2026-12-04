@@ -1,0 +1,81 @@
+{
+  "schema": "resonance-optional-diagnostic-review/1",
+  "status": "SOURCE_REVIEW_DONE_EXECUTION_PENDING",
+  "source": "32b6027a10069f673a260b73959c40b52c67f147",
+  "original_failure": {
+    "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+    "run_id": 47053402252,
+    "job_id": 144070704713,
+    "receipt": "main-8178-windows-failure.json",
+    "assessment": "main-8178-faulthandler-assessment.json",
+    "observation": "The optional120-second faulthandler dump was followed by a Windows access violation, malformed frame output and no complete JUnit for this module; the separate600-second owned deadline had not expired.",
+    "cause": "A freed/changing-frame race is consistent with the upstream CPython reports; exact cause in this execution is not proved."
+  },
+  "changes": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "before": "54fceacfdd960df079be325c208bc0f0c72517d5",
+      "after": "2672f3b20d2849aca1cfe8716ff34036ae92f45f",
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "before": "f0d8148851bc0697235fa40b4e37d84e1a157877",
+      "after": "012b030f6ec450286663873ff4b0f38eb785ce89",
+      "old_51_method_bodies_retained": true,
+      "new_methods": 1,
+      "new_subtests": 10
+    }
+  ],
+  "predicate": {
+    "platform": "win32",
+    "implementation": "cpython",
+    "version": [
+      3,
+      11,
+      9
+    ],
+    "exact_module": "tests/storage/test_streamed_source_backup.py",
+    "optional_diagnostic_seconds": 0,
+    "other_environments_seconds": 120
+  },
+  "retained": [
+    "Complete original module collection",
+    "pytest fatal faulthandler remains enabled",
+    "600-second owned child deadline",
+    "Owned process-family cleanup and quiescence",
+    "16MiB process log bound",
+    "Mandatory complete JUnit",
+    "Nonzero exit failure",
+    "No skips, xfail or unexpected success acceptance",
+    "No rerun, filter or relaxed assertion"
+  ],
+  "reviews": [
+    {
+      "reviewer": "root",
+      "verdict": "ACCEPT",
+      "scope": "Complete exact inverse of two production-runner spans and all51 original test methods; ten command-contract subtests."
+    },
+    {
+      "reviewer": "readiness_audit",
+      "verdict": "ACCEPT",
+      "scope": "Exact two blobs, narrow platform/build/module predicate, retained pytest fatal handler and independent process deadline."
+    }
+  ],
+  "primary_sources": [
+    "https://github.com/python/cpython/issues/116008",
+    "https://github.com/python/cpython/issues/140815",
+    "https://github.com/pytest-dev/pytest/blob/9.0.2/src/_pytest/faulthandler.py"
+  ],
+  "execution": {
+    "local": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "new_contracts": "PENDING_FULL_MAIN",
+    "actual_complete_nine_backup_cases": "PENDING_FULL_MAIN",
+    "run_id": 47091535246
+  },
+  "limits": [
+    "Mock command-contract receipts do not execute backup cases.",
+    "No production JSON or backup correction is inferred.",
+    "8178 remains FAIL/INCOMPLETE; previous1ab/a17 completed all9 actual cases."
+  ]
+}
