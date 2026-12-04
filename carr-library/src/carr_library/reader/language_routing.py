@@ -58,13 +58,23 @@ def detect_language(text):
                          'Use an explicitly selected voice to continue reading.') from exc
     # The unfiltered local classifier always has multiple candidate languages.
     # A missing/invalid ranking is a component failure, not linguistic ambiguity.
-    if not isinstance(ranked, (list, tuple)) or len(ranked) < 2:
+    # There are only 26**2 + 26**3 distinct admitted language codes.
+    if not isinstance(ranked, (list, tuple)) or not 2 <= len(ranked) <= 26**2 + 26**3:
         raise ValueError(_INVALID_RANKING)
     language, best = _rank_entry(ranked[0])
     second_language, runner_up = _rank_entry(ranked[1])
     margin = best - runner_up
     if language == second_language or not isfinite(margin) or margin < 0:
         raise ValueError(_INVALID_RANKING)
+    # A malformed tail can hide a better candidate or repeat a language.
+    # Validate the full ordered ranking before selecting any voice.
+    seen, previous = {language, second_language}, runner_up
+    for entry in ranked[2:]:
+        code, score = _rank_entry(entry)
+        if code in seen or score > previous:
+            raise ValueError(_INVALID_RANKING)
+        seen.add(code)
+        previous = score
     # The upstream classifier reports log scores, not calibrated probabilities.
     return language if margin >= 10 else None
 
