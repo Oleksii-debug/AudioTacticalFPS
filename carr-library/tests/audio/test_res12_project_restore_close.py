@@ -216,3 +216,51 @@ def test_written_snapshot_verification_close(snapshot, tmp_path, monkeypatch, cl
     with zipfile.ZipFile(target) as verified:
         assert verified.testzip() is None
     assert _fingerprints(snapshot) == before
+
+
+@pytest.mark.parametrize('kind', ['stop', 'disk', 'digest'])
+@pytest.mark.parametrize('cleanup_fails', [True, False])
+def test_res12_restore_preserves_primary_during_stage_cleanup(snapshot, tmp_path, monkeypatch, kind, cleanup_fails):
+    archive, _, _ = snapshot
+    target = tmp_path / 'restore-cleanup-fault'
+    before = _fingerprints(snapshot)
+    primary = {'stop': InterruptedError('Controlled restore Stop'),
+               'disk': OSError(errno.ENOSPC, 'Controlled restore disk full'),
+               'digest': ValueError('Controlled restore digest failure')}[kind]
+    secondary = PermissionError(errno.EACCES, 'Controlled restore stage cleanup denial')
+    original_verify = backup._verify_restore_tree
+    original_cleanup = backup.tempfile.TemporaryDirectory.cleanup
+    directories = []
+    calls = []
+
+    def verify(*args, **kwargs):
+        original_verify(*args, **kwargs)
+        raise primary
+
+    def cleanup(directory):
+        if not Path(directory.name).name.startswith('.audio-restore-'):
+            return original_cleanup(directory)
+        directories.append(directory)
+        calls.append(directory.name)
+        if cleanup_fails:
+            raise secondary
+        return original_cleanup(directory)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(backup, '_verify_restore_tree', verify)
+            patch.setattr(backup.tempfile.TemporaryDirectory, 'cleanup', cleanup)
+            with pytest.raises(type(primary)) as caught:
+                backup.restore_project(archive, target)
+            assert caught.value is primary
+            if cleanup_fails:
+                assert any('Audio restore stage' in note and f'errno={errno.EACCES}' in note
+                           for note in primary.__notes__)
+            assert len(calls) == 1
+            assert Path(calls[0]).exists() == cleanup_fails
+            assert not target.exists()
+            assert _fingerprints(snapshot) == before
+    finally:
+        for directory in directories:
+            original_cleanup(directory)
+    _assert_retry(snapshot, target, before)

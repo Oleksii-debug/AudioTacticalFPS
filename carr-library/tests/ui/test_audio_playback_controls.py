@@ -426,3 +426,53 @@ def test_rounded_segment_labels_are_distinguishable_without_changing_unique_labe
     AudioStudioDialog._refresh_playback_choices(segment_view)
     assert choice.GetItems() == [raw[1]]
     assert choice.GetSelection() == 0
+
+
+@pytest.mark.parametrize('active,selected,change,expected,rebuilds', [
+    (None, 1, 'unchanged', 1, 1),
+    (None, 2, 'unchanged', 2, 1),
+    (0, 1, 'unchanged', 1, 1),
+    (0, 2, 'unchanged', 2, 1),
+    (0, 2, 'active-change', 1, 2),
+    (0, 2, 'replacement', 0, 2),
+    (0, 2, 'reorder', 0, 2),
+    (0, 2, 'new-owner', 0, 2),
+    (0, 2, 'empty', -1, 2),
+    (0, 2, 'changed-labels', 2, 2),
+    (0, 2, 'invalid-selection', 0, 1),
+    (0, 2, 'invalid-active', 0, 2),
+])
+def test_refresh_preserves_pending_recording_only_for_same_queue(
+        segment_view, active, selected, change, expected, rebuilds):
+    player = segment_view.playback
+    paths = (Path('a/Одна.wav'), Path('b/Одна.wav'), Path('c/Третя.wav'))
+    player.playlist = paths
+    player._queue = tuple(object() for _ in paths)
+    player.playlist_index = active
+    # Start with a fresh native-list model, keeping the segment control intact.
+    choice = segment_view.playlist_choice = SegmentChoice()
+    AudioStudioDialog._refresh_playback_choices(segment_view)
+    assert choice.GetItems() == ['1. Одна.wav', '2. Одна.wav', '3. Третя.wav']
+    choice.SetSelection(selected)
+    if change == 'active-change':
+        player.playlist_index = 1
+    elif change == 'replacement':
+        player._queue = tuple(object() for _ in paths)
+    elif change == 'reorder':
+        player.playlist = tuple(reversed(paths))
+        player._queue = tuple(reversed(player._queue))
+    elif change == 'new-owner':
+        segment_view.playback = SimpleNamespace(**vars(player))
+    elif change == 'empty':
+        player.playlist, player._queue, player.playlist_index = (), (), None
+    elif change == 'changed-labels':
+        choice.items[1] = 'Stale displayed label'
+    elif change == 'invalid-selection':
+        choice.selection = -1
+    elif change == 'invalid-active':
+        player.playlist_index = 99
+    AudioStudioDialog._refresh_playback_choices(segment_view)
+    assert choice.GetSelection() == expected
+    assert choice.rebuilds == rebuilds
+    assert choice.GetItems() == [
+        f'{index + 1}. {path.name}' for index, path in enumerate(segment_view.playback.playlist)]

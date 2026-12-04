@@ -7,6 +7,7 @@ archive format.
 
 Upstream device contract: https://ffmpeg.org/ffmpeg-devices.html#dshow
 """
+from contextvars import copy_context
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -379,6 +380,7 @@ class _CaptureReservation:
         self._guard = threading.Lock()
         self.lock = None
         self.resource_context = self.resource_lease = None
+        self.resource_execution = None
         self.runtime_context = None
         # Retry only a failed admission release, and only for a new explicit
         # capture request. An active capture without a native owner must never
@@ -433,14 +435,19 @@ class _CaptureReservation:
         context = selected.reserve(request, operation_id='recording:' + identity,
             cancelled=stopped_while_waiting, timeout=30,
             run_timeout=options.max_seconds + 600 + (MAX_PAUSED_SECONDS if controlled else 0))
+        # The broker binds CPU allowance to a ContextVar token. A deferred
+        # native cleanup may exit from another thread/context; retain the exact
+        # context, not a token belonging to the reusable capture executor.
+        execution = copy_context()
         try:
-            lease = context.__enter__()
+            lease = execution.run(context.__enter__)
         except ResourceCancelled as exc:
             raise AudioCancelled('Recording stopped before opening the microphone.') from exc
         # Preserve the broker's public cancellation callback. The graceful stop
         # bit ceases to be a cancellation condition after admission.
         waiting[0] = False
         self.resource_context, self.resource_lease = context, lease
+        self.resource_execution = execution
         return lease
 
     def bind_runtime(self, path):
@@ -507,8 +514,9 @@ class _CaptureReservation:
             try:
                 if self.resource_context is not None:
                     self.resource_lease.release()
-                    self.resource_context.__exit__(None, None, None)
+                    self.resource_execution.run(self.resource_context.__exit__, None, None, None)
                     self.resource_context = self.resource_lease = None
+                    self.resource_execution = None
                 self.lock.release()
             except Exception as exc:
                 self.cleanup_error = str(exc)
@@ -625,13 +633,17 @@ class RecordingService:
             lease = reservation.admit_resources(self.library_root, identity, device, options,
                 cancelled, stop_requested, self.broker,
                 controlled=controlled, monitor_output=monitor_output)
-            self._validate_root()
-            if cancelled() or stop_requested():
-                raise AudioCancelled('Recording stopped before opening the microphone.')
-            return self._capture(identity, device, title, options, stop_requested,
-                                 lease.cancelled, progress, reservation,
-                                 pause_requested=pause_requested, state_changed=state_changed,
-                                 monitor_output=monitor_output)
+            def admitted_capture():
+                self._validate_root()
+                if cancelled() or stop_requested():
+                    raise AudioCancelled('Recording stopped before opening the microphone.')
+                return self._capture(identity, device, title, options, stop_requested,
+                                     lease.cancelled, progress, reservation,
+                                     pause_requested=pause_requested, state_changed=state_changed,
+                                     monitor_output=monitor_output)
+            # Exit the execution context before retaining an asynchronous owner.
+            # Even an already-quiet owner can now settle the same token safely.
+            return reservation.resource_execution.run(admitted_capture)
         except AudioCleanupPending as exc:
             reservation.retain(exc.cleanup_owner)
             exc.recording_reservation = reservation

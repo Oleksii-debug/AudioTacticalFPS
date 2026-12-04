@@ -2519,11 +2519,27 @@ class AudioStudioDialog:
         self._message(self.playback_status.GetValue(), focus=True)
 
     def _refresh_playback_choices(self):
-        self.playlist_choice.SetItems([f'{index + 1}. {path.name}' for index, path in enumerate(self.playback.playlist)])
-        if self.playback.playlist_index is not None:
-            self.playlist_choice.SetSelection(self.playback.playlist_index)
-        elif self.playback.playlist:
-            self.playlist_choice.SetSelection(0)
+        player = self.playback
+        playlist = tuple(player.playlist)
+        queue = getattr(player, '_queue', None)
+        active = player.playlist_index
+        labels = [f'{index + 1}. {path.name}' for index, path in enumerate(playlist)]
+        previous = getattr(self, '_displayed_playlist_binding', None)
+        same = (previous is not None and previous[0] is player
+                and previous[1] is queue and previous[2] == playlist
+                and previous[3] == active)
+        default = active if type(active) is int and 0 <= active < len(playlist) else 0
+        selection = self.playlist_choice.GetSelection() if same else default
+        # An unrelated playback refresh must not overwrite the user's pending
+        # recording choice or rebuild an unchanged native list. A changed queue
+        # owner or active recording, however, requires a fresh selection.
+        if not same or list(self.playlist_choice.GetItems()) != labels:
+            self.playlist_choice.SetItems(labels)
+        if playlist:
+            selection = selection if 0 <= selection < len(playlist) else default
+            if self.playlist_choice.GetSelection() != selection:
+                self.playlist_choice.SetSelection(selection)
+        self._displayed_playlist_binding = (player, queue, playlist, active)
         segments = self.playback.segments
         path = self.playback.path
         labels = [_studio_text(self, '{seconds:.2f} seconds — {title}', seconds=seconds, title=title)

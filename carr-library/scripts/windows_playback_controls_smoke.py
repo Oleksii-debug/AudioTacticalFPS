@@ -348,6 +348,81 @@ def main():
                 audio_studio.AudioStudioDialog._refresh_playback_choices(studio_view)
                 check('native studio clears unavailable segments: ' + tag,
                       segment_choice.GetCount() == 0 and segment_choice.GetSelection() == wx.NOT_FOUND)
+
+        # Native device choice admission from Studio's production methods.
+        # The device owner below only records calls: no hardware is opened.
+        def output_view():
+            selector = wx.Choice(choice_owner, choices=['System default', 'Synthetic named output'])
+            selector.SetSelection(1)
+            calls, errors, pending, cancellations = [], [], [], []
+            output = SimpleNamespace(native=object(),
+                                     play=lambda *args, **kwargs: calls.append((args, kwargs)))
+            view = SimpleNamespace(
+                parent=locale, closed=False, editing_dirty=False, playback=output,
+                playback_device=selector, playback_device_ids=[None, 7],
+                controller=SimpleNamespace(result={
+                    'output': str(original),
+                    'chapters': [{'start_frame': 0, 'title': 'Початок'}],
+                    'playback_markers': [{'frame': 1, 'label': 'Boundary'}]}),
+                _with_quiet_output=pending.append, _error=errors.append,
+                _cancel_content_request=lambda: cancellations.append(True),
+                _refresh_playback_choices=lambda: None, refresh_playback=lambda: None,
+                _message=lambda *args, **kwargs: None)
+            view._play_after_progress = lambda event: audio_studio.AudioStudioDialog._play_after_progress(view, event)
+            return view, selector, calls, errors, pending, cancellations
+
+        for invalid in ('no-selection', 'empty-control', 'short-inventory'):
+            view, selector, calls, errors, pending, cancellations = output_view()
+            if invalid == 'no-selection':
+                selector.SetSelection(wx.NOT_FOUND)
+            elif invalid == 'empty-control':
+                selector.Clear()
+            else:
+                view.playback_device_ids = [None]
+            audio_studio.AudioStudioDialog.play(view)
+            check('native Studio rejects missing output before scheduling: ' + invalid,
+                  not pending and not calls and cancellations == [True])
+            check('native Studio reports invalid output explicitly: ' + invalid,
+                  len(errors) == 1 and str(errors[0]) == 'Choose an available playback output.')
+            selector.Destroy()
+
+        for change in ('selection', 'cleared-selection', 'cleared-control',
+                       'inventory-value', 'inventory-owner', 'native-owner', 'closed'):
+            view, selector, calls, errors, pending, cancellations = output_view()
+            audio_studio.AudioStudioDialog.play(view)
+            check('native Studio defers explicit named output: ' + change,
+                  len(pending) == 1 and not calls and not errors)
+            if change == 'selection':
+                selector.SetSelection(0)
+            elif change == 'cleared-selection':
+                selector.SetSelection(wx.NOT_FOUND)
+            elif change == 'cleared-control':
+                selector.Clear()
+            elif change == 'inventory-value':
+                view.playback_device_ids[1] = 9
+            elif change == 'inventory-owner':
+                view.playback_device_ids = [None, 7]
+            elif change == 'native-owner':
+                view.playback.native = object()
+            else:
+                view.closed = True
+            pending[0]()
+            check('native Studio does not retarget deferred output: ' + change,
+                  not calls and len(errors) == 1 and 'Playback changed' in str(errors[0]))
+            selector.Destroy()
+
+        for index, device in ((0, None), (1, 7)):
+            view, selector, calls, errors, pending, cancellations = output_view()
+            selector.SetSelection(index)
+            audio_studio.AudioStudioDialog.play(view)
+            check('native Studio schedules explicit output without opening it: ' + str(index),
+                  len(pending) == 1 and not calls and not errors)
+            pending[0]()
+            check('native Studio preserves output and exact chapter/marker frames: ' + str(index),
+                  calls == [((original,), {'device_id': device,
+                             'segment_frames': [(0, 'Початок'), (1, 'Marker: Boundary')]})]
+                  and not errors and not cancellations)
+            selector.Destroy()
     finally:
         choice_owner.Destroy()
     frame.Destroy()

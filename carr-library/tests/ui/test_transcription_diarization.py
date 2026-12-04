@@ -25,6 +25,10 @@ def dialog_fixture(project, tmp_path, *, language='en'):
                    'ffmpeg': Control(''),
                    'manifest': Control(str(tmp_path / 'speaker-model.json'))}
     view.buttons = {name: Control() for name in ('media', 'ffmpeg', 'manifest', 'review', 'start', 'stop', 'close')}
+    view.mode_choices = ui._mode_choices(project['duration_ms'])
+    view.mode = Control()
+    view.mode.SetItems([view.t(caption) for _, caption in view.mode_choices])
+    view.mode.SetSelection(0)
     view.details, view.status = Control(''), Control('')
     view.dialog, view.wx = SimpleNamespace(EndModal=Mock()), SimpleNamespace(ID_OK=1, ID_CLOSE=2)
     view.session = session
@@ -351,3 +355,68 @@ def test_ffmpeg_picker_cannot_change_selection_while_busy(
     pump()
     assert not view.session.busy and not view.session.closed
     assert view.fields['ffmpeg'].enabled and view.buttons['ffmpeg'].enabled
+
+
+@pytest.mark.parametrize('duration,count', [(0, 1), (1, 2), (29999, 2), (30000, 2),
+                                           (30001, 1), (True, 1), (30.0, 1)])
+def test_mode_options_follow_exact_service_duration_boundary(duration, count):
+    options = ui._mode_choices(duration)
+    assert len(options) == count
+    assert options[0][0] == 'streaming'
+    if count == 2:
+        assert options[1][0] == 'full-attention'
+
+
+@pytest.mark.parametrize('language,caption,full', [
+    ('en', 'Speaker detection mode', 'Full attention (experimental, up to 30 seconds)'),
+    ('uk', 'Режим розрізнення мовців', 'Повна увага (експериментально, до 30 секунд)')])
+def test_mode_labels_are_localized_without_translating_wire_keys(language, caption, full):
+    translate = dialog_translator(SimpleNamespace(ui_language=language), ui._UK)
+    assert translate('Speaker detection mode') == caption
+    choices = ui._mode_choices(30000)
+    assert translate(choices[1][1]) == full
+    assert ui._selected_mode(choices, 1, translate) == 'full-attention'
+
+
+@pytest.mark.parametrize('selected,expected', [(0, 'streaming'), (1, 'full-attention')])
+def test_mode_is_frozen_before_async_launch(project, tmp_path, monkeypatch, selected, expected):
+    view, frame, pump = dialog_fixture(project, tmp_path)
+    assert len(view.mode_choices) == 2
+    admit(view, tmp_path)
+    view.mode.SetSelection(selected)
+    runner = Mock(return_value=deepcopy(project))
+    monkeypatch.setattr(ui.diarization, 'diarize_project', runner)
+    view.start()
+    assert view.session.busy and not view.mode.enabled
+    view.mode.SetSelection(1 - selected)
+    frame.finish()
+    pump()
+    assert runner.call_args.kwargs['inference_mode'] == expected
+    assert view.result == project
+
+
+@pytest.mark.parametrize('selection', [-1, 2, True, 1.0])
+def test_invalid_mode_never_starts(project, tmp_path, monkeypatch, selection):
+    view, frame, _ = dialog_fixture(project, tmp_path)
+    admit(view, tmp_path)
+    runner = Mock()
+    monkeypatch.setattr(ui.diarization, 'diarize_project', runner)
+    view.mode.SetSelection(selection)
+    view.start()
+    assert not runner.called and not frame.calls and view.result is None
+    assert 'supported speaker detection mode' in view.status.GetValue()
+
+
+def test_long_project_cannot_request_full_attention(project, tmp_path, monkeypatch):
+    longer = deepcopy(project)
+    longer['duration_ms'] = 30001
+    view, frame, _ = dialog_fixture(longer, tmp_path)
+    admit(view, tmp_path)
+    assert not view.mode.enabled and len(view.mode_choices) == 1
+    runner = Mock()
+    monkeypatch.setattr(ui.diarization, 'diarize_project', runner)
+    view.mode.SetSelection(1)
+    view.controls()
+    assert not view.buttons['start'].enabled
+    view.start()
+    assert not runner.called and not frame.calls
