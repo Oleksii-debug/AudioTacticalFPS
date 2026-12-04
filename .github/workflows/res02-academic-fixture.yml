@@ -1,0 +1,89 @@
+name: RES02 academic SQLite fixture comparison
+run-name: Academic SQLite original and batched fixture / ${{ github.sha }}
+on:
+  push:
+    branches:
+      - diagnostics/res02-academic-fixture-20261204-0f16
+permissions:
+  contents: read
+concurrency:
+  group: res02-academic-fixture-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  academic-fixture:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      SOURCE_DATE_EPOCH: '315532800'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact diagnostic commit and its F131 parent
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set up the same native x64 CPython family
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Verify and compile the exact diagnostic and unchanged runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 -c "import hashlib,pathlib; pins={'scripts/qualify_academic_fixture.py':'c58a31935163ceca981723301c290a265b2ad15c','tests/research/test_academic_library.py':'c30d5439d5b13ba9cb69bea4c4d8facedc7750dc','scripts/ci_check.py':'c97435cdd5f2bd61cc8426016a8323c4efc69a89'}; [None if hashlib.sha1(b'blob '+str(len(d)).encode()+b'\0'+d).hexdigest()==expected else (_ for _ in ()).throw(AssertionError(path)) for path,expected in pins.items() for d in [pathlib.Path(path).read_bytes()]]; [compile(pathlib.Path(path).read_bytes(),path,'exec') for path in pins]; print('Exact helper, fixture and unchanged ci_check compiled.')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the same complete pinned runtime and test dependencies
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory 'academic-fixture-bootstrap' | Out-Null
+          git rev-parse HEAD | Set-Content 'academic-fixture-bootstrap/tested-commit.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $academicEnvironment = Join-Path $env:RUNNER_TEMP 'academic-fixture-python'
+          python -m venv $academicEnvironment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $academicPython = Join-Path $academicEnvironment 'Scripts/python.exe'
+          "CARR_PYTHON=$academicPython" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $academicPython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $academicPython -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $academicPython -m pip install --no-deps --no-build-isolation .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $academicPython -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $academicPython -m pip list --format=json | Set-Content 'academic-fixture-bootstrap/packages.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compare original and corrected complete 107-case modules on this runner
+        timeout-minutes: 21
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/qualify_academic_fixture.py 2>&1 | Tee-Object 'academic-fixture-bootstrap/comparison.log'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain original logs, both JUnit results and exact fixture comparison
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-academic-fixture-${{ github.sha }}
+          path: |
+            carr-library/academic-fixture-results/
+            carr-library/academic-fixture-bootstrap/
+          if-no-files-found: error
+          retention-days: 7
