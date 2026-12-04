@@ -92,7 +92,8 @@ def _copy_wheel_snapshot(path, snapshot):
             block = source.read(min(1024 * 1024, remaining))
             if not block:
                 raise ValueError("wheel was truncated during the evidence audit")
-            target.write(block)
+            if target.write(block) != len(block):
+                raise OSError("short wheel snapshot write")
             digest.update(block)
             remaining -= len(block)
         if source.read(1):
@@ -551,6 +552,25 @@ def _report_license_metadata(metadata):
                 license_classifiers=[value for value in classifiers if value.startswith("License ::")])
 
 
+def _preflight_wheelhouse(wheelhouse, pins):
+    """Reject wrong inventory before copying any unadmitted wheel bytes."""
+    planned, seen = [], set()
+    for path in sorted(wheelhouse.iterdir()):
+        bundle.regular(path)
+        if path.suffix != ".whl":
+            raise ValueError("unexpected wheelhouse entry")
+        name, version, _build, tags = bundle.parse_wheel_filename(path.name)
+        if name in seen or name not in pins or str(version) != pins[name][0]:
+            raise ValueError("wheelhouse identity differs from dependency lock")
+        if not tags.intersection(bundle.TAGS):
+            raise ValueError(f"wheel does not target {bundle.TARGET}: {path.name}")
+        seen.add(name)
+        planned.append((path, name, version))
+    if seen != set(pins):
+        raise ValueError("wheelhouse inventory is incomplete")
+    return planned
+
+
 def audit(lock, sbom, wheelhouse, notices=None):
     lock, sbom, wheelhouse = map(Path, (lock, sbom, wheelhouse))
     lock_raw = _bounded_bytes(lock, 1024 * 1024)
@@ -563,15 +583,11 @@ def audit(lock, sbom, wheelhouse, notices=None):
     bom = bundle.load_runtime_sbom(raw)
     bundle.validate_runtime_sbom(bom, pins)
     selected, inventory, license_details = {}, {}, {}
-    for path in sorted(wheelhouse.iterdir()):
-        bundle.regular(path)
-        if path.suffix != ".whl":
-            raise ValueError("unexpected wheelhouse entry")
-        name, version, _build, _tags = bundle.parse_wheel_filename(path.name)
+    for path, name, version in _preflight_wheelhouse(wheelhouse, pins):
         with tempfile.TemporaryDirectory(prefix="carr-wheel-audit-") as directory:
             snapshot = Path(directory) / path.name
             digest, size = _copy_wheel_snapshot(path, snapshot)
-            if name in selected or name not in pins or str(version) != pins[name][0] or digest not in pins[name][1]:
+            if digest not in pins[name][1]:
                 raise ValueError("wheelhouse identity differs from dependency lock")
             actual_name, actual_version, metadata = bundle.wheel_metadata(snapshot)
             if actual_name != name or actual_version != version:

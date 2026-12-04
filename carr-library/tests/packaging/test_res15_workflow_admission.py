@@ -114,6 +114,11 @@ ROUTE_PORTABLE = (
     'tests/ui/test_transcription_diarization.py',
     'tests/storage/test_res12_pending_sqlite_close.py',
     'tests/audio/test_res06_working_directory_provenance.py',
+    'tests/reader/test_res02_langid_startup.py',
+    'tests/storage/test_res12_sqlite_snapshot_owners.py',
+    'tests/storage/test_res12_graph_owner_close.py',
+    'tests/storage/test_res12_library_stage_owners.py',
+    'tests/assistant/test_res06_direct_operation_receipt.py',
 )
 ROUTE_WINDOWS_ONLY = (
     'tests/audio/test_recording.py',

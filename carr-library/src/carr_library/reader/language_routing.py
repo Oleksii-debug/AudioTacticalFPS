@@ -32,7 +32,17 @@ def _ranker():
     except Exception as exc:
         raise ValueError('The local language identifier could not initialize. '
                          'Use an explicitly selected voice to continue reading.') from exc
-    return rank
+    def rank_with_recovery(text):
+        try:
+            return rank(text)
+        except Exception:
+            # A constructed classifier can also fail during execution. Do not
+            # retain a poisoned instance across subsequent reading requests.
+            # The caller still reports the original error without auto-retry.
+            _ranker.cache_clear()
+            raise
+
+    return rank_with_recovery
 
 
 def _rank_entry(entry):

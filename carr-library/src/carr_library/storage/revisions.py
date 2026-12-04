@@ -237,10 +237,14 @@ class Storage:
 
     @contextmanager
     def transaction(self):
+        if getattr(self, '_revision_transaction_failed', False):
+            raise RuntimeError('storage transaction invalidated; reopen storage')
         self._require_pragmas()
         self.db.execute('BEGIN IMMEDIATE')
         try:
             yield
+            if getattr(self, '_revision_transaction_failed', False):
+                raise RuntimeError('storage transaction invalidated; reopen storage')
             if not self.db.in_transaction:
                 raise RuntimeError('publication transaction ended unexpectedly')
             self.db.commit()
@@ -265,6 +269,8 @@ class Storage:
 
     def stage_revision(self, workspace, edition, revision, asset, config, pages):
         """Stage in the caller's transaction; never commit the outer unit."""
+        if getattr(self, '_revision_transaction_failed', False):
+            raise RuntimeError('storage transaction invalidated; reopen storage')
         if not self.db.in_transaction:
             raise ValueError('caller transaction required')
         self._require_pragmas()
@@ -297,12 +303,28 @@ class Storage:
             self.db.execute('DELETE FROM indexed WHERE id IN (SELECT id FROM active_page WHERE workspace=? AND edition=?)',(workspace,edition))
             self.db.execute('INSERT INTO active VALUES(?,?,?) ON CONFLICT(workspace,edition) DO UPDATE SET revision=excluded.revision',(workspace,edition,revision))
             self.db.execute('INSERT INTO indexed SELECT id,raw FROM page WHERE revision=?',(revision,))
-        except BaseException:
-            if self.db.in_transaction:
-                self.db.execute('ROLLBACK TO stage_revision')
-                self.db.execute('RELEASE stage_revision')
+            self.db.execute('RELEASE stage_revision')
+        except BaseException as primary:
+            try:
+                if self.db.in_transaction:
+                    self.db.execute('ROLLBACK TO stage_revision')
+                    self.db.execute('RELEASE stage_revision')
+            except (OSError, sqlite3.Error) as cleanup:
+                # An uncertain savepoint cannot leave the outer transaction
+                # eligible for commit, even if its caller catches this error.
+                self._revision_transaction_failed = True
+                detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
+                          else type(cleanup).__name__)
+                primary.add_note(f'SQLite revision savepoint cleanup failed ({detail}); '
+                                 'storage transaction invalidated, reopen storage.')
+                from ..audio.jobs import _close_stage_resource
+                with _close_stage_resource(self.db, label='SQLite invalidated storage',
+                        close_errors=(OSError, sqlite3.Error)):
+                    with _close_stage_resource(self.db, label='SQLite outer rollback',
+                            close=lambda db: db.rollback() if db.in_transaction else None,
+                            close_errors=(OSError, sqlite3.Error)):
+                        raise primary
             raise
-        self.db.execute('RELEASE stage_revision')
 
     def get_page(self, workspace, revision, ordinal):
         # Only sealed, workspace-scoped pages can serve as historical evidence.
