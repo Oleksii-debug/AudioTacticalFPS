@@ -15,7 +15,7 @@ jobs:
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -29,12 +29,14 @@ jobs:
           import ast, hashlib, os, pathlib, subprocess, sys
           assert sys.platform == "win32" and sys.version_info[:2] == (3, 11)
           root = pathlib.Path.cwd().resolve(strict=True)
-          parent = "48f08eea2b57d42e83d45493fda24c9df9db3898"
-          parent_tree = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"
+          parent = "d2a7d27eb09d00f9df7f214e5b2c7bdec93a482e"
+          parent_tree = "b4589ecc19c5701ceb9be3f60529c3dae3ae4c7c"
+          application = "48f08eea2b57d42e83d45493fda24c9df9db3898"
+          application_tree = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"
           pins = {
               "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "26a853377dedac3431f49d5206d333908486bee8",
               "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",
-              "carr-library/tests/qualification/test_translation_diagnostic.py": "354179580264f31f8f7e1d2c5ed93e3135287c38",
+              "carr-library/tests/qualification/test_translation_diagnostic.py": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
               "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",
               "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
               "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
@@ -63,10 +65,14 @@ jobs:
           assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
           assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [parent]
           assert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree
-          before, after = leaves(parent), leaves("HEAD")
-          assert len(before) == 3259 and len(after) == 3265
-          assert set(after) - set(before) == {*added, workflow}
-          assert all(after[path] == value for path, value in before.items())
+          assert git("rev-list", "--parents", "-n", "1", parent).decode().split()[1:] == [application]
+          assert git("rev-parse", application + "^{tree}").decode().strip() == application_tree
+          before, after, original = leaves(parent), leaves("HEAD"), leaves(application)
+          assert len(before) == len(after) == 3265 and set(before) == set(after)
+          assert {path for path in before if before[path] != after[path]} == {
+              "carr-library/tests/qualification/test_translation_diagnostic.py", workflow}
+          assert len(original) == 3259 and set(after) - set(original) == {*added, workflow}
+          assert all(after[path] == value for path, value in original.items())
           for path, expected in pins.items():
               raw = (root / path).read_bytes()
               digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
@@ -78,7 +84,7 @@ jobs:
           assert after[workflow] == ("100644", "blob",
               hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())
           assert not git("status", "--porcelain=v1", "-z")
-          print("Complete3259 application leaves unchanged; sole parent48f and exactly six diagnostic additions.")
+          print("Complete3259 application leaves unchanged; exact fixture/workflow child of original source27 qualification.")
           print("ACTUAL_SOURCE_HOST=" + sys.version)
           PY
       - name: Execute exact15 driver and12 adapter controls in fresh stdlib processes

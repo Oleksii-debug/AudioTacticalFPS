@@ -213,7 +213,7 @@ class DiagnosticContracts(unittest.TestCase):
         self.assertEqual(backend.closed, 1)
 
     def test_invalid_derivatives_are_retained_as_failure_without_followup(self):
-        for label, value in (("empty", ""), ("nonstring", None), ("nul", "a\0b"), ("surrogate", "\ud800")):
+        for label, value in (("empty", ""), ("nonstring", None), ("nul_character", "a\0b"), ("surrogate", "\ud800")):
             with self.subTest(label=label):
                 backend = FixtureBackend()
                 backend.translate = lambda _body, **_kwargs: value
