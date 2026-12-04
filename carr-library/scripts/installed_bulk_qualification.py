@@ -23,9 +23,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
-EXPECTED_PYTHON_FILES = 474
-EXPECTED_CASES = {'A': 6516, 'B': 117}
-EXPECTED_TOTAL = 6633
+EXPECTED_PYTHON_FILES = 477
+EXPECTED_CASES = {'A': 6517, 'B': 117}
+EXPECTED_TOTAL = 6634
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 WORKER_B = (
     'tests/audio/test_media_conversion.py',
@@ -852,7 +852,7 @@ def main(argv=None):
         raise primary
     try:
         counts = merge_results(evidence, final_report)
-        require(sum(counts.values()) == EXPECTED_TOTAL, 'The complete installed total must be 6633.')
+        require(sum(counts.values()) == EXPECTED_TOTAL, f'The exact total must be {EXPECTED_TOTAL}.')
         result = {'status': 'PASS', 'workers': counts, 'collected': EXPECTED_TOTAL,
                   'completed': EXPECTED_TOTAL, 'failed': 0, 'skipped': 0,
                   'deselected': 0, 'xfail': 0, 'xpass': 0, 'families_quiescent': True,
