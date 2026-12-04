@@ -107,6 +107,35 @@ def job_parts(value):
                                                     schema=value.get('schema')))
 
 
+def rendered_translation(value, *, cancelled=lambda: False):
+    """Assemble a validated checkpoint's accepted prefix without changing it."""
+    from .translation_structure import join_translation_chunks, section_parts
+    if cancelled():
+        raise InterruptedError('Translation document validation cancelled.')
+    parts, _ = job_parts(value)
+    receipts = value['receipts']
+    if len(receipts) > len(parts):
+        raise ValueError('The translated chunk inventory does not match its source.')
+    boundaries = set()
+    document = value.get('structure')
+    if document is not None:
+        splitter = profile_splitter(value['profile']['provider'], schema=value['schema'])
+        cursor = 0
+        for index, item in enumerate(document['documents']):
+            if cancelled():
+                raise InterruptedError('Translation document validation cancelled.')
+            if index:
+                boundaries.add(cursor)
+                cursor += 1  # The retained literal separator between documents.
+            for section in item['sections']:
+                if cancelled():
+                    raise InterruptedError('Translation document validation cancelled.')
+                boundaries.add(cursor)
+                cursor += len(section_parts(section, splitter=splitter))
+    return join_translation_chunks(parts[:len(receipts)], [row['text'] for row in receipts],
+                                   boundaries=boundaries, cancelled=cancelled)
+
+
 def profile_splitter(provider, *, schema=None):
     if provider == QWEN_TRANSLATION_PROVIDER:
         from .translation_qwen import split_text as qwen_split_text, legacy_split_text
