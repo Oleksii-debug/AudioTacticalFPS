@@ -219,7 +219,13 @@ def checked_checkpoint(output, ffmpeg, *, complete):
                 separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
             and settings["engine"] == "musicgen" and settings["frames"] == FINAL_FRAMES
             and settings["sample_rate"] == RATE and settings["seed"] == SEED
+            and type(settings) is dict and set(settings) == {
+                "version", "engine", "frames", "sample_rate", "mood", "tempo", "seed",
+                "gain", "ffmpeg_sha256", "build_sha256", "model",
+                "musicgen_receipt_revision", "musicgen_context_revision"}
+            and settings["version"] == "procedural-score-1"
             and settings["mood"] == "bright" and settings["tempo"] == 100
+            and settings["gain"] == .18
             and settings["musicgen_receipt_revision"] == 2
             and settings["musicgen_context_revision"] == 1,
             "The retained checkpoint belongs to another original render request.")
@@ -308,7 +314,7 @@ def observe_worker(music, engines, executable, root, phase, expected_context, ff
                 and request["root"] == str(root) and request["device"] == "cpu"
                 and type(request["seed"]) is int and request["seed"] == SEED + (phase == "resume")
                 and request["duration"] == (25.0 if phase == "first" else 5.0)
-                and request["prompt"] == music._prompt("bright", 100)
+                and request["prompt"] == music._prompt("bright", 100, None)
                 and kwargs.get("timeout") == 3600 and Path(kwargs["cwd"]) == root,
                 "The original worker request differs from this fixed continuation case.")
         row = {"request": request, "stdin_bytes": len(data),
@@ -400,6 +406,7 @@ def qualify(args):
     setup = None
     manifest = None
     code_raw = None
+    input_baseline = False
     source = product / "carr-library"
     try:
         before = source_snapshot(product)
@@ -436,6 +443,7 @@ def qualify(args):
         require(binary == directory(work / "audio-bin") / "ffmpeg.exe",
                 "Use the separately prepared original FFmpeg command-line runtime.")
         report["ffmpeg"] = fingerprint(binary, 512 * 1024**2)
+        input_baseline = True
         first = None
         expected_context = None
         if args.phase == "first":
@@ -514,21 +522,31 @@ def qualify(args):
         require(len(report["workers"]) == 1 and report.get("observer_restored") is True
                 and "observer_error" not in report, "The phase did not observe exactly one original worker.")
         validate_worker(report["workers"][0])
-        require(snapshot(manifest.path, model_manifest.MAX_MODEL_MANIFEST_BYTES)[0] == manifest_raw, "The original complete manifest changed.")
-        require(snapshot(companion / "runtime-code.json", model_manifest.MAX_MODEL_MANIFEST_BYTES)[0] == code_raw,
-                "The original pre-weight code receipt changed.")
-        require(preparer.code_inventory(code_root, model_manifest) == code["files"],
-                "The separate original code preparation changed during inference.")
-        setup.verify(manifest.path)
-        report["runtime_after"] = manifest.verify(require_complete=True, require_unlinked=True)
-        require(report["runtime_after"] == report["runtime_before"], "Original runtime inventory changed.")
-        require(fingerprint(binary, 512 * 1024**2) == report["ffmpeg"],
-                "Original FFmpeg executable changed during the phase.")
     except BaseException as error:
         primary = error
         report["status"] = "FAIL"
         report["error"] = record_error(error)
     finally:
+        try:
+            if input_baseline:
+                require(snapshot(manifest.path, model_manifest.MAX_MODEL_MANIFEST_BYTES)[0] == manifest_raw, "The original complete manifest changed.")
+                require(snapshot(companion / "runtime-code.json", model_manifest.MAX_MODEL_MANIFEST_BYTES)[0] == code_raw,
+                        "The original pre-weight code receipt changed.")
+                require(preparer.code_inventory(code_root, model_manifest) == code["files"],
+                        "The separate original code preparation changed during inference.")
+                setup.verify(manifest.path)
+                report["runtime_after"] = manifest.verify(require_complete=True, require_unlinked=True)
+                require(report["runtime_after"] == report["runtime_before"], "Original runtime inventory changed.")
+                require(fingerprint(binary, 512 * 1024**2) == report["ffmpeg"],
+                        "Original FFmpeg executable changed during the phase.")
+        except BaseException as error:
+            report["status"] = "FAIL"
+            report["input_finalization_error"] = record_error(error)
+            if primary is None:
+                primary = error
+                report["error"] = record_error(error)
+            else:
+                primary.add_note("Final input observation also failed: " + str(error)[:1024])
         try:
             if before is not None:
                 report["production_after"] = source_snapshot(product)
