@@ -10,6 +10,26 @@ MAX_BYTES = 64 * 1024 * 1024
 MAX_SEGMENTS = 1000
 
 
+def _source_segments(data, asset_sha256):
+    """Pure original-byte validation shared by ordinary and bounded readers.
+
+    This does not grant source or quotation authority. Its caller still checks
+    the authorized sealed revision, exact configuration and segment count.
+    The returned text is transient; callers may retain only bounded digests.
+    """
+    if (type(data) is not bytes or not 0 < len(data) <= MAX_BYTES
+            or sha256(data).hexdigest() != asset_sha256):
+        return None
+    try:
+        text = data.decode('utf-8-sig', errors='strict')
+    except UnicodeError:
+        return None
+    # Match the existing intake/ingest contract, including CRLF and form feeds.
+    if re.search(r'[\x00-\x08\x0b\x0e-\x1f]', text) or not text.strip():
+        return None
+    return text.split('\f', MAX_SEGMENTS)
+
+
 def strict_text_attestor(db, workspace, resolve_asset):
     """Return a callback for historical_loader, never approve PDF or OCR here.
 
@@ -40,18 +60,8 @@ def strict_text_attestor(db, workspace, resolve_asset):
             raise
         except (OSError, LookupError, ValueError):
             return False
-        if (type(data) is not bytes or not 0 < len(data) <= MAX_BYTES
-                or sha256(data).hexdigest() != identity.asset_sha256):
-            return False
-        try:
-            text = data.decode('utf-8-sig', errors='strict')
-        except UnicodeError:
-            return False
-        # Match the existing intake/ingest contract, including exact CRLF and form feeds.
-        if re.search(r'[\x00-\x08\x0b\x0e-\x1f]', text) or not text.strip():
-            return False
-        segments = text.split('\f', MAX_SEGMENTS)
-        if len(segments) != row[1] or not 1 <= locator.index <= len(segments):
+        segments = _source_segments(data, identity.asset_sha256)
+        if segments is None or len(segments) != row[1] or not 1 <= locator.index <= len(segments):
             return False
         return digest(segments[locator.index - 1]) == raw_sha256
 
