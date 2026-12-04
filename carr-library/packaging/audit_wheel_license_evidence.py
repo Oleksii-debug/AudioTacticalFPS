@@ -518,6 +518,39 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
         raise ValueError("SBOM wheel license source is not bound to the exact selected digest")
 
 
+def _license_metadata_text(value, field):
+    """Recover exact UTF-8 header text without replacement or MIME reinterpretation."""
+    if isinstance(value, Header):
+        chunks = decode_header(value)
+        if (len(chunks) != 1 or chunks[0][1] != "unknown-8bit"
+                or not isinstance(chunks[0][0], bytes)):
+            raise ValueError(f"invalid wheel {field} encoding")
+        try:
+            return chunks[0][0].decode("utf-8", errors="strict")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"invalid wheel {field} encoding") from exc
+    if not isinstance(value, str):
+        raise ValueError(f"invalid wheel {field} type")
+    try:
+        value.encode("utf-8", errors="strict")
+    except UnicodeEncodeError as exc:
+        raise ValueError(f"invalid wheel {field} encoding") from exc
+    return value
+
+
+def _report_license_metadata(metadata):
+    old_license = metadata.get("License")
+    legacy = None if old_license is None else _license_metadata_text(old_license, "License")
+    modern = metadata.get("License-Expression")
+    modern = None if modern is None else _license_metadata_text(modern, "License-Expression")
+    classifiers = [_license_metadata_text(value, "Classifier")
+                   for value in metadata.get_all("Classifier", [])]
+    return dict(license_expression=modern,
+                legacy_license=legacy[:4096] if legacy is not None else None,
+                legacy_license_sha256=sha256(legacy.encode("utf-8")).hexdigest() if legacy is not None else None,
+                license_classifiers=[value for value in classifiers if value.startswith("License ::")])
+
+
 def audit(lock, sbom, wheelhouse, notices=None):
     lock, sbom, wheelhouse = map(Path, (lock, sbom, wheelhouse))
     lock_raw = _bounded_bytes(lock, 1024 * 1024)
@@ -566,13 +599,8 @@ def audit(lock, sbom, wheelhouse, notices=None):
         _validate_wheel_license_declaration(sbom_components[name], metadata, inventory[path.name],
                                             extra_notices.get(name, []), files, missing,
                                             require_native_supplemental=notices is not None)
-        old_license = metadata.get("License")
-        legacy = None if old_license is None else str(old_license)
         row = dict(name=name, version=str(version), wheel=path.name, bytes=size,
-                   sha256=inventory[path.name], license_expression=metadata.get("License-Expression"),
-                   legacy_license=legacy[:4096] if legacy is not None else None,
-                   legacy_license_sha256=sha256(legacy.encode("utf-8")).hexdigest() if legacy is not None else None,
-                   license_classifiers=[c for c in metadata.get_all("Classifier", []) if c.startswith("License ::")],
+                   sha256=inventory[path.name], **_report_license_metadata(metadata),
                    declared_license_files=declared, missing_declared_files=missing,
                    license_members=files, reviewed_supplemental_notices=extra_notices.get(name, []),
                    source_sbom_licenses=sbom_components[name].get('licenses', []))

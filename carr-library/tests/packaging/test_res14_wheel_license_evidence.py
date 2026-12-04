@@ -1225,3 +1225,77 @@ def test_existing_directory_preserved(invoke):
         audit.main()
     assert (output / "keep.txt").read_bytes() == b"keep"
     assert list(output.parent.iterdir()) == [output]
+
+
+def _replace_fixture_license_metadata(fixture, headers):
+    lock, sbom, wheels, wheel = fixture
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr("example_fixture-1.0.dist-info/METADATA",
+                         b"Metadata-Version: 2.4\nName: example-fixture\nVersion: 1.0\n"
+                         + headers + b"\n\n")
+        archive.writestr("example_fixture-1.0.dist-info/licenses/LICENSE", b"Synthetic notice bytes")
+    digest = sha256(wheel.read_bytes()).hexdigest()
+    lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n")
+    data = json.loads(sbom.read_text())
+    data["components"][0]["hashes"] = [{"alg": "SHA-256", "content": digest}]
+    sbom.write_text(json.dumps(data))
+    return lock, sbom, wheels
+
+
+@pytest.mark.parametrize("value", ["MIT", "Ліцензія", "授權 🧾", "MIT\n  Дозвіл",
+                                  "Л" * 4097, "=?utf-8?b?0LvRltGG0LXQvdC30ZbRjy50eHQ=?="],
+                         ids=["ascii", "ukrainian", "cjk-emoji", "folded", "long", "literal-mime"])
+def test_utf8_legacy_license_report_exact(fixture, tmp_path, value):
+    paths = _replace_fixture_license_metadata(fixture, ("License: " + value).encode())
+    result = audit.audit(*paths)
+    row, = result["components"]
+    assert row["legacy_license"] == value[:4096]
+    assert row["legacy_license_sha256"] == sha256(value.encode()).hexdigest()
+    assert row["source_sbom_licenses"] == []
+    assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+    output = tmp_path / "receipt.json"
+    audit._publish_evidence(output, result)
+    assert json.loads(output.read_bytes()) == result
+
+
+@pytest.mark.parametrize("value", ["MIT", "МІТ"])
+def test_utf8_unqualified_expression_remains_inventory_only(fixture, tmp_path, value):
+    paths = _replace_fixture_license_metadata(fixture, ("License-Expression: " + value).encode())
+    result = audit.audit(*paths)
+    row, = result["components"]
+    assert row["license_expression"] == value
+    assert row["source_sbom_licenses"] == []
+    assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+    output = tmp_path / "receipt.json"
+    audit._publish_evidence(output, result)
+    assert json.loads(output.read_bytes()) == result
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("License :: OSI Approved :: MIT License", ["License :: OSI Approved :: MIT License"]),
+    ("License :: Автор", ["License :: Автор"]),
+    ("Topic :: Музика", []),
+])
+def test_utf8_classifiers_report_exact(fixture, tmp_path, value, expected):
+    paths = _replace_fixture_license_metadata(fixture, ("Classifier: " + value).encode())
+    result = audit.audit(*paths)
+    assert result["components"][0]["license_classifiers"] == expected
+    output = tmp_path / "receipt.json"
+    audit._publish_evidence(output, result)
+    assert json.loads(output.read_bytes()) == result
+
+
+@pytest.mark.parametrize("field", [b"License", b"License-Expression", b"Classifier"])
+def test_invalid_utf8_license_metadata_refused(fixture, field):
+    paths = _replace_fixture_license_metadata(fixture, field + b": \xff")
+    with pytest.raises(ValueError, match="encoding"):
+        audit.audit(*paths)
+
+
+def test_absent_license_metadata_report(fixture):
+    paths = _replace_fixture_license_metadata(fixture, b"")
+    row, = audit.audit(*paths)["components"]
+    assert row["license_expression"] is None
+    assert row["legacy_license"] is None
+    assert row["legacy_license_sha256"] is None
+    assert row["license_classifiers"] == []
