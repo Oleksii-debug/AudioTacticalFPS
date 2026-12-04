@@ -215,7 +215,7 @@ def test_procedural_render_refusal_is_not_success(tmp_path, ffmpeg, rate):
             total_frames=frames, sample_rate=rate, tempo=120, mood='calm',
             seed=13, gain=.18, ffmpeg=ffmpeg, cancelled=lambda: False,
             legacy_filter_script=music._legacy_filter_script(
-                music._run([ffmpeg, '-version']).decode('utf-8', 'replace')))
+                music._run([ffmpeg, '-version'])))
     assert target.read_bytes() == before
     assert not list(tmp_path.glob('.music-*.filters'))
 
