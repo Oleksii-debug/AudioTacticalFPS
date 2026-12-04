@@ -172,15 +172,16 @@ jobs:
                 $record.held_recheck_error = $_.Exception.Message
               } finally { $held.Dispose() }
             }
-            $raw = $record | ConvertTo-Json -Depth 20 -Compress
-            if ([Text.Encoding]::UTF8.GetByteCount($raw) -gt 1048576) { throw 'The complete prerequisite record exceeded one MiB.' }
-            Write-Output ('MUSICGEN_TOOLCHAIN_JSON=' + $raw)
             try {
+              $raw = $record | ConvertTo-Json -Depth 20 -Compress
+              if ([Text.Encoding]::UTF8.GetByteCount($raw) -gt 1048576) { throw 'The complete prerequisite record exceeded one MiB.' }
+              Write-Output ('MUSICGEN_TOOLCHAIN_JSON=' + $raw)
               $bytes = [Text.Encoding]::UTF8.GetBytes($raw + [char]10)
               $receipt = [IO.FileStream]::new((Join-Path $work.FullName 'evidence/toolchain.json'), [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::Read)
               try { $receipt.Write($bytes, 0, $bytes.Length); $receipt.Flush() } finally { $receipt.Dispose() }
             } catch {
-              if ($null -eq $primary) { $primary = $_ } else { Write-Warning ('Secondary prerequisite receipt error: ' + $_.Exception.Message) }
+              if ($null -eq $primary) { $primary = $_ }
+              else { try { [Console]::Error.WriteLine('Secondary prerequisite receipt error: ' + $_.Exception.Message) } catch {} }
             }
           }
           if ($null -ne $primary) { throw $primary }
