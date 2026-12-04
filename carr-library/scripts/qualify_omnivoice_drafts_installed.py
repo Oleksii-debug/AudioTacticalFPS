@@ -481,8 +481,8 @@ def prepare_toolkit(args, held, report, check):
                      "ffmpeg_manifest_sha256")),
             "Only explicit public personal-noncommercial input acceptance prepares the fresh toolkit.")
     artifact = args.work / "input-observations" / "producer-original.zip"
-    model = args.work / "inputs" / "public-models" / "base"
-    tokenizer = args.work / "inputs" / "public-models" / "tokenizer"
+    model = args.work / "inputs" / "public-models" / "omnivoice-base-Q4_K_M.gguf"
+    tokenizer = args.work / "inputs" / "public-models" / "omnivoice-tokenizer-Q4_K_M.gguf"
     destination = args.work / "toolkit"
     require(not os.path.lexists(destination), "The installed preparation never replaces a toolkit.")
     records = []
@@ -906,7 +906,7 @@ def evidence_inventory(evidence, mode):
         maximum = 16 * 1024**2 if path.suffix in (".wav", ".flac") else 8 * 1024**2
         require(0 <= info.st_size <= maximum, "An original evidence file exceeds its bound.")
         total += info.st_size
-        require(len(rows) < 64 and total <= 64 * 1024**2,
+        require(len(rows) < 63 and total <= 64 * 1024**2,
                 "The complete fixed qualification evidence exceeds its original allowance.")
         with verified_reader(path) as stream:
             checksum = held_digest(stream, info.st_size)
@@ -1000,7 +1000,13 @@ def execute(args):
         report["error"] = type(primary).__name__ + ": " + str(primary)
         report["error_notes"] = list(getattr(primary, "__notes__", ()))[:16]
     try:
-        write_json(evidence / "qualification.json", report)
+        encoded = document(report)
+        inventory = report.get("retained_originals")
+        if inventory is not None:
+            require(len(inventory["files"]) + 1 <= 64
+                    and inventory["total_bytes"] + len(encoded) <= 64 * 1024**2,
+                    "The final receipt and all original evidence exceed their total bound.")
+        write_bytes(evidence / "qualification.json", encoded)
     except BaseException as error:
         primary = retain_error(primary, error, "Final installed voice qualification receipt")
     if primary is not None:
