@@ -37,7 +37,8 @@ def voice(tmp_path, monkeypatch):
     transcript.write_text('Синтетичний текст.', encoding='utf-8')
     manifest = SimpleNamespace(
         settings={'toolkit_root': str(root), 'device': 'CPU',
-                  'interpreter_sha256': sha256(Path(sys.executable).read_bytes()).hexdigest()},
+                  'interpreter_sha256': sha256(Path(sys.executable).read_bytes()).hexdigest(),
+                  'runtime': omni.digest(omni._ASSETS)},
         files={'sample.wav': sha256(recording.read_bytes()).hexdigest(),
                'sample.txt': sha256(transcript.read_bytes()).hexdigest()},
         asset=lambda name: {'sample.wav': recording, 'sample.txt': transcript}[name],

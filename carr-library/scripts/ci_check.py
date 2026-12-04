@@ -412,6 +412,19 @@ def main() -> int:
                         help='Use isolated installed packages and verify their Python bytes against this checkout')
     parser.add_argument('suites', nargs='+', help='Explicit required paths, optionally file.py::test_function, relative to carr-library')
     args = parser.parse_args()
+    selected = {}
+    for suite in args.suites:
+        relative, separator, function = suite.partition('::')
+        identity = (ROOT / relative).resolve()
+        function = function if separator else None
+        selection = (identity, function)
+        if selection in selected:
+            parser.error(f'Duplicate required suite: {suite!r} (same as {selected[selection]!r})')
+        for (previous, previous_function), label in selected.items():
+            if (identity in previous.parents or previous in identity.parents
+                    or (identity == previous and (function is None or previous_function is None))):
+                parser.error(f'Overlapping required suites: {suite!r} and {label!r}')
+        selected[selection] = suite
     runner = partial(run_suite, allow_loopback=args.allow_loopback, installed=args.installed)
     if args.jobs == 1:
         results = [runner(suite) for suite in args.suites]

@@ -1,0 +1,1144 @@
+{
+  "status": "DONE_WORKFLOW_PREFLIGHT_ACCEPTANCE",
+  "base": "87c8fe83350176873314cf56e4623154aa9ae60d",
+  "scope": "Only original physical lines1705 and1706 removed; all other workflow bytes unchanged",
+  "workflow": ".github/workflows/carr-windows.yml",
+  "before_sha256": "c5940c040a53d52b2a6e0b1a42a5c50bfef1520ec15fb51e58d6425ecb6474ad",
+  "after_sha256": "a8d91a283b04e5d9bc4d5720035e83b6993537e2b1ff571d2d8b5ebce6b70637",
+  "portable": {
+    "original_occurrences": 229,
+    "original_unique": 227,
+    "fixed_occurrences": 227,
+    "fixed_unique": 227,
+    "original_unique_order_preserved": true,
+    "removed_second_occurrences": [
+      "tests/audio/test_res12_chunk_rollback_owner.py",
+      "tests/audio/test_res12_chunk_rollback_primary.py"
+    ],
+    "actual_controller_original_preflight": {
+      "exit": 2,
+      "admitted_count": 0,
+      "admitted_unique_count": 0,
+      "output": "usage: ci_check.py [-h] [--jobs {1,2,3,4}] [--allow-loopback] [--installed]\n                   suites [suites ...]\nci_check.py: error: Duplicate required suite: 'tests/audio/test_res12_chunk_rollback_owner.py' (same as 'tests/audio/test_res12_chunk_rollback_owner.py')\n"
+    },
+    "actual_controller_fixed_preflight": {
+      "exit": 0,
+      "admitted_count": 227,
+      "admitted_unique_count": 227,
+      "output": "Required suites complete: 227; passed=227; failed=0\n"
+    },
+    "selectors": [
+      "tests/test_transcription_receipt.py",
+      "tests/test_transcription_service.py",
+      "tests/test_res07_runtime_finalization.py",
+      "tests/test_res07_timing_cancellation.py",
+      "tests/test_transcription_subtitles.py",
+      "tests/test_transcription_subtitle_safety.py",
+      "tests/test_transcription_terminal_diagnostics.py",
+      "tests/ui/test_transcription_dialog_language.py",
+      "tests/ui/test_transcription_subtitle_editor.py",
+      "tests/test_transcription_diarization.py",
+      "tests/ui/test_transcription_diarization.py",
+      "tests/packaging/test_nemo_diarization_package.py",
+      "tests/audio/test_model_manifest.py",
+      "scripts/qualification/res07/test_product_diarization_probe.py",
+      "tests/ui/test_transcription_dialog.py",
+      "tests/test_transcription_cli.py",
+      "tests/test_transcription_exports.py",
+      "tests/storage/test_transcription_backup.py",
+      "tests/storage/test_legacy_transcription_recovery.py",
+      "tests/ui/test_legacy_transcription_recovery.py",
+      "tests/operations/test_resources.py",
+      "tests/operations/test_portable_policy_location.py",
+      "tests/packaging/test_native_launcher_bundle.py",
+      "tests/packaging/test_standard_installer.py",
+      "tests/audio/test_capture_ownership.py",
+      "tests/audio/test_owned_audio_processes.py",
+      "tests/ingest/test_worker_process_ownership.py",
+      "tests/audio/test_recording.py",
+      "tests/storage/test_recording_backup.py",
+      "tests/ui/test_recording_dialog.py",
+      "tests/ui/test_operation_progress.py",
+      "tests/ui/test_res13_job_control_state.py",
+      "tests/audio/test_publication.py",
+      "tests/ui/test_audio_publication.py",
+      "tests/audio/test_clips.py",
+      "tests/audio/test_effect_editing.py",
+      "tests/audio/test_master_effects.py",
+      "tests/reader/test_media_overlay.py",
+      "tests/audio/test_playback_processing.py",
+      "tests/audio/test_playback_configuration.py",
+      "tests/ui/test_playback_controls.py",
+      "tests/reader/test_live_playback_controls.py",
+      "tests/reader/test_recorded_playback_controls.py",
+      "tests/audio/test_recording_controls.py",
+      "tests/audio/test_recording_monitor.py",
+      "tests/audio/test_playback_devices.py",
+      "tests/ui/test_reader_playback_controls.py",
+      "tests/audio/test_media_conversion.py",
+      "tests/storage/test_media_conversion_backup.py",
+      "tests/ui/test_media_conversion.py",
+      "tests/audio/test_clip_input_ownership.py",
+      "tests/audio/test_clip_consolidation.py",
+      "tests/ui/test_audio_effect_editing.py",
+      "tests/audio/test_clip_render.py",
+      "tests/ui/test_audio_clips.py",
+      "tests/reader/test_live_speech.py",
+      "tests/reader/test_res02_long_language_route.py",
+      "tests/ui/test_live_reading.py",
+      "tests/ui/test_media_overlay.py",
+      "tests/reader/test_publication_state.py",
+      "tests/reader/test_appearance.py",
+      "tests/ui/test_reader_appearance.py",
+      "tests/reader/test_pacing.py",
+      "tests/reader/test_book_source.py",
+      "tests/reader/test_speech_normalization.py",
+      "tests/ui/test_speech_preparation.py",
+      "tests/ui/test_speech_preparation_hooks.py",
+      "tests/ui/test_paced_reading.py",
+      "tests/ui/test_paced_reader_hooks.py",
+      "tests/storage/test_incremental_backup.py",
+      "tests/storage/test_incremental_backup_cli.py",
+      "tests/ui/test_incremental_backup_dialog.py",
+      "tests/sync/test_vault.py",
+      "tests/sync/test_service_commit_boundaries.py",
+      "tests/sync/test_crypto.py",
+      "tests/sync/test_res12_crypto_ownership.py",
+      "tests/sync/test_res12_portable_archive.py",
+      "tests/sync/test_res12_vault_native_recovery.py",
+      "tests/spelling/test_component.py",
+      "tests/spelling/test_spellcheck.py",
+      "tests/spelling/test_session.py",
+      "tests/spelling/test_handlers.py",
+      "tests/spelling/test_reader_hook.py",
+      "tests/storage/test_live_reading_backup.py",
+      "tests/storage/test_optional_backup_roots.py",
+      "tests/ui/test_audio_native_probe_policy.py",
+      "tests/audio/test_publication_fsync.py",
+      "tests/audio/test_res12_chunk_rollback_owner.py",
+      "tests/audio/test_res12_chunk_rollback_primary.py",
+      "tests/audio/test_canonical_project_import.py",
+      "tests/ui/test_legacy_studio_import.py",
+      "tests/conversion/test_selected_adapters.py",
+      "tests/conversion/test_office_selection.py",
+      "tests/conversion/test_selected_adapters_native.py",
+      "tests/storage/test_legacy_ui_preferences.py",
+      "tests/audio/test_model_inventory.py",
+      "tests/audio/test_model_snapshot.py",
+      "tests/storage/test_legacy_state_portability.py",
+      "tests/storage/test_canonical_common_backup.py",
+      "tests/operations/test_state.py",
+      "tests/operations/test_transcription_admission.py",
+      "tests/operations/test_heavy_admission.py",
+      "tests/operations/test_facade.py",
+      "tests/operations/test_policy.py",
+      "tests/ui/test_operations_dialog.py",
+      "tests/e2e/test_operations_cli.py",
+      "tests/search/test_source_pagination.py",
+      "tests/search/test_federated_pagination.py",
+      "tests/e2e/test_search_pages_cli.py",
+      "tests/ui/test_search_paging.py",
+      "tests/ingest/test_scan_pagination.py",
+      "tests/e2e/test_import_scan_pages.py",
+      "tests/storage/test_scan_pages_backup.py",
+      "tests/ui/test_import_scan_pages.py",
+      "tests/ingest/test_streamed_text.py",
+      "tests/ingest/test_streamed_ingest.py",
+      "tests/citations/test_streamed_text_attestation.py",
+      "tests/reader/test_streamed_source_view.py",
+      "tests/ui/test_source_launch.py",
+      "tests/ui/test_source_open_handler.py",
+      "tests/reader/test_export_reconciliation.py",
+      "tests/reader/test_export_publication_boundary.py",
+      "tests/ui/test_academic_actions.py",
+      "tests/research/test_academic_editions.py",
+      "tests/storage/test_academic_edition_backup.py",
+      "tests/storage/test_res11_bibliographic_edition_compat.py",
+      "tests/ui/test_res11_academic_edition.py",
+      "tests/ui/test_academic_library_dialog.py",
+      "tests/ui/test_catalog_tools_dialog.py",
+      "tests/ui/test_reading_desk_actions.py",
+      "tests/ui/test_import_center.py",
+      "tests/ui/test_academic_export_handler.py",
+      "tests/ui/probe_catalog_insights_actions.py",
+      "tests/e2e/test_streamed_source_import.py",
+      "tests/storage/test_streamed_source_backup.py",
+      "tests/e2e/test_streamed_import_cli.py",
+      "tests/ui/test_streamed_import.py",
+      "tests/storage/test_publication_migration.py",
+      "tests/ingest/test_canonical_publication_binding.py",
+      "tests/ingest/test_publication_config_compatibility.py",
+      "tests/e2e/test_import_worker_publication.py",
+      "tests/ingest/test_worker_publication_boundary.py",
+      "tests/audio/test_engine_profiles.py",
+      "tests/audio/test_job_integrity.py",
+      "tests/storage/test_state_json_reader.py",
+      "tests/ui/test_engine_settings.py",
+      "tests/e2e/test_desktop_preferences.py",
+      "tests/ui/test_res13_interface_language_dialog.py",
+      "tests/reader/test_scoped_pronunciation.py",
+      "tests/ui/test_pronunciation_preview.py",
+      "tests/reader/test_legacy_reading_import.py",
+      "tests/storage/test_legacy_reading_backup.py",
+      "tests/ui/test_reading_import.py",
+      "tests/e2e/test_google_translation_v3.py",
+      "tests/assistant/test_translation_advanced.py",
+      "tests/assistant/test_translation_structure.py",
+      "tests/ui/test_translation_structure.py",
+      "tests/test_translation_cli.py",
+      "tests/storage/test_translation_structure_backup.py",
+      "tests/test_open_existing_library.py",
+      "tests/assistant/test_workflow_templates.py",
+      "tests/assistant/test_workflow_template_handlers.py",
+      "tests/assistant/test_transcription_tool.py",
+      "tests/audio/test_book_cli.py",
+      "tests/audio/test_managed_playback_queue.py",
+      "tests/ui/test_managed_playback_queue.py",
+      "tests/storage/test_legacy_playlist_backup.py",
+      "tests/audio/test_legacy_playlist.py",
+      "tests/ui/test_legacy_playlist_controls.py",
+      "tests/storage/test_legacy_playlist_acceptance.py",
+      "tests/ui/test_measured_book_dialog.py",
+      "tests/ingest/test_large_source_profiles.py",
+      "tests/storage/test_large_source_backup.py",
+      "tests/e2e/test_large_import_cli.py",
+      "tests/e2e/test_large_source_fixture.py",
+      "tests/ui/test_large_source_import.py",
+      "tests/ui/test_backup_capacity.py",
+      "tests/audio/test_measured_book_audio.py",
+      "tests/audio/test_publication_cleanup.py",
+      "tests/audio/test_book_duration_cli.py",
+      "tests/audio/test_book_plans.py",
+      "tests/storage/test_book_audio_backup.py",
+      "tests/ui/test_book_batch_dialog.py",
+      "tests/conversion/test_calibre_selection.py",
+      "tests/conversion/test_calibre_process_ownership.py",
+      "tests/assistant/test_typed_local_tools.py",
+      "tests/assistant/test_scheduling.py",
+      "tests/assistant/test_scheduling_cli.py",
+      "tests/assistant/test_scheduling_handlers.py",
+      "tests/storage/test_scoped_locator_capacity.py",
+      "tests/packaging/test_library_corpus_benchmark.py",
+      "tests/audio/test_book_batch.py",
+      "tests/audio/test_res03_book_error_receipts.py",
+      "tests/ui/test_translation_advanced.py",
+      "tests/assistant/test_local_llm.py",
+      "tests/assistant/test_planning_handlers.py",
+      "tests/assistant/test_planning_runtime.py",
+      "tests/assistant/test_canonical_backup.py",
+      "tests/assistant/test_dialog_lifecycle.py",
+      "tests/assistant/test_local_assistant.py",
+      "tests/assistant/test_execution_deadline.py",
+      "tests/assistant/test_production_bridge.py",
+      "tests/e2e/test_provider_gateway.py",
+      "tests/e2e/test_google_translation_gateway.py",
+      "tests/assistant/test_translation.py",
+      "tests/ui/test_translation_dialog.py",
+      "tests/ui/test_api_connections_locale.py",
+      "tests/packaging/test_ci_check.py",
+      "tests/packaging/test_local_audio_setup.py",
+      "tests/packaging/test_local_piper_setup.py",
+      "tests/packaging/test_local_native_setup.py",
+      "tests/packaging/test_supplied_asr_companion.py",
+      "tests/packaging/test_res14_wheel_admission.py",
+      "tests/test_installed_setup.py",
+      "tests/audio/test_res12_stage_close.py",
+      "tests/audio/test_res12_manifest_close.py",
+      "tests/storage/test_res12_backup_writer_close.py",
+      "tests/audio/test_publication_alias.py",
+      "tests/audio/test_res03_stem_inventory.py",
+      "tests/audio/test_res03_receipt_provenance.py",
+      "tests/audio/test_collection_import_modes.py",
+      "tests/audio/test_res08_aac_cache_upgrade.py",
+      "tests/audio/test_res08_aac_mov_timescale.py",
+      "tests/audio/test_dordiai_output_identity.py",
+      "tests/audio/test_dordiai_native_child.py",
+      "tests/audio/test_res05_neural_checkpoint_revision.py",
+      "tests/ui/test_desktop_handlers.py"
+    ]
+  },
+  "literal_workflow_scan": {
+    "commands": 145,
+    "overlaps": 0,
+    "method": "Literal Python/PowerShell command, continuation and nearest @suites array scan",
+    "limits": "Not a shell interpreter; no execution or runtime variable expansion is claimed",
+    "inventory": [
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "line": 84,
+        "selector_count": 3,
+        "selector_sha256": "a3f5e87ef0d4de7ccb62b29dd107c6056b5664b825392e8c4bf4d5119a2c6760"
+      },
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "line": 128,
+        "selector_count": 81,
+        "selector_sha256": "c4329be07a961ec785e91b8da9138fae9851ae9a0335681dc92756fec5b14ff2"
+      },
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "line": 133,
+        "selector_count": 1,
+        "selector_sha256": "8bbfdd0c866a2812a397f784c9a8852e0be8bc67744a0e8fd96bedff216eefc5"
+      },
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "line": 163,
+        "selector_count": 1,
+        "selector_sha256": "caf52269b1761ef0937c05bf0d07ec1569864eabf4bcae5a597918fbe61e4429"
+      },
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "line": 263,
+        "selector_count": 7,
+        "selector_sha256": "15efbfab9d5d075249682d7652e14f875dd2a9b461dbfe2d6550771d4886a2f8"
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "line": 141,
+        "selector_count": 27,
+        "selector_sha256": "5e1f59d335d9667d8857b3f20996cade1d74b8d1f9cd916b0b31e8994c0c6ffd"
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "line": 59,
+        "selector_count": 2,
+        "selector_sha256": "fb642950f0ce5518843f42edaeacbad6d4575d114bd9b55084f20cea0c2d6881"
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "line": 84,
+        "selector_count": 4,
+        "selector_sha256": "a466cb77086ed84ee6aa9113cc252063d7fa7a7516f038875c5e18412590699f"
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "line": 137,
+        "selector_count": 4,
+        "selector_sha256": "ee3595c2fe4ce20d14f1942abd2b6463e4dd60c4aafa50f92327434d1741c6f5"
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "line": 98,
+        "selector_count": 15,
+        "selector_sha256": "9ca78c5c10ae64ee3b9e6cd8c1b64d88832ac90ab38987175b2baf47700c72f1"
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "line": 197,
+        "selector_count": 10,
+        "selector_sha256": "6ad840a8415a8f2dfb74573a33b6ba8deb9acfb41b069d4248d08ae7c0f5d1ca"
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "line": 144,
+        "selector_count": 1,
+        "selector_sha256": "630ef2487c9a742cc463033d393e1cadb46967b2df74d6ba631f7c2b0af5917d"
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "line": 59,
+        "selector_count": 7,
+        "selector_sha256": "47465cee8595035db6bf6cc02e4d820d6740ad1cde050d018f516a85f43db693"
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "line": 64,
+        "selector_count": 7,
+        "selector_sha256": "47465cee8595035db6bf6cc02e4d820d6740ad1cde050d018f516a85f43db693"
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "line": 74,
+        "selector_count": 11,
+        "selector_sha256": "be541df16de04c439155a6d9b605d7c079391351a7b8e90d585e636488e5d947"
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "line": 97,
+        "selector_count": 1,
+        "selector_sha256": "d398da2efce1c12546e2872d496ae53485bd9ddace92b77fa354c1f7eb136061"
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "line": 107,
+        "selector_count": 23,
+        "selector_sha256": "bb0e32da8d81cd4cdb95dd23b1f62cfce29bbf9fcad67bbf59fc8491f0c33c3e"
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "line": 112,
+        "selector_count": 22,
+        "selector_sha256": "5943b51908024030fe14871e95cd4fb8bc4d50fd4237e53725a78889a7b3055e"
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "line": 117,
+        "selector_count": 2,
+        "selector_sha256": "6133ca9449017b043dbcc11d95d4721f23c55d7ef672d5416f7e272f9c636e48"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 124,
+        "selector_count": 19,
+        "selector_sha256": "30605ca29faf5d9d31f1e15282a2e84dd991d9bf8e7c60e0451983a778a05e50"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 251,
+        "selector_count": 119,
+        "selector_sha256": "0adfba1b4c9911c6388306fa5729f0a8a6a933482b72a69d49964d6f5dd93ff1"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 274,
+        "selector_count": 4,
+        "selector_sha256": "780c5fb9abec85822f21fbb72f52708bac0c7a64c6a9c22fa68ccd955080d848"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 331,
+        "selector_count": 2,
+        "selector_sha256": "5833c3ece0cfed130af3a6bca654e12d74c6450a3cf9e5ff2ea1d5effef9f629"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 367,
+        "selector_count": 4,
+        "selector_sha256": "8c6f05e52b82fac744a502e6706d2e2489e9667f12a61d9b26a51353694d7995"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 378,
+        "selector_count": 25,
+        "selector_sha256": "9aa938a50a7a89f1b7b04fbcd86cd1313259cbe47764013adb2f942ad89d57d4"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 520,
+        "selector_count": 1,
+        "selector_sha256": "f2670afb797706830be4a2f0852ade6d0ea5fa2da5888839a3522e1a8c7f109d"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 819,
+        "selector_count": 268,
+        "selector_sha256": "3750cebef5fe9b219c965496a22d35ec40679df78ecc12ab0cb191b1aecf3d46"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 1192,
+        "selector_count": 3,
+        "selector_sha256": "885d4453122390209ceaef2975cf37618d80c18a756cdac00187c84e5ac81529"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 1364,
+        "selector_count": 10,
+        "selector_sha256": "cae5b2f6b7fca0dfc2c644c09a8487e2408dafaccdc070420e5ce4ec9d9d03da"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 1497,
+        "selector_count": 227,
+        "selector_sha256": "c47bcdbc4aa5f9b4183a7c2df609e23fd77ae0fc65dabdac27b2706bedfc35de"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 1722,
+        "selector_count": 4,
+        "selector_sha256": "780c5fb9abec85822f21fbb72f52708bac0c7a64c6a9c22fa68ccd955080d848"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "line": 1727,
+        "selector_count": 1,
+        "selector_sha256": "f2670afb797706830be4a2f0852ade6d0ea5fa2da5888839a3522e1a8c7f109d"
+      },
+      {
+        "path": ".github/workflows/res02-nvda-source-runtime.yml",
+        "line": 144,
+        "selector_count": 7,
+        "selector_sha256": "740fb6582d861f80886bd09abe47e63e8ba874d860a9e490616568c1f30cfd27"
+      },
+      {
+        "path": ".github/workflows/res02-source-reading.yml",
+        "line": 207,
+        "selector_count": 35,
+        "selector_sha256": "2d760842f96217e31817529511e5d3d80e505d73809b57199ad1d23c56afee2a"
+      },
+      {
+        "path": ".github/workflows/res02-source-reading.yml",
+        "line": 238,
+        "selector_count": 21,
+        "selector_sha256": "c0bb0128f2ebc4a4e0072a14ea3bc8320a117231a10d629ea7174f27f292ae3f"
+      },
+      {
+        "path": ".github/workflows/res02-source-reading.yml",
+        "line": 246,
+        "selector_count": 2,
+        "selector_sha256": "0a6ddca8ebc92d546f1f138d306cf1427684057f4ec871641e6bbf1cf1e0c0d0"
+      },
+      {
+        "path": ".github/workflows/res02-source-reading.yml",
+        "line": 254,
+        "selector_count": 1,
+        "selector_sha256": "2677d8b0322276bd69c670b1f3c1c6a00202392ec908be10890c2548112271f9"
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "line": 99,
+        "selector_count": 16,
+        "selector_sha256": "28b34fc54995cc9f8ee8346fe79ef21c223f8770db9f3ab7dd6aec90e10ca151"
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "line": 105,
+        "selector_count": 11,
+        "selector_sha256": "5811529fb60ea30ffa95a260261052579aa64229036df832ad2d1714bb0ab762"
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "line": 111,
+        "selector_count": 4,
+        "selector_sha256": "9abc4067f68e0747284161e67f49100ca1a3967ef9de2f17f86371d79a989b84"
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "line": 117,
+        "selector_count": 6,
+        "selector_sha256": "733925fe6c2f6753a7e3b7c1685543442e3b6d5457a2075770354c09304284f9"
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "line": 123,
+        "selector_count": 4,
+        "selector_sha256": "e495cdbf6e8310e6e5060d5345362cb2d9c133c7a45cf5df03f2cbf74f399286"
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "line": 129,
+        "selector_count": 4,
+        "selector_sha256": "bb105205cb455431fa6d5798b32707592026e96d33e7dc4c01cfb5307ef2e153"
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "line": 135,
+        "selector_count": 5,
+        "selector_sha256": "c90c2c8768286d34b64069cc69a6597faaafcb8a346c532cb26be1ad45a93d7a"
+      },
+      {
+        "path": ".github/workflows/res06-real-piper-director.yml",
+        "line": 85,
+        "selector_count": 6,
+        "selector_sha256": "a10356991bdb9c6fad8fa67cb5c2ead4db74b898f203c103a9d16aa2757fa0b4"
+      },
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "line": 87,
+        "selector_count": 35,
+        "selector_sha256": "ebb3e5a7a73c528c762c11569af1fdc58e12772e6de9088d6029d44d35312cd1"
+      },
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "line": 93,
+        "selector_count": 7,
+        "selector_sha256": "56b7d7dac6e940a8d195f0720d995b00b35d6709c546e45985e18a86c72fc147"
+      },
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "line": 99,
+        "selector_count": 5,
+        "selector_sha256": "516a76b6e2cdd4d7d0ae43e65c2d23f07987ddb584951262855ba8c5fdb29bcf"
+      },
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "line": 105,
+        "selector_count": 7,
+        "selector_sha256": "438a632dbfc0409e9c5476b0160de2d49a7f9cefb725126ad935b9059da3ff48"
+      },
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "line": 111,
+        "selector_count": 3,
+        "selector_sha256": "d791083c720b02e89d985123eca3bc05953f9205498bb1230ed21948fd850f64"
+      },
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "line": 117,
+        "selector_count": 11,
+        "selector_sha256": "c569258712642d6ff1234003d304eac4087cdb37f38e02eca6e31bf63f157d5f"
+      },
+      {
+        "path": ".github/workflows/res09-quality-receiver.yml",
+        "line": 85,
+        "selector_count": 19,
+        "selector_sha256": "1341d2622f98a3ba73faac15a861d03f1a72488e2381ff9012d049e92afd673f"
+      },
+      {
+        "path": ".github/workflows/res09-qwen-admission.yml",
+        "line": 72,
+        "selector_count": 2,
+        "selector_sha256": "6a53a28f20157b29b39aa129469fe19009774a3d820496d363995ff461546792"
+      },
+      {
+        "path": ".github/workflows/res09-qwen-admission.yml",
+        "line": 76,
+        "selector_count": 1,
+        "selector_sha256": "8d39c06e438761f2ca7183fdcb71f325e52d2d27d5491deaba6f8434ff141ee9"
+      },
+      {
+        "path": ".github/workflows/res09-wire-literals-receiver.yml",
+        "line": 91,
+        "selector_count": 23,
+        "selector_sha256": "f4963e16219a27a98295d4a8a9d3754f4cc950c36fe3878b98a48f01ec2df632"
+      },
+      {
+        "path": ".github/workflows/res09-wire-literals-receiver.yml",
+        "line": 119,
+        "selector_count": 3,
+        "selector_sha256": "4e7284c932ff87b2f50ca3f0fad28f6ee9f4537d89912be9a48b872ebb0d4e5d"
+      },
+      {
+        "path": ".github/workflows/res10-private-package-qualification.yml",
+        "line": 58,
+        "selector_count": 3,
+        "selector_sha256": "694b97cce6eb48602519b768048f7e092e948447ce6158462aa474fc7f244108"
+      },
+      {
+        "path": ".github/workflows/res10-private-package-qualification.yml",
+        "line": 110,
+        "selector_count": 10,
+        "selector_sha256": "41f2c511b4b79e809a9830ba563cdfec147574317a8251ebba65721bb1045b5f"
+      },
+      {
+        "path": ".github/workflows/res10-product-qualification.yml",
+        "line": 127,
+        "selector_count": 16,
+        "selector_sha256": "77e482fcf4d659eda7220e93d6386f00a300027a9fa0bfac7b80358a292d6826"
+      },
+      {
+        "path": ".github/workflows/res10-product-qualification.yml",
+        "line": 150,
+        "selector_count": 12,
+        "selector_sha256": "81adfbbbd8254652b7e7a5de598dd45a33beeeb670020b0cf0a12a8d9ea430d2"
+      },
+      {
+        "path": ".github/workflows/res10-selected-converters.yml",
+        "line": 67,
+        "selector_count": 3,
+        "selector_sha256": "3497320a3373015052b5dc794a0c3f54be25ad0a56633bf7e63081cce5143d60"
+      },
+      {
+        "path": ".github/workflows/res10-selected-converters.yml",
+        "line": 73,
+        "selector_count": 3,
+        "selector_sha256": "3497320a3373015052b5dc794a0c3f54be25ad0a56633bf7e63081cce5143d60"
+      },
+      {
+        "path": ".github/workflows/res10-selected-converters.yml",
+        "line": 311,
+        "selector_count": 2,
+        "selector_sha256": "17e8cc5a3e3cac169a48841f4447f287c9746b2c7201085ecec0382f46d3010a"
+      },
+      {
+        "path": ".github/workflows/res11-accessibility-provider-runtime.yml",
+        "line": 83,
+        "selector_count": 5,
+        "selector_sha256": "00d1f83f00aae8163a86e01131a7417ff26573f1e5e95605c50d10901dc905a2"
+      },
+      {
+        "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+        "line": 90,
+        "selector_count": 4,
+        "selector_sha256": "a01edb7ffddb35f0a932380bb35d75397d70f852c6101f3a58ccc00b99b85a2d"
+      },
+      {
+        "path": ".github/workflows/res11-convergence-source.yml",
+        "line": 74,
+        "selector_count": 98,
+        "selector_sha256": "9e0cd458e3d690e31a5ff2bafe6b50034e5ad6b7f214c5d0e48c445028967c87"
+      },
+      {
+        "path": ".github/workflows/res11-selected-edition-runtime.yml",
+        "line": 118,
+        "selector_count": 2,
+        "selector_sha256": "03130cff1d03b901d3723d0c53cd7b5618ea83c64cf9c740d35ae8d05b56dc43"
+      },
+      {
+        "path": ".github/workflows/res14-configured-https-source.yml",
+        "line": 59,
+        "selector_count": 7,
+        "selector_sha256": "a9c66f69bf90b80d3d013a2ee84c3b90820db44e2a1afb50b1e36cc864a2a931"
+      },
+      {
+        "path": ".github/workflows/res14-configured-https-source.yml",
+        "line": 64,
+        "selector_count": 1,
+        "selector_sha256": "4ab6da6ded0ae6ddadeef59d79d940ee45824b2767368fc31a752999e031aa07"
+      },
+      {
+        "path": ".github/workflows/res14-license-receiver-source.yml",
+        "line": 85,
+        "selector_count": 14,
+        "selector_sha256": "1192efbd537acbe460c4f25d3d549483f1367359f9a22c3b6593aaccd462ad2b"
+      },
+      {
+        "path": ".github/workflows/res14-provider-receiver-source.yml",
+        "line": 73,
+        "selector_count": 18,
+        "selector_sha256": "408be452453869ab3864a73a30a3d4bba80448331fc8e4e7410c255bab021582"
+      },
+      {
+        "path": ".github/workflows/res14-provider-receiver-source.yml",
+        "line": 97,
+        "selector_count": 2,
+        "selector_sha256": "eb75053369ff9d65d79cdea01e077b4ca2bd9ceb1e0811030d6741d79a97ca7b"
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "line": 110,
+        "selector_count": 13,
+        "selector_sha256": "6f1a6152c4cec2d42cac5879d558c307349a2ba423ad94aa8f331aae9f3564e9"
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "line": 129,
+        "selector_count": 5,
+        "selector_sha256": "a260511821fba6065b5796249575d21b006923b5140dec5c60baf2fca5dd90d0"
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "line": 134,
+        "selector_count": 21,
+        "selector_sha256": "d4d462076c225855d940cb07dbf15d6cc4e67e906317de0270990b65434d6b1a"
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "line": 161,
+        "selector_count": 42,
+        "selector_sha256": "60be46d29e00bb162e871cbd30a68b83eb62fb5bf2d619023754cadfeb1e7c30"
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "line": 225,
+        "selector_count": 17,
+        "selector_sha256": "089534024433a928dc849ab665f2a8a303d7bd5ff987968c911e76122bbb5360"
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "line": 248,
+        "selector_count": 2,
+        "selector_sha256": "eb75053369ff9d65d79cdea01e077b4ca2bd9ceb1e0811030d6741d79a97ca7b"
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "line": 256,
+        "selector_count": 1,
+        "selector_sha256": "99aaeb0426f698461073b82c7649a56430bf03165fca89eaf6583482c510512b"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 138,
+        "selector_count": 7,
+        "selector_sha256": "b64dadd53c6de3089b48cff475acec56bbcab33421967a9e40edce60a3d80c00"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 144,
+        "selector_count": 8,
+        "selector_sha256": "c495d37f8fa4792e209003e83917298888f43b227042725cc67ace009d82178d"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 150,
+        "selector_count": 6,
+        "selector_sha256": "7e35f368f5562f145fa5ff3b0ee317167819e1afe2e2ac70c3df62d5fe9deea7"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 156,
+        "selector_count": 7,
+        "selector_sha256": "948f82d6ca80d60b3b432a71b2cc8ef3f6dcee23a6e0b3fa7c2d369df0146266"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 162,
+        "selector_count": 13,
+        "selector_sha256": "e728947af162e519c6f260ec72608c76782bed9987cb8cc335cca4e2cdf4919d"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 168,
+        "selector_count": 1,
+        "selector_sha256": "6b3857de8de87b2251881c1753aa9288181262f59a482949d216e1588a234d97"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 183,
+        "selector_count": 5,
+        "selector_sha256": "46418b453aa7aa68eba1cf12f2dd70dcd560af508244f8792335b64f20c5ccf5"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 189,
+        "selector_count": 4,
+        "selector_sha256": "b84d38b740dd08b36dd995cb386e2dbb9fbfa59aed3ebb6998f7695417707c33"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 195,
+        "selector_count": 5,
+        "selector_sha256": "61e964b77dc5768af87be95da288c1c9042078fb0db0523d10badfd6b2cd41be"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 201,
+        "selector_count": 3,
+        "selector_sha256": "1a02e35aaed33714cf68a2186ce8a55f7fc0b6c868ff4f5e9928c2187dd8dece"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 207,
+        "selector_count": 1,
+        "selector_sha256": "930a66c80037f087d4555271e956c35d332cde51493a8f9b5c90c925ec49df93"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 213,
+        "selector_count": 5,
+        "selector_sha256": "491d094f1e10ef5e365d71c7ec326c23845398b7622f34b19d7ecc657be549af"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 219,
+        "selector_count": 6,
+        "selector_sha256": "f1b41b3cc357e4ab77e8941b42d05dcbde3b49d6872dfe851dd2db58d1ebd85a"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 225,
+        "selector_count": 1,
+        "selector_sha256": "4f2c7349cfc1f00eb7b62c5bc5020a396d720682c3a54dbc7405ac6a749b6450"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 231,
+        "selector_count": 3,
+        "selector_sha256": "f6dbdecfd062c2e5bd0e127f8454e3568e429c3ed40d921e803487b14ee5649f"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 237,
+        "selector_count": 4,
+        "selector_sha256": "3b5bbeabdd3989aaf86a14c418498101898f7f3d4b688fa3fab8c67f5f3fc57f"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 243,
+        "selector_count": 5,
+        "selector_sha256": "cf1f819f6b9fa4d6d32ebb43c88167875d02cc05ec20ed7af1dad4fcd8e3f835"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 249,
+        "selector_count": 1,
+        "selector_sha256": "219569d0b6b0f5233209e62b196ac9cc3c252c6dda15bfbaa76fe7e7b57c6270"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 255,
+        "selector_count": 8,
+        "selector_sha256": "c94dbbfea55b557da77948c9384e36d7e1eb95999e2df9cf14b25cb89514b989"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 261,
+        "selector_count": 4,
+        "selector_sha256": "4d09d74774e1f891b8bd0de3ec589c2667d62c98f6165d9e0d575b4ddc3f8e47"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 267,
+        "selector_count": 4,
+        "selector_sha256": "b25630b260bacffc5c4df6eb50da729f339dd6fd75ac335dc5a6348642b82b2e"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 273,
+        "selector_count": 3,
+        "selector_sha256": "584be567db16937b1a56f917f43a2acd9a6dba4930454ad81fa7fc207be5bafa"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 279,
+        "selector_count": 5,
+        "selector_sha256": "9ebaa3c6e6d00c7e75a7f2d250d5f10b5fed1f44d0707b32fb2759e120cd6317"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 285,
+        "selector_count": 4,
+        "selector_sha256": "190268101bdfbfb9c2d327b0ef1e63671ffb3efa81f257b7bb8da663cda7f75e"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 291,
+        "selector_count": 3,
+        "selector_sha256": "f9698ee67237153a050052b4e17c99ffa179d521f6ce0107960b11912264eb57"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 305,
+        "selector_count": 11,
+        "selector_sha256": "98e98ac5c15fde3ff2ee647c2337600a2216ae81d9a9031095845a271640c702"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 311,
+        "selector_count": 4,
+        "selector_sha256": "aad939e62f40895b731f14f29a353fa06c725fb465bba5359645450696e1ce2b"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 317,
+        "selector_count": 6,
+        "selector_sha256": "3b08f087957a26050d4f61297d1370b39b4371e7dedf6bebd67f38e7b1717d16"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 323,
+        "selector_count": 6,
+        "selector_sha256": "3515765f95a1ad9a9598f9ec153851a0e95de333f746799f871ed84977f5bfba"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 329,
+        "selector_count": 3,
+        "selector_sha256": "760af193b609af2103916a0a918dd557f7e42042376057fcde18c977a2094046"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 335,
+        "selector_count": 3,
+        "selector_sha256": "22711edc8dbfd2f1d5b250a373765acc68b1563c6d026ded243ac7613b8e63ee"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 341,
+        "selector_count": 1,
+        "selector_sha256": "41a4cb51a343f4faa7359368347c1e00dc2db970c905257b0757548217b6a17e"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 347,
+        "selector_count": 3,
+        "selector_sha256": "4a9d1cbdc35a2df71e82cf62ffebf4e302e7e84cf8723c178c17dbb93f1a06b8"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 353,
+        "selector_count": 4,
+        "selector_sha256": "e1af313736431d72c37c2fc35cfecd32503831694b6f8a336f35792a5cab2264"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 359,
+        "selector_count": 3,
+        "selector_sha256": "946fdaa5080965bfed0f2bcf670951713549fb378da5dd4b9569b0af6f17cd21"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 365,
+        "selector_count": 7,
+        "selector_sha256": "2c8ccdba61a6d199469f5664e91a03d3f3c5376ebe492dbae50619b091bea68c"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 371,
+        "selector_count": 4,
+        "selector_sha256": "f0f3459940cdc786a57fa6899de8a274ee0cf910ce094f46632634b1c8f8ffed"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 377,
+        "selector_count": 2,
+        "selector_sha256": "b4b186fc28ff365caa19338af2e8d75468ed045c1a067857ca0103dbad3e6ce6"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 383,
+        "selector_count": 2,
+        "selector_sha256": "7026b079b7e353ac627a2b001362c0fae241dde90b4770f2c4a03539c3952948"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 389,
+        "selector_count": 2,
+        "selector_sha256": "b178feebc005ae6b124227bc079aaada28be933cbd54d062b71ab402237dc3ad"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 405,
+        "selector_count": 2,
+        "selector_sha256": "631c5ce858001bb6c861af8dbca3a0b98389be6b67500b141dc788a1f3059490"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 411,
+        "selector_count": 5,
+        "selector_sha256": "87d8ec9d4ce39aefa725d9faf514f36523c30358ed9b62d9d134aabbd373387b"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 417,
+        "selector_count": 4,
+        "selector_sha256": "ed8251824ee09e0ecc7da40f055da44d0133ecfbef5d57753e6fa8f315e8b373"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 423,
+        "selector_count": 3,
+        "selector_sha256": "7e50c7e2e2eb8e1af07ad88ad36f43581150845aac0bd7e48e67e43dc982672f"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 429,
+        "selector_count": 2,
+        "selector_sha256": "923ba8070498ace281e066fd5d66bc451f3c0e59698573bae03bf31ce9869fdb"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 435,
+        "selector_count": 2,
+        "selector_sha256": "5b3c0bbf4ac9d2e40de89be4155d6cf746b775e7aea90e06dd557ff82e8eeba3"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 441,
+        "selector_count": 11,
+        "selector_sha256": "f1025de5626875d3494b29f46288f89dabe00b899d8aa019966eb849ea3824e9"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 443,
+        "selector_count": 1,
+        "selector_sha256": "33c204d4958f6c51a6568f1123b9d687af690a723371622b9ee3a7bfc0c76e2e"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 499,
+        "selector_count": 2,
+        "selector_sha256": "667164306d9b4a919850feb8926ac246e4ae6d20a5a278b679578c82e707511f"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 510,
+        "selector_count": 1,
+        "selector_sha256": "4ae1371dcebf1503fd4224b1ed72df04f6c2c0c51c94cec9a6cde26cfeb5801f"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 519,
+        "selector_count": 1,
+        "selector_sha256": "1fafb7243d6b96cec19df07174e615c61694962fd844a6adbf4d1020dc0f0ef6"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 524,
+        "selector_count": 1,
+        "selector_sha256": "c4c5571e9dd39864567aeb0f6ebd6e13d01346a472eb8727b188cad3c3fc0a92"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 535,
+        "selector_count": 2,
+        "selector_sha256": "b178feebc005ae6b124227bc079aaada28be933cbd54d062b71ab402237dc3ad"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 554,
+        "selector_count": 11,
+        "selector_sha256": "f1025de5626875d3494b29f46288f89dabe00b899d8aa019966eb849ea3824e9"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "line": 555,
+        "selector_count": 1,
+        "selector_sha256": "33c204d4958f6c51a6568f1123b9d687af690a723371622b9ee3a7bfc0c76e2e"
+      },
+      {
+        "path": ".github/workflows/resonance-academic-fixture-windows.yml",
+        "line": 107,
+        "selector_count": 1,
+        "selector_sha256": "1d0201b28dddfc762ffdf76d529e9117dbfbbe2be76ef4a5f8189a7b5a0485cd"
+      },
+      {
+        "path": ".github/workflows/resonance-composed-source.yml",
+        "line": 87,
+        "selector_count": 34,
+        "selector_sha256": "33eb796efb00277f4d5722889a3302a1038a336c7fe832d3fe979f5651bc1dda"
+      },
+      {
+        "path": ".github/workflows/resonance-composed-source.yml",
+        "line": 127,
+        "selector_count": 3,
+        "selector_sha256": "5b1ed5150576e81cabd8fd0d2b3311fe088e2a3d82c502adf187004ffb2d12eb"
+      },
+      {
+        "path": ".github/workflows/resonance-final-regressions.yml",
+        "line": 139,
+        "selector_count": 11,
+        "selector_sha256": "ff8c5577d0af5a0ad0405eee069672a2159d745039d54a53db81c6038504d593"
+      },
+      {
+        "path": ".github/workflows/resonance-final-regressions.yml",
+        "line": 179,
+        "selector_count": 11,
+        "selector_sha256": "ff8c5577d0af5a0ad0405eee069672a2159d745039d54a53db81c6038504d593"
+      },
+      {
+        "path": ".github/workflows/resonance-finish-fixes.yml",
+        "line": 48,
+        "selector_count": 4,
+        "selector_sha256": "f1c11c6d8468daa8596cb0a52b4af141ec40d8611f718d4087bf4056fac5a693"
+      },
+      {
+        "path": ".github/workflows/resonance-local-audio-activation.yml",
+        "line": 58,
+        "selector_count": 3,
+        "selector_sha256": "38a1f54fd7b78bf70e0621792cc7313bb38698cc7208d30f0c56671a045dd3e2"
+      },
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "line": 52,
+        "selector_count": 1,
+        "selector_sha256": "e827cfcabc51e87dc1c2827f883b56f7969356a00b4eb2a54226ae68239e9998"
+      },
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "line": 66,
+        "selector_count": 16,
+        "selector_sha256": "23715beaeebd82509c7f1b18a2889f8b84123f64cdca7ab9a8b1e25e0f555f6e"
+      },
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "line": 135,
+        "selector_count": 12,
+        "selector_sha256": "e8cea4cf1d1e894c623d87e1a338905518c87009bc3c121a681d768b70c900d9"
+      },
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "line": 255,
+        "selector_count": 20,
+        "selector_sha256": "6ddfc8eb495738ce7f95da3e34739465f04f2893098f56ca10b0313552085418"
+      }
+    ]
+  },
+  "installed_bulk": {
+    "path": "carr-library/scripts/installed_bulk_qualification.py",
+    "unchanged_blob": "23d47b54b1d984092065b77c71f0333ee95e1ce7",
+    "intentional_separate_selection_inventory_preserved": true
+  },
+  "runtime_tests": "NOT_RUN by this admission proof; run_suite replaced with recording stub; existing64 full controller tests unchanged"
+}

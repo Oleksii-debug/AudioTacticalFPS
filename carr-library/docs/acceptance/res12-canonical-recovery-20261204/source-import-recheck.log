@@ -1,0 +1,120 @@
+RUN: required suite: tests/ingest/test_res12_catalog_publication_recovery.py
+RUN: required suite: tests/ingest/test_res12_catalog_publisher_receipt.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/catalog-canonical/carr-library
+configfile: pyproject.toml
+collecting ... collected 51 items
+
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-io-ordinary] PASSED [  1%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-io-streamed] PASSED [  3%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-io-file-pdf] PASSED [  5%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-ordinary] PASSED [  7%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-streamed] PASSED [  9%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-file-pdf] PASSED [ 11%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-io-ordinary] PASSED [ 13%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-io-streamed] PASSED [ 15%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-io-file-pdf] PASSED [ 17%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-stop-ordinary] PASSED [ 19%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-stop-streamed] PASSED [ 21%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-stop-file-pdf] PASSED [ 23%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[io-ordinary] PASSED [ 25%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[io-streamed] PASSED [ 27%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[io-file-pdf] PASSED [ 29%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[stop-ordinary] PASSED [ 31%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[stop-streamed] PASSED [ 33%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[stop-file-pdf] PASSED [ 35%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[checkpoint-ordinary] PASSED [ 37%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[checkpoint-streamed] PASSED [ 39%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[checkpoint-file-pdf] PASSED [ 41%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[identity-ordinary] PASSED [ 43%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[identity-streamed] PASSED [ 45%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[identity-file-pdf] PASSED [ 47%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[index-ordinary] PASSED [ 49%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[index-streamed] PASSED [ 50%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[index-file-pdf] PASSED [ 52%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[open-ordinary] PASSED [ 54%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[open-streamed] PASSED [ 56%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[open-file-pdf] PASSED [ 58%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[invalidated-ordinary] PASSED [ 60%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[invalidated-streamed] PASSED [ 62%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[invalidated-file-pdf] PASSED [ 64%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[closed-ordinary] PASSED [ 66%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[closed-streamed] PASSED [ 68%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_unverifiable_catalog_never_produces_a_success_receipt[closed-file-pdf] PASSED [ 70%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows[ordinary] PASSED [ 72%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows[streamed] PASSED [ 74%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows[file-pdf] PASSED [ 76%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[before-ordinary] PASSED [ 78%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[before-streamed] PASSED [ 80%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[before-file-pdf] PASSED [ 82%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[after-ordinary] PASSED [ 84%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[after-streamed] PASSED [ 86%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_reconciliation_receipt_failure_keeps_original_catalog_error[after-file-pdf] PASSED [ 88%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[io-ordinary] PASSED [ 90%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[io-streamed] PASSED [ 92%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[io-file-pdf] PASSED [ 94%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[stop-ordinary] PASSED [ 96%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[stop-streamed] PASSED [ 98%]
+tests/ingest/test_res12_catalog_publication_recovery.py::test_persistent_catalog_acknowledgement_failure_requires_reopen[stop-file-pdf] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-y8or1n48/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.03s call     tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-io-file-pdf]
+1.84s call     tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[stop-file-pdf]
+1.54s call     tests/ingest/test_res12_catalog_publication_recovery.py::test_failed_acknowledgement_retains_newer_active_revision[io-file-pdf]
+1.31s call     tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[before-stop-file-pdf]
+1.24s call     tests/ingest/test_res12_catalog_publication_recovery.py::test_catalog_commit_acknowledgement_is_classified_immediately[after-stop-file-pdf]
+============================= 51 passed in 19.56s ==============================
+PASS: tests/ingest/test_res12_catalog_publication_recovery.py: junit_passed=51, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=21.03
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/catalog-canonical/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-io-ordinary-5] PASSED [  3%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-io-ordinary-6] PASSED [  6%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-io-streamed-5] PASSED [  9%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-io-streamed-6] PASSED [ 12%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-io-runtime-pdf-5] PASSED [ 15%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-io-runtime-pdf-6] PASSED [ 18%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-io-file-pdf-5] PASSED [ 21%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-io-file-pdf-6] PASSED [ 25%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-stop-ordinary-5] PASSED [ 28%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-stop-ordinary-6] PASSED [ 31%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-stop-streamed-5] PASSED [ 34%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-stop-streamed-6] PASSED [ 37%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-stop-runtime-pdf-5] PASSED [ 40%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-stop-runtime-pdf-6] PASSED [ 43%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-stop-file-pdf-5] PASSED [ 46%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-stop-file-pdf-6] PASSED [ 50%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-io-ordinary-5] PASSED [ 53%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-io-ordinary-6] PASSED [ 56%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-io-streamed-5] PASSED [ 59%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-io-streamed-6] PASSED [ 62%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-io-runtime-pdf-5] PASSED [ 65%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-io-runtime-pdf-6] PASSED [ 68%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-io-file-pdf-5] PASSED [ 71%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-io-file-pdf-6] PASSED [ 75%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-stop-ordinary-5] PASSED [ 78%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-stop-ordinary-6] PASSED [ 81%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-stop-streamed-5] PASSED [ 84%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-stop-streamed-6] PASSED [ 87%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-stop-runtime-pdf-5] PASSED [ 90%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-stop-runtime-pdf-6] PASSED [ 93%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-stop-file-pdf-5] PASSED [ 96%]
+tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-stop-file-pdf-6] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-uh66hcry/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.50s call     tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-io-runtime-pdf-5]
+2.09s call     tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-stop-runtime-pdf-5]
+1.85s call     tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-io-runtime-pdf-6]
+1.75s call     tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[before-stop-runtime-pdf-6]
+1.69s call     tests/ingest/test_res12_catalog_publisher_receipt.py::test_catalog_publisher_commit_receipt[after-stop-runtime-pdf-5]
+============================= 32 passed in 24.15s ==============================
+PASS: tests/ingest/test_res12_catalog_publisher_receipt.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=25.38
+Required suites complete: 2; passed=2; failed=0
