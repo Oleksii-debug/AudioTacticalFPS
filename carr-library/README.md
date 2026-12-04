@@ -39,9 +39,10 @@ Use `python -m carr_library --help` for explicit data-folder, backup, restore an
 model options. See [the running guide](docs/RUNNING.md) for installer and keyboard
 instructions.
 
-The main-window menu language can be changed in **Options → Interface
-language** for the current session. Use `--ui-language uk` for Ukrainian
-menus at startup. Menu language and voice synthesis language are independent.
+Choose **Options → Interface language** to switch between English and Ukrainian
+and save the choice for future launches. Use `--ui-language uk` (or `en`) to
+override the saved choice for a single launch. Menu language and voice synthesis
+language are independent.
 
 ## Implementation and acceptance
 

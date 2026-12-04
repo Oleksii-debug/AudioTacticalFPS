@@ -59,3 +59,46 @@ def test_linear_control_recognition_matches_previous_grammar():
                   '<|' * 100_000 + '|>', 'x\n' * 100_000 + '<|x|>'):
         expected = value.endswith('|>')
         assert qwen._contains_control(value) == expected
+
+
+@pytest.mark.parametrize('identifier', ['QX-17', 'A_B-09', 'LAB_007', 'AB-123-CD'])
+@pytest.mark.parametrize('tail', [1, 2, 3])
+def test_exact_identifier_survives_forced_nonwhitespace_boundary(identifier, tail):
+    # Discover the byte-budget boundary without hard-coding the prompt length.
+    capacity = len(qwen.split_text('.' * 4000)[0])
+    original = '.' * (capacity - tail) + identifier + '.' * 100
+    parts = qwen.split_text(original)
+    assert ''.join(parts) == original
+    assert sum(part.count(identifier) for part in parts) == 1
+    for part in parts:
+        if part.strip():
+            for source, target in [('en', 'uk'), ('uk', 'en')]:
+                qwen.wire(part, source, target)
+
+
+@pytest.mark.parametrize('identifier', ['A' * 3000 + '-17', 'A_' + '7' * 3000],
+                         ids=['long-hyphen', 'long-underscore'])
+@pytest.mark.parametrize('prefix', ['', 'ordinary text. '])
+def test_identifier_that_cannot_fit_is_refused(identifier, prefix):
+    with pytest.raises(ValueError, match='exact source identifier'):
+        qwen.split_text(prefix + identifier)
+
+
+def test_multiple_exact_identifiers_remain_intact_across_chunks():
+    capacity = len(qwen.split_text('.' * 4000)[0])
+    identifiers = ['QX-17', 'A_B-09', 'LAB_007']
+    original = ''.join('.' * (capacity - 2) + item + ' ' for item in identifiers)
+    parts = qwen.split_text(original)
+    assert ''.join(parts) == original
+    for item in identifiers:
+        assert sum(part.count(item) for part in parts) == 1
+
+
+@pytest.mark.parametrize('identifier', ['QX-17', 'A_B-09', 'LAB_007', 'AB-123-CD'])
+def test_legacy_splitter_retains_historical_boundary(identifier):
+    capacity = len(qwen.legacy_split_text('.' * 4000)[0])
+    original = '.' * (capacity - 2) + identifier + '.' * 100
+    historical = (original[:capacity], original[capacity:])
+    assert qwen.legacy_split_text(original) == historical
+    assert qwen.split_text(original) != historical
+    assert ''.join(qwen.split_text(original)) == original

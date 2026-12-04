@@ -47,7 +47,9 @@ def _ocr_blocks(tsv, render_size):
         raise ValueError('unexpected OCR layout header')
     width, height = render_size
     blocks = []
-    seen_words = set()
+    # TSV row order is authoritative across lines, including interleaved
+    # columns/paragraphs. Only ordinal order within one logical line is fixed.
+    last_ordinal_by_line = {}
     for row in rows:
         if None in row or any(value is None for value in row.values()):
             raise ValueError('incomplete OCR layout row')
@@ -62,15 +64,14 @@ def _ocr_blocks(tsv, render_size):
         left, top, box_width, box_height = (int(row[k]) for k in ('left', 'top', 'width', 'height'))
         line = tuple(int(row[k]) for k in ('block_num', 'par_num', 'line_num'))
         ordinal = int(row['word_num'])
-        word = (*line, ordinal)
-        if (word in seen_words or not row['text'].strip()
+        if (ordinal <= last_ordinal_by_line.get(line, 0) or not row['text'].strip()
                 or not math.isfinite(confidence) or not -1 <= confidence <= 100
                 or not (0 <= left < width and 0 <= top < height)
                 or not (0 < box_width <= width - left and 0 < box_height <= height - top)
                 or any(part < 1 for part in line) or ordinal < 1
                 or '\x00' in row['text']):
             raise ValueError('invalid OCR layout word')
-        seen_words.add(word)
+        last_ordinal_by_line[line] = ordinal
         blocks.append(dict(text=row['text'], confidence=confidence,
                            bbox=(left, top, box_width, box_height), line=line))
     return blocks
