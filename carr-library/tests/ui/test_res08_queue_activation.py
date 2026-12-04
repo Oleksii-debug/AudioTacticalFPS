@@ -1,8 +1,9 @@
 """Controlled worker/device boundaries; no native playback claim."""
-from threading import Event
+from threading import Event, RLock
 from types import SimpleNamespace as NS
 
 import pytest
+from carr_library.ui.audio_studio import AudioStudioDialog
 from carr_library.ui.playback_queue import StudioQueue
 from carr_library.audio.playlist import QueueChangeCommittedError
 
@@ -45,14 +46,22 @@ def scenario():
     device.GetSelection = lambda: device.index
     errors, messages, installs, plays, jobs, deferred, results = [], [], [], [], [], [], []
     owner = NS(closed=False, busy=False, cancelled=Event(),
-               controller=NS(project_id='one', project_path='one.json'),
+               controller=NS(project_id='one', project_path='one.json', result=None),
                playback_device=device, playback_device_ids=[None, 42],
                playlist_choice=NS(SetSelection=lambda value: None),
                _refresh_playback_choices=lambda: None,
                _message=lambda message, **kwargs: messages.append(message),
                _error=errors.append)
-    owner.playback = NS(set_playlist=lambda paths: installs.append(paths),
+    owner.playback = NS(_queue=(), path=None, playlist_index=None, segments=(), _device_id=None,
+                        native=NS(_lock=RLock(), _thread=object(), _stop_generation=0), process=None,
                         play_index=lambda index, **kwargs: plays.append((index, kwargs)) or True)
+
+    def install(paths):
+        installs.append(paths)
+        owner.playback._queue = tuple(list(paths))
+
+    owner.playback.set_playlist = install
+    owner._selected_playback_context = lambda: AudioStudioDialog._selected_playback_context(owner)
     queue = StudioQueue.__new__(StudioQueue)
     queue.owner = owner
     queue.library = None
@@ -123,6 +132,39 @@ def test_deferred_playback_revalidates_current_authority(scenario, change):
     elif change == 'closed': s.owner.closed = True
     s.activate()
     assert not s.plays and s.errors
+    assert not any('Resuming the historical' in message for message in s.messages)
+
+
+@pytest.mark.parametrize('change', [
+    'queue', 'player', 'thread', 'generation', 'segments', 'native', 'process',
+    'recording', 'index', 'current-device', 'controller', 'result', 'selector',
+    'inventory-same', 'inventory-unused', 'same-id-index', 'close-pending',
+])
+def test_saved_resume_rejects_replaced_session_or_output(scenario, change):
+    s = scenario
+    if change == 'same-id-index':
+        s.owner.playback_device_ids.append(42)
+    s.prepare()
+    player = s.owner.playback
+    if change == 'queue': player._queue = tuple(list(player._queue))
+    elif change == 'player': s.owner.playback = NS(**vars(player))
+    elif change == 'thread': player.native._thread = object()
+    elif change == 'generation': player.native._stop_generation += 1
+    elif change == 'segments': player.segments = ((0.0, 'replacement'),)
+    elif change == 'native': player.native = NS(**vars(player.native))
+    elif change == 'process': player.process = object()
+    elif change == 'recording': player.path = 'other.wav'
+    elif change == 'index': player.playlist_index = 0
+    elif change == 'current-device': player._device_id = 99
+    elif change == 'controller': s.owner.controller = NS(**vars(s.owner.controller))
+    elif change == 'result': s.owner.controller.result = object()
+    elif change == 'selector': s.owner.playback_device = NS(GetSelection=lambda: 1)
+    elif change == 'inventory-same': s.owner.playback_device_ids = list(s.owner.playback_device_ids)
+    elif change == 'inventory-unused': s.owner.playback_device_ids.append(99)
+    elif change == 'same-id-index': s.device.index = 2
+    elif change == 'close-pending': s.owner.close_pending = True
+    s.activate()
+    assert not s.plays and len(s.errors) == 1
     assert not any('Resuming the historical' in message for message in s.messages)
 
 

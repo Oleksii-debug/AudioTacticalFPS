@@ -575,6 +575,110 @@ def main():
                 finally:
                     layout.Detach(button)
                     button.Destroy()
+
+        # Explicit chapter/marker selection and loop/timer values are captured
+        # at the native command boundary. The scheduler/device are synthetic.
+        nav_cases = (
+            ('selected', 'choice', (('segment', 1),)),
+            ('selected', 'segments', ()),
+            ('selected', 'invalid', ()),
+            ('previous', 'unchanged', (('previous',),)),
+            ('next', 'unchanged', (('next',),)),
+            ('next', 'queue', ()),
+            ('loop', 'edit', (('loop', 0.125, 0.875),)),
+            ('loop', 'thread', ()),
+            ('clear', 'unchanged', (('clear',),)),
+            ('clear', 'device', ()),
+            ('sleep', 'edit', (('sleep', 90.0),)),
+            ('sleep', 'zero', (('sleep', None),)),
+            ('sleep', 'project', ()),
+        )
+        nav_labels = {
+            'selected': ('Go to selected segment', 'Перейти до вибраного сегмента', 'selected_segment'),
+            'previous': ('Previous segment', 'Попередній сегмент', 'previous_segment'),
+            'next': ('Next segment', 'Наступний сегмент', 'next_segment'),
+            'loop': ('Repeat A–B range', 'Повторювати діапазон A–B', 'apply_loop'),
+            'clear': ('Clear A–B repeat', 'Очистити повтор A–B', 'clear_loop'),
+            'sleep': ('Apply sleep timer', 'Застосувати таймер сну', 'apply_sleep'),
+        }
+        for language in ('en', 'uk'):
+            locale.ui_language = language
+            for command, change, expected_calls in nav_cases:
+                tag = f'{language}/{command}/{change}'
+                calls, errors, messages, refreshed = [], [], [], []
+                owner = audio_studio.AudioStudioDialog.__new__(audio_studio.AudioStudioDialog)
+                owner.parent, owner.wx, owner.controls = locale, wx, []
+                owner.closed = owner.busy = False
+                owner.controller = SimpleNamespace(result=None)
+                owner._content_request = None
+                owner._error, owner._message = errors.append, messages.append
+                owner._refresh_playback_choices = lambda: refreshed.append('choices')
+                owner.read_playback_status = lambda: refreshed.append('status')
+                model = SimpleNamespace(
+                    native=SimpleNamespace(_lock=RLock(), _thread=object(), _stop_generation=0),
+                    path=original, _queue=(original,), playlist_index=0,
+                    segments=((0.0, 'Chapter'), (1 / 48000, 'Мітка'), (2 / 48000, 'Мітка')),
+                    _device_id=7, process=None,
+                    seek_segment=lambda index: calls.append(('segment', index)) or True,
+                    previous_segment=lambda: calls.append(('previous',)) or True,
+                    next_segment=lambda: calls.append(('next',)) or True,
+                    set_ab_loop=lambda a, b: calls.append(('loop', a, b)) or True,
+                    clear_ab_loop=lambda: calls.append(('clear',)) or True,
+                    set_sleep_timer=lambda seconds: calls.append(('sleep', seconds)) or True)
+                owner.playback = model
+                owner.operation_progress = SimpleNamespace(media_action=PendingResume)
+                owner.segment_choice = wx.Choice(choice_owner, choices=['Chapter', '2. Мітка', '3. Мітка'])
+                owner.segment_choice.SetSelection(wx.NOT_FOUND if change == 'invalid' else 1)
+                owner.loop_start = wx.TextCtrl(choice_owner, value='0.125')
+                owner.loop_end = wx.TextCtrl(choice_owner, value='0.875')
+                owner.sleep_minutes = wx.TextCtrl(choice_owner, value='0' if change == 'zero' else '1.5')
+                layout = wx.BoxSizer(wx.VERTICAL)
+                en, uk, method = nav_labels[command]
+                button = owner._button(choice_owner, layout, en, getattr(owner, method))
+                try:
+                    label = uk if language == 'uk' else en
+                    check('native navigation localized button: ' + tag,
+                          button.GetName() == label and button.GetLabel() == label)
+                    press(button)
+                    if change == 'invalid':
+                        check('native unselected segment is refused before scheduling: ' + tag,
+                              owner._content_request is None and not calls and len(errors) == 1)
+                        continue
+                    request = owner._content_request
+                    check('native navigation schedules without early dispatch: ' + tag,
+                          isinstance(request, PendingResume) and request.alive()
+                          and not calls and not errors)
+                    if change == 'choice':
+                        owner.segment_choice.SetSelection(2)
+                    elif change == 'segments':
+                        model.segments = ((0.0, 'Replacement'),)
+                    elif change == 'queue':
+                        model._queue = tuple(list(model._queue))
+                    elif change == 'edit':
+                        owner.loop_start.ChangeValue('0.25')
+                        owner.loop_end.ChangeValue('0.5')
+                        owner.sleep_minutes.ChangeValue('5')
+                    elif change == 'thread':
+                        model.native._thread = object()
+                    elif change == 'device':
+                        model._device_id = 8
+                    elif change == 'project':
+                        owner.controller.project_id = 'replacement'
+                    request.action()
+                    request.action()
+                    check('native navigation dispatches only the original admitted command: ' + tag,
+                          tuple(calls) == expected_calls)
+                    check('native navigation reports stale session or refreshes exactly once: ' + tag,
+                          (not errors and refreshed == ['choices', 'status'] and not messages)
+                          if expected_calls else (len(errors) == 1 and not refreshed and not messages))
+                    check('native navigation consumes request ownership: ' + tag,
+                          owner._content_request is None and owner._content_token is None
+                          and not request.alive())
+                finally:
+                    layout.Detach(button)
+                    button.Destroy()
+                    for control in (owner.segment_choice, owner.loop_start, owner.loop_end, owner.sleep_minutes):
+                        control.Destroy()
     finally:
         choice_owner.Destroy()
     frame.Destroy()
