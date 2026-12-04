@@ -1,7 +1,7 @@
-name: RES-11 exact source convergence
+name: RES-11 intent category source qualification
 on:
   push:
-    branches: ['resonance/res11-convergence-*']
+    branches: ['resonance/res11-convergence-intent-analysis-cdc7c29']
     paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']
   workflow_dispatch:
 permissions:
@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: 'cdc7c294c3d3cb16010a972969d6e986320f50db'
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -45,7 +45,7 @@ jobs:
           set -euo pipefail
           mkdir -p res11-source-results
           git rev-parse HEAD | tee res11-source-results/tested-commit.txt
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "cdc7c294c3d3cb16010a972969d6e986320f50db"
           git rev-parse HEAD:carr-library/src | tee res11-source-results/source-tree.txt
           python - <<'PY'
           import importlib.metadata as metadata
@@ -163,6 +163,19 @@ jobs:
             tests/security/test_managed_maintenance_entry.py \
             tests/security/test_managed_installation.py \
             tests/ui/test_federated_labels.py \
+            tests/search/test_res11_diagnostic_execution_identity.py \
+            tests/search/test_res11_prominence_score_bounds.py \
+            tests/search/test_res11_receipt_metric_bounds.py \
+            tests/test_excerpt_cleanup.py \
+            tests/test_res11_literal_cleanup.py \
+            tests/search/test_res11_projection_admission.py \
+            tests/search/test_res11_lexical_cross_language_control.py \
+            tests/search/test_res11_receipt_identity_types.py \
+            tests/search/test_res11_rank_receipt.py \
+            tests/search/test_res11_dual_intent_projection.py \
+            tests/search/test_res11_gold_metadata_binding.py \
+            tests/search/test_res11_prominence_cli.py \
+            tests/search/test_res11_intent_analysis.py \
             2>&1 | tee res11-source-results/strict-source.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
