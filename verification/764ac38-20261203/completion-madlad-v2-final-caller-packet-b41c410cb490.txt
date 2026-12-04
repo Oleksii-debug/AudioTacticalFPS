@@ -1,0 +1,434 @@
+{
+  "schema": "resonance-madlad7-v2-frozen93-caller/1",
+  "status": "STAGED_PENDING_INDEPENDENT_CALLER_PEER",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/madlad7-v2-frozen93-20261204-764ac38",
+  "candidate": {
+    "commit": "63fd61a721a66465662c8d9ec3abb8948b9eb236",
+    "tree": "cf3904afbed956546e8149276b660c9fed122c7a",
+    "sole_parent": "efdb1fd3f5966ac8021c2e04fc5c1f84403204f8",
+    "parent_tree": "2388e9be77a35d004da7bdef7c1642f80d5c7f12"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+    "before": {
+      "blob": "6a482a8b6b18c6781def9f95fa6b45313ce404da",
+      "bytes": 33979,
+      "sha256": "63ebcced8ebdb296500f4efee896cbb19cebd95a6a1d6012176c83cf059ecea0"
+    },
+    "after": {
+      "blob": "9fe2123c431902a257442dfad58d6cd42e665552",
+      "bytes": 41946,
+      "sha256": "536c5e0a9b6acd491a16deaf4b20bf3435c2994513ede08197b54873eb653e84"
+    },
+    "transforms": [
+      {
+        "old": "name: MADLAD7 complete frozen93 CPU diagnostic",
+        "new": "name: MADLAD7 v2 complete frozen93 CPU diagnostic",
+        "count": 1
+      },
+      {
+        "old": "branches: [resonance/madlad7-frozen93-diagnostic-20261204-764ac38]",
+        "new": "branches: [resonance/madlad7-v2-frozen93-20261204-764ac38]",
+        "count": 1
+      },
+      {
+        "old": "fetch-depth: 4",
+        "new": "fetch-depth: 5",
+        "count": 1
+      },
+      {
+        "old": "\"madlad7-frozen93-\"",
+        "new": "\"madlad7-v2-frozen93-\"",
+        "count": 4
+      },
+      {
+        "old": "name: madlad7-frozen93-diagnostic-${{ github.run_id }}",
+        "new": "name: madlad7-v2-frozen93-diagnostic-${{ github.run_id }}",
+        "count": 1
+      },
+      {
+        "old": "path: ${{ runner.temp }}/madlad7-frozen93-${{ github.run_id }}-${{ github.run_attempt }}/evidence/",
+        "new": "path: ${{ runner.temp }}/madlad7-v2-frozen93-${{ github.run_id }}-${{ github.run_attempt }}/evidence/",
+        "count": 1
+      },
+      {
+        "old": "Admit exact caller tree and unchanged actual source27",
+        "new": "Admit exact v2 caller tree and preserve historical source27",
+        "count": 1
+      },
+      {
+        "old": "          PINS = {\n              \"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\": \"26a853377dedac3431f49d5206d333908486bee8\",\n              \"carr-library/scripts/qualification/madlad7/madlad7_backend.py\": \"cbc1e72831f76ad12306224618d4061a4ece0b34\",\n              \"carr-library/tests/qualification/test_translation_diagnostic.py\": \"7b298d1c68639f0f7118ad14ac5dcf5bfb547e28\",\n              \"carr-library/tests/qualification/test_madlad7_backend.py\": \"23c4004ccd70801f44ebb67392452304c10a174d\",\n              \"carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json\": \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n              \"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\": \"b9bfcd20aae6c4544859ecfc0ce52d13e2b83842\",\n              \"carr-library/scripts/qualification/madlad7/wheel_admission.py\": \"ac847a4319d2a62d86cfa328c3ef0ff1c9e25245\",\n              \"carr-library/tests/qualification/test_madlad7_runtime.py\": \"9e562c76c4cff77eafc083e87552fef23bb71c2f\",\n              \"carr-library/scripts/qualification/madlad7/model-input-metadata.json\": \"f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835\",\n              \"carr-library/scripts/qualification/translation_diagnostic/source27-actual.json\": \"5de3106a13356e3aea22a86306c0ba5bdcf719b6\",\n              \"carr-library/src/carr_library/assistant/madlad_core.py\": \"7858ef53320287bd767b1f146a7f1ab4fd1ce036\",\n              \"carr-library/scripts/res09_quality_cases.py\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\",\n              \"carr-library/src/carr_library/audio/capture_types.py\": \"a94b63e644f800b80b0cb507d52377c8416052bb\",\n              \"carr-library/src/carr_library/audio/cleanup.py\": \"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\n              \"carr-library/src/carr_library/audio/windows_job.py\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\",\n              \"carr-library/src/carr_library/audio/capture_process.py\": \"f55ee680c0d1e0924f030c60e1532dcd14670da6\"\n          }",
+        "new": "          PINS = {\n              \"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\": \"bbff0dc51a28074f5fa495c593c18b0d549749a9\",\n              \"carr-library/scripts/qualification/madlad7/madlad7_backend.py\": \"cbc1e72831f76ad12306224618d4061a4ece0b34\",\n              \"carr-library/tests/qualification/test_translation_diagnostic.py\": \"7b298d1c68639f0f7118ad14ac5dcf5bfb547e28\",\n              \"carr-library/tests/qualification/test_madlad7_backend.py\": \"23c4004ccd70801f44ebb67392452304c10a174d\",\n              \"carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json\": \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n              \"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\": \"734122dae8ab9d8566c6fd5456836f330b4dae5a\",\n              \"carr-library/scripts/qualification/madlad7/wheel_admission.py\": \"ac847a4319d2a62d86cfa328c3ef0ff1c9e25245\",\n              \"carr-library/tests/qualification/test_madlad7_runtime.py\": \"07f055dd84355ea584217e8b184bf30c771a8847\",\n              \"carr-library/scripts/qualification/madlad7/model-input-metadata.json\": \"f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835\",\n              \"carr-library/scripts/qualification/translation_diagnostic/source27-actual.json\": \"5de3106a13356e3aea22a86306c0ba5bdcf719b6\",\n              \"carr-library/src/carr_library/assistant/madlad_core.py\": \"7858ef53320287bd767b1f146a7f1ab4fd1ce036\",\n              \"carr-library/scripts/res09_quality_cases.py\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\",\n              \"carr-library/src/carr_library/audio/capture_types.py\": \"a94b63e644f800b80b0cb507d52377c8416052bb\",\n              \"carr-library/src/carr_library/audio/cleanup.py\": \"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\n              \"carr-library/src/carr_library/audio/windows_job.py\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\",\n              \"carr-library/src/carr_library/audio/capture_process.py\": \"f55ee680c0d1e0924f030c60e1532dcd14670da6\",\n              \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py\": \"981f25b24890e91667d4529238a0a0dfc14e5276\",\n              \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\": \"49558d4678f3c14fbea9b944dd8f43453fed1e19\",\n              \"carr-library/tests/qualification/test_madlad7_v2_core.py\": \"b48b4d4734e063e6edcb7be2c0212e438db8e2b2\",\n              \"carr-library/tests/qualification/test_madlad7_v2_backend.py\": \"a7f44b814dae75974248653b3a81baad328eeb57\"\n          }",
+        "count": 3
+      },
+      {
+        "old": "          previous = \"f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1\"\n          first = \"1d0412f126232de833d38dcd2ade61770db23f82\"\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", \"HEAD\").decode().split()[1:] == [previous]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", first).decode().split()[1:] == [parent]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", previous).decode().split()[1:] == [first]\n          assert git(\"rev-parse\", previous + \"^{tree}\").decode().strip() == \"ca399268be7aa87e51d17cc94f9f742f4b43554c\"\n          assert git(\"rev-parse\", first + \"^{tree}\").decode().strip() == \"ae9bd706ea8898d3afc8963feeb5c7583f2331ee\"",
+        "new": "          previous = \"efdb1fd3f5966ac8021c2e04fc5c1f84403204f8\"\n          corrected = \"f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1\"\n          first = \"1d0412f126232de833d38dcd2ade61770db23f82\"\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", \"HEAD\").decode().split()[1:] == [previous]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", previous).decode().split()[1:] == [corrected]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", corrected).decode().split()[1:] == [first]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", first).decode().split()[1:] == [parent]\n          assert git(\"rev-parse\", previous + \"^{tree}\").decode().strip() == \"2388e9be77a35d004da7bdef7c1642f80d5c7f12\"\n          assert git(\"rev-parse\", corrected + \"^{tree}\").decode().strip() == \"ca399268be7aa87e51d17cc94f9f742f4b43554c\"\n          assert git(\"rev-parse\", first + \"^{tree}\").decode().strip() == \"ae9bd706ea8898d3afc8963feeb5c7583f2331ee\"",
+        "count": 1
+      },
+      {
+        "old": "assert len(before) == 3259 and len(after) == 3270 and len(added) == 10",
+        "new": "assert len(before) == 3259 and len(after) == 3274 and len(added) == 14",
+        "count": 1
+      },
+      {
+        "old": "          assert all(sources[name] == checksum for name, checksum in report[\"source_before\"].items())",
+        "new": "          for name, checksum in report[\"source_before\"].items():\n              historical = git(\"cat-file\", \"blob\", previous + \":\" + name)\n              assert hashlib.sha256(historical).hexdigest() == checksum\n          # The original27 is historical; changed v2 sources execute freshly below.",
+        "count": 1
+      },
+      {
+        "old": "              no_prior_quality_claim=True, installed_core=\"NOT_RUN\")",
+        "new": "              prior_source27_scope=\"HISTORICAL_V1_ONLY; fresh v2 source69 required\",\n              no_prior_quality_claim=True, installed_core=\"NOT_RUN\")",
+        "count": 1
+      },
+      {
+        "old": "          child_code = \"import hashlib, pathlib, sys, types\\nroot, runtime_root, manifest_sha256, output, after = map(str, sys.argv[1:])\\nroot = pathlib.Path(root).resolve(strict=True)\\ndef load(relative, name, expected):\\n    path = root / relative\\n    raw = path.read_bytes()\\n    digest = hashlib.sha1(b\\\"blob \\\" + str(len(raw)).encode() + b\\\"\\\\0\\\" + raw).hexdigest()\\n    if digest != expected:\\n        raise RuntimeError(\\\"Pinned diagnostic source changed\\\")\\n    module = types.ModuleType(name)\\n    module.__file__ = str(path)\\n    sys.modules[name] = module\\n    exec(compile(raw, str(path), \\\"exec\\\"), module.__dict__)\\n    return module\\ndriver = load(\\\"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\\\",\\n    \\\"_madlad7_driver\\\", \\\"26a853377dedac3431f49d5206d333908486bee8\\\")\\nbackend = load(\\\"carr-library/scripts/qualification/madlad7/madlad7_backend.py\\\",\\n    \\\"_madlad7_backend\\\", \\\"cbc1e72831f76ad12306224618d4061a4ece0b34\\\")\\nruntime = load(\\\"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\\\",\\n    \\\"_madlad7_runtime\\\", \\\"b9bfcd20aae6c4544859ecfc0ce52d13e2b83842\\\")\\nworkload, corpus = driver.load_frozen_inputs(root)\\ncore = backend.load_core(root)\\nwith runtime.admitted_runtime(runtime_root, manifest_sha256, threads=2, evidence=after) as (sp, translator, identity):\\n    candidate = backend.MadladBackend(core, sp, translator, identity)\\n    driver.run_diagnostic(candidate, workload, corpus, output)\\nprint(\\\"MADLAD7_ALL93_RETURNED_AND_RUNTIME_AFTER_AUDIT_COMPLETED\\\", flush=True)\\n\"",
+        "new": "          child_code = \"import hashlib, pathlib, sys, types\\nroot, runtime_root, manifest_sha256, output, after = map(str, sys.argv[1:])\\nroot = pathlib.Path(root).resolve(strict=True)\\ndef load(relative, name, expected):\\n    path = root / relative\\n    raw = path.read_bytes()\\n    digest = hashlib.sha1(b\\\"blob \\\" + str(len(raw)).encode() + b\\\"\\\\0\\\" + raw).hexdigest()\\n    if digest != expected:\\n        raise RuntimeError(\\\"Pinned diagnostic source changed\\\")\\n    module = types.ModuleType(name)\\n    module.__file__ = str(path)\\n    sys.modules[name] = module\\n    exec(compile(raw, str(path), \\\"exec\\\"), module.__dict__)\\n    return module\\ndriver = load(\\\"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\\\",\\n    \\\"_madlad7_driver\\\", \\\"bbff0dc51a28074f5fa495c593c18b0d549749a9\\\")\\nbackend = load(\\\"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\\\",\\n    \\\"_madlad7_backend\\\", \\\"49558d4678f3c14fbea9b944dd8f43453fed1e19\\\")\\nruntime = load(\\\"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\\\",\\n    \\\"_madlad7_runtime\\\", \\\"734122dae8ab9d8566c6fd5456836f330b4dae5a\\\")\\nworkload, corpus = driver.load_frozen_inputs(root)\\ncore = backend.load_core(root)\\nwith runtime.admitted_runtime(runtime_root, manifest_sha256, threads=2, evidence=after) as (sp, translator, identity):\\n    candidate = backend.MadladV2Backend(core, sp, translator, identity)\\n    driver.run_diagnostic(candidate, workload, corpus, output)\\nprint(\\\"MADLAD7_V2_ALL93_RETURNED_AND_RUNTIME_AFTER_AUDIT_COMPLETED\\\", flush=True)\\n\"",
+        "count": 1
+      },
+      {
+        "old": "assert sha256(child_path.read_bytes()).hexdigest() == \"b3ea5ff8f324a4511e2665d42d831c99ffce4f5926e72191382de27c6bafb627\"",
+        "new": "assert sha256(child_path.read_bytes()).hexdigest() == \"cf3b99cd11c12006f17065fd0b09c5f91440bcf8b6cb957acf91d5957d4cc7bf\"",
+        "count": 1
+      },
+      {
+        "old": "      - name: Execute eighteen runtime contracts before any payload acquisition\n        timeout-minutes: 4\n        shell: bash\n        run: |\n          set -euo pipefail\n          python -I -S -B -X utf8 - <<'PY'\n          import hashlib, json, os, pathlib, subprocess, sys\n          PINS = {\n              \"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\": \"bbff0dc51a28074f5fa495c593c18b0d549749a9\",\n              \"carr-library/scripts/qualification/madlad7/madlad7_backend.py\": \"cbc1e72831f76ad12306224618d4061a4ece0b34\",\n              \"carr-library/tests/qualification/test_translation_diagnostic.py\": \"7b298d1c68639f0f7118ad14ac5dcf5bfb547e28\",\n              \"carr-library/tests/qualification/test_madlad7_backend.py\": \"23c4004ccd70801f44ebb67392452304c10a174d\",\n              \"carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json\": \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n              \"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\": \"734122dae8ab9d8566c6fd5456836f330b4dae5a\",\n              \"carr-library/scripts/qualification/madlad7/wheel_admission.py\": \"ac847a4319d2a62d86cfa328c3ef0ff1c9e25245\",\n              \"carr-library/tests/qualification/test_madlad7_runtime.py\": \"07f055dd84355ea584217e8b184bf30c771a8847\",\n              \"carr-library/scripts/qualification/madlad7/model-input-metadata.json\": \"f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835\",\n              \"carr-library/scripts/qualification/translation_diagnostic/source27-actual.json\": \"5de3106a13356e3aea22a86306c0ba5bdcf719b6\",\n              \"carr-library/src/carr_library/assistant/madlad_core.py\": \"7858ef53320287bd767b1f146a7f1ab4fd1ce036\",\n              \"carr-library/scripts/res09_quality_cases.py\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\",\n              \"carr-library/src/carr_library/audio/capture_types.py\": \"a94b63e644f800b80b0cb507d52377c8416052bb\",\n              \"carr-library/src/carr_library/audio/cleanup.py\": \"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\n              \"carr-library/src/carr_library/audio/windows_job.py\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\",\n              \"carr-library/src/carr_library/audio/capture_process.py\": \"f55ee680c0d1e0924f030c60e1532dcd14670da6\",\n              \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py\": \"981f25b24890e91667d4529238a0a0dfc14e5276\",\n              \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\": \"49558d4678f3c14fbea9b944dd8f43453fed1e19\",\n              \"carr-library/tests/qualification/test_madlad7_v2_core.py\": \"b48b4d4734e063e6edcb7be2c0212e438db8e2b2\",\n              \"carr-library/tests/qualification/test_madlad7_v2_backend.py\": \"a7f44b814dae75974248653b3a81baad328eeb57\"\n          }\n          root = pathlib.Path.cwd().resolve(strict=True)\n          run_root = pathlib.Path(os.environ[\"RUNNER_TEMP\"]) / (\n              \"madlad7-v2-frozen93-\" + os.environ[\"GITHUB_RUN_ID\"] + \"-\" + os.environ[\"GITHUB_RUN_ATTEMPT\"])\n          evidence = run_root / \"evidence\"\n          code = \"import json,pathlib,runpy,sys,unittest\\nvalues=runpy.run_path(sys.argv[1],run_name=\\\"madlad7_runtime_contract_module\\\")\\nsuite=unittest.TestLoader().loadTestsFromTestCase(values[\\\"RuntimeTests\\\"])\\nassert suite.countTestCases()==18\\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\\npassed=(result.wasSuccessful() and result.testsRun==18 and not result.skipped and\\n        not result.expectedFailures and not result.unexpectedSuccesses)\\nvalue=dict(status=\\\"PASS\\\" if passed else \\\"FAIL\\\",tests=result.testsRun,\\n    failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped))\\nwith pathlib.Path(sys.argv[2]).open(\\\"x\\\",encoding=\\\"ascii\\\",newline=\\\"\\\\n\\\") as stream:\\n    json.dump(value,stream,sort_keys=True,indent=2);stream.write(\\\"\\\\n\\\")\\nraise SystemExit(0 if passed else 1)\\n\"\n          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in PINS}\n          result = subprocess.run([sys.executable, \"-I\", \"-S\", \"-B\", \"-X\", \"utf8\", \"-c\", code,\n              str(root / \"carr-library/tests/qualification/test_madlad7_runtime.py\"),\n              str(evidence / \"runtime-source18.json\")],\n              cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150, check=False)\n          for label, raw in ((\"stdout\", result.stdout), (\"stderr\", result.stderr)):\n              assert len(raw) <= 4 * 1024**2\n              (evidence / (\"runtime-source18.\" + label + \".log\")).write_bytes(raw)\n              text = raw.decode(\"utf-8\", errors=\"replace\")\n              for offset in range(0, len(text), 4096):\n                  value = dict(stream=label, offset=offset, text=text[offset:offset+4096])\n                  escaped = json.dumps(value, ensure_ascii=True, sort_keys=True).replace(\"#\", \"\\\\u0023\").replace(\"::\", \"\\\\u003a\\\\u003a\")\n                  assert json.loads(escaped) == value\n                  print(\"MADLAD7_RUNTIME_SOURCE_CHILD \" + escaped, flush=True)\n          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in PINS}\n          assert before == after\n          value = json.loads((evidence / \"runtime-source18.json\").read_bytes())\n          print(\"MADLAD7_RUNTIME_SOURCE_RESULT \" + json.dumps(value, sort_keys=True), flush=True)\n          assert result.returncode == 0 and value == dict(status=\"PASS\", tests=18, failures=0, errors=0, skipped=0)\n          PY\n",
+        "new": "      - name: Execute all69 v2 source contracts before any payload acquisition\n        timeout-minutes: 12\n        shell: bash\n        run: |\n          set -euo pipefail\n          python -I -S -B -X utf8 - <<'PY'\n          import hashlib, json, os, pathlib, subprocess, sys\n          PINS = {\n              \"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\": \"bbff0dc51a28074f5fa495c593c18b0d549749a9\",\n              \"carr-library/scripts/qualification/madlad7/madlad7_backend.py\": \"cbc1e72831f76ad12306224618d4061a4ece0b34\",\n              \"carr-library/tests/qualification/test_translation_diagnostic.py\": \"7b298d1c68639f0f7118ad14ac5dcf5bfb547e28\",\n              \"carr-library/tests/qualification/test_madlad7_backend.py\": \"23c4004ccd70801f44ebb67392452304c10a174d\",\n              \"carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json\": \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\",\n              \"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\": \"734122dae8ab9d8566c6fd5456836f330b4dae5a\",\n              \"carr-library/scripts/qualification/madlad7/wheel_admission.py\": \"ac847a4319d2a62d86cfa328c3ef0ff1c9e25245\",\n              \"carr-library/tests/qualification/test_madlad7_runtime.py\": \"07f055dd84355ea584217e8b184bf30c771a8847\",\n              \"carr-library/scripts/qualification/madlad7/model-input-metadata.json\": \"f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835\",\n              \"carr-library/scripts/qualification/translation_diagnostic/source27-actual.json\": \"5de3106a13356e3aea22a86306c0ba5bdcf719b6\",\n              \"carr-library/src/carr_library/assistant/madlad_core.py\": \"7858ef53320287bd767b1f146a7f1ab4fd1ce036\",\n              \"carr-library/scripts/res09_quality_cases.py\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\",\n              \"carr-library/src/carr_library/audio/capture_types.py\": \"a94b63e644f800b80b0cb507d52377c8416052bb\",\n              \"carr-library/src/carr_library/audio/cleanup.py\": \"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\n              \"carr-library/src/carr_library/audio/windows_job.py\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\",\n              \"carr-library/src/carr_library/audio/capture_process.py\": \"f55ee680c0d1e0924f030c60e1532dcd14670da6\",\n              \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py\": \"981f25b24890e91667d4529238a0a0dfc14e5276\",\n              \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\": \"49558d4678f3c14fbea9b944dd8f43453fed1e19\",\n              \"carr-library/tests/qualification/test_madlad7_v2_core.py\": \"b48b4d4734e063e6edcb7be2c0212e438db8e2b2\",\n              \"carr-library/tests/qualification/test_madlad7_v2_backend.py\": \"a7f44b814dae75974248653b3a81baad328eeb57\"\n          }\n          root = pathlib.Path.cwd().resolve(strict=True)\n          run_root = pathlib.Path(os.environ[\"RUNNER_TEMP\"]) / (\n              \"madlad7-v2-frozen93-\" + os.environ[\"GITHUB_RUN_ID\"] + \"-\" + os.environ[\"GITHUB_RUN_ATTEMPT\"])\n          evidence = run_root / \"evidence\"\n          cases = [\n              (\"driver\", \"carr-library/tests/qualification/test_translation_diagnostic.py\", \"DiagnosticContracts\", 15),\n              (\"core\", \"carr-library/tests/qualification/test_madlad7_v2_core.py\", \"MadladV2CoreContracts\", 14),\n              (\"backend\", \"carr-library/tests/qualification/test_madlad7_v2_backend.py\", \"MadladAdapterContracts\", 16),\n              (\"runtime\", \"carr-library/tests/qualification/test_madlad7_runtime.py\", \"RuntimeTests\", 24),\n          ]\n          code = \"import json,pathlib,runpy,sys,unittest\\nvalues=runpy.run_path(sys.argv[1],run_name=\\\"madlad7_v2_contract_module\\\")\\nsuite=unittest.TestLoader().loadTestsFromTestCase(values[sys.argv[3]])\\nexpected=int(sys.argv[4])\\nassert suite.countTestCases()==expected\\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\\npassed=(result.wasSuccessful() and result.testsRun==expected and not result.skipped and\\n        not result.expectedFailures and not result.unexpectedSuccesses)\\nvalue=dict(status=\\\"PASS\\\" if passed else \\\"FAIL\\\",tests=result.testsRun,\\n    failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped))\\nwith pathlib.Path(sys.argv[2]).open(\\\"x\\\",encoding=\\\"ascii\\\",newline=\\\"\\\\n\\\") as stream:\\n    json.dump(value,stream,sort_keys=True,indent=2);stream.write(\\\"\\\\n\\\")\\nraise SystemExit(0 if passed else 1)\\n\"\n          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in PINS}\n          results = []\n          for label, path, class_name, count in cases:\n              result_path = evidence / (\"source69-\" + label + \".json\")\n              result = subprocess.run([sys.executable, \"-I\", \"-S\", \"-B\", \"-X\", \"utf8\", \"-c\", code,\n                  str(root / path), str(result_path), class_name, str(count)],\n                  cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150, check=False)\n              for stream_name, raw in ((\"stdout\", result.stdout), (\"stderr\", result.stderr)):\n                  assert len(raw) <= 4 * 1024**2\n                  (evidence / (\"source69-\" + label + \".\" + stream_name + \".log\")).write_bytes(raw)\n                  text = raw.decode(\"utf-8\", errors=\"replace\")\n                  for offset in range(0, len(text), 4096):\n                      item = dict(module=label, stream=stream_name, offset=offset, text=text[offset:offset+4096])\n                      escaped = json.dumps(item, ensure_ascii=True, sort_keys=True).replace(\"#\", \"\\\\u0023\").replace(\"::\", \"\\\\u003a\\\\u003a\")\n                      assert json.loads(escaped) == item\n                      print(\"MADLAD7_V2_SOURCE_CHILD \" + escaped, flush=True)\n              value = json.loads(result_path.read_bytes())\n              assert result.returncode == 0 and value == dict(status=\"PASS\", tests=count, failures=0, errors=0, skipped=0)\n              results.append(dict(module=label, path=path, class_name=class_name, returncode=result.returncode, **value))\n          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in PINS}\n          assert before == after and sum(row[\"tests\"] for row in results) == 69\n          report = dict(schema=\"resonance-madlad7-v2-source69/1\", status=\"PASS\", tests=69,\n              results=results, source_before=before, source_after=after, actual_host=sys.version,\n              prior_source27=\"HISTORICAL_V1_ONLY\", model_acquisition=\"NOT_RUN\", model_inference=\"NOT_RUN\")\n          encoded = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + \"\\n\"\n          assert json.loads(encoded) == report\n          with (evidence / \"source69.json\").open(\"x\", encoding=\"ascii\", newline=\"\\n\") as stream:\n              stream.write(encoded)\n          print(\"MADLAD7_V2_SOURCE69_PASS \" + json.dumps(dict(tests=69, modules=4), sort_keys=True), flush=True)\n          PY\n",
+        "count": 1
+      },
+      {
+        "old": "          source18 = json.loads((evidence / \"runtime-source18.json\").read_bytes())\n          assert source18 == dict(status=\"PASS\", tests=18, failures=0, errors=0, skipped=0)",
+        "new": "          source69 = json.loads((evidence / \"source69.json\").read_bytes())\n          assert source69[\"status\"] == \"PASS\" and source69[\"tests\"] == 69\n          assert [row[\"tests\"] for row in source69[\"results\"]] == [15, 14, 16, 24]\n          assert all(row[\"status\"] == \"PASS\" and row[\"returncode\"] == row[\"failures\"] == row[\"errors\"] == row[\"skipped\"] == 0\n                     for row in source69[\"results\"])\n          assert source69[\"source_before\"] == source69[\"source_after\"] == before",
+        "count": 1
+      },
+      {
+        "old": "schema=\"resonance-madlad7-frozen93-diagnostic-actual/1\"",
+        "new": "schema=\"resonance-madlad7-v2-frozen93-diagnostic-actual/1\"",
+        "count": 1
+      },
+      {
+        "old": "              source_host=sys.version, prior_source_tests=27, current_runtime_source_tests=18,",
+        "new": "              source_host=sys.version, historical_v1_source_tests=27, current_source_tests=69,\n              current_source_modules=dict(driver=15, core=14, backend=16, runtime=24),",
+        "count": 1
+      },
+      {
+        "old": "          child_code = \"import hashlib, pathlib, sys, types\\nroot, runtime_root, manifest_sha256, output, after = map(str, sys.argv[1:])\\nroot = pathlib.Path(root).resolve(strict=True)\\ndef load(relative, name, expected):\\n    path = root / relative\\n    raw = path.read_bytes()\\n    digest = hashlib.sha1(b\\\"blob \\\" + str(len(raw)).encode() + b\\\"\\\\0\\\" + raw).hexdigest()\\n    if digest != expected:\\n        raise RuntimeError(\\\"Pinned diagnostic source changed\\\")\\n    module = types.ModuleType(name)\\n    module.__file__ = str(path)\\n    sys.modules[name] = module\\n    exec(compile(raw, str(path), \\\"exec\\\"), module.__dict__)\\n    return module\\ndriver = load(\\\"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\\\",\\n    \\\"_madlad7_driver\\\", \\\"bbff0dc51a28074f5fa495c593c18b0d549749a9\\\")\\nbackend = load(\\\"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\\\",\\n    \\\"_madlad7_backend\\\", \\\"49558d4678f3c14fbea9b944dd8f43453fed1e19\\\")\\nruntime = load(\\\"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\\\",\\n    \\\"_madlad7_runtime\\\", \\\"734122dae8ab9d8566c6fd5456836f330b4dae5a\\\")\\nworkload, corpus = driver.load_frozen_inputs(root)\\ncore = backend.load_core(root)\\nwith runtime.admitted_runtime(runtime_root, manifest_sha256, threads=2, evidence=after) as (sp, translator, identity):\\n    candidate = backend.MadladV2Backend(core, sp, translator, identity)\\n    driver.run_diagnostic(candidate, workload, corpus, output)\\nprint(\\\"MADLAD7_V2_ALL93_RETURNED_AND_RUNTIME_AFTER_AUDIT_COMPLETED\\\", flush=True)\\n\"",
+        "new": "          child_code = \"import hashlib, pathlib, sys, types\\nroot, runtime_root, manifest_sha256, output, after = map(str, sys.argv[1:])\\nroot = pathlib.Path(root).resolve(strict=True)\\ndef load(relative, name, expected):\\n    path = root / relative\\n    raw = path.read_bytes()\\n    digest = hashlib.sha1(b\\\"blob \\\" + str(len(raw)).encode() + b\\\"\\\\0\\\" + raw).hexdigest()\\n    if digest != expected:\\n        raise RuntimeError(\\\"Pinned diagnostic source changed\\\")\\n    module = types.ModuleType(name)\\n    module.__file__ = str(path)\\n    sys.modules[name] = module\\n    exec(compile(raw, str(path), \\\"exec\\\"), module.__dict__)\\n    return module\\ndriver = load(\\\"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\\\",\\n    \\\"_madlad7_driver\\\", \\\"bbff0dc51a28074f5fa495c593c18b0d549749a9\\\")\\nbackend = load(\\\"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\\\",\\n    \\\"_madlad7_backend\\\", \\\"49558d4678f3c14fbea9b944dd8f43453fed1e19\\\")\\nruntime = load(\\\"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\\\",\\n    \\\"_madlad7_runtime\\\", \\\"734122dae8ab9d8566c6fd5456836f330b4dae5a\\\")\\nworkload, corpus = driver.load_frozen_inputs(root)\\ncore = backend.load_core(root)\\nwith runtime.admitted_runtime(runtime_root, manifest_sha256, threads=2, evidence=after) as (sp, translator, identity):\\n    candidate = backend.MadladV2Backend(core, sp, translator, identity)\\n    runtime.write_new(pathlib.Path(after) / \\\"scoring-memory-before.json\\\", {\\n        \\\"phase\\\": \\\"BEFORE_GENERATION_AND_SCORING\\\", \\\"global\\\": runtime.memory(),\\n        \\\"process\\\": runtime.process_memory(),\\n        \\\"process_peak_includes_capacity_probe\\\": runtime.COMMIT_PROBE_ALLOCATED}, limit=16384)\\n    driver.run_diagnostic(candidate, workload, corpus, output)\\n    runtime.write_new(pathlib.Path(after) / \\\"scoring-memory-after.json\\\", {\\n        \\\"phase\\\": \\\"AFTER_GENERATION_AND_SCORING_BEFORE_UNLOAD\\\", \\\"global\\\": runtime.memory(),\\n        \\\"process\\\": runtime.process_memory(),\\n        \\\"process_peak_includes_capacity_probe\\\": runtime.COMMIT_PROBE_ALLOCATED}, limit=16384)\\nprint(\\\"MADLAD7_V2_ALL93_RETURNED_AND_RUNTIME_AFTER_AUDIT_COMPLETED\\\", flush=True)\\n\"",
+        "count": 1
+      },
+      {
+        "old": "assert sha256(child_path.read_bytes()).hexdigest() == \"cf3b99cd11c12006f17065fd0b09c5f91440bcf8b6cb957acf91d5957d4cc7bf\"",
+        "new": "assert sha256(child_path.read_bytes()).hexdigest() == \"bec6f4f6628ba33594dc068263f1420f0ae6863075c757f5331d0b3dd4c6b216\"",
+        "count": 1
+      },
+      {
+        "old": "          assert after_runtime[\"manifest_sha256\"] == manifest[\"sha256\"]",
+        "new": "          assert after_runtime[\"manifest_sha256\"] == manifest[\"sha256\"]\n          preflight = json.loads((evidence / \"diagnostic/preflight.json\").read_bytes())\n          units = sum(sum(not unit[\"literal\"] for unit in row[\"segments\"]) for row in preflight[\"rows\"])\n          assert preflight[\"status\"] == \"PASS\" and preflight[\"requests\"] == 93 and units == 328\n          assert preflight[\"native_translate_calls_expected\"] == units\n          assert preflight[\"native_score_calls_expected\"] == 8 * units\n          event_counts = {}\n          journal_records = journal_bytes = 0\n          with (evidence / \"diagnostic/events.jsonl\").open(\"rb\") as stream:\n              for raw in stream:\n                  assert len(raw) <= 1024**2\n                  journal_records += 1\n                  journal_bytes += len(raw)\n                  assert journal_records <= 16384 and journal_bytes <= 32 * 1024**2\n                  value = json.loads(raw)\n                  assert set(value) == {\"sequence\", \"event\"} and value[\"sequence\"] == journal_records\n                  event = value[\"event\"]\n                  item = event.get(\"backend_event\", event)\n                  phase = item.get(\"phase\")\n                  assert type(phase) is str\n                  event_counts[phase] = event_counts.get(phase, 0) + 1\n          assert journal_records == summary[\"journal_records\"] and journal_bytes == summary[\"journal_bytes\"]\n          assert event_counts[\"translate_batch_begin\"] == event_counts[\"translate_batch_returned\"] == units\n          assert event_counts[\"score_batch_begin\"] == event_counts[\"score_batch_returned\"] == 8 * units\n          assert event_counts[\"candidate_selection\"] == units and event_counts[\"core_infer_returned\"] == 93\n          assert event_counts[\"outer_begin\"] == event_counts[\"outer_returned\"] == 93\n          assert not any(name.endswith(\"_error\") for name in event_counts)\n          capacities = {}\n          for relative in (\"preparation/capacity-before.json\", \"preparation/capacity-before-model.json\",\n                           \"runtime-context/capacity-before.json\"):\n              record = json.loads((evidence / relative).read_bytes())\n              assert record[\"schema\"] == \"resonance-madlad7-capacity/2\" and record[\"status\"] == \"PASS\"\n              assert record[\"admission\"][\"commit_admission_bytes\"] == 28 * 1024**3\n              assert record[\"admission\"][\"available_commit_bytes\"] >= 28 * 1024**3\n              assert record[\"commit_probe\"][\"status\"] in (\"NOT_NEEDED\", \"PASS_RELEASED\")\n              capacities[relative] = _whole_file(evidence / relative)\n          scoring_memory = {}\n          for name, phase in ((\"before\", \"BEFORE_GENERATION_AND_SCORING\"),\n                              (\"after\", \"AFTER_GENERATION_AND_SCORING_BEFORE_UNLOAD\")):\n              relative = \"runtime-context/scoring-memory-\" + name + \".json\"\n              record = json.loads((evidence / relative).read_bytes())\n              assert record[\"phase\"] == phase\n              assert record[\"process_peak_includes_capacity_probe\"] is after_runtime[\"process_peak_includes_capacity_probe\"]\n              scoring_memory[name] = {\"file\": _whole_file(evidence / relative), \"observation\": record}",
+        "count": 1
+      },
+      {
+        "old": "              driver_summary=summary, runtime_after_file=_whole_file(evidence / \"runtime-context/runtime-after.json\"),",
+        "new": "              driver_summary=summary, runtime_after_file=_whole_file(evidence / \"runtime-context/runtime-after.json\"),\n              native_generation_calls=units, native_score_calls=8 * units,\n              actual_event_counts=event_counts, capacity_receipts=capacities, scoring_memory=scoring_memory,\n              process_peak_includes_capacity_probe=after_runtime[\"process_peak_includes_capacity_probe\"],",
+        "count": 1
+      },
+      {
+        "old": "MADLAD7_PREPARATION_BEGIN",
+        "new": "MADLAD7_V2_PREPARATION_BEGIN",
+        "count": 1
+      },
+      {
+        "old": "MADLAD7_PREPARATION_PASS",
+        "new": "MADLAD7_V2_PREPARATION_PASS",
+        "count": 1
+      },
+      {
+        "old": "MADLAD7_FULL93_NATIVE_BEGIN",
+        "new": "MADLAD7_V2_FULL93_NATIVE_BEGIN",
+        "count": 1
+      },
+      {
+        "old": "MADLAD7_FULL93_EXECUTION_COMPLETE_QUALITY_NOT_REVIEWED",
+        "new": "MADLAD7_V2_FULL93_EXECUTION_COMPLETE_QUALITY_NOT_REVIEWED",
+        "count": 1
+      },
+      {
+        "old": "MADLAD7_EVIDENCE_INVENTORY",
+        "new": "MADLAD7_V2_EVIDENCE_INVENTORY",
+        "count": 1
+      }
+    ],
+    "forward_and_reverse": "EXACT"
+  },
+  "tree": {
+    "before_leaves": 3270,
+    "after_leaves": 3274,
+    "delta": [
+      {
+        "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+        "change": "M",
+        "before": {
+          "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "6a482a8b6b18c6781def9f95fa6b45313ce404da",
+          "size": 33979,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/6a482a8b6b18c6781def9f95fa6b45313ce404da"
+        },
+        "after": {
+          "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9fe2123c431902a257442dfad58d6cd42e665552",
+          "size": 41946,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/9fe2123c431902a257442dfad58d6cd42e665552"
+        }
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+        "change": "M",
+        "before": {
+          "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b9bfcd20aae6c4544859ecfc0ce52d13e2b83842",
+          "size": 45913,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/b9bfcd20aae6c4544859ecfc0ce52d13e2b83842"
+        },
+        "after": {
+          "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+          "size": 52574,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/734122dae8ab9d8566c6fd5456836f330b4dae5a"
+        }
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+        "change": "A",
+        "before": null,
+        "after": {
+          "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+          "size": 14674,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/49558d4678f3c14fbea9b944dd8f43453fed1e19"
+        }
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",
+        "change": "A",
+        "before": null,
+        "after": {
+          "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "981f25b24890e91667d4529238a0a0dfc14e5276",
+          "size": 14097,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/981f25b24890e91667d4529238a0a0dfc14e5276"
+        }
+      },
+      {
+        "path": "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",
+        "change": "M",
+        "before": {
+          "path": "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "26a853377dedac3431f49d5206d333908486bee8",
+          "size": 18660,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/26a853377dedac3431f49d5206d333908486bee8"
+        },
+        "after": {
+          "path": "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+          "size": 18661,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/bbff0dc51a28074f5fa495c593c18b0d549749a9"
+        }
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+        "change": "M",
+        "before": {
+          "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9e562c76c4cff77eafc083e87552fef23bb71c2f",
+          "size": 30635,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/9e562c76c4cff77eafc083e87552fef23bb71c2f"
+        },
+        "after": {
+          "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "07f055dd84355ea584217e8b184bf30c771a8847",
+          "size": 43891,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/07f055dd84355ea584217e8b184bf30c771a8847"
+        }
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_v2_backend.py",
+        "change": "A",
+        "before": null,
+        "after": {
+          "path": "carr-library/tests/qualification/test_madlad7_v2_backend.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a7f44b814dae75974248653b3a81baad328eeb57",
+          "size": 18148,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/a7f44b814dae75974248653b3a81baad328eeb57"
+        }
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_v2_core.py",
+        "change": "A",
+        "before": null,
+        "after": {
+          "path": "carr-library/tests/qualification/test_madlad7_v2_core.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+          "size": 15848,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/b48b4d4734e063e6edcb7be2c0212e438db8e2b2"
+        }
+      }
+    ],
+    "unchanged_previous": 3266,
+    "all_app_leaves_unchanged": 3259,
+    "app": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "app_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "all_modes_types_blobs_and_undeclared_leaves_unchanged": true,
+    "pins": {
+      "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+      "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+      "carr-library/tests/qualification/test_translation_diagnostic.py": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+      "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",
+      "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+      "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+      "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+      "carr-library/tests/qualification/test_madlad7_runtime.py": "07f055dd84355ea584217e8b184bf30c771a8847",
+      "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+      "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",
+      "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+      "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+      "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "carr-library/src/carr_library/audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py": "981f25b24890e91667d4529238a0a0dfc14e5276",
+      "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+      "carr-library/tests/qualification/test_madlad7_v2_core.py": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+      "carr-library/tests/qualification/test_madlad7_v2_backend.py": "a7f44b814dae75974248653b3a81baad328eeb57"
+    },
+    "three_maps_identical": true
+  },
+  "components": {
+    "core_backend_packet": "6db1a61c27140e40b79dbf6a623b461cc6dd02a0",
+    "four_key_identity_addendum": "a49337ba4f3c31d01f9aa6c16a3bb2954cff8af3",
+    "focused30_peer": "6cbeddf9c926af0dc7ab9eebd3c849dde4965046",
+    "root_core_backend_peer": "7eaf367906fe67e017322135c4125e10b72fce69",
+    "capacity_packet": "fa6bb728ce74a4b4a37089fcc3d7b321ce777461",
+    "root_capacity24_peer": "1d65aabef793d015ca8f26e25026ea10a1439f80",
+    "original_owned_skeleton_peer": "1287512275a8d292499cbafd91e99db259d94c1b"
+  },
+  "execution": {
+    "source_cases": [
+      {
+        "module": "driver",
+        "class_name": "DiagnosticContracts",
+        "count": 15
+      },
+      {
+        "module": "core",
+        "class_name": "MadladV2CoreContracts",
+        "count": 14
+      },
+      {
+        "module": "backend",
+        "class_name": "MadladAdapterContracts",
+        "count": 16
+      },
+      {
+        "module": "runtime",
+        "class_name": "RuntimeTests",
+        "count": 24
+      }
+    ],
+    "total": 69,
+    "source_mode": "Four fresh isolated -I -S -B Windows3.11 children,150seconds each, exact no-failure/error/skip/expected/unexpected controls, full logs and all20-source before/after equality.",
+    "old27_scope": "Immutable historical v1 report verified against exact completed efdb source blobs; never relabelled as current v2 execution.",
+    "owned_inline": {
+      "bytes": 7556,
+      "sha256": "7a4eb0ce3b70611c18a5352f281b5f08ec8be1eeeb2c7458aa298e8857af0049",
+      "byte_exact": true
+    },
+    "child": {
+      "bytes": 2091,
+      "sha256": "bec6f4f6628ba33594dc068263f1420f0ae6863075c757f5331d0b3dd4c6b216",
+      "source": "import hashlib, pathlib, sys, types\nroot, runtime_root, manifest_sha256, output, after = map(str, sys.argv[1:])\nroot = pathlib.Path(root).resolve(strict=True)\ndef load(relative, name, expected):\n    path = root / relative\n    raw = path.read_bytes()\n    digest = hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest()\n    if digest != expected:\n        raise RuntimeError(\"Pinned diagnostic source changed\")\n    module = types.ModuleType(name)\n    module.__file__ = str(path)\n    sys.modules[name] = module\n    exec(compile(raw, str(path), \"exec\"), module.__dict__)\n    return module\ndriver = load(\"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\",\n    \"_madlad7_driver\", \"bbff0dc51a28074f5fa495c593c18b0d549749a9\")\nbackend = load(\"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\",\n    \"_madlad7_backend\", \"49558d4678f3c14fbea9b944dd8f43453fed1e19\")\nruntime = load(\"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\",\n    \"_madlad7_runtime\", \"734122dae8ab9d8566c6fd5456836f330b4dae5a\")\nworkload, corpus = driver.load_frozen_inputs(root)\ncore = backend.load_core(root)\nwith runtime.admitted_runtime(runtime_root, manifest_sha256, threads=2, evidence=after) as (sp, translator, identity):\n    candidate = backend.MadladV2Backend(core, sp, translator, identity)\n    runtime.write_new(pathlib.Path(after) / \"scoring-memory-before.json\", {\n        \"phase\": \"BEFORE_GENERATION_AND_SCORING\", \"global\": runtime.memory(),\n        \"process\": runtime.process_memory(),\n        \"process_peak_includes_capacity_probe\": runtime.COMMIT_PROBE_ALLOCATED}, limit=16384)\n    driver.run_diagnostic(candidate, workload, corpus, output)\n    runtime.write_new(pathlib.Path(after) / \"scoring-memory-after.json\", {\n        \"phase\": \"AFTER_GENERATION_AND_SCORING_BEFORE_UNLOAD\", \"global\": runtime.memory(),\n        \"process\": runtime.process_memory(),\n        \"process_peak_includes_capacity_probe\": runtime.COMMIT_PROBE_ALLOCATED}, limit=16384)\nprint(\"MADLAD7_V2_ALL93_RETURNED_AND_RUNTIME_AFTER_AUDIT_COMPLETED\", flush=True)\n"
+    },
+    "bounds": {
+      "job_minutes": 210,
+      "source_admission_minutes": 3,
+      "source69_step_minutes": 12,
+      "acquisition_and_native_step_minutes": 190,
+      "prepare_owned_seconds": 3900,
+      "diagnostic_owned_seconds": 7200,
+      "per_request_seconds": 570,
+      "cleanup": "Stock ownership/retry settlement remains required; no separate total-cleanup deadline claim."
+    },
+    "same_weights_and_wheels": true,
+    "model_repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32",
+    "model_revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718",
+    "model_bytes": 8312279065,
+    "model_sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5",
+    "runtime": "Exact CT2 4.9.1/SP0.2.3/CPU int8_float32/inter1/intra2"
+  },
+  "native_checks": {
+    "source_geometry": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "outer_requests": 93,
+    "formal_cases": 64,
+    "source_parts": 464,
+    "notes_and_longs": "Both complete original notes/intros and both complete long documents, untouched.",
+    "units": 328,
+    "score_calls": 2624,
+    "counts": "Derived from actual preflight segments and matched to begin/returned pairs and every candidate_selection; no observed-count relaxation. Journal sequence/bytes bound to actual summary.",
+    "journal": {
+      "max_events": 16384,
+      "max_event_bytes": 1048576,
+      "max_bytes": 33554432,
+      "static_expected_success_records": 9978,
+      "exact9978_required": false
+    },
+    "retained_capacity": [
+      "preparation/capacity-before.json",
+      "preparation/capacity-before-model.json",
+      "runtime-context/capacity-before.json"
+    ],
+    "extra_stage_observations": [
+      "runtime-context/scoring-memory-before.json",
+      "runtime-context/scoring-memory-after.json"
+    ],
+    "peak_scope": "Current pre/post generation+scoring counters retained before unload, separate existing post-unload report; every process-lifetime peak carries the probe qualifier.",
+    "parent_job": "Both exact preparation/native child exit0, stock process/handle/Job settlement, full held1150 input/native audit/unload after diagnostic required.",
+    "new_owner_or_UI_qualification": "NOT_RUN",
+    "quality": "NOT_REVIEWED",
+    "default_promotion": false
+  },
+  "retention": {
+    "all_originals": true,
+    "model_bytes_included": false,
+    "artifact_prefix": "madlad7-v2-frozen93-diagnostic-",
+    "per_file_bytes": 41943040,
+    "total_bytes": 100663296,
+    "file_cap": 1000,
+    "whole_source_and_native_report": "Complete originals; no projections or stdout-only summaries substitute for files.",
+    "reader": "Follow-up exact artifact reader will bind actual current file count/size/digest; any larger serialized transport bound must be justified by actual size, never truncation."
+  },
+  "local_python_execution": "NOT_AVAILABLE_NOT_CLAIMED",
+  "published_ref": false
+}

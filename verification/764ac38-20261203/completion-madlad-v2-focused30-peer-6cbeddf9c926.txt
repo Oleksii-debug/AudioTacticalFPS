@@ -1,0 +1,226 @@
+{
+  "schema": "resonance-independent-madlad7-v2-focused30-peer/1",
+  "status": "CLEAR_SOURCE_FIXTURE_AND_API_ONLY",
+  "reviewer": "release_state",
+  "packets": [
+    "6db1a61c27140e40b79dbf6a623b461cc6dd02a0",
+    "a49337ba4f3c31d01f9aa6c16a3bb2954cff8af3"
+  ],
+  "scope": {
+    "full_read": [
+      "complete core981f (14097 UTF8 bytes)",
+      "complete final backend49558 (14674 UTF8 bytes)",
+      "all14 core contracts (15848 UTF8 bytes)",
+      "all16 final backend contracts (18148 UTF8 bytes)",
+      "actual generic driver.run_diagnostic identity, preflight, exception retention, close and rethrow body"
+    ],
+    "root_scope": "Algorithm/recipe/production decision and full caller/tree remain root-owned.",
+    "execution": "NOT_RUN: no Python tests or model acquisition/inference were executed by this peer."
+  },
+  "sources": [
+    {
+      "name": "core",
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",
+      "blob": "981f25b24890e91667d4529238a0a0dfc14e5276",
+      "bytes": 14097,
+      "sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508",
+      "methods": 0,
+      "actual_test_methods": []
+    },
+    {
+      "name": "backend",
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+      "blob": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+      "bytes": 14674,
+      "sha256": "6ac0342e341e5fd006eeb4f72ad53cb3997ef7ddb52376ce6b8eacd7e3e8b1c6",
+      "methods": 0,
+      "actual_test_methods": []
+    },
+    {
+      "name": "core_tests",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_core.py",
+      "blob": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+      "bytes": 15848,
+      "sha256": "aacde08e6c59a63609b340997d3011ec917957da9b3c2cb032b7ad66fe044339",
+      "methods": 14,
+      "actual_test_methods": [
+        "test_short_sentences_and_every_boundary_whitespace_remain_lossless",
+        "test_generic_abbreviations_initials_decimals_and_closing_quotes",
+        "test_paragraph_and_oversized_sentence_fallback_never_cut_a_word",
+        "test_original_request_and_complete_source_preflight_refuse_before_native",
+        "test_four_candidates_exact_both_direction_frames_and_nonbeam_selection",
+        "test_mean_scores_and_native_order_ties_are_fixed_not_text_sorting",
+        "test_all_four_finished_hypotheses_and_native_scores_are_required",
+        "test_reverse_source_and_target_control_bounds_fail_before_scoring",
+        "test_native_scoring_must_echo_exact_target_and_one_eos",
+        "test_native_scoring_requires_finite_nonpositive_probability_per_token",
+        "test_cancellation_before_generation_between_scores_and_before_result",
+        "test_native_errors_propagate_without_retries_or_partial_selection",
+        "test_selected_text_is_untouched_and_only_selected_tokens_use_total_limit",
+        "test_complete_frozen93_rederives_lossless328_units_without_model"
+      ]
+    },
+    {
+      "name": "backend_tests",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_backend.py",
+      "blob": "a7f44b814dae75974248653b3a81baad328eeb57",
+      "bytes": 18148,
+      "sha256": "2da806ea27e5c9fcae98f1cc049d243bd7de0350bea8358edd53a80b4a0c056d",
+      "methods": 16,
+      "actual_test_methods": [
+        "test_exact_new_model_and_two_cpu_runtime_required",
+        "test_core_file_mutation_refuses_before_native_execution",
+        "test_four_wire_fields_and_explicit_direction_refuse_extra_context",
+        "test_all93_full_source_and_segment_preflight_performs_no_inference",
+        "test_late_marker_refusal_occurs_in_preflight_before_any_model_call",
+        "test_real_v2_core_preserves_whitespace_and_observes_every_segment",
+        "test_observer_delegates_original_objects_and_returns_original_native_result",
+        "test_native_failure_is_recorded_once_without_retry_or_error_text",
+        "test_genuine_eos_and_output_limit_refusals_keep_actual_hypotheses",
+        "test_cancellation_after_native_return_retains_hypothesis_and_stops",
+        "test_generation_or_token_bounds_cannot_be_retuned_by_observer",
+        "test_close_is_idempotent_and_does_not_claim_context_handle_cleanup",
+        "test_score_observer_delegates_exact_objects_and_keeps_complete_return",
+        "test_score_failure_is_original_once_with_no_result_or_error_detail",
+        "test_one_shared570_deadline_includes_last_score_and_refuses_publication",
+        "test_v2_identity_keeps_weight_geometry_but_refuses_legacy_recipe"
+      ]
+    },
+    {
+      "name": "driver",
+      "path": "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",
+      "blob": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+      "bytes": 18661,
+      "sha256": "13dd339f42f55d752351eb68065f396f802fa1199c5115c01ae9da166df6e221",
+      "methods": 0,
+      "actual_test_methods": []
+    },
+    {
+      "name": "driver_tests",
+      "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+      "blob": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+      "bytes": 13564,
+      "sha256": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb",
+      "methods": 15,
+      "actual_test_methods": [
+        "test_complete93_order_all64_notes_and_longs_without_quality_claim",
+        "test_returned_whitespace_and_raw_request_are_not_repaired",
+        "test_modified_resealed_or_reordered_workload_refuses_before_calls",
+        "test_existing_destination_is_not_replaced_and_backend_closes",
+        "test_preflight_refusal_retains_error_and_makes_zero_inference",
+        "test_translation_failure_retains_exact_completed_prefix_and_journal",
+        "test_cancellation_after_return_retains_native_result_before_stopping",
+        "test_preexisting_cancellation_closes_without_native_calls",
+        "test_primary_exception_survives_cleanup_failure_with_both_events",
+        "test_cleanup_failure_cannot_produce_success_summary",
+        "test_backend_identity_mutation_refuses_after_retaining_results",
+        "test_invalid_derivatives_are_retained_as_failure_without_followup",
+        "test_journal_budget_refuses_without_overwriting_complete_events",
+        "test_pinned_read_rejects_mutated_and_hardlinked_real_file",
+        "test_backend_identity_schema_refuses_before_workload_execution"
+      ]
+    }
+  ],
+  "exact_transform_proof": [
+    {
+      "name": "core",
+      "baseline": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+      "current": "981f25b24890e91667d4529238a0a0dfc14e5276",
+      "transforms": 7,
+      "full_forward_inverse_and_hashes": true
+    },
+    {
+      "name": "backend",
+      "baseline": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+      "current": "36878092913be3287c4f54904b6ee8ab2211d9a5",
+      "transforms": 11,
+      "full_forward_inverse_and_hashes": true
+    },
+    {
+      "name": "backend_tests",
+      "baseline": "23c4004ccd70801f44ebb67392452304c10a174d",
+      "current": "c5a242a63b9f3b1003848c1af73014ae04425745",
+      "transforms": 12,
+      "full_forward_inverse_and_hashes": true
+    },
+    {
+      "name": "driver",
+      "baseline": "26a853377dedac3431f49d5206d333908486bee8",
+      "current": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+      "transforms": 1,
+      "full_forward_inverse_and_hashes": true
+    },
+    {
+      "name": "backend",
+      "baseline": "36878092913be3287c4f54904b6ee8ab2211d9a5",
+      "current": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+      "transforms": 1,
+      "full_forward_inverse_and_hashes": true
+    },
+    {
+      "name": "backend_tests",
+      "baseline": "c5a242a63b9f3b1003848c1af73014ae04425745",
+      "current": "a7f44b814dae75974248653b3a81baad328eeb57",
+      "transforms": 1,
+      "full_forward_inverse_and_hashes": true
+    }
+  ],
+  "focused_findings": [
+    {
+      "area": "Source geometry and complete preflight",
+      "finding": "Core tests exercise complete request duplicate/nonfinite/type/direction/control-marker refusal before any generation, sentence/paragraph whitespace reconstruction, abbreviation/initial/decimal/quote boundaries and whole-word fallback. Actual source root loaders agree with intended repository layout and the fixed geometry path/hash. The frozen93-to328 assertion is a source regression, not an execution claim from this peer."
+    },
+    {
+      "area": "Four native candidates and scoring",
+      "finding": "Synthetic translator returns four independent complete hypotheses and native beam scores. Tests require all four before scoring, one real EOS each, exact forward/reverse frames, eight score calls, native target+EOS echo, finite nonpositive per-token probabilities including EOS, unequal-length mean-score winner and native-order tie. Wrong cardinality, incomplete/duplicate EOS, token limits, bool/NaN/Inf/positive values are exercised with unchanged refusal assertions."
+    },
+    {
+      "area": "Exact selected text and publication boundaries",
+      "finding": "Selected candidate text, including its whitespace, stays untouched; literal source boundaries are reconstructed exactly. Only selected tokens count toward aggregate output. Cancellation is tested before generation, after generation, between scores, after final score and after observation. Original native errors are propagated once, without retry or accepted partial result."
+    },
+    {
+      "area": "Observed tokenizer/translator API",
+      "finding": "Both wrappers delegate the exact source/target object identities to finite native doubles and return the original result objects. Complete hypotheses/scores and all scoring tokens/log_probs are retained. Error observations retain only fixed error type, without original error detail. Exact fixed kwargs and token bounds are enforced before native calls."
+    },
+    {
+      "area": "Shared570 boundary",
+      "finding": "The finite clock fixture advances on score7 to569 and score8 to570; all8 actual scorer-return observations remain while TimeoutError prevents candidate_selection/core_infer_returned publication. It matches the same deadline captured once in final backend.translate; it does not claim preemptive interruption of a blocked native C++ call."
+    },
+    {
+      "area": "Final corrected generic identity",
+      "finding": "Addendum moves engine/protocol/profile inside recipe, retaining exact generic driver's four top-level fields. The existing16th test now calls actual driver.run_diagnostic with full frozen93, admits identity, stops at one fixed first-preflight exception, checks exact tuple and keywords, persisted identity, original exception identity, backend.closed and zero generation/scoring. This closes the concrete initial top-level identity mismatch without changing the generic driver or model work."
+    },
+    {
+      "area": "Cleanup ownership",
+      "finding": "Backend close remains idempotent OBSERVER_CLOSED, explicitly defers native input handle settlement to surrounding admitted_runtime, and refuses subsequent preflight/translate. The peer makes no claim of model unload or owned Job settlement from this observer alone."
+    }
+  ],
+  "primary_api_checks": [
+    {
+      "blob": "41de57eff883b345a86b1cab675964c0a5f20ccf",
+      "scope": "Pinned CT2 translator score_batch keyword binding and translation return_end_token/return_scores semantics; selected relevant source sections read."
+    },
+    {
+      "blob": "67e0facc4792e0f4c60c55116ff7f95126c237f0",
+      "scope": "Pinned score->run_scoring, make_target_ids decoder-start prefix/EOS suffix, zero-truncation forwarding and scorer dispatch sections read."
+    },
+    {
+      "blob": "23004b5aae2449932561de0d291c915eb69a0333",
+      "scope": "Entire2700-byte score_sequences source read: decoder-start excluded from output tokens, per-token log-softmax scores and EOS included in target outputs."
+    }
+  ],
+  "counts": {
+    "core_tests": 14,
+    "backend_tests": 16,
+    "focused_total": 30,
+    "original_driver_tests": 15,
+    "original_driver_tests_blob_unchanged": true
+  },
+  "corrections": {
+    "superseded_backend": "36878092913be3287c4f54904b6ee8ab2211d9a5",
+    "superseded_tests": "c5a242a63b9f3b1003848c1af73014ae04425745",
+    "final_backend": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+    "final_tests": "a7f44b814dae75974248653b3a81baad328eeb57"
+  },
+  "remaining": "Actual source gate, whole93 model execution/quality, distinct owner18093 health/profile/runtime/lifetime and final owner acceptance remain pending and are not substituted by this source peer."
+}

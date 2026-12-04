@@ -1,0 +1,73 @@
+{
+  "schema": "resonance-madlad7-capacity-source24-root-peer/1",
+  "status": "SOURCE_ONLY_CLEARED_FOR_FRESH_SOURCE24_AND_ACTUAL_DIAGNOSTIC",
+  "reviewer": "root",
+  "packet": "fa6bb728ce74a4b4a37089fcc3d7b321ce777461",
+  "source": {
+    "git_blob": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+    "bytes": 52574,
+    "sha256": "90d46e5b6a85b89df3750effb9b149d7fc3831f2a7615493bf76485fbcf5f63c"
+  },
+  "tests": {
+    "git_blob": "07f055dd84355ea584217e8b184bf30c771a8847",
+    "bytes": 43891,
+    "sha256": "4832cad9a98cea94b458b1cd0d8fa5e48a4c9209e261c13a21685682a2f131e5"
+  },
+  "basis": {
+    "original_native_run": 47392597213,
+    "observed_peak_process_commit_bytes": 26313523200,
+    "original_commit_threshold_bytes": 12607246361,
+    "new_required_available_commit_bytes": 30064771072
+  },
+  "checks": {
+    "allSource6Inverse": true,
+    "allTests4Inverse": true,
+    "primaryABIDocs": true,
+    "newPolicyReadComplete": true,
+    "allSixNewMethodsReadComplete": true,
+    "originalCapacityRefusalsRetained": true,
+    "host64Required": true,
+    "testsNotRun": true
+  },
+  "reviewed_behavior": [
+    "Only below28GiB observed available process-permitted commit, allocate once exactly28GiB with VirtualAlloc(None,size,0x3000,0x04). No page read or write.",
+    "The64-bit CPython3.11 host/isolated/no-site gate precedes capacity. Pointer and SIZE_T declarations match real Win32 APIs.",
+    "Always attempt VirtualFree(original_pointer,0,0x8000) in finally after allocation success. Failed free or later observations refuse admission; process lifetime remains owned.",
+    "Keep original primary BaseException/cancellation when cleanup also fails, while retaining cleanup class/numeric status separately.",
+    "Observe before/held/after/released counters and recheck released available commit plus unchanged CPU/physical/disk thresholds. Failure does not start inference.",
+    "The60-second limit is post-return admission, not a promise to interrupt blocked Win32. Existing parent WindowsJob bounded lifetime remains required.",
+    "Exclusive complete capacity JSON is written on success or failure. File collision does not overwrite existing data or mask a primary exception.",
+    "Sticky process flag prevents any successful probe from being hidden in subsequent lifetime peak reports. Do not label that peak model-only.",
+    "The17 other original runtime test methods are preserved via full inverses; modified capacity fixture retains physical/CPU/disk refusals and six new methods cover real cleanup/error/deadline/resource consequences.",
+    "The real64KiB Win32 ABI test is small and bounded; it does not prove28GiB availability, model capacity or model quality."
+  ],
+  "native24_test_scenarios_read": [
+    "threshold equality and above with no allocation",
+    "exact ABI, release-before-record, sticky qualifier",
+    "allocation null/error, held counter failure and cancellation",
+    "release false, primary-plus-cleanup and after-observation failure",
+    "60-second exact/refusal, postrelease commit/physical/disk shrink",
+    "exclusive evidence and primary exception preservation",
+    "real64KiB Win32 allocation/free"
+  ],
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc",
+      "verified": "MEM_COMMIT charges committed backing; physical pages not allocated until accessed; NULL failure and GetLastError semantics."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualfree",
+      "verified": "MEM_RELEASE uses original base and size0; decommits/releases whole region, nonzero success."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/ns-sysinfoapi-memorystatusex",
+      "verified": "AvailablePageFile is current process-permitted commit, at most system availability; dynamic backing may grow within configured maxima."
+    }
+  ],
+  "preserved": "Exact frozen model bytes, wheel/auditor admission, immutable file/layout checks, runtime imports and CT2 context/after-audit/unload logic remain unchanged outside the six declared source regions.",
+  "limitations": "No system configuration API is called. Automatic OS-managed backing growth may persist after VirtualFree. The28GiB threshold is conservative admission based on an observed v1 process, not a proven v2 peak bound or16GiB-without-pagefile guarantee.",
+  "actual_source24": "NOT_RUN",
+  "actual_model": "NOT_RUN",
+  "owner_qualification": "SEPARATE_REQUIRED",
+  "next": "Compose exact v2 sources with fresh69 source gate and full frozen93 diagnostic. Retain all three new original capacity records and measured current native resource values."
+}

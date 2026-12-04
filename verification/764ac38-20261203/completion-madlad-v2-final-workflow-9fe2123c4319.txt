@@ -1,0 +1,549 @@
+name: MADLAD7 v2 complete frozen93 CPU diagnostic
+on:
+  push:
+    branches: [resonance/madlad7-v2-frozen93-20261204-764ac38]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: windows-2022
+    timeout-minutes: 210
+    steps:
+      - name: Preserve committed source bytes
+        shell: bash
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+          architecture: x64
+      - name: Admit exact v2 caller tree and preserve historical source27
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import ast, hashlib, json, os, pathlib, subprocess, sys
+          assert sys.platform == "win32" and sys.version_info[:2] == (3, 11)
+          PINS = {
+              "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+              "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+              "carr-library/tests/qualification/test_translation_diagnostic.py": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+              "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",
+              "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+              "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+              "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+              "carr-library/tests/qualification/test_madlad7_runtime.py": "07f055dd84355ea584217e8b184bf30c771a8847",
+              "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+              "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",
+              "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+              "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+              "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+              "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+              "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+              "carr-library/src/carr_library/audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py": "981f25b24890e91667d4529238a0a0dfc14e5276",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+              "carr-library/tests/qualification/test_madlad7_v2_core.py": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+              "carr-library/tests/qualification/test_madlad7_v2_backend.py": "a7f44b814dae75974248653b3a81baad328eeb57"
+          }
+          root = pathlib.Path.cwd().resolve(strict=True)
+          run_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / (
+              "madlad7-v2-frozen93-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
+          evidence = run_root / "evidence"
+          parent = "48f08eea2b57d42e83d45493fda24c9df9db3898"
+          parent_tree = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"
+          workflow = ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)
+          def leaves(ref):
+              result = {}
+              for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):
+                  if row:
+                      metadata, path = row.split(b"\t", 1)
+                      mode, kind, sha = metadata.decode("ascii").split()
+                      path = path.decode("utf-8")
+                      assert path not in result
+                      result[path] = (mode, kind, sha)
+              return result
+          assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+          previous = "efdb1fd3f5966ac8021c2e04fc5c1f84403204f8"
+          corrected = "f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1"
+          first = "1d0412f126232de833d38dcd2ade61770db23f82"
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [previous]
+          assert git("rev-list", "--parents", "-n", "1", previous).decode().split()[1:] == [corrected]
+          assert git("rev-list", "--parents", "-n", "1", corrected).decode().split()[1:] == [first]
+          assert git("rev-list", "--parents", "-n", "1", first).decode().split()[1:] == [parent]
+          assert git("rev-parse", previous + "^{tree}").decode().strip() == "2388e9be77a35d004da7bdef7c1642f80d5c7f12"
+          assert git("rev-parse", corrected + "^{tree}").decode().strip() == "ca399268be7aa87e51d17cc94f9f742f4b43554c"
+          assert git("rev-parse", first + "^{tree}").decode().strip() == "ae9bd706ea8898d3afc8963feeb5c7583f2331ee"
+          assert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree
+          before, after = leaves(parent), leaves("HEAD")
+          added = set(PINS) - set(before)
+          assert len(before) == 3259 and len(after) == 3274 and len(added) == 14
+          assert set(after) - set(before) == added | {workflow}
+          assert all(after[name] == value for name, value in before.items())
+          sources = {}
+          for name, pin in PINS.items():
+              raw = (root / name).read_bytes()
+              observed = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              assert after[name] == ("100644", "blob", pin) and observed == pin
+              if name.endswith(".py"):
+                  ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))
+                  compile(raw, name, "exec")
+              sources[name] = hashlib.sha256(raw).hexdigest()
+          raw = (root / workflow).read_bytes()
+          assert after[workflow] == ("100644", "blob",
+              hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest())
+          assert not git("status", "--porcelain=v1", "-z")
+          prior = json.loads((root / "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json").read_bytes())
+          assert prior["status"] == "PASS_SOURCE27" and prior["run"] == 47375761952
+          assert prior["job"] == 145190298712 and prior["commit"] == "8a239664e7ebea41a15dcf0fa080b8812e1d8e07"
+          report = prior["source_report"]
+          assert report["status"] == "PASS" and report["tests"] == 27
+          assert [row["tests"] for row in report["results"]] == [15, 12]
+          assert all(row["status"] == "PASS" and row["returncode"] == row["failures"] == row["errors"] == row["skipped"] == 0
+                     for row in report["results"])
+          assert report["source_before"] == report["source_after"]
+          for name, checksum in report["source_before"].items():
+              historical = git("cat-file", "blob", previous + ":" + name)
+              assert hashlib.sha256(historical).hexdigest() == checksum
+          # The original27 is historical; changed v2 sources execute freshly below.
+          run_root.mkdir()
+          evidence.mkdir()
+          (run_root / "temporary").mkdir()
+          value = dict(schema="resonance-madlad7-diagnostic-source-admission/1", status="PASS",
+              application_commit=parent, application_tree=parent_tree, qualification_commit=os.environ["GITHUB_SHA"],
+              source_host=sys.version, current_sources=sources, prior_source27=prior,
+              prior_source27_scope="HISTORICAL_V1_ONLY; fresh v2 source69 required",
+              no_prior_quality_claim=True, installed_core="NOT_RUN")
+          with (evidence / "source-admission.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(value, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          print("MADLAD7_SOURCE_ADMISSION_PASS " + json.dumps(
+              dict(prior_methods=27, current_source_pins=len(PINS), host=sys.version), sort_keys=True), flush=True)
+          PY
+      - name: Execute all69 v2 source contracts before any payload acquisition
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          PINS = {
+              "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+              "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+              "carr-library/tests/qualification/test_translation_diagnostic.py": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+              "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",
+              "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+              "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+              "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+              "carr-library/tests/qualification/test_madlad7_runtime.py": "07f055dd84355ea584217e8b184bf30c771a8847",
+              "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+              "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",
+              "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+              "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+              "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+              "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+              "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+              "carr-library/src/carr_library/audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py": "981f25b24890e91667d4529238a0a0dfc14e5276",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+              "carr-library/tests/qualification/test_madlad7_v2_core.py": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+              "carr-library/tests/qualification/test_madlad7_v2_backend.py": "a7f44b814dae75974248653b3a81baad328eeb57"
+          }
+          root = pathlib.Path.cwd().resolve(strict=True)
+          run_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / (
+              "madlad7-v2-frozen93-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
+          evidence = run_root / "evidence"
+          cases = [
+              ("driver", "carr-library/tests/qualification/test_translation_diagnostic.py", "DiagnosticContracts", 15),
+              ("core", "carr-library/tests/qualification/test_madlad7_v2_core.py", "MadladV2CoreContracts", 14),
+              ("backend", "carr-library/tests/qualification/test_madlad7_v2_backend.py", "MadladAdapterContracts", 16),
+              ("runtime", "carr-library/tests/qualification/test_madlad7_runtime.py", "RuntimeTests", 24),
+          ]
+          code = "import json,pathlib,runpy,sys,unittest\nvalues=runpy.run_path(sys.argv[1],run_name=\"madlad7_v2_contract_module\")\nsuite=unittest.TestLoader().loadTestsFromTestCase(values[sys.argv[3]])\nexpected=int(sys.argv[4])\nassert suite.countTestCases()==expected\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\npassed=(result.wasSuccessful() and result.testsRun==expected and not result.skipped and\n        not result.expectedFailures and not result.unexpectedSuccesses)\nvalue=dict(status=\"PASS\" if passed else \"FAIL\",tests=result.testsRun,\n    failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped))\nwith pathlib.Path(sys.argv[2]).open(\"x\",encoding=\"ascii\",newline=\"\\n\") as stream:\n    json.dump(value,stream,sort_keys=True,indent=2);stream.write(\"\\n\")\nraise SystemExit(0 if passed else 1)\n"
+          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in PINS}
+          results = []
+          for label, path, class_name, count in cases:
+              result_path = evidence / ("source69-" + label + ".json")
+              result = subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", "-c", code,
+                  str(root / path), str(result_path), class_name, str(count)],
+                  cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150, check=False)
+              for stream_name, raw in (("stdout", result.stdout), ("stderr", result.stderr)):
+                  assert len(raw) <= 4 * 1024**2
+                  (evidence / ("source69-" + label + "." + stream_name + ".log")).write_bytes(raw)
+                  text = raw.decode("utf-8", errors="replace")
+                  for offset in range(0, len(text), 4096):
+                      item = dict(module=label, stream=stream_name, offset=offset, text=text[offset:offset+4096])
+                      escaped = json.dumps(item, ensure_ascii=True, sort_keys=True).replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+                      assert json.loads(escaped) == item
+                      print("MADLAD7_V2_SOURCE_CHILD " + escaped, flush=True)
+              value = json.loads(result_path.read_bytes())
+              assert result.returncode == 0 and value == dict(status="PASS", tests=count, failures=0, errors=0, skipped=0)
+              results.append(dict(module=label, path=path, class_name=class_name, returncode=result.returncode, **value))
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in PINS}
+          assert before == after and sum(row["tests"] for row in results) == 69
+          report = dict(schema="resonance-madlad7-v2-source69/1", status="PASS", tests=69,
+              results=results, source_before=before, source_after=after, actual_host=sys.version,
+              prior_source27="HISTORICAL_V1_ONLY", model_acquisition="NOT_RUN", model_inference="NOT_RUN")
+          encoded = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + "\n"
+          assert json.loads(encoded) == report
+          with (evidence / "source69.json").open("x", encoding="ascii", newline="\n") as stream:
+              stream.write(encoded)
+          print("MADLAD7_V2_SOURCE69_PASS " + json.dumps(dict(tests=69, modules=4), sort_keys=True), flush=True)
+          PY
+      - name: Acquire exact runtime then execute all93 in finite owned processes
+        timeout-minutes: 190
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          """Shared finite Windows Job child skeleton for translation diagnostics.
+          
+          Inline in the reviewed caller. No model, backend, template or corpus selection.
+          Only the exact four existing application lifetime modules are source-loaded.
+          """
+          import ctypes
+          from hashlib import sha1, sha256
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import time
+          import types
+          
+          OWNED_PINS = {
+              "capture_types": "a94b63e644f800b80b0cb507d52377c8416052bb",
+              "cleanup": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+              "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+              "capture_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+          }
+          
+          def load_owned(root):
+              if sys.platform != "win32" or not (sys.flags.isolated and sys.flags.no_site):
+                  raise RuntimeError("Finite owned diagnostic requires isolated Windows")
+              directory = Path(root).resolve(strict=True) / "carr-library/src/carr_library/audio"
+              prefix = "_translation_diagnostic_owned"
+              if any(name == prefix or name.startswith(prefix + ".") for name in sys.modules):
+                  raise RuntimeError("Private ownership namespace was already loaded")
+              package = types.ModuleType(prefix)
+              package.__path__ = [str(directory)]
+              package.__package__ = prefix
+              sys.modules[prefix] = package
+              modules = {}
+              for name, expected in OWNED_PINS.items():
+                  path = directory / (name + ".py")
+                  raw = path.read_bytes()
+                  actual = sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+                  if actual != expected:
+                      raise RuntimeError("Existing ownership source changed")
+                  module = types.ModuleType(prefix + "." + name)
+                  module.__package__ = prefix
+                  module.__file__ = str(path)
+                  sys.modules[module.__name__] = module
+                  exec(compile(raw, str(path), "exec"), module.__dict__)
+                  modules[name] = module
+              return modules["capture_process"], modules["windows_job"]
+          
+          def child_environment(temporary):
+              temporary = Path(temporary).resolve(strict=True)
+              if not temporary.is_dir():
+                  raise ValueError("Existing owned temporary directory required")
+              system_root = Path(os.environ["SystemRoot"]).resolve(strict=True)
+              base = Path(sys.base_prefix).resolve(strict=True)
+              environment = {
+                  "SystemRoot": str(system_root), "WINDIR": str(system_root),
+                  "COMSPEC": str(system_root / "System32/cmd.exe"),
+                  "PATH": os.pathsep.join(map(str, (base, base / "DLLs", system_root / "System32", system_root))),
+                  "TEMP": str(temporary), "TMP": str(temporary),
+                  "OMP_NUM_THREADS": "2", "MKL_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2",
+              }
+              if "SystemDrive" in os.environ:
+                  environment["SystemDrive"] = os.environ["SystemDrive"]
+              return environment
+          
+          def _whole_file(path):
+              result = sha256()
+              total = 0
+              with Path(path).open("rb") as stream:
+                  while block := stream.read(1024 * 1024):
+                      total += len(block)
+                      result.update(block)
+              return {"bytes": total, "sha256": result.hexdigest()}
+          
+          def run_owned(capture, jobs, argv, *, cwd, environment, stdout_path, stderr_path,
+                        receipt_path, timeout):
+              if type(timeout) is not int or not 1 <= timeout <= 7200:
+                  raise ValueError("Explicit bounded child timeout required")
+              if (not isinstance(argv, (list, tuple)) or not argv
+                      or Path(argv[0]).resolve(strict=True) != Path(sys.executable).resolve(strict=True)):
+                  raise ValueError("Use the exact recorded standalone host interpreter")
+              stdout_path, stderr_path, receipt_path = map(Path, (stdout_path, stderr_path, receipt_path))
+              started = time.monotonic()
+              process = None
+              primary = cleanup = None
+              record = {
+                  "schema": "resonance-owned-translation-diagnostic-child/1",
+                  "argv": list(argv), "timeout_seconds": timeout,
+                  "source_host": sys.version, "parent_pid": os.getpid(),
+                  "stdin": "DEVNULL_NO_LEASE_READER", "private_creation_time_job": False,
+                  "job_settlement": "NOT_COMPLETED", "quality": "NOT_REVIEWED",
+                  "ownership_sources": dict(OWNED_PINS),
+              }
+              with stdout_path.open("xb") as out, stderr_path.open("xb") as err:
+                  try:
+                      process = capture.start_owned_process(argv, cwd=cwd, env=environment,
+                          stdin_pipe=False, stdout=out, stderr=err)
+                      record["pid"] = process.pid
+                      belongs = jobs.BOOL()
+                      if not process._api.IsProcessInJob(process._process.hProcess, process._job,
+                                                         ctypes.byref(belongs)) or not belongs.value:
+                          raise RuntimeError("Exact child handle is not in the private Job")
+                      record["private_creation_time_job"] = True
+                      record["initial_job_process_ids"] = list(process._process_ids())
+                      deadline = started + timeout
+                      while process.poll() is None:
+                          remaining = deadline - time.monotonic()
+                          if remaining <= 0:
+                              raise TimeoutError("Finite diagnostic child exceeded its original deadline")
+                          if os.fstat(out.fileno()).st_size + os.fstat(err.fileno()).st_size > 8 * 1024**2:
+                              raise RuntimeError("Finite diagnostic child log allowance exceeded")
+                          try:
+                              process.wait(timeout=min(.25, remaining))
+                          except subprocess.TimeoutExpired:
+                              pass
+                      record["returncode"] = process.returncode
+                      if time.monotonic() > deadline:
+                          raise TimeoutError("Finite diagnostic child finished after its original deadline")
+                      if os.fstat(out.fileno()).st_size + os.fstat(err.fileno()).st_size > 8 * 1024**2:
+                          raise RuntimeError("Finite diagnostic child log allowance exceeded")
+                      if process.returncode != 0:
+                          raise RuntimeError("Finite diagnostic child returned failure")
+                  except BaseException as error:
+                      primary = error
+                  finally:
+                      if process is not None:
+                          try:
+                              if capture.stop_owned_process(process) is not True:
+                                  raise RuntimeError("Exact owned child did not settle")
+                              if (not getattr(process, "_carr_family_quiescent", False)
+                                      or process._job is not None or process._process.hProcess
+                                      or process._process.hThread or process._members
+                                      or process._verified_members):
+                                  raise RuntimeError("Native process ownership remains unsettled")
+                              record["job_settlement"] = "PASS_ALL_OWNED_HANDLES_AND_JOB_CLOSED"
+                              record["settled_returncode"] = process.returncode
+                          except BaseException as error:
+                              cleanup = error
+                      out.flush()
+                      err.flush()
+              record.update(
+                  status="PASS" if primary is None and cleanup is None else "FAIL",
+                  error_type=type(primary).__name__ if primary is not None else None,
+                  cleanup_error_type=type(cleanup).__name__ if cleanup is not None else None,
+                  elapsed_seconds=time.monotonic() - started,
+                  stdout=_whole_file(stdout_path), stderr=_whole_file(stderr_path))
+              with receipt_path.open("x", encoding="ascii", newline="\n") as stream:
+                  json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2)
+                  stream.write("\n")
+              if primary is not None:
+                  raise primary
+              if cleanup is not None:
+                  raise cleanup
+              return record
+          
+          import pathlib
+          PINS = {
+              "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+              "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+              "carr-library/tests/qualification/test_translation_diagnostic.py": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+              "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",
+              "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+              "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+              "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+              "carr-library/tests/qualification/test_madlad7_runtime.py": "07f055dd84355ea584217e8b184bf30c771a8847",
+              "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+              "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",
+              "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+              "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+              "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+              "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+              "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+              "carr-library/src/carr_library/audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py": "981f25b24890e91667d4529238a0a0dfc14e5276",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+              "carr-library/tests/qualification/test_madlad7_v2_core.py": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+              "carr-library/tests/qualification/test_madlad7_v2_backend.py": "a7f44b814dae75974248653b3a81baad328eeb57"
+          }
+          root = pathlib.Path.cwd().resolve(strict=True)
+          run_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / (
+              "madlad7-v2-frozen93-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
+          evidence = run_root / "evidence"
+          before = {name: sha256((root / name).read_bytes()).hexdigest() for name in PINS}
+          source69 = json.loads((evidence / "source69.json").read_bytes())
+          assert source69["status"] == "PASS" and source69["tests"] == 69
+          assert [row["tests"] for row in source69["results"]] == [15, 14, 16, 24]
+          assert all(row["status"] == "PASS" and row["returncode"] == row["failures"] == row["errors"] == row["skipped"] == 0
+                     for row in source69["results"])
+          assert source69["source_before"] == source69["source_after"] == before
+          source_admission = json.loads((evidence / "source-admission.json").read_bytes())
+          assert source_admission["status"] == "PASS" and source_admission["current_sources"] == before
+          capture, jobs = load_owned(root)
+          environment = child_environment(run_root / "temporary")
+          runtime_root = run_root / "runtime"
+          preparation = evidence / "preparation"
+          preparation.mkdir()
+          python = str(pathlib.Path(sys.executable).resolve(strict=True))
+          helper = root / "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py"
+          metadata = root / "carr-library/scripts/qualification/madlad7/model-input-metadata.json"
+          print("MADLAD7_V2_PREPARATION_BEGIN", flush=True)
+          prepared_child = run_owned(capture, jobs,
+              [python, "-I", "-S", "-B", "-X", "utf8", str(helper),
+               "--root", str(runtime_root), "--metadata", str(metadata), "--evidence", str(preparation)],
+              cwd=root, environment=environment, stdout_path=evidence / "prepare.stdout.log",
+              stderr_path=evidence / "prepare.stderr.log", receipt_path=evidence / "prepare-child.json", timeout=3900)
+          prepared = json.loads((preparation / "preparation.json").read_bytes())
+          assert prepared["status"] == "PASS" and prepared["model_import"] == prepared["inference"] == "NOT_RUN"
+          manifest = prepared["manifest"]
+          assert _whole_file(runtime_root / "manifest.json") == manifest
+          print("MADLAD7_V2_PREPARATION_PASS " + json.dumps(manifest, sort_keys=True), flush=True)
+          child_code = "import hashlib, pathlib, sys, types\nroot, runtime_root, manifest_sha256, output, after = map(str, sys.argv[1:])\nroot = pathlib.Path(root).resolve(strict=True)\ndef load(relative, name, expected):\n    path = root / relative\n    raw = path.read_bytes()\n    digest = hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest()\n    if digest != expected:\n        raise RuntimeError(\"Pinned diagnostic source changed\")\n    module = types.ModuleType(name)\n    module.__file__ = str(path)\n    sys.modules[name] = module\n    exec(compile(raw, str(path), \"exec\"), module.__dict__)\n    return module\ndriver = load(\"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\",\n    \"_madlad7_driver\", \"bbff0dc51a28074f5fa495c593c18b0d549749a9\")\nbackend = load(\"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\",\n    \"_madlad7_backend\", \"49558d4678f3c14fbea9b944dd8f43453fed1e19\")\nruntime = load(\"carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py\",\n    \"_madlad7_runtime\", \"734122dae8ab9d8566c6fd5456836f330b4dae5a\")\nworkload, corpus = driver.load_frozen_inputs(root)\ncore = backend.load_core(root)\nwith runtime.admitted_runtime(runtime_root, manifest_sha256, threads=2, evidence=after) as (sp, translator, identity):\n    candidate = backend.MadladV2Backend(core, sp, translator, identity)\n    runtime.write_new(pathlib.Path(after) / \"scoring-memory-before.json\", {\n        \"phase\": \"BEFORE_GENERATION_AND_SCORING\", \"global\": runtime.memory(),\n        \"process\": runtime.process_memory(),\n        \"process_peak_includes_capacity_probe\": runtime.COMMIT_PROBE_ALLOCATED}, limit=16384)\n    driver.run_diagnostic(candidate, workload, corpus, output)\n    runtime.write_new(pathlib.Path(after) / \"scoring-memory-after.json\", {\n        \"phase\": \"AFTER_GENERATION_AND_SCORING_BEFORE_UNLOAD\", \"global\": runtime.memory(),\n        \"process\": runtime.process_memory(),\n        \"process_peak_includes_capacity_probe\": runtime.COMMIT_PROBE_ALLOCATED}, limit=16384)\nprint(\"MADLAD7_V2_ALL93_RETURNED_AND_RUNTIME_AFTER_AUDIT_COMPLETED\", flush=True)\n"
+          child_path = run_root / "diagnostic-child.py"
+          with child_path.open("x", encoding="utf-8", newline="\n") as stream:
+              stream.write(child_code)
+          assert sha256(child_path.read_bytes()).hexdigest() == "bec6f4f6628ba33594dc068263f1420f0ae6863075c757f5331d0b3dd4c6b216"
+          print("MADLAD7_V2_FULL93_NATIVE_BEGIN", flush=True)
+          diagnostic_child = run_owned(capture, jobs,
+              [python, "-I", "-S", "-B", "-X", "utf8", str(child_path),
+               str(root), str(runtime_root), manifest["sha256"],
+               str(evidence / "diagnostic"), str(evidence / "runtime-context")],
+              cwd=root, environment=environment, stdout_path=evidence / "native.stdout.log",
+              stderr_path=evidence / "native.stderr.log", receipt_path=evidence / "native-child.json", timeout=7200)
+          summary = json.loads((evidence / "diagnostic/summary.json").read_bytes())
+          after_runtime = json.loads((evidence / "runtime-context/runtime-after.json").read_bytes())
+          assert summary["status"] == "EXECUTION_COMPLETE_QUALITY_NOT_REVIEWED"
+          assert summary["completed_requests"] == list(range(2, 95)) and summary["formal_cases"] == 64
+          assert summary["source_parts"] == 464 and summary["backend_close_returned"] is True
+          assert summary["linguistic_quality"] == "NOT_REVIEWED" and summary["output_repaired"] is False
+          assert after_runtime["status"] == "PASS_INPUTS_AND_NATIVE_IDLE"
+          assert after_runtime["diagnostic_returned"] is after_runtime["held_input_after_audit"] is after_runtime["model_unloaded"] is True
+          assert after_runtime["native_pending_before_unload"] == dict(queued=0, active=0)
+          assert after_runtime["manifest_sha256"] == manifest["sha256"]
+          preflight = json.loads((evidence / "diagnostic/preflight.json").read_bytes())
+          units = sum(sum(not unit["literal"] for unit in row["segments"]) for row in preflight["rows"])
+          assert preflight["status"] == "PASS" and preflight["requests"] == 93 and units == 328
+          assert preflight["native_translate_calls_expected"] == units
+          assert preflight["native_score_calls_expected"] == 8 * units
+          event_counts = {}
+          journal_records = journal_bytes = 0
+          with (evidence / "diagnostic/events.jsonl").open("rb") as stream:
+              for raw in stream:
+                  assert len(raw) <= 1024**2
+                  journal_records += 1
+                  journal_bytes += len(raw)
+                  assert journal_records <= 16384 and journal_bytes <= 32 * 1024**2
+                  value = json.loads(raw)
+                  assert set(value) == {"sequence", "event"} and value["sequence"] == journal_records
+                  event = value["event"]
+                  item = event.get("backend_event", event)
+                  phase = item.get("phase")
+                  assert type(phase) is str
+                  event_counts[phase] = event_counts.get(phase, 0) + 1
+          assert journal_records == summary["journal_records"] and journal_bytes == summary["journal_bytes"]
+          assert event_counts["translate_batch_begin"] == event_counts["translate_batch_returned"] == units
+          assert event_counts["score_batch_begin"] == event_counts["score_batch_returned"] == 8 * units
+          assert event_counts["candidate_selection"] == units and event_counts["core_infer_returned"] == 93
+          assert event_counts["outer_begin"] == event_counts["outer_returned"] == 93
+          assert not any(name.endswith("_error") for name in event_counts)
+          capacities = {}
+          for relative in ("preparation/capacity-before.json", "preparation/capacity-before-model.json",
+                           "runtime-context/capacity-before.json"):
+              record = json.loads((evidence / relative).read_bytes())
+              assert record["schema"] == "resonance-madlad7-capacity/2" and record["status"] == "PASS"
+              assert record["admission"]["commit_admission_bytes"] == 28 * 1024**3
+              assert record["admission"]["available_commit_bytes"] >= 28 * 1024**3
+              assert record["commit_probe"]["status"] in ("NOT_NEEDED", "PASS_RELEASED")
+              capacities[relative] = _whole_file(evidence / relative)
+          scoring_memory = {}
+          for name, phase in (("before", "BEFORE_GENERATION_AND_SCORING"),
+                              ("after", "AFTER_GENERATION_AND_SCORING_BEFORE_UNLOAD")):
+              relative = "runtime-context/scoring-memory-" + name + ".json"
+              record = json.loads((evidence / relative).read_bytes())
+              assert record["phase"] == phase
+              assert record["process_peak_includes_capacity_probe"] is after_runtime["process_peak_includes_capacity_probe"]
+              scoring_memory[name] = {"file": _whole_file(evidence / relative), "observation": record}
+          assert prepared_child["job_settlement"] == diagnostic_child["job_settlement"] == "PASS_ALL_OWNED_HANDLES_AND_JOB_CLOSED"
+          assert prepared_child["returncode"] == diagnostic_child["returncode"] == 0
+          after_sources = {name: sha256((root / name).read_bytes()).hexdigest() for name in PINS}
+          assert before == after_sources
+          subprocess.run(["git", "--no-replace-objects", "diff", "--exit-code", "HEAD", "--"], check=True, timeout=30)
+          qualification = dict(schema="resonance-madlad7-v2-frozen93-diagnostic-actual/1",
+              status="EXECUTION_COMPLETE_QUALITY_NOT_REVIEWED",
+              qualification_commit=os.environ["GITHUB_SHA"], run=int(os.environ["GITHUB_RUN_ID"]),
+              attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), application_source="48f08eea2b57d42e83d45493fda24c9df9db3898",
+              source_host=sys.version, historical_v1_source_tests=27, current_source_tests=69,
+              current_source_modules=dict(driver=15, core=14, backend=16, runtime=24),
+              requests=93, formal_cases=64, original_source_parts=464,
+              both_full_notes_and_longs_retained=True, original_model_outputs_retained=True,
+              driver_summary=summary, runtime_after_file=_whole_file(evidence / "runtime-context/runtime-after.json"),
+              native_generation_calls=units, native_score_calls=8 * units,
+              actual_event_counts=event_counts, capacity_receipts=capacities, scoring_memory=scoring_memory,
+              process_peak_includes_capacity_probe=after_runtime["process_peak_includes_capacity_probe"],
+              preparation_child=prepared_child, diagnostic_child=diagnostic_child,
+              source_before=before, source_after=after_sources,
+              installed_core="NOT_RUN", UI_or_HTTP_qualification="NOT_RUN", owner_publication="NOT_RUN",
+              semantic_review="NOT_RUN", default_promotion=False, output_repair=False, inference_retries=False)
+          with (evidence / "diagnostic-qualification.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(qualification, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          print("MADLAD7_V2_FULL93_EXECUTION_COMPLETE_QUALITY_NOT_REVIEWED", flush=True)
+          PY
+      - name: Seal complete original evidence inventory without model payload
+        if: always()
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path.cwd().resolve(strict=True)
+          run_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / (
+              "madlad7-v2-frozen93-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
+          evidence = run_root / "evidence"
+          if evidence.is_dir():
+              files = {}
+              total = 0
+              for path in sorted(evidence.rglob("*")):
+                  info = path.lstat()
+                  assert not stat.S_ISLNK(info.st_mode) and not getattr(info, "st_file_attributes", 0) & 0x400
+                  if path.is_dir():
+                      continue
+                  assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= 40 * 1024**2
+                  relative = path.relative_to(evidence).as_posix()
+                  assert relative not in files and len(files) < 1000
+                  digest = hashlib.sha256()
+                  with path.open("rb") as stream:
+                      while block := stream.read(1024**2):
+                          digest.update(block)
+                  total += info.st_size
+                  assert total <= 96 * 1024**2
+                  files[relative] = dict(bytes=info.st_size, sha256=digest.hexdigest())
+              record = dict(schema="resonance-diagnostic-evidence-inventory/1", files=files,
+                            count=len(files), bytes=total, whole_model_payload_included=False)
+              with (evidence / "evidence-inventory.json").open("x", encoding="ascii", newline="\n") as stream:
+                  json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+              print("MADLAD7_V2_EVIDENCE_INVENTORY " + json.dumps(
+                  dict(files=len(files), bytes=total, model_payload_included=False), sort_keys=True), flush=True)
+          PY
+      - name: Retain all original diagnostic outputs and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: madlad7-v2-frozen93-diagnostic-${{ github.run_id }}
+          path: ${{ runner.temp }}/madlad7-v2-frozen93-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          if-no-files-found: warn
+          retention-days: 14

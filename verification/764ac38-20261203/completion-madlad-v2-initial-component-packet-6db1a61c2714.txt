@@ -1,0 +1,397 @@
+{
+  "schema": "resonance-madlad7-v2-source-packet/1",
+  "status": "SOURCE_ONLY_PENDING_INDEPENDENT_PEER_AND_EXECUTION",
+  "research": "ae5b056db0d4b0a6943794d6e167b87cdbe509d6",
+  "authorization": "Root authorized concrete sentence-first four-candidate equal bidirectional scoring, full frozen93 diagnostic after independent peer, and eventual distinct v2 owner integration.",
+  "sources": [
+    {
+      "name": "core",
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",
+      "blob": "981f25b24890e91667d4529238a0a0dfc14e5276",
+      "bytes": 14097,
+      "sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508",
+      "methods": 0
+    },
+    {
+      "name": "backend",
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+      "blob": "36878092913be3287c4f54904b6ee8ab2211d9a5",
+      "bytes": 14641,
+      "sha256": "75b5b7cae122817fa11bf507859e22875ab68a14e64fe9f8376205330524ac2c",
+      "methods": 0
+    },
+    {
+      "name": "core_tests",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_core.py",
+      "blob": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+      "bytes": 15848,
+      "sha256": "aacde08e6c59a63609b340997d3011ec917957da9b3c2cb032b7ad66fe044339",
+      "methods": 14
+    },
+    {
+      "name": "backend_tests",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_backend.py",
+      "blob": "c5a242a63b9f3b1003848c1af73014ae04425745",
+      "bytes": 16740,
+      "sha256": "db3a24857a085f230ec0ede3acfd77fd01bbd44f8a9ffa603c9fbf056d3c3761",
+      "methods": 16
+    },
+    {
+      "name": "driver",
+      "path": "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",
+      "blob": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+      "bytes": 18661,
+      "sha256": "13dd339f42f55d752351eb68065f396f802fa1199c5115c01ae9da166df6e221",
+      "methods": 0
+    },
+    {
+      "name": "driver_tests",
+      "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+      "blob": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+      "bytes": 13564,
+      "sha256": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb",
+      "methods": 15
+    }
+  ],
+  "transforms": [
+    {
+      "name": "core",
+      "baseline": {
+        "blob": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+        "bytes": 6636,
+        "sha256": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36"
+      },
+      "candidate": {
+        "name": "core",
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",
+        "blob": "981f25b24890e91667d4529238a0a0dfc14e5276",
+        "bytes": 14097,
+        "sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508",
+        "methods": 0
+      },
+      "edits": [
+        {
+          "old": "\"\"\"Bounded MADLAD inference shared with the qualified RES-09 service.\n\nNo model loading, downloads, networking, jobs or source rewriting.\n\"\"\"",
+          "new": "\"\"\"MADLAD7 v2: sentence units and fixed bidirectional candidate scoring.\n\nPure inference policy. No model loading, downloads, reference answers,\nsource rewriting, output repair, random sampling or retry paths.\n\"\"\"",
+          "count": 1
+        },
+        {
+          "old": "import json\nimport re\n",
+          "new": "import json\nimport math\nimport re\n",
+          "count": 1
+        },
+        {
+          "old": "EOS = '</s>'\n",
+          "new": "EOS = '</s>'\n\n# The existing application alias binds unchanged weights and outer geometry.\n# Fresh v2 profiles and engine receipts distinguish this inference recipe.\nMODEL_ALIAS = 'madlad7b-mt-bt-int8_float32-3a41f00-translation-v1'\nPROFILE_ID = 'madlad7-local-v2'\nPROFILE_NAME = 'Local MADLAD7 translation v2'\nENGINE = 'madlad7-ct2-cpu-v2'\nPROTOCOL = 'madlad7b-ct2-translation/2'\nRECIPE_ID = 'madlad7b-bt-sentence-beam4-dual-score-v2'\nCANDIDATES = 4\nMAX_REVERSE_INPUT_TOKENS = 1024\nRECIPE = {\n    'id': RECIPE_ID,\n    'segmentation': 'sentence-first-existing-generic-boundaries-v2',\n    'segment_characters': MAX_SEGMENT_CHARS,\n    'segment_input_tokens': MAX_SEGMENT_TOKENS,\n    'reverse_input_tokens': MAX_REVERSE_INPUT_TOKENS,\n    'beam_size': CANDIDATES,\n    'num_hypotheses': CANDIDATES,\n    'max_input_length': 0,\n    'return_end_token': True,\n    'return_scores': True,\n    'max_decoding_length': 'min(768,max(64,3*segment_input_tokens))',\n    'forward_weight': 0.5,\n    'reverse_weight': 0.5,\n    'normalization': 'mean native per-token log-probabilities including one EOS',\n    'tie_break': 'first original native candidate index',\n    'scoring_batch_size': 1,\n    'aggregate_selected_output_tokens': MAX_OUTPUT_TOKENS,\n    'sampling': False,\n    'output_repair': False,\n}\n\n# Generic EN/UK abbreviation and initial rules from the current APP016 outer\n# splitter. These are boundary heuristics, not a full language parser.\n_ABBREVIATIONS = frozenset((\n    'mr', 'mrs', 'ms', 'dr', 'prof', 'sr', 'jr', 'st', 'etc', 'vs', 'no',\n    'fig', 'vol', 'pp', 'inc', 'ltd', 'ім', 'вул', 'буд', 'кв', 'ст', 'рр',\n    'тис', 'млн', 'млрд', 'грн', 'коп', 'див', 'напр', 'обл', 'рай', 'пл',\n    'пров', 'просп', 'акад', 'проф', 'доц'))\n\n\ndef _sentence_end(value, start, end):\n    while end > start and value[end - 1] in '\"\\'”’»)]}':\n        end -= 1\n    if end <= start or value[end - 1] not in '.!?…':\n        return False\n    if value[end - 1] != '.' or value[max(start, end - 3):end] == '...':\n        return True\n    match = re.search(r'([\\w.]+)\\.$', value[max(start, end - 40):end])\n    if match is None:\n        return True\n    token = match.group(1).casefold()\n    initials = token.split('.')\n    return not (token in _ABBREVIATIONS\n                or all(len(item) == 1 and item.isalpha() for item in initials))\n",
+          "count": 1
+        },
+        {
+          "old": "def segments(q):\n    \"\"\"Cover every input character once; retain inter-segment whitespace.\"\"\"\n    result, cursor = [], 0\n    while cursor < len(q):\n        leading = re.match(r'\\s+', q[cursor:])\n        if leading:\n            gap = leading[0]\n            result.append((True, gap))\n            cursor += len(gap)\n            continue\n        remaining = q[cursor:]\n        if len(remaining) <= MAX_SEGMENT_CHARS:\n            fragment = remaining.rstrip()\n        else:\n            choices = list(re.finditer(r'\\s+', remaining[:MAX_SEGMENT_CHARS + 1]))\n            if not choices:\n                raise ValueError('model segment allowance would split an unbroken token')\n            sentence = [match for match in choices\n                        if match.start() >= MAX_SEGMENT_CHARS // 2\n                        and remaining[match.start() - 1] in '.!?']\n            boundary = (sentence or choices)[-1].start()\n            fragment = remaining[:boundary]\n        if not fragment:\n            raise ValueError('empty model segment')\n        result.append((False, fragment))\n        cursor += len(fragment)\n    if ''.join(fragment for _, fragment in result) != q:\n        raise ValueError('model segmentation did not preserve the complete source')\n    return result\n\n",
+          "new": "def segments(q):\n    \"\"\"Cover every character once, isolating each recognized sentence.\n\n    Choose the first generic sentence/paragraph boundary even when the entire\n    request is shorter than 200 characters. Only an oversized sentence falls\n    back to a whole-word gap. All intervening whitespace stays literal.\n    \"\"\"\n    result, cursor = [], 0\n    while cursor < len(q):\n        leading = re.match(r'\\s+', q[cursor:])\n        if leading:\n            gap = leading[0]\n            result.append((True, gap))\n            cursor += len(gap)\n            continue\n        remaining = q[cursor:]\n        choices = list(re.finditer(r'\\s+', remaining[:MAX_SEGMENT_CHARS + 1]))\n        boundary = None\n        for gap in choices:\n            whitespace = gap[0].replace('\\r\\n', '\\n').replace('\\r', '\\n')\n            if (whitespace.count('\\n') >= 2 or '\\u2029' in whitespace\n                    or _sentence_end(remaining, 0, gap.start())):\n                boundary = gap.start()\n                break\n        if boundary is None:\n            if len(remaining) <= MAX_SEGMENT_CHARS:\n                boundary = len(remaining.rstrip())\n            elif choices:\n                boundary = choices[-1].start()\n            else:\n                raise ValueError('model segment allowance would split an unbroken token')\n        fragment = remaining[:boundary]\n        if not fragment or len(fragment) > MAX_SEGMENT_CHARS:\n            raise ValueError('empty or oversized model segment')\n        result.append((False, fragment))\n        cursor += len(fragment)\n    if ''.join(fragment for _, fragment in result) != q:\n        raise ValueError('model segmentation did not preserve the complete source')\n    return result\n\n",
+          "count": 1
+        },
+        {
+          "old": "def infer_segment(sp, translator, tokens):\n    limit = min(MAX_SEGMENT_OUTPUT_TOKENS, max(64, 3 * len(tokens)))\n    hypotheses = translator.translate_batch([tokens], beam_size=2,\n        max_input_length=0, max_decoding_length=limit, return_end_token=True)[0].hypotheses\n    if len(hypotheses) != 1 or not hypotheses[0] or hypotheses[0][-1] != EOS:\n        raise RuntimeError('translation did not reach EOS')\n    if EOS in hypotheses[0][:-1] or len(hypotheses[0]) - 1 >= limit:\n        raise RuntimeError('invalid output boundary')\n    output = sp.decode(hypotheses[0][:-1])\n    if not output.strip() or len(output) > 200000 or '\\x00' in output:\n        raise RuntimeError('invalid translated text')\n    output.encode('utf-8')\n    return output, len(hypotheses[0]) - 1\n\n",
+          "new": "def _check_cancelled(cancelled):\n    if cancelled():\n        raise InterruptedError('translation client disconnected')\n\n\ndef _pieces(value, *, maximum, label):\n    if (type(value) is not list or not 0 < len(value) <= maximum\n            or any(type(piece) is not str or not piece for piece in value)):\n        raise RuntimeError(label + ' token shape differs')\n    for piece in value:\n        piece.encode('utf-8')\n    return list(value)\n\n\ndef _probabilities(value, expected, label):\n    if (type(value) is not list or len(value) != expected\n            or any(type(number) not in (float, int) or not math.isfinite(number)\n                   or number > 0 for number in value)):\n        raise RuntimeError(label + ' log-probabilities differ')\n    return list(value)\n\n\ndef _score(translator, source, target, *, cancelled):\n    \"\"\"The pinned CT2 scorer adds decoder-start and EOS to target itself.\"\"\"\n    _check_cancelled(cancelled)\n    results = translator.score_batch([source], [target], max_batch_size=1,\n        batch_type='examples', max_input_length=0, offset=0, asynchronous=False)\n    _check_cancelled(cancelled)\n    if type(results) is not list or len(results) != 1:\n        raise RuntimeError('scoring result cardinality differs')\n    tokens = _pieces(results[0].tokens, maximum=MAX_SEGMENT_OUTPUT_TOKENS,\n                     label='scored target')\n    if tokens != target + [EOS]:\n        raise RuntimeError('scorer did not return exact target and one EOS')\n    log_probs = _probabilities(results[0].log_probs, len(tokens), 'scored target')\n    return {'tokens': tokens, 'log_probs': log_probs,\n            'mean_log_probability': math.fsum(log_probs) / len(log_probs)}\n\n\ndef infer_segment(sp, translator, q, source, target, tokens, *,\n                  cancelled=lambda: False, observe=lambda _: None):\n    limit = min(MAX_SEGMENT_OUTPUT_TOKENS, max(64, 3 * len(tokens)))\n    _check_cancelled(cancelled)\n    results = translator.translate_batch([tokens], beam_size=CANDIDATES,\n        num_hypotheses=CANDIDATES, max_input_length=0,\n        max_decoding_length=limit, return_end_token=True, return_scores=True)\n    _check_cancelled(cancelled)\n    if type(results) is not list or len(results) != 1:\n        raise RuntimeError('translation result cardinality differs')\n    hypotheses = results[0].hypotheses\n    if type(hypotheses) is not list or len(hypotheses) != CANDIDATES:\n        raise RuntimeError('translation did not return all four candidates')\n    native_scores = _probabilities(results[0].scores, CANDIDATES, 'native beam')\n    # Score targets omit language marker and EOS. The actual model config\n    # chooses decoder_start='<unk>'; the pinned native scorer adds it itself.\n    reverse_target = _pieces(sp.encode(q, out_type=str),\n                             maximum=MAX_SEGMENT_TOKENS, label='reverse target')\n    if EOS in reverse_target or any(re.fullmatch(r'<2[A-Za-z0-9_-]+>', t)\n                                    for t in reverse_target):\n        raise RuntimeError('reverse target contains a control marker')\n    candidates = []\n    # Validate every complete candidate and reverse frame before any scoring.\n    for index, hypothesis in enumerate(hypotheses):\n        hypothesis = _pieces(hypothesis, maximum=MAX_SEGMENT_OUTPUT_TOKENS,\n                             label='candidate')\n        if (hypothesis[-1] != EOS or EOS in hypothesis[:-1]\n                or len(hypothesis) - 1 >= limit):\n            raise RuntimeError('candidate did not finish at a valid EOS boundary')\n        output = sp.decode(hypothesis[:-1])\n        if type(output) is not str or not output.strip() or len(output) > 200000 or '\\x00' in output:\n            raise RuntimeError('invalid candidate text')\n        output.encode('utf-8')\n        reverse_source = encoded_source(sp, output, source)\n        if len(reverse_source) > MAX_REVERSE_INPUT_TOKENS:\n            raise RuntimeError('reverse input exceeds scoring allowance')\n        candidates.append({'index': index, 'hypothesis': hypothesis,\n            'text': output, 'native_beam_score': native_scores[index],\n            'reverse_source_tokens': reverse_source})\n    for row in candidates:\n        forward = _score(translator, tokens, row['hypothesis'][:-1], cancelled=cancelled)\n        reverse = _score(translator, row['reverse_source_tokens'], reverse_target,\n                         cancelled=cancelled)\n        row['forward'] = forward\n        row['reverse'] = reverse\n        row['selection_score'] = (0.5 * forward['mean_log_probability']\n                                  + 0.5 * reverse['mean_log_probability'])\n    _check_cancelled(cancelled)\n    selected = max(range(CANDIDATES),\n                   key=lambda index: (candidates[index]['selection_score'], -index))\n    observe({'phase': 'candidate_selection', 'recipe': RECIPE_ID,\n        'source': q, 'source_language': source, 'target_language': target,\n        'source_tokens': list(tokens), 'reverse_target_tokens': reverse_target,\n        'max_decoding_length': limit, 'candidates': candidates,\n        'selected_index': selected})\n    _check_cancelled(cancelled)\n    chosen = candidates[selected]\n    return chosen['text'], len(chosen['hypothesis']) - 1\n\n",
+          "count": 1
+        },
+        {
+          "old": "def infer(sp, translator, q, source, target, *, cancelled=lambda: False):",
+          "new": "def infer(sp, translator, q, source, target, *, cancelled=lambda: False,\n          observe=lambda _: None):",
+          "count": 1
+        },
+        {
+          "old": "translated, count = infer_segment(sp, translator, tokens)",
+          "new": "translated, count = infer_segment(sp, translator, fragment, source, target,\n                                          tokens, cancelled=cancelled, observe=observe)",
+          "count": 1
+        }
+      ],
+      "forward_and_inverse": "EXACT"
+    },
+    {
+      "name": "backend",
+      "baseline": {
+        "blob": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+        "bytes": 10881,
+        "sha256": "b3c166c71f2235bb473f3aef6800dc8852d76cf559d8357c6d88f41f030bbb87"
+      },
+      "candidate": {
+        "name": "backend",
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+        "blob": "36878092913be3287c4f54904b6ee8ab2211d9a5",
+        "bytes": 14641,
+        "sha256": "75b5b7cae122817fa11bf507859e22875ab68a14e64fe9f8376205330524ac2c",
+        "methods": 0
+      },
+      "edits": [
+        {
+          "old": "\"\"\"MADLAD7B-BT diagnostic adapter over the unchanged qualified MADLAD core.\n\nNo acquisition, model loading, owner publication or output repair is performed.\nThe caller's admitted-runtime context owns model/site files and native handles.\n\"\"\"",
+          "new": "\"\"\"MADLAD7 v2 full-source diagnostic adapter with raw candidate/score evidence.\n\nThe admitted-runtime context owns model/site files and native handles.\nNo acquisition, reference answers, output repair or owner acceptance here.\n\"\"\"",
+          "count": 1
+        },
+        {
+          "old": "CORE_BLOB = \"7858ef53320287bd767b1f146a7f1ab4fd1ce036\"\nCORE_BYTES = 6636\nCORE_SHA256 = \"164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36\"",
+          "new": "CORE_BLOB = \"981f25b24890e91667d4529238a0a0dfc14e5276\"\nCORE_BYTES = 14097\nCORE_SHA256 = \"ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508\"",
+          "count": 1
+        },
+        {
+          "old": "path = Path(qualification_root).absolute() / \"carr-library/src/carr_library/assistant/madlad_core.py\"",
+          "new": "path = Path(qualification_root).absolute() / \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py\"",
+          "count": 1
+        },
+        {
+          "old": "module = types.ModuleType(\"_frozen_madlad_diagnostic_core\")",
+          "new": "module = types.ModuleType(\"_frozen_madlad_v2_diagnostic_core\")",
+          "count": 1
+        },
+        {
+          "old": "self.calls = 0",
+          "new": "self.calls = 0\n        self.scoring_calls = 0",
+          "count": 1
+        },
+        {
+          "old": "expected = {\"beam_size\": 2, \"max_input_length\": 0,\n                    \"max_decoding_length\": min(768, max(64, 3 * len(sources[0]))),\n                    \"return_end_token\": True}",
+          "new": "expected = {\"beam_size\": 4, \"num_hypotheses\": 4, \"max_input_length\": 0,\n                    \"max_decoding_length\": min(768, max(64, 3 * len(sources[0]))),\n                    \"return_end_token\": True, \"return_scores\": True}",
+          "count": 1
+        },
+        {
+          "old": "\"hypotheses\": hypotheses,\n                   \"elapsed_seconds\": time.monotonic() - started})",
+          "new": "\"hypotheses\": hypotheses, \"scores\": [item.scores for item in result],\n                   \"elapsed_seconds\": time.monotonic() - started})",
+          "count": 1
+        },
+        {
+          "old": "\n\nclass MadladBackend:",
+          "new": "\n\n    def score_batch(self, sources, targets, **kwargs):\n        if (type(sources) is not list or len(sources) != 1\n                or type(sources[0]) is not list or not 1 < len(sources[0]) <= 1024\n                or type(targets) is not list or len(targets) != 1\n                or type(targets[0]) is not list or not 0 < len(targets[0]) < 768\n                or any(type(piece) is not str for piece in sources[0] + targets[0])\n                or sources[0][-1] != \"</s>\" or \"</s>\" in sources[0][:-1]\n                or \"</s>\" in targets[0]):\n            raise ValueError(\"explicit one-pair scoring frame differs\")\n        expected = {\"max_batch_size\": 1, \"batch_type\": \"examples\",\n                    \"max_input_length\": 0, \"offset\": 0, \"asynchronous\": False}\n        if kwargs != expected:\n            raise ValueError(\"fixed no-truncation scoring arguments differ\")\n        self.scoring_calls += 1\n        sequence = self.scoring_calls\n        self.emit({\"phase\": \"score_batch_begin\", \"segment\": self.calls,\n                   \"score_call\": sequence, \"sources\": [list(sources[0])],\n                   \"targets\": [list(targets[0])], \"kwargs\": dict(kwargs)})\n        started = time.monotonic()\n        try:\n            result = self.translator.score_batch(sources, targets, **kwargs)\n        except BaseException as exc:\n            self.emit({\"phase\": \"score_batch_error\", \"segment\": self.calls,\n                       \"score_call\": sequence, \"error_type\": type(exc).__name__,\n                       \"elapsed_seconds\": time.monotonic() - started})\n            raise\n        self.emit({\"phase\": \"score_batch_returned\", \"segment\": self.calls,\n                   \"score_call\": sequence,\n                   \"results\": [{\"tokens\": list(item.tokens),\n                                \"log_probs\": list(item.log_probs)} for item in result],\n                   \"elapsed_seconds\": time.monotonic() - started})\n        return result\n\n\nclass MadladV2Backend:",
+          "count": 1
+        },
+        {
+          "old": "        self.identity = {\n            \"schema\": \"resonance-translation-diagnostic-backend/1\",\n            \"backend\": \"madlad7b-mt-bt-ct2-int8_float32/1\",\n            \"runtime_admission\": _identity(runtime_identity),\n            \"recipe\": {\"core_blob\": CORE_BLOB, \"core_sha256\": CORE_SHA256,\n                       \"input_protocol\": \"explicit q/source/target/format=text\",\n                       \"outer_source_limit_characters\": 1000,\n                       \"internal_general_segments_characters\": 200,\n                       \"internal_segment_input_tokens\": 256,\n                       \"beam_size\": 2, \"max_input_length\": 0,\n                       \"max_decoding_length\": \"min(768,max(64,3*segment_input_tokens))\",\n                       \"return_end_token\": True, \"required_end_token\": \"</s>\",\n                       \"aggregate_output_tokens\": 4096,\n                       \"unpassed_generation_options\": \"Stock exact CTranslate2 4.9.1 defaults\",\n                       \"source_geometry_changed\": False, \"output_repair\": False}}\n",
+          "new": "        if (core.CANDIDATES != 4 or core.MAX_REVERSE_INPUT_TOKENS != 1024\n                or core.RECIPE_ID != \"madlad7b-bt-sentence-beam4-dual-score-v2\"\n                or core.PROTOCOL != \"madlad7b-ct2-translation/2\"\n                or core.MODEL_ALIAS != \"madlad7b-mt-bt-int8_float32-3a41f00-translation-v1\"\n                or core.PROFILE_ID != \"madlad7-local-v2\"\n                or core.PROFILE_NAME != \"Local MADLAD7 translation v2\"):\n            raise ValueError(\"v2 recipe or distinct profile identity differs\")\n        self.identity = {\n            \"schema\": \"resonance-translation-diagnostic-backend/1\",\n            \"backend\": \"madlad7b-mt-bt-ct2-int8_float32/2\",\n            \"engine\": core.ENGINE, \"protocol\": core.PROTOCOL,\n            \"profile\": {\"id\": core.PROFILE_ID, \"name\": core.PROFILE_NAME,\n                        \"model\": core.MODEL_ALIAS},\n            \"runtime_admission\": _identity(runtime_identity),\n            \"recipe\": {\"core_blob\": CORE_BLOB, \"core_sha256\": CORE_SHA256,\n                       \"policy\": json.loads(_canonical(core.RECIPE)),\n                       \"policy_sha256\": sha256(_canonical(core.RECIPE).encode(\"ascii\")).hexdigest(),\n                       \"input_protocol\": \"explicit q/source/target/format=text\",\n                       \"outer_source_limit_characters\": 1000,\n                       \"outer_native_deadline_seconds\": 570,\n                       \"source_geometry_changed\": False, \"output_repair\": False,\n                       \"native_defaults\": \"Remaining exact CTranslate2 4.9.1 defaults\"}}\n\n",
+          "count": 1
+        },
+        {
+          "old": "return {\"status\": \"PASS\", \"requests\": 93, \"model_inference_calls\": 0,\n                \"whole_source_preflight_and_all_segment_bounds\": True, \"rows\": rows}",
+          "new": "units = sum(sum(not unit[\"literal\"] for unit in row[\"segments\"]) for row in rows)\n        return {\"status\": \"PASS\", \"requests\": 93, \"model_inference_calls\": 0,\n                \"whole_source_preflight_and_all_segment_bounds\": True,\n                \"native_translate_calls_expected\": units,\n                \"native_score_calls_expected\": 8 * units, \"rows\": rows}",
+          "count": 1
+        },
+        {
+          "old": "    def translate(self, body, *, emit, cancelled):\n        self._open()\n        q, source, target = self._request(body)\n        tokenizer = ObservedTokenizer(self.tokenizer, emit)\n        translator = ObservedTranslator(self.translator, emit)\n        result, source_tokens, output_tokens = self.core.infer(\n            tokenizer, translator, q, source, target, cancelled=cancelled)\n        emit({\"phase\": \"core_infer_returned\", \"segment_calls\": translator.calls,\n              \"source_tokens\": source_tokens, \"output_tokens\": output_tokens,\n              \"derivative_sha256\": sha256(result.encode(\"utf-8\")).hexdigest()})\n        return result\n",
+          "new": "    def translate(self, body, *, emit, cancelled):\n        self._open()\n        q, source, target = self._request(body)\n        deadline = time.monotonic() + 570\n\n        def admitted_cancelled():\n            if cancelled():\n                return True\n            if time.monotonic() >= deadline:\n                raise TimeoutError(\"the shared outer request deadline expired\")\n            return False\n\n        selections = []\n\n        def observe(event):\n            if event.get(\"phase\") != \"candidate_selection\":\n                raise ValueError(\"unexpected v2 core observation\")\n            selections.append(event)\n            emit(event)\n\n        tokenizer = ObservedTokenizer(self.tokenizer, emit)\n        translator = ObservedTranslator(self.translator, emit)\n        result, source_tokens, output_tokens = self.core.infer(\n            tokenizer, translator, q, source, target,\n            cancelled=admitted_cancelled, observe=observe)\n        if (translator.scoring_calls != 8 * translator.calls\n                or len(selections) != translator.calls):\n            raise RuntimeError(\"incomplete v2 candidate/scoring journal\")\n        if admitted_cancelled():\n            raise InterruptedError(\"diagnostic request cancelled before publication\")\n        emit({\"phase\": \"core_infer_returned\", \"segment_calls\": translator.calls,\n              \"score_calls\": translator.scoring_calls,\n              \"candidate_selections\": len(selections),\n              \"source_tokens\": source_tokens, \"output_tokens\": output_tokens,\n              \"derivative_sha256\": sha256(result.encode(\"utf-8\")).hexdigest()})\n        return result\n",
+          "count": 1
+        }
+      ],
+      "forward_and_inverse": "EXACT"
+    },
+    {
+      "name": "backend_tests",
+      "baseline": {
+        "blob": "23c4004ccd70801f44ebb67392452304c10a174d",
+        "bytes": 11905,
+        "sha256": "6b407a024f6b97917951075e6d44fccc8c4c19f80c836e2750aabb486cfdad1a"
+      },
+      "candidate": {
+        "name": "backend_tests",
+        "path": "carr-library/tests/qualification/test_madlad7_v2_backend.py",
+        "blob": "c5a242a63b9f3b1003848c1af73014ae04425745",
+        "bytes": 16740,
+        "sha256": "db3a24857a085f230ec0ede3acfd77fd01bbd44f8a9ffa603c9fbf056d3c3761",
+        "methods": 16
+      },
+      "edits": [
+        {
+          "old": "\"\"\"Finite real-core MADLAD adapter contracts; synthetic tokenizer/native result only.\"\"\"",
+          "new": "\"\"\"MADLAD7 v2 adapter controls; finite tokenizer/native doubles, no inference.\"\"\"",
+          "count": 1
+        },
+        {
+          "old": "import unittest\n",
+          "new": "import unittest\nfrom unittest import mock\n",
+          "count": 1
+        },
+        {
+          "old": "adapter = load(\"_madlad7_adapter_tests\", \"carr-library/scripts/qualification/madlad7/madlad7_backend.py\")",
+          "new": "adapter = load(\"_madlad7_v2_adapter_tests\", \"carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py\")",
+          "count": 1
+        },
+        {
+          "old": "class Tokenizer:\n    def piece_to_id(self, value):\n        return 1 if value in (\"<2en>\", \"<2uk>\") else 0\n\n    def unk_id(self):\n        return 0\n\n    def encode(self, text, *, out_type):\n        if out_type is not str:\n            raise AssertionError(\"wrong fixture API\")\n        marker, source = text.split(\" \", 1)\n        return [marker] + re.findall(r\"<2[A-Za-z0-9_-]+>|</s>|.\", source, flags=re.S)\n\n    def decode(self, pieces):\n        return \"\".join(pieces)\n\n\nclass Native:\n    def __init__(self, mode=\"echo\"):\n        self.mode = mode\n        self.calls = []\n        self.result = None\n        self.error = RuntimeError(\"NATIVE_DETAIL_NOT_FOR_JOURNAL\")\n\n    def translate_batch(self, sources, **kwargs):\n        self.calls.append((sources, kwargs))\n        if self.mode == \"raise\":\n            raise self.error\n        output = list(sources[0][1:-1]) + [\"</s>\"]\n        if self.mode == \"missing_eos\":\n            output = [\"text\"]\n        elif self.mode == \"early_eos\":\n            output = [\"text\", \"</s>\", \"more\", \"</s>\"]\n        elif self.mode == \"limit\":\n            output = [\"x\"] * kwargs[\"max_decoding_length\"] + [\"</s>\"]\n        self.result = [types.SimpleNamespace(hypotheses=[output])]\n        return self.result\n\n\n",
+          "new": "fixture = load(\"_madlad7_v2_core_fixtures\",\n               \"carr-library/tests/qualification/test_madlad7_v2_core.py\")\nTokenizer = fixture.Tokenizer\n\n\nclass Native(fixture.Native):\n    def __init__(self, mode=\"echo\"):\n        super().__init__()\n        self.mode = mode\n        self.error = RuntimeError(\"NATIVE_DETAIL_NOT_FOR_JOURNAL\")\n\n    def translate_batch(self, sources, **kwargs):\n        def alter(result):\n            if self.mode == \"raise\":\n                raise self.error\n            for index in range(4):\n                if self.mode == \"missing_eos\":\n                    result[0].hypotheses[index] = [\"text\"]\n                elif self.mode == \"early_eos\":\n                    result[0].hypotheses[index] = [\"text\", \"</s>\", \"more\", \"</s>\"]\n                elif self.mode == \"limit\":\n                    result[0].hypotheses[index] = [\"x\"] * kwargs[\"max_decoding_length\"] + [\"</s>\"]\n            return result\n        self.on_generate = alter\n        return super().translate_batch(sources, **kwargs)\n\n\n",
+          "count": 1
+        },
+        {
+          "old": "adapter.MadladBackend",
+          "new": "adapter.MadladV2Backend",
+          "count": 2
+        },
+        {
+          "old": "def test_real_unchanged_core_preserves_whitespace_and_observes_every_segment",
+          "new": "def test_real_v2_core_preserves_whitespace_and_observes_every_segment",
+          "count": 1
+        },
+        {
+          "old": "self.assertEqual(len(decoded), len(self.native.calls))\n        self.assertTrue(all(event[\"kwargs\"][\"beam_size\"] == 2 for event in begins))",
+          "new": "self.assertEqual(len(decoded), 4 * len(self.native.calls))\n        self.assertTrue(all(event[\"kwargs\"][\"beam_size\"] == 4 for event in begins))\n        self.assertEqual(len(self.native.score_calls), 8 * len(self.native.calls))\n        selections = [event for event in self.events if event[\"phase\"] == \"candidate_selection\"]\n        self.assertEqual(len(selections), len(self.native.calls))",
+          "count": 1
+        },
+        {
+          "old": "kwargs = {\"beam_size\": 2, \"max_input_length\": 0,\n                  \"max_decoding_length\": 64, \"return_end_token\": True}",
+          "new": "kwargs = {\"beam_size\": 4, \"num_hypotheses\": 4, \"max_input_length\": 0,\n                  \"max_decoding_length\": 64, \"return_end_token\": True, \"return_scores\": True}",
+          "count": 1
+        },
+        {
+          "old": "        # The unchanged core decodes the admitted segment inside infer_segment,\n        # then observes cancellation before appending it or invoking another one.\n        self.assertEqual(sum(event[\"phase\"] == \"decode_returned\" for event in self.events), 1)",
+          "new": "        # V2 admits cancellation immediately after generation, before any\n        # candidate decoding, scoring or accepted result can be published.\n        self.assertEqual(sum(event[\"phase\"] == \"decode_returned\" for event in self.events), 0)\n        self.assertEqual(self.native.score_calls, [])",
+          "count": 1
+        },
+        {
+          "old": "([[\"<2uk>\", \"x\", \"</s>\"]], {\"beam_size\": 3, \"max_input_length\": 0,\n                                       \"max_decoding_length\": 64, \"return_end_token\": True}),\n            ([[\"<2uk>\"] + [\"x\"] * 255 + [\"</s>\"]], {\"beam_size\": 2, \"max_input_length\": 0,\n                                                        \"max_decoding_length\": 768, \"return_end_token\": True}),",
+          "new": "([[\"<2uk>\", \"x\", \"</s>\"]], {\"beam_size\": 3, \"num_hypotheses\": 4, \"max_input_length\": 0,\n                    \"max_decoding_length\": 64, \"return_end_token\": True, \"return_scores\": True}),\n            ([[\"<2uk>\"] + [\"x\"] * 255 + [\"</s>\"]], {\"beam_size\": 4, \"num_hypotheses\": 4, \"max_input_length\": 0,\n                    \"max_decoding_length\": 768, \"return_end_token\": True, \"return_scores\": True}),",
+          "count": 1
+        },
+        {
+          "old": "\n\nif __name__ == \"__main__\":",
+          "new": "\n\n    def test_score_observer_delegates_exact_objects_and_keeps_complete_return(self):\n        sources = [[\"<2uk>\", \" \", \"x\", \"</s>\"]]\n        targets = [[\"y\"]]\n        kwargs = {\"max_batch_size\": 1, \"batch_type\": \"examples\",\n                  \"max_input_length\": 0, \"offset\": 0, \"asynchronous\": False}\n        observed = adapter.ObservedTranslator(self.native, self.events.append)\n        result = observed.score_batch(sources, targets, **kwargs)\n        self.assertIs(self.native.score_calls[0][0], sources)\n        self.assertIs(self.native.score_calls[0][1], targets)\n        self.assertIs(result, self.native.score_result)\n        self.assertEqual(len(self.events), 2)\n        self.assertEqual(self.events[0][\"sources\"], sources)\n        self.assertEqual(self.events[0][\"targets\"], targets)\n        self.assertEqual(self.events[1][\"results\"],\n                         [{\"tokens\": result[0].tokens, \"log_probs\": result[0].log_probs}])\n        for bad_targets, bad_kwargs in (\n            ([[\"y\", \"</s>\"]], kwargs),\n            (targets, {**kwargs, \"max_input_length\": 1024}),\n            (targets, {**kwargs, \"offset\": 1}),\n            (targets, {**kwargs, \"max_batch_size\": 4}),\n        ):\n            with self.subTest(targets=bad_targets, kwargs=bad_kwargs):\n                with self.assertRaises(ValueError):\n                    observed.score_batch(sources, bad_targets, **bad_kwargs)\n        self.assertEqual(len(self.native.score_calls), 1)\n\n    def test_score_failure_is_original_once_with_no_result_or_error_detail(self):\n        error = RuntimeError(\"SCORER_DETAIL_NOT_FOR_JOURNAL\")\n        def fail(result, index):\n            raise error\n        self.native.on_score = fail\n        with self.assertRaises(RuntimeError) as caught:\n            self.backend().translate(self.body(), emit=self.events.append, cancelled=lambda: False)\n        self.assertIs(caught.exception, error)\n        self.assertEqual(len(self.native.calls), 1)\n        self.assertEqual(len(self.native.score_calls), 1)\n        errors = [event for event in self.events if event[\"phase\"] == \"score_batch_error\"]\n        self.assertEqual(len(errors), 1)\n        self.assertEqual(errors[0][\"error_type\"], \"RuntimeError\")\n        self.assertNotIn(\"SCORER_DETAIL_NOT_FOR_JOURNAL\", json.dumps(self.events))\n        self.assertFalse(any(event[\"phase\"] in (\"candidate_selection\", \"core_infer_returned\")\n                             for event in self.events))\n\n    def test_one_shared570_deadline_includes_last_score_and_refuses_publication(self):\n        clock = types.SimpleNamespace(now=0.0)\n        def advance(result, index):\n            if index == 7:\n                clock.now = 569.0\n            elif index == 8:\n                clock.now = 570.0\n            return result\n        self.native.on_score = advance\n        with mock.patch.object(adapter.time, \"monotonic\", side_effect=lambda: clock.now):\n            with self.assertRaises(TimeoutError):\n                self.backend().translate(self.body(), emit=self.events.append, cancelled=lambda: False)\n        self.assertEqual(len(self.native.calls), 1)\n        self.assertEqual(len(self.native.score_calls), 8)\n        self.assertEqual(sum(event[\"phase\"] == \"score_batch_returned\" for event in self.events), 8)\n        self.assertFalse(any(event[\"phase\"] in (\"candidate_selection\", \"core_infer_returned\")\n                             for event in self.events))\n\n    def test_v2_identity_keeps_weight_geometry_but_refuses_legacy_recipe(self):\n        backend = self.backend()\n        value = backend.identity\n        self.assertEqual(value[\"backend\"], \"madlad7b-mt-bt-ct2-int8_float32/2\")\n        self.assertEqual(value[\"protocol\"], \"madlad7b-ct2-translation/2\")\n        self.assertEqual(value[\"profile\"], {\"id\": \"madlad7-local-v2\",\n            \"name\": \"Local MADLAD7 translation v2\",\n            \"model\": \"madlad7b-mt-bt-int8_float32-3a41f00-translation-v1\"})\n        self.assertEqual(value[\"recipe\"][\"policy\"], self.core.RECIPE)\n        self.assertEqual(value[\"recipe\"][\"core_blob\"], adapter.CORE_BLOB)\n        self.assertEqual(value[\"recipe\"][\"outer_native_deadline_seconds\"], 570)\n        self.assertFalse(value[\"recipe\"][\"source_geometry_changed\"])\n        self.assertFalse(value[\"recipe\"][\"output_repair\"])\n        with mock.patch.object(self.core, \"PROTOCOL\", \"madlad7b-ct2-translation/1\"):\n            with self.assertRaises(ValueError):\n                self.backend()\n        self.assertEqual(self.native.calls, [])\n        self.assertEqual(self.native.score_calls, [])\n\n\nif __name__ == \"__main__\":",
+          "count": 1
+        },
+        {
+          "old": "        self.assertEqual(len(result[\"rows\"]), 93)\n",
+          "new": "        self.assertEqual(len(result[\"rows\"]), 93)\n        self.assertEqual(result[\"native_translate_calls_expected\"], 328)\n        self.assertEqual(result[\"native_score_calls_expected\"], 2624)\n",
+          "count": 1
+        }
+      ],
+      "forward_and_inverse": "EXACT"
+    },
+    {
+      "name": "driver",
+      "baseline": {
+        "blob": "26a853377dedac3431f49d5206d333908486bee8",
+        "bytes": 18660,
+        "sha256": "56bc951a13ee5ad6969fad60c4757e7b37d2c157a4d5a3d403a124910fdb6888"
+      },
+      "candidate": {
+        "name": "driver",
+        "path": "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",
+        "blob": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+        "bytes": 18661,
+        "sha256": "13dd339f42f55d752351eb68065f396f802fa1199c5115c01ae9da166df6e221",
+        "methods": 0
+      },
+      "edits": [
+        {
+          "old": "MAX_EVENTS = 8192",
+          "new": "MAX_EVENTS = 16384",
+          "count": 1
+        }
+      ],
+      "forward_and_inverse": "EXACT"
+    }
+  ],
+  "new_core_tests": {
+    "source": {
+      "name": "core_tests",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_core.py",
+      "blob": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+      "bytes": 15848,
+      "sha256": "aacde08e6c59a63609b340997d3011ec917957da9b3c2cb032b7ad66fe044339",
+      "methods": 14
+    },
+    "methods": 14,
+    "scope": "Real proposed pure core, finite SP/native API doubles; lossless generic sentence/paragraph/abbreviation/initial/decimal controls, whole-source refusal, four candidates, normalized ranking flip/tie, all four EOS guards, exact score frames and probabilities, cancellation, no retry/partial publication, untouched selected text/aggregate tokens, complete original93 to328 units."
+  },
+  "backend_tests": {
+    "methods": 16,
+    "baseline_methods": 12,
+    "added_methods": 4,
+    "baseline_preservation": "Original12 test scopes retained; one name and necessary fixture/assertion deltas explicitly reflect four candidates, eight scorings and earlier cancellation. v1 production/core/backend/test files are not overwritten by these new v2 paths."
+  },
+  "driver_tests": {
+    "source": {
+      "name": "driver_tests",
+      "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+      "blob": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+      "bytes": 13564,
+      "sha256": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb",
+      "methods": 15
+    },
+    "methods": 15,
+    "byte_exact": true,
+    "note": "This is actual corrected7b298 (nul_character fixture), not older unexecuted354179 source. Complete actual15 from efdb remain unchanged."
+  },
+  "bounds": {
+    "outer_geometry": "Original87c51 full93 byte-exact; all464 source parts,64 cases,six notes,both longs retained.",
+    "unit_characters": 200,
+    "unit_source_tokens": 256,
+    "reverse_conditioning_tokens": 1024,
+    "candidates": 4,
+    "selected_output_tokens_per_request": 4096,
+    "max_decoder_tokens": 768,
+    "native_batch": 1,
+    "outer_deadline_seconds": 570,
+    "owned_whole_diagnostic_seconds": 7200,
+    "events_old": 8192,
+    "events_new": 16384,
+    "event_bytes": 1048576,
+    "journal_bytes": 33554432,
+    "justification": "Independent JS transcription and root derivation both observe328 sentence units, max18perouter,81characters. Normal-success journal:5*93 outer/core/preflight events +29*328 per-unit native/tokenizer/selection events +1close =9978, above8192. Only event-count cap changes; per-event and total byte limits remain."
+  },
+  "native_call_plan": {
+    "generation_calls": 328,
+    "score_calls": 2624,
+    "total": 2952,
+    "scope": "Static expectation; actual Python test and native counts still pending. No extra retries or a reverse-generation pass."
+  },
+  "api": {
+    "core": "infer(sp,translator,q,source,target,*,cancelled,observe) -> (unchanged selected texts concatenated with literal gaps,source_tokens,selected_output_tokens)",
+    "backend": "load_core(repository_root); MadladV2Backend(core,sp,translator,admitted_runtime_identity); unchanged driver.run_diagnostic backend protocol",
+    "source_runtime": "Same admitted 7B-BT files, CT2 4.9.1/SP0.2.3 CPUint8_float32,intra2/inter1. Product owns observed-capacity helper successor; no model identity change here.",
+    "parent_ownership": "Same finite7556-byte Windows Job child pattern; no stdin lease reader, fresh capacity and held after-audit retained by caller."
+  },
+  "installed_integration": {
+    "app": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "model_geometry_alias": "madlad7b-mt-bt-int8_float32-3a41f00-translation-v1",
+    "new_profile": {
+      "id": "madlad7-local-v2",
+      "name": "Local MADLAD7 translation v2"
+    },
+    "engine": "madlad7-ct2-cpu-v2",
+    "protocol": "madlad7b-ct2-translation/2",
+    "recipe": "madlad7b-bt-sentence-beam4-dual-score-v2",
+    "health_schema": "resonance-madlad7-owner/2",
+    "boundary": "Existing alias describes exact unchanged weights and1000 request geometry. New id/name makes a different actual ProviderProfile fingerprint; health/manifest/recipe/core hash and fresh acceptance must all bind v2. No v1 acceptance reuse or old approval/cache rebinding.",
+    "owner_status": "SOURCE_STAGING_ONLY; pending candidate quality and installed qualification."
+  },
+  "primary_ct2": [
+    {
+      "path": "src/models/sequence_to_sequence.cc",
+      "blob": "67e0facc4792e0f4c60c55116ff7f95126c237f0",
+      "bytes": 20691,
+      "sha256": "71154d6db7dbbd77a3a3c24054ebe974e47e50443fa84bad849a9acd932b9324",
+      "url": "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/src/models/sequence_to_sequence.cc"
+    },
+    {
+      "path": "src/scoring.cc",
+      "blob": "23004b5aae2449932561de0d291c915eb69a0333",
+      "bytes": 2700,
+      "sha256": "4125e4dd70e9d6291ca2ff9d438d81fe616a4259dd5384fc454203a6be087dfe",
+      "url": "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/src/scoring.cc"
+    },
+    {
+      "path": "python/cpp/translator.cc",
+      "blob": "41de57eff883b345a86b1cab675964c0a5f20ccf",
+      "bytes": 31180,
+      "sha256": "f270b6a5af4e3d865f4e0fce48c4b50f80642e449ec2e52557afff1f92a3940e",
+      "url": "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/python/cpp/translator.cc"
+    },
+    {
+      "path": "src/vocabulary.cc",
+      "blob": "a244a72bafb08ee8e4c31d53d7fbbfbee6968ef6",
+      "bytes": 4848,
+      "sha256": "054a4325f439db0080793ca5ff6461061c9be76ba8410d15d4dd747be6fc0ea2",
+      "url": "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/src/vocabulary.cc"
+    }
+  ],
+  "old_results": "Prior technical SUCCESS and semantic FAIL receipts remain untouched. This source packet has no native execution or quality claim.",
+  "tree": "NOT_STAGED",
+  "ref": "NONE",
+  "model_acquisition": "NOT_RUN"
+}

@@ -1,0 +1,118 @@
+{
+  "schema": "resonance-madlad7-v2-identity-correction/1",
+  "status": "SOURCE_ONLY_PENDING_PEER_AND_EXECUTION",
+  "supersedes_packet": "6db1a61c27140e40b79dbf6a623b461cc6dd02a0",
+  "cause": "The unchanged generic driver's run_diagnostic requires exactly schema/backend/runtime_admission/recipe at the top level; v2 identity previously added three top-level fields.",
+  "behavior": "Move engine/protocol/profile verbatim into recipe. The generic driver, all scoring/translation/runtime/model/corpus paths and event bounds are unchanged.",
+  "sources": [
+    {
+      "name": "core",
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",
+      "blob": "981f25b24890e91667d4529238a0a0dfc14e5276",
+      "bytes": 14097,
+      "sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508",
+      "methods": 0
+    },
+    {
+      "name": "backend",
+      "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+      "blob": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+      "bytes": 14674,
+      "sha256": "6ac0342e341e5fd006eeb4f72ad53cb3997ef7ddb52376ce6b8eacd7e3e8b1c6",
+      "methods": 0
+    },
+    {
+      "name": "core_tests",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_core.py",
+      "blob": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+      "bytes": 15848,
+      "sha256": "aacde08e6c59a63609b340997d3011ec917957da9b3c2cb032b7ad66fe044339",
+      "methods": 14
+    },
+    {
+      "name": "backend_tests",
+      "path": "carr-library/tests/qualification/test_madlad7_v2_backend.py",
+      "blob": "a7f44b814dae75974248653b3a81baad328eeb57",
+      "bytes": 18148,
+      "sha256": "2da806ea27e5c9fcae98f1cc049d243bd7de0350bea8358edd53a80b4a0c056d",
+      "methods": 16
+    },
+    {
+      "name": "driver",
+      "path": "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",
+      "blob": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+      "bytes": 18661,
+      "sha256": "13dd339f42f55d752351eb68065f396f802fa1199c5115c01ae9da166df6e221",
+      "methods": 0
+    },
+    {
+      "name": "driver_tests",
+      "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+      "blob": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+      "bytes": 13564,
+      "sha256": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb",
+      "methods": 15
+    }
+  ],
+  "transforms": [
+    {
+      "name": "backend",
+      "baseline": {
+        "name": "backend",
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+        "blob": "36878092913be3287c4f54904b6ee8ab2211d9a5",
+        "bytes": 14641,
+        "sha256": "75b5b7cae122817fa11bf507859e22875ab68a14e64fe9f8376205330524ac2c",
+        "methods": 0
+      },
+      "candidate": {
+        "name": "backend",
+        "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+        "blob": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+        "bytes": 14674,
+        "sha256": "6ac0342e341e5fd006eeb4f72ad53cb3997ef7ddb52376ce6b8eacd7e3e8b1c6",
+        "methods": 0
+      },
+      "edits": [
+        {
+          "old": "        self.identity = {\n            \"schema\": \"resonance-translation-diagnostic-backend/1\",\n            \"backend\": \"madlad7b-mt-bt-ct2-int8_float32/2\",\n            \"engine\": core.ENGINE, \"protocol\": core.PROTOCOL,\n            \"profile\": {\"id\": core.PROFILE_ID, \"name\": core.PROFILE_NAME,\n                        \"model\": core.MODEL_ALIAS},\n            \"runtime_admission\": _identity(runtime_identity),\n            \"recipe\": {\"core_blob\": CORE_BLOB, \"core_sha256\": CORE_SHA256,\n                       \"policy\": json.loads(_canonical(core.RECIPE)),\n                       \"policy_sha256\": sha256(_canonical(core.RECIPE).encode(\"ascii\")).hexdigest(),\n                       \"input_protocol\": \"explicit q/source/target/format=text\",\n                       \"outer_source_limit_characters\": 1000,\n                       \"outer_native_deadline_seconds\": 570,\n                       \"source_geometry_changed\": False, \"output_repair\": False,\n                       \"native_defaults\": \"Remaining exact CTranslate2 4.9.1 defaults\"}}",
+          "new": "        self.identity = {\n            \"schema\": \"resonance-translation-diagnostic-backend/1\",\n            \"backend\": \"madlad7b-mt-bt-ct2-int8_float32/2\",\n            \"runtime_admission\": _identity(runtime_identity),\n            \"recipe\": {\"core_blob\": CORE_BLOB, \"core_sha256\": CORE_SHA256,\n                       \"engine\": core.ENGINE, \"protocol\": core.PROTOCOL,\n                       \"profile\": {\"id\": core.PROFILE_ID, \"name\": core.PROFILE_NAME,\n                                   \"model\": core.MODEL_ALIAS},\n                       \"policy\": json.loads(_canonical(core.RECIPE)),\n                       \"policy_sha256\": sha256(_canonical(core.RECIPE).encode(\"ascii\")).hexdigest(),\n                       \"input_protocol\": \"explicit q/source/target/format=text\",\n                       \"outer_source_limit_characters\": 1000,\n                       \"outer_native_deadline_seconds\": 570,\n                       \"source_geometry_changed\": False, \"output_repair\": False,\n                       \"native_defaults\": \"Remaining exact CTranslate2 4.9.1 defaults\"}}",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "backend_tests",
+      "baseline": {
+        "name": "backend_tests",
+        "path": "carr-library/tests/qualification/test_madlad7_v2_backend.py",
+        "blob": "c5a242a63b9f3b1003848c1af73014ae04425745",
+        "bytes": 16740,
+        "sha256": "db3a24857a085f230ec0ede3acfd77fd01bbd44f8a9ffa603c9fbf056d3c3761",
+        "methods": 16
+      },
+      "candidate": {
+        "name": "backend_tests",
+        "path": "carr-library/tests/qualification/test_madlad7_v2_backend.py",
+        "blob": "a7f44b814dae75974248653b3a81baad328eeb57",
+        "bytes": 18148,
+        "sha256": "2da806ea27e5c9fcae98f1cc049d243bd7de0350bea8358edd53a80b4a0c056d",
+        "methods": 16
+      },
+      "edits": [
+        {
+          "old": "    def test_v2_identity_keeps_weight_geometry_but_refuses_legacy_recipe(self):\n        backend = self.backend()\n        value = backend.identity\n        self.assertEqual(value[\"backend\"], \"madlad7b-mt-bt-ct2-int8_float32/2\")\n        self.assertEqual(value[\"protocol\"], \"madlad7b-ct2-translation/2\")\n        self.assertEqual(value[\"profile\"], {\"id\": \"madlad7-local-v2\",\n            \"name\": \"Local MADLAD7 translation v2\",\n            \"model\": \"madlad7b-mt-bt-int8_float32-3a41f00-translation-v1\"})\n        self.assertEqual(value[\"recipe\"][\"policy\"], self.core.RECIPE)\n        self.assertEqual(value[\"recipe\"][\"core_blob\"], adapter.CORE_BLOB)\n        self.assertEqual(value[\"recipe\"][\"outer_native_deadline_seconds\"], 570)\n        self.assertFalse(value[\"recipe\"][\"source_geometry_changed\"])\n        self.assertFalse(value[\"recipe\"][\"output_repair\"])\n        with mock.patch.object(self.core, \"PROTOCOL\", \"madlad7b-ct2-translation/1\"):\n            with self.assertRaises(ValueError):\n                self.backend()\n        self.assertEqual(self.native.calls, [])\n        self.assertEqual(self.native.score_calls, [])\n",
+          "new": "    def test_v2_identity_keeps_weight_geometry_but_refuses_legacy_recipe(self):\n        backend = self.backend()\n        value = backend.identity\n        self.assertEqual(value[\"backend\"], \"madlad7b-mt-bt-ct2-int8_float32/2\")\n        self.assertEqual(value[\"recipe\"][\"protocol\"], \"madlad7b-ct2-translation/2\")\n        self.assertEqual(value[\"recipe\"][\"profile\"], {\"id\": \"madlad7-local-v2\",\n            \"name\": \"Local MADLAD7 translation v2\",\n            \"model\": \"madlad7b-mt-bt-int8_float32-3a41f00-translation-v1\"})\n        self.assertEqual(value[\"recipe\"][\"policy\"], self.core.RECIPE)\n        self.assertEqual(value[\"recipe\"][\"core_blob\"], adapter.CORE_BLOB)\n        self.assertEqual(value[\"recipe\"][\"outer_native_deadline_seconds\"], 570)\n        self.assertFalse(value[\"recipe\"][\"source_geometry_changed\"])\n        self.assertFalse(value[\"recipe\"][\"output_repair\"])\n        with mock.patch.object(self.core, \"PROTOCOL\", \"madlad7b-ct2-translation/1\"):\n            with self.assertRaises(ValueError):\n                self.backend()\n        self.assertEqual(self.native.calls, [])\n        self.assertEqual(self.native.score_calls, [])\n\n        self.assertEqual(set(value), {\"schema\", \"backend\", \"runtime_admission\", \"recipe\"})\n        self.assertEqual(value[\"recipe\"][\"engine\"], \"madlad7-ct2-cpu-v2\")\n        # Exercise the real generic driver admission, then stop at its first\n        # backend call. No fake translation or source-boundary change is needed.\n        workload, corpus = driver.load_frozen_inputs(ROOT)\n        stop = RuntimeError(\"FIXED_PREFLIGHT_STOP\")\n        with tempfile.TemporaryDirectory() as directory:\n            output = Path(directory) / \"screen\"\n            with mock.patch.object(backend, \"preflight\", side_effect=stop) as preflight:\n                with self.assertRaises(RuntimeError) as caught:\n                    driver.run_diagnostic(backend, workload, corpus, output)\n            self.assertIs(caught.exception, stop)\n            self.assertEqual(preflight.call_count, 1)\n            self.assertEqual(preflight.call_args.args[0], tuple(\n                driver._body(row) for row in workload[\"all_expected_ordered_requests\"]))\n            self.assertEqual(set(preflight.call_args.kwargs), {\"emit\", \"cancelled\"})\n            self.assertEqual(json.loads((output / \"backend-identity.json\").read_text(\n                encoding=\"utf-8\")), value)\n            self.assertTrue(backend.closed)\n        self.assertEqual(self.native.calls, [])\n        self.assertEqual(self.native.score_calls, [])\n",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "exact_full_forward_inverse": true,
+    "original_tests_count": 16,
+    "current_tests_count": 16,
+    "real_driver_boundary": "Existing identity method now calls the real unchanged run_diagnostic on exact frozen workload, admits full v2 identity, and stops on a fixed preflight exception before any translation; verifies original error, one exact93-body preflight call, retained identity and backend close.",
+    "remaining_sources": "Core14, driver plus original15 tests byte-exact; no native execution."
+  }
+}

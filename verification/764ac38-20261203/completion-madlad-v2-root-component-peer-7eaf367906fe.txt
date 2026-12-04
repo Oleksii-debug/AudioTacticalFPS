@@ -1,0 +1,167 @@
+{
+  "schema": "resonance-madlad7-v2-core-backend-root-peer/1",
+  "status": "SOURCE_ONLY_CLEARED_FOR_FRESH69_AND_FULL93",
+  "reviewer": "root",
+  "base_packet": "6db1a61c27140e40b79dbf6a623b461cc6dd02a0",
+  "identity_addendum": "a49337ba4f3c31d01f9aa6c16a3bb2954cff8af3",
+  "focused_core14_backend16_peer": "6cbeddf9c926af0dc7ab9eebd3c849dde4965046",
+  "capacity24_peer": "1d65aabef793d015ca8f26e25026ea10a1439f80",
+  "exact_sources": {
+    "inverseResults": [
+      {
+        "name": "core",
+        "baseline": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+        "candidate": "981f25b24890e91667d4529238a0a0dfc14e5276",
+        "edits": 7,
+        "wholeForwardInverse": true
+      },
+      {
+        "name": "backend",
+        "baseline": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+        "candidate": "36878092913be3287c4f54904b6ee8ab2211d9a5",
+        "edits": 11,
+        "wholeForwardInverse": true
+      },
+      {
+        "name": "backend_tests",
+        "baseline": "23c4004ccd70801f44ebb67392452304c10a174d",
+        "candidate": "c5a242a63b9f3b1003848c1af73014ae04425745",
+        "edits": 12,
+        "wholeForwardInverse": true
+      },
+      {
+        "name": "driver",
+        "baseline": "26a853377dedac3431f49d5206d333908486bee8",
+        "candidate": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+        "edits": 1,
+        "wholeForwardInverse": true
+      },
+      {
+        "name": "backend",
+        "baseline": "36878092913be3287c4f54904b6ee8ab2211d9a5",
+        "candidate": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+        "edits": 1,
+        "wholeForwardInverse": true
+      },
+      {
+        "name": "backend_tests",
+        "baseline": "c5a242a63b9f3b1003848c1af73014ae04425745",
+        "candidate": "a7f44b814dae75974248653b3a81baad328eeb57",
+        "edits": 1,
+        "wholeForwardInverse": true
+      }
+    ],
+    "measured": [
+      {
+        "name": "core",
+        "blob": "981f25b24890e91667d4529238a0a0dfc14e5276",
+        "bytes": 14097,
+        "sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508",
+        "methods": 0
+      },
+      {
+        "name": "backend",
+        "blob": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+        "bytes": 14674,
+        "sha256": "6ac0342e341e5fd006eeb4f72ad53cb3997ef7ddb52376ce6b8eacd7e3e8b1c6",
+        "methods": 0
+      },
+      {
+        "name": "core_tests",
+        "blob": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+        "bytes": 15848,
+        "sha256": "aacde08e6c59a63609b340997d3011ec917957da9b3c2cb032b7ad66fe044339",
+        "methods": 14
+      },
+      {
+        "name": "backend_tests",
+        "blob": "a7f44b814dae75974248653b3a81baad328eeb57",
+        "bytes": 18148,
+        "sha256": "2da806ea27e5c9fcae98f1cc049d243bd7de0350bea8358edd53a80b4a0c056d",
+        "methods": 16
+      },
+      {
+        "name": "driver",
+        "blob": "bbff0dc51a28074f5fa495c593c18b0d549749a9",
+        "bytes": 18661,
+        "sha256": "13dd339f42f55d752351eb68065f396f802fa1199c5115c01ae9da166df6e221",
+        "methods": 0
+      },
+      {
+        "name": "driver_tests",
+        "blob": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+        "bytes": 13564,
+        "sha256": "93ddccdd4579c5faf7f6e3890de86f29667b66785421f302ba0304a9ca9ac4fb",
+        "methods": 15
+      }
+    ],
+    "originalDriverTestsUnchanged": true,
+    "exactFourTopLevelIdentity": true
+  },
+  "primary_runtime_sources": {
+    "repository": "OpenNMT/CTranslate2",
+    "commit": "88e735ac42a2a97c7c10daec4e7ce9db49edf562",
+    "tag": "v4.9.1",
+    "full_tree_entries": 744,
+    "full_tree_not_truncated": true,
+    "all_four_source_Git_bytes_SHA_verified": true,
+    "additional_scoring_result_blob": "94e7d17ea1656f0cf79d938c228397443a17aab1",
+    "verified_API": "Pinned Python translate_batch supports beam4/num_hypotheses4/return_scores/return_end_token; score_batch supports max_batch_size1, examples, max_input_length0, offset0, synchronous. ScoringResult.tokens/log_probs map directly to native results. Native target framing prepends the configured decoder start and appends EOS; the scorer returns all target tokens including that EOS."
+  },
+  "complete_production_source_read": {
+    "core": "ALL310_LINES",
+    "backend": "ALL_FINAL299_LINES",
+    "capacity": "Complete changed policy and all source callsites; six complete inverse regions"
+  },
+  "inference_policy": {
+    "segmentation": "General existing APP abbreviation/initial/punctuation heuristic chooses first sentence/paragraph gap. Whole-word fallback only above200 chars. Every original source character remains in exact ordered units or literal whitespace.",
+    "independent_all93_derivation": {
+      "requests": 93,
+      "source_hashes": 93,
+      "units": 328,
+      "max_units_per_outer": 18,
+      "max_unit_characters": 81,
+      "all_source_bytes_reconstructed": true,
+      "scope": "Independent JS plus implementation source review; fresh Python source gate and native execution remain required."
+    },
+    "generation": "Exactly four complete EOS-terminated native beam candidates; no sampling, retry, source-specific answer dictionary, rewriting or candidate fusion.",
+    "ranking": "Fixed equal-weight mean forward plus reverse native token log-probabilities including EOS. Every candidate is scored in both directions; exact score-token echo, finite nonpositive probabilities, all4 candidates and true EOS are required. Stable native index breaks ties.",
+    "selection": "Return one complete decoded candidate unchanged and preserve literal source boundary whitespace. Selected output tokens alone count against original4096 aggregate limit.",
+    "trace": "All native hypotheses/scores, tokenizer operations, both native score token arrays/log-probabilities, selected index, formula inputs and final output hash retained.",
+    "preflight": "All93 complete sources and all segment bounds admitted before first model translation. Only q/source/target/format cross the backend input boundary; frozen references/checklists stay outside.",
+    "deadlines": "One shared570-second outer admission deadline checked before/after generation and every score; installed transport is600 seconds. Synchronous native calls are not preempted by these checks; existing7200-second owned diagnostic WindowsJob remains ultimate bound. Installed bridge requires its separate owned-process timeout/disconnect handling."
+  },
+  "generic_driver": {
+    "exact_four_identity_keys": true,
+    "concrete_mismatch_closed_by": "Engine/protocol/profile fields moved verbatim under recipe; existing backend identity test now exercises the real generic driver's exact frozen93 preflight boundary, original failure propagation and backend closure before any native call.",
+    "only_driver_change": "MAX_EVENTS8192 to16384",
+    "original_all15_test_blob": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+    "journal_byte_cap": 33554432,
+    "event_byte_cap": 1048576,
+    "normal_expected_events": 9978,
+    "expected_generation_calls": 328,
+    "expected_score_calls": 2624,
+    "corpus": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "geometry": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "source_parts": 464,
+    "formal_cases": 64,
+    "full_notes": 2,
+    "full_longs": 2
+  },
+  "installed_identity_plan": {
+    "unchanged_APP": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "model_and_geometry_alias": "madlad7b-mt-bt-int8_float32-3a41f00-translation-v1",
+    "new_profile_id": "madlad7-local-v2",
+    "new_profile_name": "Local MADLAD7 translation v2",
+    "new_engine": "madlad7-ct2-cpu-v2",
+    "new_protocol": "madlad7b-ct2-translation/2",
+    "new_recipe": "madlad7b-bt-sentence-beam4-dual-score-v2",
+    "endpoint": "http://127.0.0.1:18093",
+    "source_basis": "APP state488c explicitly binds fixed outer geometry to alias. ProviderProfile inab2cc hashes all dataclass fields including id/name/model/endpoint; saved jobs and caches compare that fingerprint.",
+    "scope": "Owner bridge/manifest/health/installedCORE adaptation and full installed93/exports remain separate required work; this diagnostic is not owner-qualified."
+  },
+  "semantic_acceptance": "NOT_GRANTED. Original v1 and TranslateGemma rejections remain. Full unchanged64, all note introductions and both complete long outputs require independent semantic review after actual v2 execution.",
+  "actual_source69": "NOT_RUN",
+  "actual_native93": "NOT_RUN",
+  "publication": "FINAL_CALLER_PEER_REQUIRED"
+}

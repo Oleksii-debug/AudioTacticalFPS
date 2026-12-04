@@ -1,0 +1,487 @@
+{
+  "schema": "resonance-current-setup-original65-reader/1",
+  "status": "STAGED_PENDING_INDEPENDENT_READER_PEER",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/inspect-current-setup-originals-20261204-764ac38",
+  "candidate": {
+    "commit": "bde6f1f753edb4c26cb7200a4135fe152ccf3289",
+    "tree": "6e85103490558fbb25ae361b7a7fe60ab2ce7dcb",
+    "sole_parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "parent_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-inspect-current-setup-originals.yml",
+    "before": {
+      "blob": "187e711602cbb34c90c8700e24c0127bdfd38a25",
+      "bytes": 19593,
+      "sha256": "38b9b56d4db24412a25696691a35f528157372ea268552ca95f2d7cf5ed98caa"
+    },
+    "after": {
+      "sha": "5b9fc2dd3c013e49e6d1820bc503fd2670391eb7",
+      "bytes": 17994,
+      "sha256": "f73c62580c7b566b6588f15ab35fe84e64138aa041dc6da0919aa1ff1bd25aa2"
+    },
+    "transformations": [
+      {
+        "old": "name: Inspect original MADLAD7 frozen93 diagnostic evidence",
+        "new": "name: Inspect complete current application Setup originals",
+        "count": 1
+      },
+      {
+        "old": "resonance/inspect-madlad7-frozen93-20261204-764ac38",
+        "new": "resonance/inspect-current-setup-originals-20261204-764ac38",
+        "count": 1
+      },
+      {
+        "old": ".github/workflows/resonance-inspect-madlad7-frozen93.yml",
+        "new": ".github/workflows/resonance-inspect-current-setup-originals.yml",
+        "count": 1
+      },
+      {
+        "old": "Validate two pure chunk contracts and retain complete original diagnostic evidence as data",
+        "new": "Validate two pure chunk contracts and retain all65 original Setup files as data",
+        "count": 1
+      },
+      {
+        "old": "          import hashlib\n",
+        "new": "          import base64\n          import hashlib\n",
+        "count": 1
+      },
+      {
+        "old": "ARTIFACT_ID = 15876375530",
+        "new": "ARTIFACT_ID = 15884069703",
+        "count": 1
+      },
+      {
+        "old": "EXPECTED_SIZE = 492863",
+        "new": "EXPECTED_SIZE = 568900",
+        "count": 1
+      },
+      {
+        "old": "EXPECTED_SHA = \"867100dc2dd75433ef330b0049473d005cf373e9240c0b2d756518354ff29b28\"",
+        "new": "EXPECTED_SHA = \"ed5164184e10a9eb3c8b9b71770fa373e91005cf8d70d2ce786c2ec29ff19e2e\"",
+        "count": 1
+      },
+      {
+        "old": "EXPECTED_FILES = 127",
+        "new": "EXPECTED_FILES = 65",
+        "count": 1
+      },
+      {
+        "old": "SOURCE = \"efdb1fd3f5966ac8021c2e04fc5c1f84403204f8\"",
+        "new": "SOURCE = \"0a11ef212be7a6f93ca5e236248fd6a2d869ea69\"",
+        "count": 1
+      },
+      {
+        "old": "ORIGINAL_RUN = 47392597213",
+        "new": "ORIGINAL_RUN = 47416641601",
+        "count": 1
+      },
+      {
+        "old": "          REQUIRED_SUFFIXES = (\"source-admission.json\", \"runtime-source18.json\", \"diagnostic-qualification.json\", \"runtime-context/runtime-after.json\", \"diagnostic/summary.json\", \"diagnostic/all64-review.json\", \"diagnostic/en-uk/quality-review.json\", \"diagnostic/uk-en/quality-review.json\", \"diagnostic/en-uk/long-review.json\", \"diagnostic/uk-en/long-review.json\", \"diagnostic/en-uk/note-introduction-review.json\", \"diagnostic/uk-en/note-introduction-review.json\")\n",
+        "new": "          REQUIRED_SUFFIXES = (\"source/result.json\", \"execution/successor.json\", \"execution/private-owner.json\", \"lifecycle/result.json\", \"successor/reseal.json\", \"successor/build/setup-build.json\", \"successor/owner/successor-source-authority.json\", \"successor/owner/setup-owner-qualification.json\", \"successor/owner/qualified-windows-wheel.json\", \"successor/owner/owner-files.json\", \"successor/recovery.json\", \"inventory.json\")\n",
+        "count": 1
+      },
+      {
+        "old": "# Every admitted artifact member is retained as complete original UTF-8 text.",
+        "new": "# Every admitted artifact member is retained as exact original bytes in base64 chunks.",
+        "count": 1
+      },
+      {
+        "old": "The actual MADLAD7 diagnostic artifact authority has not been bound.",
+        "new": "The actual current Setup artifact authority has not been bound.",
+        "count": 1
+      },
+      {
+        "old": "                  require(name.suffix in (\".json\", \".jsonl\", \".txt\", \".log\"),\n                          \"An original diagnostic member is not an admitted text file.\")\n                  require(len(data) <= 32 * 1024**2,\n                          \"The complete original diagnostic text exceeds its output bound.\")\n                  original_text = data.decode(\"utf-8\")\n                  require(original_text.encode(\"utf-8\") == data,\n                          \"Original UTF-8 bytes did not roundtrip exactly.\")\n                  if len(data) > 1024**2 or name.name == \"events.jsonl\":\n                      pieces = [original_text[index:index + 4096]\n                                for index in range(0, len(original_text), 4096)]\n                      require(\"\".join(pieces) == original_text and all(len(piece) <= 4096 for piece in pieces),\n                              \"Diagnostic output framing changed the complete original text.\")\n                      chunked[entry.filename] = pieces\n                  else:\n                      retained[entry.filename] = original_text\n              require(sum(len(value.encode(\"utf-8\")) for value in retained.values())\n                      + sum(len(\"\".join(pieces).encode(\"utf-8\")) for pieces in chunked.values())\n                      + len(json.dumps(selected, ensure_ascii=True).encode(\"ascii\")) <= 32 * 1024**2,\n                      \"Selected original native evidence exceeds its output bound.\")\n",
+        "new": "                  require(name.suffix in (\".json\", \".jsonl\", \".txt\", \".log\", \".iss\", \".xml\"),\n                          \"An original Setup member is not an admitted evidence file.\")\n                  require(len(data) <= 32 * 1024**2,\n                          \"The complete original Setup member exceeds its output bound.\")\n                  encoded_member = base64.b64encode(data).decode(\"ascii\")\n                  require(base64.b64decode(encoded_member, validate=True) == data,\n                          \"Original bytes did not roundtrip through base64.\")\n                  pieces = [encoded_member[index:index + 4096]\n                            for index in range(0, len(encoded_member), 4096)]\n                  require(\"\".join(pieces) == encoded_member and all(len(piece) <= 4096 for piece in pieces),\n                          \"Setup output framing changed the complete original bytes.\")\n                  chunked[entry.filename] = pieces\n              require(sum(row[\"bytes\"] for row in files.values()) <= 32 * 1024**2,\n                      \"Complete original Setup evidence exceeds its output bound.\")\n",
+        "count": 1
+      },
+      {
+        "old": "              evidence_presence = {}\n              for suffix in (\"source-admission.json\", \"runtime-source18.json\",\n                             \"prepare-child.json\", \"native-child.json\", \"prepare.stdout.log\",\n                             \"prepare.stderr.log\", \"native.stdout.log\", \"native.stderr.log\",\n                             \"preparation/wheel-audit.json\", \"preparation/preparation.json\",\n                             \"preparation/preparation-failure.json\", \"runtime-context/runtime-admission.json\",\n                             \"runtime-context/runtime-after.json\", \"runtime-context/runtime-after-failure.json\",\n                             \"diagnostic/events.jsonl\", \"diagnostic/summary.json\", \"diagnostic/failure.json\",\n                             \"diagnostic/cleanup-failure.json\", \"diagnostic/all64-review.json\",\n                             \"diagnostic/en-uk/quality-review.json\", \"diagnostic/uk-en/quality-review.json\",\n                             \"diagnostic/en-uk/long-review.json\", \"diagnostic/uk-en/long-review.json\",\n                             \"diagnostic/en-uk/note-introduction-review.json\",\n                             \"diagnostic/uk-en/note-introduction-review.json\",\n                             \"diagnostic-qualification.json\", \"evidence-inventory.json\"):\n",
+        "new": "              evidence_presence = {}\n              for suffix in REQUIRED_SUFFIXES:\n",
+        "count": 1
+      },
+      {
+        "old": "\"retained_original_text\": retained,\n                  \"retained_original_text_chunks\": chunked,\n                  \"chunk_framing\": {\"characters_per_piece\": 4096, \"order\": \"JOIN_ARRAY_WITH_EMPTY_SEPARATOR\"},",
+        "new": "\"retained_original_base64_chunks\": chunked,\n                  \"base64_chunk_characters\": 4096,\n                  \"chunk_framing\": {\"order\": \"JOIN_ARRAY_WITH_EMPTY_SEPARATOR_THEN_BASE64_DECODE\"},",
+        "count": 1
+      },
+      {
+        "old": "quality_and_diagnostic_file_presence",
+        "new": "setup_evidence_file_presence",
+        "count": 2
+      },
+      {
+        "old": "quality_completeness_and_semantic_verdict",
+        "new": "native_lifecycle_and_nvda_verdict",
+        "count": 2
+      },
+      {
+        "old": "COMPLETE_ORIGINAL_MADLAD7_DIAGNOSTIC_EVIDENCE",
+        "new": "COMPLETE_ORIGINAL_CURRENT_SETUP_EVIDENCE",
+        "count": 1
+      },
+      {
+        "old": "UTF-8 (ASCII-escaped complete JSON; every original text byte preserved, no projections)",
+        "new": "ASCII JSON carrying every exact original byte as base64; no projections",
+        "count": 1
+      },
+      {
+        "old": "\"complete_original_text\": \"REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; all original texts, no omitted members or projections\"",
+        "new": "\"complete_original_bytes\": \"REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; join and base64-decode every member; no omitted members or projections\"",
+        "count": 1
+      },
+      {
+        "old": "MADLAD7_DIAGNOSTIC_EVIDENCE_CHUNK_INDEX_BEGIN",
+        "new": "CURRENT_SETUP_EVIDENCE_CHUNK_INDEX_BEGIN",
+        "count": 1
+      },
+      {
+        "old": "MADLAD7_DIAGNOSTIC_EVIDENCE_CHUNK_INDEX_END",
+        "new": "CURRENT_SETUP_EVIDENCE_CHUNK_INDEX_END",
+        "count": 1
+      }
+    ],
+    "full_forward_reverse": "EXACT"
+  },
+  "actual": {
+    "run": 47416641601,
+    "job": 145334010817,
+    "attempt": 1,
+    "status": "SUCCESS",
+    "qualifier": "0a11ef212be7a6f93ca5e236248fd6a2d869ea69",
+    "qualifier_tree": "8e0d0423baf5a427a4027c07580a66e92628c169",
+    "raw": {
+      "blob": "0c39648363bf7825004844745ebcccd04ef41444",
+      "bytes": 162322,
+      "sha256": "0a45b652b40555b8dad7440544bc65ce57d944522ff9e23101defd5588e4c3cf"
+    },
+    "artifact": {
+      "id": 15884069703,
+      "node_id": "MDg6QXJ0aWZhY3QxNTg4NDA2OTcwMw==",
+      "name": "dedicated-translation-setup-47416641601-1",
+      "size_in_bytes": 568900,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15884069703",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15884069703/zip",
+      "expired": false,
+      "digest": "sha256:ed5164184e10a9eb3c8b9b71770fa373e91005cf8d70d2ce786c2ec29ff19e2e",
+      "created_at": "2026-12-04T20:30:35Z",
+      "updated_at": "2026-12-04T20:30:35Z",
+      "expires_at": "2026-12-18T20:30:33Z",
+      "workflow_run": {
+        "id": 47416641601,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/dedicated-translation-setup-20261204-764ac38",
+        "head_sha": "0a11ef212be7a6f93ca5e236248fd6a2d869ea69"
+      }
+    },
+    "authored_files": 64,
+    "authored_bytes": 5652285,
+    "uploaded_members": 65,
+    "artifact_api": {
+      "blob": "d98bba1c1c59d225bc9df6d5130e4d221d09b13f",
+      "bytes": 811,
+      "sha256": "944dd9f857a5959fe9a4a5922485b4f1d7ef1fbbe1dc43f0983f823bc0b6c359"
+    },
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-04T20:15:05Z",
+        "completed_at": "2026-12-04T20:15:06Z"
+      },
+      {
+        "name": "Preserve exact source bytes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-04T20:15:06Z",
+        "completed_at": "2026-12-04T20:15:07Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-04T20:15:07Z",
+        "completed_at": "2026-12-04T20:15:14Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-04T20:15:14Z",
+        "completed_at": "2026-12-04T20:15:19Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-04T20:15:19Z",
+        "completed_at": "2026-12-04T20:15:25Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-04T20:15:25Z",
+        "completed_at": "2026-12-04T20:15:25Z"
+      },
+      {
+        "name": "Reserve new separate acquisition and evidence directories",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-04T20:15:25Z",
+        "completed_at": "2026-12-04T20:15:25Z"
+      },
+      {
+        "name": "Bind current source lineage and execute all12 current build and wheel-input contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-04T20:15:25Z",
+        "completed_at": "2026-12-04T20:15:33Z"
+      },
+      {
+        "name": "Materialize the three exact historical Setup and corresponding source inputs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-04T20:15:33Z",
+        "completed_at": "2026-12-04T20:16:18Z"
+      },
+      {
+        "name": "Materialize the exact Windows-consumed successor wheel and its source receipt",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-04T20:16:18Z",
+        "completed_at": "2026-12-04T20:16:26Z"
+      },
+      {
+        "name": "Build and install the unchanged separate original CORE driver",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-04T20:16:26Z",
+        "completed_at": "2026-12-04T20:17:38Z"
+      },
+      {
+        "name": "Prepare the unchanged signed upstream Inno compiler",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-04T20:17:38Z",
+        "completed_at": "2026-12-04T20:17:42Z"
+      },
+      {
+        "name": "Recover every sealed original payload file through the owned original Setup",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-12-04T20:17:42Z",
+        "completed_at": "2026-12-04T20:20:43Z"
+      },
+      {
+        "name": "Reseal only the actual qualified application wheel and its source and lock records",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-12-04T20:20:43Z",
+        "completed_at": "2026-12-04T20:21:43Z"
+      },
+      {
+        "name": "Compile the exact successor Setup and pass the complete native lifecycle",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-12-04T20:21:43Z",
+        "completed_at": "2026-12-04T20:29:02Z"
+      },
+      {
+        "name": "Recheck the entire original driver source wheel and installed closure",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-12-04T20:29:02Z",
+        "completed_at": "2026-12-04T20:29:16Z"
+      },
+      {
+        "name": "Retain the five exact successor assets in a fresh private owner draft",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-12-04T20:29:16Z",
+        "completed_at": "2026-12-04T20:30:32Z"
+      },
+      {
+        "name": "Retain bounded current and historical qualification evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-12-04T20:30:32Z",
+        "completed_at": "2026-12-04T20:30:33Z"
+      },
+      {
+        "name": "Preserve complete successor lifecycle and private retention evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-04T20:30:33Z",
+        "completed_at": "2026-12-04T20:30:35Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 35,
+        "started_at": "2026-12-04T20:30:35Z",
+        "completed_at": "2026-12-04T20:30:35Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 36,
+        "started_at": "2026-12-04T20:30:35Z",
+        "completed_at": "2026-12-04T20:30:37Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 37,
+        "started_at": "2026-12-04T20:30:37Z",
+        "completed_at": "2026-12-04T20:30:38Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 38,
+        "started_at": "2026-12-04T20:30:38Z",
+        "completed_at": "2026-12-04T20:30:40Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 39,
+        "started_at": "2026-12-04T20:30:40Z",
+        "completed_at": "2026-12-04T20:30:40Z"
+      }
+    ]
+  },
+  "membership": {
+    "required": [
+      "source/result.json",
+      "execution/successor.json",
+      "execution/private-owner.json",
+      "lifecycle/result.json",
+      "successor/reseal.json",
+      "successor/build/setup-build.json",
+      "successor/owner/successor-source-authority.json",
+      "successor/owner/setup-owner-qualification.json",
+      "successor/owner/qualified-windows-wheel.json",
+      "successor/owner/owner-files.json",
+      "successor/recovery.json",
+      "inventory.json"
+    ],
+    "source": "Actual e9f081 producer plus unchanged bf1d helper: current source result, execution successor/private owner, lifecycle result, all explicit successor receipt paths and inventory.json.",
+    "complete_inventory": "Every65 archive file must be retained; all original hashes/bytes and empty files preserved; no projections or nullable omission."
+  },
+  "output": {
+    "donor_chunk_transport": "187e711602cbb34c90c8700e24c0127bdfd38a25 actual complete127 with two unchanged pure tests",
+    "base64_donor": "ed7fef4710b6c8bdc108a2b77c1bf20ab492eec6 actual complete58 Setup; exact original byte representation handles UTF8/BOM/UTF16 and original .iss/.xml as permitted by current producer.",
+    "whole_limit_bytes": 16777216,
+    "compact_index_limit_bytes": 65536,
+    "chunk_bytes": 190000,
+    "original_selected_byte_bound": 33554432,
+    "actual_size_statement": "The producer measured5,652,285 original authored bytes plus small inventory. Base64/JSON is expected below unchanged16MiB; actual complete serialized bytes must pass the existing bound, or the read-only recovery refuses without truncating.",
+    "changes": "Only labels/actual authority/member selection and byte-preserving base64 representation; original authenticated artifact GET, redirect credential separation, digest/CRC/path/type/count bounds, two pure chunk contracts and immutable blob201/repository/SHA checks retained."
+  },
+  "tree": {
+    "before_leaves": 3260,
+    "after_leaves": 3261,
+    "one_add": ".github/workflows/resonance-inspect-current-setup-originals.yml",
+    "all3260app_modes_types_blobs_unchanged": true
+  },
+  "private5_metadata": {
+    "release": 469679833,
+    "tag": "resonance-owner-47416641601-1-11009371",
+    "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "draft": true,
+    "published_at": null,
+    "rows": [
+      {
+        "id": 833837992,
+        "name": "ResonanceSetup-016373a0dbb7.exe",
+        "bytes": 898968149,
+        "sha256": "a0e3d5c8aa9e019459c4c6876bd457e1c6a846b790b7da37c20ee0abcdf36637",
+        "state": "uploaded"
+      },
+      {
+        "id": 833840124,
+        "name": "ResonanceSetup-Qualification-016373a0dbb7.zip",
+        "bytes": 6164657,
+        "sha256": "2978b2a1ad4f02cf005fa1490b2ca23520440115baa0fd491a21e94837d95095",
+        "state": "uploaded"
+      },
+      {
+        "id": 833840316,
+        "name": "Resonance-Sources-016373a0dbb7-setup-0a11ef212be7.zip",
+        "bytes": 329320838,
+        "sha256": "761cb88fbee54608c14d44686a738870c9e9715b9a496771d7eb0188b72679eb",
+        "state": "uploaded"
+      },
+      {
+        "id": 833841157,
+        "name": "START_SETUP_UK.txt",
+        "bytes": 998,
+        "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910",
+        "state": "uploaded"
+      },
+      {
+        "id": 833841382,
+        "name": "START_SETUP_EN.txt",
+        "bytes": 659,
+        "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c",
+        "state": "uploaded"
+      }
+    ],
+    "fresh_endpoints": {
+      "release": {
+        "blob": "7c9b4ac668dd5bfbda6eec384ee4397296b14b46",
+        "bytes": 10800,
+        "sha256": "8da1ea0160674fd631ce7d90011fb51411bda9b97ccb4e26bea518ee7abb3daa"
+      },
+      "assets": {
+        "blob": "82848c99b5fa9b8b3c3c8bc5c47a92bc2e99a682",
+        "bytes": 8587,
+        "sha256": "cbd8387acdfb793ecdb286b5a900b96566d7a206e8cebd3f9ab2ba956b0d546c"
+      },
+      "artifacts": {
+        "blob": "d98bba1c1c59d225bc9df6d5130e4d221d09b13f",
+        "bytes": 811,
+        "sha256": "944dd9f857a5959fe9a4a5922485b4f1d7ef1fbbe1dc43f0983f823bc0b6c359"
+      }
+    },
+    "scope": "Metadata only here; original publisher receipt and complete lifecycle outputs remain to be recovered."
+  },
+  "not_claimed": {
+    "new_native_execution": "NOT_RUN",
+    "installer_nvda": "SEPARATE_CURRENT65_PLUS16_RUN_PENDING",
+    "translation_semantic_acceptance": false,
+    "new_model_acquisition": false,
+    "reader_execution": "NOT_RUN",
+    "publication": "NONE"
+  }
+}
