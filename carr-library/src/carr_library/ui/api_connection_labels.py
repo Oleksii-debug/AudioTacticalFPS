@@ -1,6 +1,8 @@
 """Ukrainian captions for connection settings; stored provider values stay literal."""
 
 UK = {
+    "Local Hy-MT3 translation (English/Ukrainian)":
+        "Локальний переклад Hy-MT3: англійська й українська",
     "AI and API connections":
         "Підключення ШІ та API",
     "Default: LOCAL ONLY. Profiles do not enable automatic external requests.":

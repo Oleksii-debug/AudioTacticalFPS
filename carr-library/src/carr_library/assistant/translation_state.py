@@ -19,7 +19,7 @@ from .validation import decode_state_json
 from ..ingest.writer_guard import exclusive_writer
 from ..providers import (GoogleTranslationRequest, JobApproval, ProviderProfile,
                          GOOGLE_TRANSLATION_ENDPOINT, GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS,
-                         LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER,
+                         LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER, HYMT_TRANSLATION_PROVIDER,
                          decode_translation_response,
                          google_v3_parent, translation_request)
 
@@ -37,8 +37,10 @@ ADVANCED_SCHEMA = 'carr-translation-job/2'
 STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_SCHEMA = 'carr-translation-job/5'
+HYMT_SCHEMA = 'carr-translation-job/6'
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
 QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'
+HYMT_CACHE_SCHEMA = 'carr-translation-languages/5'
 ADVANCED_CACHE_SCHEMA = 'carr-translation-languages/2'
 _JOB = re.compile(r'([0-9a-f]{32})\.json')
 _CACHE = re.compile(r'languages-([a-zA-Z0-9_-]{1,100})\.json')
@@ -105,6 +107,9 @@ def job_parts(value):
 
 
 def profile_splitter(provider):
+    if provider == HYMT_TRANSLATION_PROVIDER:
+        from .translation_hymt import split_text as hymt_split_text
+        return hymt_split_text
     if provider == QWEN_TRANSLATION_PROVIDER:
         from .translation_qwen import split_text as qwen_split_text
         return qwen_split_text
@@ -143,8 +148,8 @@ def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
-    local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA)
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA)
+    local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -153,7 +158,7 @@ def validate_translation_job(value, *, identity=None):
         keys.add('glossary')
     if structured:
         keys.add('structure')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA)
+    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -180,7 +185,8 @@ def validate_translation_job(value, *, identity=None):
         profile = ProviderProfile.from_dict(value['profile'])
     except (TypeError, ValueError):
         raise ValueError('Invalid translation profile binding.') from None
-    expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
+    expected_provider = (HYMT_TRANSLATION_PROVIDER if value['schema'] == HYMT_SCHEMA else
+                         QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
                          LOCAL_TRANSLATION_PROVIDER if local else
                          'google-translation-v3' if advanced else 'google-translation-v2')
     if profile.provider != expected_provider or (not local and not profile.credential_ref):
@@ -262,7 +268,7 @@ def validate_language_cache(value, *, profile_id=None):
     keys = {'schema', 'profile_id', 'profile_fingerprint', 'endpoint', 'model', 'fetched_at',
             'languages', 'languages_sha256', 'operation_id', 'request_hash', 'response_sha256'}
     if (type(value) is not dict or set(value) != keys
-            or value['schema'] not in (CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA)
+            or value['schema'] not in (CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_CACHE_SCHEMA)
             or not isinstance(value['profile_id'], str)
             or not re.fullmatch('[a-zA-Z0-9_-]{1,100}', value['profile_id'])
             or (profile_id is not None and value['profile_id'] != profile_id)
@@ -270,13 +276,18 @@ def validate_language_cache(value, *, profile_id=None):
             or not re.fullmatch('[0-9a-f]{32}', value['operation_id'])):
         raise ValueError('Invalid translation language cache.')
     advanced = value['schema'] == ADVANCED_CACHE_SCHEMA
-    local = value['schema'] in (LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA)
+    local = value['schema'] in (LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_CACHE_SCHEMA)
     if not advanced and not local and (value['endpoint'] != GOOGLE_TRANSLATION_ENDPOINT or value['model'] != 'nmt'):
         raise ValueError('Invalid Basic v2 language-cache endpoint or model.')
     _stamp(value['fetched_at'])
     for field in ('profile_fingerprint', 'languages_sha256', 'request_hash', 'response_sha256'):
         _hash(value[field])
-    if value['schema'] == QWEN_CACHE_SCHEMA:
+    if value['schema'] == HYMT_CACHE_SCHEMA:
+        from .translation_hymt import languages
+        ProviderProfile(value['profile_id'], 'Historical Hy-MT3 adapter directions',
+            HYMT_TRANSLATION_PROVIDER, value['endpoint'], value['model'], ('translation',), local=True)
+        parsed = languages()
+    elif value['schema'] == QWEN_CACHE_SCHEMA:
         from .translation_qwen import languages
         ProviderProfile(value['profile_id'], 'Historical Qwen adapter directions',
             QWEN_TRANSLATION_PROVIDER, value['endpoint'], value['model'], ('translation',), local=True)
@@ -416,7 +427,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')
@@ -454,7 +465,8 @@ class TranslationStore:
     def save_cache(self, profile, value, *, before_publish=None):
         path = self.cache_path(profile)
         validate_language_cache(value, profile_id=profile.id)
-        schema = (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+        schema = (HYMT_CACHE_SCHEMA if profile.provider == HYMT_TRANSLATION_PROVIDER else
+                  QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
                   LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
                   ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
         if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
