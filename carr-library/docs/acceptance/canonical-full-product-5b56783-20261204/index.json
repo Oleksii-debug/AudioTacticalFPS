@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "status": "AUDIO_COLLECTION_FAILED_INTEGRATED_RUNNING",
-  "observed_utc": "2026-12-04T05:00:59Z",
+  "status": "AUDIO_COLLECTION_REPAIR_PROVEN_FULL_EXECUTION_PENDING_INTEGRATED_RUNNING",
+  "observed_utc": "2026-12-04T05:24:00Z",
   "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
   "source_tree": "9693dd478440b531950d87b06655c2620129a6c7",
   "applicable_jobs": 7,
@@ -129,5 +129,77 @@
       },
       "cause": "Two final bulk collection failures; complete details in audio-collection-failure.json"
     }
-  ]
+  ],
+  "corrected_audio_collection": {
+    "workflow_commit": "15d43a02bd2d7dcf940a83f9e0f4fa00367274c2",
+    "qa_commit": "6f3bef26a158cdf288d592e7f5abba66f9dc96d6",
+    "product_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+    "run_id": 47273255744,
+    "job_id": 144840740140,
+    "status": "PASS",
+    "original_audio_run_status": "FAILURE_PRESERVED",
+    "log": {
+      "path": "qa-collection/jobs/144840740140.log",
+      "bytes": 380888,
+      "sha256": "e016e152adb1724f89c46bf26229ce19d5e592aa6352daf972ae9c5ce780ce33"
+    },
+    "original_records": [
+      {
+        "path": "qa-collection/source-before.json",
+        "bytes": 135038,
+        "sha256": "6a71a1ed561db244a10a05b7986e536ee1d47b4acbfb8b957b37c7ae365a8719"
+      },
+      {
+        "path": "qa-collection/dependencies.json",
+        "bytes": 1217,
+        "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+      },
+      {
+        "path": "qa-collection/per-module.txt",
+        "bytes": 12841,
+        "sha256": "6e875ef84f6e8910e7efdb67c6e655c9cb72c7b785e6dbdc367708b479b1f5bf"
+      },
+      {
+        "path": "qa-collection/importlib.xml",
+        "bytes": 12032,
+        "sha256": "793f3212ae32cca3065c0898a44eb40879077068a087828f28ad98d3acb13519"
+      },
+      {
+        "path": "qa-collection/importlib.txt",
+        "bytes": 10975,
+        "sha256": "816f0ddf21fc635ecca11231cd5c2e02926e037f682a16bec662d82becc88921"
+      },
+      {
+        "path": "qa-collection/importlib-collection.json",
+        "bytes": 176,
+        "sha256": "dfb04de97cc56013e652b1a91007c6c7e63afa195a568a755b00f0cb2302077a"
+      },
+      {
+        "path": "qa-collection/full-collection.txt",
+        "bytes": 26661,
+        "sha256": "766c23b721d220929977336efb183c5d16bd2465e97d2a5f5ae3f748c8c0782a"
+      },
+      {
+        "path": "qa-collection/full-collection.json",
+        "bytes": 183,
+        "sha256": "0688e73c6391e83fb9f0f241c54618f2c72f81d5ee4243c9bf7946b2c463bc4e"
+      },
+      {
+        "path": "qa-collection/qualification.json",
+        "bytes": 782,
+        "sha256": "3cf8da7f0c5d502e5df5630d62fee1d03e99f98c8564621652ac1896d3f27202"
+      }
+    ],
+    "per_module_cases": 76,
+    "importlib_cases": 76,
+    "failures": 0,
+    "skips": 0,
+    "complete_original_selection_collected": 25143,
+    "oversized_assignments": 0,
+    "max_assignment_utf16_units_with_nul": 25548,
+    "unchanged_production_files": 550,
+    "unchanged_production_python_files": 476,
+    "full_selection_execution": "NOT_RUN_BY_THIS_GATE",
+    "delivery_qualification": "NOT_QUALIFIED_BY_THIS_GATE"
+  }
 }
