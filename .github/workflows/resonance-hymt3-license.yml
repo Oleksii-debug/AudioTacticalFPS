@@ -1,0 +1,105 @@
+name: Observe exact Hy-MT3 model license
+on:
+  push:
+    branches:
+      - resonance/hymt3-license-4447-20261204
+permissions:
+  contents: read
+jobs:
+  license:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read only the fixed original license
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I -S -B - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          source = "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/4447cb3fa166b0a9b7219fe942a7fa979ac46423/LICENSE.txt"
+          hosts = frozenset(("huggingface.co", "cdn-lfs.huggingface.co", "cdn-lfs.hf.co",
+              "cdn-lfs-us-1.hf.co", "cdn-lfs-eu-1.hf.co", "cas-bridge.xethub.hf.co",
+              "us.aws.cdn.hf.co", "us.gcp.cdn.hf.co"))
+          maximum = 32768
+          deadline = time.monotonic() + 60
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+          current = source
+          body = None
+          for hop in range(5):
+              parts = urllib.parse.urlsplit(current)
+              if (len(current) > 16384 or parts.scheme != "https" or parts.hostname not in hosts
+                      or parts.port not in (None, 443) or parts.username is not None
+                      or parts.password is not None or parts.fragment):
+                  raise ValueError("Unexpected fixed-license redirect origin.")
+              remaining = deadline - time.monotonic()
+              if remaining <= 0:
+                  raise TimeoutError("Fixed license observation expired.")
+              request = urllib.request.Request(current, headers={"User-Agent": "Resonance-license-observation/1"})
+              try:
+                  response = opener.open(request, timeout=min(15, remaining))
+              except urllib.error.HTTPError as error:
+                  try:
+                      if error.code not in (301, 302, 303, 307, 308):
+                          raise RuntimeError("Original license HTTP status " + str(error.code)) from None
+                      location = error.headers.get("Location", "")
+                      if not 0 < len(location) <= 16384:
+                          raise ValueError("Missing bounded license redirect.")
+                      current = urllib.parse.urljoin(current, location)
+                  finally:
+                      error.close()
+                  continue
+              with response:
+                  length = response.headers.get("Content-Length")
+                  if (response.status != 200 or length is not None
+                          and (not length.isdecimal() or int(length) > maximum)):
+                      raise ValueError("Unexpected license response or size.")
+                  chunks, count = [], 0
+                  while True:
+                      if time.monotonic() >= deadline:
+                          raise TimeoutError("Fixed license read expired.")
+                      block = response.read(min(4096, maximum + 1 - count))
+                      if not block:
+                          break
+                      count += len(block)
+                      if count > maximum:
+                          raise ValueError("Original license exceeds 32 KiB.")
+                      chunks.append(block)
+                  body = b"".join(chunks)
+              break
+          if body is None or not 0 < len(body) <= maximum:
+              raise ValueError("No complete original license was observed.")
+          text = body.decode("utf-8", errors="strict")
+          target = Path(os.environ["RUNNER_TEMP"]) / "hymt3-original-license-4447.txt"
+          with target.open("xb", buffering=0) as stream:
+              stream.write(body)
+              stream.flush()
+              os.fsync(stream.fileno())
+          with target.open("rb", buffering=0) as stream:
+              readback = stream.read(maximum + 1)
+          if readback != body:
+              raise ValueError("Original license bytes changed during retention.")
+          record = {
+              "schema": "hymt3-fixed-license-observation/1",
+              "source": source, "repository": "tencent/Hy-MT3-7B-GGUF",
+              "revision": "4447cb3fa166b0a9b7219fe942a7fa979ac46423",
+              "path": "LICENSE.txt", "bytes": len(body),
+              "sha256": hashlib.sha256(body).hexdigest(),
+              "git_blob": hashlib.sha1(b"blob " + str(len(body)).encode("ascii") + b"\0" + body).hexdigest(),
+              "workflow_sha": os.environ["GITHUB_SHA"], "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "scope": "ORIGINAL_LICENSE_BYTES_ONLY", "model_or_native_execution": "NOT_RUN",
+              "text": text,
+          }
+          print("LICENSE_RECEIPT_JSON=" + json.dumps(record, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False), flush=True)
+          PY
