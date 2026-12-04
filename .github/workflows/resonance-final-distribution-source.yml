@@ -1,0 +1,173 @@
+name: Final distribution publication boundaries
+
+on:
+  push:
+    branches: ['resonance/final-distribution-source-20261204']
+    paths:
+      - '.github/workflows/resonance-final-distribution-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: final-distribution-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / 26 publication boundary contracts
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_PYTHON: ${{ matrix.python }}
+      SOURCE_SHA: 3f729d312f4294b7bc82161f6d0b2513e44dc3cd
+      SOURCE_TREE: e549ee8a99fc6c381a53e385ed4faa16cdcd5bce
+      PRODUCT_SHA: 1eae3436afd9c7ea78c326e9651d53a6200c4a50
+      PRODUCT_TREE: b9f51430941002b7f96ba1121909f03f26c93248
+    steps:
+      - name: Preserve exact original LF bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 3f729d312f4294b7bc82161f6d0b2513e44dc3cd
+          path: qa
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind only the two reviewed publication source additions
+        run: |
+          set -euo pipefail
+          mkdir -p ../publication-source-results
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat, struct, subprocess, sys
+          root = pathlib.Path.cwd()
+          output = root.parent / 'publication-source-results'
+          assert '.'.join(map(str, sys.version_info[:3])) == os.environ['EXPECTED_PYTHON']
+          assert struct.calcsize('P') == 8 and sys.platform in ('linux', 'win32')
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=root)
+          assert git('rev-parse', 'HEAD').decode().strip() == os.environ['SOURCE_SHA']
+          assert git('rev-parse', 'HEAD^{tree}').decode().strip() == os.environ['SOURCE_TREE']
+          assert git('rev-parse', 'HEAD^').decode().strip() == os.environ['PRODUCT_SHA']
+          assert git('rev-parse', 'HEAD^^{tree}').decode().strip() == os.environ['PRODUCT_TREE']
+          def files(ref):
+              result = {}
+              for row in git('ls-tree', '--full-tree', '-r', '-z', ref).split(b'\0'):
+                  if row:
+                      prefix, path = row.split(b'\t', 1)
+                      mode, kind, oid = prefix.decode('ascii').split()
+                      assert mode == '100644' and kind == 'blob'
+                      result[path.decode('utf-8')] = oid
+              return result
+          before, candidate = files('HEAD^'), files('HEAD')
+          pins = {'.github/scripts/publish_canonical_product.py': '5db10dd1d252fa17ec4176772b6343f1e91a89b4',
+                  '.github/scripts/test_publish_canonical_product.py': '3c0a1e311d28cc363e824bc310b8a743c35e36bd'}
+          assert len(before) == 4143 and len(candidate) == 4145
+          assert set(candidate) - set(before) == set(pins) and not set(before) - set(candidate)
+          assert all(candidate[path] == oid for path, oid in before.items())
+          assert not git('status', '--porcelain', '--untracked-files=no').strip()
+          snapshots = {}
+          for path, oid in pins.items():
+              target = root / path
+              stamp = lambda row: (row.st_dev, row.st_ino, row.st_size, row.st_mtime_ns, row.st_ctime_ns)
+              info = target.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert not getattr(info, 'st_file_attributes', 0) & 0x400
+              assert 0 < info.st_size <= 256 * 1024
+              with target.open('rb', buffering=0) as held:
+                  raw = held.read(256 * 1024 + 1)
+                  assert stamp(os.fstat(held.fileno())) == stamp(info) == stamp(target.lstat())
+              assert len(raw) == info.st_size
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == oid
+              compile(raw, path, 'exec', dont_inherit=True)
+              snapshots[path] = {'blob': oid, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+          value = {'schema': 'resonance.publication-source-gate/1', 'status': 'SOURCE_BOUND',
+                   'source_commit': os.environ['SOURCE_SHA'], 'source_tree': os.environ['SOURCE_TREE'],
+                   'product_commit': os.environ['PRODUCT_SHA'], 'product_tree': os.environ['PRODUCT_TREE'],
+                   'original_files_unchanged': 4143, 'source_cases': 26, 'pins': snapshots,
+                   'github_write_api': 'NOT_RUN', 'actual_product_admission': 'NOT_RUN'}
+          (output / 'source-before.json').write_text(json.dumps(value, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(value, sort_keys=True))
+          PY
+      - name: Install the exact source-test runner
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          python -I -B -m pip install pytest==9.0.2
+          python -I -B -m pip check
+          python -I -B -m pip list --format=json > ../publication-source-results/dependencies.json
+      - name: Exercise real-file and explicit inert publication-state regressions
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 -m pytest .github/scripts/test_publish_canonical_product.py \
+            --import-mode=importlib -q -rA --junitxml=../publication-source-results/junit.xml \
+            2>&1 | tee ../publication-source-results/source-tests.txt
+      - name: Require every declared contract and unchanged source bytes
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, xml.etree.ElementTree as ET
+          root = pathlib.Path.cwd()
+          output = root.parent / 'publication-source-results'
+          before = json.loads((output / 'source-before.json').read_bytes())
+          cases = ET.fromstring((output / 'junit.xml').read_bytes()).findall('.//testcase')
+          assert len(cases) == 26 and len({(row.attrib['classname'], row.attrib['name']) for row in cases}) == 26
+          assert all(not list(row) for row in cases)
+          for path, expected in before['pins'].items():
+              raw = (root / path).read_bytes()
+              assert len(raw) == expected['bytes'] and hashlib.sha256(raw).hexdigest() == expected['sha256']
+          assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no']).strip()
+          result = {**before, 'status': 'PASS', 'passed': 26, 'failed': 0, 'skipped': 0,
+                    'workflow_commit': os.environ['GITHUB_SHA'],
+                    'run_id': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT']}
+          (output / 'qualification.json').write_text(json.dumps(result, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, sort_keys=True))
+          PY
+      - name: Retain bounded original source observations including first failure
+        if: always()
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path.cwd().parent / 'publication-source-results'
+          for name in ('source-before.json', 'dependencies.json', 'source-tests.txt', 'junit.xml', 'qualification.json'):
+              try:
+                  path = root / name
+                  info = path.lstat()
+                  assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                  assert not getattr(info, 'st_file_attributes', 0) & 0x400
+                  assert 0 <= info.st_size <= 256 * 1024
+                  stamp = lambda row: (row.st_dev, row.st_ino, row.st_size, row.st_mtime_ns, row.st_ctime_ns)
+                  with path.open('rb', buffering=0) as held:
+                      raw = held.read(256 * 1024 + 1)
+                      assert stamp(info) == stamp(os.fstat(held.fileno())) == stamp(path.lstat())
+                  assert len(raw) == info.st_size
+                  print(json.dumps({'name': name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                        'representation': 'COMPLETE_UTF8', 'content': raw.decode('utf-8')}, ensure_ascii=True))
+              except FileNotFoundError:
+                  print(json.dumps({'name': name, 'status': 'NOT_CREATED'}))
+          PY
