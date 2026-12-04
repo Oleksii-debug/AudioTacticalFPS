@@ -1,0 +1,104 @@
+{
+  "schema": "resonance-translation-candidate-metadata/1",
+  "status": "PROSPECTIVE_NOT_EXECUTED",
+  "date": "2026-12-04",
+  "model": {
+    "repository": "tencent/Hy-MT2-7B-GGUF",
+    "revision": "0924f827befbb4f3db4cea8a07dc74fa94024662",
+    "filename": "HY-MT2-7B-Q8_0.gguf",
+    "bytes": 7981928896,
+    "sha256": "58b3ad55dd6f6fa08c695cddc34fb5f8f708a844f78ae10508071914b0ed67c0",
+    "quantization": "Q8_0",
+    "architecture": "hunyuan-dense",
+    "license": {
+      "identifier": "Apache-2.0",
+      "file": "LICENSE.txt",
+      "last_changed_commit": "ab8472660ac61fac25f1af43fac2599d52a8a775",
+      "raw_bytes_sha256": "PENDING_READ_ONLY_INSPECTOR"
+    },
+    "pointer_observation": "Official raw/main Git LFS pointer and file page agree. The current head is the README-only child of the named license change; pinned-revision raw reads were unavailable in the web provider and remain an inspector obligation.",
+    "weight_acquisition": "NOT_RUN",
+    "header_and_tensor_inventory": "NOT_OBSERVED"
+  },
+  "base_metadata": {
+    "repository": "tencent/Hy-MT2-7B",
+    "revision": "125aa8a93ef1467be31637a92d434fe3fb78e15f",
+    "architecture": "HunYuanDenseV1ForCausalLM",
+    "model_type": "hunyuan_v1_dense",
+    "hidden_size": 4096,
+    "layers": 32,
+    "attention_heads": 32,
+    "key_value_heads": 8,
+    "head_dim": 128,
+    "vocabulary": 128167,
+    "use_qk_norm": true,
+    "use_cla": false,
+    "tie_word_embeddings": true,
+    "chat_template_file": "chat_template.jinja",
+    "single_user_render_from_official_api": "<|startoftext|>{content}<|extra_0|>",
+    "assistant_terminator": "<|eos|>",
+    "raw_metadata_identity": "PENDING_READ_ONLY_INSPECTOR"
+  },
+  "runtime": {
+    "repository": "ggml-org/llama.cpp",
+    "current_pin": {
+      "tag": "b6000",
+      "commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+      "dense_support": false,
+      "architecture_source_blob": "062a99776781f6146783b4670fe14df9ebde32d0",
+      "converter_source_blob": "2c51b6c42d4c595f779ad22140abd73526af7956"
+    },
+    "first_official_dense_support": {
+      "pull_request": 14878,
+      "commit": "0f5ccd6fd1a1f709010312933db0316867cc30b6",
+      "tag": "b6058"
+    },
+    "candidate": {
+      "tag": "b6099",
+      "commit": "25726898e855ec6dffba227f2233a63c57184036",
+      "reason": "Official first dense-support release plus the concrete subsequent Hunyuan chat auto-detection correction PR15114.",
+      "release_id": 237909930,
+      "asset_id": 279867192,
+      "filename": "llama-b6099-bin-win-cpu-x64.zip",
+      "bytes": 14492619,
+      "sha256": "f4c815459375aec5da1ad065722fa65976d6e80d3a8bcdbd6e7fecfeca55830c",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b6099/llama-b6099-bin-win-cpu-x64.zip",
+      "archive_member_inventory": "PENDING_READ_ONLY_INSPECTOR",
+      "execution": "NOT_RUN"
+    },
+    "boundary": "Source architecture compatibility is a feasibility inference, not verified loading, timing or translation quality. Generic STQ PR22836 wording is not treated as a requirement for ordinary Q8_0."
+  },
+  "unchanged_acceptance": {
+    "corpus_path": "carr-library/scripts/res09_quality_cases.py",
+    "corpus_git_blob_sha1": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "directional_pairs": 96,
+    "quality": "NOT_ACCEPTED",
+    "prior_tg27_warmup_originals": "5ae23d8a1c9c3e2d7f6c198b183de949270b587c",
+    "prior_failures": "RETAINED_WITHOUT_PROMOTION",
+    "cpu_threads": 2,
+    "context_tokens": 2048,
+    "request_seconds": 180,
+    "readiness_seconds": 600,
+    "probe_seconds": 10800,
+    "total_seconds": 14400,
+    "maximum_model_file_bytes": 10737418240
+  },
+  "next_step": {
+    "scope": "Reviewed bounded read-only inspector only: fixed runtime ZIP and small pinned official metadata, licenses, model card, chat template and GGUF pointer.",
+    "model_download": "EXCLUDED",
+    "binary_or_received_code_execution": "EXCLUDED",
+    "application_build_or_install": "EXCLUDED",
+    "publication": "NOT_AUTHORIZED_BY_THIS_METADATA"
+  },
+  "sources": [
+    "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/raw/main/HY-MT2-7B-Q8_0.gguf",
+    "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/commit/0924f827befbb4f3db4cea8a07dc74fa94024662",
+    "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/commit/ab8472660ac61fac25f1af43fac2599d52a8a775",
+    "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/blob/main/LICENSE.txt",
+    "https://huggingface.co/api/models/tencent/Hy-MT2-7B",
+    "https://huggingface.co/tencent/Hy-MT2-7B/raw/main/config.json",
+    "https://api.github.com/repos/ggml-org/llama.cpp/pulls/14878",
+    "https://api.github.com/repos/ggml-org/llama.cpp/pulls/15114",
+    "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b6099"
+  ]
+}
