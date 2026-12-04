@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   windows-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'resonance/res05-wire-period-0772eb8' || github.head_ref == 'resonance/res05-converge-1516-1547-1559-7185e98' || github.head_ref == 'res05/musicgen-parent-hash-7d4b8a4' || github.head_ref == 'resonance/res05-ace-step-local-space-isolation-4b1f947' || github.head_ref == 'res05/ace-step-explicit-device-20261204' || github.head_ref == 'res05/musicgen-float-preservation-20261204'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'resonance/res05-wire-period-0772eb8' || github.head_ref == 'resonance/res05-converge-1516-1547-1559-7185e98' || github.head_ref == 'res05/musicgen-parent-hash-7d4b8a4' || github.head_ref == 'resonance/res05-ace-step-local-space-isolation-4b1f947' || github.head_ref == 'res05/ace-step-explicit-device-20261204' || github.head_ref == 'res05/musicgen-float-preservation-20261204' || github.head_ref == 'res05/checkpoint-private-files-dda7b66'))
     name: Windows / pinned FFmpeg / music source and recovery
     runs-on: windows-2022
     timeout-minutes: 30
@@ -110,7 +110,7 @@ jobs:
           retention-days: 7
 
   linux-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'resonance/res05-wire-period-0772eb8' || github.head_ref == 'resonance/res05-converge-1516-1547-1559-7185e98' || github.head_ref == 'res05/musicgen-parent-hash-7d4b8a4' || github.head_ref == 'resonance/res05-ace-step-local-space-isolation-4b1f947' || github.head_ref == 'res05/ace-step-explicit-device-20261204' || github.head_ref == 'res05/musicgen-float-preservation-20261204'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'resonance/res05-wire-period-0772eb8' || github.head_ref == 'resonance/res05-converge-1516-1547-1559-7185e98' || github.head_ref == 'res05/musicgen-parent-hash-7d4b8a4' || github.head_ref == 'resonance/res05-ace-step-local-space-isolation-4b1f947' || github.head_ref == 'res05/ace-step-explicit-device-20261204' || github.head_ref == 'res05/musicgen-float-preservation-20261204' || github.head_ref == 'res05/checkpoint-private-files-dda7b66'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
