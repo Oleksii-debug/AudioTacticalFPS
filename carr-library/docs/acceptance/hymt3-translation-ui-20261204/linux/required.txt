@@ -1,0 +1,391 @@
+RUN: required suite: tests/ui/test_local_hymt_translation.py
+RUN: required suite: tests/ui/test_local_translation_controls.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+tests/ui/test_local_hymt_translation.py::test_native_button_names_and_keyboard_callbacks_are_localized[en] PASSED [  3%]
+tests/ui/test_local_hymt_translation.py::test_native_button_names_and_keyboard_callbacks_are_localized[uk] PASSED [  7%]
+tests/ui/test_local_hymt_translation.py::test_active_work_or_owner_prevents_a_second_native_action[busy] PASSED [ 10%]
+tests/ui/test_local_hymt_translation.py::test_active_work_or_owner_prevents_a_second_native_action[closing] PASSED [ 14%]
+tests/ui/test_local_hymt_translation.py::test_active_work_or_owner_prevents_a_second_native_action[owned] PASSED [ 17%]
+tests/ui/test_local_hymt_translation.py::test_refresh_reads_only_the_separate_inert_locator PASSED [ 21%]
+tests/ui/test_local_hymt_translation.py::test_bad_locator_keeps_controls_and_reports_the_actual_error PASSED [ 25%]
+tests/ui/test_local_hymt_translation.py::test_unqualified_installation_never_asks_or_schedules_downloads PASSED [ 28%]
+tests/ui/test_local_hymt_translation.py::test_declined_default_no_consent_leaves_inputs_and_worker_untouched[en] PASSED [ 32%]
+tests/ui/test_local_hymt_translation.py::test_declined_default_no_consent_leaves_inputs_and_worker_untouched[uk] PASSED [ 35%]
+tests/ui/test_local_hymt_translation.py::test_cancelled_destination_does_not_acquire_anything PASSED [ 39%]
+tests/ui/test_local_hymt_translation.py::test_approved_installation_prepares_on_worker_then_selects_without_starting PASSED [ 42%]
+tests/ui/test_local_hymt_translation.py::test_choose_verifies_the_selected_complete_folder_on_worker[False] PASSED [ 46%]
+tests/ui/test_local_hymt_translation.py::test_choose_verifies_the_selected_complete_folder_on_worker[True] PASSED [ 50%]
+tests/ui/test_local_hymt_translation.py::test_start_creates_only_the_owned_translation_profile_before_gui_handoff PASSED [ 53%]
+tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-start] PASSED [ 57%]
+tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-profile] PASSED [ 60%]
+tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-cancel] PASSED [ 64%]
+tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-start] PASSED [ 67%]
+tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-profile] PASSED [ 71%]
+tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-cancel] PASSED [ 75%]
+tests/ui/test_local_hymt_translation.py::test_stop_keeps_owned_state_until_actual_cleanup_acknowledgment[False] PASSED [ 78%]
+tests/ui/test_local_hymt_translation.py::test_stop_keeps_owned_state_until_actual_cleanup_acknowledgment[True] PASSED [ 82%]
+tests/ui/test_local_hymt_translation.py::test_progress_uses_queued_independent_bytes_and_suppresses_late_status[en] PASSED [ 85%]
+tests/ui/test_local_hymt_translation.py::test_progress_uses_queued_independent_bytes_and_suppresses_late_status[uk] PASSED [ 89%]
+tests/ui/test_local_hymt_translation.py::test_progress_failure_does_not_replace_verified_preparation[dispatch] PASSED [ 92%]
+tests/ui/test_local_hymt_translation.py::test_progress_failure_does_not_replace_verified_preparation[display] PASSED [ 96%]
+tests/ui/test_local_hymt_translation.py::test_translation_window_uses_hymt_and_the_existing_close_settlement PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-r0e3r_j5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_local_hymt_translation.py::test_translation_window_uses_hymt_and_the_existing_close_settlement
+0.00s call     tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-profile]
+0.00s call     tests/ui/test_local_hymt_translation.py::test_start_creates_only_the_owned_translation_profile_before_gui_handoff
+0.00s call     tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-profile]
+0.00s call     tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-start]
+============================== 28 passed in 0.31s ==============================
+PASS: tests/ui/test_local_hymt_translation.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.75
+RUN: required suite: tests/ui/test_translation_dialog.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+tests/ui/test_local_translation_controls.py::test_close_waits_for_current_worker_then_for_owned_stop_acknowledgment PASSED [  5%]
+tests/ui/test_local_translation_controls.py::test_failed_cleanup_keeps_window_and_owner_for_explicit_retry PASSED [ 10%]
+tests/ui/test_local_translation_controls.py::test_cleanup_return_without_owner_acknowledgment_is_not_close_success PASSED [ 15%]
+tests/ui/test_local_translation_controls.py::test_no_owner_closes_once_without_starting_cleanup PASSED [ 21%]
+tests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[en] PASSED [ 26%]
+tests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[uk] PASSED [ 31%]
+tests/ui/test_local_translation_controls.py::test_primary_setup_requires_real_confirmation_before_any_worker PASSED [ 36%]
+tests/ui/test_local_translation_controls.py::test_primary_setup_runs_first_party_recipe_on_existing_worker PASSED [ 42%]
+tests/ui/test_local_translation_controls.py::test_cancelled_destination_does_not_schedule_acquisition PASSED [ 47%]
+tests/ui/test_local_translation_controls.py::test_progress_is_gui_dispatched_and_cannot_overwrite_closed_window PASSED [ 52%]
+tests/ui/test_local_translation_controls.py::test_setup_progress_uses_measured_bytes_then_indeterminate_preparation[en] PASSED [ 57%]
+tests/ui/test_local_translation_controls.py::test_setup_progress_uses_measured_bytes_then_indeterminate_preparation[uk] PASSED [ 63%]
+tests/ui/test_local_translation_controls.py::test_setup_progress_does_not_leave_an_interrupted_download_running[error0-cancelled] PASSED [ 68%]
+tests/ui/test_local_translation_controls.py::test_setup_progress_does_not_leave_an_interrupted_download_running[error1-failed] PASSED [ 73%]
+tests/ui/test_local_translation_controls.py::test_setup_progress_without_bound_hub_keeps_the_actual_callback PASSED [ 78%]
+tests/ui/test_local_translation_controls.py::test_progress_observer_failure_cannot_hide_verified_installation[hub] PASSED [ 84%]
+tests/ui/test_local_translation_controls.py::test_progress_observer_failure_cannot_hide_verified_installation[dispatch] PASSED [ 89%]
+tests/ui/test_local_translation_controls.py::test_progress_cleanup_failure_never_replaces_the_original_worker_error PASSED [ 94%]
+tests/ui/test_local_translation_controls.py::test_queued_progress_presentation_failure_stays_an_observer PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-sfquza3h/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_local_translation_controls.py::test_primary_setup_runs_first_party_recipe_on_existing_worker
+0.01s call     tests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[en]
+0.00s call     tests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[uk]
+0.00s call     tests/ui/test_local_translation_controls.py::test_progress_is_gui_dispatched_and_cannot_overwrite_closed_window
+0.00s call     tests/ui/test_local_translation_controls.py::test_progress_observer_failure_cannot_hide_verified_installation[dispatch]
+============================== 19 passed in 0.31s ==============================
+PASS: tests/ui/test_local_translation_controls.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.77
+RUN: required suite: tests/ui/test_translation_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview] PASSED [  8%]
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u043e\u0445\u0456\u0434\u043d\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442; \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438] PASSED [ 16%]
+tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title PASSED [ 25%]
+tests/ui/test_translation_locale.py::test_ukrainian_declined_approval_never_submits_or_resumes PASSED [ 33%]
+tests/ui/test_translation_locale.py::test_ukrainian_changed_source_during_consent_requires_new_preview PASSED [ 41%]
+tests/ui/test_translation_locale.py::test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui PASSED [ 50%]
+tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status] PASSED [ 58%]
+tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[uk-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u0435 \u043f\u043e\u0433\u043e\u0434\u0436\u0435\u043d\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u0443\u0432\u0430\u043d\u043d\u044f \u0432 \u0434\u043e\u043b\u0430\u0440\u0430\u0445 \u0421\u0428\u0410; \u0431\u0435\u0437 \u0446\u0456\u043d\u0438 \u0437\u0430 \u0437\u0430\u043c\u043e\u0432\u0447\u0443\u0432\u0430\u043d\u043d\u044f\u043c-\u041e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u0434, \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432 \u0456 \u0441\u0442\u0430\u043d \u043e\u043f\u043b\u0430\u0442\u0438] PASSED [ 66%]
+tests/ui/test_translation_locale.py::test_owner_handoff_selects_only_its_exact_profile_without_discovery_or_approval[en-Translation connection; Google Basic, Advanced or local] PASSED [ 75%]
+tests/ui/test_translation_locale.py::test_owner_handoff_selects_only_its_exact_profile_without_discovery_or_approval[uk-\u041f\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443; Google Basic, Advanced \u0430\u0431\u043e \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0435] PASSED [ 83%]
+tests/ui/test_translation_locale.py::test_missing_owner_profile_cannot_silently_select_another_connection PASSED [ 91%]
+tests/ui/test_translation_locale.py::test_qwen_without_reviewed_discovery_has_no_implicit_source_language PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zgcu5_p9/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title
+0.00s call     tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status]
+0.00s setup    tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]
+0.00s call     tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[uk-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u0435 \u043f\u043e\u0433\u043e\u0434\u0436\u0435\u043d\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u0443\u0432\u0430\u043d\u043d\u044f \u0432 \u0434\u043e\u043b\u0430\u0440\u0430\u0445 \u0421\u0428\u0410; \u0431\u0435\u0437 \u0446\u0456\u043d\u0438 \u0437\u0430 \u0437\u0430\u043c\u043e\u0432\u0447\u0443\u0432\u0430\u043d\u043d\u044f\u043c-\u041e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u0434, \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432 \u0456 \u0441\u0442\u0430\u043d \u043e\u043f\u043b\u0430\u0442\u0438]
+0.00s call     tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]
+============================== 12 passed in 0.22s ==============================
+PASS: tests/ui/test_translation_locale.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.43
+RUN: required suite: tests/ui/test_translation_advanced.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/ui/test_translation_dialog.py::test_preview_and_approval_are_distinct_and_bind_exact_data PASSED [  5%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[profile] PASSED [ 10%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[text] PASSED [ 15%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[source] PASSED [ 20%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[target] PASSED [ 25%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[budget] PASSED [ 30%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[title] PASSED [ 35%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[rate] PASSED [ 40%]
+tests/ui/test_translation_dialog.py::test_estimated_cost_over_budget_revokes_prior_preview PASSED [ 45%]
+tests/ui/test_translation_dialog.py::test_controller_rejects_service_for_another_library PASSED [ 50%]
+tests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets PASSED [ 55%]
+tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False] PASSED [ 60%]
+tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True] PASSED [ 65%]
+tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls PASSED [ 70%]
+tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard] PASSED [ 75%]
+tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[after-keyboard] PASSED [ 80%]
+tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-en] PASSED [ 85%]
+tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-uk] PASSED [ 90%]
+tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-en] PASSED [ 95%]
+tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zfw9ykny/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-en]
+0.03s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-uk]
+0.03s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-en]
+0.03s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-uk]
+0.01s call     tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard]
+============================== 20 passed in 0.40s ==============================
+PASS: tests/ui/test_translation_dialog.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+RUN: required suite: tests/ui/test_translation_structure.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/ui/test_translation_advanced.py::test_controller_binds_glossary_to_preview_approval_and_submission PASSED [ 10%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile] PASSED [ 20%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account] PASSED [ 30%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same] PASSED [ 40%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-expiry] PASSED [ 50%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-renewal] PASSED [ 60%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text] PASSED [ 70%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[glossary] PASSED [ 80%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[account] PASSED [ 90%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[library] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-37j85581/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[glossary]
+============================== 10 passed in 0.26s ==============================
+PASS: tests/ui/test_translation_advanced.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47
+RUN: required suite: tests/ui/test_res15_translation_lifecycle.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[done] PASSED [  5%]
+tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[failed] PASSED [ 10%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[reject] PASSED [ 15%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[exception] PASSED [ 20%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[cancel] PASSED [ 25%]
+tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[close] PASSED [ 30%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy] PASSED [ 35%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed] PASSED [ 40%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-before] PASSED [ 45%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-modal] PASSED [ 50%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy-modal] PASSED [ 55%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed-modal] PASSED [ 60%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[cancel] PASSED [ 65%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[invalid] PASSED [ 70%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_load_error_preserves_old_identity PASSED [ 75%]
+tests/ui/test_res15_translation_lifecycle.py::test_saved_job_success_preserves_text_and_invalidates_approval PASSED [ 80%]
+tests/ui/test_res15_translation_lifecycle.py::test_completed_future_with_dropped_frame_result_releases_busy_before_later_close PASSED [ 85%]
+tests/ui/test_res15_translation_lifecycle.py::test_future_cancelled_before_worker_entry_still_settles_close PASSED [ 90%]
+tests/ui/test_res15_translation_lifecycle.py::test_real_future_fallback_preserves_normal_result_order_and_next_job[done] PASSED [ 95%]
+tests/ui/test_res15_translation_lifecycle.py::test_real_future_fallback_preserves_normal_result_order_and_next_job[failed] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-90wllhyp/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[cancel]
+0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[failed]
+0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_load_error_preserves_old_identity
+0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[invalid]
+0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_success_preserves_text_and_invalidates_approval
+============================== 20 passed in 0.37s ==============================
+PASS: tests/ui/test_res15_translation_lifecycle.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58
+RUN: required suite: tests/test_local_hymt_runtime.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources PASSED [ 11%]
+tests/ui/test_translation_structure.py::test_changed_filter_cannot_reuse_another_catalog_cursor PASSED [ 22%]
+tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices PASSED [ 33%]
+tests/ui/test_translation_structure.py::test_current_source_guard_rejects_changed_library_before_capture PASSED [ 44%]
+tests/ui/test_translation_structure.py::test_structure_and_source_context_are_bound_to_the_current_controller_review PASSED [ 55%]
+tests/ui/test_translation_structure.py::test_shared_operation_cancel_stops_the_real_retained_source_capture PASSED [ 66%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit] PASSED [ 77%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure] PASSED [ 88%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-nmljut6j/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.72s call     tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources
+0.06s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure]
+0.04s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure]
+0.04s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit]
+0.03s setup    tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources
+============================== 9 passed in 1.33s ===============================
+PASS: tests/ui/test_translation_structure.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.56
+RUN: required suite: tests/ui/test_api_connections.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact 
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact PASSED [ 20%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request 
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request PASSED [ 40%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_post_generation_disk_failure_warns_against_rebilling PASSED [ 60%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_profile_does_not_enable_remote_calls_and_output_never_overwrites PASSED [ 80%]
+tests/ui/test_api_connections.py::MenuMnemonicTests::test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ndl9c2fz/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_profile_does_not_enable_remote_calls_and_output_never_overwrites
+0.01s call     tests/ui/test_api_connections.py::MenuMnemonicTests::test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch
+0.01s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_post_generation_disk_failure_warns_against_rebilling
+0.00s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request
+0.00s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact
+===================== 5 passed, 9 subtests passed in 0.13s =====================
+PASS: tests/ui/test_api_connections.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35
+RUN: required suite: tests/ui/test_api_connections_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 66 items
+
+tests/test_local_hymt_runtime.py::test_an_unknown_selected_inventory_cannot_execute_a_helper PASSED [  1%]
+tests/test_local_hymt_runtime.py::test_remembered_locator_cannot_add_an_execution_authority PASSED [  3%]
+tests/test_local_hymt_runtime.py::test_local_profile_reuses_exact_settings_without_overwriting_an_existing_account PASSED [  4%]
+tests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change0] PASSED [  6%]
+tests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change1] PASSED [  7%]
+tests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change2] PASSED [  9%]
+tests/test_local_hymt_runtime.py::test_actual_ready_controller_stops_by_stdin_and_retains_unicode_diagnostics PASSED [ 10%]
+tests/test_local_hymt_runtime.py::test_cancel_after_spawn_stops_the_real_family_before_releasing_host PASSED [ 12%]
+tests/test_local_hymt_runtime.py::test_wrong_native_listener_identity_stops_only_the_new_child PASSED [ 13%]
+tests/test_local_hymt_runtime.py::test_context_exit_rejection_does_not_leave_the_ready_owner_running PASSED [ 15%]
+tests/test_local_hymt_runtime.py::test_deadline_is_checked_after_final_readiness_read PASSED [ 16%]
+tests/test_local_hymt_runtime.py::test_foreign_owned_child_is_not_stopped PASSED [ 18%]
+tests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents0] PASSED [ 19%]
+tests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents1] PASSED [ 21%]
+tests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents2] PASSED [ 22%]
+tests/test_local_hymt_runtime.py::test_unqualified_profile_cannot_download_or_write_a_new_package PASSED [ 24%]
+tests/test_local_hymt_runtime.py::test_first_party_setup_uses_original_pins_before_real_no_replace_publication PASSED [ 25%]
+tests/test_local_hymt_runtime.py::test_unknown_built_manifest_never_publishes_or_becomes_selected[{"fixture":"complete but unqualified synthetic package"}-LocalHymtUnavailable-qualified] PASSED [ 27%]
+tests/test_local_hymt_runtime.py::test_unknown_built_manifest_never_publishes_or_becomes_selected[changed-JSONDecodeError-Expecting value] PASSED [ 28%]
+tests/test_local_hymt_runtime.py::test_cancellation_after_verification_never_publishes_or_selects PASSED [ 30%]
+tests/test_local_hymt_runtime.py::test_existing_destination_is_preserved_before_any_acquisition PASSED [ 31%]
+tests/test_local_hymt_runtime.py::test_complete_shipped_owner_source_is_loaded_without_starting_it PASSED [ 33%]
+tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[scripts/hymt_companion.py] PASSED [ 34%]
+tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[scripts/windows_companion_process.py] PASSED [ 36%]
+tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[packaging/build_hymt_companion.py] PASSED [ 37%]
+tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[packaging/hymt-owner-inputs.json] PASSED [ 39%]
+tests/test_local_hymt_runtime.py::test_actual_download_bytes_and_file_count_reach_existing_bound_progress PASSED [ 40%]
+tests/test_local_hymt_runtime.py::test_ambiguous_work_parent_is_retained_instead_of_deleted PASSED [ 42%]
+tests/test_local_hymt_runtime.py::test_directory_replacement_after_verification_is_not_adopted_for_publication PASSED [ 43%]
+tests/test_local_hymt_runtime.py::test_no_unlisted_setup_source_is_exempt_from_complete_inventory[unlisted.py] PASSED [ 45%]
+tests/test_local_hymt_runtime.py::test_no_unlisted_setup_source_is_exempt_from_complete_inventory[.no-manifest] PASSED [ 46%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-replaced-parent] PASSED [ 48%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-missing-work] PASSED [ 50%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-delete-error] PASSED [ 51%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-replaced-parent] PASSED [ 53%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-missing-work] PASSED [ 54%]
+tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-delete-error] PASSED [ 56%]
+tests/test_local_hymt_runtime.py::test_progress_failure_does_not_hide_the_actual_verified_publication[hub] PASSED [ 57%]
+tests/test_local_hymt_runtime.py::test_progress_failure_does_not_hide_the_actual_verified_publication[setup-status] PASSED [ 59%]
+tests/test_local_hymt_runtime.py::test_failed_download_observer_does_not_discard_verified_actual_bytes PASSED [ 60%]
+tests/test_local_hymt_runtime.py::test_progress_child_cleanup_failure_keeps_the_actual_cancellation PASSED [ 62%]
+tests/test_local_hymt_runtime.py::test_translation_profile_is_separate_inert_and_reuses_exact_selected_model PASSED [ 63%]
+tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change0] PASSED [ 65%]
+tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change1] PASSED [ 66%]
+tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change2] PASSED [ 68%]
+tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change3] PASSED [ 69%]
+tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change4] PASSED [ 71%]
+tests/test_local_hymt_runtime.py::test_translation_profile_handoff_keeps_the_real_owned_child_running PASSED [ 72%]
+tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[unstarted] PASSED [ 74%]
+tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[foreign-listener] PASSED [ 75%]
+tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[stopped] PASSED [ 77%]
+tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[cancelled] PASSED [ 78%]
+tests/test_local_hymt_runtime.py::test_cancel_after_profile_save_leaves_only_an_inert_connection_and_retains_owner PASSED [ 80%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-accept_downloads] PASSED [ 81%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-accept_model_license] PASSED [ 83%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-trust_reviewed_runtime] PASSED [ 84%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-accept_downloads] PASSED [ 86%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-accept_model_license] PASSED [ 87%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-trust_reviewed_runtime] PASSED [ 89%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-accept_downloads] PASSED [ 90%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-accept_model_license] PASSED [ 92%]
+tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-trust_reviewed_runtime] PASSED [ 93%]
+tests/test_local_hymt_runtime.py::test_selected_hymt_locator_is_separate_from_existing_madlad_and_planner PASSED [ 95%]
+tests/test_local_hymt_runtime.py::test_choose_uses_translation_host_then_separate_locator_only_after_verification[False] PASSED [ 96%]
+tests/test_local_hymt_runtime.py::test_choose_uses_translation_host_then_separate_locator_only_after_verification[True] PASSED [ 98%]
+tests/test_local_hymt_runtime.py::test_startup_error_survives_real_forced_stop_then_observation_failure PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-b2c64rst/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/test_local_hymt_runtime.py::test_actual_ready_controller_stops_by_stdin_and_retains_unicode_diagnostics
+0.06s call     tests/test_local_hymt_runtime.py::test_foreign_owned_child_is_not_stopped
+0.06s call     tests/test_local_hymt_runtime.py::test_translation_profile_handoff_keeps_the_real_owned_child_running
+0.06s call     tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[stopped]
+0.06s call     tests/test_local_hymt_runtime.py::test_cancel_after_profile_save_leaves_only_an_inert_connection_and_retains_owner
+============================== 66 passed in 1.07s ==============================
+PASS: tests/test_local_hymt_runtime.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.32
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-en] PASSED [  5%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-uk] PASSED [ 10%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[hymt3-local-translation-6-http://127.0.0.1:18090-hy-mt3-7b-q4_k_m-extra_choices1-extra_answers1-en] PASSED [ 15%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[hymt3-local-translation-6-http://127.0.0.1:18090-hy-mt3-7b-q4_k_m-extra_choices1-extra_answers1-uk] PASSED [ 21%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-4-http://127.0.0.1:5000-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices2-extra_answers2-en] PASSED [ 26%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-4-http://127.0.0.1:5000-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices2-extra_answers2-uk] PASSED [ 31%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[openai-compatible-0-http://127.0.0.1:8080/v1-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices3-extra_answers3-en] PASSED [ 36%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[openai-compatible-0-http://127.0.0.1:8080/v1-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices3-extra_answers3-uk] PASSED [ 42%]
+tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[adapter-choices0-answers0] PASSED [ 47%]
+tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[name-choices1-answers1] PASSED [ 52%]
+tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[endpoint-choices2-answers2] PASSED [ 57%]
+tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[False] PASSED [ 63%]
+tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[True] PASSED [ 68%]
+tests/ui/test_api_connections_locale.py::test_unknown_diagnostic_remains_literal PASSED [ 73%]
+tests/ui/test_api_connections_locale.py::test_local_settings_handoff_queues_existing_translation_workspace[qwen-local-translation-qwen2.5-7b-instruct-q4_k_m-18089] PASSED [ 78%]
+tests/ui/test_api_connections_locale.py::test_local_settings_handoff_queues_existing_translation_workspace[hymt3-local-translation-hy-mt3-7b-q4_k_m-18090] PASSED [ 84%]
+tests/ui/test_api_connections_locale.py::test_caption_templates_preserve_all_dynamic_fields PASSED [ 89%]
+tests/ui/test_api_connections_locale.py::test_localized_settings_keeps_the_existing_model_owner_handoff[en-Local planner...] PASSED [ 94%]
+tests/ui/test_api_connections_locale.py::test_localized_settings_keeps_the_existing_model_owner_handoff[uk-\u041b\u043e\u043a\u0430\u043b\u044c\u043d\u0438\u0439 \u043f\u043b\u0430\u043d\u0443\u0432\u0430\u043b\u044c\u043d\u0438\u043a\u2026] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-t8pbodl2/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/ui/test_api_connections_locale.py::test_local_settings_handoff_queues_existing_translation_workspace[qwen-local-translation-qwen2.5-7b-instruct-q4_k_m-18089]
+0.05s call     tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-en]
+0.01s call     tests/ui/test_api_connections_locale.py::test_localized_settings_keeps_the_existing_model_owner_handoff[en-Local planner...]
+0.01s call     tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[True]
+0.00s call     tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[hymt3-local-translation-6-http://127.0.0.1:18090-hy-mt3-7b-q4_k_m-extra_choices1-extra_answers1-en]
+============================== 19 passed in 0.27s ==============================
+PASS: tests/ui/test_api_connections_locale.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50
+Required suites complete: 10; passed=10; failed=0

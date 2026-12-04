@@ -1,0 +1,1049 @@
+﻿2026-12-04T02:46:40.9826793Z Current runner version: '2.338.2'
+2026-12-04T02:46:40.9852951Z ##[group]Runner Image Provisioner
+2026-12-04T02:46:40.9854001Z Hosted Compute Agent
+2026-12-04T02:46:40.9854684Z Version: 20261111.635
+2026-12-04T02:46:40.9855305Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T02:46:40.9856088Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T02:46:40.9856840Z Worker ID: {431d08de-20f4-433c-b3ff-5a7eed8cdc28}
+2026-12-04T02:46:40.9857530Z Region: us-east-1
+2026-12-04T02:46:40.9858140Z Cloud: AWS
+2026-12-04T02:46:40.9858673Z ##[endgroup]
+2026-12-04T02:46:40.9860214Z ##[group]Operating System
+2026-12-04T02:46:40.9860887Z Ubuntu
+2026-12-04T02:46:40.9861397Z 24.04.5
+2026-12-04T02:46:40.9861916Z LTS
+2026-12-04T02:46:40.9862419Z ##[endgroup]
+2026-12-04T02:46:40.9862948Z ##[group]Runner Image
+2026-12-04T02:46:40.9863728Z Image: ubuntu-24.04
+2026-12-04T02:46:40.9864328Z Version: 20261129.29.1
+2026-12-04T02:46:40.9865720Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T02:46:40.9867285Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T02:46:40.9868262Z ##[endgroup]
+2026-12-04T02:46:40.9869351Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T02:46:40.9871732Z Contents: read
+2026-12-04T02:46:40.9872287Z Metadata: read
+2026-12-04T02:46:40.9872870Z ##[endgroup]
+2026-12-04T02:46:40.9875344Z Secret source: Actions
+2026-12-04T02:46:40.9876297Z Cache mode: write
+2026-12-04T02:46:40.9877249Z Prepare workflow directory
+2026-12-04T02:46:41.0397995Z Prepare all required actions
+2026-12-04T02:46:41.0478009Z Getting action download info
+2026-12-04T02:46:41.2027299Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T02:46:42.8895237Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T02:46:43.1591746Z Complete job name: source (ubuntu-24.04, 3.11.18)
+2026-12-04T02:46:43.2175637Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T02:46:43.2177102Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T02:46:43.9574354Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T02:46:43.9575377Z env:
+2026-12-04T02:46:43.9575692Z   PYTHONUTF8: 1
+2026-12-04T02:46:43.9576135Z   PYTHONUNBUFFERED: 1
+2026-12-04T02:46:43.9576526Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T02:46:43.9576893Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T02:46:43.9577322Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T02:46:43.9577708Z   HF_HUB_OFFLINE: 1
+2026-12-04T02:46:43.9578050Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T02:46:43.9578680Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T02:46:43.9579155Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T02:46:43.9579550Z   DO_NOT_TRACK: 1
+2026-12-04T02:46:43.9579940Z   EXPECTED_PYTHON: 3.11.18
+2026-12-04T02:46:43.9589718Z   UI_PINS: {"docs/LOCAL_HYMT_SETUP.txt":"dcf3bcfb861e16337e1eb3f7b3e8575a64a09a6c","packaging/build_hymt_companion.py":"00324589c0e186fd88c751eb8f23773fe3c8b124","packaging/build_windows_bundle.py":"8dd8fb549faf6bb207dbdd95cc70b4a51b443376","packaging/hymt-notices/Hy-MT3-LICENSE.txt":"7a3099d9e85efe74232548b47874c3fafe71c96c","packaging/hymt-notices/llama.cpp-LICENSE.txt":"acb96ce78e0486e9dc7602cdcdd2f491c34f335a","packaging/hymt-owner-inputs.json":"bf75cf7c19d4c8c8c078e0cff6d859c63efd7375","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"ccfe191b1999cc68719663a633896b28587807b5","scripts/hymt_companion.py":"a93f832aa80234527f1ada1249ddee80923ac822","scripts/windows_companion_process.py":"b5ebe9e69ac0374a6708114f57648bf0804c38e0","src/carr_library/assistant/translation_hymt.py":"d9bee629b0719500046a69f937adefb3c0083bce","src/carr_library/audio/capture_process.py":"5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/local_companion_host.py":"280e55c2cf04502f90bf8cc1bbd71a9a5685453f","src/carr_library/local_companion_install.py":"63f83c3d28032e6b12bdc6691c976e9a384de280","src/carr_library/local_companion_settings.py":"a6d75278e158ca65203633170e8731a80151e952","src/carr_library/local_hymt_runtime.py":"85bbf2dc925c706e92c74db60a655e2770810e47","tests/packaging/test_hymt_companion.py":"296412eae4fc7e44c0a2892e9e99231b1cd203cd","tests/packaging/test_qwen_companion.py":"34d38b37cb866c8e18d3092f5132a9f109ffec89","tests/packaging/test_windows_bundle.py":"6be4b2934d5fe3aa7d9dd476e6516be8a4539efd","tests/test_local_companion_host.py":"a1807734fd6313b90c7f363b84b3338062e23ad0","tests/test_local_hymt_runtime.py":"bc31f49111655ac89b6582808136f2ef7eeb821c","tests/test_local_planner_runtime.py":"cf7a438bf84a6eb784b8f078f49074b7f300a975","src/carr_library/ui/local_hymt_translation.py":"214863f0af6fe0f7a16dcafdf3c9546c5e873e88","src/carr_library/ui/translation_dialog.py":"18258e25f46839e9d7666308e33bb62541e7b542","src/carr_library/ui/translation_labels.py":"541c0c094dcba68bf54666ff3d9db6bcd34fff50","tests/ui/test_local_hymt_translation.py":"f0e1a4a9c05862633b9dbb564b76e014a3779ccc","tests/ui/test_translation_locale.py":"12a6ff7f6d0b3f8df9f014d94efb76cb9d5dbee3","tests/ui/test_local_translation_controls.py":"91450a788651bf789d87798305c1e7bf97c71776","tests/ui/test_translation_dialog.py":"45e69e11ab3fe8b9c062b1405042de5de5c92549","tests/ui/test_translation_advanced.py":"f45d9fe081a4d0851667d5995ab406a2b3c4da9a","tests/ui/test_translation_structure.py":"cb414ce8a23c5bb3ef1e8981e8f0c67534a0eb81","tests/ui/test_res15_translation_lifecycle.py":"79781763689f9b71cc36cd7d2b5e7f2efbeb1429","tests/ui/test_api_connections.py":"0b0872fd5871c0a671be2a8652d880ac3c5d6325","tests/ui/test_api_connections_locale.py":"b003b714cae6282ec9033f398d62cb9fe687004c","src/carr_library/ui/local_translation.py":"eb20e9b6f04955bda567a0bc7d6b3c2e5c4f85e7"}
+2026-12-04T02:46:43.9603379Z   UI_SUITES: ["tests/ui/test_local_hymt_translation.py","tests/ui/test_local_translation_controls.py","tests/ui/test_translation_dialog.py","tests/ui/test_translation_locale.py","tests/ui/test_translation_advanced.py","tests/ui/test_translation_structure.py","tests/ui/test_res15_translation_lifecycle.py","tests/test_local_hymt_runtime.py","tests/ui/test_api_connections.py","tests/ui/test_api_connections_locale.py"]
+2026-12-04T02:46:43.9604885Z ##[endgroup]
+2026-12-04T02:46:44.2758490Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T02:46:44.2758975Z with:
+2026-12-04T02:46:44.2759311Z   ref: 6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6
+2026-12-04T02:46:44.2759658Z   path: product
+2026-12-04T02:46:44.2759900Z   fetch-depth: 1
+2026-12-04T02:46:44.2760187Z   persist-credentials: false
+2026-12-04T02:46:44.2760486Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T02:46:44.2762623Z   token: ***
+2026-12-04T02:46:44.2762892Z   ssh-strict: true
+2026-12-04T02:46:44.2763144Z   ssh-user: git
+2026-12-04T02:46:44.2763683Z   clean: true
+2026-12-04T02:46:44.2763981Z   sparse-checkout-cone-mode: true
+2026-12-04T02:46:44.2764307Z   fetch-tags: false
+2026-12-04T02:46:44.2764586Z   show-progress: true
+2026-12-04T02:46:44.2764842Z   lfs: false
+2026-12-04T02:46:44.2765102Z   submodules: false
+2026-12-04T02:46:44.2765355Z   set-safe-directory: true
+2026-12-04T02:46:44.2765672Z   allow-unsafe-pr-checkout: false
+2026-12-04T02:46:44.2765972Z env:
+2026-12-04T02:46:44.2766282Z   PYTHONUTF8: 1
+2026-12-04T02:46:44.2766541Z   PYTHONUNBUFFERED: 1
+2026-12-04T02:46:44.2766815Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T02:46:44.2767127Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T02:46:44.2767420Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T02:46:44.2767683Z   HF_HUB_OFFLINE: 1
+2026-12-04T02:46:44.2767957Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T02:46:44.2768226Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T02:46:44.2768522Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T02:46:44.2768817Z   DO_NOT_TRACK: 1
+2026-12-04T02:46:44.2769058Z   EXPECTED_PYTHON: 3.11.18
+2026-12-04T02:46:44.2776285Z   UI_PINS: {"docs/LOCAL_HYMT_SETUP.txt":"dcf3bcfb861e16337e1eb3f7b3e8575a64a09a6c","packaging/build_hymt_companion.py":"00324589c0e186fd88c751eb8f23773fe3c8b124","packaging/build_windows_bundle.py":"8dd8fb549faf6bb207dbdd95cc70b4a51b443376","packaging/hymt-notices/Hy-MT3-LICENSE.txt":"7a3099d9e85efe74232548b47874c3fafe71c96c","packaging/hymt-notices/llama.cpp-LICENSE.txt":"acb96ce78e0486e9dc7602cdcdd2f491c34f335a","packaging/hymt-owner-inputs.json":"bf75cf7c19d4c8c8c078e0cff6d859c63efd7375","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"ccfe191b1999cc68719663a633896b28587807b5","scripts/hymt_companion.py":"a93f832aa80234527f1ada1249ddee80923ac822","scripts/windows_companion_process.py":"b5ebe9e69ac0374a6708114f57648bf0804c38e0","src/carr_library/assistant/translation_hymt.py":"d9bee629b0719500046a69f937adefb3c0083bce","src/carr_library/audio/capture_process.py":"5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/local_companion_host.py":"280e55c2cf04502f90bf8cc1bbd71a9a5685453f","src/carr_library/local_companion_install.py":"63f83c3d28032e6b12bdc6691c976e9a384de280","src/carr_library/local_companion_settings.py":"a6d75278e158ca65203633170e8731a80151e952","src/carr_library/local_hymt_runtime.py":"85bbf2dc925c706e92c74db60a655e2770810e47","tests/packaging/test_hymt_companion.py":"296412eae4fc7e44c0a2892e9e99231b1cd203cd","tests/packaging/test_qwen_companion.py":"34d38b37cb866c8e18d3092f5132a9f109ffec89","tests/packaging/test_windows_bundle.py":"6be4b2934d5fe3aa7d9dd476e6516be8a4539efd","tests/test_local_companion_host.py":"a1807734fd6313b90c7f363b84b3338062e23ad0","tests/test_local_hymt_runtime.py":"bc31f49111655ac89b6582808136f2ef7eeb821c","tests/test_local_planner_runtime.py":"cf7a438bf84a6eb784b8f078f49074b7f300a975","src/carr_library/ui/local_hymt_translation.py":"214863f0af6fe0f7a16dcafdf3c9546c5e873e88","src/carr_library/ui/translation_dialog.py":"18258e25f46839e9d7666308e33bb62541e7b542","src/carr_library/ui/translation_labels.py":"541c0c094dcba68bf54666ff3d9db6bcd34fff50","tests/ui/test_local_hymt_translation.py":"f0e1a4a9c05862633b9dbb564b76e014a3779ccc","tests/ui/test_translation_locale.py":"12a6ff7f6d0b3f8df9f014d94efb76cb9d5dbee3","tests/ui/test_local_translation_controls.py":"91450a788651bf789d87798305c1e7bf97c71776","tests/ui/test_translation_dialog.py":"45e69e11ab3fe8b9c062b1405042de5de5c92549","tests/ui/test_translation_advanced.py":"f45d9fe081a4d0851667d5995ab406a2b3c4da9a","tests/ui/test_translation_structure.py":"cb414ce8a23c5bb3ef1e8981e8f0c67534a0eb81","tests/ui/test_res15_translation_lifecycle.py":"79781763689f9b71cc36cd7d2b5e7f2efbeb1429","tests/ui/test_api_connections.py":"0b0872fd5871c0a671be2a8652d880ac3c5d6325","tests/ui/test_api_connections_locale.py":"b003b714cae6282ec9033f398d62cb9fe687004c","src/carr_library/ui/local_translation.py":"eb20e9b6f04955bda567a0bc7d6b3c2e5c4f85e7"}
+2026-12-04T02:46:44.2784510Z   UI_SUITES: ["tests/ui/test_local_hymt_translation.py","tests/ui/test_local_translation_controls.py","tests/ui/test_translation_dialog.py","tests/ui/test_translation_locale.py","tests/ui/test_translation_advanced.py","tests/ui/test_translation_structure.py","tests/ui/test_res15_translation_lifecycle.py","tests/test_local_hymt_runtime.py","tests/ui/test_api_connections.py","tests/ui/test_api_connections_locale.py"]
+2026-12-04T02:46:44.2785640Z ##[endgroup]
+2026-12-04T02:46:47.5438206Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T02:46:47.5439679Z ##[group]Getting Git version info
+2026-12-04T02:46:47.5440086Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product'
+2026-12-04T02:46:47.5450045Z [command]/usr/bin/git version
+2026-12-04T02:46:47.5495836Z git version 2.56.1
+2026-12-04T02:46:47.5511927Z ##[endgroup]
+2026-12-04T02:46:47.5516500Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/e8a739c1-0c18-48c1-919f-66a1f220b6e2/.gitconfig'
+2026-12-04T02:46:47.5519055Z Temporarily overriding HOME='/home/runner/work/_temp/e8a739c1-0c18-48c1-919f-66a1f220b6e2' before making global git config changes
+2026-12-04T02:46:47.5519796Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T02:46:47.5522801Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-04T02:46:47.5546929Z ##[group]Determining repository object format
+2026-12-04T02:46:47.5547775Z ##[endgroup]
+2026-12-04T02:46:47.5548164Z ##[group]Initializing the repository
+2026-12-04T02:46:47.5550870Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-04T02:46:47.6444493Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T02:46:47.6445199Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T02:46:47.6445617Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T02:46:47.6446048Z hint: call:
+2026-12-04T02:46:47.6446266Z hint:
+2026-12-04T02:46:47.6446753Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T02:46:47.6447180Z hint:
+2026-12-04T02:46:47.6447560Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T02:46:47.6448101Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T02:46:47.6448450Z hint:
+2026-12-04T02:46:47.6448673Z hint: 	git branch -m <name>
+2026-12-04T02:46:47.6448942Z hint:
+2026-12-04T02:46:47.6449251Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T02:46:47.6460915Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-04T02:46:47.6470837Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T02:46:47.6540556Z ##[endgroup]
+2026-12-04T02:46:47.6541097Z ##[group]Disabling automatic garbage collection
+2026-12-04T02:46:47.6543714Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T02:46:47.6568840Z ##[endgroup]
+2026-12-04T02:46:47.6569300Z ##[group]Setting up auth
+2026-12-04T02:46:47.6569626Z Removing SSH command configuration
+2026-12-04T02:46:47.6572912Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T02:46:47.6602938Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T02:46:48.0035301Z Removing HTTP extra header
+2026-12-04T02:46:48.0041385Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T02:46:48.0066660Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T02:46:48.0221866Z Removing includeIf entries pointing to credentials config files
+2026-12-04T02:46:48.0226729Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T02:46:48.0250345Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T02:46:48.0400314Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-30af0a26-cfb9-42b3-a251-e11cca7537c6.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T02:46:48.0430784Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path /home/runner/work/_temp/git-credentials-30af0a26-cfb9-42b3-a251-e11cca7537c6.config
+2026-12-04T02:46:48.0452848Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-30af0a26-cfb9-42b3-a251-e11cca7537c6.config
+2026-12-04T02:46:48.0484320Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-30af0a26-cfb9-42b3-a251-e11cca7537c6.config
+2026-12-04T02:46:48.0506031Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-30af0a26-cfb9-42b3-a251-e11cca7537c6.config
+2026-12-04T02:46:48.0525252Z ##[endgroup]
+2026-12-04T02:46:48.0525693Z ##[group]Fetching the repository
+2026-12-04T02:46:48.0529969Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6
+2026-12-04T02:46:49.5939675Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T02:46:49.5940415Z  * branch            6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6 -> FETCH_HEAD
+2026-12-04T02:46:49.5949313Z [command]/usr/bin/git rev-parse --verify --quiet 6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6^{object}
+2026-12-04T02:46:49.5979298Z 6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6
+2026-12-04T02:46:49.5984436Z ##[endgroup]
+2026-12-04T02:46:49.5984939Z ##[group]Determining the checkout info
+2026-12-04T02:46:49.5985445Z ##[endgroup]
+2026-12-04T02:46:49.5988461Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T02:46:49.6068541Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T02:46:49.6090826Z ##[group]Checking out the ref
+2026-12-04T02:46:49.6094747Z [command]/usr/bin/git checkout --progress --force 6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6
+2026-12-04T02:46:49.7954762Z Note: switching to '6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6'.
+2026-12-04T02:46:49.7955210Z 
+2026-12-04T02:46:49.7955392Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T02:46:49.7955939Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T02:46:49.7957029Z state without impacting any branches by switching back to a branch.
+2026-12-04T02:46:49.7957291Z 
+2026-12-04T02:46:49.7957504Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T02:46:49.7958004Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T02:46:49.7958239Z 
+2026-12-04T02:46:49.7958344Z   git switch -c <new-branch-name>
+2026-12-04T02:46:49.7958597Z 
+2026-12-04T02:46:49.7958708Z Or undo this operation with:
+2026-12-04T02:46:49.7958883Z 
+2026-12-04T02:46:49.7959021Z   git switch -
+2026-12-04T02:46:49.7959363Z 
+2026-12-04T02:46:49.7959560Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T02:46:49.7959786Z 
+2026-12-04T02:46:49.7960032Z HEAD is now at 6dd1ef1 Keep full translation-window fixtures isolated from the separate HyMT locator
+2026-12-04T02:46:49.7985456Z ##[endgroup]
+2026-12-04T02:46:49.8025180Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T02:46:49.8047184Z 6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6
+2026-12-04T02:46:49.8053695Z ##[group]Removing auth
+2026-12-04T02:46:49.8054082Z Removing SSH command configuration
+2026-12-04T02:46:49.8057271Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T02:46:49.8084662Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T02:46:49.8240187Z Removing HTTP extra header
+2026-12-04T02:46:49.8243105Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T02:46:49.8267088Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T02:46:49.8418398Z Removing includeIf entries pointing to credentials config files
+2026-12-04T02:46:49.8420010Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T02:46:49.8444005Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-04T02:46:49.8444769Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-04T02:46:49.8445787Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-04T02:46:49.8446301Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-04T02:46:49.8450708Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-04T02:46:49.8469912Z /home/runner/work/_temp/git-credentials-30af0a26-cfb9-42b3-a251-e11cca7537c6.config
+2026-12-04T02:46:49.8477073Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-30af0a26\-cfb9\-42b3\-a251\-e11cca7537c6\.config
+2026-12-04T02:46:49.8501406Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-04T02:46:49.8518493Z /home/runner/work/_temp/git-credentials-30af0a26-cfb9-42b3-a251-e11cca7537c6.config
+2026-12-04T02:46:49.8524478Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-30af0a26\-cfb9\-42b3\-a251\-e11cca7537c6\.config
+2026-12-04T02:46:49.8547718Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-04T02:46:49.8566241Z /github/runner_temp/git-credentials-30af0a26-cfb9-42b3-a251-e11cca7537c6.config
+2026-12-04T02:46:49.8569840Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-30af0a26\-cfb9\-42b3\-a251\-e11cca7537c6\.config
+2026-12-04T02:46:49.8593854Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-04T02:46:49.8610765Z /github/runner_temp/git-credentials-30af0a26-cfb9-42b3-a251-e11cca7537c6.config
+2026-12-04T02:46:49.8614653Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-30af0a26\-cfb9\-42b3\-a251\-e11cca7537c6\.config
+2026-12-04T02:46:49.8639876Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T02:46:49.8792456Z Removing credentials config '/home/runner/work/_temp/git-credentials-30af0a26-cfb9-42b3-a251-e11cca7537c6.config'
+2026-12-04T02:46:49.8798369Z ##[endgroup]
+2026-12-04T02:46:49.8946722Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T02:46:49.8947054Z with:
+2026-12-04T02:46:49.8947264Z   python-version: 3.11.18
+2026-12-04T02:46:49.8947503Z   architecture: x64
+2026-12-04T02:46:49.8947718Z   check-latest: false
+2026-12-04T02:46:49.8949678Z   token: ***
+2026-12-04T02:46:49.8949972Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T02:46:49.8950316Z   update-environment: true
+2026-12-04T02:46:49.8950565Z   allow-prereleases: false
+2026-12-04T02:46:49.8950791Z   freethreaded: false
+2026-12-04T02:46:49.8951038Z env:
+2026-12-04T02:46:49.8951231Z   PYTHONUTF8: 1
+2026-12-04T02:46:49.8951425Z   PYTHONUNBUFFERED: 1
+2026-12-04T02:46:49.8951674Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T02:46:49.8952008Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T02:46:49.8952498Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T02:46:49.8952738Z   HF_HUB_OFFLINE: 1
+2026-12-04T02:46:49.8952944Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T02:46:49.8953277Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T02:46:49.8953691Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T02:46:49.8953947Z   DO_NOT_TRACK: 1
+2026-12-04T02:46:49.8954155Z   EXPECTED_PYTHON: 3.11.18
+2026-12-04T02:46:49.8961122Z   UI_PINS: {"docs/LOCAL_HYMT_SETUP.txt":"dcf3bcfb861e16337e1eb3f7b3e8575a64a09a6c","packaging/build_hymt_companion.py":"00324589c0e186fd88c751eb8f23773fe3c8b124","packaging/build_windows_bundle.py":"8dd8fb549faf6bb207dbdd95cc70b4a51b443376","packaging/hymt-notices/Hy-MT3-LICENSE.txt":"7a3099d9e85efe74232548b47874c3fafe71c96c","packaging/hymt-notices/llama.cpp-LICENSE.txt":"acb96ce78e0486e9dc7602cdcdd2f491c34f335a","packaging/hymt-owner-inputs.json":"bf75cf7c19d4c8c8c078e0cff6d859c63efd7375","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"ccfe191b1999cc68719663a633896b28587807b5","scripts/hymt_companion.py":"a93f832aa80234527f1ada1249ddee80923ac822","scripts/windows_companion_process.py":"b5ebe9e69ac0374a6708114f57648bf0804c38e0","src/carr_library/assistant/translation_hymt.py":"d9bee629b0719500046a69f937adefb3c0083bce","src/carr_library/audio/capture_process.py":"5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/local_companion_host.py":"280e55c2cf04502f90bf8cc1bbd71a9a5685453f","src/carr_library/local_companion_install.py":"63f83c3d28032e6b12bdc6691c976e9a384de280","src/carr_library/local_companion_settings.py":"a6d75278e158ca65203633170e8731a80151e952","src/carr_library/local_hymt_runtime.py":"85bbf2dc925c706e92c74db60a655e2770810e47","tests/packaging/test_hymt_companion.py":"296412eae4fc7e44c0a2892e9e99231b1cd203cd","tests/packaging/test_qwen_companion.py":"34d38b37cb866c8e18d3092f5132a9f109ffec89","tests/packaging/test_windows_bundle.py":"6be4b2934d5fe3aa7d9dd476e6516be8a4539efd","tests/test_local_companion_host.py":"a1807734fd6313b90c7f363b84b3338062e23ad0","tests/test_local_hymt_runtime.py":"bc31f49111655ac89b6582808136f2ef7eeb821c","tests/test_local_planner_runtime.py":"cf7a438bf84a6eb784b8f078f49074b7f300a975","src/carr_library/ui/local_hymt_translation.py":"214863f0af6fe0f7a16dcafdf3c9546c5e873e88","src/carr_library/ui/translation_dialog.py":"18258e25f46839e9d7666308e33bb62541e7b542","src/carr_library/ui/translation_labels.py":"541c0c094dcba68bf54666ff3d9db6bcd34fff50","tests/ui/test_local_hymt_translation.py":"f0e1a4a9c05862633b9dbb564b76e014a3779ccc","tests/ui/test_translation_locale.py":"12a6ff7f6d0b3f8df9f014d94efb76cb9d5dbee3","tests/ui/test_local_translation_controls.py":"91450a788651bf789d87798305c1e7bf97c71776","tests/ui/test_translation_dialog.py":"45e69e11ab3fe8b9c062b1405042de5de5c92549","tests/ui/test_translation_advanced.py":"f45d9fe081a4d0851667d5995ab406a2b3c4da9a","tests/ui/test_translation_structure.py":"cb414ce8a23c5bb3ef1e8981e8f0c67534a0eb81","tests/ui/test_res15_translation_lifecycle.py":"79781763689f9b71cc36cd7d2b5e7f2efbeb1429","tests/ui/test_api_connections.py":"0b0872fd5871c0a671be2a8652d880ac3c5d6325","tests/ui/test_api_connections_locale.py":"b003b714cae6282ec9033f398d62cb9fe687004c","src/carr_library/ui/local_translation.py":"eb20e9b6f04955bda567a0bc7d6b3c2e5c4f85e7"}
+2026-12-04T02:46:49.8969069Z   UI_SUITES: ["tests/ui/test_local_hymt_translation.py","tests/ui/test_local_translation_controls.py","tests/ui/test_translation_dialog.py","tests/ui/test_translation_locale.py","tests/ui/test_translation_advanced.py","tests/ui/test_translation_structure.py","tests/ui/test_res15_translation_lifecycle.py","tests/test_local_hymt_runtime.py","tests/ui/test_api_connections.py","tests/ui/test_api_connections_locale.py"]
+2026-12-04T02:46:49.8970110Z ##[endgroup]
+2026-12-04T02:46:49.9852094Z ##[group]Installed versions
+2026-12-04T02:46:50.0237336Z Successfully set up CPython (3.11.18)
+2026-12-04T02:46:50.0238013Z ##[endgroup]
+2026-12-04T02:46:50.0320894Z ##[group]Run set -euo pipefail
+2026-12-04T02:46:50.0321308Z [36;1mset -euo pipefail[0m
+2026-12-04T02:46:50.0321580Z [36;1mpython -B -X utf8 - <<'PY'[0m
+2026-12-04T02:46:50.0321960Z [36;1mimport ast, hashlib, json, os, pathlib, struct, subprocess, sys[0m
+2026-12-04T02:46:50.0322298Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-04T02:46:50.0322716Z [36;1mcommit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()[0m
+2026-12-04T02:46:50.0323211Z [36;1mtree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()[0m
+2026-12-04T02:46:50.0323942Z [36;1massert commit == '6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6'[0m
+2026-12-04T02:46:50.0324503Z [36;1massert tree == 'a4c8a73b5235f86a3ff261234bb020bbe03ca639'[0m
+2026-12-04T02:46:50.0324938Z [36;1massert sys.version.split()[0] == os.environ['EXPECTED_PYTHON'] and struct.calcsize('P') == 8[0m
+2026-12-04T02:46:50.0325391Z [36;1mpins = json.loads(os.environ['UI_PINS'])[0m
+2026-12-04T02:46:50.0325785Z [36;1mfor name, expected in pins.items():[0m
+2026-12-04T02:46:50.0326124Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-04T02:46:50.0326589Z [36;1m    actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()[0m
+2026-12-04T02:46:50.0327178Z [36;1m    assert actual == expected, (name, actual, expected)[0m
+2026-12-04T02:46:50.0327650Z [36;1m    if name.endswith('.py'):[0m
+2026-12-04T02:46:50.0328138Z [36;1m        compile(ast.parse(raw, filename=name), name, 'exec')[0m
+2026-12-04T02:46:50.0328767Z [36;1mparsed = ast.parse((root / 'src/carr_library/local_hymt_runtime.py').read_bytes())[0m
+2026-12-04T02:46:50.0329452Z [36;1mvalues = [item.value for item in parsed.body if isinstance(item, ast.Assign)[0m
+2026-12-04T02:46:50.0330098Z [36;1m          and any(isinstance(target, ast.Name) and target.id == 'QUALIFIED_MANIFESTS'[0m
+2026-12-04T02:46:50.0330643Z [36;1m                  for target in item.targets)][0m
+2026-12-04T02:46:50.0331133Z [36;1massert len(values) == 1 and isinstance(values[0], ast.Call)[0m
+2026-12-04T02:46:50.0331767Z [36;1massert isinstance(values[0].func, ast.Name) and values[0].func.id == 'frozenset'[0m
+2026-12-04T02:46:50.0332518Z [36;1massert not values[0].args and not values[0].keywords, 'No model admission is authorized by source tests.'[0m
+2026-12-04T02:46:50.0333179Z [36;1mrecord_path = root / 'packaging/hymt-owner-inputs.json'[0m
+2026-12-04T02:46:50.0333833Z [36;1mrecord_raw = record_path.read_bytes()[0m
+2026-12-04T02:46:50.0334599Z [36;1massert hashlib.sha256(record_raw).hexdigest() == 'ba78c0e9db8c4928ed6d75e717103025ab66796b5f164351bd23f904ee6b692e'[0m
+2026-12-04T02:46:50.0335513Z [36;1mlicense_raw = (root / 'packaging/hymt-notices/Hy-MT3-LICENSE.txt').read_bytes()[0m
+2026-12-04T02:46:50.0336099Z [36;1massert len(license_raw) == 9673[0m
+2026-12-04T02:46:50.0336686Z [36;1massert hashlib.sha256(license_raw).hexdigest() == '974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc'[0m
+2026-12-04T02:46:50.0337369Z [36;1mresults = root / 'ci-results/hymt-translation-ui'[0m
+2026-12-04T02:46:50.0337822Z [36;1mresults.mkdir(parents=True, exist_ok=False)[0m
+2026-12-04T02:46:50.0338270Z [36;1mrecord = dict(source_commit=commit, source_tree=tree, python=sys.version, source_blobs=pins,[0m
+2026-12-04T02:46:50.0338922Z [36;1m              source_parse='PASS', model_generation='NOT_RUN', native_llama='NOT_RUN', package_acquisition='NOT_RUN', qualification='EMPTY')[0m
+2026-12-04T02:46:50.0339555Z [36;1m(results / 'source.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-04T02:46:50.0340008Z [36;1mprint(json.dumps(record, sort_keys=True))[0m
+2026-12-04T02:46:50.0340319Z [36;1mPY[0m
+2026-12-04T02:46:50.0676288Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T02:46:50.0676636Z env:
+2026-12-04T02:46:50.0676937Z   PYTHONUTF8: 1
+2026-12-04T02:46:50.0677156Z   PYTHONUNBUFFERED: 1
+2026-12-04T02:46:50.0677429Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T02:46:50.0677841Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T02:46:50.0678084Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T02:46:50.0678344Z   HF_HUB_OFFLINE: 1
+2026-12-04T02:46:50.0678563Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T02:46:50.0678802Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T02:46:50.0679062Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T02:46:50.0679280Z   DO_NOT_TRACK: 1
+2026-12-04T02:46:50.0679492Z   EXPECTED_PYTHON: 3.11.18
+2026-12-04T02:46:50.0686425Z   UI_PINS: {"docs/LOCAL_HYMT_SETUP.txt":"dcf3bcfb861e16337e1eb3f7b3e8575a64a09a6c","packaging/build_hymt_companion.py":"00324589c0e186fd88c751eb8f23773fe3c8b124","packaging/build_windows_bundle.py":"8dd8fb549faf6bb207dbdd95cc70b4a51b443376","packaging/hymt-notices/Hy-MT3-LICENSE.txt":"7a3099d9e85efe74232548b47874c3fafe71c96c","packaging/hymt-notices/llama.cpp-LICENSE.txt":"acb96ce78e0486e9dc7602cdcdd2f491c34f335a","packaging/hymt-owner-inputs.json":"bf75cf7c19d4c8c8c078e0cff6d859c63efd7375","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"ccfe191b1999cc68719663a633896b28587807b5","scripts/hymt_companion.py":"a93f832aa80234527f1ada1249ddee80923ac822","scripts/windows_companion_process.py":"b5ebe9e69ac0374a6708114f57648bf0804c38e0","src/carr_library/assistant/translation_hymt.py":"d9bee629b0719500046a69f937adefb3c0083bce","src/carr_library/audio/capture_process.py":"5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/local_companion_host.py":"280e55c2cf04502f90bf8cc1bbd71a9a5685453f","src/carr_library/local_companion_install.py":"63f83c3d28032e6b12bdc6691c976e9a384de280","src/carr_library/local_companion_settings.py":"a6d75278e158ca65203633170e8731a80151e952","src/carr_library/local_hymt_runtime.py":"85bbf2dc925c706e92c74db60a655e2770810e47","tests/packaging/test_hymt_companion.py":"296412eae4fc7e44c0a2892e9e99231b1cd203cd","tests/packaging/test_qwen_companion.py":"34d38b37cb866c8e18d3092f5132a9f109ffec89","tests/packaging/test_windows_bundle.py":"6be4b2934d5fe3aa7d9dd476e6516be8a4539efd","tests/test_local_companion_host.py":"a1807734fd6313b90c7f363b84b3338062e23ad0","tests/test_local_hymt_runtime.py":"bc31f49111655ac89b6582808136f2ef7eeb821c","tests/test_local_planner_runtime.py":"cf7a438bf84a6eb784b8f078f49074b7f300a975","src/carr_library/ui/local_hymt_translation.py":"214863f0af6fe0f7a16dcafdf3c9546c5e873e88","src/carr_library/ui/translation_dialog.py":"18258e25f46839e9d7666308e33bb62541e7b542","src/carr_library/ui/translation_labels.py":"541c0c094dcba68bf54666ff3d9db6bcd34fff50","tests/ui/test_local_hymt_translation.py":"f0e1a4a9c05862633b9dbb564b76e014a3779ccc","tests/ui/test_translation_locale.py":"12a6ff7f6d0b3f8df9f014d94efb76cb9d5dbee3","tests/ui/test_local_translation_controls.py":"91450a788651bf789d87798305c1e7bf97c71776","tests/ui/test_translation_dialog.py":"45e69e11ab3fe8b9c062b1405042de5de5c92549","tests/ui/test_translation_advanced.py":"f45d9fe081a4d0851667d5995ab406a2b3c4da9a","tests/ui/test_translation_structure.py":"cb414ce8a23c5bb3ef1e8981e8f0c67534a0eb81","tests/ui/test_res15_translation_lifecycle.py":"79781763689f9b71cc36cd7d2b5e7f2efbeb1429","tests/ui/test_api_connections.py":"0b0872fd5871c0a671be2a8652d880ac3c5d6325","tests/ui/test_api_connections_locale.py":"b003b714cae6282ec9033f398d62cb9fe687004c","src/carr_library/ui/local_translation.py":"eb20e9b6f04955bda567a0bc7d6b3c2e5c4f85e7"}
+2026-12-04T02:46:50.0694407Z   UI_SUITES: ["tests/ui/test_local_hymt_translation.py","tests/ui/test_local_translation_controls.py","tests/ui/test_translation_dialog.py","tests/ui/test_translation_locale.py","tests/ui/test_translation_advanced.py","tests/ui/test_translation_structure.py","tests/ui/test_res15_translation_lifecycle.py","tests/test_local_hymt_runtime.py","tests/ui/test_api_connections.py","tests/ui/test_api_connections_locale.py"]
+2026-12-04T02:46:50.0695586Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:46:50.0695988Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-04T02:46:50.0696438Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:46:50.0696885Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:46:50.0697277Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:46:50.0697646Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-04T02:46:50.0697971Z ##[endgroup]
+2026-12-04T02:46:51.1552846Z {"model_generation": "NOT_RUN", "native_llama": "NOT_RUN", "package_acquisition": "NOT_RUN", "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]", "qualification": "EMPTY", "source_blobs": {"docs/LOCAL_HYMT_SETUP.txt": "dcf3bcfb861e16337e1eb3f7b3e8575a64a09a6c", "packaging/build_hymt_companion.py": "00324589c0e186fd88c751eb8f23773fe3c8b124", "packaging/build_windows_bundle.py": "8dd8fb549faf6bb207dbdd95cc70b4a51b443376", "packaging/hymt-notices/Hy-MT3-LICENSE.txt": "7a3099d9e85efe74232548b47874c3fafe71c96c", "packaging/hymt-notices/llama.cpp-LICENSE.txt": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a", "packaging/hymt-owner-inputs.json": "bf75cf7c19d4c8c8c078e0cff6d859c63efd7375", "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/ci_check.py": "ccfe191b1999cc68719663a633896b28587807b5", "scripts/hymt_companion.py": "a93f832aa80234527f1ada1249ddee80923ac822", "scripts/windows_companion_process.py": "b5ebe9e69ac0374a6708114f57648bf0804c38e0", "src/carr_library/assistant/translation_hymt.py": "d9bee629b0719500046a69f937adefb3c0083bce", "src/carr_library/audio/capture_process.py": "5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27", "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473", "src/carr_library/local_companion_host.py": "280e55c2cf04502f90bf8cc1bbd71a9a5685453f", "src/carr_library/local_companion_install.py": "63f83c3d28032e6b12bdc6691c976e9a384de280", "src/carr_library/local_companion_settings.py": "a6d75278e158ca65203633170e8731a80151e952", "src/carr_library/local_hymt_runtime.py": "85bbf2dc925c706e92c74db60a655e2770810e47", "src/carr_library/ui/local_hymt_translation.py": "214863f0af6fe0f7a16dcafdf3c9546c5e873e88", "src/carr_library/ui/local_translation.py": "eb20e9b6f04955bda567a0bc7d6b3c2e5c4f85e7", "src/carr_library/ui/translation_dialog.py": "18258e25f46839e9d7666308e33bb62541e7b542", "src/carr_library/ui/translation_labels.py": "541c0c094dcba68bf54666ff3d9db6bcd34fff50", "tests/packaging/test_hymt_companion.py": "296412eae4fc7e44c0a2892e9e99231b1cd203cd", "tests/packaging/test_qwen_companion.py": "34d38b37cb866c8e18d3092f5132a9f109ffec89", "tests/packaging/test_windows_bundle.py": "6be4b2934d5fe3aa7d9dd476e6516be8a4539efd", "tests/test_local_companion_host.py": "a1807734fd6313b90c7f363b84b3338062e23ad0", "tests/test_local_hymt_runtime.py": "bc31f49111655ac89b6582808136f2ef7eeb821c", "tests/test_local_planner_runtime.py": "cf7a438bf84a6eb784b8f078f49074b7f300a975", "tests/ui/test_api_connections.py": "0b0872fd5871c0a671be2a8652d880ac3c5d6325", "tests/ui/test_api_connections_locale.py": "b003b714cae6282ec9033f398d62cb9fe687004c", "tests/ui/test_local_hymt_translation.py": "f0e1a4a9c05862633b9dbb564b76e014a3779ccc", "tests/ui/test_local_translation_controls.py": "91450a788651bf789d87798305c1e7bf97c71776", "tests/ui/test_res15_translation_lifecycle.py": "79781763689f9b71cc36cd7d2b5e7f2efbeb1429", "tests/ui/test_translation_advanced.py": "f45d9fe081a4d0851667d5995ab406a2b3c4da9a", "tests/ui/test_translation_dialog.py": "45e69e11ab3fe8b9c062b1405042de5de5c92549", "tests/ui/test_translation_locale.py": "12a6ff7f6d0b3f8df9f014d94efb76cb9d5dbee3", "tests/ui/test_translation_structure.py": "cb414ce8a23c5bb3ef1e8981e8f0c67534a0eb81"}, "source_commit": "6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6", "source_parse": "PASS", "source_tree": "a4c8a73b5235f86a3ff261234bb020bbe03ca639"}
+2026-12-04T02:46:51.1641165Z ##[group]Run set -euo pipefail
+2026-12-04T02:46:51.1641502Z [36;1mset -euo pipefail[0m
+2026-12-04T02:46:51.1641895Z [36;1mpython -m pip install pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 installer==0.7.0[0m
+2026-12-04T02:46:51.1642310Z [36;1mpython - <<'PY'[0m
+2026-12-04T02:46:51.1642556Z [36;1mimport subprocess, sys, tomllib[0m
+2026-12-04T02:46:51.1642854Z [36;1mwith open('pyproject.toml', 'rb') as stream:[0m
+2026-12-04T02:46:51.1643161Z [36;1m    project = tomllib.load(stream)['project'][0m
+2026-12-04T02:46:51.1643695Z [36;1msubprocess.check_call([sys.executable, '-m', 'pip', 'install',[0m
+2026-12-04T02:46:51.1644190Z [36;1m                       *project['dependencies'], *project['optional-dependencies']['test']])[0m
+2026-12-04T02:46:51.1644529Z [36;1mPY[0m
+2026-12-04T02:46:51.1644747Z [36;1mpython -m pip check[0m
+2026-12-04T02:46:51.1645070Z [36;1mpython -m pip freeze --all > ci-results/hymt-translation-ui/dependencies.txt[0m
+2026-12-04T02:46:51.1674941Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T02:46:51.1675302Z env:
+2026-12-04T02:46:51.1675524Z   PYTHONUTF8: 1
+2026-12-04T02:46:51.1675769Z   PYTHONUNBUFFERED: 1
+2026-12-04T02:46:51.1676012Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T02:46:51.1676279Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T02:46:51.1676536Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T02:46:51.1676772Z   HF_HUB_OFFLINE: 1
+2026-12-04T02:46:51.1677005Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T02:46:51.1677238Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T02:46:51.1677458Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T02:46:51.1677657Z   DO_NOT_TRACK: 1
+2026-12-04T02:46:51.1677887Z   EXPECTED_PYTHON: 3.11.18
+2026-12-04T02:46:51.1684928Z   UI_PINS: {"docs/LOCAL_HYMT_SETUP.txt":"dcf3bcfb861e16337e1eb3f7b3e8575a64a09a6c","packaging/build_hymt_companion.py":"00324589c0e186fd88c751eb8f23773fe3c8b124","packaging/build_windows_bundle.py":"8dd8fb549faf6bb207dbdd95cc70b4a51b443376","packaging/hymt-notices/Hy-MT3-LICENSE.txt":"7a3099d9e85efe74232548b47874c3fafe71c96c","packaging/hymt-notices/llama.cpp-LICENSE.txt":"acb96ce78e0486e9dc7602cdcdd2f491c34f335a","packaging/hymt-owner-inputs.json":"bf75cf7c19d4c8c8c078e0cff6d859c63efd7375","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"ccfe191b1999cc68719663a633896b28587807b5","scripts/hymt_companion.py":"a93f832aa80234527f1ada1249ddee80923ac822","scripts/windows_companion_process.py":"b5ebe9e69ac0374a6708114f57648bf0804c38e0","src/carr_library/assistant/translation_hymt.py":"d9bee629b0719500046a69f937adefb3c0083bce","src/carr_library/audio/capture_process.py":"5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/local_companion_host.py":"280e55c2cf04502f90bf8cc1bbd71a9a5685453f","src/carr_library/local_companion_install.py":"63f83c3d28032e6b12bdc6691c976e9a384de280","src/carr_library/local_companion_settings.py":"a6d75278e158ca65203633170e8731a80151e952","src/carr_library/local_hymt_runtime.py":"85bbf2dc925c706e92c74db60a655e2770810e47","tests/packaging/test_hymt_companion.py":"296412eae4fc7e44c0a2892e9e99231b1cd203cd","tests/packaging/test_qwen_companion.py":"34d38b37cb866c8e18d3092f5132a9f109ffec89","tests/packaging/test_windows_bundle.py":"6be4b2934d5fe3aa7d9dd476e6516be8a4539efd","tests/test_local_companion_host.py":"a1807734fd6313b90c7f363b84b3338062e23ad0","tests/test_local_hymt_runtime.py":"bc31f49111655ac89b6582808136f2ef7eeb821c","tests/test_local_planner_runtime.py":"cf7a438bf84a6eb784b8f078f49074b7f300a975","src/carr_library/ui/local_hymt_translation.py":"214863f0af6fe0f7a16dcafdf3c9546c5e873e88","src/carr_library/ui/translation_dialog.py":"18258e25f46839e9d7666308e33bb62541e7b542","src/carr_library/ui/translation_labels.py":"541c0c094dcba68bf54666ff3d9db6bcd34fff50","tests/ui/test_local_hymt_translation.py":"f0e1a4a9c05862633b9dbb564b76e014a3779ccc","tests/ui/test_translation_locale.py":"12a6ff7f6d0b3f8df9f014d94efb76cb9d5dbee3","tests/ui/test_local_translation_controls.py":"91450a788651bf789d87798305c1e7bf97c71776","tests/ui/test_translation_dialog.py":"45e69e11ab3fe8b9c062b1405042de5de5c92549","tests/ui/test_translation_advanced.py":"f45d9fe081a4d0851667d5995ab406a2b3c4da9a","tests/ui/test_translation_structure.py":"cb414ce8a23c5bb3ef1e8981e8f0c67534a0eb81","tests/ui/test_res15_translation_lifecycle.py":"79781763689f9b71cc36cd7d2b5e7f2efbeb1429","tests/ui/test_api_connections.py":"0b0872fd5871c0a671be2a8652d880ac3c5d6325","tests/ui/test_api_connections_locale.py":"b003b714cae6282ec9033f398d62cb9fe687004c","src/carr_library/ui/local_translation.py":"eb20e9b6f04955bda567a0bc7d6b3c2e5c4f85e7"}
+2026-12-04T02:46:51.1692701Z   UI_SUITES: ["tests/ui/test_local_hymt_translation.py","tests/ui/test_local_translation_controls.py","tests/ui/test_translation_dialog.py","tests/ui/test_translation_locale.py","tests/ui/test_translation_advanced.py","tests/ui/test_translation_structure.py","tests/ui/test_res15_translation_lifecycle.py","tests/test_local_hymt_runtime.py","tests/ui/test_api_connections.py","tests/ui/test_api_connections_locale.py"]
+2026-12-04T02:46:51.1693995Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:46:51.1694378Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-04T02:46:51.1694744Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:46:51.1695096Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:46:51.1695420Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:46:51.1695798Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-04T02:46:51.1696201Z ##[endgroup]
+2026-12-04T02:46:53.8184128Z Collecting pytest==9.0.2
+2026-12-04T02:46:53.9141901Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T02:46:54.0162280Z Collecting setuptools==84.2.1
+2026-12-04T02:46:54.0382905Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-04T02:46:54.0677954Z Collecting wheel==0.48.0
+2026-12-04T02:46:54.1162711Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-04T02:46:54.1424960Z Collecting packaging==26.4
+2026-12-04T02:46:54.1636461Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T02:46:54.1876501Z Collecting installer==0.7.0
+2026-12-04T02:46:54.2094342Z   Downloading installer-0.7.0-py3-none-any.whl.metadata (936 bytes)
+2026-12-04T02:46:54.2323256Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-04T02:46:54.2540101Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-04T02:46:54.2783891Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-04T02:46:54.3008010Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-04T02:46:54.3286494Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-04T02:46:54.3532896Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T02:46:54.3808951Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-04T02:46:54.4683690Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-04T02:46:54.4989278Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 24.9 MB/s  0:00:00
+2026-12-04T02:46:54.5202349Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-04T02:46:54.5444418Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T02:46:54.5680372Z Downloading installer-0.7.0-py3-none-any.whl (453 kB)
+2026-12-04T02:46:54.5940945Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-04T02:46:54.6172848Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-04T02:46:54.6400728Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-04T02:46:54.6571043Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 67.5 MB/s  0:00:00
+2026-12-04T02:46:55.0284704Z Installing collected packages: setuptools, pygments, pluggy, packaging, installer, iniconfig, wheel, pytest
+2026-12-04T02:46:55.0286589Z   Attempting uninstall: setuptools
+2026-12-04T02:46:55.0296893Z     Found existing installation: setuptools 79.0.1
+2026-12-04T02:46:55.1616069Z     Uninstalling setuptools-79.0.1:
+2026-12-04T02:46:55.1931608Z       Successfully uninstalled setuptools-79.0.1
+2026-12-04T02:46:56.1011735Z 
+2026-12-04T02:46:56.1020462Z Successfully installed iniconfig-2.3.1 installer-0.7.0 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-04T02:46:56.9627806Z Collecting pypdf==7.1.1
+2026-12-04T02:46:57.0356723Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T02:46:57.1404781Z Collecting pypdfium2==5.13.0
+2026-12-04T02:46:57.1561242Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-04T02:46:57.2008892Z Collecting python-docx==1.2.0
+2026-12-04T02:46:57.2162796Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-04T02:46:57.2415125Z Collecting platformdirs==4.10.0
+2026-12-04T02:46:57.2575419Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-04T02:46:57.2842923Z Collecting filelock==3.29.0
+2026-12-04T02:46:57.2996249Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-04T02:46:57.4183024Z Collecting Pillow==13.0.0
+2026-12-04T02:46:57.4339031Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-04T02:46:57.4555775Z Collecting defusedxml==0.7.1
+2026-12-04T02:46:57.4712172Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-04T02:46:57.4984777Z Collecting bibtexparser==2.1.0
+2026-12-04T02:46:57.5135012Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-04T02:46:57.5372046Z Collecting pylatexenc==2.11
+2026-12-04T02:46:57.5523348Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-04T02:46:57.5813809Z Collecting quickjs-ng==0.18.0.2
+2026-12-04T02:46:57.5972685Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-04T02:46:57.5999309Z Requirement already satisfied: pytest==9.0.2 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (9.0.2)
+2026-12-04T02:46:57.6211584Z Collecting beautifulsoup4<5,>=4.12
+2026-12-04T02:46:57.6362231Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-04T02:46:57.6598988Z Collecting openpyxl<4,>=3.1
+2026-12-04T02:46:57.6750966Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T02:46:57.6772823Z Requirement already satisfied: packaging<27,>=25 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (26.4)
+2026-12-04T02:46:57.7127582Z Collecting huggingface-hub==1.16.1
+2026-12-04T02:46:57.7279365Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-12-04T02:46:57.8073098Z Collecting reportlab==4.4.9
+2026-12-04T02:46:57.8230611Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-04T02:46:57.8446033Z Collecting pytesseract==0.3.13
+2026-12-04T02:46:57.8600226Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-12-04T02:46:58.1767486Z Collecting rapidfuzz==3.14.6
+2026-12-04T02:46:58.1933943Z   Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+2026-12-04T02:46:58.2175853Z Collecting nltk==3.9.2
+2026-12-04T02:46:58.2439686Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-12-04T02:46:58.2961171Z Collecting zstandard==0.25.0
+2026-12-04T02:46:58.3111333Z   Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+2026-12-04T02:46:58.4592822Z Collecting lxml>=3.1.0 (from python-docx==1.2.0)
+2026-12-04T02:46:58.4753997Z   Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+2026-12-04T02:46:58.5001613Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0)
+2026-12-04T02:46:58.5159174Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-04T02:46:58.5205277Z Requirement already satisfied: iniconfig>=1.0.1 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from pytest==9.0.2) (2.3.1)
+2026-12-04T02:46:58.5206620Z Requirement already satisfied: pluggy<2,>=1.5 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from pytest==9.0.2) (1.7.0)
+2026-12-04T02:46:58.5208779Z Requirement already satisfied: pygments>=2.7.2 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from pytest==9.0.2) (2.21.0)
+2026-12-04T02:46:58.5462358Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1)
+2026-12-04T02:46:58.5616074Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-04T02:46:58.6283335Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1)
+2026-12-04T02:46:58.6436833Z   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-12-04T02:46:58.6684619Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1)
+2026-12-04T02:46:58.6840662Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-04T02:46:58.7214474Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1)
+2026-12-04T02:46:58.7373764Z   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-12-04T02:46:58.7670526Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1)
+2026-12-04T02:46:58.7826207Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-04T02:46:58.8142774Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1)
+2026-12-04T02:46:58.8302323Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-04T02:46:58.9230089Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-04T02:46:58.9387109Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-04T02:46:58.9692298Z Collecting click (from nltk==3.9.2)
+2026-12-04T02:46:58.9844953Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-04T02:46:59.0097625Z Collecting joblib (from nltk==3.9.2)
+2026-12-04T02:46:59.0253904Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-04T02:46:59.3095662Z Collecting regex>=2021.8.3 (from nltk==3.9.2)
+2026-12-04T02:46:59.3252413Z   Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-12-04T02:46:59.3546071Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12)
+2026-12-04T02:46:59.3702401Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-04T02:46:59.3910950Z Collecting et-xmlfile (from openpyxl<4,>=3.1)
+2026-12-04T02:46:59.4063691Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-04T02:46:59.4329276Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T02:46:59.4484352Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-04T02:46:59.4732947Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T02:46:59.4886221Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T02:46:59.5119362Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T02:46:59.5268552Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-04T02:46:59.5516910Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T02:46:59.5671424Z   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+2026-12-04T02:46:59.5883992Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T02:46:59.6040217Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-04T02:46:59.6818372Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T02:46:59.6971036Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-04T02:46:59.7384422Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T02:46:59.7537092Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T02:46:59.7832038Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T02:46:59.8010350Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-04T02:46:59.8241691Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T02:46:59.8396330Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-04T02:46:59.8610853Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T02:46:59.8770277Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-04T02:47:00.3297400Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T02:47:00.3459028Z   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-12-04T02:47:00.3673633Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T02:47:00.3830822Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-04T02:47:00.4064038Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T02:47:00.4217467Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-04T02:47:00.4435059Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T02:47:00.4592205Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-04T02:47:00.4862411Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2)
+2026-12-04T02:47:00.5023990Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-04T02:47:00.5216031Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-04T02:47:00.6058186Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 106.2 MB/s  0:00:00
+2026-12-04T02:47:00.6219112Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-04T02:47:00.6396384Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-04T02:47:00.6516875Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 340.4 MB/s  0:00:00
+2026-12-04T02:47:00.6671009Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-04T02:47:00.6839911Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-04T02:47:00.7008603Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-04T02:47:00.7197269Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-04T02:47:00.7371302Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-04T02:47:00.7536621Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-04T02:47:00.7776926Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-04T02:47:00.7895363Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 218.1 MB/s  0:00:00
+2026-12-04T02:47:00.8045904Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-04T02:47:00.8085284Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 668.2/668.2 kB 198.1 MB/s  0:00:00
+2026-12-04T02:47:00.8269576Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-04T02:47:00.8353135Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 253.6 MB/s  0:00:00
+2026-12-04T02:47:00.8510120Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-12-04T02:47:00.8676695Z Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+2026-12-04T02:47:00.8771055Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 368.6 MB/s  0:00:00
+2026-12-04T02:47:00.8923917Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-12-04T02:47:00.8989697Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 240.8 MB/s  0:00:00
+2026-12-04T02:47:00.9143682Z Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+2026-12-04T02:47:00.9370054Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 246.4 MB/s  0:00:00
+2026-12-04T02:47:00.9523777Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-04T02:47:00.9695270Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-04T02:47:00.9869151Z Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-12-04T02:47:00.9988925Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 419.7 MB/s  0:00:00
+2026-12-04T02:47:01.0175708Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-04T02:47:01.0358498Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-04T02:47:01.0554578Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-04T02:47:01.0731922Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-04T02:47:01.0894707Z Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-12-04T02:47:01.1038210Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 391.4 MB/s  0:00:00
+2026-12-04T02:47:01.1196325Z Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-12-04T02:47:01.1251751Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 136.2 MB/s  0:00:00
+2026-12-04T02:47:01.1401656Z Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (814 kB)
+2026-12-04T02:47:01.1445921Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 814.3/814.3 kB 183.5 MB/s  0:00:00
+2026-12-04T02:47:01.1598253Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-04T02:47:01.1764090Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-04T02:47:01.1928331Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-04T02:47:01.2098526Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-04T02:47:01.2354427Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-04T02:47:01.2581070Z Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-12-04T02:47:01.2654522Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 339.4 MB/s  0:00:00
+2026-12-04T02:47:01.2829074Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-04T02:47:01.3002593Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-04T02:47:01.3178595Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-04T02:47:01.3359282Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-04T02:47:01.3521226Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-04T02:47:01.3689116Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-04T02:47:01.3858516Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-04T02:47:01.4024059Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-04T02:47:01.4195627Z Downloading idna-3.21-py3-none-any.whl (69 kB)
+2026-12-04T02:47:01.4360191Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-04T02:47:01.4526945Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-04T02:47:01.4697904Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-04T02:47:01.4877853Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-04T02:47:01.5041349Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-04T02:47:01.5213874Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-04T02:47:01.6924346Z Installing collected packages: pylatexenc, zstandard, typing_extensions, tqdm, soupsieve, shellingham, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, platformdirs, Pillow, mdurl, lxml, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, reportlab, python-docx, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, beautifulsoup4, anyio, rich, pydantic, nltk, httpx, typer, huggingface-hub
+2026-12-04T02:47:04.8670699Z 
+2026-12-04T02:47:04.8687884Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.21 joblib-1.6.0 lxml-6.2.1 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 platformdirs-4.10.0 pydantic-2.14.4 pydantic-core-2.50.5 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.12.2 reportlab-4.4.9 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.4 tqdm-4.70.1 typer-0.29.3 typing-inspection-0.4.5 typing_extensions-4.16.0 zstandard-0.25.0
+2026-12-04T02:47:05.1586282Z No broken requirements found.
+2026-12-04T02:47:05.3445993Z ##[group]Run set -euo pipefail
+2026-12-04T02:47:05.3446423Z [36;1mset -euo pipefail[0m
+2026-12-04T02:47:05.3446723Z [36;1mpython -B -X utf8 scripts/ci_check.py --jobs 2 \[0m
+2026-12-04T02:47:05.3447101Z [36;1m  tests/ui/test_local_hymt_translation.py \[0m
+2026-12-04T02:47:05.3447408Z [36;1m  tests/ui/test_local_translation_controls.py \[0m
+2026-12-04T02:47:05.3447715Z [36;1m  tests/ui/test_translation_dialog.py \[0m
+2026-12-04T02:47:05.3448008Z [36;1m  tests/ui/test_translation_locale.py \[0m
+2026-12-04T02:47:05.3448321Z [36;1m  tests/ui/test_translation_advanced.py \[0m
+2026-12-04T02:47:05.3448642Z [36;1m  tests/ui/test_translation_structure.py \[0m
+2026-12-04T02:47:05.3449052Z [36;1m  tests/ui/test_res15_translation_lifecycle.py \[0m
+2026-12-04T02:47:05.3449381Z [36;1m  tests/test_local_hymt_runtime.py \[0m
+2026-12-04T02:47:05.3449669Z [36;1m  tests/ui/test_api_connections.py \[0m
+2026-12-04T02:47:05.3450046Z [36;1m  tests/ui/test_api_connections_locale.py \[0m
+2026-12-04T02:47:05.3450385Z [36;1m  2>&1 | tee ci-results/hymt-translation-ui/required.txt[0m
+2026-12-04T02:47:05.3450688Z [36;1mpython -B -X utf8 - <<'PY'[0m
+2026-12-04T02:47:05.3450993Z [36;1mimport hashlib, json, os, pathlib, re, subprocess[0m
+2026-12-04T02:47:05.3451341Z [36;1mdirectory = pathlib.Path('ci-results/hymt-translation-ui')[0m
+2026-12-04T02:47:05.3451729Z [36;1mtext = (directory / 'required.txt').read_text(encoding='utf-8')[0m
+2026-12-04T02:47:05.3452246Z [36;1mrows = re.findall(r'^(PASS|FAIL): ([^:\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+),', text, re.M)[0m
+2026-12-04T02:47:05.3452723Z [36;1msuites = json.loads(os.environ['UI_SUITES'])[0m
+2026-12-04T02:47:05.3453118Z [36;1massert len(rows) == len(suites) and sorted(row[1] for row in rows) == sorted(suites), rows[0m
+2026-12-04T02:47:05.3453669Z [36;1mcounts = {}[0m
+2026-12-04T02:47:05.3453939Z [36;1mfor status, name, passed, failed, skipped, code in rows:[0m
+2026-12-04T02:47:05.3454462Z [36;1m    assert status == 'PASS' and int(passed) > 0 and (int(failed), int(skipped), int(code)) == (0, 0, 0), rows[0m
+2026-12-04T02:47:05.3454860Z [36;1m    counts[name] = int(passed)[0m
+2026-12-04T02:47:05.3455985Z [36;1mexpected_counts = {"tests/ui/test_local_hymt_translation.py":28,"tests/ui/test_local_translation_controls.py":19,"tests/ui/test_translation_dialog.py":20,"tests/ui/test_translation_locale.py":12,"tests/ui/test_translation_advanced.py":10,"tests/ui/test_translation_structure.py":9,"tests/ui/test_res15_translation_lifecycle.py":20,"tests/test_local_hymt_runtime.py":66,"tests/ui/test_api_connections.py":5,"tests/ui/test_api_connections_locale.py":19}[0m
+2026-12-04T02:47:05.3457267Z [36;1massert counts == expected_counts, (counts, expected_counts)[0m
+2026-12-04T02:47:05.3457592Z [36;1massert sum(counts.values()) == 208[0m
+2026-12-04T02:47:05.3457967Z [36;1massert text.count('Required suites complete: 10; passed=10; failed=0') == 1[0m
+2026-12-04T02:47:05.3458398Z [36;1mfor name, expected in json.loads(os.environ['UI_PINS']).items():[0m
+2026-12-04T02:47:05.3458900Z [36;1m    raw = pathlib.Path(name).read_bytes()[0m
+2026-12-04T02:47:05.3459335Z [36;1m    assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name[0m
+2026-12-04T02:47:05.3459796Z [36;1msubprocess.check_call(['git', 'diff', '--exit-code', '--', '.'])[0m
+2026-12-04T02:47:05.3460273Z [36;1mrecord = dict(status='PASS', source_commit='6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6',[0m
+2026-12-04T02:47:05.3460737Z [36;1m              suites=counts, passed=sum(counts.values()), model_generation='NOT_RUN',[0m
+2026-12-04T02:47:05.3461182Z [36;1m              native_llama='NOT_RUN', package_acquisition='NOT_RUN', qualification='EMPTY',[0m
+2026-12-04T02:47:05.3461746Z [36;1m              source_fixture_scope='CONTROLLED_GUI_WIDGETS_REAL_FILES_OWNED_HARMLESS_CHILDREN_SYNTHETIC_NATIVE_RESPONSES')[0m
+2026-12-04T02:47:05.3462363Z [36;1m(directory / 'summary.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-04T02:47:05.3462789Z [36;1mprint(json.dumps(record, sort_keys=True))[0m
+2026-12-04T02:47:05.3463047Z [36;1mPY[0m
+2026-12-04T02:47:05.3490532Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T02:47:05.3490837Z env:
+2026-12-04T02:47:05.3491128Z   PYTHONUTF8: 1
+2026-12-04T02:47:05.3491349Z   PYTHONUNBUFFERED: 1
+2026-12-04T02:47:05.3491616Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T02:47:05.3491864Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T02:47:05.3492111Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T02:47:05.3492538Z   HF_HUB_OFFLINE: 1
+2026-12-04T02:47:05.3492757Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T02:47:05.3493005Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T02:47:05.3493253Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T02:47:05.3493606Z   DO_NOT_TRACK: 1
+2026-12-04T02:47:05.3493866Z   EXPECTED_PYTHON: 3.11.18
+2026-12-04T02:47:05.3500795Z   UI_PINS: {"docs/LOCAL_HYMT_SETUP.txt":"dcf3bcfb861e16337e1eb3f7b3e8575a64a09a6c","packaging/build_hymt_companion.py":"00324589c0e186fd88c751eb8f23773fe3c8b124","packaging/build_windows_bundle.py":"8dd8fb549faf6bb207dbdd95cc70b4a51b443376","packaging/hymt-notices/Hy-MT3-LICENSE.txt":"7a3099d9e85efe74232548b47874c3fafe71c96c","packaging/hymt-notices/llama.cpp-LICENSE.txt":"acb96ce78e0486e9dc7602cdcdd2f491c34f335a","packaging/hymt-owner-inputs.json":"bf75cf7c19d4c8c8c078e0cff6d859c63efd7375","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"ccfe191b1999cc68719663a633896b28587807b5","scripts/hymt_companion.py":"a93f832aa80234527f1ada1249ddee80923ac822","scripts/windows_companion_process.py":"b5ebe9e69ac0374a6708114f57648bf0804c38e0","src/carr_library/assistant/translation_hymt.py":"d9bee629b0719500046a69f937adefb3c0083bce","src/carr_library/audio/capture_process.py":"5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/local_companion_host.py":"280e55c2cf04502f90bf8cc1bbd71a9a5685453f","src/carr_library/local_companion_install.py":"63f83c3d28032e6b12bdc6691c976e9a384de280","src/carr_library/local_companion_settings.py":"a6d75278e158ca65203633170e8731a80151e952","src/carr_library/local_hymt_runtime.py":"85bbf2dc925c706e92c74db60a655e2770810e47","tests/packaging/test_hymt_companion.py":"296412eae4fc7e44c0a2892e9e99231b1cd203cd","tests/packaging/test_qwen_companion.py":"34d38b37cb866c8e18d3092f5132a9f109ffec89","tests/packaging/test_windows_bundle.py":"6be4b2934d5fe3aa7d9dd476e6516be8a4539efd","tests/test_local_companion_host.py":"a1807734fd6313b90c7f363b84b3338062e23ad0","tests/test_local_hymt_runtime.py":"bc31f49111655ac89b6582808136f2ef7eeb821c","tests/test_local_planner_runtime.py":"cf7a438bf84a6eb784b8f078f49074b7f300a975","src/carr_library/ui/local_hymt_translation.py":"214863f0af6fe0f7a16dcafdf3c9546c5e873e88","src/carr_library/ui/translation_dialog.py":"18258e25f46839e9d7666308e33bb62541e7b542","src/carr_library/ui/translation_labels.py":"541c0c094dcba68bf54666ff3d9db6bcd34fff50","tests/ui/test_local_hymt_translation.py":"f0e1a4a9c05862633b9dbb564b76e014a3779ccc","tests/ui/test_translation_locale.py":"12a6ff7f6d0b3f8df9f014d94efb76cb9d5dbee3","tests/ui/test_local_translation_controls.py":"91450a788651bf789d87798305c1e7bf97c71776","tests/ui/test_translation_dialog.py":"45e69e11ab3fe8b9c062b1405042de5de5c92549","tests/ui/test_translation_advanced.py":"f45d9fe081a4d0851667d5995ab406a2b3c4da9a","tests/ui/test_translation_structure.py":"cb414ce8a23c5bb3ef1e8981e8f0c67534a0eb81","tests/ui/test_res15_translation_lifecycle.py":"79781763689f9b71cc36cd7d2b5e7f2efbeb1429","tests/ui/test_api_connections.py":"0b0872fd5871c0a671be2a8652d880ac3c5d6325","tests/ui/test_api_connections_locale.py":"b003b714cae6282ec9033f398d62cb9fe687004c","src/carr_library/ui/local_translation.py":"eb20e9b6f04955bda567a0bc7d6b3c2e5c4f85e7"}
+2026-12-04T02:47:05.3509147Z   UI_SUITES: ["tests/ui/test_local_hymt_translation.py","tests/ui/test_local_translation_controls.py","tests/ui/test_translation_dialog.py","tests/ui/test_translation_locale.py","tests/ui/test_translation_advanced.py","tests/ui/test_translation_structure.py","tests/ui/test_res15_translation_lifecycle.py","tests/test_local_hymt_runtime.py","tests/ui/test_api_connections.py","tests/ui/test_api_connections_locale.py"]
+2026-12-04T02:47:05.3510258Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:47:05.3510654Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-04T02:47:05.3511078Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:47:05.3511463Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:47:05.3511819Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:47:05.3512180Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-04T02:47:05.3512481Z ##[endgroup]
+2026-12-04T02:47:05.5463224Z RUN: required suite: tests/ui/test_local_hymt_translation.py
+2026-12-04T02:47:05.5467984Z RUN: required suite: tests/ui/test_local_translation_controls.py
+2026-12-04T02:47:06.2949570Z ============================= test session starts ==============================
+2026-12-04T02:47:06.2950379Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-04T02:47:06.2951032Z cachedir: .pytest_cache
+2026-12-04T02:47:06.2951536Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T02:47:06.2952052Z configfile: pyproject.toml
+2026-12-04T02:47:06.2952377Z collecting ... collected 28 items
+2026-12-04T02:47:06.2952648Z 
+2026-12-04T02:47:06.2953151Z tests/ui/test_local_hymt_translation.py::test_native_button_names_and_keyboard_callbacks_are_localized[en] PASSED [  3%]
+2026-12-04T02:47:06.2954477Z tests/ui/test_local_hymt_translation.py::test_native_button_names_and_keyboard_callbacks_are_localized[uk] PASSED [  7%]
+2026-12-04T02:47:06.2955653Z tests/ui/test_local_hymt_translation.py::test_active_work_or_owner_prevents_a_second_native_action[busy] PASSED [ 10%]
+2026-12-04T02:47:06.2956808Z tests/ui/test_local_hymt_translation.py::test_active_work_or_owner_prevents_a_second_native_action[closing] PASSED [ 14%]
+2026-12-04T02:47:06.2957936Z tests/ui/test_local_hymt_translation.py::test_active_work_or_owner_prevents_a_second_native_action[owned] PASSED [ 17%]
+2026-12-04T02:47:06.2959052Z tests/ui/test_local_hymt_translation.py::test_refresh_reads_only_the_separate_inert_locator PASSED [ 21%]
+2026-12-04T02:47:06.2960150Z tests/ui/test_local_hymt_translation.py::test_bad_locator_keeps_controls_and_reports_the_actual_error PASSED [ 25%]
+2026-12-04T02:47:06.2961102Z tests/ui/test_local_hymt_translation.py::test_unqualified_installation_never_asks_or_schedules_downloads PASSED [ 28%]
+2026-12-04T02:47:06.2962393Z tests/ui/test_local_hymt_translation.py::test_declined_default_no_consent_leaves_inputs_and_worker_untouched[en] PASSED [ 32%]
+2026-12-04T02:47:06.2963974Z tests/ui/test_local_hymt_translation.py::test_declined_default_no_consent_leaves_inputs_and_worker_untouched[uk] PASSED [ 35%]
+2026-12-04T02:47:06.2965871Z tests/ui/test_local_hymt_translation.py::test_cancelled_destination_does_not_acquire_anything PASSED [ 39%]
+2026-12-04T02:47:06.2967334Z tests/ui/test_local_hymt_translation.py::test_approved_installation_prepares_on_worker_then_selects_without_starting PASSED [ 42%]
+2026-12-04T02:47:06.2968610Z tests/ui/test_local_hymt_translation.py::test_choose_verifies_the_selected_complete_folder_on_worker[False] PASSED [ 46%]
+2026-12-04T02:47:06.2969577Z tests/ui/test_local_hymt_translation.py::test_choose_verifies_the_selected_complete_folder_on_worker[True] PASSED [ 50%]
+2026-12-04T02:47:06.2970574Z tests/ui/test_local_hymt_translation.py::test_start_creates_only_the_owned_translation_profile_before_gui_handoff PASSED [ 53%]
+2026-12-04T02:47:06.2971745Z tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-start] PASSED [ 57%]
+2026-12-04T02:47:06.2973097Z tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-profile] PASSED [ 60%]
+2026-12-04T02:47:06.2974590Z tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-cancel] PASSED [ 64%]
+2026-12-04T02:47:06.2975808Z tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-start] PASSED [ 67%]
+2026-12-04T02:47:06.2976924Z tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-profile] PASSED [ 71%]
+2026-12-04T02:47:06.2978153Z tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-cancel] PASSED [ 75%]
+2026-12-04T02:47:06.2979165Z tests/ui/test_local_hymt_translation.py::test_stop_keeps_owned_state_until_actual_cleanup_acknowledgment[False] PASSED [ 78%]
+2026-12-04T02:47:06.2980209Z tests/ui/test_local_hymt_translation.py::test_stop_keeps_owned_state_until_actual_cleanup_acknowledgment[True] PASSED [ 82%]
+2026-12-04T02:47:06.2981222Z tests/ui/test_local_hymt_translation.py::test_progress_uses_queued_independent_bytes_and_suppresses_late_status[en] PASSED [ 85%]
+2026-12-04T02:47:06.2982058Z tests/ui/test_local_hymt_translation.py::test_progress_uses_queued_independent_bytes_and_suppresses_late_status[uk] PASSED [ 89%]
+2026-12-04T02:47:06.2983025Z tests/ui/test_local_hymt_translation.py::test_progress_failure_does_not_replace_verified_preparation[dispatch] PASSED [ 92%]
+2026-12-04T02:47:06.2984106Z tests/ui/test_local_hymt_translation.py::test_progress_failure_does_not_replace_verified_preparation[display] PASSED [ 96%]
+2026-12-04T02:47:06.2985002Z tests/ui/test_local_hymt_translation.py::test_translation_window_uses_hymt_and_the_existing_close_settlement PASSED [100%]
+2026-12-04T02:47:06.2985558Z 
+2026-12-04T02:47:06.2985884Z ------------- generated xml file: /tmp/carr-ci-r0e3r_j5/junit.xml --------------
+2026-12-04T02:47:06.2986470Z ============================= slowest 5 durations ==============================
+2026-12-04T02:47:06.2987314Z 0.01s call     tests/ui/test_local_hymt_translation.py::test_translation_window_uses_hymt_and_the_existing_close_settlement
+2026-12-04T02:47:06.2988358Z 0.00s call     tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-profile]
+2026-12-04T02:47:06.2989335Z 0.00s call     tests/ui/test_local_hymt_translation.py::test_start_creates_only_the_owned_translation_profile_before_gui_handoff
+2026-12-04T02:47:06.2990243Z 0.00s call     tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-profile]
+2026-12-04T02:47:06.2991248Z 0.00s call     tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-start]
+2026-12-04T02:47:06.2991970Z ============================== 28 passed in 0.31s ==============================
+2026-12-04T02:47:06.2992646Z PASS: tests/ui/test_local_hymt_translation.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.75
+2026-12-04T02:47:06.2993617Z RUN: required suite: tests/ui/test_translation_dialog.py
+2026-12-04T02:47:06.3132471Z ============================= test session starts ==============================
+2026-12-04T02:47:06.3133364Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-04T02:47:06.3134131Z cachedir: .pytest_cache
+2026-12-04T02:47:06.3134646Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T02:47:06.3135219Z configfile: pyproject.toml
+2026-12-04T02:47:06.3135604Z collecting ... collected 19 items
+2026-12-04T02:47:06.3135852Z 
+2026-12-04T02:47:06.3136323Z tests/ui/test_local_translation_controls.py::test_close_waits_for_current_worker_then_for_owned_stop_acknowledgment PASSED [  5%]
+2026-12-04T02:47:06.3137544Z tests/ui/test_local_translation_controls.py::test_failed_cleanup_keeps_window_and_owner_for_explicit_retry PASSED [ 10%]
+2026-12-04T02:47:06.3138586Z tests/ui/test_local_translation_controls.py::test_cleanup_return_without_owner_acknowledgment_is_not_close_success PASSED [ 15%]
+2026-12-04T02:47:06.3139544Z tests/ui/test_local_translation_controls.py::test_no_owner_closes_once_without_starting_cleanup PASSED [ 21%]
+2026-12-04T02:47:06.3140478Z tests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[en] PASSED [ 26%]
+2026-12-04T02:47:06.3141440Z tests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[uk] PASSED [ 31%]
+2026-12-04T02:47:06.3142357Z tests/ui/test_local_translation_controls.py::test_primary_setup_requires_real_confirmation_before_any_worker PASSED [ 36%]
+2026-12-04T02:47:06.3143303Z tests/ui/test_local_translation_controls.py::test_primary_setup_runs_first_party_recipe_on_existing_worker PASSED [ 42%]
+2026-12-04T02:47:06.3144580Z tests/ui/test_local_translation_controls.py::test_cancelled_destination_does_not_schedule_acquisition PASSED [ 47%]
+2026-12-04T02:47:06.3145480Z tests/ui/test_local_translation_controls.py::test_progress_is_gui_dispatched_and_cannot_overwrite_closed_window PASSED [ 52%]
+2026-12-04T02:47:06.3146484Z tests/ui/test_local_translation_controls.py::test_setup_progress_uses_measured_bytes_then_indeterminate_preparation[en] PASSED [ 57%]
+2026-12-04T02:47:06.3147492Z tests/ui/test_local_translation_controls.py::test_setup_progress_uses_measured_bytes_then_indeterminate_preparation[uk] PASSED [ 63%]
+2026-12-04T02:47:06.3148521Z tests/ui/test_local_translation_controls.py::test_setup_progress_does_not_leave_an_interrupted_download_running[error0-cancelled] PASSED [ 68%]
+2026-12-04T02:47:06.3149742Z tests/ui/test_local_translation_controls.py::test_setup_progress_does_not_leave_an_interrupted_download_running[error1-failed] PASSED [ 73%]
+2026-12-04T02:47:06.3150790Z tests/ui/test_local_translation_controls.py::test_setup_progress_without_bound_hub_keeps_the_actual_callback PASSED [ 78%]
+2026-12-04T02:47:06.3151763Z tests/ui/test_local_translation_controls.py::test_progress_observer_failure_cannot_hide_verified_installation[hub] PASSED [ 84%]
+2026-12-04T02:47:06.3152763Z tests/ui/test_local_translation_controls.py::test_progress_observer_failure_cannot_hide_verified_installation[dispatch] PASSED [ 89%]
+2026-12-04T02:47:06.3153997Z tests/ui/test_local_translation_controls.py::test_progress_cleanup_failure_never_replaces_the_original_worker_error PASSED [ 94%]
+2026-12-04T02:47:06.3155068Z tests/ui/test_local_translation_controls.py::test_queued_progress_presentation_failure_stays_an_observer PASSED [100%]
+2026-12-04T02:47:06.3155592Z 
+2026-12-04T02:47:06.3155878Z ------------- generated xml file: /tmp/carr-ci-sfquza3h/junit.xml --------------
+2026-12-04T02:47:06.3156455Z ============================= slowest 5 durations ==============================
+2026-12-04T02:47:06.3157180Z 0.01s call     tests/ui/test_local_translation_controls.py::test_primary_setup_runs_first_party_recipe_on_existing_worker
+2026-12-04T02:47:06.3158214Z 0.01s call     tests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[en]
+2026-12-04T02:47:06.3159182Z 0.00s call     tests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[uk]
+2026-12-04T02:47:06.3160141Z 0.00s call     tests/ui/test_local_translation_controls.py::test_progress_is_gui_dispatched_and_cannot_overwrite_closed_window
+2026-12-04T02:47:06.3161110Z 0.00s call     tests/ui/test_local_translation_controls.py::test_progress_observer_failure_cannot_hide_verified_installation[dispatch]
+2026-12-04T02:47:06.3161855Z ============================== 19 passed in 0.31s ==============================
+2026-12-04T02:47:06.3162581Z PASS: tests/ui/test_local_translation_controls.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.77
+2026-12-04T02:47:06.3163341Z RUN: required suite: tests/ui/test_translation_locale.py
+2026-12-04T02:47:06.7468393Z ============================= test session starts ==============================
+2026-12-04T02:47:06.7469137Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-04T02:47:06.7469861Z cachedir: .pytest_cache
+2026-12-04T02:47:06.7470384Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T02:47:06.7470956Z configfile: pyproject.toml
+2026-12-04T02:47:06.7471341Z collecting ... collected 12 items
+2026-12-04T02:47:06.7471558Z 
+2026-12-04T02:47:06.7472474Z tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview] PASSED [  8%]
+2026-12-04T02:47:06.7475725Z tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u043e\u0445\u0456\u0434\u043d\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442; \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438] PASSED [ 16%]
+2026-12-04T02:47:06.7478504Z tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title PASSED [ 25%]
+2026-12-04T02:47:06.7479599Z tests/ui/test_translation_locale.py::test_ukrainian_declined_approval_never_submits_or_resumes PASSED [ 33%]
+2026-12-04T02:47:06.7480547Z tests/ui/test_translation_locale.py::test_ukrainian_changed_source_during_consent_requires_new_preview PASSED [ 41%]
+2026-12-04T02:47:06.7481379Z tests/ui/test_translation_locale.py::test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui PASSED [ 50%]
+2026-12-04T02:47:06.7482615Z tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status] PASSED [ 58%]
+2026-12-04T02:47:06.7486262Z tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[uk-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u0435 \u043f\u043e\u0433\u043e\u0434\u0436\u0435\u043d\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u0443\u0432\u0430\u043d\u043d\u044f \u0432 \u0434\u043e\u043b\u0430\u0440\u0430\u0445 \u0421\u0428\u0410; \u0431\u0435\u0437 \u0446\u0456\u043d\u0438 \u0437\u0430 \u0437\u0430\u043c\u043e\u0432\u0447\u0443\u0432\u0430\u043d\u043d\u044f\u043c-\u041e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u0434, \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432 \u0456 \u0441\u0442\u0430\u043d \u043e\u043f\u043b\u0430\u0442\u0438] PASSED [ 66%]
+2026-12-04T02:47:06.7489692Z tests/ui/test_translation_locale.py::test_owner_handoff_selects_only_its_exact_profile_without_discovery_or_approval[en-Translation connection; Google Basic, Advanced or local] PASSED [ 75%]
+2026-12-04T02:47:06.7491442Z tests/ui/test_translation_locale.py::test_owner_handoff_selects_only_its_exact_profile_without_discovery_or_approval[uk-\u041f\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443; Google Basic, Advanced \u0430\u0431\u043e \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0435] PASSED [ 83%]
+2026-12-04T02:47:06.7493003Z tests/ui/test_translation_locale.py::test_missing_owner_profile_cannot_silently_select_another_connection PASSED [ 91%]
+2026-12-04T02:47:06.7494337Z tests/ui/test_translation_locale.py::test_qwen_without_reviewed_discovery_has_no_implicit_source_language PASSED [100%]
+2026-12-04T02:47:06.7494842Z 
+2026-12-04T02:47:06.7495179Z ------------- generated xml file: /tmp/carr-ci-zgcu5_p9/junit.xml --------------
+2026-12-04T02:47:06.7495739Z ============================= slowest 5 durations ==============================
+2026-12-04T02:47:06.7496485Z 0.00s call     tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title
+2026-12-04T02:47:06.7498114Z 0.00s call     tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status]
+2026-12-04T02:47:06.7500023Z 0.00s setup    tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]
+2026-12-04T02:47:06.7503197Z 0.00s call     tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[uk-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u0435 \u043f\u043e\u0433\u043e\u0434\u0436\u0435\u043d\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u0443\u0432\u0430\u043d\u043d\u044f \u0432 \u0434\u043e\u043b\u0430\u0440\u0430\u0445 \u0421\u0428\u0410; \u0431\u0435\u0437 \u0446\u0456\u043d\u0438 \u0437\u0430 \u0437\u0430\u043c\u043e\u0432\u0447\u0443\u0432\u0430\u043d\u043d\u044f\u043c-\u041e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u0434, \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432 \u0456 \u0441\u0442\u0430\u043d \u043e\u043f\u043b\u0430\u0442\u0438]
+2026-12-04T02:47:06.7506178Z 0.00s call     tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]
+2026-12-04T02:47:06.7506977Z ============================== 12 passed in 0.22s ==============================
+2026-12-04T02:47:06.7507631Z PASS: tests/ui/test_translation_locale.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.43
+2026-12-04T02:47:06.7508254Z RUN: required suite: tests/ui/test_translation_advanced.py
+2026-12-04T02:47:06.9127124Z ============================= test session starts ==============================
+2026-12-04T02:47:06.9128022Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-04T02:47:06.9128590Z cachedir: .pytest_cache
+2026-12-04T02:47:06.9129147Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T02:47:06.9129671Z configfile: pyproject.toml
+2026-12-04T02:47:06.9130073Z collecting ... collected 20 items
+2026-12-04T02:47:06.9130486Z 
+2026-12-04T02:47:06.9130922Z tests/ui/test_translation_dialog.py::test_preview_and_approval_are_distinct_and_bind_exact_data PASSED [  5%]
+2026-12-04T02:47:06.9131732Z tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[profile] PASSED [ 10%]
+2026-12-04T02:47:06.9132463Z tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[text] PASSED [ 15%]
+2026-12-04T02:47:06.9133268Z tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[source] PASSED [ 20%]
+2026-12-04T02:47:06.9134174Z tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[target] PASSED [ 25%]
+2026-12-04T02:47:06.9135498Z tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[budget] PASSED [ 30%]
+2026-12-04T02:47:06.9136232Z tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[title] PASSED [ 35%]
+2026-12-04T02:47:06.9137325Z tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[rate] PASSED [ 40%]
+2026-12-04T02:47:06.9138110Z tests/ui/test_translation_dialog.py::test_estimated_cost_over_budget_revokes_prior_preview PASSED [ 45%]
+2026-12-04T02:47:06.9138936Z tests/ui/test_translation_dialog.py::test_controller_rejects_service_for_another_library PASSED [ 50%]
+2026-12-04T02:47:06.9139812Z tests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets PASSED [ 55%]
+2026-12-04T02:47:06.9140644Z tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False] PASSED [ 60%]
+2026-12-04T02:47:06.9141430Z tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True] PASSED [ 65%]
+2026-12-04T02:47:06.9142210Z tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls PASSED [ 70%]
+2026-12-04T02:47:06.9143033Z tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard] PASSED [ 75%]
+2026-12-04T02:47:06.9144256Z tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[after-keyboard] PASSED [ 80%]
+2026-12-04T02:47:06.9144951Z tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-en] PASSED [ 85%]
+2026-12-04T02:47:06.9145675Z tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-uk] PASSED [ 90%]
+2026-12-04T02:47:06.9146361Z tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-en] PASSED [ 95%]
+2026-12-04T02:47:06.9147081Z tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-uk] PASSED [100%]
+2026-12-04T02:47:06.9147492Z 
+2026-12-04T02:47:06.9147698Z ------------- generated xml file: /tmp/carr-ci-zfw9ykny/junit.xml --------------
+2026-12-04T02:47:06.9148069Z ============================= slowest 5 durations ==============================
+2026-12-04T02:47:06.9148616Z 0.04s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-en]
+2026-12-04T02:47:06.9149308Z 0.03s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-uk]
+2026-12-04T02:47:06.9149976Z 0.03s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-en]
+2026-12-04T02:47:06.9150699Z 0.03s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-uk]
+2026-12-04T02:47:06.9151376Z 0.01s call     tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard]
+2026-12-04T02:47:06.9152010Z ============================== 20 passed in 0.40s ==============================
+2026-12-04T02:47:06.9152456Z PASS: tests/ui/test_translation_dialog.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+2026-12-04T02:47:06.9152907Z RUN: required suite: tests/ui/test_translation_structure.py
+2026-12-04T02:47:07.2168048Z ============================= test session starts ==============================
+2026-12-04T02:47:07.2168968Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-04T02:47:07.2169590Z cachedir: .pytest_cache
+2026-12-04T02:47:07.2170184Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T02:47:07.2170744Z configfile: pyproject.toml
+2026-12-04T02:47:07.2171103Z collecting ... collected 10 items
+2026-12-04T02:47:07.2171301Z 
+2026-12-04T02:47:07.2172081Z tests/ui/test_translation_advanced.py::test_controller_binds_glossary_to_preview_approval_and_submission PASSED [ 10%]
+2026-12-04T02:47:07.2173134Z tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile] PASSED [ 20%]
+2026-12-04T02:47:07.2174402Z tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account] PASSED [ 30%]
+2026-12-04T02:47:07.2175598Z tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same] PASSED [ 40%]
+2026-12-04T02:47:07.2176759Z tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-expiry] PASSED [ 50%]
+2026-12-04T02:47:07.2177868Z tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-renewal] PASSED [ 60%]
+2026-12-04T02:47:07.2178909Z tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text] PASSED [ 70%]
+2026-12-04T02:47:07.2179810Z tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[glossary] PASSED [ 80%]
+2026-12-04T02:47:07.2181019Z tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[account] PASSED [ 90%]
+2026-12-04T02:47:07.2182065Z tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[library] PASSED [100%]
+2026-12-04T02:47:07.2182589Z 
+2026-12-04T02:47:07.2182912Z ------------- generated xml file: /tmp/carr-ci-37j85581/junit.xml --------------
+2026-12-04T02:47:07.2183685Z ============================= slowest 5 durations ==============================
+2026-12-04T02:47:07.2184477Z 0.02s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile]
+2026-12-04T02:47:07.2185592Z 0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account]
+2026-12-04T02:47:07.2186687Z 0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same]
+2026-12-04T02:47:07.2187707Z 0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text]
+2026-12-04T02:47:07.2188704Z 0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[glossary]
+2026-12-04T02:47:07.2189437Z ============================== 10 passed in 0.26s ==============================
+2026-12-04T02:47:07.2190188Z PASS: tests/ui/test_translation_advanced.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47
+2026-12-04T02:47:07.2190928Z RUN: required suite: tests/ui/test_res15_translation_lifecycle.py
+2026-12-04T02:47:07.8006893Z ============================= test session starts ==============================
+2026-12-04T02:47:07.8008098Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-04T02:47:07.8008694Z cachedir: .pytest_cache
+2026-12-04T02:47:07.8009173Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T02:47:07.8009676Z configfile: pyproject.toml
+2026-12-04T02:47:07.8009927Z collecting ... collected 20 items
+2026-12-04T02:47:07.8010093Z 
+2026-12-04T02:47:07.8010403Z tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[done] PASSED [  5%]
+2026-12-04T02:47:07.8011013Z tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[failed] PASSED [ 10%]
+2026-12-04T02:47:07.8011570Z tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[reject] PASSED [ 15%]
+2026-12-04T02:47:07.8012200Z tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[exception] PASSED [ 20%]
+2026-12-04T02:47:07.8013003Z tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[cancel] PASSED [ 25%]
+2026-12-04T02:47:07.8013970Z tests/ui/test_res15_translation_lifecycle.py::test_submission_guard[close] PASSED [ 30%]
+2026-12-04T02:47:07.8014714Z tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy] PASSED [ 35%]
+2026-12-04T02:47:07.8015478Z tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed] PASSED [ 40%]
+2026-12-04T02:47:07.8016383Z tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-before] PASSED [ 45%]
+2026-12-04T02:47:07.8017306Z tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-modal] PASSED [ 50%]
+2026-12-04T02:47:07.8018180Z tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy-modal] PASSED [ 55%]
+2026-12-04T02:47:07.8018967Z tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed-modal] PASSED [ 60%]
+2026-12-04T02:47:07.8019731Z tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[cancel] PASSED [ 65%]
+2026-12-04T02:47:07.8020413Z tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[invalid] PASSED [ 70%]
+2026-12-04T02:47:07.8021013Z tests/ui/test_res15_translation_lifecycle.py::test_saved_job_load_error_preserves_old_identity PASSED [ 75%]
+2026-12-04T02:47:07.8021754Z tests/ui/test_res15_translation_lifecycle.py::test_saved_job_success_preserves_text_and_invalidates_approval PASSED [ 80%]
+2026-12-04T02:47:07.8022567Z tests/ui/test_res15_translation_lifecycle.py::test_completed_future_with_dropped_frame_result_releases_busy_before_later_close PASSED [ 85%]
+2026-12-04T02:47:07.8023635Z tests/ui/test_res15_translation_lifecycle.py::test_future_cancelled_before_worker_entry_still_settles_close PASSED [ 90%]
+2026-12-04T02:47:07.8024593Z tests/ui/test_res15_translation_lifecycle.py::test_real_future_fallback_preserves_normal_result_order_and_next_job[done] PASSED [ 95%]
+2026-12-04T02:47:07.8025556Z tests/ui/test_res15_translation_lifecycle.py::test_real_future_fallback_preserves_normal_result_order_and_next_job[failed] PASSED [100%]
+2026-12-04T02:47:07.8026131Z 
+2026-12-04T02:47:07.8026445Z ------------- generated xml file: /tmp/carr-ci-90wllhyp/junit.xml --------------
+2026-12-04T02:47:07.8027029Z ============================= slowest 5 durations ==============================
+2026-12-04T02:47:07.8027774Z 0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[cancel]
+2026-12-04T02:47:07.8028603Z 0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[failed]
+2026-12-04T02:47:07.8029424Z 0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_load_error_preserves_old_identity
+2026-12-04T02:47:07.8030244Z 0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[invalid]
+2026-12-04T02:47:07.8031241Z 0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_success_preserves_text_and_invalidates_approval
+2026-12-04T02:47:07.8031954Z ============================== 20 passed in 0.37s ==============================
+2026-12-04T02:47:07.8032735Z PASS: tests/ui/test_res15_translation_lifecycle.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58
+2026-12-04T02:47:07.8033677Z RUN: required suite: tests/test_local_hymt_runtime.py
+2026-12-04T02:47:08.4688486Z ============================= test session starts ==============================
+2026-12-04T02:47:08.4689272Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-04T02:47:08.4689796Z cachedir: .pytest_cache
+2026-12-04T02:47:08.4690291Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T02:47:08.4690707Z configfile: pyproject.toml
+2026-12-04T02:47:08.4690970Z collecting ... collected 9 items
+2026-12-04T02:47:08.4691347Z 
+2026-12-04T02:47:08.4691715Z tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources PASSED [ 11%]
+2026-12-04T02:47:08.4692327Z tests/ui/test_translation_structure.py::test_changed_filter_cannot_reuse_another_catalog_cursor PASSED [ 22%]
+2026-12-04T02:47:08.4692965Z tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices PASSED [ 33%]
+2026-12-04T02:47:08.4693736Z tests/ui/test_translation_structure.py::test_current_source_guard_rejects_changed_library_before_capture PASSED [ 44%]
+2026-12-04T02:47:08.4694349Z tests/ui/test_translation_structure.py::test_structure_and_source_context_are_bound_to_the_current_controller_review PASSED [ 55%]
+2026-12-04T02:47:08.4695001Z tests/ui/test_translation_structure.py::test_shared_operation_cancel_stops_the_real_retained_source_capture PASSED [ 66%]
+2026-12-04T02:47:08.4695658Z tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit] PASSED [ 77%]
+2026-12-04T02:47:08.4696387Z tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure] PASSED [ 88%]
+2026-12-04T02:47:08.4697238Z tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure] PASSED [100%]
+2026-12-04T02:47:08.4697655Z 
+2026-12-04T02:47:08.4697833Z ------------- generated xml file: /tmp/carr-ci-nmljut6j/junit.xml --------------
+2026-12-04T02:47:08.4698254Z ============================= slowest 5 durations ==============================
+2026-12-04T02:47:08.4698755Z 0.72s call     tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources
+2026-12-04T02:47:08.4699442Z 0.06s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure]
+2026-12-04T02:47:08.4700197Z 0.04s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure]
+2026-12-04T02:47:08.4700897Z 0.04s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit]
+2026-12-04T02:47:08.4701610Z 0.03s setup    tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources
+2026-12-04T02:47:08.4702084Z ============================== 9 passed in 1.33s ===============================
+2026-12-04T02:47:08.4712317Z PASS: tests/ui/test_translation_structure.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.56
+2026-12-04T02:47:08.4714823Z RUN: required suite: tests/ui/test_api_connections.py
+2026-12-04T02:47:08.8229871Z ============================= test session starts ==============================
+2026-12-04T02:47:08.8230839Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-04T02:47:08.8231398Z cachedir: .pytest_cache
+2026-12-04T02:47:08.8231747Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T02:47:08.8232187Z configfile: pyproject.toml
+2026-12-04T02:47:08.8232437Z collecting ... collected 5 items
+2026-12-04T02:47:08.8232580Z 
+2026-12-04T02:47:08.8232833Z tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact 
+2026-12-04T02:47:08.8233377Z tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact PASSED [ 20%]
+2026-12-04T02:47:08.8234262Z tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request 
+2026-12-04T02:47:08.8234894Z tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request PASSED [ 40%]
+2026-12-04T02:47:08.8235665Z tests/ui/test_api_connections.py::ConnectionControllerTests::test_post_generation_disk_failure_warns_against_rebilling PASSED [ 60%]
+2026-12-04T02:47:08.8236339Z tests/ui/test_api_connections.py::ConnectionControllerTests::test_profile_does_not_enable_remote_calls_and_output_never_overwrites PASSED [ 80%]
+2026-12-04T02:47:08.8237073Z tests/ui/test_api_connections.py::MenuMnemonicTests::test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch PASSED [100%]
+2026-12-04T02:47:08.8237435Z 
+2026-12-04T02:47:08.8237605Z ------------- generated xml file: /tmp/carr-ci-ndl9c2fz/junit.xml --------------
+2026-12-04T02:47:08.8237984Z ============================= slowest 5 durations ==============================
+2026-12-04T02:47:08.8238500Z 0.02s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_profile_does_not_enable_remote_calls_and_output_never_overwrites
+2026-12-04T02:47:08.8239187Z 0.01s call     tests/ui/test_api_connections.py::MenuMnemonicTests::test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch
+2026-12-04T02:47:08.8239853Z 0.01s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_post_generation_disk_failure_warns_against_rebilling
+2026-12-04T02:47:08.8240467Z 0.00s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request
+2026-12-04T02:47:08.8241039Z 0.00s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact
+2026-12-04T02:47:08.8241471Z ===================== 5 passed, 9 subtests passed in 0.13s =====================
+2026-12-04T02:47:08.8241912Z PASS: tests/ui/test_api_connections.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35
+2026-12-04T02:47:08.8242394Z RUN: required suite: tests/ui/test_api_connections_locale.py
+2026-12-04T02:47:09.1124807Z ============================= test session starts ==============================
+2026-12-04T02:47:09.1125593Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-04T02:47:09.1126296Z cachedir: .pytest_cache
+2026-12-04T02:47:09.1126881Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T02:47:09.1127368Z configfile: pyproject.toml
+2026-12-04T02:47:09.1127761Z collecting ... collected 66 items
+2026-12-04T02:47:09.1127971Z 
+2026-12-04T02:47:09.1128390Z tests/test_local_hymt_runtime.py::test_an_unknown_selected_inventory_cannot_execute_a_helper PASSED [  1%]
+2026-12-04T02:47:09.1129189Z tests/test_local_hymt_runtime.py::test_remembered_locator_cannot_add_an_execution_authority PASSED [  3%]
+2026-12-04T02:47:09.1130088Z tests/test_local_hymt_runtime.py::test_local_profile_reuses_exact_settings_without_overwriting_an_existing_account PASSED [  4%]
+2026-12-04T02:47:09.1130967Z tests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change0] PASSED [  6%]
+2026-12-04T02:47:09.1131873Z tests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change1] PASSED [  7%]
+2026-12-04T02:47:09.1132883Z tests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change2] PASSED [  9%]
+2026-12-04T02:47:09.1133999Z tests/test_local_hymt_runtime.py::test_actual_ready_controller_stops_by_stdin_and_retains_unicode_diagnostics PASSED [ 10%]
+2026-12-04T02:47:09.1134897Z tests/test_local_hymt_runtime.py::test_cancel_after_spawn_stops_the_real_family_before_releasing_host PASSED [ 12%]
+2026-12-04T02:47:09.1135691Z tests/test_local_hymt_runtime.py::test_wrong_native_listener_identity_stops_only_the_new_child PASSED [ 13%]
+2026-12-04T02:47:09.1137048Z tests/test_local_hymt_runtime.py::test_context_exit_rejection_does_not_leave_the_ready_owner_running PASSED [ 15%]
+2026-12-04T02:47:09.1137860Z tests/test_local_hymt_runtime.py::test_deadline_is_checked_after_final_readiness_read PASSED [ 16%]
+2026-12-04T02:47:09.1138757Z tests/test_local_hymt_runtime.py::test_foreign_owned_child_is_not_stopped PASSED [ 18%]
+2026-12-04T02:47:09.1139549Z tests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents0] PASSED [ 19%]
+2026-12-04T02:47:09.1140395Z tests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents1] PASSED [ 21%]
+2026-12-04T02:47:09.1141496Z tests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents2] PASSED [ 22%]
+2026-12-04T02:47:09.1142427Z tests/test_local_hymt_runtime.py::test_unqualified_profile_cannot_download_or_write_a_new_package PASSED [ 24%]
+2026-12-04T02:47:09.1143314Z tests/test_local_hymt_runtime.py::test_first_party_setup_uses_original_pins_before_real_no_replace_publication PASSED [ 25%]
+2026-12-04T02:47:09.1144765Z tests/test_local_hymt_runtime.py::test_unknown_built_manifest_never_publishes_or_becomes_selected[{"fixture":"complete but unqualified synthetic package"}-LocalHymtUnavailable-qualified] PASSED [ 27%]
+2026-12-04T02:47:09.1146087Z tests/test_local_hymt_runtime.py::test_unknown_built_manifest_never_publishes_or_becomes_selected[changed-JSONDecodeError-Expecting value] PASSED [ 28%]
+2026-12-04T02:47:09.1147134Z tests/test_local_hymt_runtime.py::test_cancellation_after_verification_never_publishes_or_selects PASSED [ 30%]
+2026-12-04T02:47:09.1147976Z tests/test_local_hymt_runtime.py::test_existing_destination_is_preserved_before_any_acquisition PASSED [ 31%]
+2026-12-04T02:47:09.1148821Z tests/test_local_hymt_runtime.py::test_complete_shipped_owner_source_is_loaded_without_starting_it PASSED [ 33%]
+2026-12-04T02:47:09.1149730Z tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[scripts/hymt_companion.py] PASSED [ 34%]
+2026-12-04T02:47:09.1150788Z tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[scripts/windows_companion_process.py] PASSED [ 36%]
+2026-12-04T02:47:09.1151930Z tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[packaging/build_hymt_companion.py] PASSED [ 37%]
+2026-12-04T02:47:09.1153003Z tests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[packaging/hymt-owner-inputs.json] PASSED [ 39%]
+2026-12-04T02:47:09.1154163Z tests/test_local_hymt_runtime.py::test_actual_download_bytes_and_file_count_reach_existing_bound_progress PASSED [ 40%]
+2026-12-04T02:47:09.1155009Z tests/test_local_hymt_runtime.py::test_ambiguous_work_parent_is_retained_instead_of_deleted PASSED [ 42%]
+2026-12-04T02:47:09.1155881Z tests/test_local_hymt_runtime.py::test_directory_replacement_after_verification_is_not_adopted_for_publication PASSED [ 43%]
+2026-12-04T02:47:09.1156841Z tests/test_local_hymt_runtime.py::test_no_unlisted_setup_source_is_exempt_from_complete_inventory[unlisted.py] PASSED [ 45%]
+2026-12-04T02:47:09.1157811Z tests/test_local_hymt_runtime.py::test_no_unlisted_setup_source_is_exempt_from_complete_inventory[.no-manifest] PASSED [ 46%]
+2026-12-04T02:47:09.1158811Z tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-replaced-parent] PASSED [ 48%]
+2026-12-04T02:47:09.1159904Z tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-missing-work] PASSED [ 50%]
+2026-12-04T02:47:09.1160877Z tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-delete-error] PASSED [ 51%]
+2026-12-04T02:47:09.1161846Z tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-replaced-parent] PASSED [ 53%]
+2026-12-04T02:47:09.1162836Z tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-missing-work] PASSED [ 54%]
+2026-12-04T02:47:09.1164003Z tests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-delete-error] PASSED [ 56%]
+2026-12-04T02:47:09.1165008Z tests/test_local_hymt_runtime.py::test_progress_failure_does_not_hide_the_actual_verified_publication[hub] PASSED [ 57%]
+2026-12-04T02:47:09.1165936Z tests/test_local_hymt_runtime.py::test_progress_failure_does_not_hide_the_actual_verified_publication[setup-status] PASSED [ 59%]
+2026-12-04T02:47:09.1166887Z tests/test_local_hymt_runtime.py::test_failed_download_observer_does_not_discard_verified_actual_bytes PASSED [ 60%]
+2026-12-04T02:47:09.1167752Z tests/test_local_hymt_runtime.py::test_progress_child_cleanup_failure_keeps_the_actual_cancellation PASSED [ 62%]
+2026-12-04T02:47:09.1168663Z tests/test_local_hymt_runtime.py::test_translation_profile_is_separate_inert_and_reuses_exact_selected_model PASSED [ 63%]
+2026-12-04T02:47:09.1169609Z tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change0] PASSED [ 65%]
+2026-12-04T02:47:09.1170583Z tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change1] PASSED [ 66%]
+2026-12-04T02:47:09.1171578Z tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change2] PASSED [ 68%]
+2026-12-04T02:47:09.1172560Z tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change3] PASSED [ 69%]
+2026-12-04T02:47:09.1173696Z tests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change4] PASSED [ 71%]
+2026-12-04T02:47:09.1174667Z tests/test_local_hymt_runtime.py::test_translation_profile_handoff_keeps_the_real_owned_child_running PASSED [ 72%]
+2026-12-04T02:47:09.1175602Z tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[unstarted] PASSED [ 74%]
+2026-12-04T02:47:09.1176725Z tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[foreign-listener] PASSED [ 75%]
+2026-12-04T02:47:09.1177793Z tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[stopped] PASSED [ 77%]
+2026-12-04T02:47:09.1178820Z tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[cancelled] PASSED [ 78%]
+2026-12-04T02:47:09.1179848Z tests/test_local_hymt_runtime.py::test_cancel_after_profile_save_leaves_only_an_inert_connection_and_retains_owner PASSED [ 80%]
+2026-12-04T02:47:09.1180759Z tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-accept_downloads] PASSED [ 81%]
+2026-12-04T02:47:09.1181729Z tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-accept_model_license] PASSED [ 83%]
+2026-12-04T02:47:09.1182607Z tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-trust_reviewed_runtime] PASSED [ 84%]
+2026-12-04T02:47:09.1183703Z tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-accept_downloads] PASSED [ 86%]
+2026-12-04T02:47:09.1184635Z tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-accept_model_license] PASSED [ 87%]
+2026-12-04T02:47:09.1185737Z tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-trust_reviewed_runtime] PASSED [ 89%]
+2026-12-04T02:47:09.1186647Z tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-accept_downloads] PASSED [ 90%]
+2026-12-04T02:47:09.1187554Z tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-accept_model_license] PASSED [ 92%]
+2026-12-04T02:47:09.1188514Z tests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-trust_reviewed_runtime] PASSED [ 93%]
+2026-12-04T02:47:09.1189413Z tests/test_local_hymt_runtime.py::test_selected_hymt_locator_is_separate_from_existing_madlad_and_planner PASSED [ 95%]
+2026-12-04T02:47:09.1190433Z tests/test_local_hymt_runtime.py::test_choose_uses_translation_host_then_separate_locator_only_after_verification[False] PASSED [ 96%]
+2026-12-04T02:47:09.1191472Z tests/test_local_hymt_runtime.py::test_choose_uses_translation_host_then_separate_locator_only_after_verification[True] PASSED [ 98%]
+2026-12-04T02:47:09.1192407Z tests/test_local_hymt_runtime.py::test_startup_error_survives_real_forced_stop_then_observation_failure PASSED [100%]
+2026-12-04T02:47:09.1192860Z 
+2026-12-04T02:47:09.1193172Z ------------- generated xml file: /tmp/carr-ci-b2c64rst/junit.xml --------------
+2026-12-04T02:47:09.1193885Z ============================= slowest 5 durations ==============================
+2026-12-04T02:47:09.1194577Z 0.06s call     tests/test_local_hymt_runtime.py::test_actual_ready_controller_stops_by_stdin_and_retains_unicode_diagnostics
+2026-12-04T02:47:09.1195388Z 0.06s call     tests/test_local_hymt_runtime.py::test_foreign_owned_child_is_not_stopped
+2026-12-04T02:47:09.1196168Z 0.06s call     tests/test_local_hymt_runtime.py::test_translation_profile_handoff_keeps_the_real_owned_child_running
+2026-12-04T02:47:09.1197072Z 0.06s call     tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[stopped]
+2026-12-04T02:47:09.1198015Z 0.06s call     tests/test_local_hymt_runtime.py::test_cancel_after_profile_save_leaves_only_an_inert_connection_and_retains_owner
+2026-12-04T02:47:09.1198713Z ============================== 66 passed in 1.07s ==============================
+2026-12-04T02:47:09.1233204Z PASS: tests/test_local_hymt_runtime.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.32
+2026-12-04T02:47:09.3257547Z ============================= test session starts ==============================
+2026-12-04T02:47:09.3258253Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-04T02:47:09.3258905Z cachedir: .pytest_cache
+2026-12-04T02:47:09.3259397Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-04T02:47:09.3259866Z configfile: pyproject.toml
+2026-12-04T02:47:09.3260280Z collecting ... collected 19 items
+2026-12-04T02:47:09.3260499Z 
+2026-12-04T02:47:09.3261250Z tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-en] PASSED [  5%]
+2026-12-04T02:47:09.3262498Z tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-uk] PASSED [ 10%]
+2026-12-04T02:47:09.3263819Z tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[hymt3-local-translation-6-http://127.0.0.1:18090-hy-mt3-7b-q4_k_m-extra_choices1-extra_answers1-en] PASSED [ 15%]
+2026-12-04T02:47:09.3264942Z tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[hymt3-local-translation-6-http://127.0.0.1:18090-hy-mt3-7b-q4_k_m-extra_choices1-extra_answers1-uk] PASSED [ 21%]
+2026-12-04T02:47:09.3266329Z tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-4-http://127.0.0.1:5000-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices2-extra_answers2-en] PASSED [ 26%]
+2026-12-04T02:47:09.3267508Z tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-4-http://127.0.0.1:5000-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices2-extra_answers2-uk] PASSED [ 31%]
+2026-12-04T02:47:09.3268722Z tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[openai-compatible-0-http://127.0.0.1:8080/v1-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices3-extra_answers3-en] PASSED [ 36%]
+2026-12-04T02:47:09.3269986Z tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[openai-compatible-0-http://127.0.0.1:8080/v1-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices3-extra_answers3-uk] PASSED [ 42%]
+2026-12-04T02:47:09.3270923Z tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[adapter-choices0-answers0] PASSED [ 47%]
+2026-12-04T02:47:09.3271605Z tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[name-choices1-answers1] PASSED [ 52%]
+2026-12-04T02:47:09.3272280Z tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[endpoint-choices2-answers2] PASSED [ 57%]
+2026-12-04T02:47:09.3272954Z tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[False] PASSED [ 63%]
+2026-12-04T02:47:09.3273700Z tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[True] PASSED [ 68%]
+2026-12-04T02:47:09.3274262Z tests/ui/test_api_connections_locale.py::test_unknown_diagnostic_remains_literal PASSED [ 73%]
+2026-12-04T02:47:09.3274948Z tests/ui/test_api_connections_locale.py::test_local_settings_handoff_queues_existing_translation_workspace[qwen-local-translation-qwen2.5-7b-instruct-q4_k_m-18089] PASSED [ 78%]
+2026-12-04T02:47:09.3275806Z tests/ui/test_api_connections_locale.py::test_local_settings_handoff_queues_existing_translation_workspace[hymt3-local-translation-hy-mt3-7b-q4_k_m-18090] PASSED [ 84%]
+2026-12-04T02:47:09.3276493Z tests/ui/test_api_connections_locale.py::test_caption_templates_preserve_all_dynamic_fields PASSED [ 89%]
+2026-12-04T02:47:09.3277163Z tests/ui/test_api_connections_locale.py::test_localized_settings_keeps_the_existing_model_owner_handoff[en-Local planner...] PASSED [ 94%]
+2026-12-04T02:47:09.3278055Z tests/ui/test_api_connections_locale.py::test_localized_settings_keeps_the_existing_model_owner_handoff[uk-\u041b\u043e\u043a\u0430\u043b\u044c\u043d\u0438\u0439 \u043f\u043b\u0430\u043d\u0443\u0432\u0430\u043b\u044c\u043d\u0438\u043a\u2026] PASSED [100%]
+2026-12-04T02:47:09.3278642Z 
+2026-12-04T02:47:09.3278852Z ------------- generated xml file: /tmp/carr-ci-t8pbodl2/junit.xml --------------
+2026-12-04T02:47:09.3279259Z ============================= slowest 5 durations ==============================
+2026-12-04T02:47:09.3279880Z 0.06s call     tests/ui/test_api_connections_locale.py::test_local_settings_handoff_queues_existing_translation_workspace[qwen-local-translation-qwen2.5-7b-instruct-q4_k_m-18089]
+2026-12-04T02:47:09.3280945Z 0.05s call     tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-en]
+2026-12-04T02:47:09.3281869Z 0.01s call     tests/ui/test_api_connections_locale.py::test_localized_settings_keeps_the_existing_model_owner_handoff[en-Local planner...]
+2026-12-04T02:47:09.3282518Z 0.01s call     tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[True]
+2026-12-04T02:47:09.3283584Z 0.00s call     tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[hymt3-local-translation-6-http://127.0.0.1:18090-hy-mt3-7b-q4_k_m-extra_choices1-extra_answers1-en]
+2026-12-04T02:47:09.3284346Z ============================== 19 passed in 0.27s ==============================
+2026-12-04T02:47:09.3284862Z PASS: tests/ui/test_api_connections_locale.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50
+2026-12-04T02:47:09.3285323Z Required suites complete: 10; passed=10; failed=0
+2026-12-04T02:47:09.4617980Z {"model_generation": "NOT_RUN", "native_llama": "NOT_RUN", "package_acquisition": "NOT_RUN", "passed": 208, "qualification": "EMPTY", "source_commit": "6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6", "source_fixture_scope": "CONTROLLED_GUI_WIDGETS_REAL_FILES_OWNED_HARMLESS_CHILDREN_SYNTHETIC_NATIVE_RESPONSES", "status": "PASS", "suites": {"tests/test_local_hymt_runtime.py": 66, "tests/ui/test_api_connections.py": 5, "tests/ui/test_api_connections_locale.py": 19, "tests/ui/test_local_hymt_translation.py": 28, "tests/ui/test_local_translation_controls.py": 19, "tests/ui/test_res15_translation_lifecycle.py": 20, "tests/ui/test_translation_advanced.py": 10, "tests/ui/test_translation_dialog.py": 20, "tests/ui/test_translation_locale.py": 12, "tests/ui/test_translation_structure.py": 9}}
+2026-12-04T02:47:09.4688508Z ##[group]Run python -B -X utf8 - <<'PY'
+2026-12-04T02:47:09.4688901Z [36;1mpython -B -X utf8 - <<'PY'[0m
+2026-12-04T02:47:09.4689200Z [36;1mimport hashlib, json, os, pathlib, stat[0m
+2026-12-04T02:47:09.4689520Z [36;1mroot = pathlib.Path.cwd().absolute()[0m
+2026-12-04T02:47:09.4689842Z [36;1mdirectory = root / 'ci-results/hymt-translation-ui'[0m
+2026-12-04T02:47:09.4690135Z [36;1mtotal = 0[0m
+2026-12-04T02:47:09.4690474Z [36;1mfor name in ('source.json', 'dependencies.txt', 'required.txt', 'summary.json'):[0m
+2026-12-04T02:47:09.4690892Z [36;1m    path = directory / name[0m
+2026-12-04T02:47:09.4691157Z [36;1m    if not path.exists():[0m
+2026-12-04T02:47:09.4691550Z [36;1m        print(json.dumps(dict(name=name, status='ABSENT', job_status=os.environ['SOURCE_JOB_STATUS'])))[0m
+2026-12-04T02:47:09.4691924Z [36;1m        continue[0m
+2026-12-04T02:47:09.4692180Z [36;1m    current = root[0m
+2026-12-04T02:47:09.4692780Z [36;1m    for part in path.relative_to(root).parts:[0m
+2026-12-04T02:47:09.4693131Z [36;1m        current = current / part[0m
+2026-12-04T02:47:09.4693395Z [36;1m        item = current.lstat()[0m
+2026-12-04T02:47:09.4694332Z [36;1m        if stat.S_ISLNK(item.st_mode) or getattr(item, 'st_file_attributes', 0) & 0x400:[0m
+2026-12-04T02:47:09.4694817Z [36;1m            raise RuntimeError('Diagnostic path is not an ordinary owned path: ' + name)[0m
+2026-12-04T02:47:09.4695167Z [36;1m    before = path.stat()[0m
+2026-12-04T02:47:09.4695551Z [36;1m    if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > 4 * 1024**2:[0m
+2026-12-04T02:47:09.4696033Z [36;1m        raise RuntimeError('Diagnostic file exceeds its ordinary bounded scope: ' + name)[0m
+2026-12-04T02:47:09.4696445Z [36;1m    with path.open('rb') as stream:[0m
+2026-12-04T02:47:09.4696813Z [36;1m        held = os.fstat(stream.fileno())[0m
+2026-12-04T02:47:09.4697087Z [36;1m        raw = stream.read(4 * 1024**2 + 1)[0m
+2026-12-04T02:47:09.4697415Z [36;1m        after = os.fstat(stream.fileno())[0m
+2026-12-04T02:47:09.4697836Z [36;1m    stamp = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns)[0m
+2026-12-04T02:47:09.4698385Z [36;1m    if stamp(before) != stamp(held) or stamp(held) != stamp(after) or stamp(after) != stamp(path.stat()):[0m
+2026-12-04T02:47:09.4698906Z [36;1m        raise RuntimeError('Diagnostic file changed while held: ' + name)[0m
+2026-12-04T02:47:09.4699298Z [36;1m    selected = raw if len(raw) <= 256 * 1024 else raw[-64 * 1024:][0m
+2026-12-04T02:47:09.4699759Z [36;1m    total += len(selected)[0m
+2026-12-04T02:47:09.4700012Z [36;1m    if total > 1024**2:[0m
+2026-12-04T02:47:09.4700335Z [36;1m        raise RuntimeError('Source diagnostic aggregate exceeded its bound.')[0m
+2026-12-04T02:47:09.4700756Z [36;1m    decoded = selected.decode('utf-8', errors='replace')[0m
+2026-12-04T02:47:09.4701174Z [36;1m    print(json.dumps(dict(name=name, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T02:47:09.4701691Z [36;1m        selection='COMPLETE' if selected is raw else 'TAIL_65536', selected_bytes=len(selected),[0m
+2026-12-04T02:47:09.4702139Z [36;1m        invalid_utf8_replacements=decoded.count('\ufffd'), text=decoded,[0m
+2026-12-04T02:47:09.4702534Z [36;1m        job_status=os.environ['SOURCE_JOB_STATUS']), ensure_ascii=True))[0m
+2026-12-04T02:47:09.4702870Z [36;1mPY[0m
+2026-12-04T02:47:09.4731857Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T02:47:09.4732170Z env:
+2026-12-04T02:47:09.4732423Z   PYTHONUTF8: 1
+2026-12-04T02:47:09.4732689Z   PYTHONUNBUFFERED: 1
+2026-12-04T02:47:09.4732916Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T02:47:09.4733187Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T02:47:09.4733569Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T02:47:09.4733835Z   HF_HUB_OFFLINE: 1
+2026-12-04T02:47:09.4734059Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T02:47:09.4734303Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T02:47:09.4734689Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T02:47:09.4734919Z   DO_NOT_TRACK: 1
+2026-12-04T02:47:09.4735192Z   EXPECTED_PYTHON: 3.11.18
+2026-12-04T02:47:09.4742039Z   UI_PINS: {"docs/LOCAL_HYMT_SETUP.txt":"dcf3bcfb861e16337e1eb3f7b3e8575a64a09a6c","packaging/build_hymt_companion.py":"00324589c0e186fd88c751eb8f23773fe3c8b124","packaging/build_windows_bundle.py":"8dd8fb549faf6bb207dbdd95cc70b4a51b443376","packaging/hymt-notices/Hy-MT3-LICENSE.txt":"7a3099d9e85efe74232548b47874c3fafe71c96c","packaging/hymt-notices/llama.cpp-LICENSE.txt":"acb96ce78e0486e9dc7602cdcdd2f491c34f335a","packaging/hymt-owner-inputs.json":"bf75cf7c19d4c8c8c078e0cff6d859c63efd7375","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"ccfe191b1999cc68719663a633896b28587807b5","scripts/hymt_companion.py":"a93f832aa80234527f1ada1249ddee80923ac822","scripts/windows_companion_process.py":"b5ebe9e69ac0374a6708114f57648bf0804c38e0","src/carr_library/assistant/translation_hymt.py":"d9bee629b0719500046a69f937adefb3c0083bce","src/carr_library/audio/capture_process.py":"5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/local_companion_host.py":"280e55c2cf04502f90bf8cc1bbd71a9a5685453f","src/carr_library/local_companion_install.py":"63f83c3d28032e6b12bdc6691c976e9a384de280","src/carr_library/local_companion_settings.py":"a6d75278e158ca65203633170e8731a80151e952","src/carr_library/local_hymt_runtime.py":"85bbf2dc925c706e92c74db60a655e2770810e47","tests/packaging/test_hymt_companion.py":"296412eae4fc7e44c0a2892e9e99231b1cd203cd","tests/packaging/test_qwen_companion.py":"34d38b37cb866c8e18d3092f5132a9f109ffec89","tests/packaging/test_windows_bundle.py":"6be4b2934d5fe3aa7d9dd476e6516be8a4539efd","tests/test_local_companion_host.py":"a1807734fd6313b90c7f363b84b3338062e23ad0","tests/test_local_hymt_runtime.py":"bc31f49111655ac89b6582808136f2ef7eeb821c","tests/test_local_planner_runtime.py":"cf7a438bf84a6eb784b8f078f49074b7f300a975","src/carr_library/ui/local_hymt_translation.py":"214863f0af6fe0f7a16dcafdf3c9546c5e873e88","src/carr_library/ui/translation_dialog.py":"18258e25f46839e9d7666308e33bb62541e7b542","src/carr_library/ui/translation_labels.py":"541c0c094dcba68bf54666ff3d9db6bcd34fff50","tests/ui/test_local_hymt_translation.py":"f0e1a4a9c05862633b9dbb564b76e014a3779ccc","tests/ui/test_translation_locale.py":"12a6ff7f6d0b3f8df9f014d94efb76cb9d5dbee3","tests/ui/test_local_translation_controls.py":"91450a788651bf789d87798305c1e7bf97c71776","tests/ui/test_translation_dialog.py":"45e69e11ab3fe8b9c062b1405042de5de5c92549","tests/ui/test_translation_advanced.py":"f45d9fe081a4d0851667d5995ab406a2b3c4da9a","tests/ui/test_translation_structure.py":"cb414ce8a23c5bb3ef1e8981e8f0c67534a0eb81","tests/ui/test_res15_translation_lifecycle.py":"79781763689f9b71cc36cd7d2b5e7f2efbeb1429","tests/ui/test_api_connections.py":"0b0872fd5871c0a671be2a8652d880ac3c5d6325","tests/ui/test_api_connections_locale.py":"b003b714cae6282ec9033f398d62cb9fe687004c","src/carr_library/ui/local_translation.py":"eb20e9b6f04955bda567a0bc7d6b3c2e5c4f85e7"}
+2026-12-04T02:47:09.4750022Z   UI_SUITES: ["tests/ui/test_local_hymt_translation.py","tests/ui/test_local_translation_controls.py","tests/ui/test_translation_dialog.py","tests/ui/test_translation_locale.py","tests/ui/test_translation_advanced.py","tests/ui/test_translation_structure.py","tests/ui/test_res15_translation_lifecycle.py","tests/test_local_hymt_runtime.py","tests/ui/test_api_connections.py","tests/ui/test_api_connections_locale.py"]
+2026-12-04T02:47:09.4751190Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:47:09.4751628Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-04T02:47:09.4752059Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:47:09.4752513Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:47:09.4752961Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-04T02:47:09.4753391Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-04T02:47:09.4753900Z   SOURCE_JOB_STATUS: success
+2026-12-04T02:47:09.4754213Z ##[endgroup]
+2026-12-04T02:47:09.4984269Z {"name": "source.json", "bytes": 3556, "sha256": "b38c9a823aa2a759472a8588ee0eac2f799d71e18382557d3b95697af6a74493", "selection": "COMPLETE", "selected_bytes": 3556, "invalid_utf8_replacements": 0, "text": "{\n  \"source_commit\": \"6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6\",\n  \"source_tree\": \"a4c8a73b5235f86a3ff261234bb020bbe03ca639\",\n  \"python\": \"3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]\",\n  \"source_blobs\": {\n    \"docs/LOCAL_HYMT_SETUP.txt\": \"dcf3bcfb861e16337e1eb3f7b3e8575a64a09a6c\",\n    \"packaging/build_hymt_companion.py\": \"00324589c0e186fd88c751eb8f23773fe3c8b124\",\n    \"packaging/build_windows_bundle.py\": \"8dd8fb549faf6bb207dbdd95cc70b4a51b443376\",\n    \"packaging/hymt-notices/Hy-MT3-LICENSE.txt\": \"7a3099d9e85efe74232548b47874c3fafe71c96c\",\n    \"packaging/hymt-notices/llama.cpp-LICENSE.txt\": \"acb96ce78e0486e9dc7602cdcdd2f491c34f335a\",\n    \"packaging/hymt-owner-inputs.json\": \"bf75cf7c19d4c8c8c078e0cff6d859c63efd7375\",\n    \"pyproject.toml\": \"af9a5c2571cb9577740fdaacc2d67e560893ecf0\",\n    \"scripts/ci_check.py\": \"ccfe191b1999cc68719663a633896b28587807b5\",\n    \"scripts/hymt_companion.py\": \"a93f832aa80234527f1ada1249ddee80923ac822\",\n    \"scripts/windows_companion_process.py\": \"b5ebe9e69ac0374a6708114f57648bf0804c38e0\",\n    \"src/carr_library/assistant/translation_hymt.py\": \"d9bee629b0719500046a69f937adefb3c0083bce\",\n    \"src/carr_library/audio/capture_process.py\": \"5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27\",\n    \"src/carr_library/audio/windows_job.py\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\",\n    \"src/carr_library/local_companion_host.py\": \"280e55c2cf04502f90bf8cc1bbd71a9a5685453f\",\n    \"src/carr_library/local_companion_install.py\": \"63f83c3d28032e6b12bdc6691c976e9a384de280\",\n    \"src/carr_library/local_companion_settings.py\": \"a6d75278e158ca65203633170e8731a80151e952\",\n    \"src/carr_library/local_hymt_runtime.py\": \"85bbf2dc925c706e92c74db60a655e2770810e47\",\n    \"tests/packaging/test_hymt_companion.py\": \"296412eae4fc7e44c0a2892e9e99231b1cd203cd\",\n    \"tests/packaging/test_qwen_companion.py\": \"34d38b37cb866c8e18d3092f5132a9f109ffec89\",\n    \"tests/packaging/test_windows_bundle.py\": \"6be4b2934d5fe3aa7d9dd476e6516be8a4539efd\",\n    \"tests/test_local_companion_host.py\": \"a1807734fd6313b90c7f363b84b3338062e23ad0\",\n    \"tests/test_local_hymt_runtime.py\": \"bc31f49111655ac89b6582808136f2ef7eeb821c\",\n    \"tests/test_local_planner_runtime.py\": \"cf7a438bf84a6eb784b8f078f49074b7f300a975\",\n    \"src/carr_library/ui/local_hymt_translation.py\": \"214863f0af6fe0f7a16dcafdf3c9546c5e873e88\",\n    \"src/carr_library/ui/translation_dialog.py\": \"18258e25f46839e9d7666308e33bb62541e7b542\",\n    \"src/carr_library/ui/translation_labels.py\": \"541c0c094dcba68bf54666ff3d9db6bcd34fff50\",\n    \"tests/ui/test_local_hymt_translation.py\": \"f0e1a4a9c05862633b9dbb564b76e014a3779ccc\",\n    \"tests/ui/test_translation_locale.py\": \"12a6ff7f6d0b3f8df9f014d94efb76cb9d5dbee3\",\n    \"tests/ui/test_local_translation_controls.py\": \"91450a788651bf789d87798305c1e7bf97c71776\",\n    \"tests/ui/test_translation_dialog.py\": \"45e69e11ab3fe8b9c062b1405042de5de5c92549\",\n    \"tests/ui/test_translation_advanced.py\": \"f45d9fe081a4d0851667d5995ab406a2b3c4da9a\",\n    \"tests/ui/test_translation_structure.py\": \"cb414ce8a23c5bb3ef1e8981e8f0c67534a0eb81\",\n    \"tests/ui/test_res15_translation_lifecycle.py\": \"79781763689f9b71cc36cd7d2b5e7f2efbeb1429\",\n    \"tests/ui/test_api_connections.py\": \"0b0872fd5871c0a671be2a8652d880ac3c5d6325\",\n    \"tests/ui/test_api_connections_locale.py\": \"b003b714cae6282ec9033f398d62cb9fe687004c\",\n    \"src/carr_library/ui/local_translation.py\": \"eb20e9b6f04955bda567a0bc7d6b3c2e5c4f85e7\"\n  },\n  \"source_parse\": \"PASS\",\n  \"model_generation\": \"NOT_RUN\",\n  \"native_llama\": \"NOT_RUN\",\n  \"package_acquisition\": \"NOT_RUN\",\n  \"qualification\": \"EMPTY\"\n}\n", "job_status": "success"}
+2026-12-04T02:47:09.5003915Z {"name": "dependencies.txt", "bytes": 961, "sha256": "576ed9b19d5bba8ec47c9c3f7bf99232e7ecd72dc10f712941bdfd23d43977a2", "selection": "COMPLETE", "selected_bytes": 961, "invalid_utf8_replacements": 0, "text": "annotated-doc==0.0.7\nannotated-types==0.8.0\nanyio==4.16.0\nbeautifulsoup4==4.15.0\nbibtexparser==2.1.0\ncertifi==2026.11.20\ncharset-normalizer==3.5.3\nclick==8.5.1\ncloudpickle==3.1.3\ndefusedxml==0.7.1\net_xmlfile==2.0.0\nfilelock==3.29.0\nfsspec==2026.9.0\nh11==0.16.0\nhf-xet==1.8.0\nhttpcore==1.0.9\nhttpx==0.29.0\nhuggingface_hub==1.16.1\nidna==3.21\niniconfig==2.3.1\ninstaller==0.7.0\njoblib==1.6.0\nlxml==6.2.1\nmarkdown-it-py==4.3.0\nmdurl==0.1.2\nnltk==3.9.2\nopenpyxl==3.1.5\npackaging==26.4\npillow==13.0.0\npip==26.3\nplatformdirs==4.10.0\npluggy==1.7.0\npydantic==2.14.4\npydantic_core==2.50.5\nPygments==2.21.0\npylatexenc==2.11\npypdf==7.1.1\npypdfium2==5.13.0\npytesseract==0.3.13\npytest==9.0.2\npython-docx==1.2.0\nPyYAML==6.0.4\nquickjs-ng==0.18.0.2\nRapidFuzz==3.14.6\nregex==2026.12.2\nreportlab==4.4.9\nrich==15.0.0\nsetuptools==84.2.1\nshellingham==1.5.4\nsoupsieve==4.1.4\ntqdm==4.70.1\ntyper==0.29.3\ntyping-inspection==0.4.5\ntyping_extensions==4.16.0\nwheel==0.48.0\nzstandard==0.25.0\n", "job_status": "success"}
+2026-12-04T02:47:09.5107159Z {"name": "required.txt", "bytes": 44808, "sha256": "366de54f2943ebbc68b82035e309e697dd22e072122fdec2b8ab21b6eea13066", "selection": "COMPLETE", "selected_bytes": 44808, "invalid_utf8_replacements": 0, "text": "RUN: required suite: tests/ui/test_local_hymt_translation.py\nRUN: required suite: tests/ui/test_local_translation_controls.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 28 items\n\ntests/ui/test_local_hymt_translation.py::test_native_button_names_and_keyboard_callbacks_are_localized[en] PASSED [  3%]\ntests/ui/test_local_hymt_translation.py::test_native_button_names_and_keyboard_callbacks_are_localized[uk] PASSED [  7%]\ntests/ui/test_local_hymt_translation.py::test_active_work_or_owner_prevents_a_second_native_action[busy] PASSED [ 10%]\ntests/ui/test_local_hymt_translation.py::test_active_work_or_owner_prevents_a_second_native_action[closing] PASSED [ 14%]\ntests/ui/test_local_hymt_translation.py::test_active_work_or_owner_prevents_a_second_native_action[owned] PASSED [ 17%]\ntests/ui/test_local_hymt_translation.py::test_refresh_reads_only_the_separate_inert_locator PASSED [ 21%]\ntests/ui/test_local_hymt_translation.py::test_bad_locator_keeps_controls_and_reports_the_actual_error PASSED [ 25%]\ntests/ui/test_local_hymt_translation.py::test_unqualified_installation_never_asks_or_schedules_downloads PASSED [ 28%]\ntests/ui/test_local_hymt_translation.py::test_declined_default_no_consent_leaves_inputs_and_worker_untouched[en] PASSED [ 32%]\ntests/ui/test_local_hymt_translation.py::test_declined_default_no_consent_leaves_inputs_and_worker_untouched[uk] PASSED [ 35%]\ntests/ui/test_local_hymt_translation.py::test_cancelled_destination_does_not_acquire_anything PASSED [ 39%]\ntests/ui/test_local_hymt_translation.py::test_approved_installation_prepares_on_worker_then_selects_without_starting PASSED [ 42%]\ntests/ui/test_local_hymt_translation.py::test_choose_verifies_the_selected_complete_folder_on_worker[False] PASSED [ 46%]\ntests/ui/test_local_hymt_translation.py::test_choose_verifies_the_selected_complete_folder_on_worker[True] PASSED [ 50%]\ntests/ui/test_local_hymt_translation.py::test_start_creates_only_the_owned_translation_profile_before_gui_handoff PASSED [ 53%]\ntests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-start] PASSED [ 57%]\ntests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-profile] PASSED [ 60%]\ntests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-cancel] PASSED [ 64%]\ntests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-start] PASSED [ 67%]\ntests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-profile] PASSED [ 71%]\ntests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-cancel] PASSED [ 75%]\ntests/ui/test_local_hymt_translation.py::test_stop_keeps_owned_state_until_actual_cleanup_acknowledgment[False] PASSED [ 78%]\ntests/ui/test_local_hymt_translation.py::test_stop_keeps_owned_state_until_actual_cleanup_acknowledgment[True] PASSED [ 82%]\ntests/ui/test_local_hymt_translation.py::test_progress_uses_queued_independent_bytes_and_suppresses_late_status[en] PASSED [ 85%]\ntests/ui/test_local_hymt_translation.py::test_progress_uses_queued_independent_bytes_and_suppresses_late_status[uk] PASSED [ 89%]\ntests/ui/test_local_hymt_translation.py::test_progress_failure_does_not_replace_verified_preparation[dispatch] PASSED [ 92%]\ntests/ui/test_local_hymt_translation.py::test_progress_failure_does_not_replace_verified_preparation[display] PASSED [ 96%]\ntests/ui/test_local_hymt_translation.py::test_translation_window_uses_hymt_and_the_existing_close_settlement PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-r0e3r_j5/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.01s call     tests/ui/test_local_hymt_translation.py::test_translation_window_uses_hymt_and_the_existing_close_settlement\n0.00s call     tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-profile]\n0.00s call     tests/ui/test_local_hymt_translation.py::test_start_creates_only_the_owned_translation_profile_before_gui_handoff\n0.00s call     tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[True-profile]\n0.00s call     tests/ui/test_local_hymt_translation.py::test_failed_start_or_cancel_settles_owner_and_preserves_primary_error[False-start]\n============================== 28 passed in 0.31s ==============================\nPASS: tests/ui/test_local_hymt_translation.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.75\nRUN: required suite: tests/ui/test_translation_dialog.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 19 items\n\ntests/ui/test_local_translation_controls.py::test_close_waits_for_current_worker_then_for_owned_stop_acknowledgment PASSED [  5%]\ntests/ui/test_local_translation_controls.py::test_failed_cleanup_keeps_window_and_owner_for_explicit_retry PASSED [ 10%]\ntests/ui/test_local_translation_controls.py::test_cleanup_return_without_owner_acknowledgment_is_not_close_success PASSED [ 15%]\ntests/ui/test_local_translation_controls.py::test_no_owner_closes_once_without_starting_cleanup PASSED [ 21%]\ntests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[en] PASSED [ 26%]\ntests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[uk] PASSED [ 31%]\ntests/ui/test_local_translation_controls.py::test_primary_setup_requires_real_confirmation_before_any_worker PASSED [ 36%]\ntests/ui/test_local_translation_controls.py::test_primary_setup_runs_first_party_recipe_on_existing_worker PASSED [ 42%]\ntests/ui/test_local_translation_controls.py::test_cancelled_destination_does_not_schedule_acquisition PASSED [ 47%]\ntests/ui/test_local_translation_controls.py::test_progress_is_gui_dispatched_and_cannot_overwrite_closed_window PASSED [ 52%]\ntests/ui/test_local_translation_controls.py::test_setup_progress_uses_measured_bytes_then_indeterminate_preparation[en] PASSED [ 57%]\ntests/ui/test_local_translation_controls.py::test_setup_progress_uses_measured_bytes_then_indeterminate_preparation[uk] PASSED [ 63%]\ntests/ui/test_local_translation_controls.py::test_setup_progress_does_not_leave_an_interrupted_download_running[error0-cancelled] PASSED [ 68%]\ntests/ui/test_local_translation_controls.py::test_setup_progress_does_not_leave_an_interrupted_download_running[error1-failed] PASSED [ 73%]\ntests/ui/test_local_translation_controls.py::test_setup_progress_without_bound_hub_keeps_the_actual_callback PASSED [ 78%]\ntests/ui/test_local_translation_controls.py::test_progress_observer_failure_cannot_hide_verified_installation[hub] PASSED [ 84%]\ntests/ui/test_local_translation_controls.py::test_progress_observer_failure_cannot_hide_verified_installation[dispatch] PASSED [ 89%]\ntests/ui/test_local_translation_controls.py::test_progress_cleanup_failure_never_replaces_the_original_worker_error PASSED [ 94%]\ntests/ui/test_local_translation_controls.py::test_queued_progress_presentation_failure_stays_an_observer PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-sfquza3h/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.01s call     tests/ui/test_local_translation_controls.py::test_primary_setup_runs_first_party_recipe_on_existing_worker\n0.01s call     tests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[en]\n0.00s call     tests/ui/test_local_translation_controls.py::test_local_package_field_has_a_real_preceding_native_label[uk]\n0.00s call     tests/ui/test_local_translation_controls.py::test_progress_is_gui_dispatched_and_cannot_overwrite_closed_window\n0.00s call     tests/ui/test_local_translation_controls.py::test_progress_observer_failure_cannot_hide_verified_installation[dispatch]\n============================== 19 passed in 0.31s ==============================\nPASS: tests/ui/test_local_translation_controls.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.77\nRUN: required suite: tests/ui/test_translation_locale.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 12 items\n\ntests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \\u2014 selected text derivatives-Selected text; originals remain unchanged-Preview] PASSED [  8%]\ntests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\\u041f\\u0435\\u0440\\u0435\\u043a\\u043b\\u0430\\u0434 \\u2014 \\u043f\\u043e\\u0445\\u0456\\u0434\\u043d\\u0456 \\u0432\\u0435\\u0440\\u0441\\u0456\\u0457 \\u0432\\u0438\\u0431\\u0440\\u0430\\u043d\\u043e\\u0433\\u043e \\u0442\\u0435\\u043a\\u0441\\u0442\\u0443-\\u0412\\u0438\\u0431\\u0440\\u0430\\u043d\\u0438\\u0439 \\u0442\\u0435\\u043a\\u0441\\u0442; \\u043e\\u0440\\u0438\\u0433\\u0456\\u043d\\u0430\\u043b\\u0438 \\u0437\\u0430\\u043b\\u0438\\u0448\\u0430\\u044e\\u0442\\u044c\\u0441\\u044f \\u0431\\u0435\\u0437 \\u0437\\u043c\\u0456\\u043d-\\u041f\\u0435\\u0440\\u0435\\u0433\\u043b\\u044f\\u043d\\u0443\\u0442\\u0438] PASSED [ 16%]\ntests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title PASSED [ 25%]\ntests/ui/test_translation_locale.py::test_ukrainian_declined_approval_never_submits_or_resumes PASSED [ 33%]\ntests/ui/test_translation_locale.py::test_ukrainian_changed_source_during_consent_requires_new_preview PASSED [ 41%]\ntests/ui/test_translation_locale.py::test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui PASSED [ 50%]\ntests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status] PASSED [ 58%]\ntests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[uk-\\u041c\\u043e\\u0432\\u0430 \\u043e\\u0440\\u0438\\u0433\\u0456\\u043d\\u0430\\u043b\\u0443-\\u041c\\u0430\\u043a\\u0441\\u0438\\u043c\\u0430\\u043b\\u044c\\u043d\\u0435 \\u043f\\u043e\\u0433\\u043e\\u0434\\u0436\\u0435\\u043d\\u0435 \\u0440\\u0435\\u0437\\u0435\\u0440\\u0432\\u0443\\u0432\\u0430\\u043d\\u043d\\u044f \\u0432 \\u0434\\u043e\\u043b\\u0430\\u0440\\u0430\\u0445 \\u0421\\u0428\\u0410; \\u0431\\u0435\\u0437 \\u0446\\u0456\\u043d\\u0438 \\u0437\\u0430 \\u0437\\u0430\\u043c\\u043e\\u0432\\u0447\\u0443\\u0432\\u0430\\u043d\\u043d\\u044f\\u043c-\\u041e\\u0442\\u0440\\u0438\\u043c\\u0430\\u0442\\u0438 \\u043f\\u0435\\u0440\\u0435\\u043b\\u0456\\u043a \\u043c\\u043e\\u0432-\\u041f\\u0435\\u0440\\u0435\\u0433\\u043b\\u044f\\u0434, \\u043f\\u0435\\u0440\\u0435\\u043b\\u0456\\u043a \\u043c\\u043e\\u0432 \\u0456 \\u0441\\u0442\\u0430\\u043d \\u043e\\u043f\\u043b\\u0430\\u0442\\u0438] PASSED [ 66%]\ntests/ui/test_translation_locale.py::test_owner_handoff_selects_only_its_exact_profile_without_discovery_or_approval[en-Translation connection; Google Basic, Advanced or local] PASSED [ 75%]\ntests/ui/test_translation_locale.py::test_owner_handoff_selects_only_its_exact_profile_without_discovery_or_approval[uk-\\u041f\\u0456\\u0434\\u043a\\u043b\\u044e\\u0447\\u0435\\u043d\\u043d\\u044f \\u043f\\u0435\\u0440\\u0435\\u043a\\u043b\\u0430\\u0434\\u0443; Google Basic, Advanced \\u0430\\u0431\\u043e \\u043b\\u043e\\u043a\\u0430\\u043b\\u044c\\u043d\\u0435] PASSED [ 83%]\ntests/ui/test_translation_locale.py::test_missing_owner_profile_cannot_silently_select_another_connection PASSED [ 91%]\ntests/ui/test_translation_locale.py::test_qwen_without_reviewed_discovery_has_no_implicit_source_language PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-zgcu5_p9/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.00s call     tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title\n0.00s call     tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status]\n0.00s setup    tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \\u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]\n0.00s call     tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[uk-\\u041c\\u043e\\u0432\\u0430 \\u043e\\u0440\\u0438\\u0433\\u0456\\u043d\\u0430\\u043b\\u0443-\\u041c\\u0430\\u043a\\u0441\\u0438\\u043c\\u0430\\u043b\\u044c\\u043d\\u0435 \\u043f\\u043e\\u0433\\u043e\\u0434\\u0436\\u0435\\u043d\\u0435 \\u0440\\u0435\\u0437\\u0435\\u0440\\u0432\\u0443\\u0432\\u0430\\u043d\\u043d\\u044f \\u0432 \\u0434\\u043e\\u043b\\u0430\\u0440\\u0430\\u0445 \\u0421\\u0428\\u0410; \\u0431\\u0435\\u0437 \\u0446\\u0456\\u043d\\u0438 \\u0437\\u0430 \\u0437\\u0430\\u043c\\u043e\\u0432\\u0447\\u0443\\u0432\\u0430\\u043d\\u043d\\u044f\\u043c-\\u041e\\u0442\\u0440\\u0438\\u043c\\u0430\\u0442\\u0438 \\u043f\\u0435\\u0440\\u0435\\u043b\\u0456\\u043a \\u043c\\u043e\\u0432-\\u041f\\u0435\\u0440\\u0435\\u0433\\u043b\\u044f\\u0434, \\u043f\\u0435\\u0440\\u0435\\u043b\\u0456\\u043a \\u043c\\u043e\\u0432 \\u0456 \\u0441\\u0442\\u0430\\u043d \\u043e\\u043f\\u043b\\u0430\\u0442\\u0438]\n0.00s call     tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \\u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]\n============================== 12 passed in 0.22s ==============================\nPASS: tests/ui/test_translation_locale.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.43\nRUN: required suite: tests/ui/test_translation_advanced.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 20 items\n\ntests/ui/test_translation_dialog.py::test_preview_and_approval_are_distinct_and_bind_exact_data PASSED [  5%]\ntests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[profile] PASSED [ 10%]\ntests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[text] PASSED [ 15%]\ntests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[source] PASSED [ 20%]\ntests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[target] PASSED [ 25%]\ntests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[budget] PASSED [ 30%]\ntests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[title] PASSED [ 35%]\ntests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[rate] PASSED [ 40%]\ntests/ui/test_translation_dialog.py::test_estimated_cost_over_budget_revokes_prior_preview PASSED [ 45%]\ntests/ui/test_translation_dialog.py::test_controller_rejects_service_for_another_library PASSED [ 50%]\ntests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets PASSED [ 55%]\ntests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False] PASSED [ 60%]\ntests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True] PASSED [ 65%]\ntests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls PASSED [ 70%]\ntests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard] PASSED [ 75%]\ntests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[after-keyboard] PASSED [ 80%]\ntests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-en] PASSED [ 85%]\ntests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-uk] PASSED [ 90%]\ntests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-en] PASSED [ 95%]\ntests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-uk] PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-zfw9ykny/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.04s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-en]\n0.03s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-uk]\n0.03s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[main-frame-default-en]\n0.03s call     tests/ui/test_translation_dialog.py::test_native_translation_owner_keeps_the_actual_main_frame_service_scope[modeless-planner-uk]\n0.01s call     tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard]\n============================== 20 passed in 0.40s ==============================\nPASS: tests/ui/test_translation_dialog.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62\nRUN: required suite: tests/ui/test_translation_structure.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 10 items\n\ntests/ui/test_translation_advanced.py::test_controller_binds_glossary_to_preview_approval_and_submission PASSED [ 10%]\ntests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile] PASSED [ 20%]\ntests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account] PASSED [ 30%]\ntests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same] PASSED [ 40%]\ntests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-expiry] PASSED [ 50%]\ntests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-renewal] PASSED [ 60%]\ntests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text] PASSED [ 70%]\ntests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[glossary] PASSED [ 80%]\ntests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[account] PASSED [ 90%]\ntests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[library] PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-37j85581/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.02s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile]\n0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account]\n0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same]\n0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text]\n0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[glossary]\n============================== 10 passed in 0.26s ==============================\nPASS: tests/ui/test_translation_advanced.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47\nRUN: required suite: tests/ui/test_res15_translation_lifecycle.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 20 items\n\ntests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[done] PASSED [  5%]\ntests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[failed] PASSED [ 10%]\ntests/ui/test_res15_translation_lifecycle.py::test_submission_guard[reject] PASSED [ 15%]\ntests/ui/test_res15_translation_lifecycle.py::test_submission_guard[exception] PASSED [ 20%]\ntests/ui/test_res15_translation_lifecycle.py::test_submission_guard[cancel] PASSED [ 25%]\ntests/ui/test_res15_translation_lifecycle.py::test_submission_guard[close] PASSED [ 30%]\ntests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy] PASSED [ 35%]\ntests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed] PASSED [ 40%]\ntests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-before] PASSED [ 45%]\ntests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[library-modal] PASSED [ 50%]\ntests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[busy-modal] PASSED [ 55%]\ntests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[closed-modal] PASSED [ 60%]\ntests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[cancel] PASSED [ 65%]\ntests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[invalid] PASSED [ 70%]\ntests/ui/test_res15_translation_lifecycle.py::test_saved_job_load_error_preserves_old_identity PASSED [ 75%]\ntests/ui/test_res15_translation_lifecycle.py::test_saved_job_success_preserves_text_and_invalidates_approval PASSED [ 80%]\ntests/ui/test_res15_translation_lifecycle.py::test_completed_future_with_dropped_frame_result_releases_busy_before_later_close PASSED [ 85%]\ntests/ui/test_res15_translation_lifecycle.py::test_future_cancelled_before_worker_entry_still_settles_close PASSED [ 90%]\ntests/ui/test_res15_translation_lifecycle.py::test_real_future_fallback_preserves_normal_result_order_and_next_job[done] PASSED [ 95%]\ntests/ui/test_res15_translation_lifecycle.py::test_real_future_fallback_preserves_normal_result_order_and_next_job[failed] PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-90wllhyp/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[cancel]\n0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_old_callbacks_cannot_settle_new_job[failed]\n0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_load_error_preserves_old_identity\n0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_rejects_stale_context[invalid]\n0.02s setup    tests/ui/test_res15_translation_lifecycle.py::test_saved_job_success_preserves_text_and_invalidates_approval\n============================== 20 passed in 0.37s ==============================\nPASS: tests/ui/test_res15_translation_lifecycle.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58\nRUN: required suite: tests/test_local_hymt_runtime.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 9 items\n\ntests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources PASSED [ 11%]\ntests/ui/test_translation_structure.py::test_changed_filter_cannot_reuse_another_catalog_cursor PASSED [ 22%]\ntests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices PASSED [ 33%]\ntests/ui/test_translation_structure.py::test_current_source_guard_rejects_changed_library_before_capture PASSED [ 44%]\ntests/ui/test_translation_structure.py::test_structure_and_source_context_are_bound_to_the_current_controller_review PASSED [ 55%]\ntests/ui/test_translation_structure.py::test_shared_operation_cancel_stops_the_real_retained_source_capture PASSED [ 66%]\ntests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit] PASSED [ 77%]\ntests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure] PASSED [ 88%]\ntests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure] PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-nmljut6j/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.72s call     tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources\n0.06s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure]\n0.04s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure]\n0.04s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit]\n0.03s setup    tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources\n============================== 9 passed in 1.33s ===============================\nPASS: tests/ui/test_translation_structure.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.56\nRUN: required suite: tests/ui/test_api_connections.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 5 items\n\ntests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact \ntests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact PASSED [ 20%]\ntests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request \ntests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request PASSED [ 40%]\ntests/ui/test_api_connections.py::ConnectionControllerTests::test_post_generation_disk_failure_warns_against_rebilling PASSED [ 60%]\ntests/ui/test_api_connections.py::ConnectionControllerTests::test_profile_does_not_enable_remote_calls_and_output_never_overwrites PASSED [ 80%]\ntests/ui/test_api_connections.py::MenuMnemonicTests::test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-ndl9c2fz/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.02s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_profile_does_not_enable_remote_calls_and_output_never_overwrites\n0.01s call     tests/ui/test_api_connections.py::MenuMnemonicTests::test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch\n0.01s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_post_generation_disk_failure_warns_against_rebilling\n0.00s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request\n0.00s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact\n===================== 5 passed, 9 subtests passed in 0.13s =====================\nPASS: tests/ui/test_api_connections.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35\nRUN: required suite: tests/ui/test_api_connections_locale.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 66 items\n\ntests/test_local_hymt_runtime.py::test_an_unknown_selected_inventory_cannot_execute_a_helper PASSED [  1%]\ntests/test_local_hymt_runtime.py::test_remembered_locator_cannot_add_an_execution_authority PASSED [  3%]\ntests/test_local_hymt_runtime.py::test_local_profile_reuses_exact_settings_without_overwriting_an_existing_account PASSED [  4%]\ntests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change0] PASSED [  6%]\ntests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change1] PASSED [  7%]\ntests/test_local_hymt_runtime.py::test_profile_is_not_created_from_unready_or_different_owner[change2] PASSED [  9%]\ntests/test_local_hymt_runtime.py::test_actual_ready_controller_stops_by_stdin_and_retains_unicode_diagnostics PASSED [ 10%]\ntests/test_local_hymt_runtime.py::test_cancel_after_spawn_stops_the_real_family_before_releasing_host PASSED [ 12%]\ntests/test_local_hymt_runtime.py::test_wrong_native_listener_identity_stops_only_the_new_child PASSED [ 13%]\ntests/test_local_hymt_runtime.py::test_context_exit_rejection_does_not_leave_the_ready_owner_running PASSED [ 15%]\ntests/test_local_hymt_runtime.py::test_deadline_is_checked_after_final_readiness_read PASSED [ 16%]\ntests/test_local_hymt_runtime.py::test_foreign_owned_child_is_not_stopped PASSED [ 18%]\ntests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents0] PASSED [ 19%]\ntests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents1] PASSED [ 21%]\ntests/test_local_hymt_runtime.py::test_first_party_acquisition_requires_all_explicit_consents[consents2] PASSED [ 22%]\ntests/test_local_hymt_runtime.py::test_unqualified_profile_cannot_download_or_write_a_new_package PASSED [ 24%]\ntests/test_local_hymt_runtime.py::test_first_party_setup_uses_original_pins_before_real_no_replace_publication PASSED [ 25%]\ntests/test_local_hymt_runtime.py::test_unknown_built_manifest_never_publishes_or_becomes_selected[{\"fixture\":\"complete but unqualified synthetic package\"}-LocalHymtUnavailable-qualified] PASSED [ 27%]\ntests/test_local_hymt_runtime.py::test_unknown_built_manifest_never_publishes_or_becomes_selected[changed-JSONDecodeError-Expecting value] PASSED [ 28%]\ntests/test_local_hymt_runtime.py::test_cancellation_after_verification_never_publishes_or_selects PASSED [ 30%]\ntests/test_local_hymt_runtime.py::test_existing_destination_is_preserved_before_any_acquisition PASSED [ 31%]\ntests/test_local_hymt_runtime.py::test_complete_shipped_owner_source_is_loaded_without_starting_it PASSED [ 33%]\ntests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[scripts/hymt_companion.py] PASSED [ 34%]\ntests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[scripts/windows_companion_process.py] PASSED [ 36%]\ntests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[packaging/build_hymt_companion.py] PASSED [ 37%]\ntests/test_local_hymt_runtime.py::test_rehashed_shipped_owner_or_builder_source_cannot_be_executed[packaging/hymt-owner-inputs.json] PASSED [ 39%]\ntests/test_local_hymt_runtime.py::test_actual_download_bytes_and_file_count_reach_existing_bound_progress PASSED [ 40%]\ntests/test_local_hymt_runtime.py::test_ambiguous_work_parent_is_retained_instead_of_deleted PASSED [ 42%]\ntests/test_local_hymt_runtime.py::test_directory_replacement_after_verification_is_not_adopted_for_publication PASSED [ 43%]\ntests/test_local_hymt_runtime.py::test_no_unlisted_setup_source_is_exempt_from_complete_inventory[unlisted.py] PASSED [ 45%]\ntests/test_local_hymt_runtime.py::test_no_unlisted_setup_source_is_exempt_from_complete_inventory[.no-manifest] PASSED [ 46%]\ntests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-replaced-parent] PASSED [ 48%]\ntests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-missing-work] PASSED [ 50%]\ntests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[cancel-delete-error] PASSED [ 51%]\ntests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-replaced-parent] PASSED [ 53%]\ntests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-missing-work] PASSED [ 54%]\ntests/test_local_hymt_runtime.py::test_work_cleanup_cannot_replace_the_original_operation_error[build-delete-error] PASSED [ 56%]\ntests/test_local_hymt_runtime.py::test_progress_failure_does_not_hide_the_actual_verified_publication[hub] PASSED [ 57%]\ntests/test_local_hymt_runtime.py::test_progress_failure_does_not_hide_the_actual_verified_publication[setup-status] PASSED [ 59%]\ntests/test_local_hymt_runtime.py::test_failed_download_observer_does_not_discard_verified_actual_bytes PASSED [ 60%]\ntests/test_local_hymt_runtime.py::test_progress_child_cleanup_failure_keeps_the_actual_cancellation PASSED [ 62%]\ntests/test_local_hymt_runtime.py::test_translation_profile_is_separate_inert_and_reuses_exact_selected_model PASSED [ 63%]\ntests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change0] PASSED [ 65%]\ntests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change1] PASSED [ 66%]\ntests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change2] PASSED [ 68%]\ntests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change3] PASSED [ 69%]\ntests/test_local_hymt_runtime.py::test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority[change4] PASSED [ 71%]\ntests/test_local_hymt_runtime.py::test_translation_profile_handoff_keeps_the_real_owned_child_running PASSED [ 72%]\ntests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[unstarted] PASSED [ 74%]\ntests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[foreign-listener] PASSED [ 75%]\ntests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[stopped] PASSED [ 77%]\ntests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[cancelled] PASSED [ 78%]\ntests/test_local_hymt_runtime.py::test_cancel_after_profile_save_leaves_only_an_inert_connection_and_retains_owner PASSED [ 80%]\ntests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-accept_downloads] PASSED [ 81%]\ntests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-accept_model_license] PASSED [ 83%]\ntests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[1-trust_reviewed_runtime] PASSED [ 84%]\ntests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-accept_downloads] PASSED [ 86%]\ntests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-accept_model_license] PASSED [ 87%]\ntests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[YES-trust_reviewed_runtime] PASSED [ 89%]\ntests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-accept_downloads] PASSED [ 90%]\ntests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-accept_model_license] PASSED [ 92%]\ntests/test_local_hymt_runtime.py::test_truthy_or_missing_consent_never_starts_setup[None-trust_reviewed_runtime] PASSED [ 93%]\ntests/test_local_hymt_runtime.py::test_selected_hymt_locator_is_separate_from_existing_madlad_and_planner PASSED [ 95%]\ntests/test_local_hymt_runtime.py::test_choose_uses_translation_host_then_separate_locator_only_after_verification[False] PASSED [ 96%]\ntests/test_local_hymt_runtime.py::test_choose_uses_translation_host_then_separate_locator_only_after_verification[True] PASSED [ 98%]\ntests/test_local_hymt_runtime.py::test_startup_error_survives_real_forced_stop_then_observation_failure PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-b2c64rst/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.06s call     tests/test_local_hymt_runtime.py::test_actual_ready_controller_stops_by_stdin_and_retains_unicode_diagnostics\n0.06s call     tests/test_local_hymt_runtime.py::test_foreign_owned_child_is_not_stopped\n0.06s call     tests/test_local_hymt_runtime.py::test_translation_profile_handoff_keeps_the_real_owned_child_running\n0.06s call     tests/test_local_hymt_runtime.py::test_translation_handoff_refuses_changed_owner_without_stopping_other_work[stopped]\n0.06s call     tests/test_local_hymt_runtime.py::test_cancel_after_profile_save_leaves_only_an_inert_connection_and_retains_owner\n============================== 66 passed in 1.07s ==============================\nPASS: tests/test_local_hymt_runtime.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.32\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library\nconfigfile: pyproject.toml\ncollecting ... collected 19 items\n\ntests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-en] PASSED [  5%]\ntests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-uk] PASSED [ 10%]\ntests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[hymt3-local-translation-6-http://127.0.0.1:18090-hy-mt3-7b-q4_k_m-extra_choices1-extra_answers1-en] PASSED [ 15%]\ntests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[hymt3-local-translation-6-http://127.0.0.1:18090-hy-mt3-7b-q4_k_m-extra_choices1-extra_answers1-uk] PASSED [ 21%]\ntests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-4-http://127.0.0.1:5000-\\u041c\\u043e\\u0434\\u0435\\u043b\\u044c {model} & original-extra_choices2-extra_answers2-en] PASSED [ 26%]\ntests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-4-http://127.0.0.1:5000-\\u041c\\u043e\\u0434\\u0435\\u043b\\u044c {model} & original-extra_choices2-extra_answers2-uk] PASSED [ 31%]\ntests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[openai-compatible-0-http://127.0.0.1:8080/v1-\\u041c\\u043e\\u0434\\u0435\\u043b\\u044c {model} & original-extra_choices3-extra_answers3-en] PASSED [ 36%]\ntests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[openai-compatible-0-http://127.0.0.1:8080/v1-\\u041c\\u043e\\u0434\\u0435\\u043b\\u044c {model} & original-extra_choices3-extra_answers3-uk] PASSED [ 42%]\ntests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[adapter-choices0-answers0] PASSED [ 47%]\ntests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[name-choices1-answers1] PASSED [ 52%]\ntests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[endpoint-choices2-answers2] PASSED [ 57%]\ntests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[False] PASSED [ 63%]\ntests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[True] PASSED [ 68%]\ntests/ui/test_api_connections_locale.py::test_unknown_diagnostic_remains_literal PASSED [ 73%]\ntests/ui/test_api_connections_locale.py::test_local_settings_handoff_queues_existing_translation_workspace[qwen-local-translation-qwen2.5-7b-instruct-q4_k_m-18089] PASSED [ 78%]\ntests/ui/test_api_connections_locale.py::test_local_settings_handoff_queues_existing_translation_workspace[hymt3-local-translation-hy-mt3-7b-q4_k_m-18090] PASSED [ 84%]\ntests/ui/test_api_connections_locale.py::test_caption_templates_preserve_all_dynamic_fields PASSED [ 89%]\ntests/ui/test_api_connections_locale.py::test_localized_settings_keeps_the_existing_model_owner_handoff[en-Local planner...] PASSED [ 94%]\ntests/ui/test_api_connections_locale.py::test_localized_settings_keeps_the_existing_model_owner_handoff[uk-\\u041b\\u043e\\u043a\\u0430\\u043b\\u044c\\u043d\\u0438\\u0439 \\u043f\\u043b\\u0430\\u043d\\u0443\\u0432\\u0430\\u043b\\u044c\\u043d\\u0438\\u043a\\u2026] PASSED [100%]\n\n------------- generated xml file: /tmp/carr-ci-t8pbodl2/junit.xml --------------\n============================= slowest 5 durations ==============================\n0.06s call     tests/ui/test_api_connections_locale.py::test_local_settings_handoff_queues_existing_translation_workspace[qwen-local-translation-qwen2.5-7b-instruct-q4_k_m-18089]\n0.05s call     tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-en]\n0.01s call     tests/ui/test_api_connections_locale.py::test_localized_settings_keeps_the_existing_model_owner_handoff[en-Local planner...]\n0.01s call     tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[True]\n0.00s call     tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[hymt3-local-translation-6-http://127.0.0.1:18090-hy-mt3-7b-q4_k_m-extra_choices1-extra_answers1-en]\n============================== 19 passed in 0.27s ==============================\nPASS: tests/ui/test_api_connections_locale.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50\nRequired suites complete: 10; passed=10; failed=0\n", "job_status": "success"}
+2026-12-04T02:47:09.5206181Z {"name": "summary.json", "bytes": 853, "sha256": "03bbab1f8fff12310c0dad85446ff23694c7ea62a7241fc0a6279b66d86b213d", "selection": "COMPLETE", "selected_bytes": 853, "invalid_utf8_replacements": 0, "text": "{\n  \"status\": \"PASS\",\n  \"source_commit\": \"6dd1ef1dfaa36dec8bfb3ea35b56e80779197da6\",\n  \"suites\": {\n    \"tests/ui/test_local_hymt_translation.py\": 28,\n    \"tests/ui/test_local_translation_controls.py\": 19,\n    \"tests/ui/test_translation_locale.py\": 12,\n    \"tests/ui/test_translation_dialog.py\": 20,\n    \"tests/ui/test_translation_advanced.py\": 10,\n    \"tests/ui/test_res15_translation_lifecycle.py\": 20,\n    \"tests/ui/test_translation_structure.py\": 9,\n    \"tests/ui/test_api_connections.py\": 5,\n    \"tests/test_local_hymt_runtime.py\": 66,\n    \"tests/ui/test_api_connections_locale.py\": 19\n  },\n  \"passed\": 208,\n  \"model_generation\": \"NOT_RUN\",\n  \"native_llama\": \"NOT_RUN\",\n  \"package_acquisition\": \"NOT_RUN\",\n  \"qualification\": \"EMPTY\",\n  \"source_fixture_scope\": \"CONTROLLED_GUI_WIDGETS_REAL_FILES_OWNED_HARMLESS_CHILDREN_SYNTHETIC_NATIVE_RESPONSES\"\n}\n", "job_status": "success"}
+2026-12-04T02:47:09.5275658Z Post job cleanup.
+2026-12-04T02:47:09.6196536Z Post job cleanup.
+2026-12-04T02:47:09.6874768Z [command]/usr/bin/git version
+2026-12-04T02:47:09.6902748Z git version 2.56.1
+2026-12-04T02:47:09.6920860Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/c29eba5c-5c6e-42c0-a0d8-bd15dd549bf6/.gitconfig'
+2026-12-04T02:47:09.6928092Z Temporarily overriding HOME='/home/runner/work/_temp/c29eba5c-5c6e-42c0-a0d8-bd15dd549bf6' before making global git config changes
+2026-12-04T02:47:09.6929268Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T02:47:09.6930790Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-04T02:47:09.6952562Z Removing SSH command configuration
+2026-12-04T02:47:09.6956929Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T02:47:09.6979367Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T02:47:09.7140907Z Removing HTTP extra header
+2026-12-04T02:47:09.7144358Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T02:47:09.7166070Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T02:47:09.7352415Z Removing includeIf entries pointing to credentials config files
+2026-12-04T02:47:09.7357037Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T02:47:09.7378783Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T02:47:09.7667526Z Cleaning up orphan processes
