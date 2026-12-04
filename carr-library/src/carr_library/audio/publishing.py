@@ -407,6 +407,41 @@ def _safe_xhtml(root, *, names):
             raise ValueError('Publication points outside its packaged documents.')
 
 
+def _epub_v2_source(source, provenance, check):
+    """Bind the complete readable source page, not just its first pre element."""
+    ns = '{' + XHTML + '}'
+    label = 'Original script and provenance'
+    message = 'EPUB source binding differs from its exact readable provenance.'
+
+    def clean(node):
+        return not (node.text or '').strip() and not (node.tail or '').strip()
+
+    def leaf(node, tag, attributes, value):
+        return (node.tag == ns + tag and node.attrib == attributes and not len(node)
+                and (node.text or '') == value and not (node.tail or '').strip())
+
+    check()
+    if len(source) != 2 or not clean(source):
+        raise ValueError(message)
+    head, body = source
+    if (head.tag != ns + 'head' or head.attrib or not clean(head) or len(head) != 3
+            or not leaf(head[0], 'title', {}, label)
+            or not leaf(head[1], 'meta', {'charset': 'utf-8'}, '')
+            or not leaf(head[2], 'link', {'rel': 'stylesheet', 'href': 'styles.css', 'type': 'text/css'}, '')):
+        raise ValueError(message)
+    check()
+    proof = provenance['source']
+    description = 'Source job: ' + proof['job_id'] + '; project fingerprint: ' + proof['project_sha256']
+    if (body.tag != ns + 'body' or body.attrib or not clean(body) or len(body) != 4
+            or not leaf(body[0], 'h1', {}, label)
+            or not leaf(body[1], 'p', {}, provenance['timing_notice'])
+            or not leaf(body[2], 'p', {}, description)
+            or not leaf(body[3], 'pre', {'class': 'source', 'id': 'original-script'},
+                        _source_display(provenance['original_script']))):
+        raise ValueError(message)
+    check()
+
+
 def _epub_v2_content(content, nav, intervals, provenance, check):
     """Reject unmeasured readable text and role changes in our v2 presentation."""
     ns = '{' + XHTML + '}'
@@ -797,6 +832,7 @@ def _inspect_epub(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
             if href != 'source.xhtml' and not (href.startswith('content.xhtml#') and href.split('#')[1] in text_nodes):
                 raise ValueError('EPUB navigation points outside the packaged text.')
         if provenance['schema'] == 'resonance-epub/2':
+            _epub_v2_source(source, provenance, check)
             _epub_v2_structure(content, overlay, nav, intervals, provenance, check)
         digest, size = sha256(), 0
         with archive.open('EPUB/audio/master.mp3') as stream:
