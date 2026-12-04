@@ -1,0 +1,130 @@
+{
+  "control": "3da44ce0da91838dddac054367030e93bce13447",
+  "product": "9dac61682b884a3b05f22426ac61896646357d22",
+  "run": 47287693088,
+  "jobs": {
+    "linux": 144888257545,
+    "windows": 144888257877
+  },
+  "summaries": [
+    {
+      "os": "linux",
+      "primary": {
+        "bytes": 106936,
+        "sha256": "19be74a58af11e5789204543874763cc7f273f1cae4f450cf65eaefa136fb2c2"
+      },
+      "frames": 21,
+      "originals": {
+        "controller.json": {
+          "bytes": 533,
+          "sha256": "96eda8595899c7fbc965d09de288d35fe9d56deccd4be09fffe0269907b212bf"
+        },
+        "dependencies.json": {
+          "bytes": 415,
+          "sha256": "f575e8b5b1fd8ba42b22c38640136ed3351d4fa3fcdf8283c48c56a81ef725c9"
+        },
+        "identity-before.json": {
+          "bytes": 2190,
+          "sha256": "dd4bd3d584d8f14da31f8a5c6afc065c1f2cde73c4ffd227ca2bde535654596a"
+        },
+        "offline.log": {
+          "bytes": 5816,
+          "sha256": "405b2dbd0d33786b5c55a0a18a81b094cdc50f7ad8d347b513778127a0c64cb3"
+        },
+        "loopback.log": {
+          "bytes": 4718,
+          "sha256": "e1bd678b828dd8289d93b0d039666a6d6817585e6483ca1740aaebdf2227a390"
+        },
+        "identity-after.json": {
+          "bytes": 2190,
+          "sha256": "dd4bd3d584d8f14da31f8a5c6afc065c1f2cde73c4ffd227ca2bde535654596a"
+        },
+        "conclusion.json": {
+          "bytes": 199,
+          "sha256": "0fb7e07a87fe126c3204f0fb7549538b7cd56dad9ee78a67c4d12cac8420e045"
+        }
+      },
+      "identity_unchanged": true,
+      "offline_verdicts": [
+        "PASS: tests/e2e/test_provider_transport_boundaries.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.14",
+        "PASS: tests/e2e/test_provider_transport_contract.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30",
+        "Required suites complete: 2; passed=2; failed=0"
+      ],
+      "loopback_verdicts": [
+        "SUBFAILED(mode='slow-chunks') tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline - AssertionError: \"elapsed-time\" does not match \"Provider request failed; its charge status may be uncertain.\"",
+        "FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection or traceback observer failure",
+        "FAIL: tests/loopback/test_provider_absolute_deadline.py: junit_passed=2, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=12.34",
+        "Required suites complete: 1; passed=0; failed=1"
+      ],
+      "conclusion": {
+        "status": "FAIL",
+        "product_build": "NOT_RUN",
+        "product_install": "NOT_RUN",
+        "full_composed_source": "NOT_RUN",
+        "error": "RuntimeError: A required source workflow step did not succeed."
+      }
+    },
+    {
+      "os": "windows",
+      "primary": {
+        "bytes": 108303,
+        "sha256": "b403c9bf80f40a3d4b83c660ccf9a19ad101f705f5d9a7b4ddb166edd3f99dde"
+      },
+      "frames": 21,
+      "originals": {
+        "controller.json": {
+          "bytes": 1684,
+          "sha256": "427afe0d8fe1dd85b32bb8e758d57804c0c2e536522e768b877aa15bd20fc74a"
+        },
+        "dependencies.json": {
+          "bytes": 416,
+          "sha256": "2011bbebbe3f548fa6123837da4e58dc474c9260f6de4b9ef0111be453a91ec2"
+        },
+        "identity-before.json": {
+          "bytes": 2224,
+          "sha256": "e6c1b877f672fd0d9483ae3813d1807940d0bdeb19a8e05f635e1273419b449c"
+        },
+        "offline.log": {
+          "bytes": 5833,
+          "sha256": "36a400e7096fdc180be8bbcb79a4b54fe562040bf8d82eb5d41fcfc75139f70c"
+        },
+        "loopback.log": {
+          "bytes": 4727,
+          "sha256": "884e7d2d591af28b7c3e2c55eabd7116fa3eeba5aeb10509da11ec6b9edb9cb5"
+        },
+        "identity-after.json": {
+          "bytes": 2224,
+          "sha256": "e6c1b877f672fd0d9483ae3813d1807940d0bdeb19a8e05f635e1273419b449c"
+        },
+        "conclusion.json": {
+          "bytes": 199,
+          "sha256": "0fb7e07a87fe126c3204f0fb7549538b7cd56dad9ee78a67c4d12cac8420e045"
+        }
+      },
+      "identity_unchanged": true,
+      "offline_verdicts": [
+        "PASS: tests/e2e/test_provider_transport_boundaries.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.64\r",
+        "PASS: tests/e2e/test_provider_transport_contract.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.78\r",
+        "Required suites complete: 2; passed=2; failed=0\r"
+      ],
+      "loopback_verdicts": [
+        "SUBFAILED(mode='slow-chunks') tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline - AssertionError: \"elapsed-time\" does not match \"Provider request failed; its charge status may be uncertain.\"\r",
+        "FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection or traceback observer failure\r",
+        "FAIL: tests/loopback/test_provider_absolute_deadline.py: junit_passed=2, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=13.00\r",
+        "Required suites complete: 1; passed=0; failed=1\r"
+      ],
+      "conclusion": {
+        "status": "FAIL",
+        "product_build": "NOT_RUN",
+        "product_install": "NOT_RUN",
+        "full_composed_source": "NOT_RUN",
+        "error": "RuntimeError: A required source workflow step did not succeed."
+      }
+    }
+  ],
+  "diagnosis": "Actual complete slow-chunks subtest returns generic ProviderError. Exact CPython3.11.18 _get_chunk_left catches ValueError from _read_next_chunk_size; ProviderError inherits ValueError, so the deadline error becomes IncompleteRead. No passing transport/product claim.",
+  "action": "Prepare internal non-ValueError cancellation/deadline marker and restore ProviderError only outside HTTPResponse parsing.",
+  "native": "NOT_RUN",
+  "build": "NOT_RUN",
+  "installed": "NOT_RUN"
+}

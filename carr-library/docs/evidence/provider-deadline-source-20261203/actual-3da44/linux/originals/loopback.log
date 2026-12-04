@@ -1,0 +1,46 @@
+RUN: required suite: tests/loopback/test_provider_absolute_deadline.py
+REQUIRED_TRACEBACK_DIAGNOSTIC {"pytest": "9.0.2", "native_timed_watchdog": "REPLACED", "requested_timeout_option": "faulthandler_timeout", "observer": "owned-python-thread-synchronous-gil-frame-walk", "fatal_signal_handler": "UNCHANGED", "limitation": "Snapshot may be delayed while native code holds the GIL; external suite deadline is unchanged."}
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/provider-deadline-runtime/environment/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives PASSED [ 33%]
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_real_length_chunked_and_close_delimited_bodies_keep_the_socket_until_complete 
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_real_length_chunked_and_close_delimited_bodies_keep_the_socket_until_complete PASSED [ 66%]
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline 
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline PASSED [100%]
+
+=================================== FAILURES ===================================
+_ AbsoluteProviderDeadlineTests.test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline (mode='slow-chunks') _
+carr_library.providers.ProviderError: Provider request failed; its charge status may be uncertain.
+
+During handling of the above exception, another exception occurred:
+
+self = <test_provider_absolute_deadline.AbsoluteProviderDeadlineTests testMethod=test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline>
+
+    def test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline(self):
+        for mode in ('slow-headers', 'slow-body', 'slow-chunks'):
+            with self.subTest(mode=mode), finite_server(mode) as (profile, state), observed_connections() as sockets, \
+                    patch.object(api, 'LOCAL_LLM_TOTAL_SECONDS', 2):
+                began = monotonic()
+>               with self.assertRaisesRegex(api.ProviderError, 'elapsed-time'):
+E               AssertionError: "elapsed-time" does not match "Provider request failed; its charge status may be uncertain."
+
+tests/loopback/test_provider_absolute_deadline.py:122: AssertionError
+------------- generated xml file: /tmp/carr-ci-9l5bwbo6/junit.xml --------------
+============================= slowest 5 durations ==============================
+9.02s call     tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline
+3.00s call     tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives
+0.01s call     tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_real_length_chunked_and_close_delimited_bodies_keep_the_socket_until_complete
+0.00s setup    tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives
+0.00s setup    tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_real_length_chunked_and_close_delimited_bodies_keep_the_socket_until_complete
+=========================== short test summary info ============================
+SUBFAILED(mode='slow-chunks') tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline - AssertionError: "elapsed-time" does not match "Provider request failed; its charge status may be uncertain."
+=============== 1 failed, 3 passed, 5 subtests passed in 12.11s ================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection or traceback observer failure
+EXIT: required suite: tests/loopback/test_provider_absolute_deadline.py; returncode=1
+FAIL: tests/loopback/test_provider_absolute_deadline.py: junit_passed=2, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=12.34
+Required suites complete: 1; passed=0; failed=1
