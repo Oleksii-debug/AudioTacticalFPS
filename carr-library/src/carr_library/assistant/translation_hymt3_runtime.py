@@ -213,6 +213,27 @@ def read_log(path):
     return value, primary
 
 
+
+def held_log_original(stream):
+    """Read the final original from its retained writer descriptor after settlement."""
+    primary, raw, complete = None, bytearray(), False
+    try:
+        stream.seek(0)
+        while len(raw) <= evidence.MAX_LOG_BYTES:
+            block = stream.read(min(65536, evidence.MAX_OBSERVED_LOG_BYTES - len(raw)))
+            if not block:
+                complete = True
+                break
+            raw.extend(block)
+            if len(raw) == evidence.MAX_OBSERVED_LOG_BYTES:
+                break
+        if len(raw) > evidence.MAX_LOG_BYTES:
+            raise ValueError('The owned runtime log exceeded its original 4 MiB cap.')
+    except BaseException as exc:
+        primary = exc
+    return evidence.original(bytes(raw), complete=complete and len(raw) <= evidence.MAX_LOG_BYTES), primary
+
+
 def _readiness(route, check):
     connection, response, primary = None, None, None
     raw, complete = bytearray(), False
@@ -273,12 +294,13 @@ class RuntimeSession:
         self.settled = True
         self.adopted = False
         self._scope = None
+        self._output_identities = {}
         self._check_lease = None
         self._started = None
         self._inference_started = None
         self._settling = False
         self._metadata = {'owned_family_settled': True, 'assets_rechecked': False,
-                          'input_readers_closed': False, 'native_admitted': False, 'cleanup_errors': []}
+                          'input_readers_closed': False, 'native_admitted': False, 'cleanup_errors': [], 'caller_failure': False}
         self._before = dict.fromkeys(evidence.KINDS)
         self._readiness = {'health': None, 'models': None}
 
@@ -302,8 +324,12 @@ class RuntimeSession:
                 raise OSError('The owned translation operation exhausted its disk reserve.')
             for kind in evidence.KINDS:
                 path = self.folder / ('server.' + kind + '.log')
-                if os.path.lexists(path) and assets.plain_file(path).st_size > evidence.MAX_LOG_BYTES:
-                    raise ValueError('The owned runtime log exceeded its original 4 MiB cap.')
+                if os.path.lexists(path):
+                    info = assets.plain_file(path)
+                    if kind in self._output_identities and (info.st_dev, info.st_ino) != self._output_identities[kind]:
+                        raise ValueError('An owned output path was replaced while the native family was live.')
+                    if info.st_size > evidence.MAX_LOG_BYTES:
+                        raise ValueError('The owned runtime log exceeded its original 4 MiB cap.')
         return False
 
     def _cleanup_failure(self, error):
@@ -404,7 +430,10 @@ class RuntimeSession:
                     reservation_socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
                 reservation_socket.bind((HOST, PORT))
                 for kind in evidence.KINDS:
-                    outputs.append((self.folder / ('server.' + kind + '.log')).open('xb'))
+                    stream = (self.folder / ('server.' + kind + '.log')).open('x+b')
+                    outputs.append((kind, stream))
+                    info = os.fstat(stream.fileno())
+                    self._output_identities[kind] = (info.st_dev, info.st_ino)
                 argv = server_command(manifest, plan)
                 self.checkpoint()
             except BaseException as exc:
@@ -419,12 +448,16 @@ class RuntimeSession:
             self.settled = False
             self._metadata['owned_family_settled'] = False
             self.process = capture_process.start_owned_process(argv, cwd=self.folder,
-                env=environment(self.folder), stdout=outputs[0], stderr=outputs[1])
+                env=environment(self.folder), stdout=outputs[0][1], stderr=outputs[1][1])
             self._metadata.update(native_admitted=True, command=argv, pid=self.process.pid)
             self._await(plan)
             self._inference_started = monotonic()
             self.context = hy.GatewayContext(self.binding, observed, self.checkpoint)
-            yield self.context
+            try:
+                yield self.context
+            except BaseException:
+                self._metadata['caller_failure'] = True
+                raise
         except BaseException as exc:
             primary = exc
         finally:
@@ -455,30 +488,37 @@ class RuntimeSession:
             self.settled = True  # no process, or the exact whole-family predicate above
             self._metadata['owned_family_settled'] = True
             self._settling = True
-            for stream in reversed(outputs):
+            for kind, stream in reversed(outputs):
                 try:
                     stream.flush()
                     os.fsync(stream.fileno())
                 except BaseException as exc:
                     self._cleanup_failure(exc)
                     primary = assets.retain(primary, exc, 'Original runtime log durability')
+                row, error = held_log_original(stream)
+                final[kind] = row
+                if error is not None:
+                    self._cleanup_failure(error)
+                    primary = assets.retain(primary, error, 'Held original runtime log')
+                try:
+                    info = assets.plain_file(self.folder / ('server.' + kind + '.log'))
+                    if (info.st_dev, info.st_ino) != self._output_identities[kind]:
+                        raise ValueError('An owned output path changed before original retention.')
+                except BaseException as exc:
+                    self._cleanup_failure(exc)
+                    primary = assets.retain(primary, exc, 'Original runtime log path')
                 try:
                     stream.close()
                 except BaseException as exc:
                     self._cleanup_failure(exc)
                     primary = assets.retain(primary, exc, 'Original runtime log close')
-            if self.folder is not None:
-                final, error = self._snapshot()
-                if error is not None:
-                    self._cleanup_failure(error)
-                    primary = assets.retain(primary, error, 'Closed original runtime logs')
-                if plan is not None and all(final[k] is not None for k in evidence.KINDS):
-                    try:
-                        raw = evidence.bytes_from(final['stderr']) + b'\n' + evidence.bytes_from(final['stdout'])
-                        self._metadata['loaded_after'] = model.loaded_tokens(raw, plan)
-                    except BaseException as exc:
-                        self._cleanup_failure(exc)
-                        primary = assets.retain(primary, exc, 'Settled loaded-token observation')
+            if plan is not None and all(final[k] is not None for k in evidence.KINDS):
+                try:
+                    raw = evidence.bytes_from(final['stderr']) + b'\n' + evidence.bytes_from(final['stdout'])
+                    self._metadata['loaded_after'] = model.loaded_tokens(raw, plan)
+                except BaseException as exc:
+                    self._cleanup_failure(exc)
+                    primary = assets.retain(primary, exc, 'Settled loaded-token observation')
             # Native polling is no longer part of the held-file final checks.
             self.process = None
             for label, scope in reversed(scopes):

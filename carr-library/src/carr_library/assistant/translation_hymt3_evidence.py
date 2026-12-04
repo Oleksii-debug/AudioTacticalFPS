@@ -111,10 +111,13 @@ def completed(record, *, metadata, before, final, readiness=None, failure=None):
     if failure is not None and (type(failure) is not str or not re.fullmatch('[A-Za-z_][A-Za-z_0-9]{0,127}', failure)):
         raise ValueError('Retain only a bounded failure type in a runtime receipt.')
     result['failure'] = failure or (problems[0] if problems else None)
-    result['status'] = ('STOPPED' if failure in ('InterruptedError', 'ResourceCancelled')
-                        and not problems and metadata.get('cleanup_errors') == []
-                        and all(metadata.get(key) is True for key in
-                            ('assets_rechecked', 'input_readers_closed', 'source_readers_closed', 'owned_family_settled'))
+    closed = (not problems and metadata.get('cleanup_errors') == []
+        and all(metadata.get(key) is True for key in
+            ('assets_rechecked', 'input_readers_closed', 'source_readers_closed', 'owned_family_settled')))
+    result['status'] = ('STOPPED' if closed and metadata.get('caller_failure') is True
+                        and failure in ('InterruptedError', 'ResourceCancelled')
+                        else 'CLOSED_WITH_CALLER_FAILURE' if closed and failure is not None
+                        and metadata.get('caller_failure') is True
                         else 'FAILED' if result['failure'] is not None else 'COMPLETE')
     validate(result)
     return result
@@ -141,7 +144,7 @@ def validate(record):
     if (type(record) is not dict or set(record) != keys or record['schema'] != SCHEMA
             or type(record['id']) is not str or not re.fullmatch('[0-9a-f]{32}', record['id'])
             or record['protocol'] != hy.wire.PROTOCOL or record['recipe'] != hy.wire.BASELINE_RECIPE
-            or record['status'] not in ('PENDING', 'COMPLETE', 'STOPPED', 'FAILED')
+            or record['status'] not in ('PENDING', 'COMPLETE', 'STOPPED', 'CLOSED_WITH_CALLER_FAILURE', 'FAILED')
             or type(record['metadata']) is not dict
             or len(canonical(record['metadata']).encode('utf-8')) > MAX_METADATA_BYTES):
         raise ValueError('Invalid portable owned-runtime evidence.')
@@ -183,9 +186,11 @@ def validate(record):
                 or any(value is not None for value in record['readiness'].values())
                 or any(row is not None for field in ('streams', 'before') for row in record[field].values())):
             raise ValueError('A pending runtime reservation cannot invent process evidence.')
-    elif record['status'] in ('COMPLETE', 'STOPPED'):
+    elif record['status'] in ('COMPLETE', 'STOPPED', 'CLOSED_WITH_CALLER_FAILURE'):
         if ((record['status'] == 'COMPLETE' and record['failure'] is not None)
                 or (record['status'] == 'STOPPED' and record['failure'] not in ('InterruptedError', 'ResourceCancelled'))
+                or (record['status'] != 'COMPLETE' and (record['failure'] is None
+                    or record['metadata'].get('caller_failure') is not True))
                 or record['metadata'].get('cleanup_errors') != []
                 or any(value is None or value['complete'] is not True for value in record['readiness'].values())
                 or record['metadata'].get('owned_family_settled') is not True
