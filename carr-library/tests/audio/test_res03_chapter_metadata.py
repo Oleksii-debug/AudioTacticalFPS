@@ -421,6 +421,7 @@ def test_epub_v2_exact_chapter_navigation_and_smil_graph(rendered, tmp_path, mon
         # v2 structural check removed. Prove the old false acceptance on disk.
         with monkeypatch.context() as legacy:
             legacy.setattr(publishing, '_epub_v2_structure', lambda *args: None)
+            legacy.setattr(publishing, '_epub_v2_package', lambda *args: None)
             assert publishing.inspect_epub(target) == accepted
         with pytest.raises(ValueError, match='EPUB (navigation|overlay|chapter) structure'):
             publishing.inspect_epub(target)
@@ -858,6 +859,7 @@ def test_epub_v2_readable_content_binding(rendered, tmp_path, monkeypatch):
         mutated_hash = sha256(target.read_bytes()).hexdigest()
         with monkeypatch.context() as legacy:
             legacy.setattr(publishing, '_epub_v2_content', lambda *args: None)
+            legacy.setattr(publishing, '_epub_v2_package', lambda *args: None)
             assert publishing.inspect_epub(target) == accepted, fault
         with pytest.raises(ValueError, match='EPUB content binding'):
             publishing.inspect_epub(target)
@@ -938,11 +940,136 @@ def test_epub_v2_exact_source_page_binding(rendered, tmp_path, monkeypatch):
         mutated_hash = sha256(target.read_bytes()).hexdigest()
         with monkeypatch.context() as legacy:
             legacy.setattr(publishing, '_epub_v2_source', lambda *args: None)
+            legacy.setattr(publishing, '_epub_v2_package', lambda *args: None)
             assert publishing.inspect_epub(target) == accepted, fault
         if fault == 'formatting':
             assert publishing.inspect_epub(target) == accepted
         else:
             with pytest.raises(ValueError, match='EPUB source binding'):
+                publishing.inspect_epub(target)
+        assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted
+    assert len(tone.calls) == 2
+
+
+def test_epub_v2_exact_package_binding(rendered, tmp_path, monkeypatch):
+    """Retain measured audio while corrupting package identity or reader metadata."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-package.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    ns, opf, dc = ('{' + uri + '}' for uri in (publishing.XHTML, publishing.OPF, publishing.DC))
+    xml_lang = '{http://www.w3.org/XML/1998/namespace}lang'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = (
+        ('META-INF/container.xml', 'container-media'),
+        ('META-INF/container.xml', 'container-version'),
+        ('EPUB/package.opf', 'unique-id'),
+        ('EPUB/package.opf', 'package-prefix'),
+        ('EPUB/package.opf', 'metadata-title'),
+        ('EPUB/package.opf', 'identifier'),
+        ('EPUB/package.opf', 'source-hash'),
+        ('EPUB/package.opf', 'modified'),
+        ('EPUB/package.opf', 'access-mode'),
+        ('EPUB/package.opf', 'active-class'),
+        ('EPUB/package.opf', 'summary'),
+        ('EPUB/package.opf', 'false-hazard'),
+        ('EPUB/package.opf', 'extra-meta'),
+        ('EPUB/package.opf', 'duplicate-creator'),
+        ('EPUB/package.opf', 'manifest-extra-attr'),
+        ('EPUB/package.opf', 'manifest-nested'),
+        ('EPUB/package.opf', 'spine-linear'),
+        ('EPUB/package.opf', 'spine-direction'),
+        ('EPUB/nav.xhtml', 'doc-lang'),
+        ('EPUB/source.xhtml', 'doc-xml-lang'),
+        ('EPUB/content.xhtml', 'head-title'),
+        ('EPUB/nav.xhtml', 'head-meta'),
+        ('EPUB/content.xhtml', 'extra-head'),
+        ('EPUB/package.opf', 'formatting'),
+    )
+    for member_name, fault in cases:
+        target = tmp_path / (fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == member_name:
+                    root = ET.fromstring(raw)
+                    if fault == 'container-media':
+                        root[0][0].set('media-type', 'text/html')
+                    elif fault == 'container-version':
+                        root.set('version', '9')
+                    elif member_name == 'EPUB/package.opf':
+                        metadata, manifest, spine = root
+                        def meta(name):
+                            return metadata.find(opf + 'meta[@property="' + name + '"]')
+                        if fault == 'unique-id':
+                            root.set('unique-identifier', 'unbound')
+                        elif fault == 'package-prefix':
+                            root.set('prefix', 'schema: https://wrong.invalid/')
+                        elif fault == 'metadata-title':
+                            metadata.find(dc + 'title').text = 'Wrong title'
+                        elif fault == 'identifier':
+                            metadata.find(dc + 'identifier').text = 'urn:uuid:bad'
+                        elif fault == 'source-hash':
+                            metadata.find(dc + 'source').text = 'urn:sha256:' + 'b' * 64
+                        elif fault == 'modified':
+                            meta('dcterms:modified').text = 'wrong'
+                        elif fault == 'access-mode':
+                            meta('schema:accessMode').text = 'visual'
+                        elif fault == 'active-class':
+                            meta('media:active-class').text = 'wrong'
+                        elif fault == 'summary':
+                            meta('schema:accessibilitySummary').text = 'Fully certified'
+                        elif fault == 'false-hazard':
+                            meta('schema:accessibilityHazard').text = 'none'
+                        elif fault == 'extra-meta':
+                            ET.SubElement(metadata, opf + 'meta', property='schema:accessibilityFeature').text = 'braille'
+                        elif fault == 'duplicate-creator':
+                            for name in ('First', 'Second'):
+                                ET.SubElement(metadata, dc + 'creator').text = name
+                        elif fault == 'manifest-extra-attr':
+                            manifest[0].set('fallback', 'audio')
+                        elif fault == 'manifest-nested':
+                            ET.SubElement(manifest[0], opf + 'item')
+                        elif fault == 'spine-linear':
+                            spine[1].set('linear', 'yes')
+                        elif fault == 'spine-direction':
+                            spine.set('page-progression-direction', 'rtl')
+                        elif fault == 'formatting':
+                            for node in root.iter():
+                                if len(node):
+                                    node.text = '\n  '
+                                node.tail = '\n '
+                            metadata[:] = list(reversed(list(metadata)))
+                            manifest[:] = list(reversed(list(manifest)))
+                    elif fault == 'doc-lang':
+                        root.set('lang', 'fr')
+                    elif fault == 'doc-xml-lang':
+                        root.set(xml_lang, 'fr')
+                    elif fault == 'head-title':
+                        root[0][0].text = 'Wrong title'
+                    elif fault == 'head-meta':
+                        root[0][1].set('charset', 'latin1')
+                    elif fault == 'extra-head':
+                        ET.SubElement(root, ns + 'head')
+                    else:
+                        raise AssertionError(fault)
+                    raw = publishing._xml(root)
+                output.writestr(info, raw)
+        mutated_hash = sha256(target.read_bytes()).hexdigest()
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_package', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted, fault
+        if fault == 'formatting':
+            assert publishing.inspect_epub(target) == accepted
+        else:
+            with pytest.raises(ValueError, match='EPUB package binding'):
                 publishing.inspect_epub(target)
         assert sha256(target.read_bytes()).hexdigest() == mutated_hash
     assert sha256(original.read_bytes()).hexdigest() == old_hash

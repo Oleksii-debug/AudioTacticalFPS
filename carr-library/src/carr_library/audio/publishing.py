@@ -589,6 +589,114 @@ def _epub_v2_structure(content, overlay, nav, intervals, provenance, check):
     check()
 
 
+def _epub_v2_package(container, package, content, nav, source, provenance, check):
+    """Check the generated v2 package's identity, reading order and public metadata."""
+    opf, dc, ns, ocf = ('{' + uri + '}' for uri in (OPF, DC, XHTML, CONTAINER))
+    xml_lang = '{http://www.w3.org/XML/1998/namespace}lang'
+    message = 'EPUB package binding differs from its generated publication graph.'
+
+    def clean(node):
+        return not (node.text or '').strip() and not (node.tail or '').strip()
+
+    def leaf(node, tag, attributes, value=''):
+        return (node.tag == tag and node.attrib == attributes and not len(node)
+                and (node.text or '') == value and not (node.tail or '').strip())
+
+    check()
+    if (container.tag != ocf + 'container' or container.attrib != {'version': '1.0'}
+            or not clean(container) or len(container) != 1):
+        raise ValueError(message)
+    roots = container[0]
+    if (roots.tag != ocf + 'rootfiles' or roots.attrib or not clean(roots) or len(roots) != 1
+            or not leaf(roots[0], ocf + 'rootfile', {'full-path': 'EPUB/package.opf',
+                         'media-type': 'application/oebps-package+xml'})):
+        raise ValueError(message)
+    if (package.tag != opf + 'package' or package.attrib != {'version': '3.0',
+            'unique-identifier': 'publication-id', 'prefix': 'schema: http://schema.org/'}
+            or not clean(package) or len(package) != 3):
+        raise ValueError(message)
+    metadata, manifest, spine = package
+    if any(node.tag != opf + tag or node.attrib or not clean(node)
+           for node, tag in zip(package, ('metadata', 'manifest', 'spine'))):
+        raise ValueError(message)
+    title_node = content.find(ns + 'body/' + ns + 'h1')
+    language_node = metadata.find(dc + 'language')
+    if title_node is None or language_node is None:
+        raise ValueError(message)
+    title, language = title_node.text, language_node.text
+    language_tag(language)
+    if not isinstance(title, str) or not title.strip() or len(title) > 512:
+        raise ValueError(message)
+    for document, heading in ((content, title), (nav, 'Contents — ' + title),
+                              (source, 'Original script and provenance')):
+        check()
+        if (document.tag != ns + 'html' or document.attrib != {'lang': language, xml_lang: language}
+                or not clean(document) or len(document) != 2):
+            raise ValueError(message)
+        head, body = document
+        if (head.tag != ns + 'head' or head.attrib or not clean(head) or len(head) != 3
+                or not leaf(head[0], ns + 'title', {}, heading)
+                or not leaf(head[1], ns + 'meta', {'charset': 'utf-8'})
+                or not leaf(head[2], ns + 'link', {'rel': 'stylesheet', 'href': 'styles.css', 'type': 'text/css'})
+                or body.tag != ns + 'body' or body.attrib or not clean(body)):
+            raise ValueError(message)
+    identity = provenance.get('publication_id')
+    if not isinstance(identity, str) or not re.fullmatch('[0-9a-f]{32}', identity):
+        raise ValueError(message)
+    expected = [(dc + 'identifier', {'id': 'publication-id'}, 'urn:uuid:' + str(UUID(hex=identity))),
+                (dc + 'title', {}, title), (dc + 'language', {}, language),
+                (dc + 'source', {}, 'urn:sha256:' + provenance['source']['project_sha256']),
+                (opf + 'meta', {'property': 'dcterms:modified'}, provenance['created']),
+                (opf + 'meta', {'property': 'media:duration'}, _clock(provenance['duration'])),
+                (opf + 'meta', {'property': 'media:duration', 'refines': '#overlay'}, _clock(provenance['duration'])),
+                (opf + 'meta', {'property': 'media:active-class'}, 'active-line'),
+                (opf + 'meta', {'property': 'schema:accessMode'}, 'textual'),
+                (opf + 'meta', {'property': 'schema:accessMode'}, 'auditory'),
+                (opf + 'meta', {'property': 'schema:accessibilityFeature'}, 'tableOfContents'),
+                (opf + 'meta', {'property': 'schema:accessibilityFeature'}, 'structuralNavigation'),
+                (opf + 'meta', {'property': 'schema:accessibilityHazard'}, 'unknown'),
+                (opf + 'meta', {'property': 'schema:accessibilitySummary'}, provenance['timing_notice'])]
+    if any(row['kind'] == 'line' for row in provenance['intervals']):
+        expected.append((opf + 'meta', {'property': 'schema:accessibilityFeature'}, 'synchronizedAudioText'))
+    # Legacy v2 does not independently record creator; validate its shape, not authenticity.
+    creators = metadata.findall(dc + 'creator')
+    if creators:
+        creator = creators[0].text
+        if len(creators) != 1 or not isinstance(creator, str) or not creator or len(creator) > 512:
+            raise ValueError(message)
+        expected.append((dc + 'creator', {}, creator))
+    if len(metadata) != len(expected):
+        raise ValueError(message)
+    for node in metadata:
+        check()
+        for index, (tag, attributes, value) in enumerate(expected):
+            if leaf(node, tag, attributes, value):
+                expected.pop(index)
+                break
+        else:
+            raise ValueError(message)
+    members = (
+        ('nav', 'nav.xhtml', 'application/xhtml+xml', {'properties': 'nav'}),
+        ('content', 'content.xhtml', 'application/xhtml+xml', {'media-overlay': 'overlay'}),
+        ('source', 'source.xhtml', 'application/xhtml+xml', {}),
+        ('overlay', 'overlay.smil', 'application/smil+xml', {}),
+        ('style', 'styles.css', 'text/css', {}),
+        ('audio', 'audio/master.mp3', 'audio/mpeg', {}))
+    remaining = {identity: {'id': identity, 'href': href, 'media-type': media, **extra}
+                 for identity, href, media, extra in members}
+    if len(manifest) != len(remaining):
+        raise ValueError(message)
+    for node in manifest:
+        check()
+        attrs = remaining.pop(node.get('id'), None)
+        if attrs is None or not leaf(node, opf + 'item', attrs):
+            raise ValueError(message)
+    if (len(spine) != 2 or not leaf(spine[0], opf + 'itemref', {'idref': 'content'})
+            or not leaf(spine[1], opf + 'itemref', {'idref': 'source', 'linear': 'no'})):
+        raise ValueError(message)
+    check()
+
+
 def _sample_provenance(provenance):
     if not str(provenance.get('schema', '')).endswith('/2'):
         return  # Canonical v1 packages keep their documented clock-only proof.
@@ -834,6 +942,7 @@ def _inspect_epub(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
         if provenance['schema'] == 'resonance-epub/2':
             _epub_v2_source(source, provenance, check)
             _epub_v2_structure(content, overlay, nav, intervals, provenance, check)
+            _epub_v2_package(container, package, content, nav, source, provenance, check)
         digest, size = sha256(), 0
         with archive.open('EPUB/audio/master.mp3') as stream:
             while block := stream.read(1024 * 1024):

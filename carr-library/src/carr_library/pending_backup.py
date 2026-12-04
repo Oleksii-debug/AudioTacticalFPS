@@ -479,9 +479,9 @@ def _journal(path, catalog, cancelled, *, limits=None):
     if not 0 < regular(path).st_size <= limits['journal']:
         raise ValueError('Pending import journal exceeds its byte budget.')
     db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, isolation_level=None)
-    deadline = time.monotonic() + (3600 if limits['journal'] > MAX_JOURNAL else 60)
-    db.set_progress_handler(lambda: int(cancelled() or time.monotonic() > deadline), 10_000)
     try:
+        deadline = time.monotonic() + (3600 if limits['journal'] > MAX_JOURNAL else 60)
+        db.set_progress_handler(lambda: int(cancelled() or time.monotonic() > deadline), 10_000)
         db.execute('PRAGMA trusted_schema=OFF')
         db.execute('PRAGMA query_only=ON')
         db.execute('BEGIN')
@@ -884,8 +884,10 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
             if optional_present(journal_path):
                 _recover_live_journal(journal_path, cancelled, limits=limits)
                 source_db, _ = _journal(journal_path, catalog, cancelled, limits=limits)
-                page_size = source_db.execute('PRAGMA page_size').fetchone()[0]
-                with closing(source_db), closing(sqlite3.connect(target / 'imports.sqlite')) as backup:
+                with ExitStack() as owners:
+                    owners.enter_context(closing(source_db))
+                    page_size = source_db.execute('PRAGMA page_size').fetchone()[0]
+                    backup = owners.enter_context(closing(sqlite3.connect(target / 'imports.sqlite')))
                     def progress(status, remaining, total):
                         _check(cancelled)
                         if total * page_size > limits['pending'] - sidecar_bytes:
@@ -1281,7 +1283,8 @@ def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
         raise ValueError('Pending import backup has missing or unlisted files.')
     verified = stage / '.pending-import-verify'
     verified.mkdir(mode=0o700)
-    try:
+    import shutil
+    with _close_stage_resource(verified, label='Pending verification stage', close=shutil.rmtree):
         for entry in metadata['files']:
             _check(cancelled)
             name = entry['filename']
@@ -1293,9 +1296,6 @@ def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
                             journal_path=verified / 'imports.sqlite', cancelled=cancelled)
         if _component_inventory(source, cancelled=cancelled) != before:
             raise ValueError('Pending import backup changed during verification.')
-    finally:
-        import shutil
-        shutil.rmtree(verified)
 
 
 def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: False,

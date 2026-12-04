@@ -333,10 +333,12 @@ with torch.no_grad():
     samples = generated.detach().float().cpu()
     if samples.ndim != 2 or samples.shape[0] not in (1, 2) or not torch.isfinite(samples).all():
         raise ValueError('MusicGen returned invalid PCM')
-    pcm = (samples.clamp(-1,1).transpose(0,1).numpy() * 32767).round().astype('<i2').tobytes()
-    with wave.open(request['output'], 'wb') as target:
-        target.setnchannels(samples.shape[0]); target.setsampwidth(2)
-        target.setframerate(model.sample_rate); target.writeframes(pcm)
+    # Keep finite decoder samples above full scale until the parent applies
+    # the selected source gain. Quantizing here would irreversibly flatten
+    # those samples even when the final attenuated PCM would not clip.
+    import soundfile as sf
+    sf.write(request['output'], samples.transpose(0,1).contiguous().numpy(),
+             model.sample_rate, format='WAV', subtype='FLOAT')
 print(json.dumps({'frames': samples.shape[1], 'sample_rate': model.sample_rate,
                   'channels':samples.shape[0], 'engine':'musicgen'}))
 '''
@@ -465,7 +467,7 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
         except (ValueError, RecursionError) as exc:
             raise ValueError(error) from exc
         from .ffmpeg import wav_info
-        info = wav_info(raw)
+        info = wav_info(raw, allow_float32=True)
         expected = {'engine': 'musicgen', 'frames': info.frames,
                     'sample_rate': info.rate, 'channels': info.channels}
         if (not isinstance(receipt, dict) or receipt != expected or
@@ -1137,7 +1139,9 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # MusicGen checkpoints admitted before bounded, unambiguous receipts
     # were not qualified under the current worker contract.
     if engine == 'musicgen':
-        settings['musicgen_receipt_revision'] = 2
+        # Old intermediates clipped decoder peaks before source attenuation.
+        # Preserve their files, but do not reuse them under the float contract.
+        settings['musicgen_receipt_revision'] = 3
         # Preserve short single-chunk identities; old multi-chunk contexts
         # were not bound to the exact accepted parent bytes.
         if frames > sample_rate * 25:
