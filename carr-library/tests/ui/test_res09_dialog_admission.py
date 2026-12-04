@@ -34,18 +34,30 @@ def harness(frame, service, current_job):
     chooser.GetSelection.return_value = 0
     wx = SimpleNamespace(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser))
     dialog = Mock()
-    profiles = [SimpleNamespace(fingerprint='fp')]
+    profiles = [SimpleNamespace(fingerprint='fp', provider='qwen-translation-local')]
+    t = lambda message, **kwargs: message.format(**kwargs)
+    QWEN_TRANSLATION_PROVIDER = 'qwen-translation-local'
+    LOCAL_TRANSLATION_PROVIDERS = {QWEN_TRANSLATION_PROVIDER}
+    rendered_translation = Mock(return_value='Porch 123')
+    def profile():
+        return profiles[0]
     source, target, provider, job_title, glossary, selected, result_view, budget, rate = [Mock() for _ in range(9)]
+    provider.GetSelection.return_value = 0
     def state():
         return busy, current_job, controller.reviewed
+    def languages_state():
+        return source_codes, target_codes
     def close():
         nonlocal alive
         alive = False
         cancel.set()
     return SimpleNamespace(begin=begin, jobs=jobs, state=state, close=close, cancel=cancel,
-        report=report, controls=controls, chooser=chooser, selected=selected, rate=rate)
+        report=report, controls=controls, chooser=chooser, selected=selected, rate=rate,
+        rendered=rendered_translation, languages_state=languages_state, load_languages=load_languages,
+        source=source, target=target, provider=provider, job_title=job_title, glossary=glossary,
+        result_view=result_view, budget=budget)
 ''').body[0]
-    factory.body[-1:-1] = [helpers['begin'], helpers['jobs']]
+    factory.body[-1:-1] = [helpers['begin'], helpers['jobs'], helpers['load_languages']]
     namespace = dict(globals())
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(path), 'exec'), namespace)
     return namespace['harness'](frame, service, current_job)
@@ -171,3 +183,46 @@ def test_busy_job_selection_is_ignored(scenario):
     h.begin('translation', Mock(), Mock())
     h.jobs(None)
     service.list.assert_not_called()
+
+
+@pytest.mark.parametrize('prior', [None, 'previous-job'])
+def test_failed_saved_derivative_render_preserves_entire_display(scenario, prior):
+    frame, service, _ = scenario
+    h = callbacks(frame, service, current_job=prior)
+    h.rendered.side_effect = ValueError('synthetic derivative render rejected')
+    h.jobs(None)
+    assert h.state()[1:] == (prior, ('old preview',))
+    assert h.languages_state() == ([], [])
+    for widget in (h.source, h.target, h.provider, h.job_title, h.glossary,
+                   h.selected, h.result_view, h.budget, h.rate):
+        assert not widget.mock_calls
+    h.report.assert_called_once_with('synthetic derivative render rejected')
+    h.chooser.Destroy.assert_called_once()
+
+
+@pytest.mark.parametrize('failure', [False, True])
+def test_qwen_without_language_inventory_does_not_select_empty_choice(scenario, failure):
+    frame, service, _ = scenario
+    service.languages = Mock(return_value=())
+    if failure:
+        service.languages.side_effect = ValueError('synthetic missing inventory')
+    h = callbacks(frame, service)
+    h.load_languages()
+    assert h.languages_state() == ([], [])
+    h.source.SetItems.assert_called_once_with([])
+    h.source.SetSelection.assert_not_called()
+    h.target.SetSelection.assert_not_called()
+    h.controls.assert_called_once()
+
+
+def test_qwen_with_language_inventory_selects_valid_indices(scenario):
+    frame, service, _ = scenario
+    service.languages = Mock(return_value=[
+        {'language': 'en', 'name': 'English', 'targets': ['uk']},
+        {'language': 'uk', 'name': 'Ukrainian', 'targets': ['en']},
+    ])
+    h = callbacks(frame, service)
+    h.load_languages()
+    assert h.languages_state() == (['en', 'uk'], ['en', 'uk'])
+    h.source.SetSelection.assert_called_once_with(0)
+    h.target.SetSelection.assert_called_once_with(1)
