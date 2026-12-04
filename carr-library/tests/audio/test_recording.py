@@ -68,8 +68,20 @@ def test_capture_limits_are_validated_before_opening_any_device(options):
         RecordingOptions(**options)
 
 
-def test_actual_pcm_publication_is_verified_and_reopenable(capture):
+def test_actual_pcm_publication_is_verified_and_reopenable(capture, monkeypatch):
+    from carr_library.operations.broker import current_cpu_allowance
+    original_run = recording.run_process
+    observed = []
+
+    def run(*args, **kwargs):
+        observed.append(current_cpu_allowance())
+        return original_run(*args, **kwargs)
+
+    monkeypatch.setattr(recording, 'run_process', run)
+    assert current_cpu_allowance() is None
     item = capture.service.capture(capture.device.id, title='Synthetic source', options=capture.options)
+    assert observed and all(slots == 1 for slots in observed)
+    assert current_cpu_allowance() is None
     assert item['completion'] == 'duration-limit'
     assert item['audio']['frames'] == 24000
     assert capture.service.get(item['id']) == item
@@ -235,8 +247,11 @@ def test_unverified_original_listing_is_read_only_and_never_probes_audio(tmp_pat
     assert one.read_bytes().startswith(b'Unverified retained original')
 
 
-def test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_locks(capture, monkeypatch):
+@pytest.mark.parametrize('cleanup_mode', ['caller', 'executor', 'fresh-context'])
+def test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_locks(capture, monkeypatch, cleanup_mode):
     from concurrent.futures import ThreadPoolExecutor
+    from contextvars import Context
+    from carr_library.operations.broker import current_cpu_allowance
     import subprocess
     import sys
     from carr_library.audio.capture_types import AudioCleanupPending
@@ -261,7 +276,9 @@ def test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_loc
                 callback()
 
     owner, staged = Owner(), []
+    reservation = None
     def unfinished(args, **kwargs):
+        assert current_cpu_allowance() == 1
         assert kwargs['owned_tree'] is True
         path = Path(args[-1])
         path.write_bytes(b'Incomplete capture remains owned until native silence')
@@ -271,8 +288,11 @@ def test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_loc
     with ThreadPoolExecutor(max_workers=1) as workers:
         pending = workers.submit(capture.service.capture, capture.device.id, options=capture.options)
         try:
-            with pytest.raises(AudioCleanupPending):
+            with pytest.raises(AudioCleanupPending) as raised:
                 pending.result(timeout=5)
+            reservation = raised.value.recording_reservation
+            # A reused worker cannot inherit authorization from a retained take.
+            assert workers.submit(current_cpu_allowance).result(timeout=5) is None
             from carr_library.operations import ResourceBroker
             broker = ResourceBroker.for_app(capture.app.root)
             leases = broker.snapshot()['leases']
@@ -292,7 +312,22 @@ def test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_loc
                 str(capture.service.root / '.recording.lock')], timeout=10, capture_output=True)
             assert check.returncode == 0, check.stderr
         finally:
-            owner.confirm()
+            if cleanup_mode == 'executor':
+                workers.submit(owner.confirm).result(timeout=5)
+            elif cleanup_mode == 'fresh-context':
+                workers.submit(Context().run, owner.confirm).result(timeout=5)
+            else:
+                owner.confirm()
+            if reservation is not None:
+                try:
+                    assert reservation.closed, reservation.cleanup_error
+                    assert not reservation.release_retry_required
+                    assert workers.submit(current_cpu_allowance).result(timeout=5) is None
+                finally:
+                    # Test teardown only: preserve the first failing assertion
+                    # while avoiding poisoning the next independent test case.
+                    if not reservation.closed:
+                        reservation.close()
     assert not staged[0].parent.exists()
     assert broker.snapshot()['leases'] == []
     assert recording._CAPTURE.acquire(blocking=False)
