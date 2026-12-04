@@ -125,6 +125,10 @@ class Ingest:
                     or self.storage.db.in_transaction):
                 raise RuntimeError('catalog transaction must settle before publication recovery')
             with self.transaction():
+                current = self._job(row['workspace'], row['id'])
+                identity = ('workspace', 'edition', 'asset', 'config', 'count', 'expected_active')
+                if any(current[key] != row[key] for key in identity):
+                    raise IngestError('publication journal identity changed')
                 if not published():
                     return
                 self._set(row['id'], 'complete' if self._active(

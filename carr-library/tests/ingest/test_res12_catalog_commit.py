@@ -349,3 +349,91 @@ def test_corrupt_reconciliation_closes_readers_with_exception_retained(tmp_path,
             assert source.read_bytes() == original
             assert retained[1] is primary and retained[2] is primary.__context__
             storage.check()
+
+
+@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+@pytest.mark.parametrize('kind', ['io', 'stop'])
+@pytest.mark.parametrize('field,replacement', [
+    ('workspace', 'different-workspace'), ('edition', 'different-edition'),
+    ('asset', '0' * 64), ('config', '{"changed":true}'),
+    ('count', 99), ('expected_active', 'different-previous-revision'),
+])
+def test_reconciliation_revalidates_current_journal_identity(
+        tmp_path, monkeypatch, route, kind, field, replacement):
+    source, steps = _source(tmp_path, route)
+    original = source.read_bytes()
+    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+    primary = (OSError(errno.EIO, 'committed catalog primary') if kind == 'io'
+               else InterruptedError('committed catalog primary'))
+    original_connect = sqlite3.connect
+    armed, fired, changed = False, False, False
+
+    class Fault(sqlite3.Connection):
+        def commit(self):
+            nonlocal armed, fired
+            if armed:
+                armed, fired = False, True
+                super().commit()
+                raise primary
+            return super().commit()
+
+    def connect(database, *args, **kwargs):
+        if database == target:
+            kwargs['factory'] = Fault
+        return original_connect(database, *args, **kwargs)
+
+    monkeypatch.setattr(sqlite3, 'connect', connect)
+    with closing(Storage(target)) as storage:
+        with closing(_engine(journal, storage, route)) as ingest:
+            job = ingest.start('A', 'edition', tmp_path, source.name)
+            assert ingest.run('A', job, tmp_path, source.name, max_steps=steps)['state'] == 'pending'
+            original_row = dict(ingest._job('A', job))
+            assert original_row[field] != replacement
+            checkpoints = _checkpoints(ingest, job)
+            original_transaction = ingest.transaction
+
+            @contextmanager
+            def transaction():
+                nonlocal changed
+                if fired and not changed:
+                    assert not ingest.db.in_transaction
+                    changed = True
+                    ingest.db.execute(f'UPDATE job SET {field}=? WHERE id=?', (replacement, job))
+                with original_transaction():
+                    yield
+
+            monkeypatch.setattr(ingest, 'transaction', transaction)
+            armed = True
+            with pytest.raises(type(primary)) as caught:
+                ingest.run('A', job, tmp_path, source.name, cancelled=lambda: fired and kind == 'stop')
+            assert caught.value is primary
+            assert fired and changed
+            retained = (caught, primary, primary.__context__, primary.__traceback__)
+            current = ingest.db.execute('SELECT * FROM job WHERE id=?', (job,)).fetchone()
+            assert current['state'] == 'pending' and current['error'] is None
+            assert current[field] == replacement
+            assert any('could not be reconciled' in note for note in primary.__notes__)
+            assert not ingest.db.in_transaction and not storage.db.in_transaction
+            assert _checkpoints(ingest, job) == checkpoints
+            graph = _graph(storage)
+            assert len(graph['revision']) == len(graph['sealed']) == 1
+            revision = storage.db.execute('SELECT workspace,edition,asset,config FROM revision WHERE id=?',
+                                          (job,)).fetchone()
+            assert tuple(revision) == tuple(original_row[key] for key in ('workspace', 'edition', 'asset', 'config'))
+    with closing(Storage(target)) as storage:
+        with closing(_engine(journal, storage, route)) as ingest:
+            current = ingest.db.execute('SELECT * FROM job WHERE id=?', (job,)).fetchone()
+            assert current['state'] == 'pending' and current[field] == replacement
+            assert _graph(storage) == graph
+            # Repair only the deliberately changed synthetic identity. Keep
+            # the catalog, original bytes and checkpoint payloads untouched.
+            with ingest.transaction():
+                ingest.db.execute(f'UPDATE job SET {field}=? WHERE id=?', (original_row[field], job))
+            monkeypatch.setattr(storage, 'publish_revision',
+                                lambda *a, **k: pytest.fail('must not republish a durable revision'))
+            assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+            assert _graph(storage) == graph
+            assert _checkpoints(ingest, job) == checkpoints
+            assert source.read_bytes() == original
+            assert retained[1] is primary and retained[2] is primary.__context__
+            storage.check()
