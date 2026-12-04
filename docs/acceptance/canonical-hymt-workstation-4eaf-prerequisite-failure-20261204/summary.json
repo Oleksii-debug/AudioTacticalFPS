@@ -1,0 +1,79 @@
+{
+  "schema": "resonance.canonical-hymt-workstation-first-prerequisite/1",
+  "status": "SOURCE_PREREQUISITE_FAILED",
+  "run_id": 47270241534,
+  "job_id": 144830804465,
+  "workflow_commit": "4eafba2cf824633bc318a8a30dd2537b193cd0fb",
+  "product_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+  "product_tree": "9693dd478440b531950d87b06655c2620129a6c7",
+  "original_observer_contracts": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "owned_runner": [
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_hymt3_workstation_probe.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "path": "tests/packaging/test_hymt3_workstation_retention.py",
+      "passed": 3,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1
+    }
+  ],
+  "first_failure": {
+    "path": "tests/packaging/test_hymt3_workstation_retention.py",
+    "case": "test_partial_json_and_non_utf8_are_exact_without_database_or_payload",
+    "stage": "unittest TemporaryDirectory cleanup after the real retention assertions",
+    "error": "PermissionError: WinError 32 on the fixture's library.sqlite",
+    "source_cause": "The sqlite3 connection context commits its transaction but leaves its connection open; the fixture omitted explicit close.",
+    "correction_candidate": "e3af9c36d3b79477a0b2e3162feb51db99dd6bde",
+    "correction_scope": "Only the fixture uses outer contextlib.closing with its original committed transaction; only the corresponding workflow test pin changes."
+  },
+  "full_job_log": {
+    "file": "job.log",
+    "bytes": 156544,
+    "sha256": "185bc3c83c6b973d67124a21adb27fa261f364e78b7adb68acc17ddd3d1873e3"
+  },
+  "complete_records": [
+    {
+      "file": "source-before.json",
+      "bytes": 6007,
+      "sha256": "cda41bc84bdb23d17d75c42a62654d46d8fbdcb6bc5ce0597b8bad28efee7921"
+    },
+    {
+      "file": "dependencies.json",
+      "bytes": 2418,
+      "sha256": "990268a1cdbf1de42110b4a985e5b1ffbe7916174aac9dbc6109f321ddb2b107"
+    },
+    {
+      "file": "source-contracts.txt",
+      "bytes": 12906,
+      "sha256": "835b95054dcbf49482a5f23d7b961fbd3c3236c72bf8e4bca5e8bfe087abfcdc"
+    }
+  ],
+  "absent_records": [
+    {
+      "file": "source-after.json",
+      "observation": "NOT_CREATED"
+    },
+    {
+      "file": "qualification.json",
+      "observation": "NOT_CREATED"
+    }
+  ],
+  "original_artifact_identity": "All three emitted complete source records reassembled in index order and exact bytes/SHA256 verified.",
+  "application_build": "NOT_RUN",
+  "model_acquisition": "NOT_RUN",
+  "native_gui": "NOT_RUN",
+  "firewall_policy": "NOT_STARTED",
+  "retry": "NOT_RUN"
+}
