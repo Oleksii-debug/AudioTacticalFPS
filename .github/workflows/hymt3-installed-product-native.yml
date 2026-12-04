@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRODUCT_SHA: '5d0377af260636a2e6ab9580d6d26c1a7a4d056c'
+  PRODUCT_SHA: '63670d182602b483459502374ef18d1ed9462008'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTHONUNBUFFERED: '1'
   PYTHONUTF8: '1'
@@ -52,7 +52,7 @@ jobs:
       - name: Check out the exact prospective product input
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '5d0377af260636a2e6ab9580d6d26c1a7a4d056c'
+          ref: '63670d182602b483459502374ef18d1ed9462008'
           path: product
           fetch-depth: 1
           persist-credentials: false

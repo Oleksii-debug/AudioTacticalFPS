@@ -25,9 +25,9 @@ from uuid import uuid4
 import threading
 from time import monotonic_ns, get_clock_info
 
-PRODUCT_COMMIT = "5d0377af260636a2e6ab9580d6d26c1a7a4d056c"
-PRODUCT_TREE = "e49317e09374846497ce76060e9863627b54753d"
-SOURCE_TREE = "ff704b4d98a73a0921bae0ec7708821c21641ca1"
+PRODUCT_COMMIT = "63670d182602b483459502374ef18d1ed9462008"
+PRODUCT_TREE = "8f6a99c4b903b9069273444b305eaac7862d9073"
+SOURCE_TREE = "307796fc149854b62762fb712e56494d1f5c4b4e"
 SCOPE = "PORTABLE_INSTALLED_BASE18_HY3_ONLY"
 SOURCE_BRANCH = "verification/hymt3-installed-product-source-20261204"
 NATIVE_BRANCH = "verification/hymt3-installed-product-native-20261204"
@@ -806,7 +806,7 @@ class OwnedCommands:
         return record
 
 
-CARRIER_BLOB = "1b04d62356757df3cad3fbfc580bacecc88ce847"
+CARRIER_BLOB = "20a70783dfeca5ae445d7a755475bc0cc93dcf59"
 PHYSICAL_BLOB = "8c6d97b1e9e38ce445226f92607a2146c4d05c9a"
 CARRIER_NAME = "prepare_hymt3_integration_carrier.py"
 INPUT_NAME = "hymt3_integration_carrier_inputs.json"

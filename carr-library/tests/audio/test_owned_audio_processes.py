@@ -488,3 +488,218 @@ def test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid(monkeyp
         # The assertion above confirms cleanup before the injected second call.
         if not getattr(child, '_carr_family_quiescent', False):
             process.stop_owned_process(child)
+
+
+def _cleanup_worker_admission_fault(monkeypatch, failure, boundary):
+    """Fail only this module's retry-worker admission, never pytest's threads."""
+    from carr_library.audio import cleanup
+
+    seen = SimpleNamespace(owners=[], starts=0)
+
+    def worker(*, target, name, daemon):
+        assert name == 'audio-cleanup' and daemon is True
+        owner = target.__self__
+        assert isinstance(owner, CleanupOwner)
+        with cleanup._RETAINED_LOCK:
+            assert owner in cleanup._RETAINED
+        seen.owners.append(owner)
+        if boundary == 'construct':
+            raise failure
+
+        def start():
+            seen.starts += 1
+            raise failure
+
+        return SimpleNamespace(start=start)
+
+    monkeypatch.setattr(cleanup, 'threading', SimpleNamespace(
+        Lock=threading.Lock, Event=threading.Event, Thread=worker))
+    return cleanup, seen
+
+
+@pytest.mark.parametrize('boundary', ['construct', 'start'])
+@pytest.mark.parametrize('error_type', [RuntimeError, KeyboardInterrupt, SystemExit])
+def test_retry_worker_admission_keeps_exact_owner_and_unmodified_interruption(
+        monkeypatch, boundary, error_type):
+    failure = error_type('retry worker admission failed')
+    later = OSError('later owned cleanup observation failed')
+    cleanup, seen = _cleanup_worker_admission_fault(monkeypatch, failure, boundary)
+    attempts, callbacks = [], []
+    pending, escaped = None, None
+
+    def attempt():
+        attempts.append(True)
+        if len(attempts) == 1:
+            raise later
+        return True
+
+    try:
+        try:
+            pending = cleanup.pending_cleanup(
+                attempt, message='retained actual retry owner',
+                callbacks=(lambda: callbacks.append(True),))
+        except BaseException as error:
+            escaped = error
+        assert escaped is None, 'Thread admission escaped before returning the retained owner.'
+        assert isinstance(pending, AudioCleanupPending) and len(seen.owners) == 1
+        owner = pending.cleanup_owner
+        assert owner is seen.owners[0] and owner.admission_error is failure
+        assert owner.last_error is failure and not owner.quiescent
+        # The GUI-style owner-return API itself remains nonblocking.
+        assert attempts == [] and callbacks == []
+        if issubclass(error_type, Exception):
+            process.wait_for_cleanup(pending)
+        else:
+            with pytest.raises(error_type) as caught:
+                process.wait_for_cleanup(pending)
+            assert caught.value is failure
+        assert owner.quiescent and attempts == [True, True] and callbacks == [True]
+        assert owner.last_error is later and owner.admission_error is failure
+        with cleanup._RETAINED_LOCK:
+            assert owner not in cleanup._RETAINED
+        assert seen.starts == (1 if boundary == 'start' else 0)
+    finally:
+        # Also clean the known owner on the unfixed baseline; never look up or
+        # adopt an anonymous retained owner.
+        for owner in seen.owners:
+            for _ in range(3):
+                if owner.close():
+                    break
+            assert owner.quiescent
+
+
+@pytest.mark.parametrize('interrupt', [KeyboardInterrupt, SystemExit])
+def test_started_retry_worker_stays_serialized_after_admission_interrupt(monkeypatch, interrupt):
+    from carr_library.audio import cleanup
+
+    entered, allowed, waiting, done = (threading.Event() for _ in range(4))
+    failure = interrupt('retry thread actually started before admission interrupted')
+    workers, owners, attempts, caught, callbacks = [], [], [], [], []
+    waiter = None
+
+    def attempt():
+        attempts.append(threading.get_ident())
+        entered.set()
+        assert allowed.wait(5), 'The finite retry fixture did not release its owner.'
+        return True
+
+    def worker(*, target, name, daemon):
+        owner = target.__self__
+        owners.append(owner)
+        real = threading.Thread(target=target, name=name, daemon=daemon)
+        workers.append(real)
+
+        def start():
+            real.start()
+            assert entered.wait(5)
+            raise failure
+
+        return SimpleNamespace(start=start)
+
+    monkeypatch.setattr(cleanup, 'threading', SimpleNamespace(
+        Lock=threading.Lock, Event=threading.Event, Thread=worker))
+    try:
+        escaped = None
+        try:
+            pending = cleanup.pending_cleanup(
+                attempt, message='same serialized started owner',
+                callbacks=(lambda: callbacks.append(True),))
+        except BaseException as error:
+            escaped = error
+        assert escaped is None, 'A started retry worker lost its public owner.'
+        assert len(owners) == len(workers) == 1
+        owner = pending.cleanup_owner
+        assert owner is owners[0] and owner.admission_error is failure
+        assert workers[0].is_alive() and not owner.quiescent
+        assert owner.close() is False and len(attempts) == 1
+
+        def settle():
+            waiting.set()
+            try:
+                process.wait_for_cleanup(pending)
+            except BaseException as error:
+                caught.append(error)
+            finally:
+                done.set()
+
+        waiter = threading.Thread(target=settle, daemon=True)
+        waiter.start()
+        assert waiting.wait(5) and not done.is_set()
+        allowed.set()
+        waiter.join(5)
+        workers[0].join(5)
+        assert not waiter.is_alive() and not workers[0].is_alive()
+        assert owner.quiescent and caught == [failure] and callbacks == [True]
+        assert len(attempts) == 1 and owner.admission_error is failure
+    finally:
+        allowed.set()
+        if waiter is not None:
+            waiter.join(5)
+            assert not waiter.is_alive()
+        for worker in workers:
+            worker.join(5)
+            assert not worker.is_alive()
+        for owner in owners:
+            assert owner.close() is True
+
+
+@pytest.mark.parametrize('boundary', ['construct', 'start'])
+@pytest.mark.parametrize('first_kind', ['error', 'interrupt', 'exit', 'bad-notes'])
+def test_real_stop_admission_interrupt_preserves_first_cause_and_held_resources(
+        tmp_path, monkeypatch, boundary, first_kind):
+    first = {'error': OSError, 'interrupt': KeyboardInterrupt,
+             'exit': SystemExit, 'bad-notes': OSError}[first_kind]('first actual cleanup failure')
+    if first_kind == 'bad-notes':
+        first.__notes__ = ('the original exception has non-list notes',)
+    admission = (KeyboardInterrupt if first_kind == 'exit' else SystemExit)(
+        'later retry-worker admission interrupt')
+    input_path = tmp_path / 'input.bin'
+    input_path.write_bytes(b'exact caller input')
+    lock_path = tmp_path / 'retained.lock'
+    actual_close = process._close_owned_family
+    attempts, seen = [], None
+    with input_path.open('rb') as incoming, (tmp_path / 'stdout.bin').open('w+b') as output, \
+            (tmp_path / 'stderr.bin').open('w+b') as diagnostic, \
+            FileLock(lock_path, timeout=0, thread_local=False):
+        child = process.start_owned_process(
+            [PYTHON, '-I', '-B', '-c', 'import time;time.sleep(30)'],
+            stdin_file=incoming, stdout=output, stderr=diagnostic)
+
+        def close(selected):
+            assert selected is child
+            assert not incoming.closed and not output.closed and not diagnostic.closed
+            with pytest.raises(Timeout):
+                FileLock(lock_path, timeout=0).acquire()
+            attempts.append(selected.pid)
+            if len(attempts) == 1:
+                assert selected.poll() is None
+                raise first
+            return actual_close(selected)
+
+        monkeypatch.setattr(process, '_close_owned_family', close)
+        _, seen = _cleanup_worker_admission_fault(monkeypatch, admission, boundary)
+        try:
+            caught = None
+            try:
+                process.stop_owned_process(child)
+            except BaseException as error:
+                caught = error
+            assert caught is first, 'A later worker-admission error replaced the initial cleanup error.'
+            assert attempts == [child.pid, child.pid] and len(seen.owners) == 1
+            owner = seen.owners[0]
+            assert owner.quiescent and owner.admission_error is admission
+            assert child._carr_family_quiescent is True and child.poll() is not None
+            assert not incoming.closed and not output.closed and not diagnostic.closed
+            if first_kind == 'bad-notes':
+                assert first.__notes__ == ('the original exception has non-list notes',)
+            else:
+                assert any(type(admission).__name__ in note for note in first.__notes__)
+        finally:
+            # This real guard also reaps the finite child on a failing baseline.
+            actual_close(child)
+            if seen is not None:
+                for owner in seen.owners:
+                    assert owner.close() is True
+    assert incoming.closed and output.closed and diagnostic.closed
+    with FileLock(lock_path, timeout=0):
+        pass

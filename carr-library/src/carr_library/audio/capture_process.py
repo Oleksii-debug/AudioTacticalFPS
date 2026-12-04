@@ -67,7 +67,10 @@ def wait_for_cleanup(error):
     if not isinstance(error, AudioCleanupPending):
         raise TypeError('An owned pending-cleanup error is required.')
     owner = error.cleanup_owner
-    interrupted = None
+    admission_error = getattr(owner, 'admission_error', None)
+    admission_interrupt = (admission_error if isinstance(
+        admission_error, (KeyboardInterrupt, SystemExit)) else None)
+    interrupted = admission_interrupt
     while True:
         try:
             if owner.quiescent_event.is_set():
@@ -79,6 +82,20 @@ def wait_for_cleanup(error):
             if interrupted is None:
                 interrupted = exc
     if interrupted is not None:
+        # A constructor or cleanup call may already have failed before retry
+        # thread admission was interrupted. Deliver that authentic first cause
+        # only after actual quiescence; keep the admission failure on the owner.
+        if admission_interrupt is not None and error.__cause__ is not None:
+            first = error.__cause__
+            if first is not admission_interrupt:
+                try:
+                    BaseException.add_note(first, 'Cleanup retry worker admission also interrupted: '
+                                           + type(admission_interrupt).__name__)
+                except BaseException:
+                    # Optional diagnostics cannot replace the authentic cause.
+                    # The exact admission error remains retained on its owner.
+                    pass
+            raise first
         raise interrupted
 
 
@@ -204,6 +221,9 @@ def stop_owned_process(process):
         from .cleanup import pending_cleanup
         error = pending_cleanup(lambda: _close_owned_family(process),
             message='Owned process cleanup is pending; operation resources remain reserved.')
+        # Preserve the already observed failure if retry-thread admission also
+        # interrupts; neither error may release this synchronous owner's scope.
+        error.__cause__ = exc
         wait_for_cleanup(error)
         if isinstance(exc, (KeyboardInterrupt, SystemExit)):
             raise

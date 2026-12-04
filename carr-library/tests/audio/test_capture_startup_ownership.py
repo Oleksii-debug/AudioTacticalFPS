@@ -178,3 +178,104 @@ def test_post_launch_stream_cleanup_failure_keeps_first_error_and_closes_other_p
         assert any('injected stdout close failure' in note for note in first.__notes__)
     finally:
         _last_cleanup(tracked, owned=False)
+
+
+@pytest.mark.parametrize('boundary', ['construct', 'start'])
+@pytest.mark.parametrize('first_type', [OSError, KeyboardInterrupt])
+def test_real_windows_constructor_retains_created_job_through_retry_admission_interrupt(
+        tmp_path, monkeypatch, boundary, first_type):
+    """Windows runs the real constructor; other systems prove its native refusal."""
+    from carr_library.audio import cleanup
+
+    first = first_type('first post-CreateProcess stream-open failure')
+    admission = (SystemExit if first_type is KeyboardInterrupt else KeyboardInterrupt)(
+        'retry admission interrupted before constructor returned')
+    close_failure = OSError('first native cleanup attempt deliberately refused')
+    actual_close = windows_job.JobProcess.close
+    children, owners, fdopens, close_calls = [], [], [], []
+    input_path = tmp_path / 'source.bin'
+    input_path.write_bytes(b'exact retained constructor input')
+    lock_path = tmp_path / 'constructor.lock'
+
+    def worker(*, target, name, daemon):
+        assert name == 'audio-cleanup' and daemon is True
+        owner = target.__self__
+        owners.append(owner)
+        with cleanup._RETAINED_LOCK:
+            assert owner in cleanup._RETAINED
+        assert len(children) == 1 and owner._attempt.__self__ is children[0]
+        if boundary == 'construct':
+            raise admission
+
+        def start():
+            raise admission
+
+        return SimpleNamespace(start=start)
+
+    class LocalOs:
+        # This replaces only the module-local fdopen seam after real native
+        # creation; all actual native handles, pipes and process APIs remain.
+        def __getattr__(self, name):
+            return getattr(os, name)
+
+        def fdopen(self, descriptor, mode):
+            fdopens.append((descriptor, mode))
+            assert mode == 'rb' and not children
+            raise first
+
+    monkeypatch.setattr(cleanup, 'threading', SimpleNamespace(
+        Lock=threading.Lock, Event=threading.Event, Thread=worker))
+    monkeypatch.setattr(windows_job, 'os', LocalOs())
+    with input_path.open('rb') as incoming, (tmp_path / 'stderr.bin').open('w+b') as diagnostic, \
+            FileLock(lock_path, timeout=0, thread_local=False):
+        if os.name != 'nt':
+            # No substituted backend and no skipped Windows assertion. The
+            # native-only constructor rejects before any process or worker.
+            with pytest.raises(RuntimeError, match='native Windows'):
+                windows_job.JobProcess(
+                    COMMAND, stdin_file=incoming, stderr=diagnostic)
+            assert children == owners == fdopens == close_calls == []
+            assert not incoming.closed and not diagnostic.closed
+            return
+
+        def close(child):
+            if not children:
+                children.append(child)
+            assert children == [child]
+            assert not incoming.closed and not diagnostic.closed
+            with pytest.raises(Timeout):
+                FileLock(lock_path, timeout=0).acquire()
+            close_calls.append(child.pid)
+            if len(close_calls) == 1:
+                assert child.poll() is None and child._process.hProcess and child._job
+                raise close_failure
+            return actual_close(child)
+
+        monkeypatch.setattr(windows_job.JobProcess, 'close', close)
+        try:
+            caught = None
+            try:
+                process.start_owned_process(
+                    COMMAND, stdin_file=incoming, stderr=diagnostic)
+            except BaseException as error:
+                caught = error
+            assert caught is first, 'Constructor return escaped with the later admission error.'
+            assert len(children) == len(owners) == len(fdopens) == 1
+            child, owner = children[0], owners[0]
+            assert close_calls == [child.pid, child.pid]
+            assert owner.quiescent and owner.admission_error is admission
+            assert owner._attempt.__self__ is child
+            assert child.returncode is not None and child._job is None
+            assert not child._process.hProcess and not child._process.hThread and not child._members
+            assert not incoming.closed and not diagnostic.closed
+            assert any(type(admission).__name__ in note for note in first.__notes__)
+        finally:
+            # Independent access to this exact constructed object remains even
+            # if an unfixed constructor never returns it to the public caller.
+            for child in children:
+                assert actual_close(child) is True
+            for owner in owners:
+                assert owner.close() is True
+    assert incoming.closed and diagnostic.closed
+    with FileLock(lock_path, timeout=0):
+        pass
