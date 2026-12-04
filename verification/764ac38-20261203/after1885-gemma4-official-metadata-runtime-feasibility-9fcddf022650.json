@@ -1,0 +1,226 @@
+{
+  "schema": "resonance-gemma4-official-runtime-feasibility/1",
+  "status": "SOURCE_AND_PUBLIC_METADATA_CONFIRMED_ACTUAL_MODEL_NOT_RUN",
+  "application_commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "candidate": {
+    "engine": "gemma4-llama-cpu",
+    "protocol": "gemma4-12b-translation/1",
+    "profile_model": "gemma4-12b-qat-q4_0-29d0977-translation-v1",
+    "model": {
+      "repository": "google/gemma-4-12B-it-qat-q4_0-gguf",
+      "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+      "file": "gemma-4-12b-it-qat-q4_0.gguf",
+      "bytes": 6975879296,
+      "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+    },
+    "resolve_url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf",
+    "full_model_acquired": false,
+    "header_measured": false,
+    "quality_qualified": false
+  },
+  "authority": {
+    "pointer_url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/raw/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf",
+    "pointer_text": "version https://git-lfs.github.com/spec/v1\noid sha256:93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b\nsize 6975879296\n",
+    "pointer_web_ref": "turn213334691view0",
+    "immutable_file_page": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/blob/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf",
+    "file_page_web_ref": "turn825012040view1",
+    "access_observation": "The public immutable raw LFS pointer and model card were readable with no acceptance/login gate displayed. A full model HTTP transfer has not been attempted; the downloader must still require genuine allowed-host status, exact bytes and SHA.",
+    "license": "Apache-2.0",
+    "license_card_url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/raw/29d097773436b69ff9feafd636ab4cf873786537/README.md",
+    "license_card_web_ref": "turn825012040view3",
+    "license_document_url": "https://ai.google.dev/gemma/docs/gemma_4_license",
+    "license_redirect_url": "https://gemma.ai/resources/apache-2/",
+    "license_web_ref": "turn768118851view0",
+    "repository_total_explanation": "7.15GB is the repository total including the separate ~175MB multimodal projector; the text model itself is exactly6975879296B.",
+    "no_multimodal_projector_required_for_text_only": true
+  },
+  "runtime": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "tag": "b12774",
+    "archive": "llama-b12774-bin-win-cpu-x64.zip",
+    "archive_bytes": 25288075,
+    "archive_sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+    "primary_source_rows": [
+      {
+        "role": "primary_pinned_llama_source",
+        "path": "conversion/gemma.py",
+        "blob": "ab2d90610d609e4b90a2d5223423d08c562ac4ee",
+        "bytes": 58042,
+        "sha256": "e0704e560cdbedea9a89a7d5b49a570e7482971301dc80389ce39ac9ac3c9aac",
+        "upstream_repository": "ggml-org/llama.cpp",
+        "upstream_commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "execution": "NOT_RUN"
+      },
+      {
+        "role": "primary_pinned_llama_source",
+        "path": "src/models/gemma4.cpp",
+        "blob": "491ef128319af43c1ac1f50dc4e103963f21caf9",
+        "bytes": 30560,
+        "sha256": "f2447e6eac4547e64f58c3f06e144ff8cdc94033fdbf99c8104e9b83a1907871",
+        "upstream_repository": "ggml-org/llama.cpp",
+        "upstream_commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "execution": "NOT_RUN"
+      },
+      {
+        "role": "primary_pinned_llama_source",
+        "path": "common/parsers/gemma4.cpp",
+        "blob": "ff4dfad6789e805f6adf9f27b1a22e35e2b5c261",
+        "bytes": 18463,
+        "sha256": "97461510bd82f0d2792cf15b2978bd8f749ef418d14cbeed800af5d78aacce1a",
+        "upstream_repository": "ggml-org/llama.cpp",
+        "upstream_commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "execution": "NOT_RUN"
+      },
+      {
+        "role": "primary_pinned_llama_source",
+        "path": "src/llama-vocab.cpp",
+        "blob": "674daaa23fd7a78c06705d1e5f79ec2520083a6b",
+        "bytes": 206067,
+        "sha256": "08dac40bc8153f76a8b18d54e7b5f2980cd7812f35c06e3532f4f96cf53d255f",
+        "upstream_repository": "ggml-org/llama.cpp",
+        "upstream_commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "execution": "NOT_RUN"
+      },
+      {
+        "role": "primary_pinned_llama_source",
+        "path": "src/llama-model.cpp",
+        "blob": "72ad1b0e371832f3c5cfaeeca989a61904cc98eb",
+        "bytes": 211383,
+        "sha256": "105d0fdc6bb518c9fd583ce744f98600c69164c65989e52f878e1ab9e9856035",
+        "upstream_repository": "ggml-org/llama.cpp",
+        "upstream_commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "execution": "NOT_RUN"
+      },
+      {
+        "role": "primary_pinned_llama_source",
+        "path": "tools/server/server-common.cpp",
+        "blob": "8bceea6aaa733290a77a861c1d4626a05078f579",
+        "bytes": 86590,
+        "sha256": "58281e81eedd5d87f02192d6b608360975f2b3a6bb6f03a5b122d5bebac30d3c",
+        "upstream_repository": "ggml-org/llama.cpp",
+        "upstream_commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "execution": "NOT_RUN"
+      }
+    ],
+    "findings": [
+      "conversion/gemma.py explicitly registers Gemma4UnifiedForConditionalGeneration as Gemma4UnifiedModel, inherits Gemma4Model, maps architecture to GEMMA4 and carries suppress_tokens from generation_config.",
+      "src/models/gemma4.cpp loads graph dimensions/attention pattern from metadata and implements the GEMMA4 decoder; the48-layer case has an UNKNOWN display-size enum in this revision, without a rejection branch or alternate graph. Actual header/load remains required.",
+      "llama_model_has_encoder lists T5/T5ENCODER/EAGLE3/DFLASH, not GEMMA4. GEMMA4 therefore uses the existing causal /completion decode path; the separate T5 server gap is not applicable.",
+      "llama-vocab.cpp explicitly supports tokenizer model gemma4 as BPE, requires merges and selects gemma4 pre-tokenization.",
+      "Native vocabulary classifies <eos>, <turn|> and <|tool_response> as EOG. The translation protocol must validate actual terminal token identity; a tool-response EOG is not a translated-text success.",
+      "The dedicated Gemma4 parser calls the actual chat template, recognises thought-channel tokens and avoids grammar unless tools/response-format require one.",
+      "server-common.cpp propagates chat_template_kwargs.enable_thinking only as a genuine boolean; post_apply_template in pinned server-context.cpp returns the actual prompt without inference. A deterministic raw completion route can compare its framing against this existing native endpoint."
+    ]
+  },
+  "template": {
+    "reference_repository": "google/gemma-4-12B-it-qat-q4_0-unquantized",
+    "reference_revision": "b6ed86275a6a5735884e208bfed95b445a684ca2",
+    "reference_url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-unquantized/raw/main/chat_template.jinja",
+    "reference_web_ref": "turn676735920view0",
+    "basis": "Public canonical template source was read; its exact embedded GGUF bytes/hash are deliberately unbound until the fixed64MiB metadata read.",
+    "simple_text_shape": "<bos><|turn>system\\n{instruction}<turn|>\\n<|turn>user\\n{content}<turn|>\\n<|turn>model\\n<|channel>thought\\n<channel|>",
+    "enable_thinking": false,
+    "thinking_trigger_absent": "<|think|>",
+    "no_thinking_prefill": "<|turn>model\n<|channel>thought\n<channel|>",
+    "source_whitespace_rule": "Canonical user/system rendering trims the outside of content. Put unchanged source inside a fixed explicit delimiter or reversible JSON value so source trailing/leading whitespace is not silently trimmed by template formatting; retain exact source hashing and reconstruction.",
+    "response_rule": "Keep complete raw native tokens/body. Require genuine expected end-of-turn, no truncation, no tool call, no nonempty reasoning, and exact token/body reconstruction before publishing translation. Any removed framing must be only the frozen template-defined tokens, not language/content repair."
+  },
+  "expected_header_grounding": {
+    "source_config_url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-unquantized/blob/main/config.json",
+    "web_ref": "turn752205402view0",
+    "expected_architecture": "gemma4",
+    "expected_tokenizer_model": "gemma4",
+    "expected_file_type": 2,
+    "bos_token_id": 2,
+    "eos_token_id": 1,
+    "expected_end_of_turn_id": 106,
+    "end_of_turn_mapping_basis": "Official generation eos list is[1,106], tokenizer_config identifies <turn|>; derive and assert the unique actual vocabulary mapping in the GGUF prefix.",
+    "vocabulary_size": 262144,
+    "layers": 48,
+    "embedding_length": 3840,
+    "attention_heads": 16,
+    "sliding_kv_heads": 8,
+    "global_kv_heads": 1,
+    "sliding_head_dimension": 256,
+    "global_head_dimension": 512,
+    "sliding_window": 1024,
+    "ffn_length": 15360,
+    "full_layer_period": 6,
+    "shared_kv_layers": 0,
+    "per_layer_embedding_width": 0,
+    "source_config_is_not_substitute_for_actual_gguf": true
+  },
+  "recipe_proposal": {
+    "official_recommended_sampling": {
+      "temperature": 1,
+      "top_p": 0.95,
+      "top_k": 64
+    },
+    "official_sampling_url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/raw/29d097773436b69ff9feafd636ab4cf873786537/README.md",
+    "official_sampling_web_ref": "turn259065895view2",
+    "fixed_seed": 42,
+    "repeat_penalty": 1,
+    "additional_sampler_filters": "explicitly disabled",
+    "thinking": false,
+    "tools": false,
+    "json_grammar": false,
+    "target_directions": [
+      "en-uk",
+      "uk-en"
+    ],
+    "application_sizing": "A model-specific immutable v1 alias binds the lossless sentence-aware1000-character policy; other generic/MADLAD/Hy/Qwen aliases preserve previous geometry.",
+    "new_prompt_scope": "One frozen generic translation instruction for all cases; no test-specific examples, answer substitutions, retries or seed search.",
+    "output_and_context_limits": "To be fixed in the peer-reviewed protocol before execution, with actual token admission and the existing request deadline retained."
+  },
+  "capacity": {
+    "model_gib": 6.496793866157532,
+    "basis": "6.50GiB weight is smaller than the prior8.13GiB HyQ8. This supports feasibility only; fresh physical RAM/disk and actual native peak/CPU/affinity measurements remain required.",
+    "speed": "NOT_MEASURED",
+    "quality": "NOT_MEASURED",
+    "forbidden_inference": "No stronger EN↔UK claim follows from general multilingual benchmarks or model size."
+  },
+  "smaller_official_comparison": {
+    "repository": "google/gemma-4-E4B-it-qat-q4_0-gguf",
+    "revision": "4b4a2c1d584be7264f87aac328a1bc739ce81b6c",
+    "file": "gemma-4-E4B_q4_0-it.gguf",
+    "bytes": 5154941280,
+    "sha256": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee",
+    "pointer_url": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/raw/main/gemma-4-E4B_q4_0-it.gguf",
+    "pointer_web_ref": "turn752205402view2",
+    "immutable_revision_basis": "Official current tree/commit4b4a; raw exact pointer observed at main and not yet separately admitted at the immutable revision.",
+    "license": "Apache-2.0",
+    "recommendation": "Keep as a smaller alternative, not an extra run. Text-only weight saves1820938016B versus12B, while12B has greater general capability in the official model-card comparisons; neither has passed this corpus."
+  },
+  "excluded_shortlist": [
+    {
+      "name": "TranslateGemma4B/12B",
+      "reason": "Official dedicated MT includes Ukrainian but currently displays gated Google conditions; no separately named ungated official TranslateGemma QAT/GGUF derivative found in the current three-model official collection. Do not substitute community mirrors or accept terms on behalf of user.",
+      "urls": [
+        "https://huggingface.co/collections/google/translategemma",
+        "https://huggingface.co/google/translategemma-4b-it",
+        "https://huggingface.co/google/translategemma-12b-it"
+      ]
+    },
+    {
+      "name": "MADLAD400-10B-MT Q6",
+      "reason": "Official Google direct GGUF exists and is Apache2, but the pinned server lacks T5 encoder invocation. A new CAPI encoder/decoder worker or safe CT2 conversion is required; not a Hy /completion alias change.",
+      "repository": "google/madlad400-10b-mt",
+      "revision": "9f2797629c31e69617186dbe5f0ca43bf662f36d",
+      "bytes": 8788792960,
+      "sha256": "2c50c5711697466b75018885a76e0d5ebf424325aac4e475cec717f6e5c3cb3c",
+      "source_proof": [
+        "a9040260c4d82f4769c65d897c0666b68e1ce883",
+        "aa0b93045b9167e6638ba754c08b33801799089c",
+        "ebb1969fb5d5c53679087154c0d2dfae234865c9"
+      ],
+      "existing_3b": "Prior semantic failures remain; no unchanged replay."
+    }
+  ],
+  "next_gate": [
+    "Source-only bounded metadata inspection: exact public fixed model64MiB Range, every GGUF metadata field/array bounded, complete template and unique control-token mapping retained, no tensor decoding/native/model execution.",
+    "Pin actual prefix/template/config result and preserve original52-file native archive/four-CORE-DLL closure.",
+    "Peer full Gemma core/worker plus source contracts and lossless APP sizing; retain all frozen64/long-source semantics.",
+    "Only then one actual owner Setup→whole-folder move→Start with full matrix/exports/source/Job/trace audits."
+  ]
+}

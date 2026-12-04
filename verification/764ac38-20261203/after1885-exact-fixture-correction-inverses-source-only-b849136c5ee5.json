@@ -1,0 +1,57 @@
+{
+  "schema": "resonance-gemma4-literal-fixture-correction/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "base_application": "f166e8755a3808cb4470dc42a9bb6451cd0b7819",
+  "base_tree": "75f3f5dd08dd95d891fe1206af1a9d4a182df8bc",
+  "original_failure": "a53f3bd2912d9c981a8b523dc42803e07b5fb59a",
+  "cause": {
+    "source": "carr-library/src/carr_library/assistant/translation_literals.py",
+    "blob": "ae794ffb16428082e23805d9ff4a5fa0a2ebddd3",
+    "contract": "Only matched inline backticks and narrow identifier patterns become literal sections. The original new fixture's URL was unmarked prose.",
+    "independent_source_review": "release_state confirmed existing source policy; no production edit"
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+      "before": "34063e15bc524673b645ab19ce6c246dfcbf311d",
+      "after": "6d25f8fd1b72750771707f6e75fe8bcbab476bf2",
+      "bytes": 37861,
+      "sha256": "b4bffdeadf695fbd5c62a46491e5e46784edad9c7808112a87308e2e9e1ecbde",
+      "transforms": [
+        {
+          "before": "        + '\\r\\n\\r\\nKeep ' + tick + 'INLINE_ID_42' + tick + ' and https://example.org/a?b=1 exact.\\r\\n\\r\\n'\n",
+          "after": "        + '\\r\\n\\r\\nKeep ' + tick + 'INLINE_ID_42' + tick + ' and '\n        + tick + 'https://example.org/a?b=1' + tick + ' exact.\\r\\n\\r\\n'\n"
+        },
+        {
+          "before": "    assert code in ''.join(part for part, send in zip(parts, mask) if not send)\n",
+          "after": "    protected = ''.join(part for part, send in zip(parts, mask) if not send)\n    assert all(item in protected for item in (code, 'INLINE_ID_42', 'https://example.org/a?b=1'))\n"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-gemma4-translation-source.yml",
+      "before": "156d802a91b72b321f503156fff54cad0a973f93",
+      "after": "1cd3548d56b86c9814d1ef73c18d1843e4b11471",
+      "bytes": 21420,
+      "sha256": "0b6d53798435f70810391dded2a745d63fbd818ea831f4f8f0cb9cd51acc779d",
+      "transforms": [
+        {
+          "before": "34063e15bc524673b645ab19ce6c246dfcbf311d",
+          "after": "6d25f8fd1b72750771707f6e75fe8bcbab476bf2"
+        }
+      ]
+    }
+  ],
+  "preserved": {
+    "original_40_case_prefix": true,
+    "all_other_methods": true,
+    "all_outbound_and_export_assertions": true,
+    "count63": true,
+    "complete_32_modules_906_each_OS": true,
+    "production_state": "29c1fdbca9fde300d9b2f850a4dc3a4cd0e63cef",
+    "production_service": "732563c8c34108cd33702894375cf8c27c5001a5",
+    "installer": "ec76a937afaf5b8288e93e556de9bcdf6bf22da3",
+    "source_deadlines": true
+  },
+  "new_precondition": "Before model calls, require fenced code, inline ID and now-explicit inline-code URL all appear among literal source parts."
+}

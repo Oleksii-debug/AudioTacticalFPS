@@ -1,0 +1,242 @@
+{
+  "schema": "resonance-gemma4-metadata-source-caller/1",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "purpose": "Data-only immutable Google Gemma4 12B QAT Q4_0 metadata observation before protocol admission or full model acquisition.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "application_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+  "candidate_commit": "6f91c97e745bff9db2e761f8bc8261381757e0c4",
+  "candidate_tree": "a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900",
+  "branch": "resonance/gemma4-input-inspection-20261204-764ac38",
+  "primary_proof": "9fcddf022650f2ca366a161adf20c450825ad4d1",
+  "primary_safe_index": "b6584f768de6a90aa3c7311cb7be86cc468bd843",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/gemma4/gemma4_inputs.py",
+      "blob": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
+      "bytes": 27504,
+      "sha256": "1aa0d034563a2d0e6aea74527ccd1d36a2012976c0498b606900c51efebbe075",
+      "base_blob": "142d856ba363476e7c1bfbb3135deae4aee71473",
+      "transform_count": 13,
+      "transforms": [
+        {
+          "before": "Pinned Hy-MT3 inputs: bounded HTTPS data, GGUF metadata and native ZIP admission.",
+          "after": "Pinned Gemma4 inputs: bounded HTTPS data, GGUF observation and native ZIP admission."
+        },
+        {
+          "before": "ENGINE = 'hymt3-llama-cpu'\nPROTOCOL = 'hymt3-7b-translation/1'\nREVISION = 'hy-mt3-7b-q8_0-f116ef73-b12774-v1'\nMODEL = {\n    'repository': 'tencent/Hy-MT3-7B-GGUF',\n    'revision': '4447cb3fa166b0a9b7219fe942a7fa979ac46423',\n    'file': 'Hy-MT3-7B-Q8_0.gguf',\n    'bytes': 8725748608,\n    'sha256': 'f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849',\n}",
+          "after": "ENGINE = 'gemma4-llama-cpu'\nPROTOCOL = 'gemma4-12b-translation/1'\nREVISION = 'gemma4-12b-qat-q4_0-29d0977-translation-v1'\nMODEL = {\n    'repository': 'google/gemma-4-12B-it-qat-q4_0-gguf',\n    'revision': '29d097773436b69ff9feafd636ab4cf873786537',\n    'file': 'gemma-4-12b-it-qat-q4_0.gguf',\n    'bytes': 6975879296,\n    'sha256': '93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b',\n}"
+        },
+        {
+          "before": "MODEL_URL = ('https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/'\n             '4447cb3fa166b0a9b7219fe942a7fa979ac46423/Hy-MT3-7B-Q8_0.gguf')",
+          "after": "MODEL_URL = ('https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/'\n             '29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf')"
+        },
+        {
+          "before": "OFFICIAL_TEMPLATE = \"{% set ns = namespace(has_head=true) %}{% set loop_messages = messages %}{% for message in loop_messages %}{% set content = message['content'] %}{% if loop.index0 == 0 %}{% if content == '' %}{% set ns.has_head = false %}{% elif message['role'] == 'system' %}{% set content = '<|startoftext|>' + content + '<|extra_4|>' %}{% endif %}{% endif %}{% if message['role'] == 'user' %}{% if loop.index0 == 1 and ns.has_head %}{% set content = content + '<|extra_0|>' %}{% else %}{% set content = '<|startoftext|>' + content + '<|extra_0|>' %}{% endif %}{% elif message['role'] == 'assistant' %}{% set content = content + '<|eos|>' %}{% endif %}{{ content }}{% endfor %}\"\nTEMPLATE_SHA256 = '788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677'\n",
+          "after": "# The fixed full-file hash is authoritative after a complete download. This\n# first metadata-only operation records the embedded template and every scalar/\n# array identity; it does not pre-authorize an unobserved executable prompt.\nCONTROL_TOKEN_STRINGS = (\n    '<bos>', '<eos>', '<turn|>', '<|turn>', '<|channel>', '<channel|>',\n    '<|think|>', '<|tool_call>', '<tool_call|>', '<|tool_response>',\n    '<tool_response|>', '<|tool>', '<tool|>', '<|\"|>',\n)\nTEMPLATE_LIMIT = 64 * 1024\n"
+        },
+        {
+          "before": "'Hy-MT3 operation cancelled.'",
+          "after": "'Gemma4 operation cancelled.'"
+        },
+        {
+          "before": "'Resonance-HyMT3-Setup/1'",
+          "after": "'Resonance-Gemma4-Setup/1'"
+        },
+        {
+          "before": "def inspect_gguf(stream):\n    stream.seek(0)\n    reader = Header(stream)\n    require(reader.raw(4) == b'GGUF' and reader.scalar(4) == 3, 'Expected GGUF version 3.')\n    tensors, fields = reader.scalar(10), reader.scalar(10)\n    require(1 <= tensors <= 10000 and 1 <= fields <= 4096, 'GGUF inventory exceeds its bounds.')\n    values, types = {}, {}\n    for _ in range(fields):\n        key = reader.string()\n        require(re.fullmatch(r'[A-Za-z0-9_.-]{1,200}', key) is not None and key not in values,\n                'Invalid or duplicate GGUF metadata key.')\n        kind = reader.scalar(4)\n        values[key] = reader.value(kind)\n        types[key] = kind\n    expected = {\n        'general.architecture': 'hunyuan-dense',\n        'general.file_type': 7,\n        'hunyuan-dense.block_count': 32,\n        'hunyuan-dense.embedding_length': 4096,\n        'hunyuan-dense.attention.head_count': 32,\n        'hunyuan-dense.attention.head_count_kv': 8,\n        'tokenizer.ggml.model': 'gpt2',\n        'tokenizer.ggml.bos_token_id': 127958,\n        'tokenizer.ggml.eos_token_id': 127960,\n        'tokenizer.chat_template': OFFICIAL_TEMPLATE,\n    }\n    for key, wanted in expected.items():\n        require(key in values and type(values[key]) is type(wanted) and values[key] == wanted,\n                'Pinned GGUF metadata differs at ' + key + '.')\n    for key in ('hunyuan-dense.attention.key_length', 'hunyuan-dense.attention.value_length'):\n        if key in values:\n            require(type(values[key]) is int and values[key] == 128,\n                    'Pinned GGUF attention head length differs.')\n    require(values['hunyuan-dense.embedding_length'] //\n            values['hunyuan-dense.attention.head_count'] == 128,\n            'Pinned GGUF attention dimensions differ.')\n    tokens = values.get('tokenizer.ggml.tokens')\n    require(type(tokens) is list and len(tokens) == 128167 and\n            all(type(token) is str for token in tokens), 'Pinned GGUF vocabulary differs.')\n    require(tokens[127958] == '<|startoftext|>' and tokens[127960] == '<|eos|>',\n            'Pinned GGUF role token mapping differs.')\n    extra = [number for number, token in enumerate(tokens) if token == '<|extra_0|>']\n    require(len(extra) == 1, 'GGUF must contain one exact assistant-prefix token.')\n    template = values['tokenizer.chat_template'].encode('utf-8')\n    require(len(template) == 662 and hashlib.sha256(template).hexdigest() == TEMPLATE_SHA256,\n            'Official Hy-MT3 template identity differs.')\n    arrays = {key: {'count': len(value),\n                    'canonical_sha256': hashlib.sha256(encoded(value)).hexdigest()}\n              for key, value in values.items() if type(value) is list}\n    return {\n        'schema': 'resonance-hymt3-gguf-header/1', 'status': 'PASS', 'version': 3,\n        'tensor_count': tensors, 'metadata_count': fields,\n        'metadata_bytes': reader.count, 'metadata_sha256': reader.digest.hexdigest(),\n        'critical': {key: values[key] for key in expected if key != 'tokenizer.chat_template'},\n        'template': {'bytes': len(template), 'sha256': TEMPLATE_SHA256},\n        'vocabulary_count': len(tokens), 'bos_token_id': 127958, 'eos_token_id': 127960,\n        'assistant_prefix_token_id': extra[0], 'arrays': arrays,\n        'full_tensor_payload_verified': False,\n    }\n",
+          "after": "def inspect_gguf(stream):\n    \"\"\"Observe fixed-model metadata without claiming full weights or prompt admission.\"\"\"\n    stream.seek(0)\n    reader = Header(stream)\n    require(reader.raw(4) == b'GGUF' and reader.scalar(4) == 3, 'Expected GGUF version 3.')\n    tensors, fields = reader.scalar(10), reader.scalar(10)\n    require(1 <= tensors <= 10000 and 1 <= fields <= 4096, 'GGUF inventory exceeds its bounds.')\n    values, types = {}, {}\n    for _ in range(fields):\n        key = reader.string()\n        require(re.fullmatch(r'[A-Za-z0-9_.-]{1,200}', key) is not None and key not in values,\n                'Invalid or duplicate GGUF metadata key.')\n        kind = reader.scalar(4)\n        values[key] = reader.value(kind)\n        types[key] = kind\n    expected = {\n        'general.architecture': 'gemma4',\n        'general.file_type': 2,\n        'gemma4.block_count': 48,\n        'gemma4.embedding_length': 3840,\n        'gemma4.attention.head_count': 16,\n        'gemma4.attention.sliding_window': 1024,\n        'tokenizer.ggml.model': 'gemma4',\n        'tokenizer.ggml.bos_token_id': 2,\n        'tokenizer.ggml.eos_token_id': 1,\n    }\n    for key, wanted in expected.items():\n        require(key in values and type(values[key]) is type(wanted) and values[key] == wanted,\n                'Pinned GGUF metadata differs at ' + key + '.')\n    kv_heads = values.get('gemma4.attention.head_count_kv')\n    require(type(kv_heads) is list and len(kv_heads) == 48\n            and all(type(value) is int for value in kv_heads)\n            and kv_heads == [8, 8, 8, 8, 8, 1] * 8,\n            'Pinned GGUF sliding/global KV head pattern differs.')\n    for key, wanted in (\n            ('gemma4.attention.key_length', 512),\n            ('gemma4.attention.value_length', 512),\n            ('gemma4.attention.key_length_swa', 256),\n            ('gemma4.attention.value_length_swa', 256)):\n        require(type(values.get(key)) is int and values[key] == wanted,\n                'Pinned GGUF attention head length differs at ' + key + '.')\n    tokens = values.get('tokenizer.ggml.tokens')\n    require(type(tokens) is list and len(tokens) == 262144 and\n            all(type(token) is str for token in tokens), 'Pinned GGUF vocabulary differs.')\n    controls = {}\n    for text in CONTROL_TOKEN_STRINGS:\n        matches = [number for number, token in enumerate(tokens) if token == text]\n        require(len(matches) == 1, 'GGUF must contain one exact control token.')\n        controls[text] = matches[0]\n    require(controls['<bos>'] == 2 and controls['<eos>'] == 1\n            and controls['<turn|>'] == 106, 'Pinned GGUF role token mapping differs.')\n    merges = values.get('tokenizer.ggml.merges')\n    require(type(merges) is list and 0 < len(merges) <= 1000000\n            and all(type(item) is str and 0 < len(item.encode('utf-8')) <= 4096 for item in merges),\n            'Pinned GGUF BPE merges differ in structure.')\n    text = values.get('tokenizer.chat_template')\n    require(type(text) is str, 'GGUF chat template is absent.')\n    template = text.encode('utf-8')\n    require(0 < len(template) <= TEMPLATE_LIMIT and '\\x00' not in text\n            and all(marker in text for marker in\n                    ('bos_token', 'enable_thinking', 'add_generation_prompt',\n                     '<|turn>', '<turn|>', '<|channel>thought', '<channel|>')),\n            'Gemma4 template structure is not observable within its bound.')\n    arrays = {key: {'count': len(value),\n                    'canonical_sha256': hashlib.sha256(encoded(value)).hexdigest()}\n              for key, value in values.items() if type(value) is list}\n    scalars = {key: value for key, value in values.items()\n               if type(value) is not list and key != 'tokenizer.chat_template'}\n    result = {\n        'schema': 'resonance-gemma4-gguf-header/1',\n        'status': 'PASS_METADATA_STRUCTURE_ONLY', 'version': 3,\n        'tensor_count': tensors, 'metadata_count': fields,\n        'metadata_bytes': reader.count, 'metadata_sha256': reader.digest.hexdigest(),\n        'critical': {key: values[key] for key in expected},\n        'scalar_metadata': scalars, 'metadata_types': types,\n        'template': {'bytes': len(template), 'sha256': hashlib.sha256(template).hexdigest(),\n                     'text': text, 'protocol_template_admitted': False},\n        'vocabulary_count': len(tokens), 'bos_token_id': 2, 'eos_token_id': 1,\n        'end_of_turn_token_id': 106, 'control_tokens': controls, 'arrays': arrays,\n        'full_tensor_payload_verified': False,\n    }\n    require(len(encoded(result)) <= SMALL_LIMIT, 'Complete metadata observation exceeds its bound.')\n    return result\n"
+        },
+        {
+          "before": "'resonance-hymt3-native-archive/1'",
+          "after": "'resonance-gemma4-native-archive/1'"
+        },
+        {
+          "before": "'Hy-MT3 owner requires Windows x64.'",
+          "after": "'Gemma4 owner requires Windows x64.'"
+        },
+        {
+          "before": "'Insufficient free physical memory for the fixed Hy-MT3 profile.'",
+          "after": "'Insufficient free physical memory for the fixed Gemma4 profile.'"
+        },
+        {
+          "before": "'Insufficient disk space for the fixed Hy-MT3 profile.'",
+          "after": "'Insufficient disk space for the fixed Gemma4 profile.'"
+        },
+        {
+          "before": "'resonance-hymt3-capacity/1'",
+          "after": "'resonance-gemma4-capacity/1'"
+        },
+        {
+          "before": "'resonance-hymt3-input-inspection/1'",
+          "after": "'resonance-gemma4-input-inspection/1'"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "remote_full_readback_exact": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_inputs.py",
+      "blob": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+      "bytes": 33175,
+      "sha256": "4d94fd649c2af21ba3c87d30301452d1b976513eff27825aee07a10518197d4b",
+      "base_blob": "d9ec1a694f80c4ced39236b1bbe3047913f9a2a2",
+      "transform_count": 6,
+      "transforms": [
+        {
+          "before": "Finite data-only contracts for the exact Hy-MT3 input helper.",
+          "after": "Finite data-only contracts for the exact Gemma4 input observation helper."
+        },
+        {
+          "before": "\"_hymt3_inputs_contracts\", ROOT / \"scripts/qualification/hymt3/hymt3_inputs.py\"",
+          "after": "\"_gemma4_inputs_contracts\", ROOT / \"scripts/qualification/gemma4/gemma4_inputs.py\""
+        },
+        {
+          "before": "class HyMT3InputContracts(unittest.TestCase):",
+          "after": "class Gemma4InputContracts(unittest.TestCase):"
+        },
+        {
+          "before": "    @classmethod\n    def setUpClass(cls):\n        cls.tokens = [\"synthetic\"] * 128167\n        cls.tokens[127958], cls.tokens[127960] = \"<|startoftext|>\", \"<|eos|>\"\n        cls.tokens[127962] = \"<|extra_0|>\"\n        values = [\n            (\"general.architecture\", 8, \"hunyuan-dense\"),\n            (\"general.file_type\", 4, 7),\n            (\"hunyuan-dense.block_count\", 4, 32),\n            (\"hunyuan-dense.embedding_length\", 4, 4096),\n            (\"hunyuan-dense.attention.head_count\", 4, 32),\n            (\"hunyuan-dense.attention.head_count_kv\", 4, 8),\n            (\"hunyuan-dense.attention.key_length\", 4, 128),\n            (\"hunyuan-dense.attention.value_length\", 4, 128),\n            (\"tokenizer.ggml.model\", 8, \"gpt2\"),\n            (\"tokenizer.ggml.bos_token_id\", 4, 127958),\n            (\"tokenizer.ggml.eos_token_id\", 4, 127960),\n            (\"tokenizer.chat_template\", 8, q.OFFICIAL_TEMPLATE),\n            (\"tokenizer.ggml.tokens\", 9, (8, cls.tokens)),\n        ]\n        cls.entries = {name: gguf_entry(name, kind, value) for name, kind, value in values}\n",
+          "after": "    @classmethod\n    def setUpClass(cls):\n        cls.tokens = [\"synthetic\"] * 262144\n        cls.control_ids = {\"<bos>\": 2, \"<eos>\": 1, \"<turn|>\": 106}\n        for number, text in enumerate(q.CONTROL_TOKEN_STRINGS):\n            cls.control_ids.setdefault(text, 200 + number)\n        for text, number in cls.control_ids.items():\n            cls.tokens[number] = text\n        cls.template = (\"{{ bos_token }}{% if enable_thinking %}<|think|>{% endif %}\"\n            \"<|turn>user\\n{{ messages[0]['content'] }}<turn|>\\n\"\n            \"{% if add_generation_prompt %}<|turn>model\\n\"\n            \"<|channel>thought\\n<channel|>{% endif %}\")\n        cls.merges = [\"a b\", \"ab c\"]\n        values = [\n            (\"general.architecture\", 8, \"gemma4\"),\n            (\"general.file_type\", 4, 2),\n            (\"gemma4.block_count\", 4, 48),\n            (\"gemma4.embedding_length\", 4, 3840),\n            (\"gemma4.attention.head_count\", 4, 16),\n            (\"gemma4.attention.head_count_kv\", 9, (4, [8, 8, 8, 8, 8, 1] * 8)),\n            (\"gemma4.attention.key_length\", 4, 512),\n            (\"gemma4.attention.value_length\", 4, 512),\n            (\"gemma4.attention.key_length_swa\", 4, 256),\n            (\"gemma4.attention.value_length_swa\", 4, 256),\n            (\"gemma4.attention.sliding_window\", 4, 1024),\n            (\"gemma4.context_length\", 4, 262144),\n            (\"tokenizer.ggml.model\", 8, \"gemma4\"),\n            (\"tokenizer.ggml.bos_token_id\", 4, 2),\n            (\"tokenizer.ggml.eos_token_id\", 4, 1),\n            (\"tokenizer.chat_template\", 8, cls.template),\n            (\"tokenizer.ggml.tokens\", 9, (8, cls.tokens)),\n            (\"tokenizer.ggml.merges\", 9, (8, cls.merges)),\n        ]\n        cls.entries = {name: gguf_entry(name, kind, value) for name, kind, value in values}\n"
+        },
+        {
+          "before": "    def test_full_cardinality_gguf_metadata_is_bound_without_tensor_claim(self):\n        raw = self.gguf(suffix=b\"unexamined synthetic tensor suffix\")\n        stream = io.BytesIO(raw)\n        result = q.inspect_gguf(stream)\n        consumed = stream.tell()\n        self.assertEqual(result[\"status\"], \"PASS\")\n        self.assertEqual(result[\"vocabulary_count\"], 128167)\n        self.assertEqual(result[\"bos_token_id\"], 127958)\n        self.assertEqual(result[\"eos_token_id\"], 127960)\n        self.assertEqual(result[\"assistant_prefix_token_id\"], 127962)\n        self.assertEqual(result[\"template\"], {\"bytes\": 662, \"sha256\":\n            \"788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677\"})\n        self.assertEqual(result[\"metadata_bytes\"], consumed)\n        self.assertEqual(result[\"metadata_sha256\"], sha(raw[:consumed]))\n        self.assertEqual(result[\"arrays\"][\"tokenizer.ggml.tokens\"],\n            {\"count\": 128167, \"canonical_sha256\": sha(q.encoded(self.tokens))})\n        self.assertIs(result[\"full_tensor_payload_verified\"], False)\n        self.assertEqual(stream.read(), b\"unexamined synthetic tensor suffix\")\n\n    def test_gguf_missing_and_duplicate_critical_metadata_are_refused(self):\n        for name in (\"general.architecture\", \"tokenizer.chat_template\", \"tokenizer.ggml.tokens\"):\n            with self.subTest(name=name), self.assertRaises(ValueError):\n                q.inspect_gguf(io.BytesIO(self.gguf(missing=(name,))))\n        with self.assertRaisesRegex(ValueError, \"duplicate\"):\n            q.inspect_gguf(io.BytesIO(self.gguf(duplicate=\"general.architecture\")))\n\n    def test_gguf_template_dimensions_and_role_tokens_cannot_be_substituted(self):\n        changes = [\n            {\"general.architecture\": (8, \"llama\")},\n            {\"general.file_type\": (4, 8)},\n            {\"hunyuan-dense.attention.head_count_kv\": (4, 4)},\n            {\"hunyuan-dense.attention.key_length\": (4, 64)},\n            {\"tokenizer.chat_template\": (8, q.OFFICIAL_TEMPLATE + \" \")},\n            {\"tokenizer.ggml.bos_token_id\": (4, 127960)},\n            {\"tokenizer.ggml.tokens\": (9, (8, self.tokens[:-1]))},\n        ]\n        changed_bos = list(self.tokens)\n        changed_bos[127958] = \"<wrong-bos>\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, changed_bos))})\n        duplicate_prefix = list(self.tokens)\n        duplicate_prefix[0] = \"<|extra_0|>\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, duplicate_prefix))})\n        missing_prefix = list(self.tokens)\n        missing_prefix[127962] = \"synthetic\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, missing_prefix))})\n        for number, changed in enumerate(changes):\n            with self.subTest(number=number), self.assertRaises(ValueError):\n                q.inspect_gguf(io.BytesIO(self.gguf(changed)))\n\n",
+          "after": "    def test_full_cardinality_gguf_metadata_is_bound_without_tensor_claim(self):\n        raw = self.gguf(suffix=b\"unexamined synthetic tensor suffix\")\n        stream = io.BytesIO(raw)\n        result = q.inspect_gguf(stream)\n        consumed = stream.tell()\n        self.assertEqual(result[\"status\"], \"PASS_METADATA_STRUCTURE_ONLY\")\n        self.assertEqual(result[\"vocabulary_count\"], 262144)\n        self.assertEqual(result[\"bos_token_id\"], 2)\n        self.assertEqual(result[\"eos_token_id\"], 1)\n        self.assertEqual(result[\"end_of_turn_token_id\"], 106)\n        self.assertEqual(result[\"control_tokens\"], self.control_ids)\n        self.assertEqual(result[\"template\"], {\n            \"bytes\": len(self.template.encode(\"utf-8\")), \"sha256\": sha(self.template.encode(\"utf-8\")),\n            \"text\": self.template, \"protocol_template_admitted\": False})\n        self.assertEqual(result[\"metadata_bytes\"], consumed)\n        self.assertEqual(result[\"metadata_sha256\"], sha(raw[:consumed]))\n        self.assertEqual(result[\"arrays\"][\"tokenizer.ggml.tokens\"],\n            {\"count\": 262144, \"canonical_sha256\": sha(q.encoded(self.tokens))})\n        self.assertEqual(result[\"arrays\"][\"tokenizer.ggml.merges\"],\n            {\"count\": 2, \"canonical_sha256\": sha(q.encoded(self.merges))})\n        self.assertEqual(result[\"scalar_metadata\"][\"gemma4.context_length\"], 262144)\n        self.assertEqual(result[\"metadata_types\"][\"gemma4.attention.head_count_kv\"], 9)\n        self.assertIs(result[\"full_tensor_payload_verified\"], False)\n        self.assertEqual(stream.read(), b\"unexamined synthetic tensor suffix\")\n\n    def test_gguf_missing_and_duplicate_critical_metadata_are_refused(self):\n        for name in (\"general.architecture\", \"tokenizer.chat_template\", \"tokenizer.ggml.tokens\",\n                     \"tokenizer.ggml.merges\", \"gemma4.attention.head_count_kv\"):\n            with self.subTest(name=name), self.assertRaises(ValueError):\n                q.inspect_gguf(io.BytesIO(self.gguf(missing=(name,))))\n        with self.assertRaisesRegex(ValueError, \"duplicate\"):\n            q.inspect_gguf(io.BytesIO(self.gguf(duplicate=\"general.architecture\")))\n\n    def test_gguf_template_dimensions_and_role_tokens_cannot_be_substituted(self):\n        changes = [\n            {\"general.architecture\": (8, \"llama\")},\n            {\"general.file_type\": (4, 8)},\n            {\"gemma4.block_count\": (4, 42)},\n            {\"gemma4.attention.head_count_kv\": (4, 8)},\n            {\"gemma4.attention.head_count_kv\": (9, (4, [8] * 48))},\n            {\"gemma4.attention.key_length\": (4, 256)},\n            {\"gemma4.attention.key_length_swa\": (4, 512)},\n            {\"tokenizer.chat_template\": (8, \"not an observable canonical frame\")},\n            {\"tokenizer.ggml.bos_token_id\": (4, 1)},\n            {\"tokenizer.ggml.tokens\": (9, (8, self.tokens[:-1]))},\n            {\"tokenizer.ggml.merges\": (9, (8, []))},\n            {\"tokenizer.ggml.merges\": (9, (8, [\"\"]))},\n            {\"tokenizer.ggml.merges\": (9, (4, [1, 2]))},\n        ]\n        changed_bos = list(self.tokens)\n        changed_bos[2] = \"<wrong-bos>\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, changed_bos))})\n        duplicate_turn = list(self.tokens)\n        duplicate_turn[0] = \"<turn|>\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, duplicate_turn))})\n        missing_channel = list(self.tokens)\n        missing_channel[self.control_ids[\"<channel|>\"]] = \"synthetic\"\n        changes.append({\"tokenizer.ggml.tokens\": (9, (8, missing_channel))})\n        for number, changed in enumerate(changes):\n            with self.subTest(number=number), self.assertRaises(ValueError):\n                q.inspect_gguf(io.BytesIO(self.gguf(changed)))\n\n"
+        },
+        {
+          "before": "\n\nif __name__ == \"__main__\":",
+          "after": "\n\n    def test_template_observation_retains_changed_bytes_without_claiming_protocol_admission(self):\n        values = []\n        for text in (self.template, self.template + \"\\n\", self.template + \"{# changed instruction #}\"):\n            with self.subTest(text=text[-20:]):\n                result = q.inspect_gguf(io.BytesIO(self.gguf({\"tokenizer.chat_template\": (8, text)})))\n                self.assertEqual(result[\"template\"][\"text\"], text)\n                self.assertEqual(result[\"template\"][\"bytes\"], len(text.encode(\"utf-8\")))\n                self.assertEqual(result[\"template\"][\"sha256\"], sha(text.encode(\"utf-8\")))\n                self.assertIs(result[\"template\"][\"protocol_template_admitted\"], False)\n                self.assertIs(result[\"full_tensor_payload_verified\"], False)\n                values.append(result[\"template\"][\"sha256\"])\n        self.assertEqual(len(set(values)), 3)\n        for text in (\"\", self.template + \"\\x00\", self.template + \"x\" * q.TEMPLATE_LIMIT):\n            with self.subTest(length=len(text)), self.assertRaises(ValueError):\n                q.inspect_gguf(io.BytesIO(self.gguf({\"tokenizer.chat_template\": (8, text)})))\n\n    def test_full_scalar_array_and_output_observation_cannot_silently_omit_extra_metadata(self):\n        result = q.inspect_gguf(io.BytesIO(self.gguf({\n            \"synthetic.source\": (8, \"exact extra metadata\"),\n            \"synthetic.flags\": (9, (7, [True, False])),\n            \"synthetic.weight\": (6, 0.5)})))\n        self.assertEqual(result[\"scalar_metadata\"][\"synthetic.source\"], \"exact extra metadata\")\n        self.assertEqual(result[\"scalar_metadata\"][\"synthetic.weight\"], 0.5)\n        self.assertEqual(result[\"arrays\"][\"synthetic.flags\"],\n            {\"count\": 2, \"canonical_sha256\": sha(q.encoded([True, False]))})\n        self.assertEqual(result[\"metadata_types\"][\"synthetic.flags\"], 9)\n        self.assertEqual(result[\"metadata_types\"][\"synthetic.source\"], 8)\n        with patch.object(q, \"SMALL_LIMIT\", 1), self.assertRaisesRegex(ValueError, \"observation\"):\n            q.inspect_gguf(io.BytesIO(self.gguf()))\n\nif __name__ == \"__main__\":"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "remote_full_readback_exact": true
+    },
+    {
+      "path": ".github/workflows/resonance-gemma4-input-inspection.yml",
+      "blob": "92546163c692bb805d5a3b7b5b83cffba562c166",
+      "bytes": 7447,
+      "sha256": "0c3bedbbc83e1f6f170afe722a9707adab96f0f67c4da1c4c4a45bf12b6d5a29",
+      "base_blob": "bdaa6ff155769eaa9b9eae9f0a41bbf75b391419",
+      "transform_count": 17,
+      "transforms": [
+        {
+          "before": "name: Official Hy-MT3 pinned input inspection",
+          "after": "name: Official Gemma4 pinned metadata inspection"
+        },
+        {
+          "before": "branches: [\"resonance/hymt3-input-inspection-20261204-764ac38\"]",
+          "after": "branches: [\"resonance/gemma4-input-inspection-20261204-764ac38\"]"
+        },
+        {
+          "before": "              \"carr-library/scripts/qualification/hymt3/hymt3_inputs.py\": \"0a335d377fc7b4b79f1c7d001e087e0a4f8b9702\",\n              \"carr-library/tests/qualification/test_hymt3_inputs.py\": \"be1580caf17ea13d1ad83ed07baf34f76949e18d\",",
+          "after": "              \"carr-library/scripts/qualification/gemma4/gemma4_inputs.py\": \"be7d0507828deb00d0db2c13558b19abcc0a1de8\",\n              \"carr-library/tests/qualification/test_gemma4_inputs.py\": \"2140a1e96d7816bf09f24b8804a343e97aaa47ab\","
+        },
+        {
+          "before": "workflow = \".github/workflows/resonance-hymt3-input-inspection.yml\"",
+          "after": "workflow = \".github/workflows/resonance-gemma4-input-inspection.yml\""
+        },
+        {
+          "before": "Run all20 real data and transport contracts before acquisition",
+          "after": "Run all22 real data and transport contracts before acquisition"
+        },
+        {
+          "before": "          names = (\"carr-library/scripts/qualification/hymt3/hymt3_inputs.py\",\n                   \"carr-library/tests/qualification/test_hymt3_inputs.py\")",
+          "after": "          names = (\"carr-library/scripts/qualification/gemma4/gemma4_inputs.py\",\n                   \"carr-library/tests/qualification/test_gemma4_inputs.py\")"
+        },
+        {
+          "before": "          values = runpy.run_path(str(root / names[1]), run_name=\"hymt_input_contract_module\")\n          suite = unittest.TestLoader().loadTestsFromTestCase(values[\"HyMT3InputContracts\"])\n          assert suite.countTestCases() == 20",
+          "after": "          values = runpy.run_path(str(root / names[1]), run_name=\"gemma4_input_contract_module\")\n          suite = unittest.TestLoader().loadTestsFromTestCase(values[\"Gemma4InputContracts\"])\n          assert suite.countTestCases() == 22"
+        },
+        {
+          "before": "result.wasSuccessful() and result.testsRun == 20",
+          "after": "result.wasSuccessful() and result.testsRun == 22"
+        },
+        {
+          "before": "schema=\"resonance-hymt3-input-source/1\"",
+          "after": "schema=\"resonance-gemma4-input-source/1\""
+        },
+        {
+          "before": "/ \"hymt-input-source.json\"",
+          "after": "/ \"gemma4-input-source.json\""
+        },
+        {
+          "before": "\"All20 exact contracts and source identities are required.\"",
+          "after": "\"All22 exact contracts and source identities are required.\""
+        },
+        {
+          "before": "helper = root / \"carr-library/scripts/qualification/hymt3/hymt3_inputs.py\"",
+          "after": "helper = root / \"carr-library/scripts/qualification/gemma4/gemma4_inputs.py\""
+        },
+        {
+          "before": "          output = pathlib.Path(os.environ[\"RUNNER_TEMP\"]) / \"hymt-pinned-inputs\"\n          receipt = pathlib.Path(os.environ[\"RUNNER_TEMP\"]) / \"hymt-input-inspection.json\"",
+          "after": "          output = pathlib.Path(os.environ[\"RUNNER_TEMP\"]) / \"gemma4-pinned-inputs\"\n          receipt = pathlib.Path(os.environ[\"RUNNER_TEMP\"]) / \"gemma4-input-inspection.json\""
+        },
+        {
+          "before": "              print(\"HYMT_INPUT_INSPECTION_BEGIN\", flush=True)\n              print(json.dumps(value, ensure_ascii=False, sort_keys=True), flush=True)\n              print(\"HYMT_INPUT_INSPECTION_END\", flush=True)",
+          "after": "              encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace(\"#\", \"\\\\u0023\").replace(\"::\", \"\\\\u003a\\\\u003a\")\n              assert json.loads(encoded) == value\n              print(\"GEMMA4_INPUT_INSPECTION_BEGIN\", flush=True)\n              print(encoded, flush=True)\n              print(\"GEMMA4_INPUT_INSPECTION_END\", flush=True)"
+        },
+        {
+          "before": "          assert value[\"model_execution\"] == \"NOT_RUN\"",
+          "after": "          assert value[\"model_execution\"] == \"NOT_RUN\"\n          assert value[\"model_header\"][\"status\"] == \"PASS_METADATA_STRUCTURE_ONLY\"\n          assert value[\"model_header\"][\"template\"][\"protocol_template_admitted\"] is False"
+        },
+        {
+          "before": "name: hymt3-input-inspection-${{ github.run_id }}",
+          "after": "name: gemma4-input-inspection-${{ github.run_id }}"
+        },
+        {
+          "before": "            ${{ runner.temp }}/hymt-input-source.json\n            ${{ runner.temp }}/hymt-input-inspection.json",
+          "after": "            ${{ runner.temp }}/gemma4-input-source.json\n            ${{ runner.temp }}/gemma4-input-inspection.json"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "remote_full_readback_exact": true
+    }
+  ],
+  "tree_proof": {
+    "parent_leaves": 3258,
+    "candidate_leaves": 3261,
+    "only_added": [
+      "carr-library/scripts/qualification/gemma4/gemma4_inputs.py",
+      "carr-library/tests/qualification/test_gemma4_inputs.py",
+      ".github/workflows/resonance-gemma4-input-inspection.yml"
+    ],
+    "all_original_modes_types_shas_unchanged": true,
+    "recursive_trees_untruncated": true,
+    "sole_parent_verified": true,
+    "ref_created": false
+  },
+  "contracts": {
+    "methods": 22,
+    "original20_scope_retained": true,
+    "transport_archive_capacity_16_bodies_exact": true,
+    "gguf4_truthfully_rebound": true,
+    "new2": [
+      "complete embedded template observation without protocol admission",
+      "complete scalar/array/type report and size-bound refusal"
+    ],
+    "compile": "NOT_RUN",
+    "execution": "NOT_RUN"
+  },
+  "model": {
+    "repository": "google/gemma-4-12B-it-qat-q4_0-gguf",
+    "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+    "file": "gemma-4-12b-it-qat-q4_0.gguf",
+    "bytes": 6975879296,
+    "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+    "header_prefix_bytes": 67108864
+  },
+  "boundaries": {
+    "full_model_acquisition": "NOT_RUN",
+    "model_import": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "quality": "NOT_REVIEWED",
+    "protocol_template_admission": false,
+    "reads": "Fixed 64 MiB GGUF prefix and fixed 25,288,075-byte b12774 native ZIP only; original fixed-host TLS/no-proxy/redirect/path/hash/CRC bounds retained.",
+    "report": "Complete template bytes/text/hash, every scalar and array count/canonical SHA, metadata types and consumed header hash. Expected fields come from official model configuration and exact stock converter; any observed mismatch remains a failure.",
+    "workflow": "Exact original 15-minute metadata pattern, source22 before transfer, 630-second child / 11-minute step, full source before/after, bounded escaped JSON and two receipt artifacts."
+  }
+}

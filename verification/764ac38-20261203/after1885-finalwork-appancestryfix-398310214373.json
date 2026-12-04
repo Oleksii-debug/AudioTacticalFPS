@@ -1,0 +1,30 @@
+{
+  "schema": "resonance-gemma4-exact-ancestry-caller/1",
+  "status": "SOURCE_ONLY_NOT_PUBLISHED",
+  "application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "qualification_commit": "3bd59323ed699d46401a79b63d2bc5321fefe079",
+  "tree": "1d44eafbb66d5dadf87dabf051021cce62c42210",
+  "parent": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "path": ".github/workflows/resonance-gemma4-translation-source.yml",
+  "before": "1cd3548d56b86c9814d1ef73c18d1843e4b11471",
+  "after": "0a09a3cb549797dd8765329722828eba0182b0b8",
+  "bytes": 21738,
+  "sha256": "82037fd17bb216cae8bd69d67637c0b9332230da350435c8985249874a64a0b7",
+  "transforms": [
+    {
+      "before": "          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", head).split() == [head, base]\n",
+      "after": "          parent = \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\n          original = \"f166e8755a3808cb4470dc42a9bb6451cd0b7819\"\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", head).split() == [head, parent]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", parent).split() == [parent, original]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", original).split() == [original, base]\n",
+      "count": 1
+    }
+  ],
+  "union": {
+    "before3259": true,
+    "after3259": true,
+    "changed": [
+      ".github/workflows/resonance-gemma4-translation-source.yml"
+    ],
+    "all_other3258_exact": true
+  },
+  "original_admission_failure": "4672d6915d909de1dce71c427d28d1a3893c11e2",
+  "preserved": "All46 source pins,32 modules/906 cases,source/wheel guard,exact base6556 tree/fullfive-path diff,all timeouts and original fixture correction. Application48f remains stable; this qualifier changes only workflow."
+}

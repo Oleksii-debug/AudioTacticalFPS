@@ -1,0 +1,167 @@
+{
+  "schema": "resonance-source-review-packet/1",
+  "status": "SOURCE_ONLY_NO_ARTIFACT_READ",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "path": ".github/workflows/resonance-inspect-setup-native-success.yml",
+    "base_blob": "c5e953e446b0709acbd3fa79d3f2bf154067dd7b",
+    "bytes": 13830,
+    "sha256": "ca2b17359d19e28c4cfd30fd5a607109ddea04f065744f6fe0e16a454f9adee5",
+    "transforms": 24,
+    "inverse": true,
+    "blob": "7246837a19f36c671ad62215e3322955e3a3bf87"
+  },
+  "transforms": [
+    {
+      "before": "name: Inspect the original upstream-synth Setup replay observations",
+      "after": "name: Inspect the complete successful Setup and NVDA observations"
+    },
+    {
+      "before": "resonance/inspect-setup-spy-replay-20261204-764ac38",
+      "after": "resonance/inspect-setup-native-success-20261204-764ac38"
+    },
+    {
+      "before": ".github/workflows/resonance-inspect-setup-spy-replay.yml",
+      "after": ".github/workflows/resonance-inspect-setup-native-success.yml"
+    },
+    {
+      "before": "Read all29 original Setup and NVDA observations as bounded data",
+      "after": "Read all31 successful Setup and NVDA observations as bounded data"
+    },
+    {
+      "before": "ARTIFACT_ID = 15831679411",
+      "after": "ARTIFACT_ID = 15834797428"
+    },
+    {
+      "before": "EXPECTED_SIZE = 208707",
+      "after": "EXPECTED_SIZE = 208681"
+    },
+    {
+      "before": "EXPECTED_SHA = \"58f86154f868b5410d37bf8eb58f201049d2bf6fa66162e3e4fa10a25cbec87e\"",
+      "after": "EXPECTED_SHA = \"bf68e5f44e5649c24d448e8400e61268382e4a150d90d258b1ad40b0cf418319\""
+    },
+    {
+      "before": "SOURCE = \"542a48dfba4dac2da06086ebf1380cba4da22695\"",
+      "after": "SOURCE = \"bce768e9a5cbacbf315d7dc3ce50f7c428ee22af\""
+    },
+    {
+      "before": "RUN_ID = 47319339218",
+      "after": "RUN_ID = 47323153291"
+    },
+    {
+      "before": "JOB_ID = 144994457472",
+      "after": "JOB_ID = 145007489373"
+    },
+    {
+      "before": "ORIGINAL_CONCLUSION = \"failure\"",
+      "after": "ORIGINAL_CONCLUSION = \"success\""
+    },
+    {
+      "before": "The original failed run identity differs.",
+      "after": "The original successful run identity differs."
+    },
+    {
+      "before": "The original failed job identity differs.",
+      "after": "The original successful job identity differs."
+    },
+    {
+      "before": "The original source/input/CORE/NVDA preparation and visible-wizard failure boundary differs.",
+      "after": "The original complete source/input/CORE/NVDA/visible-wizard success boundary differs."
+    },
+    {
+      "before": "The original artifact bytes differ from the actual visible-wizard failure run.",
+      "after": "The original artifact bytes differ from the actual successful visible-wizard run."
+    },
+    {
+      "before": "require(len(files) == len(retained) == 29 and {",
+      "after": "require(len(files) == len(retained) == 31 and {"
+    },
+    {
+      "before": "                      \"wizard/resonance-speech.jsonl\", \"inventory.json\"",
+      "after": "                      \"wizard/resonance-speech.jsonl\", \"wizard/installed-check-process.log\",\n                      \"wizard/installed-selftest-process.log\", \"inventory.json\""
+    },
+    {
+      "before": "The complete original29-file Setup observation differs.",
+      "after": "The complete original31-file Setup observation differs."
+    },
+    {
+      "before": "sum(row[\"passed\"] for row in source[\"full_source_contracts\"]) == 128",
+      "after": "sum(row[\"passed\"] for row in source[\"full_source_contracts\"]) == 130"
+    },
+    {
+      "before": "The exact complete128 original source contracts differ.",
+      "after": "The exact complete130 original source contracts differ."
+    },
+    {
+      "before": "require(native[\"status\"] == \"FAIL\"\n                      and native[\"source_commit\"] == source[\"application_commit\"]\n                      and native[\"source_tree\"] == source[\"application_tree\"]\n                      and native[\"error_type\"] == \"AssertionError\"\n                      and native[\"error\"] == \"Retained actual NVDA speech differs.\"\n                      and native[\"native_uninstall_cleanup\"] == \"PASS\"\n                      and \"cleanup_error\" not in native,\n                      \"The exact original visible-wizard failure differs.\")",
+      "after": "require(native[\"status\"] == \"PASS\"\n                      and native[\"source_commit\"] == source[\"application_commit\"]\n                      and native[\"source_tree\"] == source[\"application_tree\"]\n                      and len(native[\"observations\"]) == 16\n                      and all(native[key] == \"PASS\" for key in (\n                          \"native_default_no_and_cancel\", \"actual_visible_install\",\n                          \"installed_native_identity_and_selftest\", \"installer_nvda_generated_speech\",\n                          \"installer_native_keyboard\", \"owned_nvda_cleanup\", \"native_uninstall_cleanup\"))\n                      and all(key not in native for key in (\"error\", \"error_type\", \"cleanup_error\")),\n                      \"The exact original visible-wizard success differs.\")"
+    },
+    {
+      "before": "print(\"SETUP_SPY_REPLAY_OBSERVATION_JSON_BEGIN\", flush=True)",
+      "after": "print(\"SETUP_NATIVE_SUCCESS_OBSERVATION_JSON_BEGIN\", flush=True)"
+    },
+    {
+      "before": "\"original_full_job_log\": \"cc7897981b5502e2c790578f350af8446b8d9262\"",
+      "after": "\"original_full_job_log\": \"4c987b3550e5a0eb689e18c83f4dae4219da7732\""
+    },
+    {
+      "before": "print(\"SETUP_SPY_REPLAY_OBSERVATION_JSON_END\", flush=True)",
+      "after": "print(\"SETUP_NATIVE_SUCCESS_OBSERVATION_JSON_END\", flush=True)"
+    }
+  ],
+  "actual_receipt": "ec979e7aefce86fe6db4985d0e4fbc0b7315e1e2",
+  "original_run": 47323153291,
+  "original_job": 145007489373,
+  "original_head": "bce768e9a5cbacbf315d7dc3ce50f7c428ee22af",
+  "artifact": {
+    "id": 15834797428,
+    "node_id": "MDg6QXJ0aWZhY3QxNTgzNDc5NzQyOA==",
+    "name": "standard-setup-native-47323153291-1",
+    "size_in_bytes": 208681,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15834797428",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15834797428/zip",
+    "expired": false,
+    "digest": "sha256:bf68e5f44e5649c24d448e8400e61268382e4a150d90d258b1ad40b0cf418319",
+    "created_at": "2026-12-04T11:19:40Z",
+    "updated_at": "2026-12-04T11:19:40Z",
+    "expires_at": "2026-12-18T11:19:39Z",
+    "workflow_run": {
+      "id": 47323153291,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/standard-setup-rebuilt-native-20261204-764ac38",
+      "head_sha": "bce768e9a5cbacbf315d7dc3ce50f7c428ee22af"
+    }
+  },
+  "candidate": {
+    "commit": "db13fc724ad0fd4de27296e95cddb7d936381b7c",
+    "tree": "73f5c862fb1bd41790f4b41f7115da12994506bf",
+    "branch": "resonance/inspect-setup-native-success-20261204-764ac38"
+  },
+  "full_union": {
+    "base_tree": "1f15857227e12bb6ea444c406666564b98d40367",
+    "tree": "73f5c862fb1bd41790f4b41f7115da12994506bf",
+    "base_leaves": 3276,
+    "candidate_leaves": 3277,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-inspect-setup-native-success.yml",
+        "before": null,
+        "after": {
+          "path": ".github/workflows/resonance-inspect-setup-native-success.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7246837a19f36c671ad62215e3322955e3a3bf87",
+          "size": 13830,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/7246837a19f36c671ad62215e3322955e3a3bf87"
+        }
+      }
+    ],
+    "all_original_entries_unchanged": true,
+    "untruncated": true,
+    "sole_parent": "bce768e9a5cbacbf315d7dc3ce50f7c428ee22af"
+  },
+  "all_transport_credentials_bounds_unchanged": true,
+  "source_gate_actual": 130,
+  "scope": "Read all31 original text/JSONL/log members and full hashes/CRC from the actual successful native16 run. No extraction/import/native/model execution or verdict alteration."
+}

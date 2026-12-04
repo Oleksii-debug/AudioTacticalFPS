@@ -1,0 +1,287 @@
+name: Gemma4 lossless request sizing and complete translation contracts
+
+on:
+  push:
+    branches: ["resonance/gemma4-lossless-source-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  translation-source:
+    name: ${{ matrix.os }} / exact bounded sizing and existing translation contracts
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Bind the exact source and declared test dependencies
+        run: |
+          @'
+          import ast, hashlib, importlib.metadata as metadata, json, os, subprocess, sys, tomllib
+          from pathlib import Path
+          
+          root = Path.cwd().parent
+          base = "6556e370c7b179161148c03ee74c375ccdf99be5"
+          tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          expected = {
+              "carr-library/src/carr_library/assistant/translation_state.py": "29c1fdbca9fde300d9b2f850a4dc3a4cd0e63cef",
+              "carr-library/src/carr_library/assistant/translation.py": "732563c8c34108cd33702894375cf8c27c5001a5",
+              "carr-library/tests/loopback/test_translation_local_adapter.py": "6d25f8fd1b72750771707f6e75fe8bcbab476bf2",
+              "carr-library/packaging/windows_installer/setup.iss.in": "ec76a937afaf5b8288e93e556de9bcdf6bf22da3"
+          }
+          frozen = {
+              "carr-library/packaging/setup_local_model.py": "056417b51a8a61ae2d2783a532ae5830fc8d376f",
+              "carr-library/scripts/ci_check.py": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",
+              "carr-library/src/carr_library/assistant/llm.py": "d64237e0c34d80100eaad6f6b64e34c1b99a55dc",
+              "carr-library/src/carr_library/assistant/translation_qwen.py": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+              "carr-library/src/carr_library/assistant/translation_qwen3.py": "892dbbb514aa7439767daad1cd012d99e888c5ea",
+              "carr-library/src/carr_library/assistant/translation_setup.py": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58",
+              "carr-library/src/carr_library/providers.py": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+              "carr-library/src/carr_library/ui/api_connection_labels.py": "7967860e9ce44ba47ff0da56763bf253c2c938f7",
+              "carr-library/src/carr_library/ui/api_connections.py": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",
+              "carr-library/src/carr_library/ui/translation_dialog.py": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9",
+              "carr-library/src/carr_library/ui/translation_setup.py": "145b1165b7d061b064eb381da06e3b17b9b70732",
+              "carr-library/tests/assistant/test_local_llm.py": "dd12c973c8a3d3c5b3fc97e2eda64c943e4ef96b",
+              "carr-library/tests/assistant/test_res09_local_header_budget.py": "297fd09bf01c84b4bf16160970dfb52d1d5044ba",
+              "carr-library/tests/assistant/test_res12_translation_preflight.py": "6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2",
+              "carr-library/tests/assistant/test_translation.py": "fc702cc97b487f0c3a6b176e780f27a7f0fc2917",
+              "carr-library/tests/assistant/test_translation_advanced.py": "721cfd55dfd08561f1f94efe8724a4fbdd36ff81",
+              "carr-library/tests/assistant/test_translation_local_wire.py": "32ce732bcbd79bce26bb4b1870ef3557be5cf74c",
+              "carr-library/tests/assistant/test_translation_markdown_boundaries.py": "9ae363d688d0eb02b8761cc7c71aaa1ced9793c4",
+              "carr-library/tests/assistant/test_translation_plan_cache.py": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70",
+              "carr-library/tests/assistant/test_translation_retained_page_fences.py": "7392a76a91fa86ebe8c02885e9f41e9dce39a530",
+              "carr-library/tests/assistant/test_translation_structure.py": "f04d575656d57b45dbcbe51bb3317c9704ef7124",
+              "carr-library/tests/e2e/test_provider_budget_transitions.py": "450092840cf6933d26d81deafcd62009428a3f07",
+              "carr-library/tests/e2e/test_provider_gateway.py": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",
+              "carr-library/tests/e2e/test_provider_ledger_lifetime.py": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+              "carr-library/tests/e2e/test_provider_transport_boundaries.py": "e3d25f498f1314bbea0a16dc4d0c501d6e23fbf0",
+              "carr-library/tests/e2e/test_provider_transport_contract.py": "a17e7b8f9a150584c858967d3bf0c9ab85121772",
+              "carr-library/tests/e2e/test_res06_local_llm_wait.py": "f3d33e56e801335e98f3b5223a1d1f6158c7b290",
+              "carr-library/tests/e2e/test_res14_llm_response_admission.py": "ecf0f7a8875ab74bcf71845907277cbb6f7d0789",
+              "carr-library/tests/loopback/test_managed_translation.py": "a4cafda3c5a759078597f880ba290ec4e0e53096",
+              "carr-library/tests/loopback/test_translation_qwen3_adapter.py": "a77998a007ca03799f40d4d5e7fafda77f8a5c33",
+              "carr-library/tests/loopback/test_translation_qwen_adapter.py": "5b8d886bdfb298638faaba949d56e9fb2e4b153e",
+              "carr-library/tests/packaging/test_ci_check.py": "74937cbfc9faa011810ce6a2ef55b49c2e488032",
+              "carr-library/tests/storage/test_translation_structure_backup.py": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed",
+              "carr-library/tests/test_translation_cli.py": "2edcd5308348700274c1c4954fcde1dc89253fe5",
+              "carr-library/tests/ui/test_api_connections.py": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+              "carr-library/tests/ui/test_api_connections_locale.py": "19b4e3aa23c7699738d0a54776bb68334aaddcd4",
+              "carr-library/tests/ui/test_res15_translation_lifecycle.py": "5530166bd2048feb1644a3abd3a915109dbcd024",
+              "carr-library/tests/ui/test_translation_advanced.py": "f45d9fe081a4d0851667d5995ab406a2b3c4da9a",
+              "carr-library/tests/ui/test_translation_dialog.py": "4a32b02d4234b2959c19013770f5b37e8f3b50a8",
+              "carr-library/tests/ui/test_translation_locale.py": "7095e9161e5d2075dbf0baec2e83d6ea25a03016",
+              "carr-library/tests/ui/test_translation_setup.py": "fbf2897181822067f7a88b6ae3601776b7bb41bd",
+              "carr-library/tests/ui/test_translation_structure.py": "fda75e652d975c47c56670e24ab17f48120f0453"
+          }
+          workflow = ".github/workflows/resonance-gemma4-translation-source.yml"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args], timeout=30).decode().strip()
+          head = git("rev-parse", "HEAD")
+          assert head == os.environ["GITHUB_SHA"]
+          assert git("rev-list", "--parents", "-n", "1", head).split() == [head, base]
+          assert git("rev-parse", base + "^{tree}") == tree
+          assert set(git("diff", "--name-only", base, head, "--").splitlines()) == set(expected) | {workflow}
+          subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"], check=True)
+          before = {}
+          for name, sha in {**expected, **frozen}.items():
+              raw = (root / name).read_bytes()
+              assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == sha == git("rev-parse", head + ":" + name), name
+              if name.endswith(".py"):
+                  value = raw.decode("utf-8")
+                  ast.parse(value, filename=name, feature_version=(3, 11))
+                  compile(value, name, "exec")
+              before[name] = hashlib.sha256(raw).hexdigest()
+          out = Path("gemma4-source-results")
+          out.mkdir()
+          (out / "source-before.json").write_text(json.dumps({"base":base, "qualification_commit":head, "files":before}, indent=2) + "\n", encoding="utf-8")
+          # Execute only the exact original stdlib adapter's pure wire builder.
+          # Golden hashes in the current contracts must match its real old bytes.
+          old_path = "carr-library/src/carr_library/assistant/translation_qwen3.py"
+          old_raw = subprocess.check_output(["git", "--no-replace-objects", "-C", str(root),
+              "show", "5339dd90f0600028c3a8adfe97d7d161b6a2ad47:" + old_path], timeout=30)
+          assert hashlib.sha1(b"blob " + str(len(old_raw)).encode() + b"\0" + old_raw).hexdigest() == "d8d6ae195d47445b8fa03823c036d9d475e7a06e"
+          old = {"__name__": "_frozen_qwen3_protocol_one"}
+          exec(compile(old_raw.decode("utf-8"), old_path, "exec"), old)
+          current_tests = ast.parse((root / "carr-library/tests/loopback/test_translation_qwen3_adapter.py").read_text(encoding="utf-8"))
+          vectors = [node for node in current_tests.body if isinstance(node, ast.Assign)
+                     and any(isinstance(target, ast.Name) and target.id == "LEGACY_QWEN3_VECTORS" for target in node.targets)]
+          assert len(vectors) == 1
+          vectors = ast.literal_eval(vectors[0].value)
+          assert len(vectors) == 2 and {(row[1], row[2]) for row in vectors} == {("en", "uk"), ("uk", "en")}
+          def digest(value):
+              return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
+                  separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+          original_profile = dict(id="qwen3-translator", name="Synthetic Qwen3 protocol",
+              provider="qwen3-local-translation", endpoint="http://127.0.0.1:18090",
+              model="qwen3-4b-instruct-2507-q8_0", capabilities=["translation"],
+              credential_ref=None, local=True)
+          old_vectors = []
+          for text, source, target, expected_hash in vectors:
+              actual_hash = digest({"profile":digest(original_profile),
+                  "request":dict(text=text, source=source, target=target, operation="text"),
+                  "protocol":old["PROTOCOL"], "route":"/completion",
+                  "body":old["wire"](text, source, target)})
+              assert actual_hash == expected_hash
+              old_vectors.append(dict(source=source, target=target, fingerprint=actual_hash))
+          (out / "historical-recipe-vectors.json").write_text(
+              json.dumps({"original_blob":"d8d6ae195d47445b8fa03823c036d9d475e7a06e",
+                  "protocol":old["PROTOCOL"], "vectors":old_vectors}, indent=2) + "\n", encoding="utf-8")
+
+          project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+          requirements = list(project["dependencies"])
+          for group in ("test", "sync"):
+              requirements.extend(project["optional-dependencies"][group])
+          subprocess.run([sys.executable, "-m", "pip", "install", *requirements,
+                         "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.4"], check=True)
+          try:
+              metadata.distribution(project["name"])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit("This gate requires the exact source application, not an installed copy.")
+          subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
+          with (out / "dependencies.json").open("w", encoding="utf-8") as stream:
+              subprocess.run([sys.executable, "-m", "pip", "list", "--format=json"], stdout=stream, check=True)
+          print(json.dumps({"status":"SOURCE_ADMITTED", "qualification_commit":head,
+                            "model_acquisition":"NOT_RUN", "runtime_inference":"NOT_RUN"}, sort_keys=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Source or dependency admission failed.' }
+      - name: Require all complete offline provider, translation and UI modules
+        timeout-minutes: 15
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_translation_plan_cache.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_res14_llm_response_admission.py tests/assistant/test_local_llm.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_translation_retained_page_fences.py tests/assistant/test_translation_structure.py tests/assistant/test_res12_translation_preflight.py tests/storage/test_translation_structure_backup.py tests/test_translation_cli.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_translation_dialog.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_translation_setup.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_ci_check.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object gemma4-source-results/offline-contracts.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Complete offline translation contracts failed.' }
+      - name: Require exact bounded local requests and all existing Qwen and managed routes
+        timeout-minutes: 8
+        run: |
+          python -B scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_qwen3_adapter.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_managed_translation.py 2>&1 | Tee-Object gemma4-source-results/loopback-contracts.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Complete numeric-loopback contracts failed.' }
+      - name: Recheck source and measure the actual application wheel
+        timeout-minutes: 5
+        run: |
+          @'
+          import hashlib, json, os, runpy, subprocess, sys, zipfile
+          from pathlib import Path
+          root = Path.cwd().parent
+          out = Path("gemma4-source-results")
+          before = json.loads((out / "source-before.json").read_text(encoding="utf-8"))
+          after = {name:hashlib.sha256((root / name).read_bytes()).hexdigest() for name in before["files"]}
+          assert before["files"] == after
+          subprocess.run(["git", "diff", "--exit-code", "HEAD", "--"], check=True)
+          assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == before["qualification_commit"]
+          required_counts = {
+              "tests/e2e/test_provider_gateway.py": 18,
+              "tests/assistant/test_translation_plan_cache.py": 89,
+              "tests/e2e/test_provider_budget_transitions.py": 26,
+              "tests/e2e/test_provider_ledger_lifetime.py": 2,
+              "tests/e2e/test_provider_transport_contract.py": 2,
+              "tests/e2e/test_provider_transport_boundaries.py": 12,
+              "tests/e2e/test_res14_llm_response_admission.py": 23,
+              "tests/assistant/test_local_llm.py": 81,
+              "tests/assistant/test_translation.py": 41,
+              "tests/assistant/test_translation_local_wire.py": 34,
+              "tests/assistant/test_translation_markdown_boundaries.py": 49,
+              "tests/assistant/test_translation_advanced.py": 17,
+              "tests/assistant/test_translation_retained_page_fences.py": 19,
+              "tests/assistant/test_res12_translation_preflight.py": 28,
+              "tests/storage/test_translation_structure_backup.py": 3,
+              "tests/assistant/test_translation_structure.py": 17,
+              "tests/ui/test_api_connections.py": 5,
+              "tests/ui/test_api_connections_locale.py": 19,
+              "tests/test_translation_cli.py": 12,
+              "tests/ui/test_translation_dialog.py": 16,
+              "tests/ui/test_translation_advanced.py": 10,
+              "tests/ui/test_translation_locale.py": 10,
+              "tests/ui/test_translation_setup.py": 11,
+              "tests/ui/test_res15_translation_lifecycle.py": 16,
+              "tests/ui/test_translation_structure.py": 9,
+              "tests/assistant/test_res09_local_header_budget.py": 27,
+              "tests/e2e/test_res06_local_llm_wait.py": 31,
+              "tests/packaging/test_ci_check.py": 53,
+              "tests/loopback/test_translation_qwen_adapter.py": 38,
+              "tests/loopback/test_translation_qwen3_adapter.py": 77,
+              "tests/loopback/test_translation_local_adapter.py": 63,
+              "tests/loopback/test_managed_translation.py": 48
+          }
+          logs = "\n".join((out / name).read_text(encoding="utf-8-sig") for name in ("offline-contracts.txt", "loopback-contracts.txt"))
+          for suite, expected_count in required_counts.items():
+              prefix = "PASS: " + suite + ": junit_passed=" + str(expected_count) + ", failed=0, skipped=0, pytest_exit=0,"
+              assert sum(line.startswith(prefix) for line in logs.splitlines()) == 1, suite
+          assert len(required_counts) == 32 and sum(required_counts.values()) == 906
+          assert sum(line.startswith("PASS: tests/") for line in logs.splitlines()) == 32
+          
+          result = dict(status="PASS", scope="Complete synthetic source contracts", source=before,
+                        model_acquisition="NOT_RUN", real_model_inference="NOT_RUN", native_ui="NOT_RUN",
+                        old_qwen2_adapter_unchanged=True, generic_provider_unchanged=True,
+                        historical_protocol_one_read_only=True,
+                        selected_model_label="gemma4-12b-qat-q4_0-29d0977-translation-v1",
+                        selected_request_character_limit=1000, whitespace_boundaries="unchanged literal parts",
+                        transport_budget_unchanged=True, required_counts=required_counts)
+          if os.environ["RUNNER_OS"] == "Linux":
+              target = Path(os.environ["RUNNER_TEMP"]) / "gemma4-source-wheel"
+              target.mkdir()
+              subprocess.run([sys.executable, "-I", "-B", "-m", "pip", "wheel", "--no-build-isolation",
+                              "--no-deps", "--wheel-dir", str(target), "."], check=True)
+              wheels = list(target.glob("*.whl"))
+              assert len(wheels) == 1
+              verify = runpy.run_path(str(Path("packaging/source_wheel.py")))["verify_application_wheel"]
+              proof = verify(wheels[0], root, before["qualification_commit"])
+              assert proof["required_runtime_files"] == 475
+              with zipfile.ZipFile(wheels[0]) as archive:
+                  members = [row for row in archive.infolist() if not row.is_dir()]
+                  assert "carr_library/assistant/translation_qwen3.py" in {row.filename for row in members}
+                  assert archive.read("carr_library/assistant/translation_qwen3.py") == Path("src/carr_library/assistant/translation_qwen3.py").read_bytes()
+                  for filename in ("translation_state.py", "translation.py"):
+                      assert archive.read("carr_library/assistant/" + filename) == Path("src/carr_library/assistant", filename).read_bytes()
+                  proof.update(wheel_members=len(members), python_members=sum(row.filename.endswith(".py") for row in members),
+                               sql_members=sum(row.filename.endswith(".sql") for row in members))
+              retained = out / wheels[0].name
+              retained.write_bytes(wheels[0].read_bytes())
+              assert hashlib.sha256(retained.read_bytes()).hexdigest() == proof["wheel_sha256"]
+              proof.update(wheel_bytes=wheels[0].stat().st_size, retained_wheel_file=retained.name,
+                           application_installation="NOT_RUN")
+              (out / "source-wheel.json").write_text(json.dumps(proof, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+              print("GEMMA4_SOURCE_WHEEL " + json.dumps(proof, sort_keys=True))
+          (out / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(result, sort_keys=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Post-run source or actual wheel verification failed.' }
+      - name: Retain synthetic source evidence and the exact measured source wheel
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gemma4-translation-source-${{ matrix.os }}-${{ github.run_id }}
+          path: carr-library/gemma4-source-results/
+          if-no-files-found: warn
+          retention-days: 14

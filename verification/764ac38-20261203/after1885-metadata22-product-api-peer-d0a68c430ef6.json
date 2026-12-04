@@ -1,0 +1,76 @@
+{
+  "schema": "resonance-gemma4-metadata-contract-independent-peer/1",
+  "status": "CLEAR_SOURCE_API_SCOPE",
+  "reviewer": "product_failures",
+  "packet": "c6f5b50a8d301680c85270215eb0f1f3e75b92bf",
+  "proof": [
+    {
+      "component": "helper",
+      "baseline": "142d856ba363476e7c1bfbb3135deae4aee71473",
+      "candidate": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
+      "bytes": 27504,
+      "sha256": "1aa0d034563a2d0e6aea74527ccd1d36a2012976c0498b606900c51efebbe075",
+      "transforms": 13,
+      "whole_forward_inverse": true
+    },
+    {
+      "component": "tests",
+      "baseline": "d9ec1a694f80c4ced39236b1bbe3047913f9a2a2",
+      "candidate": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+      "bytes": 33175,
+      "sha256": "4d94fd649c2af21ba3c87d30301452d1b976513eff27825aee07a10518197d4b",
+      "transforms": 6,
+      "whole_forward_inverse": true
+    }
+  ],
+  "method_inventory": {
+    "old": 20,
+    "next": 22,
+    "same": [
+      "test_full_transfer_rechecks_real_bytes_and_has_no_credentials",
+      "test_prefix_has_exact_range_and_does_not_claim_complete_model",
+      "test_full_transfer_rejects_status_encoding_and_ambiguous_framing",
+      "test_prefix_requires_the_exact_total_and_range",
+      "test_complete_transfer_rejects_equal_length_tamper_truncation_and_growth",
+      "test_signed_transport_errors_are_suppressed_and_owned_partial_is_removed",
+      "test_cancellation_before_and_during_transfer_preserves_owned_cleanup",
+      "test_deadline_reserve_and_existing_path_are_not_reset_or_overwritten",
+      "test_failure_cleanup_does_not_remove_a_foreign_replacement",
+      "test_only_fixed_rows_finite_bounds_and_https_redirects_are_admitted",
+      "test_gguf_header_type_size_and_nonfinite_controls_are_strict",
+      "test_native_archive_rechecks_every_real_member_and_amd64_header",
+      "test_native_crc_tamper_is_not_accepted_as_a_valid_member",
+      "test_native_paths_case_aliases_and_links_are_refused",
+      "test_native_pe_missing_server_and_inventory_expansion_bounds_are_strict",
+      "test_capacity_measures_exact_free_ram_and_missing_vs_reused_disk",
+      "test_capacity_refuses_invalid_integers_and_one_byte_short_resources"
+    ],
+    "changed": [
+      "test_full_cardinality_gguf_metadata_is_bound_without_tensor_claim",
+      "test_gguf_missing_and_duplicate_critical_metadata_are_refused",
+      "test_gguf_template_dimensions_and_role_tokens_cannot_be_substituted"
+    ],
+    "added": [
+      "test_template_observation_retains_changed_bytes_without_claiming_protocol_admission",
+      "test_full_scalar_array_and_output_observation_cannot_silently_omit_extra_metadata"
+    ]
+  },
+  "review": [
+    "Read the complete22-contract module and exact Header/inspect_gguf APIs; independently applied and reversed every13 helper and6 test change against the full accepted142d/d9ec bytes.",
+    "All16 original finite transport/archive/capacity method bodies remain byte-identical; the original generic GGUF type/size/nonfinite method is also byte-identical. Three model-specific GGUF bodies and the shared full-cardinality fixture are truthfully rebound; two observation-only methods are added.",
+    "The synthetic fixture has full262144 vocabulary entries and distinct controls including BOS2/EOS1/end-of-turn106, the48-entry KV pattern, actual numeric GGUF types and bounded BPE merges. Corrupt types, dimensions, missing/duplicate controls, truncated vocabulary and malformed merges exercise real reader refusals.",
+    "Complete template text/length/hash and every scalar/array/type identity are asserted while protocol_template_admitted and full_tensor_payload_verified remain false. Changed observable template bytes deliberately produce distinct hashes rather than a false acceptance claim; empty/NUL/oversized templates and bounded report overflow refuse.",
+    "Real finite transfer cancellation/deadline/hash/framing/redirect/signed-error privacy and foreign-path ownership controls remain intact. Real native ZIP raw-name/CRC/AMD64/case/link/expansion controls remain intact."
+  ],
+  "scope": {
+    "test_execution": "NOT_RUN_BY_REVIEWER",
+    "metadata_download": "NOT_RUN_BY_REVIEWER",
+    "full_model_acquisition": "NONE",
+    "native_execution": "NONE",
+    "protocol_or_quality_acceptance": "NONE"
+  },
+  "pending": [
+    "Root independently owns complete helper/caller/tree authority and publication.",
+    "Actual22 source and fixed metadata observation must establish the real embedded template; this source review does not promote synthetic fixture values to measured model facts."
+  ]
+}

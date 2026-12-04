@@ -1,0 +1,114 @@
+{
+  "schema": "resonance-gemma4-protocol-independent-peer/1",
+  "status": "CLEAR_FOR_ACTUAL_SOURCE_GATE_AND_NATIVE_ADMISSION",
+  "packet": "60a892d8fa53f72f6ac5210635e6250f333d703e",
+  "scope": "Core and full32 protocol contracts; worker34 independently reviewed by product agent; no model inference or semantic acceptance asserted.",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+      "blob": "c47ff8f837ada52773414084f92f4948019cd7e2",
+      "bytes": 41319,
+      "sha256": "9d9769b00a17dfff0b5ed3363a7ad2abb6ad6137f314e65df0dcc6b7b2d971ca",
+      "transform_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "forward_and_inverse": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+      "blob": "c9f2e6e6101bba466821d90f8e297d3cf4317c10",
+      "bytes": 30305,
+      "sha256": "99b77544a6895e9a957a99c4019dcb7d4240b8616aec900f0405586543b4fb02",
+      "transform_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "forward_and_inverse": true
+    }
+  ],
+  "exact_template": {
+    "blob": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd",
+    "bytes": 18683,
+    "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4",
+    "whole_text_independently_equal": true
+  },
+  "metadata": {
+    "original": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+    "sha256": "0b4192b22c5862942483c5af035ed50b288f8974cfa676a36250c10143185f74",
+    "suppression": {
+      "canonical_sha256": "542f0b046fd700b9d9e5e940cff987afa4ae7b784b788d41787d4192f0b15c85",
+      "count": 2
+    },
+    "canonical_actual_ids": [
+      258883,
+      258882
+    ]
+  },
+  "review": {
+    "whole_source_reversible": true,
+    "one_thousand_unicode_source_limit": true,
+    "json_source_roundtrip_lossless": true,
+    "exact_official_no_thinking_template": true,
+    "immutable_frame_actual_token_admission": true,
+    "complete_source_and_output_context_reservation": true,
+    "one_completion_zero_retry": true,
+    "full_raw_detokenization_before_structural_interpretation": true,
+    "only_documented_empty_boundary_blocks_interpreted": true,
+    "nonempty_reasoning_tools_early_eog_suppressed_ids_refused": true,
+    "complete_generation_settings_checked": true,
+    "original25_purposes_retained_plus7": true,
+    "full_32_tests_source_reviewed": true,
+    "physical_native_behavior": "PENDING"
+  },
+  "upstream": [
+    {
+      "blob": "ff4dfad6789e805f6adf9f27b1a22e35e2b5c261",
+      "path": "common/parsers/gemma4.cpp",
+      "review": "Optional model prefix, empty thought boundary and trailing channel closer documented in exact native parser."
+    },
+    {
+      "blob": "078bfd984f424573199841633a7fb419ea5d5591",
+      "path": "common/sampling.cpp",
+      "review": "Stock merges GGUF suppress IDs into local logit-bias sampler without changing params.logit_bias."
+    }
+  ],
+  "blockers": [],
+  "execution": "NOT_RUN",
+  "quality": "PENDING_COMPLETE_FROZEN64_BOTH_LONGS_EXPORTS"
+}

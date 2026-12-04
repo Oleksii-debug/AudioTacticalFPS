@@ -1,0 +1,109 @@
+{
+  "schema": "resonance-application-payload-reseal-source-gate/1",
+  "status": "SOURCE_AND_TREE_PREPARED_NO_REF",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_packet": "8339861856f6a9e4631a930a39ff787b478a9610",
+  "source_peer": "52b5ba2406d52990b091c340cf45d9014a73188d",
+  "workflow": {
+    "path": ".github/workflows/resonance-application-reseal-source.yml",
+    "bytes": 10651,
+    "sha256": "5408396165edddb2d0195ec2cf81be3a5ce5bb0872499ce3a9d734b733d612bf",
+    "blob": "314096d763ff9875d88c3115ff76ee7cbfd7e763"
+  },
+  "sources": [
+    {
+      "path": "carr-library/scripts/qualification/reseal_application_payload.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "12f707221dab39ecf7af5d10e02c3d39164afbd1"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_application_payload_reseal.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "181968a49b74e7ca555f36dc8c7dc282e005d85c"
+    },
+    {
+      "path": ".github/workflows/resonance-application-reseal-source.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "314096d763ff9875d88c3115ff76ee7cbfd7e763"
+    }
+  ],
+  "candidate": {
+    "commit": "f134f5cfba95b0d17ead6b19b44386e5798ac24b",
+    "tree": "ed2d77151a9fe5844d7cd67c5975cf21043a53ae",
+    "sole_parent": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "branch": "resonance/application-payload-reseal-source-20261204-764ac38"
+  },
+  "full_union": {
+    "base_commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "base_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "tree": "ed2d77151a9fe5844d7cd67c5975cf21043a53ae",
+    "base_leaves": 3258,
+    "candidate_leaves": 3261,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-application-reseal-source.yml",
+        "before": null,
+        "after": {
+          "path": ".github/workflows/resonance-application-reseal-source.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "314096d763ff9875d88c3115ff76ee7cbfd7e763",
+          "size": 10651,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/314096d763ff9875d88c3115ff76ee7cbfd7e763"
+        }
+      },
+      {
+        "path": "carr-library/scripts/qualification/reseal_application_payload.py",
+        "before": null,
+        "after": {
+          "path": "carr-library/scripts/qualification/reseal_application_payload.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "12f707221dab39ecf7af5d10e02c3d39164afbd1",
+          "size": 13194,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/12f707221dab39ecf7af5d10e02c3d39164afbd1"
+        }
+      },
+      {
+        "path": "carr-library/tests/packaging/test_application_payload_reseal.py",
+        "before": null,
+        "after": {
+          "path": "carr-library/tests/packaging/test_application_payload_reseal.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "181968a49b74e7ca555f36dc8c7dc282e005d85c",
+          "size": 14411,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/181968a49b74e7ca555f36dc8c7dc282e005d85c"
+        }
+      }
+    ],
+    "all_original_entries_unchanged": true,
+    "untruncated": true
+  },
+  "invocation": {
+    "operating_systems": [
+      "windows-latest",
+      "ubuntu-24.04"
+    ],
+    "python_selector": "3.11; exact actual sys.version retained",
+    "host_dependency": "packaging==26.4, --only-binary=:all: --no-deps; same previously executed source-wheel host version",
+    "test_module": "carr-library/tests/packaging/test_application_payload_reseal.py",
+    "full_tests": 10,
+    "child_flags": [
+      "-I",
+      "-B",
+      "-X",
+      "utf8"
+    ],
+    "child_timeout_seconds": 300,
+    "step_timeout_minutes": 7,
+    "job_timeout_minutes": 12,
+    "strict_zero_skips_expected_or_unexpected_failures": true,
+    "full_log_and_result_retained_on_failure": true
+  },
+  "source_guards": "Exact sole6556 parent, complete3258→3261 source inventory, all3258 old mode/type/SHA unchanged, both new modules fixed, six original dependency APIs fixed, source before/after byte hashes and tracked diff unchanged.",
+  "scope": "Finite real temporary Git/wheel/files only. No real model/payload/private-input acquisition, application wheel installation, native installer or publication. Does not alter sealed CORE or actual successor qualification."
+}

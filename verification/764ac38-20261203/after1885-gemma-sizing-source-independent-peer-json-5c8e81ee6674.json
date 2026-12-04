@@ -1,0 +1,76 @@
+{
+  "schema": "resonance-independent-gemma4-sizing-peer/1",
+  "status": "CLEAR_SOURCE_API_AND_23_ADDITIVE_CASES",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "packet": "6b0ba59d97b1d029125f24da9054b3f3eb222dad",
+  "application_parent": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "production": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "base": "140f2d78305add67cf2c1d3efbbad012766c2bf3",
+      "candidate": "29c1fdbca9fde300d9b2f850a4dc3a4cd0e63cef"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "base": "b407ae875ff13d06614941a49a0126aa1572c316",
+      "candidate": "732563c8c34108cd33702894375cf8c27c5001a5"
+    }
+  ],
+  "tests": {
+    "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+    "base": "78e15b3231544f41ba3e8866af0b678eb74ccca1",
+    "candidate": "34063e15bc524673b645ab19ce6c246dfcbf311d",
+    "original_cases": 40,
+    "added_methods": 16,
+    "added_cases": 23,
+    "total_cases": 63
+  },
+  "independent_proofs": {
+    "production": [
+      {
+        "path": "carr-library/src/carr_library/assistant/translation_state.py",
+        "unique_transform_rules": 4,
+        "changed_regions": 4,
+        "full_inverse": true,
+        "sha256": "c6aa14b137d10fa80883c7c66be8b5151e57bb94998bfc2bc7c9bd75a05c65b8",
+        "bytes": 40898
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation.py",
+        "unique_transform_rules": 2,
+        "changed_regions": 4,
+        "full_inverse": true,
+        "sha256": "0bb503545b8d740db54f74aec765517bd617da7b2e1f3bee316f87f6d903c8a6",
+        "bytes": 35925
+      }
+    ],
+    "original_test_bytes_exact_prefix": true,
+    "added_methods": 16,
+    "additional_cases": 23,
+    "full_module_cases": 63
+  },
+  "additional_primary_sources": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "blob": "14180814455addc6e47f9dbb0bf74fa62a291078",
+      "scope": "Actual parts_and_mask/section export APIs, literal whitespace and exact whole-source reconstruction"
+    }
+  ],
+  "reviewed": [
+    "All complete production transformations independently reapplied and reversed against exact6556 tree bases; 4 state regions and 4 service call regions are the entire delta",
+    "New exact model label is admitted only under libretranslate-local; both Qwen branches and every older generic alias retain their prior geometry",
+    "Each loop iteration advances on a complete prose or whitespace span, uses bounded1000 codepoints and returns byte-exact original concatenation; only boundary preference normalizes whitespace transiently",
+    "Sentence/paragraph preference, whole-word fallback, no-word-truncation refusal, combining characters/CRLF/NBSP and protected structure match the actual parts/mask API",
+    "Preview, approval, submit, persisted job_parts/resume and structured export now carry the same model identity",
+    "Read all16 appended methods/23 cases and original real numeric-loopback fixture; exact wire/count/approval/profile/cache/receipt/backup/export methods and error ordering agree with current APIs",
+    "Meaningful fresh approval/discovery, resealed wrong geometry/literal mutation and before-mutation overflow refusal remain strict",
+    "All original40 test bytes are an exact prefix; no fixture/corpus/model prompts/sampler/timeout/network policy or production permission change"
+  ],
+  "no_concrete_blockers": true,
+  "execution": "NOT_RUN; complete source gates and original64/long model quality remain pending",
+  "limits": [
+    "Existing6556 installed application does not include the2 production changes; successor source wheel and Setup remain required.",
+    "1000 is a fixed source codepoint bound, not an asserted tokenizer or quality guarantee.",
+    "No default promotion or linguistic acceptance is implied."
+  ]
+}

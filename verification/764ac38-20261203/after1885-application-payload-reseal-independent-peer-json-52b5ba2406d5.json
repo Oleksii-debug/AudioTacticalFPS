@@ -1,0 +1,49 @@
+{
+  "schema": "resonance-independent-source-peer/1",
+  "status": "CLEAR_SOURCE_AND_TEN_CONTRACTS",
+  "source_packet": "8339861856f6a9e4631a930a39ff787b478a9610",
+  "helper": {
+    "path": "carr-library/scripts/qualification/reseal_application_payload.py",
+    "blob": "12f707221dab39ecf7af5d10e02c3d39164afbd1",
+    "bytes": 13194,
+    "sha256": "4c651014bc73b096d09c9e2410f80120c564bc9407c546b9dabd0484a3d26ee8"
+  },
+  "tests": {
+    "path": "carr-library/tests/packaging/test_application_payload_reseal.py",
+    "blob": "181968a49b74e7ca555f36dc8c7dc282e005d85c",
+    "bytes": 14411,
+    "sha256": "40901ca52c0043c40b83f29cb5f3814b946e54b7b711f947ae3c4136c1496c55",
+    "methods": [
+      "test_actual_git_wheels_and_all_original_bytes_bind_only_reviewed_successor",
+      "test_same_version_stale_wheel_cannot_be_relabelled_as_successor",
+      "test_another_real_committed_package_change_is_refused_before_publication",
+      "test_unrelated_valid_wheel_metadata_change_is_refused",
+      "test_original_changed_or_undeclared_payload_cannot_be_inherited",
+      "test_wrong_qualified_hash_or_source_tree_cannot_bless_a_new_payload",
+      "test_only_one_exact_original_application_lock_line_is_replaced",
+      "test_existing_destination_and_original_nested_destination_remain_untouched",
+      "test_copy_time_original_mutation_is_not_published",
+      "test_wheel_change_after_source_verification_is_refused"
+    ]
+  },
+  "read_primary_apis": {
+    "carr-library/packaging/source_wheel.py": "8e74ae23a7f299824dcee67c326580738be98651",
+    "carr-library/packaging/windows_installer/maintenance.py": "3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90",
+    "carr-library/packaging/install_windows.py": "d1d9314fd78cec4ece69398949018e8b79977ca9",
+    "carr-library/src/carr_library/file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8"
+  },
+  "review": {
+    "source_provenance": "Both old and new complete wheel snapshots pass unchanged source_wheel.verify_application_wheel against exact local Git commits. Old whole-wheel hash is pinned, new whole-wheel hash must equal actual caller-qualified wheel. Same project/version/inventory are retained.",
+    "wheel_scope": "Complete member sets must match; only the two reviewed translation modules and sole dist-info/RECORD differ. Third source or metadata change is refused.",
+    "payload_scope": "Original complete c1 manifest is admitted by unchanged maintenance.bundle. Only application wheel/application-source.json/install.lock digests and manifest source identity change. Flags and every other sealed file digest remain identical. An installed .venv/data tree fails the complete original inventory.",
+    "lifetime": "Fresh separate destination and original exclusive publisher; staging is private, all outputs hash checked, original payload re-admitted and wheel rehashed before publication, final output re-admitted. No install/compile/native/model/network operation in helper.",
+    "contracts": "All ten finite controls read completely. Real Git history/RECORD-bound wheels/source verifier and original inventory/path/publication APIs exercise actual helper. Native bodies omitted only in explicit FiniteMaintenance test scope; production caller must retain full maintenance.bundle.",
+    "bounds": "Original/new wheel64MiB, unpacked128MiB, metadata8MiB, lock1MiB, Git20s calls, free staging space plus1GiB.",
+    "caller_obligations": "Pin helper and original APIs; bind actual successor commit/tree and installed-qualified whole wheel; run from host build environment with packaging dependency, not mutate sealed CORE; use complete original maintenance.bundle/publish_directory_no_replace and current compiler/lifecycle after reseal."
+  },
+  "execution": "NOT_RUN",
+  "source_gate": "TEN_CONTRACTS_PENDING",
+  "successor_wheel": "NOT_YET_AVAILABLE",
+  "new_installer_or_delivery": "NOT_RUN",
+  "blockers": []
+}

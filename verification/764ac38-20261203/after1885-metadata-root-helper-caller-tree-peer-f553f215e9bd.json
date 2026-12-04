@@ -1,0 +1,65 @@
+{
+  "schema": "resonance-gemma4-metadata-root-peer/1",
+  "status": "SOURCE_HELPER_CALLER_TREE_CLEAR_ACTUAL22_AND_HEADER_PENDING",
+  "packet": "c6f5b50a8d301680c85270215eb0f1f3e75b92bf",
+  "candidate": "6f91c97e745bff9db2e761f8bc8261381757e0c4",
+  "tree": "a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900",
+  "parent": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "checks": {
+    "exact_full_inverses": [
+      {
+        "path": "carr-library/scripts/qualification/gemma4/gemma4_inputs.py",
+        "blob": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
+        "transforms": 13,
+        "bytes": 27504,
+        "sha256": "1aa0d034563a2d0e6aea74527ccd1d36a2012976c0498b606900c51efebbe075"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_inputs.py",
+        "blob": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+        "transforms": 6,
+        "bytes": 33175,
+        "sha256": "4d94fd649c2af21ba3c87d30301452d1b976513eff27825aee07a10518197d4b"
+      },
+      {
+        "path": ".github/workflows/resonance-gemma4-input-inspection.yml",
+        "blob": "92546163c692bb805d5a3b7b5b83cffba562c166",
+        "transforms": 17,
+        "bytes": 7447,
+        "sha256": "0c3bedbbc83e1f6f170afe722a9707adab96f0f67c4da1c4c4a45bf12b6d5a29"
+      }
+    ],
+    "untruncated_3258to3261": true,
+    "all3258_original_modes_types_shas_exact": true,
+    "exact3_added_paths": [
+      ".github/workflows/resonance-gemma4-input-inspection.yml",
+      "carr-library/scripts/qualification/gemma4/gemma4_inputs.py",
+      "carr-library/tests/qualification/test_gemma4_inputs.py"
+    ],
+    "sole6556_parent": true,
+    "only_fixed67108864_model_prefix": true,
+    "only_fixed25288075_native_archive": true,
+    "no_full_model_download_or_model_native_execution": true,
+    "read_only_contents_permission_and_pinned_actions": true,
+    "source22_before_network": true,
+    "source_before_after_checks": true,
+    "complete_original_template_text_retained_as_unadmitted_data": true,
+    "all_scalar_type_and_array_identity_retained": true,
+    "output_log_commands_escaped_without_json_change": true,
+    "original_archive_transport_capacity_refusals_preserved": true,
+    "whole_file_model_SHA_only_authoritative_after_later_full_download": true
+  },
+  "model": {
+    "repository": "google/gemma-4-12B-it-qat-q4_0-gguf",
+    "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+    "file": "gemma-4-12b-it-qat-q4_0.gguf",
+    "bytes": 6975879296,
+    "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+    "header_prefix_bytes": 67108864
+  },
+  "notes": [
+    "Expected architectural constants are source grounded, but this gate measures actual GGUF metadata and does not authorize the observed template until reviewed.",
+    "Header tests exercise actual full-cardinality synthetic vocabularies and malformed structures; native52 archive is inspected as data only.",
+    "No translation quality, inference speed, whole-file download or owner-delivery result claimed."
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "schema": "resonance-application-successor-reseal-source/1",
+  "status": "SOURCE_PREPARED_UNEXECUTED_PENDING_PEER_AND_ACTUAL_SUCCESSOR_WHEEL",
+  "original": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "manifest_sha256": "c1a697090db3ec0171033c8f80de9cbeb71591ae44d2d093d3ff185826c15c69",
+    "application_wheel_sha256": "ee44a9eb3221c7f13b0c2c7cc37b5cbd5eb463ab140319063c6bc97c40880ba2",
+    "source_wheel_payload_files": 547,
+    "required_runtime_files": 475,
+    "payload_sealed_files": 4418
+  },
+  "helper": {
+    "path": "carr-library/scripts/qualification/reseal_application_payload.py",
+    "blob": "12f707221dab39ecf7af5d10e02c3d39164afbd1",
+    "bytes": 13194,
+    "sha256": "4c651014bc73b096d09c9e2410f80120c564bc9407c546b9dabd0484a3d26ee8"
+  },
+  "tests": {
+    "path": "carr-library/tests/packaging/test_application_payload_reseal.py",
+    "blob": "181968a49b74e7ca555f36dc8c7dc282e005d85c",
+    "bytes": 14411,
+    "sha256": "40901ca52c0043c40b83f29cb5f3814b946e54b7b711f947ae3c4136c1496c55",
+    "methods": 10
+  },
+  "reused_unmodified_authorities": {
+    "source_wheel": "8e74ae23a7f299824dcee67c326580738be98651",
+    "maintenance": "3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90",
+    "installer_verifier": "d1d9314fd78cec4ece69398949018e8b79977ca9",
+    "bundle_builder": "6bc2b3e53b444c21c8d9009836ad9f493aa709e8"
+  },
+  "required_new_inputs": [
+    "Exact successor application commit/tree whose package change is only assistant/translation.py and assistant/translation_state.py",
+    "Identical complete application wheel actually qualified by the installed Gemma route, with that actual whole-wheel hash",
+    "Fresh owned recovered pristine original full payload, never installed .venv or mutable data",
+    "Original exclusive directory publisher and complete original maintenance.bundle admission functions"
+  ],
+  "transformation": {
+    "wheel_members_changed": [
+      "carr_library/assistant/translation.py",
+      "carr_library/assistant/translation_state.py",
+      "the single .dist-info/RECORD"
+    ],
+    "payload_files_changed": [
+      "the single original wheelhouse application wheel",
+      "application-source.json",
+      "install.lock"
+    ],
+    "manifest_changed": [
+      "source_commit",
+      "source_tree",
+      "exact three changed file digests"
+    ],
+    "all_other_payload_bytes_and_flags": "REQUIRED_IDENTICAL",
+    "output": "New exclusive private directory; original payload never mutated"
+  },
+  "meaningful_tests": [
+    "Real local Git history and two actual RECORD-bound wheels; exact historical/successor source verifier",
+    "Same-version stale wheel cannot be relabeled",
+    "Third committed package change or unrelated wheel metadata refused",
+    "Altered/extra original payload refused",
+    "Wrong qualified hash and source tree refused",
+    "Exactly one original lock line, unrelated pins preserved",
+    "Existing/nested destination remains untouched",
+    "Original mutation during copy and wheel mutation after source proof never published"
+  ],
+  "limits": [
+    "Source-only; no helper test execution, successor qualification, installed new Setup or publication yet.",
+    "Synthetic tests reuse original path/inventory admission but deliberately omit real native component bodies; production caller must pass full unchanged maintenance.bundle and original publisher.",
+    "Final helper caller will bind exact new APP/source gates/model acceptance and run original installer compiler/full native lifecycle afterward.",
+    "Original accepted qualification remains inherited historical evidence and is never relabeled as a new application result.",
+    "A metadata generator change beyond RECORD causes refusal; no automatic widening."
+  ]
+}

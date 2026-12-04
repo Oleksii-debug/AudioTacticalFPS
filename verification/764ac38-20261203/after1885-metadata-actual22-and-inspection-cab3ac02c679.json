@@ -1,0 +1,151 @@
+{
+  "schema": "resonance-gemma4-metadata-actual/1",
+  "status": "PASS_METADATA_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "commit": "6f91c97e745bff9db2e761f8bc8261381757e0c4",
+  "tree": "a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900",
+  "run_id": 47324271744,
+  "job_id": 145011292702,
+  "source_packet": "c6f5b50a8d301680c85270215eb0f1f3e75b92bf",
+  "publication": "d185e499cc327fe0543c5080508c3213a623b22e",
+  "source_gate": {
+    "cases": 22,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 9.857,
+    "source_before_after": "PASS",
+    "application_3258_unchanged": true,
+    "complete_log": {
+      "role": "full_job_log",
+      "blob": "ae0740496a48304f195bd940dd2bce73fd0a4b17",
+      "bytes": 70201,
+      "sha256": "27181d4a6992ce049fdfcb12df44f957cd1aa77343e9a676d01bbaebc3ecabae"
+    }
+  },
+  "originals": [
+    {
+      "role": "full_job_log",
+      "blob": "ae0740496a48304f195bd940dd2bce73fd0a4b17",
+      "bytes": 70201,
+      "sha256": "27181d4a6992ce049fdfcb12df44f957cd1aa77343e9a676d01bbaebc3ecabae"
+    },
+    {
+      "role": "complete_observed_inspection_json",
+      "blob": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+      "bytes": 33484,
+      "sha256": "7eb21e97f7d1f8a46d24e9c1e3db01895c87022f9b00d771662f010ca66099f0"
+    },
+    {
+      "role": "exact_embedded_template",
+      "blob": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd",
+      "bytes": 18683,
+      "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+    }
+  ],
+  "artifact": {
+    "id": 15837311142,
+    "name": "gemma4-input-inspection-47324271744",
+    "size_in_bytes": 9294,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15837311142",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15837311142/zip",
+    "expired": false,
+    "created_at": "2026-12-04T11:20:41Z",
+    "expires_at": "2026-12-18T11:20:40Z",
+    "updated_at": "2026-12-04T11:20:41Z",
+    "digest": "sha256:cce59177fb79f6117c3c582b4fcf9ba4fec797bdf29634901106f1f11a6b371b",
+    "workflow_run": {
+      "id": 47324271744,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/gemma4-input-inspection-20261204-764ac38",
+      "head_sha": "6f91c97e745bff9db2e761f8bc8261381757e0c4"
+    }
+  },
+  "model": {
+    "bytes": 6975879296,
+    "file": "gemma-4-12b-it-qat-q4_0.gguf",
+    "repository": "google/gemma-4-12B-it-qat-q4_0-gguf",
+    "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+    "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+  },
+  "model_header_download": {
+    "bytes": 67108864,
+    "complete_model_verified": false,
+    "scope": "bounded_header_prefix",
+    "sha256": "2df2e7e85c3e5bb01c8b620c23bd7bbe455279948125c3a4c400af484609099c"
+  },
+  "observed_header": {
+    "metadata_bytes": 15783611,
+    "metadata_sha256": "0b4192b22c5862942483c5af035ed50b288f8974cfa676a36250c10143185f74",
+    "tensors": 667,
+    "fields": 50,
+    "vocabulary": 262144,
+    "critical": {
+      "gemma4.attention.head_count": 16,
+      "gemma4.attention.sliding_window": 1024,
+      "gemma4.block_count": 48,
+      "gemma4.embedding_length": 3840,
+      "general.architecture": "gemma4",
+      "general.file_type": 2,
+      "tokenizer.ggml.bos_token_id": 2,
+      "tokenizer.ggml.eos_token_id": 1,
+      "tokenizer.ggml.model": "gemma4"
+    },
+    "controls": {
+      "<bos>": 2,
+      "<channel|>": 101,
+      "<eos>": 1,
+      "<tool_call|>": 49,
+      "<tool_response|>": 51,
+      "<tool|>": 47,
+      "<turn|>": 106,
+      "<|\"|>": 52,
+      "<|channel>": 100,
+      "<|think|>": 98,
+      "<|tool>": 46,
+      "<|tool_call>": 48,
+      "<|tool_response>": 50,
+      "<|turn>": 105
+    },
+    "template": {
+      "bytes": 18683,
+      "protocol_template_admitted": false,
+      "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+    },
+    "declared_sampling": {
+      "temperature": 1,
+      "top_p": 0.949999988079071,
+      "top_k": 64
+    }
+  },
+  "native": {
+    "identity": {
+      "archive": "llama-b12774-bin-win-cpu-x64.zip",
+      "archive_bytes": 25288075,
+      "archive_sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "executable": "native/llama-server.exe",
+      "repository": "ggml-org/llama.cpp",
+      "tag": "b12774"
+    },
+    "download": {
+      "bytes": 25288075,
+      "complete_model_verified": false,
+      "scope": "complete_pinned_asset",
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836"
+    },
+    "file_count": 52,
+    "expanded_bytes": 66366237,
+    "all_crc_checked": true,
+    "all_member_bytes_rechecked": true
+  },
+  "limits": {
+    "full_model_acquisition": "NOT_RUN",
+    "whole_model_SHA_verified": false,
+    "native_execution": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "translation_quality": "NOT_REVIEWED",
+    "template_protocol_admission": "PENDING_SOURCE_REVIEW"
+  },
+  "text_fidelity": "The complete JSON record is the exact escaped stdout report line plus LF, not relabelled as the uploaded artifact member. It decodes to the full observation. The template blob is its exact UTF-8 text and independently matches the measured length/SHA."
+}

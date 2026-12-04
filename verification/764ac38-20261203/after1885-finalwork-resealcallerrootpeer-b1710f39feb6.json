@@ -1,0 +1,47 @@
+{
+  "schema": "resonance-application-reseal-source-caller-independent-peer/1",
+  "status": "CLEAR_FOR_EXACT_SOURCE_GATE_ONLY",
+  "packet": "46c9a2c9c361f83bb58359a8e4435c8fc536ba28",
+  "source_peer": "52b5ba2406d52990b091c340cf45d9014a73188d",
+  "workflow": "314096d763ff9875d88c3115ff76ee7cbfd7e763",
+  "candidate": {
+    "commit": "f134f5cfba95b0d17ead6b19b44386e5798ac24b",
+    "tree": "ed2d77151a9fe5844d7cd67c5975cf21043a53ae",
+    "sole_parent": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "branch": "resonance/application-payload-reseal-source-20261204-764ac38"
+  },
+  "complete_tree": {
+    "old_leaves": 3258,
+    "new_leaves": 3261,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-application-reseal-source.yml",
+        "before": null,
+        "after": "314096d763ff9875d88c3115ff76ee7cbfd7e763"
+      },
+      {
+        "path": "carr-library/scripts/qualification/reseal_application_payload.py",
+        "before": null,
+        "after": "12f707221dab39ecf7af5d10e02c3d39164afbd1"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_application_payload_reseal.py",
+        "before": null,
+        "after": "181968a49b74e7ca555f36dc8c7dc282e005d85c"
+      }
+    ],
+    "all_other_entries_exact": true,
+    "untruncated": true
+  },
+  "review": {
+    "full_ten_no_skip": true,
+    "real_git_wheel_tests": true,
+    "both_os": true,
+    "strict_complete_logs": true,
+    "bounded_child_and_job": true,
+    "all_source_before_after_identity": true,
+    "isolated_build_host_dependency_only": true,
+    "real_successor_model_payload_native": "NOT_RUN"
+  },
+  "scope": "Permits isolated full ten source-contract run only. Actual successor payload, installed native/NVDA and acceptance remain pending."
+}

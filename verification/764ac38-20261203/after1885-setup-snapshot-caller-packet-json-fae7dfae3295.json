@@ -1,0 +1,285 @@
+{
+  "schema": "resonance-nvda-success-snapshot-caller/1",
+  "status": "SOURCE_ONLY_NATIVE130_AND16_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "original_observation_packet": "d88ace92bdee981d77533e3343fe2f741891dc52",
+  "independent_source_peer": "48783025e8cb546b3586edf727995d3c49f19772",
+  "helper": {
+    "original": "14ca6c5046157bcea2e2f3008a14c1e2ea070e07",
+    "candidate": "7d5d099ae2dbb917313532b4665e72ed7900e7fc",
+    "bytes": 71964,
+    "sha256": "beccdd426d9bf680132ef37292be20cc2f7c0e61e58641de23f35b716cfee3d2",
+    "transforms": [
+      {
+        "label": "focused-log-snapshot",
+        "before": "            names = input_names(self.nvda_tools[\"read_log\"](self.log)[start_log:])\n            require(not names or names == [gesture], \"NVDA received a different native query.\")",
+        "after": "            raw = self.nvda_tools[\"read_log\"](self.log)\n            names = input_names(raw[start_log:])\n            require(not names or names == [gesture], \"NVDA received a different native query.\")"
+      },
+      {
+        "label": "focused-success-snapshot",
+        "before": "            return speech_match(event_rows(self.events)[start_events:], nvda_pid=self.nvda_child.pid,\n                                setup_pid=pid, hwnd=hwnd, required=required, role=role, name=name)\n        rows = self.wait(spoken, QUERY_SECONDS, \"NVDA did not read the exact owned wizard state: \" + key)",
+        "after": "            events = event_rows(self.events)\n            rows = speech_match(events[start_events:], nvda_pid=self.nvda_child.pid,\n                                setup_pid=pid, hwnd=hwnd, required=required, role=role, name=name)\n            return ({\"rows\": rows, \"log_end\": len(raw), \"events_end\": len(events)}\n                    if rows else False)\n        observed = self.wait(spoken, QUERY_SECONDS, \"NVDA did not read the exact owned wizard state: \" + key)"
+      },
+      {
+        "label": "focused-retain-same-snapshot",
+        "before": "            \"owned_process\": \"PASS\", \"log_start\": start_log,\n            \"log_end\": len(self.nvda_tools[\"read_log\"](self.log)), \"events_start\": start_events,\n            \"events_end\": len(event_rows(self.events)), \"generated_speech\": rows})",
+        "after": "            \"owned_process\": \"PASS\", \"log_start\": start_log,\n            \"log_end\": observed[\"log_end\"], \"events_start\": start_events,\n            \"events_end\": observed[\"events_end\"], \"generated_speech\": observed[\"rows\"]})"
+      },
+      {
+        "label": "window-log-snapshot",
+        "before": "            names = input_names(self.nvda_tools[\"read_log\"](self.log)[start_log:])\n            require(not names or names == [\"nvda+b\"], \"NVDA received a different native query.\")",
+        "after": "            raw = self.nvda_tools[\"read_log\"](self.log)\n            names = input_names(raw[start_log:])\n            require(not names or names == [\"nvda+b\"], \"NVDA received a different native query.\")"
+      },
+      {
+        "label": "window-success-snapshot",
+        "before": "            return window_speech_match(event_rows(self.events)[start_events:],\n                nvda_pid=self.nvda_child.pid, setup_pid=pid, root=root, required=required)\n        rows = self.wait(spoken, QUERY_SECONDS, \"NVDA did not read the exact owned wizard state: \" + key)",
+        "after": "            events = event_rows(self.events)\n            rows = window_speech_match(events[start_events:],\n                nvda_pid=self.nvda_child.pid, setup_pid=pid, root=root, required=required)\n            return ({\"rows\": rows, \"log_end\": len(raw), \"events_end\": len(events)}\n                    if rows else False)\n        observed = self.wait(spoken, QUERY_SECONDS, \"NVDA did not read the exact owned wizard state: \" + key)"
+      },
+      {
+        "label": "window-retain-same-snapshot",
+        "before": "            \"native_foreground\": \"PASS\", \"owned_process\": \"PASS\", \"log_start\": start_log,\n            \"log_end\": len(self.nvda_tools[\"read_log\"](self.log)), \"events_start\": start_events,\n            \"events_end\": len(event_rows(self.events)), \"generated_speech\": rows})",
+        "after": "            \"native_foreground\": \"PASS\", \"owned_process\": \"PASS\", \"log_start\": start_log,\n            \"log_end\": observed[\"log_end\"], \"events_start\": start_events,\n            \"events_end\": observed[\"events_end\"], \"generated_speech\": observed[\"rows\"]})"
+      }
+    ]
+  },
+  "tests": {
+    "candidate": "f2724a76bb9d5085eb32f2bd8670609689d00134",
+    "bytes": 92484,
+    "sha256": "fd30649f316e892ac401c39a021ee1321b7a4073848e494b40d08763670337c0",
+    "total": 55,
+    "transforms": [
+      {
+        "label": "focused-real-evidence-arrival-regression",
+        "before": "    def test_dialog_to_edit_focus_settles_before_the_single_focused_control_query(self):\n",
+        "after": "    def test_focused_query_retains_its_successful_snapshot_when_more_evidence_arrives(self):\n        observer, state, query = self.fixture(initial=[{\"hwnd\": 200}])\n        original_match = subject.speech_match\n        appended = []\n        def match_then_append(rows, **arguments):\n            selected = original_match(rows, **arguments)\n            if selected and not appended:\n                late = copy.deepcopy(selected[-1])\n                late.update(sequence=late[\"sequence\"] + 1, text=\"Later owned control speech\")\n                with observer.events.open(\"ab\") as stream:\n                    stream.write(encoded(late))\n                with observer.log.open(\"ab\") as stream:\n                    stream.write(b\"Input: kb(desktop):NVDA+tab\\n\")\n                appended.append(late)\n            return selected\n        with patch.object(subject, \"speech_match\", side_effect=match_then_append):\n            query()\n        item = observer.report[\"observations\"][0]\n        raw, events = observer.log.read_bytes(), subject.event_rows(observer.events)\n        self.assertEqual(len(appended), 1)\n        self.assertEqual(item[\"events_end\"], len(events) - 1)\n        self.assertEqual(item[\"log_end\"], len(raw) // 2)\n        self.assertNotIn(appended[0], item[\"generated_speech\"])\n        with patch.object(subject, \"REQUIRED_OBSERVATIONS\", (\"destination-page\",)):\n            subject.verify_observations(observer.report, raw, events)\n            for field, end, message in (\n                    (\"events_end\", len(events), \"Retained actual NVDA speech differs\"),\n                    (\"log_end\", len(raw), \"Retained NVDA query evidence differs\")):\n                bad = copy.deepcopy(observer.report)\n                bad[\"observations\"][0][field] = end\n                with self.subTest(field=field), self.assertRaisesRegex(AssertionError, message):\n                    subject.verify_observations(bad, raw, events)\n\n    def test_dialog_to_edit_focus_settles_before_the_single_focused_control_query(self):\n"
+      },
+      {
+        "label": "window-real-evidence-arrival-regression",
+        "before": "    def test_window_query_reads_exact_foreground_without_calling_native_focus(self):\n",
+        "after": "    def test_window_query_retains_its_successful_snapshot_when_more_evidence_arrives(self):\n        observer, actions, waits, foreground, wx = self.observer()\n        original_match = subject.window_speech_match\n        appended = []\n        def match_then_append(rows, **arguments):\n            selected = original_match(rows, **arguments)\n            if selected and not appended:\n                late = copy.deepcopy(selected[-1])\n                late.update(sequence=late[\"sequence\"] + 1, text=\"Later owned window speech\")\n                with observer.events.open(\"ab\") as stream:\n                    stream.write(encoded(late))\n                with observer.log.open(\"ab\") as stream:\n                    stream.write(b\"Input: kb(desktop):NVDA+b\\n\")\n                appended.append(late)\n            return selected\n        with wx, patch.object(subject, \"window_speech_match\", side_effect=match_then_append):\n            observer.query(101, \"install-progress\", (subject.PROGRESS,), window=True)\n        item = observer.report[\"observations\"][0]\n        raw, events = observer.log.read_bytes(), subject.event_rows(observer.events)\n        self.assertEqual(len(appended), 1)\n        self.assertEqual(item[\"events_end\"], len(events) - 1)\n        self.assertEqual(item[\"log_end\"], len(raw) // 2)\n        self.assertNotIn(appended[0], item[\"generated_speech\"])\n        with patch.object(subject, \"REQUIRED_OBSERVATIONS\", (\"install-progress\",)):\n            subject.verify_observations(observer.report, raw, events)\n            for field, end, message in (\n                    (\"events_end\", len(events), \"Retained actual NVDA speech differs\"),\n                    (\"log_end\", len(raw), \"Retained NVDA query evidence differs\")):\n                bad = copy.deepcopy(observer.report)\n                bad[\"observations\"][0][field] = end\n                with self.subTest(field=field), self.assertRaisesRegex(AssertionError, message):\n                    subject.verify_observations(bad, raw, events)\n\n    def test_window_query_reads_exact_foreground_without_calling_native_focus(self):\n"
+      }
+    ],
+    "original_blob": "e5658a10d462d2c316c047e0d58b596d534de4d6",
+    "original_cases": 53
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+    "base_blob": "08eaab41a7c5655e6f75a7a670f625123973b64c",
+    "bytes": 22828,
+    "sha256": "219c4de6ad8a820af61cae79834d9c50044ec402f3baf8fe97d00ab88988c602",
+    "transforms": 7,
+    "blob": "68a944aef2e2e08d937a18b6ef4bc536b56359b9",
+    "exact_transforms": [
+      {
+        "before": "Require all124 original contracts plus4 genuine upstream-synth startup controls",
+        "after": "Require all128 original contracts plus2 exact successful-snapshot controls"
+      },
+      {
+        "before": "14ca6c5046157bcea2e2f3008a14c1e2ea070e07",
+        "after": "7d5d099ae2dbb917313532b4665e72ed7900e7fc"
+      },
+      {
+        "before": "e5658a10d462d2c316c047e0d58b596d534de4d6",
+        "after": "f2724a76bb9d5085eb32f2bd8670609689d00134"
+      },
+      {
+        "before": "assert git(\"rev-parse\", \"HEAD^\") == \"7923548ad1e3ec4dfda500d34fe426af972d2c12\"",
+        "after": "assert git(\"rev-parse\", \"HEAD^\") == \"542a48dfba4dac2da06086ebf1380cba4da22695\""
+      },
+      {
+        "before": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"1312026b4818578174695af188da091fd07fc5eb\"",
+        "after": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"2c139080396c9a487ad931d79107b4be212b34ae\""
+      },
+      {
+        "before": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 53)",
+        "after": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 55)"
+      },
+      {
+        "before": "assert sum(row[\"passed\"] for row in records) == 128",
+        "after": "assert sum(row[\"passed\"] for row in records) == 130"
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "bce768e9a5cbacbf315d7dc3ce50f7c428ee22af",
+    "tree": "1f15857227e12bb6ea444c406666564b98d40367",
+    "parent": "542a48dfba4dac2da06086ebf1380cba4da22695",
+    "branch": "resonance/standard-setup-rebuilt-native-20261204-764ac38"
+  },
+  "full_union": {
+    "untruncated": true,
+    "before": 3276,
+    "after": 3276,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "before": {
+          "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "08eaab41a7c5655e6f75a7a670f625123973b64c",
+          "size": 22833,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/08eaab41a7c5655e6f75a7a670f625123973b64c"
+        },
+        "after": {
+          "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "68a944aef2e2e08d937a18b6ef4bc536b56359b9",
+          "size": 22828,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/68a944aef2e2e08d937a18b6ef4bc536b56359b9"
+        }
+      },
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "before": {
+          "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "14ca6c5046157bcea2e2f3008a14c1e2ea070e07",
+          "size": 71644,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/14ca6c5046157bcea2e2f3008a14c1e2ea070e07"
+        },
+        "after": {
+          "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7d5d099ae2dbb917313532b4665e72ed7900e7fc",
+          "size": 71964,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/7d5d099ae2dbb917313532b4665e72ed7900e7fc"
+        }
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "before": {
+          "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e5658a10d462d2c316c047e0d58b596d534de4d6",
+          "size": 88564,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/e5658a10d462d2c316c047e0d58b596d534de4d6"
+        },
+        "after": {
+          "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f2724a76bb9d5085eb32f2bd8670609689d00134",
+          "size": 92484,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/f2724a76bb9d5085eb32f2bd8670609689d00134"
+        }
+      }
+    ],
+    "unchanged_other_leaves": 3273,
+    "all_application_leaves_exact": 3258,
+    "application_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "candidate_tree": "1f15857227e12bb6ea444c406666564b98d40367",
+    "sole_parent": "542a48dfba4dac2da06086ebf1380cba4da22695",
+    "source_pins": [
+      {
+        "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+        "sha": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f"
+      },
+      {
+        "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+        "sha": "09f5183b17831999103db472617bca8ebb149a7d"
+      },
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "sha": "7d5d099ae2dbb917313532b4665e72ed7900e7fc"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "sha": "f2724a76bb9d5085eb32f2bd8670609689d00134"
+      },
+      {
+        "path": "carr-library/scripts/qualification/setup_nvda_window_capture.py",
+        "sha": "20733328fb80a8e8b2cff86b55e74c390aeaaedf"
+      },
+      {
+        "path": "carr-library/scripts/qualification/setup_nvda_speech_spy.py",
+        "sha": "994865f480671d1037ff8e2526063e5df74592a3"
+      },
+      {
+        "path": "carr-library/scripts/qualification/COPYING",
+        "sha": "014d8f7e9f95474cfa4e2705dee0486acf262700"
+      },
+      {
+        "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+        "sha": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3"
+      },
+      {
+        "path": "carr-library/scripts/read_setup_asset_bytes.py",
+        "sha": "267df4222b79fc6e9e975a62bb308dc1348e3445"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_private_assets.py",
+        "sha": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1"
+      },
+      {
+        "path": "carr-library/scripts/read_standard_setup_with_server_wait.py",
+        "sha": "bff707966c3667c5b241ae5df9343ec2e2bf2b36"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_waited_assets.py",
+        "sha": "780111756c27d52647f3fd845aba7c7470fb6d8d"
+      },
+      {
+        "path": "carr-library/scripts/observe_owner_publisher.py",
+        "sha": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "sha": "0eefac5232fcbb126aed709b217a21ee8805eb48"
+      },
+      {
+        "path": "carr-library/scripts/wait_owner_publisher.py",
+        "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd"
+      },
+      {
+        "path": "carr-library/packaging/setup-nvda-owner-inputs.json",
+        "sha": "8e5521582aa2eb87b1cdee2048d4f5d1a343d160"
+      },
+      {
+        "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+        "sha": "b522f8f3aead468577110d6cba392d27e1a5fc67"
+      },
+      {
+        "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+        "sha": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+      },
+      {
+        "path": "carr-library/scripts/retain_standard_setup.py",
+        "sha": "6b47aa300106252ddb693b04cd9560151d440c9e"
+      },
+      {
+        "path": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+        "sha": "9e5e76b296f4221f057519fb0f29909c33321e5d"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_setup_owner_retention.py",
+        "sha": "abd0f24e19d72d4f50bcf176e5b02e65d6f54846"
+      }
+    ],
+    "current_branch_head": "542a48dfba4dac2da06086ebf1380cba4da22695"
+  },
+  "actual_original_recovery": "5faaedf7dcddc942cc8d553d36b503a11fae4720",
+  "qualification_counts": {
+    "previous": 128,
+    "current": 130,
+    "original_wizard": 53,
+    "current_wizard": 55,
+    "native_observations": 16
+  },
+  "scope": [
+    "Exact compiled Setup/private5/sourceAPP6556 unchanged",
+    "Only qualification helper successful-snapshot bounds, two new finite real-file regressions and caller pins/counts/parent literals change",
+    "Both original matchers/replay, all16 actions/requiredphrases/deadlines and ownership guards remain byte-identical",
+    "Same licensed upstream synth/passive observer, generated-speech-only scope; audio/human/Braille NOT_RUN",
+    "Finalizer/private delivery for old6556 remains on hold pending planned final application successor"
+  ],
+  "ref_mutation": "NOT_RUN"
+}
