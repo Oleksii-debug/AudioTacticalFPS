@@ -36,11 +36,16 @@ def plan(engine, settings, mode, max_chunk_seconds):
     return (2, [2 * RATE]) if mode == 'short' else (chunk + 2, [chunk * RATE, 2 * RATE])
 
 
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
+
+
 def identity(path, digest):
+    require(path.is_file() and not path.is_symlink(), 'Missing or redirected evidence file.')
     before = path.stat()
     sha = digest(path)
     after = path.stat()
-    key = lambda st: (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
+    key = lambda st: (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_nlink)
     require(key(before) == key(after), 'Checkpoint changed during inspection.')
     return key(after), sha
 
@@ -98,9 +103,10 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
     work = output.with_name(output.stem + '.music-work')
     receipt_path = output.with_suffix('.music.json')
     family = (output, work, receipt_path, output.with_suffix('.mid'), output.with_suffix('.sfx.json'),
-              output.with_name(output.name + '.music.lock'))
+              output.with_name(output.stem + '.wav.music.lock'))
     require(not any(p.exists() or p.is_symlink() for p in family), 'Choose a completely new probe output stem.')
     manifest.verify(require_complete=True)
+    model_identity = canonical(manifest.cache_identity())
     settings = dict(duration=duration, sample_rate=RATE, mood='bright', tempo=100, seed=107,
                     gain=.18, engine=engine, manifest=manifest, ffmpeg=ffmpeg,
                     description='Original gentle instrumental piano and strings, no vocals.',
@@ -126,15 +132,24 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
     if first is not None:
         require(first == actual[0], 'Resume rewrote or substituted the accepted first chunk.')
     provenance = result['provenance']
+    receipt_identity = identity(receipt_path, digest)
+    state_identity = identity(work / 'state.json', digest)
+    require(canonical(provenance['model']) == model_identity
+            and all(canonical(provenance[k]) == canonical(settings[k])
+                    for k in ('mood', 'tempo', 'seed', 'description'))
+            and all(type(provenance[k]) is int for k in
+                    ('frames', 'sample_rate', 'channels', 'chunks', 'reused_chunks')),
+            'Final output does not bind the requested model and score.')
     require(Path(result['path']) == output and Path(result['manifest']) == receipt_path
             and result['midi'] is None and provenance['engine'] == engine
             and provenance['frames'] == sum(frames) and provenance['sample_rate'] == RATE
             and provenance['channels'] == 1 and provenance['chunks'] == len(frames)
             and provenance['reused_chunks'] == int(first is not None)
-            and json.loads(receipt_path.read_text(encoding='utf-8')) == provenance,
+            and canonical(json.loads(receipt_path.read_text(encoding='utf-8'))) == canonical(provenance),
             'Final output provenance does not match the probe.')
     expected_sha = provenance['sha256']
-    require(digest(output) == expected_sha, 'Final WAV differs from its receipt.')
+    output_identity = identity(output, digest)
+    require(output_identity[1] == expected_sha, 'Final WAV differs from its receipt.')
     with wave.open(str(output), 'rb') as audio:
         require((audio.getnframes(), audio.getframerate(), audio.getnchannels(), audio.getsampwidth())
                 == (sum(frames), RATE, 1, 2), 'Final PCM geometry differs.')
@@ -147,9 +162,14 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
     require(all(type(loudness[k]) in (int, float) and math.isfinite(loudness[k])
                 for k in ('integrated_lufs', 'true_peak_dbfs', 'loudness_range_lu'))
             and loudness['true_peak_dbfs'] < 0, 'Nonfinite loudness or true-peak overload.')
-    require(digest(output) == expected_sha and checkpoint(work, frames, engine, digest) == actual,
-            'Final WAV or accepted chunks changed during measurement.')
     manifest.verify(require_complete=True)
+    require(canonical(manifest.cache_identity()) == model_identity,
+            'Model identity changed during qualification.')
+    require(identity(output, digest) == output_identity
+            and identity(receipt_path, digest) == receipt_identity
+            and identity(work / 'state.json', digest) == state_identity
+            and checkpoint(work, frames, engine, digest) == actual,
+            'Final WAV, receipt or accepted checkpoints changed during qualification.')
     return dict(status='PASS', engine=engine, mode=mode, device=manifest.settings.get('device', 'cpu'),
                 duration_seconds=duration, frames=sum(frames), sample_rate=RATE, chunks=len(frames),
                 reused_chunks=provenance['reused_chunks'], first_chunk_retained=first is not None,
