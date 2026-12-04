@@ -1,0 +1,81 @@
+{
+  "schema": "resonance.musicgen-installed-source-evidence/1",
+  "status": "PASS",
+  "workflow_commit": "74a68214343d728c6de6be408cc0495af0f3e9cf",
+  "source_commit": "f34e67414cbe08fd7414734e19234545537ff521",
+  "run_id": 47306665804,
+  "product_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+  "tests_each_host": {
+    "original_continuation": 12,
+    "installed_boundary": 7,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0
+  },
+  "unchanged_production_files": 556,
+  "jobs": [
+    {
+      "host": "linux",
+      "job": 144951318200,
+      "raw_bytes": 205983,
+      "raw_sha256": "31b3f649d3b2376450aa7c199678eade9037d62fc9e80b08c3824fa4195483ab",
+      "originals": [
+        {
+          "name": "source-before.json",
+          "bytes": 99478,
+          "sha256": "c973dd8a65869c76504a6ece78850d3f558cf50e44c72b20a650786f9b232c20"
+        },
+        {
+          "name": "dependencies.json",
+          "bytes": 819,
+          "sha256": "fc1b5e039274e3e6d50a6447f9ba2c449c515a1dbd62fd220886f788071f6248"
+        },
+        {
+          "name": "source-tests.txt",
+          "bytes": 5996,
+          "sha256": "b8837874638a5b98a3134c3ac7eb3152c46561512e0d4ddbab80fa262e535043"
+        },
+        {
+          "name": "qualification.json",
+          "bytes": 596,
+          "sha256": "9ff9357ae5bb22d7a52db1595f65f9635204957ffc8029106d46edea11bee1ce"
+        }
+      ]
+    },
+    {
+      "host": "windows",
+      "job": 144951318629,
+      "raw_bytes": 212364,
+      "raw_sha256": "63f193eb071c3b0a72afdc3dfd3e6d12aa463baf143f36fa55d92db21aad2fd1",
+      "originals": [
+        {
+          "name": "source-before.json",
+          "bytes": 101734,
+          "sha256": "e6ab1da2fb44675bb8bd2a8bf0bc3e2ad55f76e049e8c002f98a0f2329f0924e"
+        },
+        {
+          "name": "dependencies.json",
+          "bytes": 862,
+          "sha256": "0d7333c1a147bc79c5eafb3cb91c758dc69f2b062f2f21d76e5cb7082b418cd6"
+        },
+        {
+          "name": "source-tests.txt",
+          "bytes": 6028,
+          "sha256": "4834bd1089163433753571b66d443edad84593b403e353be851c686126bbde12"
+        },
+        {
+          "name": "qualification.json",
+          "bytes": 613,
+          "sha256": "a7123f08a7c45692232600082cdf7a29f2c7ea474c18763ec36942b10c05f0aa"
+        }
+      ]
+    }
+  ],
+  "previous_failure": {
+    "run_id": 47305429784,
+    "evidence_commit": "0e73299407bf23538cd8856abb69ad3f2237801b",
+    "cause": "Explicitly inert source-shadow fixture omitted sys.flags.isolated precondition; correction is test-only."
+  },
+  "models_sdk_archives_firewall": "NOT_RUN",
+  "installed_native": "NOT_RUN"
+}
