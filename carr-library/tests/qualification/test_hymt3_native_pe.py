@@ -1,5 +1,11 @@
 """Finite PE32+ byte fixtures; no PE image is loaded or executed."""
 import copy
+import hashlib
+import json
+import tempfile
+from types import SimpleNamespace
+from unittest.mock import patch
+import zipfile
 import importlib.util
 from pathlib import Path
 import struct
@@ -181,6 +187,52 @@ class NativePEContracts(unittest.TestCase):
             'names': ['memcpy', 'memmove'], 'ordinals': [7],
             'importers': ['a.exe', 'b.dll'], 'kinds': ['imports']})
         self.assertEqual(result['msvcp140.dll']['kinds'], ['delay_imports'])
+
+
+    def test_string_refusal_preserves_exact_empty_and_overbound_data_without_admission(self):
+        for size in (0, 1100):
+            raw = fixture()
+            put(raw, at(0x1750), 'I', 0x1900)
+            content = b'A' * size
+            raw[at(0x1900):at(0x1900) + size + 1] = content + b'\0'
+            with self.subTest(size=size), self.assertRaises(pe.PEStringError) as caught:
+                pe.PE(bytes(raw)).exports()
+            context = caught.exception.context
+            self.assertEqual(context['maximum'], 1024)
+            self.assertEqual(context['observed_terminator_distance'], size)
+            self.assertEqual(context['observation_bytes'], size)
+            self.assertEqual(context['observation_sha256'], hashlib.sha256(content).hexdigest())
+            self.assertEqual(context['observed_ascii'].encode('ascii'), content)
+            self.assertTrue(context['observation_complete'])
+
+    def test_full_archive_partial_report_retains_imports_and_never_claims_complete(self):
+        good, bad = bytes(fixture()), fixture()
+        bad[at(0x17c0)] = 0
+        bad = bytes(bad)
+        files = {'good.dll': good, 'bad.dll': bad}
+        inventory = {'files': {name: {'bytes': len(raw),
+            'sha256': hashlib.sha256(raw).hexdigest()} for name, raw in files.items()}}
+        expected = hashlib.sha256(pe.canonical(inventory)).hexdigest()
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'finite.zip'
+            with zipfile.ZipFile(path, 'w') as archive:
+                for name, raw in files.items():
+                    archive.writestr(name, raw)
+            helper = SimpleNamespace(inspect_native=lambda _: inventory)
+            with patch.object(pe, 'EXPECTED_INVENTORY_SHA256', expected):
+                report = pe.inspect_archive(path, helper)
+        self.assertFalse(report['inspection_complete'])
+        self.assertEqual(report['native_execution'], 'NOT_RUN')
+        self.assertEqual(set(report['images']), {'good.dll', 'bad.dll'})
+        self.assertIsNone(report['images']['bad.dll']['exports'])
+        self.assertEqual(report['images']['bad.dll']['imports'], report['images']['good.dll']['imports'])
+        self.assertEqual(len(report['bounded_string_refusals']), 1)
+        refusal = report['bounded_string_refusals'][0]
+        self.assertEqual((refusal['member'], refusal['part'], refusal['observed_terminator_distance']),
+                         ('bad.dll', 'exports', 0))
+        self.assertEqual(report['required_dlls']['vcruntime140.dll']['importers'],
+                         ['bad.dll', 'good.dll'])
+
 
 
 if __name__ == '__main__':

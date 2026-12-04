@@ -33,6 +33,12 @@ def canonical(value):
                       separators=(',', ':'), allow_nan=False).encode('ascii')
 
 
+class PEStringError(ValueError):
+    def __init__(self, context):
+        super().__init__('PE string is empty, unterminated or exceeds its bound.')
+        self.context = context
+
+
 class PE:
     def __init__(self, raw):
         require(type(raw) is bytes and 64 <= len(raw) <= MAX_FILE, 'PE file size is invalid.')
@@ -106,7 +112,22 @@ class PE:
             end = min(end, offset + rva_end - rva)
         end = min(end, offset + maximum + 1)
         terminator = self.raw.find(b'\0', offset, end)
-        require(terminator > offset, 'PE string is empty, unterminated or exceeds its bound.')
+        if terminator <= offset:
+            # Observation only: the original acceptance bound is unchanged.
+            _, mapped_end = self.span(rva, 1)
+            scan_end = min(mapped_end, offset + 65536 + 1)
+            if rva_end is not None:
+                scan_end = min(scan_end, offset + rva_end - rva)
+            observed_end = self.raw.find(b'\0', offset, scan_end)
+            observed = self.raw[offset:observed_end] if observed_end >= 0 else self.raw[offset:scan_end]
+            context = dict(rva=rva, file_offset=offset, maximum=maximum,
+                file_backed_remaining=mapped_end - offset,
+                observed_terminator_distance=None if observed_end < 0 else observed_end - offset,
+                observation_bytes=len(observed), observation_sha256=hashlib.sha256(observed).hexdigest(),
+                observation_complete=observed_end >= 0, prefix_hex=observed[:128].hex())
+            if observed_end >= 0 and all(32 <= item < 127 for item in observed):
+                context['observed_ascii'] = observed.decode('ascii')
+            raise PEStringError(context)
         raw = self.raw[offset:terminator]
         require(all(32 <= value < 127 for value in raw), 'PE string is not printable ASCII.')
         return raw.decode('ascii')
@@ -206,7 +227,7 @@ def requirement_map(images):
     result = {}
     for name, image in images.items():
         for kind in ('imports', 'delay_imports'):
-            for row in image[kind]:
+            for row in image[kind] or []:
                 key = row['dll'].casefold()
                 current = result.setdefault(key, dict(names=set(), ordinals=set(),
                                                        importers=set(), kinds=set()))
@@ -223,7 +244,7 @@ def inspect_archive(path, helper):
         inventory = helper.inspect_native(stream)
     require(hashlib.sha256(canonical(inventory)).hexdigest() == EXPECTED_INVENTORY_SHA256,
             'Native inventory differs from the original measured52 files.')
-    images = {}
+    images, errors = {}, []
     with zipfile.ZipFile(path) as archive:
         for name, row in inventory['files'].items():
             with archive.open(name) as stream:
@@ -231,10 +252,24 @@ def inspect_archive(path, helper):
             require(len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256'],
                     'Native file changed during PE inspection.')
             if name.lower().endswith(('.exe', '.dll')):
-                images[name] = PE(raw).report()
+                parsed = PE(raw)
+                image = {'machine': parsed.machine, 'format': 'PE32+',
+                    'image_base': parsed.image_base, 'section_count': len(parsed.sections),
+                    'execution': 'NOT_RUN'}
+                for part, read in (
+                        ('imports', parsed.imports),
+                        ('delay_imports', lambda: parsed.imports(delayed=True)),
+                        ('exports', parsed.exports)):
+                    try:
+                        image[part] = read()
+                    except PEStringError as failure:
+                        image[part] = None
+                        errors.append(dict(member=name, part=part, **failure.context))
+                images[name] = image
     requirements = requirement_map(images)
     bundled = {Path(name).name.casefold() for name in inventory['files']}
     return {'native_inventory': inventory, 'images': images,
+            'inspection_complete': not errors, 'bounded_string_refusals': errors,
             'required_dlls': requirements,
             'not_in_native_archive': sorted(set(requirements) - bundled),
             'external_resolution': 'NOT_ESTABLISHED; compare exact CORE or Windows system providers',
@@ -266,7 +301,7 @@ def main(argv=None):
             report['download'] = helper.transfer(helper.NATIVE_ROW, native, seconds=180)
             stage = 'pe_data_only'
             report.update(inspect_archive(native, helper))
-            report['status'] = 'PASS_DATA_ONLY'
+            report['status'] = 'PASS_DATA_ONLY' if report['inspection_complete'] else 'PARTIAL_DATA_ONLY'
     except BaseException as error:
         report['failure'] = {'stage': stage, 'class': type(error).__name__}
         raise
@@ -275,7 +310,7 @@ def main(argv=None):
         require(len(encoded) <= MAX_REPORT, 'PE report exceeds its complete-output bound.')
         with args.output.open('xb') as output:
             output.write(encoded + b'\n')
-    return 0
+    return 0 if report['status'] == 'PASS_DATA_ONLY' else 1
 
 
 if __name__ == '__main__':
