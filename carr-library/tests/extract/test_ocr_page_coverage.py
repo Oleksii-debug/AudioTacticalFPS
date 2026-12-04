@@ -138,3 +138,50 @@ def test_geometry_budget_retains_both_outputs(classifier, monkeypatch):
     assert result['status'] == 'page_candidate_geometry_budget'
     assert (result['candidate_raw_text'], result['candidate_raw_tsv']) == wire(SECOND)
     assert (result['first_pass_raw_text'], result['first_pass_raw_tsv']) == wire(FIRST)
+
+
+@pytest.mark.parametrize('candidate,expected', [
+    (BASE + BASE[:1], INCOMPLETE),
+    (BASE[:1] + BASE, INCOMPLETE),
+    (BASE + words((80, 80, 10, 10), (80, 80, 10, 10)), INCOMPLETE),
+    (list(reversed(BASE + BASE[1:2])), INCOMPLETE),
+    (BASE + [{'bbox': list(BASE[0]['bbox'])}], INCOMPLETE),
+    (BASE, OK),
+    (list(reversed(BASE)), OK),
+    (BASE + words((80, 80, 10, 10)), OK),
+    (BASE[:2], INCOMPLETE),
+    (BASE[:2] + words((80, 80, 10, 10)), INCOMPLETE),
+])
+def test_surplus_candidate_geometry(candidate, expected):
+    assert coverage.page_coverage_status(BASE, candidate, lambda: None) == expected
+
+
+def test_candidate_inventory_budget(monkeypatch):
+    monkeypatch.setattr(coverage, 'MAX_COVERAGE_COMPARISONS', 3)
+    assert coverage.page_coverage_status(BASE, BASE + words((80, 80, 10, 10)), lambda: None) == 'page_candidate_geometry_budget'
+
+
+@pytest.mark.parametrize('error', [InterruptedError, TimeoutError])
+def test_candidate_inventory_cancellation(error):
+    calls = []
+    def budget():
+        calls.append(True)
+        if len(calls) == 2:
+            raise error('stop')
+    extras = words(*[(1000 + i * 30, 0, 20, 10) for i in range(300)])
+    with pytest.raises(error, match='stop'):
+        coverage.page_coverage_status(BASE, BASE + extras, budget)
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize('entries', [
+    SECOND + [(1, 'Duplicate', SECOND[0][2])],
+    SECOND + [(2, 'Extra', (80, 80, 10, 10)), (2, 'Duplicate', (80, 80, 10, 10))],
+])
+def test_surplus_duplicate_page_retains_both_outputs(classifier, entries):
+    result, candidate = run_review(entries)
+    assert candidate is None
+    assert result['status'] == INCOMPLETE
+    assert (result['first_pass_raw_text'], result['first_pass_raw_tsv']) == wire(FIRST)
+    assert (result['candidate_raw_text'], result['candidate_raw_tsv']) == wire(entries)
+    assert 'chosen_page_model' not in result
