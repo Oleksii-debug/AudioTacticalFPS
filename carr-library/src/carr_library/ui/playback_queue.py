@@ -193,14 +193,16 @@ class StudioQueue:
             key = self.key
             self._bound(store, key)
 
-            def selected_device():
-                selected = self.owner.playback_device.GetSelection()
+            def selected_output():
+                selector = self.owner.playback_device
                 ids = self.owner.playback_device_ids
-                if type(selected) is not int or not 0 <= selected < len(ids):
+                inventory = tuple(ids)
+                selected = selector.GetSelection()
+                if type(selected) is not int or not 0 <= selected < len(inventory):
                     raise ValueError('Choose an output device before resuming the saved position.')
-                return ids[selected]
+                return selector, ids, inventory, selected
 
-            device = selected_device() if resume else None
+            output = selected_output() if resume else None
 
             def cancelled():
                 return self._bound_cancelled(store, key)
@@ -218,13 +220,21 @@ class StudioQueue:
                                             'Choose a recording and Play explicitly.', focus=True)
                         return
 
+                    # Restoring a receipt installs a stopped queue. Bind its
+                    # subsequent activation to that exact player/session, not
+                    # just to the saved receipt or a numeric device ID.
+                    player, require_current = self.owner._selected_playback_context()
+
                     def activate():
                         if cancelled() or self.owner.busy or self.review is not value:
                             raise InterruptedError('The saved playback request is no longer current.')
-                        if selected_device() != device:
+                        require_current()
+                        current = selected_output()
+                        if (current[0] is not output[0] or current[1] is not output[1]
+                                or current[2:] != output[2:]):
                             raise ValueError('The output device selection changed. Choose Resume again.')
-                        result = self.owner.playback.play_index(
-                            state.index, device_id=device,
+                        result = player.play_index(
+                            state.index, device_id=output[2][output[3]],
                             start_seconds=state.frame / state.items[state.index].sample_rate)
                         if state.accuracy == 'historical_cursor' and result:
                             self.owner._message('Resuming the historical saved coordinate; it is not a newly '
