@@ -12,6 +12,7 @@ from contextlib import contextmanager
 import ctypes
 from ctypes import wintypes
 from hashlib import sha1, sha256
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -26,6 +27,46 @@ import zipfile
 
 APP_COMMIT = "6556e370c7b179161148c03ee74c375ccdf99be5"
 APP_TREE = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+REBUILT_WRAPPER = {
+    "commit": "030553b7baaf6b2f406d3257d034176e1e0a588a",
+    "tree": "f996bff9cd0cd50d530cf0d78b0700e111b0c303",
+    "parent": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+    "manifest_sha256": "c1a697090db3ec0171033c8f80de9cbeb71591ae44d2d093d3ff185826c15c69",
+    "template": {
+        "path": "carr-library/packaging/windows_installer/setup.iss.in",
+        "base_blob": "4b8ad93718e4e04e088478648247552ca1969ac8",
+        "git_blob": "ec76a937afaf5b8288e93e556de9bcdf6bf22da3",
+        "bytes": 12117,
+        "sha256": "bcd8f927f88bf1f0d5d2bf2c1cb11a84d3ddc00ee5fa585a157239de76d14bf3",
+        "added_lines": 6
+    },
+    "original_release": {
+        "id": 468746270,
+        "asset_count": 5,
+        "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+        "tag": "resonance-owner-47258194135-1-31b7f68e"
+    },
+    "original_assets": {
+        "setup": {
+            "id": 830705444,
+            "name": "ResonanceSetup-6556e370c7b1.exe",
+            "bytes": 898966510,
+            "sha256": "54f0b6fa8837568c436b2b6d2a6f23fa1b78c405396469f758ccfe391dfa8212"
+        },
+        "qualification": {
+            "id": 830707440,
+            "name": "ResonanceSetup-Qualification-6556e370c7b1.zip",
+            "bytes": 707262,
+            "sha256": "7cb14e0eff5fa2a19d9d1f3d86cff77401411aee03606739307e1010b8e86b69"
+        },
+        "sources": {
+            "id": 830706798,
+            "name": "Universal-Research-Library-Sources-6556e370c7b1.zip",
+            "bytes": 311594934,
+            "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243"
+        }
+    }
+}
 ADMISSION = "carr-library/scripts/qualify_setup_nvda_installed_identity.py"
 ADMISSION_BLOB = "09f5183b17831999103db472617bca8ebb149a7d"
 PINNED = {
@@ -180,6 +221,149 @@ def retained_inputs(args, retention):
             "The compiled Setup is not bound to the accepted original Inno toolchain.")
     return {"original": receipt, "archive_inventory": records, "build": build,
             "bundle_manifest_sha256": manifest_hash}
+
+
+def rebuilt_retained_inputs(args, retention):
+    """Add exact wrapper lineage after all unchanged compiled-CORE/lifecycle guards."""
+    retained = retained_inputs(args, retention)
+    expected = REBUILT_WRAPPER
+    required_members = {
+        "wrapper/source-authority.json", "wrapper/core-recovery.json", "wrapper/setup.iss.in",
+        "bundle-manifest.json", "ResonanceSetup.iss",
+        "original/" + expected["original_assets"]["qualification"]["name"],
+    }
+    require(required_members <= set(retained["archive_inventory"]),
+            "The rebuilt wrapper authority is incomplete.")
+    selected = {}
+    with zipfile.ZipFile(args.qualification) as archive:
+        for name in required_members:
+            info = archive.getinfo(name)
+            require(ordinary_member(info) == name, "A rebuilt wrapper member changed its path.")
+            raw = archive.read(info)
+            require({"bytes": len(raw), "sha256": sha256(raw).hexdigest()} ==
+                    retained["archive_inventory"][name],
+                    "The rebuilt wrapper authority changed after legacy admission.")
+            selected[name] = raw
+    require(file_hash(args.qualification, MAX_EVIDENCE) ==
+            (args.qualification_sha256, args.qualification_bytes),
+            "The rebuilt qualification changed after its complete admission.")
+    receipt = retained["original"]
+    wrapper = json.loads(selected["wrapper/source-authority.json"], object_pairs_hook=unique)
+    require(type(wrapper) is dict and receipt.get("wrapper_source") == wrapper
+            and set(wrapper) == {
+                "schema", "repository", "wrapper_commit", "wrapper_tree", "qualification_parent",
+                "payload_commit", "payload_tree", "payload_manifest_sha256", "template",
+                "consumed_sources", "original_release", "original_assets", "original_full_application_run",
+                "original_acceptance", "source_wheel_proof", "actual_current_acceptance", "installer_nvda"},
+            "The rebuilt source receipt and complete wrapper authority disagree.")
+    require(wrapper["schema"] == "resonance-visible-progress-wrapper-source/1"
+            and wrapper["repository"] == "Oleksii-debug/AudioTacticalFPS"
+            and wrapper["wrapper_commit"] == expected["commit"]
+            and wrapper["wrapper_tree"] == expected["tree"]
+            and wrapper["qualification_parent"] == expected["parent"]
+            and wrapper["payload_commit"] == APP_COMMIT and wrapper["payload_tree"] == APP_TREE
+            and wrapper["payload_manifest_sha256"] == expected["manifest_sha256"]
+            and wrapper["original_release"] == expected["original_release"]
+            and wrapper["original_assets"] == expected["original_assets"]
+            and wrapper["original_full_application_run"] == 47258194135,
+            "The exact rebuilt wrapper or original CORE provenance differs.")
+    require(wrapper["template"] == expected["template"]
+            and len(selected["wrapper/setup.iss.in"]) == expected["template"]["bytes"]
+            and sha256(selected["wrapper/setup.iss.in"]).hexdigest() == expected["template"]["sha256"]
+            and blob(selected["wrapper/setup.iss.in"]) == expected["template"]["git_blob"]
+            and retained["archive_inventory"]["ResonanceSetup.iss"]["sha256"] ==
+                retained["build"]["template_sha256"],
+            "The actual compiled wrapper template differs from its six-line source correction.")
+    sources = wrapper["consumed_sources"]
+    require(type(sources) is dict and len(sources) == 651
+            and len({name.casefold() for name in sources}) == len(sources),
+            "The full consumed wrapper source inventory differs.")
+    for name, row in sources.items():
+        require(type(name) is str and name.startswith((
+                    "carr-library/src/carr_library/", "carr-library/packaging/"))
+                and "\\" not in name and ":" not in name and "\0" not in name
+                and PurePosixPath(name).as_posix() == name
+                and all(part not in ("", ".", "..") for part in name.split("/"))
+                and type(row) is dict and set(row) == {"git_blob", "bytes", "sha256"}
+                and type(row["bytes"]) is int and row["bytes"] >= 0
+                and type(row["git_blob"]) is str and re.fullmatch("[0-9a-f]{40}", row["git_blob"])
+                and type(row["sha256"]) is str and re.fullmatch("[0-9a-f]{64}", row["sha256"]),
+                "A consumed wrapper source row is invalid.")
+    require(sources.get(expected["template"]["path"]) ==
+            {name: expected["template"][name] for name in ("git_blob", "bytes", "sha256")},
+            "The consumed template is not the reviewed source.")
+    original_qualification = expected["original_assets"]["qualification"]
+    original_raw = selected["original/" + original_qualification["name"]]
+    require((len(original_raw), sha256(original_raw).hexdigest()) ==
+            (original_qualification["bytes"], original_qualification["sha256"]),
+            "The nested original qualification differs from its exact retained asset.")
+    with zipfile.ZipFile(io.BytesIO(original_raw)) as original_archive:
+        info = original_archive.getinfo("setup-owner-qualification.json")
+        require(ordinary_member(info) == "setup-owner-qualification.json",
+                "The original proof member is not ordinary bounded data.")
+        original = json.loads(original_archive.read(info), object_pairs_hook=unique)
+    require(original.get("source_commit") == APP_COMMIT and original.get("source_tree") == APP_TREE
+            and original.get("status") == "PASS"
+            and original.get("setup") ==
+                {name: expected["original_assets"]["setup"][name] for name in ("name", "bytes", "sha256")}
+            and original.get("complete_bundle_manifest_sha256") == expected["manifest_sha256"]
+            and original.get("source_wheel") == receipt["source_wheel"]
+            and original.get("corresponding_sources") ==
+                {name: expected["original_assets"]["sources"][name] for name in ("name", "bytes", "sha256")}
+            and receipt["setup"]["sha256"] != expected["original_assets"]["setup"]["sha256"],
+            "The original CORE proof or distinct rebuilt executable was relabelled.")
+    manifest = json.loads(selected["bundle-manifest.json"], object_pairs_hook=unique)
+    require(sha256(selected["bundle-manifest.json"]).hexdigest() == expected["manifest_sha256"]
+            == retained["bundle_manifest_sha256"],
+            "The rebuilt wrapper contains another complete CORE manifest.")
+    require(type(manifest) is dict and type(manifest.get("files")) is dict and manifest["files"],
+            "The original manifest has no complete sealed file inventory.")
+    recovery = json.loads(selected["wrapper/core-recovery.json"], object_pairs_hook=unique)
+    require(type(recovery) is dict and type(recovery.get("sealed_files")) is int
+            and recovery.get("every_sealed_payload_file_reverified") is True
+            and recovery.get("installed_venv_and_mutable_data_copied") is False
+            and recovery.get("payload_bytes_rebuilt") is False,
+            "The original payload recovery scope must remain exact.")
+    require(recovery == {
+        "schema": 1, "status": "PASS",
+        "original_setup": expected["original_assets"]["setup"],
+        "original_qualification": original_qualification,
+        "application_commit": APP_COMMIT, "application_tree": APP_TREE,
+        "manifest_sha256": expected["manifest_sha256"], "sealed_files": len(manifest["files"]),
+        "every_sealed_payload_file_reverified": True,
+        "installed_venv_and_mutable_data_copied": False, "payload_bytes_rebuilt": False,
+        "original_owned_uninstall": "PASS"},
+        "The complete unchanged CORE capture or owned original uninstall was not proved.")
+    require(wrapper["installer_nvda"] == "PENDING_SEPARATE_FULL16"
+            and receipt.get("full_application_native_generated_speech") == "ORIGINAL_PASS"
+            and receipt.get("full_application_semantic_inference") == "ORIGINAL_PASS"
+            and wrapper["original_acceptance"] ==
+                "Preserved original CORE acceptance; no new full application test claim."
+            and wrapper["source_wheel_proof"] ==
+                "Original source proof carried by exact whole-wheel SHA256 and complete sealed manifest equality."
+            and wrapper["actual_current_acceptance"] ==
+                "Current unchanged install/repair/uninstall lifecycle passed.",
+            "Preserve original application proof and separate current wrapper/NVDA scope.")
+    corresponding = receipt["corresponding_sources"]
+    source_name = "Resonance-Sources-" + APP_COMMIT[:12] + "-setup-" + expected["commit"][:12] + ".zip"
+    source_members = corresponding.get("members", {})
+    require(corresponding.get("name") == source_name and set(source_members) == {
+                "core/" + expected["original_assets"]["sources"]["name"], "wrapper-source.zip",
+                "wrapper-source-authority.json", "SOURCE_IDENTITIES.txt"}
+            and source_members["core/" + expected["original_assets"]["sources"]["name"]] ==
+                {name: expected["original_assets"]["sources"][name] for name in ("bytes", "sha256")}
+            and source_members["wrapper-source-authority.json"] ==
+                retained["archive_inventory"]["wrapper/source-authority.json"],
+            "The separate original CORE and corrected wrapper source capsule differs.")
+    return {**retained, "wrapper_admission": {
+        "status": "PASS", "wrapper_commit": expected["commit"], "wrapper_tree": expected["tree"],
+        "payload_commit": APP_COMMIT, "payload_tree": APP_TREE,
+        "payload_manifest_sha256": expected["manifest_sha256"],
+        "template": expected["template"], "original_full_application_run": 47258194135,
+        "original_core_proof": "UNCHANGED_RETAINED_BYTES",
+        "current_wrapper_lifecycle": "PASS", "visible_nvda": "NOT_RUN_BY_INPUT_ADMISSION",
+        "source_capsule": "DECLARED_BOUND_METADATA_ONLY; binary capsule is a separate private asset"}}
+
 
 
 def load_tools(args):
@@ -378,7 +562,7 @@ class Native:
         require(completed, "Native top-level enumeration failed.")
         return values
 
-    def controls(self, root):
+    def controls(self, root, *, classes=None):
         self.owned(root)
         values, errors = [], []
         visited = 0
@@ -399,7 +583,10 @@ class Native:
             raise errors[0]
         result = []
         for hwnd in values:
-            result.append({"hwnd": hwnd, "pid": self.owned(hwnd), "class": self.name(hwnd),
+            pid, kind = self.owned(hwnd), self.name(hwnd)
+            if classes is not None and kind not in classes:
+                continue
+            result.append({"hwnd": hwnd, "pid": pid, "class": kind,
                            "text": self.text(hwnd), "enabled": bool(self.api.IsWindowEnabled(hwnd)),
                            "style": int(self.api.GetWindowLongPtrW(hwnd, -16))})
         return result
@@ -682,6 +869,7 @@ def run_native(args, shared, nvda, standard, retained, before):
     report = {"schema": 1, "status": "FAIL", "source_commit": APP_COMMIT, "source_tree": APP_TREE,
               "setup": retained["original"]["setup"], "input_archive_sha256": args.qualification_sha256,
               "original_retention_scope": retained["original"], "driver_installed": before,
+              "wrapper_admission": retained["wrapper_admission"],
               "wizard_ui_language": "en (only bundled installer language)", "nvda_ui_language": "uk",
               "synthesizer": "silence", "observations": [], "authenticode_verified": False,
               "human_nvda_acceptance": "NOT_RUN", "audio_listening": "NOT_RUN",
@@ -785,11 +973,12 @@ def run_native(args, shared, nvda, standard, retained, before):
                 watch.button(root, "Install", "install")
                 watch.key(root, wx.WXK_SPACE)
                 install_deadline = time.monotonic() + INSTALL_SECONDS
-                watch.wait(lambda: any(PROGRESS in row["text"] for row in native.controls(root)),
+                watch.wait(lambda: any(PROGRESS in row["text"] for row in
+                                       native.controls(root, classes=("TNewStaticText",))),
                            INSTALL_SECONDS, "The original offline-runtime progress caption never appeared.")
                 watch.query(root, "install-progress", (PROGRESS,), window=True)
                 watch.wait(lambda: any(caption(row["text"]) == "Finish" and row["enabled"]
-                                       for row in native.controls(root)),
+                                       for row in native.controls(root, classes=("TNewButton",))),
                            max(.001, install_deadline - time.monotonic()),
                            "The real offline installer did not reach Finish within its original1200s bound.")
                 watch.query(root, "finished-page", ("Completing the Resonance Setup Wizard",
@@ -876,7 +1065,7 @@ def main(argv=None):
     args.work_dir, args.report = args.work_dir.absolute(), args.report.absolute()
     require(not args.report.exists(), "Use an exclusive new report path.")
     shared, nvda, standard, retention, before = load_tools(args)
-    retained = retained_inputs(args, retention)
+    retained = rebuilt_retained_inputs(args, retention)
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
     require(native_handle is not None, "The verified native driver runtime is required.")

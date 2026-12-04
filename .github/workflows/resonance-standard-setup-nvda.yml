@@ -1,8 +1,8 @@
 name: Actual standard Setup wizard with NVDA
-run-name: Actual retained Setup and NVDA / 6556e370c7b179161148c03ee74c375ccdf99be5 / ${{ github.sha }}
+run-name: Actual rebuilt wrapper Setup and NVDA / 6556e370c7b179161148c03ee74c375ccdf99be5 / ${{ github.sha }}
 on:
   push:
-    branches: ["resonance/standard-setup-native-20261203-764ac38"]
+    branches: ["resonance/standard-setup-rebuilt-native-20261204-764ac38"]
     paths:
       - .github/workflows/resonance-standard-setup-nvda.yml
       - carr-library/scripts/prepare_setup_nvda_core.ps1
@@ -62,7 +62,7 @@ jobs:
           New-Item -ItemType Directory -Path $evidence | Out-Null
           Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "SETUP_RUN_ROOT=$root"
           Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "SETUP_EVIDENCE=$evidence"
-      - name: Require all104 original contracts plus6 exact readonly-summary selection controls
+      - name: Require all110 original contracts plus8 exact progress and wrapper authority controls
         shell: pwsh
         working-directory: qualification
         env:
@@ -87,22 +87,22 @@ jobs:
           expected = {
               "carr-library/scripts/prepare_setup_nvda_core.ps1": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
               "carr-library/scripts/qualify_setup_nvda_installed_identity.py": "09f5183b17831999103db472617bca8ebb149a7d",
-              "carr-library/scripts/windows_setup_nvda_smoke.py": "af2cb391272f626422368370e0eda2c6f6e27c03",
-              "carr-library/tests/packaging/test_standard_setup_nvda.py": "58165600a815c2e7d6ca85d397eec2725f16a7dd",
+              "carr-library/scripts/windows_setup_nvda_smoke.py": "a497ff75e27b5aac73b88ff6170af6f3a855190d",
+              "carr-library/tests/packaging/test_standard_setup_nvda.py": "6dea210a4b2d7d39bf6021b1014da3589b103251",
               "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
               "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
               "carr-library/tests/packaging/test_standard_setup_private_assets.py": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1",
-              "carr-library/scripts/read_standard_setup_with_server_wait.py": "183416bd2f508c8f9e4a40e7522a9663fa15f172",
+              "carr-library/scripts/read_standard_setup_with_server_wait.py": "bff707966c3667c5b241ae5df9343ec2e2bf2b36",
               "carr-library/tests/packaging/test_standard_setup_waited_assets.py": "780111756c27d52647f3fd845aba7c7470fb6d8d",
               "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
               "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
               "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
               "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
           }
-          expected["carr-library/packaging/setup-nvda-owner-inputs.json"] = "f8d79f159d69d7bd659e5c52dc1488a2cc238064"
+          expected["carr-library/packaging/setup-nvda-owner-inputs.json"] = "8e5521582aa2eb87b1cdee2048d4f5d1a343d160"
           workflow = ".github/workflows/resonance-standard-setup-nvda.yml"
-          assert git("rev-parse", "HEAD^") == "012a4ba69cc2cbcde34739896dcdcd888ff2405e"
-          assert git("rev-parse", "HEAD^^{tree}") == "a558dda45822594e930e2088f9eecc73c3d51a5c"
+          assert git("rev-parse", "HEAD^") == "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f"
+          assert git("rev-parse", "HEAD^^{tree}") == "7eb4b4d5e43e10180c6868da31986fdf1965ccba"
           changed = git("diff", "--name-status", app, head, "--").splitlines()
           assert set(changed) == {"A\t" + name for name in [*expected, workflow]}, changed
           frozen = {
@@ -125,7 +125,7 @@ jobs:
                   compile(text, name, "exec")
           records = []
           for relative, pattern, count in (
-              ("carr-library/tests/packaging", "test_standard_setup_nvda.py", 35),
+              ("carr-library/tests/packaging", "test_standard_setup_nvda.py", 43),
               ("carr-library/tests/ui", "test_windows_installed_nvda_smoke.py", 14),
               ("carr-library/tests/packaging", "test_setup_owner_retention.py", 12),
               ("carr-library/tests/packaging", "test_standard_setup_private_assets.py", 11),
@@ -138,6 +138,7 @@ jobs:
               result = unittest.TextTestRunner(verbosity=2).run(suite)
               assert result.testsRun == count and result.wasSuccessful() and not result.skipped, pattern
               records.append({"module": relative + "/" + pattern, "passed": count, "failed": 0, "skipped": 0})
+          assert sum(row["passed"] for row in records) == 118
           after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in all_pins}
           assert after == before
           assert not git("diff", "--name-only", "HEAD", "--")

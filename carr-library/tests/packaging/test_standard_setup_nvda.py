@@ -820,5 +820,332 @@ class ReadonlySummarySelectionContracts(unittest.TestCase):
                 self.assertNotIn("readonly_summary_selection", observer.report)
 
 
+class InstallingCaptionDiscoveryContracts(unittest.TestCase):
+    def fixture(self):
+        native = subject.Native.__new__(subject.Native)
+        rows = {
+            21: {"class": "TNewStaticText", "text": subject.PROGRESS, "enabled": True, "style": 0, "visible": True},
+            22: {"class": "TNewMemo", "text": "Unrelated preparing memo", "enabled": True, "style": 0x800, "visible": True},
+            23: {"class": "TNewButton", "text": "&Finish", "enabled": True, "style": 0x10000, "visible": True},
+            24: {"class": "TNewPathEdit", "text": r"D:\Old page", "enabled": True, "style": 0, "visible": True},
+            25: {"class": "TNewMemo", "text": "Hidden memo", "enabled": True, "style": 0, "visible": False},
+        }
+        state = SimpleNamespace(rows=rows, enumeration=list(rows), owned=[], named=[], text=[],
+                                foreign=None, visibility_error=False)
+        def owned(hwnd):
+            state.owned.append(hwnd)
+            subject.require(hwnd != state.foreign, "The native window is outside the exact owned Setup job.")
+            return 88
+        def name(hwnd):
+            state.named.append(hwnd)
+            return rows[hwnd]["class"]
+        def read(hwnd):
+            state.text.append(hwnd)
+            if "Memo" in rows[hwnd]["class"] or "Edit" in rows[hwnd]["class"]:
+                raise AssertionError("The native text control did not answer its bounded read-only query.")
+            return rows[hwnd]["text"]
+        def enumerate_children(root, callback, value):
+            self.assertEqual((root, value), (100, 0))
+            for hwnd in state.enumeration:
+                if not callback(hwnd, 0):
+                    return False
+            return True
+        def visible(hwnd):
+            if state.visibility_error:
+                raise OSError("Native visibility query failed")
+            return rows.get(hwnd, {}).get("visible", False)
+        native.owned, native.name, native.text = owned, name, read
+        native.callback = lambda function: function
+        native.api = SimpleNamespace(EnumChildWindows=enumerate_children, IsWindowVisible=visible,
+            IsWindowEnabled=lambda hwnd: rows[hwnd]["enabled"],
+            GetWindowLongPtrW=lambda hwnd, index: rows[hwnd]["style"])
+        return native, state
+
+    def test_fixed_progress_and_finish_classes_avoid_unrelated_text_queries_only(self):
+        native, state = self.fixture()
+        progress = native.controls(100, classes=("TNewStaticText",))
+        finish = native.controls(100, classes=("TNewButton",))
+        self.assertEqual([(row["hwnd"], row["text"]) for row in progress], [(21, subject.PROGRESS)])
+        self.assertEqual([(row["hwnd"], subject.caption(row["text"]), row["enabled"]) for row in finish],
+                         [(23, "Finish", True)])
+        self.assertEqual(state.text, [21, 23])
+        self.assertEqual(state.owned, [100, 21, 22, 23, 24] * 2)
+        self.assertEqual(state.named, [21, 22, 23, 24] * 2)
+
+    def test_default_complete_inventory_still_refuses_the_original_text_failure(self):
+        native, state = self.fixture()
+        with self.assertRaisesRegex(AssertionError, "bounded read-only query"):
+            native.controls(100)
+        self.assertEqual(state.text, [21, 22])
+        self.assertEqual(state.owned, [100, 21, 22])
+
+    def test_filtered_out_visible_controls_still_require_exact_owned_process(self):
+        native, state = self.fixture()
+        state.foreign = 22
+        with self.assertRaisesRegex(AssertionError, "outside the exact owned Setup job"):
+            native.controls(100, classes=("TNewStaticText",))
+        self.assertEqual(state.owned, [100, 21, 22])
+        self.assertEqual(state.text, [21])
+        self.assertNotIn(22, state.named)
+
+    def test_class_filter_keeps_full_enumeration_bound_and_callback_failure(self):
+        native, state = self.fixture()
+        state.enumeration = list(range(1000, 1513))
+        with self.assertRaisesRegex(AssertionError, "inventory exceeds its bound"):
+            native.controls(100, classes=("TNewStaticText",))
+        self.assertEqual(state.owned, [100])
+        self.assertEqual(state.named, [])
+        self.assertEqual(state.text, [])
+        native, state = self.fixture()
+        state.visibility_error = True
+        with self.assertRaisesRegex(OSError, "visibility query failed"):
+            native.controls(100, classes=("TNewButton",))
+        self.assertEqual(state.owned, [100])
+        self.assertEqual(state.text, [])
+
+
+class RebuiltSetupAuthorityContracts(unittest.TestCase):
+    """Real finite archives with explicit test-only authority; no installer execution."""
+    def write_archive(self, path, members):
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for name, raw in members.items():
+                archive.writestr(name, raw)
+        return path.read_bytes()
+
+    def rewrite(self, args, members, owner):
+        if "wrapper/source-authority.json" in members:
+            owner["corresponding_sources"]["members"]["wrapper-source-authority.json"] = {
+                "bytes": len(members["wrapper/source-authority.json"]),
+                "sha256": digest(members["wrapper/source-authority.json"])}
+        owner["evidence"] = {name: {"bytes": len(raw), "sha256": digest(raw)}
+                             for name, raw in members.items()}
+        raw = self.write_archive(args.qualification, {
+            **members, "setup-owner-qualification.json": encoded(owner)})
+        args.qualification_bytes, args.qualification_sha256 = len(raw), digest(raw)
+
+    def fixture(self, root):
+        root = Path(root)
+        args, original = StandardSetupNvdaContracts.fixture(SimpleNamespace(root=root))
+        with zipfile.ZipFile(args.qualification) as archive:
+            members = {info.filename: archive.read(info) for info in archive.infolist()
+                       if info.filename != "setup-owner-qualification.json"}
+        authority = copy.deepcopy(subject.REBUILT_WRAPPER)
+        manifest = json.loads(members["bundle-manifest.json"])
+        manifest["files"] = {"runtime/public-fixture.bin": {
+            "bytes": 5, "sha256": digest(b"CORE\n")}}
+        members["bundle-manifest.json"] = encoded(manifest)
+        manifest_hash = digest(members["bundle-manifest.json"])
+        authority["manifest_sha256"] = manifest_hash
+        original["complete_bundle_manifest_sha256"] = manifest_hash
+        for name, field in (
+                ("setup-build.json", "bundle_manifest_sha256"),
+                ("gates/ci-results/standard-installer/result.json", "bundle_manifest_sha256"),
+                ("delivery/application-installation-qualification.json", "prior_full_platform_manifest_sha256")):
+            value = json.loads(members[name])
+            value[field] = manifest_hash
+            members[name] = encoded(value)
+        original["original_lifecycle"] = json.loads(
+            members["gates/ci-results/standard-installer/result.json"])
+        original_sources = b"Public synthetic original corresponding source; never executed.\n"
+        authority["original_assets"]["sources"].update(
+            bytes=len(original_sources), sha256=digest(original_sources))
+        original["corresponding_sources"] = {
+            name: authority["original_assets"]["sources"][name]
+            for name in ("name", "bytes", "sha256")}
+        authority["original_assets"]["setup"].update(original["setup"])
+        original["evidence"] = {name: {"bytes": len(raw), "sha256": digest(raw)}
+                                for name, raw in members.items()}
+        original_raw = self.write_archive(root / "nested-original.zip", {
+            **members, "setup-owner-qualification.json": encoded(original)})
+        authority["original_assets"]["qualification"].update(
+            bytes=len(original_raw), sha256=digest(original_raw))
+        template_raw = b"Public synthetic corrected wrapper template; never compiled.\n"
+        authority["template"].update(
+            git_blob=subject.blob(template_raw), bytes=len(template_raw), sha256=digest(template_raw))
+        source_row = {"git_blob": subject.blob(b""), "bytes": 0, "sha256": digest(b"")}
+        source_rows = {f"carr-library/src/carr_library/fixture_{i:03d}.py": dict(source_row)
+                       for i in range(530)}
+        source_rows.update({f"carr-library/packaging/fixture_{i:03d}.txt": dict(source_row)
+                            for i in range(120)})
+        source_rows[authority["template"]["path"]] = {
+            name: authority["template"][name] for name in ("git_blob", "bytes", "sha256")}
+        wrapper = {
+            "schema": "resonance-visible-progress-wrapper-source/1",
+            "repository": "Oleksii-debug/AudioTacticalFPS",
+            "wrapper_commit": authority["commit"], "wrapper_tree": authority["tree"],
+            "qualification_parent": authority["parent"],
+            "payload_commit": subject.APP_COMMIT, "payload_tree": subject.APP_TREE,
+            "payload_manifest_sha256": manifest_hash, "template": copy.deepcopy(authority["template"]),
+            "consumed_sources": source_rows,
+            "original_release": copy.deepcopy(authority["original_release"]),
+            "original_assets": copy.deepcopy(authority["original_assets"]),
+            "original_full_application_run": 47258194135,
+            "original_acceptance": "Preserved original CORE acceptance; no new full application test claim.",
+            "source_wheel_proof": "Original source proof carried by exact whole-wheel SHA256 and complete sealed manifest equality.",
+            "actual_current_acceptance": "Current unchanged install/repair/uninstall lifecycle passed.",
+            "installer_nvda": "PENDING_SEPARATE_FULL16",
+        }
+        current = b"Public synthetic rebuilt executable identity; never executed.\n"
+        args.setup.write_bytes(current)
+        args.setup_bytes, args.setup_sha256 = len(current), digest(current)
+        owner = copy.deepcopy(original)
+        owner.update(
+            setup={"name": args.setup.name, "bytes": len(current), "sha256": digest(current)},
+            wrapper_source=wrapper, full_application_native_generated_speech="ORIGINAL_PASS",
+            full_application_semantic_inference="ORIGINAL_PASS")
+        generated = b"Public synthetic generated Inno source; never compiled.\n"
+        build = json.loads(members["setup-build.json"])
+        build.update(setup_sha256=digest(current), setup_bytes=len(current),
+                     template_sha256=digest(generated))
+        lifecycle = json.loads(members["gates/ci-results/standard-installer/result.json"])
+        lifecycle["setup_sha256"] = digest(current)
+        owner["original_lifecycle"] = lifecycle
+        recovery = {
+            "schema": 1, "status": "PASS",
+            "original_setup": copy.deepcopy(authority["original_assets"]["setup"]),
+            "original_qualification": copy.deepcopy(authority["original_assets"]["qualification"]),
+            "application_commit": subject.APP_COMMIT, "application_tree": subject.APP_TREE,
+            "manifest_sha256": manifest_hash, "sealed_files": len(manifest["files"]),
+            "every_sealed_payload_file_reverified": True,
+            "installed_venv_and_mutable_data_copied": False, "payload_bytes_rebuilt": False,
+            "original_owned_uninstall": "PASS"}
+        members.update({
+            "setup-build.json": encoded(build),
+            "gates/ci-results/standard-installer/result.json": encoded(lifecycle),
+            "ResonanceSetup.iss": generated, "wrapper/setup.iss.in": template_raw,
+            "wrapper/source-authority.json": encoded(wrapper),
+            "wrapper/core-recovery.json": encoded(recovery),
+            "original/" + authority["original_assets"]["qualification"]["name"]: original_raw,
+        })
+        wrapper_source_raw = self.write_archive(root / "wrapper-source-fixture.zip", {
+            "carr-library/packaging/empty_fixture.py": b"",
+            authority["template"]["path"]: template_raw})
+        source_members = {
+            "core/" + authority["original_assets"]["sources"]["name"]: original_sources,
+            "wrapper-source.zip": wrapper_source_raw,
+            "wrapper-source-authority.json": encoded(wrapper),
+            "SOURCE_IDENTITIES.txt": b"Explicit synthetic CORE and wrapper fixture identities.\n"}
+        source_name = ("Resonance-Sources-" + subject.APP_COMMIT[:12] + "-setup-"
+                       + authority["commit"][:12] + ".zip")
+        source_raw = self.write_archive(root / source_name, source_members)
+        owner["corresponding_sources"] = {
+            "name": source_name, "bytes": len(source_raw), "sha256": digest(source_raw),
+            "members": {name: {"bytes": len(raw), "sha256": digest(raw)}
+                        for name, raw in source_members.items()}}
+        self.rewrite(args, members, owner)
+        return args, authority, members, owner, original
+
+    def test_real_rebuilt_archive_preserves_legacy_proof_and_separate_wrapper_scope(self):
+        with TemporaryDirectory() as directory:
+            args, authority, members, owner, original = self.fixture(directory)
+            snapshot = {path.name: path.read_bytes() for path in Path(directory).iterdir()}
+            frozen = copy.deepcopy(authority)
+            with patch.object(subject, "REBUILT_WRAPPER", authority):
+                legacy = subject.retained_inputs(args, RETENTION)
+                result = subject.rebuilt_retained_inputs(args, RETENTION)
+            self.assertEqual({name: result[name] for name in legacy}, legacy)
+            self.assertEqual(result["original"], owner)
+            self.assertEqual(result["original"]["source_wheel"], original["source_wheel"])
+            self.assertEqual(result["wrapper_admission"]["wrapper_commit"], authority["commit"])
+            self.assertEqual(result["wrapper_admission"]["payload_commit"], subject.APP_COMMIT)
+            self.assertEqual(result["wrapper_admission"]["original_core_proof"], "UNCHANGED_RETAINED_BYTES")
+            self.assertEqual(result["wrapper_admission"]["current_wrapper_lifecycle"], "PASS")
+            self.assertEqual(result["wrapper_admission"]["visible_nvda"], "NOT_RUN_BY_INPUT_ADMISSION")
+            self.assertIn("METADATA_ONLY", result["wrapper_admission"]["source_capsule"])
+            self.assertNotEqual(owner["setup"]["sha256"], original["setup"]["sha256"])
+            self.assertEqual(authority, frozen)
+            self.assertEqual(snapshot, {path.name: path.read_bytes() for path in Path(directory).iterdir()})
+
+    def test_wrapper_identity_template_and_complete_source_inventory_cannot_drift(self):
+        variants = ("commit", "tree", "parent", "payload", "missing-source",
+                    "unsafe-source", "template-bytes", "generated-template", "missing-authority")
+        for variant in variants:
+            with self.subTest(variant=variant), TemporaryDirectory() as directory:
+                args, authority, members, owner, original = self.fixture(directory)
+                wrapper = owner["wrapper_source"]
+                if variant in ("commit", "tree", "parent", "payload"):
+                    field = {"commit": "wrapper_commit", "tree": "wrapper_tree",
+                             "parent": "qualification_parent", "payload": "payload_commit"}[variant]
+                    wrapper[field] = "0" * 40
+                elif variant == "missing-source":
+                    del wrapper["consumed_sources"]["carr-library/src/carr_library/fixture_000.py"]
+                elif variant == "unsafe-source":
+                    row = wrapper["consumed_sources"].pop("carr-library/src/carr_library/fixture_000.py")
+                    wrapper["consumed_sources"]["carr-library/src/carr_library/../escape.py"] = row
+                elif variant == "template-bytes":
+                    members["wrapper/setup.iss.in"] += b"changed\n"
+                elif variant == "generated-template":
+                    members["ResonanceSetup.iss"] += b"changed\n"
+                members["wrapper/source-authority.json"] = encoded(wrapper)
+                if variant == "missing-authority":
+                    del members["wrapper/source-authority.json"]
+                self.rewrite(args, members, owner)
+                with patch.object(subject, "REBUILT_WRAPPER", authority), self.assertRaises(AssertionError):
+                    subject.rebuilt_retained_inputs(args, RETENTION)
+
+    def test_original_nested_proof_and_exact_recovery_remain_mandatory_after_repacking(self):
+        variants = ("nested-bytes", "carried-wheel-proof", "recovery-count",
+                    "payload-rebuilt", "numeric-bool", "original-uninstall")
+        for variant in variants:
+            with self.subTest(variant=variant), TemporaryDirectory() as directory:
+                args, authority, members, owner, original = self.fixture(directory)
+                if variant == "nested-bytes":
+                    name = "original/" + authority["original_assets"]["qualification"]["name"]
+                    members[name] += b"changed"
+                elif variant == "carried-wheel-proof":
+                    owner["source_wheel"]["wheel_sha256"] = "a" * 64
+                    name = "delivery/application-installation-qualification.json"
+                    value = json.loads(members[name])
+                    value["first_party_wheel_sha256"] = "a" * 64
+                    members[name] = encoded(value)
+                else:
+                    value = json.loads(members["wrapper/core-recovery.json"])
+                    if variant == "recovery-count":
+                        value["sealed_files"] += 1
+                    elif variant == "payload-rebuilt":
+                        value["payload_bytes_rebuilt"] = True
+                    elif variant == "numeric-bool":
+                        value["every_sealed_payload_file_reverified"] = 1
+                    else:
+                        value["original_owned_uninstall"] = "NOT_RUN"
+                    members["wrapper/core-recovery.json"] = encoded(value)
+                self.rewrite(args, members, owner)
+                with patch.object(subject, "REBUILT_WRAPPER", authority), self.assertRaises(AssertionError):
+                    subject.rebuilt_retained_inputs(args, RETENTION)
+
+    def test_scope_sources_and_executable_cannot_be_relabelled_or_bypass_original_lifecycle(self):
+        variants = ("fresh-app-claim", "nvda-claim", "capsule-name", "original-source-hash",
+                    "same-executable", "legacy-lifecycle")
+        for variant in variants:
+            with self.subTest(variant=variant), TemporaryDirectory() as directory:
+                args, authority, members, owner, original = self.fixture(directory)
+                if variant == "fresh-app-claim":
+                    owner["full_application_semantic_inference"] = "PASS"
+                elif variant == "nvda-claim":
+                    owner["installer_nvda_verified"] = True
+                elif variant == "capsule-name":
+                    owner["corresponding_sources"]["name"] = "unrelated-sources.zip"
+                elif variant == "original-source-hash":
+                    name = "core/" + authority["original_assets"]["sources"]["name"]
+                    owner["corresponding_sources"]["members"][name]["sha256"] = "0" * 64
+                elif variant == "same-executable":
+                    args.setup.write_bytes(b"Public synthetic setup identity; never executed.")
+                    args.setup_bytes = args.setup.stat().st_size
+                    args.setup_sha256 = digest(args.setup.read_bytes())
+                    owner["setup"] = copy.deepcopy(original["setup"])
+                    build = json.loads(members["setup-build.json"])
+                    build.update(setup_sha256=args.setup_sha256, setup_bytes=args.setup_bytes)
+                    members["setup-build.json"] = encoded(build)
+                    owner["original_lifecycle"]["setup_sha256"] = args.setup_sha256
+                    members["gates/ci-results/standard-installer/result.json"] = encoded(owner["original_lifecycle"])
+                else:
+                    owner["original_lifecycle"]["actual_repair"] = False
+                    members["gates/ci-results/standard-installer/result.json"] = encoded(owner["original_lifecycle"])
+                self.rewrite(args, members, owner)
+                expected = ValueError if variant == "legacy-lifecycle" else AssertionError
+                with patch.object(subject, "REBUILT_WRAPPER", authority), self.assertRaises(expected):
+                    subject.rebuilt_retained_inputs(args, RETENTION)
+
+
 if __name__ == "__main__":
     unittest.main()
