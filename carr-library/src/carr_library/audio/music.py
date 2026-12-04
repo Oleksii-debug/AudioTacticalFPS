@@ -1096,6 +1096,12 @@ def _reject_unclaimed_music_workspace(work, cancelled):
             raise FileExistsError(f'Unclaimed music workspace contains a reserved entry: {entry.name}. Choose a new output file.')
 
 
+def _require_private_music_checkpoint(path):
+    """Do not adopt a checkpoint that aliases an independently owned file."""
+    if regular_file(path).st_nlink != 1:
+        raise ValueError(f'Music checkpoint has a hard-link alias: {path.name}. Choose a new output file.')
+
+
 def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_binary, frames,
                         mood, tempo, seed, engine, gain, sample_rate, manifest, cancelled, on_status,
                         description, direction, direction_options, fade_in_frames, fade_out_frames,
@@ -1174,7 +1180,9 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     work.mkdir(exist_ok=True)
     state_path = work / 'state.json'
     if state_path.exists():
+        _require_private_music_checkpoint(state_path)
         state = read_json(state_path, max_bytes=16 * 1024 * 1024)
+        _require_private_music_checkpoint(state_path)
         if (not isinstance(state, dict) or type(state.get('schema_version')) is not int
                 or state['schema_version'] != 1 or state.get('settings_sha256') != settings_hash
                 or not isinstance(state.get('settings'), dict)
@@ -1202,7 +1210,9 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         # after its initial validation. Never consume a different PCM input.
         try:
             chunk = local_path(work / f'part-{number:08d}.wav')
+            _require_private_music_checkpoint(chunk)
             actual = digest_file(chunk, cancelled=cancelled)
+            _require_private_music_checkpoint(chunk)
         except InterruptedError:
             raise
         except (OSError, ValueError) as exc:
@@ -1224,8 +1234,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         record = state['chunks'].get(str(number))
         valid = False
         expected_parent = previous_digest if engine == 'musicgen' else None
-        if (chunk.is_file() and isinstance(record, dict) and record.get('frames') == count
-                and record.get('parent_sha256') == expected_parent):
+        if chunk.exists():
+            _require_private_music_checkpoint(chunk)
+        if (chunk.is_file() and isinstance(record, dict) and type(record.get('frames')) is int
+                and record['frames'] == count and record.get('parent_sha256') == expected_parent):
             try:
                 info = _wave_frames(chunk)
                 valid = (info['frames'] == count and info['sample_rate'] == sample_rate and
@@ -1244,6 +1256,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 model.verify(cancelled=cancelled, require_complete=True)
             # Only the deterministic generated cache filename is replaced. Source
             # audio, other files and any linked paths are never removed.
+            if chunk.exists():
+                _require_private_music_checkpoint(chunk)
             chunk.unlink(missing_ok=True)
             partial = work / f'part-{number:08d}.partial.wav'
             local_path(partial, must_exist=False)
