@@ -1302,8 +1302,8 @@ def _preserved_source_graph(app, source, expected_manifest_sha256, *,
                 raise RestoreError('Preserved import journal presence changed.')
 
             with ExitStack() as readers:
-                catalog = readers.enter_context(closing(pending._catalog(database, limits=limits)))
-                archive = readers.enter_context(closing(pending._catalog(source / DATABASE, limits=limits)))
+                catalog = readers.enter_context(pending._pending_db(pending._catalog(database, limits=limits)))
+                archive = readers.enter_context(pending._pending_db(pending._catalog(source / DATABASE, limits=limits)))
                 if (catalog.execute('PRAGMA user_version').fetchone()[0] not in (5, 6)
                         or archive.execute('PRAGMA user_version').fetchone()[0] != 5):
                     raise RestoreError('The preserved graph is outside the exact V5-to-V6 transition.')
@@ -1339,16 +1339,20 @@ def _preserved_source_graph(app, source, expected_manifest_sha256, *,
                     journal_info = regular(local_path(root / 'imports.sqlite', exists=True))
                     journal_stamp = _identity(journal_info)
                     journal, jobs = pending._journal(root / 'imports.sqlite', catalog, never, limits=limits)
-                    readers.enter_context(closing(journal))
+                    readers.enter_context(pending._pending_db(journal))
                     journal_version = journal.execute('PRAGMA data_version').fetchone()[0]
                     archived_journal, _ = pending._journal(source / PENDING / 'imports.sqlite',
                                                           archive, never, limits=limits)
-                    readers.enter_context(closing(archived_journal))
+                    readers.enter_context(pending._pending_db(archived_journal))
                     missing = object()
                     for table, order in (('job', 'id'), ('checkpoint', 'job,ordinal')):
                         query = 'SELECT * FROM ' + table + ' ORDER BY ' + order
-                        with closing(journal.execute(query)) as live_rows, \
-                                closing(archived_journal.execute(query)) as saved_rows:
+                        with file_jobs._close_stage_resource(
+                                journal.execute(query), label='Live journal rows',
+                                close_errors=(OSError, sqlite3.Error)) as live_rows, \
+                                file_jobs._close_stage_resource(
+                                    archived_journal.execute(query), label='Archived journal rows',
+                                    close_errors=(OSError, sqlite3.Error)) as saved_rows:
                             for live, saved in zip_longest(live_rows, saved_rows, fillvalue=missing):
                                 if (live is missing or saved is missing or len(live) != len(saved)
                                         or any(type(a) is not type(b) or a != b for a, b in zip(live, saved))):
