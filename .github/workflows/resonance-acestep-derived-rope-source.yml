@@ -26,8 +26,8 @@ jobs:
       run:
         shell: pwsh
     env:
-      ACE_ROPE_SOURCE_REF: 26f7a9cf1f609527217370758c42111c9616be87
-      ACE_ROPE_SOURCE_TREE: 48f528596f9930b412d308294e1c601abe524047
+      ACE_ROPE_SOURCE_REF: 210da9594d24e0c259417179ce241da8e894fafa
+      ACE_ROPE_SOURCE_TREE: e0aa219e6b34e5f989a9f1715d2d64d22d2a1228
       ACE_ROPE_PYTHON: ${{ matrix.python }}
       ACE_ROPE_PLATFORM: ${{ matrix.platform }}
       PYTHONDONTWRITEBYTECODE: '1'
@@ -37,14 +37,14 @@ jobs:
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 26f7a9cf1f609527217370758c42111c9616be87
+          ref: 210da9594d24e0c259417179ce241da8e894fafa
           path: source
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python }}
           architecture: x64
-      - name: Bind the exact reviewed helper and all twelve source cases
+      - name: Bind the exact reviewed helper and all twelve checker and nine initializer cases
         timeout-minutes: 2
         run: |
           $ErrorActionPreference='Stop'
@@ -66,6 +66,10 @@ jobs:
               '.github/scripts/verify_acestep_loaded_values.py':'eed0db4979cf0a265cd58a6bcc2b66a1c0eda5d4',
               '.github/scripts/verify_acestep_derived_rope.py':'f30dc141e0bba9b0da980fd36faa61ad62db055a',
               '.github/scripts/test_acestep_derived_rope.py':'7014ad497bbaf2a5d3d1153bc02c02ef1279cf92',
+              '.github/scripts/observe_acestep_loaded_values.py':'7562f623b9f08fc150e719ced7822ea3959463c1',
+              '.github/scripts/observe_acestep_derived_rope.py':'831325ec588be93aab93327459e5f581af29f61d',
+              '.github/scripts/test_acestep_derived_initializer.py':'101306b57af6189c802a54fb9081e8cec34a68ad',
+              'carr-library/src/carr_library/audio/music.py':'345515381aa159d3d9c5ba74c7ac9a555742aa77',
           }
           observed={}
           for name,expected in pins.items():
@@ -77,7 +81,7 @@ jobs:
               observed[name]={'git_blob':actual,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
           record={'status':'SOURCE_PARSE_PASS','python':sys.version,'platform':sys.platform,
                   'source_commit':os.environ['ACE_ROPE_SOURCE_REF'],'source_tree':os.environ['ACE_ROPE_SOURCE_TREE'],
-                  'workflow_commit':os.environ['GITHUB_SHA'],'files':observed,'expected_source_cases':12,
+                  'workflow_commit':os.environ['GITHUB_SHA'],'files':observed,'expected_source_cases':21,
                   'actual_tensor_cases':'NOT_RUN','model_acquisition':'NOT_RUN','model_values':'NOT_RUN',
                   'generation':'NOT_RUN','musical_quality':'NOT_ATTESTED'}
           with (evidence/'source.json').open('x',encoding='ascii',newline='\n') as stream:
@@ -92,7 +96,10 @@ jobs:
           $ErrorActionPreference='Stop'
           python -I -S -B -X utf8 source/.github/scripts/test_acestep_derived_rope.py 2>&1 |
             Tee-Object (Join-Path $env:ACE_ROPE_EVIDENCE 'contracts.txt')
-          if ($LASTEXITCODE -ne 0) { throw 'All twelve cases must pass with no skips or expected failures.' }
+          if ($LASTEXITCODE -ne 0) { throw 'All twelve checker cases must pass with no skips or expected failures.' }
+          python -I -S -B -X utf8 source/.github/scripts/test_acestep_derived_initializer.py 2>&1 |
+            Tee-Object (Join-Path $env:ACE_ROPE_EVIDENCE 'initializer-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All nine inert initializer and retained-report cases must pass.' }
           if (@(git -C source status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Reviewed source changed during the source contracts.' }
           $code=@'
           import hashlib,json,os,pathlib,sys
@@ -103,14 +110,21 @@ jobs:
           assert rows==[{'schema':1,'scope':'STDLIB_SOURCE_ONLY','expected':12,'tests':12,
                         'failures':0,'errors':0,'skipped':0,'expected_failures':0,'unexpected_successes':0,
                         'native_loaded_model':'NOT_RUN','inference':'NOT_RUN'}],rows
+          driver_raw=(evidence/'initializer-contracts.txt').read_bytes()
+          assert len(driver_raw)<=262144
+          driver_rows=[json.loads(line) for line in driver_raw.decode('utf-8-sig').splitlines() if line.startswith('{')]
+          assert driver_rows==[{'schema':1,'scope':'INERT_DERIVED_DRIVER_CONTRACTS','expected':9,'tests':9,
+                               'failures':0,'errors':0,'skipped':0,'expected_failures':0,'unexpected_successes':0,
+                               'native_model':'NOT_RUN','generation':'NOT_RUN'}],driver_rows
           first=json.loads((evidence/'source.json').read_text(encoding='ascii'))
           for name,row in first['files'].items():
               value=(root/name).read_bytes()
               assert len(value)==row['bytes'] and hashlib.sha256(value).hexdigest()==row['sha256'],name
           result={'status':'SOURCE_CONTRACTS_PASS','source_commit':first['source_commit'],'source_tree':first['source_tree'],
-                  'workflow_commit':first['workflow_commit'],'platform':first['platform'],'contracts':12,
+                  'workflow_commit':first['workflow_commit'],'platform':first['platform'],'contracts':21,'groups':{'checker':12,'initializer':9},
                   'failures':0,'errors':0,'skips':0,'expected_failures':0,'unexpected_successes':0,
                   'contract_log_bytes':len(raw),'contract_log_sha256':hashlib.sha256(raw).hexdigest(),
+                  'initializer_log_bytes':len(driver_raw),'initializer_log_sha256':hashlib.sha256(driver_raw).hexdigest(),
                   'actual_tensor_cases':'NOT_RUN','model_acquisition':'NOT_RUN','model_values':'NOT_RUN',
                   'generation':'NOT_RUN','musical_quality':'NOT_ATTESTED'}
           with (evidence/'completion.json').open('x',encoding='ascii',newline='\n') as stream:
@@ -130,7 +144,7 @@ jobs:
           used=0
           def identity(value):
               return (value.st_dev,value.st_ino,value.st_size,value.st_mtime_ns,value.st_ctime_ns,value.st_nlink)
-          for name in ('source.json','contracts.txt','completion.json'):
+          for name in ('source.json','contracts.txt','initializer-contracts.txt','completion.json'):
               path=root/name
               if not path.exists():
                   print(json.dumps({'path':name,'status':'NOT_PRODUCED'},sort_keys=True)); continue
