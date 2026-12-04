@@ -42,7 +42,7 @@ jobs:
       - name: Check out the independently pinned observation tool
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 839e62ae1f4d4daf6079c5baac6d641fe7ae4069
+          ref: 27d61caf9c3341882e47664c980dc413fe92d452
           path: observation-tool
           persist-credentials: false
 
@@ -61,8 +61,8 @@ jobs:
           $toolCheckout = Join-Path $env:GITHUB_WORKSPACE 'observation-tool'
           if ((git -C $sourceCheckout rev-parse HEAD).Trim() -cne '1eae3436afd9c7ea78c326e9651d53a6200c4a50' -or $LASTEXITCODE -ne 0) { throw 'Original source commit mismatch.' }
           if ((git -C $sourceCheckout rev-parse 'HEAD^{tree}').Trim() -cne 'b9f51430941002b7f96ba1121909f03f26c93248' -or $LASTEXITCODE -ne 0) { throw 'Original source tree mismatch.' }
-          if ((git -C $toolCheckout rev-parse HEAD).Trim() -cne '839e62ae1f4d4daf6079c5baac6d641fe7ae4069' -or $LASTEXITCODE -ne 0) { throw 'Observation tool commit mismatch.' }
-          if ((git -C $toolCheckout rev-parse 'HEAD^{tree}').Trim() -cne '98c663d9b3ba23d94c1c1ad59202d86b3c0cd039' -or $LASTEXITCODE -ne 0) { throw 'Observation tool tree mismatch.' }
+          if ((git -C $toolCheckout rev-parse HEAD).Trim() -cne '27d61caf9c3341882e47664c980dc413fe92d452' -or $LASTEXITCODE -ne 0) { throw 'Observation tool commit mismatch.' }
+          if ((git -C $toolCheckout rev-parse 'HEAD^{tree}').Trim() -cne '85f350164cb0c5fb9bfefbcb4c4cf334c0ea81fc' -or $LASTEXITCODE -ne 0) { throw 'Observation tool tree mismatch.' }
           $env:PYC_ORIGINAL_SOURCE = Join-Path $sourceCheckout 'carr-library'
           $env:PYC_OBSERVATION_SCRIPT = Join-Path $toolCheckout '.github/scripts/observe_local_model_fixture_bytecode.py'
           @'
@@ -72,7 +72,7 @@ jobs:
           assert sys.version_info[:3] == (3, 11, 9) and sys.flags.isolated == 1 and sys.dont_write_bytecode
           path = Path(os.environ["PYC_OBSERVATION_SCRIPT"])
           data = path.read_bytes()
-          assert sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest() == "d1211a41a62072bd1970d7188a217c27bc68e4b9"
+          assert sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest() == "9e4b86644319e94dc33f7867b50fa1bcdc64f8c6"
           compile(data, str(path), "exec")
           print("Exact observation source compiled; no native case executed.")
           '@ | python -I -B -
