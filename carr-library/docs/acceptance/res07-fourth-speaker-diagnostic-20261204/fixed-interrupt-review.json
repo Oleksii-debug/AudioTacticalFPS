@@ -1,0 +1,64 @@
+{
+  "scope": "Read-only zero-native control-flow reproduction after narrow loop fix. Original qualifier mocked to emit its real settled AudioCleanupPending contract. No models/builds/native execution.",
+  "status": "PASS",
+  "source_file": "/workspace/scratch/65d05310cdc5/resonance-res07-diagnostic/carr-library/scripts/qualification/res07/fourth_speaker_diagnostic.py",
+  "source_sha256": "8bf0264d26fbe1578c75b2b223d4fac6413233cdeea57857cd647a61675eaf87",
+  "results": [
+    {
+      "original": "KeyboardInterrupt",
+      "cleanup_error_context": false,
+      "already_quiescent": true,
+      "native_qualify_calls": 1,
+      "propagated": "KeyboardInterrupt",
+      "same_original_interrupt": true,
+      "case_states": [
+        "FAIL",
+        "NOT_RUN",
+        "NOT_RUN",
+        "NOT_RUN"
+      ]
+    },
+    {
+      "original": "KeyboardInterrupt",
+      "cleanup_error_context": true,
+      "already_quiescent": true,
+      "native_qualify_calls": 1,
+      "propagated": "KeyboardInterrupt",
+      "same_original_interrupt": true,
+      "case_states": [
+        "FAIL",
+        "NOT_RUN",
+        "NOT_RUN",
+        "NOT_RUN"
+      ]
+    },
+    {
+      "original": "SystemExit",
+      "cleanup_error_context": false,
+      "already_quiescent": true,
+      "native_qualify_calls": 1,
+      "propagated": "SystemExit",
+      "same_original_interrupt": true,
+      "case_states": [
+        "FAIL",
+        "NOT_RUN",
+        "NOT_RUN",
+        "NOT_RUN"
+      ]
+    },
+    {
+      "original": "SystemExit",
+      "cleanup_error_context": true,
+      "already_quiescent": true,
+      "native_qualify_calls": 1,
+      "propagated": "SystemExit",
+      "same_original_interrupt": true,
+      "case_states": [
+        "FAIL",
+        "NOT_RUN",
+        "NOT_RUN",
+        "NOT_RUN"
+      ]
+    }
+  ]
+}

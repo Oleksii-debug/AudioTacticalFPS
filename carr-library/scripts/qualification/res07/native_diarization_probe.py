@@ -559,12 +559,16 @@ SEGMENTATION_PROFILES = {
     "default": (),
     "short-turns": ("--min-duration-on", "0.1"),
     "lower-threshold": ("--onset", "0.5", "--offset", "0.5"),
+    # One predeclared streaming diagnostic; never a product/default override.
+    "lower-short-turns": ("--onset", "0.5", "--offset", "0.5",
+                          "--min-duration-on", "0.1"),
 }
 
 
 def segmentation_args(mode, profile):
+    required_mode = "streaming" if profile == "lower-short-turns" else "full-attention"
     if (type(profile) is not str or profile not in SEGMENTATION_PROFILES
-            or (profile != "default" and mode != "full-attention")):
+            or (profile != "default" and mode != required_mode)):
         raise ValueError("Unknown or incompatible development segmentation profile.")
     return list(SEGMENTATION_PROFILES[profile])
 

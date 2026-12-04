@@ -1,0 +1,295 @@
+{
+  "schema": "res07-diagnostic-push-trigger-review/1",
+  "status": "PASS",
+  "base_commit": "bcf24e310c96042f811f187e95e07ad8c6271151",
+  "workflow_sha256": "2b76bb2cd5f00b067edebcaa9b16b5ccc6546182a3e2053b6fd4dfac6316bebf",
+  "reversed_to_reviewed_workflow_sha256": "dae69035585ba52c87597c9745582c8f9e67d4f49fdc5d81a4f78f2741dfc72a",
+  "job_count": 1,
+  "timeout_minutes": 20,
+  "permissions": {
+    "contents": "read"
+  },
+  "exact_push_branch": "res07/fourth-speaker-diagnostic-20261204",
+  "new_push_paths": [
+    "carr-library/scripts/qualification/res07/fourth_speaker_diagnostic.py",
+    "carr-library/scripts/qualification/res07/test_fourth_speaker_diagnostic.py"
+  ],
+  "scenarios": [
+    {
+      "case": "exact_push",
+      "event": "push",
+      "head_ref": "",
+      "ref": "refs/heads/res07/fourth-speaker-diagnostic-20261204",
+      "matrix_entries": 1,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "fourth-speaker-diagnostic",
+          "fixture": "first-half"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": false,
+      "push_branch_admitted": true
+    },
+    {
+      "case": "old_product_push",
+      "event": "push",
+      "head_ref": "",
+      "ref": "refs/heads/resonance/res07-product-final-20261203",
+      "matrix_entries": 1,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "baseline"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": true
+    },
+    {
+      "case": "different_diagnostic_push",
+      "event": "push",
+      "head_ref": "",
+      "ref": "refs/heads/res07/fourth-speaker-diagnostic-20261205",
+      "matrix_entries": 1,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "baseline"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": false
+    },
+    {
+      "case": "same_name_tag",
+      "event": "push",
+      "head_ref": "",
+      "ref": "refs/tags/res07/fourth-speaker-diagnostic-20261204",
+      "matrix_entries": 1,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "baseline"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": false
+    },
+    {
+      "case": "ordinary_pr",
+      "event": "pull_request",
+      "head_ref": "unrelated",
+      "ref": "refs/pull/1/merge",
+      "matrix_entries": 2,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "baseline"
+        },
+        {
+          "mode": "full-attention",
+          "profile": "default",
+          "fixture": "baseline"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": false
+    },
+    {
+      "case": "holdout_pr",
+      "event": "pull_request",
+      "head_ref": "res07/holdout-example",
+      "ref": "refs/pull/1/merge",
+      "matrix_entries": 6,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "first-half"
+        },
+        {
+          "mode": "full-attention",
+          "profile": "default",
+          "fixture": "first-half"
+        },
+        {
+          "mode": "full-attention",
+          "profile": "short-turns",
+          "fixture": "first-half"
+        },
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "full-recording"
+        },
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "baseline"
+        },
+        {
+          "mode": "full-attention",
+          "profile": "default",
+          "fixture": "baseline"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": false
+    },
+    {
+      "case": "continuous_pr",
+      "event": "pull_request",
+      "head_ref": "res07/continuous-reconcile-example",
+      "ref": "refs/pull/1/merge",
+      "matrix_entries": 6,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "first-half"
+        },
+        {
+          "mode": "full-attention",
+          "profile": "default",
+          "fixture": "first-half"
+        },
+        {
+          "mode": "full-attention",
+          "profile": "short-turns",
+          "fixture": "first-half"
+        },
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "full-recording"
+        },
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "baseline"
+        },
+        {
+          "mode": "full-attention",
+          "profile": "default",
+          "fixture": "baseline"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": false
+    },
+    {
+      "case": "segmentation_pr",
+      "event": "pull_request",
+      "head_ref": "res07/segmentation-example",
+      "ref": "refs/pull/1/merge",
+      "matrix_entries": 4,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "baseline"
+        },
+        {
+          "mode": "full-attention",
+          "profile": "default",
+          "fixture": "baseline"
+        },
+        {
+          "mode": "full-attention",
+          "profile": "short-turns",
+          "fixture": "baseline"
+        },
+        {
+          "mode": "full-attention",
+          "profile": "lower-threshold",
+          "fixture": "baseline"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": false
+    },
+    {
+      "case": "diagnostic_pr",
+      "event": "pull_request",
+      "head_ref": "res07/fourth-speaker-diagnostic-20261204",
+      "ref": "refs/pull/1/merge",
+      "matrix_entries": 1,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "fourth-speaker-diagnostic",
+          "fixture": "first-half"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": false
+    },
+    {
+      "case": "diagnostic_dispatch",
+      "event": "workflow_dispatch",
+      "head_ref": "",
+      "ref": "refs/heads/res07/fourth-speaker-diagnostic-20261204",
+      "matrix_entries": 1,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "fourth-speaker-diagnostic",
+          "fixture": "first-half"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": false
+    },
+    {
+      "case": "ordinary_dispatch",
+      "event": "workflow_dispatch",
+      "head_ref": "",
+      "ref": "refs/heads/carr-library",
+      "matrix_entries": 1,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "baseline"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": false
+    },
+    {
+      "case": "workflow_call",
+      "event": "workflow_call",
+      "head_ref": "",
+      "ref": "refs/heads/carr-library",
+      "matrix_entries": 1,
+      "matrix": [
+        {
+          "mode": "streaming",
+          "profile": "default",
+          "fixture": "baseline"
+        }
+      ],
+      "unchanged_from_reviewed_pre_push": true,
+      "push_branch_admitted": false
+    }
+  ],
+  "scope": "Static YAML/expression evaluation on supplied string contexts; not a GitHub Actions execution. Exact existing matrix suffix retained.",
+  "independent_review": {
+    "reviewer": "reader_audit",
+    "verdict": "APPROVE",
+    "basis": "Actual narrow workflow diff/header, five-file identities and qualification metadata read before the exec server outage; final approval transmitted in agent messages.",
+    "workflow_sha256": "2b76bb2cd5f00b067edebcaa9b16b5ccc6546182a3e2053b6fd4dfac6316bebf",
+    "push_route": "Publish only the exact branch; no PR or dispatch, to avoid a second native execution.",
+    "metadata_correction": "PYTHONPATH receipt now records the absolute value actually passed; no execution/log/source change.",
+    "limitations": [
+      "Reviewer did not execute additional tests or a native model.",
+      "Final reviewer receipt-writing command did not start during the 502 outage; no nonexistent receipt or independent gzip execution is claimed."
+    ],
+    "root_review": "Accepted the narrow review and authorized the local source/evidence commit; remote publication remains a separate action."
+  }
+}

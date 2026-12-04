@@ -1,0 +1,81 @@
+{
+  "schema": "res07-diagnostic-source-qualification/1",
+  "command": [
+    "/workspace/scratch/65d05310cdc5/test-env/bin/python",
+    "-B",
+    "-m",
+    "unittest",
+    "test_native_diarization_probe",
+    "test_fourth_speaker_diagnostic",
+    "-v"
+  ],
+  "cwd": "/workspace/scratch/65d05310cdc5/resonance-res07-diagnostic/carr-library",
+  "pythonpath": "/workspace/scratch/65d05310cdc5/resonance-res07-diagnostic/carr-library/scripts/qualification/res07",
+  "returncode": 0,
+  "seconds": 2.055869083000289,
+  "log_sha256": "19c078a9a809508225f824f5cf92fb38bd179742576cb822df6b40939d582f99",
+  "scope": "Two complete synthetic modules only; no model download/native inference",
+  "base_commit": "bcf24e310c96042f811f187e95e07ad8c6271151",
+  "source_snapshot": "uncommitted five-path candidate at execution",
+  "status": "SYNTHETIC_39_PASS",
+  "cases": 39,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "modules": [
+    {
+      "name": "test_native_diarization_probe",
+      "cases": 32
+    },
+    {
+      "name": "test_fourth_speaker_diagnostic",
+      "cases": 7
+    }
+  ],
+  "source_files": [
+    {
+      "path": ".github/workflows/res07-native-diarization.yml",
+      "bytes": 14020,
+      "sha256": "2b76bb2cd5f00b067edebcaa9b16b5ccc6546182a3e2053b6fd4dfac6316bebf",
+      "git_blob": "e07fd17cdb66f88b4c97cfac70d0ebaee5e10cc4"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/native_diarization_probe.py",
+      "bytes": 36907,
+      "sha256": "cc4d372d4d56092174d7c7f032425fc4885c76406dab3143d1cd6c0de071327b",
+      "git_blob": "41eaaa2a04f9faf28048a09db4a4c08a9846c085"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/fourth_speaker_diagnostic.py",
+      "bytes": 10799,
+      "sha256": "8bf0264d26fbe1578c75b2b223d4fac6413233cdeea57857cd647a61675eaf87",
+      "git_blob": "82a4d6a22be1b871112de66242be35c644522bb9"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_fourth_speaker_diagnostic.py",
+      "bytes": 11384,
+      "sha256": "6d9a4efffa6f0166b38598421b3c18315434e805e11b043d0a3fb1c1049ebe7e",
+      "git_blob": "0a900e62451112e94b3e16d2f24b93d5a962bb3e"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/FOURTH_SPEAKER_DIAGNOSTIC.md",
+      "bytes": 9427,
+      "sha256": "c3f42082afe9afd2cd36a8b52539fdcf02fa26eb15b20acd0efef9cf7105dfad",
+      "git_blob": "45e0fe8b459647faf4c23e2a7b7f3eabab60f49c"
+    }
+  ],
+  "stdout": {
+    "file": "synthetic39.log.gz",
+    "raw_bytes": 7228,
+    "raw_sha256": "19c078a9a809508225f824f5cf92fb38bd179742576cb822df6b40939d582f99",
+    "gzip_bytes": 1368,
+    "gzip_sha256": "a76060deea3a78648ea9016090b057c7755a31eb69ada7e643b7d39d110bc8f7",
+    "mtime": 0,
+    "filename_header": false
+  },
+  "actual_native": "NOT_RUN",
+  "quality_gate": "NOT_DEFINED",
+  "acceptance": "NOT_CERTIFIED",
+  "pythonpath_repository_relative": "carr-library/scripts/qualification/res07",
+  "pythonpath_metadata_note": "Actual PYTHONPATH was the absolute value recorded here; the earlier preparation receipt abbreviated it relative to the repository root. No execution or log changed."
+}

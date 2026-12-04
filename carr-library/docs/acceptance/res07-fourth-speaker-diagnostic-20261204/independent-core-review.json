@@ -1,0 +1,60 @@
+{
+  "schema": "res07-four-case-independent-source-review/1",
+  "reviewed_utc": "2026-12-04T22:41:52.379365+00:00",
+  "verdict": "APPROVE",
+  "baseline_commit": "bcf24e310c96042f811f187e95e07ad8c6271151",
+  "files": {
+    "carr-library/scripts/qualification/res07/native_diarization_probe.py": {
+      "bytes": 36907,
+      "sha256": "cc4d372d4d56092174d7c7f032425fc4885c76406dab3143d1cd6c0de071327b"
+    },
+    "carr-library/scripts/qualification/res07/fourth_speaker_diagnostic.py": {
+      "bytes": 10799,
+      "sha256": "8bf0264d26fbe1578c75b2b223d4fac6413233cdeea57857cd647a61675eaf87"
+    },
+    "carr-library/scripts/qualification/res07/test_fourth_speaker_diagnostic.py": {
+      "bytes": 11384,
+      "sha256": "6d9a4efffa6f0166b38598421b3c18315434e805e11b043d0a3fb1c1049ebe7e"
+    },
+    ".github/workflows/res07-native-diarization.yml": {
+      "bytes": 13707,
+      "sha256": "dae69035585ba52c87597c9745582c8f9e67d4f49fdc5d81a4f78f2741dfc72a"
+    },
+    "carr-library/scripts/qualification/res07/FOURTH_SPEAKER_DIAGNOSTIC.md": {
+      "bytes": 9207,
+      "sha256": "1fff47bb50e0ad7409c26f320b8c7f8983535e28930019b893a6740a6ad1ca5b"
+    }
+  },
+  "scope": "Read-only review of the fixed four-case diagnostic and accompanying plan. No production edits, models, builds, real native invocations or remote mutations by reviewer.",
+  "accepted_design": "One Windows runner with four serial native invocations: fixed first-half and baseline second-half, each default streaming versus the predeclared combined onset/offset/min_duration_on intervention. This does not isolate a marginal threshold effect and does not establish general model quality.",
+  "checks": {
+    "changed_paths_exactly_scoped": true,
+    "production_runtime_bootstrap_packaging_unchanged": true,
+    "git_diff_check_exit": 0,
+    "existing_pack_review_before_and_after_each_native_invocation": true,
+    "one_public_asset_preparation_four_independent_inventory_verified_copies": true,
+    "fixed_case_order_inputs_and_cli_vectors_bound_by_external_plan_digest": true,
+    "four_task_owned_firewall_names_transport_to_four_executable_paths": true,
+    "existing_firewall_observation_scope_and_truthful_enforced_false_path_preserved": true,
+    "existing_300_second_native_budget_and_overall_20_minute_job_unchanged": true,
+    "ordinary_case_failure_preserved_and_later_fixed_cases_continue": true,
+    "direct_and_cleanup_wrapped_interrupts_stop_remaining_work": true,
+    "execution_PASS_separate_from_quality_NOT_DEFINED_and_acceptance_NOT_CERTIFIED": true
+  },
+  "fixed_finding": {
+    "issue": "Settled AudioCleanupPending wrapping KeyboardInterrupt/SystemExit was swallowed by the ordinary-case continuation, launching later native cases.",
+    "baseline_reproduction": "res07-wrapped-interrupt-repro.json",
+    "fixed_reproduction": "res07-wrapped-interrupt-fixed-repro.json",
+    "fixed_reproduction_cases": 4,
+    "fixed_observed": "Each direct cause or cleanup-error context case propagates the same original interrupt, makes only one qualifier call, leaves current FAIL and remaining three NOT_RUN.",
+    "method": "Zero-native stdlib/mock control-flow reproduction using the existing real AudioCleanupPending type and an already-quiescent owner. Not a real native/model test."
+  },
+  "not_run_by_reviewer": [
+    "full synthetic unit suites (author runs them)",
+    "native model execution",
+    "model download",
+    "Windows/PowerShell execution",
+    "real firewall creation",
+    "quality acceptance"
+  ]
+}

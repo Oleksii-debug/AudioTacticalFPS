@@ -1,0 +1,31 @@
+{
+  "scope": "Read-only zero-native control-flow reproduction; mocked original qualifier emits the real AudioCleanupPending contract after quiescence. No model execution or production edits.",
+  "results": [
+    {
+      "original": "KeyboardInterrupt",
+      "wrapper": "AudioCleanupPending",
+      "already_quiescent": true,
+      "native_qualify_calls": 4,
+      "propagated": null,
+      "case_states": [
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    {
+      "original": "SystemExit",
+      "wrapper": "AudioCleanupPending",
+      "already_quiescent": true,
+      "native_qualify_calls": 4,
+      "propagated": null,
+      "case_states": [
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ]
+    }
+  ]
+}
