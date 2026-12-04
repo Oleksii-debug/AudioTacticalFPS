@@ -197,14 +197,17 @@ def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, ro
             job = ingest.start("A", "edition", tmp_path, relative)
             armed = True
             try:
-                if route in ("streamed", "file-pdf") and kind == "stop":
-                    assert ingest.run("A", job, tmp_path, relative)["state"] == "cancelled"
-                else:
-                    with pytest.raises(type(error)) as caught:
-                        ingest.run("A", job, tmp_path, relative)
-                    assert caught.value is error
+                with pytest.raises(type(error)) as caught:
+                    ingest.run("A", job, tmp_path, relative)
+                assert caught.value is error
             finally:
                 armed = False
+            # Every catalog COMMIT still fails, including recovery's integrity
+            # transaction. Preserve the unresolved receipt until reopening;
+            # an already published source must not be reported as cancelled.
+            assert ingest.inspect("A", job)["state"] == "pending"
+            assert any('reconciliation did not finish' in note
+                       for note in getattr(error, '__notes__', ()))
             checkpoints = _checkpoints(ingest, job)
             graph = _graph(storage)
             assert storage.db.execute("SELECT count(*) FROM sealed").fetchone()[0] == 1
@@ -212,7 +215,7 @@ def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, ro
         with closing(_engine(tmp_path, storage, route)) as ingest:
             monkeypatch.setattr(storage, "publish_revision",
                                 lambda *a, **k: pytest.fail("durable revision must not be republished"))
-            ingest.retry("A", job)
+            assert ingest.inspect("A", job)["state"] == "pending"
             assert ingest.run("A", job, tmp_path, relative)["state"] == "complete"
             assert _graph(storage) == graph
             assert _checkpoints(ingest, job) == checkpoints

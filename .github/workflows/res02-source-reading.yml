@@ -65,7 +65,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object res02-source-results/dependency-install.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --only-binary=:all: pytest==9.0.2 2>&1 | Tee-Object res02-source-results/test-runner-install.txt
+          python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 2>&1 | Tee-Object res02-source-results/test-runner-install.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check 2>&1 | Tee-Object res02-source-results/dependency-check.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -100,11 +100,14 @@ jobs:
           versions = {name: metadata.version(name) for name, _ in pins}
           assert all(versions[name] == version for name, version in pins), versions
           assert metadata.version('pytest') == '9.0.2'
+          assert metadata.version('reportlab') == '4.4.9'
           modules = {}
           for name in ('carr_library', 'carr_library.audio.jobs', 'carr_library.audio.engines',
                        'carr_library.audio.playback',
                        'carr_library.reader.live_speech', 'carr_library.reader.publication_state',
                        'carr_library.reader.pacing', 'carr_library.reader.speech_normalization',
+                       'carr_library.reader.book_source', 'carr_library.reader._capture_original',
+                       'carr_library.reader.reading_desk', 'carr_library.citations.text_attestation',
                        'carr_library.reader.media_overlay', 'carr_library.reader.reading_state',
                        'carr_library.reader.ebook', 'carr_library.reader.ebook_contents',
                        'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
@@ -125,6 +128,7 @@ jobs:
                     'python': sys.version, 'platform': platform.platform(), 'modules': modules,
                     'dependency_lock_sha256': hashlib.sha256(lock.read_bytes()).hexdigest(),
                     'locked_versions': versions, 'pytest': metadata.version('pytest'),
+                    'reportlab': metadata.version('reportlab'),
                     'application_installation': 'NOT_RUN', 'release_build': 'NOT_RUN',
                     'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',
                     'nvda': 'NOT_RUN', 'neural_inference': 'NOT_RUN'}
@@ -217,6 +221,11 @@ jobs:
             'tests/reader/test_historical_reader_integration.py',
             'tests/reader/test_res02_ordered_selection_snapshot.py',
             'tests/reader/test_book_source.py',
+            'tests/reader/test_res02_capture_original.py',
+            'tests/reader/test_reading_desk.py',
+            'tests/reader/test_res02_desk_admission.py',
+            'tests/citations/test_text_attestation.py',
+            'tests/citations/test_res10_attestation_cancellation.py',
             'tests/reader/test_res02_fragment_admission.py',
             'tests/audio/test_res12_chunk_admission.py',
             'tests/audio/test_chunk_cache_budget.py',

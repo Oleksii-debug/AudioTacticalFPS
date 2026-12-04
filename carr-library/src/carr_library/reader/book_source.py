@@ -13,6 +13,7 @@ from time import monotonic_ns
 from .reading_desk import ReadingDesk
 from .reading_state import ReadingLocation
 from .legacy_reading import validate_anchor
+from ._capture_original import capture_original
 
 MAX_DOCUMENTS = 32
 MAX_CHARACTERS = 2_000_000
@@ -109,8 +110,16 @@ def validate_capture(source):
 def _capture(library, workspace, edition, *, topic, first, last, chapter, revision,
              max_characters, budget):
     budget.check()
+    with capture_original(library, workspace, cancelled=budget.stopped) as owner:
+        return _capture_owned(library, workspace, edition, topic=topic, first=first,
+            last=last, chapter=chapter, revision=revision, max_characters=max_characters,
+            budget=budget, owner=owner)
+
+
+def _capture_owned(library, workspace, edition, *, topic, first, last, chapter,
+                   revision, max_characters, budget, owner):
     desk = ReadingDesk(library, workspace, edition, topic=topic, revision=revision,
-                       cancelled=budget.stopped, timeout=budget.remaining())
+                       cancelled=budget.stopped, timeout=budget.remaining(), _capture_owner=owner)
     if chapter is not None:
         if first is not None or last is not None or type(chapter) is not int:
             raise ValueError('Choose an EPUB chapter or a source-position range, not both.')
@@ -155,9 +164,17 @@ def _validate_current(library, source, budget):
     source = validate_capture(source)
     anchor = source['source_anchor']
     budget.check()
+    # A new owner authenticates the original again after later captures. Never
+    # carry the first pass's retained handle or segment index into this phase.
+    with capture_original(library, anchor['workspace'], cancelled=budget.stopped) as owner:
+        return _validate_owned(library, source, budget, owner)
+
+
+def _validate_owned(library, source, budget, owner):
+    anchor = source['source_anchor']
     desk = ReadingDesk(library, anchor['workspace'], anchor['edition'],
         topic=source['source_topic'], revision=anchor['revision'],
-        cancelled=budget.stopped, timeout=budget.remaining())
+        cancelled=budget.stopped, timeout=budget.remaining(), _capture_owner=owner)
     if asdict(desk.metadata) != source['source_metadata'] or desk.title != source['title']:
         raise ValueError('The selected source metadata changed.')
     for row in anchor['positions']:

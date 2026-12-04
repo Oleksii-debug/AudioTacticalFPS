@@ -4,6 +4,7 @@ on:
     branches:
       - 'resonance/res10-qualification-*'
       - 'resonance/res10-tsv-*'
+      - 'resonance/res10-reading-publication-*'
   workflow_dispatch:
 permissions:
   contents: read
@@ -67,6 +68,9 @@ jobs:
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 \
+            tests/conversion/test_publication_text_identity.py \
+            tests/conversion/test_conversion.py \
+            tests/conversion/test_reading_handoff.py \
             tests/extract/test_res10_tsv_text_authority.py \
             tests/extract/test_page_ocr.py \
             scripts/qualification/res10/test_mixed_pdf_authority.py \
@@ -101,6 +105,91 @@ jobs:
           name: res10-qualification-${{ github.sha }}
           path: |
             carr-library/res10-qualification-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7
+
+  windows-reading-publication:
+    name: Windows reading-text publication and actual worker handoff
+    if: startsWith(github.ref_name, 'resonance/res10-reading-publication-') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONPATH: '${{ github.workspace }}/carr-library/src'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare pinned dependencies and identify exact source
+        run: |
+          New-Item -ItemType Directory -Force 'res10-reading-publication-results' | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object res10-reading-publication-results/dependencies.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check 2>&1 | Tee-Object res10-reading-publication-results/dependency-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, importlib, importlib.metadata as metadata, json, os, platform, subprocess, sys
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          assert sys.platform == 'win32' and sys.version_info[:2] == (3, 11)
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification cannot use an installed application.')
+          modules = {}
+          for name in ('carr_library.conversion.service', 'carr_library.ingest.worker', 'carr_library.audio.jobs'):
+              path = Path(importlib.import_module(name).__file__).resolve(strict=True)
+              expected = root.joinpath('src', *name.split('.')).with_suffix('.py').resolve(strict=True)
+              assert path == expected, (name, path, expected)
+              modules[name] = {'path': path.relative_to(root).as_posix(), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+          result = {'schema': 'res10-reading-publication-source/1', 'commit': commit,
+                    'python': sys.version, 'platform': platform.platform(), 'modules': modules,
+                    'pytest': metadata.version('pytest'), 'installed_package': 'NOT_RUN',
+                    'final_installer': 'NOT_RUN', 'manual_nvda': 'NOT_RUN'}
+          Path('res10-reading-publication-results/source-identity.json').write_text(
+              json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, indent=2))
+          '@ | python - 2>&1 | Tee-Object res10-reading-publication-results/source-identity.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual worker, publication boundaries and reader handoff without skips
+        run: |
+          $suites = @(
+            'tests/conversion/test_publication_text_identity.py',
+            'tests/conversion/test_conversion.py',
+            'tests/conversion/test_reading_handoff.py'
+          )
+          python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res10-reading-publication-results/strict-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve Windows source and publication receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-reading-publication-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res10-reading-publication-results/
             carr-library/ci-results/
           if-no-files-found: error
           retention-days: 7

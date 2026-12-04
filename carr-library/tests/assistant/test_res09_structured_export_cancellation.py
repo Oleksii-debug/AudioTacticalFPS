@@ -36,7 +36,8 @@ def test_structured_export_stop_boundaries(monkeypatch, count, stage):
         if cancelled():
             raise InterruptedError('fixture stopped')
         return value
-    def parts(section):
+    def parts(section, *, splitter=None):
+        assert splitter is None
         calls.append('parts')
         return (section['text'],)
     def hash_text(value):

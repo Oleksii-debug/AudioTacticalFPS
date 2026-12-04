@@ -1,0 +1,267 @@
+"""Finite EBML extents and actual Matroska/WebM conversion boundaries."""
+from hashlib import file_digest, sha256
+import io
+import os
+from pathlib import Path
+import shutil
+import subprocess
+from types import SimpleNamespace
+import wave
+
+import pytest
+
+from carr_library.audio import media_worker as worker
+from carr_library.audio.capture_types import AudioBudget, AudioError
+from carr_library.audio.media_types import ConversionPreset
+
+
+HEADER = b'\x1a\x45\xdf\xa3'
+SEGMENT = b'\x18\x53\x80\x67'
+CLUSTER = b'\x1f\x43\xb6\x75'
+
+
+def size_vint(size, width=1):
+    assert 0 <= size < (1 << (7 * width)) - 1
+    return ((1 << (7 * width)) | size).to_bytes(width, 'big')
+
+
+def unknown_vint(width):
+    return ((1 << (7 * width + 1)) - 1).to_bytes(width, 'big')
+
+
+def element(identity, payload=b'', *, width=1):
+    return identity + size_vint(len(payload), width) + payload
+
+
+def check_bytes(tmp_path, data, *, start=2):
+    path = tmp_path / 'extent.mkv'
+    path.write_bytes(data)
+    with path.open('rb') as stream:
+        stream.seek(start)
+        worker.check_matroska_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == start
+
+
+@pytest.mark.parametrize('width', range(1, 9))
+def test_finite_size_all_widths_and_truncated_payload(tmp_path, width):
+    data = element(HEADER) + element(SEGMENT, b'payload', width=width)
+    check_bytes(tmp_path, data)
+    path = tmp_path / 'truncated.mkv'
+    path.write_bytes(data[:-1])
+    with path.open('rb') as stream:
+        stream.seek(3)
+        with pytest.raises(AudioError, match='declared Matroska element'):
+            worker.check_matroska_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 3
+
+
+@pytest.mark.parametrize('width', range(1, 9))
+def test_unknown_segment_all_widths_does_not_invent_an_extent(tmp_path, width):
+    # The body intentionally has no independent document-level length.
+    # Its actual decoding remains the caller's responsibility.
+    check_bytes(tmp_path, element(HEADER) + SEGMENT + unknown_vint(width) + b'opaque body')
+
+
+@pytest.mark.parametrize('data', [
+    element(HEADER) + element(SEGMENT),
+    element(b'\xec', b'global void') + element(HEADER) + element(SEGMENT, b'one'),
+    element(HEADER) + element(b'\xbf', b'\0' * 4) + element(SEGMENT, b'one'),
+    element(HEADER) + element(SEGMENT, b'one') + element(HEADER) + element(SEGMENT, b'two'),
+    element(HEADER) + element(SEGMENT, b'one') + element(b'\xec') + element(SEGMENT, b'two'),
+    element(HEADER) + element(SEGMENT, CLUSTER + unknown_vint(1) + b'opaque cluster'),
+    element(HEADER) + element(SEGMENT, CLUSTER + unknown_vint(8) + b'opaque cluster'),
+    # RFC 9559 permits ID 0x80. This guard checks extents, not a document schema.
+    element(b'\x80') + element(HEADER) + element(SEGMENT),
+])
+def test_global_elements_concatenation_and_unknown_cluster_are_preserved(tmp_path, data):
+    check_bytes(tmp_path, data)
+
+
+@pytest.mark.parametrize('tail', [
+    b'\0',                    # No VINT marker.
+    b'\x08\0\0\0\0\x80', # Five-byte ID exceeds the Matroska ID allowance.
+    b'\x1a',                 # Incomplete four-byte ID.
+    SEGMENT,                 # Missing size.
+    SEGMENT + b'\0',         # Size has no VINT marker.
+    SEGMENT + b'\x40',       # Incomplete two-byte size.
+    SEGMENT + b'\x01\0\0', # Incomplete eight-byte size.
+    SEGMENT + size_vint(32) + b'short',
+    HEADER + unknown_vint(1),
+    b'\xec' + unknown_vint(8),
+])
+def test_invalid_or_truncated_later_element_restores_position(tmp_path, tail):
+    path = tmp_path / 'invalid.mkv'
+    path.write_bytes(element(HEADER) + element(SEGMENT, b'complete') + tail)
+    with path.open('rb') as stream:
+        stream.seek(4)
+        with pytest.raises(AudioError, match='declared Matroska element'):
+            worker.check_matroska_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 4
+
+
+@pytest.mark.parametrize('stop_at', [1, 2, 4, 7, 10, 16, 17])
+def test_cancellation_during_bounded_headers_restores_position(tmp_path, stop_at):
+    path = tmp_path / 'cancel.mkv'
+    path.write_bytes(element(HEADER) + element(b'\xec', b'void') + element(SEGMENT, b'body'))
+    calls = 0
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= stop_at
+    with path.open('rb') as stream:
+        stream.seek(3)
+        with pytest.raises(InterruptedError):
+            worker.check_matroska_extent(stream, cancelled=cancelled)
+        assert stream.tell() == 3
+    assert calls == stop_at
+
+
+def test_initial_cancellation_precedes_metadata_and_payload_io(monkeypatch):
+    class Header(io.BytesIO):
+        def fileno(self):
+            raise AssertionError('Cancelled read must not obtain file metadata.')
+        def read(self, size=-1):
+            raise AssertionError('Cancelled read must not consume headers or payloads.')
+    with Header(SEGMENT + size_vint(0)) as stream:
+        stream.seek(1)
+        with pytest.raises(InterruptedError):
+            worker.check_matroska_extent(stream, cancelled=lambda: True)
+        assert stream.tell() == 1
+
+
+@pytest.mark.parametrize('truncated', [False, True])
+def test_large_finite_segment_is_skipped_without_payload_allocation(monkeypatch, truncated):
+    payload_size = 2**40
+    data = SEGMENT + size_vint(payload_size, 8)
+    class Header(io.BytesIO):
+        def fileno(self):
+            return 1
+        def read(self, size=-1):
+            assert 0 <= size <= 7
+            return super().read(size)
+    monkeypatch.setattr(worker, 'os', SimpleNamespace(
+        fstat=lambda _: SimpleNamespace(st_size=len(data) + payload_size - int(truncated))))
+    with Header(data) as stream:
+        if truncated:
+            with pytest.raises(AudioError, match='declared Matroska element'):
+                worker.check_matroska_extent(stream, cancelled=lambda: False)
+        else:
+            worker.check_matroska_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 0
+
+
+def native_element(data, offset):
+    """Independent fixture scanner, only used on complete encoder output."""
+    def read(position, identifier=False):
+        marker, width = 128, 1
+        while not data[position] & marker:
+            marker >>= 1
+            width += 1
+        assert width <= (4 if identifier else 8)
+        value = int.from_bytes(data[position:position + width], 'big')
+        return (value if identifier else value & ((1 << (7 * width)) - 1)), width
+    identity, id_width = read(offset, identifier=True)
+    size_offset = offset + id_width
+    size, size_width = read(size_offset)
+    assert size != (1 << (7 * size_width)) - 1
+    payload = size_offset + size_width
+    return identity, payload, payload + size, size_offset, size_width
+
+
+@pytest.fixture(scope='module')
+def native_runtime():
+    selected = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
+    if not selected:
+        pytest.skip('Requires the configured local FFmpeg runtime')
+    binary = Path(selected).resolve(strict=True)
+    probe = binary.with_name('ffprobe.exe' if binary.suffix.lower() == '.exe' else 'ffprobe')
+    def checksum(path):
+        with path.open('rb') as stream:
+            return file_digest(stream, 'sha256').hexdigest()
+    return binary, {'ffmpeg_sha256': checksum(binary), 'ffprobe_sha256': checksum(probe)}
+
+
+@pytest.fixture(scope='module', params=[('mkv', 'pcm_s16le'), ('webm', 'libopus')],
+                ids=['matroska-pcm', 'webm-opus'])
+def native_media(request, tmp_path_factory, native_runtime):
+    binary, _ = native_runtime
+    suffix, codec = request.param
+    root = tmp_path_factory.mktemp('matroska-' + suffix)
+    source, target = root / 'source.wav', root / ('complete.' + suffix)
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, 48000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\x11\x01' * 144000)
+    subprocess.run([str(binary), '-hide_banner', '-nostdin', '-v', 'error', '-n',
+        '-i', str(source), '-map', '0:a:0', '-c:a', codec, '-cluster_time_limit', '100',
+        '-cluster_size_limit', '10000', str(target)],
+        check=True, capture_output=True, timeout=30)
+    data = target.read_bytes()
+    offset = 0
+    while True:
+        segment = native_element(data, offset)
+        if segment[0] == 0x18538067:
+            break
+        offset = segment[2]
+    offset = segment[1]
+    while True:
+        cluster = native_element(data, offset)
+        if cluster[0] == 0x1F43B675:
+            break
+        offset = cluster[2]
+    assert cluster[2] < segment[2] <= len(data)
+    return suffix, data, segment, cluster
+
+
+def convert_native(tmp_path, data, suffix, native_runtime):
+    binary, processor = native_runtime
+    job, stage = tmp_path / 'job', tmp_path / 'stage'
+    job.mkdir()
+    stage.mkdir()
+    retained = job / 'source.media'
+    retained.write_bytes(data)
+    preset = ConversionPreset(format='wav', sample_rate=48000, channels=1)
+    row = {'index': 1, 'name': 'source.' + suffix, 'retained': retained.name,
+           'bytes': len(data), 'sha256': sha256(data).hexdigest(),
+           'container': 'matroska', 'stream_index': 0, 'preset': preset.to_dict()}
+    result = worker.convert_item(job, {'processor': processor}, row, stage, selected=binary,
+        cancelled=lambda: False, budget=AudioBudget(timeout=30, max_output_bytes=4 * 1024**2,
+            threads=1, max_alloc_bytes=64 * 1024**2, reserve_disk_bytes=0, max_staging_files=32))
+    assert retained.read_bytes() == data
+    output = stage / result['path']
+    assert result['sha256'] == sha256(output.read_bytes()).hexdigest()
+    assert result['decoded_frames'] == 144000
+    with wave.open(str(output), 'rb') as stream:
+        assert (stream.getnframes(), stream.getframerate(), stream.getnchannels()) == (144000, 48000, 1)
+        if suffix == 'mkv':
+            assert stream.readframes(144000) == b'\x11\x01' * 144000
+    assert not (stage / 'verification.wav').exists()
+
+
+@pytest.mark.parametrize('size_mode', ['finite', 'unknown-segment', 'unknown-cluster', 'both-unknown'])
+def test_actual_native_complete_and_streaming_inputs(tmp_path, native_media, native_runtime, size_mode):
+    suffix, original, segment, cluster = native_media
+    data = bytearray(original)
+    if size_mode in ('unknown-segment', 'both-unknown'):
+        offset, width = segment[3:]
+        data[offset:offset + width] = unknown_vint(width)
+    if size_mode in ('unknown-cluster', 'both-unknown'):
+        offset, width = cluster[3:]
+        data[offset:offset + width] = unknown_vint(width)
+    convert_native(tmp_path, bytes(data), suffix, native_runtime)
+
+
+def test_actual_native_truncated_segment_rejected_before_encoding(
+        tmp_path, native_media, native_runtime, monkeypatch):
+    suffix, original, _, cluster = native_media
+    damaged = original[:cluster[2]]
+    calls = []
+    actual_run = worker._run
+    def observed(command, **options):
+        calls.append(tuple(str(value) for value in command))
+        return actual_run(command, **options)
+    monkeypatch.setattr(worker, '_run', observed)
+    with pytest.raises(AudioError, match='declared Matroska element'):
+        convert_native(tmp_path, damaged, suffix, native_runtime)
+    assert calls == []
+    assert (tmp_path / 'job' / 'source.media').read_bytes() == damaged
+    assert list((tmp_path / 'stage').iterdir()) == []
