@@ -1,0 +1,177 @@
+{
+  "schema": "res09-hymt2-root-recovered-original-review/1",
+  "status": "ORIGINAL_NATIVE_PROTOCOL_OBSERVED_OUTER_FAIL_QUALITY_NOT_ACCEPTED",
+  "product": "aa5d285e56c910d31f5a6d95098b0b769b3f4901",
+  "control": "6fb8af710ecdabc6e604a0e719066c3c822d70cc",
+  "original_run": 47293349714,
+  "attempt": 1,
+  "windows_job": 144906820205,
+  "original_outer_result": "FAIL",
+  "first_error": "RuntimeError: Owned process log exceeded its byte allowance.",
+  "child_stdout": {
+    "bytes": 10287768,
+    "ordinary_owned_log_limit": 4194304
+  },
+  "child_process": {
+    "pid": 7624,
+    "returncode": 0,
+    "owned_family_settled": true,
+    "status": "FAIL"
+  },
+  "recovery": {
+    "collector": "807718d251c9ae88d3289392e54b1da5ace53108",
+    "run": 47301879317,
+    "attempt": 1,
+    "conclusion": "success",
+    "full_original_proof": "31c565bd4e17f4a49171b7ddd41824b36c2ee9d3",
+    "full_original_tree": "88719465f85bd08172a3976ea5c5c960df183172",
+    "artifact_id": 15822592001,
+    "archive_bytes": 3395120,
+    "archive_sha256": "ae347d10ced08286e963d953d9510a959e625c8ecb498f045778ee9094051798",
+    "archive_original_count": 1029,
+    "all_files_retained_in_original_zip": true,
+    "model_rerun": "NOT_RUN"
+  },
+  "root_direct_checks": {
+    "core_originals": [
+      {
+        "path": "res09-hymt2-native/probe/runtime-evidence.json",
+        "bytes": 153546,
+        "sha256": "a34e4b78bf2e98a37737050f5b1606e9703e777b530dd04b675529b1bec833e2"
+      },
+      {
+        "path": "res09-hymt2-native/qualification.json",
+        "bytes": 25326,
+        "sha256": "218c6a1f55d45fabc59c1c9fe4b36ea34f2bf796924f4d90e46b819ce0bc6282"
+      },
+      {
+        "path": "res09-hymt2-native/provenance.json",
+        "bytes": 182751,
+        "sha256": "dd7f24ec3577ced458225414da2e3327c253c77209011eda07f4d83e437323ab"
+      },
+      {
+        "path": "res09-hymt2-native/probe.process.json",
+        "bytes": 1364,
+        "sha256": "d2675a7ab4e1ba1c65062d37e4952ff1a6c41fac574da51a311694be2f0c5b5f"
+      },
+      {
+        "path": "res09-hymt2-evidence/native-command.process.json",
+        "bytes": 1119,
+        "sha256": "e117c2e80cc932dd632727116c01d4bdc415fda08bd8b1ab087ea1e99854330d"
+      },
+      {
+        "path": "res09-hymt2-native/probe.stdout.log",
+        "bytes": 191395,
+        "sha256": "ec173baced31f4671f3d58b88084e455198acb5844d48cc9ec80b01e12a79f34"
+      },
+      {
+        "path": "res09-hymt2-native/metadata/gguf.json",
+        "bytes": 7551,
+        "sha256": "5bdd1cb4766dd741748919befbb285e823b03d9c5638f1fee2ffe9c1f2ea8d0a"
+      }
+    ],
+    "pairs": {
+      "count": 96,
+      "directional_source_and_output_hashes": 192,
+      "pair_frames_equal": true,
+      "complete_original_http_observations": true
+    },
+    "loaded_after_binary": {
+      "bytes": 2827999,
+      "sha256": "b05a617bbb953debc6ae6c707d4f2f959fa03f11cdaa7c1c52f332aa2ea7404d",
+      "reconstructed_from_actual_collector_shards": [
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "chunks": 461,
+      "utf8_decoding_not_used": true,
+      "actual_role_lines": [
+        "0.00.352.074 I print_info: BOS token        = 127958 '<|startoftext|>'\r",
+        "0.00.352.075 I print_info: EOS token        = 127967 '<|extra_5|>'\r",
+        "0.00.352.076 I print_info: EOT token        = 127960 '<|eos|>'\r",
+        "0.00.352.080 I print_info: EOG token        = 127957 '<|endoftext|>'\r",
+        "0.00.352.080 I print_info: EOG token        = 127960 '<|eos|>'\r",
+        "0.00.352.081 I print_info: EOG token        = 127967 '<|extra_5|>'\r"
+      ]
+    },
+    "critical_case_wire_checks": {
+      "cases": [
+        "en-uk-Q002",
+        "en-uk-Q004",
+        "en-uk-Q029",
+        "uk-en-Q012"
+      ],
+      "originals_per_case": 4,
+      "source_only_prompt": true,
+      "integer_completion_tokens_equal_actual_tokenizer_response": true,
+      "actual_response_normal_eos_untruncated": true,
+      "error_origin": "ACTUAL_MODEL_DERIVATIVE_NOT_FRAMING"
+    }
+  },
+  "observed_inner_scope": {
+    "qualification": "SOURCE_NATIVE_PROTOCOL_PASS",
+    "probe": "NATIVE_PROTOCOL_PASS",
+    "case_count": 96,
+    "admitted_http200_completions": 96,
+    "probe_exit": 0,
+    "probe_owned_family_settled": true,
+    "server_owned_family_settled": true,
+    "retained_inputs_reverified_after_settlement": true,
+    "effective_tokens": {
+      "bos": 127958,
+      "eos": 127967,
+      "eot": 127960,
+      "eog": [
+        127957,
+        127960,
+        127967
+      ]
+    },
+    "baseline_sampling": {
+      "temperature": 0.7,
+      "top_p": 0.6,
+      "top_k": 20,
+      "seed": 42,
+      "repeat_penalty": 1.05
+    },
+    "quality_acceptance": "NOT_ACCEPTED"
+  },
+  "linguistic_assessment": {
+    "attribution": "Independent assistant review of all96 outputs plus root review; not human sign-off or a general accuracy estimate.",
+    "peer_review_commit": "9446211c4a58765e2fbcca8f1e443929cd1d86b6",
+    "root_reviewed_all96": true,
+    "quality_acceptance": "NOT_ACCEPTED",
+    "definite_major_cases": [
+      "en-uk-Q002: unlocked was rendered as not shut",
+      "en-uk-Q004: mechanical spring was rendered as the season",
+      "en-uk-Q029: dawn was replaced with invented06:00",
+      "uk-en-Q012: dative Petro was replaced with the different name Petrov"
+    ],
+    "paragraph_defects": [
+      "en-uk-Q032",
+      "en-uk-T008",
+      "uk-en-T008"
+    ],
+    "identifiers": "All three exact identifiers preserved in all six applicable outputs",
+    "category_counts_are_descriptive_not_thresholds": {
+      "no_material_issue_found": 73,
+      "major_semantic_error": 4,
+      "minor_issue": 9,
+      "structural_defect": 3,
+      "context_sensitive": 7
+    },
+    "all_three_corpora_historical_after_this_run": true,
+    "reviewer_references_never_sent_to_model": true
+  },
+  "remaining_work": {
+    "transport": "Source-reviewed parent framing with unchanged ordinary-child and evidence bounds; not yet executed.",
+    "quality": "Any proposed greedy0 comparison is a distinct recipe requiring exact source qualification and actual fresh outputs; no improvement claimed.",
+    "registration": "NOT_ACCEPTED",
+    "installed_runtime": "NOT_RUN",
+    "current75ff_product_integration": "NOT_RUN",
+    "full_product_acceptance": "NOT_ESTABLISHED"
+  }
+}
