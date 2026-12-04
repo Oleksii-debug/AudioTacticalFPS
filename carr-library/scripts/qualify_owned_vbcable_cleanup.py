@@ -635,6 +635,9 @@ def require_operation(record, request_raw, request, streams, claim_raw, context,
             and 0 < executable["bytes"] <= 8 * 1024 * 1024
             and type(executable["sha256"]) is str and re.fullmatch(r"[0-9a-f]{64}", executable["sha256"]),
             "The complete exact source-interpreter witness changed.")
+    runtime_raw = context["native_control"].original(context["runtime"], 8 * 1024 * 1024)
+    require(same(executable, dict(path=str(context["runtime"]), **digest(runtime_raw))),
+            "The actual source interpreter changed from its retained worker witness.")
     claim = require_claim(claim_raw, request_raw, request, record["owned_pid"], context["core"])
     require(same(record.get("worker_claim"), digest(claim_raw))
             and base64.b64decode(record["worker_claim_base64"], validate=True) == claim_raw
@@ -781,6 +784,7 @@ def execute_owned(command, work, family, diagnostic, record, deadline, *, stream
             and Path(command[0]).is_absolute() and stream_cap in (MAX_STREAM, MAX_JSON),
             "The fixed service/cleanup command or complete stream cap differs.")
     deadline.check()
+    limits = dict(stdout=stream_cap, stderr=MAX_STREAM)
     work = Path(work)
     work.mkdir()
     process, first, streams, observed = None, None, {}, {}
@@ -797,10 +801,12 @@ def execute_owned(command, work, family, diagnostic, record, deadline, *, stream
             while True:
                 deadline.check()
                 counts = {name: os.fstat(stream.fileno()).st_size for name, stream in streams.items()}
-                require(all(0 <= count <= stream_cap for count in counts.values()),
+                require(all(0 <= count <= limits[name] for name, count in counts.items()),
                         "The exact service/cleanup child exceeded its complete stream bound.")
                 if process.poll() is not None:
                     record["exit_code"] = process.returncode
+                    if type(process.returncode) is not int or process.returncode != 0:
+                        first = ValueError("The exact owned child exited " + str(process.returncode) + ".")
                     break
                 try:
                     process.wait(timeout=.02)
@@ -820,13 +826,14 @@ def execute_owned(command, work, family, diagnostic, record, deadline, *, stream
         for name, stream in streams.items():
             count = os.fstat(stream.fileno()).st_size
             stream.seek(0)
-            raw = stream.read(min(count, stream_cap))
-            require(len(raw) == min(count, stream_cap), "A settled original command stream changed.")
+            cap = limits[name]
+            raw = stream.read(min(count, cap))
+            require(len(raw) == min(count, cap), "A settled original command stream changed.")
             observed[name] = raw
-            record[name + "_complete"] = count <= stream_cap
+            record[name + "_complete"] = count <= cap
             record[name] = dict(observed_total_bytes=count, retained_bytes=len(raw), **digest(raw),
-                                complete=count <= stream_cap)
-            if count > stream_cap:
+                                complete=count <= cap)
+            if count > cap:
                 first = keep(first, ValueError("The original " + name + " stream is incomplete."),
                              "Bounded service command retention")
         if first is None:
@@ -1015,3 +1022,270 @@ def worker(phase, evidence, product, helpers, control_commit, driver, native_con
     if first is not None:
         raise first
     return 0
+
+
+def _phase_original(context, phase, operation):
+    raw = _read(context, PHASE_NAMES[phase] + ".json")
+    value = context["native_control"].decode(raw)
+    expected = "COMPLETE_BASELINE" if phase == "baseline" else "READY_FOR_ORIGINAL_ABSENCE_GATE"
+    context["setup"]._phase(value, PHASE_NAMES[phase], (expected,), context["driver"],
+        context["control_commit"], os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],
+        context["family_settlement"], context["product_owners"])
+    require(same(value.get("owned_service_observation"), operation),
+            "The exact service phase differs from the independently read original operation.")
+    return dict(path=str(context["evidence"] / (PHASE_NAMES[phase] + ".json")), **digest(raw))
+
+
+def require_audio_finish(context, finalized, final_phase):
+    """The API result never substitutes for the original package/key absence."""
+    audio, initial = context["live_audio"], context["native_control"].decode(context["initial_audio_raw"])
+    deadline, outer = context["deadline"], context["outer_spec"]["deadline"]
+    require(audio.get("cleanup") == "PASS" and "cleanup_error" not in audio
+            and "cleanup_phase_failure" not in audio and same(audio["ownership"], initial["ownership"])
+            and deadline["frequency"] == outer["frequency"]
+            and outer["started_ticks"] <= deadline["started_ticks"] < deadline["deadline_ticks"],
+            "The complete original audio cleanup is not an error-free owned absence result.")
+    baseline = context["baseline_record"]
+    baseline_phase = dict(path=str(context["evidence"] / (PHASE_NAMES["baseline"] + ".json")),
+        **digest(context["originals"][PHASE_NAMES["baseline"] + ".json"][0]))
+    require(same(audio.get("service_baseline"), dict(phase_receipt=baseline_phase,
+        status="COMPLETE_BASELINE", ordinary_cleanup_admission=ALLOW_ORDINARY,
+        worker_receipt=baseline["worker_receipt"])),
+        "The audio receipt changed its complete baseline or its original owner receipt.")
+    native = finalized["native_result"]
+    require(same(audio.get("service_finalization"), dict(phase_receipt=final_phase,
+        status="READY_FOR_ORIGINAL_ABSENCE_GATE", worker_receipt=finalized["worker_receipt"],
+        disposition=native["disposition"], delete_calls=native["delete_calls"])),
+        "The audio receipt substituted a label for the actual single service operation.")
+    require(baseline["family_settled_clock"]["ticks"] <= deadline["started_ticks"],
+            "The baseline worker was still active after the original package-removal return.")
+    settlement = audio.get("cleanup_registry_settlement")
+    require(type(settlement) is dict and set(settlement) ==
+            {"schema", "status", "maximum_seconds", "maximum_observations", "elapsed_seconds",
+             "observations", "deadline", "additional_removal", "scope"}
+            and type(settlement["schema"]) is int and settlement["schema"] == 1
+            and settlement["status"] == "OBSERVED_ABSENCE"
+            and type(settlement["maximum_seconds"]) is int and settlement["maximum_seconds"] == 15
+            and type(settlement["maximum_observations"]) is int and settlement["maximum_observations"] == 64
+            and same(settlement["deadline"], deadline)
+            and settlement["additional_removal"] == "SEPARATELY_RECORDED_EXACT_SERVICE_FINALIZATION"
+            and settlement["scope"] == "EXACT_PREVIOUSLY_OWNED_SERVICE_AND_SOFTWARE_KEYS",
+            "The original strict absence poll changed its scope, count or single shared deadline.")
+    observations = settlement["observations"]
+    require(type(observations) is list and 1 <= len(observations) <= 64,
+            "The complete original strict absence observations are missing or oversized.")
+    previous = finalized["family_settled_clock"]["ticks"]
+    for number, row in enumerate(observations):
+        require(type(row) is dict and set(row) ==
+                {"elapsed_seconds", "service_key_present", "software_key_present", "qpc_ticks"}
+                and type(row["qpc_ticks"]) is int
+                and max(previous, deadline["started_ticks"]) <= row["qpc_ticks"] < deadline["deadline_ticks"]
+                and row["qpc_ticks"] < outer["deadline_ticks"]
+                and type(row["service_key_present"]) is bool and type(row["software_key_present"]) is bool
+                and type(row["elapsed_seconds"]) in (int, float) and math.isfinite(row["elapsed_seconds"])
+                and math.isclose(row["elapsed_seconds"],
+                    (row["qpc_ticks"] - deadline["started_ticks"]) / deadline["frequency"],
+                    rel_tol=0, abs_tol=1e-9),
+                "An actual absence observation is malformed, reordered or outside the inherited deadline.")
+        absent = row["service_key_present"] is False and row["software_key_present"] is False
+        require(absent is (number == len(observations) - 1),
+                "The absence poll omitted its first observed absence or never reached absence.")
+        previous = row["qpc_ticks"]
+    require(type(settlement["elapsed_seconds"]) in (int, float)
+            and math.isfinite(settlement["elapsed_seconds"])
+            and settlement["elapsed_seconds"] == observations[-1]["elapsed_seconds"],
+            "The strict absence summary differs from its last complete original observation.")
+    final = audio.get("cleanup_final_absence")
+    require(type(final) is dict and set(final) ==
+            {"published_inf", "matching_packages", "service_key_present", "software_key_present",
+             "qpc_ticks", "frequency"}
+            and final["published_inf"] == audio["ownership"]["package"]["published_inf"]
+            and type(final["matching_packages"]) is int and final["matching_packages"] == 0
+            and final["service_key_present"] is False and final["software_key_present"] is False
+            and type(final["frequency"]) is int and final["frequency"] == deadline["frequency"]
+            and type(final["qpc_ticks"]) is int
+            and previous <= final["qpc_ticks"] < min(deadline["deadline_ticks"], outer["deadline_ticks"]),
+            "The fresh final package/service/software reads did not complete before both original deadlines.")
+    return dict(status="OBSERVED_ORIGINAL_PACKAGE_AND_EXACT_KEYS_ABSENT",
+        original_audio=digest(context["live_audio_raw"]), registry_observations=len(observations),
+        final_qpc_ticks=final["qpc_ticks"], deadline=deadline, final_absence=final)
+
+
+def completed_cleanup(context):
+    finalized = original_operation(context, "finalize")
+    phase = _phase_original(context, "finalize", finalized)
+    absence = require_audio_finish(context, finalized, phase)
+    return dict(baseline_worker=context["baseline_record"]["worker_receipt"],
+        finalize_worker=finalized["worker_receipt"], finalize_phase=phase,
+        finalizer_family_settled_clock=finalized["family_settled_clock"], absence=absence)
+
+
+def _recheck_outer_inputs(context):
+    # Only the one deliberate audio receipt may change inside the owned PS
+    # successor. Every other retained admission original remains byte-exact.
+    require("nvda-audio.json" in context["originals"]
+            and context["originals"]["nvda-audio.json"][0] == context["initial_audio_raw"],
+            "The outer cleanup did not retain its original pre-removal audio.")
+    originals = {name: value for name, value in context["originals"].items() if name != "nvda-audio.json"}
+    recheck(dict(context, originals=originals))
+
+
+def require_outer_owner(record, request_raw, request, streams, audio_raw, context, completed):
+    require(type(record) is dict and record.get("schema") == "resonance-owned-vbcable-cleanup-owner/1"
+            and record.get("status") == "COMPLETE_OWNED_CLEANUP"
+            and same(record.get("binding"), _binding(context)) and same(record.get("request"), request)
+            and same(record.get("request_file"), dict(path="cleanup.request.json", **digest(request_raw)))
+            and record.get("family_settlement") == "SETTLED"
+            and type(record.get("attempts")) is int and record["attempts"] == 1
+            and type(record.get("owned_pid")) is int and 0 < record["owned_pid"] <= 0xFFFFFFFF
+            and type(record.get("exit_code")) is int and record["exit_code"] == 0
+            and type(record.get("settled_exit_code")) is int and record["settled_exit_code"] == 0
+            and same(record.get("process_family_sources"), list(context["family"].records))
+            and record.get("original_receipts_rechecked") is True
+            and record.get("error") is None and record.get("secondary_notes") == []
+            and same(record.get("completed_cleanup"), completed)
+            and same(record.get("final_audio"), dict(path="cleanup.final-audio.json", **digest(audio_raw)))
+            and audio_raw == context["live_audio_raw"],
+            "The actual outer cleanup owner did not finish with all exact originals and owners.")
+    require(same(request, context["outer_spec"]), "The outer request no longer matches the original fixed operation.")
+    executable_raw = context["native_control"].original(context["powershell"], 8 * 1024 * 1024)
+    require(same(record.get("system_executable"), dict(path=str(context["powershell"]), **digest(executable_raw))),
+            "The actual retained PowerShell executable changed.")
+    for name, leaf, maximum in (("stdout", "cleanup.txt", MAX_JSON),
+                                ("stderr", "owned-service/cleanup.stderr.bin", MAX_STREAM)):
+        raw = streams.get(name)
+        require(type(raw) is bytes and len(raw) <= maximum and record.get(name + "_complete") is True
+                and same(record.get(name + "_original"), dict(path=leaf, **digest(raw)))
+                and same(record.get(name), dict(observed_total_bytes=len(raw), retained_bytes=len(raw),
+                                               **digest(raw), complete=True)),
+                "The complete original outer cleanup stream or its actual byte count changed.")
+    require(streams["stderr"] == b"", "The successful outer cleanup wrote unexpected stderr.")
+    window = record.get("family_settled_clock")
+    deadline, outer = context["deadline"], context["outer_spec"]["deadline"]
+    require(type(window) is dict and set(window) == {"ticks", "within_deadline"}
+            and type(window["ticks"]) is int and window["within_deadline"] is True
+            and completed["absence"]["final_qpc_ticks"] <= window["ticks"] <
+                min(deadline["deadline_ticks"], outer["deadline_ticks"]),
+            "The actual whole cleanup family settled after its original package/outer deadline.")
+    parent = record.get("parent_completed_clock")
+    require(type(parent) is dict and set(parent) == {"ticks", "within_deadline"}
+            and type(parent["ticks"]) is int and parent["within_deadline"] is True
+            and window["ticks"] <= parent["ticks"] < min(deadline["deadline_ticks"], outer["deadline_ticks"]),
+            "The parent cleanup readmission did not finish within both original windows.")
+    return record
+
+
+def cleanup(evidence, product, helpers, control_commit, driver, native_control, current):
+    context = admit("cleanup", evidence, product, helpers, control_commit, driver, native_control, current)
+    clock = system_clock(context)
+    deadline = OuterWindow(clock, context["outer_spec"]["deadline"])
+    request, request_raw = context["outer_spec"], packed(context["outer_spec"], MAX_REQUEST)
+    directory = context["evidence"] / "owned-service"
+    record = dict(schema="resonance-owned-vbcable-cleanup-owner/1", status="FAIL",
+        binding=_binding(context), request=request, error=None, secondary_notes=[],
+        original_receipts_rechecked=False, process_family_sources=list(context["family"].records),
+        cleanup_acceptance="NOT_ESTABLISHED")
+    first, streams, final_audio, finished = None, {}, None, None
+    try:
+        # Exclusive directory/request creation supplies the one outer attempt.
+        directory.mkdir()
+        context["caller"].write_new(directory / "cleanup.audio.json", context["initial_audio_raw"])
+        record["request_file"] = dict(path="cleanup.request.json",
+            **context["caller"].write_new(directory / "cleanup.request.json", request_raw))
+        with ExitStack() as retained:
+            try:
+                record["system_executable"] = hold_sources(retained, context, context["powershell"])
+                recheck(context)
+                streams, first = execute_owned([str(context["powershell"]), *request["arguments"]],
+                    directory / "cleanup-work", context["family"], context["diagnostic"], record,
+                    deadline, stream_cap=MAX_JSON)
+                require(record.get("family_settlement") == "SETTLED",
+                        "The whole explicit cleanup child family is not positively settled.")
+                if first is None and record.get("exit_code") != 0:
+                    first = ValueError("The exact owned cleanup child exited " + str(record.get("exit_code")) + ".")
+                _recheck_outer_inputs(context)
+                require(native_control.original(directory / "cleanup.request.json", MAX_REQUEST) == request_raw,
+                        "The retained outer cleanup request changed during its actual owned child.")
+                record["original_receipts_rechecked"] = True
+            except BaseException as error:
+                first = keep(first, error, "Outer cleanup before retained original/source close")
+    except BaseException as error:
+        first = keep(first, error, "Outer cleanup retained source/original close")
+    # Keep exact returned bytes even on FAIL, including a partial/failed service
+    # phase. No missing baseline, handoff or positive family is synthesized.
+    try:
+        final_audio = native_control.original(context["evidence"] / "nvda-audio.json", MAX_JSON)
+        record["final_audio"] = dict(path="cleanup.final-audio.json",
+            **context["caller"].write_new(directory / "cleanup.final-audio.json", final_audio))
+        actual = native_control.decode(final_audio)
+        if actual.get("cleanup_error") is not None:
+            record["audio_first_error"] = actual["cleanup_error"]
+            if first is None:
+                first = ValueError(str(actual["cleanup_error"]))
+            else:
+                first.add_note("Original audio cleanup failure: " + str(actual["cleanup_error"]))
+    except BaseException as error:
+        first = keep(first, error, "Complete original final audio retention")
+    for name, path, cap in (("stdout", context["evidence"] / "cleanup.txt", MAX_JSON),
+                            ("stderr", directory / "cleanup.stderr.bin", MAX_STREAM)):
+        try:
+            raw = streams.get(name, b"")
+            require(type(raw) is bytes and len(raw) <= cap, "A complete cleanup stream exceeded its fixed bound.")
+            saved = context["caller"].write_new(path, raw)
+            record[name + "_original"] = dict(path=path.relative_to(context["evidence"]).as_posix(), **saved)
+            if name not in streams:
+                record[name + "_complete"] = False
+        except BaseException as error:
+            first = keep(first, error, "Original complete cleanup stream retention")
+    if first is None:
+        try:
+            # This fresh context independently reads the old ownership/ordinary
+            # command originals and both exact service worker/phase receipts.
+            finished = admit("readmission", evidence, product, helpers, control_commit, driver, native_control, current)
+            complete = completed_cleanup(finished)
+            record.update(status="COMPLETE_OWNED_CLEANUP", completed_cleanup=complete)
+            recheck(finished)
+            # Parent readmission/retention never extends the acceptance window.
+            tick = deadline.check()
+            record["parent_completed_clock"] = dict(ticks=tick,
+                within_deadline=finished["deadline"]["started_ticks"] <= tick < finished["deadline"]["deadline_ticks"])
+            require_outer_owner(record, request_raw, request, streams, final_audio, finished, complete)
+            record["cleanup_acceptance"] = "ORIGINAL_ABSENCE_AND_ALL_OWNERS_SETTLED"
+        except BaseException as error:
+            first = error
+    if first is not None:
+        record.update(status="FAIL", cleanup_acceptance="NOT_ESTABLISHED",
+            error=type(first).__name__ + ": " + str(first),
+            secondary_notes=list(getattr(first, "__notes__", ())))
+    try:
+        saved = context["caller"].write_new(directory / "cleanup.owner.json", packed(record))
+    except BaseException as error:
+        first = keep(first, error, "Complete outer cleanup owner receipt retention")
+        raise first
+    return dict(record, owner_receipt=dict(path=str(directory / "cleanup.owner.json"), **saved))
+
+
+def verify_cleanup(evidence, product, helpers, control_commit, driver, native_control, current):
+    context = admit("readmission", evidence, product, helpers, control_commit, driver, native_control, current)
+    completed = completed_cleanup(context)
+    request_raw = context["outer_request_raw"]
+    record_raw = _read(context, "owned-service/cleanup.owner.json")
+    record = native_control.decode(record_raw)
+    audio_raw = _read(context, "owned-service/cleanup.final-audio.json")
+    streams = dict(stdout=_read(context, "cleanup.txt", MAX_JSON, True),
+                   stderr=_read(context, "owned-service/cleanup.stderr.bin", MAX_STREAM, True))
+    require_outer_owner(record, request_raw, context["outer_spec"], streams, audio_raw, context, completed)
+    require(record.get("cleanup_acceptance") == "ORIGINAL_ABSENCE_AND_ALL_OWNERS_SETTLED",
+            "The completed cleanup parent did not admit its original absence and all actual owners.")
+    result = dict(record, owner_receipt=dict(path=str(context["evidence"] / "owned-service/cleanup.owner.json"),
+                                            **digest(record_raw)))
+    phase_raw = _read(context, "owned-endpoint-cleanup.json")
+    phase = native_control.decode(phase_raw)
+    context["setup"]._phase(phase, "owned-endpoint-cleanup", ("COMPLETE_OWNED_CLEANUP",), driver,
+        control_commit, os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],
+        context["family_settlement"], context["product_owners"])
+    require(same(phase.get("owned_endpoint_cleanup"), result),
+            "The final cleanup phase differs from its complete original outer owner receipt.")
+    recheck(context)
+    return dict(status="ORIGINAL_ABSENCE_AND_ALL_OWNERS_SETTLED", owner=result["owner_receipt"],
+        phase=dict(path="owned-endpoint-cleanup.json", **digest(phase_raw)), completed_cleanup=completed)
