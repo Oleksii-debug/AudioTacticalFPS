@@ -53,6 +53,18 @@ def binding():
         for key, pin in subject.PINS.items()}
     return run, jobs, artifacts
 
+def synthetic_pins():
+    # Test-only positive identities. These are never production pins or proof.
+    return {
+        platform: {
+            "job_id": 1001 + index, "job_name": "Composed source / " + image,
+            "id": 2001 + index, "name": "composed-source-" + image + "-" + subject.CONTROL + "-3",
+            "bytes": 1, "sha256": ("a" if index == 0 else "b") * 64,
+        }
+        for index, (platform, image) in enumerate(
+            (("linux", "ubuntu-24.04"), ("windows", "windows-2022")))
+    }
+
 class OriginalContracts(unittest.TestCase):
     def test_complete_originals_preserve_unicode_bom_crlf_and_every_member_crc(self):
         original = reports()
@@ -94,6 +106,9 @@ class OriginalContracts(unittest.TestCase):
         with self.assertRaises(zipfile.BadZipFile):
             subject.read_archive(raw, pin)
 
+    @mock.patch.object(subject, "RUN", 101)
+    @mock.patch.object(subject, "ATTEMPT", 3)
+    @mock.patch.object(subject, "PINS", synthetic_pins())
     def test_attempt_job_and_artifact_identity_changes_are_refused(self):
         subject.validate_binding(*binding())
         for change in ("attempt", "run_head", "job_outcome", "job_inventory",
@@ -162,6 +177,9 @@ class OriginalContracts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "deadline"):
                 subject.read_bounded(io.BytesIO(b"1"), 4)
 
+    @mock.patch.object(subject, "RUN", 101)
+    @mock.patch.object(subject, "ATTEMPT", 3)
+    @mock.patch.object(subject, "PINS", synthetic_pins())
     def test_unbound_or_malformed_pins_stop_before_environment_filesystem_git_or_api(self):
         bound = copy.deepcopy(subject.PINS)
         # These values are inert fixtures, never evidence or production pins.
@@ -186,6 +204,41 @@ class OriginalContracts(unittest.TestCase):
                 elif field == "missing_field": del pins["windows"]["id"]
                 elif field == "extra_field": pins["windows"]["foreign"] = True
                 else: pins["windows"][field] = value
+                with mock.patch.object(subject, "PINS", pins), \
+                     mock.patch.dict(subject.os.environ, {}, clear=True), \
+                     mock.patch.object(Path, "mkdir") as mkdir, \
+                     mock.patch.object(subject, "source_identity") as identity, \
+                     mock.patch.object(subject, "read_binding") as binding_read, \
+                     mock.patch.object(subject, "open_api") as api, \
+                     mock.patch.object(subject.subprocess, "check_output") as child:
+                    with self.assertRaisesRegex(ValueError, "UNBOUND or malformed"):
+                        subject.main()
+                    for operation in (mkdir, identity, binding_read, api, child):
+                        operation.assert_not_called()
+
+
+        for field in ("RUN", "ATTEMPT"):
+            for value in ("UNBOUND", True, False, 0, -1, 1.0, None):
+                with self.subTest(binding_field=field, value=value):
+                    with mock.patch.object(subject, field, value), \
+                         mock.patch.object(subject, "PINS", bound), \
+                         mock.patch.dict(subject.os.environ, {}, clear=True), \
+                         mock.patch.object(Path, "mkdir") as mkdir, \
+                         mock.patch.object(subject, "source_identity") as identity, \
+                         mock.patch.object(subject, "read_binding") as binding_read, \
+                         mock.patch.object(subject, "open_api") as api, \
+                         mock.patch.object(subject.subprocess, "check_output") as child:
+                        with self.assertRaisesRegex(ValueError, "UNBOUND or malformed"):
+                            subject.main()
+                        for operation in (mkdir, identity, binding_read, api, child):
+                            operation.assert_not_called()
+
+        # A typed attempt still must agree with both artifact names.
+        for platform in ("linux", "windows"):
+            with self.subTest(stale_attempt_name=platform):
+                pins = copy.deepcopy(bound)
+                image = "ubuntu-24.04" if platform == "linux" else "windows-2022"
+                pins[platform]["name"] = "composed-source-" + image + "-" + subject.CONTROL + "-1"
                 with mock.patch.object(subject, "PINS", pins), \
                      mock.patch.dict(subject.os.environ, {}, clear=True), \
                      mock.patch.object(Path, "mkdir") as mkdir, \

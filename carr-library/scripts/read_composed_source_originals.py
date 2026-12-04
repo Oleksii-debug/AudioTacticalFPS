@@ -15,33 +15,33 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN = 47418936971
-ATTEMPT = 1
-CONTROL = "dcef72f6a9d7f8a5ba723c321f3228c5754bc065"
-CONTROL_TREE = "3de0d02f2f0a970601493278983ae7ac4a3e2d3b"
-BRANCH = "verification/current-product-hymt3-source-20261204"
+RUN = "UNBOUND"
+ATTEMPT = "UNBOUND"
+CONTROL = "6c82abfbaba4113d0df4410766e7ca23c50ac8b6"
+CONTROL_TREE = "08a8fead51370bb559f5c8f35aa80cea240f4816"
+BRANCH = "verification/current-product-hymt3-startup-source-20261204"
 WORKFLOW = ".github/workflows/current-product-hymt3-source.yml"
-CASE_BLOB = "e19bb1b4ca3c4035f5daf2bd9352f6056c70c59e"
+CASE_BLOB = "5512b51e8294297684272da11140c7febbdce81d"
 PRODUCT = {
-    "commit": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
-    "tree": "7c29a4b37ae4942abe48b2842a866156d0c5952f",
-    "source_tree": "58e0e093015d7b9502aaee33a467960c5a4c166f",
+    "commit": "63670d182602b483459502374ef18d1ed9462008",
+    "tree": "8f6a99c4b903b9069273444b305eaac7862d9073",
+    "source_tree": "307796fc149854b62762fb712e56494d1f5c4b4e",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
-    "ci_check_blob": "c35efa0da92279e4290785c28065f3a182c4ebe3",
+    "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
 }
 PHASES = ("identity", "common", "platform", "media", "loopback", "mixed", "final")
 PINS = {
     "linux": {
-        "job_id": 145342025681, "job_name": "Composed source / ubuntu-24.04",
+        "job_id": "UNBOUND", "job_name": "Composed source / ubuntu-24.04",
         "id": "UNBOUND",
-        "name": "composed-source-ubuntu-24.04-" + CONTROL + "-1",
+        "name": "UNBOUND",
         "bytes": "UNBOUND",
         "sha256": "UNBOUND",
     },
     "windows": {
-        "job_id": 145342026216, "job_name": "Composed source / windows-2022",
+        "job_id": "UNBOUND", "job_name": "Composed source / windows-2022",
         "id": "UNBOUND",
-        "name": "composed-source-windows-2022-" + CONTROL + "-1",
+        "name": "UNBOUND",
         "bytes": "UNBOUND",
         "sha256": "UNBOUND",
     },
@@ -57,7 +57,8 @@ def require(condition, message):
 
 def require_artifact_pins():
     # A prospective collector must stop before any filesystem, Git or API work.
-    message = "The source artifact pins are UNBOUND or malformed."
+    message = "The source run, attempt or artifact pins are UNBOUND or malformed."
+    require(type(RUN) is int and RUN > 0 and type(ATTEMPT) is int and ATTEMPT > 0, message)
     require(type(PINS) is dict and set(PINS) == {"linux", "windows"}, message)
     for platform, image in (("linux", "ubuntu-24.04"), ("windows", "windows-2022")):
         pin = PINS[platform]
@@ -66,7 +67,7 @@ def require_artifact_pins():
         require(all(type(pin[key]) is int and pin[key] > 0
                     for key in ("job_id", "id", "bytes")), message)
         require(pin["job_name"] == "Composed source / " + image
-                and pin["name"] == "composed-source-" + image + "-" + CONTROL + "-1",
+                and pin["name"] == "composed-source-" + image + "-" + CONTROL + "-" + str(ATTEMPT),
                 message)
         digest = pin["sha256"]
         require(type(digest) is str and len(digest) == 64
