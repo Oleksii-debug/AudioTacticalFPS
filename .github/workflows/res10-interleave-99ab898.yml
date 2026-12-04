@@ -1,0 +1,86 @@
+name: RES-10 interleaved OCR qualification
+on:
+  push:
+    branches: [resonance/ci-res10-interleave-99ab898]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PYTHONPATH: src
+    defaults:
+      run:
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 99ab898c6cb85fd4cfb186ae85d76e494e4b894e
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Identify exact source and prepare declared dependencies only
+        run: |
+          test "$(git rev-parse HEAD)" = "99ab898c6cb85fd4cfb186ae85d76e494e4b894e"
+          git rev-parse HEAD
+          git rev-parse HEAD:carr-library
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          req = list(p['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection'):
+              req.extend(p['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *req])
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not install the application.')
+          PY
+          python -m pip check
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          tesseract --version
+          tesseract --list-langs
+      - name: Require existing source gates and interleaving regressions
+        run: |
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/extract/test_res10_tsv_interleaved_ordinals.py \
+            tests/extract/test_res10_tsv_text_authority.py \
+            tests/extract/test_page_ocr.py \
+            scripts/qualification/res10/test_mixed_pdf_authority.py \
+            tests/extract/test_res10_osd_consistency.py \
+            tests/extract/test_ocr_page_coverage.py \
+            tests/extract/test_res10_distinct_geometry.py \
+            tests/extract/test_res10_preset_snapshot.py \
+            tests/extract/test_res10_docx_cell_revisions.py \
+            tests/extract/test_res10_docx_grid.py \
+            tests/extract/test_res10_archive_extra.py \
+            tests/extract/test_ocr_language_regions.py \
+            tests/test_res10_ocr_empty_candidates.py \
+            tests/extract/test_res10_epub_anchor_authority.py \
+            tests/extract/test_res10_epub_encryption_structure.py \
+            tests/extract/test_res10_epub_navigation_structure.py \
+            tests/extract/test_res10_epub_package_structure.py \
+            tests/extract/test_docx_ordered.py \
+            tests/extract/test_docx_dynamic_content.py \
+            tests/extract/test_epub_ordered.py \
+            tests/extract/test_epub_resource_identity.py \
+            tests/e2e/test_res10_archive_directory_import.py \
+            tests/ingest/test_import_replay_identity.py
+          git diff --exit-code HEAD
