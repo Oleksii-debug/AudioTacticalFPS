@@ -1,0 +1,681 @@
+"""Explicit source-bound receiver for the single owned VBCABLE service cleanup.
+
+The original helper checkout and its two ordinary PnP commands stay immutable.
+Only this new receiver can launch the explicit cleanup successor. Its complete
+baseline, fixed current-attempt target, existing owners, original command bytes,
+one absolute post-package QPC deadline and all actual worker families are admitted
+independently. No failed baseline grants ordinary or service removal authority.
+"""
+from __future__ import annotations
+
+import base64
+from contextlib import ExitStack, contextmanager
+from hashlib import sha256
+import json
+import os
+from pathlib import Path, PureWindowsPath
+import re
+import stat
+import subprocess
+import sys
+import traceback
+from uuid import uuid4
+
+CORE_PATH = "carr-library/scripts/owned_vbcable_service.py"
+CORE_BLOB = "f34765646e867af04a87aa4d1c81b32f229ec3f7"
+RECEIVER_PATH = "carr-library/scripts/qualify_owned_vbcable_cleanup.py"
+CLEANUP_PATH = "carr-library/scripts/cleanup_current_product_vbcable.ps1"
+CLEANUP_BLOB = "68ef71180588457cce565c650e418e1def832ece"
+HELPER_PATH = "carr-library/scripts/vbcable_audio.ps1"
+HELPER_BLOB = "ece0ea4366c1da1a4d83b3744640887bf257cbc7"
+BRIDGE_PATH = "carr-library/scripts/windows_prerequisite_command.py"
+BRIDGE_BLOB = "78e68753b4fdd89b886cfadb3346d9af1db739e2"
+LOADED_PATH = "carr-library/scripts/observe_owned_loaded_driver.py"
+LOADED_BLOB = "50971ca50108d92accd09ce7c983ee2666ab778f"
+MAX_JSON, MAX_STREAM, MAX_REQUEST = 8 * 1024 * 1024, 256 * 1024, 65536
+PHASES = ("baseline", "finalize")
+PHASE_NAMES = dict(baseline="owned-service-baseline", finalize="owned-service-finalize")
+ALLOW_ORDINARY = "EXACT_ORDINARY_SCOPE_AND_SINGLE_SERVICE_FINALIZATION"
+BASE_CALLS = ["OpenSCManagerW", "OpenServiceW", "QueryServiceConfigW", "QueryServiceStatusEx",
+              "EnumDependentServicesW", "CM_Get_Device_ID_List_SizeW", "CM_Get_Device_ID_ListW"]
+POST_PREFIX = ["CM_Get_Device_ID_List_SizeW", "CM_Get_Device_ID_ListW"] + ["CM_Locate_DevNodeW"] * 8
+POST_PRESENT = ["OpenSCManagerW", "OpenServiceW", "QueryServiceConfigW", "QueryServiceStatusEx",
+    "EnumDependentServicesW", "QueryServiceConfigW", "QueryServiceStatusEx",
+    "CM_Get_Device_ID_List_SizeW", "CM_Get_Device_ID_ListW", "EnumDependentServicesW", "DeleteService"]
+COMMON_KEYS = {"schema", "phase", "status", "target", "deadline", "configuration", "service_status",
+    "consumers", "dependent_services", "exact_node_absence", "disposition", "delete_calls",
+    "all_opened_handles_closed", "completed_within_deadline", "handle_closes_within_deadline",
+    "absence_gate_authorized", "cleanup_acceptance", "trace", "error", "secondary_notes",
+    "opened_handles", "positively_closed_handles"}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def same(left, right):
+    return type(left) is type(right) and (
+        left.keys() == right.keys() and all(same(left[k], right[k]) for k in left)
+        if type(left) is dict else
+        len(left) == len(right) and all(same(a, b) for a, b in zip(left, right))
+        if type(left) is list else left == right)
+
+
+def keep(first, error, where):
+    if first is None:
+        return error
+    first.add_note(where + ": " + repr(error))
+    return first
+
+
+def digest(raw):
+    return dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
+
+
+def packed(value, maximum=MAX_JSON):
+    raw = (json.dumps(value, ensure_ascii=True, allow_nan=False, separators=(",", ":")) + "\n").encode("ascii")
+    require(len(raw) <= maximum, "The complete service receiver record exceeds its fixed bound.")
+    return raw
+
+
+def uint(value, bits=32):
+    return type(value) is int and 0 <= value < 2**bits
+
+
+def decode_cm(raw, units, core):
+    require(type(raw) is bytes and uint(units) and 1 <= units <= core.MAX_LIST_UNITS
+            and len(raw) == 2 * units, "The original CM buffer has another complete allocation.")
+    values = [int.from_bytes(raw[i:i + 2], "little") for i in range(0, len(raw), 2)]
+    output, start = [], 0
+    while True:
+        try:
+            end = values.index(0, start)
+        except ValueError as error:
+            raise ValueError("The original complete CM list has no terminator.") from error
+        if end == start:
+            break
+        text = b"".join(unit.to_bytes(2, "little") for unit in values[start:end]).decode("utf-16-le", "strict")
+        core.device_key(text)
+        output.append(text)
+        require(len(output) <= 16, "The original complete CM list exceeds its record cap.")
+        start = end + 1
+    require(len({core.device_key(text) for text in output}) == len(output),
+            "The complete CM list repeats a whole case-equivalent identity.")
+    return output, end + 1
+
+
+def require_complete_api(value, phase, target, deadline, core, *, baseline=None):
+    """Read the exact emitted raw API buffers; never infer success from a label."""
+    require(phase in PHASES and type(value) is dict, "The fixed API result phase or object differs.")
+    core.validate_target(target)
+    absent = phase == "finalize" and value.get("disposition") == "SERVICE_ABSENT_OBSERVATION"
+    extra = {"configuration_recheck", "service_status_recheck", "consumers_recheck",
+             "dependent_services_recheck"} if phase == "finalize" and not absent else set()
+    expected_status = "COMPLETE_BASELINE" if phase == "baseline" else "READY_FOR_ORIGINAL_ABSENCE_GATE"
+    require(type(value) is dict and set(value) == COMMON_KEYS | extra
+            and value["schema"] == "resonance-owned-vbcable-service/1" and value["phase"] == phase
+            and value["status"] == expected_status and same(value["target"], target)
+            and same(value["deadline"], deadline) and value["error"] is None and value["secondary_notes"] == []
+            and value["cleanup_acceptance"] == "NOT_ESTABLISHED"
+            and value["all_opened_handles_closed"] is True
+            and value["handle_closes_within_deadline"] is True and value["completed_within_deadline"] is True
+            and value["absence_gate_authorized"] is (phase == "finalize"),
+            "The original service API result is incomplete or another operation.")
+    packed(value, core.MAX_RESULT)
+    if phase == "baseline":
+        core.require_baseline(value, target)
+        sequence = BASE_CALLS + ["CloseServiceHandle"] * 2
+        require(value["disposition"] == "BASELINE_RECORDED", "The baseline contains another operation.")
+    elif absent:
+        sequence = POST_PREFIX + ["OpenSCManagerW", "OpenServiceW", "CloseServiceHandle"]
+        require(value["configuration"] is None and value["service_status"] is None
+                and value["dependent_services"] is None, "An absent service has invented current SCM state.")
+    else:
+        core.require_baseline(baseline, target)
+        sequence = POST_PREFIX + POST_PRESENT + ["CloseServiceHandle"] * 2
+        require(value["disposition"] in ("DELETE_REQUEST_RECORDED", "ALREADY_MARKED_OBSERVATION"),
+                "The service result contains another finalization action.")
+    trace = value["trace"]
+    require(type(trace) is list and len(trace) == len(sequence) <= core.MAX_CALLS
+            and [row.get("api") for row in trace] == sequence,
+            "The complete original service API order changed.")
+    manager = service = None
+    configurations, statuses, consumers, dependent_counts, nodes, closes = [], [], [], [], [], []
+    list_units = None
+    previous_tick = deadline["started_ticks"]
+    for number, row in enumerate(trace):
+        name = row["api"]
+        require(type(row) is dict and row.get("number") == number and type(row.get("number")) is int
+                and row.get("completed") is True and "error" not in row and type(row.get("returned")) is int
+                and type(row.get("operands")) is dict and type(row.get("clock")) is dict
+                and set(row["clock"]) == {"ticks", "within_deadline"}
+                and type(row["clock"]["ticks"]) is int
+                and previous_tick <= row["clock"]["ticks"] < deadline["deadline_ticks"]
+                and row["clock"]["within_deadline"] is True,
+                "An original API call is partial, reordered or outside the shared deadline.")
+        previous_tick = row["clock"]["ticks"]
+        returned, operands = row["returned"], row["operands"]
+        require((0 <= returned < 2**64) if name in ("OpenSCManagerW", "OpenServiceW") else
+                (0 <= returned < 2**32) if name.startswith("CM_") else
+                (-2**31 <= returned < 2**31), "The original API return has another ABI width.")
+        is_cm = name.startswith("CM_")
+        require((row.get("last_error") is None and row.get("last_error_valid") is False) if is_cm else
+                (uint(row.get("last_error")) and row.get("last_error_valid") is (returned == 0)),
+                "The original API return/error validity changed.")
+        if name == "OpenSCManagerW":
+            require(same(operands, dict(machine=None, database=None, rights=1))
+                    and 0 < returned < 2**64, "The SCM manager is not the one minimal local handle.")
+            manager = returned
+        elif name == "OpenServiceW":
+            require(same(operands, dict(manager=manager, service=core.SERVICE,
+                    rights=core.READ_RIGHTS if phase == "baseline" else core.FINAL_RIGHTS)),
+                    "The exact service name, manager or minimal rights changed.")
+            if absent:
+                require(returned == 0 and row["last_error"] == 1060,
+                        "Service absence is not the actual OpenService 1060 return.")
+            else:
+                require(0 < returned < 2**64, "The exact queried service handle is missing.")
+                service = returned
+        elif name == "QueryServiceConfigW":
+            require(same(operands, dict(service_handle=service, buffer_bytes=8192))
+                    and returned != 0 and row.get("bytes_needed_valid") is False
+                    and uint(row.get("bytes_needed")), "The configuration query did not complete on the owned handle.")
+            raw = base64.b64decode(row["buffer_base64"], validate=True)
+            config = core.decode_config_buffer(raw, row["buffer_address"])
+            require(same(config, row.get("configuration")),
+                    "Decoded configuration differs from its original pointer-bounded buffer.")
+            core.require_config(config, target, baseline=baseline["configuration"] if phase == "finalize" else None)
+            configurations.append(config)
+        elif name == "QueryServiceStatusEx":
+            require(same(operands, dict(service_handle=service, info_level=0, buffer_bytes=36))
+                    and returned != 0 and row.get("bytes_needed_valid") is False
+                    and uint(row.get("bytes_needed")), "The exact service-status query is incomplete.")
+            status = row.get("status")
+            require(type(status) is dict and set(status) == {key for key, _ in core.ServiceStatus._fields_}
+                    and all(uint(item) for item in status.values())
+                    and status["service_type"] == 1
+                    and status["current_state"] in ((1,) if phase == "finalize" else (1, 4)),
+                    "The original service status is not the admitted stable kernel state.")
+            statuses.append(status)
+        elif name == "EnumDependentServicesW":
+            require(same(operands, dict(service_handle=service, state=3, buffer_bytes=64000))
+                    and returned != 0 and uint(row.get("services_returned")) and row["services_returned"] == 0
+                    and uint(row.get("bytes_needed")) and row.get("bytes_needed_valid") is False,
+                    "The complete all-state dependent-service set was not empty.")
+            dependent_counts.append(0)
+        elif name == "CM_Get_Device_ID_List_SizeW":
+            require(same(operands, dict(service=core.SERVICE, flags=0x10000042))
+                    and returned == 0 and uint(row.get("required_utf16_units"))
+                    and 1 <= row["required_utf16_units"] <= 4096,
+                    "The complete non-generating service-consumer size changed.")
+            list_units = row["required_utf16_units"]
+        elif name == "CM_Get_Device_ID_ListW":
+            require(same(operands, dict(service=core.SERVICE, flags=0x10000042,
+                    buffer_utf16_units=list_units)) and returned == 0,
+                    "The service-consumer flags, allocation or completion changed.")
+            devices, used = decode_cm(base64.b64decode(row["buffer_base64"], validate=True), list_units, core)
+            require(same(devices, row.get("devices")) and type(row.get("used_utf16_units")) is int
+                    and used == row["used_utf16_units"], "The retained CM strings differ from their original buffer.")
+            if phase == "baseline":
+                require(len(devices) == 1 and core.device_key(devices[0]) == core.device_key(target["device_id"]),
+                        "A complete foreign baseline service consumer blocks all cleanup.")
+            else:
+                require(devices == [], "A current service consumer blocks the exact deletion.")
+            consumers.append(devices)
+        elif name == "CM_Locate_DevNodeW":
+            node, flag = [(item, flag) for item in [target["device_id"], *target["children"]]
+                          for flag in (0, 1)][len(nodes)]
+            require(same(operands, dict(device=node, flags=flag)) and returned == 13
+                    and uint(row.get("devinst_output")), "An exact node was not absent in both modes.")
+            nodes.append(dict(device=node, flags=flag, returned=13, devinst_output=row["devinst_output"]))
+        elif name == "DeleteService":
+            require(same(operands, dict(service=core.SERVICE, service_handle=service, same_open_handle=True))
+                    and (returned != 0 or row["last_error"] == 1072),
+                    "The sole documented deletion request or same-handle binding changed.")
+            require(value["disposition"] == ("DELETE_REQUEST_RECORDED" if returned else "ALREADY_MARKED_OBSERVATION"),
+                    "The service disposition differs from its actual API return.")
+        elif name == "CloseServiceHandle":
+            label = "manager" if absent or closes else "service"
+            handle = manager if label == "manager" else service
+            require(same(operands, dict(handle=handle, owner=label)) and returned != 0,
+                    "An actual newly acquired SCM handle lacks a positive close.")
+            closes.append(label)
+    require(same(value["opened_handles"], ["manager"] if absent else ["manager", "service"])
+            and same(value["positively_closed_handles"], closes)
+            and type(value["delete_calls"]) is int and value["delete_calls"] == int(phase == "finalize" and not absent),
+            "The complete handle lifetime or one-call mutation count differs.")
+    if phase == "baseline":
+        require(same(value["configuration"], configurations[0]) and same(value["service_status"], statuses[0])
+                and type(value["dependent_services"]) is int and value["dependent_services"] == 0
+                and value["consumers"] == [target["device_id"]]
+                and value["exact_node_absence"] is None, "The baseline summary differs from its complete actual calls.")
+    else:
+        require(same(value["exact_node_absence"], nodes) and value["consumers"] == [],
+                "The finalizer summary omitted its complete fresh no-consumer/no-node observations.")
+        if not absent:
+            require(same(value["configuration"], configurations[0])
+                    and same(value["configuration_recheck"], configurations[1])
+                    and same(value["configuration"], value["configuration_recheck"])
+                    and same(value["service_status"], statuses[0])
+                    and same(value["service_status_recheck"], statuses[1])
+                    and value["consumers_recheck"] == []
+                    and type(value["dependent_services"]) is int and value["dependent_services"] == 0
+                    and type(value["dependent_services_recheck"]) is int and value["dependent_services_recheck"] == 0,
+                    "The finalizer summary differs from the rechecked complete same-handle calls.")
+    return value
+
+
+@contextmanager
+def owned_module(current, relative, expected, role):
+    require((relative, expected, role) in (
+        (CORE_PATH, CORE_BLOB, "core"), (LOADED_PATH, LOADED_BLOB, "loaded")),
+        "Only the two exact reviewed service-admission dependencies may be loaded.")
+    name = "_owned_vbcable_cleanup_" + role + "_" + uuid4().hex
+    require(name not in sys.modules, "The new private service dependency name already exists.")
+    module, first = None, None
+    try:
+        module = current.load_file(current.CONTROL / relative, name, expected)
+        require(sys.modules.get(name) is module, "The admitted module did not retain its exact registry owner.")
+        yield module
+    except BaseException as error:
+        first = error
+    finally:
+        if module is not None:
+            try:
+                require(sys.modules.get(name) is module, "An unrelated module replaced the owned service dependency.")
+                del sys.modules[name]
+            except BaseException as error:
+                first = keep(first, error, "Owned service admission module close")
+    if first is not None:
+        raise first
+
+
+def _read(context, name, maximum=MAX_JSON, empty=False):
+    raw = context["native_control"].original(context["evidence"] / name, maximum, allow_empty=empty)
+    context["originals"][name] = (raw, maximum, empty)
+    return raw
+
+
+def _source(context, name, path, expected, maximum=512 * 1024):
+    driver = context["driver"]
+    path = Path(path).resolve(strict=True)
+    raw = driver.source_bytes(path)
+    require(0 < len(raw) <= maximum and driver.blob(raw) == expected,
+            "An exact service receiver/source dependency changed: " + name)
+    context["sources"][name] = dict(path=str(path), git_blob_sha1=expected, **digest(raw))
+    return raw
+
+
+def _binding(context):
+    driver = context["driver"]
+    return dict(product=driver.PRODUCT, helpers=driver.HELPERS, control=context["control_commit"],
+        run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+        evidence=str(context["evidence"]), work_directory=str(context["work"]),
+        product_root=str(context["product"]), helper_root=str(context["helpers"]),
+        initial_audio=digest(context["initial_audio_raw"]), target=context["service_target"])
+
+
+def _common_inputs(context):
+    return {name: digest(context["originals"][name][0]) for name in context["common_original_names"]}
+
+
+def _cleanup_request(context):
+    return dict(schema="resonance-owned-vbcable-cleanup-request/1", mode="cleanup",
+        binding=_binding(context), sources=context["sources"], inputs=_common_inputs(context),
+        executable=str(context["powershell"]),
+        arguments=["-NoProfile", "-NonInteractive", "-File", str(context["cleanup_script"])],
+        maximum_outer_seconds=180, post_package_seconds=15, maximum_attempts=1,
+        authority="EXACT_ORIGINAL_DEVICE_PACKAGE_AND_ONE_ADMITTED_SERVICE_ONLY")
+
+
+def admit(stage, evidence, product, helpers, control_commit, driver, native_control, current):
+    require(stage in ("cleanup", "baseline", "finalize", "readmission"),
+            "The fixed owned-service receiver stage differs.")
+    require(current.LOADED_DRIVER_PATH == LOADED_PATH and current.LOADED_DRIVER_BLOB == LOADED_BLOB
+            and current.OWNED_SERVICE_CORE_PATH == CORE_PATH and current.OWNED_SERVICE_CORE_BLOB == CORE_BLOB
+            and current.OWNED_SERVICE_CLEANUP_PATH == CLEANUP_PATH
+            and current.OWNED_SERVICE_CLEANUP_BLOB == CLEANUP_BLOB
+            and current.OWNED_SERVICE_PATH == RECEIVER_PATH,
+            "The complete current service source closure differs.")
+    evidence, product, helpers = map(lambda item: Path(item).resolve(strict=True), (evidence, product, helpers))
+    with owned_module(current, CORE_PATH, CORE_BLOB, "core") as core, \
+            owned_module(current, LOADED_PATH, LOADED_BLOB, "loaded") as loaded:
+        with loaded._AdmissionModules(driver, current, helpers) as modules:
+            context = loaded._context(loaded.BEFORE, evidence, product, helpers, control_commit,
+                modules.driver, native_control, modules.current, historical=stage in ("finalize", "readmission"))
+            image_family, image_record = loaded._query_originals(context, baseline=True)
+            context["_admitted_modules"] = tuple(module for _, module in modules.owned)
+            setup_modules = [module for _, module in modules.owned
+                             if Path(module.__file__).resolve(strict=True) ==
+                                (current.CONTROL / current.SETUPAPI_PATH).resolve(strict=True)]
+            require(len(setup_modules) == 1, "The exact existing phase validator was not retained once.")
+            setup = setup_modules[0]
+            context["driver"], context["current"] = driver, current
+            context.update(core=core, loaded=loaded, setup=setup, product=product, helpers=helpers,
+                           evidence=evidence, control_commit=control_commit, work_originals={})
+            before_wrapper = native_control.decode(_read(context, loaded.BEFORE + ".json"))
+            setup._phase(before_wrapper, loaded.BEFORE, ("COMPLETE_READ_ONLY_OBSERVATION",), driver,
+                control_commit, os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],
+                context["family_settlement"], context["product_owners"])
+            require(same(before_wrapper.get("loaded_driver_observation"), image_record),
+                    "The exact positive loaded image baseline differs from its original phase.")
+            admission = native_control.decode(_read(context, "cleanup-readonly-admission.json"))
+            setup._phase(admission, "cleanup-readonly-admission", ("PASS",), driver, control_commit,
+                os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],
+                context["family_settlement"], context["product_owners"])
+            binding = context["spec"]["binding"]
+            require(same(admission.get("readonly_family_settlement"), binding["original_relations"])
+                    and same(admission.get("devnode_family_settlement"),
+                             binding["original_devnode_observation"]["query_family_settlement"])
+                    and same(admission.get("loaded_driver_family_settlement"), image_family),
+                    "The complete three original query families were not settled before cleanup.")
+        # Completed source receipts are re-admitted by the current controller
+        # in both parent and worker. Their original bytes also bind this exact
+        # operation request; no tests, network or native producer is rerun here.
+        for name in ("source163/qualification.json", "source163/unittest-original.log",
+                     "product-source/qualification.json", "product-source/unittest-original.log"):
+            _read(context, name)
+        context["common_original_names"] = tuple(name for name in context["originals"] if name != "nvda-audio.json")
+        original_audio = native_control.decode(context["audio_raw"])
+        live_raw = _read(context, "nvda-audio.json")
+        live_audio = native_control.decode(live_raw)
+        context["reader"].validate_audio_receipt(live_audio, context["prepared"])
+        require(all(same(live_audio.get(key), value) for key, value in original_audio.items()
+                    if key not in ("device_removal", "package_removal"))
+                and live_audio.get("initial_state") == "ABSENT" and live_audio.get("install_started") is True
+                and same(live_audio.get("ownership"), original_audio["ownership"]),
+                "The current audio receipt changed an original new-device ownership field.")
+        if stage in ("cleanup", "baseline"):
+            require(live_raw == context["audio_raw"], "A baseline cannot adopt ownership after cleanup started.")
+        context["initial_audio_raw"], context["live_audio_raw"] = context["audio_raw"], live_raw
+        context["live_audio"] = live_audio
+        owner = original_audio["ownership"]
+        target = dict(service=owner["service"], device_id=owner["device_id"],
+            children=list(context["targets"][1:]), service_image_raw=owner["service_image_raw"],
+            service_type=owner["service_type"], service_start=owner["service_start"],
+            service_error_control=owner["service_error_control"])
+        core.validate_target(target)
+        context["service_target"] = target
+        work = Path(original_audio["work_directory"]).resolve(strict=True)
+        runner = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+        require(work == Path(os.environ["PROCESS_NATIVE_WORK"]).resolve(strict=True)
+                and work.is_relative_to(runner) and evidence.is_relative_to(runner)
+                and Path(os.environ["PROCESS_NATIVE_EVIDENCE"]).resolve(strict=True) == evidence,
+                "The service cleanup work/evidence directory is not this original disposable attempt.")
+        context["work"] = work
+        powershell = Path(os.environ["ProgramFiles"]) / "PowerShell" / "7" / "pwsh.exe"
+        context["powershell"] = powershell.resolve(strict=True)
+        require(context["powershell"] == powershell and powershell.is_absolute(),
+                "The exact installed PowerShell path is not canonical.")
+        context["cleanup_script"] = (current.CONTROL / CLEANUP_PATH).resolve(strict=True)
+        _source(context, "service_core", current.CONTROL / CORE_PATH, CORE_BLOB)
+        _source(context, "service_receiver", current.CONTROL / RECEIVER_PATH, current.OWNED_SERVICE_BLOB)
+        require(Path(__file__).resolve(strict=True) == current.CONTROL / RECEIVER_PATH,
+                "The executing service receiver came from another source.")
+        _source(context, "service_cleanup", context["cleanup_script"], CLEANUP_BLOB)
+        _source(context, "original_vbcable_helper", helpers / HELPER_PATH, HELPER_BLOB)
+        _source(context, "original_prerequisite_bridge", helpers / BRIDGE_PATH, BRIDGE_BLOB)
+        for number, (relative, expected) in enumerate(PROCESS_SOURCE_PINS):
+            _source(context, "prerequisite_source_" + str(number), helpers / "carr-library" / relative,
+                    expected, 256 * 1024)
+        context["outer_spec"] = _cleanup_request(context)
+        if stage != "cleanup":
+            snapshot = _read(context, "owned-service/cleanup.audio.json")
+            require(snapshot == context["initial_audio_raw"], "The outer cleanup owner retained another initial audio.")
+            request_raw = _read(context, "owned-service/cleanup.request.json", MAX_REQUEST)
+            require(same(native_control.decode(request_raw), context["outer_spec"]),
+                    "The original outer cleanup creation request changed.")
+            context["outer_request_raw"] = request_raw
+        if stage in ("finalize", "readmission"):
+            require_ordinary_commands(context)
+            baseline_record = original_operation(context, "baseline")
+            context["baseline_record"] = baseline_record
+            context["baseline"] = baseline_record["native_result"]
+            require(baseline_record["ordinary_cleanup_admission"] == ALLOW_ORDINARY,
+                    "No failed baseline can authorize this cleanup successor.")
+            baseline_phase = native_control.decode(_read(context, PHASE_NAMES["baseline"] + ".json"))
+            setup._phase(baseline_phase, PHASE_NAMES["baseline"], ("COMPLETE_BASELINE",), driver,
+                control_commit, os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"],
+                context["family_settlement"], context["product_owners"])
+            require(same(baseline_phase.get("owned_service_observation"), baseline_record),
+                    "The complete service baseline phase differs from its actual worker originals.")
+            handoff_raw = _read(context, "owned-service/finalize.handoff.json", MAX_REQUEST)
+            handoff = native_control.decode(handoff_raw)
+            phase_raw = context["originals"][PHASE_NAMES["baseline"] + ".json"][0]
+            require(type(handoff) is dict and set(handoff) == {"schema", "phase", "control", "helper_commit",
+                    "run_id", "run_attempt", "work_directory", "deadline", "package_removal_receipt", "baseline_phase"}
+                    and handoff["schema"] == "resonance-owned-vbcable-service-handoff/1"
+                    and handoff["phase"] == "finalize" and handoff["control"] == control_commit
+                    and handoff["helper_commit"] == driver.HELPERS["commit"]
+                    and handoff["run_id"] == os.environ["GITHUB_RUN_ID"]
+                    and handoff["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
+                    and handoff["work_directory"] == str(work)
+                    and same(handoff["package_removal_receipt"], live_audio["package_removal"]["owner"]["receipt"])
+                    and same(handoff["baseline_phase"], dict(path=str(evidence / (PHASE_NAMES["baseline"] + ".json")),
+                                                             **digest(phase_raw)))
+                    and same(handoff["deadline"], live_audio.get("service_finalization_deadline")),
+                    "The original post-package handoff changed its attempt, completed command or baseline.")
+            validate_deadline(handoff["deadline"], "finalize")
+            context["deadline"] = handoff["deadline"]
+        recheck(context)
+        return context
+
+
+def validate_deadline(value, phase):
+    seconds = 5 if phase == "baseline" else 15
+    require(phase in PHASES and type(value) is dict and set(value) ==
+            {"clock", "frequency", "started_ticks", "deadline_ticks", "maximum_seconds"}
+            and value["clock"] == "WINDOWS_QPC"
+            and all(type(value[key]) is int for key in ("frequency", "started_ticks", "deadline_ticks", "maximum_seconds"))
+            and value["frequency"] > 0 and 0 <= value["started_ticks"] < value["deadline_ticks"] < 2**63
+            and value["maximum_seconds"] == seconds
+            and value["deadline_ticks"] - value["started_ticks"] == seconds * value["frequency"],
+            "The original operation does not retain its one absolute QPC deadline.")
+    return value
+
+
+def recheck(context):
+    for name, (raw, maximum, empty) in context["originals"].items():
+        require(context["native_control"].original(context["evidence"] / name, maximum,
+            allow_empty=empty) == raw, "An original owned service admission input changed: " + name)
+    for path, (raw, maximum, empty) in context["work_originals"].items():
+        require(context["native_control"].original(Path(path), maximum, allow_empty=empty) == raw,
+                "An exact ordinary command original changed during service admission.")
+    for value in context["sources"].values():
+        raw = context["driver"].source_bytes(Path(value["path"]))
+        require(digest(raw) == {key: value[key] for key in ("bytes", "sha256")}
+                and context["driver"].blob(raw) == value["git_blob_sha1"],
+                "A complete service receiver dependency changed during the owned operation.")
+
+
+PROCESS_SOURCE_PINS = (
+    ("src/carr_library/__init__.py", "e1c00d8eef35e3406c7bf4240adea8fd61a2793f"),
+    ("src/carr_library/offline_policy.py", "8af7970729ebdbad82c2ebc6888b78efd140bbe5"),
+    ("src/carr_library/audio/__init__.py", "fa4f87daacff1691f322fa3f67ea92bf0983dd50"),
+    ("src/carr_library/audio/capture_types.py", "a94b63e644f800b80b0cb507d52377c8416052bb"),
+    ("src/carr_library/audio/cleanup.py", "f73a023a1078cce32138bfe0d8ba88076f40da4c"),
+    ("src/carr_library/audio/windows_job.py", "64953a31f6949c9f85ff5a2c6426f6126715e473"),
+    ("src/carr_library/audio/capture_process.py", "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"),
+)
+OPERATION_SUFFIXES = (".audio.json", ".request.json", ".json", ".stdout.bin", ".stderr.bin")
+
+
+def validate_ordinary_wire(value, raws, log, executable, arguments, source_commit, source_files, bridge_raw, cable):
+    cable.process_result(value, log, source_commit)
+    request, response = json.loads(raws["request"]), json.loads(raws["receipt"])
+    require(type(request) is dict and same(request, dict(schema=1, source_commit=source_commit,
+        executable=executable, arguments=arguments, work_directory=str(log.parent),
+        log_path=str(log), timeout=30)), "An original ordinary command changed its exact target or command flags.")
+    require(type(response) is dict and response.get("schema") == 1
+            and type(response.get("schema")) is int and response.get("kind") == "carr-owned-prerequisite-command"
+            and response.get("status") == "COMPLETE" and response.get("source_commit") == source_commit
+            and response.get("request_sha256") == sha256(raws["request"]).hexdigest()
+            and response.get("script_sha256") == sha256(bridge_raw).hexdigest()
+            and response.get("owned_family_cleanup") == "SETTLED"
+            and type(response.get("exit_code")) is int and response["exit_code"] == 0
+            and same(response.get("source_files"), source_files)
+            and same(value["owner"]["source_files"], source_files)
+            and value["owner"]["script_sha256"] == response["script_sha256"],
+            "The exact ordinary command did not complete with its original source-bound owner.")
+    expected = dict(stdout=dict(path=str(log), **digest(raws["stdout"])),
+        stderr=dict(path=str(PureWindowsPath(str(log) + ".stderr")), **digest(raws["stderr"])),
+        request=dict(path=str(PureWindowsPath(str(log) + ".request.json")), **digest(raws["request"])),
+        receipt=dict(path=str(PureWindowsPath(str(log) + ".process.json")), **digest(raws["receipt"])))
+    require(same(value["stdout"], expected["stdout"]) and same(value["stderr"], expected["stderr"])
+            and same(value["owner"]["request"], expected["request"])
+            and same(value["owner"]["receipt"], expected["receipt"])
+            and same(response.get("stdout"), expected["stdout"])
+            and same(response.get("stderr"), expected["stderr"]),
+            "An ordinary command changed its complete original request, receipt or streams.")
+    return dict(request=expected["request"], receipt=expected["receipt"], stdout=expected["stdout"],
+                stderr=expected["stderr"], owned_family_cleanup="SETTLED", exit_code=0)
+
+
+def require_ordinary_commands(context):
+    support, driver = context["native_control"], context["driver"]
+    source_files = []
+    for relative, pin in PROCESS_SOURCE_PINS:
+        raw = driver.source_bytes(context["helpers"] / "carr-library" / relative)
+        require(0 < len(raw) <= 256 * 1024 and driver.blob(raw) == pin,
+                "A prerequisite bridge source differs from its original helper blob.")
+        source_files.append(dict(path=relative, **digest(raw)))
+    bridge_raw = driver.source_bytes(context["helpers"] / BRIDGE_PATH)
+    require(driver.blob(bridge_raw) == BRIDGE_BLOB, "The exact original prerequisite bridge changed.")
+    work = context["work"]
+    owned = context["prepared"]["audio_endpoint"]["ownership"]
+    executable = str(PureWindowsPath(context["windows"]) / "System32" / "pnputil.exe")
+    cable = context["reader"].vbcable_support()
+    commands = {}
+    for name, leaf, arguments in (
+        ("device_removal", "vbcable-remove-device.log", ["/remove-device", owned["device_id"]]),
+        ("package_removal", "vbcable-delete-package.log", ["/delete-driver", owned["package"]["published_inf"]])):
+        raws = {}
+        for kind, suffix, cap, empty in (("stdout", "", 1024 * 1024, False),
+                ("stderr", ".stderr", 1024 * 1024, True), ("request", ".request.json", 65536, False),
+                ("receipt", ".process.json", 65536, False)):
+            path = work / (leaf + suffix)
+            raw = support.original(path, cap, allow_empty=empty)
+            context["work_originals"][str(path)] = (raw, cap, empty)
+            raws[kind] = raw
+        commands[name] = validate_ordinary_wire(context["live_audio"][name], raws,
+            PureWindowsPath(str(work)) / leaf, executable, arguments, driver.HELPERS["commit"],
+            source_files, bridge_raw, cable)
+    context["ordinary_commands"] = commands
+    return commands
+
+
+def _operation_inputs(context, phase, audio_raw):
+    result = _common_inputs(context)
+    result["nvda-audio.json"] = digest(audio_raw)
+    result["owned-service/cleanup.audio.json"] = digest(context["initial_audio_raw"])
+    result["owned-service/cleanup.request.json"] = digest(context["outer_request_raw"])
+    if phase == "finalize":
+        for suffix in OPERATION_SUFFIXES:
+            name = "owned-service/baseline" + suffix
+            result[name] = digest(context["originals"][name][0])
+        for name in (PHASE_NAMES["baseline"] + ".json", "owned-service/finalize.handoff.json"):
+            result[name] = digest(context["originals"][name][0])
+    return result
+
+
+def _operation_request(context, phase, deadline, audio_raw):
+    validate_deadline(deadline, phase)
+    return dict(schema="resonance-owned-vbcable-service-request/1", phase=phase,
+        binding=_binding(context), deadline=deadline, sources=context["sources"],
+        inputs=_operation_inputs(context, phase, audio_raw),
+        ordinary_commands={} if phase == "baseline" else context["ordinary_commands"],
+        work_originals={} if phase == "baseline" else {
+            Path(name).name: digest(raw) for name, (raw, _, _) in context["work_originals"].items()},
+        executable=str(context["runtime"]),
+        arguments=["-I", "-B", "-X", "utf8", context["sources"]["controller"]["path"],
+                   "--owned-service-worker", phase],
+        maximum_stream_bytes=MAX_STREAM, maximum_attempts=1,
+        authority="READ_ONLY_BASELINE" if phase == "baseline" else "ONE_EXACT_OWNED_DELETE_SERVICE")
+
+
+def require_claim(raw, request_raw, request, pid, core):
+    require(type(raw) is bytes and 0 < len(raw) <= 4096, "The complete original worker creation claim is absent.")
+    value = json.loads(raw)
+    require(type(value) is dict and set(value) ==
+            {"schema", "phase", "request", "pid", "deadline", "qpc_ticks", "native_calls_started"}
+            and value["schema"] == "resonance-owned-vbcable-service-claim/1"
+            and value["phase"] == request["phase"] and same(value["request"], digest(request_raw))
+            and type(value["pid"]) is int and value["pid"] == pid > 0
+            and same(value["deadline"], request["deadline"])
+            and type(value["qpc_ticks"]) is int
+            and request["deadline"]["started_ticks"] <= value["qpc_ticks"] < request["deadline"]["deadline_ticks"]
+            and value["native_calls_started"] is False,
+            "The exact worker creation claim belongs to another process, request or deadline.")
+    return value
+
+
+def require_operation(record, request_raw, request, streams, claim_raw, context, phase):
+    require(type(record) is dict and record.get("schema") == "resonance-owned-vbcable-service-operation/1"
+            and record.get("phase") == phase and same(record.get("binding"), _binding(context))
+            and same(record.get("request"), request) and same(record.get("request_file"),
+                dict(path=phase + ".request.json", **digest(request_raw)))
+            and record.get("family_settlement") == "SETTLED"
+            and type(record.get("owned_pid")) is int and record["owned_pid"] > 0
+            and type(record.get("exit_code")) is int and record["exit_code"] == 0
+            and record.get("settled_exit_code") == 0 and type(record.get("settled_exit_code")) is int
+            and record.get("original_receipts_rechecked") is True
+            and same(record.get("process_family_sources"), list(context["family"].records))
+            and record.get("error") is None and record.get("secondary_notes") == [],
+            "The exact service worker or its original source/receipt owner did not complete.")
+    require_claim(claim_raw, request_raw, request, record["owned_pid"], context["core"])
+    require(same(record.get("worker_claim"), digest(claim_raw))
+            and base64.b64decode(record["worker_claim_base64"], validate=True) == claim_raw
+            and record.get("stdout_complete") is True and record.get("stderr_complete") is True,
+            "The exact retained worker claim or complete original streams changed.")
+    for name in ("stdout", "stderr"):
+        require(type(streams.get(name)) is bytes and len(streams[name]) <= MAX_STREAM
+                and same(record.get(name + "_original"), dict(path=phase + "." + name + ".bin",
+                                                              **digest(streams[name]))),
+                "A complete owned service command stream changed.")
+    require(streams["stderr"] == b"", "A successful exact service worker emitted unexpected stderr.")
+    output = json.loads(streams["stdout"])
+    require(type(output) is dict and set(output) == {"schema", "phase", "request", "claim", "native_result"}
+            and output["schema"] == "resonance-owned-vbcable-service-output/1"
+            and output["phase"] == phase and same(output["request"], digest(request_raw))
+            and same(output["claim"], digest(claim_raw)), "The worker output differs from its exact creation request.")
+    native = require_complete_api(output["native_result"], phase, context["service_target"],
+        request["deadline"], context["core"], baseline=context.get("baseline"))
+    require(same(record.get("native_result"), native) and record.get("status") == native["status"]
+            and record.get("ordinary_cleanup_admission") == (ALLOW_ORDINARY if phase == "baseline" else "NOT_A_BASELINE"),
+            "The retained service result or baseline authority differs from actual original output.")
+    window = record.get("family_settled_clock")
+    require(type(window) is dict and set(window) == {"ticks", "within_deadline"}
+            and type(window["ticks"]) is int and window["within_deadline"] is True
+            and request["deadline"]["started_ticks"] <= window["ticks"] < request["deadline"]["deadline_ticks"],
+            "The actual service worker family did not settle inside the same original deadline.")
+    return record
+
+
+def original_operation(context, phase):
+    prefix = "owned-service/" + phase
+    raw_audio = _read(context, prefix + ".audio.json")
+    if phase == "baseline":
+        require(raw_audio == context["initial_audio_raw"], "The baseline audio original was changed or taken after removal.")
+    else:
+        audio = context["native_control"].decode(raw_audio)
+        context["reader"].validate_audio_receipt(audio, context["prepared"])
+        require(same(audio.get("ownership"), context["prepared"]["audio_endpoint"]["ownership"])
+                and same(audio.get("device_removal"), context["live_audio"].get("device_removal"))
+                and same(audio.get("package_removal"), context["live_audio"].get("package_removal"))
+                and same(audio.get("service_finalization_deadline"), context["deadline"]),
+                "The finalizer snapshot changed its exact owned commands or original deadline.")
+    raw_request = _read(context, prefix + ".request.json", MAX_REQUEST)
+    request = context["native_control"].decode(raw_request)
+    expected = _operation_request(context, phase, request.get("deadline"), raw_audio)
+    require(same(request, expected), "The original service request changed its complete source/input admission.")
+    raw_record = _read(context, prefix + ".json")
+    record = context["native_control"].decode(raw_record)
+    streams = {name: _read(context, prefix + "." + name + ".bin", MAX_STREAM, True)
+               for name in ("stdout", "stderr")}
+    claim_raw = base64.b64decode(record["worker_claim_base64"], validate=True)
+    require_operation(record, raw_request, request, streams, claim_raw, context, phase)
+    # Self metadata is added only after the complete original receipt exists;
+    # it is not silently substituted into its own serialized bytes.
+    return dict(record, worker_receipt=dict(path=str(context["evidence"] / (prefix + ".json")),
+                                           **digest(raw_record)))

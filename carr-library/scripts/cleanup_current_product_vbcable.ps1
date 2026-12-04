@@ -84,23 +84,44 @@ function Invoke-CurrentServicePhase([string]$Phase) {
     }
     & $sourcePython -I -B -X utf8 $controller --phase $Phase --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $evidence --control-commit $env:CONTROL_COMMIT 2>&1 | ForEach-Object { [Console]::Out.WriteLine($_.ToString()) }
     [int]$code = $LASTEXITCODE
-    $path = Join-Path $evidence ($Phase + '.json')
-    $file = Get-VbCableFile $path
-    if ($file.bytes -lt 1 -or $file.bytes -gt 8388608) { throw 'The complete service phase original is missing or oversized.' }
-    $record = [IO.File]::ReadAllText($path) | ConvertFrom-Json
-    if ($record.schema -cne 'resonance-current-product-nvda-qualification/1' -or
-        $record.phase -cne $Phase -or $record.control -cne $env:CONTROL_COMMIT -or
-        $record.run_id -cne $env:GITHUB_RUN_ID -or $record.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or
-        $record.helpers.commit -cne $env:HELPER_SOURCE_COMMIT -or
-        (ConvertTo-Json -InputObject $record.identity_before -Depth 8 -Compress) -cne
-        (ConvertTo-Json -InputObject $record.identity_after -Depth 8 -Compress)) {
-        throw 'The service phase is not this source-bound current attempt.'
+    $first = $null; $record = $null; $operation = $null
+    if ($code -ne 0) {
+        $first = [System.Management.Automation.ErrorRecord]::new(
+            [InvalidOperationException]::new("The exact $Phase child exited $code."),
+            'CurrentServicePhaseExit', [System.Management.Automation.ErrorCategory]::InvalidResult, $null)
+        $first.Exception.Data['CURRENT_SERVICE_PHASE_EXIT'] = $code
     }
-    $operation = $record.owned_service_observation
-    if ($operation.family_settlement -cne 'SETTLED' -or
-        -not ($operation.original_receipts_rechecked -is [bool]) -or -not $operation.original_receipts_rechecked) {
-        throw 'The exact service worker and its retained originals have no positive settlement.'
+    try {
+        $path = Join-Path $evidence ($Phase + '.json')
+        $file = Get-VbCableFile $path
+        if ($file.bytes -lt 1 -or $file.bytes -gt 8388608) { throw 'The complete service phase original is missing or oversized.' }
+        $record = [IO.File]::ReadAllText($path) | ConvertFrom-Json
+        if ($record.schema -cne 'resonance-current-product-nvda-qualification/1' -or
+            $record.phase -cne $Phase -or $record.control -cne $env:CONTROL_COMMIT -or
+            $record.run_id -cne $env:GITHUB_RUN_ID -or $record.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or
+            $record.helpers.commit -cne $env:HELPER_SOURCE_COMMIT -or
+            (ConvertTo-Json -InputObject $record.identity_before -Depth 8 -Compress) -cne
+            (ConvertTo-Json -InputObject $record.identity_after -Depth 8 -Compress)) {
+            throw 'The service phase is not this source-bound current attempt.'
+        }
+        $operation = $record.owned_service_observation
+        if ($null -ne $first -and $null -ne $operation -and
+            $null -ne $operation.PSObject.Properties['error']) {
+            $first.Exception.Data['CURRENT_SERVICE_NATIVE_ERROR'] = [string]$operation.error
+            Write-Warning ('The retained original service phase error: ' + [string]$operation.error)
+        }
+        if ($operation.family_settlement -cne 'SETTLED' -or
+            -not ($operation.original_receipts_rechecked -is [bool]) -or -not $operation.original_receipts_rechecked) {
+            throw 'The exact service worker and its retained originals have no positive settlement.'
+        }
+    } catch {
+        if ($null -eq $first) { $first = $_ }
+        else {
+            $first.Exception.Data['CURRENT_SERVICE_PHASE_READ_SECONDARY'] = $_.Exception.ToString()
+            Write-Warning ('Reading the original failed service phase also failed: ' + $_.Exception.Message)
+        }
     }
+    if ($null -ne $first) { throw $first }
     [ordered]@{ code = $code; record = $record; operation = $operation; phase_receipt = $file }
 }
 function Wait-CurrentVbCableRegistrySettlement($Owned, $Clock) {
@@ -267,6 +288,11 @@ function Remove-CurrentOwnedVbCableEndpoint($Receipt) {
         $primary = $_
         $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'FAIL' -Force
         $Receipt | Add-Member -NotePropertyName cleanup_error -NotePropertyValue $primary.Exception.ToString() -Force
+        $notes = [ordered]@{}
+        foreach ($key in @('CURRENT_SERVICE_PHASE_EXIT', 'CURRENT_SERVICE_NATIVE_ERROR', 'CURRENT_SERVICE_PHASE_READ_SECONDARY')) {
+            if ($primary.Exception.Data.Contains($key)) { $notes[$key] = $primary.Exception.Data[$key] }
+        }
+        if ($notes.Count -ne 0) { $Receipt | Add-Member -NotePropertyName cleanup_phase_failure -NotePropertyValue $notes -Force }
         throw $primary
     } finally {
         try { Save-AudioReceipt $Receipt }
