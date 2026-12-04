@@ -17,6 +17,7 @@ from .language_detection import (Detector, DetectorUnavailable, POLICY, MODEL_SH
 
 MAX_MODELS = 8
 MAX_REGIONS = 12
+MAX_LINE_REVIEWS = 64
 MAX_REGION_WORDS = 1024
 MAX_EVIDENCE_BYTES = 1024 * 1024
 MAX_BASELINE_BYTES = 1024 * 1024
@@ -58,6 +59,34 @@ def _regions(blocks):
             group['bbox'] = [min(box[0], left), min(box[1], top),
                              max(box[2], right), max(box[3], bottom)]
     return tuple(groups[key] for key in order), truncated
+
+
+def _conflicting_line(words, language, detector, remaining, allowance):
+    """Check independent long lines before treating a paragraph as monolingual.
+
+    Short/weak lines cannot independently establish a language. This guard
+    never infers a model from script or substitutes a line into source text.
+    """
+    lines = {}
+    for word in words:
+        lines.setdefault(tuple(word['line']), []).append(word)
+    if len(lines) < 2:
+        return None, 0, False
+    reviewed = 0
+    for line, items in lines.items():
+        remaining()
+        text = ' '.join(word['text'] for word in items)
+        if sum(char.isalpha() for char in text) < MIN_LETTERS:
+            continue
+        if sum(max(0, word['confidence']) for word in items) / len(items) < 40:
+            continue
+        if reviewed >= allowance:
+            return None, reviewed, True
+        decision = detector.identify(text)
+        reviewed += 1
+        if decision['status'] == 'confident' and decision['language'] != language:
+            return {'source_line': list(line), 'detection': decision}, reviewed, False
+    return None, reviewed, False
 
 
 def language_candidates(image, raw, tsv, config, remaining, recognize):
@@ -109,6 +138,7 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
         accepted_languages = set()
         deferred = bool(truncated or not grouped)
         total_pixels = 0
+        line_reviews = 0
         for index, group in enumerate(grouped, 1):
             extra_remaining()
             words, box = group['words'], group['bbox']
@@ -128,6 +158,20 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
             if group['word_limit'] or model is None or mean_confidence < 40:
                 observation['status'] = ('first_pass_word_limit' if group['word_limit'] else
                     'weak_first_pass_ocr' if mean_confidence < 40 else selection)
+                deferred = True
+                if not append_observation(observation):
+                    return result, None
+                continue
+            conflict, reviewed, limited = _conflicting_line(
+                words, decision['language'], detector, extra_remaining,
+                MAX_LINE_REVIEWS - line_reviews)
+            line_reviews += reviewed
+            observation['line_language_reviews'] = reviewed
+            if conflict is not None or limited:
+                observation['status'] = ('mixed_paragraph_language_evidence'
+                                         if conflict is not None else 'line_language_review_limit')
+                if conflict is not None:
+                    observation['conflicting_line'] = conflict
                 deferred = True
                 if not append_observation(observation):
                     return result, None

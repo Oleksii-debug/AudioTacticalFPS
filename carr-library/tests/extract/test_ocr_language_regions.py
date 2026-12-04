@@ -238,3 +238,83 @@ def test_interleaved_mixed_language_inventory_keeps_source_order_and_coordinates
     assert [row['crop_bbox'] for row in observations['regions']] == [[16, 16, 458, 153], [516, 16, 458, 153]]
     assert [call['languages'] for call in calls] == ['eng', 'ukr']
     assert all(call['name'].startswith('language-region-') and call['psm'] == 6 for call in calls)
+
+
+def _same_paragraph_layout(texts):
+    rows = ['\t'.join(_TSV_FIELDS)]
+    for index, text in enumerate(texts, 1):
+        rows.append('\t'.join(map(str, [5, 1, 1, 1, index, 1,
+            20, 20 + (index - 1) * 70, 960, 50, 95, text])))
+    return '\n'.join(rows) + '\n'
+
+
+@pytest.mark.parametrize('case', ['contradiction', 'outside-pool', 'consistent', 'budget'])
+def test_independent_long_line_language_guard(monkeypatch, case):
+    # Synthetic classifier forces the paragraph/document to EN even when a
+    # confident independently classifiable line contradicts that decision.
+    lines = [EN, UK if case in ('contradiction', 'outside-pool') else EN]
+    raw, tsv = '\n'.join(lines), _same_paragraph_layout(lines)
+    decisions = []
+    calls = []
+
+    class Classifier:
+        def __init__(self, *, remaining):
+            self.remaining = remaining
+
+        def identify(self, text):
+            self.remaining()
+            decisions.append(text)
+            language = 'uk' if text == UK else 'en'
+            return {'status': 'confident', 'language': language,
+                    'predicted_language': language, 'confidence': .99, 'margin': .95}
+
+    monkeypatch.setattr(regions, 'Detector', Classifier)
+    if case == 'budget':
+        monkeypatch.setattr(regions, 'MAX_LINE_REVIEWS', 1)
+    original_recognize = fixture_recognize(calls)
+
+    def recognize(image, name, **kwargs):
+        result = original_recognize(image, name, **kwargs)
+        return (raw, tsv) if name == 'language-page' else result
+
+    # Both possible language codes need not be admitted. An independently
+    # detected outside-pool line is still contradictory evidence.
+    pool = 'eng+deu' if case == 'outside-pool' else 'eng+ukr'
+    with Image.new('RGB', (1000, 200), 'white') as image:
+        before = sha256(image.tobytes()).hexdigest()
+        result, candidate = regions.language_candidates(image, raw, tsv,
+            Config(languages=pool, automatic_languages=True), lambda: 30, recognize)
+        assert sha256(image.tobytes()).hexdigest() == before
+
+    region, = result['regions']
+    if case in ('contradiction', 'outside-pool'):
+        assert candidate is None and not calls
+        assert region['status'] == 'mixed_paragraph_language_evidence'
+        assert region['conflicting_line']['source_line'] == [1, 1, 2]
+        assert region['conflicting_line']['detection']['language'] == 'uk'
+        assert region['line_language_reviews'] == 2
+    elif case == 'budget':
+        assert candidate is None and not calls
+        assert region['status'] == 'line_language_review_limit'
+        assert region['line_language_reviews'] == 1
+    else:
+        assert candidate == (raw, tsv)
+        assert [call['psm'] for call in calls] == [6, 3]
+        assert region['line_language_reviews'] == 2
+    assert raw == '\n'.join(lines) and tsv == _same_paragraph_layout(lines)
+
+
+def test_short_and_weak_lines_are_not_confident_language_evidence():
+    # Keep the existing confidence and length gates instead of inferring a
+    # model from a few letters or unreliable OCR.
+    calls = []
+    class Classifier:
+        def identify(self, text):
+            calls.append(text)
+            raise AssertionError('short/weak line reached classifier')
+    words = [
+        {'line': (1, 1, 1), 'text': 'Ґанок', 'confidence': 99},
+        {'line': (1, 1, 2), 'text': UK, 'confidence': 39},
+    ]
+    assert regions._conflicting_line(words, 'en', Classifier(), lambda: 30, 0) == (None, 0, False)
+    assert not calls
