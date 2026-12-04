@@ -145,6 +145,8 @@ ROUTE_PORTABLE = (
     'tests/citations/test_res11_visible_printed_label.py',
     'tests/storage/test_pending_backup.py',
     'tests/ingest/test_res10_existing_asset_inventory_bound.py',
+    'tests/extract/test_epub_ordered.py',
+    'tests/extract/test_epub_navigation.py',
     'tests/reader/test_pronunciation_worker_contract.py',
     'tests/ui/test_transcription_diarization.py',
     'tests/storage/test_res12_pending_sqlite_close.py',
