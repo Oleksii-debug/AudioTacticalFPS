@@ -88,7 +88,7 @@ def _recheck_results(files, directories):
                 raise ValueError('A verified media file changed before acceptance.')
 
 
-def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True):
+def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True, _observed=None):
     job = local_path(job, exists=True)
     results = job / 'results'
     expected = {f"{row['index']:06d}" for row in definition['inputs']}
@@ -144,6 +144,10 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
     # A non-stopping observer can change an earlier file while a later input
     # is being checked. No external callbacks may follow this final sweep.
     _recheck_results(files, directories)
+    if _observed is not None:
+        # Owning services with later cleanup/observation boundaries retain the
+        # same identities for a final metadata recheck, without hashing again.
+        _observed.append((files, directories))
     return tuple(answer)
 
 
@@ -411,19 +415,24 @@ class MediaConversionService:
     def verify(self, job_id, *, cancelled=lambda: False):
         media_worker.check(cancelled)
         job = self._job(job_id)
+        observed = []
         with project_lock(job):
             media_worker.check(cancelled)
             self._current()
             definition = read_definition(job)
             state = validate_job(read_json(job / 'job.json', limit=MAX_METADATA_BYTES), definition)
-            results = verified_results(job, definition, cancelled=cancelled)
+            results = verified_results(job, definition, cancelled=cancelled, _observed=observed)
             if state['completed'] > len(results) or state['status'] == 'complete' and len(results) != state['total']:
                 raise ValueError('The media checkpoint has an incomplete verified result inventory.')
             summary = dict(id=job_id, status=state['status'], completed=len(results), total=state['total'],
                         outputs=[dict(index=row['index'], **row['output']) for row in results])
         self._current()
-        # verified_results performs the final stop probe before its callback-free
-        # integrity sweep. Another probe here could invalidate accepted bytes.
+        media_worker.check(cancelled)
+        # Preserve Stop after inventory verification and lock cleanup. Its last
+        # observer may change accepted files, so recheck the same observations
+        # after it returns, without another callback or full audio hash pass.
+        for files, directories in observed:
+            _recheck_results(files, directories)
         return summary
 
     def presets(self):

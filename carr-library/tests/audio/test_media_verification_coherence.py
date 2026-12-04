@@ -1,4 +1,5 @@
 """A verified media prefix must still match after later observer callbacks."""
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -96,6 +97,38 @@ def test_restored_mtime_cannot_hide_same_size_media_changes(completed, target):
     with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
         service.verify(job.name, cancelled=cancelled)
     assert changed == [paths[target]]
+
+
+@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+@pytest.mark.parametrize('phase', ['lock-exit', 'final-observer'])
+def test_verify_rechecks_files_after_releasing_its_job_lock(completed, monkeypatch, target, phase):
+    service, job, _, _, paths = completed
+    native_lock = conversion.project_lock
+    released, changed = [], []
+
+    def mutate():
+        path = paths[target]
+        original = path.read_bytes()
+        path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+        changed.append(path)
+
+    @contextmanager
+    def observed_lock(*args, **kwargs):
+        with native_lock(*args, **kwargs):
+            yield
+        released.append(True)
+        if phase == 'lock-exit':
+            mutate()
+
+    def cancelled():
+        if released and phase == 'final-observer' and not changed:
+            mutate()
+        return False
+
+    monkeypatch.setattr(conversion, 'project_lock', observed_lock)
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        service.verify(job.name, cancelled=cancelled)
+    assert released == [True] and changed == [paths[target]]
 
 
 @pytest.mark.parametrize('damage', ['added-item', 'added-file', 'removed-receipt', 'replaced-results'])
