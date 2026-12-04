@@ -259,7 +259,7 @@ def test_staged_notice_inventory_preserves_platform_bytes(notice_fixture):
 
 @pytest.mark.parametrize("damage", [
     "none", "body", "body-same-size", "body-missing", "manifest", "manifest-missing",
-    "extra", "nested-extra", "none-selected", "injected-unselected",
+    "extra", "nested-extra", "none-selected", "injected-unselected", "case-alias", "root-file",
 ])
 def test_final_bundle_notice_authority(notice_fixture, damage):
     source, staged, record, body = notice_fixture
@@ -267,7 +267,7 @@ def test_final_bundle_notice_authority(notice_fixture, damage):
     lock = b"fixture lock\n"
     (staged / "install.lock").write_bytes(lock)
     (source / "SOURCES.json").write_text(json.dumps([record]), encoding="utf-8")
-    selected = {} if damage in ("none-selected", "injected-unselected") else {"fixture": "1.0"}
+    selected = {} if damage in ("none-selected", "injected-unselected", "case-alias", "root-file") else {"fixture": "1.0"}
     approved, expected = builder.copy_wheel_notices(source, selected, staged)
     target = staged / "notices" / "wheels"
     file = target / record["file"]
@@ -298,6 +298,13 @@ def test_final_bundle_notice_authority(notice_fixture, damage):
     elif damage == "injected-unselected":
         target.mkdir(parents=True)
         manifest.write_bytes(b"[]")
+    elif damage == "case-alias":
+        alias = staged / "Notices" / "WHEELS"
+        alias.mkdir(parents=True)
+        (alias / "SOURCES.json").write_bytes(b"[]")
+    elif damage == "root-file":
+        target.parent.mkdir()
+        target.write_bytes(b"unexpected non-directory")
     if damage in ("none", "none-selected"):
         files = builder.admitted_staged_inventory(staged, {}, lock, notice_inventory=expected)
         assert {k: v for k, v in files.items() if k.startswith("notices/wheels/")} == expected
