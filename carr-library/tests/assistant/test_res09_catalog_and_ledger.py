@@ -129,7 +129,8 @@ def scenario(tmp_path, monkeypatch, provider, source, target, *, parts=PARTS, ma
         return obj
     state.open = service
     obj = service()
-    obj.jobs.save({'id':IDENTITY,'title':'Synthetic long batch','status':'queued','pending':None,'receipts':[],
+    obj.jobs.save({'schema':{LOCAL:mod.LOCAL_SCHEMA, BASIC:mod.SCHEMA, ADVANCED:mod.ADVANCED_SCHEMA}[provider],
+        'id':IDENTITY,'title':'Synthetic long batch','status':'queued','pending':None,'receipts':[],
         'approval':{},'source_language':source,'target_language':target,'library_root':str(tmp_path),
         'ledger_identity':obj._ledger_identity(),'profile':job_profile(profile),'language_catalog_sha256':digest(rows),
         'source_text':''.join(parts),'source_sha256':mod.text_hash(''.join(parts)),

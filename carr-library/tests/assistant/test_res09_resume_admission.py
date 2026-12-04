@@ -65,7 +65,7 @@ def scenario(monkeypatch):
     stop = Event()
     profile = SimpleNamespace(provider='google-translation-v2')
     calls, operations = [], {}
-    value = {'status':'queued','pending':None,'receipts':[], 'approval':{},
+    value = {'schema':mod.SCHEMA,'status':'queued','pending':None,'receipts':[], 'approval':{},
              'source_language':'en','target_language':'uk','ledger_identity':[1,2],
              'allocations':[0]}
     service.jobs = Store(value)

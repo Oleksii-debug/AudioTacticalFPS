@@ -126,6 +126,7 @@ def native_installation(installed, tmp_path, monkeypatch, *, mode='audio', attem
     # The synthetic copied interpreter uses the same trusted standard library.
     # This does not represent or provision any separately installed voice Python.
     monkeypatch.setenv('PYTHONHOME', sys.base_prefix)
+    monkeypatch.setenv('PYTHONDONTWRITEBYTECODE', '1')
     if os.name == 'nt':
         # The loader needs these beside the relocated host before PYTHONHOME applies.
         for pattern in ('python*.dll', 'vcruntime*.dll'):
