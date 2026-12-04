@@ -163,6 +163,13 @@ jobs:
             tests/security/test_managed_maintenance_entry.py \
             tests/security/test_managed_installation.py \
             tests/ui/test_federated_labels.py \
+            tests/research/test_res11_notebook_signals.py \
+            tests/research/test_notebook_search.py \
+            tests/research/test_res11_notebook_read_admission.py \
+            tests/research/test_res11_notebook_scope.py \
+            tests/e2e/test_notebook_research_workflow.py \
+            tests/search/test_res11_window_budget_preflight.py \
+            tests/search/test_res11_thematic_admission.py \
             2>&1 | tee res11-source-results/strict-source.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
