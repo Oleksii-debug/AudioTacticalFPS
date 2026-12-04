@@ -1,12 +1,12 @@
 # Prospective current-source first-party build
 
-This controller is prepared without a published execution ref. Its full-source proof binding is deliberately UNBOUND and fails before toolchain acquisition or application build.
+This controller is prepared without a published execution ref. Root independently accepted the complete original full317 evidence before binding this build; application build and installation are still NOT_RUN at this commit.
 
 ## Source and prerequisites
 
 The application checkout is exactly 0c5c8fa6a22f7456a960084a8d4980a20575bb2d, tree 8d4b269947af3c62dc3a5014f4f1b0f0cdab32b3. The workflow controller is a separate immutable GitHub Actions head. The existing wheel source verifier compares every included application source against the selected product commit.
 
-The prerequisite is exact complete317 controller 3cf08eec61e5512f6df20089e62a5780b5a79f8d, run47263274923, attempt1, literal verification/res11-local-voice-composed-source-20261204 and both selected OS jobs. Before publication, root must review the original phase reports and bind their durable proof commit. Authenticated unredirected API reads then independently require that exact run and both jobs to be complete and successful. A branch or job name alone cannot admit a different source or run.
+The prerequisite is exact complete317 controller 3cf08eec61e5512f6df20089e62a5780b5a79f8d, run47263274923, attempt1, literal verification/res11-local-voice-composed-source-20261204 and both selected OS jobs. The bound original proof is 289755e3b62e0815d8b6a5938444969e8345f91c, tree887f2b4956a9d5116a40ba3e0c77bd4d4a225f67, prefix review/source-gate-3cf08e-originals-20261204/. Its original manifest is3,603 bytes with SHA256 f008f0de898cbf9faa14cae061e96108be241fa7ec151a714f6959cee1a85c16. Root independently reconstructed38 primary frames into all15 originals, verified all14 phase identities and complete declared inventories against actual primary test nodes, module verdict order/counts/elapsed, exact mixed-node reasons and unchanged native fixtures. Linux passed10,762 cases across285 modules with four declared platform skips; Windows passed13,690 across314 modules with fifteen declared platform skips; strict groups had zero failures or skips. These source-only results do not imply an installed or native-model result. Authenticated unredirected API reads then independently require that exact run and both jobs to be complete and successful. A branch or job name alone cannot admit a different source or run.
 
 ## Existing build path
 
