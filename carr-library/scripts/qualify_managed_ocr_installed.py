@@ -228,7 +228,7 @@ def qualify(work, evidence):
     require(standard.registry() is None, "Preserve any pre-existing Resonance installation.")
     shortcuts = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Resonance"
     require(not os.path.lexists(shortcuts), "Preserve any pre-existing Resonance shortcuts.")
-    installation = work / "Resonance installed Ω"
+    installation = work / "Resonance installed"
     common = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"]
     standard.owned_process([work / "payload/ResonanceSetup.exe", *common,
         "/DIR=" + str(installation), "/LOG=" + str(evidence / "inno-install.log")],

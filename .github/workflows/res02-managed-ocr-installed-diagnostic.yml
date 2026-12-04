@@ -48,7 +48,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ($env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1') { throw 'Use the exact first push attempt.' }
           $probe = 'scripts/qualify_managed_ocr_installed.py'
-          if ((git hash-object $probe).Trim() -ne 'eea7af29c0e5ee3faf2e64ad8ee7f96f9980c7c6') { throw 'Diagnostic helper source changed.' }
+          if ((git hash-object $probe).Trim() -ne 'e26cf9b8b26cbda52ac512c5e12d0f5c46e53908') { throw 'Diagnostic helper source changed.' }
           python -I -B -X utf8 -c "import ast,pathlib,sys; p=pathlib.Path(sys.argv[1]); raw=p.read_bytes(); ast.parse(raw,feature_version=(3,11)); compile(raw,str(p),'exec'); print('PASS: exact diagnostic syntax and Python 3.11 grammar')" $probe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Path 'ci-results/managed-ocr-installed' -Force | Out-Null
