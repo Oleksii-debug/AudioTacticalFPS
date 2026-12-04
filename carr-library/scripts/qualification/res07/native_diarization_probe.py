@@ -510,8 +510,27 @@ def admit_output(pack, evidence, data):
     return scored
 
 
-def inference_args(executable, media, model, mode):
-    """Select one of two reviewed local modes; do not infer mode from a label."""
+# Exact pinned upstream DiarSegmentationCfg defaults, not inferred from a model name.
+# NVIDIA/NeMo-Speech.cpp abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8 src/asr/diar/diar_pipeline.h
+# blob 70b24bcd254af145a1290c521ffe0b6894e3cf60; development only.
+SEGMENTATION_DEFAULTS = dict(onset=0.641, offset=0.561, pad_onset=0.229,
+    pad_offset=0.079, min_duration_on=0.511, min_duration_off=0.296)
+SEGMENTATION_PROFILES = {
+    "default": (),
+    "short-turns": ("--min-duration-on", "0.1"),
+    "lower-threshold": ("--onset", "0.5", "--offset", "0.5"),
+}
+
+
+def segmentation_args(mode, profile):
+    if (type(profile) is not str or profile not in SEGMENTATION_PROFILES
+            or (profile != "default" and mode != "full-attention")):
+        raise ValueError("Unknown or incompatible development segmentation profile.")
+    return list(SEGMENTATION_PROFILES[profile])
+
+
+def inference_args(executable, media, model, mode, *, segmentation_profile="default"):
+    """Keep mode and experimental postprocessing independent; default stays identical."""
     if mode == "streaming":
         options = ["--preset", "v3-offline"]
     elif mode == "full-attention":
@@ -520,12 +539,12 @@ def inference_args(executable, media, model, mode):
     else:
         raise ValueError("Unknown native diarization inference mode.")
     return [str(executable), "diarize", str(media), "--model", str(model),
-            "--backend", "cpu", *options, "--no-batching",
+            "--backend", "cpu", *options, *segmentation_args(mode, segmentation_profile), "--no-batching",
             "--format", "rttm", "--recording-id", RECORDING_ID]
 
 
 def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
-            *, inference_mode="streaming"):
+            *, inference_mode="streaming", segmentation_profile="default"):
     work, evidence = Path(work).absolute(), Path(evidence).absolute()
     _ordinary(evidence, directory=True)
     report = dict(schema="res07-native-diarization-run-v1", source_commit=source_commit,
@@ -534,11 +553,13 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
                          version=platform.version(), machine=platform.machine(),
                          python=platform.python_version()),
         manifest_sha256=manifest_sha256, inference_mode=inference_mode,
-        inference="NOT_RUN", quality="NOT_RUN",
+        segmentation_profile=segmentation_profile, segmentation_defaults=SEGMENTATION_DEFAULTS,
+        development_only=segmentation_profile != "default", inference="NOT_RUN", quality="NOT_RUN",
         os_network_isolation=False, child_exit_code=None, listening="NOT_RUN",
         ukrainian_quality="NOT_RUN", distribution="NOT_CERTIFIED", acceptance="NOT_CERTIFIED")
     started = time.monotonic()
     try:
+        report["segmentation_options"] = segmentation_args(inference_mode, segmentation_profile)
         meta = review_pack(work, manifest_sha256, source_commit)
         report["cpu_preflight"] = cpu_preflight()
         pack, executable = work / "pack", work / "pack" / EXE
@@ -553,7 +574,8 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
         env.update(PATH=str(executable.parent), NEMO_SPEECH_MODEL_DIR=str(run_dir / "cache"),
             HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", DO_NOT_TRACK="1",
             OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2")
-        args = inference_args(executable, media, model, inference_mode)
+        args = inference_args(executable, media, model, inference_mode,
+                              segmentation_profile=segmentation_profile)
         report["phase"] = "native_inference"
         try:
             result = run_process(args, cwd=run_dir, env=env, owned_tree=True, allow_failure=True,
@@ -615,6 +637,7 @@ def main():
     parser.add_argument("--manifest-sha256")
     parser.add_argument("--firewall-rule")
     parser.add_argument("--inference-mode", choices=("streaming", "full-attention"), default="streaming")
+    parser.add_argument("--segmentation-profile", choices=tuple(SEGMENTATION_PROFILES), default="default")
     args = parser.parse_args()
     if args.mode == "prepare":
         result = prepare(args.work_dir, args.evidence_dir, args.source_commit)
@@ -623,7 +646,7 @@ def main():
             parser.error("--manifest-sha256 is required for qualification.")
         result = qualify(args.work_dir, args.evidence_dir, args.manifest_sha256,
                          args.source_commit, args.firewall_rule,
-                         inference_mode=args.inference_mode)
+                         inference_mode=args.inference_mode, segmentation_profile=args.segmentation_profile)
     print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
 
 
