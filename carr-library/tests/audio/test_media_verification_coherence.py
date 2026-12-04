@@ -1,0 +1,150 @@
+"""A verified media prefix must still match after later observer callbacks."""
+import json
+import os
+from pathlib import Path
+import shutil
+
+import pytest
+
+from carr_library.audio import media_conversion as conversion
+from carr_library.audio.media_types import output_name
+from tests.audio.test_res12_media_graph import fixture
+
+
+@pytest.fixture
+def completed(tmp_path, monkeypatch):
+    root = tmp_path / 'library'
+    job, definition = fixture(root, committed=3, acknowledged=3, status='complete')
+    service = conversion.MediaConversionService(root)
+    hashed = []
+    original = conversion._hash
+
+    def observe(path, *args, **kwargs):
+        value = original(path, *args, **kwargs)
+        hashed.append(Path(path))
+        return value
+
+    monkeypatch.setattr(conversion, '_hash', observe)
+    first = job / 'results' / '000001'
+    return service, job, definition, hashed, {
+        'input': job / 'inputs' / '000001.media',
+        'output': first / output_name(definition['inputs'][0]),
+        'receipt': first / 'receipt.json',
+    }
+
+
+@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+@pytest.mark.parametrize('operation', ['helper', 'service'])
+def test_later_item_callback_cannot_invalidate_accepted_media(completed, target, operation):
+    service, job, definition, hashed, paths = completed
+    changed = []
+
+    def cancelled():
+        if paths['output'] in hashed and not changed:
+            path = paths[target]
+            original = path.read_bytes()
+            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+            changed.append(path)
+        return False
+
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        if operation == 'helper':
+            conversion.verified_results(job, definition, cancelled=cancelled)
+        else:
+            service.verify(job.name, cancelled=cancelled)
+    assert changed == [paths[target]]
+
+
+@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+def test_final_verification_callback_cannot_invalidate_accepted_media(completed, target):
+    service, job, _, hashed, paths = completed
+    changed = []
+
+    def cancelled():
+        if len(hashed) == 6 and not changed:
+            path = paths[target]
+            original = path.read_bytes()
+            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+            changed.append(path)
+        return False
+
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        service.verify(job.name, cancelled=cancelled)
+    assert changed == [paths[target]]
+
+
+@pytest.mark.parametrize('target', ['input', 'output'])
+def test_restored_mtime_cannot_hide_same_size_media_changes(completed, target):
+    service, job, _, hashed, paths = completed
+    changed = []
+
+    def cancelled():
+        if len(hashed) == 6 and not changed:
+            path = paths[target]
+            before = path.stat()
+            original = path.read_bytes()
+            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            after = path.stat()
+            assert (after.st_ino, after.st_size, after.st_mtime_ns) == (
+                before.st_ino, before.st_size, before.st_mtime_ns)
+            changed.append(path)
+        return False
+
+    # CPython 3.11 on Windows exposes creation time through ordinary stat;
+    # native change time must detect this write when its mtime is restored.
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        service.verify(job.name, cancelled=cancelled)
+    assert changed == [paths[target]]
+
+
+@pytest.mark.parametrize('damage', ['added-item', 'added-file', 'removed-receipt', 'replaced-results'])
+def test_later_callback_cannot_change_verified_result_namespace(completed, damage):
+    service, job, _, hashed, paths = completed
+    changed = []
+
+    def cancelled():
+        if paths['output'] in hashed and not changed:
+            if damage == 'added-item':
+                (job / 'results' / 'unregistered').mkdir()
+            elif damage == 'added-file':
+                (paths['output'].parent / 'unregistered.txt').write_bytes(b'unregistered')
+            elif damage == 'removed-receipt':
+                paths['receipt'].unlink()
+            else:
+                (job / 'results').rename(job / 'former-results')
+                shutil.copytree(job / 'former-results', job / 'results')
+            changed.append(damage)
+        return False
+
+    with pytest.raises((OSError, ValueError, RuntimeError), match='changed|differs|No such file'):
+        service.verify(job.name, cancelled=cancelled)
+    assert changed == [damage]
+
+
+@pytest.mark.parametrize('committed,status', [(0, 'prepared'), (2, 'running'), (3, 'complete')])
+def test_unchanged_verified_media_prefix_remains_usable(tmp_path, committed, status):
+    root = tmp_path / 'library'
+    job, definition = fixture(root, committed=committed, acknowledged=committed, status=status)
+    before = {path: path.read_bytes() for path in job.rglob('*') if path.is_file()}
+    results = conversion.verified_results(job, definition)
+    summary = conversion.MediaConversionService(root).verify(job.name)
+    assert len(results) == summary['completed'] == committed
+    assert summary['status'] == status
+    assert {path: path.read_bytes() for path in before} == before
+
+
+def test_explicit_input_verification_optout_still_checks_results(tmp_path):
+    root = tmp_path / 'library'
+    job, definition = fixture(root, committed=3, acknowledged=3, status='complete')
+    shutil.rmtree(job / 'inputs')
+    assert len(conversion.verified_results(job, definition, verify_inputs=False)) == 3
+
+
+def test_final_cancel_preserves_completed_checkpoint(completed):
+    service, job, _, hashed, _ = completed
+    before = (job / 'job.json').read_bytes()
+    with pytest.raises(InterruptedError):
+        service.verify(job.name, cancelled=lambda: len(hashed) == 6)
+    assert (job / 'job.json').read_bytes() == before
+    assert json.loads(before)['status'] == 'complete'
