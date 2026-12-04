@@ -1,0 +1,74 @@
+"""Float32 worker receipt through the actual parent adapter and native FFmpeg."""
+import json
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import sys
+from types import SimpleNamespace
+import wave
+
+import pytest
+from carr_library.audio import music, ffmpeg as dsp
+
+
+def float_wave(path, samples, channels, rate=8000):
+    raw = struct.pack('<' + 'f' * len(samples), *samples)
+    fmt = struct.pack('<HHIIHH', 3, channels, rate, rate * channels * 4, channels * 4, 32)
+    body = b'WAVEfmt ' + struct.pack('<I', len(fmt)) + fmt + b'data' + struct.pack('<I', len(raw)) + raw
+    path.write_bytes(b'RIFF' + struct.pack('<I', len(body)) + body)
+
+
+@pytest.mark.parametrize('case', ['mono','stereo','nan','inf','wrong_receipt','short','cancel','truncated'])
+def test_musicgen_float_parent(tmp_path, monkeypatch, case):
+    binary = shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('Native FFmpeg unavailable')
+    root = tmp_path / 'model'
+    (root / 'hf-cache').mkdir(parents=True)
+    manifest = SimpleNamespace(root=root, files=(), asset=lambda name: Path(sys.executable).resolve(),
+        settings={'source_revision':music.MUSICGEN_SOURCE,'python':'python','device':'cpu'})
+    target = tmp_path / 'output.wav'
+    stopped = False
+    conversions = []
+    def run(command, **kwargs):
+        nonlocal stopped
+        if 'data' in kwargs:
+            req = json.loads(kwargs['data'])
+            path = Path(req['output'])
+            channels = 2 if case == 'stereo' else 1
+            frames = 100 if case == 'short' else 8000
+            values = [0,.75,1.25,2,-.75,-1.25,-2,0]
+            if case in ('nan','inf'):
+                values[2] = float(case)
+            samples = [values[i%8] for i in range(frames) for _ in range(channels)]
+            float_wave(path, samples, channels)
+            if case == 'truncated':
+                path.write_bytes(path.read_bytes()[:-4])
+            with pytest.raises(ValueError):
+                dsp.wav_info(path)  # No global weakening of ordinary PCM16 admission.
+            if case == 'cancel': stopped = True
+            return json.dumps(dict(engine='musicgen',frames=frames-1 if case=='wrong_receipt' else frames,
+                                   sample_rate=8000,channels=channels)).encode()
+        conversions.append(command)
+        return subprocess.run([str(x) for x in command],capture_output=True,check=True,timeout=10).stdout
+    monkeypatch.setattr(music, '_run', run)
+    args = dict(frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=1,gain=.18,
+                ffmpeg=binary,manifest=manifest,previous=None,cancelled=lambda:stopped)
+    if case in ('mono','stereo'):
+        music._render_musicgen_chunk(target, **args)
+        assert len(conversions)==1
+        info=dsp.wav_info(target)
+        assert (info.frames,info.rate,info.channels)==(8000,8000,1)
+        with wave.open(str(target),'rb') as audio:
+            samples=struct.unpack('<8h',audio.readframes(8))
+        assert 0<samples[1]<samples[2]<samples[3]<32767
+        assert -32768<samples[6]<samples[5]<samples[4]<0
+        if case=='mono':
+            expected=[0,.135,.225,.36,-.135,-.225,-.36,0]
+            assert all(abs(actual/32768-wanted)<2/32768 for actual,wanted in zip(samples,expected))
+    else:
+        with pytest.raises(InterruptedError if case=='cancel' else ValueError):
+            music._render_musicgen_chunk(target,**args)
+        assert not conversions and not target.exists()
+    assert not list(tmp_path.glob('.musicgen-*'))
