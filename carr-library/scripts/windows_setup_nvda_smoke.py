@@ -542,7 +542,7 @@ class Observer:
             return [row for row in self.native.controls(root) if row["class"] == "TNewPathEdit"]
         if not path_rows():
             next_button = self.tab_to(root, lambda row: row["class"].endswith("Button")
-                                      and caption(row["text"]) == "Next >")
+                                      and caption(row["text"]) == "Next")
             self.key(root, wx.WXK_SPACE)
             self.wait(path_rows, 10, "The real directory page did not open.")
         require(len(path_rows()) == 1, "The destination field is ambiguous.")
@@ -702,7 +702,7 @@ def run_native(args, shared, nvda, standard, retained, before):
                 require(path["text"] == str(target) and not (path["style"] & 0x800),
                         "The actual editable destination does not match the owned Unicode path.")
                 watch.query(root, "destination", (str(target),), hwnd=path["hwnd"], role="EDITABLETEXT")
-                watch.button(root, "Next >", "next")
+                watch.button(root, "Next", "next")
                 watch.key(root, wx.WXK_SPACE)
                 watch.wait(lambda: any(caption(row["text"]) == "Install" for row in native.controls(root)), 10,
                            "The real Ready to Install page did not open.")
@@ -711,14 +711,14 @@ def run_native(args, shared, nvda, standard, retained, before):
                 require(memo["style"] & 0x800 and str(target) in memo["text"],
                         "The real read-only installation summary changed.")
                 watch.query(root, "ready-summary", (str(target),), hwnd=memo["hwnd"], role="EDITABLETEXT")
-                watch.button(root, "< Back", "back")
+                watch.button(root, "Back", "back")
                 watch.key(root, wx.WXK_SPACE)
                 watch.wait(lambda: any(row["class"] == "TNewPathEdit" for row in native.controls(root)), 10,
                            "Native Back did not return to the destination page.")
                 path = watch.tab_to(root, lambda row: row["class"] == "TNewPathEdit")
                 require(path["text"] == str(target), "Native Back changed the destination.")
                 watch.query(root, "destination-return", (str(target),), hwnd=path["hwnd"], role="EDITABLETEXT")
-                watch.button(root, "Next >", "next-return")
+                watch.button(root, "Next", "next-return")
                 watch.key(root, wx.WXK_SPACE)
                 watch.wait(lambda: any(caption(row["text"]) == "Install" for row in native.controls(root)), 10,
                            "The Ready page did not reopen.")
