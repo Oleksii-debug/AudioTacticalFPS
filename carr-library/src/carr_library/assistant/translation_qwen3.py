@@ -7,10 +7,11 @@ evidence. The source is never edited to repair a model response.
 from collections import Counter
 import json
 import re
+import struct
 
 ADAPTER = 'qwen3-local-translation'
 MODEL = 'qwen3-4b-instruct-2507-q8_0'
-PROTOCOL = 'qwen3-2507-translation-native-chatml/1'
+PROTOCOL = 'qwen3-2507-translation-native-chatml/2'
 MAX_PROMPT_TOKENS = 2048
 MAX_OUTPUT_TOKENS = 1536
 CONTEXT_TOKENS = 4096
@@ -65,7 +66,7 @@ def wire(text, source, target):
     if len(rendered_prompt(rows).encode('utf-8')) + 64 > MAX_PROMPT_TOKENS:
         raise ValueError('The Qwen translation segment exceeds its input token allowance.')
     return {'model': MODEL, 'prompt': rendered_prompt(rows), 'stream': False,
-            'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,
+            'temperature': 0.7, 'seed': 42, 'top_k': 20, 'top_p': 0.8, 'min_p': 0,
             'repeat_penalty': 1, 'n_predict': MAX_OUTPUT_TOKENS,
             'cache_prompt': False, 'ignore_eos': False, 'stop': [],
             'response_fields': list(_RESPONSE_FIELDS),
@@ -168,8 +169,12 @@ def response(raw, *, operation, text='', source='auto', target='en'):
         raise ValueError('The local response lacks a complete untruncated Qwen source and output receipt.')
     counts = value['tokens_evaluated'], value['tokens_predicted']
     settings = value['generation_settings']
-    expected = {'max_tokens': MAX_OUTPUT_TOKENS, 'seed': 42, 'temperature': 0,
-                'top_k': 1, 'top_p': 1, 'min_p': 0, 'repeat_penalty': 1,
+    # b6000 parses these sampler fields into C++ float and echoes binary32.
+    # Compare that exact roundtrip, not a tolerance or rounded decimal.
+    expected = {'max_tokens': MAX_OUTPUT_TOKENS, 'seed': 42,
+                'temperature': struct.unpack('!f', struct.pack('!f', 0.7))[0],
+                'top_k': 20, 'top_p': struct.unpack('!f', struct.pack('!f', 0.8))[0],
+                'min_p': 0, 'repeat_penalty': 1,
                 'ignore_eos': False, 'stream': False, 'stop': []}
     if (any(type(item) is not int for item in counts)
             or not 0 < counts[0] <= MAX_PROMPT_TOKENS
