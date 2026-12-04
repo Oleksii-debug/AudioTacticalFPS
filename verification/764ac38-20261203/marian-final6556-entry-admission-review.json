@@ -1,0 +1,74 @@
+{
+  "schema": "resonance-marian-final-core-entry-admission-review/1",
+  "status": "SOURCE_INTERFACE_COMPATIBLE_NATIVE_QUALITY_PENDING",
+  "actual_qualification": {
+    "commit": "84b962da45fdfb27868347c1a90f1324f48ce223",
+    "run": 47273383738,
+    "job": 144841167899,
+    "consuming_application": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "native_status_at_review": "IN_PROGRESS_FULL_SETUP_MOVE_START_MATRIX"
+  },
+  "final_application": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "entry_sources": {
+    "setup_cmd": "653c359a9dc623454bbeda00125a78fd176ec434",
+    "start_cmd": "8e4135c7ddd3adf761fea59bde8a041488c9f6f6",
+    "ps1": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
+    "setup_template": "ce3099a60cfb5b18df5d944d590bf15100562965",
+    "worker": "d70a851ebb270110cab19f68caa06295250336bd",
+    "builder": "5dea07a2e122dc25466a6ef6f0408e298d307da1"
+  },
+  "final_consumers": [
+    {
+      "path": "carr-library/src/carr_library/installation_lease.py",
+      "blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "same9bb6556": true
+    },
+    {
+      "path": "carr-library/src/carr_library/native_runtime.py",
+      "blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+      "same9bb6556": true
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "blob": "148a20112a70b0543d14782061c83a9426246a18",
+      "same9bb6556": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "same9bb6556": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "caf17087c45921044c027f4c232c02c8b8845299",
+      "same9bb6556": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "blob": "8b4a3a7f9a3645a37730f9c6a285718e825045cd",
+      "same9bb6556": true
+    },
+    {
+      "path": "carr-library/src/carr_library/file_publication.py",
+      "blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "same9bb6556": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "blob": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+      "same9bb6556": true
+    }
+  ],
+  "findings": [
+    "Delivered CMD entrypoints delegate only Install/Start to the fixed PowerShell helper. It selects the supplied installedfolder/.venv/Scripts/python.exe and .installation-complete marker; it contains no fixed9bb commit or wheel authority.",
+    "Setup uses installed_entrypoint for actual managed-install state and lease. Its host check requires Windowsx64 CPython3.11.18; the exact model/source-lock and runtime inventory are separate component authority. The original9bb builder fields describe producer provenance and do not demand that the selected installedCORE have that Git commit.",
+    "Complete installation_lease source was read. The standardapp/.venv layout holds actual application lease and requires managed complete state/marker; no oldGit or wheel hash is used as an acceptedcurrentCORE version.",
+    "Worker activates the shipped reviewed native_runtime helper before CT2 import. Its discovery follows actual interpreter prefixes and verifies that installation’s own bundle manifest, CPython VCRUNTIME hashes and pinned bundled MSVCP supplement. It does not rely on a substituted system redistributable path; identical CORE packaging supplies the same declared runtime.",
+    "Current combined guide49f57 explicitly directs standardSetup users to %LOCALAPPDATA%/Programs/Resonance/app, where .venv lives, and separately instructs delivered SetupMarianTranslation/StartMarianTranslation and generic localLibreTranslate profile. It does not claim existing managedMADLAD menu installsMarian.",
+    "Eight actual entry/lease/runtime/model/generic-provider consumers are byte/mode/type identical from9bb to final6556; prior full530source/121packaging equality remains the larger carry proof. No extra model run or final6556 native claim is created by this source review."
+  ],
+  "limitations": [
+    "Actual new native80POST64 and semantic review must still complete.",
+    "This is compatibility of actual delivered interfaces with finalCORE, not linguistic quality acceptance or publication promotion."
+  ]
+}

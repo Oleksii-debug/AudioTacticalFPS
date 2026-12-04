@@ -1,0 +1,306 @@
+{
+  "schema": "resonance-marian-startup-observation-native-continuation/1",
+  "status": "SOURCE_PREPARED_NOT_PUBLISHED",
+  "original_failure": {
+    "commit": "84b962da45fdfb27868347c1a90f1324f48ce223",
+    "receipt": "f029f146f730edc5ff5e59ec1d74382e118f2766",
+    "original55": "e21c6665354a7be991c4e79b6bc669da9df89723",
+    "raw": "c5d1dbb62998052eefbfeefc4cab81d1ea024c8e"
+  },
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "candidate": {
+    "commit": "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e",
+    "tree": "36ca951cc3b6903e33ffeb1485dfe5fde8606646",
+    "parent": "84b962da45fdfb27868347c1a90f1324f48ce223",
+    "branch": "resonance/marian-owner-native-20261204-764ac38",
+    "expected_lease": "84b962da45fdfb27868347c1a90f1324f48ce223"
+  },
+  "worker_source": {
+    "packet": "ab30edd6f5eb8a7fe68af08e6d157e1cd49174e5",
+    "blob": "78bc72869f9c43661c5f1e53eb5148a710568146",
+    "root_peer": "0828917ace0728f0b9796099fc6c8f3b22666e6f",
+    "diagnostic_test_peer": "2e37c37a1401b07faeba87836dee2eb3bffbda81",
+    "initial_test_peer": "cc44ca0bf8091ae36afdee7b370972a1cd43b973"
+  },
+  "existing_source_changes": [
+    {
+      "name": "builder",
+      "path": "carr-library/packaging/build_marian_owner_kit.py",
+      "before": {
+        "blob": "5dea07a2e122dc25466a6ef6f0408e298d307da1",
+        "bytes": 34008,
+        "sha256": "9c7bc949ab416bfdd404582f7ae21ee049e712b3391f2440ea7c2ba3f4290e4f"
+      },
+      "after": {
+        "blob": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+        "bytes": 34008,
+        "sha256": "06841856788797f507db52fc7894b2a91e92feb6c1151de0bd8f563929a33e31"
+      },
+      "transforms": [
+        {
+          "from": "d70a851ebb270110cab19f68caa06295250336bd",
+          "to": "78bc72869f9c43661c5f1e53eb5148a710568146",
+          "occurrences": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "name": "controller",
+      "path": "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py",
+      "before": {
+        "blob": "dd974ace87d4317d7764662d6a4e5005f2f27b58",
+        "bytes": 39746,
+        "sha256": "fc877a9ff20dde350c2048d2d8b51bb101416f99e69dcc2a4d0a28f8698b552b"
+      },
+      "after": {
+        "blob": "4e0b5d0ae606237bca6b29fdfca6afcab5089986",
+        "bytes": 39746,
+        "sha256": "781f342df24ba57960cefe3100cdc0d3ac491d2b0632b4deae6081846336c655"
+      },
+      "transforms": [
+        {
+          "from": "5dea07a2e122dc25466a6ef6f0408e298d307da1",
+          "to": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+          "occurrences": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "name": "materializer",
+      "path": "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py",
+      "before": {
+        "blob": "9d42e5d76f88037eaee6e6a86693ff31b4c6d0d3",
+        "bytes": 13644,
+        "sha256": "44d23a650b8c87b707b70ecb2ea445ded95f43b176c3c74d834e5864f7ec24d3"
+      },
+      "after": {
+        "blob": "2d93ea6c7c04aa1b2645bf22a6cd2e305f992ad5",
+        "bytes": 13644,
+        "sha256": "38c9a9c2ac9c7593e982f5bd6e518f3a991e8b1c376132938a5a4fe9ea051f56"
+      },
+      "transforms": [
+        {
+          "from": "5dea07a2e122dc25466a6ef6f0408e298d307da1",
+          "to": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+          "occurrences": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "name": "binder",
+      "path": "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py",
+      "before": {
+        "blob": "b1d6f46207999a1203df2a0c80df5f24523e2570",
+        "bytes": 20926,
+        "sha256": "27f6fe5d5900502075f18512aea81ca7f3fefb24a7adf4cf3e0c7fc2f7f4383e"
+      },
+      "after": {
+        "blob": "1f9f886d7512fb0af36caebd2e19349049ce4836",
+        "bytes": 20926,
+        "sha256": "2df17437aa2836821ce2131538d929be89189429d5d60f575a4a9976c174c774"
+      },
+      "transforms": [
+        {
+          "from": "5dea07a2e122dc25466a6ef6f0408e298d307da1",
+          "to": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+          "occurrences": 1
+        },
+        {
+          "from": "dd974ace87d4317d7764662d6a4e5005f2f27b58",
+          "to": "4e0b5d0ae606237bca6b29fdfca6afcab5089986",
+          "occurrences": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "name": "workflow",
+      "path": ".github/workflows/resonance-marian-owner-native.yml",
+      "before": {
+        "blob": "18bf56ac70939be1082ae0dce2d02151d9d53353",
+        "bytes": 26009,
+        "sha256": "d15fe82aa955080566411b4931b89714fdf0a87201e41a58fd524db50e10754e"
+      },
+      "after": {
+        "blob": "aba24bb882d93b33230183c9451d1b132e22fe5f",
+        "bytes": 28479,
+        "sha256": "c11c61859949993d3b288f55c54c97fd861e8c7f2268661e527aefb3323a863c"
+      },
+      "transforms": [
+        {
+          "from": "d70a851ebb270110cab19f68caa06295250336bd",
+          "to": "78bc72869f9c43661c5f1e53eb5148a710568146",
+          "occurrences": 1
+        },
+        {
+          "from": "5dea07a2e122dc25466a6ef6f0408e298d307da1",
+          "to": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+          "occurrences": 1
+        },
+        {
+          "from": "dd974ace87d4317d7764662d6a4e5005f2f27b58",
+          "to": "4e0b5d0ae606237bca6b29fdfca6afcab5089986",
+          "occurrences": 1
+        },
+        {
+          "from": "9d42e5d76f88037eaee6e6a86693ff31b4c6d0d3",
+          "to": "2d93ea6c7c04aa1b2645bf22a6cd2e305f992ad5",
+          "occurrences": 1
+        },
+        {
+          "from": "b1d6f46207999a1203df2a0c80df5f24523e2570",
+          "to": "1f9f886d7512fb0af36caebd2e19349049ce4836",
+          "occurrences": 1
+        },
+        {
+          "from": "              \"carr-library/scripts/qualification/marian_pair/marian_pair_core.py\": \"3d10587b9feaa13724e6adb8b817332221fd36f2\",\n",
+          "to": "              \"carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py\": \"4874a8a9788e634cccbe24accd4dba5ed1912a83\",\n              \"carr-library/tests/qualification/test_marian_pair_contracts.py\": \"b86227bd9e83bab25352a2ae979790e1f663b821\",\n              \"carr-library/tests/qualification/test_marian_startup_diagnostics.py\": \"469f2129f500a9eb5c413063cadd50af45b1ec6e\",\n              \"carr-library/scripts/qualification/marian_pair/marian_pair_core.py\": \"3d10587b9feaa13724e6adb8b817332221fd36f2\",\n",
+          "occurrences": 1
+        },
+        {
+          "from": "          after=sources()\n          assert before==after and not git(\"diff\",\"--name-only\",\"HEAD\",\"--\")\n",
+          "to": "          startup_reports=[]\n          startup_selected=(\n              (\"carr-library/tests/qualification/test_marian_pair_contracts.py\",26),\n              (\"carr-library/tests/qualification/test_marian_startup_diagnostics.py\",13),\n          )\n          startup_env={**os.environ,\n                       \"MARIAN_PREPARATION_ROOT\":str(root/\"carr-library/scripts/qualification/marian_pair\")}\n          for path,count in startup_selected:\n              result=subprocess.run([sys.executable,\"-I\",\"-B\",\"-X\",\"utf8\",\"-c\",script,str(root/path),str(count)],\n                                    capture_output=True,timeout=150,check=False,env=startup_env)\n              assert len(result.stdout)<=8*1024**2 and len(result.stderr)<=8*1024**2\n              (evidence/(pathlib.Path(path).stem+\".stdout.log\")).write_bytes(result.stdout)\n              (evidence/(pathlib.Path(path).stem+\".stderr.log\")).write_bytes(result.stderr)\n              print(result.stderr.decode(\"utf-8\",errors=\"replace\"),end=\"\")\n              assert result.returncode==0, \"Complete worker startup contract module failed: \"+path\n              row=json.loads(result.stdout.decode(\"utf-8\").splitlines()[-1])\n              assert row=={\"status\":\"PASS\",\"tests\":count,\"skipped\":0}\n              startup_reports.append({\"path\":path,**row})\n          after=sources()\n          assert before==after and not git(\"diff\",\"--name-only\",\"HEAD\",\"--\")\n",
+          "occurrences": 1
+        },
+        {
+          "from": "          report={\"status\":\"PASS\",\"scope\":\"SOURCE_CONTRACTS_ONLY\",\"source_commit\":git(\"rev-parse\",\"HEAD\"),\n",
+          "to": "          startup_report={\"status\":\"PASS\",\"scope\":\"SEPARATE_MARIAN_STARTUP_SOURCE_CONTRACTS_ONLY\",\n                          \"source_commit\":git(\"rev-parse\",\"HEAD\"),\n                          \"tests\":sum(r[\"tests\"] for r in startup_reports),\"modules\":startup_reports,\n                          \"source_before\":before,\"source_after\":after,\n                          \"original_marian_source_tests\":109,\"separate_publisher_source_tests\":30,\n                          \"native\":\"NOT_RUN\",\"model_acquisition\":\"NOT_RUN\",\"quality\":\"NOT_REVIEWED\"}\n          assert startup_report[\"tests\"]==39\n          (evidence/\"worker-startup-contracts.json\").write_text(json.dumps(startup_report,indent=2)+\"\\n\",\n                                                              encoding=\"utf-8\",newline=\"\\n\")\n          report={\"status\":\"PASS\",\"scope\":\"SOURCE_CONTRACTS_ONLY\",\"source_commit\":git(\"rev-parse\",\"HEAD\"),\n",
+          "occurrences": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    }
+  ],
+  "source_additions": [
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py",
+      "blob": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
+      "bytes": 22021,
+      "sha256": "07e230bb66123e7763056451cb98ba34a5f4f0e0ed2fc59395602ed15579eb2b",
+      "scope": "Exact already executed converter; imported by original26 source contracts only, never reconverted in this Windows job."
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_pair_contracts.py",
+      "blob": "b86227bd9e83bab25352a2ae979790e1f663b821",
+      "bytes": 17635,
+      "sha256": "5c3da3500f2229e1642540b67cdbe098a60290efea38b86eed01e350852de131",
+      "tests": 26
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_startup_diagnostics.py",
+      "blob": "469f2129f500a9eb5c413063cadd50af45b1ec6e",
+      "bytes": 18173,
+      "sha256": "9f68608185915aa5a604c829ec3d62b71d83210bfdaef6f2c994bbc0fc4904c9",
+      "tests": 13
+    }
+  ],
+  "caller": {
+    "original_source_contracts": 109,
+    "separate_publisher_contracts": 30,
+    "separate_startup_contracts": 39,
+    "total": 178,
+    "startup_receipt": "source/worker-startup-contracts.json",
+    "fixture_environment": "MARIAN_PREPARATION_ROOT points to the pinned source directory only for the fresh26+13 child processes.",
+    "source_timeout_per_module_seconds": 150,
+    "existing_binder_contract_count": 109,
+    "no_source_test_removal": true
+  },
+  "preserved": {
+    "private_input_contract": "cbe8266e6af306b8dde00d7e512e152a233259e9",
+    "reader": "456056fdfd29346c3779f0b727322e5b3d0b9045",
+    "release": 468720228,
+    "input_assets": [
+      830583130,
+      830583858
+    ],
+    "model_conversion": "NOT_REPEATED",
+    "runtime_settings": "unchanged pair/beam/threads/port/stdin/nonce/readiness/inventory",
+    "native_startup_deadline_seconds": 300,
+    "original_post_requests": 80,
+    "original_quality_rows": 64,
+    "original_export_files": 14,
+    "original_core_counts": [
+      475,
+      564,
+      563
+    ],
+    "original_numeric_firewall_and_owned_cleanup": true,
+    "private_publication_wrapper": "unchanged f1bb GET-only bounded wait wrapper over original7abb",
+    "default_promotion": "NOT_QUALIFIED",
+    "quality": "NOT_REVIEWED"
+  },
+  "full_union": {
+    "before_tree": "08f206a1db40185eb4533a053519de14c4520ecb",
+    "after_tree": "36ca951cc3b6903e33ffeb1485dfe5fde8606646",
+    "before_leaves": 3294,
+    "after_leaves": 3297,
+    "replacements": [
+      ".github/workflows/resonance-marian-owner-native.yml",
+      "carr-library/packaging/build_marian_owner_kit.py",
+      "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py",
+      "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py",
+      "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py",
+      "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py"
+    ],
+    "additions": [
+      "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py",
+      "carr-library/tests/qualification/test_marian_pair_contracts.py",
+      "carr-library/tests/qualification/test_marian_startup_diagnostics.py"
+    ],
+    "all_3258_application_entries_unchanged": true,
+    "explicit_workflow_source_pins": 40,
+    "remote_candidate_readback": true,
+    "truncated": false,
+    "all_unlisted_base_entries_unchanged": true,
+    "unlisted_base_entry_count": 3288
+  },
+  "source_pin_map": {
+    "carr-library/packaging/build_marian_owner_kit.py": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+    "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in": "ce3099a60cfb5b18df5d944d590bf15100562965",
+    "carr-library/packaging/marian-pair-setup/MARIAN_OWNER_SETUP.txt": "48eb8337b8b74d290826ecc2ed9bfb36054eaf71",
+    "carr-library/packaging/marian-owner.ps1": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
+    "carr-library/packaging/SetupMarianTranslation.cmd": "653c359a9dc623454bbeda00125a78fd176ec434",
+    "carr-library/packaging/StartMarianTranslation.cmd": "8e4135c7ddd3adf761fea59bde8a041488c9f6f6",
+    "carr-library/scripts/prepare_owner_engine_core.ps1": "103dcc68c6894d8947d108922d369f82c61a65eb",
+    "carr-library/scripts/qualify_musicgen_owner_kit.py": "504248217e601b2a4aea79e6515c1ef88adc44c4",
+    "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+    "carr-library/scripts/qualification/marian_pair/probe_installed_marian_pair.py": "f4ccf855a7109eb781d7654669da629acc4c9cf6",
+    "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py": "4e0b5d0ae606237bca6b29fdfca6afcab5089986",
+    "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py": "2d93ea6c7c04aa1b2645bf22a6cd2e305f992ad5",
+    "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py": "1f9f886d7512fb0af36caebd2e19349049ce4836",
+    "carr-library/scripts/materialize_marian_conversion_input.py": "456056fdfd29346c3779f0b727322e5b3d0b9045",
+    "carr-library/tests/qualification/test_marian_owner_setup.py": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+    "carr-library/tests/qualification/test_marian_owner_builder.py": "fc91294fbbf32937af55eed3350f38e0408538c3",
+    "carr-library/tests/qualification/test_marian_installed_probe.py": "5ffce2f793165a0c294702392e47051ede795f96",
+    "carr-library/tests/qualification/test_marian_owner.py": "b2de7874d10526ea32eccaaf67f67a46274e7834",
+    "carr-library/tests/qualification/test_marian_exports.py": "ea9b6993bb7b3a40fe00b6a302d52da7c3e98d52",
+    "carr-library/tests/qualification/test_marian_conversion_materializer.py": "8c0aae49e687adc6551d88c654f28419372379f2",
+    "carr-library/tests/qualification/test_marian_owner_delivery.py": "2d205a4b9399b0580bc91e442de6c44ff62de190",
+    "carr-library/tests/packaging/test_marian_conversion_inputs.py": "21602d545f85172d08c46a64ee67aed04dd688e3",
+    "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+    "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+    "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+    "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
+    "carr-library/tests/qualification/test_marian_pair_contracts.py": "b86227bd9e83bab25352a2ae979790e1f663b821",
+    "carr-library/tests/qualification/test_marian_startup_diagnostics.py": "469f2129f500a9eb5c413063cadd50af45b1ec6e",
+    "carr-library/scripts/qualification/marian_pair/marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",
+    "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "78bc72869f9c43661c5f1e53eb5148a710568146",
+    "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+    "carr-library/scripts/qualification/marian_pair/marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",
+    "carr-library/scripts/qualification/marian_pair/marian-official-inputs.json": "cca48cf4f96c8715887cdfcde8b6ce4884db4a6c",
+    "carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock": "c181c3f92c0a264293258060dfbb254ac6674852",
+    "carr-library/scripts/qualification/marian_pair/marian-runtime-wheels.lock": "9b250e6fd94d3032588007cce7458979cedfe6b5",
+    "carr-library/scripts/qualification/marian_pair/APACHE-2.0.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "carr-library/packaging/owner-engine-inputs/marian-conversion.json": "cbe8266e6af306b8dde00d7e512e152a233259e9"
+  },
+  "execution": "NOT_RUN"
+}

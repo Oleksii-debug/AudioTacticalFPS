@@ -1,0 +1,49 @@
+{
+  "schema": "resonance-marian-startup-diagnostic-contract-peer/1",
+  "verdict": "CLEAR_SOURCE_SCOPE",
+  "reviewer": "product_failures",
+  "source_packet": "115817da0f3b2353ca8882e1551dc124a7208a2c",
+  "inputs": {
+    "worker": {
+      "blob": "0b1a70d6d164cd198cfb0a45d18676807944f80f",
+      "bytes": 18477,
+      "sha256": "57a55371f813206037138adebdcb1d5a4c81326a8ca0621345c6fb557b7c8c91"
+    },
+    "tests": {
+      "blob": "f9c129755247edd7a3f1a9834e1207d4ca7c0891",
+      "bytes": 16818,
+      "sha256": "a6952538f6120c3903affe20e575bdbf88c8dedb6a2d162da035278485c74994"
+    },
+    "original_runtime_contracts": "b86227bd9e83bab25352a2ae979790e1f663b821",
+    "original_converter": "4874a8a9788e634cccbe24accd4dba5ed1912a83"
+  },
+  "full_source_read": true,
+  "test_methods": [
+    "test_import_is_silent_and_does_not_import_any_model_package",
+    "test_fixed_phase_has_only_ascii_elapsed_and_is_flushed",
+    "test_unknown_or_untrusted_phase_is_refused_before_any_output",
+    "test_main_preserves_exact_lease_admission_order_and_native_cleanup",
+    "test_invalid_lease_is_still_refused_before_any_admission",
+    "test_verification_error_keeps_original_exception_and_does_not_claim_success",
+    "test_native_admission_error_never_enters_serve",
+    "test_serve_error_still_closes_original_native_handle",
+    "test_model_free_serve_preserves_exact_readiness_and_both_model_recipes",
+    "test_original_tokenizer_refusal_does_not_claim_model_loading",
+    "test_second_model_failure_retains_phase_and_original_exception",
+    "test_actual_script_entry_preserves_fixed_failure_stdout_and_exit"
+  ],
+  "findings": [
+    "The complete 12-method module invokes real worker.main/serve/_startup_phase and runpy script entry through finite standard-library fixtures.",
+    "MARIAN_PREPARATION_ROOT is required; the Windows caller must set it to its source-bound qualification directory. Original26 additionally loads the unchanged converter file.",
+    "worker.sys and _startup_sys refer to the same actual sys object; patched stderr/argv/stdin apply to the observed diagnostic and original function bodies.",
+    "Thread/native/server and model-package fixtures are scoped with ExitStack; fake modules have actual ordinary files under the exact fixture site. sys.path, sys.modules, environment, metadata API and clocks restore on exit.",
+    "Full readiness stdout is compared exactly; both directions preserve CPU int8/2threads/inter1, language/tokenizer options, EOS/type predicates and original server close.",
+    "Invalid lease, runtime validation failure, native admission failure, serve failure, original tokenizer refusal and second-model failure retain exception identity or exact original fixed script failure output; no source/private exception text is printed.",
+    "Fixed stderr phase syntax/ASCII/elapsed/flush, unknown and non-string phase refusal and silent import without framework loading are meaningful independent checks.",
+    "No concrete fixture/API mismatch found; new tests do not remove or alter the original26,109 or30."
+  ],
+  "execution": "NOT_RUN_BY_PEER",
+  "native": "NOT_RUN_BY_PEER",
+  "quality": "NOT_REVIEWED",
+  "limitations": "This review covers the test module and its actual worker APIs. Root separately reviews all17 worker transformations. Actual Windows execution remains the source gate."
+}

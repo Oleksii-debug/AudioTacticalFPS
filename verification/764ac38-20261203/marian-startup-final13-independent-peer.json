@@ -1,0 +1,14 @@
+{
+  "schema": "resonance-marian-startup-diagnostic-contract-peer-addendum/1",
+  "verdict": "CLEAR_SOURCE_SCOPE",
+  "initial_peer": "cc44ca0bf8091ae36afdee7b370972a1cd43b973",
+  "packet": "ab30edd6f5eb8a7fe68af08e6d157e1cd49174e5",
+  "worker": "78bc72869f9c43661c5f1e53eb5148a710568146",
+  "tests": "469f2129f500a9eb5c413063cadd50af45b1ec6e",
+  "worker_single_forward_inverse": true,
+  "original_12_method_source_unchanged": true,
+  "complete_methods": 13,
+  "additional_case": "Actual stderr.write and stderr.flush exceptions after native handle acquisition are injected independently. Each identical original OSError propagates, native_close is called and serve is not called; private failure text is absent.",
+  "worker_order": "native_admitted diagnostics now execute inside the existing try/finally that owns the native handle.",
+  "scope": "Source and actual API/fixture review only; original26 plus13 remains an execution gate. No native, model, policy, readiness or timeout change."
+}

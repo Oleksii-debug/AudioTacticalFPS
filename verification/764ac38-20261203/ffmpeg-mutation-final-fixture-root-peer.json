@@ -1,0 +1,36 @@
+{
+  "schema": "resonance-ffmpeg-identity-fixture-root-peer/1",
+  "status": "CLEAR_SOURCE_PENDING_ACTUAL17_32",
+  "packet": "e64e001f077b5e96364e3057e3b092fe117847e1",
+  "source": "b1c2798ceceb42b94f278d10f08295ab1752a8ef",
+  "baseline": "eff03979fea784632d4ab20aab522710fe729baf",
+  "source_identity": {
+    "forward_inverse_exact": true,
+    "append_exact": true,
+    "bytes": 16701,
+    "sha256": "8352d8194bd86fde4ea9a161c2c5353104f91323ea8d7082e6252f48025bc88e",
+    "original_functions": 8,
+    "original_cases": 17,
+    "new_cases": 15,
+    "total_cases": 32
+  },
+  "original_actual": "9fc5322ffbb6f68d92b3ceef97c5f90a5410ce83",
+  "production_sources_read": {
+    "music": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+    "engines": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+    "capture_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+    "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "music_binary": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8",
+    "jobs": "caf17087c45921044c027f4c232c02c8b8845299"
+  },
+  "review": [
+    "Complete candidate and original module read; four unique inverse transforms and removal of exact appended controls restore whole original8339-byte module. Every original test function and rejection/publication/checkpoint assertion remains exact.",
+    "Root followed actualmusic._run→engines._run finally→stop_owned_process→JobProcess.close and jobs.verified_reader lifetime. The retained Windows music lease is explicitly disabled only by this original test. No production leaked process/descriptor is established by the sole os.replace WinError5 failure.",
+    "On actualWindows fixture records returned real owners through delegated engines.start_owned_process. Before preparing and before every same-file mutation attempt, each observed owner must be exited, family-quiescent and retain no job/member/process/thread handles. An actual ownership failure precedes any retry.",
+    "Onlysame preparedreplacement→isolatedbinary os.replace repeats for actualWindows PermissionError.winerror5; atmost41attempts/2seconds wait envelope,50ms slices. Other errors or persistent refusal stillfail; no skips or changes to native command/output behavior.",
+    "All15 added cases meaningfully cover8unclosed-owner refusal states, actual copiedfile replacement afterone syntheticlock,3other-platform/error refusals, independenttime/attemptbounds, andnewownerretention afterwait. Local module os/time replacements do not mutate sharedmodules.",
+    "No external lock owner or antivirus cause is claimed. Original17 may pass in a new host; qualification must retain that actual result and require fixed32/no skips. No full broad audio rerun or production rebuild follows from this fixture-only change."
+  ],
+  "production_changes": 0,
+  "execution": "NOT_RUN"
+}

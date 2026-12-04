@@ -1,0 +1,89 @@
+{
+  "schema": "resonance-ffmpeg-fixture-original-python-selector-correction/1",
+  "status": "SOURCE_READY_UNPUBLISHED",
+  "original_attempt": {
+    "receipt": "fdac26989a28418e775ab0294ec1d57aa3ef32ab",
+    "raw": "76d1fee29d5fa79f4091f1465a262e7bf6c0e8bf",
+    "run": 47274768536,
+    "job": 144845741704,
+    "qualification": "1d21b211fd97e92eb0358f330443d1d77df65468",
+    "observed_failure": "setup-python cannot provide3.11.18 on Windows2022",
+    "source_and_native_tests": "NOT_RUN"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-ffmpeg-fixture-mutation.yml",
+    "before": "d4cb5a554e1d3eaf184c09ff4103abb8c0997fc8",
+    "after": "3623dd54f9b9b6ec8198ea26c8d9ab1d472641e9",
+    "bytes": 16386,
+    "sha256": "093e2dfea34b2ab2b61d21557b1586a80030ec2d523f78115aff7cb5e0097e2f",
+    "transforms": [
+      {
+        "before": "          fetch-depth: 2\n",
+        "after": "          fetch-depth: 3\n",
+        "count": 1
+      },
+      {
+        "before": "          python-version: \"3.11.18\"\n",
+        "after": "          python-version: \"3.11\"\n",
+        "count": 1
+      },
+      {
+        "before": "          assert sys.version_info[:3] == (3,11,18) and sys.flags.isolated and sys.dont_write_bytecode\n",
+        "after": "          assert sys.version_info[:2] == (3,11) and sys.flags.isolated and sys.dont_write_bytecode\n",
+        "count": 1
+      },
+      {
+        "before": "          assert git(new,\"rev-parse\",\"HEAD^\")==base\n",
+        "after": "          assert git(new,\"rev-parse\",\"HEAD^\")==\"1d21b211fd97e92eb0358f330443d1d77df65468\"\n          assert git(new,\"rev-parse\",\"HEAD^^\")==base\n          assert git(new,\"rev-parse\",\"HEAD^\"+\"^{tree}\")==\"e6fd1eb12103e68daea82feabc039737e0af12b1\"\n",
+        "count": 1
+      },
+      {
+        "before": "          assert set(git(new,\"diff\",\"--name-status\",base,\"HEAD\",\"--\").splitlines())=={\"M\\t\"+test,\"A\\t\"+workflow}\n",
+        "after": "          assert set(git(new,\"diff\",\"--name-status\",base,\"HEAD\",\"--\").splitlines())=={\"M\\t\"+test,\"A\\t\"+workflow}\n          assert git(new,\"diff\",\"--name-status\",\"HEAD^\",\"HEAD\",\"--\")==\"M\\t\"+workflow\n",
+        "count": 1
+      },
+      {
+        "before": "              \"original_cases\":17,\"fixed_cases\":32,\"original_test_functions\":8,\n",
+        "after": "              \"runtime\":{\"version\":sys.version,\"executable\":sys.executable,\"selector\":\"3.11\",\"architecture_bits\":64},\n              \"original_cases\":17,\"fixed_cases\":32,\"original_test_functions\":8,\n",
+        "count": 1
+      },
+      {
+        "before": "              \"installed_origins\":installed,\"results\":[],\"all_product_bytes_unchanged\":True}\n",
+        "after": "              \"runtime\":admission[\"runtime\"],\"installed_origins\":installed,\"results\":[],\"all_product_bytes_unchanged\":True}\n",
+        "count": 1
+      }
+    ],
+    "seven_unique_forward_inverse_exact": true
+  },
+  "candidate": {
+    "commit": "858b60ed8e0cdeb3998e2847048dba36e1b37ea3",
+    "tree": "f86911b29a2b36a5094458b0a7b9dfde6484ed4e",
+    "sole_parent": "1d21b211fd97e92eb0358f330443d1d77df65468",
+    "branch": "resonance/ffmpeg-fixture-mutation-20261204-764ac38",
+    "union": {
+      "parent": "1d21b211fd97e92eb0358f330443d1d77df65468",
+      "parent_tree": "e6fd1eb12103e68daea82feabc039737e0af12b1",
+      "tree": "f86911b29a2b36a5094458b0a7b9dfde6484ed4e",
+      "leaves": 3259,
+      "changed": [
+        ".github/workflows/resonance-ffmpeg-fixture-mutation.yml"
+      ],
+      "all_other_leaves_equal": true,
+      "application6556_production_packaging_exact": true
+    }
+  },
+  "preserved": {
+    "fixture": "b1c2798ceceb42b94f278d10f08295ab1752a8ef",
+    "source_peer": "7f77d3496b7892be0f5e360c46d9c876c8905fbe",
+    "previous_caller_peer": "29e9a6ddfd557ad28aa4f573cf97152dc26db8a6",
+    "all_original17_and_fixed32": true,
+    "all_native_commands_import_mode_and_FFmpeg": true,
+    "all_source_pins": true,
+    "all25min_7min_180s_4MiB_bounds": true,
+    "all_zero_skip_and_rejection_assertions": true,
+    "all_product_and_packaging": true
+  },
+  "scope": "Use exact original broad audio selector3.11 instead of unsupported3.11.18, retain actual sys.version/executable in source and native reports, and update exact child lineage/fetch depth/one-workflow diff. No other source or invocation changes.",
+  "authority": "Root approved restoration of original source interpreter selection; final independent caller peer precedes lease publication.",
+  "execution": "NOT_RUN"
+}

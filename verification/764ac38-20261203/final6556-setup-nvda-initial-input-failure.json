@@ -1,0 +1,85 @@
+{
+  "schema": "setup-visible-nvda-first-input-admission-failure/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "qualification": "7debec1663cebb5631c802d2246859933cccad14",
+  "run": 47278130665,
+  "job": 144856784633,
+  "attempt": 1,
+  "status": "FAIL",
+  "raw": "3c9cbf844ab7bd7fb3be89bec5b6966c0a10b057",
+  "source": {
+    "application_commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "application_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "full_source_contracts": [
+      {
+        "failed": 0,
+        "module": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "passed": 17,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "carr-library/tests/ui/test_windows_installed_nvda_smoke.py",
+        "passed": 14,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "carr-library/tests/packaging/test_setup_owner_retention.py",
+        "passed": 12,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "carr-library/tests/packaging/test_standard_setup_private_assets.py",
+        "passed": 11,
+        "skipped": 0
+      }
+    ],
+    "human_acceptance": "NOT_RUN",
+    "installer_acquisition": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "qualification_commit": "7debec1663cebb5631c802d2246859933cccad14",
+    "scope": "Source contracts only",
+    "source_sha256": {
+      "carr-library/packaging/setup-nvda-owner-inputs.json": "dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee",
+      "carr-library/scripts/prepare_setup_nvda_core.ps1": "3c274408a8135d8ffb0e965f292ab03218e7a426d37a998ba340a19ccc862700",
+      "carr-library/scripts/qualify_setup_nvda_installed_identity.py": "fb3c32284b67c739235b445363e99f1bb880712003599d9942c9d1a59d3baa20",
+      "carr-library/scripts/read_setup_asset_bytes.py": "c86d22f32e4415b49f294ba9fd7504ab6abf494172a73a0e2e76474ae40b7e4e",
+      "carr-library/scripts/read_standard_setup_owner_assets.py": "b82c0abbd0a1b3cb34815c8cd5b79e27f28554c667051afc2944de6e80dcf583",
+      "carr-library/scripts/retain_standard_setup.py": "d19a577477948e547b9e9474b4617b0cd779d878345b7f1c6827b1779addfd21",
+      "carr-library/scripts/windows_installed_nvda_smoke.py": "1c0ab8f4b1eb8ae25894b602f7e29ef7bbcfdb9859edac2c0569d5b7f4107725",
+      "carr-library/scripts/windows_setup_nvda_smoke.py": "6aab97889239b4cd08f7cc42d08d3022adef7968e3804ce3caf882b8ea2bc0e4",
+      "carr-library/scripts/windows_standard_installer_smoke.py": "fdef711f3a5f5b3be507833449e636fb1feefb0bccfc9ca3cdef2d7f2646a713",
+      "carr-library/tests/packaging/test_setup_owner_retention.py": "fc4227b52f8c46ecde34e2c91c5a1c883ac6366250983a67471f738b530dc53a",
+      "carr-library/tests/packaging/test_standard_setup_nvda.py": "36231000e4864e7aeea11bbde9d966d344cd4133fcd62214e1164d1d38b2af72",
+      "carr-library/tests/packaging/test_standard_setup_private_assets.py": "dc42f28ca13823a0dc8bf78b114dce3dada6d8bb2a2d418cfac08229405de9cc",
+      "carr-library/tests/ui/test_windows_installed_nvda_smoke.py": "f02f687128f856600aab56b07f97305a3acf697cb299d6342222cfb9f736d269"
+    },
+    "status": "PASS"
+  },
+  "original_failure": {
+    "error_type": "Exception",
+    "stage": "PRIVATE_RELEASE",
+    "status": "EXACT_PRIVATE_SETUP_MATERIALIZATION_FAILED"
+  },
+  "artifacts": [
+    {
+      "id": 15814189507,
+      "name": "standard-setup-native-47278130665-1",
+      "bytes": 4870,
+      "digest": "sha256:8ba883b7dd44dfe6df9add497163ed5e605b854b21293ca2a8b96c99c2497cc3"
+    }
+  ],
+  "exact_failure_scope": "At initial reader.guard before the selected assets loop; DeliveryError original safe code is not emitted by the original reader.",
+  "http_status": "UNOBSERVED",
+  "quota_cause": "UNPROVEN",
+  "setup_download": "NOT_REACHED",
+  "setup_execution": "NOT_RUN",
+  "nvda_execution": "NOT_RUN",
+  "compiled_setup_unchanged": true,
+  "delivery_success_receipt": "1eb4568621f0e2c5bd876e71bc086bbed88870df",
+  "next_scope": "Observe exact same-token request metadata and retain original strict hidden-draft gates. No blind rerun."
+}

@@ -1,0 +1,472 @@
+{
+  "all_product_bytes_unchanged": true,
+  "application": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "fixed_failures": 0,
+  "fixed_skips": 0,
+  "installed_origins": {
+    "capture_process": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\capture_process.py",
+      "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+    },
+    "capture_types": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\capture_types.py",
+      "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+    },
+    "engines": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\engines.py",
+      "sha256": "c3248e0e06934bc543e0bf9fa0f11b2032f2f8f7312d97934c5bebe94bac286a"
+    },
+    "jobs": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\jobs.py",
+      "sha256": "f5aef1da406f09333aa1b2f41dd1929c8fe8cc7be83f27359385e618e70dff18"
+    },
+    "music": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\music.py",
+      "sha256": "42838a039899433592cc944ad5f2592827dee5b9d3fdc9d8dcf0e1d6f026e80c"
+    },
+    "music_binary": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\music_binary.py",
+      "sha256": "51bc89e470907075236e33cbfe48b4106254b1498cf076f20f5d54f3a553ae7e"
+    },
+    "runtime": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\runtime.py",
+      "sha256": "86a9bfc78bc61fe8b250b2492a619358c7745ad827153c7af389921a9bc576b6"
+    },
+    "windows_job": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\windows_job.py",
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    }
+  },
+  "original_transient_failure_required": false,
+  "qualification": "858b60ed8e0cdeb3998e2847048dba36e1b37ea3",
+  "results": [
+    {
+      "case_ids": [
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[version-replace]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[version-append]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[chunk-replace]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[chunk-append]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[concat-replace]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[concat-append]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[fade-replace]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[fade-append]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[receipt-replace]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[receipt-append]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_replacement_between_chunks_never_dispatches_second"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_cached_only_resume_rechecks_binary"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_version_probe_propagates_stop_and_offline_environment"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_entry_stop_precedes_executable_admission"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_unchanged_executable_has_exact_receipt_and_resumes"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_same_size_rewrite_with_restored_mtime_after_receipt"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_cancelled_digest_does_not_dispatch_version"
+        ]
+      ],
+      "command": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "-B",
+        "scripts/ci_audio_check.py",
+        "-vv",
+        "-rs",
+        "--durations=20",
+        "--tb=short",
+        "-o",
+        "faulthandler_timeout=90",
+        "--junitxml=D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\ffmpeg-fixture-evidence\\original-junit.xml",
+        "tests/audio/test_res05_ffmpeg_identity.py",
+        "--import-mode=importlib"
+      ],
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 17
+      },
+      "elapsed_seconds": 85.06299999999999,
+      "exit_code": 0,
+      "failure_rows": [],
+      "junit_sha256": "f62bbf1b4db1162cc54c793f0a0bbd9016162405cf4af568e103af99f58800b1",
+      "label": "original",
+      "original_collection": {
+        "collected": 17,
+        "limit_utf16_units": 32767,
+        "max_assignment_utf16_units_with_nul": 133,
+        "max_value_utf16_units_with_nul": 113,
+        "oversized_count": 0,
+        "oversized_labels": []
+      },
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c4dbf8944ad1c11737f23464403663c1b4efb192d94ee7a827c54c15ae0df931"
+    },
+    {
+      "case_ids": [
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[version-replace]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[version-append]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[chunk-replace]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[chunk-append]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[concat-replace]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[concat-append]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[fade-replace]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[fade-append]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[receipt-replace]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_changed_executable_cannot_publish[receipt-append]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_replacement_between_chunks_never_dispatches_second"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_cached_only_resume_rechecks_binary"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_version_probe_propagates_stop_and_offline_environment"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_entry_stop_precedes_executable_admission"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_unchanged_executable_has_exact_receipt_and_resumes"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_same_size_rewrite_with_restored_mtime_after_receipt"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_cancelled_digest_does_not_dispatch_version"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_refuses_each_unclosed_owned_process[missing]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_refuses_each_unclosed_owned_process[running]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_refuses_each_unclosed_owned_process[family]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_refuses_each_unclosed_owned_process[job]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_refuses_each_unclosed_owned_process[members]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_refuses_each_unclosed_owned_process[identities]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_refuses_each_unclosed_owned_process[process]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_refuses_each_unclosed_owned_process[thread]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_retries_only_windows_error5_and_replaces_real_copy"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_other_platform_or_error_never_retries[posix-5]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_other_platform_or_error_never_retries[nt-32]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_other_platform_or_error_never_retries[nt-None]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_persistent_lock_is_bounded_and_preserves_target[time]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_persistent_lock_is_bounded_and_preserves_target[attempts]"
+        ],
+        [
+          "tests.audio.test_res05_ffmpeg_identity",
+          "test_mutation_rechecks_owner_before_replacing_after_wait"
+        ]
+      ],
+      "command": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "-B",
+        "scripts/ci_audio_check.py",
+        "-vv",
+        "-rs",
+        "--durations=20",
+        "--tb=short",
+        "-o",
+        "faulthandler_timeout=90",
+        "--junitxml=D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\ffmpeg-fixture-evidence\\fixed-junit.xml",
+        "tests/audio/test_res05_ffmpeg_identity.py",
+        "--import-mode=importlib"
+      ],
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 32
+      },
+      "elapsed_seconds": 80.10899999999998,
+      "exit_code": 0,
+      "failure_rows": [],
+      "junit_sha256": "0189e39a7f0665fe66143950275ac7ee277d5fd7952947d8121ca3a5516a610c",
+      "label": "fixed",
+      "original_collection": {
+        "collected": 32,
+        "limit_utf16_units": 32767,
+        "max_assignment_utf16_units_with_nul": 146,
+        "max_value_utf16_units_with_nul": 126,
+        "oversized_count": 0,
+        "oversized_labels": []
+      },
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0e357741aab6f2961778519bceb6598b28f5cd320fdc999f32471550d2e8e86a"
+    }
+  ],
+  "runtime": {
+    "architecture_bits": 64,
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "selector": "3.11",
+    "version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]"
+  },
+  "schema": "resonance-ffmpeg-identity-original-fixed-native/1",
+  "source_after": {
+    "fixed": {
+      "carr-library/packaging/prepare_ffmpeg_runtime.py": {
+        "bytes": 9055,
+        "git_blob": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+        "sha256": "d14ec8d07b4b6d6ad07674b270ef6c887c7add6655042c865c50cb0cee24992e"
+      },
+      "carr-library/packaging/windows-cp311.lock": {
+        "bytes": 34447,
+        "git_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+        "sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c"
+      },
+      "carr-library/pyproject.toml": {
+        "bytes": 4005,
+        "git_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+        "sha256": "dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c"
+      },
+      "carr-library/scripts/ci_audio_check.py": {
+        "bytes": 2827,
+        "git_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+        "sha256": "882838d2a8e66db3eb5b9f8bf1b392181a57926227d39c228878fe847c74de5d"
+      },
+      "carr-library/src/carr_library/audio/capture_process.py": {
+        "bytes": 18252,
+        "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+        "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+      },
+      "carr-library/src/carr_library/audio/capture_types.py": {
+        "bytes": 3069,
+        "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+      },
+      "carr-library/src/carr_library/audio/engines.py": {
+        "bytes": 63303,
+        "git_blob": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+        "sha256": "c3248e0e06934bc543e0bf9fa0f11b2032f2f8f7312d97934c5bebe94bac286a"
+      },
+      "carr-library/src/carr_library/audio/jobs.py": {
+        "bytes": 48490,
+        "git_blob": "caf17087c45921044c027f4c232c02c8b8845299",
+        "sha256": "f5aef1da406f09333aa1b2f41dd1929c8fe8cc7be83f27359385e618e70dff18"
+      },
+      "carr-library/src/carr_library/audio/music.py": {
+        "bytes": 92087,
+        "git_blob": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+        "sha256": "42838a039899433592cc944ad5f2592827dee5b9d3fdc9d8dcf0e1d6f026e80c"
+      },
+      "carr-library/src/carr_library/audio/music_binary.py": {
+        "bytes": 2804,
+        "git_blob": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8",
+        "sha256": "51bc89e470907075236e33cbfe48b4106254b1498cf076f20f5d54f3a553ae7e"
+      },
+      "carr-library/src/carr_library/audio/runtime.py": {
+        "bytes": 13917,
+        "git_blob": "31d49f2133ac8fa66d96ec7f0e56896c6595d491",
+        "sha256": "86a9bfc78bc61fe8b250b2492a619358c7745ad827153c7af389921a9bc576b6"
+      },
+      "carr-library/src/carr_library/audio/windows_job.py": {
+        "bytes": 22256,
+        "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+      },
+      "carr-library/tests/audio/test_res05_ffmpeg_identity.py": {
+        "bytes": 16701,
+        "git_blob": "b1c2798ceceb42b94f278d10f08295ab1752a8ef",
+        "sha256": "8352d8194bd86fde4ea9a161c2c5353104f91323ea8d7082e6252f48025bc88e"
+      },
+      "carr-library/tests/conftest.py": {
+        "bytes": 1231,
+        "git_blob": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e",
+        "sha256": "6871b070c62b1139393caec029c81caea8e15b0f9565433ce3befd60d8b1f7cb"
+      }
+    },
+    "original": {
+      "carr-library/packaging/prepare_ffmpeg_runtime.py": {
+        "bytes": 9055,
+        "git_blob": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+        "sha256": "d14ec8d07b4b6d6ad07674b270ef6c887c7add6655042c865c50cb0cee24992e"
+      },
+      "carr-library/packaging/windows-cp311.lock": {
+        "bytes": 34447,
+        "git_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+        "sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c"
+      },
+      "carr-library/pyproject.toml": {
+        "bytes": 4005,
+        "git_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+        "sha256": "dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c"
+      },
+      "carr-library/scripts/ci_audio_check.py": {
+        "bytes": 2827,
+        "git_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+        "sha256": "882838d2a8e66db3eb5b9f8bf1b392181a57926227d39c228878fe847c74de5d"
+      },
+      "carr-library/src/carr_library/audio/capture_process.py": {
+        "bytes": 18252,
+        "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+        "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+      },
+      "carr-library/src/carr_library/audio/capture_types.py": {
+        "bytes": 3069,
+        "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+      },
+      "carr-library/src/carr_library/audio/engines.py": {
+        "bytes": 63303,
+        "git_blob": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+        "sha256": "c3248e0e06934bc543e0bf9fa0f11b2032f2f8f7312d97934c5bebe94bac286a"
+      },
+      "carr-library/src/carr_library/audio/jobs.py": {
+        "bytes": 48490,
+        "git_blob": "caf17087c45921044c027f4c232c02c8b8845299",
+        "sha256": "f5aef1da406f09333aa1b2f41dd1929c8fe8cc7be83f27359385e618e70dff18"
+      },
+      "carr-library/src/carr_library/audio/music.py": {
+        "bytes": 92087,
+        "git_blob": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+        "sha256": "42838a039899433592cc944ad5f2592827dee5b9d3fdc9d8dcf0e1d6f026e80c"
+      },
+      "carr-library/src/carr_library/audio/music_binary.py": {
+        "bytes": 2804,
+        "git_blob": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8",
+        "sha256": "51bc89e470907075236e33cbfe48b4106254b1498cf076f20f5d54f3a553ae7e"
+      },
+      "carr-library/src/carr_library/audio/runtime.py": {
+        "bytes": 13917,
+        "git_blob": "31d49f2133ac8fa66d96ec7f0e56896c6595d491",
+        "sha256": "86a9bfc78bc61fe8b250b2492a619358c7745ad827153c7af389921a9bc576b6"
+      },
+      "carr-library/src/carr_library/audio/windows_job.py": {
+        "bytes": 22256,
+        "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+      },
+      "carr-library/tests/audio/test_res05_ffmpeg_identity.py": {
+        "bytes": 8339,
+        "git_blob": "eff03979fea784632d4ab20aab522710fe729baf",
+        "sha256": "b4615c4f0ee9c0d50d724377c14f36d2e68e55ca9aafc211f966804fbbbf922f"
+      },
+      "carr-library/tests/conftest.py": {
+        "bytes": 1231,
+        "git_blob": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e",
+        "sha256": "6871b070c62b1139393caec029c81caea8e15b0f9565433ce3befd60d8b1f7cb"
+      }
+    }
+  },
+  "status": "PASS_FIXED32_ORIGINAL17_RETAINED"
+}

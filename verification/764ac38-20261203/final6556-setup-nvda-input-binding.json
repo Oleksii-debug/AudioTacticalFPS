@@ -1,0 +1,171 @@
+{
+  "schema": "standard-setup-actual-private5-native-binding/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "application_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+  "source_packet": "c8fdbe4674b2534c62c504357eec82a896018a35",
+  "source_peer": "fa815ae0cd5f842c60a7000d4d9bd530b32f00ed",
+  "actual_delivery": {
+    "run": 47258194135,
+    "job": 144790762461,
+    "attempt": 1,
+    "status": "SUCCESS",
+    "raw": "6b78dbd20b3084a5f69014887d7286c4e3c51b32",
+    "raw_characters": 6079118,
+    "actual_original_steps_54_through_61": "SUCCESS",
+    "visible_wizard_nvda": "NOT_RUN"
+  },
+  "authority": {
+    "id": 468746270,
+    "tag": "resonance-owner-47258194135-1-31b7f68e",
+    "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "draft": true,
+    "prerelease": true,
+    "published_at": null,
+    "asset_count": 5,
+    "assets": [
+      {
+        "id": 830705444,
+        "name": "ResonanceSetup-6556e370c7b1.exe",
+        "bytes": 898966510,
+        "sha256": "54f0b6fa8837568c436b2b6d2a6f23fa1b78c405396469f758ccfe391dfa8212",
+        "state": "uploaded"
+      },
+      {
+        "id": 830707440,
+        "name": "ResonanceSetup-Qualification-6556e370c7b1.zip",
+        "bytes": 707262,
+        "sha256": "7cb14e0eff5fa2a19d9d1f3d86cff77401411aee03606739307e1010b8e86b69",
+        "state": "uploaded"
+      },
+      {
+        "id": 830707849,
+        "name": "START_SETUP_EN.txt",
+        "bytes": 991,
+        "sha256": "a09d05adfe28bd67c8c5e205a3c9712b0e1b28ffd0fa8ce1b5c4b5360bf126fa",
+        "state": "uploaded"
+      },
+      {
+        "id": 830707671,
+        "name": "START_SETUP_UK.txt",
+        "bytes": 1616,
+        "sha256": "710b94a50eb1243d2bafd3c967d22940a84b76e7a2c0603c5777dd7572ab4429",
+        "state": "uploaded"
+      },
+      {
+        "id": 830706798,
+        "name": "Universal-Research-Library-Sources-6556e370c7b1.zip",
+        "bytes": 311594934,
+        "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243",
+        "state": "uploaded"
+      }
+    ],
+    "authenticated_release_and_assets_match": true,
+    "stock_publisher_anonymous_visibility": "PASS_ANONYMOUS_404"
+  },
+  "contract": {
+    "path": "carr-library/packaging/setup-nvda-owner-inputs.json",
+    "blob": "f8d79f159d69d7bd659e5c52dc1488a2cc238064",
+    "bytes": 827,
+    "sha256": "dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee",
+    "canonical": "JSON recursively sorted keys, indent2, terminal LF",
+    "schema": 1,
+    "selected_exact_assets": [
+      "setup",
+      "qualification"
+    ],
+    "release_asset_count": 5,
+    "full_readback": true
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+    "before": "4620e9c5964ded83431443d144e10c6f213f1726",
+    "after": "bdb0275d4b9fd2964249cd0a66da97d58295d8a6",
+    "bytes": 20988,
+    "sha256": "8cb8f3e2459e9fc168bd690cf46f6ffe7978f75a4b51aa5b816f631534988ad2",
+    "transforms": [
+      {
+        "before": "@@INPUT_CONTRACT_BLOB@@",
+        "after": "f8d79f159d69d7bd659e5c52dc1488a2cc238064",
+        "count": 1
+      }
+    ],
+    "full_forward_inverse": true,
+    "unbound_markers": 0,
+    "full_readback": true,
+    "original_source_contracts": 54,
+    "original_native_observations": 16,
+    "original_boundaries_unchanged": true
+  },
+  "tree": {
+    "parent": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "base": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "candidate": "4f4c20f432ff7d1789569208c49025017c9ed768",
+    "commit": "7debec1663cebb5631c802d2246859933cccad14",
+    "base_leaves": 3258,
+    "candidate_leaves": 3267,
+    "additions": 9,
+    "unchanged_original_leaves": 3258,
+    "full_untruncated_union_verified": true,
+    "entries": [
+      {
+        "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f"
+      },
+      {
+        "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "09f5183b17831999103db472617bca8ebb149a7d"
+      },
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "842738c3257ee658bfa9082d2c90808050010abe"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "746fb177ff46f3440cfcb8619b5a8ee54a84c407"
+      },
+      {
+        "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3"
+      },
+      {
+        "path": "carr-library/scripts/read_setup_asset_bytes.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "267df4222b79fc6e9e975a62bb308dc1348e3445"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_private_assets.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1"
+      },
+      {
+        "path": "carr-library/packaging/setup-nvda-owner-inputs.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f8d79f159d69d7bd659e5c52dc1488a2cc238064"
+      },
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "bdb0275d4b9fd2964249cd0a66da97d58295d8a6"
+      }
+    ]
+  },
+  "branch": "resonance/standard-setup-native-20261203-764ac38",
+  "publication": "NOT_YET",
+  "execution": "NOT_RUN",
+  "scope": "Actual retained compiled Setup only. No installer rebuild/substitution or model acquisition. Automated keyboard/control/NVDA observations retain human acceptance NOT_RUN and signing boundary."
+}

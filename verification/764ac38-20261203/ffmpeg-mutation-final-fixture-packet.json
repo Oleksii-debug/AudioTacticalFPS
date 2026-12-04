@@ -1,0 +1,80 @@
+{
+  "schema": "resonance-ffmpeg-identity-fixture-windows-mutation/1",
+  "status": "SOURCE_READY_NATIVE_QUALIFICATION_PENDING",
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+  },
+  "original_failure": {
+    "receipt": "9fc5322ffbb6f68d92b3ceef97c5f90a5410ce83",
+    "full_report": "123543ba295bdab6c68a8fc68a85310157d7f9b9",
+    "raw": "81438e21fc377858469891768f613a125a01792f",
+    "case": "tests.audio.test_res05_ffmpeg_identity::test_changed_executable_cannot_publish[receipt-replace]",
+    "observation": "Fixture os.replace raised PermissionError WinError5 before unchanged executable-change rejection could run. Exact external owner or cause of the lock was not observed."
+  },
+  "source": {
+    "path": "carr-library/tests/audio/test_res05_ffmpeg_identity.py",
+    "before": "eff03979fea784632d4ab20aab522710fe729baf",
+    "after": "b1c2798ceceb42b94f278d10f08295ab1752a8ef",
+    "bytes": 16701,
+    "sha256": "8352d8194bd86fde4ea9a161c2c5353104f91323ea8d7082e6252f48025bc88e",
+    "transforms": [
+      {
+        "before": "import shutil\n\nimport pytest\n",
+        "after": "import shutil\nimport time\n\nimport pytest\n",
+        "count": 1
+      },
+      {
+        "before": "    options = dict(duration=.2, sample_rate=8000, tempo=240, seed=3, ffmpeg=binary)\n    return target, binary, options\n",
+        "after": "    options = dict(duration=.2, sample_rate=8000, tempo=240, seed=3, ffmpeg=binary)\n    if os.name == 'nt':\n        from carr_library.audio import engines\n        started = []\n        original_start, original_replace = engines.start_owned_process, replace_binary\n\n        def start(*args, **kwargs):\n            process = original_start(*args, **kwargs)\n            started.append(process)\n            return process\n\n        def replace(path, kind):\n            return original_replace(path, kind,\n                check_closed=lambda: _assert_closed_test_processes(started))\n\n        # Observe the real owner; never close it or replace native execution.\n        monkeypatch.setattr(engines, 'start_owned_process', start)\n        monkeypatch.setitem(globals(), 'replace_binary', replace)\n    return target, binary, options\n",
+        "count": 1
+      },
+      {
+        "before": "def replace_binary(path, kind):\n    replacement = path.with_name('replacement' + path.suffix)\n",
+        "after": "def _assert_closed_test_processes(processes):\n    assert processes, 'No owned FFmpeg process was observed before mutation.'\n    for process in processes:\n        assert process.returncode is not None, 'Owned FFmpeg has not exited.'\n        assert process._carr_family_quiescent is True, 'Owned FFmpeg family is not settled.'\n        assert process._job is None, 'Owned FFmpeg job handle remains open.'\n        assert not process._members, 'Owned FFmpeg member handles remain open.'\n        assert not process._verified_members, 'Owned FFmpeg member identities remain retained.'\n        assert process._process.hProcess is None, 'Owned FFmpeg process handle remains open.'\n        assert process._process.hThread is None, 'Owned FFmpeg thread handle remains open.'\n\n\ndef replace_binary(path, kind, *, check_closed=lambda: None):\n    check_closed()\n    replacement = path.with_name('replacement' + path.suffix)\n",
+        "count": 1
+      },
+      {
+        "before": "    os.replace(replacement, path)\n\ndef state(target):\n",
+        "after": "    # Mutation setup must succeed before the unchanged executable guard is tested.\n    # Windows can still refuse this operation after every owned handle is closed.\n    deadline = time.monotonic() + 2\n    for attempt in range(41):\n        check_closed()\n        try:\n            os.replace(replacement, path)\n            return\n        except PermissionError as error:\n            remaining = deadline - time.monotonic()\n            if (os.name != 'nt' or getattr(error, 'winerror', None) != 5\n                    or attempt == 40 or remaining <= 0):\n                raise\n            time.sleep(min(.05, remaining))\n\ndef state(target):\n",
+        "count": 1
+      }
+    ],
+    "append": "\n\ndef _closed_native_test_owner():\n    from types import SimpleNamespace\n    return SimpleNamespace(returncode=0, _carr_family_quiescent=True, _job=None,\n        _members={}, _verified_members=set(),\n        _process=SimpleNamespace(hProcess=None, hThread=None))\n\n\n@pytest.mark.parametrize('unclosed', ['missing', 'running', 'family', 'job', 'members',\n                                      'identities', 'process', 'thread'])\ndef test_mutation_refuses_each_unclosed_owned_process(tmp_path, monkeypatch, unclosed):\n    from types import SimpleNamespace\n    binary = tmp_path / 'ffmpeg.exe'\n    binary.write_bytes(b'original')\n    owner = _closed_native_test_owner()\n    owners = [owner]\n    if unclosed == 'missing':\n        owners.clear()\n    elif unclosed == 'running':\n        owner.returncode = None\n    elif unclosed == 'family':\n        owner._carr_family_quiescent = False\n    elif unclosed == 'job':\n        owner._job = 17\n    elif unclosed == 'members':\n        owner._members = {11: 17}\n    elif unclosed == 'identities':\n        owner._verified_members = {11}\n    elif unclosed == 'process':\n        owner._process.hProcess = 17\n    else:\n        owner._process.hThread = 17\n    calls = []\n    monkeypatch.setitem(globals(), 'os', SimpleNamespace(\n        name='nt', utime=os.utime, replace=lambda *args: calls.append(args)))\n    with pytest.raises(AssertionError, match='[Oo]wned FFmpeg'):\n        replace_binary(binary, 'replace',\n            check_closed=lambda: _assert_closed_test_processes(owners))\n    assert calls == [] and binary.read_bytes() == b'original'\n    assert not binary.with_name('replacement.exe').exists()\n\n\ndef test_mutation_retries_only_windows_error5_and_replaces_real_copy(tmp_path, monkeypatch):\n    from types import SimpleNamespace\n    binary = tmp_path / 'ffmpeg.exe'\n    binary.write_bytes(b'original')\n    owner = _closed_native_test_owner()\n    original_replace = os.replace\n    calls, sleeps, checks = [], [], []\n    error = PermissionError('Synthetic Windows mutation lock')\n    error.winerror = 5\n\n    def replace(source, target):\n        calls.append((source, target))\n        if len(calls) == 1:\n            raise error\n        return original_replace(source, target)\n\n    def closed():\n        _assert_closed_test_processes([owner])\n        checks.append(True)\n\n    monkeypatch.setitem(globals(), 'os', SimpleNamespace(\n        name='nt', utime=os.utime, replace=replace))\n    monkeypatch.setitem(globals(), 'time', SimpleNamespace(\n        monotonic=lambda: 100., sleep=sleeps.append))\n    replace_binary(binary, 'append', check_closed=closed)\n    assert len(calls) == 2 and calls[0] == calls[1]\n    assert sleeps == [.05] and len(checks) == 3\n    assert binary.read_bytes() == b'original\\0'\n    assert not binary.with_name('replacement.exe').exists()\n\n\n@pytest.mark.parametrize('platform,winerror', [('posix', 5), ('nt', 32), ('nt', None)])\ndef test_mutation_other_platform_or_error_never_retries(tmp_path, monkeypatch, platform, winerror):\n    from types import SimpleNamespace\n    binary = tmp_path / 'ffmpeg.exe'\n    binary.write_bytes(b'original')\n    owner = _closed_native_test_owner()\n    calls, sleeps = [], []\n    error = PermissionError('Synthetic mutation refusal')\n    if winerror is not None:\n        error.winerror = winerror\n\n    def replace(*args):\n        calls.append(args)\n        raise error\n\n    monkeypatch.setitem(globals(), 'os', SimpleNamespace(\n        name=platform, utime=os.utime, replace=replace))\n    monkeypatch.setitem(globals(), 'time', SimpleNamespace(\n        monotonic=lambda: 100., sleep=sleeps.append))\n    with pytest.raises(PermissionError) as caught:\n        replace_binary(binary, 'replace',\n            check_closed=lambda: _assert_closed_test_processes([owner]))\n    assert caught.value is error and len(calls) == 1 and sleeps == []\n    assert binary.read_bytes() == b'original'\n\n\n@pytest.mark.parametrize('bound', ['time', 'attempts'])\ndef test_mutation_persistent_lock_is_bounded_and_preserves_target(tmp_path, monkeypatch, bound):\n    from types import SimpleNamespace\n    binary = tmp_path / 'ffmpeg.exe'\n    binary.write_bytes(b'original')\n    owner = _closed_native_test_owner()\n    calls, sleeps, clock = [], [], [100.]\n    error = PermissionError('Synthetic persistent Windows mutation lock')\n    error.winerror = 5\n\n    def replace(*args):\n        calls.append(args)\n        raise error\n\n    def sleep(seconds):\n        sleeps.append(seconds)\n        if bound == 'time':\n            clock[0] += 2\n\n    monkeypatch.setitem(globals(), 'os', SimpleNamespace(\n        name='nt', utime=os.utime, replace=replace))\n    monkeypatch.setitem(globals(), 'time', SimpleNamespace(\n        monotonic=lambda: clock[0], sleep=sleep))\n    with pytest.raises(PermissionError) as caught:\n        replace_binary(binary, 'replace',\n            check_closed=lambda: _assert_closed_test_processes([owner]))\n    assert caught.value is error\n    assert len(calls) == (2 if bound == 'time' else 41)\n    assert len(sleeps) == (1 if bound == 'time' else 40)\n    assert all(0 < seconds <= .05 for seconds in sleeps)\n    assert sum(sleeps) <= 2.000000000000001\n    assert binary.read_bytes() == b'original'\n    assert binary.with_name('replacement.exe').read_bytes() == b'original'\n\n\ndef test_mutation_rechecks_owner_before_replacing_after_wait(tmp_path, monkeypatch):\n    from types import SimpleNamespace\n    binary = tmp_path / 'ffmpeg.exe'\n    binary.write_bytes(b'original')\n    owner = _closed_native_test_owner()\n    calls, sleeps = [], []\n    error = PermissionError('Synthetic Windows mutation lock')\n    error.winerror = 5\n\n    def replace(*args):\n        calls.append(args)\n        raise error\n\n    def sleep(seconds):\n        sleeps.append(seconds)\n        owner._job = 17\n\n    monkeypatch.setitem(globals(), 'os', SimpleNamespace(\n        name='nt', utime=os.utime, replace=replace))\n    monkeypatch.setitem(globals(), 'time', SimpleNamespace(\n        monotonic=lambda: 100., sleep=sleep))\n    with pytest.raises(AssertionError, match='job handle'):\n        replace_binary(binary, 'replace',\n            check_closed=lambda: _assert_closed_test_processes([owner]))\n    assert len(calls) == 1 and sleeps == [.05]\n    assert binary.read_bytes() == b'original'\n",
+    "all_four_unique_forward_inverse_exact": true,
+    "remove_append_restores_all_original_test_bodies_exact": true
+  },
+  "unchanged_production": {
+    "music": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+    "engines": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+    "capture_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+    "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "music_binary": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8",
+    "jobs": "caf17087c45921044c027f4c232c02c8b8845299"
+  },
+  "boundary": [
+    "On Windows only the fixture records actual objects returned by the unchanged engines.start_owned_process and delegates without changing native execution or cleanup.",
+    "Before creating the replacement and before each os.replace, all tracked actual owners must have exited with settled family and no job/member/root process/thread handles. An unclosed owner fails the test before retry.",
+    "Copy and optional append remain single original operations. Only the same os.replace can repeat on Windows PermissionError.winerror==5, at most41attempts and2seconds/50ms slices. Other OS/errors and persistent locks still raise.",
+    "All original8 functions/17 cases, including all10 mutation boundary combinations and exact publication/checkpoint/rejection assertions, are byte-identical.",
+    "Five added functions/15 cases cover all8 incomplete owner conditions, actual copied-file replacement after one synthetic lock, three refusal conditions, both independent attempt/time limits and owner refusal after a wait."
+  ],
+  "counts": {
+    "original_cases": 17,
+    "new_cases": 15,
+    "full_cases": 32,
+    "original_functions": 8,
+    "new_functions": 5,
+    "full_functions": 13
+  },
+  "scope": {
+    "production_and_packaging_changes": 0,
+    "skips_added": 0,
+    "original_test_assertions_removed": 0,
+    "product_or_case_deadline_changes": 0,
+    "fixture_mutation_wait_limit_seconds": 2
+  },
+  "qualification_plan": "Run complete original17 and complete fixed32 in separate exact fresh source contexts with actual pinned FFmpeg; retain both outcomes honestly and require fixed32 zero failures/errors/skips. Original transient failure need not recur.",
+  "ref_mutation": "NONE",
+  "execution": "NOT_RUN"
+}

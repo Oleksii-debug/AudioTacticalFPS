@@ -1,0 +1,143 @@
+{
+  "schema": "resonance-marian-native-start-failure-reader/1",
+  "status": "SOURCE_READY_UNPUBLISHED",
+  "baseline": {
+    "blob": "a3811c744026d1d92960e74d133e68b7cb6a3b95",
+    "source_packet": "5cb2b8273494fac8ce505f4f2b995212fdcf0b02",
+    "root_source_peer": "dcb79808ce6314fb6bde01fb7a5a6ce6b83809ab",
+    "executed_transport_ancestor": "99add63650699a5fa6f64c0c091ab5e272bfa4de"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-inspect-marian-native-start-failure.yml",
+    "blob": "b15f474b0d1a96a652b4210602b597501aab4a75",
+    "bytes": 11644,
+    "sha256": "10268fb503e1e788e3dca91f435d242e4fb63fda7035b82d6209cb90909d3e05",
+    "transforms": [
+      {
+        "before": "name: Inspect original Marian installed full64 evidence",
+        "after": "name: Inspect the original Marian delivered Start failure",
+        "count": 1
+      },
+      {
+        "before": "resonance/inspect-marian-native64-20261204-764ac38",
+        "after": "resonance/inspect-marian-native-start-failure-20261204-764ac38",
+        "count": 1
+      },
+      {
+        "before": ".github/workflows/resonance-inspect-marian-native64.yml",
+        "after": ".github/workflows/resonance-inspect-marian-native-start-failure.yml",
+        "count": 1
+      },
+      {
+        "before": "          ARTIFACT_ID = 0\n          EXPECTED_SIZE = 0\n          EXPECTED_SHA = \"<ACTUAL_MARIAN_ARTIFACT_SHA256_UNBOUND>\"\n          SOURCE = \"<ACTUAL_MARIAN_QUALIFICATION_COMMIT_UNBOUND>\"",
+        "after": "          ARTIFACT_ID = 15812748317\n          EXPECTED_SIZE = 2456645\n          EXPECTED_SHA = \"9d68b01fa957a6d17e30e254209003a444a07e5c9b0aa24cd230c68db5a51f02\"\n          SOURCE = \"84b962da45fdfb27868347c1a90f1324f48ce223\"",
+        "count": 1
+      },
+      {
+        "before": "              required = (\"source/source-contracts.json\", \"core/source-wheel-before.json\", \"conversion-inputs.json\", \"windows-capacity-before-inputs.json\", \"native/run/all64-review.json\", \"native/run/matrix/quality-review-en-uk.json\", \"native/run/matrix/quality-review-uk-en.json\")\n              for suffix in required:\n                  matches = [name for name in retained if name == suffix or name.endswith(\"/\" + suffix)]\n                  require(len(matches) == 1, \"An exact original conversion or publication member is missing or ambiguous.\")",
+        "after": "              require(len(files) == 55, \"The exact original failed native inventory differs.\")\n              required = (\"source/source-contracts.json\", \"core/source-wheel-before.json\",\n                          \"conversion-inputs.json\", \"windows-capacity-before-inputs.json\",\n                          \"kit-build.json\", \"native/qualification.json\", \"control/installed-owner.log\")\n              for suffix in required:\n                  matches = [name for name in files if name == suffix or name.endswith(\"/\" + suffix)]\n                  require(len(matches) == 1, \"An exact original failed native member is missing or ambiguous.\")\n              evidence_presence = {}\n              for suffix in (\"native/run/all64-review.json\", \"native/run/matrix/quality-review-en-uk.json\",\n                             \"native/run/matrix/quality-review-uk-en.json\", \"native/run/owned-server.log\",\n                             \"native/setup-stdout.log\", \"native/setup-stderr.log\"):\n                  matches = [name for name in files if name == suffix or name.endswith(\"/\" + suffix)]\n                  require(len(matches) <= 1, \"Original partial native evidence is ambiguous.\")\n                  evidence_presence[suffix] = matches[0] if matches else None",
+        "count": 1
+      },
+      {
+        "before": "\"original_qualification_commit\": SOURCE, \"original_run\": 0,",
+        "after": "\"original_qualification_commit\": SOURCE, \"original_run\": 47273383738,",
+        "count": 1
+      },
+      {
+        "before": "\"original_status\": \"<ACTUAL_ORIGINAL_STATUS_UNBOUND>\", \"new_native_execution\": \"NOT_RUN\",",
+        "after": "\"original_status\": \"FAILURE\", \"new_native_execution\": \"NOT_RUN\",",
+        "count": 1
+      },
+      {
+        "before": "\"files\": files, \"retained_original_text\": retained,",
+        "after": "\"files\": files, \"retained_original_text\": retained,\n                  \"quality_and_diagnostic_file_presence\": evidence_presence,",
+        "count": 1
+      }
+    ],
+    "all8_forward_inverse_exact": true
+  },
+  "candidate": {
+    "commit": "88c8ebfd41541e3286dbfd99b412527697f02154",
+    "tree": "4e5774f2951a2e56e6ea0a4c3cf5b77d98f2ebdd",
+    "parent": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "parent_tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+    "branch": "resonance/inspect-marian-native-start-failure-20261204-764ac38",
+    "sole_parent_readback_exact": true
+  },
+  "union": {
+    "before": 3258,
+    "after": 3259,
+    "all_originals_sha_mode_type_exact": true,
+    "added": {
+      "path": ".github/workflows/resonance-inspect-marian-native-start-failure.yml",
+      "sha": "b15f474b0d1a96a652b4210602b597501aab4a75",
+      "type": "blob",
+      "mode": "100644"
+    }
+  },
+  "actual": {
+    "run": 47273383738,
+    "job": 144841167899,
+    "head": "84b962da45fdfb27868347c1a90f1324f48ce223",
+    "conclusion": "failure",
+    "raw": "c5d1dbb62998052eefbfeefc4cab81d1ea024c8e",
+    "raw_utf8_bytes": 737932,
+    "raw_utf8_sha256": "ca17d9d6d61b3d3e0638084c9666e5738f554af43234054128b16010524c9857",
+    "source_gate": {
+      "all139_named_cases_ok": true,
+      "modules": [
+        23,
+        18,
+        8,
+        8,
+        14,
+        8,
+        4,
+        13,
+        13,
+        6,
+        24
+      ],
+      "original109_and_separate30": true
+    },
+    "prior_steps1through12": "SUCCESS",
+    "post_core_verify": "SUCCESS",
+    "first_failure": {
+      "time_utc": "2026-12-04T05:34:29.9140881Z",
+      "type": "TimeoutError",
+      "message": "The owned translator did not become ready within five minutes."
+    },
+    "subsequent_failure": {
+      "time_utc": "2026-12-04T05:34:34Z",
+      "controller_line": 559,
+      "type": "AssertionError",
+      "message": "The delivered Start CLI did not complete its actual owned lifetime."
+    },
+    "artifact": {
+      "id": 15812748317,
+      "bytes": 2456645,
+      "sha256": "9d68b01fa957a6d17e30e254209003a444a07e5c9b0aa24cd230c68db5a51f02",
+      "expired": false,
+      "uploaded_files": 55,
+      "fresh_metadata_matches": true
+    }
+  },
+  "scope": {
+    "all55_full_crc_size_hash_inventory": true,
+    "all_texts_retained_under_original_bounds": true,
+    "only_known_kit_and_native_large_reports_projected_as_reviewed": true,
+    "quality_and_worker_log_presence_explicit_nullable": true,
+    "completed_matrix_not_required_for_failure_reader": true,
+    "all_original_network_hash_crc_path_type_size_output_guards_unchanged": true,
+    "payload_execution": false,
+    "new_model_calls": false,
+    "timeout_change": false
+  },
+  "state": {
+    "actual_child_failure_cause": "NOT_YET_RECOVERED",
+    "native64": "NOT_COMPLETED",
+    "linguistic_quality": "NOT_EVALUATED",
+    "new_reader_execution": "NOT_RUN",
+    "refs": "UNCHANGED"
+  }
+}

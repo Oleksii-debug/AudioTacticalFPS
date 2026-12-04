@@ -1,0 +1,107 @@
+{
+  "schema": "resonance-marian-original-native-start-failure/1",
+  "scope": "Actual original native failure and read-only recovery; no corrected execution or linguistic acceptance.",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "original": {
+    "commit": "84b962da45fdfb27868347c1a90f1324f48ce223",
+    "run": 47273383738,
+    "job": 144841167899,
+    "status": "FAILURE",
+    "raw_blob": "c5d1dbb62998052eefbfeefc4cab81d1ea024c8e",
+    "artifact": {
+      "id": 15812748317,
+      "bytes": 2456645,
+      "sha256": "9d68b01fa957a6d17e30e254209003a444a07e5c9b0aa24cd230c68db5a51f02",
+      "files": 55
+    }
+  },
+  "reader": {
+    "commit": "88c8ebfd41541e3286dbfd99b412527697f02154",
+    "tree": "4e5774f2951a2e56e6ea0a4c3cf5b77d98f2ebdd",
+    "run": 47276079779,
+    "job": 144850042319,
+    "status": "SUCCESS",
+    "source": "b15f474b0d1a96a652b4210602b597501aab4a75",
+    "source_packet": "f3ee91d2179517b7fed19f160980009522d9b327",
+    "peer": "5c6bffd725679a78b4d4af419718894ef54704fc",
+    "raw_blob": "b9fbbb6c447bf8957ec075d1ccf4191988d81fb2",
+    "original_report_blob": "e21c6665354a7be991c4e79b6bc669da9df89723"
+  },
+  "recovery": {
+    "full_texts": 53,
+    "full_text_bytes": 144475,
+    "all_text_size_sha256_recomputed": true,
+    "full_inventory_files": 55,
+    "large_projections": [
+      "kit-build.json",
+      "native/qualification.json"
+    ],
+    "omissions": "Only the predeclared large runtime/site inventories are projected; all 55 original members retain exact size and SHA256.",
+    "original_report_sha256": "8dab0df6e414ce8af636e0b24d9b17e2f085f64a325ff358eeac7644d168e127"
+  },
+  "actual": {
+    "source_tests": {
+      "original": 109,
+      "separate_observer_and_wait": 30,
+      "total": 139,
+      "no_skips": true
+    },
+    "core_before_after_equal": true,
+    "source_before_after_equal": true,
+    "setup_cli_status": "PASS",
+    "relocation_all_files_verified": true,
+    "relocation_manifest_bytes_unchanged": true,
+    "start_cli_exit": 1,
+    "elapsed_seconds": 448.469,
+    "underlying_error": "TimeoutError: The owned translator did not become ready within five minutes.",
+    "aggregate_error": "AssertionError: The delivered Start CLI did not complete its actual owned lifetime.",
+    "owned_server_log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "health_observations": [],
+    "temporary_observer_restoration": "PASS",
+    "firewall_apply": "PASS",
+    "firewall_check": "PASS",
+    "firewall_cleanup": {
+      "config_sha256": "e6bb9385838897b97472a54f90849105da7a1d1e2006e15958db75ff5a370ac0",
+      "errors": [],
+      "group": "resonance-qwen64-2a8221780d344500b11650552f79530f",
+      "removed_rule_names": [
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-0",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-1",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-2",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-3",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-4",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-5",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-6",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-7",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-8",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-9",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-10",
+        "resonance-qwen64-2a8221780d344500b11650552f79530f-11"
+      ],
+      "status": "PASS"
+    },
+    "quality_file_presence": {
+      "native/run/all64-review.json": null,
+      "native/run/matrix/quality-review-en-uk.json": null,
+      "native/run/matrix/quality-review-uk-en.json": null,
+      "native/run/owned-server.log": "native/run/owned-server.log",
+      "native/setup-stderr.log": "native/setup-stderr.log",
+      "native/setup-stdout.log": "native/setup-stdout.log"
+    }
+  },
+  "limits": {
+    "cause": "UNRESOLVED: the original worker emitted no retained stdout/stderr; startup phase is not observable.",
+    "matrix": "NOT_COMPLETED; all64 and both direction files are absent; no linguistic verdict.",
+    "model_requests_field": "The original string STARTED_BY_STOCK_OWNED_SERVER is assigned before invoking Start; it is not evidence of an actual model request.",
+    "simple_pipe_buffering": "Not established. The source uses read1 when buffered stdout provides it.",
+    "timeout": "Original 300-second readiness deadline retained; no extension.",
+    "rerun": "NOT_PERFORMED",
+    "ready_private_delivery": "NOT_PERFORMED"
+  }
+}

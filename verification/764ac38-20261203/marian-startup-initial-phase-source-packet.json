@@ -1,0 +1,221 @@
+{
+  "schema": "resonance-marian-worker-fixed-startup-diagnostics-source/1",
+  "status": "SOURCE_READY_UNPUBLISHED_UNEXECUTED",
+  "motivation": {
+    "actual_run": 47273383738,
+    "actual_job": 144841167899,
+    "original_report": "e21c6665354a7be991c4e79b6bc669da9df89723",
+    "original_reader_raw": "b9fbbb6c447bf8957ec075d1ccf4191988d81fb2",
+    "independent_retained_text_rehash_count": 53,
+    "original_owned_log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "observed_error": "TimeoutError: The owned translator did not become ready within five minutes.",
+    "health_observations": 0,
+    "all64_files": "ABSENT",
+    "underlying_worker_phase": "NOT_ESTABLISHED",
+    "scope": "Expose the actual startup phase without changing the existing readiness, lifetime or inference semantics."
+  },
+  "worker": {
+    "path": "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py",
+    "sha": "0b1a70d6d164cd198cfb0a45d18676807944f80f",
+    "bytes": 18477,
+    "sha256": "57a55371f813206037138adebdcb1d5a4c81326a8ca0621345c6fb557b7c8c91",
+    "baseline": "d70a851ebb270110cab19f68caa06295250336bd",
+    "transforms": [
+      {
+        "before": "import hashlib\n",
+        "after": "# Fixed startup diagnostics contain no paths, source text or exception details.\n# Emit before the remaining stdlib imports so a stalled startup has a phase.\nimport sys as _startup_sys\nimport time as _startup_time\n_STARTUP_BEGAN_NS = _startup_time.monotonic_ns()\n_STARTUP_PHASES = frozenset([\"script_enter\",\"stdlib_ready\",\"lease_read\",\"lease_received\",\"parent_lease_started\",\"runtime_verify\",\"runtime_verified\",\"network_guarded\",\"native_admission\",\"native_admitted\",\"listener_bound\",\"tokenizer_source_verified\",\"core_loaded\",\"ctranslate2_import\",\"ctranslate2_imported\",\"sentencepiece_import\",\"sentencepiece_imported\",\"transformers_import\",\"transformers_imported\",\"sacremoses_import\",\"sacremoses_imported\",\"tokenizer_classes_imported\",\"runtime_versions_verified\",\"tokenizer_en_uk_load\",\"tokenizer_en_uk_loaded\",\"model_en_uk_load\",\"model_en_uk_loaded\",\"tokenizer_uk_en_load\",\"tokenizer_uk_en_loaded\",\"model_uk_en_load\",\"model_uk_en_loaded\",\"ready_identity\",\"serving\",\"startup_failed\"])\n\n\ndef _startup_phase(phase):\n    if type(phase) is not str or phase not in _STARTUP_PHASES:\n        raise ValueError('Unknown fixed Marian startup phase.')\n    elapsed_ms = max(0, (_startup_time.monotonic_ns() - _STARTUP_BEGAN_NS) // 1000000)\n    _startup_sys.stderr.write('MARIAN_STARTUP phase=' + phase\n                              + ' elapsed_ms=' + str(elapsed_ms) + '\\n')\n    _startup_sys.stderr.flush()\n\n\nif __name__ == '__main__':\n    _startup_phase('script_enter')\n\nimport hashlib\n",
+        "count": 1
+      },
+      {
+        "before": "def main():\n    if len(sys.argv)",
+        "after": "def main():\n    _startup_phase('stdlib_ready')\n    if len(sys.argv)",
+        "count": 1
+      },
+      {
+        "before": "    raw = sys.stdin.buffer.readline(1025)\n",
+        "after": "    _startup_phase('lease_read')\n    raw = sys.stdin.buffer.readline(1025)\n",
+        "count": 1
+      },
+      {
+        "before": "    threading.Thread(target=_parent_lifetime, daemon=True).start()\n",
+        "after": "    _startup_phase('lease_received')\n    threading.Thread(target=_parent_lifetime, daemon=True).start()\n    _startup_phase('parent_lease_started')\n",
+        "count": 1
+      },
+      {
+        "before": "    manifest = verify(root, sys.argv[2])\n",
+        "after": "    _startup_phase('runtime_verify')\n    manifest = verify(root, sys.argv[2])\n    _startup_phase('runtime_verified')\n",
+        "count": 1
+      },
+      {
+        "before": "    _network_guard(port)\n",
+        "after": "    _network_guard(port)\n    _startup_phase('network_guarded')\n",
+        "count": 1
+      },
+      {
+        "before": "    native_handle = _activate_native_runtime(root)\n",
+        "after": "    _startup_phase('native_admission')\n    native_handle = _activate_native_runtime(root)\n    _startup_phase('native_admitted')\n",
+        "count": 1
+      },
+      {
+        "before": "    with LoopbackServer(('127.0.0.1', port), BaseHTTPRequestHandler) as server:\n",
+        "after": "    with LoopbackServer(('127.0.0.1', port), BaseHTTPRequestHandler) as server:\n        _startup_phase('listener_bound')\n",
+        "count": 1
+      },
+      {
+        "before": "        spec = importlib.util.spec_from_file_location('marian_pair_core', root / 'marian_pair_core.py')\n",
+        "after": "        _startup_phase('tokenizer_source_verified')\n        spec = importlib.util.spec_from_file_location('marian_pair_core', root / 'marian_pair_core.py')\n",
+        "count": 1
+      },
+      {
+        "before": "        spec.loader.exec_module(core)\n        import ctranslate2\n        import sentencepiece\n        import transformers\n        import sacremoses\n        from transformers import MarianTokenizer\n        from sacremoses import MosesPunctNormalizer\n",
+        "after": "        spec.loader.exec_module(core)\n        _startup_phase('core_loaded')\n        _startup_phase('ctranslate2_import')\n        import ctranslate2\n        _startup_phase('ctranslate2_imported')\n        _startup_phase('sentencepiece_import')\n        import sentencepiece\n        _startup_phase('sentencepiece_imported')\n        _startup_phase('transformers_import')\n        import transformers\n        _startup_phase('transformers_imported')\n        _startup_phase('sacremoses_import')\n        import sacremoses\n        _startup_phase('sacremoses_imported')\n        from transformers import MarianTokenizer\n        from sacremoses import MosesPunctNormalizer\n        _startup_phase('tokenizer_classes_imported')\n",
+        "count": 1
+      },
+      {
+        "before": "        tokenizers, translators = {}, {}\n",
+        "after": "        _startup_phase('runtime_versions_verified')\n        tokenizers, translators = {}, {}\n",
+        "count": 1
+      },
+      {
+        "before": "            tokenizer = MarianTokenizer.from_pretrained(\n",
+        "after": "            _startup_phase('tokenizer_en_uk_load' if direction == 'en-uk' else 'tokenizer_uk_en_load')\n            tokenizer = MarianTokenizer.from_pretrained(\n",
+        "count": 1
+      },
+      {
+        "before": "            ct2_config = json.loads((model_root / 'ct2/config.json').read_text(encoding='utf-8'),\n",
+        "after": "            _startup_phase('tokenizer_en_uk_loaded' if direction == 'en-uk' else 'tokenizer_uk_en_loaded')\n            ct2_config = json.loads((model_root / 'ct2/config.json').read_text(encoding='utf-8'),\n",
+        "count": 1
+      },
+      {
+        "before": "            translator = ctranslate2.Translator(\n",
+        "after": "            _startup_phase('model_en_uk_load' if direction == 'en-uk' else 'model_uk_en_load')\n            translator = ctranslate2.Translator(\n",
+        "count": 1
+      },
+      {
+        "before": "            tokenizers[pair], translators[pair] = tokenizer, translator\n",
+        "after": "            tokenizers[pair], translators[pair] = tokenizer, translator\n            _startup_phase('model_en_uk_loaded' if direction == 'en-uk' else 'model_uk_en_loaded')\n",
+        "count": 1
+      },
+      {
+        "before": "        print(json.dumps(identity), flush=True)\n        server.serve_forever(poll_interval=.2)\n",
+        "after": "        _startup_phase('ready_identity')\n        print(json.dumps(identity), flush=True)\n        _startup_phase('serving')\n        server.serve_forever(poll_interval=.2)\n",
+        "count": 1
+      },
+      {
+        "before": "    except Exception:\n        # Do not disclose model paths or untrusted native error strings.\n",
+        "after": "    except Exception:\n        _startup_phase('startup_failed')\n        # Do not disclose model paths or untrusted native error strings.\n",
+        "count": 1
+      }
+    ],
+    "all17_forward_inverse_exact": true,
+    "stdout_readiness_and_original_failure_JSON_exact": true,
+    "original_main_body_and_serve_body_inverse_exact": true,
+    "stderr_format": "MARIAN_STARTUP phase=<fixed literal> elapsed_ms=<monotonic integer>\\n",
+    "allowed_phases": [
+      "script_enter",
+      "stdlib_ready",
+      "lease_read",
+      "lease_received",
+      "parent_lease_started",
+      "runtime_verify",
+      "runtime_verified",
+      "network_guarded",
+      "native_admission",
+      "native_admitted",
+      "listener_bound",
+      "tokenizer_source_verified",
+      "core_loaded",
+      "ctranslate2_import",
+      "ctranslate2_imported",
+      "sentencepiece_import",
+      "sentencepiece_imported",
+      "transformers_import",
+      "transformers_imported",
+      "sacremoses_import",
+      "sacremoses_imported",
+      "tokenizer_classes_imported",
+      "runtime_versions_verified",
+      "tokenizer_en_uk_load",
+      "tokenizer_en_uk_loaded",
+      "model_en_uk_load",
+      "model_en_uk_loaded",
+      "tokenizer_uk_en_load",
+      "tokenizer_uk_en_loaded",
+      "model_uk_en_load",
+      "model_uk_en_loaded",
+      "ready_identity",
+      "serving",
+      "startup_failed"
+    ],
+    "unknown_values_refused_before_output": true,
+    "earliest_phase_before_remaining_stdlib_imports": true,
+    "all_records_explicitly_flushed": true,
+    "no_paths_text_exception_strings_nonce_or_model_payload_in_added_records": true
+  },
+  "tests": {
+    "path": "carr-library/tests/qualification/test_marian_startup_diagnostics.py",
+    "sha": "f9c129755247edd7a3f1a9834e1207d4ca7c0891",
+    "bytes": 16818,
+    "sha256": "a6952538f6120c3903affe20e575bdbf88c8dedb6a2d162da035278485c74994",
+    "methods": 12,
+    "execution": "NOT_RUN",
+    "coverage": [
+      "module import remains silent and does not import model packages",
+      "fixed ASCII elapsed record and flush",
+      "untrusted phase/type refusal before output",
+      "exact original startup lease/admission/cleanup ordering",
+      "malformed original lease refusal before admission",
+      "original verify and native refusal identity/phase preserved",
+      "original native handle closes on serve failure",
+      "model-free actual serve retains exact stdout readiness identity and all CPU/int8/thread/tokenizer arguments",
+      "tokenizer refusal and second-model failure remain failures and close listener",
+      "actual __main__ entry retains original fixed failure stdout/exit and adds only fixed stderr phases"
+    ]
+  },
+  "original_runtime_tests": {
+    "path": "carr-library/tests/qualification/test_marian_pair_contracts.py",
+    "sha": "b86227bd9e83bab25352a2ae979790e1f663b821",
+    "methods": 26,
+    "bytes_unchanged": true,
+    "required_converter": {
+      "path": "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py",
+      "sha": "4874a8a9788e634cccbe24accd4dba5ed1912a83"
+    },
+    "environment": "MARIAN_PREPARATION_ROOT points to the complete qualification/marian_pair helper directory",
+    "other_dependencies": [
+      "marian_pair_core.py exact3d10587b9feaa13724e6adb8b817332221fd36f2",
+      "APACHE-2.0.txt exactd645695673349e3947e8e5ae42332d0ac3164cd7"
+    ]
+  },
+  "caller_contract": {
+    "separate_gate_cases": 38,
+    "original109_and_separate30": "UNCHANGED",
+    "original_startup_seconds": 300,
+    "original_full_native_posts": 80,
+    "original_quality_cases": 64,
+    "source_pins_full_before_after_required": true,
+    "actual_private_input_release": 468720228,
+    "asset_ids": [
+      830583130,
+      830583858
+    ],
+    "new_acquisition_or_conversion": "NOT_REQUIRED",
+    "new_native_execution": "NOT_RUN",
+    "application": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
+  },
+  "preserved": [
+    "original stdin lease and parent watchdog",
+    "complete runtime bytes/manifest admission",
+    "existing native DLL admission",
+    "original import order and package/origin/version predicates",
+    "both exact official model identities, tokenizer guards and CT2 arguments",
+    "same source/segment/EOS/beam recipe and all core bytes",
+    "stdout exact readiness identity and fixed original error JSON",
+    "same numerical listener and serve interval",
+    "original300-second owner readiness budget and all80/64 matrix bodies"
+  ],
+  "authority": "Root explicitly authorized bounded startup diagnostics after actual empty original log; independent source/caller peer precedes native continuation."
+}
