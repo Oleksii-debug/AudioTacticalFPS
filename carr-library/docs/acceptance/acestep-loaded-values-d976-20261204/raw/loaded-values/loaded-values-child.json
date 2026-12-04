@@ -1,0 +1,103 @@
+{
+  "audio": "NOT_PRODUCED",
+  "elapsed_seconds": 117.2349999999999,
+  "files": {
+    "value-dit.json": {
+      "bytes": 342275,
+      "sha256": "6e9845e705ee79862b792d61855061bcd3f1823e40133b13c5ef8ad43338a00a"
+    },
+    "value-text.json": {
+      "bytes": 153872,
+      "sha256": "e6867628663790a21fd774b60f689a01312dce7719c4ac5ca8c908ea58e46c06"
+    }
+  },
+  "generation": "NOT_RUN",
+  "initialization_returned": true,
+  "initialization_status": "[OK] Model initialized successfully on cpu\nMain model: D:\\a\\_temp\\ace-loaded-value-complete\\checkpoints\\acestep-v15-turbo\nVAE: D:\\a\\_temp\\ace-loaded-value-complete\\checkpoints\\vae\nText encoder: D:\\a\\_temp\\ace-loaded-value-complete\\checkpoints\\Qwen3-Embedding-0.6B\nDtype: torch.float32\nAttention: sdpa\nCompiled: False\nQuantization: Disabled\nOffload to CPU: False\nOffload DiT to CPU: False\nMLX DiT: Disabled by user\nMLX VAE: Unavailable (PyTorch fallback)",
+  "initializer_prefix_bytes": 7874,
+  "initializer_prefix_sha256": "d2d16fd9cfc157ed3b02d6f00aa7972682a6fe2c970fdbb8684e0aa01ed6dc2c",
+  "loader_kwargs_changed": false,
+  "model_state_changed": false,
+  "models": {
+    "dit": {
+      "cast_rule": "FINITE_BF16_BITS_WIDENED_TO_F32LE",
+      "checkpoint": {
+        "bytes": 4787825604,
+        "header_sha256": "f553aed252d8074892aea0474dd44f834ef583c56e92f6767f92adb8e2da9908",
+        "sha256": "3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7",
+        "tensor_count": 677
+      },
+      "checkpoint_unchanged": true,
+      "class": "transformers_modules.acestep_hyphen_v15_hyphen_turbo.modeling_acestep_v15_turbo.AceStepConditionGenerationModel",
+      "loaded_state_unchanged": true,
+      "matching_tensors": 677,
+      "origin": {
+        "bytes": 108712,
+        "git_blob": "013217ac1978b8a44c160df682997dc15f78238c",
+        "loaded_path": "hf-cache\\modules\\transformers_modules\\acestep_hyphen_v15_hyphen_turbo\\modeling_acestep_v15_turbo.py",
+        "loaded_relative_to": "OWNED_STAGE",
+        "sha256": "71b22e01b490bd9e149e4c0c5da2e1f512126f3ab3316e0ae97779af84d19512"
+      },
+      "tensor_count": 677,
+      "value_identity": "EXACT"
+    },
+    "text": {
+      "cast_rule": "FINITE_BF16_BITS_WIDENED_TO_F32LE",
+      "checkpoint": {
+        "bytes": 1191586416,
+        "header_sha256": "61f0cd4e262a6899a646a2e72e8f034615358608c8bf24867bf65249cf40942b",
+        "sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+        "tensor_count": 310
+      },
+      "checkpoint_unchanged": true,
+      "class": "transformers.models.qwen3.modeling_qwen3.Qwen3Model",
+      "loaded_state_unchanged": true,
+      "matching_tensors": 310,
+      "origin": {
+        "bytes": 23067,
+        "git_blob": "81b16c4ee6b6eb30acc531bf8cddd31d07065ac1",
+        "loaded_path": "transformers\\models\\qwen3\\modeling_qwen3.py",
+        "loaded_relative_to": "PACKAGE",
+        "sha256": "4b95c371fd26d40c69083dab36ac1eafd8cf82b415a0bb827275097c5ad2305b"
+      },
+      "tensor_count": 310,
+      "value_identity": "EXACT"
+    }
+  },
+  "original_worker_sha256": "5864d427eb048914ef46386c2e5b9ce6214326d566c2f56a394f0b2be1fd5d75",
+  "product_sha": "763b4589646bb92a1cfdcfecb939874535f32a58",
+  "quality": "NOT_ATTESTED",
+  "request": {
+    "device": "cpu",
+    "model_name": "acestep-v15-turbo",
+    "package_dir": "D:\\a\\_temp\\ace-loaded-value-complete\\runtime\\Lib\\site-packages",
+    "root": "D:\\a\\_temp\\ace-loaded-value-complete",
+    "seed": 42,
+    "stage": "D:\\a\\_temp\\ace-loaded-value-owned-work\\loaded-value-stage",
+    "threads": 2
+  },
+  "schema": "resonance-acestep-initializer-values/1",
+  "scope": "ORIGINAL_INITIALIZATION_PREFIX_ONLY",
+  "source_files": {
+    "acestep/core/generation/handler/init_service_loader.py": {
+      "bytes": 9463,
+      "git_blob": "040c5ce114c7c25b03e3d1b0a3afa15e8eb1cc35",
+      "sha256": "22b41692bcb73fead4c831d16eaef3dda56cc995577f2353d763445dae7362e1"
+    },
+    "acestep/core/generation/handler/init_service_loader_components.py": {
+      "bytes": 4227,
+      "git_blob": "8d8b19d86299b58709c7d5de806af16005de937b",
+      "sha256": "621fc7d24ee847835de2eb66f35451120cb92310cf5e112e4edbdf955535d6de"
+    },
+    "acestep/models/turbo/modeling_acestep_v15_turbo.py": {
+      "bytes": 108712,
+      "git_blob": "013217ac1978b8a44c160df682997dc15f78238c",
+      "sha256": "71b22e01b490bd9e149e4c0c5da2e1f512126f3ab3316e0ae97779af84d19512"
+    }
+  },
+  "source_unchanged": true,
+  "status": "OBSERVED_EXACT_VALUES",
+  "value_core_git_blob": "eed0db4979cf0a265cd58a6bcc2b66a1c0eda5d4",
+  "value_identity": "EXACT",
+  "worker_sha256": "000a4f8e5b870cb802fbfb153eeeac9688cdec691f0717d09bb64418cd09e212"
+}

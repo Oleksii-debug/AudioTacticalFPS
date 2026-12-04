@@ -1,0 +1,330 @@
+{
+  "schema": "resonance-acestep-loaded-values-acceptance/1",
+  "status": "OBSERVED_EXACT_VALUES",
+  "run": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "id": 47235301654,
+    "job_id": 144712708133,
+    "conclusion": "success",
+    "head_sha": "d976064204450fbc839d16dcb9caa2f958e5fcdf",
+    "started_at": "2026-12-04T00:19:37Z",
+    "completed_at": "2026-12-04T00:46:48Z",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47235301654"
+  },
+  "product": {
+    "commit": "763b4589646bb92a1cfdcfecb939874535f32a58",
+    "tree": "4cd8b84137fd054684780d70d4d48ef72e5e97f2",
+    "worker_sha256": "000a4f8e5b870cb802fbfb153eeeac9688cdec691f0717d09bb64418cd09e212",
+    "initializer_prefix_bytes": 7874,
+    "initializer_prefix_sha256": "d2d16fd9cfc157ed3b02d6f00aa7972682a6fe2c970fdbb8684e0aa01ed6dc2c",
+    "value_core_git_blob": "eed0db4979cf0a265cd58a6bcc2b66a1c0eda5d4"
+  },
+  "scope": "ORIGINAL_INITIALIZATION_PREFIX_ONLY",
+  "models": {
+    "dit": {
+      "tensor_count": 677,
+      "matching_tensors": 677,
+      "elements": 2393872518,
+      "cast_rule": "FINITE_BF16_BITS_WIDENED_TO_F32LE",
+      "checkpoint": {
+        "bytes": 4787825604,
+        "header_sha256": "f553aed252d8074892aea0474dd44f834ef583c56e92f6767f92adb8e2da9908",
+        "sha256": "3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7",
+        "tensor_count": 677
+      },
+      "checkpoint_unchanged": true,
+      "loaded_state_unchanged": true,
+      "storage_alias_groups": []
+    },
+    "text": {
+      "tensor_count": 310,
+      "matching_tensors": 310,
+      "elements": 595776512,
+      "cast_rule": "FINITE_BF16_BITS_WIDENED_TO_F32LE",
+      "checkpoint": {
+        "bytes": 1191586416,
+        "header_sha256": "61f0cd4e262a6899a646a2e72e8f034615358608c8bf24867bf65249cf40942b",
+        "sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+        "tensor_count": 310
+      },
+      "checkpoint_unchanged": true,
+      "loaded_state_unchanged": true,
+      "storage_alias_groups": []
+    }
+  },
+  "actual_contracts": {
+    "file_cases": 25,
+    "initializer_cases": 12,
+    "preparation_cases": 54,
+    "pcm_files": 10,
+    "actual_small_cpu_tensor_cases": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "actual_native": {
+    "elapsed_seconds": 117.2349999999999,
+    "child_exit_observed": true,
+    "owned_worker_returncode": 0,
+    "owned_cleanup_completed": true,
+    "installed_product_unchanged": true,
+    "runtime_unchanged": true,
+    "audio_runtime_unchanged": true,
+    "source_unchanged": true,
+    "loader_kwargs_changed": false,
+    "model_state_changed": false
+  },
+  "firewall": {
+    "status": "ENFORCED_BEFORE_AND_AFTER",
+    "programs": 6,
+    "actual_socket_winerrors": [
+      10013,
+      10013
+    ],
+    "owned_rules_removed": true,
+    "cleanup_errors": [],
+    "profiles_restored": true
+  },
+  "limits": {
+    "generation": "NOT_RUN",
+    "audio": "NOT_PRODUCED",
+    "quality": "NOT_ATTESTED",
+    "product_qualification": "NOT_RUN",
+    "distribution": "NOT_CLEARED",
+    "nonpersistent_derived_buffers": "NOT_VALUE_ATTESTED",
+    "prior_shift3_quiet_output": "UNCHANGED_HISTORICAL_OBSERVATION"
+  },
+  "interpretation": "All registered persistent DiT and text checkpoint tensors equal the independent finite BF16-to-FP32 bit widening oracle. This excludes wrong persistent weight values in this exact initializer load. It does not validate subsequent conditioning, diffusion, audio quality, or derived nonpersistent state.",
+  "retention": [
+    {
+      "path": "raw/source-contract.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 1120,
+      "retained_sha256": "67b2e9e9959fcc87db980532e530ede8a46ce59d8f441c2532ed650bc495bf42",
+      "original_path": "source-contract.json",
+      "original_bytes": 1120,
+      "original_sha256": "67b2e9e9959fcc87db980532e530ede8a46ce59d8f441c2532ed650bc495bf42",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/source.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 178,
+      "retained_sha256": "023053b668e44bbee72b195db5f7a15124a26faeca0100b0279c065f5a800dc6",
+      "original_path": "source.json",
+      "original_bytes": 178,
+      "original_sha256": "023053b668e44bbee72b195db5f7a15124a26faeca0100b0279c065f5a800dc6",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/initial-resources.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 286,
+      "retained_sha256": "22673e9fca90527bef9a519dbc62866f941185ec243919a015d7b98e786fa00a",
+      "original_path": "initial-resources.json",
+      "original_bytes": 286,
+      "original_sha256": "22673e9fca90527bef9a519dbc62866f941185ec243919a015d7b98e786fa00a",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/loaded-values/loaded-values-child.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 4679,
+      "retained_sha256": "60c882ba9285b6ac54b640332f7e9af20b19d65b527cebe24f9f447d80b79d48",
+      "original_path": "loaded-values/loaded-values-child.json",
+      "original_bytes": 4679,
+      "original_sha256": "60c882ba9285b6ac54b640332f7e9af20b19d65b527cebe24f9f447d80b79d48",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/loaded-values/value-dit.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 342275,
+      "retained_sha256": "6e9845e705ee79862b792d61855061bcd3f1823e40133b13c5ef8ad43338a00a",
+      "original_path": "loaded-values/value-dit.json",
+      "original_bytes": 342275,
+      "original_sha256": "6e9845e705ee79862b792d61855061bcd3f1823e40133b13c5ef8ad43338a00a",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/loaded-values/value-text.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 153872,
+      "retained_sha256": "e6867628663790a21fd774b60f689a01312dce7719c4ac5ca8c908ea58e46c06",
+      "original_path": "loaded-values/value-text.json",
+      "original_bytes": 153872,
+      "original_sha256": "e6867628663790a21fd774b60f689a01312dce7719c4ac5ca8c908ea58e46c06",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/value-source-contracts.txt",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 4053,
+      "retained_sha256": "fa2c59a72a33664f14c82bfe9971e9c9a2318fc8f8ad9bdaf58e0e97198f81be",
+      "original_path": "value-source-contracts.txt",
+      "original_bytes": 4053,
+      "original_sha256": "fa2c59a72a33664f14c82bfe9971e9c9a2318fc8f8ad9bdaf58e0e97198f81be",
+      "original_display": "BOUNDED_TEXT_TAIL"
+    },
+    {
+      "path": "raw/initializer-contracts.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 2328,
+      "retained_sha256": "4d32057bb5d32c5a865831fbbb31796e408649391257636fbc2410ac9dad2469",
+      "original_path": "initializer-contracts.json",
+      "original_bytes": 2328,
+      "original_sha256": "4d32057bb5d32c5a865831fbbb31796e408649391257636fbc2410ac9dad2469",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/initializer-contracts.txt",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 4189,
+      "retained_sha256": "bce24808ad8a4dbbfbafb21ecff1a6f8712251477885bf124942744cbe2afa97",
+      "original_path": "initializer-contracts.txt",
+      "original_bytes": 4189,
+      "original_sha256": "bce24808ad8a4dbbfbafb21ecff1a6f8712251477885bf124942744cbe2afa97",
+      "original_display": "BOUNDED_TEXT_TAIL"
+    },
+    {
+      "path": "raw/product-wheel.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 338,
+      "retained_sha256": "0a509da6669e80837b5638941406fc1c6341eeeb98a3b5ba39965adeaf6d68db",
+      "original_path": "product-wheel.json",
+      "original_bytes": 338,
+      "original_sha256": "0a509da6669e80837b5638941406fc1c6341eeeb98a3b5ba39965adeaf6d68db",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "retention/required-contracts.json",
+      "scope": "ORIGINAL_RETENTION_ENVELOPE_NOT_COMPLETE_SOURCE_FILE",
+      "retained_bytes": 9389,
+      "retained_sha256": "eba5dc2d1b498be9955655e09699b7e7a8ae41400db58458b071d4d99123132a",
+      "original_path": "required-contracts.txt",
+      "original_bytes": 9059,
+      "original_sha256": "1fe134ea4aeea78d9716a8f951789e7da66a1caed771ca80ede00b5e80ca55c5",
+      "original_display": "BOUNDED_TEXT_TAIL"
+    },
+    {
+      "path": "raw/prepare-runtime.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 238,
+      "retained_sha256": "e0bd2173ccbbbd1c42c8282a7773c47a325bc882383f4ac9052852c3e8d95416",
+      "original_path": "prepare-runtime.json",
+      "original_bytes": 238,
+      "original_sha256": "e0bd2173ccbbbd1c42c8282a7773c47a325bc882383f4ac9052852c3e8d95416",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/prepare-runtime.txt",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 490,
+      "retained_sha256": "ca2c5bc18d5b7282a5e6399f8f00ae26b68d85897d7688f12ae59fce72512312",
+      "original_path": "prepare-runtime.txt",
+      "original_bytes": 490,
+      "original_sha256": "ca2c5bc18d5b7282a5e6399f8f00ae26b68d85897d7688f12ae59fce72512312",
+      "original_display": "BOUNDED_TEXT_TAIL"
+    },
+    {
+      "path": "raw/native-imports.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 67021,
+      "retained_sha256": "8b75933e7b0507b3e4dd93b884b419380571201074a7a4141ebe22dd409e9599",
+      "original_path": "native-imports.json",
+      "original_bytes": 67021,
+      "original_sha256": "8b75933e7b0507b3e4dd93b884b419380571201074a7a4141ebe22dd409e9599",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "retention/native-imports.json",
+      "scope": "ORIGINAL_RETENTION_ENVELOPE_NOT_COMPLETE_SOURCE_FILE",
+      "retained_bytes": 37147,
+      "retained_sha256": "c61516dc2450e1cdd57502fef66d0db7a78153a1b66c3f1d7a0728680228fbd5",
+      "original_path": "native-imports.txt",
+      "original_bytes": 71490,
+      "original_sha256": "469efa4496ee580ec21f2bf49e96926ee78e0e2c91cf29ed980519b2ecfb3608",
+      "original_display": "BOUNDED_TEXT_TAIL"
+    },
+    {
+      "path": "raw/pcm-files.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 531,
+      "retained_sha256": "3447645b20e2961cdcdbfafe2f8a2acc4241b11cab40e293f723f4c4a437ef46",
+      "original_path": "pcm-files.json",
+      "original_bytes": 531,
+      "original_sha256": "3447645b20e2961cdcdbfafe2f8a2acc4241b11cab40e293f723f4c4a437ef46",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/value-tensor-contracts.txt",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 1261,
+      "retained_sha256": "bca3d5728175c5425ba548b3c6d1d00ca65920d9bd343be12d714675b78b50b1",
+      "original_path": "value-tensor-contracts.txt",
+      "original_bytes": 1261,
+      "original_sha256": "bca3d5728175c5425ba548b3c6d1d00ca65920d9bd343be12d714675b78b50b1",
+      "original_display": "BOUNDED_TEXT_TAIL"
+    },
+    {
+      "path": "raw/imports-firewall.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 7790,
+      "retained_sha256": "f1070535574a7486b487b5a40c9a5e2e464f28e0875ad420a6cc4b068602ad7b",
+      "original_path": "imports-firewall.json",
+      "original_bytes": 7790,
+      "original_sha256": "f1070535574a7486b487b5a40c9a5e2e464f28e0875ad420a6cc4b068602ad7b",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/prepare-complete.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 581,
+      "retained_sha256": "796b867f346d8f35adf9028868ed432638cd1c3dabf9692425f64d639a6eb3a8",
+      "original_path": "prepare-complete.json",
+      "original_bytes": 581,
+      "original_sha256": "796b867f346d8f35adf9028868ed432638cd1c3dabf9692425f64d639a6eb3a8",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/prepare-complete.txt",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 850,
+      "retained_sha256": "63bf0ada37a5bbf1f76126426cb759c16ec2b396c199fb438547cfa73cc1d70a",
+      "original_path": "prepare-complete.txt",
+      "original_bytes": 850,
+      "original_sha256": "63bf0ada37a5bbf1f76126426cb759c16ec2b396c199fb438547cfa73cc1d70a",
+      "original_display": "BOUNDED_TEXT_TAIL"
+    },
+    {
+      "path": "raw/loaded-values-native.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 14621,
+      "retained_sha256": "ff4fad2542e32ce996b260d5a8b387f3955f00d85ddc3cfa36eaeed03d4c03a5",
+      "original_path": "loaded-values-native.json",
+      "original_bytes": 14621,
+      "original_sha256": "ff4fad2542e32ce996b260d5a8b387f3955f00d85ddc3cfa36eaeed03d4c03a5",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/values-firewall.json",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 7724,
+      "retained_sha256": "f8dc6a46a73a6d6e590a401ce842f8726f31247e4365caa191a5d7c142e2ccf7",
+      "original_path": "values-firewall.json",
+      "original_bytes": 7724,
+      "original_sha256": "f8dc6a46a73a6d6e590a401ce842f8726f31247e4365caa191a5d7c142e2ccf7",
+      "original_display": "COMPLETE_RAW_JSON"
+    },
+    {
+      "path": "raw/loaded-values-controller.txt",
+      "scope": "EXACT_COMPLETE_ORIGINAL_BYTES",
+      "retained_bytes": 13352,
+      "retained_sha256": "52c635bdc682b0c6840ccd591b870debda01fc27cb6a3e0f200234dc1659d3de",
+      "original_path": "loaded-values-controller.txt",
+      "original_bytes": 13352,
+      "original_sha256": "52c635bdc682b0c6840ccd591b870debda01fc27cb6a3e0f200234dc1659d3de",
+      "original_display": "BOUNDED_TEXT_TAIL"
+    }
+  ]
+}
