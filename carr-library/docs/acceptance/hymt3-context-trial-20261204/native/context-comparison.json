@@ -1,0 +1,135 @@
+{
+  "schema": "resonance-translation-context-causal-comparison/1",
+  "original_greedy": {
+    "run_id": 47251172031,
+    "job_id": 144766969378,
+    "evidence_commit": "39979aeb3e0aeb979203f889faf43f0a7b4f5631",
+    "qualification_sha256": "10895d75d4cebd0fa973a3ad3e0a1d58e6df3967e32d4f922b2a132caac9c7f4",
+    "elapsed_seconds": 534.953
+  },
+  "context_greedy": {
+    "run_id": 47254227094,
+    "job_id": 144777338238,
+    "qualification_sha256": "574c424b190537ff60ed88a46334445751fde83e81b70252985469be7a212798",
+    "elapsed_seconds": 712.375
+  },
+  "deliberate_change": "One general context-disambiguation sentence in the single-user instruction; both use temperature 0.0.",
+  "context_directive": "Resolve ambiguous meanings using the surrounding sentence and passage, preserving the same objects, actions and relationships without adding unstated context.",
+  "same_model_runtime_prepared_bytes": true,
+  "same_native_command": true,
+  "same64_source_reference_checklist_rows": true,
+  "all64_requests_equal_after_removing_only_directive": true,
+  "same_generation_settings": true,
+  "all128_wire_hashes_rechecked": true,
+  "unchanged_outputs": 48,
+  "changed_outputs": 16,
+  "changes": [
+    {
+      "id": "Q001",
+      "direction": "en-uk",
+      "original_greedy": "Олена заплатила 42 євро в банку; потім сіла на березі річки.",
+      "context_greedy": "Олена заплатила 42 євро в банку; потім вона сіла на березі річки."
+    },
+    {
+      "id": "Q002",
+      "direction": "en-uk",
+      "original_greedy": "У замку є замок, але двері не були зачинені на замок.",
+      "context_greedy": "У замку є засув, але двері не були зачинені на засув."
+    },
+    {
+      "id": "Q004",
+      "direction": "en-uk",
+      "original_greedy": "Весна проламалася навесні, а не взимку.",
+      "context_greedy": "Весняний джерело прорвалося навесні, а не взимку."
+    },
+    {
+      "id": "Q005",
+      "direction": "en-uk",
+      "original_greedy": "Будь ласка, запечатайте конверт перед тим, як піти.",
+      "context_greedy": "Будь ласка, запечатай конверт перед тим, як піти."
+    },
+    {
+      "id": "Q011",
+      "direction": "en-uk",
+      "original_greedy": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+      "context_greedy": "24 листопада 2026 року Микола подорожував з Києва до Львова."
+    },
+    {
+      "id": "Q012",
+      "direction": "en-uk",
+      "original_greedy": "Ірина сказала Петру, що йому варто залишити собі свій примірник.",
+      "context_greedy": "Ірина сказала Петру, що йому слід залишити собі свій примірник."
+    },
+    {
+      "id": "Q017",
+      "direction": "en-uk",
+      "original_greedy": "Оригінал є незмінним; похідний об’єкт можна редагувати.",
+      "context_greedy": "Оригінал є незмінним; похідний можна редагувати."
+    },
+    {
+      "id": "Q020",
+      "direction": "en-uk",
+      "original_greedy": "Дослідження виявило зв’язок, а не доказ причинності.",
+      "context_greedy": "Дослідження виявило зв'язок, а не доказ причинності."
+    },
+    {
+      "id": "Q024",
+      "direction": "en-uk",
+      "original_greedy": "Значення A_B-09 — це мітка, а не пароль.",
+      "context_greedy": "Значення A_B-09 є міткою, а не паролем."
+    },
+    {
+      "id": "Q031",
+      "direction": "en-uk",
+      "original_greedy": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об'єднуючи їх.",
+      "context_greedy": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх."
+    },
+    {
+      "id": "Q002",
+      "direction": "uk-en",
+      "original_greedy": "There is a lock on the castle, but the door was not locked.",
+      "context_greedy": "There is a lock on the castle, but the doors were not locked."
+    },
+    {
+      "id": "Q013",
+      "direction": "uk-en",
+      "original_greedy": "The meeting has been rescheduled from Monday to Thursday at 09:30.",
+      "context_greedy": "The meeting was rescheduled from Monday to Thursday at 09:30."
+    },
+    {
+      "id": "Q017",
+      "direction": "uk-en",
+      "original_greedy": "The original remains unchanged; derived material can be edited.",
+      "context_greedy": "The original remains unchanged; the derived material may be edited."
+    },
+    {
+      "id": "Q019",
+      "direction": "uk-en",
+      "original_greedy": "In the first paragraph, resonance is defined. In the following paragraph, the same term is used.",
+      "context_greedy": "Resonance is defined in the first paragraph. The same term is used in the following paragraph."
+    },
+    {
+      "id": "Q020",
+      "direction": "uk-en",
+      "original_greedy": "The study revealed a correlation, not evidence of a causal relationship.",
+      "context_greedy": "The study revealed a relationship, not evidence of a causal relationship."
+    },
+    {
+      "id": "Q031",
+      "direction": "uk-en",
+      "original_greedy": "Researchers recorded 8 observations before lunch and 6 after.\n\nThey compared two groups without combining them.",
+      "context_greedy": "Researchers recorded 8 observations before lunch and 6 after it.\n\nThey compared two groups, without combining them."
+    }
+  ],
+  "persistent_material_failures": [
+    "en-uk/Q004",
+    "en-uk/Q028"
+  ],
+  "additional_lexical_concern": [
+    "en-uk/Q002"
+  ],
+  "causal_conclusion": "This general context directive did not resolve either observed material disambiguation failure. It changed wording in 16 outputs and added unsupported lexical specificity in Q002. This result does not establish the cause as quantization, does not support further prompt searching, and grants no product admission.",
+  "original_temperature_0_7_evidence_unchanged": "a8ae7dcfcbf5119b587f5ffbebe2b17e2d22c036",
+  "human_review": "NOT_RUN",
+  "product_admission": false
+}
