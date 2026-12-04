@@ -40,17 +40,19 @@ def clean_source(repo):
             'Product checkout has assume-unchanged or skip-worktree files.')
     require(not git('status', '--porcelain', '--untracked-files=no'), 'Tracked checkout is dirty.')
     # Include ignored files: local Python/native modules can alter imports
-    # without appearing in normal Git status. Ordinary __pycache__ artifacts
-    # and non-code notes are not source changes.
+    # without appearing in normal Git status. Even -B allows CPython to read
+    # cached bytecode, including a cache whose header matches tracked source.
+    # Acceptance therefore requires a cache-free product checkout. Non-code
+    # notes remain allowed; this diagnostic never removes local files.
     # The director CI runs Python from carr-library itself; an untracked
     # module or package there can shadow an import even outside src/scripts.
     names = git('ls-files', '--others', '-z', '--', 'carr-library').split('\0')
     for name in filter(None, names):
         path = Path(name)
         suffix = path.suffix.lower()
-        require(suffix not in {'.py', '.pyw', '.pyd', '.so', '.dll'}
-                and (suffix != '.pyc' or '__pycache__' in path.parts),
-                'Product checkout has untracked executable source or modules.')
+        require(suffix not in {'.py', '.pyw', '.pyd', '.so', '.dll', '.pyc'},
+                'Product checkout has untracked executable source or modules. '
+                'Use a fresh cache-free checkout and run Python with -B.')
     return git('rev-parse', 'HEAD')
 
 

@@ -2442,15 +2442,20 @@ class AudioStudioDialog:
             if native is None:
                 raise ValueError('Pause and resume use the native Windows player.')
             if status.state == 'paused':
-                path = player.path
+                # The same path and output can belong to a newer PCM worker.
+                # Bind resume to the original paused session, not its filename.
+                player, require_current = self._selected_playback_context()
+
                 def resume():
-                    if (self.closed or self.playback is not player or player.native is not native
-                            or player.path != path):
-                        return
-                    current = player.status()
-                    if (current.state == 'paused' and current.path == status.path
-                            and current.device_id == status.device_id and player.resume()):
-                        self._message(_studio_text(self, 'Playback resume requested.'))
+                    try:
+                        require_current()
+                        current = player.status()
+                        if (current.state == 'paused' and current.path == status.path
+                                and current.device_id == status.device_id and player.resume()):
+                            self._message(_studio_text(self, 'Playback resume requested.'))
+                    except Exception as exc:
+                        self._error(exc)
+
                 self._with_quiet_output(resume)
             elif status.state in ('playing', 'starting'):
                 self._cancel_content_request()
