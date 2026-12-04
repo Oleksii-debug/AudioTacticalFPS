@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from carr_library.ui.studio_dialog_language import dialog_translator
 
 
 HARNESS = '''
@@ -23,6 +24,8 @@ def exercise(fault, manual=False):
     current_goal = 'Покажи бібліотеки' if manual else '{"schema":"carr-assistant-plan/1"}'
     cancel = Event()
     frame = SimpleNamespace(ui_language='en')
+    # Mirror show_assistant's English interface translator in the extracted closure.
+    _ = dialog_translator(frame, {})
     review = Mock()
     buttons = {'run': Mock(), 'schedule': Mock()}
     scope = {'output_root': '/synthetic/output'}
@@ -112,6 +115,8 @@ def test_final_projection_precedes_authority_and_rechecks_current_inputs(fault):
     assert result.observed == [(None, None, True)]
     assert 'Original goal (unchanged):\nRead: Тихий ранок.' in result.reports[1]
     assert 'Text-fidelity warning:' in result.reports[1]
+    assert result.reports[0] == ('Checking the proposed operations and configured local voices. '
+                                 'Nothing has run.')
     if fault == 'none':
         assert result.plan is result.candidate and result.approved is not None
         assert result.enabled == [False, True]
