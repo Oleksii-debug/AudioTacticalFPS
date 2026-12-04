@@ -1,0 +1,82 @@
+name: Managed OCR installed restoration diagnostic
+run-name: Managed OCR installed restoration / ${{ github.sha }}
+
+on:
+  push:
+    branches:
+      - diagnostics/res02-managed-ocr-installed-20261203-0f16
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: managed-ocr-installed-diagnostic-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-ocr:
+    name: Windows / complete managed OCR module on retained CORE
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      SOURCE_DATE_EPOCH: 315532800
+      PYTHONUTF8: 1
+      PYTHONUNBUFFERED: 1
+      PYTHONDONTWRITEBYTECODE: 1
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
+      HF_HUB_OFFLINE: 1
+      ORT_DISABLE_TELEMETRY: 1
+      DO_NOT_TRACK: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Verify exact diagnostic source before acquisition
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1') { throw 'Use the exact first push attempt.' }
+          $probe = 'scripts/qualify_managed_ocr_installed.py'
+          if ((git hash-object $probe).Trim() -ne 'eea7af29c0e5ee3faf2e64ad8ee7f96f9980c7c6') { throw 'Diagnostic helper source changed.' }
+          python -I -B -X utf8 -c "import ast,pathlib,sys; p=pathlib.Path(sys.argv[1]); raw=p.read_bytes(); ast.parse(raw,feature_version=(3,11)); compile(raw,str(p),'exec'); print('PASS: exact diagnostic syntax and Python 3.11 grammar')" $probe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path 'ci-results/managed-ocr-installed' -Force | Out-Null
+          $root = Join-Path $env:RUNNER_TEMP 'managed-ocr-installed-diagnostic'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          "OCR_DIAGNOSTIC_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Download only the same pinned test tools used by native acceptance
+        timeout-minutes: 5
+        run: |
+          python -I -B -X utf8 -m pip download --only-binary=:all: --dest (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'test-wheels') pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Read the exact retained nine-file native artifact
+        timeout-minutes: 20
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B -X utf8 scripts/qualify_managed_ocr_installed.py acquire --work (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/managed-ocr-installed') 2>&1 | Tee-Object 'ci-results/managed-ocr-installed/acquire.log'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install original EXE and require all seven real OCR cases
+        timeout-minutes: 25
+        run: |
+          python -I -B -X utf8 scripts/qualify_managed_ocr_installed.py qualify --work (Join-Path $env:OCR_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/managed-ocr-installed') 2>&1 | Tee-Object 'ci-results/managed-ocr-installed/qualify.log'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve original diagnostic reports and JUnit only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: managed-ocr-installed-diagnostic-${{ github.run_id }}
+          path: carr-library/ci-results/managed-ocr-installed/
+          if-no-files-found: error
+          retention-days: 7
