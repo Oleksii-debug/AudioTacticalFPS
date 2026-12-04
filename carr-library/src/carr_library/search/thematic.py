@@ -143,6 +143,8 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
             tokenize="unicode61 remove_diacritics 0 categories 'L* N* Co M*'")""")
         for p in passages:
             check()
+            if type(p) is not Passage:
+                raise ValueError("expected immutable Passage")
             if p.workspace != workspace:
                 raise ValueError("foreign workspace passage")
             if (not all(_source_id(value) for value in
@@ -150,21 +152,30 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
                     or not ((type(p.physical_index) is int and p.physical_index >= 1 and p.segment_index is None)
                             or (p.physical_index is None and type(p.segment_index) is int and p.segment_index >= 1))
                     or type(p.start) is not int or type(p.end) is not int
-                    or not isinstance(p.raw_page, str) or '\x00' in p.raw_page
+                    or not isinstance(p.raw_page, str)
                     or not 0 <= p.start < p.end <= len(p.raw_page)):
                 raise ValueError("unverified passage anchor")
             size += len(p.raw_page)
             if len(refs) >= 20000 or size > _MAX_SCOPE_CHARS:
                 raise ValueError("scope exceeds temporary ranking budget")
-            if sha256(p.raw_page.encode('utf-8')).hexdigest() != p.page_sha256:
-                raise ValueError("unverified passage anchor")
             identity = (p.edition_id, p.revision_id, p.passage_id)
             if identity in seen:
                 raise ValueError("duplicate passage identity")
             seen.add(identity)
-            quote = p.raw_page[p.start:p.end]
             refs.append(p)
-            db.execute("INSERT INTO scoped(rowid,text) VALUES (?,?)", (len(refs), normalize("NFC", quote)))
+        # Admit the complete immutable scope before hashing or indexing any
+        # source. A late invalid entry must not incur earlier source work.
+        for rowid, p in enumerate(refs, 1):
+            check()
+            if '\x00' in p.raw_page:
+                raise ValueError("unverified passage anchor")
+            digest = sha256(p.raw_page.encode('utf-8')).hexdigest()
+            check()
+            if digest != p.page_sha256:
+                raise ValueError("unverified passage anchor")
+            quote = normalize("NFC", p.raw_page[p.start:p.end])
+            check()
+            db.execute("INSERT INTO scoped(rowid,text) VALUES (?,?)", (rowid, quote))
         check()
         # Native SQLite BM25: lower is better. All concepts must occur in the
         # same contiguous span, with OR only for controlled spelling variants.
