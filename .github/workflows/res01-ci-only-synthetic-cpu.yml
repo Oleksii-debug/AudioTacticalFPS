@@ -142,7 +142,7 @@ jobs:
             $english = @($speaker.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.TwoLetterISOLanguageName -eq 'en' })
             if ($english.Count -eq 0) { throw 'No installed English synthetic speech voice.' }
             $speaker.SelectVoice($english[0].VoiceInfo.Name)
-            $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(24000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
+            $format = [System.Speech.AudioFormat.SpeechAudioFormatInfo]::new(24000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
             $speaker.SetOutputToWaveFile((Join-Path $root 'synthetic.wav'), $format)
             $speaker.Speak($text)
             $speaker.SetOutputToNull()
@@ -153,7 +153,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, json, os, pathlib, runpy, shutil, sys, wave
+          import hashlib, json, os, pathlib, runpy, shutil, subprocess, sys, wave
           root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res01-public-gguf'
           evidence = root / 'evidence'
           output = root / 'synthetic-scene'
@@ -192,7 +192,8 @@ jobs:
                   'reference_language': 'en', 'target_languages': ['en', 'uk'],
                   'noncommercial_diagnostic_only': True, 'listening_quality': 'NOT_RUN',
                   'NVDA': 'NOT_RUN', 'LoRA': 'NOT_RUN', 'commercial_clearance': 'NOT_RUN',
-                  'source_sha': os.environ['GITHUB_SHA'],
+                  'source_sha': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+                  'workflow_event_sha': os.environ['GITHUB_SHA'],
                   'private_audio_uploaded': False
               }, indent=2), encoding='utf-8')
           PY
