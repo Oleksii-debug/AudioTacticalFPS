@@ -306,6 +306,50 @@ def main():
         check('preparation released the shared resource reservation',
               ResourceBroker.for_app(library).snapshot()['leases'] == [])
         player.close()
+    # Exercise the production Studio refresh against actual native wx.Choice
+    # controls and the real localization table, without constructing a studio
+    # project or starting an audio output device. This is a control-boundary
+    # probe, not full Studio dialog or physical keyboard/NVDA acceptance.
+    from types import SimpleNamespace
+    from carr_library.ui import audio_studio
+    check('studio segment refresh uses the selected checkout or installed implementation',
+          Path(audio_studio.__file__).resolve().is_relative_to(expected))
+    choice_owner = wx.Dialog(frame, title='Synthetic studio segment choice')
+    try:
+        playlist_choice = wx.Choice(choice_owner)
+        segment_choice = wx.Choice(choice_owner)
+        player_model = SimpleNamespace(playlist=(original,), playlist_index=0,
+                                       path=original, segments=())
+        locale = SimpleNamespace(ui_language='en')
+        studio_view = SimpleNamespace(parent=locale, playback=player_model,
+                                      playlist_choice=playlist_choice, segment_choice=segment_choice)
+        for rate in (8000, 44100, 48000, 96000, 192000):
+            for language in ('en', 'uk'):
+                locale.ui_language = language
+                player_model.path = original
+                player_model.segments = ((0.0, 'Початок'), (1 / rate, 'Мітка'),
+                                         (2 / rate, 'Мітка'), (1.0, 'End'))
+                tag = f'{language}/{rate}'
+                audio_studio.AudioStudioDialog._refresh_playback_choices(studio_view)
+                unit = 'с' if language == 'uk' else 'seconds'
+                raw = [f'{seconds:.2f} {unit} — {title}' for seconds, title in player_model.segments]
+                check('native studio segment labels distinguish adjacent frames: ' + tag,
+                      segment_choice.GetItems() == [raw[0], '2. ' + raw[1], '3. ' + raw[2], raw[3]])
+                for index in (1, 2):
+                    segment_choice.SetSelection(index)
+                    audio_studio.AudioStudioDialog._refresh_playback_choices(studio_view)
+                    check(f'native studio refresh retains exact segment {index}: ' + tag,
+                          segment_choice.GetSelection() == index)
+                player_model.path = original.with_name('Replacement.wav')
+                audio_studio.AudioStudioDialog._refresh_playback_choices(studio_view)
+                check('native studio resets selection for a new source: ' + tag,
+                      segment_choice.GetSelection() == 0)
+                player_model.segments = ()
+                audio_studio.AudioStudioDialog._refresh_playback_choices(studio_view)
+                check('native studio clears unavailable segments: ' + tag,
+                      segment_choice.GetCount() == 0 and segment_choice.GetSelection() == wx.NOT_FOUND)
+    finally:
+        choice_owner.Destroy()
     frame.Destroy()
     if failures:
         print('\n'.join(failures), flush=True)
