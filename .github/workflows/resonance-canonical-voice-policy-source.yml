@@ -1,0 +1,197 @@
+name: Shared receiver voice policy source contracts
+
+on:
+  push:
+    branches: ['resonance/canonical-voice-policy-source-66fc619-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-voice-policy-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-voice-policy-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Actual Windows PowerShell 5 and PowerShell 7 held-file contracts
+    runs-on: windows-2022
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Preserve exact LF bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Require both actual parsers and all six original held-file contracts
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+          if ((git rev-parse HEAD).Trim() -cne '66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b' -or
+              (git rev-parse 'HEAD^{tree}').Trim() -cne '0a99d955ab3a6bb0943582ef68e504b79b0c40a8') { throw 'Wrong exact policy source.' }
+          $policy = Join-Path (Get-Location) '.github/scripts/invoke-canonical-receiver-offline.ps1'
+          $contracts = Join-Path (Get-Location) '.github/scripts/test-canonical-receiver-voice-policy.ps1'
+          $policySha = 'a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e'
+          $contractsSha = '4023ca0253716694e374f0275a4eb0ccefa971b29d32a5013115335f433af94c'
+          if ((Get-Item -LiteralPath $policy).Length -ne 50320 -or
+              (Get-FileHash -LiteralPath $policy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $policySha -or
+              (Get-Item -LiteralPath $contracts).Length -ne 12554 -or
+              (Get-FileHash -LiteralPath $contracts -Algorithm SHA256).Hash.ToLowerInvariant() -cne $contractsSha) { throw 'Reviewed source bytes changed.' }
+          $output = Join-Path $env:RUNNER_TEMP 'canonical-voice-policy-source-results'
+          if (Test-Path -LiteralPath $output) { throw 'Use one fresh fixed source output directory.' }
+          $null = [IO.Directory]::CreateDirectory($output)
+          $parserSource = @'
+          param([string]$Policy, [string]$Contracts, [int]$ExpectedMajor)
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne $ExpectedMajor) { throw 'Wrong actual parser version.' }
+          function Digest([byte[]]$Raw) {
+              $sha = [Security.Cryptography.SHA256]::Create()
+              try { return [BitConverter]::ToString($sha.ComputeHash($Raw)).Replace('-', '').ToLowerInvariant() }
+              finally { $sha.Dispose() }
+          }
+          $raw = [IO.File]::ReadAllBytes($Policy)
+          $contractRaw = [IO.File]::ReadAllBytes($Contracts)
+          if ($raw.Length -ne 50320 -or (Digest $raw) -cne 'a73ba6f9c2aec6c41a241d61860c9c23b2d4e451c52ff60c956f2e877cfa4b1e' -or
+              $contractRaw.Length -ne 12554 -or (Digest $contractRaw) -cne '4023ca0253716694e374f0275a4eb0ccefa971b29d32a5013115335f433af94c') { throw 'The parser did not receive the exact reviewed source.' }
+          $tokens = $null; $errors = $null
+          $ast = [System.Management.Automation.Language.Parser]::ParseFile($Policy, [ref]$tokens, [ref]$errors)
+          if ($errors.Count -ne 0) { throw (($errors | ForEach-Object { $_.Message }) -join '; ') }
+          $contractTokens = $null; $contractErrors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile($Contracts, [ref]$contractTokens, [ref]$contractErrors)
+          if ($contractErrors.Count -ne 0) { throw (($contractErrors | ForEach-Object { $_.Message }) -join '; ') }
+          $functions = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) |
+              ForEach-Object { $_.Name } | Sort-Object)
+          foreach ($name in @('Open-Held','Read-HeldBytes','Open-HeldStream','Read-HeldStream','Assert-ChildLineage','Get-RequiredPackagePolicy','Assert-Phase','Assert-ServerIntent','Remove-OwnedPolicy','Assert-Denial')) {
+              if ($name -cnotin $functions) { throw ('A required original policy boundary is missing: ' + $name) }
+          }
+          if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($Policy)) -cne [Convert]::ToBase64String($raw) -or
+              [Convert]::ToBase64String([IO.File]::ReadAllBytes($Contracts)) -cne [Convert]::ToBase64String($contractRaw)) { throw 'Source changed while parsed.' }
+          [ordered]@{ schema='resonance.receiver-voice-policy-parser/1'; status='PASS'
+              source_commit='66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b'
+              source_blob='24b9deccd9a3e61245e737d6eb169e182d8878ef'
+              contract_blob='aec6ad292721a7bc3860ab5f570dd177e2724365'
+              bytes=$raw.Length; sha256=(Digest $raw)
+              parser_version=$PSVersionTable.PSVersion.ToString(); parser_major=$ExpectedMajor
+              syntax_errors=0; functions=$functions; native_execution='NOT_RUN'
+              firewall_mutation='NOT_RUN'; model_acquisition=$false } | ConvertTo-Json -Depth 5 -Compress
+          '@
+          $parserFile = Join-Path $env:RUNNER_TEMP 'canonical-receiver-voice-policy-parser.ps1'
+          if (Test-Path -LiteralPath $parserFile) { throw 'Never replace an existing parser helper.' }
+          [IO.File]::WriteAllText($parserFile, $parserSource, [Text.UTF8Encoding]::new($true))
+          $engines = @(
+              [pscustomobject]@{major=5; path=(Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe')},
+              [pscustomobject]@{major=7; path=(Get-Command pwsh -CommandType Application).Source}
+          )
+          $expectedCases = @('multi_buffer_readonly_hash_and_repeat','same_size_tail_change_is_refused_and_closed',
+              'exact_size_and_ordinary_admission_refuse','held_windows_share_refuses_write_and_rename',
+              'original_mixed_small_and_stream_final_sweep','final_sweep_keeps_primary_and_closes_remaining_stream')
+          $receipts = [System.Collections.Generic.List[object]]::new()
+          foreach ($engine in $engines) {
+              $major = $engine.major
+              & $engine.path -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $parserFile -Policy $policy -Contracts $contracts -ExpectedMajor $major 2>&1 |
+                  Tee-Object (Join-Path $output ('parser-ps' + $major + '.txt'))
+              if ($LASTEXITCODE -ne 0) { throw ('Original PowerShell parser failed: ' + $major) }
+              $caseWork = Join-Path $output ('contracts-ps' + $major)
+              & $engine.path -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $contracts -Policy $policy -PolicySha256 $policySha -Work $caseWork 2>&1 |
+                  Tee-Object (Join-Path $output ('contracts-ps' + $major + '.txt'))
+              if ($LASTEXITCODE -ne 0) { throw ('Original held-file contracts failed: ' + $major) }
+              $reportPath = Join-Path $caseWork 'result.json'
+              if ((Get-Item -LiteralPath $reportPath).Length -gt 65536) { throw 'The source receipt exceeds its fixed bound.' }
+              $receipt = [IO.File]::ReadAllText($reportPath, [Text.UTF8Encoding]::new($false, $true)) | ConvertFrom-Json
+              if ($receipt.schema -cne 'resonance.canonical-voice-policy-source/1' -or $receipt.status -cne 'PASS' -or
+                  $receipt.policy_sha256 -cne $policySha -or ([version]$receipt.powershell).Major -ne $major -or
+                  $receipt.passed -ne 6 -or $receipt.failed -ne 0 -or @($receipt.cases).Count -ne 6 -or
+                  @($receipt.cases | Where-Object { $_.status -cne 'PASS' }).Count -ne 0 -or
+                  ($receipt.cases.name -join ',') -cne ($expectedCases -join ',') -or
+                  $receipt.actual_function_source -cne 'EXACT_HELD_POLICY_AST' -or
+                  $receipt.firewall_functions_executed -ne $false -or $receipt.native_voice -cne 'NOT_RUN' -or
+                  $receipt.models -cne 'NONE') { throw ('The exact six actual source contracts did not pass: ' + $major) }
+              $receipts.Add($receipt)
+          }
+          if ((Get-FileHash -LiteralPath $policy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $policySha -or
+              (Get-FileHash -LiteralPath $contracts -Algorithm SHA256).Hash.ToLowerInvariant() -cne $contractsSha) { throw 'Source changed during the original contracts.' }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked policy source changed.' }
+          if ((git status --porcelain --untracked-files=all)) { throw 'The original checkout changed.' }
+          $summary = [ordered]@{schema='resonance.canonical-voice-policy-source-gate/1'; status='PASS'
+              source_commit='66fc61961bb9e1dbb1d4b4e39d3fe5edae9f386b'; source_tree='0a99d955ab3a6bb0943582ef68e504b79b0c40a8'
+              workflow_commit=$env:GITHUB_SHA; policy_sha256=$policySha; contracts_sha256=$contractsSha
+              actual_engines=$receipts.ToArray(); passed=12; failed=0
+              firewall_mutation='NOT_RUN'; application_install='NOT_RUN'; model_acquisition=$false}
+          [IO.File]::WriteAllText((Join-Path $output 'summary.json'), ($summary | ConvertTo-Json -Depth 12), [Text.UTF8Encoding]::new($false))
+          $summary | ConvertTo-Json -Depth 12 -Compress
+      - name: Retain only the seven bounded original source records even on failure
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+          $root = Join-Path $env:RUNNER_TEMP 'canonical-voice-policy-source-results'
+          $names = @('parser-ps5.txt','contracts-ps5.txt','contracts-ps5/result.json',
+              'parser-ps7.txt','contracts-ps7.txt','contracts-ps7/result.json','summary.json')
+          $held = [System.Collections.Generic.List[object]]::new()
+          $records = [System.Collections.Generic.List[object]]::new()
+          [long]$total = 0
+          function Digest([byte[]]$Raw) {
+              $hash = [Security.Cryptography.SHA256]::Create()
+              try { return [BitConverter]::ToString($hash.ComputeHash($Raw)).Replace('-', '').ToLowerInvariant() }
+              finally { $hash.Dispose() }
+          }
+          function Read-Exact($Row) {
+              $Row.stream.Position = 0
+              if ($Row.stream.Length -ne $Row.bytes) { throw 'The retained source record length changed.' }
+              $raw = [byte[]]::new([int]$Row.bytes)
+              $offset = 0
+              while ($offset -lt $raw.Length) {
+                  $count = $Row.stream.Read($raw, $offset, $raw.Length - $offset)
+                  if ($count -le 0) { throw 'The retained source bytes ended prematurely.' }
+                  $offset += $count
+              }
+              if ($Row.stream.ReadByte() -ne -1 -or $Row.stream.Length -ne $Row.bytes) { throw 'The retained source record grew.' }
+              $after = Get-Item -LiteralPath $Row.path -Force
+              if ($after.PSIsContainer -or ($after.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+                  $after.Length -ne $Row.bytes -or $after.CreationTimeUtc.Ticks -ne $Row.created -or
+                  $after.LastWriteTimeUtc.Ticks -ne $Row.modified) { throw 'A retained source path changed.' }
+              return ,$raw
+          }
+          try {
+              foreach ($name in $names) {
+                  $path = Join-Path $root $name
+                  if (-not (Test-Path -LiteralPath $path)) { Write-Output ('VOICE_POLICY_NOT_CREATED ' + $name); continue }
+                  $info = Get-Item -LiteralPath $path -Force
+                  if ($info.PSIsContainer -or ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+                      $info.Length -lt 0 -or $info.Length -gt 1048576) { throw 'A fixed source record is not ordinary and bounded.' }
+                  $parent = $info.Directory
+                  while ($null -ne $parent) {
+                      if (-not $parent.Exists -or ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'A source record parent changed.' }
+                      $parent = $parent.Parent
+                  }
+                  $total += $info.Length
+                  if ($total -gt 2097152) { throw 'The complete source record set exceeded its bound.' }
+                  $stream = [IO.FileStream]::new($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read, 1)
+                  $row = [pscustomobject]@{path=$info.FullName; bytes=$info.Length; created=$info.CreationTimeUtc.Ticks
+                      modified=$info.LastWriteTimeUtc.Ticks; stream=$stream; sha256=$null}
+                  $held.Add($row)
+                  $raw = Read-Exact $row
+                  $row.sha256 = Digest $raw
+                  $count = [Math]::Max(1, [int][Math]::Ceiling($raw.Length / 3072.0))
+                  $record = [ordered]@{path=$name; bytes=$raw.Length; sha256=$row.sha256; chunks=$count}
+                  $records.Add($record)
+                  Write-Output ('VOICE_POLICY_RAW ' + ($record | ConvertTo-Json -Compress))
+                  for ($index = 0; $index -lt $count; $index++) {
+                      $offset = $index * 3072; $length = [Math]::Min(3072, $raw.Length - $offset)
+                      $chunk = [ordered]@{path=$name; index=$index; base64=[Convert]::ToBase64String($raw, $offset, $length)}
+                      Write-Output ('VOICE_POLICY_CHUNK ' + ($chunk | ConvertTo-Json -Compress))
+                  }
+              }
+              foreach ($row in $held) {
+                  if ((Digest (Read-Exact $row)) -cne $row.sha256) { throw 'The same held source bytes changed after display.' }
+              }
+          } finally { foreach ($row in $held) { $row.stream.Dispose() } }
+          Write-Output ('VOICE_POLICY_COMPLETE ' + ([ordered]@{records=$records.ToArray(); total_bytes=$total; native_voice='NOT_RUN'} | ConvertTo-Json -Depth 6 -Compress))
