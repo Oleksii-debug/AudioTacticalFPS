@@ -201,8 +201,9 @@ jobs:
       - name: Test independent notice admission before network access
         run: |
           set -euo pipefail
-          python -m unittest -v test_rebuild_pdfium_notice_corpus.py test_verify_pdfium_deps_notices.py test_verify_pdfium_source_candidate.py
+          python -m unittest -v test_rebuild_pdfium_notice_corpus.py test_verify_pdfium_deps_notices.py test_verify_pdfium_source_candidate.py test_verify_pdfium_package_notices.py
       - name: Rebuild exact reviewed corpus from pinned public wheel
+        id: corpus
         run: |
           set -euo pipefail
           printf '%s\n' 'pypdfium2==5.13.0 --hash=sha256:47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb' > native-wheel.lock
@@ -213,6 +214,28 @@ jobs:
         run: |
           set -euo pipefail
           python verify_pdfium_deps_notices.py pdfium-verified-public-notices.json --download | tee pdfium-deps-notices.json
+      - name: Audit the remaining package and builder notices
+        if: ${{ !cancelled() && steps.corpus.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          import json
+          import verify_pdfium_package_notices as p
+          from verify_pdfium_deps_notices import fetch
+          with TemporaryDirectory() as folder:
+              root = Path(folder)
+              for name, (repo, rev, path, _) in p.ROWS.items():
+                  dest = root / name
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  fetch(f"https://raw.githubusercontent.com/{repo}/{rev}/{path}", dest, p.LIMIT)
+              fetch(f"https://raw.githubusercontent.com/bblanchon/pdfium-binaries/{p.BUILDER}/steps/07-stage.sh",
+                    root / "stage.sh", p.LIMIT)
+              report = p.audit(p.v.read_bounded(Path("pdfium-verified-public-notices.json"), 4 * p.LIMIT), root)
+              Path("pdfium-package-notices.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+              print(json.dumps(report, indent=2))
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -220,5 +243,6 @@ jobs:
           path: |
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-verified-public-notices.json
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-deps-notices.json
+            carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-package-notices.json
           if-no-files-found: warn
           retention-days: 7
