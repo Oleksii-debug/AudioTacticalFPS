@@ -1,0 +1,368 @@
+﻿2026-12-04T08:44:30.9540499Z Current runner version: '2.338.2'
+2026-12-04T08:44:30.9558228Z ##[group]Runner Image Provisioner
+2026-12-04T08:44:30.9558829Z Hosted Compute Agent
+2026-12-04T08:44:30.9559204Z Version: 20261111.635
+2026-12-04T08:44:30.9559630Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T08:44:30.9560301Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T08:44:30.9560989Z Worker ID: {34adff95-b243-4861-a17a-d97c371519d6}
+2026-12-04T08:44:30.9561414Z Region: northcentralus
+2026-12-04T08:44:30.9561788Z Cloud: Azure
+2026-12-04T08:44:30.9562143Z ##[endgroup]
+2026-12-04T08:44:30.9562954Z ##[group]Operating System
+2026-12-04T08:44:30.9563305Z Ubuntu
+2026-12-04T08:44:30.9563754Z 24.04.5
+2026-12-04T08:44:30.9564057Z LTS
+2026-12-04T08:44:30.9564405Z ##[endgroup]
+2026-12-04T08:44:30.9564735Z ##[group]Runner Image
+2026-12-04T08:44:30.9565079Z Image: ubuntu-24.04
+2026-12-04T08:44:30.9565457Z Version: 20261129.29.1
+2026-12-04T08:44:30.9566221Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T08:44:30.9567107Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T08:44:30.9567637Z ##[endgroup]
+2026-12-04T08:44:30.9568372Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T08:44:30.9569786Z Contents: read
+2026-12-04T08:44:30.9570195Z Metadata: read
+2026-12-04T08:44:30.9570528Z ##[endgroup]
+2026-12-04T08:44:30.9572173Z Secret source: Actions
+2026-12-04T08:44:30.9572787Z Cache mode: write
+2026-12-04T08:44:30.9573231Z Prepare workflow directory
+2026-12-04T08:44:30.9784393Z Prepare all required actions
+2026-12-04T08:44:30.9830363Z Getting action download info
+2026-12-04T08:44:31.2349769Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T08:44:31.3480773Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T08:44:31.4477321Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T08:44:31.8609256Z Complete job name: metadata
+2026-12-04T08:44:31.9239132Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T08:44:31.9240298Z with:
+2026-12-04T08:44:31.9240709Z   fetch-depth: 2
+2026-12-04T08:44:31.9241162Z   persist-credentials: false
+2026-12-04T08:44:31.9241728Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T08:44:31.9246246Z   token: ***
+2026-12-04T08:44:31.9246659Z   ssh-strict: true
+2026-12-04T08:44:31.9247095Z   ssh-user: git
+2026-12-04T08:44:31.9247512Z   clean: true
+2026-12-04T08:44:31.9247954Z   sparse-checkout-cone-mode: true
+2026-12-04T08:44:31.9248485Z   fetch-tags: false
+2026-12-04T08:44:31.9248926Z   show-progress: true
+2026-12-04T08:44:31.9249370Z   lfs: false
+2026-12-04T08:44:31.9250008Z   submodules: false
+2026-12-04T08:44:31.9250636Z   set-safe-directory: true
+2026-12-04T08:44:31.9251145Z   allow-unsafe-pr-checkout: false
+2026-12-04T08:44:31.9251796Z ##[endgroup]
+2026-12-04T08:44:32.1182174Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T08:44:32.1185241Z ##[group]Getting Git version info
+2026-12-04T08:44:32.1186557Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-04T08:44:32.1188333Z [command]/usr/bin/git version
+2026-12-04T08:44:32.1242201Z git version 2.56.1
+2026-12-04T08:44:32.1256118Z ##[endgroup]
+2026-12-04T08:44:32.1266660Z Temporarily overriding HOME='/home/runner/work/_temp/8e7d8456-ce84-43c7-87f8-c52acdb385ec' before making global git config changes
+2026-12-04T08:44:32.1268944Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T08:44:32.1272370Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T08:44:32.1314625Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-04T08:44:32.1317327Z ##[group]Determining repository object format
+2026-12-04T08:44:32.1319201Z ##[endgroup]
+2026-12-04T08:44:32.1320503Z ##[group]Initializing the repository
+2026-12-04T08:44:32.1322802Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T08:44:32.1423635Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T08:44:32.1425577Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T08:44:32.1427256Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T08:44:32.1428530Z hint: call:
+2026-12-04T08:44:32.1429222Z hint:
+2026-12-04T08:44:32.1430266Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T08:44:32.1431414Z hint:
+2026-12-04T08:44:32.1432374Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T08:44:32.1434045Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T08:44:32.1435337Z hint:
+2026-12-04T08:44:32.1436082Z hint: 	git branch -m <name>
+2026-12-04T08:44:32.1436903Z hint:
+2026-12-04T08:44:32.1438063Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T08:44:32.1440203Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T08:44:32.1446034Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T08:44:32.1501407Z ##[endgroup]
+2026-12-04T08:44:32.1502599Z ##[group]Disabling automatic garbage collection
+2026-12-04T08:44:32.1505120Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T08:44:32.1548306Z ##[endgroup]
+2026-12-04T08:44:32.1549833Z ##[group]Setting up auth
+2026-12-04T08:44:32.1550678Z Removing SSH command configuration
+2026-12-04T08:44:32.1554246Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T08:44:32.1599255Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T08:44:32.1903261Z Removing HTTP extra header
+2026-12-04T08:44:32.1909295Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T08:44:32.1950448Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T08:44:32.2140303Z Removing includeIf entries pointing to credentials config files
+2026-12-04T08:44:32.2144146Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T08:44:32.2190760Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T08:44:32.2383602Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-73f0d31e-7414-4edb-8b3d-8f8cf151a18d.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T08:44:32.2427138Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-73f0d31e-7414-4edb-8b3d-8f8cf151a18d.config
+2026-12-04T08:44:32.2466565Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-73f0d31e-7414-4edb-8b3d-8f8cf151a18d.config
+2026-12-04T08:44:32.2504722Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-73f0d31e-7414-4edb-8b3d-8f8cf151a18d.config
+2026-12-04T08:44:32.2542068Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-73f0d31e-7414-4edb-8b3d-8f8cf151a18d.config
+2026-12-04T08:44:32.2581108Z ##[endgroup]
+2026-12-04T08:44:32.2582214Z ##[group]Fetching the repository
+2026-12-04T08:44:32.2587282Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +20760a95c59bdb1f456d5342a0607403468221d9:refs/remotes/origin/resonance/hymt3-input-inspection-20261204-764ac38
+2026-12-04T08:44:33.8098761Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T08:44:33.8100167Z  * [new ref]         20760a95c59bdb1f456d5342a0607403468221d9 -> origin/resonance/hymt3-input-inspection-20261204-764ac38
+2026-12-04T08:44:33.8107462Z [command]/usr/bin/git branch --list --remote origin/resonance/hymt3-input-inspection-20261204-764ac38
+2026-12-04T08:44:33.8148633Z   origin/resonance/hymt3-input-inspection-20261204-764ac38
+2026-12-04T08:44:33.8155405Z [command]/usr/bin/git rev-parse refs/remotes/origin/resonance/hymt3-input-inspection-20261204-764ac38
+2026-12-04T08:44:33.8188503Z 20760a95c59bdb1f456d5342a0607403468221d9
+2026-12-04T08:44:33.8192143Z ##[endgroup]
+2026-12-04T08:44:33.8192733Z ##[group]Determining the checkout info
+2026-12-04T08:44:33.8193444Z ##[endgroup]
+2026-12-04T08:44:33.8196818Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T08:44:33.8329176Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T08:44:33.8370345Z ##[group]Checking out the ref
+2026-12-04T08:44:33.8374168Z [command]/usr/bin/git checkout --progress --force -B resonance/hymt3-input-inspection-20261204-764ac38 refs/remotes/origin/resonance/hymt3-input-inspection-20261204-764ac38
+2026-12-04T08:44:34.0355522Z Switched to a new branch 'resonance/hymt3-input-inspection-20261204-764ac38'
+2026-12-04T08:44:34.0357247Z branch 'resonance/hymt3-input-inspection-20261204-764ac38' set up to track 'origin/resonance/hymt3-input-inspection-20261204-764ac38'.
+2026-12-04T08:44:34.0370977Z ##[endgroup]
+2026-12-04T08:44:34.0418752Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T08:44:34.0452110Z 20760a95c59bdb1f456d5342a0607403468221d9
+2026-12-04T08:44:34.0460004Z ##[group]Removing auth
+2026-12-04T08:44:34.0460490Z Removing SSH command configuration
+2026-12-04T08:44:34.0462347Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T08:44:34.0499261Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T08:44:34.0694313Z Removing HTTP extra header
+2026-12-04T08:44:34.0696777Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T08:44:34.0736048Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T08:44:34.0930058Z Removing includeIf entries pointing to credentials config files
+2026-12-04T08:44:34.0931242Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T08:44:34.0970350Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T08:44:34.0971352Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T08:44:34.0972064Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T08:44:34.0972632Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T08:44:34.0978398Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T08:44:34.1010362Z /home/runner/work/_temp/git-credentials-73f0d31e-7414-4edb-8b3d-8f8cf151a18d.config
+2026-12-04T08:44:34.1022990Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-73f0d31e\-7414\-4edb\-8b3d\-8f8cf151a18d\.config
+2026-12-04T08:44:34.1065456Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T08:44:34.1096864Z /home/runner/work/_temp/git-credentials-73f0d31e-7414-4edb-8b3d-8f8cf151a18d.config
+2026-12-04T08:44:34.1104005Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-73f0d31e\-7414\-4edb\-8b3d\-8f8cf151a18d\.config
+2026-12-04T08:44:34.1147048Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T08:44:34.1179172Z /github/runner_temp/git-credentials-73f0d31e-7414-4edb-8b3d-8f8cf151a18d.config
+2026-12-04T08:44:34.1184678Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-73f0d31e\-7414\-4edb\-8b3d\-8f8cf151a18d\.config
+2026-12-04T08:44:34.1223941Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T08:44:34.1255140Z /github/runner_temp/git-credentials-73f0d31e-7414-4edb-8b3d-8f8cf151a18d.config
+2026-12-04T08:44:34.1261853Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-73f0d31e\-7414\-4edb\-8b3d\-8f8cf151a18d\.config
+2026-12-04T08:44:34.1301716Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T08:44:34.1502132Z Removing credentials config '/home/runner/work/_temp/git-credentials-73f0d31e-7414-4edb-8b3d-8f8cf151a18d.config'
+2026-12-04T08:44:34.1503221Z ##[endgroup]
+2026-12-04T08:44:34.1780259Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T08:44:34.1780624Z with:
+2026-12-04T08:44:34.1780854Z   python-version: 3.12.16
+2026-12-04T08:44:34.1781090Z   architecture: x64
+2026-12-04T08:44:34.1781317Z   check-latest: false
+2026-12-04T08:44:34.1782825Z   token: ***
+2026-12-04T08:44:34.1783112Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T08:44:34.1783458Z   update-environment: true
+2026-12-04T08:44:34.1783706Z   allow-prereleases: false
+2026-12-04T08:44:34.1783946Z   freethreaded: false
+2026-12-04T08:44:34.1784174Z ##[endgroup]
+2026-12-04T08:44:34.2581809Z ##[group]Installed versions
+2026-12-04T08:44:34.2604126Z Successfully set up CPython (3.12.16)
+2026-12-04T08:44:34.2604976Z ##[endgroup]
+2026-12-04T08:44:34.2760164Z ##[group]Run set -euo pipefail
+2026-12-04T08:44:34.2760740Z [36;1mset -euo pipefail[0m
+2026-12-04T08:44:34.2761150Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-04T08:44:34.2761616Z [36;1mimport ast, hashlib, os, pathlib, subprocess, sys[0m
+2026-12-04T08:44:34.2762203Z [36;1massert sys.version_info[:3] == (3, 12, 16)[0m
+2026-12-04T08:44:34.2762663Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-04T08:44:34.2763118Z [36;1mapp = "6556e370c7b179161148c03ee74c375ccdf99be5"[0m
+2026-12-04T08:44:34.2763629Z [36;1mtree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"[0m
+2026-12-04T08:44:34.2764103Z [36;1mpins = {[0m
+2026-12-04T08:44:34.2764700Z [36;1m    "carr-library/scripts/qualification/hymt3/hymt3_inputs.py": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",[0m
+2026-12-04T08:44:34.2765569Z [36;1m    "carr-library/tests/qualification/test_hymt3_inputs.py": "be1580caf17ea13d1ad83ed07baf34f76949e18d",[0m
+2026-12-04T08:44:34.2766197Z [36;1m}[0m
+2026-12-04T08:44:34.2766697Z [36;1mworkflow = ".github/workflows/resonance-hymt3-input-inspection.yml"[0m
+2026-12-04T08:44:34.2767236Z [36;1mdef git(*args):[0m
+2026-12-04T08:44:34.2767769Z [36;1m    return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)[0m
+2026-12-04T08:44:34.2768298Z [36;1mdef leaves(ref):[0m
+2026-12-04T08:44:34.2768659Z [36;1m    result = {}[0m
+2026-12-04T08:44:34.2769118Z [36;1m    for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):[0m
+2026-12-04T08:44:34.2769635Z [36;1m        if not row:[0m
+2026-12-04T08:44:34.2770191Z [36;1m            continue[0m
+2026-12-04T08:44:34.2770808Z [36;1m        metadata, path = row.split(b"\t", 1)[0m
+2026-12-04T08:44:34.2771315Z [36;1m        mode, kind, sha = metadata.decode("ascii").split()[0m
+2026-12-04T08:44:34.2771806Z [36;1m        path = path.decode("utf-8")[0m
+2026-12-04T08:44:34.2772277Z [36;1m        assert path not in result[0m
+2026-12-04T08:44:34.2772718Z [36;1m        result[path] = (mode, kind, sha)[0m
+2026-12-04T08:44:34.2773128Z [36;1m    return result[0m
+2026-12-04T08:44:34.2773605Z [36;1massert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"][0m
+2026-12-04T08:44:34.2774234Z [36;1massert git("rev-parse", app + "^{tree}").decode().strip() == tree[0m
+2026-12-04T08:44:34.2774865Z [36;1massert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [app][0m
+2026-12-04T08:44:34.2775452Z [36;1mbefore, after = leaves(app), leaves("HEAD")[0m
+2026-12-04T08:44:34.2775935Z [36;1massert len(before) == 3258 and len(after) == 3261[0m
+2026-12-04T08:44:34.2776459Z [36;1massert set(after) - set(before) == {*pins, workflow}[0m
+2026-12-04T08:44:34.2777045Z [36;1massert all(after[path] == value for path, value in before.items())[0m
+2026-12-04T08:44:34.2777586Z [36;1mfor path, expected in pins.items():[0m
+2026-12-04T08:44:34.2778042Z [36;1m    raw = (root / path).read_bytes()[0m
+2026-12-04T08:44:34.2778626Z [36;1m    actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()[0m
+2026-12-04T08:44:34.2779337Z [36;1m    assert after[path] == ("100644", "blob", expected) and actual == expected[0m
+2026-12-04T08:44:34.2780273Z [36;1m    ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 12))[0m
+2026-12-04T08:44:34.2780963Z [36;1m    compile(raw, path, "exec")[0m
+2026-12-04T08:44:34.2781530Z [36;1mraw = (root / workflow).read_bytes()[0m
+2026-12-04T08:44:34.2782049Z [36;1massert after[workflow] == ("100644", "blob",[0m
+2026-12-04T08:44:34.2782708Z [36;1m    hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())[0m
+2026-12-04T08:44:34.2783380Z [36;1massert not git("status", "--porcelain=v1", "-z")[0m
+2026-12-04T08:44:34.2784024Z [36;1mprint("All3258 application leaves unchanged; exact3 additions admitted.")[0m
+2026-12-04T08:44:34.2784636Z [36;1mPY[0m
+2026-12-04T08:44:34.2852395Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T08:44:34.2852919Z env:
+2026-12-04T08:44:34.2853666Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:34.2854260Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T08:44:34.2854822Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:34.2855338Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:34.2855940Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:34.2856461Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T08:44:34.2856942Z ##[endgroup]
+2026-12-04T08:44:34.3998571Z All3258 application leaves unchanged; exact3 additions admitted.
+2026-12-04T08:44:34.4154377Z ##[group]Run set -euo pipefail
+2026-12-04T08:44:34.4154756Z [36;1mset -euo pipefail[0m
+2026-12-04T08:44:34.4155025Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-04T08:44:34.4155334Z [36;1mimport hashlib, json, os, pathlib, runpy, unittest[0m
+2026-12-04T08:44:34.4155662Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-04T08:44:34.4156018Z [36;1mnames = ("carr-library/scripts/qualification/hymt3/hymt3_inputs.py",[0m
+2026-12-04T08:44:34.4156417Z [36;1m         "carr-library/tests/qualification/test_hymt3_inputs.py")[0m
+2026-12-04T08:44:34.4156872Z [36;1mbefore = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}[0m
+2026-12-04T08:44:34.4157400Z [36;1mvalues = runpy.run_path(str(root / names[1]), run_name="hymt_input_contract_module")[0m
+2026-12-04T08:44:34.4157865Z [36;1msuite = unittest.TestLoader().loadTestsFromTestCase(values["HyMT3InputContracts"])[0m
+2026-12-04T08:44:34.4158265Z [36;1massert suite.countTestCases() == 20[0m
+2026-12-04T08:44:34.4158780Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-04T08:44:34.4159182Z [36;1mafter = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}[0m
+2026-12-04T08:44:34.4159762Z [36;1mpassed = (result.wasSuccessful() and result.testsRun == 20 and not result.skipped[0m
+2026-12-04T08:44:34.4160280Z [36;1m          and not result.expectedFailures and not result.unexpectedSuccesses and before == after)[0m
+2026-12-04T08:44:34.4160791Z [36;1mreport = dict(schema="resonance-hymt3-input-source/1", status="PASS" if passed else "FAIL",[0m
+2026-12-04T08:44:34.4161274Z [36;1m    tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),[0m
+2026-12-04T08:44:34.4161710Z [36;1m    skipped=len(result.skipped), source_before=before, source_after=after,[0m
+2026-12-04T08:44:34.4162098Z [36;1m    model_acquisition="NOT_RUN", native_execution="NOT_RUN")[0m
+2026-12-04T08:44:34.4162496Z [36;1mtarget = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hymt-input-source.json"[0m
+2026-12-04T08:44:34.4162905Z [36;1mwith target.open("x", encoding="utf-8", newline="\n") as output:[0m
+2026-12-04T08:44:34.4163264Z [36;1m    json.dump(report, output, sort_keys=True, indent=2)[0m
+2026-12-04T08:44:34.4163580Z [36;1m    output.write("\n")[0m
+2026-12-04T08:44:34.4163914Z [36;1massert passed, "All20 exact contracts and source identities are required."[0m
+2026-12-04T08:44:34.4164245Z [36;1mPY[0m
+2026-12-04T08:44:34.4164484Z [36;1mgit diff --exit-code HEAD --[0m
+2026-12-04T08:44:34.4199920Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T08:44:34.4200236Z env:
+2026-12-04T08:44:34.4200532Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:34.4200899Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T08:44:34.4201257Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:34.4201592Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:34.4201938Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:34.4202272Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T08:44:34.4202570Z ##[endgroup]
+2026-12-04T08:44:34.6567072Z test_cancellation_before_and_during_transfer_preserves_owned_cleanup (hymt_input_contract_module.HyMT3InputContracts.test_cancellation_before_and_during_transfer_preserves_owned_cleanup) ... ok
+2026-12-04T08:44:34.6572222Z test_capacity_measures_exact_free_ram_and_missing_vs_reused_disk (hymt_input_contract_module.HyMT3InputContracts.test_capacity_measures_exact_free_ram_and_missing_vs_reused_disk) ... ok
+2026-12-04T08:44:34.6578024Z test_capacity_refuses_invalid_integers_and_one_byte_short_resources (hymt_input_contract_module.HyMT3InputContracts.test_capacity_refuses_invalid_integers_and_one_byte_short_resources) ... ok
+2026-12-04T08:44:34.6623674Z test_complete_transfer_rejects_equal_length_tamper_truncation_and_growth (hymt_input_contract_module.HyMT3InputContracts.test_complete_transfer_rejects_equal_length_tamper_truncation_and_growth) ... ok
+2026-12-04T08:44:34.6639094Z test_deadline_reserve_and_existing_path_are_not_reset_or_overwritten (hymt_input_contract_module.HyMT3InputContracts.test_deadline_reserve_and_existing_path_are_not_reset_or_overwritten) ... ok
+2026-12-04T08:44:34.6651899Z test_failure_cleanup_does_not_remove_a_foreign_replacement (hymt_input_contract_module.HyMT3InputContracts.test_failure_cleanup_does_not_remove_a_foreign_replacement) ... ok
+2026-12-04T08:44:34.8116208Z test_full_cardinality_gguf_metadata_is_bound_without_tensor_claim (hymt_input_contract_module.HyMT3InputContracts.test_full_cardinality_gguf_metadata_is_bound_without_tensor_claim) ... ok
+2026-12-04T08:44:34.8147337Z test_full_transfer_rechecks_real_bytes_and_has_no_credentials (hymt_input_contract_module.HyMT3InputContracts.test_full_transfer_rechecks_real_bytes_and_has_no_credentials) ... ok
+2026-12-04T08:44:34.8173348Z test_full_transfer_rejects_status_encoding_and_ambiguous_framing (hymt_input_contract_module.HyMT3InputContracts.test_full_transfer_rejects_status_encoding_and_ambiguous_framing) ... ok
+2026-12-04T08:44:35.2301994Z test_gguf_header_type_size_and_nonfinite_controls_are_strict (hymt_input_contract_module.HyMT3InputContracts.test_gguf_header_type_size_and_nonfinite_controls_are_strict) ... ok
+2026-12-04T08:44:35.5312824Z test_gguf_missing_and_duplicate_critical_metadata_are_refused (hymt_input_contract_module.HyMT3InputContracts.test_gguf_missing_and_duplicate_critical_metadata_are_refused) ... ok
+2026-12-04T08:44:36.6678886Z test_gguf_template_dimensions_and_role_tokens_cannot_be_substituted (hymt_input_contract_module.HyMT3InputContracts.test_gguf_template_dimensions_and_role_tokens_cannot_be_substituted) ... ok
+2026-12-04T08:44:36.6692322Z test_native_archive_rechecks_every_real_member_and_amd64_header (hymt_input_contract_module.HyMT3InputContracts.test_native_archive_rechecks_every_real_member_and_amd64_header) ... ok
+2026-12-04T08:44:36.6694276Z test_native_crc_tamper_is_not_accepted_as_a_valid_member (hymt_input_contract_module.HyMT3InputContracts.test_native_crc_tamper_is_not_accepted_as_a_valid_member) ... ok
+2026-12-04T08:44:36.6703168Z test_native_paths_case_aliases_and_links_are_refused (hymt_input_contract_module.HyMT3InputContracts.test_native_paths_case_aliases_and_links_are_refused) ... ok
+2026-12-04T08:44:36.6710118Z test_native_pe_missing_server_and_inventory_expansion_bounds_are_strict (hymt_input_contract_module.HyMT3InputContracts.test_native_pe_missing_server_and_inventory_expansion_bounds_are_strict) ... ok
+2026-12-04T08:44:36.6717640Z test_only_fixed_rows_finite_bounds_and_https_redirects_are_admitted (hymt_input_contract_module.HyMT3InputContracts.test_only_fixed_rows_finite_bounds_and_https_redirects_are_admitted) ... ok
+2026-12-04T08:44:36.7426934Z test_prefix_has_exact_range_and_does_not_claim_complete_model (hymt_input_contract_module.HyMT3InputContracts.test_prefix_has_exact_range_and_does_not_claim_complete_model) ... ok
+2026-12-04T08:44:36.7460033Z test_prefix_requires_the_exact_total_and_range (hymt_input_contract_module.HyMT3InputContracts.test_prefix_requires_the_exact_total_and_range) ... ok
+2026-12-04T08:44:36.7468433Z test_signed_transport_errors_are_suppressed_and_owned_partial_is_removed (hymt_input_contract_module.HyMT3InputContracts.test_signed_transport_errors_are_suppressed_and_owned_partial_is_removed) ... ok
+2026-12-04T08:44:36.7468938Z 
+2026-12-04T08:44:36.7469037Z ----------------------------------------------------------------------
+2026-12-04T08:44:36.7469262Z Ran 20 tests in 2.124s
+2026-12-04T08:44:36.7469344Z 
+2026-12-04T08:44:36.7469391Z OK
+2026-12-04T08:44:36.7838603Z ##[group]Run set -euo pipefail
+2026-12-04T08:44:36.7838821Z [36;1mset -euo pipefail[0m
+2026-12-04T08:44:36.7838958Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-04T08:44:36.7839129Z [36;1mimport hashlib, json, os, pathlib, subprocess, sys[0m
+2026-12-04T08:44:36.7839318Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-04T08:44:36.7839544Z [36;1mhelper = root / "carr-library/scripts/qualification/hymt3/hymt3_inputs.py"[0m
+2026-12-04T08:44:36.7839979Z [36;1mbefore = hashlib.sha256(helper.read_bytes()).hexdigest()[0m
+2026-12-04T08:44:36.7840227Z [36;1moutput = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hymt-pinned-inputs"[0m
+2026-12-04T08:44:36.7840517Z [36;1mreceipt = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hymt-input-inspection.json"[0m
+2026-12-04T08:44:36.7840796Z [36;1mresult = subprocess.run([sys.executable, "-I", "-B", str(helper),[0m
+2026-12-04T08:44:36.7841062Z [36;1m    "--output", str(output), "--receipt", str(receipt)], timeout=630, check=False)[0m
+2026-12-04T08:44:36.7841350Z [36;1massert hashlib.sha256(helper.read_bytes()).hexdigest() == before[0m
+2026-12-04T08:44:36.7841548Z [36;1mif receipt.exists():[0m
+2026-12-04T08:44:36.7841690Z [36;1m    raw = receipt.read_bytes()[0m
+2026-12-04T08:44:36.7841842Z [36;1m    assert 0 < len(raw) <= 2 * 1024**2[0m
+2026-12-04T08:44:36.7842012Z [36;1m    value = json.loads(raw.decode("utf-8"))[0m
+2026-12-04T08:44:36.7842330Z [36;1m    print("HYMT_INPUT_INSPECTION_BEGIN", flush=True)[0m
+2026-12-04T08:44:36.7842562Z [36;1m    print(json.dumps(value, ensure_ascii=False, sort_keys=True), flush=True)[0m
+2026-12-04T08:44:36.7842796Z [36;1m    print("HYMT_INPUT_INSPECTION_END", flush=True)[0m
+2026-12-04T08:44:36.7842968Z [36;1massert result.returncode == 0[0m
+2026-12-04T08:44:36.7843137Z [36;1massert value["status"] == "PASS_METADATA_ONLY"[0m
+2026-12-04T08:44:36.7843336Z [36;1massert value["full_model_sha256_verified"] is False[0m
+2026-12-04T08:44:36.7843527Z [36;1massert value["model_execution"] == "NOT_RUN"[0m
+2026-12-04T08:44:36.7843685Z [36;1mPY[0m
+2026-12-04T08:44:36.7843799Z [36;1mgit diff --exit-code HEAD --[0m
+2026-12-04T08:44:36.7878548Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T08:44:36.7878729Z env:
+2026-12-04T08:44:36.7878875Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:36.7879107Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T08:44:36.7879339Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:36.7879540Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:36.7879895Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:36.7880135Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T08:44:36.7880309Z ##[endgroup]
+2026-12-04T08:44:39.7805602Z {"full_model_sha256_verified": false, "model_execution": "NOT_RUN", "status": "PASS_METADATA_ONLY"}
+2026-12-04T08:44:39.8337084Z HYMT_INPUT_INSPECTION_BEGIN
+2026-12-04T08:44:39.8365704Z {"engine": "hymt3-llama-cpu", "full_model_sha256_verified": false, "model": {"bytes": 8725748608, "file": "Hy-MT3-7B-Q8_0.gguf", "repository": "tencent/Hy-MT3-7B-GGUF", "revision": "4447cb3fa166b0a9b7219fe942a7fa979ac46423", "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"}, "model_execution": "NOT_RUN", "model_header": {"arrays": {"tokenizer.ggml.merges": {"canonical_sha256": "f44294644eff1d5da59ad5f475672aee904ff0727f57f74d6c4d4695420b57c3", "count": 264306}, "tokenizer.ggml.token_type": {"canonical_sha256": "6955bf9e32de3bf9bd3ee700a1991401a56dfb16895664df20ffc1a2dfb1dd02", "count": 128167}, "tokenizer.ggml.tokens": {"canonical_sha256": "5f234c46276d01b19aaeaa47c6ae2a67f9ecce02c1717d95fb50d162c9a58b65", "count": 128167}}, "assistant_prefix_token_id": 127962, "bos_token_id": 127958, "critical": {"general.architecture": "hunyuan-dense", "general.file_type": 7, "hunyuan-dense.attention.head_count": 32, "hunyuan-dense.attention.head_count_kv": 8, "hunyuan-dense.block_count": 32, "hunyuan-dense.embedding_length": 4096, "tokenizer.ggml.bos_token_id": 127958, "tokenizer.ggml.eos_token_id": 127960, "tokenizer.ggml.model": "gpt2"}, "eos_token_id": 127960, "full_tensor_payload_verified": false, "metadata_bytes": 7498234, "metadata_count": 38, "metadata_sha256": "c326b86e4db220c99c4d10031f15057498ae15b5cf566b2a809d4103547d203b", "schema": "resonance-hymt3-gguf-header/1", "status": "PASS", "template": {"bytes": 662, "sha256": "788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677"}, "tensor_count": 354, "version": 3, "vocabulary_count": 128167}, "model_header_download": {"bytes": 67108864, "complete_model_verified": false, "scope": "bounded_header_prefix", "sha256": "0aa3ecc73884abf0392e03bb3b8f460c07eb32b50aac194047148e71366656bd"}, "native": {"archive": "llama-b12774-bin-win-cpu-x64.zip", "archive_bytes": 25288075, "archive_sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836", "commit": "171527522610996f5f0acf12334e185156ca8f44", "executable": "native/llama-server.exe", "repository": "ggml-org/llama.cpp", "tag": "b12774"}, "native_download": {"bytes": 25288075, "complete_model_verified": false, "scope": "complete_pinned_asset", "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836"}, "native_inventory": {"all_crc_checked": true, "all_member_bytes_rechecked": true, "expanded_bytes": 66366237, "file_count": 52, "files": {"LICENSE-LLVM-OpenMP": {"bytes": 19741, "sha256": "fdad1758a9e1f9d5a81e18879b3406772115edc92c24bfa36b70c654f325e8e4"}, "ggml-base.dll": {"bytes": 849920, "pe_machine": 34404, "sha256": "3a8cfdb34d404cb2ec844a184e857b60336de407ca018ec37b3c10882eb59a67"}, "ggml-cpu-alderlake.dll": {"bytes": 1502720, "pe_machine": 34404, "sha256": "2246b3d61947cc77fc8c053bcd0015dfff39d1ebb38b9c7a75c40caec666fb53"}, "ggml-cpu-cannonlake.dll": {"bytes": 1737728, "pe_machine": 34404, "sha256": "ef40121189b72020aec77e67a2388fec76088a9068b2ff2de0ac3ea2c06f2661"}, "ggml-cpu-cascadelake.dll": {"bytes": 1706496, "pe_machine": 34404, "sha256": "581897158c338521d2d685c37f2fd194c6074eb444fc50b20f1f6527b0045a5d"}, "ggml-cpu-cooperlake.dll": {"bytes": 1715712, "pe_machine": 34404, "sha256": "4f7f463c14f1ca6d16e8c6a2b2f957809b9e4be37c005918b2d97a3fb196111d"}, "ggml-cpu-haswell.dll": {"bytes": 1508352, "pe_machine": 34404, "sha256": "f06fd1895b6b0af11fc0112f4d690aa317826261202d6aa891f17c6720e61c8e"}, "ggml-cpu-icelake.dll": {"bytes": 1715200, "pe_machine": 34404, "sha256": "b0ea1fb51cce3cdc3c370109ee23c485e256b77f8326c7b8d29fc6c51cb3871a"}, "ggml-cpu-ivybridge.dll": {"bytes": 1376768, "pe_machine": 34404, "sha256": "a1b2e99f4ee0c4028d29c7ae9e08773f5a5402a064f03fc503a143f8e38ea8aa"}, "ggml-cpu-piledriver.dll": {"bytes": 1371136, "pe_machine": 34404, "sha256": "7a8191c82bd64fe1bcd0cc95675ba6af7094f07de07eb55192805515fedc5b0a"}, "ggml-cpu-sandybridge.dll": {"bytes": 1346048, "pe_machine": 34404, "sha256": "a0fefbd9bb2ef138075bc012f5dd6c88fbe820898636b1fc14f1aca3bbe7ee03"}, "ggml-cpu-sapphirerapids.dll": {"bytes": 1994752, "pe_machine": 34404, "sha256": "dd4947f2c500038444de4e2d202c3d54a9f10bbc3ca662351082cf910c3e4d19"}, "ggml-cpu-skylakex.dll": {"bytes": 1729024, "pe_machine": 34404, "sha256": "13d486e0a15fd3d7523914435809595b9f808f6e188456e612874e2f40b037fd"}, "ggml-cpu-sse42.dll": {"bytes": 968704, "pe_machine": 34404, "sha256": "fe3ac0798aa2ffa711fc2ef5b62f2fdd701cf0a53f76df58b61c2bd7abffd9ca"}, "ggml-cpu-x64.dll": {"bytes": 961536, "pe_machine": 34404, "sha256": "9f2c6a8b87f24f03bbde96a50cbe6587e91752614b171ca505d6c7f92c06aba3"}, "ggml-cpu-zen4.dll": {"bytes": 1724416, "pe_machine": 34404, "sha256": "85e8f1b7aff02fbfece3eea7cfa14ea076ff2862fd4805fee4eeb6b784a3f665"}, "ggml-rpc-server.exe": {"bytes": 121344, "pe_machine": 34404, "sha256": "23a4b50c3e5c84a31318d01df6b3793b2fe51ab2ea62ced5274928a40c9322ef"}, "ggml-rpc.dll": {"bytes": 239104, "pe_machine": 34404, "sha256": "437ad313a9a51d5c12521d50de7283482933963789dbac9ae71185ce56f5604f"}, "ggml.dll": {"bytes": 78848, "pe_machine": 34404, "sha256": "3def3e6741d886efd04c541f27549000517f43ea27e87bd6dba4618d8c094657"}, "libomp.dll": {"bytes": 856064, "pe_machine": 34404, "sha256": "1e4222f195d84e7355109d778e751dfe3c085e42c947f7fe3d7853181329dd40"}, "llama-batched-bench-impl.dll": {"bytes": 62464, "pe_machine": 34404, "sha256": "0af7000d21c242065093497c85e04ea3a088092a9f3c4a9cdbd916c83ab37e7c"}, "llama-batched-bench.exe": {"bytes": 10240, "pe_machine": 34404, "sha256": "8583eaaa8bedfc8eadda259e971e2737e2bf485fb7ca4510e38bde01628c0353"}, "llama-bench-impl.dll": {"bytes": 408576, "pe_machine": 34404, "sha256": "890ce3ef4c2eb6bc018729fd2eff5272d653a37727aa67bcb1a19fa1b9021ff4"}, "llama-bench.exe": {"bytes": 9728, "pe_machine": 34404, "sha256": "cbe4386f02c0991843305f89dcf8f10dfd91b413b6e5a5e8715b5b6634ef6073"}, "llama-cli-impl.dll": {"bytes": 3417088, "pe_machine": 34404, "sha256": "cd5f4a9c9b0942c132158e7412d4b48f1b984f9e12117adddaa70061d909ca26"}, "llama-cli.exe": {"bytes": 9728, "pe_machine": 34404, "sha256": "dde0681a0a8ff551bd4f53cd49a29cd246a9814d8fbc8fcfcd16d4a75c30fd8f"}, "llama-common.dll": {"bytes": 8748032, "pe_machine": 34404, "sha256": "842187e84dd1dbf1c6c810b4f61807cd23c006dcc6fe2761b9059237cd841599"}, "llama-completion-impl.dll": {"bytes": 142848, "pe_machine": 34404, "sha256": "368bcc6f62fdf858f21975e5404c17c36e2c07fb5d375294239518ed73eb2e71"}, "llama-completion.exe": {"bytes": 10240, "pe_machine": 34404, "sha256": "b0a1ff649af9e4b8ccaf08efc2ef76588449edbc14dce469b342870a525a582c"}, "llama-connect.exe": {"bytes": 11473920, "pe_machine": 34404, "sha256": "9f2bdd778f96971995a80add8d6b2478c156f799933337a19dbf80cdaad21b1d"}, "llama-fit-params-impl.dll": {"bytes": 48128, "pe_machine": 34404, "sha256": "df5344947e58da8c01a7dbff29fa039d12dc6e525b39bbe33d7fc6ecaf2fbe8e"}, "llama-fit-params.exe": {"bytes": 10240, "pe_machine": 34404, "sha256": "defd6279dd6733e12ce45446f9a436362ef6be3376c67a4fbe1fa47758deb27c"}, "llama-gemma3-cli.exe": {"bytes": 27648, "pe_machine": 34404, "sha256": "9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56"}, "llama-gguf-split.exe": {"bytes": 61952, "pe_machine": 34404, "sha256": "ca1669937300bfb166be8ac89803f6ab1c7e5e6cc8307c2f6533d52ee5e7be89"}, "llama-imatrix.exe": {"bytes": 256000, "pe_machine": 34404, "sha256": "510932d629375f04ebceebe7b098a5a4f908af93a4128219fbd9e219d785529c"}, "llama-llava-cli.exe": {"bytes": 27648, "pe_machine": 34404, "sha256": "9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56"}, "llama-minicpmv-cli.exe": {"bytes": 27648, "pe_machine": 34404, "sha256": "9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56"}, "llama-mtmd-cli.exe": {"bytes": 98304, "pe_machine": 34404, "sha256": "817a0936818f28997e6834310adcd7f40f76cbbf58af90aa8732dbfd9e0491c8"}, "llama-mtmd-debug.exe": {"bytes": 57344, "pe_machine": 34404, "sha256": "8dfd00a272d0ad86266ae70bf13d665eb04b7693ae5628302ec1082511ae5111"}, "llama-perplexity-impl.dll": {"bytes": 198656, "pe_machine": 34404, "sha256": "a6d49be3e79da5e17b9d0c661db9f3a3190d7c3e07acf8f6a24f5df5ea66fdd5"}, "llama-perplexity.exe": {"bytes": 10240, "pe_machine": 34404, "sha256": "86ca03a5e332749b5f697a759d96b528ece04f1ef89fa2c97b38842a52ed339f"}, "llama-quantize-impl.dll": {"bytes": 166912, "pe_machine": 34404, "sha256": "c21f09d0117471991e36d66a4248580fae7a8911f45ce9bf7fd8b362f570ff0d"}, "llama-quantize.exe": {"bytes": 10240, "pe_machine": 34404, "sha256": "a8393eb1b29810c1e89e401312ea2e8ed012ee3fff8f69f81d8b7874495252fa"}, "llama-qwen2vl-cli.exe": {"bytes": 27648, "pe_machine": 34404, "sha256": "9f554ff6bef1253187cb5be8c2528fb87162342d477900130a08063491469f56"}, "llama-results.exe": {"bytes": 48128, "pe_machine": 34404, "sha256": "90d907205bc52a304fc72759f4f10b6b17048d9104f4fde6ecc9c4af40be16cd"}, "llama-server-impl.dll": {"bytes": 9923584, "pe_machine": 34404, "sha256": "db162747c9b0936f41a8d907e7ef6020b7431c5b0cff779754a0125f62719dd9"}, "llama-server.exe": {"bytes": 10240, "pe_machine": 34404, "sha256": "e5c47db6b4fe11fab4892da887d77afe358e1b3f90f0425307972d4711ab6da3"}, "llama-tokenize.exe": {"bytes": 60416, "pe_machine": 34404, "sha256": "87b070ba05386fb09cd2d7b874a22e92a0ddfb36143018f02ecc8f97b3972da3"}, "llama-tts.exe": {"bytes": 49664, "pe_machine": 34404, "sha256": "783d598e93545ce5f718557585072a9968605511ac15376c9d49f11a236c20bd"}, "llama.dll": {"bytes": 4271104, "pe_machine": 34404, "sha256": "99cce170a625d228983c3fa7fc3429ffc41779c3f8839883611a5d57d27531bb"}, "llama.exe": {"bytes": 105984, "pe_machine": 34404, "sha256": "02c587575efa1b4275c507440a98f53e117acd80d8da1fbfa4fc53693c4b47d6"}, "mtmd.dll": {"bytes": 3052032, "pe_machine": 34404, "sha256": "c03b6d1fc850d9a345cb4e554aaac2dc1b4cdc05ac1f819e07dac473a93aa70e"}}, "native_execution": "NOT_RUN", "schema": "resonance-hymt3-native-archive/1", "status": "PASS"}, "protocol": "hymt3-7b-translation/1", "revision": "hy-mt3-7b-q8_0-f116ef73-b12774-v1", "schema": "resonance-hymt3-input-inspection/1", "status": "PASS_METADATA_ONLY"}
+2026-12-04T08:44:39.8393582Z HYMT_INPUT_INSPECTION_END
+2026-12-04T08:44:39.8638922Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-04T08:44:39.8639158Z with:
+2026-12-04T08:44:39.8639288Z   name: hymt3-input-inspection-47300168928
+2026-12-04T08:44:39.8639567Z   path: /home/runner/work/_temp/hymt-input-source.json
+/home/runner/work/_temp/hymt-input-inspection.json
+
+2026-12-04T08:44:39.8640059Z   if-no-files-found: warn
+2026-12-04T08:44:39.8640187Z   retention-days: 14
+2026-12-04T08:44:39.8640305Z   compression-level: 6
+2026-12-04T08:44:39.8640595Z   overwrite: false
+2026-12-04T08:44:39.8640716Z   include-hidden-files: false
+2026-12-04T08:44:39.8640846Z env:
+2026-12-04T08:44:39.8640988Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:39.8641223Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T08:44:39.8641449Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:39.8641656Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:39.8641886Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T08:44:39.8642092Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T08:44:39.8642262Z ##[endgroup]
+2026-12-04T08:44:39.9798120Z (node:2284) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T08:44:39.9798517Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T08:44:39.9833291Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T08:44:39.9834697Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T08:44:39.9853773Z With the provided path, there will be 2 files uploaded
+2026-12-04T08:44:39.9854724Z Artifact name is valid!
+2026-12-04T08:44:39.9855007Z Root directory input is valid!
+2026-12-04T08:44:40.2327548Z Beginning upload of artifact content to blob storage
+2026-12-04T08:44:40.2456843Z (node:2284) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T08:44:40.3556275Z Uploaded bytes 4391
+2026-12-04T08:44:40.3906622Z Finished uploading artifact content to blob storage!
+2026-12-04T08:44:40.3907191Z SHA256 digest of uploaded artifact zip is fc4feeae1ed55aca46ca528bd680d693d80f18635d0421bfd61133855b4924f8
+2026-12-04T08:44:40.3910219Z Finalizing artifact upload
+2026-12-04T08:44:40.7300680Z Artifact hymt3-input-inspection-47300168928.zip successfully finalized. Artifact ID 15824385430
+2026-12-04T08:44:40.7301146Z Artifact hymt3-input-inspection-47300168928 has been successfully uploaded! Final size is 4391 bytes. Artifact ID is 15824385430
+2026-12-04T08:44:40.7305777Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47300168928/artifacts/15824385430
+2026-12-04T08:44:40.7462548Z Post job cleanup.
+2026-12-04T08:44:40.8324571Z Post job cleanup.
+2026-12-04T08:44:40.8948641Z [command]/usr/bin/git version
+2026-12-04T08:44:40.8981908Z git version 2.56.1
+2026-12-04T08:44:40.9008756Z Temporarily overriding HOME='/home/runner/work/_temp/7889a8f5-cfb6-4c48-b19d-d1117e9cc04d' before making global git config changes
+2026-12-04T08:44:40.9009479Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T08:44:40.9013547Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T08:44:40.9050584Z Removing SSH command configuration
+2026-12-04T08:44:40.9056245Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T08:44:40.9094535Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T08:44:40.9323560Z Removing HTTP extra header
+2026-12-04T08:44:40.9328533Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T08:44:40.9365605Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T08:44:40.9632330Z Removing includeIf entries pointing to credentials config files
+2026-12-04T08:44:40.9639368Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T08:44:40.9696462Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T08:44:41.0064110Z Cleaning up orphan processes
+2026-12-04T08:44:41.0318050Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

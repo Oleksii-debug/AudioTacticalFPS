@@ -1,0 +1,157 @@
+{
+  "schema": "resonance-hymt3-bridge-protocol-source/1",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "application_production_modified": false
+  },
+  "source_admission": "c7e7331e0b7a8334216a9e75395b26dc331d7004",
+  "official_template_blob": "cfa52f550c16e3be14adcf73aa87454840365af2",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/hymt3/hymt3_core.py",
+      "blob": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
+      "bytes": 16770,
+      "sha256": "2c880e13ce0db915d6e6a7955fb4908a5671c9b510132f3bc102eac9093ffd15",
+      "lines": 337
+    },
+    {
+      "path": "carr-library/scripts/qualification/hymt3/worker.py",
+      "blob": "bcb3620c621935102d1003a117931119a423bb7b",
+      "bytes": 35838,
+      "sha256": "5465ac7e8f60eadc059c92d42ef004d27146be6c2dcd6cf0aef6ff5ca6dd0898",
+      "lines": 777
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_protocol.py",
+      "blob": "473fe805629c80610aab386b58878e2700e6f4ab",
+      "bytes": 21449,
+      "sha256": "714392b612e67918f2d9af32a25bf7182d2743bc5cf7c2c597ca659c598f4293",
+      "lines": 369,
+      "test_methods": 25
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_worker.py",
+      "blob": "345ee98500febbb72850d375bc9dbb2ae9317d86",
+      "bytes": 34152,
+      "sha256": "8d3af23f3e178995b8e455a0c3b1d02c698f122508b0e32b232995543037a4f5",
+      "lines": 631,
+      "test_methods": 29
+    }
+  ],
+  "contracts": {
+    "protocol": 25,
+    "worker": 29,
+    "total": 54,
+    "model_or_native_binary_execution": false,
+    "source_real_operations": [
+      "Complete temporary runtime byte inventory and held ordinary-file hashes",
+      "Windows real deny-write/delete model handle and NTFS hardlink refusal",
+      "Bounded real numeric-loopback HTTP transport and bridge request guards",
+      "Actual isolated stdlib child pipe lease, finite5-second settlement",
+      "Thread cancellation joins and exact owned process terminate/kill finite fallback"
+    ]
+  },
+  "interface": {
+    "argv": [
+      "admitted-direct-base-python",
+      "-I",
+      "-S",
+      "-B",
+      "worker.py",
+      "runtime_root",
+      "manifest_sha256",
+      "external_model_path"
+    ],
+    "startup_stdin": {
+      "nonce": "32 lower-case hexadecimal characters",
+      "threads": 2
+    },
+    "engine": "hymt3-llama-cpu",
+    "revision": "hy-mt3-7b-q8_0-f116ef73-b12774-v1",
+    "protocol": "hymt3-7b-translation/1",
+    "bridge_endpoint": "http://127.0.0.1:18091",
+    "native_endpoint": "http://127.0.0.1:18092",
+    "model_storage": "Canonical external file; no model copy into owned temporary runtime",
+    "readiness_keys": [
+      "schema",
+      "nonce",
+      "manifest_sha256",
+      "revision",
+      "protocol",
+      "port",
+      "pid"
+    ],
+    "readiness_schema": "resonance-hymt3-owner/1",
+    "live_diagnostics": "GET /diagnostics/<owner_nonce> after full matrix and before parent force-stop",
+    "failure_sink": "runtime_root.parent / hymt-native-diagnostics.json; optional, may be absent, empty or partial after force-stop",
+    "cleanup_authority": "Existing parent creation-time kill-on-close Windows Job plus stop/reap/Job-empty verification; never inferred from child finally"
+  },
+  "recipe": {
+    "context": 8192,
+    "output": 4096,
+    "seed": 42,
+    "temperature": 0.7,
+    "top_p": 0.6,
+    "top_k": 20,
+    "repetition_penalty": 1.05,
+    "repeat_last_n": 8192,
+    "samplers": [
+      "penalties",
+      "temperature",
+      "top_k",
+      "top_p"
+    ],
+    "reason_repeat_history": "Pinned native schema rejects -1; 8192 covers entire admitted context. Exact server_context init_sampler accepts all prompt tokens before generation.",
+    "grammar": "",
+    "cache_prompt": false,
+    "input_frame": "[BOS] + exact native tokenizer IDs for official user prompt with parse_special=false + [derived extra0]",
+    "tokenizer_roundtrip": "Every source byte reconstructed from native token pieces; no truncation or normalization",
+    "per_translation_native_calls": [
+      "POST /tokenize (no inference)",
+      "POST /completion (exactly once)",
+      "POST /detokenize (no inference)"
+    ],
+    "response_admission": "Exact flat binary32 settings, exact model/prompt/count/slot, no truncation, one true final EOS, output-token byte equality; no repair/retry"
+  },
+  "lifetime": {
+    "startup_seconds": 300,
+    "per_translation_seconds": 570,
+    "native_cpu_threads": 2,
+    "native_slot_count": 1,
+    "native_creation_flags": "CREATE_NO_WINDOW only; no breakaway; close_fds true; stdin DEVNULL",
+    "audit_event": "Pinned CPython3.11.18 Windows subprocess.Popen reports the exact list2cmdline string, explicit executable, cwd and environment; all are admitted.",
+    "native_nonce_header": "Per-launch internal API key; never retained in trace headers",
+    "trace": {
+      "maximum_records": 512,
+      "maximum_bytes": 25165824,
+      "overflow_explicit": true,
+      "health_loading_poll_bodies": false,
+      "health_poll_counts": true
+    },
+    "fresh_capacity_minimum_bytes": 11946974080,
+    "private_peak": "OS GetProcessMemoryInfo peak working set and peak commit for native and bridge, separately from static health"
+  },
+  "worker_followup_from_first_peer_copy": {
+    "before": "b123e188d5952f02e9c8d1617ff25f5f1176c1bd",
+    "transforms": [
+      {
+        "before": "state = {'startup_admission': 'NOT_COMPLETED', 'terminal_error_type': None}",
+        "after": "state = {'startup_admission': 'NOT_COMPLETED', 'terminal_error_type': None,\n                 'cleanup_error_type': None,\n                 'post_stop_sink_scope': 'BEST_EFFORT; parent Job force-stop can interrupt this file'}"
+      },
+      {
+        "before": "                finally:\n                    # Always settle the owned child before writing private data.\n                    # A source/measurement failure remains a failed lifetime.\n                    raw = encoded(diagnostics())",
+        "after": "                except BaseException as cleanup_error:\n                    name = type(cleanup_error).__name__\n                    state['cleanup_error_type'] = (name if name in {\n                        'OSError', 'RuntimeError', 'TimeoutError', 'KeyboardInterrupt'} else 'Exception')\n                    raise\n                finally:\n                    # This is optional failure evidence. The parent may force-stop\n                    # the entire Job before this block runs or before the file is\n                    # complete. Successful qualification uses the full live trace\n                    # followed by the parent's independent Job settlement proof.\n                    raw = encoded(diagnostics())"
+      }
+    ],
+    "scope": "Explicit optional sink/parent-force-stop truth plus cleanup error classification; no inference, argv, manifest or protocol change"
+  },
+  "not_claimed": [
+    "Compilation or execution of new54 contracts",
+    "Acquisition/execution of the official GGUF or b12774 binary",
+    "Translation quality or final owner readiness",
+    "Child-finally execution after parent force-stop"
+  ]
+}

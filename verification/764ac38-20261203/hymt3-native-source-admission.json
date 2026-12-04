@@ -1,0 +1,153 @@
+{
+  "schema": "resonance-hymt3-runtime-source-admission/1",
+  "status": "SOURCE_REVIEWED_BINARY_AND_GGUF_HEADER_NOT_YET_ADMITTED",
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "production_equivalent_to": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
+  },
+  "model": {
+    "repository": "tencent/Hy-MT3-7B-GGUF",
+    "observed_revision": "4447cb3fa166b0a9b7219fe942a7fa979ac46423",
+    "upload_commit": "eeaf9dfb00d9e3a423dd817acd374986f052fcd4",
+    "file": "Hy-MT3-7B-Q8_0.gguf",
+    "bytes": 8725748608,
+    "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849",
+    "evidence": "Public official LFS pointer and repository tree; immutable small-file/header admission pending"
+  },
+  "runtime": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "tag": "b12774",
+    "release_id": 459179102,
+    "prerelease": true,
+    "stable_release_links_to_this_tag": true,
+    "asset_id": 795120411,
+    "file": "llama-b12774-bin-win-cpu-x64.zip",
+    "bytes": 25288075,
+    "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+    "binary_downloaded": false,
+    "sources": [
+      {
+        "path": "src/llama-arch.cpp",
+        "bytes": 120382,
+        "sha256": "d5dd7a7dccf9363f6a971db8b4909a095565d40c0fd3654bd61e5842e07510e8",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/llama-arch.cpp"
+      },
+      {
+        "path": "src/models/hunyuan-dense.cpp",
+        "bytes": 416,
+        "sha256": "3f34845155ab849427251fd7499e3e5a585c885dc14ae458ffb7579445d4f2a8",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/models/hunyuan-dense.cpp"
+      },
+      {
+        "path": "src/models/hunyuan-vl.cpp",
+        "bytes": 5790,
+        "sha256": "45c014934c196cf1d23d70b53fde429ea48cd48f210e12f59dfa3cacff51bb16",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/models/hunyuan-vl.cpp"
+      },
+      {
+        "path": "conversion/hunyuan.py",
+        "bytes": 22493,
+        "sha256": "b7e22e8227822595c1e43c5dc5c4b7ac9fe4da5ba1c1dec52f0648a18442c59f",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/conversion/hunyuan.py"
+      },
+      {
+        "path": "common/chat.cpp",
+        "bytes": 88868,
+        "sha256": "d48cb80799e544df95bdb7465e19f96af2d280c454623b367ac8a722ad38d3db",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/common/chat.cpp"
+      },
+      {
+        "path": "common/arg.cpp",
+        "bytes": 228919,
+        "sha256": "9cc26c302abc52870ac13fff38a7970c56d505316b07a4f4cdc924ecfdfbfe57",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/common/arg.cpp"
+      },
+      {
+        "path": "common/sampling.cpp",
+        "bytes": 42434,
+        "sha256": "7d0a3f2d8573ac73dcb7972c03724602b6f0b8c5ee72d96f537ed3b5588cc251",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/common/sampling.cpp"
+      },
+      {
+        "path": "common/build-info.cpp.in",
+        "bytes": 959,
+        "sha256": "e5157603f0dbaf1dc61a6be530a2ea5124644baed3170d32ea4bbcc645ef7ea6",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/common/build-info.cpp.in"
+      },
+      {
+        "path": "tools/server/server-schema.cpp",
+        "bytes": 33519,
+        "sha256": "7b1e2982f11ee5c697ff0c4142b83e2da350da88a5fe608815ce985d2d8840bf",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/tools/server/server-schema.cpp"
+      },
+      {
+        "path": "tools/server/server-context.cpp",
+        "bytes": 309965,
+        "sha256": "3248652e419d73d0bc18dd32a2c8aab9f6fe6eec691394ae0232517073ab26d3",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/tools/server/server-context.cpp"
+      },
+      {
+        "path": "tools/server/server-task.cpp",
+        "bytes": 61918,
+        "sha256": "cb4a983d1da1be453d977765c6e7cf0f91490cc7e0cfe7e8bfe31eeaf8a9654c",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/tools/server/server-task.cpp"
+      },
+      {
+        "path": "tools/server/server-common.cpp",
+        "bytes": 86590,
+        "sha256": "58281e81eedd5d87f02192d6b608360975f2b3a6bb6f03a5b122d5bebac30d3c",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/tools/server/server-common.cpp"
+      },
+      {
+        "path": "tools/server/README.md",
+        "bytes": 144933,
+        "sha256": "d1c8314335baa568d28ecbf2869a2dd3bc6699d2ecee574fba1650ddc0746ee2",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/tools/server/README.md"
+      }
+    ]
+  },
+  "official_template": {
+    "bytes": 662,
+    "sha256": "788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677",
+    "single_user_rendering": "<|startoftext|> + exact user content + <|extra_0|>",
+    "no_default_system_prompt": true
+  },
+  "findings": [
+    "Exact b12774 HUNYUAN_DENSE registration and native graph implement Q/K RMS normalization, dense SwiGLU and tied embedding/output; reuses the text graph of the Hunyuan VL class without a projector or any multimodal input.",
+    "Current b6000/4762ad7316dcdec20016ab5985fb46a27902204d lacks HUNYUAN_DENSE and stays unchanged for the assistant.",
+    "Use native /tokenize with add_special=false and parse_special=false for ordinary user content, validate complete byte pieces; wrap exact control IDs and send token array to /completion to prevent implicit duplicate BOS or source role-token interpretation.",
+    "Pinned /completion returns flat generation_settings, exact rendered prompt, stop_type, truncation, raw generated IDs and full prompt count. Require EOS completion, fixed full sampler recipe, exact prompt/model and no truncation before returning translatedText.",
+    "Pinned /props returns explicit native build identity, original embedded Jinja template, actual model path, slot context, native model alias and disabled mutation/WebUI endpoint flags.",
+    "Explicit sampler order penalties,temperature,top_k,top_p follows normal processor then temperature/top-k/top-p ordering; full context repetition history8192, min_p0 and no grammar or repair. This is a new disclosed native recipe, not byte-equivalence to another runtime."
+  ],
+  "historical_capacity": {
+    "source_run": 47288523673,
+    "source_job": 144890985339,
+    "source_report": "42daa3382a718616642598c197fc0d1414a023af",
+    "total_memory_bytes": 17174360064,
+    "free_memory_bytes": 13816717312,
+    "free_disk_bytes": 156888068096,
+    "estimated_fp16_kv_bytes": 1073741824,
+    "free_after_weight_and_kv_estimate": 4017226880,
+    "fresh_admission_required": true,
+    "actual_peak_memory": "NOT_MEASURED"
+  },
+  "implementation_scope": {
+    "bridge_port": 18091,
+    "native_port": 18092,
+    "engine": "hymt3-llama-cpu",
+    "protocol": "hymt3-7b-translation/1",
+    "model_label": "hy-mt3-7b-q8_0-f116ef73-b12774-v1",
+    "application_provider": "libretranslate-local",
+    "production_application_mutation": false,
+    "owner_download": "One Setup downloads and verifies the canonical official GGUF once; no manual multi-part model flow",
+    "source_only": true
+  },
+  "not_claimed": [
+    "GGUF header/token metadata or archive member admission",
+    "Actual Windows native startup/inference",
+    "Translation quality or complete product delivery",
+    "Guaranteed memory fit; historical estimate only"
+  ]
+}

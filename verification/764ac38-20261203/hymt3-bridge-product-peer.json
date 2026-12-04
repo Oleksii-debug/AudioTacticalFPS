@@ -1,0 +1,109 @@
+{
+  "schema": "resonance-hymt3-protocol-worker-independent-source-peer/1",
+  "reviewer": "product_failures",
+  "status": "CLEAR_SOURCE_API_SCOPE",
+  "packet": "f0f4ef0598321a897ac93f924e548f3dfc1488af",
+  "core": {
+    "path": "carr-library/scripts/qualification/hymt3/hymt3_core.py",
+    "blob": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
+    "bytes": 16770,
+    "sha256": "2c880e13ce0db915d6e6a7955fb4908a5671c9b510132f3bc102eac9093ffd15",
+    "lines": 337
+  },
+  "worker": {
+    "path": "carr-library/scripts/qualification/hymt3/worker.py",
+    "blob": "bcb3620c621935102d1003a117931119a423bb7b",
+    "bytes": 35838,
+    "sha256": "5465ac7e8f60eadc059c92d42ef004d27146be6c2dcd6cf0aef6ff5ca6dd0898",
+    "lines": 777
+  },
+  "primary_sources": [
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "tools/server/server-task.cpp",
+      "bytes": 61918,
+      "sha256": "cb4a983d1da1be453d977765c6e7cf0f91490cc7e0cfe7e8bfe31eeaf8a9654c"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "tools/server/server-context.cpp",
+      "bytes": 309965,
+      "sha256": "3248652e419d73d0bc18dd32a2c8aab9f6fe6eec691394ae0232517073ab26d3"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "tools/server/server-schema.cpp",
+      "bytes": 33519,
+      "sha256": "7b1e2982f11ee5c697ff0c4142b83e2da350da88a5fe608815ce985d2d8840bf"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "tools/server/server-common.cpp",
+      "bytes": 86590,
+      "sha256": "58281e81eedd5d87f02192d6b608360975f2b3a6bb6f03a5b122d5bebac30d3c"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "tools/server/server-common.h",
+      "bytes": 32302,
+      "sha256": "1a0ebf82676f65adc2063a8cfc2f2df57cf6b2244df20c4ae445b355f6c8535b"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "common/build-info.cpp.in",
+      "bytes": 959,
+      "sha256": "e5157603f0dbaf1dc61a6be530a2ea5124644baed3170d32ea4bbcc645ef7ea6"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "common/arg.cpp",
+      "bytes": 228919,
+      "sha256": "9cc26c302abc52870ac13fff38a7970c56d505316b07a4f4cdc924ecfdfbfe57"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "commit": "171527522610996f5f0acf12334e185156ca8f44",
+      "path": "common/common.h",
+      "bytes": 60714,
+      "sha256": "3bfedeaa66ee282a6352b5cbee77f339a73440e8f7b54381222f4bd0955d20c7"
+    }
+  ],
+  "owned_app_sources": [
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    }
+  ],
+  "checks": [
+    "Read complete337-line core and complete777-line final worker; exact2 final inverses checked",
+    "Official README default English instruction uses full target name and two newlines; source text unchanged; exact official662-byte single-user template",
+    "Pinned native tokenize mixed token IDs, default special-piece rendering, no implicit duplicate BOS, exact byte roundtrip and safe ordinary role-like source",
+    "Pinned schema validates repeat_last_n8192 and all explicit recipe fields; native to_json emits exact flat fields/binary32; generated_tokens retains real EOS, exact prompt and full token counts",
+    "Pinned props/model catalogue/context/build_info and all selected CLI flags align; one slot CPU, no model warmup, no completion retries",
+    "Manifest/source/model full hash + held deny-write/delete files; canonical external model; native child inherits admitted Job with no breakaway",
+    "Exact native request audit argument form, bounded HTTP and explicit connection closure, source-driven context refusal, cancellation joins and owned-native stop",
+    "Static readiness remains strict bridge PID/nonce/profile; diagnostics separate with no headers/API key and bounded512/24MiB ring",
+    "Found and resolved caller interpretation of parent force-stop: child finally/sink optional, not cleanup authority; final worker explicitly records this scope"
+  ],
+  "caller_requirements": [
+    "Capture complete live nonce diagnostics before leaving matrix callback; require overflow0 and independently bind every source/response/model/sampler/EOS record",
+    "Require original parent Job member/reap/empty proof after stop; do not require or infer child cleanup_complete=true after forced termination",
+    "Read optional failure sink at exact26MiB bound; preserve absent/empty/partial status and original bytes/hash without acceptance promotion",
+    "Include native executable and both fixed ports in the external owned WFP boundary"
+  ],
+  "tests_peer": "Root independently owns final54 contracts; not duplicated by this source/API review",
+  "compile": "NOT_RUN",
+  "native": "NOT_RUN",
+  "quality": "NOT_RUN"
+}

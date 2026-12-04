@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Complete23 original Install-progress failure; distinguish observed native read failure from independently proven product visibility defect",
+  "reader": {
+    "commit": "8d7c83196b4bf059aeb881b2b1846129ddfdec70",
+    "run": 47294050413,
+    "job": 144909128859,
+    "status": "SUCCESS",
+    "source": "ab059e9960ccc798ea57e456ba313f4d71594ca8",
+    "packet": "156f73add71975caa838976d61e221b226950bc3",
+    "peer": "74678aa89579b2b71978ce227d13289f40b262bf",
+    "publication": "1dfc01485d0bb47b10d560b390335a6a59e0ea33"
+  },
+  "original": {
+    "application": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "qualification_commit": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+    "run": 47292832751,
+    "job": 144905114537,
+    "status": "FAILURE",
+    "source_contracts_passed": 110,
+    "raw": "a142e0ee15fba7e7a4ee948eb17cdc96098cc4a4",
+    "receipt": "efbbac07e0f808664e47a069e6a405807e2dca54",
+    "artifact": {
+      "id": 15820229276,
+      "bytes": 111234,
+      "sha256": "1f0b85b87f3923cf1086edb4defa9f03c5af9c8a2c57b73dba60979982c6e6c6"
+    }
+  },
+  "retained": {
+    "files": 23,
+    "complete_texts": 23,
+    "all_utf8_sizes_sha256_rederived": true,
+    "original_utf8_bytes": 374694,
+    "full": "29b074f345c700270a44b6f09f35cc4fe300f70b",
+    "raw": "fdbeecd12e02313c5aad2b4657072455daaa0813"
+  },
+  "actual_native": {
+    "completed_observations": 13,
+    "required_observations": 16,
+    "passed_keys": [
+      "cancel-button",
+      "cancel-default-no",
+      "cancel-message",
+      "cancel-yes",
+      "destination-page",
+      "destination",
+      "next",
+      "ready-page",
+      "ready-summary",
+      "back",
+      "destination-return",
+      "next-return",
+      "install"
+    ],
+    "summary_selection": {
+      "characters": 103,
+      "hwnd": 197254,
+      "log_end": 14829,
+      "log_start": 14596,
+      "native_preparation": [
+        "control+home",
+        "control+shift+end"
+      ],
+      "readonly": true,
+      "role": "EDITABLETEXT",
+      "root": 197344,
+      "selection": [
+        0,
+        103
+      ],
+      "setup_pid": 7148,
+      "text_sha256": "e7969e34bd1aaeae6bb41251cc7d677c8a2367ff68772c287d80f224349b5b0f",
+      "text_unchanged": true,
+      "utf16_units": 103
+    },
+    "summary_speech": [
+      {
+        "commands": [],
+        "focus": {
+          "app_name": "resonancesetup-6556e370c7b1",
+          "name": "Click Install to continue with the installation, or click Back if you want to review or change any settings.",
+          "process_id": 7148,
+          "role": "EDITABLETEXT",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED",
+            "MULTILINE",
+            "READONLY"
+          ],
+          "window_handle": 197254
+        },
+        "kind": "generated_speech",
+        "monotonic": 510.1727657,
+        "pid": 2516,
+        "sequence": 60,
+        "synth": "silence",
+        "text": "Click Install to continue with the installation, or click Back if you want to review or change any settings. редактор у фокусі лише для читання багаторядковий виділено Destination location:\r\n      D:\\a\\_temp\\resonance-setup-nvda-47292832751-1\\Resonance wizard Україна Ω\r\n"
+      }
+    ],
+    "events": 80,
+    "last_event": 80,
+    "uninstall_cleanup": "PASS",
+    "error": "The native text control did not answer its bounded read-only query."
+  },
+  "observed_failure": {
+    "phase": "After Install before progress-caption observation",
+    "operation": "Native.controls reads every visible control; bounded WM_GETTEXT returned failure on an Edit/Memo query.",
+    "unknown": "The failing HWND/class and Win32 error were not retained. No specific ReadyMemo or PreparingMemo attribution is made."
+  },
+  "separate_product_source_defect": {
+    "compiled_template": "4b8ad93718e4e04e088478648247552ca1969ac8",
+    "upstream_version": "Inno Setup6.7.4",
+    "upstream_url": "https://github.com/jrsoftware/issrc/blob/is-6_7_4/Projects/Src/Setup.WizardForm.pas",
+    "upstream_full_source_sha256": "785f8cc42c329a273143a056b202e8041510d96011cf5431ccf561a888b664eb",
+    "upstream_order": "PrepareToInstall sets PreparingLabel.Visible=False, ShowPreparing selectswpPreparing, then CodeRunner invokes the application callback. Only failure/RestartManager branches later show thelabel.",
+    "application_callback": "Both install and upgrade assign PreparingLabel.Caption without setting Visible=True or updating layout.",
+    "conclusion": "The intended progress caption is hidden by the pinned upstream lifecycle. A native class filter alone cannot establish progress accessibility; a reviewed product-template correction and new actual compiled Setup qualification are required."
+  },
+  "preserved_scope": "Original6556 build/install/repair/uninstall and private5 lifecycle PASS remain valid for their measured scope; wizard16 is incomplete. No compiled executable mutation or new native run is claimed."
+}

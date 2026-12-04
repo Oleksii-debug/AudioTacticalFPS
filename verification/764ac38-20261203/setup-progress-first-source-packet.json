@@ -1,0 +1,115 @@
+{
+  "schema": "resonance-visible-progress-wrapper-qualification-source/1",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "originalRun": 47258194135,
+    "originalManifest": "c1a697090db3ec0171033c8f80de9cbeb71591ae44d2d093d3ff185826c15c69"
+  },
+  "qualification": {
+    "commit": "708a2e1fde22eed834cbd342fb9cf1081cb150c9",
+    "tree": "b6e3e453c78092370851f1cd151c7c3b6103dadc",
+    "sole_parent": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+    "parent_tree": "7eb4b4d5e43e10180c6868da31986fdf1965ccba",
+    "branch": "resonance/setup-progress-rebuild-20261204-764ac38",
+    "base_leaves": 3273,
+    "current_leaves": 3278,
+    "changes": "Exactly5 new files and the reviewed six-line template replacement; every other base leaf unchanged",
+    "complete_recursive_tree_union": "PASS"
+  },
+  "files": [
+    {
+      "path": "carr-library/packaging/windows_installer/setup.iss.in",
+      "blob": "ec76a937afaf5b8288e93e556de9bcdf6bf22da3",
+      "bytes": 12117,
+      "sha256": "bcd8f927f88bf1f0d5d2bf2c1cb11a84d3ddc00ee5fa585a157239de76d14bf3",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/rebuild_standard_setup_progress.py",
+      "blob": "e837a7dca757d700f2fdc89c2efb57c40b230805",
+      "bytes": 34135,
+      "sha256": "5b8d221fdb340724fa7f9e3296120eb481e36f9409ab1d635bbcfd2147113284",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_progress_rebuild.py",
+      "blob": "c7a9af370e1aca64f985341a1be9e5349a0c9025",
+      "bytes": 7028,
+      "sha256": "c70fcc5c0ecd83b53908aeb2fcc4145a268175b355456091db6b7bd2f5e3b1c5",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/read_standard_setup_rebuild_inputs.py",
+      "blob": "6fbefb91171437ee6feda632804b4bbda76ef271",
+      "bytes": 13938,
+      "sha256": "907e67db86fe49228e9841964733edb291bafeaa238e100bfce294701f8a3539",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_rebuild_inputs.py",
+      "blob": "3f097f3669935816a878c32ed55baca5dc04a9fd",
+      "bytes": 13206,
+      "sha256": "a6536c1740966f30e86cc4d85fef1b2cdf5282b5c924ecf9f34bc21cad4a5903",
+      "readback": "EXACT"
+    },
+    {
+      "path": ".github/workflows/resonance-setup-progress-rebuild.yml",
+      "blob": "f9f695088658773981456494e8d2491c2786f7f8",
+      "bytes": 24188,
+      "sha256": "6ed7e2d090d5ebd7429aded3d48f1addd715d176547746dd5906c10805f30ec5",
+      "readback": "EXACT"
+    }
+  ],
+  "source_reviews": {
+    "template": "ce0aed06a6788744b82fcdbc73b9ff036e7fac02",
+    "helper": "c3fe3bb014398c02b1cd69e8b541883000034036",
+    "helper_tests": "2ae23e4a7ad36ba915b2851ced002ce8b4769591",
+    "three_input_reader": "f974f59317b490f194cd03c53f9b452caf8c67f1",
+    "three_input_reader_peer": "0694588b1ddd7036a71735096d115efbf8c69eb9"
+  },
+  "source_gate": {
+    "original_unittest_methods": 110,
+    "new_rebuild_methods": 4,
+    "new_reader_methods": 4,
+    "total_unittest_methods": 118,
+    "original_full_pytest_module": "carr-library/tests/packaging/test_standard_installer.py",
+    "original_pytest_blob": "2d89adb0efec328f81c914d4e3f2ca3965ea0eb4",
+    "pytest_functions": 50,
+    "parameterized_execution_case_count": "Determined by actual complete module run; no reduced selection",
+    "host_dependency": "pytest==9.0.2, outside sealed CORE"
+  },
+  "native_sequence": [
+    "exact original private Setup + qualification + Sources (three fixed whole-file SHA256 identities)",
+    "unchanged separate sealed CORE18 / CPython3.11.18 driver",
+    "unchanged pinned signed upstream Inno6.7.4 compiler",
+    "exact owned original Setup install -> verify original complete manifest -> unchanged builder captures only sealed payload -> owned original uninstall",
+    "compile corrected wrapper from staged651 source files, only template changed",
+    "unchanged full native standard.probe install/repair/uninstall with original ownership and populated-library checks",
+    "carry original full source proof by whole first-party wheel and complete manifest equality",
+    "postverify separate driver and all sources/inputs",
+    "existing original guarded publisher+wait observer retains exact5 successor assets in a fresh private draft"
+  ],
+  "caller": {
+    "workflow_blob": "f9f695088658773981456494e8d2491c2786f7f8",
+    "permissions": "job contents:write; GH_TOKEN only in materialization and private publisher steps",
+    "job_timeout_minutes": 330,
+    "acquisition_timeout_minutes": 80,
+    "native_timeout_minutes": 90,
+    "private_retention_timeout_minutes": 80,
+    "previous_private5": "Not mutated",
+    "model_activity": "NONE",
+    "source_ref": "NOT_CREATED",
+    "full_workflow_peer": "PENDING"
+  },
+  "claims": {
+    "new_setup_lifecycle": "NOT_RUN",
+    "new_setup_nvda": "PENDING_SEPARATE_FULL16_AFTER_ACTUAL_ASSETS",
+    "original_core_acceptance": "ORIGINAL_PASS, not rerun or relabelled",
+    "signing": "NOT_RUN",
+    "human_acceptance": "NOT_RUN",
+    "public_release": "NOT_REQUESTED_OR_PERFORMED"
+  }
+}

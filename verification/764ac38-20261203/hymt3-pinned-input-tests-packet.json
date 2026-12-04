@@ -1,0 +1,48 @@
+{
+  "schema": "resonance-hymt3-pinned-input-contracts/1",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "path": "carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+    "blob": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+    "bytes": 26272,
+    "sha256": "ec4be2a733c64dd9bd6e70ab1c51847e27a8ea061e55072b512e8083392680a8",
+    "changed": false
+  },
+  "tests": {
+    "path": "carr-library/tests/qualification/test_hymt3_inputs.py",
+    "blob": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+    "bytes": 28819,
+    "sha256": "0597f86c3da2ceef0e3e428d53a0e71a7891ad5ccdcfeff0231d9bd948d0098d",
+    "method_count": 20,
+    "framework": "stdlib unittest"
+  },
+  "scope": [
+    "Actual transfer writes and independently rehashes finite bytes; fixed rows are scoped-patched only in test fixtures, and a real-network opener is forbidden.",
+    "Complete/prefix status, Content-Encoding, repeated or wrong Content-Length and exact Content-Range are admitted/refused; prefix never claims complete model identity.",
+    "Same-length SHA tamper, truncation, growth, cancellation, elapsed active deadline, disk reserve and preexisting path all refuse with exact owned-file cleanup.",
+    "Signed URLError/HTTPError content is absent from the surfaced exception and suppressed chaining; response context closes.",
+    "Foreign destination replacement occurs after output descriptor closure, preserving Windows portability; cleanup must leave the foreign inode untouched.",
+    "Actual HTTPS authority and Redirects GET handling reject non-HTTPS/unlisted host/userinfo/port/fragment/control text/POST while preserving approved range without credentials.",
+    "Real parser consumes synthetic GGUF-v3 with all128167 tokens and exact critical dimensions/role tokens/template; full metadata digest/cardinality and unread tensor suffix are checked.",
+    "Missing/duplicate/wrong metadata, altered template/bos/prefix mappings, truncated vocabulary, malformed header/type/nonfinite/string/byte bounds refuse.",
+    "Real stored ZIP member hashes and AMD64 PE headers are checked; actual local payload CRC corruption, unsafe/case paths/links/missing server/wrong architecture and expansion bounds refuse.",
+    "Capacity uses measured fixture RAM/disk at exact fixed boundaries, distinguishes existing model from missing download, rejects bool/noninteger bounds and one-byte-short resources."
+  ],
+  "function_api_peer": {
+    "transfer": "row,destination,prefix,cancelled,seconds,transport",
+    "gguf": "inspect_gguf(stream)",
+    "native": "inspect_native(stream)",
+    "capacity": "capacity(directory,model_missing,native_expanded_bytes)",
+    "concrete_blockers": []
+  },
+  "limitations": {
+    "source_only": true,
+    "compile_tests": "NOT_RUN",
+    "network": "NOT_RUN",
+    "model_import": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "model_quality": "NOT_CLAIMED",
+    "ref_changes": "NONE"
+  }
+}

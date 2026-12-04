@@ -1,0 +1,156 @@
+{
+  "schema": "resonance-standard-setup-rebuild-inputs-source/1",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "application_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+  "files": [
+    {
+      "path": "carr-library/scripts/read_standard_setup_rebuild_inputs.py",
+      "blob": "6fbefb91171437ee6feda632804b4bbda76ef271",
+      "bytes": 13938,
+      "sha256": "907e67db86fe49228e9841964733edb291bafeaa238e100bfce294701f8a3539",
+      "derived_from": "183416bd2f508c8f9e4a40e7522a9663fa15f172",
+      "transforms": [
+        {
+          "before": "\"\"\"Read the exact retained Setup with observed, bounded anonymous quota waits.",
+          "after": "\"\"\"Read the exact retained Setup, qualification and original Sources for a wrapper rebuild."
+        },
+        {
+          "before": "STAGE = \"START\"\n",
+          "after": "SOURCES_ASSET = {\n    \"id\": 830706798,\n    \"name\": \"Universal-Research-Library-Sources-6556e370c7b1.zip\",\n    \"bytes\": 311594934,\n    \"sha256\": \"65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243\",\n}\nSTAGE = \"START\"\n"
+        },
+        {
+          "before": "def transfer(reader, publisher, waiting, observer, admitted, token, output, report, changed,\n",
+          "after": "def rebuild_contract(original, raw):\n    admitted, contract_sha = original.contract(raw)\n    files = {key: dict(row) for key, row in admitted[\"files\"].items()}\n    require(SOURCES_ASSET[\"id\"] not in {row[\"id\"] for row in files.values()}\n            and SOURCES_ASSET[\"name\"] not in {row[\"name\"] for row in files.values()},\n            \"rebuild_sources_identity_collision\")\n    files[\"sources\"] = dict(SOURCES_ASSET)\n    return {**admitted, \"release\": dict(admitted[\"release\"]), \"files\": files}, contract_sha\n\n\ndef transfer(reader, publisher, waiting, observer, admitted, token, output, report, changed,\n"
+        },
+        {
+          "before": "        for key in (\"setup\", \"qualification\"):\n",
+          "after": "        for key in (\"setup\", \"qualification\", \"sources\"):\n"
+        },
+        {
+          "before": "    admitted, contract_sha = original.contract((root / original.CONTRACT).read_bytes())\n",
+          "after": "    admitted, contract_sha = rebuild_contract(original, (root / original.CONTRACT).read_bytes())\n"
+        },
+        {
+          "before": "    report = {\"schema\": \"resonance-standard-setup-input-observation/1\", \"status\": \"RUNNING\",\n",
+          "after": "    report = {\"schema\": \"resonance-standard-setup-rebuild-input-observation/1\", \"status\": \"RUNNING\",\n"
+        },
+        {
+          "before": "        \"source_before\": before, \"records\": [], \"waits\": [], \"response_bodies_retained\": False,\n",
+          "after": "        \"source_before\": before, \"records\": [], \"waits\": [], \"response_bodies_retained\": False,\n        \"selected_asset_count\": 3, \"original_contract_asset_count\": 2,\n        \"source_pinned_sources\": dict(SOURCES_ASSET),\n"
+        },
+        {
+          "before": "            require(original.contract((root / original.CONTRACT).read_bytes())[1] == contract_sha,\n                    \"contract_changed\")\n",
+          "after": "            current, current_sha = rebuild_contract(original, (root / original.CONTRACT).read_bytes())\n            require(current_sha == contract_sha and current == admitted, \"contract_changed\")\n"
+        },
+        {
+          "before": "                \"release\": admitted[\"release\"], \"inputs\": rows,\n",
+          "after": "                \"release\": admitted[\"release\"], \"inputs\": rows,\n                \"purpose\": \"standard-setup-wrapper-rebuild\", \"selected_asset_count\": 3,\n                \"original_contract_asset_count\": 2, \"source_pinned_sources\": dict(SOURCES_ASSET),\n"
+        },
+        {
+          "before": "            report[\"status\"] = \"PASS_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT\"\n",
+          "after": "            report[\"status\"] = \"PASS_EXACT_PRIVATE_SETUP_REBUILD_INPUTS_WITH_SERVER_WAIT\"\n"
+        },
+        {
+          "before": "            report[\"status\"] = \"FAIL_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT\"\n            report.update(safe_error(error, publisher))\n",
+          "after": "            report[\"status\"] = \"FAIL_EXACT_PRIVATE_SETUP_REBUILD_INPUTS_WITH_SERVER_WAIT\"\n            report.update(safe_error(error, publisher))\n"
+        },
+        {
+          "before": "                report[\"status\"] = \"FAIL_EXACT_PRIVATE_SETUP_WITH_SERVER_WAIT\"\n                report[\"restoration_error_type\"]",
+          "after": "                report[\"status\"] = \"FAIL_EXACT_PRIVATE_SETUP_REBUILD_INPUTS_WITH_SERVER_WAIT\"\n                report[\"restoration_error_type\"]"
+        },
+        {
+          "before": "    print('{\"status\":\"EXACT_PRIVATE_SETUP_MATERIALIZED\",\"assets\":2,\"setup_execution\":\"NOT_RUN\"}')\n",
+          "after": "    print('{\"status\":\"EXACT_PRIVATE_SETUP_REBUILD_INPUTS_MATERIALIZED\",\"assets\":3,\"setup_execution\":\"NOT_RUN\"}')\n"
+        },
+        {
+          "before": "        print(json.dumps({\"status\": \"EXACT_PRIVATE_SETUP_MATERIALIZATION_FAILED\",\n",
+          "after": "        print(json.dumps({\"status\": \"EXACT_PRIVATE_SETUP_REBUILD_INPUTS_MATERIALIZATION_FAILED\",\n"
+        }
+      ],
+      "full_forward_and_inverse": "PASS"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_rebuild_inputs.py",
+      "blob": "3f097f3669935816a878c32ed55baca5dc04a9fd",
+      "bytes": 13206,
+      "sha256": "a6536c1740966f30e86cc4d85fef1b2cdf5282b5c924ecf9f34bc21cad4a5903",
+      "method_count": 4
+    }
+  ],
+  "original_contract": {
+    "blob": "f8d79f159d69d7bd659e5c52dc1488a2cc238064",
+    "sha256": "dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee",
+    "selected_assets": 2,
+    "changed": false
+  },
+  "source_pinned_sources": {
+    "id": 830706798,
+    "name": "Universal-Research-Library-Sources-6556e370c7b1.zip",
+    "bytes": 311594934,
+    "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243"
+  },
+  "api": {
+    "cli": [
+      "--qualification-root",
+      "--qualification-commit",
+      "--output",
+      "--receipt",
+      "--observation"
+    ],
+    "receipt": "schema=1/status=PASS, inputs.setup/qualification/sources each original path/id/name/bytes/sha256; original APP/tree/release and contract SHA retained; purpose=standard-setup-wrapper-rebuild; selected_asset_count=3; original_contract_asset_count=2; source_pinned_sources fixed third row",
+    "observation_schema": "resonance-standard-setup-rebuild-input-observation/1",
+    "active_transfer_seconds": 900,
+    "max_completed_wait_seconds": 3605
+  },
+  "unchanged": {
+    "six_pins": true,
+    "guard": "267df4222b79fc6e9e975a62bb308dc1348e3445 unchanged; invoked before/after every transfer over all 3 selected rows",
+    "download": "267df4222b79fc6e9e975a62bb308dc1348e3445 unchanged streaming hash/size/metadata/privacy/credential redirect/new-path checks",
+    "deadline_class_byte_exact": true,
+    "functions": [
+      {
+        "name": "require",
+        "byte_exact": true,
+        "sha256": "afb1673a465973f0775c4f331de90a4924e7b22efd20f37bbea429f7e5514c5b"
+      },
+      {
+        "name": "finite",
+        "byte_exact": true,
+        "sha256": "d5094f6e8e34f840cfd8628e256ef40e39e2c77c7275164571271749461a8afb"
+      },
+      {
+        "name": "safe_error",
+        "byte_exact": true,
+        "sha256": "0c3ad97b5be0e217fa6784459912b3b5860800d4ee3d9d199adca9b4ede92772"
+      },
+      {
+        "name": "source_records",
+        "byte_exact": true,
+        "sha256": "c138458fdac33e134939a53df62f6d6f350d995363be89947d67f078664cb6b0"
+      },
+      {
+        "name": "loaded",
+        "byte_exact": true,
+        "sha256": "dd9d8527ef20c018fc228c83239ab4732b90e68597e2c653b49be58baba92c94"
+      }
+    ],
+    "original_wait_tests": {
+      "blob": "780111756c27d52647f3fd845aba7c7470fb6d8d",
+      "methods": 8,
+      "changed": false
+    }
+  },
+  "test_scope": [
+    "Real original two-asset contract copied and extended without mutating authority",
+    "Real original guard and stock publisher reject fixed Sources member identity/name/size/hash/duplicate drift",
+    "Real original downloader transfers three exact finite files under one deadline with measured wait accounting, API-only token and closed connections",
+    "Third-file equal-length tamper and exhausted nonwait budget refuse; first two outputs retained, no third/partial; context restored"
+  ],
+  "source_readbacks": "PASS",
+  "acquisition": "NOT_RUN",
+  "compile_tests": "NOT_RUN",
+  "ref_changes": "NONE",
+  "payload_execution": "NOT_RUN"
+}

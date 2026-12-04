@@ -1,0 +1,48 @@
+{
+  "schema": "resonance-setup-rebuild-hostdeps-caller-peer/1",
+  "status": "CLEAR_TWO_LITERAL_SOURCE_CONTINUATION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "workflow": {
+    "base": "f9f695088658773981456494e8d2491c2786f7f8",
+    "blob": "c399d397a1ef10c01121fad4930ac7386ccc7903",
+    "bytes": 24214,
+    "sha256": "e6e0c0d1e3526356061f8066695a924ed9936d782cb4a14a6b33bc8bcfea75a4",
+    "transforms": [
+      {
+        "before": "branches: [\"resonance/setup-progress-rebuild-20261204-764ac38\"]",
+        "after": "branches: [\"resonance/setup-progress-rebuild-hostdeps-20261204-764ac38\"]"
+      },
+      {
+        "before": "python -I -m pip install --only-binary=:all: pytest==9.0.2",
+        "after": "python -I -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0"
+      }
+    ],
+    "full_forward_and_inverse": "PASS"
+  },
+  "original_failure": {
+    "receipt": "ed5a217a4b86c77cd67c2300642e615e28511bc9",
+    "raw": "3322c00ef9c828e47c13af3328178c215069509d",
+    "actual_read": "Complete raw fetched; both exact failed test traces are missing filelock;118 unittest pass and original pytest96 pass/2 fail preserved"
+  },
+  "dependency": {
+    "path": "carr-library/packaging/windows-cp311.lock",
+    "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+    "entry": "filelock==3.29.0",
+    "independently_read": true,
+    "scope": "Host pytest only; sealed CORE unchanged"
+  },
+  "unchanged": {
+    "all118_unittest": true,
+    "whole98_case_pytest_module": true,
+    "helper_e837": true,
+    "template_ec76": true,
+    "all_timeouts": true,
+    "sole86ea_lineage_gate": true,
+    "private_inputs": true,
+    "native_lifecycle": true,
+    "publication": true
+  },
+  "concrete_blockers": [],
+  "execution": "NOT_RUN",
+  "tree_commit_ref": "Root must verify fresh sibling exact union and sole86ea parent before authorized publication"
+}

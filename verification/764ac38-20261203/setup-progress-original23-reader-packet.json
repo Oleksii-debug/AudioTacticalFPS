@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Read-only all23 original Setup Install-progress observations, no native execution",
+  "branch": "resonance/inspect-setup-install-progress-20261204-764ac38",
+  "parent": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+  "parent_tree": "7eb4b4d5e43e10180c6868da31986fdf1965ccba",
+  "commit": "8d7c83196b4bf059aeb881b2b1846129ddfdec70",
+  "tree": "da0ab8e63c4e0bfe741df0700b755aa46c479ddc",
+  "source": {
+    "path": ".github/workflows/resonance-inspect-setup-install-progress.yml",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ab059e9960ccc798ea57e456ba313f4d71594ca8",
+    "base": "61297107a03c9026f3cf090f0195168b6ca33f20",
+    "utf8_bytes": 13470,
+    "sha256": "71ab225cb4c036fb9b9a0ade629306b5154913915eccfb87efb33bcbbc53b61e",
+    "transforms": [
+      {
+        "before": "name: Inspect the original retained Setup Ready-summary observation",
+        "after": "name: Inspect the original retained Setup Install-progress observation"
+      },
+      {
+        "before": "resonance/inspect-setup-ready-summary-20261204-764ac38",
+        "after": "resonance/inspect-setup-install-progress-20261204-764ac38"
+      },
+      {
+        "before": ".github/workflows/resonance-inspect-setup-ready-summary.yml",
+        "after": ".github/workflows/resonance-inspect-setup-install-progress.yml"
+      },
+      {
+        "before": "ARTIFACT_ID = 15818886748",
+        "after": "ARTIFACT_ID = 15820229276"
+      },
+      {
+        "before": "EXPECTED_SIZE = 109497",
+        "after": "EXPECTED_SIZE = 111234"
+      },
+      {
+        "before": "EXPECTED_SHA = \"a6d09f1a1073a37d286714844f0e412466351d2e2e7f52061c812d4c5afb7cd9\"",
+        "after": "EXPECTED_SHA = \"1f0b85b87f3923cf1086edb4defa9f03c5af9c8a2c57b73dba60979982c6e6c6\""
+      },
+      {
+        "before": "SOURCE = \"012a4ba69cc2cbcde34739896dcdcd888ff2405e\"",
+        "after": "SOURCE = \"86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f\""
+      },
+      {
+        "before": "RUN_ID = 47288879088",
+        "after": "RUN_ID = 47292832751"
+      },
+      {
+        "before": "JOB_ID = 144892149173",
+        "after": "JOB_ID = 144905114537"
+      },
+      {
+        "before": "and sum(row[\"passed\"] for row in source[\"full_source_contracts\"]) == 104",
+        "after": "and sum(row[\"passed\"] for row in source[\"full_source_contracts\"]) == 110"
+      },
+      {
+        "before": "\"The exact complete104 original source contracts differ.\"",
+        "after": "\"The exact complete110 original source contracts differ.\""
+      },
+      {
+        "before": "native[\"error\"] == \"NVDA did not read the exact owned wizard state: ready-summary\"",
+        "after": "native[\"error\"] == \"The native text control did not answer its bounded read-only query.\""
+      },
+      {
+        "before": "print(\"SETUP_READY_SUMMARY_OBSERVATION_JSON_BEGIN\", flush=True)",
+        "after": "print(\"SETUP_INSTALL_PROGRESS_OBSERVATION_JSON_BEGIN\", flush=True)"
+      },
+      {
+        "before": "\"original_full_job_log\": \"9f89bed3561e055244da5674ffbd5174088a8064\"",
+        "after": "\"original_full_job_log\": \"a142e0ee15fba7e7a4ee948eb17cdc96098cc4a4\""
+      },
+      {
+        "before": "print(\"SETUP_READY_SUMMARY_OBSERVATION_JSON_END\", flush=True)",
+        "after": "print(\"SETUP_INSTALL_PROGRESS_OBSERVATION_JSON_END\", flush=True)"
+      }
+    ]
+  },
+  "forward_unique": true,
+  "inverse_exact": true,
+  "full_source_readback": true,
+  "full_tree_union": {
+    "base": 3273,
+    "candidate": 3274,
+    "one_addition": ".github/workflows/resonance-inspect-setup-install-progress.yml",
+    "all3273_mode_type_sha_unchanged": true
+  },
+  "original": {
+    "run": 47292832751,
+    "job": 144905114537,
+    "attempt": 1,
+    "head": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+    "source_contracts": 110,
+    "status": "FAILURE",
+    "error": "The native text control did not answer its bounded read-only query.",
+    "trace": "run_native line788 waits forPROGRESS by enumerating all visible controls; Native.text bounded WM_GETTEXT refuses",
+    "raw": "a142e0ee15fba7e7a4ee948eb17cdc96098cc4a4",
+    "artifact": {
+      "id": 15820229276,
+      "name": "standard-setup-native-47292832751-1",
+      "size_in_bytes": 111234,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15820229276",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15820229276/zip",
+      "expired": false,
+      "created_at": "2026-12-04T07:55:59Z",
+      "expires_at": "2026-12-18T07:55:58Z",
+      "updated_at": "2026-12-04T07:55:59Z",
+      "digest": "sha256:1f0b85b87f3923cf1086edb4defa9f03c5af9c8a2c57b73dba60979982c6e6c6",
+      "workflow_run": {
+        "id": 47292832751,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/standard-setup-native-20261203-764ac38",
+        "head_sha": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f"
+      }
+    }
+  },
+  "boundaries": "Same23/CRC/fullhash/alltexts/escaped output, strict110+preparation/postsource+cleanup gates, API-only credentials/single unauthenticated HTTPS redirect, no extraction/checkout/execution/mutation, unchanged30s/5min/8MiBtotal/4MiBmember/16MiBoutput",
+  "execution": "NOT_RUN",
+  "ref": "NOT_CREATED"
+}

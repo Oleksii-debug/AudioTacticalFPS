@@ -1,0 +1,62 @@
+{
+  "schema": "resonance-setup-rebuild-original-host-contract-failure/1",
+  "status": "ORIGINAL_FAILURE_PRESERVED",
+  "commit": "708a2e1fde22eed834cbd342fb9cf1081cb150c9",
+  "tree": "b6e3e453c78092370851f1cd151c7c3b6103dadc",
+  "run": 47299714834,
+  "job": 144927918689,
+  "source": {
+    "unittest_pass": 118,
+    "unittest_failure": 0,
+    "unittest_skip": 0,
+    "pytest_pass": 96,
+    "pytest_failure": 2,
+    "pytest_total": 98
+  },
+  "raw": {
+    "sha": "3322c00ef9c828e47c13af3328178c215069509d",
+    "bytes": 735322,
+    "sha256": "696d8953424f16b235fcd6bda0744b85785d54f569ad700aa8b96bcf49ae4596"
+  },
+  "artifact": {
+    "id": 15823393099,
+    "bytes": 15665,
+    "sha256": "28049593a1509c173d54befcfc296463fa7a3cf827fe399289f155fbd5cfd024",
+    "file_count": 5
+  },
+  "cause": {
+    "observed": "Host test environment lacked filelock; both actual failures show the same absent dependency.",
+    "failed_tests": [
+      "test_native_probe_fixture_populates_a_real_library",
+      "test_every_supported_cli_refuses_work_during_maintenance[assistant]"
+    ],
+    "source_lock": {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "entry": "filelock==3.29.0"
+    }
+  },
+  "actual_payload_acquisition": "NOT_RUN",
+  "core_preparation": "NOT_RUN",
+  "native_build_or_execution": "NOT_RUN",
+  "private_retention": "NOT_RUN",
+  "successor": {
+    "workflow": "c399d397a1ef10c01121fad4930ac7386ccc7903",
+    "changes": [
+      {
+        "before": "branches: [\"resonance/setup-progress-rebuild-20261204-764ac38\"]",
+        "after": "branches: [\"resonance/setup-progress-rebuild-hostdeps-20261204-764ac38\"]"
+      },
+      {
+        "before": "python -I -m pip install --only-binary=:all: pytest==9.0.2",
+        "after": "python -I -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0"
+      }
+    ],
+    "full_inverse": "PASS",
+    "tests": "All118 and whole98-case original module retained",
+    "production_helper": "UNCHANGED_e837",
+    "compiled_template": "UNCHANGED_ec76",
+    "application": "UNCHANGED_6556",
+    "scope": "Build-host test dependency only; no sealed CORE dependency change"
+  }
+}

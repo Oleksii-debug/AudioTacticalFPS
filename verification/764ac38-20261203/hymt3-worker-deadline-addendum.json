@@ -1,0 +1,54 @@
+{
+  "schema": "resonance-hymt3-final-native-deadline-admission/1",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "parent_packet": "f0f4ef0598321a897ac93f924e548f3dfc1488af",
+  "finding": "A completed native exchange could bypass cancellation, native liveness and the original deadline after the request thread joined.",
+  "files": [
+    {
+      "before": "bcb3620c621935102d1003a117931119a423bb7b",
+      "after": "14b8675e0f11797ddd13297799f78e67eddaba7b",
+      "path": "carr-library/scripts/qualification/hymt3/worker.py",
+      "bytes": 36053,
+      "sha256": "778cc10893fa471f30418e20dfaf39a92808506776a6b69a0cf4ec325221bcbc",
+      "transforms": [
+        {
+          "path": "carr-library/scripts/qualification/hymt3/worker.py",
+          "before": "            if thread.is_alive():\n                raise RuntimeError('The completed native reader did not settle.')\n            self.sample()\n",
+          "after": "            if thread.is_alive():\n                raise RuntimeError('The completed native reader did not settle.')\n            if cancelled() or time.monotonic() >= deadline or not self.alive():\n                self.failed = True\n                self.stop()\n                raise InterruptedError('Native translation cancelled.')\n            self.sample()\n"
+        }
+      ]
+    },
+    {
+      "before": "345ee98500febbb72850d375bc9dbb2ae9317d86",
+      "after": "848672d180d601ca35aa10db29502d0ec3e490c3",
+      "path": "carr-library/tests/qualification/test_hymt3_worker.py",
+      "bytes": 36628,
+      "sha256": "c5f83386072d23d8f52fb911bd5492d3f08ba2080586d0613937728b8f2e62d7",
+      "transforms": [
+        {
+          "path": "carr-library/tests/qualification/test_hymt3_worker.py",
+          "before": "    def test_expired_or_unknown_route_performs_no_native_exchange(self):\n",
+          "after": "\n    def test_completed_exchange_rechecks_deadline_cancellation_and_native_lifetime(self):\n        for transition in ('at_deadline', 'after_deadline', 'cancelled', 'native_exited'):\n            n = native()\n            clock, cancelled, events = [10.0], [False], []\n            class ImmediateThread:\n                def __init__(self, target, name, daemon):\n                    self.target = target\n                    if name != 'hymt-native-request' or daemon is not True:\n                        raise AssertionError('The single original request reader is required.')\n                def start(self):\n                    events.append('start')\n                    self.target()\n                def join(self, timeout):\n                    events.append(('join', timeout))\n                def is_alive(self):\n                    return False\n            def exchange(method, route, value, timeout):\n                events.append('exchange')\n                self.assertEqual((method, route, value, timeout),\n                                 ('POST', '/detokenize', {'tokens': [17]}, 10.0))\n                if transition == 'at_deadline': clock[0] = 20.0\n                elif transition == 'after_deadline': clock[0] = 21.0\n                elif transition == 'cancelled': cancelled[0] = True\n                else: n.process.returncode = 0\n                return {'content': 'must never be published'}\n            def stop():\n                events.append('stop')\n                n.process.returncode = 0\n            with self.subTest(transition=transition), \\\n                    patch.object(w, 'threading', SimpleNamespace(Event=threading.Event, Thread=ImmediateThread)), \\\n                    patch.object(w.time, 'monotonic', side_effect=lambda: clock[0]), \\\n                    patch.object(n, '_exchange', side_effect=exchange) as exchanged, \\\n                    patch.object(n, 'stop', side_effect=stop) as stopping, \\\n                    patch.object(n, 'sample') as sample:\n                with self.assertRaises(InterruptedError):\n                    n.call('POST', '/detokenize', {'tokens': [17]}, deadline=20.0,\n                           cancelled=lambda: cancelled[0])\n                self.assertEqual(exchanged.call_count, 1)\n                self.assertEqual(stopping.call_count, 1)\n                self.assertEqual(events, ['start', 'exchange', ('join', 5), 'stop'])\n                self.assertTrue(n.failed)\n                self.assertFalse(sample.called)\n\n    def test_expired_or_unknown_route_performs_no_native_exchange(self):\n"
+        }
+      ]
+    }
+  ],
+  "whole_forward_and_inverse": true,
+  "scope": {
+    "protocol_core_unchanged": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
+    "protocol_contracts_unchanged": "473fe805629c80610aab386b58878e2700e6f4ab",
+    "original_worker_methods_unchanged": 29,
+    "new_worker_methods": 1,
+    "total_worker_methods": 30,
+    "total_contract_methods": 55,
+    "final_regression": [
+      "completed final detokenize at exact deadline",
+      "completed final detokenize after deadline",
+      "completed final detokenize after cancellation",
+      "completed final detokenize after native exit"
+    ],
+    "same_deadline_and_stop_path": true,
+    "no_model_retry_or_budget_change": true,
+    "execution": "NOT_RUN"
+  }
+}

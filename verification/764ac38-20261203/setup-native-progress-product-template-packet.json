@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Minimal real product template correction: make both existing native PreparingLabel progress captions visible and fitted before unchanged install/upgrade helpers",
+  "application_base": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "source": {
+    "path": "carr-library/packaging/windows_installer/setup.iss.in",
+    "base": "4b8ad93718e4e04e088478648247552ca1969ac8",
+    "blob": "ec76a937afaf5b8288e93e556de9bcdf6bf22da3",
+    "utf8_bytes": 12117,
+    "sha256": "bcd8f927f88bf1f0d5d2bf2c1cb11a84d3ddc00ee5fa585a157239de76d14bf3",
+    "transforms": [
+      {
+        "before": "    WizardForm.PreparingLabel.Caption := 'Applying the reviewed update while retaining the complete previous installation.';\n",
+        "after": "    WizardForm.PreparingLabel.Caption := 'Applying the reviewed update while retaining the complete previous installation.';\n    WizardForm.PreparingLabel.AdjustHeight;\n    WizardForm.PreparingLabel.Visible := True;\n    WizardForm.Update;\n"
+      },
+      {
+        "before": "  WizardForm.PreparingLabel.Caption := 'Installing the verified offline runtime; waiting for owned processes when needed. Previous files and research data are preserved.';\n",
+        "after": "  WizardForm.PreparingLabel.Caption := 'Installing the verified offline runtime; waiting for owned processes when needed. Previous files and research data are preserved.';\n  WizardForm.PreparingLabel.AdjustHeight;\n  WizardForm.PreparingLabel.Visible := True;\n  WizardForm.Update;\n"
+      }
+    ]
+  },
+  "added_lines": 6,
+  "forward_unique": true,
+  "inverse_exact": true,
+  "primary_repository": "jrsoftware/issrc",
+  "primary_tag": "is-6_7_4",
+  "primary_untruncated_tree_listing": 676,
+  "primary_sources": [
+    {
+      "path": "Projects/Src/Setup.WizardForm.pas",
+      "blob": "96f9039a3f263a5ee1f7a9a95a7d28ff47b84d66",
+      "basis": "PreparingLabel.Visible=False before ShowPreparing/wpPreparing and the scriptcallback; laterVisibleTrue only on failure or RestartManager."
+    },
+    {
+      "path": "Projects/Src/Setup.WizardForm.dfm",
+      "blob": "b8a8e71a11a52941651b12395756656cb43cc631",
+      "basis": "FPreparingLabel typeTNewStaticText, FNextButton typeTNewButton; FPreparingMemo is a separateTNewMemo."
+    },
+    {
+      "path": "Components/NewStaticText.pas",
+      "blob": "40522f81c1c570d0332236913cd706ae16713930",
+      "basis": "AdjustHeight sets Height:=CalcBounds.Y and returnsdelta without changingwidth."
+    },
+    {
+      "path": "Projects/Src/Compiler.ScriptClasses.pas",
+      "blob": "6bc0ee4465356496758f316be2d072f3df01d5b4",
+      "basis": "Registers TNewStaticText.AdjustHeight and theTControl/WinControl/Form inheritance chain."
+    },
+    {
+      "path": "Projects/Src/Setup.ScriptClasses.pas",
+      "blob": "c8766002b4e246d0c149e4f40550c2bee9651532",
+      "basis": "Runtime binds TNewStaticText.AdjustHeight; callsRIRegisterTControl."
+    },
+    {
+      "path": "Components/UniPs/Source/uPSC_controls.pas",
+      "blob": "5b97bbdd1e24264bd299f3da79469fa33c9b35dc",
+      "basis": "SIRegisterTControl registers procedureUpdate;virtual."
+    },
+    {
+      "path": "Components/UniPs/Source/uPSR_controls.pas",
+      "blob": "30fac0dc009b8346ca219f74f92f702add23744f",
+      "basis": "RIRegisterTControl binds RegisterVirtualMethod(@TControl.Update,'Update')."
+    }
+  ],
+  "original_evidence": {
+    "core_lifecycle": "1eb4568621f0e2c5bd876e71bc086bbed88870df",
+    "actual_original23": "d04f38d1b5bba059d25af54d215a72c6176293a9",
+    "observed_native13_of16": "PASS",
+    "original_native_failure": "Native.text read failure during broad discovery; failedHWND notlogged",
+    "separate_source_defect": "Pinnedupstream hidesPreparingLabel before callback; existingtemplate neverrestoresvisibility."
+  },
+  "unchanged": "Bothcaptionstrings, toolchain6.7.4/strictsignature, install/upgradecommands, ownership/leases/preflight/hashchecks, registry/library/shortcuts/uninstall/lifecycle behavior, deadlines, complete CORE payload.",
+  "required_next_actions": [
+    "Build a distinct new Setup wrapper from this reviewed template source; do not relabel original6556 executable ororiginalprivate5.",
+    "Reuse the admitted exact retained CORE application payload under explicit separate wrapper/source identities if originalbuilder contracts permit; root owns caller.",
+    "Run actual unchanged install/repair/uninstall lifecycle and the complete16 NVDA observations with the held scoped discoveryfilter, then publish fresh exact privateasset authority.",
+    "Rebind qualifier APP/tree/template and actual retained inputcontract only after truthful successor source/count/build contract is concrete."
+  ],
+  "related_held_filter_packet": "d1d24ed002c4916f7c83d5bdff98bb949247186c",
+  "pending_audio_fixture": "b1c2798ceceb42b94f278d10f08295ab1752a8ef",
+  "execution": "NOT_RUN",
+  "ref": "UNCHANGED"
+}

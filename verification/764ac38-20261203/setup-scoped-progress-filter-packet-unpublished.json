@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Unpublished qualifier-only fixed status/button discovery class filter, pending real product visibility correction; no standalone native publication",
+  "base_commit": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "base": "af2cb391272f626422368370e0eda2c6f6e27c03",
+      "blob": "e8088bfb16c0ce3e4cfaa45cba42a7303048492b",
+      "utf8_bytes": 51222,
+      "sha256": "34073fc84c4e5709c8da7b2b7d981e62426e0ca93c8195201b0a8734f5e28407",
+      "transforms": [
+        {
+          "before": "    def controls(self, root):\n",
+          "after": "    def controls(self, root, *, classes=None):\n"
+        },
+        {
+          "before": "        for hwnd in values:\n            result.append({\"hwnd\": hwnd, \"pid\": self.owned(hwnd), \"class\": self.name(hwnd),\n                           \"text\": self.text(hwnd), \"enabled\": bool(self.api.IsWindowEnabled(hwnd)),\n                           \"style\": int(self.api.GetWindowLongPtrW(hwnd, -16))})\n",
+          "after": "        for hwnd in values:\n            pid, kind = self.owned(hwnd), self.name(hwnd)\n            if classes is not None and kind not in classes:\n                continue\n            result.append({\"hwnd\": hwnd, \"pid\": pid, \"class\": kind,\n                           \"text\": self.text(hwnd), \"enabled\": bool(self.api.IsWindowEnabled(hwnd)),\n                           \"style\": int(self.api.GetWindowLongPtrW(hwnd, -16))})\n"
+        },
+        {
+          "before": "                watch.wait(lambda: any(PROGRESS in row[\"text\"] for row in native.controls(root)),\n",
+          "after": "                watch.wait(lambda: any(PROGRESS in row[\"text\"] for row in\n                                       native.controls(root, classes=(\"TNewStaticText\",))),\n"
+        },
+        {
+          "before": "                watch.wait(lambda: any(caption(row[\"text\"]) == \"Finish\" and row[\"enabled\"]\n                                       for row in native.controls(root)),\n",
+          "after": "                watch.wait(lambda: any(caption(row[\"text\"]) == \"Finish\" and row[\"enabled\"]\n                                       for row in native.controls(root, classes=(\"TNewButton\",))),\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "base": "58165600a815c2e7d6ca85d397eec2725f16a7dd",
+      "blob": "dc99ed8028cac86c9357ba0ec9c0f7e9d814f820",
+      "utf8_bytes": 48955,
+      "sha256": "49cd8b7328deb29658c976f390852113fcba6a2d7f156d437712b4f8be8aef0b",
+      "transforms": [
+        {
+          "before": "\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "after": "\nclass InstallingCaptionDiscoveryContracts(unittest.TestCase):\n    def fixture(self):\n        native = subject.Native.__new__(subject.Native)\n        rows = {\n            21: {\"class\": \"TNewStaticText\", \"text\": subject.PROGRESS, \"enabled\": True, \"style\": 0, \"visible\": True},\n            22: {\"class\": \"TNewMemo\", \"text\": \"Unrelated preparing memo\", \"enabled\": True, \"style\": 0x800, \"visible\": True},\n            23: {\"class\": \"TNewButton\", \"text\": \"&Finish\", \"enabled\": True, \"style\": 0x10000, \"visible\": True},\n            24: {\"class\": \"TNewPathEdit\", \"text\": r\"D:\\Old page\", \"enabled\": True, \"style\": 0, \"visible\": True},\n            25: {\"class\": \"TNewMemo\", \"text\": \"Hidden memo\", \"enabled\": True, \"style\": 0, \"visible\": False},\n        }\n        state = SimpleNamespace(rows=rows, enumeration=list(rows), owned=[], named=[], text=[],\n                                foreign=None, visibility_error=False)\n        def owned(hwnd):\n            state.owned.append(hwnd)\n            subject.require(hwnd != state.foreign, \"The native window is outside the exact owned Setup job.\")\n            return 88\n        def name(hwnd):\n            state.named.append(hwnd)\n            return rows[hwnd][\"class\"]\n        def read(hwnd):\n            state.text.append(hwnd)\n            if \"Memo\" in rows[hwnd][\"class\"] or \"Edit\" in rows[hwnd][\"class\"]:\n                raise AssertionError(\"The native text control did not answer its bounded read-only query.\")\n            return rows[hwnd][\"text\"]\n        def enumerate_children(root, callback, value):\n            self.assertEqual((root, value), (100, 0))\n            for hwnd in state.enumeration:\n                if not callback(hwnd, 0):\n                    return False\n            return True\n        def visible(hwnd):\n            if state.visibility_error:\n                raise OSError(\"Native visibility query failed\")\n            return rows.get(hwnd, {}).get(\"visible\", False)\n        native.owned, native.name, native.text = owned, name, read\n        native.callback = lambda function: function\n        native.api = SimpleNamespace(EnumChildWindows=enumerate_children, IsWindowVisible=visible,\n            IsWindowEnabled=lambda hwnd: rows[hwnd][\"enabled\"],\n            GetWindowLongPtrW=lambda hwnd, index: rows[hwnd][\"style\"])\n        return native, state\n\n    def test_fixed_progress_and_finish_classes_avoid_unrelated_text_queries_only(self):\n        native, state = self.fixture()\n        progress = native.controls(100, classes=(\"TNewStaticText\",))\n        finish = native.controls(100, classes=(\"TNewButton\",))\n        self.assertEqual([(row[\"hwnd\"], row[\"text\"]) for row in progress], [(21, subject.PROGRESS)])\n        self.assertEqual([(row[\"hwnd\"], subject.caption(row[\"text\"]), row[\"enabled\"]) for row in finish],\n                         [(23, \"Finish\", True)])\n        self.assertEqual(state.text, [21, 23])\n        self.assertEqual(state.owned, [100, 21, 22, 23, 24] * 2)\n        self.assertEqual(state.named, [21, 22, 23, 24] * 2)\n\n    def test_default_complete_inventory_still_refuses_the_original_text_failure(self):\n        native, state = self.fixture()\n        with self.assertRaisesRegex(AssertionError, \"bounded read-only query\"):\n            native.controls(100)\n        self.assertEqual(state.text, [21, 22])\n        self.assertEqual(state.owned, [100, 21, 22])\n\n    def test_filtered_out_visible_controls_still_require_exact_owned_process(self):\n        native, state = self.fixture()\n        state.foreign = 22\n        with self.assertRaisesRegex(AssertionError, \"outside the exact owned Setup job\"):\n            native.controls(100, classes=(\"TNewStaticText\",))\n        self.assertEqual(state.owned, [100, 21, 22])\n        self.assertEqual(state.text, [21])\n        self.assertNotIn(22, state.named)\n\n    def test_class_filter_keeps_full_enumeration_bound_and_callback_failure(self):\n        native, state = self.fixture()\n        state.enumeration = list(range(1000, 1513))\n        with self.assertRaisesRegex(AssertionError, \"inventory exceeds its bound\"):\n            native.controls(100, classes=(\"TNewStaticText\",))\n        self.assertEqual(state.owned, [100])\n        self.assertEqual(state.named, [])\n        self.assertEqual(state.text, [])\n        native, state = self.fixture()\n        state.visibility_error = True\n        with self.assertRaisesRegex(OSError, \"visibility query failed\"):\n            native.controls(100, classes=(\"TNewButton\",))\n        self.assertEqual(state.owned, [100])\n        self.assertEqual(state.text, [])\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      ]
+    }
+  ],
+  "forward_unique": true,
+  "inverse_exact": true,
+  "original35_methods_byte_exact": true,
+  "new_methods": 4,
+  "complete_wizard_methods": 39,
+  "total_source_contracts": 114,
+  "classes": {
+    "progress": "TNewStaticText",
+    "finish": "TNewButton"
+  },
+  "boundaries": "Original unfiltered controls path remains strict. All visible HWND ownership and full512 enumeration limit precede classfilter; only matched text is read. No failure swallowed or timeout/query/16 observation relaxed.",
+  "actual_basis_receipt": "d04f38d1b5bba059d25af54d215a72c6176293a9",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "tree": "NOT_CREATED",
+  "ref": "UNCHANGED"
+}

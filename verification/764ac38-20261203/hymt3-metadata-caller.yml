@@ -1,0 +1,137 @@
+name: Official Hy-MT3 pinned input inspection
+
+on:
+  push:
+    branches: ["resonance/hymt3-input-inspection-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.16"
+          architecture: x64
+      - name: Admit the exact two stdlib sources and complete unchanged application
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import ast, hashlib, os, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3, 12, 16)
+          root = pathlib.Path.cwd()
+          app = "6556e370c7b179161148c03ee74c375ccdf99be5"
+          tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          pins = {
+              "carr-library/scripts/qualification/hymt3/hymt3_inputs.py": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+              "carr-library/tests/qualification/test_hymt3_inputs.py": "be1580caf17ea13d1ad83ed07baf34f76949e18d",
+          }
+          workflow = ".github/workflows/resonance-hymt3-input-inspection.yml"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)
+          def leaves(ref):
+              result = {}
+              for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):
+                  if not row:
+                      continue
+                  metadata, path = row.split(b"\t", 1)
+                  mode, kind, sha = metadata.decode("ascii").split()
+                  path = path.decode("utf-8")
+                  assert path not in result
+                  result[path] = (mode, kind, sha)
+              return result
+          assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+          assert git("rev-parse", app + "^{tree}").decode().strip() == tree
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [app]
+          before, after = leaves(app), leaves("HEAD")
+          assert len(before) == 3258 and len(after) == 3261
+          assert set(after) - set(before) == {*pins, workflow}
+          assert all(after[path] == value for path, value in before.items())
+          for path, expected in pins.items():
+              raw = (root / path).read_bytes()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+              assert after[path] == ("100644", "blob", expected) and actual == expected
+              ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 12))
+              compile(raw, path, "exec")
+          raw = (root / workflow).read_bytes()
+          assert after[workflow] == ("100644", "blob",
+              hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())
+          assert not git("status", "--porcelain=v1", "-z")
+          print("All3258 application leaves unchanged; exact3 additions admitted.")
+          PY
+      - name: Run all20 real data and transport contracts before acquisition
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import hashlib, json, os, pathlib, runpy, unittest
+          root = pathlib.Path.cwd()
+          names = ("carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+                   "carr-library/tests/qualification/test_hymt3_inputs.py")
+          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+          values = runpy.run_path(str(root / names[1]), run_name="hymt_input_contract_module")
+          suite = unittest.TestLoader().loadTestsFromTestCase(values["HyMT3InputContracts"])
+          assert suite.countTestCases() == 20
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+          passed = (result.wasSuccessful() and result.testsRun == 20 and not result.skipped
+                    and not result.expectedFailures and not result.unexpectedSuccesses and before == after)
+          report = dict(schema="resonance-hymt3-input-source/1", status="PASS" if passed else "FAIL",
+              tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
+              skipped=len(result.skipped), source_before=before, source_after=after,
+              model_acquisition="NOT_RUN", native_execution="NOT_RUN")
+          target = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hymt-input-source.json"
+          with target.open("x", encoding="utf-8", newline="\n") as output:
+              json.dump(report, output, sort_keys=True, indent=2)
+              output.write("\n")
+          assert passed, "All20 exact contracts and source identities are required."
+          PY
+          git diff --exit-code HEAD --
+      - name: Inspect bounded official GGUF header and complete native ZIP as data
+        timeout-minutes: 11
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd()
+          helper = root / "carr-library/scripts/qualification/hymt3/hymt3_inputs.py"
+          before = hashlib.sha256(helper.read_bytes()).hexdigest()
+          output = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hymt-pinned-inputs"
+          receipt = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hymt-input-inspection.json"
+          result = subprocess.run([sys.executable, "-I", "-B", str(helper),
+              "--output", str(output), "--receipt", str(receipt)], timeout=630, check=False)
+          assert hashlib.sha256(helper.read_bytes()).hexdigest() == before
+          if receipt.exists():
+              raw = receipt.read_bytes()
+              assert 0 < len(raw) <= 2 * 1024**2
+              value = json.loads(raw.decode("utf-8"))
+              print("HYMT_INPUT_INSPECTION_BEGIN", flush=True)
+              print(json.dumps(value, ensure_ascii=False, sort_keys=True), flush=True)
+              print("HYMT_INPUT_INSPECTION_END", flush=True)
+          assert result.returncode == 0
+          assert value["status"] == "PASS_METADATA_ONLY"
+          assert value["full_model_sha256_verified"] is False
+          assert value["model_execution"] == "NOT_RUN"
+          PY
+          git diff --exit-code HEAD --
+      - name: Retain bounded original inspection and source receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hymt3-input-inspection-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/hymt-input-source.json
+            ${{ runner.temp }}/hymt-input-inspection.json
+          if-no-files-found: warn
+          retention-days: 14

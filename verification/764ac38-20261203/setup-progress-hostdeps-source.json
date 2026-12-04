@@ -1,0 +1,42 @@
+{
+  "schema": "resonance-setup-rebuild-host-dependency-successor/1",
+  "status": "PEER_CLEARED_SOURCE",
+  "original_source_packet": "a1e141b5423825a706562c449c1b1bf91f3ef125",
+  "original_source_peer": "22b1537c065d8269d24684e4e51a90f5ae20896e",
+  "original_attempt": "ed5a217a4b86c77cd67c2300642e615e28511bc9",
+  "commit": "924f49eb92d7411f05b05a6c71ddb450eda5e5bd",
+  "tree": "788f6be51f3860e2a3aea259600bef630fa69bb9",
+  "sole_parent": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+  "branch": "resonance/setup-progress-rebuild-hostdeps-20261204-764ac38",
+  "workflow": {
+    "blob": "c399d397a1ef10c01121fad4930ac7386ccc7903",
+    "bytes": 24214,
+    "sha256": "e6e0c0d1e3526356061f8066695a924ed9936d782cb4a14a6b33bc8bcfea75a4",
+    "transforms": [
+      {
+        "before": "branches: [\"resonance/setup-progress-rebuild-20261204-764ac38\"]",
+        "after": "branches: [\"resonance/setup-progress-rebuild-hostdeps-20261204-764ac38\"]"
+      },
+      {
+        "before": "python -I -m pip install --only-binary=:all: pytest==9.0.2",
+        "after": "python -I -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0"
+      }
+    ],
+    "full_inverse": "EXACT"
+  },
+  "peer": "140e9c020b546e152f1cb10dff66e603907015e2",
+  "full_union": "3278 leaves; exactly workflow replacement over708a; original base3273 plus5add and exactec76 replacement remains",
+  "source_tests": {
+    "original_unittest": 110,
+    "new_unittest": 8,
+    "full_unchanged_pytest_cases": 98
+  },
+  "host_dependency": {
+    "requirement": "filelock==3.29.0",
+    "original_lock_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+    "sealed_core_changed": false
+  },
+  "native_acquisition": "NOT_RUN",
+  "compiled_setup": "NOT_RUN",
+  "private_assets": "NOT_RUN"
+}
