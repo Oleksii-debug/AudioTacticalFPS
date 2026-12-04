@@ -40,7 +40,14 @@ ACTUAL_PIECES = {'<|startoftext|>': 127958, '<|eos|>': 127960,
                 '<|endoftext|>': 127957, '<|extra_5|>': 127967}
 OBSERVED_PIECES = frozenset(ACTUAL_PIECES) | EOG_TEXT | frozenset().union(*ROLE_TEXT.values())
 TEMPLATE_SHA256 = '788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677'
-EOT_OVERRIDE = 'tokenizer.ggml.eot_token_id=int:127967'
+# Exact raw roles observed in the whole-file-authenticated fixed Q8_0 artifact.
+# Only the loaded EOS is corrected; its declared EOT is never replaced.
+FIXED_DECLARED_ROLES = {
+    'bos': {'id': 127958, 'piece': '<|startoftext|>'},
+    'eos': {'id': 3, 'piece': '$'},
+    'eot': {'id': 127960, 'piece': '<|eos|>'},
+}
+EOS_OVERRIDE = 'tokenizer.ggml.eos_token_id=int:127967'
 
 
 class Reader:
@@ -189,10 +196,10 @@ def admit(observed):
         'hunyuan-dense.feed_forward_length': 14336, 'hunyuan-dense.attention.head_count': 32,
         'hunyuan-dense.attention.head_count_kv': 8, 'hunyuan-dense.context_length': 262144,
         'tokenizer.ggml.model': 'gpt2', 'tokenizer.ggml.bos_token_id': 127958,
-        'tokenizer.ggml.eos_token_id': 127960}
+        'tokenizer.ggml.eos_token_id': 3, 'tokenizer.ggml.eot_token_id': 127960}
     if any(type(metadata.get(key)) is not type(value) or metadata[key] != value
            for key, value in expected.items()):
-        raise ValueError('The actual dense Q8_0 header differs from the pinned official model configuration.')
+        raise ValueError('The actual dense Q8_0 header differs from the fixed artifact and pinned official architecture.')
     if (type(observed.get('vocabulary_size')) is not int
             or observed['vocabulary_size'] != 128167
             or control != {piece: ACTUAL_PIECES[piece] for piece in wire.CONTROL_PIECES}
@@ -229,14 +236,13 @@ def admit(observed):
                 or row['id'] != metadata[ROLE_KEYS[role]]
                 or type(row['piece']) is not str or not row['piece'] or '\x00' in row['piece']):
             raise ValueError('A declared native token ID lacks its actual vocabulary string.')
-    for role, piece in (('bos', '<|startoftext|>'), ('eos', '<|eos|>')):
-        if declared.get(role) != {'id': ACTUAL_PIECES[piece], 'piece': piece}:
-            raise ValueError('The exact native BOS/EOS string binding changed.')
+    if declared != FIXED_DECLARED_ROLES:
+        raise ValueError('The fixed raw BOS/EOS/EOT bindings changed or another native role was declared.')
     return observed
 
 
 def effective_tokens(observed):
-    """Compute only pinned native role/EOG rules, with one absent-EOT repair."""
+    """Keep exact raw roles, correcting only loaded EOS for this fixed artifact."""
     admit(observed)
     named, declared = observed['named_runtime_tokens'], observed['declared_runtime_roles']
     roles = {role: dict(row) for role, row in declared.items()}
@@ -261,22 +267,25 @@ def effective_tokens(observed):
             result.pop(named['<|end|>'], None)
         return result
     before = end_tokens(roles)
-    overrides = []
-    if 127967 not in before:
-        if 'eot' in declared:
-            raise ValueError('The second official EOS is not native EOG and an existing EOT cannot be replaced.')
-        overrides = [EOT_OVERRIDE]
-        roles['eot'] = {'id': 127967, 'piece': '<|extra_5|>'}
+    # The raw fixed artifact incorrectly declares ordinary '$' as EOS. Preserve
+    # its existing EOT=<|eos|> and use EOS for generation_config's second stop ID.
+    overrides = [EOS_OVERRIDE]
+    roles['eos'] = {'id': 127967, 'piece': '<|extra_5|>'}
     effective = end_tokens(roles)
-    if effective.get(127960) != '<|eos|>' or effective.get(127967) != '<|extra_5|>':
-        raise ValueError('The effective native EOG set lacks the two official generation terminators.')
+    if (effective.get(127960) != '<|eos|>' or effective.get(127967) != '<|extra_5|>'
+            or 3 in effective or roles['eot'] != declared['eot']):
+        raise ValueError('The corrected native EOG set or preserved original EOT is inconsistent.')
     return {'schema': 'res09-hymt2-effective-native-tokens/1',
         'original_declared_roles': declared,
         'effective_roles': {role: roles.get(role) for role in ('bos', 'eos', 'eot', 'eom')},
         'native_eog_before_override': [{'id': token, 'piece': before[token]} for token in sorted(before)],
         'effective_eog': [{'id': token, 'piece': effective[token]} for token in sorted(effective)],
         'argv_overrides': overrides,
-        'source': 'b6099 llama-vocab.cpp role/EOG rules and original generation_config.json',
+        'role_correction': {'key': 'tokenizer.ggml.eos_token_id',
+            'original_eos': dict(declared['eos']), 'effective_eos': dict(roles['eos']),
+            'preserved_eot': dict(declared['eot']), 'base_config_eos_id': 127960,
+            'generation_config_eos_ids': [127960, 127967]},
+        'source': 'fixed observed artifact roles, b6099 role/EOG rules and original generation_config.json',
         'header_rewritten': False, 'loaded_observation': 'REQUIRED_BEFORE_FIRST_REQUEST'}
 
 

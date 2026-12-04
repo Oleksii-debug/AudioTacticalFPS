@@ -57,9 +57,12 @@ def completed_sources(folder, manifest):
 
 def native_fixture():
     lock = json.loads((ROOT / 'packaging/hymt2-qualification/source-lock.json').read_bytes())
+    original_roles = {'bos': {'id': 127958, 'piece': '<|startoftext|>'},
+                      'eos': {'id': 3, 'piece': '$'},
+                      'eot': {'id': 127960, 'piece': '<|eos|>'}}
     roles = {'bos': {'id': 127958, 'piece': '<|startoftext|>'},
-             'eos': {'id': 127960, 'piece': '<|eos|>'},
-             'eot': {'id': 127967, 'piece': '<|extra_5|>'}, 'eom': None}
+             'eos': {'id': 127967, 'piece': '<|extra_5|>'},
+             'eot': {'id': 127960, 'piece': '<|eos|>'}, 'eom': None}
     eog = [{'id': 127957, 'piece': '<|endoftext|>'},
            {'id': 127960, 'piece': '<|eos|>'}, {'id': 127967, 'piece': '<|extra_5|>'}]
     observed = {'roles': {key: value for key, value in roles.items() if value is not None},
@@ -80,7 +83,16 @@ def native_fixture():
         'server_process': {'pid': 41, 'owned_family_settled': True},
         'probe_process': {'pid': 42, 'owned_family_settled': True, 'status': 'PASS', 'returncode': 0},
         'effective_native_token_plan': {'header_rewritten': False,
-            'argv_overrides': ['tokenizer.ggml.eot_token_id=int:127967'],
+            'argv_overrides': ['tokenizer.ggml.eos_token_id=int:127967'],
+            'original_declared_roles': original_roles,
+            'native_eog_before_override': [
+                {'id': 3, 'piece': '$'}, {'id': 127957, 'piece': '<|endoftext|>'},
+                {'id': 127960, 'piece': '<|eos|>'}],
+            'role_correction': {'key': 'tokenizer.ggml.eos_token_id',
+                'original_eos': {'id': 3, 'piece': '$'},
+                'effective_eos': {'id': 127967, 'piece': '<|extra_5|>'},
+                'preserved_eot': {'id': 127960, 'piece': '<|eos|>'},
+                'base_config_eos_id': 127960, 'generation_config_eos_ids': [127960, 127967]},
             'effective_roles': roles, 'effective_eog': eog},
         'server': {'effective_loaded_tokens': deepcopy(observed)},
         'effective_loaded_tokens_after_settlement': deepcopy(observed)}
@@ -209,9 +221,23 @@ class ReceiverOracles(unittest.TestCase):
             lambda v: v[0].update(original_metadata_and_notices={}),
             lambda v: v[0]['effective_native_token_plan'].update(header_rewritten=True),
             lambda v: v[0]['effective_native_token_plan'].update(argv_overrides=['tokenizer.ggml.eot_token_id=int:42']),
+            lambda v: v[0]['effective_native_token_plan'].update(argv_overrides=[]),
+            lambda v: v[0]['effective_native_token_plan'].update(argv_overrides=['tokenizer.ggml.eot_token_id=int:127967']),
+            lambda v: v[0]['effective_native_token_plan']['original_declared_roles']['eos'].update(id=127960, piece='<|eos|>'),
+            lambda v: v[0]['effective_native_token_plan']['original_declared_roles'].update(eom={'id': 127967, 'piece': '<|extra_5|>'}),
+            lambda v: v[0]['effective_native_token_plan']['native_eog_before_override'].pop(0),
+            lambda v: v[0]['effective_native_token_plan']['role_correction'].update(preserved_eot={'id': 127967, 'piece': '<|extra_5|>'}),
+            lambda v: v[0]['effective_native_token_plan']['role_correction'].update(generation_config_eos_ids=[127960]),
             lambda v: v[0]['server']['effective_loaded_tokens']['eog'].pop(),
             lambda v: v[0]['effective_loaded_tokens_after_settlement']['roles'].pop('eos'),
         ]
+        def change_every_loaded_eot(candidate):
+            plan = candidate[0]['effective_native_token_plan']
+            plan['effective_roles']['eot'] = {'id': 127967, 'piece': '<|extra_5|>'}
+            for observed in (candidate[0]['server']['effective_loaded_tokens'],
+                             candidate[0]['effective_loaded_tokens_after_settlement']):
+                observed['roles']['eot'] = {'id': 127967, 'piece': '<|extra_5|>'}
+        changes.append(change_every_loaded_eot)
         for change in changes:
             candidate = deepcopy(values)
             change(candidate)

@@ -32,6 +32,7 @@ def rows(*, complete=False):
         tokens = ['ordinary-' + str(i) for i in range(128167)]
         for piece, token in subject.ACTUAL_PIECES.items():
             tokens[token] = piece
+        tokens[3] = '$'  # Actual raw artifact EOS; this payload remains synthetic.
     return [
         ('general.architecture', 8, 'hunyuan-dense'), ('general.file_type', 4, 7),
         ('general.alignment', 4, 32), ('hunyuan-dense.block_count', 4, 32),
@@ -45,7 +46,8 @@ def rows(*, complete=False):
         ('tokenizer.ggml.add_bos_token', 7, 0),
         ('tokenizer.ggml.add_eos_token', 7, 0),
         ('tokenizer.ggml.bos_token_id', 4, 127958 if complete else 0),
-        ('tokenizer.ggml.eos_token_id', 4, 127960 if complete else 1),
+        ('tokenizer.ggml.eos_token_id', 4, 3 if complete else 1),
+        ('tokenizer.ggml.eot_token_id', 4, 127960 if complete else 1),
         ('tokenizer.chat_template', 8, TEMPLATE),
     ]
 
@@ -91,6 +93,10 @@ class HyMT2GgufContracts(unittest.TestCase):
         self.assertIs(subject.admit(value), value)
         self.assertEqual(value['vocabulary_size'], 128167)
         self.assertEqual(value['control_ids'], wire.CONTROL_IDS)
+        self.assertEqual(value['declared_runtime_roles'], {
+            'bos': {'id': 127958, 'piece': '<|startoftext|>'},
+            'eos': {'id': 3, 'piece': '$'},
+            'eot': {'id': 127960, 'piece': '<|eos|>'}})
         self.assertEqual(value['metadata']['tokenizer.chat_template'], TEMPLATE)
         self.assertEqual(value['embedded_template_execution'], 'NEVER')
         self.assertEqual(value['tensor_execution'], 'NOT_RUN')
@@ -155,7 +161,8 @@ class HyMT2GgufContracts(unittest.TestCase):
             ('hunyuan-dense.feed_forward_length', 14335), ('hunyuan-dense.attention.head_count', 16),
             ('hunyuan-dense.attention.head_count_kv', 4), ('hunyuan-dense.context_length', 2048),
             ('tokenizer.ggml.model', 'llama'), ('tokenizer.ggml.bos_token_id', 127959),
-            ('tokenizer.ggml.eos_token_id', 127967), ('tokenizer.chat_template', TEMPLATE + ' '),
+            ('tokenizer.ggml.eos_token_id', 127960), ('tokenizer.ggml.eos_token_id', 127967),
+            ('tokenizer.ggml.eot_token_id', 127967), ('tokenizer.chat_template', TEMPLATE + ' '),
             ('tokenizer.ggml.add_bos_token', 0), ('hunyuan-dense.attention.key_length', 127),
         ]
         for key, value in changes:
@@ -177,6 +184,8 @@ class HyMT2GgufContracts(unittest.TestCase):
             lambda x: x['named_runtime_tokens'].update({'<|extra_5|>': 127966}),
             lambda x: x['declared_runtime_roles']['bos'].update(piece='<|bos|>'),
             lambda x: x['declared_runtime_roles']['eos'].update(id=True),
+            lambda x: x['declared_runtime_roles']['eos'].update(piece='ordinary-dollar'),
+            lambda x: x['declared_runtime_roles']['eot'].update(piece='<|extra_5|>'),
             lambda x: x['declared_runtime_roles'].pop('eos'),
         ]
         for change in changes:
@@ -185,48 +194,64 @@ class HyMT2GgufContracts(unittest.TestCase):
             with self.subTest(change=repr(change)), self.assertRaises(ValueError):
                 subject.admit(candidate)
 
-    def test_only_absent_eot_gets_fixed_second_eos_override_and_original_stays_unchanged(self):
+    def test_fixed_artifact_eos_only_correction_preserves_original_eot_and_header(self):
         value = deepcopy(self.observed)
         before = deepcopy(value)
         plan = subject.effective_tokens(value)
         self.assertEqual(value, before)
-        self.assertEqual(plan['argv_overrides'], ['tokenizer.ggml.eot_token_id=int:127967'])
-        self.assertEqual(plan['effective_roles']['eot'], {'id': 127967, 'piece': '<|extra_5|>'})
+        self.assertEqual(plan['argv_overrides'], ['tokenizer.ggml.eos_token_id=int:127967'])
+        self.assertEqual(plan['original_declared_roles'], before['declared_runtime_roles'])
+        self.assertEqual(plan['effective_roles'], {
+            'bos': {'id': 127958, 'piece': '<|startoftext|>'},
+            'eos': {'id': 127967, 'piece': '<|extra_5|>'},
+            'eot': {'id': 127960, 'piece': '<|eos|>'}, 'eom': None})
         self.assertEqual(plan['native_eog_before_override'], [
-            {'id': 127957, 'piece': '<|endoftext|>'}, {'id': 127960, 'piece': '<|eos|>'}])
+            {'id': 3, 'piece': '$'}, {'id': 127957, 'piece': '<|endoftext|>'},
+            {'id': 127960, 'piece': '<|eos|>'}])
         self.assertEqual(plan['effective_eog'], [
             {'id': 127957, 'piece': '<|endoftext|>'}, {'id': 127960, 'piece': '<|eos|>'},
             {'id': 127967, 'piece': '<|extra_5|>'}])
+        self.assertEqual(plan['role_correction'], {
+            'key': 'tokenizer.ggml.eos_token_id',
+            'original_eos': {'id': 3, 'piece': '$'},
+            'effective_eos': {'id': 127967, 'piece': '<|extra_5|>'},
+            'preserved_eot': {'id': 127960, 'piece': '<|eos|>'},
+            'base_config_eos_id': 127960, 'generation_config_eos_ids': [127960, 127967]})
         self.assertIs(plan['header_rewritten'], False)
 
-    def test_existing_second_eos_eot_or_eom_is_preserved_without_override(self):
-        for role in ('eot', 'eom'):
+    def test_absent_changed_or_additional_raw_roles_refuse_instead_of_repair(self):
+        for role in ('bos', 'eos', 'eot'):
             value = deepcopy(self.observed)
-            value['metadata'][subject.ROLE_KEYS[role]] = 127967
-            value['declared_runtime_roles'][role] = {'id': 127967, 'piece': '<|extra_5|>'}
+            del value['metadata'][subject.ROLE_KEYS[role]]
+            del value['declared_runtime_roles'][role]
+            with self.subTest(missing=role), self.assertRaises(ValueError):
+                subject.effective_tokens(value)
+        for role, token, piece in (
+                ('eos', 127960, '<|eos|>'), ('eos', 127967, '<|extra_5|>'),
+                ('eot', 127967, '<|extra_5|>'), ('eot', 127957, '<|endoftext|>'),
+                ('eom', 127967, '<|extra_5|>'), ('fim_pad', 127961, '<|pad|>')):
+            value = deepcopy(self.observed)
+            value['metadata'][subject.ROLE_KEYS[role]] = token
+            value['declared_runtime_roles'][role] = {'id': token, 'piece': piece}
             before = deepcopy(value)
-            plan = subject.effective_tokens(value)
-            self.assertEqual(plan['argv_overrides'], [])
+            with self.subTest(role=role, token=token), self.assertRaises(ValueError):
+                subject.effective_tokens(value)
             self.assertEqual(value, before)
-            self.assertEqual(plan['effective_roles'][role], {'id': 127967, 'piece': '<|extra_5|>'})
-        value['metadata'][subject.ROLE_KEYS['eot']] = 127957
-        value['declared_runtime_roles']['eot'] = {'id': 127957, 'piece': '<|endoftext|>'}
-        self.assertEqual(subject.effective_tokens(value)['argv_overrides'], [])
 
-    def test_foreign_existing_eot_and_ambiguous_native_heuristic_are_not_replaced(self):
+    def test_inconsistent_dollar_eog_and_ambiguous_native_heuristic_are_not_admitted(self):
         value = deepcopy(self.observed)
-        value['metadata'][subject.ROLE_KEYS['eot']] = 127957
-        value['declared_runtime_roles']['eot'] = {'id': 127957, 'piece': '<|endoftext|>'}
-        with self.assertRaisesRegex(ValueError, 'cannot be replaced'):
+        value['named_runtime_tokens']['<|im_end|>'] = 3
+        with self.assertRaisesRegex(ValueError, 'inconsistent'):
             subject.effective_tokens(value)
         value = deepcopy(self.observed)
-        value['named_runtime_tokens']['<|im_end|>'] = 100
+        value['named_runtime_tokens'].update({'<|fim_pad|>': 100, '<PAD>': 101})
         with self.assertRaisesRegex(ValueError, 'ambiguous'):
             subject.effective_tokens(value)
 
     def test_actual_loaded_print_info_roles_and_eog_are_required_including_native_default(self):
         plan = subject.effective_tokens(deepcopy(self.observed))
-        lines = ["load: - kv: tokenizer.ggml.eot_token_id = 42"]
+        lines = ["load: - kv: tokenizer.ggml.eos_token_id = 3",
+                 "load: - kv: tokenizer.ggml.eot_token_id = 127960"]
         for role, row in plan['effective_roles'].items():
             if row is not None:
                 lines.append("print_info: " + role.upper() + " token = " + str(row['id']) + " '" + row['piece'] + "'")
@@ -236,8 +261,12 @@ class HyMT2GgufContracts(unittest.TestCase):
         observed = subject.loaded_tokens(raw, plan)
         self.assertEqual(observed['eog'], plan['effective_eog'])
         self.assertEqual(observed['original_log_sha256'], wire.digest(raw))
-        for candidate in (b"load: tokenizer.ggml.eot_token_id=127967\n",
+        for candidate in (b"load: tokenizer.ggml.eos_token_id=127967\n",
                           raw.replace(b"127967 '<|extra_5|>'", b"127966 '<|extra_4|>'"),
+                          raw.replace(b"EOS token = 127967 '<|extra_5|>'", b"EOS token = 3 '$'"),
+                          raw.replace(b"EOT token = 127960 '<|eos|>'",
+                                      b"EOT token = 127967 '<|extra_5|>'"),
+                          raw + b"print_info: EOG token = 3 '$'\n",
                           raw + (lines[-1] + '\n').encode('utf-8'),
                           b'\n'.join(line for line in raw.splitlines() if b"EOG token = 127957 " not in line)):
             with self.subTest(bytes=len(candidate)), self.assertRaises(ValueError):

@@ -26,8 +26,8 @@ import unittest
 
 CONTROL = Path(__file__).resolve().parents[2]
 MANIFEST = CONTROL / 'carr-library/tests/res09_hymt2_prospective_cases.json'
-PRODUCT = '0e5456b0199e8e64eedb83c97972897236907889'
-PRODUCT_TREE = 'b55b778923e2859cada77a4cec6e83576188f8f0'
+PRODUCT = 'aa5d285e56c910d31f5a6d95098b0b769b3f4901'
+PRODUCT_TREE = 'b81627d78d6cb4d10e917706eb80e1370af5ec5b'
 SOURCE_TREE = '1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c'
 BOOTSTRAP_TREE = 'f0122ae5349f55ccf39137ca85961e230bfc2212'
 CI_BLOB = '6b501eec6e4fcfbf6113af484135e428bf517878'
@@ -545,9 +545,25 @@ def native_contract(qualification, provenance, files, probe, lock):
                 and row.get('quality_acceptance') == 'NOT_ACCEPTED',
                 'An original output is missing, changed or falsely qualified.')
     token_plan = qualification.get('effective_native_token_plan')
+    original_roles = {'bos': {'id': 127958, 'piece': '<|startoftext|>'},
+                      'eos': {'id': 3, 'piece': '$'},
+                      'eot': {'id': 127960, 'piece': '<|eos|>'}}
+    effective_roles = dict(original_roles, eos={'id': 127967, 'piece': '<|extra_5|>'}, eom=None)
+    native_default = {'id': 127957, 'piece': '<|endoftext|>'}
+    original_eog = [original_roles['eos'], native_default, original_roles['eot']]
+    effective_eog = [native_default, original_roles['eot'], effective_roles['eos']]
+    correction = {'key': 'tokenizer.ggml.eos_token_id',
+        'original_eos': original_roles['eos'], 'effective_eos': effective_roles['eos'],
+        'preserved_eot': original_roles['eot'], 'base_config_eos_id': 127960,
+        'generation_config_eos_ids': [127960, 127967]}
     require(type(token_plan) is dict and token_plan.get('header_rewritten') is False
-            and token_plan.get('argv_overrides') in ([], ['tokenizer.ggml.eot_token_id=int:127967']),
-            'The original header or narrowly fixed effective EOG plan changed.')
+            and token_plan.get('argv_overrides') == ['tokenizer.ggml.eos_token_id=int:127967']
+            and token_plan.get('original_declared_roles') == original_roles
+            and token_plan.get('effective_roles') == effective_roles
+            and token_plan.get('native_eog_before_override') == original_eog
+            and token_plan.get('effective_eog') == effective_eog
+            and token_plan.get('role_correction') == correction,
+            'The retained raw roles, EOS-only correction or fixed native EOG plan changed.')
     for observed in (qualification.get('server', {}).get('effective_loaded_tokens'),
                      qualification.get('effective_loaded_tokens_after_settlement')):
         require(type(observed) is dict

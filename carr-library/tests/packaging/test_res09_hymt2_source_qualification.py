@@ -332,28 +332,28 @@ class HyMT2ControllerContracts(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'wrong loaded EOG'):
                     subject.await_server(process, folder('bad-eog'), plan)
 
-    def test_fixed_command_conditional_override_and_environment_preserve_all_budgets(self):
-        for overrides in ([], [gguf.EOT_OVERRIDE]):
-            argv = subject.server_command(Path('/native/llama-server.exe'), Path('/public-inputs'),
-                                          {'argv_overrides': overrides})
-            self.assertEqual(argv[0], str(Path('/native/llama-server.exe')))
-            self.assertEqual(argv[argv.index('--model') + 1],
-                             str(Path('/public-inputs') / 'models' / models.MODEL_NAME))
-            self.assertEqual(argv[argv.index('--alias') + 1], models.FAMILY)
-            for flag, expected in (('--port', '18095'), ('--ctx-size', '2048'),
-                    ('--threads', '2'), ('--threads-batch', '2'), ('--parallel', '1'),
-                    ('--batch-size', '128'), ('--ubatch-size', '64'),
-                    ('--override-tensor', '.*=CPU'), ('--n-gpu-layers', '0')):
-                self.assertEqual(argv[argv.index(flag) + 1], expected)
-            self.assertNotIn('--jinja', argv)
-            self.assertNotIn('--chat-template', argv)
-            self.assertNotIn('--no-warmup', argv)
-            self.assertNotIn('--ignore-eos', argv)
-            self.assertEqual(argv.count('--override-kv'), len(overrides))
-            if overrides:
-                self.assertEqual(argv[-2:], ['--override-kv', gguf.EOT_OVERRIDE])
-        for invalid in (None, ['tokenizer.ggml.eot_token_id=int:42'], [gguf.EOT_OVERRIDE] * 2):
-            with self.assertRaises(ValueError):
+    def test_fixed_command_eos_only_override_and_environment_preserve_all_budgets(self):
+        argv = subject.server_command(Path('/native/llama-server.exe'), Path('/public-inputs'),
+                                      {'argv_overrides': [gguf.EOS_OVERRIDE]})
+        self.assertEqual(argv[0], str(Path('/native/llama-server.exe')))
+        self.assertEqual(argv[argv.index('--model') + 1],
+                         str(Path('/public-inputs') / 'models' / models.MODEL_NAME))
+        self.assertEqual(argv[argv.index('--alias') + 1], models.FAMILY)
+        for flag, expected in (('--port', '18095'), ('--ctx-size', '2048'),
+                ('--threads', '2'), ('--threads-batch', '2'), ('--parallel', '1'),
+                ('--batch-size', '128'), ('--ubatch-size', '64'),
+                ('--override-tensor', '.*=CPU'), ('--n-gpu-layers', '0')):
+            self.assertEqual(argv[argv.index(flag) + 1], expected)
+        self.assertNotIn('--jinja', argv)
+        self.assertNotIn('--chat-template', argv)
+        self.assertNotIn('--no-warmup', argv)
+        self.assertNotIn('--ignore-eos', argv)
+        self.assertEqual(argv.count('--override-kv'), 1)
+        self.assertEqual(argv[-2:], ['--override-kv', 'tokenizer.ggml.eos_token_id=int:127967'])
+        for invalid in (None, [], [gguf.EOS_OVERRIDE] * 2,
+                ['tokenizer.ggml.eos_token_id=int:3'], ['tokenizer.ggml.eos_token_id=int:127960'],
+                ['tokenizer.ggml.eot_token_id=int:127967'], ['tokenizer.ggml.eom_token_id=int:127967']):
+            with self.subTest(overrides=invalid), self.assertRaises(ValueError):
                 subject.server_command(Path('/native/server.exe'), Path('/inputs'), {'argv_overrides': invalid})
         child = subject.command(subject.source_client_python(), PRODUCT, 'res09_hymt2_runtime_probe.py')
         self.assertEqual(child[1:6], ['-I', '-B', '-X', 'utf8', '-c'])

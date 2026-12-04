@@ -346,8 +346,8 @@ def server_command(executable, inputs, token_plan):
     # /completion consumes the already-admitted full integer vector. No chat
     # endpoint or Gemma template is selected. Empty native warmup remains on.
     overrides = token_plan.get('argv_overrides')
-    if overrides not in ([], [gguf.EOT_OVERRIDE]):
-        raise ValueError('The fixed native EOT plan contains an unreviewed override.')
+    if overrides != [gguf.EOS_OVERRIDE]:
+        raise ValueError('The fixed native EOS correction is missing or contains an unreviewed override.')
     return [str(executable), '--model', str(inputs / 'models' / models.MODEL_NAME),
         '--alias', models.FAMILY, '--host', models.HOST, '--port', str(models.PORT),
         '--ctx-size', '2048', '--parallel', '1', '--threads', '2', '--threads-batch', '2',
