@@ -1429,3 +1429,49 @@ def test_wheel_snapshot_full_count_write_corruption_refused(fixture, monkeypatch
     monkeypatch.setattr(Path, "open", patched)
     with pytest.raises(OSError, match="wheel snapshot differs"):
         audit._copy_wheel_snapshot(wheel, snapshot)
+
+
+@pytest.mark.parametrize("damage", ["same-length", "extra-byte", "short-full-count"])
+def test_report_persisted_bytes_refused_before_publication(tmp_path, monkeypatch, damage):
+    output = tmp_path / "evidence.json"
+    evidence = {"components": [], "text": "Ліцензія", "redistribution_clearance": "NOT_ESTABLISHED"}
+    original_open = Path.open
+    original_link = audit.os.link
+    published = []
+
+    class CorruptWriter:
+        def __init__(self, path):
+            self.stream = original_open(path, "xb")
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.stream.close()
+        def write(self, data):
+            changed = {"same-length": b"x" + data[1:], "extra-byte": data + b"x",
+                       "short-full-count": data[:-1]}[damage]
+            self.stream.write(changed)
+            return len(data)
+        def flush(self):
+            self.stream.flush()
+        def fileno(self):
+            return self.stream.fileno()
+
+    def patched(path, *args, **kwargs):
+        if path.name == "report.json" and args == ("xb",):
+            return CorruptWriter(path)
+        return original_open(path, *args, **kwargs)
+
+    def link(*args, **kwargs):
+        published.append(args)
+        return original_link(*args, **kwargs)
+
+    with monkeypatch.context() as m:
+        m.setattr(Path, "open", patched)
+        m.setattr(audit.os, "link", link)
+        with pytest.raises(OSError, match="evidence report differs"):
+            audit._publish_evidence(output, evidence)
+        assert published == []
+        assert list(tmp_path.iterdir()) == []
+    audit._publish_evidence(output, evidence)
+    assert json.loads(output.read_bytes()) == evidence
+    assert list(tmp_path.iterdir()) == [output]
