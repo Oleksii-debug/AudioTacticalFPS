@@ -1,0 +1,473 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Named OpenVoice source and isolated Linux installed qualification for exact d38 + minimal PR2148 port + previously accepted test fixture import. Final owner Windows delivery is not claimed.",
+  "base_commit": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+  "base_tree": "204b4c8354a92798c140be5dbf70305b9e48f8e2",
+  "candidate_commit": "c8ef0ec90fdb926598768b1e373a349f82c573e5",
+  "candidate_tree": "f9b0bd92aa31ab063300641861d12f1f7aa70f78",
+  "donors": {
+    "feature_pr": 2148,
+    "feature_original_commit": "c06ae6680f42b6ed34e01f8694132b1aa270ce2a",
+    "fixture_qualification_commit": "fb3c9c9bd457e5641781d3a05d40a0743af3d385",
+    "copy_import_already_accepted_commit": "5afc083352119759caf2ea4269f45bf8340c4e01",
+    "copy_import_exact_git_blob": "5fdbcfbcebba1b4c349e90f22df21036876b7986"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/resonance-owner-install.yml",
+      "before_git_blob": "fd5851168cce743036e15cbd9e593b4b6519bde9",
+      "after_git_blob": "c62f048056a9985120d01a14af9b4ced4a7a9d5a",
+      "sha256": "887fd01e46f09c3ddd3ef4a88e6f5a1625f58fdac166e360843d5e76a9bd2839"
+    },
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "before_git_blob": "91df812243f62f63e17f0c92c3795f87d1d09073",
+      "after_git_blob": "c2c69db8bc00d1c9e5381f0f0084f551f54e4e37",
+      "sha256": "2d57e1c4de67e55af0d411b411145becb95b39ebb5ca5aeb3a870867b79a1463"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "before_git_blob": "b79398580bc29f04c2685f0d1d5d9b6994eff471",
+      "after_git_blob": "a16dbc3d8c9b349ece94b4282b0b884291be5bce",
+      "sha256": "7768bc73d7b51b82abe9be084c1ef263ac2ed1502d63462d505fd1bcfb1b48e2"
+    },
+    {
+      "path": "carr-library/tests/audio/test_openvoice_pcm_output.py",
+      "before_git_blob": "1026c76f95d89d46373b6b76e2f5f20da9e2bb8d",
+      "after_git_blob": "a29fc6e241eaf4e7dd460aae6433d38cf27cbed4",
+      "sha256": "500c0957e9f6e9e3dcd1cabb0c9852b0b12da8c5ef18407dc2c389df1c7e5711"
+    },
+    {
+      "path": "carr-library/tests/audio/test_openvoice_reference_signal.py",
+      "before_git_blob": "8027ba1a920f71e963e83e0f02648af3fd6e2224",
+      "after_git_blob": "7a5c83afde475b0e9b989e05e40b139df43cf76b",
+      "sha256": "a051bd61d99b72a624943f90de0749b07071132452dc0a4de74f36c53cd7d5cd"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_copy_enrollment.py",
+      "before_git_blob": "39aa301608104d4d0ea60e3cf63f6197088e06c0",
+      "after_git_blob": "5fdbcfbcebba1b4c349e90f22df21036876b7986",
+      "sha256": "a63d03165bc33f3c61f0217f90b8abc1c1931cb51d797a4e741f31e6eb2a59ef"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+      "before_git_blob": null,
+      "after_git_blob": "2b2f7798a879e9825fb9babbb83dbc9a6c5a632d",
+      "sha256": "813ea3a14268989e4e244a744ce0aec6aa745e4f67da8c6a1f671bfc079a9dd4"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_voice_final_admission.py",
+      "before_git_blob": "c3cdfc0be97d37da07276d9ab4091e2e3b0ccf71",
+      "after_git_blob": "8c12ccafb7309bd3995d4fe112d564199816f4d7",
+      "sha256": "ad22babb49ce70552aaed034bc5e4b52eec3348d40082d908ec4bcd1cdf43fdf"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "before_git_blob": "e5f7f900e82857e5a37034f1eac771cd62a2ff40",
+      "after_git_blob": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7",
+      "sha256": "27fd5ce764d8aa9bbd6b0039dd17c3275e77e4d45c6b05e2ae41e26a3ddd41c7"
+    }
+  ],
+  "production_files_changed": [
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "before_git_blob": "b79398580bc29f04c2685f0d1d5d9b6994eff471",
+      "after_git_blob": "a16dbc3d8c9b349ece94b4282b0b884291be5bce",
+      "sha256": "7768bc73d7b51b82abe9be084c1ef263ac2ed1502d63462d505fd1bcfb1b48e2"
+    }
+  ],
+  "preserved": {
+    "canonical_carrier_AST": true,
+    "jobs_and_engines_bytes": true,
+    "all_original_239_selector_occurrences_in_order": true,
+    "original_238_prefix_digest": true,
+    "Book_239_prefix_digest": true,
+    "WORKER_B_all_six": true,
+    "original_options_and_timeouts": true,
+    "source_whole_tests_audio_selection": true,
+    "owner_prior_source_and_installed_selectors": true
+  },
+  "baseline_new_module": {
+    "parent_cases": 11,
+    "passed": 0,
+    "failure": 11,
+    "error": 0,
+    "skipped": 0,
+    "declared_reports": 11,
+    "module_cases": {
+      "tests.audio.test_res01_named_openvoice_output_authority": 11
+    },
+    "classification": "Eight missing-rejection defects and three expected cache-revision control failures; canonical runtime remained unchanged for this baseline."
+  },
+  "source_initial": {
+    "parent_cases": 1040,
+    "passed": 1040,
+    "failure": 0,
+    "error": 0,
+    "skipped": 0,
+    "declared_reports": 1081,
+    "module_cases": {
+      "tests.audio.test_openvoice_direct_semantics": 68,
+      "tests.audio.test_res01_direct_stage_authority": 43,
+      "tests.audio.test_openvoice_npz_dispatch": 316,
+      "tests.audio.test_openvoice_reference_signal": 115,
+      "tests.audio.test_openvoice_pcm_output": 73,
+      "tests.audio.test_kx47_voice_profile": 37,
+      "tests.audio.test_res01_voice_final_admission": 42,
+      "tests.audio.test_openvoice_cancel": 10,
+      "tests.audio.test_kx47_input_cancellation": 16,
+      "tests.audio.test_res01_named_publication": 27,
+      "tests.audio.test_res01_named_manifest_authority": 64,
+      "tests.audio.test_openvoice_admission_boundaries": 39,
+      "tests.audio.test_res01_copy_enrollment": 17,
+      "tests.audio.test_res01_omnivoice_reference_abi": 6,
+      "tests.audio.test_voice_profiles": 26,
+      "tests.audio.test_voiceworkshop_complete_pcm": 50,
+      "tests.audio.test_voiceworkshop_contour_seal": 21,
+      "tests.audio.test_res01_ci_scope": 32,
+      "tests.audio.test_res01_named_openvoice_output_authority": 11,
+      "tests.packaging.test_installed_bulk_qualification": 27
+    },
+    "status": "PASS",
+    "subtests_passed_not_additional_parent_cases": 41,
+    "seconds": 24.28
+  },
+  "installed_initial": {
+    "status": "FAIL",
+    "full_modules": 20,
+    "parent_cases": 1040,
+    "passed": 1039,
+    "failed": 1,
+    "skipped": 0,
+    "sole_failed_module": "tests/audio/test_res01_copy_enrollment.py",
+    "reason": "Known unqualified test-helper import under installed importlib mode; no runtime assertion failed.",
+    "all_474_Python_file_checks": 20
+  },
+  "corrected_fixture": {
+    "source": {
+      "parent_cases": 17,
+      "passed": 17,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0,
+      "declared_reports": 17,
+      "module_cases": {
+        "tests.audio.test_res01_copy_enrollment": 17
+      }
+    },
+    "installed": {
+      "verdict": "PASS",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.79,
+      "log": "owner-openvoice-installed-fixture.log"
+    },
+    "accepted_exact_blob": "5fdbcfbcebba1b4c349e90f22df21036876b7986"
+  },
+  "final_qualification": {
+    "status": "PASS",
+    "distinct_full_modules": 20,
+    "distinct_parent_cases_per_mode": 1040,
+    "source_failed_error_skip": 0,
+    "installed_failed_error_skip": 0,
+    "subtests_per_mode_not_extra_parent_cases": 41,
+    "composition": "For each mode, retain the 19 unchanged full-module results and replace only copy_enrollment with the actual complete 17-case corrected module rerun. This is two recorded batches, not a fictional single final run.",
+    "module_provenance": {
+      "tests/audio/test_openvoice_direct_semantics.py": {
+        "git_blob": "2f1ee874962c42136d1cf79f086d2fb60425cc64",
+        "sha256": "f87c303b6cfe9b9b94aab2fca910c7907d293a3fd83ac5d7b6e4a656034e2df6",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 68
+      },
+      "tests/audio/test_res01_direct_stage_authority.py": {
+        "git_blob": "764f50332ab1410b3f351e0d56801ddd83cb6ed4",
+        "sha256": "0188f33c35e6fc970de5dee729a1ce76174cfdc5b9b419fd92b86e3975965ef6",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 43
+      },
+      "tests/audio/test_openvoice_npz_dispatch.py": {
+        "git_blob": "200c8e57e1e4e589a03aa1f1d88f2f7f52052953",
+        "sha256": "e00f93817f520a1a44a33dbe57c313870c6a4d709c38a63a3d0e05a49b9d660a",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 316
+      },
+      "tests/audio/test_openvoice_reference_signal.py": {
+        "git_blob": "7a5c83afde475b0e9b989e05e40b139df43cf76b",
+        "sha256": "a051bd61d99b72a624943f90de0749b07071132452dc0a4de74f36c53cd7d5cd",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 115
+      },
+      "tests/audio/test_openvoice_pcm_output.py": {
+        "git_blob": "a29fc6e241eaf4e7dd460aae6433d38cf27cbed4",
+        "sha256": "500c0957e9f6e9e3dcd1cabb0c9852b0b12da8c5ef18407dc2c389df1c7e5711",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 73
+      },
+      "tests/audio/test_kx47_voice_profile.py": {
+        "git_blob": "e13b7fba2d500cdf5466facaa2c54dfabd549098",
+        "sha256": "97a6e86d5c6dad6f7668d7ebe71785de4fcff2e073d5abcd68e4e0dc3f92b63f",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 37
+      },
+      "tests/audio/test_res01_voice_final_admission.py": {
+        "git_blob": "8c12ccafb7309bd3995d4fe112d564199816f4d7",
+        "sha256": "ad22babb49ce70552aaed034bc5e4b52eec3348d40082d908ec4bcd1cdf43fdf",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 42
+      },
+      "tests/audio/test_openvoice_cancel.py": {
+        "git_blob": "687e0bc94ad242235085d2779f496c657bfd9182",
+        "sha256": "6b6a6a377f32218f79344ebf9078c161f402c3fca37cd72bc8d00802ba4fcb52",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 10
+      },
+      "tests/audio/test_kx47_input_cancellation.py": {
+        "git_blob": "5e1737da2090887ea49d840d4291220dd52cb15a",
+        "sha256": "51f275ab5c949471ee206349ab1d6b7e204129c1b1a7668e87979b662d22eb5d",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 16
+      },
+      "tests/audio/test_res01_named_publication.py": {
+        "git_blob": "a6e0c5cc6cea904c1dd433c751c6d4324ee6362a",
+        "sha256": "b36ebef0c679d71a69864046070bff29a8a3628360a52a390f197d02be7ca12c",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 27
+      },
+      "tests/audio/test_res01_named_manifest_authority.py": {
+        "git_blob": "b93fd21c737f83743227b227459b4c2bd4f6c592",
+        "sha256": "4cf94f851ccfd942a7c3c3e4ea797a6cfed0a88ee4e37c3f18db27bd8776b620",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 64
+      },
+      "tests/audio/test_openvoice_admission_boundaries.py": {
+        "git_blob": "9503fbacf3c8cf70813a3060c9d77003cc084c6e",
+        "sha256": "0e1f96f30c07450cb0f083d3f1a450513efb29e5ed897cf04dd80e054860a561",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 39
+      },
+      "tests/audio/test_res01_copy_enrollment.py": {
+        "git_blob": "5fdbcfbcebba1b4c349e90f22df21036876b7986",
+        "sha256": "a63d03165bc33f3c61f0217f90b8abc1c1931cb51d797a4e741f31e6eb2a59ef",
+        "source_evidence": "owner-openvoice-source-fixture.xml",
+        "installed_evidence": "owner-openvoice-installed-fixture.log",
+        "parent_cases": 17
+      },
+      "tests/audio/test_res01_omnivoice_reference_abi.py": {
+        "git_blob": "9f3c9d001eada92da052565c2e120832fb946b1c",
+        "sha256": "232c782170d97cb64e58303917b350f15da0691e3aedd31b35b69177ab8f1425",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 6
+      },
+      "tests/audio/test_voice_profiles.py": {
+        "git_blob": "162e0604ede78bd5bf544db97da58b47c08c2c30",
+        "sha256": "37a4b0019af74edec229af5f18f866128c9650d49193a3df3d0550816ebd3ab9",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 26
+      },
+      "tests/audio/test_voiceworkshop_complete_pcm.py": {
+        "git_blob": "5f9a38ac916843bdc85a87d23a942a065398f07e",
+        "sha256": "e4ce34fdc49cb9cb7d08534b3faf93cf1be50eb48d6dd1f2f846ed649a189393",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 50
+      },
+      "tests/audio/test_voiceworkshop_contour_seal.py": {
+        "git_blob": "1476c19637a05d5ea74b1912e1c8588b018bdca1",
+        "sha256": "81717b5a78e6b387179431543cd7598da7e26c1cb086cccbc77e5c5310cf0736",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 21
+      },
+      "tests/audio/test_res01_ci_scope.py": {
+        "git_blob": "a03ea7da135cba41106d9dfaade958712d18ad03",
+        "sha256": "4eea712e006d6bb3a3b6c3de7b3e727dfa328b02d2fe3a093c5ce0873e964fc7",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 32
+      },
+      "tests/audio/test_res01_named_openvoice_output_authority.py": {
+        "git_blob": "2b2f7798a879e9825fb9babbb83dbc9a6c5a632d",
+        "sha256": "813ea3a14268989e4e244a744ce0aec6aa745e4f67da8c6a1f671bfc079a9dd4",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 11
+      },
+      "tests/packaging/test_installed_bulk_qualification.py": {
+        "git_blob": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7",
+        "sha256": "27fd5ce764d8aa9bbd6b0039dd17c3275e77e4d45c6b05e2ae41e26a3ddd41c7",
+        "source_evidence": "owner-openvoice-source.xml",
+        "installed_evidence": "owner-openvoice-installed-initial.log",
+        "parent_cases": 27
+      }
+    }
+  },
+  "wheel": {
+    "source_commit": "c8ef0ec90fdb926598768b1e373a349f82c573e5",
+    "source_tree": "f9b0bd92aa31ab063300641861d12f1f7aa70f78",
+    "wheel_sha256": "7949ed88752adffe215be62164250e5acfe4b34288acddd4ffb63e14c61840f6",
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "payload_files": 545,
+    "required_runtime_files": 474
+  },
+  "installed_origin": "/workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/lib/python3.12/site-packages",
+  "dependency_policy": "Fresh isolated application wheel, with pytest/dependencies referenced read-only from existing environment; no network install, models or credentials. All 474 package Python source files were checked in every installed invocation.",
+  "controller_expectations": {
+    "before_expected_cases": {
+      "A": 6520,
+      "B": 117
+    },
+    "after_expected_cases": {
+      "A": 6531,
+      "B": 117
+    },
+    "before_expected_total": 6637,
+    "after_expected_total": 6648,
+    "expected_python_files": 474,
+    "previous_selectors_retained_exactly": 239,
+    "new_index": 239,
+    "new_selector": "tests/audio/test_res01_named_openvoice_output_authority.py",
+    "previous_prefix_sha256": "6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8",
+    "complete_sha256": "0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df",
+    "execution_claim": "Controller expectations only; full 6648-case installed bulk not executed by this port."
+  },
+  "owner_workflow": {
+    "new_test_module_in_existing_source_prepared_audio": true,
+    "new_test_module_in_existing_installed": true,
+    "existing_source_whole_tests_audio_retained": true,
+    "restored_flags": [
+      "source_book_export_receipts",
+      "installed_book_export_receipts"
+    ],
+    "new_producer_or_trigger": false
+  },
+  "composition_notes": [
+    "Root must apply bounded hunks to latest reconciled canonical/owner source, never overwrite complete d38 workflow/controller.",
+    "The accepted copy_enrollment fixture and Book flags may already be present and must be deduplicated.",
+    "Counts 474 / A6531 / B117 / total6648 are scoped only to d38 plus this11-case module. Capture/catalog/SAPI4 helpers and cases are not included."
+  ],
+  "not_run": [
+    "Complete6648-case installed bulk",
+    "Final Windows source/installed owner producer",
+    "Real OpenVoice model inference",
+    "Listening or NVDA acceptance"
+  ],
+  "initial_selection_error": {
+    "status": "NOT_RUN",
+    "reason": "Handoff-only UI locale module is absent in exact d38; initial invocation stopped before collection. Corrected selection contains all 19 existing relevant audio modules and the whole controller.",
+    "log": "owner-openvoice-inapplicable-handoff-selector.log"
+  },
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-baseline.log",
+      "bytes": 6107,
+      "sha256": "df929948f6f0afc372125084122fb98dae1aa0a65d0724fea117e1854c15e71d"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-baseline.xml",
+      "bytes": 7206,
+      "sha256": "6543addd455f1845ed8277118ec86573c3b7b96e03f662b401e4d0d169709237"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-source.log",
+      "bytes": 1281,
+      "sha256": "2dcda5dc0029f6d923d8efab23d3f88c575054d15b47baa685d0f59f6edc44d9"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-source.xml",
+      "bytes": 156802,
+      "sha256": "ea8283a1fdbb5ff700f7095b64c633c80abcfa2a61ffa4f237c9f5ac08d009c9"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-installed-initial.log",
+      "bytes": 164665,
+      "sha256": "78a524721f1aa2232dbfda7d287aaadc38903d71c16fce5aa4b2495859520ccf"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-source-fixture.log",
+      "bytes": 99,
+      "sha256": "356f9c98ed9a8a9e26cdfec980f860f806b8464fb1726f4d53b940a9a0ca47b6"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-source-fixture.xml",
+      "bytes": 2482,
+      "sha256": "2cd829a7c84fa0b931df9797f9f862ebaea9ce53bdcde11906db9afb6f5be299"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-installed-fixture.log",
+      "bytes": 3322,
+      "sha256": "f28ac90824b1ac2b613e500034e5847e826254b5d9487ac3f346b544add369d8"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-wheel-build.log",
+      "bytes": 733,
+      "sha256": "cd2db725c4070d9fae5ae2164b4362b207d599aec6ee59f6a8be7586fa5031d8"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-wheel-install.log",
+      "bytes": 209,
+      "sha256": "e897071838b61aba45f1298d56517965f4e8189e2404ae44c6d74c1aaefac721"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-wheel-receipt.json",
+      "bytes": 353,
+      "sha256": "73d17b8e078a52c6064cdb126e544639c34ec20b939335e0229b13372f4bb9b0"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-selector-proof.json",
+      "bytes": 665,
+      "sha256": "c8a492698ae388db4e2f2108ee4f8230087018be90460ff1456b9b2a46050f8b"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-commands.json",
+      "bytes": 5211,
+      "sha256": "fc0a823193e25a2db90c389c07ecfc847dfa5bfa36283b2d1135d504ebd7587a"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-initial-files.json",
+      "bytes": 2602,
+      "sha256": "1163bfb6447a7755a7cf9fe606685bcab4503616964fb1e414c58c78581eeb8f"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-final-files.json",
+      "bytes": 3037,
+      "sha256": "85ed3b9696ab8c665e5e70e25ae23acf0ef88d688c4e005c7101139465e65697"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-port.patch",
+      "bytes": 34988,
+      "sha256": "f39200b8b8b1f7a3711462d201d5578574b7bf629558927a588c30d8db43eeed"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/owner-openvoice-inapplicable-handoff-selector.log",
+      "bytes": 108,
+      "sha256": "9f177147b6a683c1dd4f527ef9bbfe35625ed33a37ce514802d51936fa74bbd2"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/named-openvoice-donor-review.xml",
+      "bytes": 80094,
+      "sha256": "e2d8cee8ce84c3b1361c460523fd3b6703b171423398f072abda297a7fa2a97c"
+    }
+  ],
+  "peer_review": {
+    "status": "PENDING",
+    "reviewer": "/root/translation_review"
+  }
+}
