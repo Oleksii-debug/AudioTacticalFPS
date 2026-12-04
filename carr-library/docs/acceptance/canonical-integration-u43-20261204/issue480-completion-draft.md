@@ -1,0 +1,20 @@
+# Inactive completion draft for issue #480
+
+Prepared against full source U `43f0305b5c38ac38a56a29ef33a8d68e886538eb` and reviewed publisher control Q3 `cee8cff2b970ae76adebfc5f79bdd271619a770b`. **Do not post yet.** Full CARR run `47386082267` is still pending in this snapshot. Its actual terminal acceptance, read-only preflight on this exact Q3 control, and final canonical readback remain required. Refresh the final head/ref/rules and issue state, then fill the three evidence placeholders. Preserve another worker's completion if #480 is already closed. Leave #1586 and wider #1/#11 untouched. The draft-release creation result is recorded separately; it is not a new condition for this narrow issue closure.
+
+---
+
+DONE — the specific malformed OpenVoice embedding admission defect is integrated in `carr-library` at **[CANONICAL_INTEGRATED_SHA]**.
+
+Registration and direct transfer check NPZ semantics before admitting a profile: schemas 1/2, scalar or legacy singleton integer version, speaker shape `(1, 256, 1)`, finite float32-compatible values and the conservative near-zero norm floor. Object arrays are refused without pickle or making NumPy a mandatory core dependency. Original embedding identity and cancellation remain enforced. Both original follow-up findings—singleton compatibility and float32 norm rounding—are included.
+
+The [narrow closure packet](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/43f0305b5c38ac38a56a29ef33a8d68e886538eb/carr-library/docs/acceptance/res01-issue480-closure-20261203/closure-acceptance.json) retains **999 passing source cases per OS** from run `47066895273` at source `3b4b2ca7`. The separate [Windows component summary](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/43f0305b5c38ac38a56a29ef33a8d68e886538eb/carr-library/docs/acceptance/res01-openvoice-windows-source-20261203/qualification-summary.json) and [source correspondence](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/43f0305b5c38ac38a56a29ef33a8d68e886538eb/carr-library/docs/acceptance/res01-openvoice-windows-source-20261203/source-correspondence.json) preserve **14 source contracts and seven native phases** at `c0bfd771`, including enrollment, transfer, persisted registration, reopen and synthesis. All four issue-specific production blobs remain identical in U and accepted owner source e56.
+
+The dedicated `test_openvoice_semantic_composition.py` has 20 source cases; it is not selected by the older 999-case donor, owner workflow or current full-CARR selection. Those counts do not establish a fresh execution of that dedicated module. Accepted e56 native/NVDA generated-text evidence remains bound to its [post-bootstrap installation scope](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/43f0305b5c38ac38a56a29ef33a8d68e886538eb/carr-library/docs/acceptance/owner-install-e56-20261204/install-route-scope-addendum.json). This does not claim physical listening or new OpenVoice model inference.
+
+The required current [full CARR run 47386082267](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47386082267) targets U. Its complete **684-file runtime/bootstrap/packaging projection** matches accepted e56. Separately completed academic107, installed diarization79 and Windows controller27 contracts do not replace the full outcome. Successful read-only recovery of the earlier M and T failure artifacts also does not replace application qualification. The original T failure is retained with its exact clock-tie fixture assertion; the U repair changes only receipt membership/count, leaving product code unchanged. Every earlier failed full attempt remains recorded as a failure.
+
+**Accepted full CARR outcome and original receipt: [FULL_CARR_TERMINAL_VERDICT_AND_RECEIPT].**  
+**Accepted publisher preflight on exact Q3 control cee8cff2b970ae76adebfc5f79bdd271619a770b: [PUBLISHER_PREFLIGHT_VERDICT_COMMIT_AND_RECEIPT].**
+
+This closes the specific admission defect. Human listening, speaker similarity, every optional voice engine and the separate private recipient remain outside this closure. Original diagnoses and review comments are preserved.

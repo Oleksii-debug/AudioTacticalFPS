@@ -752,3 +752,23 @@ Publisher Q, прив'язаний до невдалого M, залишаєть
 **DONE — source preparation нового publisher.** `retain_owner_release.py` `6a3bc5d92584aa570b5b7145bfb89cff64755885` прив'язаний до наведеного U/run/jobs рівно вісьмома literal occurrences. OWNER, три оригінальні файли e56, вся виконавча логіка, права й ліміти незмінні. Залежні pins reader і двох workflows узгоджені; reader і далі описує оригінальний невдалий T, його повторний запуск не потрібен. [Перевірка підготовки](acceptance/owner-release-retention-u43-20261204/source-review.json).
 
 Фактичні preflight/publish **NOT_RUN**. Допуск: actual full U terminal SUCCESS → read-only preflight цього самого reviewed control commit → одна звичайна спроба draft publish того самого control. Canonical integration і приватне сукупне приймання ще не завершені. `0.2.0.dev3`, product684, добірки/6610/seals/271 та завершені Hy/96-case scopes незмінні; окремих нових gates немає.
+
+## Завершене приймання U та стан передачі комплекту
+
+**DONE — повний Windows-прогін U.** [Запуск 47386082267](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47386082267), attempt 1, завершився SUCCESS для всіх трьох jobs на джерелі `43f0305b5c38ac38a56a29ef33a8d68e886538eb`, tree `670ad581867e27b8476e3a69df6734c7dd5b8bad`. Оригінальні журнали й окремі лічильники збережені в [пакеті приймання](acceptance/public-full-U43-20261204/README.md).
+
+- Установлений повний комплект: **6 610 / 6 610 PASS** — A 6 512 і B 98; failed, skipped, deselected, xfail та xpass — 0. Обидві родини процесів завершені; 474 установлені Python-файли на worker; обидві перевірки шляхів native DLL — PASS.
+- Усі шість перевірок незмінності комплекту — PASS. Обов’язковий валідатор завершився успішно; в оригінальному XML окремо підтверджено 6 610 testcase та 271 case керування завданнями, без failure/error/skipped.
+- Фактичні source-обсяги збережені окремо: 444 suites / 12 125 PASS; assistant 129 suites / 5 711 PASS з 55 явними Windows policy exclusions. Ці набори не підсумовуються як унікальні сценарії.
+- Клавіатурний Windows job: 10 suites / 302 PASS та 14 native PASS-звітів. Linux: 7 092 parent tests і 87 окремих subtest reports — PASS.
+- Стандартне встановлення, repair і uninstall — PASS; живе завдання, користувацькі файли та заповнена бібліотека збережені згідно з фактичним результатом інсталятора. Джерело й wheel збігаються: 545 payload-файлів / 474 runtime-файли.
+
+**DONE — збереження оригінальних результатів U.** Read-only [reader 47413854800](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47413854800) на `4853b88651409fca352b0dd278003c22dde70bfd` завершив усі 11 кроків. Оригінальний ZIP: 4 751 487 байт, 467 members; усі 16 вибраних звітів наявні. Читання архіву не запускало програму, моделі чи тести повторно.
+
+**DONE — перевірка трьох оригінальних файлів передачі.** [Preflight 47412495148](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47412495148) на точному Q3 `cee8cff2b970ae76adebfc5f79bdd271619a770b` фактично завантажив і перевірив SHA256 усіх трьох файлів, разом 676 689 552 байти. Змін випуску під час preflight не було. Оригінальний ZIP e56 і його супровідні файли незмінні; усі 684 product/bootstrap/packaging-файли відповідають прийнятому джерелу.
+
+**BLOCKED — постійне зберігання у draft release.** Єдина звичайна спроба [47412793789](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47412793789) на тому самому Q3 отримала HTTP 403 `Resource not accessible by integration` для POST releases. Release ID та asset IDs не отримано. Оригінальні Actions-посилання залишено в [інструкції завантаження](acceptance/owner-install-e56-20261204/DOWNLOAD_UK.md); термін зберігання цих артефактів — 3 січня 2027 року. Повторної спроби з розширеними правами або зміною target/tag не було.
+
+Вузьке закриття #480 спирається на фактичний U SUCCESS, успішний preflight на тому самому Q3 та readback основної гілки після інтеграції. Результат release-спроби збережено окремо. Власний SHA фінального canonical-коміту, фактичне закриття issue та звичайні post-integration CI receipts записуються в наступному неактивному записі, щоб не створювати цикл документація → CI. Попередні FAILURE та їхні оригінали збережено; завершені Hy/96-corpus, 79/20/27 не запускаються повторно.
+
+Версія залишається **0.2.0.dev3**. Цей запис не заявляє фізичного прослуховування, Braille, підписаного комерційного випуску чи нового запуску всіх необов’язкових моделей.

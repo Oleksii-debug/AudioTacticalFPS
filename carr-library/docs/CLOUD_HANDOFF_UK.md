@@ -230,3 +230,14 @@ Publisher Q, прив'язаний до невдалого M, залишаєть
 **DONE — source preparation нового publisher.** `retain_owner_release.py` `6a3bc5d92584aa570b5b7145bfb89cff64755885` прив'язаний до наведеного U/run/jobs рівно вісьмома literal occurrences. OWNER, три оригінальні файли e56, вся виконавча логіка, права й ліміти незмінні. Залежні pins reader і двох workflows узгоджені; reader і далі описує оригінальний невдалий T, його повторний запуск не потрібен. [Перевірка підготовки](acceptance/owner-release-retention-u43-20261204/source-review.json).
 
 Фактичні preflight/publish **NOT_RUN**. Допуск: actual full U terminal SUCCESS → read-only preflight цього самого reviewed control commit → одна звичайна спроба draft publish того самого control. Canonical integration і приватне сукупне приймання ще не завершені. `0.2.0.dev3`, product684, добірки/6610/seals/271 та завершені Hy/96-case scopes незмінні; окремих нових gates немає.
+
+## Завершене PUBLIC-приймання U: фактичний стан передачі
+
+- **DONE:** full U `43f0305b5c38ac38a56a29ef33a8d68e886538eb`, run **47386082267**, attempt 1, усі три jobs SUCCESS. Installed **6 610 PASS**, нуль adverse; шість seals, 271-case validator, native DLL, source-wheel correspondence та standard install/repair/uninstall — PASS. Повні оригінали: [public-full-U43](acceptance/public-full-U43-20261204/README.md).
+- **DONE:** original-artifact reader **47413854800**, source `4853b88651409fca352b0dd278003c22dde70bfd`, job **145324261896**, усі 11 кроків SUCCESS. Оригінальний ZIP 4 751 487 байт / 467 members; 16 потрібних малих звітів наявні. Окреме читання оригінального XML підтвердило 6 610 testcase і 271 case керування завданнями.
+- **DONE:** same-Q3 preflight **47412495148**, job **145319444325**, control `cee8cff2b970ae76adebfc5f79bdd271619a770b`; фактичні bytes/SHA256 трьох незмінених owner-файлів підтверджені.
+- **BLOCKED:** ordinary publish **47412793789**, job **145320503151** — одна POST releases спроба завершилася HTTP 403 `Resource not accessible by integration`. Немає повернутого release ID або asset IDs; не підставляти вигадані release-посилання. Чинний маршрут: [DOWNLOAD_UK.md](acceptance/owner-install-e56-20261204/DOWNLOAD_UK.md), оригінальні Actions artifacts зберігаються до 3 січня 2027 року.
+- Canonical-integration та вузьке #480 виконуються за вже встановленою умовою: U SUCCESS + той самий Q3 preflight + свіжий canonical readback. Окремий post-integration receipt містить фактичний SHA, issue outcome і звичайні CI результати. Publish SUCCESS не додається як нова умова вузького закриття.
+- Зберегти всі історичні відмови та завершені обсяги. Не повторювати Hy long/96 corpus і завершені standalone 79/20/27; не переносити сюди дані приватного облікового запису чи іншого комплекту.
+
+Поточний журнал: [WORK_STATUS_UK.md](WORK_STATUS_UK.md). Версія — **0.2.0.dev3**; межі NVDA generated-text, фізичного прослуховування, необов’язкових моделей і підпису випуску збережені.
