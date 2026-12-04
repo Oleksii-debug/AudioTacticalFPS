@@ -457,11 +457,23 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_res12_publication_flush_close.py tests/search/test_res11_gold_metadata_binding.py 2>&1 | Tee-Object res15-source-results/publication-citation-current.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current reader voice inventory and SAPI request admission
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res02_registry_atomic_inventory.py tests/audio/test_res02_voice_inventory.py tests/audio/test_res02_engine_unavailable_status.py tests/audio/test_sapi_native_worker_admission.py 2>&1 | Tee-Object res15-source-results/reader-voice-inventory-current.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current OmniVoice runtime admission, language evidence and DAISY chapter export
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_kx47_omnivoice.py tests/audio/test_res01_omnivoice_final_admission.py tests/audio/test_res01_preflight_language_evidence.py tests/audio/test_res03_chapter_metadata.py 2>&1 | Tee-Object res15-source-results/voice-daisy-current.txt
           if ($LASTEXITCODE -ne 0) { throw 'Current voice/DAISY qualification failed.' }
 
+      - name: Current OCR text authority, isolated restore, schedule review and Braille ABI
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/extract/test_res10_tsv_text_authority.py tests/storage/test_res12_ambiguous_runtime_restore.py tests/assistant/test_res13_schedule_review.py tests/reader/test_res13_braille_abi.py 2>&1 | Tee-Object res15-source-results/ocr-recovery-access-current.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -567,12 +579,24 @@ jobs:
           PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
           python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py tests/audio/test_res03_measured_mapping_cancel.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/ui/test_res14_pdfium_credits.py tests/reader/test_res02_piper_reader_probe.py tests/assistant/test_res06_local_step_schema.py tests/assistant/test_res09_autolink_literals.py tests/e2e/test_res10_batch_result_binding.py 2>&1 | tee res15-linux-results/finalization.txt
           python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res09_gateway_loopback.py 2>&1 | tee res15-linux-results/translation-loopback.txt
+      - name: Current portable reader voice inventory admission
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res02_registry_atomic_inventory.py tests/audio/test_res02_voice_inventory.py tests/audio/test_res02_engine_unavailable_status.py 2>&1 | tee res15-linux-results/reader-voice-inventory-current.txt
       - name: Current publication close, citation metadata and native POSIX lease lifecycle
         if: ${{ !cancelled() }}
         timeout-minutes: 12
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_res12_publication_flush_close.py tests/search/test_res11_gold_metadata_binding.py tests/test_res12_legacy_lease_retirement.py tests/test_res12_per_lease_release_race.py tests/test_res12_retained_lease_slots.py 2>&1 | tee res15-linux-results/publication-citation-lease-current.txt
+      - name: Current portable OCR text authority, isolated restore, schedule review and Braille ABI
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/extract/test_res10_tsv_text_authority.py tests/storage/test_res12_ambiguous_runtime_restore.py tests/assistant/test_res13_schedule_review.py tests/reader/test_res13_braille_abi.py 2>&1 | tee res15-linux-results/ocr-recovery-access-current.txt
       - name: Preserve POSIX evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
