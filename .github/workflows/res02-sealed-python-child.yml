@@ -1,0 +1,81 @@
+name: Sealed Python synthetic native-child diagnostic
+run-name: Sealed Python synthetic native-child / ${{ github.sha }}
+
+on:
+  push:
+    branches:
+      - diagnostics/res02-sealed-python-child-20261204-0f16
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sealed-python-child-installed-diagnostic-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-native-child:
+    name: Windows / complete synthetic native-child module on retained sealed CORE
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      SOURCE_DATE_EPOCH: 315532800
+      PYTHONUTF8: 1
+      PYTHONUNBUFFERED: 1
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
+      HF_HUB_OFFLINE: 1
+      ORT_DISABLE_TELEMETRY: 1
+      DO_NOT_TRACK: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Verify exact diagnostic source before acquisition
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1') { throw 'Use the exact first push attempt.' }
+          $probe = 'scripts/qualify_sealed_python_child.py'
+          if ((git hash-object $probe).Trim() -ne '953d58c905fa6180a0461088fcf2d4a515374da4') { throw 'Diagnostic helper source changed.' }
+          python -I -B -X utf8 -c "import ast,pathlib,sys; files={p:p.read_bytes() for p in map(pathlib.Path,sys.argv[1:])}; [(ast.parse(raw,feature_version=(3,11)),compile(raw,str(p),'exec')) for p,raw in files.items()]; print('PASS: exact diagnostic helpers and complete test module compile with Python 3.11 grammar')" $probe 'tests/audio/test_dordiai_native_child.py' 'scripts/ci_check.py' 'scripts/acquire_qualified_musicgen_runtime.py' 'scripts/windows_standard_installer_smoke.py'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path 'ci-results/sealed-python-child' -Force | Out-Null
+          $root = Join-Path $env:RUNNER_TEMP 'sealed-python-child-installed-diagnostic'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          "CHILD_DIAGNOSTIC_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Download only the same pinned test tools used by native acceptance
+        timeout-minutes: 5
+        run: |
+          python -I -B -X utf8 -m pip download --only-binary=:all: --dest (Join-Path $env:CHILD_DIAGNOSTIC_ROOT 'test-wheels') pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Read the exact retained nine-file native artifact
+        timeout-minutes: 20
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B -X utf8 scripts/qualify_sealed_python_child.py acquire --work (Join-Path $env:CHILD_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/sealed-python-child') 2>&1 | Tee-Object 'ci-results/sealed-python-child/acquire.log'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install original EXE and require all 36 synthetic native-child cases
+        timeout-minutes: 25
+        run: |
+          python -I -B -X utf8 scripts/qualify_sealed_python_child.py qualify --work (Join-Path $env:CHILD_DIAGNOSTIC_ROOT 'work') --evidence (Join-Path (Get-Location).Path 'ci-results/sealed-python-child') 2>&1 | Tee-Object 'ci-results/sealed-python-child/qualify.log'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve original diagnostic reports and JUnit only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sealed-python-child-installed-diagnostic-${{ github.run_id }}
+          path: carr-library/ci-results/sealed-python-child/
+          if-no-files-found: error
+          retention-days: 7
