@@ -137,7 +137,9 @@ def test_snapshot_owner_cleanup(tmp_path, monkeypatch, route, close_kind, mode):
 
     def file_open(path, *args, **kwargs):
         value = real_open(path, *args, **kwargs)
-        if route == "flush" and path.name == "snapshot.db" and args == ("r+b",):
+        # Publication performs a separate legitimate durability flush; inject only
+        # at the explicit Storage.backup-owned file.
+        if route == "flush" and not opened and path.name == "snapshot.db" and args == ("r+b",):
             return Flush(value)
         return value
 
