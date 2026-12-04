@@ -1,0 +1,157 @@
+{
+  "schema": "resonance-hymt3-bounded-export-name-correction/1",
+  "status": "SOURCE_PREPARED_PENDING_PEER",
+  "original_actual": "0d4c63c13a02ed4d01c0a96bc80778a25cd87c6e",
+  "original_full_report": "c53a23880153ac1db9bc58a23140166d90519767",
+  "observed": {
+    "source14": "PASS",
+    "overall": "PARTIAL_DATA_ONLY_FAILURE",
+    "four_export_name_lengths": [
+      1138,
+      1803,
+      2535,
+      1276
+    ],
+    "ordinary_ascii_nul_terminated": true,
+    "complete_import_tables": 51,
+    "complete_delay_import_tables": 51,
+    "delayed_import_rows": 0
+  },
+  "decision": {
+    "export_symbol_maximum": 4096,
+    "original_default_and_import_maximum": 1024,
+    "dll_maximum": 260,
+    "forwarder_maximum": 1024,
+    "all_other_file_rva_symbol_count_archive_report_bounds_unchanged": true,
+    "no_native_model_execution": true
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+      "before": "20376abd251c773d38d660d72515d9e4b889c371",
+      "after": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+      "bytes": 15603,
+      "sha256": "d2b3521188abf6510df588e87d934050a346103fade1cc0c0661b986d2834811",
+      "transforms": [
+        {
+          "before": "MAX_SYMBOLS = 65536\n",
+          "after": "MAX_SYMBOLS = 65536\n# Exported C++ template names exceed short DLL and forwarder strings.\nMAX_EXPORT_NAME = 4096\n",
+          "count": 1
+        },
+        {
+          "before": "            name = self.string(self.rnumber(names + 4 * index, 'I'))\n",
+          "after": "            name = self.string(self.rnumber(names + 4 * index, 'I'), maximum=MAX_EXPORT_NAME)\n",
+          "count": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_native_pe.py",
+      "before": "fd8933e22fc1ebaf62463c62c73fcecc1ff5b77a",
+      "after": "dd01550dd014b6376091c02c98dcc4598505aca3",
+      "bytes": 21563,
+      "sha256": "520a311acb6065b6ee0ea4d08a4fd2595c041d626289a373d742887b6b754963",
+      "transforms": [
+        {
+          "before": "            with self.subTest(size=size), self.assertRaises(pe.PEStringError) as caught:\n                pe.PE(bytes(raw)).exports()\n            context = caught.exception.context\n",
+          "after": "            with self.subTest(size=size), self.assertRaises(pe.PEStringError) as caught:\n                pe.PE(bytes(raw)).string(0x1900)\n            context = caught.exception.context\n",
+          "count": 1
+        },
+        {
+          "before": "\n\nif __name__ == '__main__':\n",
+          "after": "\n    def test_exact_four_observed_msvc_export_names_are_preserved(self):\n        # Exact bounded original bytes from run47305132254; no PE image executes.\n        observed = [\n            [\n                \"llama-bench-impl.dll\",\n                \"??$transform@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@std@@@std@@V12@V?$insert_iterator@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@@std@@@2@P6A?AU?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@0@Z@std@@YA?AV?$insert_iterator@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@@std@@@0@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@std@@@0@00V10@P6A?AU?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@0@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@2@Z@Z\",\n                \"d0ea953bcfbc1081f22c44d5a3135362493ebab4549b2991b24d4c9ff71f5d2f\"\n            ],\n            [\n                \"llama-common.dll\",\n                \"??$?0V?$move_iterator@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@U?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@Uordered_map@json_abi_v3_12_0@nlohmann@@Vvector@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@5@_N_J_KNVallocator@5@Uadl_serializer@23@V?$vector@EV?$allocator@E@std@@@5@X@json_abi_v3_12_0@nlohmann@@@std@@@std@@@std@@@std@@@std@@@?$ordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@Uordered_map@json_abi_v3_12_0@nlohmann@@Vvector@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@5@_N_J_KNVallocator@5@Uadl_serializer@23@V?$vector@EV?$allocator@E@std@@@5@X@json_abi_v3_12_0@nlohmann@@U?$less@X@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@Uordered_map@json_abi_v3_12_0@nlohmann@@Vvector@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@5@_N_J_KNVallocator@5@Uadl_serializer@23@V?$vector@EV?$allocator@E@std@@@5@X@json_abi_v3_12_0@nlohmann@@@std@@@2@@json_abi_v3_12_0@nlohmann@@QEAA@V?$move_iterator@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@U?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@Uordered_map@json_abi_v3_12_0@nlohmann@@Vvector@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@5@_N_J_KNVallocator@5@Uadl_serializer@23@V?$vector@EV?$allocator@E@std@@@5@X@json_abi_v3_12_0@nlohmann@@@std@@@std@@@std@@@std@@@std@@0AEBV?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@Uordered_map@json_abi_v3_12_0@nlohmann@@Vvector@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@5@_N_J_KNVallocator@5@Uadl_serializer@23@V?$vector@EV?$allocator@E@std@@@5@X@json_abi_v3_12_0@nlohmann@@@std@@@4@@Z\",\n                \"f6fc2d612717244b8d7f63f9f256a69c346e0530b196eddf1a38e50e66b99bca\"\n            ],\n            [\n                \"llama-completion-impl.dll\",\n                \"??$_Visit@V<lambda_1>@?0??_Destroy@?$_Variant_base@Ucommon_peg_epsilon_parser@@Ucommon_peg_start_parser@@Ucommon_peg_end_parser@@Ucommon_peg_literal_parser@@Ucommon_peg_token_parser@@Ucommon_peg_token_not_parser@@Ucommon_peg_sequence_parser@@Ucommon_peg_choice_parser@@Ucommon_peg_repetition_parser@@Ucommon_peg_and_parser@@Ucommon_peg_not_parser@@Ucommon_peg_any_parser@@Ucommon_peg_space_parser@@Ucommon_peg_chars_parser@@Ucommon_peg_string_parser@@Ucommon_peg_until_parser@@Ucommon_peg_schema_parser@@Ucommon_peg_rule_parser@@Ucommon_peg_ref_parser@@Ucommon_peg_atomic_parser@@Ucommon_peg_tag_parser@@Ucommon_peg_gbnf_parser@@@std@@QEAAXXZ@AEAV?$_Variant_storage_@$0A@Ucommon_peg_epsilon_parser@@Ucommon_peg_start_parser@@Ucommon_peg_end_parser@@Ucommon_peg_literal_parser@@Ucommon_peg_token_parser@@Ucommon_peg_token_not_parser@@Ucommon_peg_sequence_parser@@Ucommon_peg_choice_parser@@Ucommon_peg_repetition_parser@@Ucommon_peg_and_parser@@Ucommon_peg_not_parser@@Ucommon_peg_any_parser@@Ucommon_peg_space_parser@@Ucommon_peg_chars_parser@@Ucommon_peg_string_parser@@Ucommon_peg_until_parser@@Ucommon_peg_schema_parser@@Ucommon_peg_rule_parser@@Ucommon_peg_ref_parser@@Ucommon_peg_atomic_parser@@Ucommon_peg_tag_parser@@Ucommon_peg_gbnf_parser@@@4@@?$_Variant_raw_visit1@$02@std@@SAX_K$$QEAV<lambda_1>@?0??_Destroy@?$_Variant_base@Ucommon_peg_epsilon_parser@@Ucommon_peg_start_parser@@Ucommon_peg_end_parser@@Ucommon_peg_literal_parser@@Ucommon_peg_token_parser@@Ucommon_peg_token_not_parser@@Ucommon_peg_sequence_parser@@Ucommon_peg_choice_parser@@Ucommon_peg_repetition_parser@@Ucommon_peg_and_parser@@Ucommon_peg_not_parser@@Ucommon_peg_any_parser@@Ucommon_peg_space_parser@@Ucommon_peg_chars_parser@@Ucommon_peg_string_parser@@Ucommon_peg_until_parser@@Ucommon_peg_schema_parser@@Ucommon_peg_rule_parser@@Ucommon_peg_ref_parser@@Ucommon_peg_atomic_parser@@Ucommon_peg_tag_parser@@Ucommon_peg_gbnf_parser@@@1@QEAAXXZ@AEAV?$_Variant_storage_@$0A@Ucommon_peg_epsilon_parser@@Ucommon_peg_start_parser@@Ucommon_peg_end_parser@@Ucommon_peg_literal_parser@@Ucommon_peg_token_parser@@Ucommon_peg_token_not_parser@@Ucommon_peg_sequence_parser@@Ucommon_peg_choice_parser@@Ucommon_peg_repetition_parser@@Ucommon_peg_and_parser@@Ucommon_peg_not_parser@@Ucommon_peg_any_parser@@Ucommon_peg_space_parser@@Ucommon_peg_chars_parser@@Ucommon_peg_string_parser@@Ucommon_peg_until_parser@@Ucommon_peg_schema_parser@@Ucommon_peg_rule_parser@@Ucommon_peg_ref_parser@@Ucommon_peg_atomic_parser@@Ucommon_peg_tag_parser@@Ucommon_peg_gbnf_parser@@@1@@Z\",\n                \"f6cbe49e6a28584edf67376b6d378fba175a679f5b122a7c1b82637fec57d385\"\n            ],\n            [\n                \"llama-server-impl.dll\",\n                \"??$_Eqrange@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_KU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_K@std@@@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_KU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_K@std@@@2@@2@@std@@@2@$0A@@std@@@std@@IEBA?AU?$pair@PEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_KU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_K@std@@@2@@2@@std@@PEAX@std@@PEAU12@@1@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z\",\n                \"caa08c7500107cef75369dc1911671a72a21d266b78dd670bf169cb8c605fa88\"\n            ]\n        ]\n        for member, name, digest in observed:\n            content = name.encode('ascii')\n            self.assertEqual(hashlib.sha256(content).hexdigest(), digest)\n            self.assertGreater(len(content), 1024)\n            raw = fixture()\n            put(raw, at(0x1750), 'I', 0x1900)\n            raw[at(0x1900):at(0x1900) + len(content) + 1] = content + b'\\0'\n            with self.subTest(member=member):\n                report = pe.PE(bytes(raw)).report()\n            self.assertEqual(report['exports'][0],\n                {'ordinal': 1, 'names': [name], 'forwarder': None})\n            self.assertEqual(report['exports'][1],\n                {'ordinal': 2, 'names': [], 'forwarder': 'KERNEL32.Sleep'})\n            self.assertEqual(report['imports'][0]['names'], ['memcpy'])\n            self.assertEqual(report['delay_imports'][0]['names'], ['?locale'])\n\n    def test_export_name_bound_is_inclusive_and_one_byte_more_refuses(self):\n        self.assertEqual(pe.MAX_EXPORT_NAME, 4096)\n        for length in (4096, 4097):\n            raw = fixture()\n            put(raw, at(0x1750), 'I', 0x1900)\n            content = b'A' * length\n            raw[at(0x1900):at(0x1900) + length + 1] = content + b'\\0'\n            if length == 4096:\n                self.assertEqual(pe.PE(bytes(raw)).exports()[0]['names'], ['A' * length])\n            else:\n                with self.assertRaises(pe.PEStringError) as caught:\n                    pe.PE(bytes(raw)).exports()\n                self.assertEqual(caught.exception.context['maximum'], 4096)\n                self.assertEqual(caught.exception.context['observed_terminator_distance'], 4097)\n\n    def test_default_import_and_forwarder_string_bounds_remain_1024(self):\n        content = b'A' * 1025\n        raw = fixture()\n        raw[at(0x1900):at(0x1900) + len(content) + 1] = content + b'\\0'\n        put(raw, at(0x1280), 'Q', 0x18fe)\n        for call in (lambda image: image.string(0x1900), lambda image: image.imports()):\n            with self.assertRaises(pe.PEStringError) as caught:\n                call(pe.PE(bytes(raw)))\n            self.assertEqual(caught.exception.context['maximum'], 1024)\n        raw = fixture()\n        put(raw, OPTIONAL + 112, 'II', 0x1700, 0x1000)\n        put(raw, at(0x1740), 'II', 0x2f00, 0x1a00)\n        forwarder = b'KERNEL32.' + b'A' * (1025 - len(b'KERNEL32.'))\n        raw[at(0x1a00):at(0x1a00) + len(forwarder) + 1] = forwarder + b'\\0'\n        with self.assertRaises(pe.PEStringError) as caught:\n            pe.PE(bytes(raw)).exports()\n        self.assertEqual(caught.exception.context['maximum'], 1024)\n\n    def test_long_export_admission_still_refuses_nonascii_controls_and_unbacked_termination(self):\n        for content in (b'', b'valid' + bytes([255]), b'valid\\nname'):\n            raw = fixture()\n            put(raw, at(0x1750), 'I', 0x1900)\n            raw[at(0x1900):at(0x1900) + len(content) + 1] = content + b'\\0'\n            with self.subTest(content=content), self.assertRaises(ValueError):\n                pe.PE(bytes(raw)).exports()\n        raw = fixture()\n        put(raw, SECTION + 8, 'I', 0x3000)\n        put(raw, at(0x1750), 'I', 0x2ff0)\n        raw[at(0x2ff0):] = b'A' * 16\n        with self.assertRaises(pe.PEStringError) as caught:\n            pe.PE(bytes(raw)).exports()\n        self.assertEqual(caught.exception.context['file_backed_remaining'], 16)\n        self.assertFalse(caught.exception.context['observation_complete'])\n\n\n\nif __name__ == '__main__':\n",
+          "count": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/resonance-hymt3-native-pe-inspection.yml",
+      "before": "ae48ed2cc6eec52e551ce9d7a26d2f482d3b228b",
+      "after": "ce49cfab611974cfc73a08cb0ec977bdfc9490ff",
+      "bytes": 8394,
+      "sha256": "7b24165a6b49d717da1b95718b5105d38c46e57440022bf7af691902a961d3bc",
+      "transforms": [
+        {
+          "before": "fetch-depth: 4",
+          "after": "fetch-depth: 5",
+          "count": 1
+        },
+        {
+          "before": "parent = \"806a83f62866753663b5e2428d6738c98f4b3b4c\"",
+          "after": "parent = \"8d5810680d7a6463bcbe8b825b92170aa45b11d2\"",
+          "count": 1
+        },
+        {
+          "before": "parent_tree = \"e1d4851baf93e9ea06fa63c7dd7af96422cb7188\"",
+          "after": "parent_tree = \"eb19720c51eb23c1236a6bf6f05a33f1226abdc2\"",
+          "count": 1
+        },
+        {
+          "before": "\"20376abd251c773d38d660d72515d9e4b889c371\"",
+          "after": "\"4d9d3af04677e2bf8dc541f800ec5b9e06017935\"",
+          "count": 1
+        },
+        {
+          "before": "\"fd8933e22fc1ebaf62463c62c73fcecc1ff5b77a\"",
+          "after": "\"dd01550dd014b6376091c02c98dcc4598505aca3\"",
+          "count": 1
+        },
+        {
+          "before": "exactly3 diagnostic replacements admitted.",
+          "after": "exactly3 bounded export-symbol replacements admitted.",
+          "count": 1
+        },
+        {
+          "before": "Run all14 finite PE-byte contracts",
+          "after": "Run all18 finite PE-byte contracts",
+          "count": 1
+        },
+        {
+          "before": "suite.countTestCases() == 14",
+          "after": "suite.countTestCases() == 18",
+          "count": 1
+        },
+        {
+          "before": "result.testsRun == 14",
+          "after": "result.testsRun == 18",
+          "count": 1
+        },
+        {
+          "before": "All14 exact PE contracts",
+          "after": "All18 exact PE contracts",
+          "count": 1
+        }
+      ],
+      "forward_inverse_exact": true
+    }
+  ],
+  "test_scope": {
+    "original12_bodies_unchanged": true,
+    "original_diagnostic2": "Default1024 refusal now invokes string directly; full archive partial-report control unchanged.",
+    "added4": [
+      "Four exact observed original MSVC export names and SHA preserved in finite PE fixtures.",
+      "Export4096 inclusive and4097 refused with original bounded diagnostic.",
+      "Default/import/forwarder1024 refusal retained.",
+      "Empty/nonASCII/control/unbacked termination all refuse."
+    ],
+    "expected18": 18,
+    "actual": "NOT_RUN"
+  },
+  "candidate": {
+    "commit": "14b718dc95c3416988c6392b1b73b9150b349f83",
+    "tree": "5711d9f9a30b834266e8492b3733370755d9166f",
+    "sole_parent": "8d5810680d7a6463bcbe8b825b92170aa45b11d2",
+    "full_leaves_before": 3264,
+    "full_leaves_after": 3264,
+    "changed_paths": [
+      ".github/workflows/resonance-hymt3-native-pe-inspection.yml",
+      "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+      "carr-library/tests/qualification/test_hymt3_native_pe.py"
+    ],
+    "app_all3258_unchanged": true,
+    "branch": "resonance/hymt3-native-pe-inspection-20261204-764ac38",
+    "ref": "UNCHANGED_EXPECTED_8d581"
+  }
+}

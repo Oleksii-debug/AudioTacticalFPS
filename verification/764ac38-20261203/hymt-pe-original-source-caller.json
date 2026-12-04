@@ -1,0 +1,101 @@
+{
+  "schema": "resonance-hymt3-native-pe-source-caller/1",
+  "status": "SOURCE_STAGED_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/hymt3-native-pe-inspection-20261204-764ac38",
+  "commit": "806a83f62866753663b5e2428d6738c98f4b3b4c",
+  "tree": "e1d4851baf93e9ea06fa63c7dd7af96422cb7188",
+  "parent": "20760a95c59bdb1f456d5342a0607403468221d9",
+  "parent_tree": "8e715f271b51eceef299a0ef9af9099127ca767c",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+      "inventory_sha256": "c87d3b1c119b8e66bb066ec67aaa01552d7c611b507d73d342436bd92b91cc0c",
+      "sha": "621da9248e516946d7f91beff4fdc13919f3b1fd",
+      "blob": "621da9248e516946d7f91beff4fdc13919f3b1fd",
+      "bytes": 13385,
+      "sha256": "85049501aa701880308c1118604332d56ff493d88f6827c8e6823054082cf8a9"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_native_pe.py",
+      "test_methods": 12,
+      "sha": "fb80c271d4f15973639cd6eb3b2037bf68f1eb3f",
+      "blob": "fb80c271d4f15973639cd6eb3b2037bf68f1eb3f",
+      "bytes": 7758,
+      "sha256": "1bc11e350a34cac481e53cc24bd8e53da587f1fe767d975d6ed1231f2a50b390"
+    },
+    {
+      "sha": "20a7bbf51e209ed7ce81260ec6daafef3d8b30ec",
+      "blob": "20a7bbf51e209ed7ce81260ec6daafef3d8b30ec",
+      "path": ".github/workflows/resonance-hymt3-native-pe-inspection.yml",
+      "bytes": 8240,
+      "sha256": "01dd373636fe17adffc6749f4eb85684af63862799c63be969294562dc6ccf5d"
+    }
+  ],
+  "existing_helper": {
+    "path": "carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+    "blob": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+    "sha256": "ec4be2a733c64dd9bd6e70ab1c51847e27a8ea061e55072b512e8083392680a8"
+  },
+  "actual_inventory": {
+    "full_report": "c596d0d3f905c1efc3fb58873708899b737db466",
+    "canonical_native_inventory_sha256": "c87d3b1c119b8e66bb066ec67aaa01552d7c611b507d73d342436bd92b91cc0c",
+    "files": 52,
+    "bytes": 66366237,
+    "model_execution": "NOT_RUN"
+  },
+  "tree_proof": {
+    "before_leaves": 3261,
+    "after_leaves": 3264,
+    "all_original_mode_type_sha_unchanged": true,
+    "exact_additions": [
+      {
+        "path": ".github/workflows/resonance-hymt3-native-pe-inspection.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "20a7bbf51e209ed7ce81260ec6daafef3d8b30ec"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "621da9248e516946d7f91beff4fdc13919f3b1fd"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_native_pe.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "fb80c271d4f15973639cd6eb3b2037bf68f1eb3f"
+      }
+    ],
+    "sole_parent_verified": true
+  },
+  "scope": {
+    "source_tests": 12,
+    "native_archive_bytes": 25288075,
+    "native_archive_sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+    "transport": "Existing exact native-only helper.transfer with180-second bound; no credential or policy change",
+    "operations": [
+      "Read and rehash all original ZIP member bytes/CRC",
+      "Parse PE32+ normal and delay imports with each name/ordinal",
+      "Parse all native exports and forwarder strings",
+      "Preserve all importer/module/symbol dependencies and complete8MiB-bounded report"
+    ],
+    "not_run": [
+      "Model prefix or fullmodel download",
+      "Extraction or native binary loading/execution",
+      "Host CRT or OS provider resolution",
+      "Translation inference or quality"
+    ],
+    "job_minutes": 10,
+    "inspection_step_minutes": 5,
+    "owned_subprocess_seconds": 270,
+    "transfer_seconds": 180
+  },
+  "primary_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+    "https://cmake.org/cmake/help/latest/prop_tgt/MSVC_RUNTIME_LIBRARY.html",
+    "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/.github/workflows/release.yml"
+  ],
+  "publication": "NOT_RUN"
+}

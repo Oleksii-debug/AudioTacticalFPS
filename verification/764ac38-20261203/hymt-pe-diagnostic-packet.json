@@ -1,0 +1,162 @@
+{
+  "schema": "resonance-hymt3-native-pe-string-observation/1",
+  "status": "SOURCE_STAGED_NOT_EXECUTED",
+  "original_failure": "ab2780d9d3bedfa129b1dd3ca68ce25c80469dd4",
+  "original_raw": "d2488edf848626e2c640431066ede3c5451e8a66",
+  "commit": "8d5810680d7a6463bcbe8b825b92170aa45b11d2",
+  "tree": "eb19720c51eb23c1236a6bf6f05a33f1226abdc2",
+  "parent": "806a83f62866753663b5e2428d6738c98f4b3b4c",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+      "inventory_sha256": "c87d3b1c119b8e66bb066ec67aaa01552d7c611b507d73d342436bd92b91cc0c",
+      "sha": "20376abd251c773d38d660d72515d9e4b889c371",
+      "blob": "20376abd251c773d38d660d72515d9e4b889c371",
+      "bytes": 15485,
+      "sha256": "d33136af1dfe825cdfc20ad972871c3e2f40ac0d4f8f7e8af75c61fc4fe7cab0",
+      "before": "621da9248e516946d7f91beff4fdc13919f3b1fd",
+      "changes": [
+        {
+          "before": "\n\nclass PE:\n",
+          "after": "\n\nclass PEStringError(ValueError):\n    def __init__(self, context):\n        super().__init__('PE string is empty, unterminated or exceeds its bound.')\n        self.context = context\n\n\nclass PE:\n"
+        },
+        {
+          "before": "        require(terminator > offset, 'PE string is empty, unterminated or exceeds its bound.')\n",
+          "after": "        if terminator <= offset:\n            # Observation only: the original acceptance bound is unchanged.\n            _, mapped_end = self.span(rva, 1)\n            scan_end = min(mapped_end, offset + 65536 + 1)\n            if rva_end is not None:\n                scan_end = min(scan_end, offset + rva_end - rva)\n            observed_end = self.raw.find(b'\\0', offset, scan_end)\n            observed = self.raw[offset:observed_end] if observed_end >= 0 else self.raw[offset:scan_end]\n            context = dict(rva=rva, file_offset=offset, maximum=maximum,\n                file_backed_remaining=mapped_end - offset,\n                observed_terminator_distance=None if observed_end < 0 else observed_end - offset,\n                observation_bytes=len(observed), observation_sha256=hashlib.sha256(observed).hexdigest(),\n                observation_complete=observed_end >= 0, prefix_hex=observed[:128].hex())\n            if observed_end >= 0 and all(32 <= item < 127 for item in observed):\n                context['observed_ascii'] = observed.decode('ascii')\n            raise PEStringError(context)\n"
+        },
+        {
+          "before": "            for row in image[kind]:\n",
+          "after": "            for row in image[kind] or []:\n"
+        },
+        {
+          "before": "    images = {}\n",
+          "after": "    images, errors = {}, []\n"
+        },
+        {
+          "before": "                images[name] = PE(raw).report()\n",
+          "after": "                parsed = PE(raw)\n                image = {'machine': parsed.machine, 'format': 'PE32+',\n                    'image_base': parsed.image_base, 'section_count': len(parsed.sections),\n                    'execution': 'NOT_RUN'}\n                for part, read in (\n                        ('imports', parsed.imports),\n                        ('delay_imports', lambda: parsed.imports(delayed=True)),\n                        ('exports', parsed.exports)):\n                    try:\n                        image[part] = read()\n                    except PEStringError as failure:\n                        image[part] = None\n                        errors.append(dict(member=name, part=part, **failure.context))\n                images[name] = image\n"
+        },
+        {
+          "before": "    return {'native_inventory': inventory, 'images': images,\n",
+          "after": "    return {'native_inventory': inventory, 'images': images,\n            'inspection_complete': not errors, 'bounded_string_refusals': errors,\n"
+        },
+        {
+          "before": "            report['status'] = 'PASS_DATA_ONLY'\n",
+          "after": "            report['status'] = 'PASS_DATA_ONLY' if report['inspection_complete'] else 'PARTIAL_DATA_ONLY'\n"
+        },
+        {
+          "before": "    return 0\n\n\nif __name__",
+          "after": "    return 0 if report['status'] == 'PASS_DATA_ONLY' else 1\n\n\nif __name__"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_native_pe.py",
+      "test_methods": 14,
+      "sha": "fd8933e22fc1ebaf62463c62c73fcecc1ff5b77a",
+      "blob": "fd8933e22fc1ebaf62463c62c73fcecc1ff5b77a",
+      "bytes": 10501,
+      "sha256": "fbd39a312d0095692348509d0f4227ea61640216781ad1abaaca0b4fc46246b6",
+      "before": "fb80c271d4f15973639cd6eb3b2037bf68f1eb3f",
+      "changes": [
+        {
+          "before": "import copy\n",
+          "after": "import copy\nimport hashlib\nimport json\nimport tempfile\nfrom types import SimpleNamespace\nfrom unittest.mock import patch\nimport zipfile\n"
+        },
+        {
+          "before": "\n\nif __name__ == '__main__':\n",
+          "after": "\n\n    def test_string_refusal_preserves_exact_empty_and_overbound_data_without_admission(self):\n        for size in (0, 1100):\n            raw = fixture()\n            put(raw, at(0x1750), 'I', 0x1900)\n            content = b'A' * size\n            raw[at(0x1900):at(0x1900) + size + 1] = content + b'\\0'\n            with self.subTest(size=size), self.assertRaises(pe.PEStringError) as caught:\n                pe.PE(bytes(raw)).exports()\n            context = caught.exception.context\n            self.assertEqual(context['maximum'], 1024)\n            self.assertEqual(context['observed_terminator_distance'], size)\n            self.assertEqual(context['observation_bytes'], size)\n            self.assertEqual(context['observation_sha256'], hashlib.sha256(content).hexdigest())\n            self.assertEqual(context['observed_ascii'].encode('ascii'), content)\n            self.assertTrue(context['observation_complete'])\n\n    def test_full_archive_partial_report_retains_imports_and_never_claims_complete(self):\n        good, bad = bytes(fixture()), fixture()\n        bad[at(0x17c0)] = 0\n        bad = bytes(bad)\n        files = {'good.dll': good, 'bad.dll': bad}\n        inventory = {'files': {name: {'bytes': len(raw),\n            'sha256': hashlib.sha256(raw).hexdigest()} for name, raw in files.items()}}\n        expected = hashlib.sha256(pe.canonical(inventory)).hexdigest()\n        with tempfile.TemporaryDirectory() as temporary:\n            path = Path(temporary) / 'finite.zip'\n            with zipfile.ZipFile(path, 'w') as archive:\n                for name, raw in files.items():\n                    archive.writestr(name, raw)\n            helper = SimpleNamespace(inspect_native=lambda _: inventory)\n            with patch.object(pe, 'EXPECTED_INVENTORY_SHA256', expected):\n                report = pe.inspect_archive(path, helper)\n        self.assertFalse(report['inspection_complete'])\n        self.assertEqual(report['native_execution'], 'NOT_RUN')\n        self.assertEqual(set(report['images']), {'good.dll', 'bad.dll'})\n        self.assertIsNone(report['images']['bad.dll']['exports'])\n        self.assertEqual(report['images']['bad.dll']['imports'], report['images']['good.dll']['imports'])\n        self.assertEqual(len(report['bounded_string_refusals']), 1)\n        refusal = report['bounded_string_refusals'][0]\n        self.assertEqual((refusal['member'], refusal['part'], refusal['observed_terminator_distance']),\n                         ('bad.dll', 'exports', 0))\n        self.assertEqual(report['required_dlls']['vcruntime140.dll']['importers'],\n                         ['bad.dll', 'good.dll'])\n\n\n\nif __name__ == '__main__':\n"
+        }
+      ]
+    },
+    {
+      "sha": "ae48ed2cc6eec52e551ce9d7a26d2f482d3b228b",
+      "blob": "ae48ed2cc6eec52e551ce9d7a26d2f482d3b228b",
+      "path": ".github/workflows/resonance-hymt3-native-pe-inspection.yml",
+      "bytes": 8383,
+      "sha256": "1c07b6a1bc219f69699a2981820f137cb56ff123eb7ff65873cfd52b13f5839b",
+      "before": "20a7bbf51e209ed7ce81260ec6daafef3d8b30ec",
+      "changes": [
+        {
+          "before": "fetch-depth: 3",
+          "after": "fetch-depth: 4"
+        },
+        {
+          "before": "parent = \"20760a95c59bdb1f456d5342a0607403468221d9\"",
+          "after": "parent = \"806a83f62866753663b5e2428d6738c98f4b3b4c\""
+        },
+        {
+          "before": "parent_tree = \"8e715f271b51eceef299a0ef9af9099127ca767c\"",
+          "after": "parent_tree = \"e1d4851baf93e9ea06fa63c7dd7af96422cb7188\""
+        },
+        {
+          "before": "621da9248e516946d7f91beff4fdc13919f3b1fd",
+          "after": "20376abd251c773d38d660d72515d9e4b889c371"
+        },
+        {
+          "before": "fb80c271d4f15973639cd6eb3b2037bf68f1eb3f",
+          "after": "fd8933e22fc1ebaf62463c62c73fcecc1ff5b77a"
+        },
+        {
+          "before": "          assert len(before) == 3261 and len(after) == 3264 and len(original) == 3258\n          assert set(after) - set(before) == added_sources | {workflow}\n          assert all(after[path] == value for path, value in before.items())\n",
+          "after": "          assert len(before) == len(after) == 3264 and len(original) == 3258\n          assert set(after) == set(before)\n          assert {path for path in after if after[path] != before[path]} == added_sources | {workflow}\n          assert all(after[path] == value for path, value in before.items()\n                     if path not in added_sources | {workflow})\n"
+        },
+        {
+          "before": "print(\"All3261 original leaves preserved; exactly3 data-only inspection additions admitted.\")",
+          "after": "print(\"All3258 application leaves and prior metadata preserved; exactly3 diagnostic replacements admitted.\")"
+        },
+        {
+          "before": "Run all12 finite PE-byte contracts",
+          "after": "Run all14 finite PE-byte contracts"
+        },
+        {
+          "before": "suite.countTestCases() == 12",
+          "after": "suite.countTestCases() == 14"
+        },
+        {
+          "before": "result.testsRun == 12",
+          "after": "result.testsRun == 14"
+        },
+        {
+          "before": "All12 exact PE contracts",
+          "after": "All14 exact PE contracts"
+        }
+      ]
+    }
+  ],
+  "whole_forward_and_inverse": true,
+  "scope": {
+    "original_all12_tests_retained": true,
+    "new_methods": 2,
+    "total": 14,
+    "source_bound_unchanged": 1024,
+    "diagnostic_scan_bytes": 65537,
+    "diagnostic_description": "Record actual archive member, part, file-backed RVA/offset extent, observed terminator distance, bounded exact ASCII string or bytes hash/prefix. Never admit the refused string.",
+    "partial_report": "Continue remaining normal/delay/export data projections after this specific PEStringError only. Null part plus exact refusal; inspection_complete false and PARTIAL_DATA_ONLY, process nonzero; never a closure PASS.",
+    "models_or_native_execution": "NOT_RUN",
+    "same_pinned_native_only_transfer": true,
+    "report_bound_bytes": 8388608,
+    "original_time_limits_unchanged": true
+  },
+  "tree_proof": {
+    "before": 3264,
+    "after": 3264,
+    "exact_replacements": [
+      {
+        "path": ".github/workflows/resonance-hymt3-native-pe-inspection.yml",
+        "sha": "ae48ed2cc6eec52e551ce9d7a26d2f482d3b228b"
+      },
+      {
+        "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+        "sha": "20376abd251c773d38d660d72515d9e4b889c371"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_native_pe.py",
+        "sha": "fd8933e22fc1ebaf62463c62c73fcecc1ff5b77a"
+      }
+    ],
+    "all_other_modes_types_hashes_unchanged": true,
+    "sole_parent_verified": true
+  },
+  "publication": "NOT_RUN"
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "resonance-hymt3-native-pe-contract-peer/1",
+  "status": "CLEAR_SOURCE_CONTRACTS",
+  "reviewer": "release_state",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parser": {
+    "blob": "621da9248e516946d7f91beff4fdc13919f3b1fd",
+    "bytes": 13385,
+    "sha256": "85049501aa701880308c1118604332d56ff493d88f6827c8e6823054082cf8a9"
+  },
+  "tests": {
+    "blob": "fb80c271d4f15973639cd6eb3b2037bf68f1eb3f",
+    "bytes": 7758,
+    "sha256": "1bc11e350a34cac481e53cc24bd8e53da587f1fe767d975d6ed1231f2a50b390",
+    "methods": [
+      "test_real_rva_mapping_named_ordinal_and_delay_imports",
+      "test_export_names_ordinals_and_forwarders_are_preserved",
+      "test_images_without_any_directory_are_valid_data",
+      "test_missing_lookup_table_uses_the_original_iat_only",
+      "test_machine_magic_optional_header_and_section_bounds_refuse",
+      "test_virtual_zero_fill_and_truncated_thunks_are_not_file_bytes",
+      "test_import_and_delay_descriptors_require_complete_null_terminators",
+      "test_dll_paths_nonascii_and_unterminated_symbols_refuse",
+      "test_ordinal_high_bits_and_incomplete_directory_refuse",
+      "test_overlapping_sections_cannot_alias_an_import_rva",
+      "test_invalid_export_ordinal_and_out_of_bound_forwarder_refuse",
+      "test_complete_dependency_union_keeps_casefold_and_both_import_kinds"
+    ]
+  },
+  "scope": "Complete12 stdlib contract bodies against the complete actual parser source. Root owns complete parser and workflow admission.",
+  "findings": [
+    "The finite fixture is a valid file-backed PE32+ layout: PE header0x80, optional0x98/240B, section0x188, headers0x200 and exact0x2000-byte .rdata payload to0x2200. Named, ordinal and RVA-based delay tables include independent complete null terminators.",
+    "Assertions use actual PE methods and dependency union, including exact names/ordinals/forwarders and no-execution scope; no PE image is loaded.",
+    "Refusals meaningfully alter real bytes for machine/magic/header/directory/section bounds, virtual zero-fill and truncated thunks, missing descriptor terminators, legacy delay-VA attributes, unsafe DLL paths/non-ASCII/unterminated strings, ordinal high bits, incomplete directories, overlapping sections, invalid export ordinal/forwarder and excessive export count.",
+    "The union test retains casefolded DLL identity, both import kinds, exact importers and combined symbol requirements. No network, import of a model or fixture execution is introduced."
+  ],
+  "execution": "NOT_RUN_BY_THIS_PEER",
+  "model_acquisition": "NOT_RUN",
+  "blocking_findings": []
+}

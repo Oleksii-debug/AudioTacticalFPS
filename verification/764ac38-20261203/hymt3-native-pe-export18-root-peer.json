@@ -1,0 +1,102 @@
+{
+  "schema": "resonance-hymt3-export-name-bound-root-peer/1",
+  "status": "CLEAR_FOR_EXACT_DATA_ONLY18_AND_COMPLETE_PE_INSPECTION",
+  "packet": "51708ad651a61a073f6164c3dd13e37b4fea46dd",
+  "candidate": {
+    "commit": "14b718dc95c3416988c6392b1b73b9150b349f83",
+    "tree": "5711d9f9a30b834266e8492b3733370755d9166f",
+    "sole_parent": "8d5810680d7a6463bcbe8b825b92170aa45b11d2",
+    "full_leaves_before": 3264,
+    "full_leaves_after": 3264,
+    "changed_paths": [
+      ".github/workflows/resonance-hymt3-native-pe-inspection.yml",
+      "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+      "carr-library/tests/qualification/test_hymt3_native_pe.py"
+    ],
+    "app_all3258_unchanged": true,
+    "branch": "resonance/hymt3-native-pe-inspection-20261204-764ac38",
+    "ref": "UNCHANGED_EXPECTED_8d581"
+  },
+  "original_actual": "0d4c63c13a02ed4d01c0a96bc80778a25cd87c6e",
+  "original_full_report": "c53a23880153ac1db9bc58a23140166d90519767",
+  "checks": {
+    "proofs": [
+      {
+        "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+        "changes": 2,
+        "forward": true,
+        "inverse": true,
+        "bytes": 15603,
+        "sha256": "d2b3521188abf6510df588e87d934050a346103fade1cc0c0661b986d2834811"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_hymt3_native_pe.py",
+        "changes": 2,
+        "forward": true,
+        "inverse": true,
+        "bytes": 21563,
+        "sha256": "520a311acb6065b6ee0ea4d08a4fd2595c041d626289a373d742887b6b754963"
+      },
+      {
+        "path": ".github/workflows/resonance-hymt3-native-pe-inspection.yml",
+        "changes": 10,
+        "forward": true,
+        "inverse": true,
+        "bytes": 8394,
+        "sha256": "7b24165a6b49d717da1b95718b5105d38c46e57440022bf7af691902a961d3bc"
+      }
+    ],
+    "leaves": 3264,
+    "full_union": true,
+    "sole_parent": true,
+    "exact_original_symbol_fixtures": [
+      {
+        "name": "llama-bench-impl.dll",
+        "length": 1138,
+        "hash": "d0ea953bcfbc1081f22c44d5a3135362493ebab4549b2991b24d4c9ff71f5d2f",
+        "hash_matches": true,
+        "original_match": true
+      },
+      {
+        "name": "llama-common.dll",
+        "length": 1803,
+        "hash": "f6fc2d612717244b8d7f63f9f256a69c346e0530b196eddf1a38e50e66b99bca",
+        "hash_matches": true,
+        "original_match": true
+      },
+      {
+        "name": "llama-completion-impl.dll",
+        "length": 2535,
+        "hash": "f6cbe49e6a28584edf67376b6d378fba175a679f5b122a7c1b82637fec57d385",
+        "hash_matches": true,
+        "original_match": true
+      },
+      {
+        "name": "llama-server-impl.dll",
+        "length": 1276,
+        "hash": "caa08c7500107cef75369dc1911671a72a21d266b78dd670bf169cb8c605fa88",
+        "hash_matches": true,
+        "original_match": true
+      }
+    ]
+  },
+  "review": [
+    "Independently fetched all3 source files, all2+2+10 unique forward/inverse transforms and complete UTF8 length/SHA256 exactly match.",
+    "Independently fetched original complete diagnostic data; four exact printable ASCII terminated export names have lengths1138,1803,2535,1276; every new exact fixture and its SHA256 matches original source bytes.",
+    "Only export-name call receives4096 maximum; default/import1024, DLL260, forwarder1024/export-directory endpoint, file-backed section mapping, symbol count and all archive/report limits remain unchanged.",
+    "Read every new test: actual four symbols preserve name/ordinal/forwarder/import/delay tables;4096 inclusive/4097 refused; default/import/forwarder1024 retained; empty/nonASCII/control/unbacked termination refused.",
+    "Original12 methods retained exactly. Diagnostic default1024 method now explicitly invokes original string directly, preserving its meaningful refusal; explicit incomplete-archive PARTIAL behavior unchanged.",
+    "Read full final caller: all18 zero-failure/zero-skip before exact25MB data transfer, fixed52 full native inventory, all original bytes/CRC, credential-free execution,8MiB report and finite270s/job10min bounds.",
+    "Full3264 recursive leaf union and sole8d581 parent independently fetched; exactly3 replacements and all original APP sources retained.",
+    "4096 is a finite parser policy adequate for the four observed refusals. Complete export coverage is unproven until the new actual full-image pass; longer/unparseable unobserved names still cause explicit failure."
+  ],
+  "scope": {
+    "source_execution": "NOT_RUN_BY_PEER",
+    "complete_new_PE_report": "PENDING_ACTUAL",
+    "native_loading": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "binary_CRT_closure": "NOT_YET_CLAIMED",
+    "publication": "EXACT_ISOLATED_BRANCH_CAS_EXPECTED_8d581_AFTER_FRESH_READ"
+  }
+}

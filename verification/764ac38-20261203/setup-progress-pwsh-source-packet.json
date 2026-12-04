@@ -1,0 +1,31 @@
+{
+  "schema": "resonance-setup-rebuild-powershell-successor/1",
+  "status": "SOURCE_PREPARED",
+  "base_source_packet": "a1e141b5423825a706562c449c1b1bf91f3ef125",
+  "host_dependency_packet": "60176477fc58a53757a08e80d127b2c6bf4fab09",
+  "original_failure": "bfddd6fb35bdfd99a8d29e0c98457494b1a285af",
+  "commit": "030553b7baaf6b2f406d3257d034176e1e0a588a",
+  "tree": "f996bff9cd0cd50d530cf0d78b0700e111b0c303",
+  "sole_parent": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+  "branch": "resonance/setup-progress-rebuild-pwsh-20261204-764ac38",
+  "workflow": {
+    "blob": "6a4c76ed5e23a72f21bd52b68181ae502a1abb9f",
+    "transforms": [
+      {
+        "before": "branches: [\"resonance/setup-progress-rebuild-hostdeps-20261204-764ac38\"]",
+        "after": "branches: [\"resonance/setup-progress-rebuild-pwsh-20261204-764ac38\"]"
+      },
+      {
+        "before": "          if ($LASTEXITCODE -ne 0) { throw 'The exact signed upstream compiler could not be prepared.' }",
+        "after": "          if (-not $?) { throw 'The exact signed upstream compiler could not be prepared.' }"
+      }
+    ],
+    "full_forward_inverse": "EXACT"
+  },
+  "complete_union": "3278 leaves; onlyoneworkflow blobover924f49; samefiveadd+reviewedtemplate over86ea",
+  "checks": "Original118unittest/98pytest, exactprivate3, separateCORE18, signedpinnedInno6.7.4, helpere837/6lineec76, strictnativefull lifecycle, postCOREverify andprivate5 retained unchanged.",
+  "current_native": "NOT_RUN",
+  "current_new_assets": "NOT_RUN",
+  "fresh_branch": "GENUINE404",
+  "source_identity_relaxed": false
+}

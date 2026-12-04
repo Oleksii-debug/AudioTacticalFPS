@@ -1,0 +1,60 @@
+{
+  "schema": "resonance-hymt3-generic-wire-admission-fix/1",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "parent_packet": "251126fd80192c90204fb22d714940d881622aa0",
+  "finding": "The existing generic local application sends exactly q/source/target/format=text; the bridge previously passed those four keys directly to the intentionally strict three-key internal protocol.",
+  "application": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "provider_source_url": "https://raw.githubusercontent.com/Oleksii-debug/AudioTacticalFPS/6556e370c7b179161148c03ee74c375ccdf99be5/carr-library/src/carr_library/providers.py",
+  "files": [
+    {
+      "before": "14b8675e0f11797ddd13297799f78e67eddaba7b",
+      "after": "5c93766f09865d474a658e0a01130d6da88c2557",
+      "path": "carr-library/scripts/qualification/hymt3/worker.py",
+      "bytes": 36378,
+      "sha256": "e7dd46034fa96e0ba64d544672da8fb4dbbf61f5b56bde917fb3695aa81c8eb8",
+      "transforms": [
+        {
+          "path": "carr-library/scripts/qualification/hymt3/worker.py",
+          "before": "                value = core.decode(raw, MAX_BODY)\n                core.source_request(value)\n",
+          "after": "                value = core.decode(raw, MAX_BODY)\n                if (type(value) is not dict or set(value) != {'q', 'source', 'target', 'format'}\n                        or value['format'] != 'text'):\n                    raise ValueError('The exact plain-text application wire is required.')\n                value = {name: value[name] for name in ('q', 'source', 'target')}\n                core.source_request(value)\n"
+        }
+      ]
+    },
+    {
+      "before": "848672d180d601ca35aa10db29502d0ec3e490c3",
+      "after": "0c36568e4023400d840fa2af4e3f2ed14e2a5f75",
+      "path": "carr-library/tests/qualification/test_hymt3_worker.py",
+      "bytes": 40811,
+      "sha256": "88dd043f73780641f8017adb97e5e4504df5d7ae71d582c4bd42dd49404769c6",
+      "transforms": [
+        {
+          "path": "carr-library/tests/qualification/test_hymt3_worker.py",
+          "before": "(b'{\"q\":\"x\",\"source\":\"auto\",\"target\":\"uk\"}', {'Content-Type': 'application/json'}, 400),",
+          "after": "(b'{\"q\":\"x\",\"source\":\"auto\",\"target\":\"uk\",\"format\":\"text\"}', {'Content-Type': 'application/json'}, 400),"
+        },
+        {
+          "path": "carr-library/tests/qualification/test_hymt3_worker.py",
+          "before": "\n\nif __name__ == '__main__':\n",
+          "after": "\n\n    def test_real_application_four_key_wire_delegates_exact_raw_source_once(self):\n        native_calls, requests = [], []\n        fake = SimpleNamespace(alive=lambda: True,\n                               call=lambda *args, **kwargs: native_calls.append(args))\n        identity = {'nonce': 'a' * 32, 'pid': 123, 'schema': 'finite-health'}\n        server = w.LoopbackServer(('127.0.0.1', 0),\n            w.handler(core, fake, identity, 127962, lambda: {}))\n        thread = threading.Thread(target=server.serve_forever,\n                                  kwargs={'poll_interval': .05}, daemon=True)\n        raw_source = 'Source\\r\\n  paragraph.'\n        def translate(call, value, *, answer_id, cancelled):\n            core.source_request(value)\n            self.assertEqual(value, {'q': raw_source, 'source': 'en', 'target': 'uk'})\n            self.assertEqual(answer_id, 127962)\n            self.assertFalse(cancelled())\n            requests.append(value)\n            return 'Переклад\\n'\n        with patch.object(core, 'translate', side_effect=translate) as translated:\n            thread.start()\n            try:\n                connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=3)\n                try:\n                    connection.request('POST', '/translate',\n                        body=b'{\"q\":\"Source\\\\r\\\\n  paragraph.\",\"source\":\"en\",\"target\":\"uk\",\"format\":\"text\"}',\n                        headers={'Content-Type': 'application/json'})\n                    response = connection.getresponse()\n                    value = json.loads(response.read(100000))\n                    self.assertEqual(response.status, 200)\n                    self.assertEqual(value, {'translatedText': 'Переклад\\n'})\n                    self.assertEqual(translated.call_count, 1)\n                    self.assertEqual(requests, [{'q': raw_source, 'source': 'en', 'target': 'uk'}])\n                    self.assertEqual(native_calls, [])\n                finally:\n                    connection.close()\n            finally:\n                server.shutdown(); server.server_close(); thread.join(timeout=5)\n                self.assertFalse(thread.is_alive())\n\n    def test_real_bridge_missing_wrong_duplicate_or_extra_format_never_translates(self):\n        calls = []\n        fake = SimpleNamespace(alive=lambda: True,\n                               call=lambda *args, **kwargs: calls.append(args))\n        identity = {'nonce': 'a' * 32, 'pid': 123, 'schema': 'finite-health'}\n        server = w.LoopbackServer(('127.0.0.1', 0),\n            w.handler(core, fake, identity, 127962, lambda: {}))\n        thread = threading.Thread(target=server.serve_forever,\n                                  kwargs={'poll_interval': .05}, daemon=True)\n        valid = {'q': 'exact source', 'source': 'en', 'target': 'uk', 'format': 'text'}\n        payloads = [w.encoded({key: value for key, value in valid.items() if key != 'format'})]\n        payloads += [w.encoded(dict(valid, format=value)) for value in ('html', 'TEXT', '', None, False, 0, [])]\n        payloads.append(w.encoded(dict(valid, extra='unreviewed')))\n        payloads.append(b'{\"q\":\"exact source\",\"source\":\"en\",\"target\":\"uk\",\"format\":\"text\",\"format\":\"text\"}')\n        with patch.object(core, 'translate') as translate:\n            thread.start()\n            try:\n                for payload in payloads:\n                    connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=3)\n                    try:\n                        connection.request('POST', '/translate', body=payload,\n                                           headers={'Content-Type': 'application/json'})\n                        response = connection.getresponse()\n                        response.read(100000)\n                        self.assertEqual(response.status, 400)\n                    finally:\n                        connection.close()\n                self.assertFalse(translate.called)\n                self.assertEqual(calls, [])\n            finally:\n                server.shutdown(); server.server_close(); thread.join(timeout=5)\n                self.assertFalse(thread.is_alive())\n\n\n\nif __name__ == '__main__':\n"
+        }
+      ]
+    }
+  ],
+  "scope": {
+    "core_and_native_recipe_unchanged": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
+    "protocol25_unchanged": "473fe805629c80610aab386b58878e2700e6f4ab",
+    "worker_tests": 32,
+    "total_source_contracts": 57,
+    "original_worker_methods_retained": 30,
+    "existing_fixture_alignment": "Only the invalid-source request gains format=text so its original language refusal is still reached.",
+    "new_real_loopback_cases": [
+      "Accept exact existing four-key plain-text wire, preserve CRLF/spacing and delegate once to unchanged core",
+      "Refuse missing/wrong/extra/duplicate format before internal translation/native call"
+    ],
+    "bounds_and_ownership_changed": false,
+    "source_text_rewrite": false,
+    "model_or_native_execution": "NOT_RUN"
+  },
+  "full_forward_and_inverse_verified": true,
+  "direct_wire_source_url": "https://raw.githubusercontent.com/Oleksii-debug/AudioTacticalFPS/6556e370c7b179161148c03ee74c375ccdf99be5/carr-library/src/carr_library/assistant/translation_local.py"
+}

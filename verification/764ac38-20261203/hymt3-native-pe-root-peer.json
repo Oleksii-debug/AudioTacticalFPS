@@ -1,0 +1,39 @@
+{
+  "schema": "resonance-hymt3-native-pe-root-caller-peer/1",
+  "status": "CLEAR_DATA_ONLY_PARSER_CALLER_AND_UNION",
+  "source_packet": "ec722f12ab692cc94f443601fea4f10950a87b3a",
+  "commit": "806a83f62866753663b5e2428d6738c98f4b3b4c",
+  "tree": "e1d4851baf93e9ea06fa63c7dd7af96422cb7188",
+  "sole_parent": "20760a95c59bdb1f456d5342a0607403468221d9",
+  "source_read": {
+    "parser": "621da9248e516946d7f91beff4fdc13919f3b1fd complete282lines",
+    "workflow": "20a7bbf51e209ed7ce81260ec6daafef3d8b30ec complete8240bytes",
+    "tests": "Full source hash checked; all12 independent contract peer de91a129836540f5a73d096f470e9df4fe94d787"
+  },
+  "full_checks": {
+    "full_union": true,
+    "leaves": 3264,
+    "source_hashes": true,
+    "inventory_hash": "c87d3b1c119b8e66bb066ec67aaa01552d7c611b507d73d342436bd92b91cc0c"
+  },
+  "official_structure_crosscheck": {
+    "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+    "sections": [
+      "PE32+ optional header/data directories and file-backed section offsets",
+      "64-bit import thunk high-bit ordinal/name and null termination",
+      "Current RVA-based delay descriptor and symbol lookup",
+      "Export index/name table and directory-contained forwarder strings"
+    ]
+  },
+  "findings": [
+    "Parser reads finite ordinary bytes with strict PE32+ AMD64 headers, complete file-backed RVA spans and bounded table/string counts; no image load or ctypes execution.",
+    "Normal/delay imports retain every symbol/ordinal, importers and kind; exports retain all aliases/ordinals and forwarders. External DLL resolution is explicitly NOT_ESTABLISHED.",
+    "Original52 member/CRC/hash inventory is checked again; root independently recomputed canonical c87d3 hash from original c596. Only fixed25,288,075-byte archive with full44b70 hash is downloaded.",
+    "Workflow admits exact3 new leaves over complete3261 parent and3258 APP, runs strict12 no-skip contracts before transfer, rechecks allsource afterward, and retains original complete bounded report.",
+    "No model prefix/fullmodel acquisition, no DLL extraction/loading/execution, no private credentials, no interpretation of data-only report as native portability or translation quality.",
+    "10-minute job/5-minute stage/270-second subprocess/180-second transfer bounds are coherent; JSON stdout has reversible command-marker escaping and artifact carries original report."
+  ],
+  "blocking_findings": [],
+  "actual_source_tests": "NOT_RUN",
+  "native_execution": "NOT_RUN"
+}

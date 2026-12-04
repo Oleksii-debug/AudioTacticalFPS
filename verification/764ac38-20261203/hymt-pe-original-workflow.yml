@@ -1,0 +1,147 @@
+name: Hy-MT3 native PE dependency data inspection
+
+on:
+  push:
+    branches: ["resonance/hymt3-native-pe-inspection-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-pe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.16"
+          architecture: x64
+      - name: Admit three exact stdlib sources and the complete original metadata tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B - <<'PY'
+          import ast, hashlib, os, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3, 12, 16)
+          root = pathlib.Path.cwd()
+          parent = "20760a95c59bdb1f456d5342a0607403468221d9"
+          parent_tree = "8e715f271b51eceef299a0ef9af9099127ca767c"
+          app = "6556e370c7b179161148c03ee74c375ccdf99be5"
+          app_tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          pins = {
+              "carr-library/scripts/qualification/hymt3/hymt3_inputs.py": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
+              "carr-library/scripts/qualification/hymt3/inspect_native_pe.py": "621da9248e516946d7f91beff4fdc13919f3b1fd",
+              "carr-library/tests/qualification/test_hymt3_native_pe.py": "fb80c271d4f15973639cd6eb3b2037bf68f1eb3f",
+          }
+          added_sources = set(pins) - {"carr-library/scripts/qualification/hymt3/hymt3_inputs.py"}
+          workflow = ".github/workflows/resonance-hymt3-native-pe-inspection.yml"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)
+          def leaves(ref):
+              result = {}
+              for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):
+                  if row:
+                      metadata, path = row.split(b"\t", 1)
+                      mode, kind, sha = metadata.decode("ascii").split()
+                      path = path.decode("utf-8")
+                      assert path not in result
+                      result[path] = (mode, kind, sha)
+              return result
+          assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [parent]
+          assert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree
+          assert git("rev-parse", app + "^{tree}").decode().strip() == app_tree
+          before, after, original = leaves(parent), leaves("HEAD"), leaves(app)
+          assert len(before) == 3261 and len(after) == 3264 and len(original) == 3258
+          assert set(after) - set(before) == added_sources | {workflow}
+          assert all(after[path] == value for path, value in before.items())
+          assert all(after[path] == value for path, value in original.items())
+          for path, expected in pins.items():
+              raw = (root / path).read_bytes()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+              assert after[path] == ("100644", "blob", expected) and actual == expected
+              ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 12))
+              compile(raw, path, "exec")
+          raw = (root / workflow).read_bytes()
+          assert after[workflow] == ("100644", "blob",
+              hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())
+          assert not git("status", "--porcelain=v1", "-z")
+          print("All3261 original leaves preserved; exactly3 data-only inspection additions admitted.")
+          PY
+      - name: Run all12 finite PE-byte contracts before any transfer
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B - <<'PY'
+          import hashlib, json, os, pathlib, runpy, unittest
+          root = pathlib.Path.cwd()
+          names = ("carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+                   "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+                   "carr-library/tests/qualification/test_hymt3_native_pe.py")
+          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+          values = runpy.run_path(str(root / names[-1]), run_name="hymt_pe_contract_module")
+          suite = unittest.TestLoader().loadTestsFromTestCase(values["NativePEContracts"])
+          assert suite.countTestCases() == 12
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+          passed = (result.wasSuccessful() and result.testsRun == 12 and not result.skipped
+              and not result.expectedFailures and not result.unexpectedSuccesses and before == after)
+          report = dict(schema="resonance-hymt3-native-pe-source/1", status="PASS" if passed else "FAIL",
+              tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
+              skipped=len(result.skipped), source_before=before, source_after=after,
+              model_acquisition="NOT_RUN", native_execution="NOT_RUN")
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hymt-native-pe-source.json"
+          with path.open("x", encoding="utf-8", newline="\n") as output:
+              json.dump(report, output, sort_keys=True, indent=2)
+              output.write("\n")
+          assert passed, "All12 exact PE contracts must pass before transfer."
+          PY
+          git diff --exit-code HEAD --
+      - name: Inspect only the exact native ZIP imports exports and delay imports
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd()
+          relative = ("carr-library/scripts/qualification/hymt3/hymt3_inputs.py",
+                      "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+                      "carr-library/tests/qualification/test_hymt3_native_pe.py")
+          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in relative}
+          report = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hymt-native-pe-inspection.json"
+          result = subprocess.run([sys.executable, "-I", "-S", "-B", str(root / relative[1]),
+              "--input-helper", str(root / relative[0]), "--output", str(report)],
+              timeout=270, check=False)
+          assert before == {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in relative}
+          if report.exists():
+              raw = report.read_bytes()
+              assert 0 < len(raw) <= 8 * 1024**2 + 1
+              value = json.loads(raw.decode("utf-8"))
+              encoded = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+              encoded = encoded.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              assert json.loads(encoded) == value and len(encoded.encode("ascii")) <= 9 * 1024**2
+              print("HYMT_NATIVE_PE_BEGIN", flush=True)
+              print(encoded, flush=True)
+              print("HYMT_NATIVE_PE_END", flush=True)
+          assert result.returncode == 0 and value["status"] == "PASS_DATA_ONLY"
+          assert value["native_inventory"]["file_count"] == 52
+          assert value["native_execution"] == value["model_acquisition"] == "NOT_RUN"
+          PY
+          git diff --exit-code HEAD --
+      - name: Retain complete source and original data-only reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hymt3-native-pe-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/hymt-native-pe-source.json
+            ${{ runner.temp }}/hymt-native-pe-inspection.json
+          if-no-files-found: warn
+          retention-days: 14

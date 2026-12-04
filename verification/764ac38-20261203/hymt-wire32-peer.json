@@ -1,0 +1,41 @@
+{
+  "schema": "resonance-hymt3-four-key-http-peer/1",
+  "reviewer": "product_failures",
+  "status": "CLEAR_SOURCE_API_SCOPE",
+  "packet": "ce87345c5ed9bf59aeac90bc42faa8933eef8ac2",
+  "worker": {
+    "before": "14b8675e0f11797ddd13297799f78e67eddaba7b",
+    "after": "5c93766f09865d474a658e0a01130d6da88c2557",
+    "forward_inverse_exact": true,
+    "transforms": 1
+  },
+  "tests": {
+    "before": "848672d180d601ca35aa10db29502d0ec3e490c3",
+    "after": "0c36568e4023400d840fa2af4e3f2ed14e2a5f75",
+    "forward_inverse_exact": true,
+    "transforms": 2,
+    "methods": 32,
+    "original30_retained": true
+  },
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "generic_adapter": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+    "providers": "ab2cc125e3d75efc2b857ae85a367c15f443d416"
+  },
+  "verified": [
+    "Fetched all four full before/after texts and independently recomputed Git, UTF-8 length and SHA256.",
+    "Entire unique forward/inverse worker and test transformations are byte-exact.",
+    "Actual installed generic client always emits q/source/target/format=text. Final handler validates exactly those four keys, then preserves q/source/target values in the fixed internal three-key request.",
+    "Core9ceeba, catalogue, token framing, native sampler and request lifetime remain byte-exact.",
+    "Actual DirectTransport sets application/json and Connection:close; local translation total remains600 seconds. Worker570-second request limit fits; no production timeout override.",
+    "Real finite loopback success uses exact stock four-key body with CRLF/spacing, requires one delegate and unchanged translated bytes. Refusals cover missing,wrong,extra,duplicate format before translate.",
+    "Original invalid-language fixture retains its intended language refusal by adding the actual format field.",
+    "Thread/HTTP shutdown and connection closure remain bounded; no model/native payload execution in tests."
+  ],
+  "limits": {
+    "source_execution": "NOT_RUN",
+    "native": "NOT_RUN",
+    "quality": "NOT_REVIEWED",
+    "final_installed_controller": "SEPARATE_PEER_REQUIRED"
+  }
+}

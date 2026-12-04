@@ -1,0 +1,47 @@
+{
+  "schema": "resonance-setup-rebuild-powershell-caller-peer/1",
+  "status": "CLEAR_SOURCE_SCOPE",
+  "reviewer": "release_state",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "packet": "24fee3e5ab3c41a0dc792fa292b504cce1bc4a63",
+  "candidate": {
+    "commit": "030553b7baaf6b2f406d3257d034176e1e0a588a",
+    "tree": "f996bff9cd0cd50d530cf0d78b0700e111b0c303",
+    "sole_parent": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+    "tree_authority": "Root complete union and readback; this peer independently reviews the exact two workflow transforms."
+  },
+  "sources": {
+    "before": "c399d397a1ef10c01121fad4930ac7386ccc7903",
+    "after": "6a4c76ed5e23a72f21bd52b68181ae502a1abb9f",
+    "prepare_inno": "8222437089386c87599299d45bf4ea2ce84f2db9",
+    "after_bytes": 24198,
+    "after_sha256": "43bf06011f161b78f3c34fc9c1a9bdf27d7f042c97f90755fbc90350d8562505"
+  },
+  "transforms": {
+    "count": 2,
+    "unique_forward": "PASS",
+    "unique_inverse": "PASS",
+    "remaining_workflow_bytes": "EXACT",
+    "changes": [
+      "Fresh sibling branch name only.",
+      "Immediately after the PowerShell preparation invocation, use its command success result (!$?) instead of the native-program LASTEXITCODE variable."
+    ]
+  },
+  "actual_basis": {
+    "run": 47300487575,
+    "job": 144930503573,
+    "raw": "4175ee1ff21a82baab3c4a0db19e608db8f2f9fb",
+    "raw_bytes": 756580,
+    "raw_sha256": "2304c3fa5194b4b7d23c145da7248dc95680c0c54b43829744b511cfcde42dfd",
+    "failure_receipt": "bfddd6fb35bdfd99a8d29e0c98457494b1a285af",
+    "observed": "The exact script emitted its complete expected Inno6.7.4 signature/hash receipt before the caller alone threw."
+  },
+  "reasoning": [
+    "The preparation script uses cmdlets and Start-Process -PassThru -Wait, explicitly tests process.ExitCode, validates archive bytes/SHA256 and signer, validates ISCC presence and records ISCC SHA256, with ErrorActionPreference Stop.",
+    "The immediately following caller $? check observes success of that PowerShell script invocation; errors still terminate. No compiler guard, process exit assertion or evidence check is removed.",
+    "Original118 unittest, full98 pytest, exact private3, separate CORE, full lifecycle, post-CORE verification, private5 retention and all limits remain byte-identical."
+  ],
+  "execution": "NOT_RUN_FOR_THIS_SUCCESSOR",
+  "new_compiled_assets": "NOT_AVAILABLE",
+  "blocking_findings": []
+}

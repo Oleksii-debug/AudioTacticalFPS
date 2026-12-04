@@ -1,0 +1,190 @@
+{
+  "schema": "resonance-hymt3-bridge-protocol-source/1",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "application_production_modified": false
+  },
+  "source_admission": "c7e7331e0b7a8334216a9e75395b26dc331d7004",
+  "official_template_blob": "cfa52f550c16e3be14adcf73aa87454840365af2",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/hymt3/hymt3_core.py",
+      "blob": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
+      "bytes": 16770,
+      "sha256": "2c880e13ce0db915d6e6a7955fb4908a5671c9b510132f3bc102eac9093ffd15",
+      "lines": 337
+    },
+    {
+      "blob": "5c93766f09865d474a658e0a01130d6da88c2557",
+      "path": "carr-library/scripts/qualification/hymt3/worker.py",
+      "bytes": 36378,
+      "sha256": "e7dd46034fa96e0ba64d544672da8fb4dbbf61f5b56bde917fb3695aa81c8eb8",
+      "lines": 784
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_protocol.py",
+      "blob": "473fe805629c80610aab386b58878e2700e6f4ab",
+      "bytes": 21449,
+      "sha256": "714392b612e67918f2d9af32a25bf7182d2743bc5cf7c2c597ca659c598f4293",
+      "lines": 369,
+      "test_methods": 25
+    },
+    {
+      "blob": "0c36568e4023400d840fa2af4e3f2ed14e2a5f75",
+      "path": "carr-library/tests/qualification/test_hymt3_worker.py",
+      "bytes": 40811,
+      "sha256": "88dd043f73780641f8017adb97e5e4504df5d7ae71d582c4bd42dd49404769c6",
+      "lines": 747,
+      "test_methods": 32
+    }
+  ],
+  "contracts": {
+    "protocol": 25,
+    "worker": 32,
+    "total": 57,
+    "model_or_native_binary_execution": false,
+    "source_real_operations": [
+      "Complete temporary runtime byte inventory and held ordinary-file hashes",
+      "Windows real deny-write/delete model handle and NTFS hardlink refusal",
+      "Bounded real numeric-loopback HTTP transport and bridge request guards",
+      "Actual isolated stdlib child pipe lease, finite5-second settlement",
+      "Thread cancellation joins and exact owned process terminate/kill finite fallback"
+    ]
+  },
+  "interface": {
+    "argv": [
+      "admitted-direct-base-python",
+      "-I",
+      "-S",
+      "-B",
+      "worker.py",
+      "runtime_root",
+      "manifest_sha256",
+      "external_model_path"
+    ],
+    "startup_stdin": {
+      "nonce": "32 lower-case hexadecimal characters",
+      "threads": 2
+    },
+    "engine": "hymt3-llama-cpu",
+    "revision": "hy-mt3-7b-q8_0-f116ef73-b12774-v1",
+    "protocol": "hymt3-7b-translation/1",
+    "bridge_endpoint": "http://127.0.0.1:18091",
+    "native_endpoint": "http://127.0.0.1:18092",
+    "model_storage": "Canonical external file; no model copy into owned temporary runtime",
+    "readiness_keys": [
+      "schema",
+      "nonce",
+      "manifest_sha256",
+      "revision",
+      "protocol",
+      "port",
+      "pid"
+    ],
+    "readiness_schema": "resonance-hymt3-owner/1",
+    "live_diagnostics": "GET /diagnostics/<owner_nonce> after full matrix and before parent force-stop",
+    "failure_sink": "runtime_root.parent / hymt-native-diagnostics.json; optional, may be absent, empty or partial after force-stop",
+    "cleanup_authority": "Existing parent creation-time kill-on-close Windows Job plus stop/reap/Job-empty verification; never inferred from child finally",
+    "application_http_wire": {
+      "keys": [
+        "q",
+        "source",
+        "target",
+        "format"
+      ],
+      "format": "text",
+      "internal_core_request_keys": [
+        "q",
+        "source",
+        "target"
+      ],
+      "source_rewrite": false
+    }
+  },
+  "recipe": {
+    "context": 8192,
+    "output": 4096,
+    "seed": 42,
+    "temperature": 0.7,
+    "top_p": 0.6,
+    "top_k": 20,
+    "repetition_penalty": 1.05,
+    "repeat_last_n": 8192,
+    "samplers": [
+      "penalties",
+      "temperature",
+      "top_k",
+      "top_p"
+    ],
+    "reason_repeat_history": "Pinned native schema rejects -1; 8192 covers entire admitted context. Exact server_context init_sampler accepts all prompt tokens before generation.",
+    "grammar": "",
+    "cache_prompt": false,
+    "input_frame": "[BOS] + exact native tokenizer IDs for official user prompt with parse_special=false + [derived extra0]",
+    "tokenizer_roundtrip": "Every source byte reconstructed from native token pieces; no truncation or normalization",
+    "per_translation_native_calls": [
+      "POST /tokenize (no inference)",
+      "POST /completion (exactly once)",
+      "POST /detokenize (no inference)"
+    ],
+    "response_admission": "Exact flat binary32 settings, exact model/prompt/count/slot, no truncation, one true final EOS, output-token byte equality; no repair/retry"
+  },
+  "lifetime": {
+    "startup_seconds": 300,
+    "per_translation_seconds": 570,
+    "native_cpu_threads": 2,
+    "native_slot_count": 1,
+    "native_creation_flags": "CREATE_NO_WINDOW only; no breakaway; close_fds true; stdin DEVNULL",
+    "audit_event": "Pinned CPython3.11.18 Windows subprocess.Popen reports the exact list2cmdline string, explicit executable, cwd and environment; all are admitted.",
+    "native_nonce_header": "Per-launch internal API key; never retained in trace headers",
+    "trace": {
+      "maximum_records": 512,
+      "maximum_bytes": 25165824,
+      "overflow_explicit": true,
+      "health_loading_poll_bodies": false,
+      "health_poll_counts": true
+    },
+    "fresh_capacity_minimum_bytes": 11946974080,
+    "private_peak": "OS GetProcessMemoryInfo peak working set and peak commit for native and bridge, separately from static health"
+  },
+  "worker_followup_from_first_peer_copy": {
+    "before": "b123e188d5952f02e9c8d1617ff25f5f1176c1bd",
+    "transforms": [
+      {
+        "before": "state = {'startup_admission': 'NOT_COMPLETED', 'terminal_error_type': None}",
+        "after": "state = {'startup_admission': 'NOT_COMPLETED', 'terminal_error_type': None,\n                 'cleanup_error_type': None,\n                 'post_stop_sink_scope': 'BEST_EFFORT; parent Job force-stop can interrupt this file'}"
+      },
+      {
+        "before": "                finally:\n                    # Always settle the owned child before writing private data.\n                    # A source/measurement failure remains a failed lifetime.\n                    raw = encoded(diagnostics())",
+        "after": "                except BaseException as cleanup_error:\n                    name = type(cleanup_error).__name__\n                    state['cleanup_error_type'] = (name if name in {\n                        'OSError', 'RuntimeError', 'TimeoutError', 'KeyboardInterrupt'} else 'Exception')\n                    raise\n                finally:\n                    # This is optional failure evidence. The parent may force-stop\n                    # the entire Job before this block runs or before the file is\n                    # complete. Successful qualification uses the full live trace\n                    # followed by the parent's independent Job settlement proof.\n                    raw = encoded(diagnostics())"
+      }
+    ],
+    "scope": "Explicit optional sink/parent-force-stop truth plus cleanup error classification; no inference, argv, manifest or protocol change"
+  },
+  "not_claimed": [
+    "Compilation or execution of new57 contracts",
+    "Acquisition/execution of the official GGUF or b12774 binary",
+    "Translation quality or final owner readiness",
+    "Child-finally execution after parent force-stop"
+  ],
+  "parent_packet": "251126fd80192c90204fb22d714940d881622aa0",
+  "deadline_addendum": "ab63399863b72ac70e36b51ec18997877418f806",
+  "source_peers": {
+    "core_and_protocol25": "8d54d40b44880e36d048c3b6db0fdade70ba726a",
+    "worker_and30": "3b7671f444787ed6357fd3216cee70f97c183985",
+    "prior_cross_protocol_worker_scope": "208341a0e98ed8f6fd3445d96b11185e999044d5",
+    "worker_followup_http_edge_two_cases": "be436b28822022c816a3ba58bb9df88e616c84e3"
+  },
+  "native_metadata_observation": {
+    "full_inspection": "c596d0d3f905c1efc3fb58873708899b737db466",
+    "receipt": "5bb2289286aa390be31514461a41126737a8f3f9",
+    "extra0": 127962,
+    "extra0_admission": "Dynamically derived and verified; no shipped constant or template changed",
+    "full_model_sha_verified": false,
+    "native_execution": "NOT_RUN",
+    "pe_dependency_inspection": "PENDING"
+  },
+  "generic_wire_addendum": "ce87345c5ed9bf59aeac90bc42faa8933eef8ac2"
+}

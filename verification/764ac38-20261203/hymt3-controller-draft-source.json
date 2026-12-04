@@ -1,0 +1,236 @@
+{
+  "schema": "resonance-hymt3-installed-owner-controller-draft/1",
+  "status": "SOURCE_PREPARED_PENDING_MEASURED_CRT_AND_CONTRACTS",
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+  },
+  "controller": {
+    "path": "carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py",
+    "before": "f127e57c015c5e10583d23bc8965ba94ec62a236",
+    "after": "457a71b9d9e7a8d3fa503f4a1d8c41fd624d1ad8",
+    "bytes": 47117,
+    "sha256": "2953b375801aa08ba1ad37ab241ac9662999132a913aea3f12eef196849198e1",
+    "transforms": [
+      {
+        "before": "Actual installed Marian pair Setup, moved-runtime Start and unchanged full64.",
+        "after": "Actual installed Hy-MT3 Setup, moved-runtime Start and unchanged full64.",
+        "count": 1
+      },
+      {
+        "before": "\"9bb3a812678d4b58001db98bd7d06fcdfa0ae983\"",
+        "after": "\"6556e370c7b179161148c03ee74c375ccdf99be5\"",
+        "count": 1
+      },
+      {
+        "before": "\"6e1784170dfb0e4fb5fe466c847e44d818ec24fa\"",
+        "after": "\"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"",
+        "count": 1
+      },
+      {
+        "before": "\"opus-marian-pair-en-uk-634fdc4-uk-en-1b9a2a0-v1\"",
+        "after": "\"hy-mt3-7b-q8_0-f116ef73-b12774-v1\"",
+        "count": 1
+      },
+      {
+        "before": "HERE = \"carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py\"",
+        "after": "HERE = \"carr-library/scripts/qualification/hymt3/qualify_hymt3_owner.py\"",
+        "count": 1
+      },
+      {
+        "before": "PROBE = \"carr-library/scripts/qualification/marian_pair/probe_installed_marian_pair.py\"",
+        "after": "PROBE = \"carr-library/scripts/qualification/hymt3/probe_installed_hymt3.py\"",
+        "count": 1
+      },
+      {
+        "before": "BUILDER = \"carr-library/packaging/build_marian_owner_kit.py\"",
+        "after": "BUILDER = \"carr-library/packaging/build_hymt3_owner_kit.py\"\nSESSION = \"carr-library/scripts/qualification/hymt3/hymt3_session_evidence.py\"\nCORE_PROTOCOL = \"carr-library/scripts/qualification/hymt3/hymt3_core.py\"\nGEOMETRY = \"carr-library/scripts/qualification/hymt3/frozen-request-geometry.json\"",
+        "count": 1
+      },
+      {
+        "before": "PROBE: \"f4ccf855a7109eb781d7654669da629acc4c9cf6\"",
+        "after": "PROBE: \"b8cc0c14454096c3759ddefce1d35a02382fa629\"",
+        "count": 1
+      },
+      {
+        "before": "ADMISSION: \"504248217e601b2a4aea79e6515c1ef88adc44c4\"",
+        "after": "ADMISSION: \"09f5183b17831999103db472617bca8ebb149a7d\"",
+        "count": 1
+      },
+      {
+        "before": "BUILDER: \"8a3efcc02210dc5799715bd60c15f933afcc00bd\",\n    \"carr-library/scripts/qualification/marian_pair/marian-input-metadata.json\": \"6e642b8e1e379442f018ab28a9182f338eec9521\",",
+        "after": "BUILDER: \"94d0a127a0e0284897f1a3c3049259020fe2050d\",\n    SESSION: \"b340e8ecb1e77dac9be128ea2e6dafab05c0dd01\",\n    CORE_PROTOCOL: \"9ceeba44dd03dd69e2ba36230752e347b2f22bbc\",\n    GEOMETRY: \"414fd6e8b38ce5725e1c9701ccd7603185d1a880\",\n    \"carr-library/scripts/qualification/hymt3/input-inspection.json\": \"c596d0d3f905c1efc3fb58873708899b737db466\",",
+        "count": 1
+      },
+      {
+        "before": "    \"src/carr_library/native_file_metadata.py\": \"148a20112a70b0543d14782061c83a9426246a18\",",
+        "after": "    \"src/carr_library/native_file_metadata.py\": \"148a20112a70b0543d14782061c83a9426246a18\",\n    \"src/carr_library/audio/capture_process.py\": \"f55ee680c0d1e0924f030c60e1532dcd14670da6\",\n    \"src/carr_library/audio/windows_job.py\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\",",
+        "count": 1
+      },
+      {
+        "before": "RUN_SECONDS = 3000\nINSTALL_SECONDS = 900",
+        "after": "RUN_SECONDS = 7200\nINSTALL_SECONDS = 3720\n# Qualification-only total envelopes for the larger7B CPU candidate.\n# The actual stock provider600s, worker570s and owner300s bounds stay fixed.",
+        "count": 1
+      },
+      {
+        "before": "marian_current_core_admission",
+        "after": "hymt3_current_core_admission",
+        "count": 1
+      },
+      {
+        "before": "marian_owner_kit_packager",
+        "after": "hymt3_owner_kit_packager",
+        "count": 1
+      },
+      {
+        "before": "marian_installed_corpus_probe",
+        "after": "hymt3_installed_corpus_probe",
+        "count": 1
+      },
+      {
+        "before": "marian_exact_numeric_boundary",
+        "after": "hymt3_exact_numeric_boundary",
+        "count": 1
+      },
+      {
+        "before": "delivered_marian_translation_setup",
+        "after": "delivered_hymt3_translation_setup",
+        "count": 1
+      },
+      {
+        "before": "    return admission, builder, probe, numeric, before",
+        "after": "    session = load_file(\"hymt3_native_session_observation\", args.qualification / SESSION)\n    core = load_file(\"hymt3_fixed_native_protocol\", args.qualification / CORE_PROTOCOL)\n    original = session.geometry(args.qualification / GEOMETRY)\n    return admission, builder, probe, numeric, before, session, core, original",
+        "count": 1
+      },
+      {
+        "before": "and report[\"complete_model_runtime_included\"] is True,\n            \"The complete ZIP-extracted setup kit is required.\")",
+        "after": "and report[\"model_payload_included\"] is False,\n            \"The complete small ZIP-extracted setup kit is required.\")",
+        "count": 1
+      },
+      {
+        "before": "tools/marian-pair-setup/setup_marian_translation.py",
+        "after": "tools/hymt3-setup/setup_hymt3_translation.py",
+        "count": 2
+      },
+      {
+        "before": "def input_identity(args, builder, kit_report):\n    value = builder.admitted_conversion(args.converted_inputs,\n        kit_report[\"conversion_provenance_sha256\"])\n    require(value == kit_report[\"conversion_inputs\"],\n            \"The admitted complete two-direction conversion input changed.\")\n    return value\n",
+        "after": "def input_identity(args, builder, kit_report):\n    lock = builder.decode(builder.read(args.kit / \"tools/hymt3-setup/source-lock.json\"))\n    expected = {\"bytes\": lock[\"native\"][\"archive_bytes\"],\n                \"sha256\": lock[\"native\"][\"archive_sha256\"]}\n    builder.check_row(args.native_archive, expected, empty=False)\n    inspection = args.qualification / \"carr-library/scripts/qualification/hymt3/input-inspection.json\"\n    actual = {\"original_native_archive\": expected, \"inspection\": builder.row(inspection)}\n    require(actual[\"inspection\"] == kit_report[\"original_input_inspection\"]\n            and lock[\"provenance\"][\"original_native_archive\"] == expected,\n            \"Original native inputs or data-only inspection changed.\")\n    return actual",
+        "count": 1
+      },
+      {
+        "before": "    report[\"setup_cli\"].update(status=\"PASS\", manifest_sha256=hashlib.sha256(manifest_raw).hexdigest(),\n                                files=files)",
+        "after": "    stdout = result.stdout.encode(\"utf-8\") if isinstance(result.stdout, str) else result.stdout\n    text = stdout.decode(\"utf-8\", errors=\"strict\").lstrip()\n    prepared, end = json.JSONDecoder().raw_decode(text)\n    require(text[end:].strip() == \"Далі відкрийте StartHyMT3Translation.cmd / Next open StartHyMT3Translation.cmd.\"\n            and prepared[\"status\"] == \"PREPARED\"\n            and prepared[\"model_label\"] == ALIAS and prepared[\"endpoint\"] == ENDPOINT\n            and prepared[\"registered\"] is False and prepared[\"model_header\"] == lock[\"gguf_header\"]\n            and prepared[\"model_download\"][\"bytes\"] == setup.MODEL_INPUT[\"bytes\"]\n            and prepared[\"model_download\"][\"sha256\"] == setup.MODEL_INPUT[\"sha256\"]\n            and prepared[\"model_download\"][\"scope\"] == \"complete_pinned_asset\"\n            and prepared[\"model_download\"][\"complete_model_verified\"] is True,\n            \"The actual delivered Setup did not attest its complete one-file acquisition.\")\n    report[\"setup_cli\"].update(status=\"PASS\", manifest_sha256=hashlib.sha256(manifest_raw).hexdigest(),\n                                files=files, actual_preparation=prepared)",
+        "count": 1
+      },
+      {
+        "before": "def run_delivered_start(args, setup, probe, numeric, report, stopped, manifest):\n    original_owner, original_announce = setup._own_session, setup._announce\n    original_run, original_main, original_health = setup.run, setup.main, setup._health\n    absent = object()\n    original_input = vars(setup).get(\"input\", absent)\n    observed_names = (\"_own_session\", \"_announce\", \"_health\", \"run\", \"main\")\n    identity_before = {name: callable_identity(getattr(setup, name)) for name in observed_names}\n    calls, prompts, health_observations = [], [], []\n    report[\"session_observations\"] = calls\n    report[\"start_cli_observation\"] = {\n        \"argv\": [\"--start-interactive\", \"--manifest\", str(manifest)],\n        \"original_callable_sources\": identity_before,\n        \"temporary_symbols\": [\"input\", \"_announce\", \"_own_session\", \"_health\"],\n        \"behavior\": \"Supply exact YES, delegate the shipped owner/health/announcement, run the unchanged installed matrix at readiness, and signal its normal cancellation callback. Observe one same-owner health after occupied-port refusal.\",\n        \"production_adapter_or_wire_override\": False, \"restoration\": \"PENDING\",\n        \"gui_or_keyboard_automation\": \"NOT_RUN\", \"confirmation_prompts\": prompts,\n        \"stock_health_observations\": health_observations}\n    def health(expected):\n        require(not health_observations, \"The stock owner readiness health repeated.\")\n        health_observations.append(json.loads(json.dumps(expected)))\n        return original_health(expected)\n    def observed(command, native, temporary, manifest_sha256, cancelled, on_ready, diagnostics):\n        require(not calls, \"Only the single stock owned server session is admitted.\")\n        lock, _ = setup.inputs()\n        executables = [native / name for name in lock[\"runtime\"][\"files\"] if name.lower().endswith(\".exe\")]\n        require(list(command) == setup._command(native, manifest_sha256)\n                and Path(command[0]) == Path(sys._base_executable).resolve(strict=True)\n                and list(command[1:4]) == [\"-I\", \"-S\", \"-B\"],\n                \"The stock isolated worker command differs.\")\n        require(digest(native / \"manifest.json\") == manifest_sha256,\n                \"The actual extracted worker manifest changed.\")\n        programs = [Path(sys.executable), Path(sys._base_executable), *executables]\n        for path in (Path(sys.executable).with_name(\"pythonw.exe\"), Path(sys._base_executable).with_name(\"pythonw.exe\")):\n            if path.is_file():\n                programs.append(path)\n        for path in programs:\n            local(path)\n            require(path.is_file(), \"A declared native executable is missing.\")\n        entry = {\"command\": list(map(str, command)), \"stock_owner_returned\": False,\n                 \"runtime_manifest_sha256\": manifest_sha256,\n                 \"runtime_file_count\": len(lock[\"runtime\"][\"files\"]),\n                 \"runtime_expanded_bytes\": sum(row[\"bytes\"] for row in lock[\"runtime\"][\"files\"].values())}\n        calls.append(entry)\n        boundary = Boundary(args, numeric, args.evidence / \"run\", programs)\n        primary = None\n        def retained_diagnostics(raw):\n            require(isinstance(raw, bytes) and len(raw) <= 256 * 1024,\n                    \"The owned native log exceeds its bound.\")\n            (args.evidence / \"run/owned-server.log\").write_bytes(raw)\n            if diagnostics is not None:\n                diagnostics(raw)\n        try:\n            entry[\"firewall_before\"] = boundary.call(\"Apply\")\n            entry[\"controller_egress\"] = negative_control()\n            entry[\"native_program_sha256\"] = {str(path): digest(path) for path in programs}\n            value = original_owner(command, native, temporary, manifest_sha256,\n                lambda: cancelled() or stopped.is_set(), on_ready, retained_diagnostics)\n            entry[\"stock_owner_returned\"] = True\n            return value\n        except BaseException as error:\n            primary = error\n            entry[\"error\"] = type(error).__name__ + \": \" + str(error)\n            raise\n        finally:\n            errors = []\n            try:\n                entry[\"firewall_after\"] = boundary.call(\"Check\")\n            except BaseException as error:\n                errors.append(error)\n                entry[\"firewall_check_error\"] = type(error).__name__ + \": \" + str(error)\n            try:\n                entry[\"firewall_cleanup\"] = boundary.call(\"Cleanup\")\n            except BaseException as error:\n                errors.append(error)\n                entry[\"firewall_cleanup_error\"] = type(error).__name__ + \": \" + str(error)\n            entry[\"boundary_calls\"] = boundary.calls\n            if errors and primary is None:\n                raise RuntimeError(\"The native firewall boundary or cleanup did not settle.\") from errors[0]\n    ready_count = 0\n    def announce(info):\n        nonlocal ready_count\n        ready_count += 1\n        require(ready_count == 1 and len(health_observations) == 1,\n                \"The stock owner readiness callback or exact health identity differs.\")\n        original_announce(info)\n        health_identity = health_observations[0]\n        require(info[\"endpoint\"] == ENDPOINT and info[\"model_label\"] == ALIAS\n                and info[\"source_lock_sha256\"] == setup.LOCK_SHA256\n                and info[\"protocol\"] == \"opus-marian-pair-ct2/1\"\n                and info[\"model_pair\"] == setup.MODEL_PAIR\n                and info[\"pid\"] == health_identity[\"pid\"]\n                and info[\"manifest_sha256\"] == health_identity[\"manifest_sha256\"],\n                \"The native owner identity changed.\")\n        report[\"owned_server\"] = info\n        result = probe.run(ENDPOINT, ALIAS, args.evidence / \"run/matrix\",\n                           product=args.application, source_commit=APP)\n        report[\"application_probe\"] = result\n        require(result[\"status\"] == \"APPLICATION_PATH_PASS\"\n                and result[\"application_commit\"] == APP\n                and [row[\"direction\"] for row in result[\"directions\"]] == [\"en-uk\", \"uk-en\"]\n                and all(row[\"quality_review\"][\"cases\"] == 32 for row in result[\"directions\"]),\n                \"The complete installed matrix did not pass.\")\n        rows, exports = exact_reviews(probe, args.evidence / \"run/matrix\", result)\n        save(args.evidence / \"run/all64-review.json\", {\"linguistic_quality\": \"NOT_REVIEWED\", \"rows\": rows})\n        report[\"exports\"] = exports\n        report[\"export_payloads\"] = sum(row[\"role\"] == \"payload\" for row in exports)\n        report[\"provenance_manifests\"] = sum(row[\"role\"] == \"provenance\" for row in exports)\n        report[\"quality_rows\"] = len(rows)\n        report[\"translation_posts\"] = sum(row[\"posts\"] for row in result[\"directions\"])\n        wire = result[\"raw_wire\"]\n        require(report[\"translation_posts\"] == 80 and len(wire) == 81\n                and sum(row[\"method\"] == \"GET\" for row in wire) == 1\n                and sum(row[\"method\"] == \"POST\" for row in wire) == 80,\n                \"The unchanged full generic matrix call inventory differs.\")\n        request_files = sorted((args.evidence / \"run/matrix/wire\").glob(\"request-*.json\"))\n        require(len(request_files) == 80, \"A raw stock translation request is missing.\")\n        report[\"raw_requests\"] = [{\"path\": path.relative_to(args.evidence).as_posix(),\n                                  \"bytes\": path.stat().st_size, \"sha256\": digest(path)} for path in request_files]\n        for observed_wire in wire:\n            suffix = str(observed_wire[\"index\"]) + \".json\"\n            response = args.evidence / \"run/matrix/wire\" / (\"response-\" + suffix)\n            require(digest(response) == observed_wire[\"response_sha256\"], \"A raw model response changed.\")\n            if observed_wire[\"method\"] == \"POST\":\n                request = response.with_name(\"request-\" + suffix)\n                require(digest(request) == observed_wire[\"request_sha256\"], \"A raw request changed.\")\n        try:\n            setup.run(manifest, cancelled=lambda: True)\n        except RuntimeError as error:\n            require(\"already in use\" in str(error), \"Unexpected second-start refusal.\")\n            report[\"occupied_endpoint\"] = \"REFUSED_WITH_EXISTING_OWNER_ALIVE\"\n        else:\n            raise AssertionError(\"A second model launch adopted the occupied endpoint.\")\n        original_health(health_identity)\n        report[\"same_owned_health_after_second_start\"] = health_identity\n        stopped.set()\n    def confirmed(prompt):\n        require(prompt == \"Запустити? / Start? Enter YES: \" and not prompts,\n                \"The delivered Start CLI asked an unexpected question.\")\n        prompts.append({\"prompt\": prompt, \"answer\": \"YES\", \"explicit_qa_owner_consent\": True})\n        return \"YES\"\n    setup._own_session, setup._announce, setup._health, setup.input = observed, announce, health, confirmed\n    try:\n        report[\"start_cli_exit\"] = setup.main([\"--start-interactive\", \"--manifest\", str(manifest)])\n    finally:\n        setup._own_session, setup._announce, setup._health = original_owner, original_announce, original_health\n        if original_input is absent:\n            del setup.input\n        else:\n            setup.input = original_input\n        restored = (setup._own_session is original_owner and setup._announce is original_announce\n                    and setup._health is original_health and setup.run is original_run\n                    and setup.main is original_main and vars(setup).get(\"input\", absent) is original_input)\n        report[\"start_cli_observation\"][\"restoration\"] = \"PASS\" if restored else \"FAIL\"\n        after = {name: callable_identity(getattr(setup, name)) for name in observed_names}\n        report[\"start_cli_observation\"][\"restored_callable_sources\"] = after\n        require(restored and after == identity_before, \"A temporary setup observer did not restore.\")\n    require(report[\"start_cli_exit\"] == 0 and ready_count == 1 and len(calls) == 1\n            and calls[0][\"stock_owner_returned\"] is True and len(prompts) == 1,\n            \"The delivered Start CLI did not complete its actual owned lifetime.\")\n    with setup._reserve_endpoint():\n        report[\"endpoint_released\"] = True\n    with setup.verified_runtime(manifest) as (lock, streams):\n        report[\"unchanged_asset_inventory\"] = json.loads(manifest.read_bytes())[\"files\"]\n        require(len(streams) == len(report[\"unchanged_asset_inventory\"]), \"The stock runtime inventory changed.\")\n        report[\"runtime_versions\"] = lock[\"runtime\"][\"versions\"]\n        report[\"model_pair\"] = lock[\"model_pair\"]\n    report[\"owned_family_stopped\"] = True\n    report[\"server_egress\"] = \"EXACT_NATIVE_PROGRAM_WFP_RULES_BEFORE_AND_AFTER\"\n    report[\"network_scope\"] = \"Numeric IPv4 loopback only; all other IPv4 and all IPv6 blocked. Controller negative controls executed; no extra native model request was generated.\"\n",
+        "after": "def run_delivered_start(args, setup, probe, numeric, report, stopped, manifest,\n                        session, core, original):\n    original_owner, original_announce = setup._own_session, setup._announce\n    original_run, original_main, original_health = setup.run, setup.main, setup._health\n    original_start = setup.start_owned_process\n    absent = object()\n    original_input = vars(setup).get(\"input\", absent)\n    observed_names = (\"_own_session\", \"_announce\", \"_health\", \"run\", \"main\", \"start_owned_process\")\n    identity_before = {name: callable_identity(getattr(setup, name)) for name in observed_names}\n    calls, prompts, health_observations, processes, witnesses = [], [], [], [], []\n    report[\"session_observations\"] = calls\n    report[\"start_cli_observation\"] = {\n        \"argv\": [\"--start-interactive\", \"--manifest\", str(manifest)],\n        \"original_callable_sources\": identity_before,\n        \"temporary_symbols\": [\"input\", \"_announce\", \"_own_session\", \"_health\", \"start_owned_process\"],\n        \"behavior\": \"Supply exact YES; delegate unchanged shipped owner, process launch, health and announcement; retain live native data and owned handles; run unchanged installed matrix; then use normal cancellation. No inference or wire override.\",\n        \"production_adapter_or_wire_override\": False, \"restoration\": \"PENDING\",\n        \"gui_or_keyboard_automation\": \"NOT_RUN\", \"confirmation_prompts\": prompts,\n        \"stock_health_observations\": health_observations}\n    report[\"original_fixture_identity\"] = session.fixture_identity(probe, original)\n    def health(expected):\n        require(not health_observations, \"The stock owner readiness health repeated.\")\n        health_observations.append(json.loads(json.dumps(expected)))\n        return original_health(expected)\n    def start(*arguments, **options):\n        from carr_library.audio.windows_job import JobProcess\n        require(not processes, \"Only one original owned worker process may start.\")\n        process = original_start(*arguments, **options)\n        processes.append(process)\n        require(type(process) is JobProcess and process._job and process.poll() is None,\n                \"The original creation-time Windows Job owner is missing.\")\n        report[\"stock_owned_launch\"] = {\"pid\": process.pid, \"creation_time_private_job\": True,\n                                        \"launch_count\": len(processes)}\n        return process\n    def observed(command, native, temporary, manifest_sha256, cancelled, on_ready, diagnostics):\n        require(not calls, \"Only the single stock owned server session is admitted.\")\n        lock, _ = setup.inputs()\n        model_path = manifest.parent / \"models\" / setup.MODEL_INPUT[\"file\"]\n        executables = [native / name for name in lock[\"runtime\"][\"files\"] if name.lower().endswith(\".exe\")]\n        require(list(command) == setup._command(native, manifest_sha256, model_path)\n                and Path(command[0]) == Path(sys._base_executable).resolve(strict=True)\n                and list(command[1:4]) == [\"-I\", \"-S\", \"-B\"]\n                and Path(command[-1]) == model_path\n                and not model_path.is_relative_to(temporary),\n                \"The stock isolated worker command or external held model differs.\")\n        require(digest(native / \"manifest.json\") == manifest_sha256,\n                \"The actual extracted worker manifest changed.\")\n        programs = [Path(sys.executable), Path(sys._base_executable), *executables]\n        for path in (Path(sys.executable).with_name(\"pythonw.exe\"), Path(sys._base_executable).with_name(\"pythonw.exe\")):\n            if path.is_file():\n                programs.append(path)\n        for path in programs:\n            local(path)\n            require(path.is_file(), \"A declared native executable is missing.\")\n        entry = {\"command\": list(map(str, command)), \"stock_owner_returned\": False,\n                 \"runtime_root\": str(native), \"external_model\": str(model_path),\n                 \"model_copied_into_temporary_runtime\": False,\n                 \"runtime_manifest_sha256\": manifest_sha256,\n                 \"runtime_file_count\": len(lock[\"runtime\"][\"files\"]),\n                 \"runtime_expanded_bytes\": sum(row[\"bytes\"] for row in lock[\"runtime\"][\"files\"].values())}\n        calls.append(entry)\n        boundary = Boundary(args, numeric, args.evidence / \"run\", programs)\n        primary = None\n        def retained_diagnostics(raw):\n            require(isinstance(raw, bytes) and len(raw) <= 256 * 1024,\n                    \"The owned native log exceeds its bound.\")\n            (args.evidence / \"run/owned-server.log\").write_bytes(raw)\n            if diagnostics is not None:\n                diagnostics(raw)\n        try:\n            entry[\"firewall_before\"] = boundary.call(\"Apply\")\n            entry[\"controller_egress\"] = negative_control()\n            entry[\"native_program_sha256\"] = {str(path): digest(path) for path in programs}\n            value = original_owner(command, native, temporary, manifest_sha256,\n                lambda: cancelled() or stopped.is_set(), on_ready, retained_diagnostics)\n            entry[\"stock_owner_returned\"] = True\n            return value\n        except BaseException as error:\n            primary = error\n            entry[\"error\"] = type(error).__name__ + \": \" + str(error)\n            raise\n        finally:\n            errors = []\n            if witnesses:\n                try:\n                    entry[\"parent_job_settlement\"] = witnesses[0].settlement()\n                except BaseException as error:\n                    errors.append(error)\n                    entry[\"parent_job_settlement_error\"] = type(error).__name__ + \": \" + str(error)\n                finally:\n                    try:\n                        witnesses[0].close()\n                    except BaseException as error:\n                        errors.append(error)\n            try:\n                optional = setup._optional_failure_diagnostics(temporary)\n                save(args.evidence / \"run/optional-native-failure-evidence.json\", optional)\n                entry[\"optional_native_failure_evidence\"] = {\n                    key: value for key, value in optional.items()\n                    if key not in (\"raw_utf8\", \"raw_base64\", \"report\")}\n            except BaseException as error:\n                errors.append(error)\n                entry[\"optional_native_failure_error\"] = type(error).__name__\n            try:\n                entry[\"firewall_after\"] = boundary.call(\"Check\")\n            except BaseException as error:\n                errors.append(error)\n                entry[\"firewall_check_error\"] = type(error).__name__ + \": \" + str(error)\n            try:\n                entry[\"firewall_cleanup\"] = boundary.call(\"Cleanup\")\n            except BaseException as error:\n                errors.append(error)\n                entry[\"firewall_cleanup_error\"] = type(error).__name__ + \": \" + str(error)\n            entry[\"boundary_calls\"] = boundary.calls\n            if errors and primary is None:\n                raise RuntimeError(\"Native parent ownership, evidence or firewall cleanup did not settle.\") from errors[0]\n    ready_count = 0\n    def announce(info):\n        nonlocal ready_count\n        ready_count += 1\n        require(ready_count == 1 and len(health_observations) == len(processes) == 1,\n                \"The stock readiness callback, process or exact health identity differs.\")\n        original_announce(info)\n        health_identity = health_observations[0]\n        require(info[\"endpoint\"] == ENDPOINT and info[\"model_label\"] == ALIAS\n                and info[\"source_lock_sha256\"] == setup.LOCK_SHA256\n                and info[\"protocol\"] == core.PROTOCOL\n                and info[\"pid\"] == health_identity[\"pid\"] == processes[0].pid\n                and info[\"manifest_sha256\"] == health_identity[\"manifest_sha256\"],\n                \"The native owner identity changed.\")\n        report[\"owned_server\"] = info\n        lock, _ = setup.inputs()\n        raw, live = session.read_live(info)\n        session.check_live(live, info, core, completed=False)\n        (args.evidence / \"run/native-live-before.json\").write_bytes(raw)\n        report[\"native_live_before\"] = {\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest()}\n        witness = session.NativeWitness(processes[0], live[\"native_pid\"],\n                                        Path(calls[0][\"runtime_root\"]), lock[\"runtime\"][\"files\"])\n        witnesses.append(witness)\n        report[\"native_modules_before\"] = witness.modules()\n        matrix = args.evidence / \"run/matrix\"\n        try:\n            result = probe.run(ENDPOINT, ALIAS, matrix, product=args.application, source_commit=APP)\n        except BaseException:\n            try:\n                failed_raw, _ = session.read_live(info)\n                (args.evidence / \"run/native-live-failed.json\").write_bytes(failed_raw)\n                report[\"partial_native_trace\"] = {\"bytes\": len(failed_raw),\n                                                 \"sha256\": hashlib.sha256(failed_raw).hexdigest()}\n            except BaseException as error:\n                report[\"partial_native_trace_error\"] = type(error).__name__\n            raise\n        report[\"application_probe\"] = result\n        require(result[\"status\"] == \"APPLICATION_PATH_PASS\"\n                and result[\"application_commit\"] == APP\n                and [row[\"direction\"] for row in result[\"directions\"]] == [\"en-uk\", \"uk-en\"]\n                and all(row[\"quality_review\"][\"cases\"] == 32 for row in result[\"directions\"]),\n                \"The complete installed matrix did not pass.\")\n        rows, exports = exact_reviews(probe, matrix, result)\n        save(args.evidence / \"run/all64-review.json\", {\"linguistic_quality\": \"NOT_REVIEWED\", \"rows\": rows})\n        report[\"exports\"] = exports\n        report[\"export_payloads\"] = sum(row[\"role\"] == \"payload\" for row in exports)\n        report[\"provenance_manifests\"] = sum(row[\"role\"] == \"provenance\" for row in exports)\n        report[\"quality_rows\"] = len(rows)\n        report[\"translation_posts\"] = sum(row[\"posts\"] for row in result[\"directions\"])\n        wire = result[\"raw_wire\"]\n        require(report[\"translation_posts\"] == 82 and len(wire) == 83\n                and sum(row[\"method\"] == \"GET\" for row in wire) == 1\n                and sum(row[\"method\"] == \"POST\" for row in wire) == 82,\n                \"The complete source-derived generic matrix call inventory differs.\")\n        request_files = sorted((matrix / \"wire\").glob(\"request-*.json\"))\n        require(len(request_files) == 82, \"A raw original translation request is missing.\")\n        report[\"raw_requests\"] = [{\"path\": path.relative_to(args.evidence).as_posix(),\n                                  \"bytes\": path.stat().st_size, \"sha256\": digest(path)} for path in request_files]\n        for observed_wire in wire:\n            suffix = str(observed_wire[\"index\"]) + \".json\"\n            response = matrix / \"wire\" / (\"response-\" + suffix)\n            require(digest(response) == observed_wire[\"response_sha256\"], \"A raw model response changed.\")\n            if observed_wire[\"method\"] == \"POST\":\n                request = response.with_name(\"request-\" + suffix)\n                require(digest(request) == observed_wire[\"request_sha256\"], \"A raw request changed.\")\n        # This complete live trace is mandatory while the owned native process\n        # still exists. A forced-stop child's optional final sink is not proof.\n        raw, live = session.read_live(info)\n        (args.evidence / \"run/native-live-after.json\").write_bytes(raw)\n        report[\"native_live_after\"] = {\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest(),\n                                      \"native_pid\": live[\"native_pid\"],\n                                      \"worker_memory\": live[\"worker_memory\"], \"native_memory\": live[\"native_memory\"],\n                                      \"capacity\": live[\"capacity\"]}\n        report[\"native_wire_binding\"] = session.verify_native_matrix(\n            core, live, info, original, result, matrix, Path(calls[0][\"external_model\"]))\n        report[\"native_modules_after\"] = witness.modules()\n        try:\n            setup.run(manifest, cancelled=lambda: True)\n        except RuntimeError as error:\n            require(\"already in use\" in str(error), \"Unexpected second-start refusal.\")\n            report[\"occupied_endpoint\"] = \"REFUSED_WITH_EXISTING_OWNER_ALIVE\"\n        else:\n            raise AssertionError(\"A second model launch adopted the occupied endpoint.\")\n        original_health(health_identity)\n        report[\"same_owned_health_after_second_start\"] = health_identity\n        stopped.set()\n    def confirmed(prompt):\n        require(prompt == \"Запустити? / Start? Enter YES: \" and not prompts,\n                \"The delivered Start CLI asked an unexpected question.\")\n        prompts.append({\"prompt\": prompt, \"answer\": \"YES\", \"explicit_qa_owner_consent\": True})\n        return \"YES\"\n    setup._own_session, setup._announce, setup._health, setup.input = observed, announce, health, confirmed\n    setup.start_owned_process = start\n    try:\n        report[\"start_cli_exit\"] = setup.main([\"--start-interactive\", \"--manifest\", str(manifest)])\n    finally:\n        setup._own_session, setup._announce, setup._health = original_owner, original_announce, original_health\n        setup.start_owned_process = original_start\n        if original_input is absent:\n            del setup.input\n        else:\n            setup.input = original_input\n        restored = (setup._own_session is original_owner and setup._announce is original_announce\n                    and setup._health is original_health and setup.run is original_run\n                    and setup.main is original_main and setup.start_owned_process is original_start\n                    and vars(setup).get(\"input\", absent) is original_input)\n        report[\"start_cli_observation\"][\"restoration\"] = \"PASS\" if restored else \"FAIL\"\n        after = {name: callable_identity(getattr(setup, name)) for name in observed_names}\n        report[\"start_cli_observation\"][\"restored_callable_sources\"] = after\n        require(restored and after == identity_before, \"A temporary setup observer did not restore.\")\n    require(report[\"start_cli_exit\"] == 0 and ready_count == 1 and len(calls) == len(processes) == len(witnesses) == 1\n            and calls[0][\"stock_owner_returned\"] is True and len(prompts) == 1\n            and calls[0][\"parent_job_settlement\"][\"exact_native_handle_signaled\"] is True,\n            \"The delivered Start CLI did not complete its actual owned lifetime.\")\n    with setup._reserve_endpoint():\n        report[\"endpoint_released\"] = True\n    with setup.verified_runtime(manifest) as (lock, streams):\n        report[\"unchanged_asset_inventory\"] = json.loads(manifest.read_bytes())[\"files\"]\n        require(len(streams) == len(report[\"unchanged_asset_inventory\"]), \"The stock runtime inventory changed.\")\n        report[\"model\"] = lock[\"model\"]\n        report[\"native\"] = lock[\"native\"]\n        report[\"recipe\"] = lock[\"recipe\"]\n    report[\"owned_family_stopped\"] = True\n    report[\"server_egress\"] = \"EXACT_NATIVE_PROGRAM_WFP_RULES_BEFORE_AND_AFTER\"\n    report[\"network_scope\"] = \"Numeric IPv4 loopback only; all other IPv4 and all IPv6 blocked. Controller negative controls executed; no extra native model request was generated.\"\n",
+        "count": 1
+      },
+      {
+        "before": "\"converted_inputs\", \"evidence\"",
+        "after": "\"native_archive\", \"evidence\"",
+        "count": 1
+      },
+      {
+        "before": "args.bundle, args.kit, args.converted_inputs, args.runtime",
+        "after": "args.bundle, args.kit, args.native_archive, args.runtime",
+        "count": 1
+      },
+      {
+        "before": "\"res09-marian-installed-owner64/1\"",
+        "after": "\"res09-hymt3-installed-owner64/1\"",
+        "count": 1
+      },
+      {
+        "before": "admission, builder, probe, numeric, before = load_helpers(args)",
+        "after": "admission, builder, probe, numeric, before, session, core, original = load_helpers(args)",
+        "count": 1
+      },
+      {
+        "before": "report[\"converted_inputs_before\"] = inputs_before",
+        "after": "report[\"acquisition_inputs_before\"] = inputs_before",
+        "count": 1
+      },
+      {
+        "before": "setup.PROTOCOL == \"opus-marian-pair-ct2/1\"",
+        "after": "setup.PROTOCOL == \"hymt3-7b-translation/1\"",
+        "count": 1
+      },
+      {
+        "before": "run_delivered_start(args, setup, probe, numeric, report, stopped, manifest)",
+        "after": "run_delivered_start(args, setup, probe, numeric, report, stopped, manifest, session, core, original)",
+        "count": 1
+      },
+      {
+        "before": "report[\"converted_inputs_after\"] = input_identity(args, builder, kit_before)",
+        "after": "report[\"acquisition_inputs_after\"] = input_identity(args, builder, kit_before)",
+        "count": 1
+      },
+      {
+        "before": "report[\"converted_inputs_after\"] == inputs_before",
+        "after": "report[\"acquisition_inputs_after\"] == inputs_before",
+        "count": 1
+      },
+      {
+        "before": "Source, installed CORE, owner kit or original conversion inputs changed.",
+        "after": "Source, installed CORE, owner kit or original acquisition inputs changed.",
+        "count": 1
+      },
+      {
+        "before": "\"converted-inputs\", \"runtime\", \"moved-runtime\", \"evidence\"",
+        "after": "\"native-archive\", \"runtime\", \"moved-runtime\", \"evidence\"",
+        "count": 1
+      },
+      {
+        "before": "        processes.append(process)\n        require(type(process) is JobProcess and process._job and process.poll() is None,\n                \"The original creation-time Windows Job owner is missing.\")\n        report[\"stock_owned_launch\"]",
+        "after": "        processes.append(process)\n        try:\n            require(type(process) is JobProcess and process._job and process.poll() is None,\n                    \"The original creation-time Windows Job owner is missing.\")\n        except BaseException:\n            # The original owner has not yet received this return value.\n            # Settle our just-returned child before propagating an observation failure.\n            setup.stop_owned_process(process)\n            for stream in (process.stdin, process.stdout, process.stderr):\n                if stream is not None:\n                    stream.close()\n            raise\n        report[\"stock_owned_launch\"]",
+        "count": 1
+      },
+      {
+        "before": "\"b340e8ecb1e77dac9be128ea2e6dafab05c0dd01\"",
+        "after": "\"b0ee2c67e56316929627b0955266bca278d6ca50\"",
+        "count": 1
+      }
+    ],
+    "forward_inverse_exact": true
+  },
+  "session_evidence": {
+    "path": "carr-library/scripts/qualification/hymt3/hymt3_session_evidence.py",
+    "blob": "b0ee2c67e56316929627b0955266bca278d6ca50",
+    "bytes": 19256,
+    "sha256": "266d6d865bf8b4b2003b60ca289cb9227ef40b3ee7c65c62774db1d39c03dfe3"
+  },
+  "interfaces": {
+    "actual_setup_downloads_once": true,
+    "model_copy_to_temporary_runtime": false,
+    "stock_installed_provider": true,
+    "frozen64": 64,
+    "long_original_sources": 2,
+    "source_derived_posts": 82,
+    "generic_wire": 83,
+    "exports": 14,
+    "native_calls": 250,
+    "original300s_owner": true,
+    "original600s_installed_request": true,
+    "original570s_worker_request": true,
+    "qualification_setup_envelope": 3720,
+    "qualification_matrix_envelope": 7200,
+    "native_pid_held_with_exact_Job_membership": true,
+    "live_native_trace_before_shutdown": true,
+    "actual_loaded_module_paths_and_hashes_before_after": true,
+    "stock_job_settlement_required": true,
+    "optional_sink_not_used_for_pass": true
+  },
+  "pending": {
+    "builder": "94d0 draft must receive measured Windows-system DLL set and final worker5c937/source pins",
+    "contracts": "controller/export/session source cases being composed",
+    "workflow_and_tree": "NOT_PUBLISHED"
+  },
+  "scope": {
+    "source_compilation": "NOT_RUN",
+    "full_model_download": "NOT_RUN",
+    "native_inference": "NOT_RUN",
+    "linguistic_quality": "NOT_REVIEWED"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "resonance-hymt3-native-pe-diagnostic-actual/1",
+  "status": "ORIGINAL_PARTIAL_FAILURE_RETAINED",
+  "commit": "8d5810680d7a6463bcbe8b825b92170aa45b11d2",
+  "run": 47305132254,
+  "job": 144946080976,
+  "run_conclusion": "failure",
+  "source_gate": {
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "seconds": 0.04,
+    "status": "PASS"
+  },
+  "publication": "4b14545bd8636ee642737d22e6e242880cf253c9",
+  "source_peer": "e181ddff3c48fea508de5f824e10a62360923e81",
+  "original_failure": "ab2780d9d3bedfa129b1dd3ca68ce25c80469dd4",
+  "emitted_full_report": {
+    "blob": "c53a23880153ac1db9bc58a23140166d90519767",
+    "bytes": 934403,
+    "sha256": "fdfd9589c219d1d82729f570f82ba329e66991f1540199af9d43e740adb20178"
+  },
+  "full_log": {
+    "blob": "cdbb48f254276e826197cd8eb384b6e009c292c8",
+    "bytes": 970399,
+    "sha256": "8842aed1e59bec7bfeca27aa443db33f0996eb4fc49544d6cc81a2132c0dc22e"
+  },
+  "artifact": {
+    "id": 15826875411,
+    "bytes": 111975,
+    "sha256": "26398587a12a51ea59f337490a61ea80ded4062a96dc493ed54426fd1335d36f",
+    "files": 2
+  },
+  "evidence": {
+    "native_original_files": 52,
+    "pe_images": 51,
+    "complete_import_tables": 51,
+    "complete_delay_import_tables": 51,
+    "delay_import_rows": 0,
+    "complete_export_tables": 47,
+    "unaccepted_export_tables": 4,
+    "observations": [
+      {
+        "member": "llama-bench-impl.dll",
+        "part": "exports",
+        "maximum": 1024,
+        "bytes": 1138,
+        "sha256": "d0ea953bcfbc1081f22c44d5a3135362493ebab4549b2991b24d4c9ff71f5d2f",
+        "rva": 322154,
+        "file_offset": 318058,
+        "complete": true
+      },
+      {
+        "member": "llama-common.dll",
+        "part": "exports",
+        "maximum": 1024,
+        "bytes": 1803,
+        "sha256": "f6fc2d612717244b8d7f63f9f256a69c346e0530b196eddf1a38e50e66b99bca",
+        "rva": 6682154,
+        "file_offset": 6678058,
+        "complete": true
+      },
+      {
+        "member": "llama-completion-impl.dll",
+        "part": "exports",
+        "maximum": 1024,
+        "bytes": 2535,
+        "sha256": "f6cbe49e6a28584edf67376b6d378fba175a679f5b122a7c1b82637fec57d385",
+        "rva": 109104,
+        "file_offset": 103984,
+        "complete": true
+      },
+      {
+        "member": "llama-server-impl.dll",
+        "part": "exports",
+        "maximum": 1024,
+        "bytes": 1276,
+        "sha256": "caa08c7500107cef75369dc1911671a72a21d266b78dd670bf169cb8c605fa88",
+        "rva": 8623218,
+        "file_offset": 8619122,
+        "complete": true
+      }
+    ],
+    "direct_crt_names": [
+      "msvcp140.dll",
+      "vcruntime140.dll",
+      "vcruntime140_1.dll"
+    ],
+    "import_symbols_and_ordinals_retained": true,
+    "all_original_crc_and_bytes_rechecked": true
+  },
+  "limits": {
+    "export_acceptance": 1024,
+    "diagnostic_observation": 65536,
+    "whole_report": 8388608
+  },
+  "claims": {
+    "full_dependency_closure": false,
+    "native_execution": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "quality": "NOT_RUN"
+  }
+}

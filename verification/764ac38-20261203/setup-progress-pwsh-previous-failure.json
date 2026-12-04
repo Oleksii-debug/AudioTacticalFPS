@@ -1,0 +1,51 @@
+{
+  "schema": "resonance-setup-rebuild-powershell-caller-failure/1",
+  "status": "ORIGINAL_FAILURE_PRESERVED",
+  "commit": "924f49eb92d7411f05b05a6c71ddb450eda5e5bd",
+  "tree": "788f6be51f3860e2a3aea259600bef630fa69bb9",
+  "run": 47300487575,
+  "job": 144930503573,
+  "raw": {
+    "sha": "4175ee1ff21a82baab3c4a0db19e608db8f2f9fb",
+    "bytes": 756580,
+    "sha256": "2304c3fa5194b4b7d23c145da7248dc95680c0c54b43829744b511cfcde42dfd"
+  },
+  "source": {
+    "unittest_pass": 118,
+    "pytest_pass": 98,
+    "failures": 0,
+    "skips": 0
+  },
+  "inputs": "ALL3_EXACT_ORIGINAL_PRIVATE_ASSETS_PASS",
+  "separate_core": "PREPARE_AND_POSTVERIFY_PASS_3.11.18_CORE18_FULL475_547",
+  "compiler": {
+    "preparation_helper": "8222437089386c87599299d45bf4ea2ce84f2db9",
+    "observed_receipt": {
+      "schema": 1,
+      "version": "6.7.4",
+      "archive_sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c",
+      "upstream_signature": "Valid",
+      "iscc_sha256": "f02fa0e5f237b47d7ed1edae9b991866ec94fe02af61eb6a73e94f92fe8e0604",
+      "publisher": "Pyrsys B.V."
+    },
+    "actual_toolchain_preparation": "PASS_THROUGH_FINAL_RECEIPT",
+    "failure": "Caller checked LASTEXITCODE after a PowerShell script that uses cmdlets, Start-Process.ExitCode and terminating exceptions. The caller then threw despite the complete valid expected toolchain receipt."
+  },
+  "new_setup_recovery_compile_lifecycle": "NOT_RUN",
+  "private_successor": "NOT_RUN",
+  "correction": {
+    "workflow": "6a4c76ed5e23a72f21bd52b68181ae502a1abb9f",
+    "changes": [
+      {
+        "before": "branches: [\"resonance/setup-progress-rebuild-hostdeps-20261204-764ac38\"]",
+        "after": "branches: [\"resonance/setup-progress-rebuild-pwsh-20261204-764ac38\"]"
+      },
+      {
+        "before": "          if ($LASTEXITCODE -ne 0) { throw 'The exact signed upstream compiler could not be prepared.' }",
+        "after": "          if (-not $?) { throw 'The exact signed upstream compiler could not be prepared.' }"
+      }
+    ],
+    "full_inverse": "PASS",
+    "scope": "Use the PowerShell command success result for the PowerShell preparation call; original script retains its explicit native child ExitCode and archive/signature/hash guards."
+  }
+}

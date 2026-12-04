@@ -1,0 +1,184 @@
+{
+  "schema": "resonance-accepted-setup-original58-reader/1",
+  "status": "SOURCE_PREPARED_PENDING_INDEPENDENT_PEER",
+  "source": {
+    "before": "ab059e9960ccc798ea57e456ba313f4d71594ca8",
+    "after": "e0b2ccbdb043d72c63e542b07d1951f3703dabb5",
+    "path": ".github/workflows/resonance-inspect-setup-progress-rebuild.yml",
+    "bytes": 13934,
+    "sha256": "78d2369edde5ea689d473270e8feb02e74871545229f20a3019b5557dce903e3",
+    "transforms": [
+      {
+        "before": "Inspect the original retained Setup Install-progress observation",
+        "after": "Read the complete accepted Setup progress rebuild evidence",
+        "count": 1
+      },
+      {
+        "before": "resonance/inspect-setup-install-progress-20261204-764ac38",
+        "after": "resonance/inspect-setup-progress-rebuild-20261204-764ac38",
+        "count": 1
+      },
+      {
+        "before": ".github/workflows/resonance-inspect-setup-install-progress.yml",
+        "after": ".github/workflows/resonance-inspect-setup-progress-rebuild.yml",
+        "count": 1
+      },
+      {
+        "before": "Read all23 original Setup and NVDA observations as bounded data",
+        "after": "Read all58 original accepted Setup evidence files as bounded data",
+        "count": 1
+      },
+      {
+        "before": "          import hashlib\n",
+        "after": "          import base64\n          import hashlib\n",
+        "count": 1
+      },
+      {
+        "before": "ARTIFACT_ID = 15820229276",
+        "after": "ARTIFACT_ID = 15826046619",
+        "count": 1
+      },
+      {
+        "before": "EXPECTED_SIZE = 111234",
+        "after": "EXPECTED_SIZE = 520877",
+        "count": 1
+      },
+      {
+        "before": "EXPECTED_SHA = \"1f0b85b87f3923cf1086edb4defa9f03c5af9c8a2c57b73dba60979982c6e6c6\"",
+        "after": "EXPECTED_SHA = \"39d15cbeb80c55de68a08482cc055c00e8ec24c442cf1a73467efe6834f93230\"",
+        "count": 1
+      },
+      {
+        "before": "SOURCE = \"86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f\"",
+        "after": "SOURCE = \"030553b7baaf6b2f406d3257d034176e1e0a588a\"",
+        "count": 1
+      },
+      {
+        "before": "RUN_ID = 47292832751",
+        "after": "RUN_ID = 47302228284",
+        "count": 1
+      },
+      {
+        "before": "JOB_ID = 144905114537",
+        "after": "JOB_ID = 144936358945",
+        "count": 1
+      },
+      {
+        "before": "ORIGINAL_CONCLUSION = \"failure\"",
+        "after": "ORIGINAL_CONCLUSION = \"success\"",
+        "count": 1
+      },
+      {
+        "before": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "after": ".github/workflows/resonance-setup-progress-rebuild.yml",
+        "count": 1
+      },
+      {
+        "before": "The original failed run identity differs.",
+        "after": "The original accepted run identity differs.",
+        "count": 1
+      },
+      {
+        "before": "job[\"name\"] == \"actual-retained-setup\"",
+        "after": "job[\"name\"] == \"rebuild-and-qualify-wrapper\"",
+        "count": 1
+      },
+      {
+        "before": "The original failed job identity differs.",
+        "after": "The original accepted job identity differs.",
+        "count": 1
+      },
+      {
+        "before": "          steps = {row[\"number\"]: row for row in job[\"steps\"]}\n          require(all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                      for number in range(1, 12))\n                  and steps[12][\"name\"] == \"Use native keys and generated NVDA speech through the actual visible Setup\"\n                  and steps[12][\"status\"] == \"completed\" and steps[12][\"conclusion\"] == ORIGINAL_CONCLUSION\n                  and all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                          for number in (13, 14, 15)),\n                  \"The original source/input/CORE/NVDA preparation and visible-wizard failure boundary differs.\")\n",
+        "after": "          steps = {row[\"number\"]: row for row in job[\"steps\"]}\n          require(all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                      for number in range(1, 17))\n                  and steps[12][\"name\"] == \"Recover the exact sealed payload and compile the visible-progress Setup\"\n                  and steps[13][\"name\"] == \"Recheck the complete source wheel and separate driver after native execution\"\n                  and steps[14][\"name\"] == \"Retain the five actual successor assets in a fresh private owner draft\",\n                  \"The accepted source/input/CORE/compile/lifecycle/private-retention boundary differs.\")\n",
+        "count": 1
+      },
+      {
+        "before": "\"standard-setup-native-\" + str(RUN_ID)",
+        "after": "\"setup-progress-rebuild-\" + str(RUN_ID)",
+        "count": 1
+      },
+      {
+        "before": "The original artifact bytes differ from the actual visible-wizard failure run.",
+        "after": "The original artifact bytes differ from the accepted Setup rebuild run.",
+        "count": 1
+      },
+      {
+        "before": "require(name.suffix in (\".json\", \".txt\", \".log\", \".jsonl\"),",
+        "after": "require(name.suffix in (\".json\", \".txt\", \".log\", \".jsonl\", \".iss\", \".xml\"),",
+        "count": 1
+      },
+      {
+        "before": "retained[entry.filename] = data.decode(\"utf-8-sig\")",
+        "after": "retained[entry.filename] = base64.b64encode(data).decode(\"ascii\")",
+        "count": 1
+      },
+      {
+        "before": "require(sum(len(value.encode(\"utf-8\")) for value in retained.values()) <= 8 * 1024**2,",
+        "after": "require(sum(len(value) for value in retained.values()) <= 12 * 1024**2,",
+        "count": 1
+      },
+      {
+        "before": "              require(len(files) == len(retained) == 23 and {\n                      \"source/result.json\", \"source/contracts.log\",\n                      \"execution/private-input-requests.json\", \"execution/nvda-run.json\",\n                      \"execution/nvda-prepare.json\", \"wizard/nvda.log\",\n                      \"wizard/resonance-speech.jsonl\", \"inventory.json\"\n                  }.issubset(files),\n                  \"The complete original23-file Setup observation differs.\")\n              source = decoded[\"source/result.json\"]\n              observation = decoded[\"execution/private-input-requests.json\"]\n              native = decoded[\"execution/nvda-run.json\"]\n              require(source[\"status\"] == \"PASS\"\n                      and source[\"application_commit\"] == \"6556e370c7b179161148c03ee74c375ccdf99be5\"\n                      and source[\"qualification_commit\"] == SOURCE\n                      and sum(row[\"passed\"] for row in source[\"full_source_contracts\"]) == 110\n                      and all(row[\"failed\"] == row[\"skipped\"] == 0 for row in source[\"full_source_contracts\"]),\n                      \"The exact complete110 original source contracts differ.\")\n              require(observation[\"schema\"] == \"resonance-standard-setup-input-observation/1\"\n                      and observation[\"qualification_commit\"] == SOURCE\n                      and observation[\"publisher_class_restored\"] is True\n                      and observation[\"source_before\"] == observation[\"source_after\"],\n                      \"The original input observation source or restoration differs.\")\n              require(native[\"status\"] == \"FAIL\"\n                      and native[\"source_commit\"] == source[\"application_commit\"]\n                      and native[\"source_tree\"] == source[\"application_tree\"]\n                      and native[\"error_type\"] == \"AssertionError\"\n                      and native[\"error\"] == \"The native text control did not answer its bounded read-only query.\"\n                      and native[\"native_uninstall_cleanup\"] == \"PASS\",\n                      \"The exact original visible-wizard failure differs.\")\n",
+        "after": "              require(len(files) == len(retained) == 58 and {\n                      \"source/result.json\", \"source/contracts.log\",\n                      \"execution/rebuild.json\", \"execution/private-owner.json\",\n                      \"lifecycle/result.json\", \"rebuild/build/setup-build.json\",\n                      \"rebuild/owner/wrapper-source-authority.json\",\n                      \"rebuild/owner/core-recovery.json\", \"inventory.json\"\n                  }.issubset(files),\n                  \"The complete original58-file Setup evidence differs.\")\n              source = decoded[\"source/result.json\"]\n              rebuilt = decoded[\"execution/rebuild.json\"]\n              native = decoded[\"lifecycle/result.json\"]\n              inventory = decoded[\"inventory.json\"]\n              require(source[\"status\"] == \"PASS\"\n                      and source[\"application_commit\"] == \"6556e370c7b179161148c03ee74c375ccdf99be5\"\n                      and source[\"qualification_commit\"] == SOURCE\n                      and sum(row[\"passed\"] for row in source[\"full_source_contracts\"]) == 118\n                      and all(row[\"failed\"] == row[\"skipped\"] == 0 for row in source[\"full_source_contracts\"]),\n                      \"The exact complete118 original source contracts differ.\")\n              require(rebuilt[\"status\"] == native[\"status\"] == \"PASS\"\n                      and rebuilt[\"application_commit\"] == source[\"application_commit\"]\n                      and rebuilt[\"wrapper_commit\"] == SOURCE\n                      and rebuilt[\"wrapper_tree\"] == \"f996bff9cd0cd50d530cf0d78b0700e111b0c303\"\n                      and rebuilt[\"payload_rebuilt\"] is False\n                      and rebuilt[\"installer_nvda\"] == \"PENDING_SEPARATE_FULL16\"\n                      and rebuilt[\"actual_lifecycle\"] == native\n                      and rebuilt[\"bundle_manifest_sha256\"] ==\n                          \"c1a697090db3ec0171033c8f80de9cbeb71591ae44d2d093d3ff185826c15c69\",\n                      \"The exact original wrapper, payload or accepted lifecycle differs.\")\n              require(inventory[\"wrapper_commit\"] == SOURCE\n                      and set(inventory[\"files\"]) == set(files) - {\"inventory.json\"}\n                      and len(inventory[\"files\"]) == 57\n                      and sum(row[\"bytes\"] for row in inventory[\"files\"].values()) == 5429462\n                      and all(row == {key: files[name][key] for key in (\"bytes\", \"sha256\")}\n                              for name, row in inventory[\"files\"].items()),\n                      \"The complete retained57 inventory or original bytes changed.\")\n",
+        "count": 1
+      },
+      {
+        "before": "SETUP_INSTALL_PROGRESS_OBSERVATION_JSON_BEGIN",
+        "after": "SETUP_PROGRESS_REBUILD_ORIGINAL58_JSON_BEGIN",
+        "count": 1
+      },
+      {
+        "before": "\"original_full_job_log\": \"a142e0ee15fba7e7a4ee948eb17cdc96098cc4a4\"",
+        "after": "\"original_full_job_log\": \"26ef4c61bfea181bc8e5cc2e3aead830d8d60fa7\"",
+        "count": 1
+      },
+      {
+        "before": "\"retained_original_text\": retained",
+        "after": "\"retained_original_base64\": retained",
+        "count": 1
+      },
+      {
+        "before": "SETUP_INSTALL_PROGRESS_OBSERVATION_JSON_END",
+        "after": "SETUP_PROGRESS_REBUILD_ORIGINAL58_JSON_END",
+        "count": 1
+      }
+    ],
+    "forward_inverse_exact": true
+  },
+  "candidate": {
+    "commit": "0b4d03bf3fc0d1ed68f99e0aec874223e2509554",
+    "tree": "c5ec8f5cb0c03c7b03d817f3b77243be9df6366f",
+    "sole_parent": "030553b7baaf6b2f406d3257d034176e1e0a588a",
+    "full_union": "EXACTLY_ONE_WORKFLOW_ADDED",
+    "before_leaves": 3278,
+    "after_leaves": 3279,
+    "branch": "resonance/inspect-setup-progress-rebuild-20261204-764ac38",
+    "ref": "NOT_CREATED"
+  },
+  "original": {
+    "run": 47302228284,
+    "job": 144936358945,
+    "conclusion": "success",
+    "artifact": 15826046619,
+    "archive_bytes": 520877,
+    "archive_sha256": "39d15cbeb80c55de68a08482cc055c00e8ec24c442cf1a73467efe6834f93230",
+    "authored_files": 57,
+    "total_files": 58,
+    "authored_bytes": 5429462,
+    "raw_log": "26ef4c61bfea181bc8e5cc2e3aead830d8d60fa7",
+    "actual_receipt": "b409fd03ee183678112dae051bfd18c2d36e1b65"
+  },
+  "scope": {
+    "actions_read_only": true,
+    "no_checkout": true,
+    "no_model": true,
+    "no_native_execution": true,
+    "no_archive_extraction": true,
+    "all_original_bytes_base64": true,
+    "original_full_archive_sha_crc_path_metadata_required": true,
+    "unchanged_archive_limits": "64 entries /8MiB expanded /4MiB each",
+    "transport": "New byte-preserving base64 of every original evidence member, ≤12MiB, ASCII-safe output≤16MiB",
+    "actual_run": "NOT_RUN"
+  }
+}

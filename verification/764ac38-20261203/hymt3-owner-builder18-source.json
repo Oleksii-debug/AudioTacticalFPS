@@ -1,0 +1,69 @@
+{
+  "schema": "resonance-hymt3-owner-builder-contracts/1",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "author": "release_state",
+  "builder": {
+    "path": "carr-library/packaging/build_hymt3_owner_kit.py",
+    "blob": "94d0a127a0e0284897f1a3c3049259020fe2050d",
+    "bytes": 37770,
+    "sha256": "c9e0f30896e7c96efddebd6ac8d32a36b0e334be8b21a9c4692fcb32fc3d278e",
+    "system_dll_allowlist": "INTENTIONALLY_UNBOUND_EMPTY; actual measured successor is product-owned"
+  },
+  "tests": {
+    "path": "carr-library/tests/qualification/test_hymt3_owner_builder.py",
+    "blob": "2f8f914cad2366c794129e1a6fa75ea89d5e17c7",
+    "bytes": 32884,
+    "sha256": "b82f8a5ca3b0d5062cbf5566bd997382e1a5b0423973b53a2131f2fa45bc6200",
+    "methods": [
+      "test_exact_thirteen_member_kit_roundtrips_all_bytes_without_execution",
+      "test_empty_files_are_real_bytes_and_existing_outputs_are_preserved",
+      "test_equal_length_tamper_unknown_file_and_incomplete_archive_are_refused",
+      "test_identity_and_weight_boundary_refuse_self_consistent_relabelled_manifests",
+      "test_archive_paths_types_aliases_and_crc_are_checked_as_real_data",
+      "test_native_extraction_requires_full_exact_nonempty_members_and_new_root",
+      "test_copy_hash_hardlink_and_no_replace_checks_preserve_existing_files",
+      "test_mid_archive_input_mutation_is_not_accepted_after_valid_zip_bytes",
+      "test_actual_template_is_compiled_only_and_requires_exactly_one_bound_slot",
+      "test_unadmitted_helper_source_is_refused_before_compile_or_execution",
+      "test_crt_helper_namespace_is_source_bound_and_removed_on_success_or_failure",
+      "test_exact_four_core_crt_files_and_all_original_notices_remain_separate",
+      "test_core_schema_selected_host_hash_and_complete_four_dll_set_are_required",
+      "test_shipped_named_ordinal_and_delay_imports_resolve_without_loading_pe",
+      "test_forwarders_resolve_exact_names_ordinals_and_preserve_file_hashes",
+      "test_missing_ambiguous_cyclic_and_invalid_forwarded_symbols_are_refused",
+      "test_unbound_or_unknown_system_dlls_refuse_without_host_path_search",
+      "test_original_full_native_inspection_keeps_metadata_only_scope_and_rechecks_bytes"
+    ],
+    "method_count": 18,
+    "readback": "EXACT"
+  },
+  "dependencies": {
+    "pure_pe_parser": "621da9248e516946d7f91beff4fdc13919f3b1fd",
+    "real_setup_template": "8daa0f8c7973ca6fd30de9606265f3bcc262d21e",
+    "input_helper": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702"
+  },
+  "coverage": [
+    "Real complete13-member small-kit ZIP and extraction, immutable complete file inventory, original source bytes and pending quality scope; actual empty file/binary ZIP admission and unchanged existing destinations.",
+    "Equal-length content tamper, incomplete and unexpected sets, self-consistent but forbidden protocol/identity/weight relabels, unsafe Windows names/types and actual bad ZIP CRC; explicit platform-independent case-alias enumeration data.",
+    "Complete native extraction with no replacement, nonempty native requirement, exact copying, hardlink refusal and mid-archive source mutation after the valid original member was written.",
+    "Actual complete owner template is compiled but never executed; fixed one-slot admission, no residual token, malformed/doubled slots refused. Unadmitted helper source fails before compile; exact pure helper loading and source-bound private CRT namespace cleanup on success/refusal/occupied namespace.",
+    "Four real finite PE32+ CRT data files and all original supplemental notices through explicit test-only verifier fixtures. CORE manifest uses the producer's actual schema/target/flags/files shape without inventing source_commit/tree. Wrong schema/type/host hash/selected DLL set refuses.",
+    "Synthetic PE import/export reports on real files exercise actual dependency resolution: shipped named/ordinal/delay imports, named and ordinal forwarders, absent/ambiguous symbols, malformed forwarders/cycles/depth bound, and denied unbound system imports without host search. Explicit test-only system admission still reports OS_CONTRACT and native NOT_RUN.",
+    "Exact52-file real small ZIP/source metadata admission uses a clearly synthetic source-authority fixture; invalid native/model scope, duplicate/nonfinite JSON and changed original archive are refused. Actual network/header/ZIP parser contracts remain separate."
+  ],
+  "scope": {
+    "source_only": true,
+    "changes_to_builder": false,
+    "network": "NOT_RUN",
+    "model_download": "NOT_RUN",
+    "native_image_load": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "full_builder_execution": "NOT_RUN",
+    "source_tests": "NOT_RUN"
+  },
+  "notes": [
+    "No optional execution or new runtime is requested by this packet. Product owns final measured native-system allowlist and pins, and independently reviews these18 contracts before its source gate.",
+    "All synthetic authority patches are scoped to the tests; no production pin, proof or metadata is weakened. No test is skipped."
+  ]
+}

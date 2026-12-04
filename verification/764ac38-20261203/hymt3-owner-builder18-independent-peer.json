@@ -1,0 +1,44 @@
+{
+  "schema": "resonance-hymt3-builder-contract-peer/1",
+  "reviewer": "product_failures",
+  "status": "CLEAR_SOURCE_API_SCOPE",
+  "packet": "6b4f61999b9fbc3db765a961e7fb5afdb3b3cc9c",
+  "builder": "94d0a127a0e0284897f1a3c3049259020fe2050d",
+  "tests": "2f8f914cad2366c794129e1a6fa75ea89d5e17c7",
+  "methods": [
+    "test_exact_thirteen_member_kit_roundtrips_all_bytes_without_execution",
+    "test_empty_files_are_real_bytes_and_existing_outputs_are_preserved",
+    "test_equal_length_tamper_unknown_file_and_incomplete_archive_are_refused",
+    "test_identity_and_weight_boundary_refuse_self_consistent_relabelled_manifests",
+    "test_archive_paths_types_aliases_and_crc_are_checked_as_real_data",
+    "test_native_extraction_requires_full_exact_nonempty_members_and_new_root",
+    "test_copy_hash_hardlink_and_no_replace_checks_preserve_existing_files",
+    "test_mid_archive_input_mutation_is_not_accepted_after_valid_zip_bytes",
+    "test_actual_template_is_compiled_only_and_requires_exactly_one_bound_slot",
+    "test_unadmitted_helper_source_is_refused_before_compile_or_execution",
+    "test_crt_helper_namespace_is_source_bound_and_removed_on_success_or_failure",
+    "test_exact_four_core_crt_files_and_all_original_notices_remain_separate",
+    "test_core_schema_selected_host_hash_and_complete_four_dll_set_are_required",
+    "test_shipped_named_ordinal_and_delay_imports_resolve_without_loading_pe",
+    "test_forwarders_resolve_exact_names_ordinals_and_preserve_file_hashes",
+    "test_missing_ambiguous_cyclic_and_invalid_forwarded_symbols_are_refused",
+    "test_unbound_or_unknown_system_dlls_refuse_without_host_path_search",
+    "test_original_full_native_inspection_keeps_metadata_only_scope_and_rechecks_bytes"
+  ],
+  "verified": [
+    "Read every test body and fixture against the complete actual707-line builder, pinned pure PE parser and reviewed template8daa.",
+    "Real13-member kit, empty/binary ZIP, exact-set, changed bytes/CRC, Windows name/case, hardlink/no-replace and post-archive mutation controls exercise actual file operations.",
+    "Actual one-slot template is compiled without application imports or execution; helper source is refused before compile, and exact private CRT module namespaces restore on success/failure.",
+    "Truthful CORE manifest fixture validates schema/target/flags/four exact DLLs and preserves all original notices; scoped synthetic source authorities do not change production pins.",
+    "Synthetic reports exercise actual shipped named/ordinal/delay export resolution and forwarders, cycles/depth/missing/ambiguous symbols; no native image loaded and no PATH lookup.",
+    "Exact52 metadata-only scope and post-inspection file mutation controls retain original trust distinction. All18 methods/no skip, no duplicated TestCase aliases."
+  ],
+  "limits": {
+    "actual_test_execution": "NOT_RUN",
+    "full_builder": "NOT_RUN",
+    "system_DLL_admission": "UNBOUND_EMPTY_PENDING_MEASURED_PE_CLOSURE",
+    "model_acquisition": "NOT_RUN",
+    "native": "NOT_RUN",
+    "quality": "NOT_REVIEWED"
+  }
+}

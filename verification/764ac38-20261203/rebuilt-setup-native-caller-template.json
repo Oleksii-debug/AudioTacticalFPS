@@ -1,0 +1,109 @@
+{
+  "schema": "resonance-rebuilt-standard-setup-nvda-unbound-caller/1",
+  "status": "SOURCE_TEMPLATE_ONLY_AUTHORITY_UNBOUND",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+  },
+  "sole_parent": {
+    "commit": "86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f",
+    "tree": "7eb4b4d5e43e10180c6868da31986fdf1965ccba"
+  },
+  "branch": "resonance/standard-setup-rebuilt-native-20261204-764ac38",
+  "source_packet": "8964441b376c992e36b7aed3e9d489bfb2d8a008",
+  "source_peer": "9f634b30363d0622e5757f9f39a3f3edd7ddf5b5",
+  "sources": [
+    {
+      "path": "carr-library/scripts/read_standard_setup_with_server_wait.py",
+      "before": "183416bd2f508c8f9e4a40e7522a9663fa15f172",
+      "after": "70ac30acc178233e2126ea639794423e9819ae34",
+      "bytes": 12713,
+      "sha256": "25e359ce820fc6fef3eb920775c87767457db24a1b291605cbedcaff2c2a6a34",
+      "transforms": [
+        {
+          "before": "\"carr-library/packaging/setup-nvda-owner-inputs.json\": \"f8d79f159d69d7bd659e5c52dc1488a2cc238064\"",
+          "after": "\"carr-library/packaging/setup-nvda-owner-inputs.json\": \"@@INPUT_CONTRACT_BLOB@@\""
+        }
+      ],
+      "inverse": "EXACT"
+    },
+    {
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "before": "8c12864f0554a196330e6e2c7dccb1e5ec50411e",
+      "after": "d2e2b7385b6486a4a944f0772c368b41c517fa7e",
+      "bytes": 22343,
+      "sha256": "a98ff894c4e32e9b1ce8994b4e44b2acebc173081d2dc7bcaa1c9b2a760a8f1b",
+      "transforms": [
+        {
+          "before": "branches: [\"resonance/standard-setup-native-20261203-764ac38\"]",
+          "after": "branches: [\"resonance/standard-setup-rebuilt-native-20261204-764ac38\"]"
+        },
+        {
+          "before": "run-name: Actual retained Setup and NVDA /",
+          "after": "run-name: Actual rebuilt wrapper Setup and NVDA /"
+        },
+        {
+          "before": "Require all104 original contracts plus6 exact readonly-summary selection controls",
+          "after": "Require all110 original contracts plus8 exact progress and wrapper authority controls"
+        },
+        {
+          "before": "\"carr-library/scripts/windows_setup_nvda_smoke.py\": \"af2cb391272f626422368370e0eda2c6f6e27c03\"",
+          "after": "\"carr-library/scripts/windows_setup_nvda_smoke.py\": \"a497ff75e27b5aac73b88ff6170af6f3a855190d\""
+        },
+        {
+          "before": "\"carr-library/tests/packaging/test_standard_setup_nvda.py\": \"58165600a815c2e7d6ca85d397eec2725f16a7dd\"",
+          "after": "\"carr-library/tests/packaging/test_standard_setup_nvda.py\": \"6dea210a4b2d7d39bf6021b1014da3589b103251\""
+        },
+        {
+          "before": "\"carr-library/scripts/read_standard_setup_with_server_wait.py\": \"183416bd2f508c8f9e4a40e7522a9663fa15f172\"",
+          "after": "\"carr-library/scripts/read_standard_setup_with_server_wait.py\": \"@@WAIT_READER_BLOB@@\""
+        },
+        {
+          "before": "expected[\"carr-library/packaging/setup-nvda-owner-inputs.json\"] = \"f8d79f159d69d7bd659e5c52dc1488a2cc238064\"",
+          "after": "expected[\"carr-library/packaging/setup-nvda-owner-inputs.json\"] = \"@@INPUT_CONTRACT_BLOB@@\""
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^\") == \"012a4ba69cc2cbcde34739896dcdcd888ff2405e\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^\") == \"86ea7a00f2f1d8f923ff3fc0e7d965d6dc6dba6f\""
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"a558dda45822594e930e2088f9eecc73c3d51a5c\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"7eb4b4d5e43e10180c6868da31986fdf1965ccba\""
+        },
+        {
+          "before": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 35)",
+          "after": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 43)"
+        },
+        {
+          "before": "          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in all_pins}\n",
+          "after": "          assert sum(row[\"passed\"] for row in records) == 118\n          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in all_pins}\n"
+        }
+      ],
+      "inverse": "EXACT"
+    }
+  ],
+  "remaining_bindings": [
+    "Actual new private5 release metadata and exact selected Setup/qualification rows serialized as the existing strict schema1 contract.",
+    "Replace the one INPUT_CONTRACT_BLOB token in the unchanged wait-reader pin map; save/readback that reader.",
+    "Replace exactly INPUT_CONTRACT_BLOB and WAIT_READER_BLOB in this workflow; verify exact parent/full five-path replacement union before publication."
+  ],
+  "unchanged": [
+    "Original owner materializer5fda, guard/download267df and publisher7abb remain exact.",
+    "Original rate-wait observer2b42/waitpublisherf1bb/shared900 active deadline/MAX3605 server waits and original8 tests remain exact.",
+    "Original actual native16, own-process/foreground/focus/speech/default-No/read-only-selection/install/finish/cleanup steps and all limits remain exact except the reviewed held progress class filter.",
+    "Original 11 private-contract methods remain exact: new receipt uses sameAPP6556 and unchanged asset names; new release/ID/size/hash authority comes exclusively from the actual contract.",
+    "Same separate CORE counts475/547/564/563 and exactNVDA2026.3.2."
+  ],
+  "gates": {
+    "original_contracts": 110,
+    "added_progress": 4,
+    "added_wrapper_admission": 4,
+    "total": 118,
+    "wizard_module": 43,
+    "native_observations": 16
+  },
+  "publication": "NOT_PUBLISHED",
+  "new_private_asset_contract": "NOT_CREATED",
+  "actual_new_native": "NOT_RUN"
+}

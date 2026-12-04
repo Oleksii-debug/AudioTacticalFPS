@@ -1,0 +1,46 @@
+{
+  "schema": "resonance-hymt3-pe-diagnostic-root-peer/1",
+  "status": "CLEAR_BOUNDED_DATA_ONLY_DIAGNOSIS",
+  "packet": "29987cf682485125fac5e34eefed2d950f24be1c",
+  "commit": "8d5810680d7a6463bcbe8b825b92170aa45b11d2",
+  "tree": "eb19720c51eb23c1236a6bf6f05a33f1226abdc2",
+  "sole_parent": "806a83f62866753663b5e2428d6738c98f4b3b4c",
+  "full_union": "3264 leaves; exactly3 replacements, every other mode/type/hash unchanged",
+  "original_failure": "ab2780d9d3bedfa129b1dd3ca68ce25c80469dd4",
+  "source_checks": [
+    {
+      "path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+      "transforms": 8,
+      "full_forward": true,
+      "full_inverse": true,
+      "full_hash": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_hymt3_native_pe.py",
+      "transforms": 2,
+      "full_forward": true,
+      "full_inverse": true,
+      "full_hash": true
+    },
+    {
+      "path": ".github/workflows/resonance-hymt3-native-pe-inspection.yml",
+      "transforms": 11,
+      "full_forward": true,
+      "full_inverse": true,
+      "full_hash": true
+    }
+  ],
+  "review": "Read all8 parser changes, both test transforms with original finite fixture, all11 caller changes, original failure receipt, exact source hashes and full tree/commit.",
+  "findings": [
+    "The original1024-byte string admission stays unchanged. A dedicated ValueError subclass only captures bounded actual bytes/RVA/fileextent/terminator context before preserving refusal.",
+    "Diagnostic scanning is capped at65537 bytes and the original file-backed/directory extent; the full observed ASCII is retained only when a terminator and printable bytes are actually observed.",
+    "Only this explicit string refusal is caught per normal-import/delay-import/export part. The refused part is null, its member/part context retained, and other byte inventories continue; unrelated parser failures still abort.",
+    "Any refused part produces inspection_complete=false, PARTIAL_DATA_ONLY and nonzero helper/workflow outcome. The original fullPASS requirement remains; incomplete closure cannot become success.",
+    "Two new finite real-byte/archive methods test empty/1100-byte contexts and fullhashes, retainedimports/explicit null exports/partial flag. All original12 method bodies remain exact.",
+    "Same pinned25MB native-only transfer and measured52-file inventory, original180/270-second and8MiB report bounds; no model acquisition, extraction or native execution."
+  ],
+  "blocking_findings": [],
+  "actual14": "NOT_RUN",
+  "actual_diagnosis": "NOT_RUN",
+  "external_crt_resolution": "NOT_ESTABLISHED"
+}

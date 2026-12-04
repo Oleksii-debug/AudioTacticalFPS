@@ -1,0 +1,65 @@
+{
+  "schema": "resonance-hymt3-native-crt-primary-source-review/1",
+  "status": "SOURCE_REVIEW_NO_BINARY_CLOSURE_CLAIM",
+  "official_commit": "171527522610996f5f0acf12334e185156ca8f44",
+  "files": [
+    {
+      "role": "release_workflow",
+      "official_git_blob": "11c97ea2cee4c68ce0f46158452c8d2046b77cb9",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/171527522610996f5f0acf12334e185156ca8f44/.github/workflows/release.yml",
+      "bytes": 68564,
+      "sha256": "2cb94af309b89861a1562d6748e72168c5445d8adaab4a3133516fa06da726c1"
+    },
+    {
+      "role": "llvm_toolchain",
+      "official_git_blob": "77e79140798b2fcee2d84a3abdeab315c08b7a03",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/171527522610996f5f0acf12334e185156ca8f44/cmake/x64-windows-llvm.cmake",
+      "bytes": 139,
+      "sha256": "416e1385f9ac92ff29e2158da8b1894ae2cfccc3bb024eb46c3b937cb42477a8"
+    },
+    {
+      "role": "project_cmake",
+      "official_git_blob": "93543defd9fd8498ae2b660c8d1b6c7077b1a6b8",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/171527522610996f5f0acf12334e185156ca8f44/CMakeLists.txt",
+      "bytes": 11160,
+      "sha256": "1e6e5befa3d91f0109b323c4d744539d1e1502867d6a112af79736c4f82817dc"
+    },
+    {
+      "role": "ggml_cmake",
+      "official_git_blob": "7f365b45250c318dbc194862e93616705db61a1b",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/171527522610996f5f0acf12334e185156ca8f44/ggml/CMakeLists.txt",
+      "bytes": 22225,
+      "sha256": "dfff570a4d8f32a5697c6a4fb110a6a0ffea5e87405c479e43072d34d9506d3b"
+    }
+  ],
+  "observations": [
+    "Pinned release Windows CPU build invokes Visual Studio18 vcvarsall on windows-2025-vs2026, installs LLVM22.1.8 and uses the x64 LLVM CMake toolchain.",
+    "That toolchain selects clang/clang++; reviewed root CMake defaults shared libraries ON on this Windows platform.",
+    "The exact release command/toolchain/reviewed root CMake do not force static MSVC runtime linkage. Official CMake documentation identifies DLL runtime as the default when the property is unset and CMP0091 applies.",
+    "Source settings do not prove the binary's exact external DLL or symbol requirements. The measured52-file ZIP contains no named MSVC runtime files; actual PE import/delay/export inspection is required."
+  ],
+  "cmake_reference": "https://cmake.org/cmake/help/latest/prop_tgt/MSVC_RUNTIME_LIBRARY.html",
+  "pe_reference": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+  "core_source": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+  "core_candidates": {
+    "msvcp140.dll": {
+      "bytes": 652136,
+      "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685"
+    },
+    "msvcp140_1.dll": {
+      "bytes": 35696,
+      "sha256": "1c6522f4d005539109aa040f063659704bfda94a224142f50942573cfbcf7ec9"
+    },
+    "vcruntime140.dll": {
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+    },
+    "vcruntime140_1.dll": {
+      "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+    }
+  },
+  "scope_limits": [
+    "CORE candidate bytes must be independently admitted from actual installed bundle and supplement manifests.",
+    "Import names alone are insufficient: exact imported symbols/ordinals and forwarders require compatible provider exports.",
+    "Final native qualification must retain actual loaded-module path/hash proof; host-installed Visual Studio must not conceal a missing packaged dependency."
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "resonance-hymt3-native-pe-first-actual/1",
+  "status": "FAIL_PRESERVED",
+  "commit": "806a83f62866753663b5e2428d6738c98f4b3b4c",
+  "run": 47302928948,
+  "job": 144938696072,
+  "rows": {
+    "raw": {
+      "blob": "d2488edf848626e2c640431066ede3c5451e8a66",
+      "bytes": 38406,
+      "sha256": "fd7a4cdbe4c299d2ddababa4810e2e3d5698c7fd53ec9c9fa60d31f3063433e7"
+    },
+    "report": {
+      "blob": "d3e50426b6dd49a71c4ff05104635e20e9ee76f0",
+      "bytes": 867,
+      "sha256": "8b3581c5a0ad450576b4d66be634c0c4a62de7b6add2a4491d82c7476ab058fc"
+    }
+  },
+  "source": {
+    "tests": 12,
+    "failures": 0,
+    "skipped": 0,
+    "status": "PASS",
+    "measured_seconds": 0.002
+  },
+  "native_download": {
+    "bytes": 25288075,
+    "complete_model_verified": false,
+    "scope": "complete_pinned_asset",
+    "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836"
+  },
+  "actual_failure": {
+    "stage": "PE exports -> PE.string",
+    "message": "PE string is empty, unterminated or exceeds its bound.",
+    "bound": 1024,
+    "member_not_yet_recorded": true
+  },
+  "original_artifact": {
+    "id": 15823579880,
+    "bytes": 1130,
+    "sha256": "b4d6ed8a39c3f9fd1bcabdda4250caa5246e27c0d1dffd848da00b746b3ba8f4",
+    "files": 2
+  },
+  "not_claimed": [
+    "Complete PE dependency inventory",
+    "Any missing-CRT conclusion",
+    "Native/model execution"
+  ],
+  "next_scope": "Bounded actual string/member diagnostics; retain refusal and original bound."
+}
