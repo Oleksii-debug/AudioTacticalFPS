@@ -196,7 +196,7 @@ class NativePEContracts(unittest.TestCase):
             content = b'A' * size
             raw[at(0x1900):at(0x1900) + size + 1] = content + b'\0'
             with self.subTest(size=size), self.assertRaises(pe.PEStringError) as caught:
-                pe.PE(bytes(raw)).exports()
+                pe.PE(bytes(raw)).string(0x1900)
             context = caught.exception.context
             self.assertEqual(context['maximum'], 1024)
             self.assertEqual(context['observed_terminator_distance'], size)
@@ -232,6 +232,96 @@ class NativePEContracts(unittest.TestCase):
                          ('bad.dll', 'exports', 0))
         self.assertEqual(report['required_dlls']['vcruntime140.dll']['importers'],
                          ['bad.dll', 'good.dll'])
+
+
+    def test_exact_four_observed_msvc_export_names_are_preserved(self):
+        # Exact bounded original bytes from run47305132254; no PE image executes.
+        observed = [
+            [
+                "llama-bench-impl.dll",
+                "??$transform@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@std@@@std@@V12@V?$insert_iterator@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@@std@@@2@P6A?AU?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@0@Z@std@@YA?AV?$insert_iterator@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@@std@@@0@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@std@@@0@00V10@P6A?AU?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@0@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@2@Z@Z",
+                "d0ea953bcfbc1081f22c44d5a3135362493ebab4549b2991b24d4c9ff71f5d2f"
+            ],
+            [
+                "llama-common.dll",
+                "??$?0V?$move_iterator@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@U?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@Uordered_map@json_abi_v3_12_0@nlohmann@@Vvector@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@5@_N_J_KNVallocator@5@Uadl_serializer@23@V?$vector@EV?$allocator@E@std@@@5@X@json_abi_v3_12_0@nlohmann@@@std@@@std@@@std@@@std@@@std@@@?$ordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@Uordered_map@json_abi_v3_12_0@nlohmann@@Vvector@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@5@_N_J_KNVallocator@5@Uadl_serializer@23@V?$vector@EV?$allocator@E@std@@@5@X@json_abi_v3_12_0@nlohmann@@U?$less@X@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@Uordered_map@json_abi_v3_12_0@nlohmann@@Vvector@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@5@_N_J_KNVallocator@5@Uadl_serializer@23@V?$vector@EV?$allocator@E@std@@@5@X@json_abi_v3_12_0@nlohmann@@@std@@@2@@json_abi_v3_12_0@nlohmann@@QEAA@V?$move_iterator@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@U?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@Uordered_map@json_abi_v3_12_0@nlohmann@@Vvector@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@5@_N_J_KNVallocator@5@Uadl_serializer@23@V?$vector@EV?$allocator@E@std@@@5@X@json_abi_v3_12_0@nlohmann@@@std@@@std@@@std@@@std@@@std@@0AEBV?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@Uordered_map@json_abi_v3_12_0@nlohmann@@Vvector@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@5@_N_J_KNVallocator@5@Uadl_serializer@23@V?$vector@EV?$allocator@E@std@@@5@X@json_abi_v3_12_0@nlohmann@@@std@@@4@@Z",
+                "f6fc2d612717244b8d7f63f9f256a69c346e0530b196eddf1a38e50e66b99bca"
+            ],
+            [
+                "llama-completion-impl.dll",
+                "??$_Visit@V<lambda_1>@?0??_Destroy@?$_Variant_base@Ucommon_peg_epsilon_parser@@Ucommon_peg_start_parser@@Ucommon_peg_end_parser@@Ucommon_peg_literal_parser@@Ucommon_peg_token_parser@@Ucommon_peg_token_not_parser@@Ucommon_peg_sequence_parser@@Ucommon_peg_choice_parser@@Ucommon_peg_repetition_parser@@Ucommon_peg_and_parser@@Ucommon_peg_not_parser@@Ucommon_peg_any_parser@@Ucommon_peg_space_parser@@Ucommon_peg_chars_parser@@Ucommon_peg_string_parser@@Ucommon_peg_until_parser@@Ucommon_peg_schema_parser@@Ucommon_peg_rule_parser@@Ucommon_peg_ref_parser@@Ucommon_peg_atomic_parser@@Ucommon_peg_tag_parser@@Ucommon_peg_gbnf_parser@@@std@@QEAAXXZ@AEAV?$_Variant_storage_@$0A@Ucommon_peg_epsilon_parser@@Ucommon_peg_start_parser@@Ucommon_peg_end_parser@@Ucommon_peg_literal_parser@@Ucommon_peg_token_parser@@Ucommon_peg_token_not_parser@@Ucommon_peg_sequence_parser@@Ucommon_peg_choice_parser@@Ucommon_peg_repetition_parser@@Ucommon_peg_and_parser@@Ucommon_peg_not_parser@@Ucommon_peg_any_parser@@Ucommon_peg_space_parser@@Ucommon_peg_chars_parser@@Ucommon_peg_string_parser@@Ucommon_peg_until_parser@@Ucommon_peg_schema_parser@@Ucommon_peg_rule_parser@@Ucommon_peg_ref_parser@@Ucommon_peg_atomic_parser@@Ucommon_peg_tag_parser@@Ucommon_peg_gbnf_parser@@@4@@?$_Variant_raw_visit1@$02@std@@SAX_K$$QEAV<lambda_1>@?0??_Destroy@?$_Variant_base@Ucommon_peg_epsilon_parser@@Ucommon_peg_start_parser@@Ucommon_peg_end_parser@@Ucommon_peg_literal_parser@@Ucommon_peg_token_parser@@Ucommon_peg_token_not_parser@@Ucommon_peg_sequence_parser@@Ucommon_peg_choice_parser@@Ucommon_peg_repetition_parser@@Ucommon_peg_and_parser@@Ucommon_peg_not_parser@@Ucommon_peg_any_parser@@Ucommon_peg_space_parser@@Ucommon_peg_chars_parser@@Ucommon_peg_string_parser@@Ucommon_peg_until_parser@@Ucommon_peg_schema_parser@@Ucommon_peg_rule_parser@@Ucommon_peg_ref_parser@@Ucommon_peg_atomic_parser@@Ucommon_peg_tag_parser@@Ucommon_peg_gbnf_parser@@@1@QEAAXXZ@AEAV?$_Variant_storage_@$0A@Ucommon_peg_epsilon_parser@@Ucommon_peg_start_parser@@Ucommon_peg_end_parser@@Ucommon_peg_literal_parser@@Ucommon_peg_token_parser@@Ucommon_peg_token_not_parser@@Ucommon_peg_sequence_parser@@Ucommon_peg_choice_parser@@Ucommon_peg_repetition_parser@@Ucommon_peg_and_parser@@Ucommon_peg_not_parser@@Ucommon_peg_any_parser@@Ucommon_peg_space_parser@@Ucommon_peg_chars_parser@@Ucommon_peg_string_parser@@Ucommon_peg_until_parser@@Ucommon_peg_schema_parser@@Ucommon_peg_rule_parser@@Ucommon_peg_ref_parser@@Ucommon_peg_atomic_parser@@Ucommon_peg_tag_parser@@Ucommon_peg_gbnf_parser@@@1@@Z",
+                "f6cbe49e6a28584edf67376b6d378fba175a679f5b122a7c1b82637fec57d385"
+            ],
+            [
+                "llama-server-impl.dll",
+                "??$_Eqrange@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_KU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_K@std@@@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_KU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_K@std@@@2@@2@@std@@@2@$0A@@std@@@std@@IEBA?AU?$pair@PEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_KU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_K@std@@@2@@2@@std@@PEAX@std@@PEAU12@@1@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z",
+                "caa08c7500107cef75369dc1911671a72a21d266b78dd670bf169cb8c605fa88"
+            ]
+        ]
+        for member, name, digest in observed:
+            content = name.encode('ascii')
+            self.assertEqual(hashlib.sha256(content).hexdigest(), digest)
+            self.assertGreater(len(content), 1024)
+            raw = fixture()
+            put(raw, at(0x1750), 'I', 0x1900)
+            raw[at(0x1900):at(0x1900) + len(content) + 1] = content + b'\0'
+            with self.subTest(member=member):
+                report = pe.PE(bytes(raw)).report()
+            self.assertEqual(report['exports'][0],
+                {'ordinal': 1, 'names': [name], 'forwarder': None})
+            self.assertEqual(report['exports'][1],
+                {'ordinal': 2, 'names': [], 'forwarder': 'KERNEL32.Sleep'})
+            self.assertEqual(report['imports'][0]['names'], ['memcpy'])
+            self.assertEqual(report['delay_imports'][0]['names'], ['?locale'])
+
+    def test_export_name_bound_is_inclusive_and_one_byte_more_refuses(self):
+        self.assertEqual(pe.MAX_EXPORT_NAME, 4096)
+        for length in (4096, 4097):
+            raw = fixture()
+            put(raw, at(0x1750), 'I', 0x1900)
+            content = b'A' * length
+            raw[at(0x1900):at(0x1900) + length + 1] = content + b'\0'
+            if length == 4096:
+                self.assertEqual(pe.PE(bytes(raw)).exports()[0]['names'], ['A' * length])
+            else:
+                with self.assertRaises(pe.PEStringError) as caught:
+                    pe.PE(bytes(raw)).exports()
+                self.assertEqual(caught.exception.context['maximum'], 4096)
+                self.assertEqual(caught.exception.context['observed_terminator_distance'], 4097)
+
+    def test_default_import_and_forwarder_string_bounds_remain_1024(self):
+        content = b'A' * 1025
+        raw = fixture()
+        raw[at(0x1900):at(0x1900) + len(content) + 1] = content + b'\0'
+        put(raw, at(0x1280), 'Q', 0x18fe)
+        for call in (lambda image: image.string(0x1900), lambda image: image.imports()):
+            with self.assertRaises(pe.PEStringError) as caught:
+                call(pe.PE(bytes(raw)))
+            self.assertEqual(caught.exception.context['maximum'], 1024)
+        raw = fixture()
+        put(raw, OPTIONAL + 112, 'II', 0x1700, 0x1000)
+        put(raw, at(0x1740), 'II', 0x2f00, 0x1a00)
+        forwarder = b'KERNEL32.' + b'A' * (1025 - len(b'KERNEL32.'))
+        raw[at(0x1a00):at(0x1a00) + len(forwarder) + 1] = forwarder + b'\0'
+        with self.assertRaises(pe.PEStringError) as caught:
+            pe.PE(bytes(raw)).exports()
+        self.assertEqual(caught.exception.context['maximum'], 1024)
+
+    def test_long_export_admission_still_refuses_nonascii_controls_and_unbacked_termination(self):
+        for content in (b'', b'valid' + bytes([255]), b'valid\nname'):
+            raw = fixture()
+            put(raw, at(0x1750), 'I', 0x1900)
+            raw[at(0x1900):at(0x1900) + len(content) + 1] = content + b'\0'
+            with self.subTest(content=content), self.assertRaises(ValueError):
+                pe.PE(bytes(raw)).exports()
+        raw = fixture()
+        put(raw, SECTION + 8, 'I', 0x3000)
+        put(raw, at(0x1750), 'I', 0x2ff0)
+        raw[at(0x2ff0):] = b'A' * 16
+        with self.assertRaises(pe.PEStringError) as caught:
+            pe.PE(bytes(raw)).exports()
+        self.assertEqual(caught.exception.context['file_backed_remaining'], 16)
+        self.assertFalse(caught.exception.context['observation_complete'])
 
 
 

@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 4
+          fetch-depth: 5
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -29,14 +29,14 @@ jobs:
           import ast, hashlib, os, pathlib, subprocess, sys
           assert sys.version_info[:3] == (3, 12, 16)
           root = pathlib.Path.cwd()
-          parent = "806a83f62866753663b5e2428d6738c98f4b3b4c"
-          parent_tree = "e1d4851baf93e9ea06fa63c7dd7af96422cb7188"
+          parent = "8d5810680d7a6463bcbe8b825b92170aa45b11d2"
+          parent_tree = "eb19720c51eb23c1236a6bf6f05a33f1226abdc2"
           app = "6556e370c7b179161148c03ee74c375ccdf99be5"
           app_tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
           pins = {
               "carr-library/scripts/qualification/hymt3/hymt3_inputs.py": "0a335d377fc7b4b79f1c7d001e087e0a4f8b9702",
-              "carr-library/scripts/qualification/hymt3/inspect_native_pe.py": "20376abd251c773d38d660d72515d9e4b889c371",
-              "carr-library/tests/qualification/test_hymt3_native_pe.py": "fd8933e22fc1ebaf62463c62c73fcecc1ff5b77a",
+              "carr-library/scripts/qualification/hymt3/inspect_native_pe.py": "4d9d3af04677e2bf8dc541f800ec5b9e06017935",
+              "carr-library/tests/qualification/test_hymt3_native_pe.py": "dd01550dd014b6376091c02c98dcc4598505aca3",
           }
           added_sources = set(pins) - {"carr-library/scripts/qualification/hymt3/hymt3_inputs.py"}
           workflow = ".github/workflows/resonance-hymt3-native-pe-inspection.yml"
@@ -73,9 +73,9 @@ jobs:
           assert after[workflow] == ("100644", "blob",
               hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())
           assert not git("status", "--porcelain=v1", "-z")
-          print("All3258 application leaves and prior metadata preserved; exactly3 diagnostic replacements admitted.")
+          print("All3258 application leaves and prior metadata preserved; exactly3 bounded export-symbol replacements admitted.")
           PY
-      - name: Run all14 finite PE-byte contracts before any transfer
+      - name: Run all18 finite PE-byte contracts before any transfer
         timeout-minutes: 3
         shell: bash
         run: |
@@ -89,10 +89,10 @@ jobs:
           before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
           values = runpy.run_path(str(root / names[-1]), run_name="hymt_pe_contract_module")
           suite = unittest.TestLoader().loadTestsFromTestCase(values["NativePEContracts"])
-          assert suite.countTestCases() == 14
+          assert suite.countTestCases() == 18
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
-          passed = (result.wasSuccessful() and result.testsRun == 14 and not result.skipped
+          passed = (result.wasSuccessful() and result.testsRun == 18 and not result.skipped
               and not result.expectedFailures and not result.unexpectedSuccesses and before == after)
           report = dict(schema="resonance-hymt3-native-pe-source/1", status="PASS" if passed else "FAIL",
               tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
@@ -102,7 +102,7 @@ jobs:
           with path.open("x", encoding="utf-8", newline="\n") as output:
               json.dump(report, output, sort_keys=True, indent=2)
               output.write("\n")
-          assert passed, "All14 exact PE contracts must pass before transfer."
+          assert passed, "All18 exact PE contracts must pass before transfer."
           PY
           git diff --exit-code HEAD --
       - name: Inspect only the exact native ZIP imports exports and delay imports

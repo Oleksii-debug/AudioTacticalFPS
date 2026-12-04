@@ -21,6 +21,8 @@ ARCHIVE_SHA256 = '44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba618
 MAX_REPORT = 8 * 1024**2
 MAX_FILE = 128 * 1024**2
 MAX_SYMBOLS = 65536
+# Exported C++ template names exceed short DLL and forwarder strings.
+MAX_EXPORT_NAME = 4096
 
 
 def require(value, message):
@@ -202,7 +204,7 @@ class PE:
         for index in range(name_count):
             ordinal = self.rnumber(ordinals + 2 * index, 'H')
             require(ordinal < count, 'PE export name points outside its address table.')
-            name = self.string(self.rnumber(names + 4 * index, 'I'))
+            name = self.string(self.rnumber(names + 4 * index, 'I'), maximum=MAX_EXPORT_NAME)
             aliases.setdefault(ordinal, []).append(name)
         rows = []
         for index in range(count):
