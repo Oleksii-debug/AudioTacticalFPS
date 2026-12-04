@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "kind": "targeted-academic-windows-qualification-source-plan",
+  "status": "SOURCE_REVIEW_ONLY_ACTUAL_WINDOWS_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "b42361059fde48b9bf8b13f8aa67dd97aab92a7e",
+    "tree": "356380d28caa27c3ee46f30c34590eabc9a8e3e3",
+    "leaves": 4234
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-academic-fixture-windows.yml",
+    "bytes": 7896,
+    "sha256": "a47622a682603447626f25672a85bb92b43994404d9bcca850a19d87db6339c2",
+    "git_blob": "8ac418ff76904aad82575689a98071d5a4927bd0",
+    "previously_absent": true,
+    "steps": 7
+  },
+  "patch": {
+    "bytes": 8368,
+    "sha256": "7dc30c2278db0c103895aa35fdc4dc372a6061ac6196aa7d6b4fbdff8eb34b55",
+    "git_blob": "2975ebfe562d34c882a810e1f59fdb4a79135dbc",
+    "add_file": true,
+    "body_reconstruction_exact": true,
+    "all_other_existing_paths_unchanged": true
+  },
+  "purpose": "Qualify the existing full 107-case academic module on actual Windows after the reviewed one-line schema-transaction fixture correction, before scheduling the existing longer CARR workflow on the exact same commit.",
+  "source_gate": {
+    "push_branch": "resonance/academic-fixture-qualification-20261204",
+    "repository_and_event_and_ref_job_guard": true,
+    "pull_request": false,
+    "workflow_dispatch": false,
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency_cancel_in_progress": false,
+    "runner": "windows-2022",
+    "python_version": "3.11",
+    "architecture": "x64",
+    "job_timeout_minutes": 25,
+    "test_step_timeout_minutes": 12,
+    "ci_check_module_timeout_seconds": 600,
+    "ci_check_default_modes": [
+      "source",
+      "offline"
+    ],
+    "command": "& $env:CARR_PYTHON scripts/ci_check.py tests/research/test_academic_library.py",
+    "jobs": 1,
+    "complete_expected_cases": 107,
+    "selection_changed": false,
+    "runner_modified": false
+  },
+  "exact_inputs": {
+    "fixture": {
+      "path": "carr-library/tests/research/test_academic_library.py",
+      "blob": "01500e4be240445346bc53eed588e0312305d1c9",
+      "sha256": "b29fe5e96f569b002d1226ae3f3c46fdf5b622ebb40633d043626c8713d54893"
+    },
+    "ci_check": {
+      "path": "carr-library/scripts/ci_check.py",
+      "blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5"
+    },
+    "windows_lock": {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+    },
+    "asr_build_requirements": {
+      "path": "carr-library/packaging/supplied-asr-build-requirements.txt",
+      "blob": "ca4555842f98f51c6dd9f056ecee6440e1fc1027"
+    }
+  },
+  "reused_setup": {
+    "source_workflow_blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+    "source_step": "Install the actual desktop package in a fresh environment",
+    "whole_24_line_step_exact": true,
+    "step_sha256": "5b36769b33abb6fa60bb05f4e9293e5b7353a8489a4bb9c7e8a0604e24e98e55",
+    "checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "setup_python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "upload_artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    "existing_test_dependency_versions": [
+      "pytest==9.0.2",
+      "reportlab==4.4.9",
+      "openpyxl==3.1.5",
+      "setuptools==84.2.1",
+      "wheel==0.48.0"
+    ],
+    "dependency_network": "Only existing desktop/test dependency installation; required tests themselves use the unchanged offline policy.",
+    "models": false,
+    "application_archive_build": false,
+    "private_assets_or_credentials": false
+  },
+  "admission": {
+    "source_head_equals_event_sha": true,
+    "actual_source_tree_recorded": true,
+    "all_four_input_git_blobs_required_before_setup": true,
+    "exact_107_junit_passed_zero_failed_zero_skipped_pytest_exit_zero_row_required": true,
+    "exact_one_required_suite_passed_zero_failed_summary_required": true,
+    "actual_runner_exit_zero_required": true,
+    "module_elapsed_and_invocation_wall_seconds_recorded": true,
+    "full_original_text_sha256_recorded": true
+  },
+  "retention": {
+    "if": "always()",
+    "artifact": "resonance-academic-fixture-${{ github.run_id }}-${{ github.run_attempt }}",
+    "path": "carr-library/ci-results/",
+    "retention_days": 7,
+    "only_text_identity_dependency_inventory_and_test_result_files": true,
+    "results": [
+      "academic-source.json",
+      "tested-commit.txt",
+      "installed-packages.json",
+      "native-runtime.json",
+      "academic-module.txt",
+      "academic-qualification.json"
+    ],
+    "actual_receipt_status_remains_pending": true
+  },
+  "next_steps": [
+    "Root composes this workflow with the reviewed fixture and proofs in one commit descending from b423.",
+    "Activate only the dedicated qualification branch first.",
+    "After actual source-bound 107-case SUCCESS and original evidence review, activate the existing full branch on that exact same immutable commit.",
+    "A targeted single-module PASS does not replace any existing full-CARR, native, model or recipient gate."
+  ],
+  "limitations": [
+    "Local executor unavailable; no actual YAML/PowerShell parser or runtime execution claimed by this preparation.",
+    "No Windows performance success or overall full-CARR success is claimed.",
+    "All existing CARR workflows, selectors, budgets and product runtime remain unchanged."
+  ],
+  "actions": {
+    "loose_blobs_only": true,
+    "commits": false,
+    "refs": false,
+    "workflow_activation": false,
+    "tests": false,
+    "models": false
+  }
+}

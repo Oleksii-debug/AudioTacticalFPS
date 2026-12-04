@@ -1,0 +1,781 @@
+{
+  "schema_version": 1,
+  "kind": "independent-public-full-daf-terminal-evidence-review",
+  "status": "EVIDENCE_REVIEW_PASS_OVERALL_RUN_FAILURE",
+  "reviewer_lane": "import_acceptance",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "evidence_manifest": {
+    "git_blob": "2292a0a761b50369d85f67c25815bf564c92302c",
+    "bytes": 2481,
+    "sha256": "5668b956b88f2e26e41e6325f51f8096402ad130d77e8a7c1a84ae1075f3ba8e"
+  },
+  "inputs": [
+    {
+      "path": "carr-library/docs/acceptance/public-full-daf-failure-20261204/README.md",
+      "git_blob": "1aabefa012e41a595cc2bfe5650a02cc7c60e3f8",
+      "bytes": 5831,
+      "sha256": "8932b5088042981de6a730ee851a14ce71636e0796edcd24702e19389c680fc1",
+      "remote_raw_readback_verified": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/public-full-daf-failure-20261204/observation.json",
+      "git_blob": "d05a86fb6d7b9826b4c32a6bbc7a41f1a7453bc3",
+      "bytes": 68790,
+      "sha256": "d8c4677ab32cee270fddbbfd4286d1adbbe53aaff00ca678c579b7c2eb4c36b0",
+      "remote_raw_readback_verified": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/public-full-daf-failure-20261204/terminal-api.json",
+      "git_blob": "dfda726f1e98cd32cb59e1fcffe9aac0d5ccdfb7",
+      "bytes": 23438,
+      "sha256": "b087aba287a02bdffaf52422dea42850faebfed9d0ed2000cddc978c0ee9c152",
+      "remote_raw_readback_verified": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/public-full-daf-failure-20261204/integrated-original.log",
+      "git_blob": "36c577221309193a0d42b8acbb0a80d5cf59e3e5",
+      "bytes": 4924630,
+      "sha256": "ccf928d33ae8d01319318efc1d0243d7b53f5404d75fd7413a313751b6a15f70",
+      "remote_raw_readback_verified": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/public-full-daf-failure-20261204/keyboard-original.log",
+      "git_blob": "62e3b15be2c35128b368ecb4f032ab5a5fce79a9",
+      "bytes": 199459,
+      "sha256": "8dcfd5b4d9cf212765a69f8e44ddd9a469af24dfba07ee2541d493105cf207d2",
+      "remote_raw_readback_verified": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/public-full-daf-failure-20261204/linux-original.log",
+      "git_blob": "a105162bb42d78ecc6400aa652079f33b73dbd64",
+      "bytes": 1862307,
+      "sha256": "653b0529ecb045208f09971d7c540efa2e3be7f41f6ebb43f3778dc26463095e",
+      "remote_raw_readback_verified": true
+    }
+  ],
+  "actual_identity": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "branch": "resonance/full-qualification-20261203",
+    "commit": "daf4a17752a72be2d324ad4e79de6954993c4780",
+    "tree": "1c8b0be95723ea52d74dd4e0d880fdd4d60dac3f",
+    "workflow_path": ".github/workflows/carr-windows.yml",
+    "workflow_blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+    "workflow_sha256": "1b9539319851f9433ffedd56b27c0c9f60374837bc4423a9992fc8838e6731f6",
+    "run_id": 47296910831,
+    "run_number": 1185,
+    "workflow_id": 431790676
+  },
+  "actual_overall": "FAILURE",
+  "three_jobs": [
+    {
+      "id": 144918597867,
+      "name": "Windows x64 / native commands and draft recovery",
+      "run_id": 47296910831,
+      "conclusion": "success",
+      "status": "completed",
+      "non_success_steps": []
+    },
+    {
+      "id": 144918598381,
+      "name": "Linux / portable shared state and process boundaries",
+      "run_id": 47296910831,
+      "conclusion": "success",
+      "status": "completed",
+      "non_success_steps": []
+    },
+    {
+      "id": 144918598540,
+      "name": "Windows x64 / CPython 3.11 / integrated desktop",
+      "run_id": 47296910831,
+      "conclusion": "failure",
+      "status": "completed",
+      "non_success_steps": [
+        {
+          "number": 44,
+          "name": "Run required integrated source workflows",
+          "conclusion": "failure"
+        },
+        {
+          "number": 45,
+          "name": "Prepare the pinned local model through the existing upstream verifier",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 46,
+          "name": "Build and execute the native launcher privately",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 47,
+          "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 48,
+          "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 97,
+          "name": "Post Set up native x64 CPython",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ],
+  "source_checkout_lines": {
+    "integrated": [
+      {
+        "line": 104,
+        "text": "daf4a17752a72be2d324ad4e79de6954993c4780"
+      },
+      {
+        "line": 132,
+        "text": "daf4a17752a72be2d324ad4e79de6954993c4780"
+      }
+    ],
+    "keyboard": [
+      {
+        "line": 101,
+        "text": "daf4a17752a72be2d324ad4e79de6954993c4780"
+      },
+      {
+        "line": 166,
+        "text": "daf4a17752a72be2d324ad4e79de6954993c4780"
+      }
+    ],
+    "linux": [
+      {
+        "line": 116,
+        "text": "daf4a17752a72be2d324ad4e79de6954993c4780"
+      },
+      {
+        "line": 144,
+        "text": "daf4a17752a72be2d324ad4e79de6954993c4780"
+      }
+    ]
+  },
+  "source_tree": {
+    "git_tree": "1c8b0be95723ea52d74dd4e0d880fdd4d60dac3f",
+    "complete_leaves": 4230,
+    "truncated": false,
+    "workflow_git_blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+    "workflow_bytes": 156262,
+    "workflow_sha256": "1b9539319851f9433ffedd56b27c0c9f60374837bc4423a9992fc8838e6731f6"
+  },
+  "product_projection": {
+    "paths": 684,
+    "from": "9bb2f02a974b165ce907636ef8ae188201046875",
+    "to": "daf4a17752a72be2d324ad4e79de6954993c4780",
+    "all_path_mode_type_blob_equal": true
+  },
+  "original_count_checks": {
+    "integrated_strict_groups": [
+      {
+        "line": 1651,
+        "modules": 19,
+        "passed": 19,
+        "failed": 0,
+        "cases": 771
+      },
+      {
+        "line": 6807,
+        "modules": 119,
+        "passed": 119,
+        "failed": 0,
+        "cases": 2865
+      },
+      {
+        "line": 7089,
+        "modules": 4,
+        "passed": 4,
+        "failed": 0,
+        "cases": 150
+      },
+      {
+        "line": 7584,
+        "modules": 2,
+        "passed": 2,
+        "failed": 0,
+        "cases": 8
+      },
+      {
+        "line": 8139,
+        "modules": 4,
+        "passed": 4,
+        "failed": 0,
+        "cases": 250
+      },
+      {
+        "line": 9081,
+        "modules": 24,
+        "passed": 24,
+        "failed": 0,
+        "cases": 486
+      },
+      {
+        "line": 10586,
+        "modules": 1,
+        "passed": 1,
+        "failed": 0,
+        "cases": 26
+      },
+      {
+        "line": 32098,
+        "modules": 271,
+        "passed": 270,
+        "failed": 1,
+        "cases": 7462
+      }
+    ],
+    "complete_counts": {
+      "integrated": {
+        "strict_modules": 443,
+        "strict_cases": 12018,
+        "assistant_modules": 129,
+        "assistant_cases": 5711,
+        "assistant_deselected": 55
+      },
+      "keyboard": {
+        "strict_modules": 10,
+        "strict_cases": 302,
+        "assistant_modules": 0,
+        "assistant_cases": 0,
+        "assistant_deselected": 0
+      },
+      "linux": {
+        "strict_modules": 233,
+        "strict_cases": 6341,
+        "assistant_modules": 5,
+        "assistant_cases": 751,
+        "assistant_deselected": 0
+      }
+    },
+    "all_original_strict_rows_checked_failed_skipped_pytest_exit_zero": true,
+    "all129_original_assistant_JSON_rows_checked": true,
+    "all129_suite_names_unique": true,
+    "all_observed_assistant_row_counts_selection_source_hashes_match": true,
+    "declared_Windows_platform_deselections": 55,
+    "Linux_assistant_deselections": 0,
+    "scope": "These are observed module/test executions in distinct gate groups, not a union of unique tests. The incomplete academic module's89 printed PASS markers are excluded."
+  },
+  "first_failure": {
+    "original_run_line": 22380,
+    "original_failure_line": 26320,
+    "started": "2026-12-04T09:11:14.3263287Z",
+    "failed": "2026-12-04T09:21:14.5618962Z",
+    "printed_partial_passes": 89,
+    "partial_passes_not_counted_as_qualification": true,
+    "collected": 107,
+    "whole_module_timeout_seconds": 600,
+    "academic_faulthandler_stack": false,
+    "unique_stall_cause": "NOT_ESTABLISHED",
+    "next_progress": "test_duplicate_preview_budget_rejects_before_constructing_the_first_entry[4-ris]",
+    "step": 44,
+    "step_name": "Run required integrated source workflows",
+    "suite": "tests/research/test_academic_library.py",
+    "source_blob": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+    "source_sha256": "d4e1af792fb5ba8caefbd22a9b90eb7fd0b9ac99f52d58fd78d81b645fd601f4",
+    "checker_blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+    "checker_sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd",
+    "failure_type": "subprocess.TimeoutExpired",
+    "source_mode": "source/offline",
+    "Python": "3.11.9",
+    "faulthandler_per_case_seconds": 120,
+    "other_later_stacks": [
+      {
+        "suite": "tests/reader/test_streamed_source_view.py",
+        "timestamp": "2026-12-04T09:26:58.0660559Z",
+        "frame": "tests/reader/test_streamed_source_view.py:40 via ingest/worker.py:815",
+        "following_strict_result": "PASS",
+        "passed": 8,
+        "elapsed_seconds": 160.76
+      },
+      {
+        "suite": "tests/e2e/test_streamed_source_import.py",
+        "timestamp": "2026-12-04T09:27:44.3728081Z",
+        "frame": "tests/e2e/test_streamed_source_import.py:129 via ingest/worker.py:815",
+        "following_strict_result": "PASS",
+        "passed": 5,
+        "elapsed_seconds": 204.14
+      }
+    ],
+    "claim_limit": "The original shows a whole-module600s deadline, not a proved600s hang in the last progress node. The two later120s stacks belong to other modules and both have subsequent strict PASS."
+  },
+  "pre_bundle_reports": {
+    "count": 40,
+    "each_reconciled_to_complete_original_JSON_at_reported_line": true,
+    "rows": [
+      {
+        "line": 514,
+        "status": "PASS",
+        "checks": 9,
+        "scopes": {
+          "windows_nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 7117,
+        "status": "PASS",
+        "checks": null,
+        "scopes": {
+          "catalogue_models": {
+            "fast": 162,
+            "best": 162
+          },
+          "real_bundled_model_preparation": "NOT_REQUESTED",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 7203,
+        "status": "PASS",
+        "checks": 43,
+        "scopes": {
+          "language_quality": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 7296,
+        "status": "PASS",
+        "checks": 64,
+        "scopes": {
+          "nvda": "NOT_RUN",
+          "os_picker_interaction": "NOT_RUN",
+          "package_mode": "installed",
+          "speech_or_audio": "NOT_RUN"
+        }
+      },
+      {
+        "line": 7345,
+        "status": "PASS",
+        "checks": 48,
+        "scopes": {
+          "package_mode": "installed",
+          "speech_or_voice": "NOT_RUN",
+          "physical_keys": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 7440,
+        "status": "PASS",
+        "checks": 41,
+        "scopes": {
+          "external_viewer": "recording callback only",
+          "manual_keyboard": "NOT_RUN",
+          "native_file_pickers": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 7465,
+        "status": "PASS",
+        "checks": 18,
+        "scopes": {
+          "native_runtime_active": false,
+          "windows_nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 7490,
+        "status": "PASS",
+        "checks": 12,
+        "scopes": {
+          "native_runtime_active": false,
+          "windows_nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 7515,
+        "status": "PASS",
+        "checks": 9,
+        "scopes": {
+          "file_picker": "NOT_RUN",
+          "manual_nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9289,
+        "status": "PASS",
+        "checks": 51,
+        "scopes": {
+          "voice_quality": "NOT_QUALIFIED",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9319,
+        "status": "PASS",
+        "checks": 29,
+        "scopes": {
+          "native_file_picker": "NOT_RUN",
+          "manual_nvda": "NOT_RUN",
+          "playback_device_acceptance": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9355,
+        "status": "PASS",
+        "checks": 35,
+        "scopes": {
+          "physical_playback": "NOT_RUN",
+          "physical_keyboard": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "language_quality": "NOT_CLAIMED"
+        }
+      },
+      {
+        "line": 9401,
+        "status": "PASS",
+        "checks": 45,
+        "scopes": {
+          "physical_playback": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "language_quality": "NOT_CLAIMED"
+        }
+      },
+      {
+        "line": 9421,
+        "status": "PASS",
+        "checks": 19,
+        "scopes": {
+          "physical_keyboard": "NOT_RUN",
+          "physical_playback": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9452,
+        "status": "PASS",
+        "checks": 30,
+        "scopes": {
+          "physical_audio": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "scope": "Actual installed Windows media controls, synthetic PCM conversion and lifecycle."
+        }
+      },
+      {
+        "line": 9464,
+        "status": "PASS",
+        "checks": 11,
+        "scopes": {
+          "full_file_picker_flow": "NOT_RUN",
+          "manual_nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9666,
+        "status": "PASS",
+        "checks": 108,
+        "scopes": {
+          "installer": "NOT_RUN",
+          "manual_keyboard": "NOT_RUN",
+          "native_file_pickers": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9719,
+        "status": "PASS",
+        "checks": null,
+        "scopes": {
+          "exact_scope_review": true,
+          "remote_model": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9732,
+        "status": "PASS",
+        "checks": 12,
+        "scopes": {
+          "physical_audio": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9745,
+        "status": "PASS",
+        "checks": 12,
+        "scopes": {
+          "physical_audio": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9746,
+        "status": "PASS",
+        "checks": null,
+        "scopes": {
+          "saved_without_scope_or_approval": true,
+          "separate_fresh_scope_preview_and_run": true,
+          "model_inference": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "restored_scope_inert": true
+        }
+      },
+      {
+        "line": 9747,
+        "status": "PASS",
+        "checks": 9,
+        "scopes": {
+          "file_picker": "NOT_RUN",
+          "manual_nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9754,
+        "status": "PASS",
+        "checks": null,
+        "scopes": {
+          "nvda": "NOT_RUN",
+          "local_runtime_inference": "NOT_RUN",
+          "local_model_identity": "NOT_ATTESTED"
+        }
+      },
+      {
+        "line": 9761,
+        "status": "PASS",
+        "checks": null,
+        "scopes": {
+          "nvda": "NOT_RUN",
+          "local_runtime_inference": "NOT_RUN",
+          "local_model_identity": "NOT_ATTESTED"
+        }
+      },
+      {
+        "line": 9787,
+        "status": "PASS",
+        "checks": null,
+        "scopes": {
+          "nvda": "NOT_RUN",
+          "speech_synthesis": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9817,
+        "status": "PASS",
+        "checks": null,
+        "scopes": {
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9872,
+        "status": "PASS",
+        "checks": 26,
+        "scopes": {
+          "package_mode": "installed",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9890,
+        "status": "PASS",
+        "checks": 17,
+        "scopes": {
+          "installed_models": [],
+          "runtime_integrity": "unavailable",
+          "english_inference": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 9943,
+        "status": "PASS",
+        "checks": 27,
+        "scopes": {
+          "native_file_picker_operation": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "source_override": null
+        }
+      },
+      {
+        "line": 10050,
+        "status": "PASS",
+        "checks": 81,
+        "scopes": {
+          "manual_keyboard": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "models_installed": false,
+          "models_downloaded": false
+        }
+      },
+      {
+        "line": 10076,
+        "status": "PASS",
+        "checks": 8,
+        "scopes": {
+          "external_viewer": "recording callback only",
+          "windows_nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 10129,
+        "status": "PASS",
+        "checks": 27,
+        "scopes": {
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 10155,
+        "status": "PASS",
+        "checks": 8,
+        "scopes": {
+          "windows_nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 10244,
+        "status": "PASS",
+        "checks": 63,
+        "scopes": {
+          "nvda": "NOT_RUN",
+          "os_file_picker": "NOT_EXERCISED"
+        }
+      },
+      {
+        "line": 10302,
+        "status": "PASS",
+        "checks": 32,
+        "scopes": {
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 10355,
+        "status": "PASS",
+        "checks": 27,
+        "scopes": {
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 10409,
+        "status": "PASS",
+        "checks": 28,
+        "scopes": {
+          "nvda": "NOT_RUN"
+        }
+      },
+      {
+        "line": 10435,
+        "status": "PASS",
+        "checks": 11,
+        "scopes": {
+          "windows_nvda": "NOT_RUN",
+          "ebook_model_sha256": "f0388e505baa9e7109720f2fac96f4a5e832d8486c65d3c0946e9cec4b0bb461"
+        }
+      },
+      {
+        "line": 10488,
+        "status": "PASS",
+        "checks": 27,
+        "scopes": {
+          "nvda": "NOT_RUN",
+          "source_override": null
+        }
+      },
+      {
+        "line": 10514,
+        "status": "PASS",
+        "checks": 20,
+        "scopes": {
+          "windows_nvda": "NOT_RUN"
+        }
+      }
+    ],
+    "scope": "Earlier host-package/native diagnostics preserve their own exact limitations. They do not qualify the later sealed complete bundle, standard installer, manual NVDA or physical audio."
+  },
+  "skipped_product_phases": [
+    {
+      "number": 45,
+      "name": "Prepare the pinned local model through the existing upstream verifier",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 46,
+      "name": "Build and execute the native launcher privately",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 47,
+      "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 48,
+      "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+      "conclusion": "skipped"
+    }
+  ],
+  "artifacts": [
+    {
+      "job": "integrated",
+      "id": 15827591119,
+      "name": "carr-windows-daf4a17752a72be2d324ad4e79de6954993c4780-1",
+      "bytes": 619559,
+      "digest": "sha256:8e6b47670e77104246f1ded7c26ba9264af2a33473f6006301be0edea52a2a47",
+      "metadata_and_original_upload_log_match": true,
+      "archive_download_or_extraction": false
+    },
+    {
+      "job": "linux",
+      "id": 15823071312,
+      "name": "portable-shared-daf4a17752a72be2d324ad4e79de6954993c4780",
+      "bytes": 165540,
+      "digest": "sha256:9e4c13a8532af62f1f9d365db943a520e0573590ab51a8693694c99049030106",
+      "metadata_and_original_upload_log_match": true,
+      "archive_download_or_extraction": false
+    },
+    {
+      "job": "keyboard",
+      "id": 15822191960,
+      "name": "carr-keyboard-daf4a17752a72be2d324ad4e79de6954993c4780-1",
+      "bytes": 26430,
+      "digest": "sha256:8958d42f98e0a0c83aa2696ee674a43b6435a674bb4ec0a4a242c2c13df33264",
+      "metadata_and_original_upload_log_match": true,
+      "archive_download_or_extraction": false
+    }
+  ],
+  "no_reclassification": {
+    "public_daf_overall_remains_failure": true,
+    "steps45_to48_not_run": true,
+    "new_three_bundle_seal_checkpoints_not_exercised": true,
+    "installed_bulk_not_exercised": true,
+    "standard_installer_not_exercised": true,
+    "earlier_owner_e56_acceptance_separate": true,
+    "earlier_Hy_actual_proofs_separate": true,
+    "private_MAIN715_runner0_failure_not_changed": true,
+    "private_recipient_and_actual_core5_not_claimed": true
+  },
+  "related_source_preparation": {
+    "fixture_blob": "01500e4be240445346bc53eed588e0312305d1c9",
+    "source_review_blob": "5ecf00ec80186a08e2490dc1933f9c05ac65948b",
+    "status": "SEPARATE_SOURCE_ONLY_TARGETED107_WINDOWS_PENDING",
+    "scope": "One fixture-only schema transaction wrapper; it neither changes nor retrospectively passes this original DAF run."
+  },
+  "limitations": [
+    "No fresh status polling was performed; normalized retained terminal metadata and originals were reviewed.",
+    "No original artifact ZIP was downloaded, checked for CRC or extracted.",
+    "No source/native/model or installed qualification was executed by this peer.",
+    "No unique academic-stall cause is inferred from buffered progress.",
+    "The test-fixture improvement is a separate prospective source change; validation remains pending."
+  ],
+  "actions": {
+    "read_original_metadata_and_blobs": true,
+    "recomputed_UTF8_lengths_SHA256_and_Git_OIDs": true,
+    "parsed_original_strict_rows_assistant_JSON_and_native_JSON": true,
+    "source_execution": false,
+    "models": false,
+    "job_polling": false,
+    "ref_changes": false,
+    "commit_creation": false,
+    "workflow_activation": false,
+    "only_write": "one public independent evidence-review blob"
+  },
+  "conclusion": "The six-file preservation packet accurately records the DAF overall failure and the exact completed subsets. Its counts, first-failure limit, three terminal jobs, source/workflow identity and NOT_RUN boundaries agree with the retained originals; it must not be used as completed full integrated acceptance."
+}

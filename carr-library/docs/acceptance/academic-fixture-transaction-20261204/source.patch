@@ -1,0 +1,11 @@
+--- a/carr-library/tests/research/test_academic_library.py
++++ b/carr-library/tests/research/test_academic_library.py
+@@ -20,7 +20,7 @@
+     connection = sqlite3.connect(tmp_path / 'academic.sqlite', isolation_level=None)
+     connection.execute('PRAGMA foreign_keys=ON')
+     connection.execute('PRAGMA recursive_triggers=ON')
+-    connection.executescript(SCHEMAS[CURRENT_SCHEMA_VERSION])
++    connection.executescript('BEGIN;\n' + SCHEMAS[CURRENT_SCHEMA_VERSION] + '\nCOMMIT;')
+     for identity in ('first', 'second'):
+         connection.execute('INSERT INTO workspace VALUES(?)', (identity,))
+         connection.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', (identity, identity))
