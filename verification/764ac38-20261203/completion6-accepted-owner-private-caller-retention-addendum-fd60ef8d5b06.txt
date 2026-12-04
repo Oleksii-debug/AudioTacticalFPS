@@ -1,0 +1,44 @@
+{
+  "schema": "resonance-madlad7-v2-private-caller-original-observation-retention-addendum/1",
+  "status": "SOURCE_ONLY_ACTUAL_BINDINGS_PENDING",
+  "base": {
+    "blob": "b33dee1673bd2e99c0729b9a14f5692d29687213",
+    "bytes": 25241,
+    "sha256": "6abb4030852116d7e771d59052baee61b9955410173a6b262951b03d7a1798d3"
+  },
+  "successor": {
+    "blob": "7d7f9779dcdf7d38f522eb184939c0042744523b",
+    "bytes": 28788,
+    "sha256": "2b1376aa01c97755aad9f2250c0e09a78faf4e7f4fb12b571637178fbaaa2c39",
+    "lines": 444
+  },
+  "base_packet": "ee2d927fac116f6746545191145576ddffbc356c",
+  "base_peer": "9c9b4cd07ea0aa39f29958f89cb92505ad81f4f1",
+  "shared_helper_draft": "6ba61e34724583a5c78a4b8fdf2c000d6bbae4ac",
+  "changes": [
+    {
+      "before": "    timeout-minutes: 110\n",
+      "after": "    timeout-minutes: 120\n",
+      "count": 1,
+      "reason": "Covers the added always-retention step with finite existing admission/materialization/publication/source-audit stage envelopes and checkout overhead."
+    },
+    {
+      "before": "          for name, value in ((\"owner-manifest.json\", manifest),\n                              (\"materialization.json\", materialized[\"receipt\"])):\n",
+      "after": "          for name, value in ((\"owner-manifest.json\", manifest),):\n",
+      "count": 1,
+      "reason": "Retain the helper's complete original materialization receipt rather than a separately pretty-serialized duplicate."
+    },
+    {
+      "before": "      - name: Recheck every source before private retention\n",
+      "after": "      - name: Preserve complete artifact-reader observations on every outcome\n        id: preserve_reader\n        if: always() && steps.admit.outcome == 'success'\n        timeout-minutes: 3\n        run: |\n          set -euo pipefail\n          python -I -S -B -X utf8 - <<'PY'\n          import hashlib, json, os, pathlib, stat\n          stage = pathlib.Path(os.environ[\"MADLAD_PRIVATE_STAGE\"]).resolve(strict=True)\n          evidence = pathlib.Path(os.environ[\"MADLAD_PRIVATE_EVIDENCE\"]).resolve(strict=True)\n          output = evidence / \"artifact-reader\"\n          assert not os.path.lexists(output)\n          output.mkdir()\n          work = stage / \"work\"\n          records = {}\n          names = [(name, 1024**2) for name in\n              (\"api/run.json\", \"api/jobs.json\", \"api/artifact.json\", \"api/commit.json\", \"api/workflow.json\")]\n          names += [(\"materialization.json\", 16*1024**2), (\"materialization-failure.json\", 65536)]\n          if os.path.lexists(work):\n              info = work.lstat()\n              assert stat.S_ISDIR(info.st_mode) and not stat.S_ISLNK(info.st_mode)\n              assert not getattr(info, \"st_file_attributes\", 0) & 0x400\n              api = work / \"api\"\n              if os.path.lexists(api):\n                  info = api.lstat()\n                  assert stat.S_ISDIR(info.st_mode) and not stat.S_ISLNK(info.st_mode)\n                  assert not getattr(info, \"st_file_attributes\", 0) & 0x400\n                  assert {path.name for path in api.iterdir()} <= {\"run.json\", \"jobs.json\", \"artifact.json\", \"commit.json\", \"workflow.json\"}\n              for name, maximum in names:\n                  path = work / name\n                  if not os.path.lexists(path):\n                      continue\n                  before = path.lstat()\n                  assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1\n                  assert not getattr(before, \"st_file_attributes\", 0) & 0x400\n                  assert 0 <= before.st_size <= maximum\n                  raw = path.read_bytes()\n                  after = path.stat()\n                  assert len(raw) == before.st_size\n                  assert (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) == (\n                      after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)\n                  target = output / name\n                  target.parent.mkdir(parents=True, exist_ok=True)\n                  with target.open(\"xb\") as stream:\n                      assert stream.write(raw) == len(raw)\n                  assert target.read_bytes() == raw\n                  records[name] = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())\n          value = dict(schema=\"resonance-madlad7-v2-private-materializer-observation-retention/1\",\n              files=records, count=len(records), complete_original_bytes=True,\n              materialization_step_outcome=\"${{ steps.materialize.outcome }}\",\n              scope=\"Exact safe API bodies and materializer receipt or failure; producer originals remain in the unchanged full qualification archive.\",\n              binary_or_model_payload_copied=False, signed_download_urls_or_auth_headers_recorded=False)\n          with (output / \"retention.json\").open(\"x\", encoding=\"ascii\", newline=\"\\n\") as stream:\n              json.dump(value, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write(\"\\n\")\n          print(\"MADLAD7_V2_MATERIALIZER_OBSERVATIONS \" + json.dumps(\n              dict(files=len(records), materialization_step_outcome=value[\"materialization_step_outcome\"]), sort_keys=True))\n          PY\n      - name: Recheck every source before private retention\n",
+      "count": 1,
+      "reason": "Always preserve exactly five ordinary API metadata bodies and original helper receipt/failure on success or failure; no signedURL/authheaders or producer binary copies."
+    }
+  ],
+  "whole_forward_inverse": true,
+  "issue": "The helper writes five complete safe API metadata observations and its original materialization or failure receipt under work. The previous caller retained only a reserialized compact success receipt and would lose the original phase report on failure.",
+  "preservation": "An independent always-run CI step copies all those bounded ordinary files exactly; it cannot mask or reset a failed materialization step. Every original native/model/kit file remains in the original qualification archive, not recopied into public text. Source and semantic gates, stock private publisher, returned3assets and three unbound slots are unchanged.",
+  "metadata_safety": "Independent release peer confirmed only ordinary GitHub API response bodies are saved. Signed download redirect Location and Authorization headers remain in memory only.",
+  "quality_or_native_bounds_changed": false,
+  "tree_ref_execution_or_private_assets": false
+}

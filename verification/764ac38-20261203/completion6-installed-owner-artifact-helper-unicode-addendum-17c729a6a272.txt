@@ -1,0 +1,46 @@
+{
+  "schema": "resonance-source-review-addendum/1",
+  "scope": "Installed-owner artifact helper: parse admitted Unicode JSON as a view while retaining exact original bytes",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_packet": "62eea2a79653000673a2c761363b483af9e10ec6",
+  "base": {
+    "path": "carr-library/scripts/qualification/madlad7_v2/installed_owner_artifact.py",
+    "blob": "6ba61e34724583a5c78a4b8fdf2c000d6bbae4ac",
+    "bytes": 74481,
+    "sha256": "b072bb4aec38bca8f577bf80e70e639e630bac39693cb97aa89b5006ae863875",
+    "lines": 1200
+  },
+  "final": {
+    "path": "carr-library/scripts/qualification/madlad7_v2/installed_owner_artifact.py",
+    "blob": "83c7521e3efc847e3aa8c2f960aa4d0d5c8b81cf",
+    "bytes": 74645,
+    "sha256": "b2358b7ea159aa3495d3ef88ea4eebce10ba10c3ee0223a9880e88f40dfa40a2",
+    "lines": 1202
+  },
+  "regions": [
+    {
+      "before": "def decode(raw):\n    return json.loads(raw.decode(\"utf-8\", errors=\"strict\"),\n                      object_pairs_hook=unique, parse_constant=bad_constant)",
+      "after": "def decode(raw):\n    # Parse a view of admitted Unicode text; the original BOM and byte encoding\n    # remain unchanged in the retained file and its exact hash identity.\n    return json.loads(raw.decode(text_encoding(raw), errors=\"strict\"),\n                      object_pairs_hook=unique, parse_constant=bad_constant)"
+    }
+  ],
+  "verification": {
+    "base_and_final_fetched_whole": true,
+    "git_content_returned_by_blob_api": true,
+    "whole_bytes_sha256_match": true,
+    "unique_forward_and_inverse": true,
+    "all_other_source_bytes_unchanged": true
+  },
+  "reason": "The original archive path already admits strict UTF-8, UTF-8 BOM, and BOM UTF-16 text without rewriting bytes. decode now uses that same exact encoding detector when creating a JSON view, including original BOM-bearing JSON. Exact bytes, paths, hashes, ZIP/CRC and receipt guards remain unchanged. Duplicate JSON keys and nonfinite constants still refuse. API ASCII/UTF-8 JSON behavior is unchanged.",
+  "limits": {
+    "network_archive_source_runtime_quality_predicates_changed": false,
+    "utf16_and_bom_not_normalized": true,
+    "no_binary_fallback": true
+  },
+  "qualification": {
+    "syntax_or_tests": "NOT_RUN",
+    "source_review": "PENDING_NARROW_COMPLEMENT",
+    "actual_artifact_authority": "UNBOUND",
+    "native_or_model_execution": "NOT_RUN",
+    "tree_ref_publication": "NOT_CREATED"
+  }
+}

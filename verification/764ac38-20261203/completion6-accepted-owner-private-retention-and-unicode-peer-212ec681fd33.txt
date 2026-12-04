@@ -1,0 +1,130 @@
+{
+  "schema": "resonance-madlad7-v2-private-retention-and-unicode-peer/1",
+  "status": "CLEAR_NARROW_SOURCE_AND_API_COMPLEMENT",
+  "reviewer": "release_state",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Independently fetched all four complete source/addendum blobs, re-read all444 lines of the final private caller and the complete new retention step, and checked the sole helper decoding successor against the previously full-read1200-line source.",
+  "prior_full_peers": {
+    "private_caller": "9c9b4cd07ea0aa39f29958f89cb92505ad81f4f1",
+    "shared_helper_archive_network_raw_bytes": "958d043a941e340d98eb6ae35917346a97e4be32"
+  },
+  "sources": [
+    {
+      "blob": "7d7f9779dcdf7d38f522eb184939c0042744523b",
+      "bytes": 28788,
+      "sha256": "2b1376aa01c97755aad9f2250c0e09a78faf4e7f4fb12b571637178fbaaa2c39"
+    },
+    {
+      "blob": "fd60ef8d5b063d560cc287526beabd10142cf8d1",
+      "bytes": 6541,
+      "sha256": "74cbb1fb86fe71f21fbe33796bfb35c085c4980165d990ab883a644785c67d62"
+    },
+    {
+      "blob": "83c7521e3efc847e3aa8c2f960aa4d0d5c8b81cf",
+      "bytes": 74645,
+      "sha256": "b2358b7ea159aa3495d3ef88ea4eebce10ba10c3ee0223a9880e88f40dfa40a2"
+    },
+    {
+      "blob": "17c729a6a272dbb69d0574726b6e55baadaf5990",
+      "bytes": 2458,
+      "sha256": "25e6192fc8786bf20c9ff252af7978b6ca309b8d79cb8dd7a01e982c04fa0400"
+    }
+  ],
+  "exact_transforms": {
+    "caller": {
+      "base": "b33dee1673bd2e99c0729b9a14f5692d29687213",
+      "final": "7d7f9779dcdf7d38f522eb184939c0042744523b",
+      "whole_forward_inverse": true,
+      "all_other_bytes_unchanged": true,
+      "regions": [
+        {
+          "before_bytes": 25,
+          "before_sha256": "614d0733b8cb0769a5fb22ba7dc8b2ba791428c83e66a08b5ca6670ff0564d16",
+          "after_bytes": 25,
+          "after_sha256": "3fd6c968141eafdb0f024a74f5fddcc5668023fd8a3256092b03dbaaa497a512",
+          "unique_forward": true
+        },
+        {
+          "before_bytes": 147,
+          "before_sha256": "c3d3b69fa77ef26a58f0d96a73def8011739784afc7d934c5e5b44e4e1a81368",
+          "after_bytes": 67,
+          "after_sha256": "ac31268902a9a26e9bb91046d9827e41ab7d45375ee1a967ab4e7866660cc822",
+          "unique_forward": true
+        },
+        {
+          "before_bytes": 60,
+          "before_sha256": "c3654b95d33ba0ce275f7861ddb71f80b371fe7c7b3bb6180c43938ef6d851a6",
+          "after_bytes": 3687,
+          "after_sha256": "efbabd19692a10d9f033a5f02e8600103a8d89b5a694c00e33234806facf6bde",
+          "unique_forward": true
+        }
+      ]
+    },
+    "helper": {
+      "base": "6ba61e34724583a5c78a4b8fdf2c000d6bbae4ac",
+      "final": "83c7521e3efc847e3aa8c2f960aa4d0d5c8b81cf",
+      "whole_forward_inverse": true,
+      "all_other_bytes_unchanged": true,
+      "regions": [
+        {
+          "before_bytes": 153,
+          "before_sha256": "da65541ad6f3804fc91e60687a077f2cc3e6a306fdfea959922ad5d48005c6ac",
+          "after_bytes": 317,
+          "after_sha256": "e046425c99b95ea06d924843d76ce9c18e8aae06268e17b51da7ab37677da5ea",
+          "unique_forward": true
+        }
+      ]
+    }
+  },
+  "caller": {
+    "source": "7d7f9779dcdf7d38f522eb184939c0042744523b",
+    "changes": [
+      "Job timeout110→120 minutes; existing individual admission/materialization/publication/source-audit limits unchanged, new retention step is3 minutes.",
+      "Removed only the pretty-reserialized materialization.json from the success copy loop; original owner-manifest.json, exact three-asset rows and all acceptance checks remain.",
+      "Added one independent always-step after materialize and before publication to preserve exact safe observations under uploaded evidence/artifact-reader."
+    ],
+    "activation": "if always() && steps.admit.outcome == 'success'. A failed or incomplete materialize step still reaches retention when the admission-created paths exist. Missing work or individual originals are recorded as absent, not fabricated.",
+    "selection": {
+      "exact_safe_api_files": [
+        "api/run.json",
+        "api/jobs.json",
+        "api/artifact.json",
+        "api/commit.json",
+        "api/workflow.json"
+      ],
+      "api_bytes_each": 1048576,
+      "original_materialization_success_max_bytes": 16777216,
+      "original_materialization_failure_max_bytes": 65536,
+      "maximum_copied_originals": 7,
+      "maximum_original_bytes": 22085632,
+      "additional_outcome_file": "artifact-reader/retention.json",
+      "output_contract": "Exact existing raw bytes only; no parse/re-encode of copied files, no producer evidence originals or binary/model payloads copied."
+    },
+    "file_guards": "Work/api must be ordinary unlinked directories; API children are restricted to the exact five names. Selected originals must be ordinary single-link files with exact bounded size and stable device/inode/size/mtime/ctime across the read. New output paths use exclusive writes; complete readback equality and SHA256 are recorded.",
+    "raw_metadata_safety": "The helper's five saved API bodies are ordinary run/jobs/artifact/Git-commit/workflow JSON. Signed object Location and Authorization headers are never serialized. The new step performs no network request and receives no GH_TOKEN.",
+    "primary_failure": "No continue-on-error, outcome rewrite or enclosing finally replaces the materialize process exception. GitHub keeps the original failed step; successful always-retention cannot reset it. Later default-success source-before-publish/publisher steps remain skipped after failure. A retention error is a separate failing step and also prevents publication.",
+    "final_upload": "The existing always inventory and upload traverse all of the evidence tree, so artifact-reader originals and its retention.json are included even when materialize fails. Existing text-only16MiB/member,32MiB aggregate and40-file caps remain strict. The new selected payload alone is bounded by21MiB+64KiB and adds at most8 files; final binding still supplies actual authority sizes.",
+    "permissions": "No permission/token-source change: top-level contents:read, job contents:write/actions:read, GH_TOKEN only original materialize and publisher steps.",
+    "unchanged": "All semantic/source/tree checks, exact original three assets, stock publisher/private404 guards and three visibly unbound source/actual/semantic slots remain byte-exact outside the three reviewed regions."
+  },
+  "helper": {
+    "source": "83c7521e3efc847e3aa8c2f960aa4d0d5c8b81cf",
+    "change": "decode(raw) now calls raw.decode(text_encoding(raw), errors='strict'), plus two explanatory comment lines; all other source bytes are exact6ba61e.",
+    "coupling": "The existing detector recognizes UTF-8, UTF-8 BOM, and BOM UTF-16 LE/BE using strict decoding and NUL refusal. The final module defines text_encoding before any external materialize/decode invocation; no top-level decode call occurs before definition.",
+    "preservation": "Only the JSON parsing view changes. Original downloaded/extracted byte streams, BOMs, file sizes, CRC, Git/SHA identities, copies and returned raw bytes remain untouched.",
+    "refusal": "Duplicate-object-key and nonfinite-constant hooks remain the same. No replacement-decoding, binary fallback, Unicode normalization, source/model import or archive relaxation added.",
+    "correction_to_prior_scope": "The prior full helper peer accurately described strict UTF-8 JSON receipt parsing. This narrow successor extends that parsing view to the same already-admitted BOM encodings while retaining the prior whole archive/raw-byte guarantees."
+  },
+  "limits": {
+    "source_execution": "NOT_RUN",
+    "tests": "NOT_RUN_BY_THIS_PEER",
+    "syntax_execution": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "ref_tree_commit_created": false,
+    "source_or_native_job_triggered": false,
+    "actual_artifact_and_semantic_authority": "UNBOUND",
+    "root_receipt_native_core_coupling": "SEPARATE_PEER",
+    "note": "The execution store reset during an initial read-only fetch. Only immutable inputs needed for this review were refetched; no mutation was attempted before the durable peer creation."
+  },
+  "findings": [],
+  "conclusion": "No concrete blocker in either narrow successor. This complements the existing complete caller/helper reviews; final helper controls, actual acceptance and measured bindings remain distinct."
+}
