@@ -1,0 +1,297 @@
+"""Bind the actual installed Qwen3 owner run to a finite private delivery.
+
+This packaging process reads already produced receipts and ordinary local files.
+It never launches a model or changes the application's quality verdict.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+APP = "140ca1836b71e6e8aafaca425020b739e4d47c97"
+TREE = "a9c19eea819ef70806061606eacd1e5c55d3687b"
+DONOR = "545fafb5bdb7664cef545ca67518c6fd0289a4a3"
+DONOR_TREE = "2883f67fe235361de7d3245857f780fce3e34548"
+ALIAS = "qwen3-4b-instruct-2507-q8_0"
+BUILDER = "72402876b47ea470c4c2c93cb61259606371fd12"
+CONTROLLER = "6dc4758e73daac422f5155457b6f33c1e7de3e10"
+
+def require(value, message):
+    if not value:
+        raise RuntimeError(message)
+
+def load_builder(root, commit):
+    path = root / "carr-library/packaging/build_qwen3_owner_kit.py"
+    raw = path.read_bytes()
+    require(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == BUILDER,
+            "The reviewed data-only kit verifier changed.")
+    spec = importlib.util.spec_from_file_location("_qwen3_delivery_data_verifier", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.source_files(root / "carr-library", commit)
+    return module
+
+def audit_files(builder, root, rows):
+    require(isinstance(rows, dict) and 0 < len(rows) <= 4096, "Invalid finite evidence inventory.")
+    observed = {}
+    total = 0
+    for name, row in rows.items():
+        builder.relative(name)
+        path = root.joinpath(*name.split("/"))
+        require(type(row) is dict and set(row) == {"bytes", "sha256"}
+                and type(row["bytes"]) is int and 0 <= row["bytes"] <= 64 * 1024**2
+                and type(row["sha256"]) is str and re.fullmatch("[0-9a-f]{64}", row["sha256"]),
+                "Invalid bounded native evidence row.")
+        require(builder.plain(path).st_size == row["bytes"] and builder.digest(path) == row["sha256"],
+                "Native evidence bytes differ.")
+        total += row["bytes"]
+        require(total <= 64 * 1024**2, "Public native evidence exceeds its original bound.")
+        observed[name] = builder.row(path)
+    actual = {}
+    for path in root.rglob("*"):
+        if path.is_dir():
+            builder.plain(path, directory=True)
+        else:
+            builder.plain(path)
+            actual[path.relative_to(root).as_posix()] = path
+    require(set(actual) == set(rows) | {"qualification.json"}, "The full native evidence set changed.")
+    return observed
+
+def bind(args):
+    require(sys.platform == "win32" and sys.flags.isolated and sys.dont_write_bytecode,
+            "Use the isolated Windows data-only binder.")
+    for name in ("qualification", "application", "core_evidence", "runtime_evidence",
+                 "kit_receipt", "input_receipt", "converted_inputs", "source_contracts"):
+        setattr(args, name, getattr(args, name).absolute())
+    require(re.fullmatch("[0-9a-f]{40}", args.qualification_commit), "Invalid qualification commit.")
+    builder = load_builder(args.qualification, args.qualification_commit)
+    for name in ("qualification", "application", "core_evidence", "runtime_evidence", "converted_inputs"):
+        builder.plain(getattr(args, name), directory=True)
+    for root in (args.application, args.qualification):
+        require(not args.output.absolute().is_relative_to(root)
+                and not root.is_relative_to(args.output.absolute()), "Keep delivery outside both checkouts.")
+    require(not os.path.lexists(args.output) and not os.path.lexists(args.receipt),
+            "Delivery output and receipt must be new.")
+    builder.plain(args.output.parent, directory=True)
+    require(args.output.parent.resolve(strict=True) == args.converted_inputs.parent.resolve(strict=True),
+            "Move only the owned source shards within their existing volume.")
+
+    git_executable = shutil.which("git")
+    require(git_executable is not None and Path(git_executable).is_absolute(), "Use absolute Git.")
+    def git(root, *arguments):
+        raw = subprocess.check_output([git_executable, "--no-replace-objects", "-C", str(root), *arguments], timeout=30)
+        require(len(raw) <= 8 * 1024**2, "Git source reply exceeds its bound.")
+        return raw
+    require(git(args.application, "rev-parse", "HEAD").decode().strip() == APP
+            and git(args.application, "rev-parse", "HEAD^{tree}").decode().strip() == TREE
+            and git(args.qualification, "rev-parse", "HEAD").decode().strip() == args.qualification_commit,
+            "The current application or qualification checkout differs.")
+    for root in (args.application, args.qualification):
+        git(root, "diff", "--exit-code", "HEAD", "--")
+
+    def document(path):
+        raw = builder.read(path)
+        return builder.decode(raw), hashlib.sha256(raw).hexdigest(), raw
+
+    native, native_sha, native_raw = document(args.runtime_evidence / "qualification.json")
+    kit, kit_sha, _ = document(args.kit_receipt)
+    inputs, input_sha, _ = document(args.input_receipt)
+    contracts, contracts_sha, _ = document(args.source_contracts)
+    before, before_sha, before_raw = document(args.core_evidence / "source-wheel-before.json")
+    after, after_sha, after_raw = document(args.core_evidence / "source-wheel-after.json")
+    require(before_raw == after_raw and before == after and before["status"] == "PASS"
+            and before["source_commit"] == APP and before["source_tree"] == TREE
+            and before["required_runtime_files"] == 475, "The complete current CORE source-wheel proof differs.")
+    required_modules = {
+        "carr-library/tests/packaging/test_qwen3_owner_kit.py": 18,
+        "carr-library/tests/qualification/test_qwen3_owner.py": 8,
+        "carr-library/tests/qualification/test_qwen3_exports.py": 13,
+        "carr-library/tests/qualification/test_qwen3_owner_delivery.py": 4,
+        "carr-library/tests/packaging/test_qwen3_conversion_inputs.py": 12,
+        "carr-library/tests/packaging/test_owner_draft_delivery.py": 13,
+    }
+    require({row["path"]: row["tests"] for row in contracts["modules"]} == required_modules
+            and len(contracts["modules"]) == len(required_modules) and contracts["tests"] == 68,
+            "Every complete required source module must run before payload acquisition.")
+    require(contracts["status"] == "PASS" and contracts["application_commit"] == APP
+            and contracts["application_tree"] == TREE
+            and contracts["source_commit"] == args.qualification_commit
+            and contracts["source_before"] == contracts["source_after"]
+            and sum(row["tests"] for row in contracts["modules"]) == contracts["tests"]
+            and all(row["status"] == "PASS" and row["skipped"] == 0 for row in contracts["modules"]),
+            "The complete finite source gates did not pass.")
+    for name, row in contracts["source_before"].items():
+        builder.relative(name)
+        path = args.qualification / name
+        raw = builder.read(path)
+        require(len(raw) == row["bytes"] and hashlib.sha256(raw).hexdigest() == row["sha256"]
+                and hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == row["git_blob"]
+                and raw == git(args.qualification, "show", args.qualification_commit + ":" + name),
+                "A tested qualification source changed.")
+    require(native["status"] == "PASS" and native["application_commit"] == APP
+            and native["application_tree"] == TREE and native["qualification_commit"] == args.qualification_commit
+            and native["execution"] == "INSTALLED_APPLICATION_AND_DELIVERED_OWNER_CLI"
+            and native["source_before"] == native["source_after"]
+            and native["installed_before"] == native["installed_after"]
+            and native["kit_before"] == native["kit_after"] == kit
+            and native["converted_inputs_before"] == native["converted_inputs_after"],
+            "The actual installed owner workload did not retain its complete source identities.")
+    installed = native["installed_before"]
+    require(installed["installed_python_files"] == 475 and installed["installed_wheel_members"] == 563
+            and installed["wheel_archive_members"] == 564 and len(installed["core_versions"]) == 18
+            and installed["source_proof_sha256"] == before_sha
+            and installed["wheel_sha256"] == before["wheel_sha256"],
+            "The actual complete installed CORE inventory differs.")
+    require(native["linguistic_quality"] == "NOT_REVIEWED" and native["default_promotion"] == "NOT_QUALIFIED"
+            and native["qwen2_5_application_or_runtime_modified"] is False
+            and native["gui_or_nvda"] == "NOT_RUN_BY_THIS_ROUTE", "The native scope was relabelled.")
+    require(native["quality_rows"] == 64 and native["export_payloads"] == 12
+            and native["provenance_manifests"] == 2 and len(native["exports"]) == 14
+            and native["translation_posts"] == len(native["raw_requests"])
+            and native["translation_posts"] >= 64, "The frozen full64 workload is incomplete.")
+    require(native["setup_cli"]["status"] == "PASS" and native["setup_cli"]["explicit_license_acceptance"] is True
+            and native["relocation"]["old_root_absent"] is True
+            and native["relocation"]["manifest_bytes_unchanged"] is True
+            and native["relocation"]["all_files_verified_before_after"] is True
+            and native["setup_cli"]["files"] == native["relocation"]["files"] == native["unchanged_asset_inventory"],
+            "The actual Setup and whole-runtime move did not verify every file.")
+    require(native["owned_family_stopped"] is True and native["endpoint_released"] is True
+            and native["occupied_endpoint"] == "REFUSED_WITH_EXISTING_OWNER_ALIVE"
+            and native["start_cli_exit"] == 0 and len(native["session_observations"]) == 1,
+            "The actual owned Start lifetime did not settle.")
+    start = native["start_cli_observation"]
+    require(start["restoration"] == "PASS"
+            and start["original_callable_sources"] == start["restored_callable_sources"]
+            and start["production_adapter_or_wire_override"] is False
+            and len(start["confirmation_prompts"]) == 1
+            and start["confirmation_prompts"][0]["answer"] == "YES", "Start observation did not restore.")
+    session = native["session_observations"][0]
+    require(session["stock_owner_returned"] is True
+            and [row["action"] for row in session["boundary_calls"]] == ["Apply", "Check", "Cleanup"]
+            and all(row["receipt"]["status"] == "PASS" for row in session["boundary_calls"])
+            and session["firewall_cleanup"]["errors"] == []
+            and len(session["controller_egress"]) == 2
+            and all(row["connected"] is False for row in session["controller_egress"]),
+            "The native boundary or cleanup failed.")
+    require(inputs["schema"] == 2 and inputs["status"] == "PASS"
+            and inputs["engine"] == "qwen3-conversion"
+            and inputs["input_provenance_application"] == DONOR
+            and inputs["input_provenance_tree"] == DONOR_TREE
+            and inputs["consuming_application"] == APP and inputs["consuming_application_tree"] == TREE
+            and inputs["qualification_commit"] == args.qualification_commit
+            and inputs["anonymous_draft_asset_denial"] == "PASS", "The original private input provenance differs.")
+    require(kit["status"] == "KIT_READY_FOR_INSTALLED_QUALIFICATION"
+            and kit["application"] == {"commit": APP, "tree": TREE}
+            and kit["qualification_commit"] == args.qualification_commit
+            and kit["archive"]["member_count"] == 13
+            and kit["archive"]["all_member_bytes_rechecked"] is True
+            and kit["model_shards_copied_into_kit"] is False
+            and kit["original_inputs_unchanged"] is True, "The original actual owner kit differs.")
+    archive = Path(kit["archive"]["path"])
+    builder.check_row(archive, kit["archive"])
+    kit_root = Path(kit["extracted"]["root"])
+    _, kit_files = builder.verify_kit(kit_root)
+    require(kit_files == kit["extracted"]["files"] == kit["archive"]["members"],
+            "The ZIP-extracted owner kit inventory differs.")
+    metadata = builder.decode(builder.read(args.qualification / "carr-library/scripts/qualification/res09/qwen3-input-metadata.json"))
+    provenance, model_files = builder.admitted_conversion(
+        args.converted_inputs, kit["converted_provenance_sha256"], metadata)
+    require(model_files == kit["model_files"] == native["converted_inputs_before"]["files"]
+            and provenance["model"]["alias"] == ALIAS, "The exact converted model inputs differ.")
+    require(set(inputs["inputs"]) == {"shard1", "shard2", "shard3", "license", "model_card", "conversion"},
+            "The selected private conversion input set differs.")
+    for row in inputs["inputs"].values():
+        require(Path(row["path"]).resolve(strict=True) == (args.converted_inputs / row["name"]).resolve(strict=True),
+                "A materialized private input path differs.")
+        builder.check_row(args.converted_inputs / row["name"], row)
+    evidence = audit_files(builder, args.runtime_evidence, native["evidence"])
+    review_path = args.runtime_evidence / "run/all64-review.json"
+    reviews, review_sha, _ = document(review_path)
+    require(reviews["linguistic_quality"] == "NOT_REVIEWED" and len(reviews["rows"]) == 64,
+            "The original full64 review artifact differs.")
+    require(not Path(native["relocation"]["old_root"]).exists(),
+            "The pre-move optional runtime unexpectedly exists.")
+    manifest = Path(native["relocation"]["new_root"]) / "qwen3-translation-runtime.json"
+    require(builder.digest(manifest) == native["relocation"]["manifest_sha256"],
+            "The relocated runtime manifest differs.")
+    controller = args.qualification / "carr-library/scripts/qualification/res09/qualify_qwen3_owner.py"
+    controller_raw = builder.read(controller)
+    require(hashlib.sha1(b"blob " + str(len(controller_raw)).encode() + b"\0" + controller_raw).hexdigest() == CONTROLLER,
+            "The reviewed installed controller changed.")
+    require(builder.source_files(args.qualification / "carr-library", args.qualification_commit)
+            == kit["source_after"], "Owner kit source changed after native qualification.")
+
+    args.output.mkdir()
+    files = []
+    def copied(source, name):
+        target = args.output / name
+        row = builder.row(source)
+        builder.copy_exact(source, target, row)
+        files.append({"file": name, "name": name, **row})
+    copied(archive, "Resonance-Qwen3-Translation-Kit.zip")
+    copied(kit_root / "QWEN3_OWNER_SETUP.txt", "QWEN3_OWNER_SETUP.txt")
+    for name, row in model_files.items():
+        source, target = args.converted_inputs / name, args.output / name
+        builder.check_row(source, row)
+        require(not os.path.lexists(target), "A private shard destination exists.")
+        source.rename(target)
+        builder.check_row(target, row)
+        require(not source.exists(), "An owned shard source survived its same-volume move.")
+        files.append({"file": name, "name": name, **row})
+    require(len(files) == 5 and all(0 < row["bytes"] <= 1900000000 for row in files),
+            "The finite private owner payload set differs.")
+    report = {
+        "schema": "resonance-qwen3-owner-delivery/1",
+        "status": "NATIVE64_FUNCTIONAL_PASS_QUALITY_NOT_REVIEWED",
+        "application": {"commit": APP, "tree": TREE},
+        "qualification_commit": args.qualification_commit,
+        "model": provenance["model"],
+        "runtime": {"release": "b6000", "identity": native["runtime_release"],
+                    "source_lock_sha256": kit["source_lock_sha256"]},
+        "conversion_donor_application": DONOR, "conversion_donor_tree": DONOR_TREE,
+        "conversion_provenance_sha256": kit["converted_provenance_sha256"],
+        "source_contracts": {"sha256": contracts_sha, "tests": contracts["tests"], "modules": contracts["modules"]},
+        "private_input_receipt": {"sha256": input_sha, "record": inputs},
+        "kit_build_receipt_sha256": kit_sha,
+        "core_source_wheel_before_after_sha256": before_sha,
+        "installed_native_receipt": {"sha256": native_sha, "record": native},
+        "all64_review": {"sha256": review_sha, "rows": 64, "linguistic_quality": "NOT_REVIEWED"},
+        "full_native_evidence_inventory": evidence,
+        "assets": files, "model_shards_moved_only_after_full_native_settlement": True,
+        "end_user_core_admission": "Dynamic installed CORE3.11.18 lease and typed Qwen3 constants; no historical whole-application commit gate.",
+        "default_promotion": "NOT_QUALIFIED", "qwen2_5_identity_changed": False,
+    }
+    delivered = args.output / "Qwen3-Translation-Qualification.json"
+    builder.write(delivered, builder.encoded(report))
+    files.append({"file": delivered.name, "name": delivered.name, **builder.row(delivered)})
+    manifest = {"schema": 1, "application_commit": APP, "files": files}
+    builder.write(args.output / "private-handoff-manifest.json", builder.encoded(manifest))
+    receipt = {"schema": "resonance-qwen3-owner-ready-assets/1", "status": report["status"],
+               "application_commit": APP, "application_tree": TREE,
+               "qualification_commit": args.qualification_commit, "files": files,
+               "delivery_qualification_sha256": files[-1]["sha256"],
+               "private_handoff_manifest_sha256": builder.digest(args.output / "private-handoff-manifest.json"),
+               "linguistic_quality": "NOT_REVIEWED", "default_promotion": "NOT_QUALIFIED"}
+    builder.write(args.receipt, builder.encoded(receipt))
+    return receipt
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("qualification", "application", "core-evidence", "runtime-evidence", "kit-receipt",
+                 "input-receipt", "converted-inputs", "source-contracts", "output", "receipt"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--qualification-commit", required=True)
+    result = bind(parser.parse_args())
+    print(json.dumps({"status": result["status"], "assets": len(result["files"]),
+                      "linguistic_quality": "NOT_REVIEWED"}, sort_keys=True))
+
+if __name__ == "__main__":
+    main()
