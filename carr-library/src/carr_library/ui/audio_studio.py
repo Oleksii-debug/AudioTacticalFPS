@@ -2231,7 +2231,29 @@ class AudioStudioDialog:
                 pending.pop_all()  # The request owns the retained source now.
 
     def play(self, event=None):
-        self._with_quiet_output(lambda: self._play_after_progress(event))
+        try:
+            selector, inventory = self.playback_device, self.playback_device_ids
+            devices = tuple(inventory)
+            selected = selector.GetSelection()
+            if type(selected) is not int or not 0 <= selected < len(devices):
+                raise ValueError('Choose an available playback output.')
+            player, native = self.playback, self.playback.native
+
+            def play_current():
+                try:
+                    if (self.closed or self.playback is not player or player.native is not native
+                            or self.playback_device is not selector
+                            or self.playback_device_ids is not inventory
+                            or tuple(inventory) != devices or selector.GetSelection() != selected):
+                        raise ValueError('Playback changed while this command was waiting. Choose the command again.')
+                    self._play_after_progress(event)
+                except Exception as exc:
+                    self._error(exc)
+
+            self._with_quiet_output(play_current)
+        except Exception as exc:
+            self._cancel_content_request()
+            self._error(exc)
 
     def _play_after_progress(self, event=None):
         try:

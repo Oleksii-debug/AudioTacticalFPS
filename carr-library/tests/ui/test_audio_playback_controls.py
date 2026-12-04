@@ -146,6 +146,64 @@ def test_rendered_master_rejects_missing_or_invalid_output_choice(tmp_path, sele
     assert str(view._error.call_args.args[0]) == 'Choose an available playback output.'
 
 
+@pytest.mark.parametrize('change', [
+    'selection', 'inventory-value', 'inventory-owner', 'selector-owner',
+    'player-owner', 'native-owner', 'closed',
+])
+def test_deferred_rendered_master_never_retargets_output(tmp_path, change):
+    view = studio()
+    view.editing_dirty = False
+    master = tmp_path / 'master.wav'
+    view.controller = SimpleNamespace(result={'output': str(master)})
+    view.playback_device = Mock()
+    view.playback_device.GetSelection.return_value = 1
+    view.playback_device_ids = [None, 7]
+    pending = []
+    view._with_quiet_output = pending.append
+    original = view.playback
+    view.play()
+    assert len(pending) == 1
+    original.play.assert_not_called()
+    if change == 'selection':
+        view.playback_device.GetSelection.return_value = 0
+    elif change == 'inventory-value':
+        view.playback_device_ids[1] = 9
+    elif change == 'inventory-owner':
+        view.playback_device_ids = [None, 7]
+    elif change == 'selector-owner':
+        view.playback_device = SimpleNamespace(GetSelection=lambda: 1)
+    elif change == 'player-owner':
+        view.playback = Mock()
+    elif change == 'native-owner':
+        view.playback.native = object()
+    else:
+        view.closed = True
+    pending[0]()
+    original.play.assert_not_called()
+    view.playback.play.assert_not_called()
+    view._message.assert_not_called()
+    assert 'Playback changed' in str(view._error.call_args.args[0])
+
+
+@pytest.mark.parametrize('selection,device', [(0, None), (1, 7)])
+def test_deferred_rendered_master_honors_unchanged_explicit_output(tmp_path, selection, device):
+    view = studio()
+    view.editing_dirty = False
+    master = tmp_path / 'master.wav'
+    view.controller = SimpleNamespace(result={'output': str(master)})
+    view.playback_device = SimpleNamespace(GetSelection=lambda: selection)
+    view.playback_device_ids = [None, 7]
+    pending = []
+    view._with_quiet_output = pending.append
+    view.play()
+    view.playback.play.assert_not_called()
+    assert len(pending) == 1
+    pending[0]()
+    view.playback.play.assert_called_once_with(master, device_id=device, segment_frames=[])
+    view._error.assert_not_called()
+
+
+
 @pytest.mark.parametrize('rendered', [False, True])
 @pytest.mark.parametrize('selection,inventory', [
     (-1, [None, 7]), (2, [None, 7]), (0, []), (True, [None, 7]),
