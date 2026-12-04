@@ -18,6 +18,7 @@ def require_pass(path: Path) -> int:
     if not suites or any(suite.tag != 'testsuite' for suite in suites):
         raise ValueError('Missing or unexpected JUnit suites')
     passed = 0
+    identities = set()
     for suite in suites:
         cases = suite.findall('testcase')
         if not cases or int(suite.attrib['tests']) < len(cases):
@@ -28,6 +29,14 @@ def require_pass(path: Path) -> int:
             raise ValueError('Unexpected nested JUnit case or suite')
         if any(node.tag in ('error', 'failure', 'skipped') for node in suite.iter()):
             raise ValueError('Required JUnit suite contains nonpassing outcome elements')
+        for case in cases:
+            name = case.get('name')
+            if not name or not name.strip():
+                raise ValueError('Missing JUnit case name')
+            identity = (case.get('classname', ''), name)
+            if identity in identities:
+                raise ValueError('Duplicate JUnit case identity')
+            identities.add(identity)
         passed += len(cases)
     return passed
 
