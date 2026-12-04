@@ -1,0 +1,197 @@
+name: Original and explicit-B audio fixtures on sealed stock Python
+
+on:
+  push:
+    branches:
+      - resonance/audio-engine-bytecode-5e599-20261204
+    paths:
+      - .github/workflows/resonance-audio-engine-bytecode.yml
+      - .github/scripts/observe_audio_engine_bytecode.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audio-engine-bytecode-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  original-and-treatment:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PIP_NO_INPUT: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - name: Preserve original checkout bytes
+        run: git config --global core.autocrlf false
+
+      - name: Check out the unchanged original whole-module source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5e599f41a8ce7bd9b8ca997284d551260103497c
+          path: original-source
+          persist-credentials: false
+
+      - name: Check out the exact twelve-token treatment and unchanged owner implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 17c3b5ccaf85fe89aee45d829d9103d0c2a39046
+          path: treatment-source
+          persist-credentials: false
+
+      - name: Check out the independently pinned observation tool
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8ae33f9af9ed319ab0df27a8dffd744a335032b6
+          path: observation-tool
+          persist-credentials: false
+
+      - name: Original control Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+          check-latest: false
+
+      - name: Admit immutable source, tool and original dependency rows
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $originalCheckout = Join-Path $env:GITHUB_WORKSPACE 'original-source'
+          $sourceCheckout = Join-Path $env:GITHUB_WORKSPACE 'treatment-source'
+          $toolCheckout = Join-Path $env:GITHUB_WORKSPACE 'observation-tool'
+          if ((git -C $originalCheckout rev-parse HEAD).Trim() -cne '5e599f41a8ce7bd9b8ca997284d551260103497c' -or $LASTEXITCODE -ne 0) { throw 'Original fixture source commit mismatch.' }
+          if ((git -C $originalCheckout rev-parse 'HEAD^{tree}').Trim() -cne 'fab263a2a47c643599dffa9260befb640748f398' -or $LASTEXITCODE -ne 0) { throw 'Original fixture source tree mismatch.' }
+          if ((git -C $sourceCheckout rev-parse HEAD).Trim() -cne '17c3b5ccaf85fe89aee45d829d9103d0c2a39046' -or $LASTEXITCODE -ne 0) { throw 'Treatment fixture source commit mismatch.' }
+          if ((git -C $sourceCheckout rev-parse 'HEAD^{tree}').Trim() -cne '4737f05950b0703642d1d7bc19ca6a664f08b83b' -or $LASTEXITCODE -ne 0) { throw 'Treatment fixture source tree mismatch.' }
+          if ((git -C $toolCheckout rev-parse HEAD).Trim() -cne '8ae33f9af9ed319ab0df27a8dffd744a335032b6' -or $LASTEXITCODE -ne 0) { throw 'Observation tool commit mismatch.' }
+          if ((git -C $toolCheckout rev-parse 'HEAD^{tree}').Trim() -cne 'a6a4bd52ac9a6af9275ee9ab4497aa0ed6314645' -or $LASTEXITCODE -ne 0) { throw 'Observation tool tree mismatch.' }
+          $env:ENGINE_BYTECODE_ORIGINAL_SOURCE = Join-Path $originalCheckout 'carr-library'
+          $env:ENGINE_BYTECODE_TREATMENT_SOURCE = Join-Path $sourceCheckout 'carr-library'
+          $env:ENGINE_BYTECODE_OBSERVATION_SCRIPT = Join-Path $toolCheckout '.github/scripts/observe_audio_engine_bytecode.py'
+          @'
+          from hashlib import sha1
+          from pathlib import Path
+          import os, sys
+          assert sys.version_info[:3] == (3, 11, 9) and sys.flags.isolated == 1 and sys.dont_write_bytecode
+          path = Path(os.environ["ENGINE_BYTECODE_OBSERVATION_SCRIPT"])
+          data = path.read_bytes()
+          assert sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest() == "f4886b705db9a02b7c83fbeb21b82fee4d034a2d"
+          compile(data, str(path), "exec")
+          print("Exact observation source compiled; no native case executed.")
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { throw 'Observation source admission failed.' }
+          $work = Join-Path $env:RUNNER_TEMP 'audio-engine-bytecode'
+          & python -I -B $env:ENGINE_BYTECODE_OBSERVATION_SCRIPT prepare --original-source $env:ENGINE_BYTECODE_ORIGINAL_SOURCE --source $env:ENGINE_BYTECODE_TREATMENT_SOURCE --work $work
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source pair or original dependency admission failed.' }
+
+      - name: Acquire only the original synthetic-test dependencies outside runtime copies
+        timeout-minutes: 3
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'audio-engine-bytecode'
+          $dependencies = Join-Path $work 'test-dependencies'
+          if (Test-Path -LiteralPath $dependencies) { throw 'Test dependency destination already exists.' }
+          & python -I -B -m pip install --only-binary=:all: --no-compile --target $dependencies 'pytest==9.0.2' 'packaging>=25,<27'
+          if ($LASTEXITCODE -ne 0) { throw 'Original pytest dependency installation failed.' }
+          & python -I -B -m pip install --only-binary=:all: --no-compile --no-deps --require-hashes --target $dependencies -r (Join-Path $work 'fixture-deps.lock')
+          if ($LASTEXITCODE -ne 0) { throw 'Original locked fixture dependency installation failed.' }
+
+      - name: Acquire the exact public 25 MB CPython archive
+        timeout-minutes: 3
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $script = Join-Path $env:GITHUB_WORKSPACE 'observation-tool/.github/scripts/observe_audio_engine_bytecode.py'
+          & python -I -B $script download --work (Join-Path $env:RUNNER_TEMP 'audio-engine-bytecode')
+          if ($LASTEXITCODE -ne 0) { throw 'Original f317 runtime acquisition failed.' }
+
+      - name: Prepare the unchanged pinned FFmpeg and its actual Windows filters
+        timeout-minutes: 8
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $source = Join-Path $env:GITHUB_WORKSPACE 'treatment-source/carr-library'
+          $work = Join-Path $env:RUNNER_TEMP 'audio-engine-bytecode'
+          $env:ENGINE_BYTECODE_AUDIO_SOURCE = $source
+          $pinText = @'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path(os.environ["ENGINE_BYTECODE_AUDIO_SOURCE"]) / "src"))
+          from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL, FFMPEG_ARCHIVE_SHA256, FFMPEG_ARCHIVE_BYTES
+          print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL, sha256=FFMPEG_ARCHIVE_SHA256, size=FFMPEG_ARCHIVE_BYTES)))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Original FFmpeg source authority could not be read.' }
+          $pin = $pinText | ConvertFrom-Json
+          $archive = Join-Path $work 'ffmpeg-original.zip'
+          if (Test-Path -LiteralPath $archive) { throw 'The fixed FFmpeg archive destination already exists.' }
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'Original pinned FFmpeg archive differs.' }
+          $audio = Join-Path $work 'audio-runtime'
+          & python -I -B -X utf8 (Join-Path $source 'packaging/prepare_ffmpeg_runtime.py') --archive $archive --destination $audio --verify-native | Tee-Object -FilePath (Join-Path $work 'ffmpeg-runtime.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Original FFmpeg preparation or real native filter check failed.' }
+
+      - name: Observe both original whole 93-case arms and the full sealed runtime
+        # Two original 180-second owned test bounds plus two 60-second stock venv bounds.
+        # No model, full application build, audio output retention or changed test assertions.
+        timeout-minutes: 8
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $script = Join-Path $env:GITHUB_WORKSPACE 'observation-tool/.github/scripts/observe_audio_engine_bytecode.py'
+          $source = Join-Path $env:GITHUB_WORKSPACE 'treatment-source/carr-library'
+          $work = Join-Path $env:RUNNER_TEMP 'audio-engine-bytecode'
+          $original = Join-Path $env:GITHUB_WORKSPACE 'original-source/carr-library'
+          & python -I -B -X utf8 $script run --original-source $original --source $source --work $work --dependencies (Join-Path $work 'test-dependencies') --audio (Join-Path $work 'audio-runtime')
+          if ($LASTEXITCODE -ne 0) { throw 'The two-arm original 93-case observation or full runtime identity failed; retain the actual exit, traceback and all before/after observations.' }
+
+      - name: Retain only bounded source/cache/inventory text, including actual failures
+        id: retain
+        if: always()
+        timeout-minutes: 2
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $script = Join-Path $env:GITHUB_WORKSPACE 'observation-tool/.github/scripts/observe_audio_engine_bytecode.py'
+          $work = Join-Path $env:RUNNER_TEMP 'audio-engine-bytecode'
+          if ((Test-Path -LiteralPath $script) -and (Test-Path -LiteralPath $work)) {
+            & python -I -B -X utf8 $script emit --work $work
+            if ($LASTEXITCODE -ne 0) { throw 'Fixed diagnostic text retention failed.' }
+            'complete=true' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          } else {
+            Write-Output 'ENGINE_BYTECODE_DIAGNOSTIC_NOT_STARTED: source or work directory is absent.'
+          }
+
+      - name: Require all three immutable source trees to remain unchanged
+        if: always()
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($name in @('original-source', 'treatment-source', 'observation-tool')) {
+            $checkout = Join-Path $env:GITHUB_WORKSPACE $name
+            if (Test-Path -LiteralPath (Join-Path $checkout '.git')) {
+              git -C $checkout diff --exit-code HEAD --
+              if ($LASTEXITCODE -ne 0) { throw "Tracked source changed: $name" }
+              $untracked = git -C $checkout ls-files --others --exclude-standard
+              if ($LASTEXITCODE -ne 0 -or $untracked) { throw "Unexpected source output: $name" }
+            }
+          }
+
+      - name: Upload only the completely admitted fixed text staging set
+        if: always() && steps.retain.outputs.complete == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: audio-engine-bytecode-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/audio-engine-bytecode/retained-text
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
