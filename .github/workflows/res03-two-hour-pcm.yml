@@ -6,6 +6,8 @@ on:
       - 'resonance/cloud-handoff'
     paths:
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_two_hour_pcm.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/verify_role_pcm.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/test_verify_role_pcm.py'
       - '.github/workflows/res03-two-hour-pcm.yml'
   workflow_dispatch:
 
@@ -80,6 +82,10 @@ jobs:
           printf 'CARR_FFMPEG=%s\n' "$ffmpeg_path" >> "$GITHUB_ENV"
           "$ffmpeg_path" -version | tee res03-source-results/ffmpeg.txt
           sha256sum "$ffmpeg_path" "$ffprobe_path" | tee res03-source-results/native-sha256.txt
+      - name: Require independent exact-role PCM oracle regression cases
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q -p no:cacheprovider docs/reference/kx47/studio-fixture/test_verify_role_pcm.py 2>&1 | tee res03-source-results/role-pcm-tests.txt
       - name: 48 kHz PCM scale, midpoint cancellation, resume and exact MP3 decoding
         env:
           SCALE_MODE: ${{ matrix.mode }}
