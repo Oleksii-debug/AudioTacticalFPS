@@ -3,7 +3,7 @@ name: RES-02 script-synth-PCM portable source contracts
 on:
   push:
     branches:
-      - verification/res02-process-focus-source-20261203
+      - verification/res02-process-focus-kind-source-20261203
 
 permissions:
   contents: read
@@ -51,7 +51,7 @@ jobs:
       - name: Check out the immutable process-script-binding source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 6583ec3004143d215c15b65778f9629778914321
+          ref: 4bfac063d0cc2fc9040c71f0a7f68b8fd3aea37b
           path: source
           fetch-depth: 1
           persist-credentials: false

@@ -3,7 +3,7 @@ name: RES-02 owned NVDA script-synth-process PCM qualification
 on:
   push:
     branches:
-      - verification/res02-process-focus-native-20261203
+      - verification/res02-process-focus-kind-native-20261203
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ env:
   TRANSFORMERS_OFFLINE: '1'
   DO_NOT_TRACK: '1'
   CONTROL_COMMIT: ${{ github.sha }}
-  PRODUCT_SOURCE_COMMIT: 6583ec3004143d215c15b65778f9629778914321
+  PRODUCT_SOURCE_COMMIT: 4bfac063d0cc2fc9040c71f0a7f68b8fd3aea37b
 
 jobs:
   qualify:
@@ -50,7 +50,7 @@ jobs:
       - name: Check out the exact source with reviewed fixture corrections
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 6583ec3004143d215c15b65778f9629778914321
+          ref: 4bfac063d0cc2fc9040c71f0a7f68b8fd3aea37b
           path: source
           fetch-depth: 1
           persist-credentials: false

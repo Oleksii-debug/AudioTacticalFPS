@@ -23,8 +23,8 @@ import traceback
 import unittest
 
 SOURCE = {
-    "commit": "6583ec3004143d215c15b65778f9629778914321",
-    "tree": "46788a2b2fd43f3c9cc1bd2a75fef2087a5e36e7",
+    "commit": "4bfac063d0cc2fc9040c71f0a7f68b8fd3aea37b",
+    "tree": "af622ae60df72814afc2cc98bac634c9a7812992",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
 }

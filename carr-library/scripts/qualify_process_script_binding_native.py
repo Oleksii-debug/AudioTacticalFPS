@@ -23,14 +23,14 @@ import unittest
 from uuid import uuid4
 
 SOURCE = {
-    "commit": "6583ec3004143d215c15b65778f9629778914321",
-    "tree": "46788a2b2fd43f3c9cc1bd2a75fef2087a5e36e7",
+    "commit": "4bfac063d0cc2fc9040c71f0a7f68b8fd3aea37b",
+    "tree": "af622ae60df72814afc2cc98bac634c9a7812992",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
 }
-GATE_BLOB = "f914645c8f5c522d3b80a1236fd5f5080a5eb410"
-MANIFEST_BLOB = "b652a3788eb14ca0fc31a64e573238c0b913fecd"
-CALLER_BLOB = "9c1b7c49a1b4f75b33c0b5e208c7528edf0e3c8c"
+GATE_BLOB = "f09f2a65ab465bd5241591265232c7ca3119995f"
+MANIFEST_BLOB = "a2270059c9725297f5a0af8aeb2caae980544228"
+CALLER_BLOB = "e051c893cb296a67b3c3e1f762043f6522969db1"
 CONTROL = Path(__file__).resolve().parents[2]
 GATE = CONTROL / "carr-library/scripts/qualify_process_script_binding_source.py"
 MANIFEST = CONTROL / "carr-library/tests/res02_process_script_binding_source_cases.json"
