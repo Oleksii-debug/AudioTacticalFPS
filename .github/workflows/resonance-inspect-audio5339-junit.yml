@@ -21,14 +21,6 @@ jobs:
             bytes: 315570
             sha256: 447dc0168df8b26525c0f3d9179b2eae116340027c49f5c8c3f3bce7c159c0ba
             conclusion: success
-          - label: previousd90
-            run: 47228699504
-            job: 144689721395
-            source: d90f5a0b92839415a9042947260abb28aa788132
-            artifact: 15792665046
-            bytes: 314701
-            sha256: 16c9978dcb49b4c50dcc71e44f41427cf0b59a863aef3ab7e133550eb583a369
-            conclusion: failure
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -113,10 +105,17 @@ jobs:
                   and job["name"] == "Windows / actual SAPI / FFmpeg / native Studio",
                   "Original job identity differs.")
           steps = {row["number"]: row for row in job["steps"]}
-          require(all(steps[number]["conclusion"] == "success" for number in range(1, 15))
-                  and steps[15]["name"] == "Run provider safety, source integrity and audio recovery regressions"
-                  and steps[15]["conclusion"] == CONCLUSION,
-                  "Original native/source step outcomes differ.")
+          require(CONCLUSION == "success" and all(number in steps for number in range(1, 16))
+                  and len(steps) == len(job["steps"])
+                  and steps[15]["name"] == "Run provider safety, source integrity and audio recovery regressions",
+                  "Original completed-job step identities differ.")
+          # The original API currently reports completed SUCCESS while retaining
+          # active/pending step rows. Preserve that contradiction as metadata;
+          # never turn it into per-step/native success or block data-only hashes.
+          step_metadata_consistent = all(steps[number]["status"] == "completed"
+              and steps[number]["conclusion"] == "success" for number in range(1, 16))
+          step_metadata_state = ("CONSISTENT_COMPLETED_STEPS" if step_metadata_consistent else
+              "INCONSISTENT_COMPLETED_JOB_WITH_INCOMPLETE_STEP_METADATA")
           artifact = api_json("/actions/artifacts/" + str(ARTIFACT_ID))
           require(artifact["id"] == ARTIFACT_ID and artifact["name"] == EXPECTED_NAME
                   and artifact["size_in_bytes"] == EXPECTED_SIZE
@@ -158,7 +157,44 @@ jobs:
           require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
                   "Original artifact bytes differ from the fixed audio run.")
           
-          files, selected = {}, {}
+          TEXT_MEMBERS = set([
+              "audio-collection.json",
+              "audio-fixture-collection.txt",
+              "audio-source-last-end.txt",
+              "audio-source-last-start.txt",
+              "local-translation-http.txt",
+              "native-audio.txt",
+              "native-audiobook-metadata.txt",
+              "native-book-batch.txt",
+              "native-clip-editor.txt",
+              "native-effect-controls.txt",
+              "native-large-source.txt",
+              "native-legacy-queue.json",
+              "native-legacy-queue.txt",
+              "native-live-reading.txt",
+              "native-local-translation.json",
+              "native-local-translation.txt",
+              "native-managed-queue.json",
+              "native-managed-queue.txt",
+              "native-media-conversion.txt",
+              "native-mp3-boundaries.txt",
+              "native-playback-controls.txt",
+              "native-playback.txt",
+              "native-reader-appearance.txt",
+              "native-recorded-reading.txt",
+              "native-recording.txt",
+              "native-schedule.json",
+              "native-schedule.txt",
+              "native-speech-preparation.json",
+              "native-speech-preparation.txt",
+              "native-templates.json",
+              "native-templates.txt",
+              "native-translation.json",
+              "native-translation.txt",
+              "receipt-installed.txt",
+              "strict-recording-controls.txt"
+          ])
+          files, selected, original_texts = {}, {}, {}
           with zipfile.ZipFile(io.BytesIO(raw)) as archive:
               entries = archive.infolist()
               names = [row.filename for row in entries]
@@ -182,10 +218,19 @@ jobs:
                   data = archive.read(entry)
                   require(len(data) == entry.file_size, "Truncated evidence member.")
                   files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                  if name.name in TEXT_MEMBERS:
+                      require(name.name not in original_texts and len(data) <= 1024**2,
+                              "Ambiguous or oversized original native/text report.")
+                      value = data.decode("utf-8")
+                      require(value.encode("utf-8") == data, "Original report UTF-8 roundtrip differs.")
+                      original_texts[name.name] = {"path": entry.filename, "text": value}
                   if name.name in ("audio-source.xml", "audio-collection.json"):
                       require(name.name not in selected, "Ambiguous original report path.")
                       selected[name.name] = (entry.filename, data)
           
+          require(set(original_texts) == TEXT_MEMBERS
+                  and sum(len(row["text"].encode("utf-8")) for row in original_texts.values()) <= 4 * 1024**2,
+                  "Complete bounded original text/native reports are missing or oversized.")
           require(set(selected) == {"audio-source.xml", "audio-collection.json"},
                   "The original complete audio reports are missing.")
           xml_path, xml_bytes = selected["audio-source.xml"]
@@ -220,6 +265,8 @@ jobs:
               "repository": REPOSITORY, "source_commit": SOURCE, "run_id": RUN,
               "run_attempt": 1, "job_id": JOB, "original_run_conclusion": run["conclusion"],
               "original_job_conclusion": job["conclusion"],
+              "original_job_steps": job["steps"], "step_metadata_consistency": step_metadata_state,
+              "per_step_or_native_success_from_job_metadata": "NOT_INFERRED",
               "original_job_started_at": job["started_at"], "original_job_completed_at": job["completed_at"],
               "original_regression_step": {key: steps[15].get(key) for key in
                   ("number", "name", "conclusion", "started_at", "completed_at")},
@@ -228,7 +275,8 @@ jobs:
               "artifact_id": ARTIFACT_ID, "artifact_name": EXPECTED_NAME,
               "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
               "archive_members": len(entries), "ordinary_files": len(files),
-              "files": files, "junit_path": xml_path, "collection_path": collection_path,
+              "files": files, "retained_original_texts": original_texts,
+              "junit_path": xml_path, "collection_path": collection_path,
               "collection": collection, "junit_suites": [dict(suite.attrib) for suite in suites],
               "declared_counts": declared, "observed_counts": actual,
               "declared_counts_match_cases": all(declared[key] == actual[key] for key in declared),
