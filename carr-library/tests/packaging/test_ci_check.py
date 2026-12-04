@@ -895,6 +895,7 @@ with tempfile.TemporaryFile(mode='w+b') as output:
             "import faulthandler, threading\n"
             "def test_actual_timeout(pytestconfig):\n"
             "    assert float(pytestconfig.getini('faulthandler_timeout')) == 120\n"
+            "    assert pytestconfig.getini('faulthandler_exit_on_timeout') is False\n"
             "    assert faulthandler.is_enabled()\n"
             "    assert any(t.name == 'required-test-traceback' for t in threading.enumerate())\n",
             'test_sample.py')
@@ -908,13 +909,15 @@ original_timeout = pytest_fault.get_timeout_config_value
 real_main, real_close = pytest.main, os.close
 fatal_was_enabled = faulthandler.is_enabled()
 for mode in ('test-and-diagnostic-failure', 'diagnostic-only', 'fixture-setup-failure',
-             'setup-failure', 'setup-interrupt', 'interrupt'):
+             'setup-failure', 'setup-interrupt', 'interrupt', 'exit-on-timeout'):
     directory = root / mode
     directory.mkdir()
     target = directory / ('test_' + mode.replace('-', '_') + '.py')
     report = directory / 'junit.xml'
-    body = ("import faulthandler, threading\n"
+    marker = directory / 'test-body-entered'
+    body = ("import faulthandler, pathlib, threading\n"
             "def test_ordinary():\n"
+            f"    pathlib.Path({str(marker)!r}).write_text('entered', encoding='utf-8')\n"
             "    assert faulthandler.is_enabled()\n"
             "    threading.Event().wait(.08)\n")
     if mode == 'test-and-diagnostic-failure':
@@ -960,6 +963,8 @@ for mode in ('test-and-diagnostic-failure', 'diagnostic-only', 'fixture-setup-fa
     sys.argv = ['required-child', 'offline', 'source', str(directory),
                 '-o', 'addopts=', '-o', 'faulthandler_timeout=.01', '-s',
                 '--junitxml', str(report), str(target)]
+    if mode == 'exit-on-timeout':
+        sys.argv[4:4] = ['-o', 'faulthandler_exit_on_timeout=true']
     try:
         with (mock.patch.object(pytest, 'main', run_main),
               mock.patch.object(os, 'close', observe_close),
@@ -984,6 +989,9 @@ for mode in ('test-and-diagnostic-failure', 'diagnostic-only', 'fixture-setup-fa
         assert not observers
     elif mode == 'interrupt':
         assert isinstance(caught, SystemExit) and caught.code == 2, repr(caught)
+    elif mode == 'exit-on-timeout':
+        assert isinstance(caught, SystemExit) and caught.code == 4, repr(caught)
+        assert not marker.exists() and not observers
     else:
         assert isinstance(caught, SystemExit) and caught.code == 1, repr(caught)
         cases = list(ET.parse(report).iter('testcase'))
@@ -1019,6 +1027,7 @@ print('PASS: original pytest failures, diagnostics, interrupts and restoration')
 ''')
         self.assertIn('original ordinary test failure', result.stdout)
         self.assertIn('inert diagnostic failure', result.stdout)
+        self.assertIn('faulthandler_exit_on_timeout must be False', result.stderr)
         self.assertIn('original pytest failures, diagnostics, interrupts and restoration', result.stdout)
 
 class SyncPlatformPolicyTests(unittest.TestCase):

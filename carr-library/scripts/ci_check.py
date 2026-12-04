@@ -456,6 +456,13 @@ class RejectExpectedFailures:
 
         self.observers = []
 
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_configure(self, config):
+        if config.getini('faulthandler_exit_on_timeout') is not False:
+            raise pytest.UsageError(
+                'Required traceback observation is diagnostic-only; '
+                'faulthandler_exit_on_timeout must be False.')
+
     @pytest.hookimpl(wrapper=True, tryfirst=True)
     def pytest_runtest_protocol(self, item):
         seconds = original_timeout(item.config)
