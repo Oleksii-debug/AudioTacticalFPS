@@ -192,6 +192,7 @@ MAX_ORIGINALS, MAX_JSON = 64 * 1024**2, 8 * 1024**2
 MAX_ENTRIES, MAX_META, CHUNK, SHARD_CHUNKS = 512, 512 * 1024, 6144, 128
 MAX_SHARDS, MAX_FRAME = 128, 16384
 ROOT = Path(__file__).resolve().parents[2]
+RECOVERY_STATUS = "RECOVERED_DIAGNOSTIC_ONLY_MISSING_PRODUCER_INVENTORY"
 
 def require(condition, message):
     if not condition:
@@ -432,6 +433,62 @@ def build_manifest(selected, inventory, collector):
     require(len(encoded(manifest)) <= MAX_META, "The complete collection manifest exceeds its bound.")
     return manifest
 
+
+def diagnostic_tags():
+    return dict(status=RECOVERY_STATUS, diagnostic_only=True,
+        producer_original_inventory="MISSING", native_readmission=False, source_readmission=False)
+
+def recover_missing_inventory(selected):
+    names = {**ORIGINALS, "final.json": MAX_JSON}
+    require(type(selected) is dict and "final.json" in selected and set(selected) <= set(names),
+            "Diagnostic recovery accepts only the fixed original allowlist and final receipt.")
+    for name, raw in selected.items():
+        require(type(raw) is bytes and len(raw) <= names[name]
+                and (name != "final.json" or len(raw) > 0),
+                "A diagnostic original is outside its unchanged byte bound.")
+    require(sum(len(raw) for name, raw in selected.items() if name != "final.json") <= MAX_ORIGINALS,
+            "The diagnostic originals exceed the unchanged total byte bound.")
+    try:
+        validate_originals(selected)
+    except KeyError as error:
+        require(error.args == ("original_evidence",),
+                "Diagnostic recovery requires only the observed missing producer inventory.")
+    else:
+        raise ValueError("A canonical producer inventory cannot enter missing-inventory recovery.")
+    final = decode(selected["final.json"])
+    require("original_evidence" not in final,
+            "Diagnostic recovery cannot reinterpret a present producer inventory.")
+    # These rows describe the authenticated archive, not an invented producer
+    # receipt. The complete original final bytes remain a separate retained file.
+    observed = [dict(path=name, archive_presence="PRESENT", **fingerprint(selected[name]))
+                if name in selected else dict(path=name, archive_presence="ABSENT")
+                for name in ORIGINALS]
+    return final, observed
+
+def build_diagnostic_manifest(selected, inventory, collector):
+    final, observed = recover_missing_inventory(selected)
+    files, chunk_total = [], 0
+    for name, raw in sorted(selected.items()):
+        count = (len(raw) + CHUNK - 1) // CHUNK
+        files.append(dict(path=name, **fingerprint(raw), chunks=count, first_chunk=chunk_total))
+        chunk_total += count
+    shards = (chunk_total + SHARD_CHUNKS - 1) // SHARD_CHUNKS
+    require(1 <= shards <= MAX_SHARDS, "The complete fixed shard plan exceeds its bound.")
+    manifest = dict(schema="resonance-current-reader-artifact-diagnostic-recovery/1",
+        **diagnostic_tags(), repository=REPOSITORY, source_run=RUN, source_attempt=ATTEMPT,
+        source_job=JOB, source_control=CONTROL, source_control_tree=CONTROL_TREE,
+        source_branch=BRANCH, artifact=ARTIFACT, collector=collector, product=PRODUCT, helpers=HELPERS,
+        source_gate_expectation=SOURCE_GATES, source_gate_readmission="NOT_RUN_BY_COLLECTOR",
+        original_final_status=final["status"], native_acceptance="NOT_READMITTED_BY_COLLECTOR",
+        complete_product_acceptance="NOT_ESTABLISHED",
+        primary_job_log="NOT_REQUESTED_PRIOR_COMPARABLE_PRIMARY_OVERSIZED",
+        archive_presence_inventory=observed, archive_inventory=inventory,
+        files=files, chunks=chunk_total, shard_chunks=SHARD_CHUNKS, shards=shards,
+        archive_extraction="NOT_RUN", archive_member_execution="NOT_RUN",
+        driver_or_cleanup_operations="NOT_RUN")
+    require(len(encoded(manifest)) <= MAX_META, "The complete diagnostic manifest exceeds its bound.")
+    return manifest
+
 def emit(kind, value):
     require(kind in ("RES02_ARCHIVE_META_CHUNK", "RES02_ARCHIVE_ORIGINAL_CHUNK",
                      "RES02_ARCHIVE_SHARD", "RES02_ARCHIVE_COLLECTION"),
@@ -449,14 +506,23 @@ def emit_metadata(name, raw):
         emit("RES02_ARCHIVE_META_CHUNK", dict(path=name, index=index, chunks=chunks,
             **fingerprint(raw), data_base64=base64.b64encode(raw[index*CHUNK:(index+1)*CHUNK]).decode("ascii")))
 
-def emit_shard(manifest, selected, shard):
+def emit_shard(manifest, selected, shard, *, diagnostic=False):
+    require(type(diagnostic) is bool and (
+        not diagnostic and manifest.get("status") == "COLLECTED_EXACT_ARTIFACT_ORIGINALS"
+        or diagnostic and "original_inventory" not in manifest and all(
+            type(manifest.get(key)) is type(value) and manifest.get(key) == value
+            for key, value in diagnostic_tags().items())),
+        "Canonical and diagnostic shard modes cannot be mixed.")
     require(type(shard) is int and 0 <= shard < manifest["shards"],
             "An unadmitted original shard was requested.")
     manifest_hash = hashlib.sha256(encoded(manifest)).hexdigest()
     start, end = shard * SHARD_CHUNKS, min((shard + 1) * SHARD_CHUNKS, manifest["chunks"])
-    emit("RES02_ARCHIVE_SHARD", dict(shard=shard, shards=manifest["shards"],
+    header = dict(shard=shard, shards=manifest["shards"],
         first_chunk=start, end_chunk=end, manifest_sha256=manifest_hash,
-        source_run=RUN, source_attempt=ATTEMPT, source_control=CONTROL, artifact=ARTIFACT))
+        source_run=RUN, source_attempt=ATTEMPT, source_control=CONTROL, artifact=ARTIFACT)
+    if diagnostic:
+        header.update(diagnostic_tags())
+    emit("RES02_ARCHIVE_SHARD", header)
     emitted, raw_bytes = 0, 0
     for file in manifest["files"]:
         raw = selected[file["path"]]
@@ -474,10 +540,13 @@ def emit_shard(manifest, selected, shard):
                 raw_bytes += len(block)
     require(emitted == end - start and raw_bytes <= SHARD_CHUNKS * CHUNK,
             "The complete original shard was not emitted.")
-    emit("RES02_ARCHIVE_COLLECTION", dict(status="COLLECTED_EXACT_ORIGINAL_SHARD",
+    completion = dict(status="COLLECTED_EXACT_ORIGINAL_SHARD",
         shard=shard, shards=manifest["shards"], chunks=emitted, raw_bytes=raw_bytes,
         manifest_sha256=manifest_hash, original_final_status="FAIL",
-        native_acceptance="NOT_READMITTED_BY_COLLECTOR", source_run=RUN, source_attempt=ATTEMPT))
+        native_acceptance="NOT_READMITTED_BY_COLLECTOR", source_run=RUN, source_attempt=ATTEMPT)
+    if diagnostic:
+        completion.update(diagnostic_tags())
+    emit("RES02_ARCHIVE_COLLECTION", completion)
 
 def write_plan(shards):
     require(type(shards) is int and 1 <= shards <= MAX_SHARDS, "The shard plan exceeds its bound.")
@@ -491,32 +560,37 @@ def write_plan(shards):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("inspect", "shard"), required=True)
+    parser.add_argument("--phase", choices=("inspect", "shard", "recover-inspect", "recover-shard"), required=True)
     parser.add_argument("--shard", type=int)
     args = parser.parse_args(argv)
-    require((args.phase == "inspect" and args.shard is None)
-            or (args.phase == "shard" and type(args.shard) is int and 0 <= args.shard < MAX_SHARDS),
+    diagnostic = args.phase.startswith("recover-")
+    mode = args.phase.removeprefix("recover-")
+    require((mode == "inspect" and args.shard is None)
+            or (mode == "shard" and type(args.shard) is int and 0 <= args.shard < MAX_SHARDS),
             "Only the fixed complete collection or one bounded shard is admitted.")
     collector = source_identity()
     before = read_binding()
     raw = open_api("/actions/artifacts/" + str(ARTIFACT["id"]) + "/zip", ARTIFACT["bytes"])
     selected, inventory = read_archive(raw, ARTIFACT)
-    manifest = build_manifest(selected, inventory, collector)
+    manifest = (build_diagnostic_manifest if diagnostic else build_manifest)(selected, inventory, collector)
     after = read_binding()
     require(source_identity() == collector, "The collector source identity changed.")
     # These are separately labelled API observations, never reserialized copies
     # of original archive members.
-    if args.phase == "inspect":
+    if mode == "inspect":
         emit_metadata("binding-before.json", encoded(before))
         emit_metadata("binding-after.json", encoded(after))
         emit_metadata("manifest.json", encoded(manifest))
         write_plan(manifest["shards"])
-        emit("RES02_ARCHIVE_COLLECTION", dict(status="COLLECTED_EXACT_ORIGINAL_INVENTORY",
+        completion = dict(status="COLLECTED_EXACT_ORIGINAL_INVENTORY",
             source_run=RUN, source_attempt=ATTEMPT, files=len(selected), shards=manifest["shards"],
             manifest_sha256=hashlib.sha256(encoded(manifest)).hexdigest(),
-            original_final_status="FAIL", native_acceptance="NOT_READMITTED_BY_COLLECTOR"))
+            original_final_status="FAIL", native_acceptance="NOT_READMITTED_BY_COLLECTOR")
+        if diagnostic:
+            completion.update(diagnostic_tags())
+        emit("RES02_ARCHIVE_COLLECTION", completion)
     else:
-        emit_shard(manifest, selected, args.shard)
+        emit_shard(manifest, selected, args.shard, diagnostic=diagnostic)
     return 0
 
 if __name__ == "__main__":

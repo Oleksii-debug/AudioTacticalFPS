@@ -543,6 +543,246 @@ class NativeOriginalCollectionContracts(unittest.TestCase):
                 identity.assert_not_called()
                 network.assert_not_called()
 
+
+def missing_inventory_originals(extra_body=b""):
+    selected = originals(extra_body)
+    final = subject.decode(selected["final.json"])
+    del final["original_evidence"]
+    final["error"] = "RuntimeError: original cleanup fixture failure"
+    final["secondary_notes"] = ["A separate producer retention fixture failed."]
+    selected["final.json"] = ("\ufeff" + json.dumps(final, ensure_ascii=False) + "\r\n").encode("utf-8")
+    return selected
+
+def run_missing_inventory_main(phase, fault=None):
+    selected = missing_inventory_originals()
+    raw, pin = archive(selected, {"outside.bin": b"opaque"})
+    collector = dict(commit="a" * 40, tree="b" * 40, clean=True)
+    calls, artifact_reads = [], 0
+    def read(path, archive_bytes=0):
+        nonlocal artifact_reads
+        calls.append((path, archive_bytes))
+        if path.endswith("/zip"):
+            if archive_bytes != len(raw):
+                raise AssertionError("Changed whole archive bound")
+            return raw
+        run, jobs, artifact = binding()
+        if "/artifacts/" in path:
+            artifact_reads += 1
+            if (fault == "artifact_before" and artifact_reads == 1
+                    or fault == "artifact_after" and artifact_reads == 2):
+                artifact["digest"] = "sha256:" + "0" * 64
+        value = jobs if "/attempts/" in path else artifact if "/artifacts/" in path else run
+        return subject.encoded(value)
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory).resolve()
+        target = root / "output"
+        target.write_bytes(b"")
+        output, caught, code = io.StringIO(), None, None
+        identities = [collector, {**collector, "tree": "c" * 40} if fault == "source_after" else collector]
+        with mock.patch.object(subject, "ARTIFACT", pin), \
+                mock.patch.object(subject, "open_api", side_effect=read), \
+                mock.patch.object(subject, "source_identity", side_effect=identities) as identity, \
+                mock.patch.object(subject, "write_plan", wraps=subject.write_plan) as plan, \
+                mock.patch.dict(os.environ, {"RUNNER_TEMP": str(root), "GITHUB_OUTPUT": str(target)}), \
+                contextlib.redirect_stdout(output):
+            try:
+                code = subject.main(["--phase", phase])
+            except (ValueError, KeyError) as error:
+                caught = error
+        return dict(selected=selected, output=output.getvalue(), calls=calls, error=caught, code=code,
+                    source_reads=identity.call_count, plan_calls=plan.call_count,
+                    plan_bytes=target.read_bytes(), artifact=pin)
+
+class NativeOriginalMissingInventoryContracts(unittest.TestCase):
+    def test_authenticated_missing_inventory_preserves_final_bytes_and_all107_archive_presence_rows(self):
+        expected = missing_inventory_originals()
+        final_raw = expected["final.json"]
+        raw, pin = archive(expected, {"outside/opaque.py": b"raise AssertionError('not executable')\n"},
+                           zipfile.ZIP_DEFLATED)
+        selected, inventory = subject.read_archive(raw, pin)
+        manifest = subject.build_diagnostic_manifest(selected, inventory, {"commit": "a" * 40})
+        self.assertEqual(selected, expected)
+        self.assertEqual(selected["final.json"], final_raw)
+        self.assertEqual(manifest["status"], subject.RECOVERY_STATUS)
+        self.assertIs(manifest["native_readmission"], False)
+        self.assertIs(manifest["source_readmission"], False)
+        self.assertIs(manifest["diagnostic_only"], True)
+        self.assertEqual(manifest["producer_original_inventory"], "MISSING")
+        self.assertNotIn("original_inventory", manifest)
+        observed = manifest["archive_presence_inventory"]
+        self.assertEqual(len(observed), 107)
+        self.assertEqual([row["path"] for row in observed], list(subject.ORIGINALS))
+        for row in observed:
+            name = row["path"]
+            if name in selected:
+                self.assertEqual(row, dict(path=name, archive_presence="PRESENT",
+                                           **subject.fingerprint(selected[name])))
+            else:
+                self.assertEqual(row, dict(path=name, archive_presence="ABSENT"))
+        empty = next(row for row in observed if row["path"].endswith("loaded-driver-after-refusal.stderr.bin"))
+        self.assertEqual(empty["bytes"], 0)
+        self.assertEqual(empty["sha256"], hashlib.sha256(b"").hexdigest())
+        self.assertEqual(manifest["original_final_status"], "FAIL")
+        self.assertEqual(manifest["archive_extraction"], "NOT_RUN")
+        self.assertEqual(manifest["driver_or_cleanup_operations"], "NOT_RUN")
+        with self.assertRaises(KeyError):
+            subject.validate_originals(selected)
+        self.assertTrue(all(row["crc_verified"] for row in inventory))
+
+    def test_recovery_refuses_present_malformed_foreign_or_different_missing_final_fields(self):
+        with self.assertRaisesRegex(ValueError, "canonical"):
+            subject.recover_missing_inventory(originals())
+        for change in ("null", "empty", "mapping", "missing_schema", "foreign_control",
+                       "wrong_status", "changed_after_identity", "duplicate_key"):
+            with self.subTest(change=change):
+                selected = missing_inventory_originals()
+                final = subject.decode(selected["final.json"])
+                if change == "null": final["original_evidence"] = None
+                elif change == "empty": final["original_evidence"] = []
+                elif change == "mapping": final["original_evidence"] = {}
+                elif change == "missing_schema": del final["schema"]
+                elif change == "foreign_control": final["control"] = "0" * 40
+                elif change == "wrong_status": final["status"] = "PASS"
+                elif change == "changed_after_identity": final["identity_after"]["product"]["tree"] = "0" * 40
+                selected["final.json"] = subject.encoded(final)
+                if change == "duplicate_key":
+                    selected["final.json"] = selected["final.json"].replace(
+                        b'"phase": "final"', b'"phase": "final", "phase": "final"')
+                with self.assertRaises(ValueError):
+                    subject.recover_missing_inventory(selected)
+
+    def test_recovery_refuses_selected_aliases_nonbytes_and_unchanged_member_or_total_caps(self):
+        base = missing_inventory_originals()
+        for selected in ({key: value for key, value in base.items() if key != "final.json"},
+                         {**base, "outside.bin": b"foreign"},
+                         {**base, "native/report.json": "not original bytes"},
+                         {**base, "final.json": b""}):
+            with self.subTest(keys=list(selected)), self.assertRaises(ValueError):
+                subject.recover_missing_inventory(selected)
+        for name, value in (("MAX_ORIGINALS", 1), ("MAX_JSON", 1),
+                            ("ORIGINALS", {**subject.ORIGINALS, "native/report.json": 1})):
+            with self.subTest(bound=name), mock.patch.object(subject, name, value):
+                with self.assertRaises(ValueError):
+                    subject.recover_missing_inventory(base)
+        with mock.patch.object(subject, "MAX_META", 1):
+            with self.assertRaisesRegex(ValueError, "diagnostic manifest"):
+                subject.build_diagnostic_manifest(base, [], {"commit": "a" * 40})
+
+    def test_explicit_recovery_main_rechecks_all_fixed_bindings_and_labels_manifest_without_producer_rows(self):
+        result = run_missing_inventory_main("recover-inspect")
+        self.assertIsNone(result["error"])
+        self.assertEqual(result["code"], 0)
+        manifest = subject.decode(metadata(result["output"], "manifest.json"))
+        self.assertEqual(manifest["status"], subject.RECOVERY_STATUS)
+        self.assertEqual(manifest["source_gate_expectation"], subject.SOURCE_GATES)
+        self.assertEqual(manifest["source_gate_readmission"], "NOT_RUN_BY_COLLECTOR")
+        self.assertEqual(manifest["producer_original_inventory"], "MISSING")
+        self.assertIs(manifest["source_readmission"], False)
+        self.assertIs(manifest["native_readmission"], False)
+        self.assertNotIn("original_inventory", manifest)
+        self.assertEqual(subject.decode(metadata(result["output"], "binding-before.json"))["run"]["id"], subject.RUN)
+        self.assertEqual(subject.decode(metadata(result["output"], "binding-after.json"))["artifact"]["digest"],
+                         "sha256:" + result["artifact"]["sha256"])
+        completion = rows(result["output"], "RES02_ARCHIVE_COLLECTION")
+        self.assertEqual(len(completion), 1)
+        for key, value in subject.diagnostic_tags().items():
+            self.assertEqual(completion[0][key], value)
+            self.assertIs(type(completion[0][key]), type(value))
+        self.assertEqual(completion[0]["original_final_status"], "FAIL")
+        self.assertEqual(result["source_reads"], 2)
+        self.assertEqual(result["plan_calls"], 1)
+        self.assertEqual(len(result["calls"]), 7)
+        self.assertEqual(sum(path.endswith("/zip") for path, _ in result["calls"]), 1)
+        self.assertEqual(json.loads(result["plan_bytes"].decode("ascii").split("=", 1)[1]),
+                         list(range(manifest["shards"])))
+        self.assertFalse(rows(result["output"], "RES02_ARCHIVE_ORIGINAL_CHUNK"))
+        final_entry = next(row for row in manifest["files"] if row["path"] == "final.json")
+        self.assertEqual(final_entry["sha256"], hashlib.sha256(result["selected"]["final.json"]).hexdigest())
+
+    def test_actual_diagnostic_shards_reconstruct_complete_final_binary_and_empty_originals_without_acceptance(self):
+        expected = missing_inventory_originals(b"\x00\xff" * (subject.CHUNK * subject.SHARD_CHUNKS // 2 + 7))
+        raw, pin = archive(expected, {"outside.bin": b"unselected"}, zipfile.ZIP_DEFLATED)
+        selected, inventory = subject.read_archive(raw, pin)
+        manifest = subject.build_diagnostic_manifest(selected, inventory, {"commit": "a" * 40})
+        self.assertGreater(manifest["shards"], 1)
+        parts, global_ids = {}, []
+        for shard in range(manifest["shards"]):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                subject.emit_shard(manifest, selected, shard, diagnostic=True)
+            headers = rows(output.getvalue(), "RES02_ARCHIVE_SHARD")
+            completions = rows(output.getvalue(), "RES02_ARCHIVE_COLLECTION")
+            self.assertEqual(len(headers), 1)
+            self.assertEqual(len(completions), 1)
+            for value in (headers[0], completions[0]):
+                for key, expected_value in subject.diagnostic_tags().items():
+                    self.assertEqual(value[key], expected_value)
+                    self.assertIs(type(value[key]), type(expected_value))
+            self.assertLessEqual(completions[0]["chunks"], subject.SHARD_CHUNKS)
+            self.assertLessEqual(completions[0]["raw_bytes"], subject.SHARD_CHUNKS * subject.CHUNK)
+            self.assertTrue(all(len(line.encode("ascii")) + 1 <= subject.MAX_FRAME
+                                for line in output.getvalue().splitlines()))
+            for frame in rows(output.getvalue(), "RES02_ARCHIVE_ORIGINAL_CHUNK"):
+                parts.setdefault(frame["path"], []).append(frame)
+                global_ids.append(frame["global_chunk"])
+        self.assertEqual(global_ids, list(range(manifest["chunks"])))
+        for entry in manifest["files"]:
+            frames = parts.get(entry["path"], [])
+            self.assertEqual([part["index"] for part in frames], list(range(entry["chunks"])))
+            reconstructed = b"".join(base64.b64decode(part["data_base64"], validate=True) for part in frames)
+            self.assertEqual(reconstructed, expected[entry["path"]])
+            self.assertEqual(subject.fingerprint(reconstructed),
+                             {"bytes": entry["bytes"], "sha256": entry["sha256"]})
+        self.assertEqual(b"".join(base64.b64decode(part["data_base64"], validate=True)
+                                 for part in parts["final.json"]), expected["final.json"])
+
+    def test_mixed_modes_changed_originals_and_forged_recovery_tags_never_emit_diagnostic_success(self):
+        selected = missing_inventory_originals()
+        manifest = subject.build_diagnostic_manifest(selected, [], {"commit": "a" * 40})
+        canonical = subject.build_manifest(originals(), [], {"commit": "a" * 40})
+        changes = [(canonical, True), (manifest, False), (manifest, 1)]
+        for key, value in (("status", "COLLECTED_EXACT_ARTIFACT_ORIGINALS"),
+                           ("native_readmission", True), ("source_readmission", 0),
+                           ("producer_original_inventory", "AVAILABLE"), ("original_inventory", [])):
+            changes.append(({**manifest, key: value}, True))
+        for changed, mode in changes:
+            with self.subTest(mode=mode, keys=list(changed)), contextlib.redirect_stdout(io.StringIO()) as output:
+                with self.assertRaisesRegex(ValueError, "cannot be mixed"):
+                    subject.emit_shard(changed, selected, 0, diagnostic=mode)
+                self.assertEqual(output.getvalue(), "")
+        selected["final.json"] += b"changed"
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), self.assertRaisesRegex(ValueError, "changed before"):
+            subject.emit_shard(manifest, selected, 0, diagnostic=True)
+        self.assertFalse(rows(output.getvalue(), "RES02_ARCHIVE_COLLECTION"))
+
+    def test_recovery_cli_bounds_and_canonical_missing_inventory_refusal_remain_explicit(self):
+        for argv in (["--phase", "recover-inspect", "--shard", "0"],
+                     ["--phase", "recover-shard"],
+                     ["--phase", "recover-shard", "--shard", "-1"],
+                     ["--phase", "recover-shard", "--shard", str(subject.MAX_SHARDS)]):
+            with self.subTest(argv=argv), mock.patch.object(subject, "source_identity") as identity, \
+                    mock.patch.object(subject, "open_api") as network:
+                with self.assertRaises(ValueError):
+                    subject.main(argv)
+                identity.assert_not_called()
+                network.assert_not_called()
+        result = run_missing_inventory_main("inspect")
+        self.assertIsInstance(result["error"], KeyError)
+        self.assertEqual(result["error"].args, ("original_evidence",))
+        self.assertEqual(result["output"], "")
+        self.assertEqual(result["plan_calls"], 0)
+
+    def test_recovery_foreign_before_after_binding_or_changed_checkout_emits_no_admitted_diagnostic(self):
+        for fault in ("artifact_before", "artifact_after", "source_after"):
+            with self.subTest(fault=fault):
+                result = run_missing_inventory_main("recover-inspect", fault)
+                self.assertIsInstance(result["error"], ValueError)
+                self.assertIsNone(result["code"])
+                self.assertEqual(result["output"], "")
+                self.assertEqual(result["plan_calls"], 0)
+                self.assertEqual(result["plan_bytes"], b"")
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
     def all_ids(node):
@@ -550,11 +790,11 @@ if __name__ == "__main__":
             return [name for child in node for name in all_ids(child)]
         return [node.id()]
     required = all_ids(suite)
-    if len(required) != 20 or len(set(required)) != 20:
-        raise RuntimeError("All20 complete collector contracts are required.")
+    if len(required) != 28 or len(set(required)) != 28:
+        raise RuntimeError("All28 complete collector contracts are required.")
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     print("RES02_ARCHIVE_SOURCE_CONTRACTS " + json.dumps(dict(
         methods=required, tests_run=result.testsRun, failures=len(result.failures),
         errors=len(result.errors), skipped=len(result.skipped)), separators=(",", ":")), flush=True)
-    if not result.wasSuccessful() or result.testsRun != 20 or result.skipped:
+    if not result.wasSuccessful() or result.testsRun != 28 or result.skipped:
         raise SystemExit(1)

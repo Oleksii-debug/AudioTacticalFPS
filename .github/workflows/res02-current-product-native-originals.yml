@@ -1,7 +1,7 @@
 name: RES-02 collect exact completed current Reader originals
 on:
   push:
-    branches: [verification/res02-current-75ff-loaded-driver-native-originals-20261204]
+    branches: [verification/res02-current-75ff-loaded-driver-diagnostic-originals-20261204]
 permissions:
   contents: read
   actions: read
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   inspect:
-    name: Admit exact failed native artifact and complete107 inventory
+    name: Recover diagnostic originals from exact failed archive
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -25,21 +25,21 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Require all20 inert original-collection contracts
+      - name: Require all28 inert original-collection contracts
         run: |
           set -euo pipefail
           python3 -I -B -X utf8 carr-library/tests/test_read_current_product_nvda_originals.py 2>&1 | tee "$RUNNER_TEMP/current-reader-original-contracts.log"
           git diff --exit-code
-      - name: Read only the pinned public artifact and emit its complete fixed inventory
+      - name: Read only the pinned archive and emit its diagnostic presence inventory
         id: originals
         env:
           GH_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 -I -B -X utf8 carr-library/scripts/read_current_product_nvda_originals.py --phase inspect
+          python3 -I -B -X utf8 carr-library/scripts/read_current_product_nvda_originals.py --phase recover-inspect
           git diff --exit-code
   original-shard:
-    name: Read-only original shard ${{ matrix.shard }}
+    name: Diagnostic original shard ${{ matrix.shard }}
     needs: inspect
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -58,11 +58,11 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Re-admit the exact original artifact and emit only one bounded shard
+      - name: Recheck the exact archive and emit one bounded diagnostic shard
         env:
           GH_READ_TOKEN: ${{ github.token }}
           COLLECTOR_SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
-          python3 -I -B -X utf8 carr-library/scripts/read_current_product_nvda_originals.py --phase shard --shard "$COLLECTOR_SHARD"
+          python3 -I -B -X utf8 carr-library/scripts/read_current_product_nvda_originals.py --phase recover-shard --shard "$COLLECTOR_SHARD"
           git diff --exit-code
