@@ -2,9 +2,9 @@
   "schema": 1,
   "kind": "resonance-composed-source-qualification",
   "product": {
-    "commit": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
-    "tree": "e49317e09374846497ce76060e9863627b54753d",
-    "source_tree": "ff704b4d98a73a0921bae0ec7708821c21641ca1",
+    "commit": "63670d182602b483459502374ef18d1ed9462008",
+    "tree": "8f6a99c4b903b9069273444b305eaac7862d9073",
+    "source_tree": "307796fc149854b62762fb712e56494d1f5c4b4e",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
   },
@@ -471,9 +471,12 @@
     "prior_full320_source_control": "b8e604298f47af384e2352a958a7f6557e36c13a",
     "prior_full320_original_proof": "1d117a1f2ee06f5ec8960a9a82aa723a545a25c0",
     "prior_full320_root_acceptance": "0d17c8ef436d11de5d47fef010c49fc5227abe9a",
-    "current_hymt3_composition": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
+    "current_hymt3_composition": "63670d182602b483459502374ef18d1ed9462008",
     "prior_hymt3_composition": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
-    "prior_hymt3_source332_control": "dcef72f6a9d7f8a5ba723c321f3228c5754bc065"
+    "prior_hymt3_source332_control": "dcef72f6a9d7f8a5ba723c321f3228c5754bc065",
+    "hymt3_pair_schema_product": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
+    "hymt3_pair_schema_source_control": "f9e7289fc8f85020e5d326662874a95e20c98ce8",
+    "startup_ownership_source_control": "80ec25a88753ca3cf5134e635efe5748e7f182d3"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -859,7 +862,7 @@
       "tests/e2e/test_hymt3_transport_boundaries.py",
       "tests/assistant/test_translation_hymt3_runtime.py"
     ],
-    "product_commit": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
+    "product_commit": "63670d182602b483459502374ef18d1ed9462008",
     "complete_changed_test_blob_inventory": [
       {
         "path": "tests/assistant/test_translation_review.py",
@@ -1046,10 +1049,12 @@
       "scope": "Historical405 composition inventory, retained exactly; the current narrow correction is pinned separately below."
     },
     "prior_suite_byte_preservation": {
-      "unchanged": 318,
+      "unchanged": 316,
       "changed": [
         "tests/ui/test_engine_settings.py",
-        "tests/ui/test_translation_locale.py"
+        "tests/ui/test_translation_locale.py",
+        "tests/audio/test_owned_audio_processes.py",
+        "tests/audio/test_capture_startup_ownership.py"
       ],
       "added": [
         "tests/assistant/test_translation_hymt3_evidence.py",
@@ -1092,7 +1097,7 @@
       "attempt": 1,
       "linux_job": 145342025681,
       "linux_job_conclusion": "failure",
-      "windows_old_run": "MUST_REACH_TERMINAL_AND_BE_REVIEWED_BEFORE_PUBLICATION",
+      "windows_old_run": "TERMINAL_FAILURE_RETAINED_BY_ROOT; the additional unchanged setup61 whole-module 600-second timeout remains unresolved and is an explicit publication hold below.",
       "product_failure_note": {
         "path": "docs/acceptance/HYMT3_SOURCE_332_FAILURE_REPAIR_20261204.json",
         "git_blob": "e8735a357ecc3f7f01efbc50777b2ddbd653eef3",
@@ -1103,6 +1108,194 @@
       "gateway_regression": "The existing language method passes the decoded reply to actual require_pair for both directions and refuses three undeclared pairs;16methods/23cases retained.",
       "runtime_scheduling": "The complete unchanged25-case runtime module moves from common to the explicit numeric-loopback child because four actual ordinary-child lifecycle cases bind the fixed loopback port. No case, owner, runtime or network-policy substitution.",
       "whole_suite_replay": "All332 complete modules and56 mixed obligations are required again; prior PASS groups do not transfer."
+    },
+    "complete_changed_test_blob_inventory_scope": "The retained fourteen whole Hy3 component modules are byte-identical to the prior pair-schema control inventory. The two additionally changed, already scheduled common startup modules are pinned separately in startup_ownership_rebind.",
+    "startup_ownership_rebind": {
+      "status": "SOURCE_PREPARATION_HOLD_NOT_EXECUTED",
+      "previous_product": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
+      "previous_control": "f9e7289fc8f85020e5d326662874a95e20c98ce8",
+      "product": {
+        "commit": "63670d182602b483459502374ef18d1ed9462008",
+        "tree": "8f6a99c4b903b9069273444b305eaac7862d9073",
+        "source_tree": "307796fc149854b62762fb712e56494d1f5c4b4e",
+        "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+        "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+      },
+      "exact_changed_files": [
+        {
+          "path": "src/carr_library/audio/cleanup.py",
+          "git_blob": "6fff2a942e87792341d556002a0837ceaeba3f8d",
+          "bytes": 4605,
+          "sha256": "3d8a98fad6992f6f46abc4f1e4c32825623e5c920320a73c67ceea2ac3931528",
+          "previous_git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+        },
+        {
+          "path": "src/carr_library/audio/capture_process.py",
+          "git_blob": "08e8d3dcb4bcbaabbd29edae96ba1940fdc1c0b3",
+          "bytes": 20954,
+          "sha256": "3ab700004bcbfe1745a1a63783fa31a45740f2e8f84a22257a2f2f32796014c1",
+          "previous_git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+        },
+        {
+          "path": "tests/audio/test_owned_audio_processes.py",
+          "git_blob": "836253de7e27b7ed74f79b5fbc18cef9fd2a51cf",
+          "bytes": 28715,
+          "sha256": "e367a4ad1a4dc82676252e2db42f72f2527f1e0a5f260b254ac29cfc0e924a36",
+          "previous_git_blob": "7933c55f8e7240766e18ec2c5b803411648055d0"
+        },
+        {
+          "path": "tests/audio/test_capture_startup_ownership.py",
+          "git_blob": "b0e652a0e153c731202bcaff12abf8a8d1f5af27",
+          "bytes": 11844,
+          "sha256": "9352d31f0f9dacf32312f94d8fb1c3e2daedbd17dcad39b5a8a33f9c63b8ed79",
+          "previous_git_blob": "18c6fa2e0b12b21360f74e11c7ee4c662a48772b"
+        }
+      ],
+      "whole_modules": [
+        {
+          "name": "owned",
+          "path": "tests/audio/test_owned_audio_processes.py",
+          "network": "offline",
+          "seconds": 600,
+          "methods": [
+            {
+              "name": "test_process_liveness_probe_does_not_resurrect_a_reaped_child",
+              "cases": 2
+            },
+            {
+              "name": "test_adapter_reaps_actual_descendant_after_its_leader_exits",
+              "cases": 8
+            },
+            {
+              "name": "test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible",
+              "cases": 1
+            },
+            {
+              "name": "test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock",
+              "cases": 1
+            },
+            {
+              "name": "test_wait_defers_interrupt_until_the_retained_owner_is_quiescent",
+              "cases": 2
+            },
+            {
+              "name": "test_stop_defers_its_initial_interrupt_before_unwinding_native_resources",
+              "cases": 2
+            },
+            {
+              "name": "test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early",
+              "cases": 1
+            },
+            {
+              "name": "test_stream_thread_admission_failure_reaps_actual_owned_child",
+              "cases": 2
+            },
+            {
+              "name": "test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit",
+              "cases": 2
+            },
+            {
+              "name": "test_version_identity_keeps_combined_output_hash_and_failure_diagnostics",
+              "cases": 1
+            },
+            {
+              "name": "test_ffmpeg_retains_error_tail_while_speech_errors_remain_redacted",
+              "cases": 1
+            },
+            {
+              "name": "test_ffmpeg_duration_remains_owned_by_caller_cancellation",
+              "cases": 1
+            },
+            {
+              "name": "test_first_cleanup_status_interrupt_still_settles_an_event_only_owner",
+              "cases": 2
+            },
+            {
+              "name": "test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid",
+              "cases": 1
+            },
+            {
+              "name": "test_retry_worker_admission_keeps_exact_owner_and_unmodified_interruption",
+              "cases": 6
+            },
+            {
+              "name": "test_started_retry_worker_stays_serialized_after_admission_interrupt",
+              "cases": 2
+            },
+            {
+              "name": "test_real_stop_admission_interrupt_preserves_first_cause_and_held_resources",
+              "cases": 8
+            }
+          ],
+          "cases": 43,
+          "group": "common",
+          "already_scheduled_in_prior332": true,
+          "git_blob": "836253de7e27b7ed74f79b5fbc18cef9fd2a51cf",
+          "bytes": 28715,
+          "execution": "NOT_RUN"
+        },
+        {
+          "name": "startup",
+          "path": "tests/audio/test_capture_startup_ownership.py",
+          "network": "offline",
+          "seconds": 600,
+          "methods": [
+            {
+              "name": "test_first_post_launch_failure_reaps_child_and_closes_pipes",
+              "cases": 4
+            },
+            {
+              "name": "test_post_launch_pending_cleanup_retains_first_error_streams_and_native_lock",
+              "cases": 1
+            },
+            {
+              "name": "test_post_launch_stream_cleanup_failure_keeps_first_error_and_closes_other_pipe",
+              "cases": 1
+            },
+            {
+              "name": "test_real_windows_constructor_retains_created_job_through_retry_admission_interrupt",
+              "cases": 4
+            }
+          ],
+          "cases": 10,
+          "group": "common",
+          "already_scheduled_in_prior332": true,
+          "git_blob": "b0e652a0e153c731202bcaff12abf8a8d1f5af27",
+          "bytes": 11844,
+          "execution": "NOT_RUN"
+        }
+      ],
+      "complete_module_count": 2,
+      "complete_method_count": 21,
+      "complete_case_count": 53,
+      "new_method_count": 4,
+      "new_case_count": 20,
+      "module_memberships_unchanged": true,
+      "ci_policy_and_deadlines_unchanged": true,
+      "mixed_node_or_skip_changes": [],
+      "windows_constructor_scope": "The complete existing module executes its real unchanged Windows constructor branch on Windows and explicit unsupported-platform refusal on other systems. No new skipped node is introduced.",
+      "focused_fourteen_module_inventory": "UNCHANGED_14_MODULES_255_METHODS_424_DECLARED_CASES",
+      "original_full332_results": "NO_RESULT_TRANSFER",
+      "hold": {
+        "publication": "HOLD",
+        "source53": {
+          "control": "80ec25a88753ca3cf5134e635efe5748e7f182d3",
+          "run_id": 47438528528,
+          "attempt": 1,
+          "job_id": 145409867093,
+          "scope": "STARTUP_OWNERSHIP53_ONLY_NOT_FULL332",
+          "accepted_originals": "UNBOUND"
+        },
+        "windows_setup_measurement": {
+          "control": "9e176960e66c6677ca488f00c63e8a0d1ead115d",
+          "run_id": 47431194425,
+          "attempt": 1,
+          "job_id": 145384615562,
+          "accepted_originals": "UNBOUND",
+          "measured_repair": "UNBOUND"
+        },
+        "required_before_publication": "Root review of actual source53 originals and the measured Windows setup failure/repair; any later measured product correction requires a further exact rebind. No queued or earlier result is accepted as a full332 pass."
+      }
     }
   }
 }
