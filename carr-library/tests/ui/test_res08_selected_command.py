@@ -449,3 +449,67 @@ def test_guard_rejects_changed_source_before_request(scenario):
     assert not s.devices and not s.progress._requests and not s.progress._holds
     with s.paths[0].open('r+b') as stream:
         assert stream.writable()
+
+
+_RELATIVE_COMMANDS = [
+    ('previous_recording', 'previous_track'),
+    ('next_recording', 'next_track'),
+    ('previous_segment', 'previous_segment'),
+    ('next_segment', 'next_segment'),
+]
+
+
+@pytest.mark.parametrize('command, method', _RELATIVE_COMMANDS)
+@pytest.mark.parametrize('change', ['queue', 'recording', 'segments', 'player', 'project', 'session'])
+def test_relative_navigation_cannot_retarget_pending_command(scenario, command, method, change):
+    from unittest.mock import Mock
+
+    s = scenario
+    player = s.owner.playback
+    # WavePlayer.play() replaces the queue with one item. Keep the two-item
+    # fixture queue so the recording-change case really changes selection.
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    player.set_segments([(.1, 'Requested chapter A'), (.35, 'Highlighted chapter B')])
+    assert tuple(player.playlist) == s.paths and player.playlist_index == 0
+    action = Mock(return_value=False)
+    setattr(player, method, action)
+    request = s.issue(command)
+    if change == 'queue':
+        player.set_playlist(s.paths)
+    elif change == 'recording':
+        player.play_index(1)
+        wait(player.native, lambda state: state.state == 'playing')
+    elif change == 'segments':
+        player.set_segments([(.3, 'Replacement A'), (.8, 'Replacement B')])
+    elif change == 'player':
+        s.owner.playback = s.make_player()
+    elif change == 'project':
+        s.owner.controller.project_id = 'replacement'
+    else:
+        player.play_index(0)
+        wait(player.native, lambda state: state.state == 'playing')
+    before = len(s.devices)
+    s.fire(request)
+    action.assert_not_called()
+    assert len(s.devices) == before
+    assert len(s.errors) == 1 and 'Playback changed' in str(s.errors[0])
+    request.action()
+    action.assert_not_called()
+
+
+@pytest.mark.parametrize('command, method', _RELATIVE_COMMANDS)
+def test_relative_navigation_preserves_boundary_feedback_and_dispatches_once(scenario, command, method):
+    from unittest.mock import Mock
+
+    s = scenario
+    s.prepare('selected_segment')
+    action = Mock(return_value=None if method.endswith('segment') else False)
+    setattr(s.owner.playback, method, action)
+    request = s.issue(command)
+    s.fire(request)
+    action.assert_called_once_with()
+    assert not s.errors
+    assert s.messages == ['No further recording or segment in that direction.']
+    request.action()
+    action.assert_called_once_with()
