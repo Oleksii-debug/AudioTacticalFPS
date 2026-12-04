@@ -599,6 +599,23 @@ def audit(lock, sbom, wheelhouse, notices=None):
                 redistribution_clearance="NOT_ESTABLISHED", components=records)
 
 
+def _publish_evidence(output, evidence):
+    """Publish a complete strict JSON report without replacing any destination."""
+    # Serialize before publication; failure cannot leave a partial receipt.
+    raw = (json.dumps(evidence, indent=2, ensure_ascii=False, sort_keys=True,
+                      allow_nan=False) + "\n").encode("utf-8")
+    with tempfile.TemporaryDirectory(prefix=".carr-evidence-", dir=output.parent) as directory:
+        staged = Path(directory) / "report.json"
+        with staged.open("xb") as stream:
+            if stream.write(raw) != len(raw):
+                raise OSError("short evidence report write")
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Same-filesystem exclusive publication, including a competing writer.
+        # Fail closed on filesystems without hard-link support.
+        os.link(staged, output)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lock", required=True, type=Path)
@@ -608,9 +625,7 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     evidence = audit(args.lock, args.sbom, args.wheelhouse, args.notices)
-    with args.output.open("x", encoding="utf-8") as stream:
-        json.dump(evidence, stream, indent=2, ensure_ascii=False, sort_keys=True)
-        stream.write("\n")
+    _publish_evidence(args.output, evidence)
     print("Selected wheel evidence:", len(evidence["components"]),
           "notice review required:", sum(row["notice_review_required"] for row in evidence["components"]))
 
