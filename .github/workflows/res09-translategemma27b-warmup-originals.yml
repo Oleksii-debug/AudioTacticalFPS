@@ -1,0 +1,69 @@
+name: RES-09 collect exact original TG27 warmup Windows artifact
+
+on:
+  push:
+    branches: [verification/res09-translategemma27b-warmup-evidence-20261204]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res09-translategemma27b-warmup-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  read-original:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/verification/res09-translategemma27b-warmup-evidence-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Require all ten complete inert original-artifact contracts
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import pathlib,sys,unittest
+          assert sys.version_info[:3] == (3,11,9)
+          root=pathlib.Path.cwd()
+          for path in (root/'carr-library/scripts/read_translategemma27b_originals.py',
+                       root/'carr-library/tests/test_read_translategemma27b_originals.py'):
+              compile(path.read_bytes(),str(path),'exec',dont_inherit=True)
+          suite=unittest.defaultTestLoader.discover(str(root/'carr-library/tests'),
+              pattern='test_read_translategemma27b_originals.py')
+          assert suite.countTestCases()==10
+          result=unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun==10 and result.wasSuccessful()
+          assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
+          print('PASS: all ten original-artifact source contracts; model/native/build/install NOT_RUN.',flush=True)
+          PY
+          git --no-replace-objects diff --exit-code
+
+      - name: Read and frame the exact original ZIP and every bounded safe member
+        timeout-minutes: 5
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 carr-library/scripts/read_translategemma27b_originals.py
+          git --no-replace-objects diff --exit-code

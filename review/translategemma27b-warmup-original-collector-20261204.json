@@ -1,0 +1,145 @@
+{
+  "schema": "resonance-tg27-original-artifact-preparation/1",
+  "status": "PREPARED_UNREFERENCED",
+  "base_commit": "ed585208df80ebbb2ede59a7ca90e97a44fc129e",
+  "base_tree": "c2a232cbcb3df8a526c16c84e73c41e9ce904c3f",
+  "final_commit_parent": "Exact ed585 warmup control, immediate parent of this collector. Both earlier native failures and their immutable evidence are retained separately.",
+  "donor_read_only_collector": {
+    "commit": "4abc618429ec4022971c3f674fbc624d599711b8",
+    "script_blob": "25d0eb527ced73ce56948161c1634fbf5950ffd3",
+    "tests_blob": "1e11089ff8bdf73a9ffaf1050f4a8286d4baab23",
+    "previous_collection_run": 47248278071,
+    "previous_collection_job": 144757053813,
+    "previous_result": "SUCCESS: all ten contracts and exact original archive framing; no execution of received contents."
+  },
+  "source_inputs": [
+    {
+      "path": "carr-library/scripts/read_translategemma27b_originals.py",
+      "blob": "d8d8de8b9d8797c100992efa7eb244c5d5d9c3f1",
+      "bytes": 14903,
+      "sha256": "33630d686972080e7ea6681c57ee7952fc92a9a685b2dc36971f316dc9905713"
+    },
+    {
+      "path": "carr-library/tests/test_read_translategemma27b_originals.py",
+      "blob": "1e11089ff8bdf73a9ffaf1050f4a8286d4baab23",
+      "bytes": 13252,
+      "sha256": "a492263616a5fbc8359a76eef04a162086fa9ce15df3cffe9b508da4b2470029"
+    },
+    {
+      "path": ".github/workflows/res09-translategemma27b-warmup-originals.yml",
+      "blob": "8a9194d69a24dcfc474ff0972b3dcf4bf39d8853",
+      "bytes": 2648,
+      "sha256": "9406a42f49fbe239b2b3b1114390c31acee4fcaabf250a38b535bb68f47e346e"
+    }
+  ],
+  "run": {
+    "id": 47254614852,
+    "attempt": 1,
+    "head_sha": "ed585208df80ebbb2ede59a7ca90e97a44fc129e",
+    "head_branch": "verification/res09-translategemma27b-warmup-native-20261204",
+    "workflow": ".github/workflows/res09-translategemma-warmup.yml",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "artifact": {
+    "id": 15802369317,
+    "name": "res09-translategemma27b-warmup-windows-ed585208df80ebbb2ede59a7ca90e97a44fc129e-1",
+    "bytes": 167535,
+    "sha256": "446a1a8c5fa80c73b761e5215f88bc55b1c069e0c7ca459bd718327a6e9a2b3c",
+    "expired": false,
+    "reported_uploaded_files": 42
+  },
+  "original_api_observation": "Completed attempt1 and both artifact list records were read from GitHub before preparation. New Windows artifact pins exactly match the full original primary upload receipt. All member bodies remain NOT_READ until collection.",
+  "binding": "Actual attempt-specific run metadata and exact artifact metadata are read before/after, each independently validated; original raw API bodies are emitted with their hashes.",
+  "transport": {
+    "chunk_bytes": 6144,
+    "max_frame_bytes": 16384,
+    "whole_original_zip": true,
+    "every_safe_original_member": true,
+    "api_originals": true,
+    "complete_crc": true,
+    "extract_files": false,
+    "execute_received_code": false
+  },
+  "bounds": {
+    "deadline_seconds": 240,
+    "metadata_bytes": 1048576,
+    "archive_bytes": 167535,
+    "members": 256,
+    "member_bytes": 8388608,
+    "total_expanded_bytes": 33554432
+  },
+  "planned_tests": {
+    "complete_methods": 10,
+    "methods": [
+      "test_failed_original_run_and_artifact_binding_are_exact",
+      "test_complete_original_member_bytes_and_digest_are_preserved",
+      "test_crc_of_every_original_member_is_required",
+      "test_raw_names_aliases_and_nonregular_members_are_refused",
+      "test_member_count_size_and_total_caps_refuse_without_truncation",
+      "test_six_kib_frames_reconstruct_empty_unicode_and_binary_originals",
+      "test_frame_errors_and_response_close_preserve_the_original_failure",
+      "test_read_deadline_overflow_and_empty_members_are_bounded",
+      "test_signed_artifact_redirect_never_receives_the_repository_token",
+      "test_redirect_authorities_and_original_api_errors_remain_failures"
+    ],
+    "execution": "NOT_RUN",
+    "dependencies": "Python3.11.9 standard library only; no pip"
+  },
+  "privileges": "contents:read and actions:read; only own-repository GET and redirected artifact HTTPS body reads. Repository token never forwarded to the signed artifact URL.",
+  "branch": "verification/res09-translategemma27b-warmup-evidence-20261204",
+  "app_build": "NOT_RUN",
+  "app_install": "NOT_RUN",
+  "native_or_model_execution": "NOT_RUN",
+  "original_quality_or_native_result": "Not promoted by collection; the pinned original run remains failure.",
+  "fresh_ref_pr_gate": "Reserved for root immediately before any publication.",
+  "product": {
+    "commit": "73d11ceb61f0c5c856eea201d0b9846e8fd050d3",
+    "tree": "45e50aea1b3cbf3eb0b89729384af0964c3ba282"
+  },
+  "original_primary_proof": "8fec0cd09cfe0f734dc1c69326a185647bac7114",
+  "exact_script_replacements": [
+    [
+      "RUN = 47237959547",
+      "RUN = 47254614852"
+    ],
+    [
+      "CONTROL = \"006ab4dcf407c610bb49293a1b97667d5c202fa8\"",
+      "CONTROL = \"ed585208df80ebbb2ede59a7ca90e97a44fc129e\""
+    ],
+    [
+      "CONTROL_TREE = \"9333cfea7247dbb51e3ebe02b77b1c249f3af470\"",
+      "CONTROL_TREE = \"c2a232cbcb3df8a526c16c84e73c41e9ce904c3f\""
+    ],
+    [
+      "SOURCE_BRANCH = \"verification/res09-translategemma27b-iq3-20261204\"",
+      "SOURCE_BRANCH = \"verification/res09-translategemma27b-warmup-native-20261204\""
+    ],
+    [
+      "SOURCE_WORKFLOW = \".github/workflows/res09-translategemma-prospective.yml\"",
+      "SOURCE_WORKFLOW = \".github/workflows/res09-translategemma-warmup.yml\""
+    ],
+    [
+      "BRANCH = \"refs/heads/verification/res09-translategemma27b-evidence-20261204\"",
+      "BRANCH = \"refs/heads/verification/res09-translategemma27b-warmup-evidence-20261204\""
+    ],
+    [
+      "ARTIFACT = 15792336646",
+      "ARTIFACT = 15802369317"
+    ],
+    [
+      "ARTIFACT_NAME = \"res09-translategemma27b-iq3-windows-\" + CONTROL",
+      "ARTIFACT_NAME = \"res09-translategemma27b-warmup-windows-\" + CONTROL + \"-1\""
+    ],
+    [
+      "ARCHIVE_BYTES = 95702",
+      "ARCHIVE_BYTES = 167535"
+    ],
+    [
+      "ARCHIVE_SHA256 = \"ac5e37aa16f16feb462c2356cca9041f5104028de8542c8c8300ce207d66d93c\"",
+      "ARCHIVE_SHA256 = \"446a1a8c5fa80c73b761e5215f88bc55b1c069e0c7ca459bd718327a6e9a2b3c\""
+    ]
+  ],
+  "test_diff": "EMPTY: complete original ten-method test blob1e11089ff8bdf73a9ffaf1050f4a8286d4baab23 is unchanged.",
+  "workflow_delta": "New workflow filename/display title, concurrency label and literal branch binding only; action pins, permissions, source tests and original framing steps unchanged."
+}
