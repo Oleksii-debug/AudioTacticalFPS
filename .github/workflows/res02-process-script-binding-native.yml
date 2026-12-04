@@ -3,7 +3,7 @@ name: RES-02 exact current product Reader script-synth-process PCM qualification
 on:
   push:
     branches:
-      - verification/res02-current-product-reader-native-20261204
+      - verification/res02-current-product-origin-native-20261204
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ env:
 
 jobs:
   qualify:
-    name: Windows / helper163 + current Reader35 + controller12 + prerequisite190
+    name: Windows / helper163 + current Reader43 + controller12 + prerequisite190
     runs-on: windows-2022
     timeout-minutes: 35
     defaults:
@@ -116,7 +116,7 @@ jobs:
         run: |
           & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 (Join-Path $env:PROCESS_CONTROL_ROOT 'carr-library/scripts/qualify_process_script_binding_source.py') --source $env:PROCESS_SOURCE_ROOT --evidence (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'source163') --control-commit $env:CONTROL_COMMIT
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require all35 complete current product route and ownership methods
+      - name: Require all43 complete current product route and ownership methods
         id: current_product_source
         timeout-minutes: 4
         run: |

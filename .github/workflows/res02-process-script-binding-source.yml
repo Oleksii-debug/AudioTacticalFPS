@@ -3,7 +3,7 @@ name: RES-02 current product Reader and immutable NVDA helper source contracts
 on:
   push:
     branches:
-      - verification/res02-current-product-reader-source-20261204
+      - verification/res02-current-product-origin-source-20261204
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ env:
 
 jobs:
   portable:
-    name: ${{ matrix.os }} / complete helper163 + current Reader35
+    name: ${{ matrix.os }} / complete helper163 + current Reader43
     strategy:
       fail-fast: false
       matrix:
@@ -111,7 +111,7 @@ jobs:
             --source "$CURRENT_PRODUCT_HELPERS" \
             --evidence "$CURRENT_PRODUCT_SOURCE_EVIDENCE/source163" \
             --control-commit "$CONTROL_COMMIT"
-      - name: Require all35 new current product route and diagnostic ownership methods
+      - name: Require all43 new current product route and diagnostic ownership methods
         id: current_product_source
         timeout-minutes: 4
         run: |
@@ -136,4 +136,4 @@ jobs:
         env:
           ARTIFACT_RETENTION_OUTCOME: ${{ steps.original_artifact.outcome }}
         run: |
-          printf 'CURRENT_PRODUCT_NVDA_ARTIFACT_RETENTION {"optional":true,"outcome":"%s","source_verdict_authority":"Original helper163 and current Reader35 receipts and unittest bytes in primary log"}\n' "$ARTIFACT_RETENTION_OUTCOME"
+          printf 'CURRENT_PRODUCT_NVDA_ARTIFACT_RETENTION {"optional":true,"outcome":"%s","source_verdict_authority":"Original helper163 and current Reader43 receipts and unittest bytes in primary log"}\n' "$ARTIFACT_RETENTION_OUTCOME"

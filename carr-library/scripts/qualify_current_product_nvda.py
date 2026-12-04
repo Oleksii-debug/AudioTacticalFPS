@@ -30,11 +30,11 @@ CONTROL = Path(__file__).resolve().parents[2]
 DRIVER_PATH = "carr-library/scripts/windows_current_product_nvda_reader.py"
 DIAGNOSTIC_PATH = "carr-library/scripts/observe_owned_endpoint_cleanup.py"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
-DRIVER_BLOB = "1b98d761faa56ce297ce58672aa73c4a1a6a05c2"
+DRIVER_BLOB = "f3230eb8bcdd703b1e8557c9b4ecf1f86e76ba28"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "1181ec32406dec8e7dde93db89be04106b5c482c"
+MANIFEST_BLOB = "f635780748a3d244e236bac54ce83ae6fdeadd48"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
-METHOD_COUNT = 35
+METHOD_COUNT = 43
 PRIOR_PRODUCT_GATE = {
     "control": "3cf08eec61e5512f6df20089e62a5780b5a79f8d",
     "run_id": "47263274923", "run_attempt": "1",

@@ -12,20 +12,25 @@
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
-  "required_methods": 35,
+  "required_methods": 43,
   "unchanged_helper_source_methods": 163,
   "modules": [
     {
       "path": "carr-library/tests/ui/test_current_product_nvda_reader.py",
-      "required_methods": 26,
+      "required_methods": 32,
       "test_methods": [
         "ActualStateAndExecutorBoundaries.test_actual_current_state_reader_matches_exact_seeded_sidecar_and_source",
         "ActualStateAndExecutorBoundaries.test_changed_actual_sidecar_or_unsaved_page_cannot_supply_a_persisted_witness",
         "ActualStateAndExecutorBoundaries.test_failure_cleanup_of_the_exact_executor_does_not_claim_production_close",
         "ActualStateAndExecutorBoundaries.test_real_executor_is_not_released_until_its_actual_thread_stops",
         "ActualStateAndExecutorBoundaries.test_real_late_executor_settlement_preserves_the_earlier_failure",
+        "ExactSourceBoundaries.test_actual_empty_tracked_package_is_imported_and_retained_through_the_owner_scope",
         "ExactSourceBoundaries.test_actual_module_paths_and_bytes_are_bound_to_the_selected_tree",
         "ExactSourceBoundaries.test_actual_namespace_package_keeps_only_its_current_tracked_directory",
+        "ExactSourceBoundaries.test_empty_original_reader_closes_and_preserves_first_error_after_real_source_change",
+        "ExactSourceBoundaries.test_empty_package_cannot_hide_changed_missing_untracked_or_wrong_catalog_source",
+        "ExactSourceBoundaries.test_empty_product_catalog_does_not_enable_empty_explicit_code_loaders",
+        "ExactSourceBoundaries.test_empty_reader_final_failures_are_not_hidden_by_an_outer_exception_handler",
         "ExactSourceBoundaries.test_foreign_module_or_package_search_path_cannot_reuse_current_identity",
         "ExactSourceBoundaries.test_import_scope_refuses_preloaded_product_and_restores_real_search_path",
         "ExactSourceBoundaries.test_independent_roots_refuse_aliases_and_nested_sources",
@@ -39,6 +44,7 @@
         "ReadOnlyCleanupBoundaries.test_scm_query_requires_and_preserves_original_cleanup_refusal",
         "ReadOnlyCleanupBoundaries.test_stale_foreign_partial_or_already_removed_ownership_cannot_supply_a_query",
         "ReaderActionWiring.test_actual_new_action_uses_original_focus_consumer_and_one_owned_gesture",
+        "ReaderActionWiring.test_actual_passive_focus_producer_and_recorder_emit_no_unobserved_control_name",
         "ReaderActionWiring.test_changed_real_control_caret_or_text_never_sends_the_command",
         "ReaderActionWiring.test_foreign_focus_between_modifier_and_command_releases_only_owned_insert",
         "ReaderActionWiring.test_observer_error_before_fresh_focus_cannot_supply_admission",
@@ -46,14 +52,16 @@
         "ReaderActionWiring.test_unknown_observer_kind_before_fresh_focus_cannot_supply_admission",
         "ReaderActionWiring.test_wrong_capture_owner_is_refused_before_any_native_key"
       ],
-      "git_blob_sha1": "28ab5f7bde269aaa089159808b7b73744edea592"
+      "git_blob_sha1": "1856dea769d116c722628696e4deb195b9dddfdf"
     },
     {
       "path": "carr-library/tests/ui/test_current_product_nvda_control.py",
-      "required_methods": 9,
+      "required_methods": 11,
       "test_methods": [
+        "CurrentProductControlContracts.test_actual_emitted_focus_schema_is_required_without_inventing_names_or_relaxing_boundaries",
         "CurrentProductControlContracts.test_complete_current_reader_consumer_rejects_changed_origins_state_focus_or_owner_receipts",
         "CurrentProductControlContracts.test_complete_original_source_methods_are_required_with_no_skips_or_relabelled_ids",
+        "CurrentProductControlContracts.test_current_reader_consumer_binds_empty_package_bytes_and_keeps_explicit_loader_nonempty",
         "CurrentProductControlContracts.test_final_keeps_original_cleanup_failure_and_still_runs_independent_product_readmission",
         "CurrentProductControlContracts.test_incomplete_readonly_data_allows_cleanup_only_after_exact_original_query_family_settlement",
         "CurrentProductControlContracts.test_pinned_controller_loader_refuses_oversized_files_before_open_and_never_executes_wrong_blob",
@@ -62,15 +70,15 @@
         "CurrentProductControlContracts.test_source_compilation_and_original_driver_manifest_and_log_are_bound",
         "CurrentProductControlContracts.test_source_receipt_cannot_rebind_product_helpers_controller_or_current_attempt"
       ],
-      "git_blob_sha1": "0037ee4a69e0d029c5d35b0b0cfd63ce63a8a40f"
+      "git_blob_sha1": "0ce92e75cdd0678085044754a739f17d28a16b4f"
     }
   ],
   "compile_files": [
     {
       "root": "control",
       "path": "carr-library/scripts/windows_current_product_nvda_reader.py",
-      "bytes": 59684,
-      "git_blob_sha1": "1b98d761faa56ce297ce58672aa73c4a1a6a05c2"
+      "bytes": 62485,
+      "git_blob_sha1": "f3230eb8bcdd703b1e8557c9b4ecf1f86e76ba28"
     },
     {
       "root": "control",
@@ -81,14 +89,14 @@
     {
       "root": "control",
       "path": "carr-library/tests/ui/test_current_product_nvda_reader.py",
-      "bytes": 29285,
-      "git_blob_sha1": "28ab5f7bde269aaa089159808b7b73744edea592"
+      "bytes": 41601,
+      "git_blob_sha1": "1856dea769d116c722628696e4deb195b9dddfdf"
     },
     {
       "root": "control",
       "path": "carr-library/tests/ui/test_current_product_nvda_control.py",
-      "bytes": 21400,
-      "git_blob_sha1": "0037ee4a69e0d029c5d35b0b0cfd63ce63a8a40f"
+      "bytes": 26376,
+      "git_blob_sha1": "0ce92e75cdd0678085044754a739f17d28a16b4f"
     },
     {
       "root": "helpers",
