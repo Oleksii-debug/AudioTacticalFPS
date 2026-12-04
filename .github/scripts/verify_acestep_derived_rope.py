@@ -306,13 +306,18 @@ def _audit_models(models, specs, core, torch, rope_class, report):
             for name, value in (("inv_freq", data["_buffers"]["inv_freq"]),
                                 ("original_inv_freq", data.get("original_inv_freq"))):
                 report["current"]["buffer"] = name
+                metadata = {"class": type(value).__module__ + "." + type(value).__name__}
+                if type(value) in (torch.Tensor, torch.nn.Parameter):
+                    metadata.update(dtype=str(value.dtype), device=str(value.device),
+                                    shape=list(value.shape), is_meta=bool(value.is_meta))
+                row[name] = {"tensor": metadata}
                 view = core.TorchView.create(value, torch)
                 require(view.shape == (spec["resolved_head_dim"] // 2,)
                         and view.value.requires_grad is False,
                         "The actual nonpersistent vector geometry or gradient flag differs.")
                 before = view.stamp()
                 raw = view.read(0, spec["resolved_head_dim"] * 2)
-                row[name] = describe(raw)
+                row[name].update(describe(raw))
                 row[name]["exact_fresh_bits"] = raw == fresh_raw
                 # Zero, negative and nonfinite states are useful failed evidence.
                 if row[name]["finite"] and all(x > 0 for x in row[name]["values"]):

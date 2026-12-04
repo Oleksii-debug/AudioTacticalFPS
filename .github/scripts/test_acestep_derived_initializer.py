@@ -20,8 +20,8 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-RUNNER_BLOB = "831325ec588be93aab93327459e5f581af29f61d"
-CHECKER_BLOB = "f30dc141e0bba9b0da980fd36faa61ad62db055a"
+RUNNER_BLOB = "d934bf0ae216b6a93815ee4a92f724c41815044f"
+CHECKER_BLOB = "c8e3e02a3cd3f8223d82b7e216f37c7e7a8756ce"
 ORIGINAL_BLOB = "7562f623b9f08fc150e719ced7822ea3959463c1"
 
 

@@ -22,7 +22,7 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 CORE_BLOB = "eed0db4979cf0a265cd58a6bcc2b66a1c0eda5d4"
-CHECKER_BLOB = "f30dc141e0bba9b0da980fd36faa61ad62db055a"
+CHECKER_BLOB = "c8e3e02a3cd3f8223d82b7e216f37c7e7a8756ce"
 
 
 def git_blob(raw):
@@ -309,6 +309,12 @@ class CpuContracts(unittest.TestCase):
                 self.assertEqual(report["current"],
                                  {"role": "dit", "path": "decoder.rotary_emb", "buffer": name})
                 self.assertEqual(report["modules"][0]["path"], "decoder.rotary_emb")
+                actual = getattr(module, name)
+                observed = report["modules"][0][name]["tensor"]
+                self.assertEqual(observed["dtype"], str(actual.dtype))
+                self.assertEqual(observed["device"], str(actual.device))
+                self.assertEqual(observed["shape"], list(actual.shape))
+                self.assertEqual(observed["is_meta"], bool(actual.is_meta))
                 if name == "original_inv_freq":
                     self.assertTrue(report["modules"][0]["inv_freq"]["exact_fresh_bits"])
                     self.assertEqual(len(report["modules"][0]["inv_freq"]["float32_le_hex"]), 32)
