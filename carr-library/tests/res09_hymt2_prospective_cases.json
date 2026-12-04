@@ -1,22 +1,22 @@
 {
   "schema": "res09-hymt2-prospective-source/1",
   "product": {
-    "commit": "aa5d285e56c910d31f5a6d95098b0b769b3f4901",
-    "tree": "b81627d78d6cb4d10e917706eb80e1370af5ec5b",
+    "commit": "b689a18dccfac4191fa6069a08c08b3a20aa8274",
+    "tree": "db8d884f5fadf07cf1577f2ff30a4dbce6355d2d",
     "source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "6b501eec6e4fcfbf6113af484135e428bf517878"
   },
   "counts": {
-    "oracles": 6,
-    "common": 46,
+    "oracles": 10,
+    "common": 50,
     "loopback": 10,
-    "product_methods": 56,
-    "all_methods": 62,
+    "product_methods": 60,
+    "all_methods": 70,
     "product_modules": 4,
     "controller_modules": 1,
-    "linux": 62,
-    "windows": 62
+    "linux": 70,
+    "windows": 70
   },
   "groups": {
     "oracles": [
@@ -39,7 +39,11 @@
         "ReceiverOracles.test_exact_manifest_retains_all_56_product_and_six_receiver_methods",
         "ReceiverOracles.test_finalization_reopens_original_nodes_logs_process_and_source_identity",
         "ReceiverOracles.test_native_cannot_drop_original_case_hide_refusal_or_promote_quality",
+        "ReceiverOracles.test_native_command_failure_stays_primary_after_parent_framing_failure",
         "ReceiverOracles.test_native_requires_actual_source_runtime_owners_and_effective_loaded_eog",
+        "ReceiverOracles.test_parent_frames_complete_source_bound_files_after_exact_settled_owner",
+        "ReceiverOracles.test_parent_reopened_provenance_and_mutated_inventory_are_retained_without_admission",
+        "ReceiverOracles.test_parent_requires_positive_exact_owner_before_any_evidence",
         "ReceiverOracles.test_real_whole_unittest_adapter_refuses_failure_skip_xfail_xpass_and_subtest"
       ]
     },
@@ -95,6 +99,10 @@
         "HyMT2ControllerContracts.test_fixed_command_eos_only_override_and_environment_preserve_all_budgets",
         "HyMT2ControllerContracts.test_observed_nonzero_stays_primary_across_log_and_receipt_retention_failures",
         "HyMT2ControllerContracts.test_original_frames_keep_raw_bytes_and_preserve_read_failure_through_close",
+        "HyMT2ControllerContracts.test_parent_authority_waits_for_reader_close_and_retains_first_failure",
+        "HyMT2ControllerContracts.test_parent_handoff_real_child_keeps_large_originals_out_of_ordinary_logs",
+        "HyMT2ControllerContracts.test_parent_mode_failed_run_preserves_original_without_dumping_all_files",
+        "HyMT2ControllerContracts.test_parent_pair_validation_is_quiet_and_still_refuses_changed_originals",
         "HyMT2ControllerContracts.test_pending_cleanup_retains_inputs_through_errors_and_interrupts",
         "HyMT2ControllerContracts.test_public_evidence_keeps_exact_original_metadata_and_refuses_binary_extra",
         "HyMT2ControllerContracts.test_quiescence_predicate_interrupt_keeps_original_input_and_logs_owned",
@@ -125,10 +133,10 @@
     "carr-library/scripts/res09_hymt2_assets.py": "98efb28d4e58acd524a4235e2938efb4555dfa7b",
     "carr-library/scripts/res09_hymt2_gguf.py": "a10327206912bece4177e247bd8d45bcc87f83cb",
     "carr-library/scripts/res09_hymt2_runtime_probe.py": "db16c4d604729ade8b67f8e5236959795bb47ac7",
-    "carr-library/scripts/qualify_res09_hymt2_source.py": "f5687d103855d0eb4ece0f367bbd2a44587a0e9c",
+    "carr-library/scripts/qualify_res09_hymt2_source.py": "f8972ceabba02ae55e808e354ae42f15e104c42c",
     "carr-library/tests/packaging/test_res09_hymt2_protocol.py": "5335ccf12c06a230e88e599cf29061ee41fc5f5a",
     "carr-library/tests/packaging/test_res09_hymt2_gguf.py": "2f70980658751cc96db8c08363ac43fb31ae66af",
-    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py": "4e63b9ad2e95ee0bc52bb88f546e8ccba64d5add",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py": "4a50c91c79b770c19963b5ceb7fc97fbcff932f9",
     "carr-library/tests/loopback/test_hymt2_native_protocol.py": "da04d72f4add3e5ff733a1801f68407f91eddd7c",
     "carr-library/packaging/setup_local_model.py": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982",
     "carr-library/scripts/ci_check.py": "6b501eec6e4fcfbf6113af484135e428bf517878",
@@ -165,7 +173,7 @@
   },
   "native_scope": {
     "cases": 96,
-    "source_gate": "All original six receiver and 56 product methods on both platforms; separate root-reviewed native entrance only",
+    "source_gate": "All original62 contracts plus eight parent-transport contracts in the same five complete modules on both platforms; native entrance remains separate and unexecuted",
     "model_weights": "NOT_DOWNLOADED",
     "native": "NOT_RUN",
     "quality_acceptance": "NOT_ACCEPTED"

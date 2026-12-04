@@ -26,15 +26,15 @@ import unittest
 
 CONTROL = Path(__file__).resolve().parents[2]
 MANIFEST = CONTROL / 'carr-library/tests/res09_hymt2_prospective_cases.json'
-PRODUCT = 'aa5d285e56c910d31f5a6d95098b0b769b3f4901'
-PRODUCT_TREE = 'b81627d78d6cb4d10e917706eb80e1370af5ec5b'
+PRODUCT = 'b689a18dccfac4191fa6069a08c08b3a20aa8274'
+PRODUCT_TREE = 'db8d884f5fadf07cf1577f2ff30a4dbce6355d2d'
 SOURCE_TREE = '1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c'
 BOOTSTRAP_TREE = 'f0122ae5349f55ccf39137ca85961e230bfc2212'
 CI_BLOB = '6b501eec6e4fcfbf6113af484135e428bf517878'
 MAX_FILE = 4 * 1024**2
 MAX_LOG = 4 * 1024**2
 GROUPS = ('oracles', 'common', 'loopback')
-COUNTS = {'oracles': 6, 'common': 46, 'loopback': 10}
+COUNTS = {'oracles': 10, 'common': 50, 'loopback': 10}
 CONTROL_TEST = 'carr-library/tests/packaging/test_hymt2_receiver.py'
 CONTROL_SCRIPT = 'carr-library/scripts/qualify_res09_hymt2_receiver.py'
 
@@ -134,9 +134,9 @@ def inventory():
     expected = {'commit': PRODUCT, 'tree': PRODUCT_TREE, 'source_tree': SOURCE_TREE,
                 'bootstrap_tree': BOOTSTRAP_TREE, 'ci_check_blob': CI_BLOB}
     require(value.get('product') == expected, 'The immutable prospective source changed.')
-    require(value.get('counts') == {'oracles': 6, 'common': 46, 'loopback': 10,
-                'product_methods': 56, 'all_methods': 62, 'product_modules': 4,
-                'controller_modules': 1, 'linux': 62, 'windows': 62},
+    require(value.get('counts') == {'oracles': 10, 'common': 50, 'loopback': 10,
+                'product_methods': 60, 'all_methods': 70, 'product_modules': 4,
+                'controller_modules': 1, 'linux': 70, 'windows': 70},
             'The complete source counts changed.')
     groups, modules = value.get('groups'), value.get('modules')
     require(type(groups) is dict and set(groups) == set(GROUPS)
@@ -426,8 +426,9 @@ def check_child(folder, relative, group, manifest, expected_identity):
             'seconds': row['result']['seconds']}
 
 
-def emit_original(path, label, maximum=MAX_LOG):
+def emit_original(path, label, maximum=MAX_LOG, *, expected=None):
     raw, observed = file_row(path, maximum)
+    require(expected is None or observed == expected, 'The pinned original evidence changed before framing.')
     print('HYMT2_SOURCE_ORIGINAL ' + json.dumps({'kind': 'begin', 'path': label, **observed},
           ensure_ascii=True), flush=True)
     for index, offset in enumerate(range(0, len(raw), 6144)):
@@ -490,17 +491,21 @@ def finalize(evidence, manifest, report):
         require(row.get('module_results') == checked and row.get('passed') == COUNTS[phase],
                 'A retained phase differs from its original whole-module receipts and logs.')
         modules.extend(checked)
-    require(len(modules) == 5 and sum(row['passed'] for row in modules) == 62,
-            'All six receiver plus all 56 product contracts are mandatory.')
+    require(len(modules) == 5 and sum(row['passed'] for row in modules) == 70,
+            'All original 62 and eight additional parent-transport contracts are mandatory.')
     report.update(status='PASS', phases=records, module_results=modules,
-                  totals={'modules': 5, 'passed': 62, 'failed': 0, 'skipped': 0,
-                          'product_methods': 56, 'controller_methods': 6})
+                  totals={'modules': 5, 'passed': 70, 'failed': 0, 'skipped': 0,
+                          'product_methods': 60, 'controller_methods': 10})
+
+
+def expected_native_source():
+    return dict(commit=PRODUCT, tree=PRODUCT_TREE, clean=True,
+        application_installed=False, application_source_tree=SOURCE_TREE,
+        base_product='0c5c8fa6a22f7456a960084a8d4980a20575bb2d')
 
 
 def native_contract(qualification, provenance, files, probe, lock):
-    expected_source = dict(commit=PRODUCT, tree=PRODUCT_TREE, clean=True,
-        application_installed=False, application_source_tree=SOURCE_TREE,
-        base_product='0c5c8fa6a22f7456a960084a8d4980a20575bb2d')
+    expected_source = expected_native_source()
     require(qualification.get('schema') == 'res09-hymt2-source-qualification/1'
             and qualification.get('status') == 'SOURCE_NATIVE_PROTOCOL_PASS'
             and qualification.get('native_protocol') == 'PASS'
@@ -582,6 +587,125 @@ def native_contract(qualification, provenance, files, probe, lock):
             'The actual runtime archive/member/metadata provenance changed.')
 
 
+def retain_native_originals(owner, evidence, destination, argv, expected_process, lock, report):
+    """Only a settled exact owner can hand closed originals to parent stdout."""
+    process_path = evidence / 'native-command.process.json'
+    process_raw, process_row = file_row(process_path)
+    process = owner.models.decode(process_raw)
+    require(type(expected_process) is dict and process == expected_process
+            and type(process) is dict and process.get('command') == argv
+            and type(process.get('pid')) is int and process['pid'] > 0
+            and process.get('owned_family_settled') is True
+            and process.get('status') in ('PASS', 'FAIL')
+            and (process.get('returncode') is None or type(process['returncode']) is int)
+            and (process['status'] != 'PASS' or process.get('returncode') == 0),
+            'Original native evidence requires the exact positively settled owner receipt.')
+    expected_source = expected_native_source()
+    retained = {'schema': 'res09-hymt2-parent-framing/1', 'status': 'FAIL',
+                'owner_process': process_row, 'source': expected_source,
+                'quality_acceptance': 'NOT_ACCEPTED'}
+    report['original_evidence_transport'] = retained
+    primary, authoritative, provenance, provenance_row = None, False, None, None
+    stdout = None
+    # Neither original child logs nor native files are emitted before the
+    # actual owner receipt above proves whole-family settlement.
+    try:
+        emit_original(process_path, 'native-command.process.json', expected=process_row)
+    except BaseException as error:
+        primary = error
+    for kind in ('stdout', 'stderr'):
+        try:
+            raw, observed = file_row(evidence / ('native-command.' + kind + '.log'), MAX_LOG)
+            require(process.get(kind) == observed,
+                    'The original native owner log changed after positive settlement.')
+            report['native_' + kind] = observed
+            if kind == 'stdout':
+                stdout = raw
+            if sys.stdout.buffer.write(raw) != len(raw):
+                raise OSError('The original native owner log was not written completely.')
+            sys.stdout.buffer.flush()
+        except BaseException as error:
+            primary = retain(primary, error, 'Original native owner output')
+    authority_error = None
+    try:
+        require(stdout is not None, 'The closed native owner stdout authority is unavailable.')
+        prefix = owner.EVIDENCE_AUTHORITY_PREFIX.encode('ascii')
+        rows = [line for line in stdout.splitlines(keepends=True) if line.startswith(prefix)]
+        require(len(rows) == 1 and len(rows[0]) <= 16384 and rows[0].endswith(b'\n'),
+                'One complete bounded parent evidence authority is required.')
+        authority = owner.models.decode(rows[0][len(prefix):])
+        require(type(authority) is dict and set(authority) ==
+                {'schema', 'mode', 'source', 'status', 'quality', 'provenance', 'files', 'bytes'}
+                and authority.get('schema') == 'res09-hymt2-parent-evidence/1'
+                and authority.get('mode') == 'parent-owned-framing'
+                and authority.get('quality') == 'NOT_ACCEPTED'
+                and authority.get('source') == expected_source
+                and authority['source'].get('clean') is True
+                and authority['source'].get('application_installed') is False
+                and type(authority.get('files')) is int
+                and 0 < authority['files'] <= owner.MAX_EVIDENCE_FILES
+                and type(authority.get('bytes')) is int
+                and 0 < authority['bytes'] <= owner.MAX_EVIDENCE_TOTAL,
+                'The closed original evidence authority has the wrong source, mode or bounds.')
+        provenance_raw, provenance_row = file_row(destination / 'provenance.json', owner.MAX_EVIDENCE_FILE)
+        require(authority.get('provenance') == provenance_row
+                and type(authority['provenance'].get('bytes')) is int,
+                'The reopened original provenance differs from the closed child authority.')
+        provenance = owner.models.decode(provenance_raw)
+        require(type(provenance) is dict and set(provenance) == {'qualification', 'files'},
+                'The original provenance is not the complete unchanged publication.')
+        require(owner.evidence_authority(destination, provenance) == authority,
+                'The actual closed provenance and file bounds differ from their original authority.')
+        qualification_raw, qualification_row = file_row(destination / 'qualification.json', owner.MAX_EVIDENCE_FILE)
+        qualification = owner.models.decode(qualification_raw)
+        files = owner.collect_evidence(destination, lock)
+        require(provenance['qualification'] == qualification and provenance['files'] == files
+                and files.get('qualification.json') == qualification_row
+                and qualification.get('schema') == 'res09-hymt2-source-qualification/1'
+                and qualification.get('source') == expected_source
+                and qualification.get('quality_acceptance') == 'NOT_ACCEPTED'
+                and authority.get('status') == qualification.get('status'),
+                'The source-bound original qualification or complete native inventory changed.')
+        authoritative = True
+        retained.update(authority=authority, original_files=files,
+                        original_qualification=qualification_row, mode='closed-child-authority')
+    except BaseException as error:
+        authority_error = error
+        primary = retain(primary, error, 'Closed original native evidence authority')
+    if not authoritative:
+        # Preserve available closed public files even when the original child
+        # failed before publication. This derived retention envelope is visibly
+        # partial; it never replaces an original qualification/provenance file.
+        try:
+            files = owner.collect_evidence(destination, lock)
+            provenance = {'qualification': {'source': expected_source,
+                'status': 'PARTIAL_ORIGINALS_NOT_ACCEPTED'}, 'files': files}
+            provenance_row = None
+            retained.update(mode='partial-parent-retention', original_files=files,
+                            authority_error=error_record(authority_error))
+        except BaseException as error:
+            primary = retain(primary, error, 'Available closed partial native evidence')
+            provenance = None
+    if authoritative:
+        try:
+            counts = owner.emit_original_pairs(destination, provenance['qualification'])
+            require(counts == provenance['qualification'].get('original_pair_frames'),
+                    'Original source/output pair counts changed after parent handoff.')
+            print('HYMT2_QUALIFIED_SOURCE_PROVENANCE ' + json.dumps(provenance, ensure_ascii=True), flush=True)
+        except BaseException as error:
+            primary = retain(primary, error, 'Original native pairs and provenance')
+    if provenance is not None:
+        try:
+            owner.emit_original_evidence(destination, provenance, provenance_row=provenance_row)
+        except BaseException as error:
+            primary = retain(primary, error, 'Parent-owned original native evidence framing')
+    if primary is not None:
+        retained['error'] = error_record(primary)
+        raise primary.with_traceback(primary.__traceback__)
+    retained['status'] = 'ORIGINALS_FRAMED'
+    return retained
+
+
 def run_native(product, evidence, destination, manifest, owner, report):
     # Actual original receipts/logs, not workflow outcome labels, admit this phase.
     finalize(evidence, manifest, report)
@@ -598,11 +722,13 @@ def run_native(product, evidence, destination, manifest, owner, report):
     report['source_lock_sha256'] = digest(lock_raw)
     argv = owner.command(owner.source_client_python(), product, 'qualify_res09_hymt2_source.py',
         '--product', product, '--source-commit', PRODUCT, '--output', destination,
-        '--allow-public-models', '--allow-loopback')
+        '--allow-public-models', '--allow-loopback', '--parent-evidence')
     primary = None
+    process = {}
+    report['native_process'] = process
     try:
-        report['native_process'] = owner.run_command(argv, evidence, 'native-command',
-            owner.TOTAL_SECONDS + 60, env=owner.environment(evidence))
+        owner.run_command(argv, evidence, 'native-command',
+            owner.TOTAL_SECONDS + 60, env=owner.environment(evidence), record=process)
         qualification = owner.models.decode(owner.bounded_read(destination / 'qualification.json'))
         provenance = owner.models.decode(owner.bounded_read(destination / 'provenance.json'))
         probe = owner.models.decode(owner.bounded_read(destination / 'probe/runtime-evidence.json'))
@@ -616,18 +742,10 @@ def run_native(product, evidence, destination, manifest, owner, report):
     except BaseException as error:
         primary = error
     finally:
-        for kind in ('stdout', 'stderr'):
-            try:
-                path = evidence / ('native-command.' + kind + '.log')
-                if path.exists():
-                    raw, observed = file_row(path, MAX_LOG)
-                    report['native_' + kind] = observed
-                    # The owner already emits the complete original evidence
-                    # frame stream after positive family settlement.
-                    sys.stdout.buffer.write(raw)
-                    sys.stdout.buffer.flush()
-            except BaseException as error:
-                primary = retain(primary, error, 'Original native owner output')
+        try:
+            retain_native_originals(owner, evidence, destination, argv, process, lock, report)
+        except BaseException as error:
+            primary = retain(primary, error, 'Settled native original evidence handoff')
     if primary is not None:
         raise primary.with_traceback(primary.__traceback__)
 

@@ -1,10 +1,13 @@
-"""Six complete receiver oracles; ordinary finite source fixtures, no model/native work."""
+"""All six original and four parent-transport oracles; ordinary finite source fixtures only."""
+from contextlib import redirect_stdout
 from copy import deepcopy
+import base64
 import hashlib
 import importlib.util
 import io
 import json
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -113,11 +116,61 @@ def native_fixture():
     return qualification, {'qualification': qualification, 'files': files}, files, probe, lock
 
 
+
+def selected_owner():
+    owner = sys.modules.get('_hymt2_selected_owner')
+    if owner is None:
+        import qualify_res09_hymt2_source as owner
+    manifest, _ = subject.inventory()
+    expected = manifest['product_files']['carr-library/scripts/qualify_res09_hymt2_source.py']
+    subject.require(subject.gitblob(subject.read(Path(owner.__file__))) == expected,
+                    'The transport fixture must use the exact selected owner source.')
+    return owner
+
+
+def native_retention_fixture(owner, evidence, destination, argv, process=None):
+    """Inert closed files matching the real producer/consumer API, no native work."""
+    destination.mkdir()
+    (destination / 'probe').mkdir()
+    (destination / 'probe/original.txt').write_bytes(b'\x00\xfforiginal public bytes\r\n')
+    qualification = {'schema': 'res09-hymt2-source-qualification/1', 'status': 'FAIL',
+        'source': subject.expected_native_source(), 'native_protocol': 'NOT_RUN',
+        'quality_acceptance': 'NOT_ACCEPTED', 'linguistic_quality': 'NOT_REVIEWED',
+        'original_pair_frames': dict(frozen64=0, previous16=0, fresh16=0)}
+    owner.save(destination / 'qualification.json', qualification)
+    lock = {'originals': {}}
+    files = owner.collect_evidence(destination, lock)
+    provenance = {'qualification': qualification, 'files': files}
+    owner.save(destination / 'provenance.json', provenance)
+    compact = io.StringIO()
+    with redirect_stdout(compact):
+        authority = owner.publish_original_output(destination, provenance, parent_owned=True)
+    evidence.mkdir(exist_ok=True)
+    (evidence / 'native-command.stdout.log').write_bytes(compact.getvalue().encode('ascii'))
+    (evidence / 'native-command.stderr.log').write_bytes(b'Explicit inert original child stderr\n')
+    row = {} if process is None else process
+    row.update(command=list(argv), pid=41, returncode=7, owned_family_settled=True, status='FAIL')
+    for kind in ('stdout', 'stderr'):
+        row[kind] = subject.file_row(evidence / ('native-command.' + kind + '.log'))[1]
+    owner.save(evidence / 'native-command.process.json', row)
+    return row, lock, authority
+
+
+def primary_output():
+    return io.TextIOWrapper(io.BytesIO(), encoding='utf-8', newline='\n', write_through=True)
+
+
+def native_frames(output):
+    output.flush()
+    return [json.loads(line.split(' ', 1)[1]) for line in output.buffer.getvalue().decode('utf-8').splitlines()
+            if line.startswith('RES09_HYMT2_NATIVE_ORIGINAL ')]
+
+
 class ReceiverOracles(unittest.TestCase):
     def test_exact_manifest_retains_all_56_product_and_six_receiver_methods(self):
         manifest, _ = subject.inventory()
         self.assertEqual([sum(len(manifest['modules'][p]['ids']) for p in manifest['groups'][group])
-                          for group in subject.GROUPS], [6, 46, 10])
+                          for group in subject.GROUPS], [10, 50, 10])
         self.assertEqual(len(manifest['compiled_product']), 12)
         self.assertEqual(manifest['runtime']['dependency'], 'filelock==3.29.0')
         with TemporaryDirectory() as temporary:
@@ -169,8 +222,8 @@ class ReceiverOracles(unittest.TestCase):
             folder = Path(temporary).resolve()
             report = completed_sources(folder, manifest)
             subject.finalize(folder, manifest, report)
-            self.assertEqual(report['totals']['passed'], 62)
-            self.assertEqual(report['totals']['product_methods'], 56)
+            self.assertEqual(report['totals']['passed'], 70)
+            self.assertEqual(report['totals']['product_methods'], 60)
             target = folder / 'common-00/required.stderr.log'
             original = target.read_bytes()
             target.write_bytes(original + b'changed after execution')
@@ -259,6 +312,162 @@ class ReceiverOracles(unittest.TestCase):
             change(candidate)
             with self.subTest(change=repr(change)), self.assertRaises(AssertionError):
                 subject.native_contract(*candidate)
+
+
+
+    def test_parent_frames_complete_source_bound_files_after_exact_settled_owner(self):
+        owner = selected_owner()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            evidence, destination = root / 'source-evidence', root / 'native-originals'
+            argv = ['explicit-inert-command', '--parent-evidence']
+            process, lock, authority = native_retention_fixture(owner, evidence, destination, argv)
+            report, output = {}, primary_output()
+            before = {p.relative_to(destination).as_posix(): p.read_bytes()
+                      for p in destination.rglob('*') if p.is_file()}
+            try:
+                with redirect_stdout(output):
+                    retained = subject.retain_native_originals(
+                        owner, evidence, destination, argv, deepcopy(process), lock, report)
+                self.assertEqual(retained['status'], 'ORIGINALS_FRAMED')
+                self.assertEqual(retained['mode'], 'closed-child-authority')
+                self.assertEqual(retained['authority'], authority)
+                self.assertEqual(retained['quality_acceptance'], 'NOT_ACCEPTED')
+                self.assertIs(report['original_evidence_transport'], retained)
+                frames = native_frames(output)
+                self.assertEqual(frames[-1]['kind'], 'evidence-complete')
+                self.assertEqual(frames[-1]['status'], 'FAIL')
+                self.assertEqual(frames[-1]['source'], subject.expected_native_source())
+                for name, original in before.items():
+                    reproduced = b''.join(base64.b64decode(row['base64'], validate=True) for row in frames
+                        if row['kind'] == 'data' and row['path'] == name)
+                    self.assertEqual(reproduced, original)
+                    self.assertEqual((destination / name).read_bytes(), original)
+            finally:
+                output.close()
+
+    def test_parent_reopened_provenance_and_mutated_inventory_are_retained_without_admission(self):
+        owner = selected_owner()
+        changes = ('provenance-bytes', 'qualification', 'original-file', 'wrong-source',
+                   'missing-authority', 'duplicate-authority', 'oversize-authority')
+        for change in changes:
+            with self.subTest(change=change), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                evidence, destination = root / 'source-evidence', root / 'native-originals'
+                argv = ['explicit-inert-command', '--parent-evidence']
+                process, lock, authority = native_retention_fixture(owner, evidence, destination, argv)
+                if change == 'provenance-bytes':
+                    path = destination / 'provenance.json'
+                    path.write_bytes(path.read_bytes() + b' ')
+                elif change == 'qualification':
+                    path = destination / 'qualification.json'
+                    row = json.loads(path.read_bytes())
+                    row['source']['commit'] = '0' * 40
+                    path.write_bytes(encoded(row))
+                elif change == 'original-file':
+                    (destination / 'probe/original.txt').write_bytes(b'changed closed original')
+                else:
+                    path = evidence / 'native-command.stdout.log'
+                    if change == 'wrong-source':
+                        authority['source']['commit'] = '0' * 40
+                        raw = (owner.EVIDENCE_AUTHORITY_PREFIX + json.dumps(authority) + '\n').encode('ascii')
+                    elif change == 'missing-authority':
+                        raw = b''
+                    elif change == 'duplicate-authority':
+                        raw = path.read_bytes() * 2
+                    else:
+                        raw = owner.EVIDENCE_AUTHORITY_PREFIX.encode('ascii') + b' ' * 16384 + b'{}\n'
+                    path.write_bytes(raw)
+                    process['stdout'] = subject.file_row(path)[1]
+                    (evidence / 'native-command.process.json').write_bytes(encoded(process))
+                report, output = {}, primary_output()
+                try:
+                    with redirect_stdout(output), self.assertRaises((AssertionError, ValueError)):
+                        subject.retain_native_originals(
+                            owner, evidence, destination, argv, deepcopy(process), lock, report)
+                    retained = report['original_evidence_transport']
+                    self.assertEqual(retained['status'], 'FAIL')
+                    self.assertEqual(retained['mode'], 'partial-parent-retention')
+                    self.assertEqual(retained['quality_acceptance'], 'NOT_ACCEPTED')
+                    frames = native_frames(output)
+                    self.assertEqual(frames[-1]['kind'], 'evidence-complete')
+                    self.assertEqual(frames[-1]['status'], 'PARTIAL_ORIGINALS_NOT_ACCEPTED')
+                    for name in ('provenance.json', 'qualification.json', 'probe/original.txt'):
+                        reproduced = b''.join(base64.b64decode(row['base64'], validate=True) for row in frames
+                            if row['kind'] == 'data' and row['path'] == name)
+                        self.assertEqual(reproduced, (destination / name).read_bytes())
+                finally:
+                    output.close()
+
+    def test_parent_requires_positive_exact_owner_before_any_evidence(self):
+        owner = selected_owner()
+        for change in ('unsettled', 'changed-pid', 'changed-command', 'boolean-pid', 'missing'):
+            with self.subTest(change=change), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                evidence, destination = root / 'source-evidence', root / 'native-originals'
+                argv = ['explicit-inert-command', '--parent-evidence']
+                process, lock, _ = native_retention_fixture(owner, evidence, destination, argv)
+                expected = deepcopy(process)
+                if change == 'unsettled':
+                    process['owned_family_settled'] = False
+                    expected['owned_family_settled'] = False
+                elif change == 'changed-pid':
+                    process['pid'] += 1
+                elif change == 'changed-command':
+                    process['command'] = ['another-command']
+                elif change == 'boolean-pid':
+                    process['pid'] = expected['pid'] = True
+                path = evidence / 'native-command.process.json'
+                path.write_bytes(encoded(process))
+                if change == 'missing':
+                    path.unlink()
+                output = primary_output()
+                try:
+                    with patch.object(owner, 'collect_evidence') as collect, redirect_stdout(output):
+                        with self.assertRaises((AssertionError, FileNotFoundError)):
+                            subject.retain_native_originals(
+                                owner, evidence, destination, argv, expected, lock, {})
+                    collect.assert_not_called()
+                    output.flush()
+                    self.assertEqual(output.buffer.getvalue(), b'')
+                finally:
+                    output.close()
+
+    def test_native_command_failure_stays_primary_after_parent_framing_failure(self):
+        owner = selected_owner()
+        product = Path(owner.__file__).resolve().parents[2]
+        original, later = RuntimeError('original owned command exit 7'), OSError('later parent frame write')
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            evidence, destination = root / 'source-evidence', root / 'native-originals'
+            evidence.mkdir()
+            report, output = {}, primary_output()
+            def failed(argv, folder, label, seconds, *, env, record):
+                self.assertEqual(folder, evidence)
+                self.assertEqual(label, 'native-command')
+                self.assertEqual(seconds, owner.TOTAL_SECONDS + 60)
+                self.assertEqual(argv[-1], '--parent-evidence')
+                self.assertEqual(record, {})
+                native_retention_fixture(owner, evidence, destination, argv, process=record)
+                raise original
+            try:
+                with patch.object(subject, 'finalize'), patch.object(subject, 'runtime', return_value={}), \
+                        patch.object(subject, 'os', SimpleNamespace(name='nt')), \
+                        patch.object(owner, 'run_command', side_effect=failed), \
+                        patch.object(owner, 'emit_original_evidence', side_effect=later), redirect_stdout(output):
+                    with self.assertRaises(RuntimeError) as caught:
+                        subject.run_native(product, evidence, destination, {}, owner, report)
+                self.assertIs(caught.exception, original)
+                self.assertTrue(report['native_process']['owned_family_settled'])
+                self.assertEqual(report['native_process']['returncode'], 7)
+                self.assertEqual(report['status'], 'FAIL')
+                self.assertEqual(report['original_evidence_transport']['status'], 'FAIL')
+                self.assertTrue(any('later parent frame write' in note for note in original.__notes__))
+                self.assertIn(b'Explicit inert original child stderr', output.buffer.getvalue())
+                self.assertEqual((destination / 'probe/original.txt').read_bytes(),
+                                 b'\x00\xfforiginal public bytes\r\n')
+            finally:
+                output.close()
 
 
 if __name__ == '__main__':
