@@ -256,6 +256,25 @@ class ReceiverBoundaries(unittest.TestCase):
         self.assertIsInstance(error, FileNotFoundError)
         self.assertFalse(path.exists())
 
+
+    def test_held_reread_discards_a_primed_buffer_even_when_metadata_is_frozen(self):
+        path, binding = self.archive()
+        original = path.read_bytes()
+        self.assertLess(len(original), io.DEFAULT_BUFFER_SIZE)
+        proof = RECEIVER.verify_actions_outer(PUBLISHER, path, binding)
+        with path.open("rb") as held:
+            self.assertEqual(held.read(1), original[:1])
+            changed = bytearray(original)
+            changed[20] ^= 1
+            with path.open("r+b", buffering=0) as mutation:
+                self.assertEqual(mutation.write(changed), len(changed))
+                mutation.flush()
+                os.fsync(mutation.fileno())
+            with patch.object(PUBLISHER, "_stamp", return_value=proof["_verified_stamp"]):
+                with self.assertRaisesRegex(ValueError, "Verified archive bytes changed"):
+                    RECEIVER.recheck_archive(PUBLISHER, held, proof)
+        self.assertEqual(path.read_bytes(), changed)
+
     def observe_fixture(self, *, changed=False):
         from carr_library import installation_lease
         from carr_library.audio.jobs import verified_reader

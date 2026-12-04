@@ -282,6 +282,13 @@ def validate_producer(run, jobs, artifact, binding):
             "The immutable Actions artifact differs from its exact source declaration.")
 
 
+def fresh_rewind(held):
+    # SEEK_END forces BufferedReader to discard read-ahead, even when a same-size
+    # file changed. A plain seek(0) can otherwise reuse an old small-ZIP buffer.
+    held.seek(0, os.SEEK_END)
+    held.seek(0)
+
+
 def verify_actions_outer(publisher, archive_path, binding):
     """Admit Actions' streamed envelope; retain strict product ZIP admission separately."""
     validate_binding(binding)
@@ -296,7 +303,7 @@ def verify_actions_outer(publisher, archive_path, binding):
                 and end[zipfile._ECD_SIZE] <= 32 * 1024
                 and not end[zipfile._ECD_DISK_NUMBER] and not end[zipfile._ECD_DISK_START],
                 "Actions ZIP has an invalid or oversized central directory.")
-        held.seek(0)
+        fresh_rewind(held)
         with zipfile.ZipFile(held) as archive:
             infos = archive.infolist()
             require(len(infos) == len(RETAINED_NAMES)
@@ -324,7 +331,7 @@ def verify_actions_outer(publisher, archive_path, binding):
                     actual = publisher._stream(member, lambda: False, limit=row["bytes"])
                 require(actual == (row["sha256"], row["bytes"]),
                         "An Actions member differs from the independent retained file declaration.")
-        held.seek(0)
+        fresh_rewind(held)
         require(publisher._stream(held, lambda: False, limit=outer["bytes"])
                 == (outer["sha256"], outer["bytes"]),
                 "Actions envelope changed during complete member verification.")
@@ -337,10 +344,10 @@ def verify_actions_outer(publisher, archive_path, binding):
 def recheck_archive(publisher, held, proof):
     require(publisher._stamp(os.fstat(held.fileno())) == proof["_verified_stamp"],
             "A verified archive was replaced.")
-    held.seek(0)
+    fresh_rewind(held)
     require(publisher._stream(held, lambda: False, limit=proof["bytes"])
             == (proof["sha256"], proof["bytes"]), "Verified archive bytes changed.")
-    held.seek(0)
+    fresh_rewind(held)
 
 
 def verify_written(publisher, path, expected_hash, expected_bytes):
