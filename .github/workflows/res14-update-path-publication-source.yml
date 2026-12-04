@@ -71,6 +71,7 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTEST_ADDOPTS: '-o xfail_strict=true'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
@@ -167,23 +168,53 @@ jobs:
           python - <<'PY'
           import sys
           import xml.etree.ElementTree as ET
+          from collections import Counter
           from pathlib import Path
           
-          minimum = {'focused': 82, 'trust-paths': 44, 'admission': 60,
-                     'authority': 52, 'recovery': 84, 'academic': 73,
-                     'delivery-focused': 119, 'delivery-existing': 92, 'pending': 168}
+          minimum = {
+              'focused': {'security.test_res14_update_path_identity': 55, 'security.test_res14_download_identity': 27},
+              'trust-paths': {'security.test_trust_file_boundaries': 44},
+              'admission': {'security.test_res14_update_admission': 60},
+              'authority': {'security.test_res14_update_commit_authority': 52},
+              'recovery': {'security.test_updates': 31, 'security.test_installation': 21, 'security.test_res14_populated_update_recovery': 7, 'security.test_res14_real_tuf_roles': 25},
+              'academic': {'security.test_academic_managed_migration': 32, 'security.test_managed_academic_migration': 41},
+              'delivery-focused': {'packaging.test_res14_delivery_shared_admission': 57, 'packaging.test_res14_update_metadata_admission': 26, 'packaging.test_res14_runtime_transfer_rights': 36},
+              'delivery-existing': {'packaging.test_delivery_archive': 70, 'packaging.test_res14_update_target_admission': 9, 'packaging.test_res14_delivery_publication': 13},
+              'pending': {'storage.test_res12_nested_pending_schema': 64, 'storage.test_res12_pending_cancel_admission': 104},
+          }
           if sys.platform == 'linux':
-              minimum['bundle-fixtures'] = 65
+              minimum['bundle-fixtures'] = {'packaging.test_res14_staged_wheel_runtime': 39, 'packaging.test_res14_sbom_authority': 10, 'packaging.test_res14_bundle_publication': 6, 'packaging.test_res14_final_bundle_admission': 10}
           elif sys.platform != 'win32':
               raise SystemExit('Unexpected RES-14 qualification platform.')
           root = Path('res14-update-results')
-          for name, count in minimum.items():
-              cases = list(ET.parse(root / f'{name}.xml').getroot().iter('testcase'))
-              if len(cases) < count:
-                  raise SystemExit(f'{name}: expected at least {count} executed cases; found {len(cases)}.')
-              if any(case.find(tag) is not None for case in cases for tag in ('skipped', 'failure', 'error')):
-                  raise SystemExit(f'{name}: skipped, failed or errored qualification case.')
-              print(f'{name}: {len(cases)} passed.')
+          seen = set()
+          for name, modules in minimum.items():
+              report = ET.parse(root / f'{name}.xml').getroot()
+              if report.tag != 'testsuites' or len(report) != 1 or report[0].tag != 'testsuite':
+                  raise SystemExit(f'{name}: unexpected JUnit suite structure.')
+              suite = report[0]
+              cases = suite.findall('testcase')
+              if (len(cases) != len(list(suite.iter('testcase')))
+                      or any(child.tag not in ('properties', 'testcase', 'system-out', 'system-err') for child in suite)
+                      or suite.get('tests') != str(len(cases))
+                      or any(suite.get(tag) != '0' for tag in ('skipped', 'failures', 'errors'))
+                      or any(node.tag in ('skipped', 'failure', 'error') for node in suite.iter())):
+                  raise SystemExit(f'{name}: incomplete or unsuccessful qualification suite.')
+              counts = Counter()
+              for case in cases:
+                  cls, test = case.get('classname', ''), case.get('name', '')
+                  identity = (cls, test)
+                  if not cls.strip() or not test.strip() or identity in seen:
+                      raise SystemExit(f'{name}: missing or duplicate qualification case identity.')
+                  seen.add(identity)
+                  matches = [module for module in modules if cls == f'tests.{module}' or cls.startswith(f'tests.{module}.')]
+                  if len(matches) != 1:
+                      raise SystemExit(f'{name}: unexpected qualification module.')
+                  counts[matches[0]] += 1
+              for module, count in modules.items():
+                  if counts[module] < count:
+                      raise SystemExit(f'{name}: {module}: expected at least {count} executed cases; found {counts[module]}.')
+              print(f'{name}: {len(cases)} passed across {len(modules)} modules.')
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
