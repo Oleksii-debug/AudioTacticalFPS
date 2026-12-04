@@ -1,0 +1,170 @@
+{
+  "schema": "resonance-backup-probe-supersession/1",
+  "recorded_at": "2026-12-04T21:55:24Z",
+  "disposition": "EARLIER_DIAGNOSTIC_CANDIDATE_SUPERSEDED_FOR_RELEASE_SELECTION",
+  "reason": "Active owned PR #2152 addresses observed foreign standard-button dispatch. The earlier c773 helper candidate remains a separate diagnostic and must not overwrite #2152 or inherit its native verdict.",
+  "baseline": {
+    "source": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "run_id": 47421489654,
+    "attempt": 2,
+    "job_id": 145360420734,
+    "observed_failure": "wxAssertionError: EndModal() called for non modal dialog",
+    "original_result": "FAILURE_PRESERVED",
+    "production_UI_changed_by_either_candidate": false
+  },
+  "earlier_diagnostic": {
+    "branch": "resonance/canonical-backup-probe-20261204",
+    "source_commit": "3496d959ff86b50207db57e1f463414905244067",
+    "source_tree": "c7692b370a9b1feed6c5b26472b8be95146dea16",
+    "helper_git_blob": "c7734c4546aecd5538fc579747e09b9a3fe654f1",
+    "helper_sha256": "b856b04c73facab12389f090339939007388ff9b563a235ac7daa6592aff463a",
+    "unchanged_test_git_blob": "6c76208d0e7f3fd8fe4717f6d60c03b994675e69",
+    "changes": [
+      "Filter visible dialog dispatch candidates by IsModal while preserving broader leak inventory",
+      "Keep wx application alive across frame teardown with SetExitOnFrameDelete(False)",
+      "Add source language selection and phase/traceback diagnostics"
+    ],
+    "remaining_distinction": "Ten standard-button dispatch calls still use dialog.FindWindowById without parent ownership. Active-modal selection alone does not establish that the returned button belongs to that modal.",
+    "local_linux_contracts": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "source helper contracts, not actual Windows"
+    },
+    "prior_donor": {
+      "introducer": "a4a86537477e78d07238d6d97bdea2e5ef1abd7c",
+      "pr": 1740,
+      "run_id": 47185933298,
+      "job_id": 144537754027,
+      "control_commit": "b9195a43c921afb12a1f9529921652249d35ab49",
+      "actual_product_source": "2043e50cb110f55017586df30875069c439bf0fd",
+      "actual_product_tree": "8558a4115ecc62d892ab892bd627586ebd68e599",
+      "scope": "source-only native Windows",
+      "combined_checks": 46,
+      "isolated_en_checks": 23,
+      "isolated_uk_checks": 23,
+      "installed_package": "NOT_RUN",
+      "overlap_note": "EN and UK controls repeat the combined 46 checks; counts are not added as distinct coverage.",
+      "proof": "donor-log-readback.json and donor-job-144537754027-decoded.log already retained in this evidence directory"
+    },
+    "current_run": {
+      "id": 47430546506,
+      "job_id": 145382369772,
+      "last_observed_status": "queued",
+      "last_observed_at": "2026-12-04T21:55:24Z",
+      "terminal_result": null
+    },
+    "integration_decision": "Do not merge over active PR #2152. Preserve eventual result without treating it as the selected release fix."
+  },
+  "active_owned_candidate": {
+    "pr": 2152,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2152",
+    "branch": "resonance/canonical-native-modal-owner-01691-20261204",
+    "source_commit": "6d28b76d6dd4f7080465d3335b87e2862bb4a8fb",
+    "source_tree": "4ffb85207c63aa1779f3080233987bdf18ce616d",
+    "base": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "helper_git_blob": "67f5a0d619985893bcdc64c621d4ba5f8455e2b9",
+    "helper_sha256": "514d8b188fc33610b60db3647519d7404d338f947b5a93c58fc12a5f6f35f550",
+    "test_git_blob": "3ab576fee10994cf300591bf1835e31709403012",
+    "changes": [
+      "Resolve standard button through observed dialog.FindWindow(id)",
+      "Require live, shown, modal owner and live, shown, enabled button with expected ID and the same top-level owner",
+      "Reject unhandled dispatch; cover retained foreign dialogs and unavailable owners/buttons"
+    ],
+    "relationship": "Separate two-file patch on the baseline, not a byte-identical superset of c773. It does not contain c773 active_modals helper or SetExitOnFrameDelete(False).",
+    "current_native_run": {
+      "id": 47428553287,
+      "job_id": 145375408572,
+      "source_commit": "6d28b76d6dd4f7080465d3335b87e2862bb4a8fb",
+      "status": "queued",
+      "conclusion": null,
+      "terminal_result": null,
+      "last_observed_at": "2026-12-04T21:55:24Z"
+    },
+    "prior_donor": {
+      "introducer": "70ce718986778d30a6a9569f84ff1684228fc56d",
+      "qualification_source": "db0090ae8870396556d3c33cf0772edd6918c5d0",
+      "qualification_tree": "ee65e2b0a9d1a74f2663e134f89f495bec25ec5c",
+      "application_source": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+      "application_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+      "run_id": 47245563803,
+      "job_id": 144747826442,
+      "status": "completed",
+      "conclusion": "success",
+      "contracts": {
+        "source_passed": 30,
+        "isolated_installed_passed": 30,
+        "distinct_cases": 30,
+        "failed": 0,
+        "skipped": 0
+      },
+      "native": [
+        {
+          "schema": "resonance-incremental-backup-native/2",
+          "status": "PASS",
+          "mode": "installed-wheel",
+          "checks": 7,
+          "en_checks": 0,
+          "uk_checks": 0,
+          "source_commit": null,
+          "source_tree": null,
+          "script_sha256": null,
+          "installed_package": null,
+          "manual_nvda": "NOT_RUN",
+          "physical_keyboard": "NOT_RUN",
+          "physical_media": "NOT_RUN",
+          "power_loss": "NOT_RUN"
+        },
+        {
+          "schema": "resonance-incremental-backup-native/2",
+          "status": "PASS",
+          "mode": "source-only",
+          "checks": 46,
+          "en_checks": 23,
+          "uk_checks": 23,
+          "source_commit": "db0090ae8870396556d3c33cf0772edd6918c5d0",
+          "source_tree": "ee65e2b0a9d1a74f2663e134f89f495bec25ec5c",
+          "script_sha256": "514d8b188fc33610b60db3647519d7404d338f947b5a93c58fc12a5f6f35f550",
+          "installed_package": "NOT_RUN",
+          "manual_nvda": "NOT_RUN",
+          "physical_keyboard": "NOT_RUN",
+          "physical_media": "NOT_RUN",
+          "power_loss": "NOT_RUN"
+        }
+      ],
+      "verification": "Original full returned decoded log and actual job steps independently re-read; exact helper/test Git pins and native receipts present. Donor PASS does not substitute for current candidate execution."
+    }
+  },
+  "delivery_boundary": {
+    "current_finite_owner_composition": "Separate active receiving composition explicitly includes #2152 and qualified canonical guards/translation/Book/Help; no new final artifact claimed.",
+    "accepted_owner_base": {
+      "source_commit": "755161eb6afc7bf866f64df0c67c8abbba9c1988",
+      "run_id": 47428132592,
+      "job_id": 145373929425,
+      "conclusion": "success",
+      "zip_artifact_id": 15893049842,
+      "zip_bytes": 676687162,
+      "zip_sha256": "69a7d537d0253fa4a1eb93ddb72121f131df557d42bb758734355e4af0385d86",
+      "contains_new_finite_composition": false
+    },
+    "not_inferred": [
+      "Whole-product finality",
+      "Manual NVDA or physical listening",
+      "Combined package/model qualification from ZIP verification",
+      "Current candidate PASS from donor PASS"
+    ]
+  },
+  "remote_mutations": "NONE",
+  "source_or_workflow_edits": "NONE",
+  "branch_updates": "NONE",
+  "new_donor_log": {
+    "path": "modal-owner-donor-job-144747826442-decoded.log",
+    "representation": "UTF-8 encoding of the full decoded text returned by GitHub job-log tool, not original archive bytes",
+    "bytes": 213490,
+    "sha256": "044d4c0d835d1534c8307935a4cfff90a6768931f89a8cf309ecc84dde13d0d6",
+    "gzip_path": "modal-owner-donor-job-144747826442-decoded.log.gz",
+    "gzip_bytes": 50136,
+    "gzip_sha256": "2f21d56ed1a5bbb9abd8bd658ec2795f49379ab1b969bb9f002103cadfdb4b48",
+    "gzip_mtime": 0
+  }
+}
