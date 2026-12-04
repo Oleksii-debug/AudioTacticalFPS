@@ -72,3 +72,56 @@ def test_required_receipt_structure(tmp_path, monkeypatch, mode, expected):
     monkeypatch.setitem(namespace, '_report_directory', report_directory)
     monkeypatch.setitem(namespace, '_run_test_process', run_child)
     assert runner(source.name) is expected
+
+
+@pytest.mark.parametrize('mode, expected', [
+    ('normal', True), ('parametrized', True), ('distinct_class', True),
+    ('distinct_suites', True), ('subtests', True),
+    ('duplicate', False), ('duplicate_across_suites', False),
+    ('missing_name', False), ('empty_name', False), ('blank_name', False),
+])
+def test_required_receipt_case_identity(tmp_path, monkeypatch, capsys, mode, expected):
+    runner = runpy.run_path(str(SCRIPT))['run_suite']
+    source = tmp_path / 'test_probe.py'
+    source.write_text({
+        'parametrized': 'import pytest\n@pytest.mark.parametrize("n", [1, 2])\ndef test_one(n): assert n\n',
+        'distinct_class': 'class TestA:\n    def test_one(self): pass\nclass TestB:\n    def test_one(self): pass\n',
+        'subtests': 'def test_one(subtests):\n    for i in range(3):\n        with subtests.test(i=i): assert True\n',
+    }.get(mode, 'def test_one(): pass\n'), encoding='utf-8')
+
+    @contextmanager
+    def report_directory(_suite):
+        yield tmp_path
+
+    def run_child(args, *, env):
+        receipt = Path(args[args.index('--junitxml') + 1])
+        child = subprocess.run([sys.executable, '-m', 'pytest', '-q', '--noconftest',
+                                '--junitxml', str(receipt), str(source)],
+                               cwd=tmp_path, env=env, capture_output=True, timeout=30)
+        assert child.returncode == 0, child.stdout
+        root = ET.parse(receipt).getroot()
+        suite = root.find('testsuite')
+        case = suite.find('testcase')
+        if mode == 'duplicate':
+            suite.append(ET.fromstring(ET.tostring(case)))
+            suite.set('tests', '2')
+        elif mode in ('duplicate_across_suites', 'distinct_suites'):
+            other = ET.fromstring(ET.tostring(suite))
+            if mode == 'distinct_suites':
+                other.find('testcase').set('name', 'test_two')
+            root.append(other)
+        elif mode == 'missing_name':
+            del case.attrib['name']
+        elif mode in ('empty_name', 'blank_name'):
+            case.set('name', '' if mode == 'empty_name' else '  ')
+        ET.ElementTree(root).write(receipt, encoding='utf-8')
+        return child.returncode
+
+    namespace = runner.__globals__
+    monkeypatch.setitem(namespace, 'ROOT', tmp_path)
+    monkeypatch.setitem(namespace, '_report_directory', report_directory)
+    monkeypatch.setitem(namespace, '_run_test_process', run_child)
+    assert runner(source.name) is expected
+    if not expected:
+        assert ('Duplicate JUnit case identity' if mode.startswith('duplicate')
+                else 'Missing JUnit case name') in capsys.readouterr().out
