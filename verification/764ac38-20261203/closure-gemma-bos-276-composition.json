@@ -1,0 +1,635 @@
+{
+  "schema": "resonance-gemma4-stock-apply-template-bos-native276-composition/1",
+  "status": "SOURCE_ONLY_NOT_PUBLISHED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": {
+    "commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "all3259_leaves_unchanged": true
+  },
+  "candidate": {
+    "commit": "0f84beaee09d6350050f658528a926abf91c4ec6",
+    "tree": "857c67f6122184919cb2bc6126967abbb365d866",
+    "sole_parent": "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa",
+    "branch": "resonance/gemma4-owner-native-20261204-764ac38",
+    "expected_ref_before_publication": "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa"
+  },
+  "original_failure": {
+    "qualifier": "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa",
+    "run": 47344753406,
+    "job": 145081418085,
+    "receipt": "abd8ad72ac5324886b53c881175d4aaa3c306450",
+    "complete_recovery": "3d26a160f14647c4fcbdd6c502213ea9404120ca",
+    "complete_report_index": "e57914973be1d44cf529527e7d653f3ff85173ff",
+    "source275": "PASS",
+    "native": "FAIL",
+    "completion_calls": 0,
+    "quality": "NOT_RUN"
+  },
+  "runtime_source": {
+    "packet": "c420fd8f951bf81cb84cd2c2eba9cd23ece4131d",
+    "fixture_peer": "928d525a15dc307ae9a3bc9e7c48ddc489f05fec",
+    "files": [
+      {
+        "name": "core",
+        "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+        "baseline": "fe53971734eb7255615e715477d6592decead1fd",
+        "blob": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+        "bytes": 41850,
+        "sha256": "110fc59f50f844f8b6aa7ae5ad2e69002ede2cf6335b3f189e4354e6c4232e54",
+        "transform_count": 2,
+        "test_methods": null
+      },
+      {
+        "name": "protocol",
+        "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+        "baseline": "4d95b7e88049fb7e420615d3b777726f300748be",
+        "blob": "53e5ec2fc0671f2276dde29c6c2ab005c3e796c6",
+        "bytes": 38858,
+        "sha256": "c7e517ac622c1619dba0ba080536ff986bc7e8f3e7285e55fd10f2f7b1bbdec6",
+        "transform_count": 3,
+        "test_methods": 34
+      },
+      {
+        "name": "worker_tests",
+        "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+        "baseline": "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10",
+        "blob": "88771e816628508f568590957ae63cc5578b9c99",
+        "bytes": 46613,
+        "sha256": "79673fdf8a3994534b7bcab3d92134d4e688b0111ace318bf18a3f9e3897e437",
+        "transform_count": 1,
+        "test_methods": 34
+      },
+      {
+        "name": "session_tests",
+        "path": "carr-library/tests/qualification/test_gemma4_session.py",
+        "baseline": "9002fa94398ae7465aebed0247001a1b09ebcc5c",
+        "blob": "27cda803089cfd9fd5822d29d634202449188e3f",
+        "bytes": 39549,
+        "sha256": "2ac45e04bf7ddf3a307f82b93b41c09f289a0169fd97114714b94a2acb2142d0",
+        "transform_count": 2,
+        "test_methods": 18
+      }
+    ],
+    "core_primary_peer": "PENDING_ROOT_SEPARATE_REVIEW",
+    "scope": "Only exact startup /apply-template string projection omits model-policy BOS. The completion token frame and all completion predicates retain explicit BOS2. Worker implementation and session helper unchanged."
+  },
+  "dependents": [
+    {
+      "key": "builder",
+      "path": "carr-library/packaging/build_gemma4_owner_kit.py",
+      "before": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+      "after": "ce37dd7be0ffbe3b5412f7ebb9ba101b7c255920",
+      "bytes": 40780,
+      "sha256": "cdc44ce82dfff1f49cdb04bed25ce9c3445e28c47a0b325fae73e08adda02bbd",
+      "transforms": [
+        {
+          "before": "fe53971734eb7255615e715477d6592decead1fd",
+          "after": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "controller",
+      "path": "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py",
+      "before": "4678e6b0ac759ed087e8f41882e9314421da7bfb",
+      "after": "beb9a96dac626e9090e9622f6f9733bc1e5cd535",
+      "bytes": 47188,
+      "sha256": "f60036ffe775bae9f352cbbdc730709ea20c2b3ef67c7aba1979cb10a5deb484",
+      "transforms": [
+        {
+          "before": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+          "after": "ce37dd7be0ffbe3b5412f7ebb9ba101b7c255920",
+          "count": 1
+        },
+        {
+          "before": "fe53971734eb7255615e715477d6592decead1fd",
+          "after": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "binder",
+      "path": "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py",
+      "before": "1995abb5b2a7ade1da14ba3c2db356591c8c8f46",
+      "after": "c4a6a19780ed1184023135f90b6688e8ac6fa7fa",
+      "bytes": 24158,
+      "sha256": "08715343a55bfb44ee4c82436d2e115def24d362e74ca525eedf80346cda2eb9",
+      "transforms": [
+        {
+          "before": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+          "after": "ce37dd7be0ffbe3b5412f7ebb9ba101b7c255920",
+          "count": 1
+        },
+        {
+          "before": "4678e6b0ac759ed087e8f41882e9314421da7bfb",
+          "after": "beb9a96dac626e9090e9622f6f9733bc1e5cd535",
+          "count": 1
+        },
+        {
+          "before": "\"carr-library/tests/qualification/test_gemma4_protocol.py\": 33,",
+          "after": "\"carr-library/tests/qualification/test_gemma4_protocol.py\": 34,",
+          "count": 1
+        },
+        {
+          "before": "contracts[\"tests\"] == 275",
+          "after": "contracts[\"tests\"] == 276",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/resonance-gemma4-owner-native.yml",
+    "before": "f5bc04d89359a3cdaf3b2e9c5306aa666a7d0b7a",
+    "after": "61665b2e263b49252bdad089858a09e691c11726",
+    "bytes": 30887,
+    "sha256": "079fdd3533797356f5b446d9e7eaf8ff38f9336ed0639bc810385db8040eed3f",
+    "transforms": [
+      {
+        "before": "fe53971734eb7255615e715477d6592decead1fd",
+        "after": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+        "count": 1
+      },
+      {
+        "before": "4d95b7e88049fb7e420615d3b777726f300748be",
+        "after": "53e5ec2fc0671f2276dde29c6c2ab005c3e796c6",
+        "count": 1
+      },
+      {
+        "before": "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10",
+        "after": "88771e816628508f568590957ae63cc5578b9c99",
+        "count": 1
+      },
+      {
+        "before": "9002fa94398ae7465aebed0247001a1b09ebcc5c",
+        "after": "27cda803089cfd9fd5822d29d634202449188e3f",
+        "count": 1
+      },
+      {
+        "before": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+        "after": "ce37dd7be0ffbe3b5412f7ebb9ba101b7c255920",
+        "count": 1
+      },
+      {
+        "before": "4678e6b0ac759ed087e8f41882e9314421da7bfb",
+        "after": "beb9a96dac626e9090e9622f6f9733bc1e5cd535",
+        "count": 1
+      },
+      {
+        "before": "1995abb5b2a7ade1da14ba3c2db356591c8c8f46",
+        "after": "c4a6a19780ed1184023135f90b6688e8ac6fa7fa",
+        "count": 1
+      },
+      {
+        "before": "Bind every source and run all275 isolated stdlib contracts",
+        "after": "Bind every source and run all276 isolated stdlib contracts",
+        "count": 1
+      },
+      {
+        "before": "(\"carr-library/tests/qualification/test_gemma4_protocol.py\",33)",
+        "after": "(\"carr-library/tests/qualification/test_gemma4_protocol.py\",34)",
+        "count": 1
+      },
+      {
+        "before": "assert report[\"tests\"]==275",
+        "after": "assert report[\"tests\"]==276",
+        "count": 1
+      },
+      {
+        "before": "          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[\"3a28977f7db318c4e1124601eb21d1379bf4cfb7\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^\").split()[1:]==[\"d8f30e356734c04daab4db57c9c3b209b4656241\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^^\").split()[1:]==[\"bc3a8a6714f6499947d72553040d1026389cf139\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^^^\").split()[1:]==[base]\n          assert set(git(\"diff\",\"--name-only\",\"HEAD^\",\"HEAD\").splitlines())=={\n              \".github/workflows/resonance-gemma4-owner-native.yml\",\n              \"carr-library/tests/qualification/test_gemma4_session.py\",\n          }\n",
+        "after": "          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[\"eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^\").split()[1:]==[\"3a28977f7db318c4e1124601eb21d1379bf4cfb7\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^^\").split()[1:]==[\"d8f30e356734c04daab4db57c9c3b209b4656241\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^^^\").split()[1:]==[\"bc3a8a6714f6499947d72553040d1026389cf139\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^^^^\").split()[1:]==[base]\n          assert set(git(\"diff\",\"--name-only\",\"HEAD^\",\"HEAD\").splitlines())=={\n              \".github/workflows/resonance-gemma4-owner-native.yml\",\n              \"carr-library/packaging/build_gemma4_owner_kit.py\",\n              \"carr-library/scripts/qualification/gemma4/gemma4_core.py\",\n              \"carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py\",\n              \"carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py\",\n              \"carr-library/tests/qualification/test_gemma4_protocol.py\",\n              \"carr-library/tests/qualification/test_gemma4_session.py\",\n              \"carr-library/tests/qualification/test_gemma4_worker.py\",\n          }\n",
+        "count": 1
+      }
+    ],
+    "full_forward_inverse": true,
+    "native_and_retained_wheel_tail_byte_exact_from": "      - name: Reuse the exact previously qualified Windows wheel and original receipt"
+  },
+  "union": {
+    "old_leaves": 3305,
+    "new_leaves": 3305,
+    "exact_replacements": [
+      {
+        "path": ".github/workflows/resonance-gemma4-owner-native.yml",
+        "before": [
+          "100644",
+          "blob",
+          "f5bc04d89359a3cdaf3b2e9c5306aa666a7d0b7a"
+        ],
+        "after": [
+          "100644",
+          "blob",
+          "61665b2e263b49252bdad089858a09e691c11726"
+        ]
+      },
+      {
+        "path": "carr-library/packaging/build_gemma4_owner_kit.py",
+        "before": [
+          "100644",
+          "blob",
+          "2ab39f4f634c748f6d88f21f995307aef22c102a"
+        ],
+        "after": [
+          "100644",
+          "blob",
+          "ce37dd7be0ffbe3b5412f7ebb9ba101b7c255920"
+        ]
+      },
+      {
+        "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+        "before": [
+          "100644",
+          "blob",
+          "fe53971734eb7255615e715477d6592decead1fd"
+        ],
+        "after": [
+          "100644",
+          "blob",
+          "b1bf30323b1df715eda4ca146b810b457fa9a742"
+        ]
+      },
+      {
+        "path": "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py",
+        "before": [
+          "100644",
+          "blob",
+          "4678e6b0ac759ed087e8f41882e9314421da7bfb"
+        ],
+        "after": [
+          "100644",
+          "blob",
+          "beb9a96dac626e9090e9622f6f9733bc1e5cd535"
+        ]
+      },
+      {
+        "path": "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py",
+        "before": [
+          "100644",
+          "blob",
+          "1995abb5b2a7ade1da14ba3c2db356591c8c8f46"
+        ],
+        "after": [
+          "100644",
+          "blob",
+          "c4a6a19780ed1184023135f90b6688e8ac6fa7fa"
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+        "before": [
+          "100644",
+          "blob",
+          "4d95b7e88049fb7e420615d3b777726f300748be"
+        ],
+        "after": [
+          "100644",
+          "blob",
+          "53e5ec2fc0671f2276dde29c6c2ab005c3e796c6"
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_session.py",
+        "before": [
+          "100644",
+          "blob",
+          "9002fa94398ae7465aebed0247001a1b09ebcc5c"
+        ],
+        "after": [
+          "100644",
+          "blob",
+          "27cda803089cfd9fd5822d29d634202449188e3f"
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+        "before": [
+          "100644",
+          "blob",
+          "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10"
+        ],
+        "after": [
+          "100644",
+          "blob",
+          "88771e816628508f568590957ae63cc5578b9c99"
+        ]
+      }
+    ],
+    "all3297_other_modes_types_blobs_exact": true,
+    "all3259_application_modes_types_blobs_exact": true,
+    "all49workflow_pins_exact": true,
+    "sole_parent": "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa",
+    "retained_wheel_and_all_native_invocation_tail_byte_exact": true
+  },
+  "workflow_pins": {
+    "carr-library/packaging/gemma4-setup/setup_gemma4_translation.py.in": "db340b0e794dda186709b1bfbf0d3dc2a78ec7e1",
+    "carr-library/tests/qualification/test_gemma4_owner_setup.py": "764731b58dd28f817a372d9a857b9416a81dfd19",
+    "carr-library/tests/qualification/test_gemma4_owner_launcher.py": "c01ee7b4737378c3af527ef2543203cde83931b8",
+    "carr-library/packaging/gemma4-setup/gemma4-owner.ps1": "4c475e785f1cbae993a1436ed5362139f9a50c43",
+    "carr-library/packaging/gemma4-setup/SetupGemma4Translation.cmd": "ff6d6c6897ecb7d30fc8b9bde018d5a559a9d00e",
+    "carr-library/packaging/gemma4-setup/StartGemma4Translation.cmd": "540016b285106d70720a43011f6148beebc41cc7",
+    "carr-library/packaging/gemma4-setup/START_UK_EN.txt": "e9c748fa7d4ecd6aa302a51fa6b82a2282236bb4",
+    "carr-library/scripts/qualification/gemma4/worker.py": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
+    "carr-library/scripts/qualification/gemma4/gemma4_core.py": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+    "carr-library/scripts/qualification/gemma4/gemma4_inputs.py": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
+    "carr-library/scripts/qualification/gemma4/inspect_native_pe.py": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+    "carr-library/scripts/qualification/gemma4/input-inspection.json": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+    "carr-library/packaging/gemma4-setup/MODEL-LICENSE.txt": "bda551fa0d94f13745f72ee8336e5ff6d84c47e7",
+    "carr-library/packaging/gemma4-setup/MODEL-CARD.md": "86fecef2c5b4e165ab4276c8f8e4be9d994d4ce1",
+    "carr-library/packaging/gemma4-setup/RUNTIME-LICENSE.txt": "e7dca554bcb802f98408383a864404e3aa4eacca",
+    "carr-library/packaging/build_gemma4_owner_kit.py": "ce37dd7be0ffbe3b5412f7ebb9ba101b7c255920",
+    "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py": "beb9a96dac626e9090e9622f6f9733bc1e5cd535",
+    "carr-library/scripts/qualification/gemma4/probe_installed_gemma4.py": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
+    "carr-library/scripts/qualification/gemma4/gemma4_session_evidence.py": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
+    "carr-library/scripts/qualification/gemma4/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "carr-library/scripts/prepare_owner_engine_core.ps1": "a8e1a23cd998c7823572f2928f1785d13d542620",
+    "carr-library/scripts/qualify_musicgen_owner_kit.py": "196445d357f173b0f79ae520c8619ee46ec20643",
+    "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+    "carr-library/tests/qualification/test_gemma4_inputs.py": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+    "carr-library/tests/qualification/test_gemma4_protocol.py": "53e5ec2fc0671f2276dde29c6c2ab005c3e796c6",
+    "carr-library/tests/qualification/test_gemma4_worker.py": "88771e816628508f568590957ae63cc5578b9c99",
+    "carr-library/tests/qualification/test_gemma4_owner_builder.py": "387601e857ee9cdbe9a90f702e3617ba3e7c307b",
+    "carr-library/tests/qualification/test_gemma4_installed_probe.py": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
+    "carr-library/tests/qualification/test_gemma4_owner_controller.py": "92e1adaea506db86498cb4e15c7874b0b9da053f",
+    "carr-library/tests/qualification/test_gemma4_exports.py": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
+    "carr-library/tests/qualification/test_gemma4_session.py": "27cda803089cfd9fd5822d29d634202449188e3f",
+    "carr-library/tests/qualification/test_gemma4_native_pe.py": "11a8cef932e868e956618af350ff071e27f7e6c4",
+    "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py": "c4a6a19780ed1184023135f90b6688e8ac6fa7fa",
+    "carr-library/tests/qualification/test_gemma4_owner_delivery.py": "5836dd5546ef0e24711e509a776810233b44e139",
+    "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+    "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+    "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+    "carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py": "5071525d12844a4473499f6691f313e37b0355b1",
+    "carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py": "6805500203409e6aafb120ac62703a3c7e101d45",
+    "carr-library/scripts/read_qualified_application_wheel.py": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+    "carr-library/packaging/qualified-windows-application-wheel-inputs.json": "cc813d453e2a8e180d74f687702b6b7bb4bbc47e",
+    "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+    "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "carr-library/packaging/setup-nvda-owner-inputs.json": "f8d79f159d69d7bd659e5c52dc1488a2cc238064"
+  },
+  "source_modules": [
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_inputs.py",
+      "tests": 22,
+      "blob": "2140a1e96d7816bf09f24b8804a343e97aaa47ab"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_owner_setup.py",
+      "tests": 35,
+      "blob": "764731b58dd28f817a372d9a857b9416a81dfd19"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_owner_launcher.py",
+      "tests": 17,
+      "blob": "c01ee7b4737378c3af527ef2543203cde83931b8"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+      "tests": 34,
+      "blob": "53e5ec2fc0671f2276dde29c6c2ab005c3e796c6"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+      "tests": 34,
+      "blob": "88771e816628508f568590957ae63cc5578b9c99"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_owner_builder.py",
+      "tests": 21,
+      "blob": "387601e857ee9cdbe9a90f702e3617ba3e7c307b"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_installed_probe.py",
+      "tests": 8,
+      "blob": "6ce4d38938fffda6ef1c2b41d285e215d0711859"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_owner_controller.py",
+      "tests": 8,
+      "blob": "92e1adaea506db86498cb4e15c7874b0b9da053f"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_exports.py",
+      "tests": 14,
+      "blob": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_session.py",
+      "tests": 18,
+      "blob": "27cda803089cfd9fd5822d29d634202449188e3f"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_native_pe.py",
+      "tests": 18,
+      "blob": "11a8cef932e868e956618af350ff071e27f7e6c4"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_owner_delivery.py",
+      "tests": 4,
+      "blob": "5836dd5546ef0e24711e509a776810233b44e139"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+      "tests": 13,
+      "blob": "5200ea7f3539e827d108e8721896d9749a3ecf32"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+      "tests": 6,
+      "blob": "0eefac5232fcbb126aed709b217a21ee8805eb48"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+      "tests": 24,
+      "blob": "99c17c07dff4d869570e4b819f1df46e4ef725bd"
+    }
+  ],
+  "source_total": 276,
+  "independent_current15_contract_scan": {
+    "all_fifteen_full_bodies_fetched_and_rehashed": true,
+    "displaced_literals": [
+      "fe53971734eb7255615e715477d6592decead1fd",
+      "2ab39f4f634c748f6d88f21f995307aef22c102a",
+      "4678e6b0ac759ed087e8f41882e9314421da7bfb",
+      "1995abb5b2a7ade1da14ba3c2db356591c8c8f46",
+      "4d95b7e88049fb7e420615d3b777726f300748be",
+      "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10",
+      "9002fa94398ae7465aebed0247001a1b09ebcc5c",
+      "c47ff8f837ada52773414084f92f4948019cd7e2"
+    ],
+    "all_matches": [],
+    "rows": [
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_inputs.py",
+        "blob": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+        "bytes": 33175,
+        "sha256": "4d94fd649c2af21ba3c87d30301452d1b976513eff27825aee07a10518197d4b",
+        "tests": 22,
+        "method_count": 22,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_setup.py",
+        "blob": "764731b58dd28f817a372d9a857b9416a81dfd19",
+        "bytes": 33038,
+        "sha256": "dab9b4a943ef7b43a29dcb9ebf52162e99252cd48a3a64b71261693eaa9f0a59",
+        "tests": 35,
+        "method_count": 35,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_launcher.py",
+        "blob": "c01ee7b4737378c3af527ef2543203cde83931b8",
+        "bytes": 14877,
+        "sha256": "7924caacd92c87ffacee614eb18c7bf10d85a830d31c71d82ea4cadd190149af",
+        "tests": 17,
+        "method_count": 17,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+        "blob": "53e5ec2fc0671f2276dde29c6c2ab005c3e796c6",
+        "bytes": 38858,
+        "sha256": "c7e517ac622c1619dba0ba080536ff986bc7e8f3e7285e55fd10f2f7b1bbdec6",
+        "tests": 34,
+        "method_count": 34,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+        "blob": "88771e816628508f568590957ae63cc5578b9c99",
+        "bytes": 46613,
+        "sha256": "79673fdf8a3994534b7bcab3d92134d4e688b0111ace318bf18a3f9e3897e437",
+        "tests": 34,
+        "method_count": 34,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_builder.py",
+        "blob": "387601e857ee9cdbe9a90f702e3617ba3e7c307b",
+        "bytes": 38214,
+        "sha256": "b1db0a22c68eddf4cf841d1314bcd68ffae40d4bd0ab27dcdcb5c665cb3ce4e0",
+        "tests": 21,
+        "method_count": 21,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_installed_probe.py",
+        "blob": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
+        "bytes": 9801,
+        "sha256": "f4b4a05af3c3a2129b2cf2be072ba0ab6439a0fd534b15c968029921d41473c1",
+        "tests": 8,
+        "method_count": 8,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_controller.py",
+        "blob": "92e1adaea506db86498cb4e15c7874b0b9da053f",
+        "bytes": 19425,
+        "sha256": "724bbc3f9fb587629d9d7170fe9d9e528b28074eaf168fbe6c8aa7926c400ca4",
+        "tests": 8,
+        "method_count": 8,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_exports.py",
+        "blob": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
+        "bytes": 9373,
+        "sha256": "3cab2c03e5fcc2bacc565f3fb99ebdc240bfb5cbeae24aab7f063d04ce3bc621",
+        "tests": 14,
+        "method_count": 14,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_session.py",
+        "blob": "27cda803089cfd9fd5822d29d634202449188e3f",
+        "bytes": 39549,
+        "sha256": "2ac45e04bf7ddf3a307f82b93b41c09f289a0169fd97114714b94a2acb2142d0",
+        "tests": 18,
+        "method_count": 18,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_native_pe.py",
+        "blob": "11a8cef932e868e956618af350ff071e27f7e6c4",
+        "bytes": 21564,
+        "sha256": "33b0ae655f2f0113de2c76a93c4de850069d8c195b74bf702d4f5a9875d62382",
+        "tests": 18,
+        "method_count": 18,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_delivery.py",
+        "blob": "5836dd5546ef0e24711e509a776810233b44e139",
+        "bytes": 3336,
+        "sha256": "6c8db5298f7056585d98b4d8682cc01c221fb3234095a5faccb3d605ad26b77b",
+        "tests": 4,
+        "method_count": 4,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+        "blob": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+        "bytes": 11026,
+        "sha256": "57df4646142ee20521d49a360b3161c9a3a7e19b048e597ba5e7181faf7de81f",
+        "tests": 13,
+        "method_count": 13,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "blob": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+        "bytes": 6760,
+        "sha256": "02143be33d475dbbd3e5623c2731474ed5a2af6d34411f5c115d3932cf8bcf74",
+        "tests": 6,
+        "method_count": 6,
+        "displaced_sha_matches": []
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "blob": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+        "bytes": 26202,
+        "sha256": "1581e6935634a3bff3795d7c1eb44c4664e46379b434d3f47de3f3957867482d",
+        "tests": 24,
+        "method_count": 24,
+        "displaced_sha_matches": []
+      }
+    ]
+  },
+  "unchanged": {
+    "retained_wheel_reader": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+    "retained_wheel_contract": "cc813d453e2a8e180d74f687702b6b7bb4bbc47e",
+    "retained_wheel_asset": 832118738,
+    "retained_wheel_bytes": 2737344,
+    "retained_wheel_sha256": "a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580",
+    "historical_receipt": "b2b12d0fd99daae141c0ac346e8e2016370b5d4e",
+    "historical_receipt_bytes": 2880,
+    "historical_receipt_sha256": "c0527da7be900ddffccf58e29b88a21973d7d52abebf0b7bafa47f6f90661dae",
+    "provided_wheel_ps": "a8e1a23cd998c7823572f2928f1785d13d542620",
+    "worker": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
+    "session_helper": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
+    "geometry": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "corpus": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "original_short_cases": 64,
+    "original_long_sources": 2,
+    "export_count": 14,
+    "generic_posts": 93,
+    "generic_wire_records": 94,
+    "native_startup_calls": 6,
+    "native_calls": 285,
+    "startup_seconds": 300,
+    "transaction_seconds": 570,
+    "full_held_model_hash": true,
+    "creation_time_job_and_parent_settlement": true,
+    "live_trace_before_normal_stop": true,
+    "no_source_truncation_repair_or_normalization": true,
+    "no_second_early_wheel_publication": true
+  },
+  "execution": "No candidate compilation, source tests, model acquisition or inference yet. Publish only after separate caller and full-tree peers plus runtime source peers. Original failures retained; no quality or default promotion."
+}

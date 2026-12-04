@@ -1,0 +1,499 @@
+{
+  "schema": "resonance-gemma4-b12774-apply-template-bos-projection-source/1",
+  "status": "SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "actual_failed_qualifier": "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa",
+  "actual_failed_run": 47344753406,
+  "actual_failed_job": 145081418085,
+  "actual_source275_pass": true,
+  "original_failure": "abd8ad72ac5324886b53c881175d4aaa3c306450",
+  "original_recovery_index": "e57914973be1d44cf529527e7d653f3ff85173ff",
+  "original_recovery_audit": "3d26a160f14647c4fcbdd6c502213ea9404120ca",
+  "cause": {
+    "original_sink": {
+      "blob": "65999329a6e4e2aab86089f2bc86e2f8d42cde09",
+      "bytes": 29024,
+      "sha256": "d264a2832d526701761fb81d0aeffe79fa542dd237cfe8a96ad86ee4e8b53e28",
+      "wrapper_blob": "79549a80b3a8e81586af0b21fe836f7a4b729bbc",
+      "member": "native/run/optional-native-failure-evidence.json",
+      "wrapper_raw_utf8_equals_entire_sink": true,
+      "projection_reserialization_used": false
+    },
+    "full_six_native_bodies": [
+      {
+        "sequence": 1,
+        "method": "GET",
+        "route": "/props",
+        "status": 200,
+        "connection_closed": true,
+        "response_complete": true,
+        "request_bytes": 0,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_bytes": 21095,
+        "response_sha256": "bed47be28dc0dc8111edc9dddce0ecd7f6ca8a0402283188adb2614f5a5402d5"
+      },
+      {
+        "sequence": 2,
+        "method": "GET",
+        "route": "/v1/models",
+        "status": 200,
+        "connection_closed": true,
+        "response_complete": true,
+        "request_bytes": 0,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_bytes": 789,
+        "response_sha256": "f8ef483e45b7324f94b381fbfd8f6cc61df78c888fd6b8648cf4c317d0a26e8e"
+      },
+      {
+        "sequence": 3,
+        "method": "POST",
+        "route": "/tokenize",
+        "status": 200,
+        "connection_closed": true,
+        "response_complete": true,
+        "request_bytes": 203,
+        "request_sha256": "ccd176b2465bdd4dcfb14f694eb67687cc5143f3e6e4bb5492e06f295b1fc00a",
+        "response_bytes": 437,
+        "response_sha256": "23d99d25a7be3b102d4751be55fd05a0b3ca501b5daba212a731dc8d137812c2"
+      },
+      {
+        "sequence": 4,
+        "method": "POST",
+        "route": "/tokenize",
+        "status": 200,
+        "connection_closed": true,
+        "response_complete": true,
+        "request_bytes": 92,
+        "request_sha256": "f6ffdaecb6aa1bb8fafcfa9bcd9da587fc32fa2c2c6b060e330563227ac26afb",
+        "response_bytes": 117,
+        "response_sha256": "c4bbf7f1341a1421e020feddeb589c1c8f84fc61e870864040e6e1225fa17433"
+      },
+      {
+        "sequence": 5,
+        "method": "POST",
+        "route": "/tokenize",
+        "status": 200,
+        "connection_closed": true,
+        "response_complete": true,
+        "request_bytes": 126,
+        "request_sha256": "648edda3f69bdcc15bd009b606290cbb841eeb35ee754ae481c425ddbe5c6273",
+        "response_bytes": 265,
+        "response_sha256": "02c0725775ec8ce5c6287d6cd85440816c1dfd0ad3748d1267e372d31208a738"
+      },
+      {
+        "sequence": 6,
+        "method": "POST",
+        "route": "/apply-template",
+        "status": 200,
+        "connection_closed": true,
+        "response_complete": true,
+        "request_bytes": 177,
+        "request_sha256": "13f812d278a0e3ea0db05cc1f12028001f4f7b5bc315b2aba890f2ddff7767da",
+        "response_bytes": 134,
+        "response_sha256": "39fe38c907319dad8b5fd9d0bf3a82b4e32e35d7c116a6144eb5a8b695861fda"
+      }
+    ],
+    "all_twelve_exact_bytes_hashes_independently_checked": true,
+    "new_completion_calls": 0,
+    "header": {
+      "blob": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+      "metadata_sha256": "0b4192b22c5862942483c5af035ed50b288f8974cfa676a36250c10143185f74",
+      "add_bos_token": true,
+      "add_bos_type": 7,
+      "bos_token_id": 2
+    },
+    "raw_template": {
+      "blob": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd",
+      "bytes": 18683,
+      "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+    },
+    "actual_apply_template_request_utf8": "{\"add_generation_prompt\":true,\"chat_template_kwargs\":{\"enable_thinking\":false},\"messages\":[{\"content\":\"Gemma4 template admission.\\n\\\" exact source \\\\n bytes \\\"\",\"role\":\"user\"}]}",
+    "actual_apply_template_response_utf8": "{\"prompt\":\"<|turn>user\\nGemma4 template admission.\\n\\\" exact source \\\\n bytes \\\"<turn|>\\n<|turn>model\\n<|channel>thought\\n<channel|>\"}",
+    "rejection": "fe539 admit expected PREFIX + fixed + SUFFIX, including leading <bos>; original seq6 is exactly that string minus the leading five-character <bos>, with source and no-thinking suffix unchanged.",
+    "stock_api_projection": "Pinned common/chat.cpp removes a first template (not user) part's BOS when inputs.add_bos is true. Actual GGUF sets add_bos_token=true. The /apply-template route returns that rendered prompt.",
+    "completion_distinction": "Pure numeric /completion input tokens are admitted directly. Final prompt echo detokenizes the original task token vector with remove_special=false and unparse_special=true; it must retain the explicit BOS2. No completion predicate or request is changed.",
+    "primary": [
+      {
+        "repository": "ggml-org/llama.cpp",
+        "commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "path": "common/chat.cpp",
+        "blob": "9e810d6d098b3990a21b8e9aa6e3a8122b65720c",
+        "bytes": 88868,
+        "sha256": "d48cb80799e544df95bdb7465e19f96af2d280c454623b367ac8a722ad38d3db",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/common/chat.cpp",
+        "source_ranges": [
+          {
+            "first": 1045,
+            "last": 1066,
+            "source": "                        \"common_chat_templates_init: warning: vocab does not have a %s token, jinja template won't \"\n                          \"work as intended.\\n\",\n                        name);\n                }\n                return std::string();\n            }\n            return common_token_to_piece(vocab, token, true);\n        };\n        token_bos = get_token(llama_vocab_bos(vocab), \"BOS\", \"bos_token\");\n        token_eos = get_token(llama_vocab_eos(vocab), \"EOS\", \"eos_token\");\n        add_bos   = llama_vocab_get_add_bos(vocab);\n        add_eos   = llama_vocab_get_add_eos(vocab);\n        specials  = common_peg_tokens(vocab);\n    }\n    common_chat_templates_ptr tmpls(new common_chat_templates());\n    tmpls->has_explicit_template = has_explicit_template;\n    tmpls->add_bos               = add_bos;\n    tmpls->add_eos               = add_eos;\n    tmpls->specials              = std::move(specials);\n    try {\n        tmpls->template_default = std::make_unique<common_chat_template>(default_template_src, token_bos, token_eos);\n    } catch (const std::exception & e) {"
+          },
+          {
+            "first": 1203,
+            "last": 1232,
+            "source": "    jinja::global_from_json(ctx, inp, inputs.mark_input);\n\n    // bos/eos come from the model, not from the user\n    ctx.set_val(\"bos_token\", jinja::mk_val<jinja::value_string>(tmpl.bos_token()));\n    ctx.set_val(\"eos_token\", jinja::mk_val<jinja::value_string>(tmpl.eos_token()));\n\n    // render\n    jinja::runtime runtime(ctx);\n    const jinja::value results = runtime.execute(tmpl.prog);\n    auto parts = jinja::runtime::gather_string_parts(results);\n\n    common_chat_prompt result;\n    for (auto & part : parts->val_str.parts) {\n        result.parts.push_back({std::move(part.val), part.is_input});\n    }\n\n    // TODO: improve this later\n    if (inputs.add_bos && !result.parts.empty()) {\n        auto & first = result.parts.front();\n        if (!first.is_input && string_starts_with(first.text, tmpl.bos_token())) {\n            first.text.erase(0, tmpl.bos_token().size());\n        }\n    }\n    if (inputs.add_eos && !result.parts.empty()) {\n        auto & last = result.parts.back();\n        if (!last.is_input && string_ends_with(last.text, tmpl.eos_token())) {\n            last.text.resize(last.text.size() - tmpl.eos_token().size());\n        }\n    }\n    return result;"
+          }
+        ]
+      },
+      {
+        "repository": "ggml-org/llama.cpp",
+        "commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "path": "tools/server/server-context.cpp",
+        "blob": "a9040260c4d82f4769c65d897c0666b68e1ce883",
+        "bytes": 309965,
+        "sha256": "3248652e419d73d0bc18dd32a2c8aab9f6fe6eec691394ae0232517073ab26d3",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/tools/server/server-context.cpp",
+        "source_ranges": [
+          {
+            "first": 2398,
+            "last": 2415,
+            "source": "        }\n\n        // in stream mode, content and tokens are already in last partial chunk\n        if (slot.task->params.stream) {\n            res->content     = {};\n            res->tokens      = llama_tokens{};\n        } else {\n            res->content     = std::move(slot.generated);\n            res->tokens      = std::move(slot.generated_tokens);\n        }\n        res->stats           = slot.stats;\n        res->prompt          = slot.task->tokens.detokenize(ctx_tgt, true);\n        res->response_fields = std::move(slot.task->params.response_fields);\n\n        res->truncated             = slot.truncated;\n        res->n_decoded             = slot.stats.n_gen;\n        res->n_prompt_tokens       = slot.task->n_tokens();\n        res->n_prompt_tokens_cache = slot.stats.n_prompt_cached;"
+          },
+          {
+            "first": 5312,
+            "last": 5347,
+            "source": "    try {\n        std::vector<server_task> tasks;\n\n        const auto & prompt = data.at(\"prompt\");\n        // TODO: this log can become very long, put it behind a flag or think about a more compact format\n        //SRV_DBG(\"Prompt: %s\\n\", prompt.is_string() ? prompt.get<std::string>().c_str() : prompt.dump(2).c_str());\n\n        if (!params.path_prompts_log_dir.empty()) {\n            const auto file_path = std::filesystem::path(params.path_prompts_log_dir) / string_format(\"%012\" PRId64 \".txt\", ggml_time_ms());\n            std::ofstream f(file_path);\n            if (f) {\n                f << (prompt.is_string() ? prompt.get<std::string>().c_str() : prompt.dump(2).c_str());\n            } else {\n                SRV_ERR(\"failed to create %s\\n\", file_path.string().c_str());\n            }\n        }\n\n        // process prompt\n        std::vector<server_tokens> inputs;\n\n        if (res_type != TASK_RESPONSE_TYPE_NONE && ctx_server.mctx != nullptr) {\n            // This is the case used by OAI compatible chat path with MTMD. TODO It can be moved to the path below.\n            inputs.push_back(process_mtmd_prompt(ctx_server.mctx, prompt.get<std::string>(), files, ctx_server.init_opt));\n        } else {\n            // Everything else, including multimodal completions.\n            inputs = tokenize_input_prompts(ctx_server.vocab, ctx_server.mctx, prompt, true, true, ctx_server.init_opt);\n        }\n\n        // tasks.reserve(inputs.size()); // TODO: this is inaccurate due to child tasks\n\n        for (size_t i = 0; i < inputs.size(); i++) {\n            server_task task = server_task(type);\n\n            task.id = rd.get_new_id();\n\n            task.tokens = std::move(inputs[i]);"
+          },
+          {
+            "first": 5981,
+            "last": 5991,
+            "source": "    this->post_completions = [this](const server_http_req & req) {\n        auto res = create_response();\n        std::vector<raw_buffer> files; // dummy\n        const json body = json::parse(req.body);\n        return handle_completions_impl(\n            req,\n            SERVER_TASK_TYPE_COMPLETION,\n            body,\n            files,\n            TASK_RESPONSE_TYPE_NONE);\n    };"
+          },
+          {
+            "first": 6391,
+            "last": 6405,
+            "source": "    // same with handle_chat_completions, but without inference part\n    this->post_apply_template = [this](const server_http_req & req) {\n        auto res = create_response();\n        std::vector<raw_buffer> files; // dummy, unused\n        common_chat_session session;   // dummy, unused\n        json body = json::parse(req.body);\n        json data = oaicompat_chat_params_parse(\n            ctx_server.vocab,\n            body,\n            meta->chat_params,\n            files,\n            session);\n        res->ok({{ \"prompt\", std::move(data.at(\"prompt\")) }});\n        return res;\n    };"
+          }
+        ]
+      },
+      {
+        "repository": "ggml-org/llama.cpp",
+        "commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "path": "tools/server/server-common.cpp",
+        "blob": "8bceea6aaa733290a77a861c1d4626a05078f579",
+        "bytes": 86590,
+        "sha256": "58281e81eedd5d87f02192d6b608360975f2b3a6bb6f03a5b122d5bebac30d3c",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/tools/server/server-common.cpp",
+        "source_ranges": [
+          {
+            "first": 839,
+            "last": 848,
+            "source": "std::string server_tokens::detokenize(const llama_context * ctx, bool special) const {\n    llama_tokens text_tokens;\n    text_tokens.reserve(tokens.size());\n    for (const auto & t : tokens) {\n        if (t != LLAMA_TOKEN_NULL) {\n            text_tokens.push_back(t);\n        }\n    }\n    return common_detokenize(ctx, text_tokens, special);\n}"
+          },
+          {
+            "first": 1084,
+            "last": 1117,
+            "source": "llama_tokens tokenize_mixed(const llama_vocab * vocab, const json & json_prompt, bool add_special, bool parse_special) {\n    // If `add_bos` is true, we only add BOS, when json_prompt is a string,\n    // or the first element of the json_prompt array is a string.\n    llama_tokens prompt_tokens;\n\n    if (json_prompt.is_array()) {\n        bool first = true;\n        for (const auto & p : json_prompt) {\n            if (p.is_string()) {\n                auto s = p.template get<std::string>();\n\n                llama_tokens p;\n                if (first) {\n                    p = common_tokenize(vocab, s, add_special, parse_special);\n                    first = false;\n                } else {\n                    p = common_tokenize(vocab, s, false, parse_special);\n                }\n\n                prompt_tokens.insert(prompt_tokens.end(), p.begin(), p.end());\n            } else {\n                if (first) {\n                    first = false;\n                }\n\n                prompt_tokens.push_back(p.template get<llama_token>());\n            }\n        }\n    } else {\n        auto s = json_prompt.template get<std::string>();\n        prompt_tokens = common_tokenize(vocab, s, add_special, parse_special);\n    }\n\n    return prompt_tokens;"
+          },
+          {
+            "first": 1198,
+            "last": 1210,
+            "source": "server_tokens tokenize_input_subprompt(const llama_vocab * vocab, mtmd_context * mctx, const json & json_prompt, bool add_special, bool parse_special, const mtmd_helper_init_opt & init_opt) {\n    constexpr char JSON_STRING_PROMPT_KEY[] = \"prompt_string\";\n    constexpr char JSON_MTMD_DATA_KEY[] = \"multimodal_data\";\n    const bool has_mtmd = mctx != nullptr;\n    if (json_prompt.is_string() || json_is_array_of_mixed_numbers_strings(json_prompt)) {\n        // string or mixed\n        llama_tokens tmp = tokenize_mixed(vocab, json_prompt, add_special, parse_special);\n        return server_tokens(tmp, false);\n    } else if (json_is_array_of_numbers(json_prompt)) {\n        // array of tokens\n        llama_tokens tmp = json_prompt.get<llama_tokens>();\n        return server_tokens(tmp, false);\n    } else if (json_prompt.contains(JSON_STRING_PROMPT_KEY)) {"
+          }
+        ]
+      },
+      {
+        "repository": "ggml-org/llama.cpp",
+        "commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "path": "common/common.cpp",
+        "blob": "b009d460d697246bb5c5e74125f4f3507e60fdc9",
+        "bytes": 86987,
+        "sha256": "c35836a8dc8f1d329e0f7812835c8004ce525e2ded7e4e84a517e2446e694fe7",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/common/common.cpp",
+        "source_ranges": [
+          {
+            "first": 1915,
+            "last": 1935,
+            "source": "std::string common_detokenize(const struct llama_context * ctx, const std::vector<llama_token> & tokens, bool special) {\n    const llama_model * model = llama_get_model(ctx);\n    const llama_vocab * vocab = llama_model_get_vocab(model);\n    return common_detokenize(vocab, tokens, special);\n}\n\nstd::string common_detokenize(const struct llama_vocab * vocab, const std::vector<llama_token> & tokens, bool special) {\n    std::string text;\n    text.resize(std::max(text.capacity(), tokens.size()));\n    int32_t n_chars = llama_detokenize(vocab, tokens.data(), (int32_t)tokens.size(), &text[0], (int32_t)text.size(), false, special);\n    if (n_chars < 0) {\n        text.resize(-n_chars);\n        n_chars = llama_detokenize(vocab, tokens.data(), (int32_t)tokens.size(), &text[0], (int32_t)text.size(), false, special);\n        GGML_ASSERT(n_chars <= (int32_t)text.size());  // whitespace trimming is performed after per-token detokenization\n    }\n\n    text.resize(n_chars);\n\n    // NOTE: the original tokenizer decodes bytes after collecting the pieces.\n    return text;\n}"
+          }
+        ]
+      },
+      {
+        "repository": "ggml-org/llama.cpp",
+        "commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "path": "tools/server/server-task.cpp",
+        "blob": "595e57ffb240766428215399a270085536afb5eb",
+        "bytes": 61918,
+        "sha256": "cb4a983d1da1be453d977765c6e7cf0f91490cc7e0cfe7e8bfe31eeaf8a9654c",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/tools/server/server-task.cpp",
+        "source_ranges": [
+          {
+            "first": 332,
+            "last": 354,
+            "source": "json server_task_result_cmpl_final::to_json_non_oaicompat() {\n    json res = json {\n        {\"index\",               index},\n        {\"content\",             content.text},\n        {\"tokens\",              tokens},\n        {\"id_slot\",             id_slot},\n        {\"stop\",                true},\n        {\"model\",               oaicompat_model},\n        {\"tokens_predicted\",    n_decoded},\n        {\"tokens_evaluated\",    n_prompt_tokens},\n        {\"generation_settings\", generation_params.to_json()},\n        {\"prompt\",              prompt},\n        {\"has_new_line\",        has_new_line},\n        {\"truncated\",           truncated},\n        {\"stop_type\",           stop_type_to_str(stop)},\n        {\"stopping_word\",       stopping_word},\n        {\"tokens_cached\",       n_tokens_cached},\n        {\"timings\",             stats.to_json()},\n    };\n    if (!stream && !probs_output.empty()) {\n        res[\"completion_probabilities\"] = completion_token_output::probs_vector_to_json(probs_output, post_sampling_probs);\n    }\n    return response_fields.empty() ? res : json_get_nested_values(response_fields, res);"
+          }
+        ]
+      },
+      {
+        "repository": "ggml-org/llama.cpp",
+        "commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "path": "include/llama.h",
+        "blob": "9cc17a82b529098c8849f3f023f22818bf3d64eb",
+        "bytes": 91980,
+        "sha256": "c959c06ffe64453f92101420bcd152dae5874a7751232b84679bb637322580a0",
+        "url": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/include/llama.h",
+        "source_ranges": [
+          {
+            "first": 1336,
+            "last": 1349,
+            "source": "    /// @details Convert the provided tokens into text (inverse of llama_tokenize()).\n    /// @param text The char pointer must be large enough to hold the resulting text.\n    /// @return Returns the number of chars/bytes on success, no more than text_len_max.\n    /// @return Returns a negative number on failure - the number of chars/bytes that would have been returned.\n    /// @param remove_special Allow to remove BOS and EOS tokens if model is configured to do so.\n    /// @param unparse_special If true, special tokens are rendered in the output.\n    LLAMA_API int32_t llama_detokenize(\n        const struct llama_vocab * vocab,\n               const llama_token * tokens,\n                         int32_t   n_tokens,\n                            char * text,\n                         int32_t   text_len_max,\n                            bool   remove_special,\n                            bool   unparse_special);"
+          }
+        ]
+      }
+    ]
+  },
+  "files": [
+    {
+      "name": "core",
+      "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+      "baseline": "fe53971734eb7255615e715477d6592decead1fd",
+      "baseline_bytes": 41585,
+      "baseline_sha256": "9bc0f71c4a14f21683b8da3a6987e46954e361fcc9a669684310a2271e57d5c4",
+      "blob": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+      "bytes": 41850,
+      "sha256": "110fc59f50f844f8b6aa7ae5ad2e69002ede2cf6335b3f189e4354e6c4232e54",
+      "transforms": [
+        {
+          "before": "PREFIX = '<bos><|turn>user\\n'\nMODEL_PREFIX = '<|turn>model\\n'",
+          "after": "PREFIX = '<bos><|turn>user\\n'\n# b12774 removes the template's leading BOS when this fixed GGUF declares\n# add_bos_token=true. This /apply-template representation is distinct from\n# the explicit BOS2 token frame and its /completion prompt echo.\nAPI_RENDERED_PREFIX = '<|turn>user\\n'\nMODEL_PREFIX = '<|turn>model\\n'",
+          "count": 1
+        },
+        {
+          "before": "    if type(rendered) is not dict or rendered != {'prompt': PREFIX + fixed + SUFFIX}:",
+          "after": "    if type(rendered) is not dict or rendered != {'prompt': API_RENDERED_PREFIX + fixed + SUFFIX}:",
+          "count": 1
+        }
+      ],
+      "test_methods": null
+    },
+    {
+      "name": "protocol",
+      "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+      "baseline": "4d95b7e88049fb7e420615d3b777726f300748be",
+      "baseline_bytes": 32518,
+      "baseline_sha256": "fb0277a4a71a570b826a25c350bcfe3f500cb866dddde9443ab236520805dc0d",
+      "blob": "53e5ec2fc0671f2276dde29c6c2ab005c3e796c6",
+      "bytes": 38858,
+      "sha256": "c7e517ac622c1619dba0ba080536ff986bc7e8f3e7285e55fd10f2f7b1bbdec6",
+      "transforms": [
+        {
+          "before": "                return {'prompt': core.PREFIX + body['messages'][0]['content'] + core.SUFFIX}",
+          "after": "                return {'prompt': '<|turn>user\\n' + body['messages'][0]['content'] + core.SUFFIX}",
+          "count": 1
+        },
+        {
+          "before": "                return {'prompt': core.PREFIX + body['messages'][0]['content'] +\n                        '<turn|>\\n<|turn>model\\n<|channel>thought\\n'}",
+          "after": "                return {'prompt': '<|turn>user\\n' + body['messages'][0]['content'] +\n                        '<turn|>\\n<|turn>model\\n<|channel>thought\\n'}",
+          "count": 1
+        },
+        {
+          "before": "if __name__ == '__main__':\n    unittest.main()\n",
+          "after": "    def test_stock_apply_template_omits_only_bos_while_completion_keeps_its_explicit_frame(self):\n        # Exact original b12774 /apply-template exchange from run 47344753406.\n        # Its GGUF metadata has add_bos_token=true. No completion was attempted.\n        request_raw = b\"{\\\"add_generation_prompt\\\":true,\\\"chat_template_kwargs\\\":{\\\"enable_thinking\\\":false},\\\"messages\\\":[{\\\"content\\\":\\\"Gemma4 template admission.\\\\n\\\\\\\" exact source \\\\\\\\n bytes \\\\\\\"\\\",\\\"role\\\":\\\"user\\\"}]}\"\n        response_raw = b\"{\\\"prompt\\\":\\\"<|turn>user\\\\nGemma4 template admission.\\\\n\\\\\\\" exact source \\\\\\\\n bytes \\\\\\\"<turn|>\\\\n<|turn>model\\\\n<|channel>thought\\\\n<channel|>\\\"}\"\n        self.assertEqual(len(request_raw), 177)\n        self.assertEqual(hashlib.sha256(request_raw).hexdigest(),\n            '13f812d278a0e3ea0db05cc1f12028001f4f7b5bc315b2aba890f2ddff7767da')\n        self.assertEqual(len(response_raw), 134)\n        self.assertEqual(hashlib.sha256(response_raw).hexdigest(),\n            '39fe38c907319dad8b5fd9d0bf3a82b4e32e35d7c116a6144eb5a8b695861fda')\n        observed = core.decode(response_raw)\n        self.assertEqual(core.PREFIX, '<bos><|turn>user\\n')\n        self.assertEqual(core.API_RENDERED_PREFIX, '<|turn>user\\n')\n        self.assertEqual(observed['prompt'],\n            '<|turn>user\\nGemma4 template admission.\\n\" exact source \\\\n bytes \"'\n            '<turn|>\\n<|turn>model\\n<|channel>thought\\n<channel|>')\n        expected_calls = [\n            ('GET', '/props', None), ('GET', '/v1/models', None),\n            ('POST', '/tokenize', core.decode(b\"{\\\"add_special\\\":false,\\\"content\\\":\\\"<bos><channel|><eos><tool_call|><tool_response|><tool|><turn|><|\\\\\\\"|><|channel><|think|><|tool><|tool_call><|tool_response><|turn>\\\",\\\"parse_special\\\":true,\\\"with_pieces\\\":true}\")),\n            ('POST', '/tokenize', core.decode(b\"{\\\"add_special\\\":false,\\\"content\\\":\\\"<bos><|turn>user\\\\n\\\",\\\"parse_special\\\":true,\\\"with_pieces\\\":true}\")),\n            ('POST', '/tokenize', core.decode(b\"{\\\"add_special\\\":false,\\\"content\\\":\\\"<turn|>\\\\n<|turn>model\\\\n<|channel>thought\\\\n<channel|>\\\",\\\"parse_special\\\":true,\\\"with_pieces\\\":true}\")),\n            ('POST', '/apply-template', core.decode(request_raw))]\n        controls = core.decode(b\"{\\\"tokens\\\":[{\\\"id\\\":2,\\\"piece\\\":\\\"<bos>\\\"},{\\\"id\\\":101,\\\"piece\\\":\\\"<channel|>\\\"},{\\\"id\\\":1,\\\"piece\\\":\\\"<eos>\\\"},{\\\"id\\\":49,\\\"piece\\\":\\\"<tool_call|>\\\"},{\\\"id\\\":51,\\\"piece\\\":\\\"<tool_response|>\\\"},{\\\"id\\\":47,\\\"piece\\\":\\\"<tool|>\\\"},{\\\"id\\\":106,\\\"piece\\\":\\\"<turn|>\\\"},{\\\"id\\\":52,\\\"piece\\\":\\\"<|\\\\\\\"|>\\\"},{\\\"id\\\":100,\\\"piece\\\":\\\"<|channel>\\\"},{\\\"id\\\":98,\\\"piece\\\":\\\"<|think|>\\\"},{\\\"id\\\":46,\\\"piece\\\":\\\"<|tool>\\\"},{\\\"id\\\":48,\\\"piece\\\":\\\"<|tool_call>\\\"},{\\\"id\\\":50,\\\"piece\\\":\\\"<|tool_response>\\\"},{\\\"id\\\":105,\\\"piece\\\":\\\"<|turn>\\\"}]}\")\n        prefix = core.decode(b\"{\\\"tokens\\\":[{\\\"id\\\":2,\\\"piece\\\":\\\"<bos>\\\"},{\\\"id\\\":105,\\\"piece\\\":\\\"<|turn>\\\"},{\\\"id\\\":2364,\\\"piece\\\":\\\"user\\\"},{\\\"id\\\":107,\\\"piece\\\":\\\"\\\\n\\\"}]}\")\n        suffix = core.decode(b\"{\\\"tokens\\\":[{\\\"id\\\":106,\\\"piece\\\":\\\"<turn|>\\\"},{\\\"id\\\":107,\\\"piece\\\":\\\"\\\\n\\\"},{\\\"id\\\":105,\\\"piece\\\":\\\"<|turn>\\\"},{\\\"id\\\":4368,\\\"piece\\\":\\\"model\\\"},{\\\"id\\\":107,\\\"piece\\\":\\\"\\\\n\\\"},{\\\"id\\\":100,\\\"piece\\\":\\\"<|channel>\\\"},{\\\"id\\\":45518,\\\"piece\\\":\\\"thought\\\"},{\\\"id\\\":107,\\\"piece\\\":\\\"\\\\n\\\"},{\\\"id\\\":101,\\\"piece\\\":\\\"<channel|>\\\"}]}\")\n        with tempfile.TemporaryDirectory() as temporary:\n            model = Path(temporary).resolve(strict=True) / 'official.gguf'\n            model.write_bytes(b'finite held-path source fixture')\n            props, models = catalogue(model)\n            def admission(rendered):\n                calls = []\n                replies = [props, models, controls, prefix, suffix, rendered]\n                def call(method, route, body):\n                    index = len(calls)\n                    self.assertLess(index, len(expected_calls))\n                    self.assertEqual((method, route, body), expected_calls[index])\n                    calls.append((method, route, body))\n                    return copy.deepcopy(replies[index])\n                try:\n                    return core.admit(call, model)\n                finally:\n                    self.assertEqual(calls, expected_calls)\n            frame, identity = admission(observed)\n            self.assertEqual(frame.prefix, (2, 105, 2364, 107))\n            self.assertEqual(frame.suffix, (106, 107, 105, 4368, 107, 100, 45518, 107, 101))\n            self.assertIs(identity['no_thinking'], True)\n            self.assertEqual(identity['prefix_token_ids'], [2, 105, 2364, 107])\n            prompt = observed['prompt']\n            variants = [\n                {'prompt': '<bos>' + prompt}, {'prompt': '<bos><bos>' + prompt},\n                {'prompt': ' ' + prompt}, {'prompt': prompt + '\\n'},\n                {'prompt': prompt.replace('\\n', '\\r\\n')},\n                {'prompt': prompt.replace('exact source', 'changed source', 1)},\n                {'prompt': prompt[:-len('<channel|>')]},\n                {'prompt': prompt + '<bos>'}, {'prompt': prompt, 'extra': True}, prompt]\n            for changed in variants:\n                with self.subTest(rendering=repr(changed)[:120]):\n                    self.assertNotEqual(changed, observed)\n                    with self.assertRaises(core.ProtocolError):\n                        admission(changed)\n\n        # /completion directly detokenizes the supplied numeric prompt tokens\n        # with remove_special=false. Its existing BOS-bearing receipt is exact.\n        value, tokens = result()\n        self.assertEqual(core.completion_request(tokens)['prompt'][0], 2)\n        self.assertTrue(value['prompt'].startswith('<bos><|turn>user\\n'))\n        content, output_tokens = core.completion_result(value,\n            text='Hello.\\r\\nKeep\\tspacing.', source='en', target='uk', prompt_tokens=tokens)\n        self.assertEqual(content, 'Привіт.\\r\\nЗбережи\\tпробіли.')\n        self.assertEqual(output_tokens, [81, 82])\n        for changed in (value['prompt'][len('<bos>'):], '<bos>' + value['prompt']):\n            bad = copy.deepcopy(value)\n            bad['prompt'] = changed\n            with self.subTest(completion_prompt=changed[:32]), self.assertRaises(core.ProtocolError):\n                core.completion_result(bad, text='Hello.\\r\\nKeep\\tspacing.',\n                    source='en', target='uk', prompt_tokens=tokens)\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+          "count": 1
+        }
+      ],
+      "test_methods": 34
+    },
+    {
+      "name": "worker_tests",
+      "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+      "baseline": "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10",
+      "baseline_bytes": 46609,
+      "baseline_sha256": "f922f611bc5a24bf199e83ac5d56601614e9ea3b1fa3a5aed3234bbdd7bf6683",
+      "blob": "88771e816628508f568590957ae63cc5578b9c99",
+      "bytes": 46613,
+      "sha256": "79673fdf8a3994534b7bcab3d92134d4e688b0111ace318bf18a3f9e3897e437",
+      "transforms": [
+        {
+          "before": "                return {'prompt': core.PREFIX + body['messages'][0]['content'] + core.SUFFIX}",
+          "after": "                return {'prompt': '<|turn>user\\n' + body['messages'][0]['content'] + core.SUFFIX}",
+          "count": 1
+        }
+      ],
+      "test_methods": 34
+    },
+    {
+      "name": "session_tests",
+      "path": "carr-library/tests/qualification/test_gemma4_session.py",
+      "baseline": "9002fa94398ae7465aebed0247001a1b09ebcc5c",
+      "baseline_bytes": 39545,
+      "baseline_sha256": "1262e0da0262cee5f3dfa27a6476b2b8f7c0482b790d64ae43f4eeac283ac3a8",
+      "blob": "27cda803089cfd9fd5822d29d634202449188e3f",
+      "bytes": 39549,
+      "sha256": "2ac45e04bf7ddf3a307f82b93b41c09f289a0169fd97114714b94a2acb2142d0",
+      "transforms": [
+        {
+          "before": "                   \"fe53971734eb7255615e715477d6592decead1fd\")",
+          "after": "                   \"b1bf30323b1df715eda4ca146b810b457fa9a742\")",
+          "count": 1
+        },
+        {
+          "before": "                \"add_generation_prompt\": True}, {\"prompt\": core.PREFIX + fixed + core.SUFFIX})]",
+          "after": "                \"add_generation_prompt\": True}, {\"prompt\": \"<|turn>user\\n\" + fixed + core.SUFFIX})]",
+          "count": 1
+        }
+      ],
+      "test_methods": 18
+    }
+  ],
+  "proof": {
+    "all_four_blob_readbacks_exact": true,
+    "all_forward_inverse_exact": true,
+    "exact_transform_counts": [
+      2,
+      3,
+      1,
+      2
+    ],
+    "core_prefix_template_metadata_recipe_frame_completion_translate_bytes_unchanged": true,
+    "only_core_behavior_change": "Exact /apply-template rendering equality uses a separate literal API_RENDERED_PREFIX without BOS; neither side is stripped or normalized.",
+    "existing_33_34_18_test_names_and_assertion_lines_preserved": true,
+    "negative_no_thinking_fixture_updated_to_correct_api_prefix_so_original_suffix_refusal_is_still_exercised": true,
+    "one_new_real_path_regression": "Original measured request/response byte hashes, six exact startup call bodies and actual token frame admit; ten API shape/source/prefix/suffix mutations refuse. Existing completion receipt keeps BOS, while missing or duplicate BOS completion receipts refuse.",
+    "session_internal_core_pin": {
+      "old": "fe53971734eb7255615e715477d6592decead1fd",
+      "new": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+      "occurrences": 1
+    },
+    "all_current15_test_modules_scanned": [
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_setup.py",
+        "candidate_blob": "764731b58dd28f817a372d9a857b9416a81dfd19",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_launcher.py",
+        "candidate_blob": "c01ee7b4737378c3af527ef2543203cde83931b8",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_inputs.py",
+        "candidate_blob": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+        "candidate_blob": "53e5ec2fc0671f2276dde29c6c2ab005c3e796c6",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": [
+          {
+            "line": 383,
+            "text": "                ('POST', '/apply-template')])"
+          },
+          {
+            "line": 565,
+            "text": "        # Exact original b12774 /apply-template exchange from run 47344753406."
+          },
+          {
+            "line": 577,
+            "text": "        self.assertEqual(core.API_RENDERED_PREFIX, '<|turn>user\\n')"
+          },
+          {
+            "line": 586,
+            "text": "            ('POST', '/apply-template', core.decode(request_raw))]"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+        "candidate_blob": "88771e816628508f568590957ae63cc5578b9c99",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": [
+          {
+            "line": 185,
+            "text": "            if route == '/apply-template':"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_builder.py",
+        "candidate_blob": "387601e857ee9cdbe9a90f702e3617ba3e7c307b",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_installed_probe.py",
+        "candidate_blob": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_controller.py",
+        "candidate_blob": "92e1adaea506db86498cb4e15c7874b0b9da053f",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_exports.py",
+        "candidate_blob": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_session.py",
+        "candidate_blob": "27cda803089cfd9fd5822d29d634202449188e3f",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": [
+          {
+            "line": 234,
+            "text": "            (\"POST\", \"/apply-template\", {\"messages\": [{\"role\": \"user\", \"content\": fixed}],"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_native_pe.py",
+        "candidate_blob": "11a8cef932e868e956618af350ff071e27f7e6c4",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_delivery.py",
+        "candidate_blob": "5836dd5546ef0e24711e509a776810233b44e139",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+        "candidate_blob": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "candidate_blob": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "candidate_blob": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+        "old_runtime_hash_hits": [],
+        "apply_template_lines": []
+      }
+    ],
+    "old_core_or_displaced_test_hash_hits_in_candidate15": 0,
+    "worker_implementation": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
+    "session_evidence": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
+    "geometry": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "compiled_or_executed_new_sources": false
+  },
+  "counts": {
+    "baseline_source": 275,
+    "correction_source": 276,
+    "protocol": 34,
+    "worker": 34,
+    "session": 18,
+    "other_modules_and_counts_unchanged": true,
+    "native_startup_calls": 6,
+    "native_total_calls": 285,
+    "generic_posts": 93,
+    "generic_wire_records": 94,
+    "authored_quality_cases": 64,
+    "exports": 14,
+    "original_two_long_sources": true
+  },
+  "publication_and_execution": "No ref, native/model acquisition, generation, timeout, recipe, APP, wheel or corpus change. Product owns dependent pins/caller; source and caller peers required before its authorized continuation."
+}

@@ -1,0 +1,187 @@
+{
+  "schema": "resonance-gemma4-b12774-bos-core-primary-independent-review/1",
+  "status": "CLEAR_FOR_SOURCE_AND_NATIVE_QUALIFICATION",
+  "reviewer": "root",
+  "source_packet": "c420fd8f951bf81cb84cd2c2eba9cd23ece4131d",
+  "qualifier_before": "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa",
+  "original_run": 47344753406,
+  "original_job": 145081418085,
+  "original_full_recovery_index": "e57914973be1d44cf529527e7d653f3ff85173ff",
+  "actual_evidence": {
+    "wrapper_blob": "79549a80b3a8e81586af0b21fe836f7a4b729bbc",
+    "wrapper_path": "native/run/optional-native-failure-evidence.json",
+    "wrapper_bytes": 62410,
+    "wrapper_sha256": "4717eccda4f646ed4a15485268311cc1b2658021b06e7225fd446879e265804f",
+    "raw_utf8_exact_extraction": true,
+    "sink_blob": "65999329a6e4e2aab86089f2bc86e2f8d42cde09",
+    "sink_bytes": 29024,
+    "sink_sha256": "d264a2832d526701761fb81d0aeffe79fa542dd237cfe8a96ad86ee4e8b53e28",
+    "six_complete_body_hashes": [
+      {
+        "sequence": 1,
+        "method": "GET",
+        "route": "/props",
+        "request_bytes": 0,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_bytes": 21095,
+        "response_sha256": "bed47be28dc0dc8111edc9dddce0ecd7f6ca8a0402283188adb2614f5a5402d5"
+      },
+      {
+        "sequence": 2,
+        "method": "GET",
+        "route": "/v1/models",
+        "request_bytes": 0,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_bytes": 789,
+        "response_sha256": "f8ef483e45b7324f94b381fbfd8f6cc61df78c888fd6b8648cf4c317d0a26e8e"
+      },
+      {
+        "sequence": 3,
+        "method": "POST",
+        "route": "/tokenize",
+        "request_bytes": 203,
+        "request_sha256": "ccd176b2465bdd4dcfb14f694eb67687cc5143f3e6e4bb5492e06f295b1fc00a",
+        "response_bytes": 437,
+        "response_sha256": "23d99d25a7be3b102d4751be55fd05a0b3ca501b5daba212a731dc8d137812c2"
+      },
+      {
+        "sequence": 4,
+        "method": "POST",
+        "route": "/tokenize",
+        "request_bytes": 92,
+        "request_sha256": "f6ffdaecb6aa1bb8fafcfa9bcd9da587fc32fa2c2c6b060e330563227ac26afb",
+        "response_bytes": 117,
+        "response_sha256": "c4bbf7f1341a1421e020feddeb589c1c8f84fc61e870864040e6e1225fa17433"
+      },
+      {
+        "sequence": 5,
+        "method": "POST",
+        "route": "/tokenize",
+        "request_bytes": 126,
+        "request_sha256": "648edda3f69bdcc15bd009b606290cbb841eeb35ee754ae481c425ddbe5c6273",
+        "response_bytes": 265,
+        "response_sha256": "02c0725775ec8ce5c6287d6cd85440816c1dfd0ad3748d1267e372d31208a738"
+      },
+      {
+        "sequence": 6,
+        "method": "POST",
+        "route": "/apply-template",
+        "request_bytes": 177,
+        "request_sha256": "13f812d278a0e3ea0db05cc1f12028001f4f7b5bc315b2aba890f2ddff7767da",
+        "response_bytes": 134,
+        "response_sha256": "39fe38c907319dad8b5fd9d0bf3a82b4e32e35d7c116a6144eb5a8b695861fda"
+      }
+    ],
+    "only_rendered_leading_bos_omitted": true,
+    "explicit_prefix_token_first_id": 2,
+    "completion_calls": 0,
+    "original_model_policy": [
+      {
+        "path": "model_header.metadata_types.tokenizer.ggml.add_bos_token",
+        "value": 7
+      },
+      {
+        "path": "model_header.scalar_metadata.tokenizer.ggml.add_bos_token",
+        "value": true
+      }
+    ],
+    "cleanup_complete": true,
+    "cleanup_error_type": null
+  },
+  "core": {
+    "forward": true,
+    "inverse": true,
+    "transforms": 2,
+    "baseline": "fe53971734eb7255615e715477d6592decead1fd",
+    "blob": "b1bf30323b1df715eda4ca146b810b457fa9a742",
+    "bytes": 41850,
+    "sha256": "110fc59f50f844f8b6aa7ae5ad2e69002ede2cf6335b3f189e4354e6c4232e54"
+  },
+  "primary_membership": {
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "tree": "171527522610996f5f0acf12334e185156ca8f44",
+    "paths": [
+      {
+        "path": "common/chat.cpp",
+        "blob": "9e810d6d098b3990a21b8e9aa6e3a8122b65720c"
+      },
+      {
+        "path": "tools/server/server-context.cpp",
+        "blob": "a9040260c4d82f4769c65d897c0666b68e1ce883"
+      },
+      {
+        "path": "tools/server/server-common.cpp",
+        "blob": "8bceea6aaa733290a77a861c1d4626a05078f579"
+      },
+      {
+        "path": "common/common.cpp",
+        "blob": "b009d460d697246bb5c5e74125f4f3507e60fdc9"
+      },
+      {
+        "path": "tools/server/server-task.cpp",
+        "blob": "595e57ffb240766428215399a270085536afb5eb"
+      },
+      {
+        "path": "include/llama.h",
+        "blob": "9cc17a82b529098c8849f3f023f22818bf3d64eb"
+      }
+    ],
+    "truncated": false
+  },
+  "primary_full_body_bytes_and_sha256": [
+    {
+      "path": "common/chat.cpp",
+      "blob": "9e810d6d098b3990a21b8e9aa6e3a8122b65720c",
+      "bytes": 88868,
+      "sha256": "d48cb80799e544df95bdb7465e19f96af2d280c454623b367ac8a722ad38d3db"
+    },
+    {
+      "path": "tools/server/server-context.cpp",
+      "blob": "a9040260c4d82f4769c65d897c0666b68e1ce883",
+      "bytes": 309965,
+      "sha256": "3248652e419d73d0bc18dd32a2c8aab9f6fe6eec691394ae0232517073ab26d3"
+    },
+    {
+      "path": "tools/server/server-common.cpp",
+      "blob": "8bceea6aaa733290a77a861c1d4626a05078f579",
+      "bytes": 86590,
+      "sha256": "58281e81eedd5d87f02192d6b608360975f2b3a6bb6f03a5b122d5bebac30d3c"
+    },
+    {
+      "path": "common/common.cpp",
+      "blob": "b009d460d697246bb5c5e74125f4f3507e60fdc9",
+      "bytes": 86987,
+      "sha256": "c35836a8dc8f1d329e0f7812835c8004ce525e2ded7e4e84a517e2446e694fe7"
+    },
+    {
+      "path": "tools/server/server-task.cpp",
+      "blob": "595e57ffb240766428215399a270085536afb5eb",
+      "bytes": 61918,
+      "sha256": "cb4a983d1da1be453d977765c6e7cf0f91490cc7e0cfe7e8bfe31eeaf8a9654c"
+    },
+    {
+      "path": "include/llama.h",
+      "blob": "9cc17a82b529098c8849f3f023f22818bf3d64eb",
+      "bytes": 91980,
+      "sha256": "c959c06ffe64453f92101420bcd152dae5874a7751232b84679bb637322580a0"
+    }
+  ],
+  "primary_source_reasoning": [
+    "The pinned /apply-template route invokes oaicompat_chat_params_parse on model chat parameters and returns its rendered prompt.",
+    "common/chat.cpp 1053-1062 obtains model BOS/EOS and automatic BOS policy from vocabulary. At1603 params.add_bos is copied from tmpls; at1220-1223 only the first non-user template part's leading model BOS is erased.",
+    "The complete actual model inspection sets tokenizer.ggml.add_bos_token=true. Original seq6 is exactly the intended no-thinking frame with only leading <bos> absent.",
+    "Numeric completion tokens are used directly by tokenize_input_subprompt; the task's echoed original tokens are detokenized with remove_special=false and special=true, so completion still requires exactly one BOS.",
+    "The two complete core transformations add a separate literal API_RENDERED_PREFIX and change only exact admission comparison. Full forward and inverse equality proves all previous raw template, framing, metadata, request, output, recipe and translation code bytes unchanged."
+  ],
+  "scope": {
+    "source_only": true,
+    "new_execution": false,
+    "completion_calls_in_original": 0,
+    "semantic_quality": "NOT_RUN",
+    "separate_fixture_peer": "928d525a15dc307ae9a3bc9e7c48ddc489f05fec",
+    "no_strip_normalization_or_broadened_render_acceptance": true,
+    "no_change_to_completion_or_source_text": true,
+    "no_change_to_application_wheel_or_native_model_recipe": true
+  },
+  "blockers": []
+}

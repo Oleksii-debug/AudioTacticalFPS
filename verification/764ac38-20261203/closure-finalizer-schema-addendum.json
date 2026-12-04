@@ -1,0 +1,40 @@
+{
+  "schema": "resonance-finalizer-input-observation-schema-correction/1",
+  "status": "SOURCE_ONLY; NO_REF_NO_EXECUTION",
+  "basis_packet": "8fb537af0b1a195fae3bd3aae40f6837d8176ebc",
+  "actual_reader": "6d199e0838ca7f360271bc399ba201d8a595baff",
+  "exact_emitted_observation_schema": "resonance-successor-setup-finalization-input-observation/1",
+  "helper": {
+    "base": "29fbdb220bcaf19f65da10b05501a6b91fddf62d",
+    "blob": "00e02950bad41b7f58789242c8ef2b70dd35bf41",
+    "bytes": 45013,
+    "sha256": "4f5443819981488c6e16f0d027b86911569d0ac4ea2731a56e236a8aab8d78dd"
+  },
+  "tests": {
+    "base": "ad50d1590b92e2e316b66cf2662dc28261217fa7",
+    "blob": "b5f08a9889d93d350be68f68d6a8ce08cbaae4b6",
+    "bytes": 19856,
+    "sha256": "63fbdc4edab231e9cbee940bac77bc27b0333523d1f116d47189e66b0f334dda",
+    "methods": 8
+  },
+  "transforms": {
+    "helper": [
+      {
+        "old": "    require(observation.get(\"schema\") == \"resonance-standard-setup-input-observation/1\"",
+        "new": "    require(observation.get(\"schema\") == \"resonance-successor-setup-finalization-input-observation/1\""
+      }
+    ],
+    "tests": [
+      {
+        "old": "            observation = {\"schema\": \"resonance-standard-setup-input-observation/1\",",
+        "new": "            observation = {\"schema\": \"resonance-successor-setup-finalization-input-observation/1\","
+      },
+      {
+        "old": "            stale = copy.deepcopy(observation)\n            stale[\"source_after\"] = {}",
+        "new": "            wrong_schema = copy.deepcopy(observation)\n            wrong_schema[\"schema\"] = \"resonance-standard-setup-input-observation/1\"\n            with self.assertRaises(ValueError):\n                M[\"verified_inputs\"](args, admitted, receipt, wrong_schema, reader, PUBLISHER)\n            stale = copy.deepcopy(observation)\n            stale[\"source_after\"] = {}"
+      }
+    ]
+  },
+  "all_forward_inverse_unique_exact": true,
+  "scope": "One admission literal and one synthetic five-input observation literal; one stale-schema refusal within existing eighth method. Original native34 standard-schema source/readers/replay remain unchanged. New8+preserved4 counts unchanged."
+}

@@ -1,0 +1,441 @@
+{
+  "schema": "resonance-successor-finalizer-source12-caller/1",
+  "status": "STAGED_NO_REF",
+  "application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+  "driver": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "candidate": {
+    "commit": "81cd02916bcfba255155edbdc4655648488cc8b1",
+    "tree": "2e7405b2b4b78ca1905dcedc54b9c8bae9d8f42e",
+    "parent": "6ac687994670b0be8889b58697f5c8eeaab4e20f",
+    "branch": "resonance/successor-setup-finalizer-source-20261204-764ac38"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-successor-setup-finalizer-source.yml",
+    "blob": "dea1fefd023130c2f46f5f153a0ee76c94233d22",
+    "base": "10e3ef0b345d7ca3c6dc20172d9a45287962e4ea",
+    "bytes": 15538,
+    "sha256": "6f25bf4127c4d4fb46330d1fbe75c060fabb16bdfb6cc6200647e89064096ca8",
+    "transforms": 19,
+    "source_methods": 12
+  },
+  "transforms": [
+    {
+      "old": "name: Successor Setup NVDA complete source contracts",
+      "new": "name: Final successor Setup data-only source contracts",
+      "count": 1,
+      "reason": "workflow title"
+    },
+    {
+      "old": "run-name: Successor NVDA source140",
+      "new": "run-name: Final Setup source12",
+      "count": 1,
+      "reason": "scope title"
+    },
+    {
+      "old": "resonance/successor-setup-nvda-source-20261204-764ac38",
+      "new": "resonance/successor-setup-finalizer-source-20261204-764ac38",
+      "count": 1,
+      "reason": "fresh source branch"
+    },
+    {
+      "old": ".github/workflows/resonance-successor-setup-nvda-source.yml",
+      "new": ".github/workflows/resonance-successor-setup-finalizer-source.yml",
+      "count": 2,
+      "reason": "new workflow identity"
+    },
+    {
+      "old": "      - carr-library/scripts/windows_setup_nvda_smoke.py\n      - carr-library/scripts/read_successor_setup_owner_assets.py\n      - carr-library/scripts/read_successor_setup_with_wait.py\n      - carr-library/tests/packaging/test_standard_setup_nvda.py\n      - carr-library/tests/packaging/test_successor_setup_inputs.py",
+      "new": "      - carr-library/scripts/finalize_successor_setup.py\n      - carr-library/scripts/read_successor_setup_finalization_inputs.py\n      - carr-library/tests/packaging/test_successor_setup_finalization.py\n      - carr-library/tests/packaging/test_successor_setup_finalization_inputs.py",
+      "count": 1,
+      "reason": "exact new source trigger paths"
+    },
+    {
+      "old": "group: resonance-successor-setup-nvda-source-",
+      "new": "group: resonance-successor-setup-finalizer-source-",
+      "count": 1,
+      "reason": "separate noncancelling source concurrency"
+    },
+    {
+      "old": "Require exact separate source identities and complete140 contracts",
+      "new": "Require exact separate source identities and complete new8 plus reader4 contracts",
+      "count": 1,
+      "reason": "source-only twelve stage"
+    },
+    {
+      "old": "successor-nvda-source-evidence",
+      "new": "finalizer-source-evidence",
+      "count": 6,
+      "reason": "new owned source evidence folder"
+    },
+    {
+      "old": "          expected = {\n              \"carr-library/scripts/prepare_setup_nvda_core.ps1\": \"d58fb1fd0c67a35640a3b1c416903f08dbbe426f\",\n              \"carr-library/scripts/qualify_setup_nvda_installed_identity.py\": \"09f5183b17831999103db472617bca8ebb149a7d\",\n              \"carr-library/scripts/windows_setup_nvda_smoke.py\": \"5af5a443447ea51243f0727ef79b13853c20b46f\",\n              \"carr-library/tests/packaging/test_standard_setup_nvda.py\": \"cb798068b215fbcb8400c7395ec08d8bbf9dfba9\",\n              \"carr-library/scripts/qualification/setup_nvda_window_capture.py\": \"20733328fb80a8e8b2cff86b55e74c390aeaaedf\",\n              \"carr-library/scripts/qualification/setup_nvda_speech_spy.py\": \"994865f480671d1037ff8e2526063e5df74592a3\",\n              \"carr-library/scripts/qualification/COPYING\": \"014d8f7e9f95474cfa4e2705dee0486acf262700\",\n              \"carr-library/scripts/read_standard_setup_owner_assets.py\": \"5fda85837b2eeaf49dec049ee4e5760f78c2b1f3\",\n              \"carr-library/scripts/read_setup_asset_bytes.py\": \"267df4222b79fc6e9e975a62bb308dc1348e3445\",\n              \"carr-library/tests/packaging/test_standard_setup_private_assets.py\": \"3530a6c7538c2e9a56b4b0af49c7ba689041b9d1\",\n              \"carr-library/scripts/read_standard_setup_with_server_wait.py\": \"bff707966c3667c5b241ae5df9343ec2e2bf2b36\",\n              \"carr-library/tests/packaging/test_standard_setup_waited_assets.py\": \"780111756c27d52647f3fd845aba7c7470fb6d8d\",\n              \"carr-library/scripts/observe_owner_publisher.py\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n              \"carr-library/tests/packaging/test_owner_publisher_observation.py\": \"0eefac5232fcbb126aed709b217a21ee8805eb48\",\n              \"carr-library/scripts/wait_owner_publisher.py\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n              \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\": \"99c17c07dff4d869570e4b819f1df46e4ef725bd\",\n              \"carr-library/packaging/setup-nvda-owner-inputs.json\": \"8e5521582aa2eb87b1cdee2048d4f5d1a343d160\",\n              \"carr-library/scripts/rebuild_application_successor_setup.py\": \"eaf208be01540bc4557b9fa898148dd7fbadb699\",\n              \"carr-library/scripts/read_successor_setup_owner_assets.py\": \"0d5ab3e1ff1d2fb16c3f1d534c000133168a2255\",\n              \"carr-library/scripts/read_successor_setup_with_wait.py\": \"07c7536063d9ff9c53c0072b9d9f3ee69e0ec30c\",\n              \"carr-library/tests/packaging/test_successor_setup_inputs.py\": \"d854c0931b9588993ac7253d84d81684a5c7f713\",\n          }\n          frozen = {\n              \"carr-library/scripts/windows_installed_nvda_smoke.py\": \"b522f8f3aead468577110d6cba392d27e1a5fc67\",\n              \"carr-library/scripts/windows_standard_installer_smoke.py\": \"f7ad5d260eb4c30809cbcb536094c13cc7b4c023\",\n              \"carr-library/scripts/retain_standard_setup.py\": \"6b47aa300106252ddb693b04cd9560151d440c9e\",\n              \"carr-library/tests/ui/test_windows_installed_nvda_smoke.py\": \"9e5e76b296f4221f057519fb0f29909c33321e5d\",\n              \"carr-library/tests/packaging/test_setup_owner_retention.py\": \"abd0f24e19d72d4f50bcf176e5b02e65d6f54846\",\n          }\n",
+      "new": "          expected = {\n              \"carr-library/scripts/finalize_successor_setup.py\": \"00e02950bad41b7f58789242c8ef2b70dd35bf41\",\n              \"carr-library/tests/packaging/test_successor_setup_finalization.py\": \"b5f08a9889d93d350be68f68d6a8ce08cbaae4b6\",\n              \"carr-library/scripts/read_successor_setup_finalization_inputs.py\": \"6d199e0838ca7f360271bc399ba201d8a595baff\",\n              \"carr-library/tests/packaging/test_successor_setup_finalization_inputs.py\": \"b6c83f082d3b1293a0df57bb4572e4fa4f42ef68\",\n              \"carr-library/scripts/rebuild_standard_setup_progress.py\": \"e837a7dca757d700f2fdc89c2efb57c40b230805\",\n              \"carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt\": \"636c2942c717dcc931531cfe5843733e1aa79e2e\",\n              \"carr-library/packaging/final-setup-evidence/native34-index.json\": \"c36cb4199a3f91db253b6045ccbd500953463fe2\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-000.txt\": \"8927145dfd22f754c738fd0e7e7fbbdaa6f5dd43\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-001.txt\": \"df4f91b18502088a850b680a9a005c115c7b8a4a\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-002.txt\": \"ebff587da7315a450ff4f0c56b2f130dc6572261\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-003.txt\": \"b725960bd7af829b2780aa3b271fa67e9802345f\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-004.txt\": \"041e24789066b767bb78c0a1b51db310e367c134\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-005.txt\": \"a9cba97a1c03fba4cc9a5b7fc6f995e65fa1d552\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-006.txt\": \"98a8559aa43a670fe8648b361c37a8548652f9b9\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-007.txt\": \"e7e83e8b15e923d47b43de1687a5ce60cf53c30a\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-008.txt\": \"9544747d3f01df649f478ac0a59a0a3ff03065b3\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-009.txt\": \"797b32d3d6d2228d8036736df6aae8e53b348d55\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-010.txt\": \"084214d19b9f4f3b9d4e97fa310e4fd05f4b5b68\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-011.txt\": \"2570deb2bd43ff2404fe0bf7fcabfacc94a13c72\",\n          }\n          frozen = {\n              \"carr-library/scripts/windows_setup_nvda_smoke.py\": \"92ba5c28acda4f82259dc7ef291d0cc4bbca4a74\",\n              \"carr-library/scripts/qualify_setup_nvda_installed_identity.py\": \"09f5183b17831999103db472617bca8ebb149a7d\",\n              \"carr-library/scripts/rebuild_application_successor_setup.py\": \"eaf208be01540bc4557b9fa898148dd7fbadb699\",\n              \"carr-library/scripts/read_successor_setup_owner_assets.py\": \"0d5ab3e1ff1d2fb16c3f1d534c000133168a2255\",\n              \"carr-library/scripts/read_setup_asset_bytes.py\": \"267df4222b79fc6e9e975a62bb308dc1348e3445\",\n              \"carr-library/scripts/publish_owner_draft.py\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n              \"carr-library/scripts/observe_owner_publisher.py\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n              \"carr-library/scripts/wait_owner_publisher.py\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n              \"carr-library/packaging/successor-setup-nvda-owner-inputs.json\": \"3c9ec5d44b897ab9774038d5fb6f934e24a75c5a\",\n              \"carr-library/scripts/qualification/setup_nvda_window_capture.py\": \"20733328fb80a8e8b2cff86b55e74c390aeaaedf\",\n              \"carr-library/scripts/qualification/setup_nvda_speech_spy.py\": \"994865f480671d1037ff8e2526063e5df74592a3\",\n              \"carr-library/scripts/qualification/COPYING\": \"014d8f7e9f95474cfa4e2705dee0486acf262700\",\n          }\n",
+      "count": 1,
+      "reason": "nineteen new data/source pins and twelve exact frozen API dependencies"
+    },
+    {
+      "old": "          assert git(root, \"rev-parse\", \"HEAD^\") == app\n          assert git(root, \"rev-parse\", \"HEAD^^{tree}\") == tree",
+      "new": "          parent = \"6ac687994670b0be8889b58697f5c8eeaab4e20f\"\n          assert git(root, \"rev-parse\", \"HEAD^\") == parent\n          assert git(root, \"rev-parse\", \"HEAD^^{tree}\") == \"7a78208f8b7ec23d893bbd9f056fc544a99ab849\"",
+      "count": 1,
+      "reason": "actual native qualifier parent and exact full tree"
+    },
+    {
+      "old": "          changed = git(root, \"diff\", \"--name-status\", app, head, \"--\").splitlines()",
+      "new": "          changed = git(root, \"diff\", \"--name-status\", parent, head, \"--\").splitlines()",
+      "count": 1,
+      "reason": "diff against exact sole native parent"
+    },
+    {
+      "old": "          assert len(all_pins) == 27",
+      "new": "          assert len(expected) == 19 and len(frozen) == 12 and len(all_pins) == 32",
+      "count": 1,
+      "reason": "measured source pin geometry"
+    },
+    {
+      "old": "          assert helper[\"SUCCESSOR_BUILD\"][\"commit\"] == \"@@SUCCESSOR_SETUP_BUILD_COMMIT@@\"\n          assert helper[\"SUCCESSOR_BUILD\"][\"tree\"] == \"@@SUCCESSOR_SETUP_BUILD_TREE@@\"\n          waiting = runpy.run_path(str(root / \"carr-library/scripts/read_successor_setup_with_wait.py\"),\n                                   run_name=\"_successor_nvda_wait_source_admission\")\n          assert waiting[\"PINS\"][\"carr-library/packaging/successor-setup-nvda-owner-inputs.json\"] == \\\n              \"@@SUCCESSOR_SETUP_INPUT_CONTRACT_BLOB@@\"\n          assert not (root / \"carr-library/packaging/successor-setup-nvda-owner-inputs.json\").exists()",
+      "new": "          assert helper[\"SUCCESSOR_BUILD\"][\"commit\"] == \"dff6ebaf23b7406f56289f3f6660dbefad13df4c\"\n          assert helper[\"SUCCESSOR_BUILD\"][\"tree\"] == \"255171ae4600bd1ad547b9abbfd8b4068fb5e4bc\"\n          finalizer = runpy.run_path(str(root / \"carr-library/scripts/finalize_successor_setup.py\"),\n                                    run_name=\"_finalizer_source_admission\")\n          assert finalizer[\"ACCEPTANCE_BLOB\"] == \"@@ACCEPTED_GEMMA_AUTHORITY_BLOB@@\"\n          assert not (root / finalizer[\"ACCEPTANCE\"]).exists()\n          assert finalizer[\"NATIVE_INDEX_BLOB\"] == \"c36cb4199a3f91db253b6045ccbd500953463fe2\"",
+      "count": 1,
+      "reason": "actual current native authority plus explicitly absent/unbound final model acceptance"
+    },
+    {
+      "old": "          modules = [\n              (\"carr-library/tests/packaging/test_standard_setup_nvda.py\", 61),\n              (\"carr-library/tests/ui/test_windows_installed_nvda_smoke.py\", 14),\n              (\"carr-library/tests/packaging/test_setup_owner_retention.py\", 12),\n              (\"carr-library/tests/packaging/test_standard_setup_private_assets.py\", 11),\n              (\"carr-library/tests/packaging/test_owner_publisher_observation.py\", 6),\n              (\"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\", 24),\n              (\"carr-library/tests/packaging/test_standard_setup_waited_assets.py\", 8),\n              (\"carr-library/tests/packaging/test_successor_setup_inputs.py\", 4),\n          ]",
+      "new": "          modules = [\n              (\"carr-library/tests/packaging/test_successor_setup_finalization.py\", 8),\n              (\"carr-library/tests/packaging/test_successor_setup_finalization_inputs.py\", 4),\n          ]",
+      "count": 1,
+      "reason": "complete new8 plus preserved reader4 only"
+    },
+    {
+      "old": "\"schema\": \"resonance-successor-setup-nvda-source140/1\"",
+      "new": "\"schema\": \"resonance-successor-setup-finalizer-source12/1\"",
+      "count": 1,
+      "reason": "truthful distinct result schema"
+    },
+    {
+      "old": "              \"contracts\": [], \"actual_build_authority\": \"UNBOUND\",\n              \"private_assets\": \"UNBOUND_NOT_ACQUIRED\", \"native_execution\": \"NOT_RUN\",\n              \"model_acquisition\": \"NOT_RUN\", \"human_acceptance\": \"NOT_RUN\"}",
+      "new": "              \"contracts\": [], \"actual_build_authority\": \"PRESERVED_ACTUAL_SUCCESS\",\n              \"translation_acceptance_authority\": \"UNBOUND\", \"private_assets\": \"NOT_ACQUIRED\",\n              \"native_execution\": \"NOT_RUN\", \"model_acquisition\": \"NOT_RUN\", \"human_acceptance\": \"NOT_RUN\",\n              \"old_source140\": \"PRESERVED_ORIGINAL_PASS_NOT_RERUN\",\n              \"original_native34\": \"COMPLETE_ORIGINAL_DATA_ONLY_REPLAY\"}",
+      "count": 1,
+      "reason": "preserve prior qualification and held final authority scopes"
+    },
+    {
+      "old": "              assert sum(row[\"run\"] for row in report[\"contracts\"]) == 140",
+      "new": "              assert sum(row[\"run\"] for row in report[\"contracts\"]) == 12",
+      "count": 1,
+      "reason": "strict total12 new contracts"
+    },
+    {
+      "old": "Exact successor source admission or complete140 contracts failed.",
+      "new": "Exact finalizer source admission or complete12 contracts failed.",
+      "count": 1,
+      "reason": "truthful failure stage"
+    },
+    {
+      "old": "name: successor-setup-nvda-source140-",
+      "new": "name: successor-setup-finalizer-source12-",
+      "count": 1,
+      "reason": "distinct source artifact"
+    }
+  ],
+  "exact_declared_forward_inverse": true,
+  "source_packet": "8fb537af0b1a195fae3bd3aae40f6837d8176ebc",
+  "correction_packet": "081fd806801368f03a83aa6cabaa2587bf36528f",
+  "helper_peer": "9ee2c752dd84eb7b294a5076b487a0c51ab7330e",
+  "helper_correction_peer": "ff3c5d57e2c429f24aef50237ed586c6e83bdd4f",
+  "five_reader_peer": "56940209982e47ebcb85511c7662f9249e333c36",
+  "source_tests": {
+    "new_finalizer": 8,
+    "existing_five_reader": 4,
+    "total": 12,
+    "old140": "PRESERVED_NOT_RERUN"
+  },
+  "pins": {
+    "carr-library/scripts/windows_setup_nvda_smoke.py": "92ba5c28acda4f82259dc7ef291d0cc4bbca4a74",
+    "carr-library/scripts/qualify_setup_nvda_installed_identity.py": "09f5183b17831999103db472617bca8ebb149a7d",
+    "carr-library/scripts/rebuild_application_successor_setup.py": "eaf208be01540bc4557b9fa898148dd7fbadb699",
+    "carr-library/scripts/read_successor_setup_owner_assets.py": "0d5ab3e1ff1d2fb16c3f1d534c000133168a2255",
+    "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "carr-library/packaging/successor-setup-nvda-owner-inputs.json": "3c9ec5d44b897ab9774038d5fb6f934e24a75c5a",
+    "carr-library/scripts/qualification/setup_nvda_window_capture.py": "20733328fb80a8e8b2cff86b55e74c390aeaaedf",
+    "carr-library/scripts/qualification/setup_nvda_speech_spy.py": "994865f480671d1037ff8e2526063e5df74592a3",
+    "carr-library/scripts/qualification/COPYING": "014d8f7e9f95474cfa4e2705dee0486acf262700",
+    "carr-library/scripts/finalize_successor_setup.py": "00e02950bad41b7f58789242c8ef2b70dd35bf41",
+    "carr-library/tests/packaging/test_successor_setup_finalization.py": "b5f08a9889d93d350be68f68d6a8ce08cbaae4b6",
+    "carr-library/scripts/read_successor_setup_finalization_inputs.py": "6d199e0838ca7f360271bc399ba201d8a595baff",
+    "carr-library/tests/packaging/test_successor_setup_finalization_inputs.py": "b6c83f082d3b1293a0df57bb4572e4fa4f42ef68",
+    "carr-library/scripts/rebuild_standard_setup_progress.py": "e837a7dca757d700f2fdc89c2efb57c40b230805",
+    "carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt": "636c2942c717dcc931531cfe5843733e1aa79e2e",
+    "carr-library/packaging/final-setup-evidence/native34-index.json": "c36cb4199a3f91db253b6045ccbd500953463fe2",
+    "carr-library/packaging/final-setup-evidence/native34/part-000.txt": "8927145dfd22f754c738fd0e7e7fbbdaa6f5dd43",
+    "carr-library/packaging/final-setup-evidence/native34/part-001.txt": "df4f91b18502088a850b680a9a005c115c7b8a4a",
+    "carr-library/packaging/final-setup-evidence/native34/part-002.txt": "ebff587da7315a450ff4f0c56b2f130dc6572261",
+    "carr-library/packaging/final-setup-evidence/native34/part-003.txt": "b725960bd7af829b2780aa3b271fa67e9802345f",
+    "carr-library/packaging/final-setup-evidence/native34/part-004.txt": "041e24789066b767bb78c0a1b51db310e367c134",
+    "carr-library/packaging/final-setup-evidence/native34/part-005.txt": "a9cba97a1c03fba4cc9a5b7fc6f995e65fa1d552",
+    "carr-library/packaging/final-setup-evidence/native34/part-006.txt": "98a8559aa43a670fe8648b361c37a8548652f9b9",
+    "carr-library/packaging/final-setup-evidence/native34/part-007.txt": "e7e83e8b15e923d47b43de1687a5ce60cf53c30a",
+    "carr-library/packaging/final-setup-evidence/native34/part-008.txt": "9544747d3f01df649f478ac0a59a0a3ff03065b3",
+    "carr-library/packaging/final-setup-evidence/native34/part-009.txt": "797b32d3d6d2228d8036736df6aae8e53b348d55",
+    "carr-library/packaging/final-setup-evidence/native34/part-010.txt": "084214d19b9f4f3b9d4e97fa310e4fd05f4b5b68",
+    "carr-library/packaging/final-setup-evidence/native34/part-011.txt": "2570deb2bd43ff2404fe0bf7fcabfacc94a13c72"
+  },
+  "tree": {
+    "before": 3284,
+    "after": 3304,
+    "additions": 20,
+    "differences": [
+      {
+        "path": ".github/workflows/resonance-successor-setup-finalizer-source.yml",
+        "before": null,
+        "after": {
+          "path": ".github/workflows/resonance-successor-setup-finalizer-source.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "dea1fefd023130c2f46f5f153a0ee76c94233d22",
+          "size": 15538,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/dea1fefd023130c2f46f5f153a0ee76c94233d22"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "636c2942c717dcc931531cfe5843733e1aa79e2e",
+          "size": 27720,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/636c2942c717dcc931531cfe5843733e1aa79e2e"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34-index.json",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34-index.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "c36cb4199a3f91db253b6045ccbd500953463fe2",
+          "size": 10964,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/c36cb4199a3f91db253b6045ccbd500953463fe2"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-000.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-000.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "8927145dfd22f754c738fd0e7e7fbbdaa6f5dd43",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/8927145dfd22f754c738fd0e7e7fbbdaa6f5dd43"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-001.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-001.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "df4f91b18502088a850b680a9a005c115c7b8a4a",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/df4f91b18502088a850b680a9a005c115c7b8a4a"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-002.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-002.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ebff587da7315a450ff4f0c56b2f130dc6572261",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/ebff587da7315a450ff4f0c56b2f130dc6572261"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-003.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-003.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b725960bd7af829b2780aa3b271fa67e9802345f",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/b725960bd7af829b2780aa3b271fa67e9802345f"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-004.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-004.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "041e24789066b767bb78c0a1b51db310e367c134",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/041e24789066b767bb78c0a1b51db310e367c134"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-005.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-005.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a9cba97a1c03fba4cc9a5b7fc6f995e65fa1d552",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/a9cba97a1c03fba4cc9a5b7fc6f995e65fa1d552"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-006.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-006.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "98a8559aa43a670fe8648b361c37a8548652f9b9",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/98a8559aa43a670fe8648b361c37a8548652f9b9"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-007.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-007.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e7e83e8b15e923d47b43de1687a5ce60cf53c30a",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/e7e83e8b15e923d47b43de1687a5ce60cf53c30a"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-008.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-008.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9544747d3f01df649f478ac0a59a0a3ff03065b3",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/9544747d3f01df649f478ac0a59a0a3ff03065b3"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-009.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-009.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "797b32d3d6d2228d8036736df6aae8e53b348d55",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/797b32d3d6d2228d8036736df6aae8e53b348d55"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-010.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-010.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "084214d19b9f4f3b9d4e97fa310e4fd05f4b5b68",
+          "size": 190000,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/084214d19b9f4f3b9d4e97fa310e4fd05f4b5b68"
+        }
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native34/part-011.txt",
+        "before": null,
+        "after": {
+          "path": "carr-library/packaging/final-setup-evidence/native34/part-011.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2570deb2bd43ff2404fe0bf7fcabfacc94a13c72",
+          "size": 181696,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/2570deb2bd43ff2404fe0bf7fcabfacc94a13c72"
+        }
+      },
+      {
+        "path": "carr-library/scripts/finalize_successor_setup.py",
+        "before": null,
+        "after": {
+          "path": "carr-library/scripts/finalize_successor_setup.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "00e02950bad41b7f58789242c8ef2b70dd35bf41",
+          "size": 45013,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/00e02950bad41b7f58789242c8ef2b70dd35bf41"
+        }
+      },
+      {
+        "path": "carr-library/scripts/read_successor_setup_finalization_inputs.py",
+        "before": null,
+        "after": {
+          "path": "carr-library/scripts/read_successor_setup_finalization_inputs.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "6d199e0838ca7f360271bc399ba201d8a595baff",
+          "size": 14815,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/6d199e0838ca7f360271bc399ba201d8a595baff"
+        }
+      },
+      {
+        "path": "carr-library/scripts/rebuild_standard_setup_progress.py",
+        "before": null,
+        "after": {
+          "path": "carr-library/scripts/rebuild_standard_setup_progress.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e837a7dca757d700f2fdc89c2efb57c40b230805",
+          "size": 34135,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/e837a7dca757d700f2fdc89c2efb57c40b230805"
+        }
+      },
+      {
+        "path": "carr-library/tests/packaging/test_successor_setup_finalization.py",
+        "before": null,
+        "after": {
+          "path": "carr-library/tests/packaging/test_successor_setup_finalization.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b5f08a9889d93d350be68f68d6a8ce08cbaae4b6",
+          "size": 19856,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/b5f08a9889d93d350be68f68d6a8ce08cbaae4b6"
+        }
+      },
+      {
+        "path": "carr-library/tests/packaging/test_successor_setup_finalization_inputs.py",
+        "before": null,
+        "after": {
+          "path": "carr-library/tests/packaging/test_successor_setup_finalization_inputs.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b6c83f082d3b1293a0df57bb4572e4fa4f42ef68",
+          "size": 14396,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/b6c83f082d3b1293a0df57bb4572e4fa4f42ef68"
+        }
+      }
+    ],
+    "all_old_leaves_exact": true,
+    "all_app_leaves_exact": 3259,
+    "untruncated": true
+  },
+  "scope": {
+    "runner": "windows-2022 / Python3.11.9 / isolated bytecode-free fresh child per full module",
+    "unchanged_invocation": "Executed140 child runner, result parsing, no-skip checks, source restoration, 180s child/15m stage/20m job preserved",
+    "source_checkouts": "Original6556/carr-library plus exact48f repository; no installed CORE",
+    "authority": "Current34 native evidence fixed; final Gemma acceptance deliberately unbound and absent before tests",
+    "execution": "No model/private asset acquisition, no native Setup/NVDA replay; data-only original34 matching only",
+    "publication": "None; parent unchanged"
+  }
+}

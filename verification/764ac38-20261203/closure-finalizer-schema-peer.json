@@ -1,0 +1,30 @@
+{
+  "schema": "resonance-successor-finalizer-observation-schema-addendum-peer/1",
+  "status": "CLEAR_EXACT_PRODUCER_CONSUMER_SCHEMA_CORRECTION",
+  "before": "29fbdb220bcaf19f65da10b05501a6b91fddf62d",
+  "after": "00e02950bad41b7f58789242c8ef2b70dd35bf41",
+  "bytes": 45013,
+  "sha256": "4f5443819981488c6e16f0d027b86911569d0ac4ea2731a56e236a8aab8d78dd",
+  "prior_source_peer": "9ee2c752dd84eb7b294a5076b487a0c51ab7330e",
+  "correction": "Prior9ee overlooked the actual five-input producer schema; its no-blocker claim requires this exact source correction plus root's focused fixture/test peer.",
+  "producer": {
+    "blob": "6d199e0838ca7f360271bc399ba201d8a595baff",
+    "actual_report_schema": "resonance-successor-setup-finalization-input-observation/1"
+  },
+  "transform": {
+    "before": "observation.get(\"schema\") == \"resonance-standard-setup-input-observation/1\"",
+    "after": "observation.get(\"schema\") == \"resonance-successor-setup-finalization-input-observation/1\"",
+    "forward_occurrences": 1,
+    "inverse_occurrences": 1,
+    "whole_forward_inverse_exact": true
+  },
+  "invariants": {
+    "entire_native_evidence_function_unchanged": true,
+    "all_original34_recovery_and_replay_unchanged": true,
+    "all_other_finalizer_bytes_unchanged": true,
+    "acceptance_still_deliberately_unbound": true,
+    "no_execution_claim": true
+  },
+  "test_scope": "Root owns the8-test successor and its two fixture/refusal changes; this receipt peers only the one-literal helper/API correction.",
+  "no_concrete_source_blocker_after_correction": true
+}

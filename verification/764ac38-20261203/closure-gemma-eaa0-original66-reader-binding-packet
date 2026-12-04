@@ -1,0 +1,127 @@
+{
+  "schema": "resonance-gemma4-post-api-original66-chunk-reader-binding/1",
+  "status": "PREPARED_UNREFERENCED_AWAITING_FINAL_BINDING_TREE_PEER",
+  "scope": "One data-only recovery of the actual failed eaa0 native run. Two finite transport controls; no native/model reexecution.",
+  "baseline": {
+    "blob": "1e7e32427eff3d7db6b163b64236e77445636cbf",
+    "packet": "9118e9788c58de9d8991eff5aacbfe050b3bc842",
+    "peer": "1990911c34fc723e34c8824ced84d3b764df2293",
+    "prior_unbound": "e720604b51f39465a79c253c1ff9e3d88b5e53ac",
+    "prior_presence_peer": "3b9332b5a1c5b657acddffcd4b1e88b1c2fff969"
+  },
+  "source": {
+    "path": ".github/workflows/resonance-inspect-gemma4-owner-native.yml",
+    "blob": "b5f43adde255380849d16ae1a9d2716915f87f43",
+    "bytes": 22441,
+    "sha256": "b6e4408936cc980d6e5ba4792e039555750ec552fc5bf05e7b0b080119fcfdc1"
+  },
+  "transforms": [
+    {
+      "before": "ARTIFACT_ID = 0",
+      "after": "ARTIFACT_ID = 15844729838",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SIZE = 0",
+      "after": "EXPECTED_SIZE = 852744",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SHA = \"ACTUAL_ARTIFACT_SHA256_NOT_BOUND\"",
+      "after": "EXPECTED_SHA = \"5cc8383264828d07e9eab56a342bca86dfa96391c82cea83caf2e589964154d3\"",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_FILES = 0",
+      "after": "EXPECTED_FILES = 66",
+      "count": 1
+    },
+    {
+      "before": "SOURCE = \"ACTUAL_QUALIFICATION_COMMIT_NOT_BOUND\"",
+      "after": "SOURCE = \"eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa\"",
+      "count": 1
+    },
+    {
+      "before": "ORIGINAL_RUN = 0",
+      "after": "ORIGINAL_RUN = 47344753406",
+      "count": 1
+    },
+    {
+      "before": "ORIGINAL_STATUS = \"UNBOUND\"",
+      "after": "ORIGINAL_STATUS = \"FAILURE\"",
+      "count": 1
+    },
+    {
+      "before": "REQUIRED_SUFFIXES = ()",
+      "after": "REQUIRED_SUFFIXES = (\n              \"source/source-contracts.json\",\n              \"core/source-wheel-before.json\",\n              \"native-dependency-inspection.json\",\n              \"official-native-input.json\",\n              \"kit-build.json\",\n              \"native/qualification.json\",\n              \"control/installed-owner.log\",\n              \"core/windows-application-wheel-source-proof.json\",\n              \"reused-windows-application-wheel-original-receipt.json\",\n              \"qualified-windows-application-wheel-requests.json\",\n              \"qualified-windows-application-wheel-input.json\",\n          )",
+      "count": 1
+    }
+  ],
+  "proof": {
+    "all8unique_forward_inverse": true,
+    "all_other_source_bytes_unchanged": true,
+    "all_original_archive_transport_projection_guards_retained": true,
+    "all_required11_paths_checked_against_current_producers": true
+  },
+  "actual": {
+    "run": 47344753406,
+    "job": 145081418085,
+    "attempt": 1,
+    "qualifier": "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa",
+    "application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "status": "FAILURE",
+    "source275": "PASS",
+    "before_steps7_through12": "SUCCESS",
+    "native_step13": "FAILURE",
+    "post_CORE14": "SUCCESS",
+    "final_binder_and_publication": "SKIPPED",
+    "artifact": {
+      "id": 15844729838,
+      "bytes": 852744,
+      "sha256": "5cc8383264828d07e9eab56a342bca86dfa96391c82cea83caf2e589964154d3",
+      "files": 66,
+      "expired": false
+    },
+    "original_failure_receipt": "abd8ad72ac5324886b53c881175d4aaa3c306450",
+    "model_retry": "NOT_RUN"
+  },
+  "candidate": {
+    "commit": "b272fc4b7491b6f4824fe4a383246a8545ebe1ae",
+    "tree": "a2f3bf0697e74569c1bb53c31b8801acafeb74ec",
+    "parent": "e92f95bc5ea07dbe2f87951e084f39ebf2a7d2dd",
+    "branch": "resonance/inspect-gemma4-owner-native-20261204-764ac38",
+    "full_union": {
+      "old_leaves": 3259,
+      "new_leaves": 3259,
+      "changes": [
+        {
+          "path": ".github/workflows/resonance-inspect-gemma4-owner-native.yml",
+          "before": [
+            "100644",
+            "blob",
+            "b489aaa546627d2c92da97f1932f1dd831a262ee"
+          ],
+          "after": [
+            "100644",
+            "blob",
+            "b5f43adde255380849d16ae1a9d2716915f87f43"
+          ]
+        }
+      ],
+      "all3258base_modes_types_blobs_exact": true,
+      "sole_parent": "e92f95bc5ea07dbe2f87951e084f39ebf2a7d2dd",
+      "exact_current_ref": "e92f95bc5ea07dbe2f87951e084f39ebf2a7d2dd",
+      "fresh_actual_run_and_artifact": true
+    }
+  },
+  "notes": [
+    "Read-only archive handling never extracts/imports/executes a payload; only fixed immutable Git blob writes persist original report chunks.",
+    "The inherited16MiB complete serialized-output and64KiB compact-index bounds are additional fail-closed limits for this concrete66-file recovery; no truncation or partial-success representation.",
+    "The complete original inventory, text maps and exact three projections remain unchanged; all64/native-live presence stays nullable until observed.",
+    "Required early wheel members now bind current fresh source proof, exact historical receipt copy and unchanged reader input/observation, not the removed duplicate publication.",
+    "The reader ancestry uses the existing data-only e92f reader branch; its6556 base is never executed or relabeled as the consuming48f application.",
+    "Fresh direct actual run/job/artifact-list reads confirm all measured authority; the uploader independently reports exactly66 original files."
+  ],
+  "execution": "NOT_RUN",
+  "native_cause": "NOT_INFERRED_BEFORE_ORIGINAL_RECOVERY"
+}

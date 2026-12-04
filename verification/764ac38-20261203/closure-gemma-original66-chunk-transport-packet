@@ -1,0 +1,151 @@
+{
+  "schema": "resonance-gemma4-original-evidence-immutable-chunk-transport/1",
+  "status": "SOURCE_ONLY_UNBOUND_AWAITING_INDEPENDENT_PEER",
+  "source": {
+    "path": ".github/workflows/resonance-inspect-gemma4-owner-native.yml",
+    "before": "e720604b51f39465a79c253c1ff9e3d88b5e53ac",
+    "after": "1e7e32427eff3d7db6b163b64236e77445636cbf",
+    "bytes": 21792,
+    "sha256": "77692f840f48c1a44ca2a38a4d4d71584ce6adb124ea6999400ce7833509823c",
+    "before_bytes": 13894,
+    "before_sha256": "7595f75924d12848dd61ce0c80931e1c62b4e9dabc5ea16f8b20dea96430a0ac"
+  },
+  "transforms": [
+    {
+      "before": "    timeout-minutes: 5\n    steps:\n",
+      "after": "    timeout-minutes: 5\n    permissions:\n      actions: read\n      contents: write\n    steps:\n",
+      "count": 1
+    },
+    {
+      "before": "      - name: Read the exact installed owner evidence without executing any archive content\n",
+      "after": "      - name: Validate two pure chunk contracts and retain the exact installed owner evidence as bounded data\n",
+      "count": 1
+    },
+    {
+      "before": "          import stat\n",
+      "after": "          import stat\n          import unittest\n",
+      "count": 1
+    },
+    {
+      "before": "          opener = build_opener(NoRedirect())\n",
+      "after": "          REPOSITORY_API = \"https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS\"\n          CHUNK_BYTES = 190000\n\n          def blob_identity(raw):\n              return hashlib.sha1(b\"blob \" + str(len(raw)).encode(\"ascii\") + b\"\\0\" + raw).hexdigest()\n\n          def chunks(text):\n              require(type(text) is str, \"Complete original text must be a string.\")\n              raw = text.encode(\"ascii\")\n              require(0 < len(raw) <= 16 * 1024**2, \"Complete original text exceeds its fixed bound.\")\n              parts = [raw[offset:offset + CHUNK_BYTES] for offset in range(0, len(raw), CHUNK_BYTES)]\n              require(parts and b\"\".join(parts) == raw\n                      and all(0 < len(part) <= CHUNK_BYTES for part in parts),\n                      \"Exact original evidence chunking failed.\")\n              return raw, parts\n\n          def blob_response(raw, status, expected):\n              require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,\n                      \"Immutable evidence blob creation did not return its bounded success.\")\n              value = json.loads(raw.decode(\"utf-8\"), object_pairs_hook=unique,\n                                 parse_constant=bad_constant)\n              require(type(value) is dict and value.get(\"sha\") == expected\n                      and value.get(\"url\") == REPOSITORY_API + \"/git/blobs/\" + expected,\n                      \"Immutable evidence blob identity or repository differs.\")\n              return expected\n\n          class ChunkContracts(unittest.TestCase):\n              def test_exact_chunk_boundaries_and_roundtrip(self):\n                  original = '{\"original\":\"\\\\ufeff\\\\u0410::#\"}\\n' + \"x\" * (CHUNK_BYTES * 2 + 7)\n                  raw, parts = chunks(original)\n                  self.assertEqual(raw, original.encode(\"ascii\"))\n                  self.assertEqual(b\"\".join(parts).decode(\"utf-8\"), original)\n                  self.assertEqual([len(part) for part in parts[:2]], [CHUNK_BYTES, CHUNK_BYTES])\n                  self.assertEqual(len(parts), 3)\n                  self.assertTrue(0 < len(parts[-1]) < CHUNK_BYTES)\n                  self.assertEqual(chunks(\"a\" * CHUNK_BYTES)[1], [b\"a\" * CHUNK_BYTES])\n                  for invalid in (\"\", b\"x\", \"\\u0410\"):\n                      with self.subTest(invalid=repr(invalid)):\n                          with self.assertRaises((RuntimeError, UnicodeEncodeError)):\n                              chunks(invalid)\n\n              def test_blob_response_refuses_changed_status_repository_and_identity(self):\n                  expected = blob_identity(b\"retained original bytes\\n\")\n                  value = {\"sha\": expected, \"url\": REPOSITORY_API + \"/git/blobs/\" + expected}\n                  good = json.dumps(value).encode(\"utf-8\")\n                  self.assertEqual(blob_response(good, 201, expected), expected)\n                  negatives = [\n                      (good, 200),\n                      (json.dumps(dict(value, sha=\"0\" * 40)).encode(\"utf-8\"), 201),\n                      (json.dumps(dict(value, url=\"https://api.github.com/repos/foreign/repository/git/blobs/\" + expected)).encode(\"utf-8\"), 201),\n                      (b'{\"sha\":\"a\",\"sha\":\"b\"}', 201),\n                      (b'{\"sha\":NaN}', 201),\n                      (b'[]', 201),\n                      (b'', 201),\n                      (b'x' * 65537, 201),\n                  ]\n                  for data, status in negatives:\n                      with self.subTest(status=status, bytes=len(data)):\n                          with self.assertRaises((RuntimeError, ValueError)):\n                              blob_response(data, status, expected)\n\n          source_result = unittest.TextTestRunner(verbosity=2).run(\n              unittest.defaultTestLoader.loadTestsFromTestCase(ChunkContracts))\n          require(source_result.testsRun == 2 and source_result.wasSuccessful()\n                  and not source_result.skipped and not source_result.expectedFailures\n                  and not source_result.unexpectedSuccesses,\n                  \"The two source-only chunk/response contracts failed.\")\n\n          opener = build_opener(NoRedirect())\n",
+      "count": 1
+    },
+    {
+      "before": "          token = os.environ.pop(\"GH_TOKEN\")\n",
+      "after": "          token = os.environ.pop(\"GH_TOKEN\")\n          evidence_token = token\n",
+      "count": 1
+    },
+    {
+      "before": "              print(\"GEMMA4_NATIVE_EVIDENCE_JSON_BEGIN\", flush=True)\n              output = json.dumps(",
+      "after": "              output = json.dumps(",
+      "count": 1
+    },
+    {
+      "before": "              print(encoded, flush=True)\n              print(\"GEMMA4_NATIVE_EVIDENCE_JSON_END\", flush=True)\n",
+      "after": "              complete, parts = chunks(encoded + \"\\n\")\n              chunk_index = []\n              try:\n                  for number, part in enumerate(parts):\n                      expected = blob_identity(part)\n                      request_body = json.dumps({\"encoding\": \"utf-8\", \"content\": part.decode(\"ascii\")},\n                                                ensure_ascii=True, separators=(\",\", \":\")).encode(\"ascii\")\n                      request = Request(REPOSITORY_API + \"/git/blobs\", data=request_body, method=\"POST\",\n                          headers={\"Authorization\": \"Bearer \" + evidence_token,\n                                   \"Accept\": \"application/vnd.github+json\", \"Content-Type\": \"application/json\",\n                                   \"X-GitHub-Api-Version\": \"2022-11-28\",\n                                   \"User-Agent\": \"Resonance-immutable-original-observation-retention\"})\n                      try:\n                          with opener.open(request, timeout=30) as response:\n                              created = blob_response(response.read(65537), response.status, expected)\n                      except HTTPError as error:\n                          error.close()\n                          raise RuntimeError(\"Immutable evidence blob creation failed.\") from None\n                      except (URLError, TimeoutError, OSError):\n                          raise RuntimeError(\"Immutable evidence blob creation did not complete.\") from None\n                      chunk_index.append({\"part\": number, \"bytes\": len(part),\n                          \"sha256\": hashlib.sha256(part).hexdigest(), \"git_blob\": created})\n              finally:\n                  del evidence_token\n              index = {\"schema\": \"resonance-original-native-evidence-chunks/1\", \"status\": \"PASS\",\n                  \"inspection\": \"COMPLETE_SELECTED_GEMMA4_EVIDENCE\",\n                  \"source_chunk_contracts\": {\"passed\": 2, \"failed\": 0, \"skipped\": 0},\n                  \"original_qualification_commit\": SOURCE, \"original_run\": ORIGINAL_RUN,\n                  \"original_status\": ORIGINAL_STATUS, \"new_native_execution\": \"NOT_RUN\",\n                  \"artifact_id\": ARTIFACT_ID, \"artifact_bytes\": len(raw), \"artifact_sha256\": EXPECTED_SHA,\n                  \"encoding\": \"UTF-8 (ASCII-escaped complete JSON; unchanged original text/projection representation)\",\n                  \"whole_bytes\": len(complete), \"whole_sha256\": hashlib.sha256(complete).hexdigest(),\n                  \"whole_git_identity\": blob_identity(complete), \"max_chunk_bytes\": CHUNK_BYTES,\n                  \"chunks\": chunk_index, \"original_files\": files, \"original_file_count\": len(files),\n                  \"complete_original_text\": \"REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; unchanged text maps and declared projections\",\n                  \"repository_mutations\": \"IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes\",\n                  \"quality_and_diagnostic_file_presence\": evidence_presence,\n                  \"selected_projection_files\": sorted(selected),\n                  \"quality_completeness_and_semantic_verdict\": \"NOT_INFERRED_BY_DATA_READER\",\n                  \"transport_only_bounds\": {\"complete_ascii_json_bytes\": 16 * 1024**2,\n                                            \"compact_index_ascii_bytes\": 65536}}\n              safe_index = json.dumps(index, ensure_ascii=True, sort_keys=True, indent=2)\n              safe_index = safe_index.replace(\"#\", \"\\\\u0023\").replace(\"::\", \"\\\\u003a\\\\u003a\")\n              require(len(safe_index.encode(\"ascii\")) <= 65536\n                      and json.loads(safe_index) == index, \"Compact retention index changed.\")\n              print(\"GEMMA4_NATIVE_EVIDENCE_CHUNK_INDEX_BEGIN\", flush=True)\n              print(safe_index, flush=True)\n              print(\"GEMMA4_NATIVE_EVIDENCE_CHUNK_INDEX_END\", flush=True)\n",
+      "count": 1
+    }
+  ],
+  "whole_seven_forward_inverse_exact": true,
+  "donor": {
+    "workflow": "a4add33710b7f723e6bf93d3e93991908c0354e2",
+    "packet": "a1d050b11afb8794eaf98eb147601374d96bed14",
+    "root_peer": "44bb7264488c0449e7219f40a4feb1f0ca511f5c",
+    "actual_index": "c36cb4199a3f91db253b6045ccbd500953463fe2",
+    "actual_index_observation": {
+      "status": "PASS",
+      "source_chunk_contracts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "chunks": 12,
+      "whole_bytes": 2271696
+    },
+    "exact_reused_spans": {
+      "repository_chunk_helpers_and_both_pure_contracts": {
+        "bytes": 4111,
+        "sha256": "818c348413ad2c66b618c4ab174b4b2d66e96f5f60fddaeb3053f165fd17b96d"
+      },
+      "complete_chunk_write_loop_and_token_finally": {
+        "bytes": 1696,
+        "sha256": "ee05aa82637470a2c20265bb1fa4ea38066ee44eccbf5fbd14f71fcf1a4d6553"
+      }
+    }
+  },
+  "original_unbound_authorities_unchanged": [
+    "          ARTIFACT_ID = 0",
+    "          EXPECTED_SIZE = 0",
+    "          EXPECTED_SHA = \"ACTUAL_ARTIFACT_SHA256_NOT_BOUND\"",
+    "          EXPECTED_FILES = 0",
+    "          SOURCE = \"ACTUAL_QUALIFICATION_COMMIT_NOT_BOUND\"",
+    "          ORIGINAL_RUN = 0",
+    "          ORIGINAL_STATUS = \"UNBOUND\"",
+    "          REQUIRED_SUFFIXES = ()"
+  ],
+  "original_guards_unchanged": {
+    "artifact_authority_and_initial_refusal": true,
+    "artifact_size_max_bytes": 16777216,
+    "exact_artifact_size_and_sha256": true,
+    "zip_member_limit": 2000,
+    "zip_expanded_max_bytes": 167772160,
+    "member_max_bytes": 67108864,
+    "archive_full_read_crc_and_hash": true,
+    "paths_types_duplicates_encryption": true,
+    "native_trace_original_max_bytes": 27262976,
+    "other_text_original_max_bytes": 1048576,
+    "selected_original_text_plus_projection_max_bytes": 33554432,
+    "native_trace_existing4096_character_arrays": true,
+    "three_declared_projections": true,
+    "all_full_inventory_rows_and_nullable_presence": true,
+    "complete_json_payload_and_existing_safe_escape_roundtrip": true,
+    "artifact_object_request_has_no_token": true
+  },
+  "new_transport": {
+    "scope": "The complete already-admitted/escaped JSON is retained, without truncation, using immutable Git blobs; no archive extraction, import, model or native execution.",
+    "parts_max_bytes": 190000,
+    "whole_ascii_json_cap_bytes": 16777216,
+    "compact_index_ascii_cap_bytes": 65536,
+    "bound_decision": "Root explicitly narrowed immediate recovery to the observed66-file artifact. Preserve the donor's16MiB transport-only cap and64KiB index rather than delay actual cause recovery for generic worst-case32MiB selection support. These are additional fail-closed transport bounds, not claims that every payload admitted by the unchanged input bounds will fit.",
+    "cap_arithmetic": "At16MiB, at most89 parts of190000 bytes are needed. The complete index is independently capped at65536 ASCII bytes. No slicing or partial-success path exists; an oversized complete report or index raises visibly.",
+    "data_identity": "Every part has exact byte length, SHA256 and returned Git blob identity; the index also binds complete report byte length, SHA256 and whole Git identity plus every original file row.",
+    "exact_success_response": "201 plus exact SHA and fixed same-repository Git blob URL; duplicate/nonfinite/oversize/foreign/status refusals are unchanged donor code.",
+    "source_tests": "The two unchanged donor pure tests run and must pass with no skips before the first artifact GET when authorities are bound.",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "only_added_write": "POST https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs",
+    "refs_commits_releases_changed": false,
+    "job_permissions": {
+      "actions": "read",
+      "contents": "write"
+    },
+    "job_timeout_minutes": 5,
+    "per_request_seconds": 30,
+    "stdout_begin": "GEMMA4_NATIVE_EVIDENCE_CHUNK_INDEX_BEGIN",
+    "stdout_end": "GEMMA4_NATIVE_EVIDENCE_CHUNK_INDEX_END",
+    "index_schema": "resonance-original-native-evidence-chunks/1",
+    "reassembly": "Fetch every chunks[].git_blob in ascending part order; verify each bytes/SHA256/Git identity, concatenate with empty separator, verify whole bytes/SHA256/Git identity, then parse complete JSON. Original text/projection representation is exactly the baseline e720 format.",
+    "no_current_artifact_get_or_run": true
+  },
+  "actual_recovery_to_be_bound_by_product": {
+    "receipt": "abd8ad72ac5324886b53c881175d4aaa3c306450",
+    "run": 47344753406,
+    "job": 145081418085,
+    "qualifier": "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa",
+    "artifact": {
+      "id": 15844729838,
+      "bytes": 852744,
+      "sha256": "5cc8383264828d07e9eab56a342bca86dfa96391c82cea83caf2e589964154d3",
+      "files": 66
+    },
+    "binding_in_candidate": "NONE; all8 sentinels still refuse",
+    "native_cause": "NOT_INFERRED_BEFORE_ORIGINAL_RECOVERY"
+  },
+  "execution": {
+    "gemma_reader": "NOT_RUN",
+    "pure_contracts_in_this_reader": "NOT_RUN",
+    "publication": "NONE",
+    "tree_or_ref": "NONE"
+  },
+  "no_quality_claim": true
+}
