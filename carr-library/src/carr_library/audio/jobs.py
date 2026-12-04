@@ -934,10 +934,12 @@ class ChunkCache:
             # A corrupt receipt or payload describes the inventory we
             # admitted, not a replacement published during verification.
             # Preflight the complete inventory before moving any component.
+            check_cancelled(self.cancelled)
             if any(entry_snapshot(path) != admitted[path] for path in paths):
                 raise RuntimeError('A cached audio component changed during verification; retry.') from exc
-            check_cancelled(self.cancelled)
             quarantine = checked_directory(self.root / 'quarantine', create=True)
+            if any(entry_snapshot(path) != admitted[path] for path in paths):
+                raise RuntimeError('A cached audio component changed during quarantine; retry.') from exc
             for path in paths:
                 if entry_snapshot(path) != admitted[path]:
                     raise RuntimeError('A cached audio component changed during quarantine; retry.') from exc
