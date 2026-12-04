@@ -61,6 +61,8 @@ def open_workspace(tmp_path, monkeypatch):
     def open_view(language, inspect, *, approve=lambda *args: True, initial_profile_id=None):
         from carr_library.ui import local_translation
         monkeypatch.setattr(local_translation, 'selected_companion', lambda kind: None)
+        from carr_library.ui import local_hymt_translation
+        monkeypatch.setattr(local_hymt_translation.runtime, 'selection', lambda: None)
         wx = ModuleType('wx')
         widgets, questions, queued = [], [], []
         constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
