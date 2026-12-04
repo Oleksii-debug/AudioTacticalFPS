@@ -1,0 +1,68 @@
+{
+  "state": "APPROVE",
+  "reviewer": "independent audio_audit agent",
+  "kind": "Review receipt summarizing independent executions; not reconstructed raw command output",
+  "production_findings": "No blocking findings",
+  "reviewed_source_sha256": {
+    "carr-library/src/carr_library/citations/text_attestation.py": {
+      "sha256": "875c9adba171156ebd8c6c8ef6a06425c3f75febac420c3ae51998d9aa1d2192",
+      "bytes": 3125
+    },
+    "carr-library/src/carr_library/reader/_capture_original.py": {
+      "sha256": "28ed744d71ff8fe4eaa9a2e12a6056ceda16364c78603c5ff232244192dc1d19",
+      "bytes": 7612
+    },
+    "carr-library/src/carr_library/reader/book_source.py": {
+      "sha256": "6002b7dd6bd188ca0e858e7f6e08ccad74c4bf0f9860ae0f80ebe654435c7c1b",
+      "bytes": 19087
+    },
+    "carr-library/src/carr_library/reader/reading_desk.py": {
+      "sha256": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b",
+      "bytes": 13369
+    },
+    "carr-library/tests/reader/test_res02_capture_original.py": {
+      "sha256": "f0a5b22ec39c5059587744c74f80aaa1d0c661b9ca8928935c8a9be20967437c",
+      "bytes": 14899
+    }
+  },
+  "independent_runs": [
+    {
+      "scope": "existing reader, source and strict-attestation tests",
+      "passed": 73,
+      "seconds": 5.45
+    },
+    {
+      "scope": "corrected new capture owner test module",
+      "passed": 27,
+      "seconds": 14.52
+    }
+  ],
+  "independent_active_mutations": {
+    "rejected": 9,
+    "cases": [
+      "same-size restored-mtime write",
+      "inode replacement",
+      "alternate retained filename",
+      "hard link",
+      "deletion",
+      "workspace revocation",
+      "topic revocation",
+      "metadata revision",
+      "forged text and matching stored digest"
+    ]
+  },
+  "independent_large_capture": {
+    "segments": 330,
+    "characters": 1984948,
+    "seconds": 3.77096,
+    "exact_text": true,
+    "exact_hashes": true,
+    "quotation_authority": false,
+    "retained_admission_hashes": 2,
+    "separate_owners": 2,
+    "all_handles_closed": true,
+    "all_owners_inactive": true
+  },
+  "earlier_fixture_finding": "Printed-label fixture violated an existing SQLite constraint; fixture corrected without changing product guards, corrected test independently passed.",
+  "qualification_limit": "Actual Linux source execution; Windows and installed-wheel qualification remain separate."
+}
