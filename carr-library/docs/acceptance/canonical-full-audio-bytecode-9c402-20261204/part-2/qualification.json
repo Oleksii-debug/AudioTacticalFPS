@@ -1,0 +1,1388 @@
+{
+  "authority_sha256": "3addb0e789316faaac79c8e6eb067313c91af2941391ad4c7ccee145c864ee8d",
+  "count": 3169,
+  "counts": {
+    "ERROR": 0,
+    "FAILED": 0,
+    "PASSED": 3095,
+    "SKIPPED": 74,
+    "XFAIL": 0,
+    "XPASS": 0
+  },
+  "driver_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+  "errors": [],
+  "index": 2,
+  "junit": {
+    "bytes": 516536,
+    "sha256": "8b517a7229f4910d6b1526fe303ee34e9218b4c14f674ed76ef10b378f177601"
+  },
+  "label": "part-2",
+  "model_acquisition": false,
+  "parts": 8,
+  "prerequisites": {
+    "dependencies_sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39",
+    "ffmpeg_pin": {
+      "sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+      "size": 264268459,
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip"
+    }
+  },
+  "run_attempt": "1",
+  "run_id": "47356649677",
+  "schema": "resonance.canonical-audio-partition/1",
+  "selectors": [
+    "tests/assistant",
+    "tests/audio",
+    "tests/reader/test_narration_text.py",
+    "tests/ui/test_audio_studio.py",
+    "tests/ui/test_audio_playback_controls.py",
+    "tests/ui/test_api_connections.py",
+    "tests/e2e/test_provider_gateway.py",
+    "tests/e2e/test_provider_transport_boundaries.py",
+    "tests/e2e/test_provider_transport_contract.py",
+    "tests/e2e/test_provider_ledger_lifetime.py",
+    "tests/e2e/test_audio_cli.py"
+  ],
+  "skips_and_expected_failures": [
+    {
+      "details": [
+        {
+          "duration": 0.0035613000000012107,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\assistant\\\\test_backup_receipt_open.py', 180, 'Skipped: platform refuses directory handles at open')",
+          "longrepr_complete": true,
+          "nodeid": "tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[directory-3]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[directory-3]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00019090000000687724,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\assistant\\\\test_res09_argos_installed_evidence.py', 316, 'Skipped: FIFO not available on this platform.')",
+          "longrepr_complete": true,
+          "nodeid": "tests/assistant/test_res09_argos_installed_evidence.py::test_fifo[en-uk]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/assistant/test_res09_argos_installed_evidence.py::test_fifo[en-uk]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.06818329999998696,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\assistant\\\\test_res09_argos_installed_evidence.py', 495, 'Skipped: FIFO not available on this platform.')",
+          "longrepr_complete": true,
+          "nodeid": "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-second_tree-1]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-second_tree-1]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.055297600000017155,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\assistant\\\\test_res09_argos_installed_evidence.py', 505, 'Skipped: Filesystem does not expose the requested mode change.')",
+          "longrepr_complete": true,
+          "nodeid": "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-second_tree-1]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-second_tree-1]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.06957060000002002,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\assistant\\\\test_res09_argos_installed_evidence.py', 495, 'Skipped: FIFO not available on this platform.')",
+          "longrepr_complete": true,
+          "nodeid": "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-second_tree-1]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-second_tree-1]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.058595000000025266,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\assistant\\\\test_res09_argos_installed_evidence.py', 505, 'Skipped: Filesystem does not expose the requested mode change.')",
+          "longrepr_complete": true,
+          "nodeid": "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-second_tree-1]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-second_tree-1]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00019139999994877144,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_pcm_playback_integrity.py', 14, 'Skipped: Windows payload readers exclude these writers; separately tested')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_pcm_playback_integrity.py::test_source_changed_inside_read_is_never_submitted_or_started[1-False]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_pcm_playback_integrity.py::test_source_changed_inside_read_is_never_submitted_or_started[1-False]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0002127999999856911,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res01_protected_exchange_identity.py', 348, 'Skipped: POSIX descriptor/path replacement injection')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res01_protected_exchange_identity.py::test_export_rejects_replaced_archive_at_encrypt_dispatch",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res01_protected_exchange_identity.py::test_export_rejects_replaced_archive_at_encrypt_dispatch",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00018760000000384025,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[receipt-0-rewrite-44100]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[receipt-0-rewrite-44100]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00015869999992901285,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[receipt-0-replace-48000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[receipt-0-replace-48000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001535000000103537,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[receipt-3-rewrite-96000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[receipt-3-rewrite-96000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00048800000001847366,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-1-rewrite-8000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-1-rewrite-8000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014899999996487168,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-1-replace-16000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-1-replace-16000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001506999999492109,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-2-rewrite-22050]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-2-rewrite-22050]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014739999994617392,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-2-replace-24000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-2-replace-24000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014299999998002022,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-3-rewrite-44100]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-3-rewrite-44100]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00013949999993201345,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-3-replace-48000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[first-3-replace-48000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014680000003863825,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[second-2-rewrite-96000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[second-2-rewrite-96000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014859999998861895,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[second-3-rewrite-8000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[second-3-rewrite-8000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014620000001741573,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[second-3-replace-16000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[second-3-replace-16000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0003618000000642496,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[output-3-rewrite-22050]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[output-3-rewrite-22050]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014529999998558196,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 77, 'Skipped: POSIX external writer fault injection; Windows native leases tested separately')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[output-3-replace-24000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_changed_receipt_or_previously_verified_asset[output-3-replace-24000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00021190000006754417,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-receipt-assets-24000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-receipt-assets-24000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001545999999734704,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-receipt-root-44100]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-receipt-root-44100]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00016119999997954437,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-first-assets-48000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-first-assets-48000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00016189999996640836,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-first-root-96000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-first-root-96000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014730000009421929,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-second-root-8000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-second-root-8000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0004911999999421823,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-output-assets-16000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-output-assets-16000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.000146500000028027,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-output-root-22050]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[rewrite-output-root-22050]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014339999995627295,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-receipt-assets-24000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-receipt-assets-24000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014579999992747616,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-receipt-root-44100]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-receipt-root-44100]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014529999998558196,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-first-assets-48000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-first-assets-48000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014740000005986076,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-first-root-96000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-first-root-96000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014659999999366846,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-second-root-8000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-second-root-8000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014769999995678518,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-output-assets-16000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-output-assets-16000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00016389999996135884,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res04_consolidation_settlement.py', 200, 'Skipped: External mutation fault injection is POSIX-specific')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-output-root-22050]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res04_consolidation_settlement.py::test_reuse_rejects_audio_changed_during_directory_settlement[replace-output-root-22050]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0005813000000216562,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res05_cue_runtime_flush.py', 22, 'Skipped: Standalone runtime-copy probe is POSIX only')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res05_cue_runtime_flush.py::test_runtime_changed_during_final_wave_flush[replace-changed-True-click]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/audio/test_res05_cue_runtime_flush.py::test_runtime_changed_during_final_wave_flush[replace-changed-True-click]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0005546999999523905,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res05_cue_runtime_flush.py', 22, 'Skipped: Standalone runtime-copy probe is POSIX only')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res05_cue_runtime_flush.py::test_runtime_changed_during_final_wave_flush[replace-same-bytes-True-click]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/audio/test_res05_cue_runtime_flush.py::test_runtime_changed_during_final_wave_flush[replace-same-bytes-True-click]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0005568999999923108,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res05_cue_runtime_flush.py', 22, 'Skipped: Standalone runtime-copy probe is POSIX only')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res05_cue_runtime_flush.py::test_runtime_changed_during_final_wave_flush[replace-restored-mtime-True-click]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/audio/test_res05_cue_runtime_flush.py::test_runtime_changed_during_final_wave_flush[replace-restored-mtime-True-click]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0006874000000607339,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res05_midi_cancel.py', 60, \"Skipped: could not import 'mido': No module named 'mido'\")",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res05_midi_cancel.py::test_midi_roundtrip[91.25-6/8]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/audio/test_res05_midi_cancel.py::test_midi_roundtrip[91.25-6/8]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0006704999999556094,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res05_music_runtime_flush.py', 21, 'Skipped: Standalone runtime-copy probe is POSIX only')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res05_music_runtime_flush.py::test_music_runtime_changed_during_final_wave_flush[replace-same-bytes-True]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/audio/test_res05_music_runtime_flush.py::test_music_runtime_changed_during_final_wave_flush[replace-same-bytes-True]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0006617999999889435,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res05_music_runtime_flush.py', 91, 'Skipped: Requires standalone POSIX FFmpeg runtime copy')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res05_music_runtime_flush.py::test_music_runtime_changed_during_checkpoint_flush[replace-restored-mtime-1]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/audio/test_res05_music_runtime_flush.py::test_music_runtime_changed_during_checkpoint_flush[replace-restored-mtime-1]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00018070000010084186,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res05_native_fluidsynth_profile.py', 167, 'Skipped: Explicit native fixture opt-in required')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res05_native_fluidsynth_profile.py::test_real_production_scene_and_asset_cache_identity[cli]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res05_native_fluidsynth_profile.py::test_real_production_scene_and_asset_cache_identity[cli]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.07282579999991867,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res05_publication_flush.py', 39, 'Skipped: Windows denied the injected modification while the stage was open.')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res05_publication_flush.py::test_mutated_publication_rejected[replace-wave-stage]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "call"
+        }
+      ],
+      "nodeid": "tests/audio/test_res05_publication_flush.py::test_mutated_publication_rejected[replace-wave-stage]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00020549999999275315,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res05_stage_owned.py', 98, 'Skipped: POSIX FIFO test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res05_stage_owned.py::test_stage_rejects_fifo",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res05_stage_owned.py::test_stage_rejects_fifo",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00021419999995941907,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001619000000800952,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-before-worker-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.000186600000006365,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0002219000000422966,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-during-device-open-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014920000000984146,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014950000002045272,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[rewrite-playing-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014739999994617392,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00015240000004723697,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-before-worker-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00015059999998356943,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00015999999993709935,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-during-device-open-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014920000000984146,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001445000000330765,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[replace-playing-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001933000000917673,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001495999999860942,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-before-worker-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014820000001236622,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001452000000199405,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-during-device-open-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00040820000003805035,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001502000000073167,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[truncate-playing-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014739999994617392,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00015059999998356943,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-before-worker-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014870000006794726,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014869999995426042,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-during-device-open-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014750000002550223,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-False-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-False-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014949999990676588,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_playback_source.py', 86, 'Skipped: Windows write/delete exclusion has a separate test')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-True-2-192000]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_playback_source.py::test_source_change_stops_exact_worker[disappear-playing-True-2-192000]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.013937299999952302,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res08_real_disk_full.py', 96, 'Skipped: Requires an explicitly supplied private Linux tmpfs')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res08_real_disk_full.py::test_native_cli_enospc_then_reopen[opus-libopus]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res08_real_disk_full.py::test_native_cli_enospc_then_reopen[opus-libopus]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00016510000000380387,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res12_audio_snapshot_reads.py', 12, 'Skipped: POSIX FIFO/symlink race')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-payload]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-payload]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001720000000204891,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res12_read_descriptor_adoption.py', 29, 'Skipped: POSIX descriptor open path')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[cancel]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[cancel]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.0001674000000093656,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res12_storage_recheck.py', 9, 'Skipped: POSIX absolute-path optimization')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res12_storage_recheck.py::test_full_admission_once_per_directory[65537]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res12_storage_recheck.py::test_full_admission_once_per_directory[65537]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    },
+    {
+      "details": [
+        {
+          "duration": 0.00014859999998861895,
+          "longrepr": "('D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\tests\\\\audio\\\\test_res12_storage_recheck.py', 90, 'Skipped: Portable name can be created on POSIX')",
+          "longrepr_complete": true,
+          "nodeid": "tests/audio/test_res12_storage_recheck.py::test_first_admission_still_checks_portable_names[alternate:stream]",
+          "outcome": "skipped",
+          "report_kind": "case",
+          "subtest": null,
+          "wasxfail": null,
+          "when": "setup"
+        }
+      ],
+      "nodeid": "tests/audio/test_res12_storage_recheck.py::test_first_admission_still_checks_portable_names[alternate:stream]",
+      "outcome": "SKIPPED",
+      "subtests": []
+    }
+  ],
+  "source_commit": "17c3b5ccaf85fe89aee45d829d9103d0c2a39046",
+  "source_files": 4143,
+  "source_snapshot_sha256": "25f11705bb27091668a2f0103d6b159d570ff1972985ac1075a132a6484cb7f2",
+  "source_tree": "4737f05950b0703642d1d7bc19ca6a664f08b83b",
+  "status": "COMPLETE_PARTITION_WITH_ORIGINAL_PYTEST_POLICY",
+  "verdicts_sha256": "a13832ddf9554796253a4da42422ecb8000d82af4f5dd2f791b711a202f2999c",
+  "whole_product_acceptance": "NOT_INFERRED",
+  "workflow_commit": "9c40258293bc57f2224eaee5bbea2252f81f1233"
+}

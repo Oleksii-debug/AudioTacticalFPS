@@ -1,0 +1,730 @@
+{
+  "schema": "resonance.canonical-full-audio-evidence/1",
+  "status": "ACTUAL_SUCCESS",
+  "source": {
+    "commit": "17c3b5ccaf85fe89aee45d829d9103d0c2a39046",
+    "tree": "4737f05950b0703642d1d7bc19ca6a664f08b83b",
+    "files": 4143,
+    "production_files": 556,
+    "production_python_files": 482
+  },
+  "carrier": {
+    "commit": "9c40258293bc57f2224eaee5bbea2252f81f1233",
+    "tree": "9b70fd884e0001d70200861dc376dafe5e1c6683",
+    "driver_blob": "0843110b93405c2e2b88b6d98f6e35db052e0e06",
+    "reporter_tests_blob": "f051bf5c0b1a39b1ba6ed8fd9e8ef8e7618f3476",
+    "workflow_blob": "1ba0a3239858f41d05b8628aa9f211294fbfec7a"
+  },
+  "run": {
+    "id": 47356649677,
+    "attempt": 1,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47356649677",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-04T14:41:40Z",
+    "updated_at": "2026-12-04T15:00:32Z",
+    "jobs": [
+      {
+        "id": 145122850328,
+        "name": "Windows / complete current audio collection authority",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145124411422,
+        "name": "Windows / original audio part 3 of eight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145124411436,
+        "name": "Windows / original audio part 5 of eight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145124411447,
+        "name": "Windows / original audio part 4 of eight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145124411472,
+        "name": "Windows / original audio part 6 of eight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145124411473,
+        "name": "Windows / original audio part 2 of eight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145124411477,
+        "name": "Windows / original audio part 1 of eight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145124411479,
+        "name": "Windows / original audio part 0 of eight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145124411592,
+        "name": "Windows / original audio part 7 of eight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145133850382,
+        "name": "Require every collected test exactly once across all eight original parts",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "source_test_environment": {
+    "os": "Windows",
+    "runner": "windows-2022",
+    "python": "3.11.9",
+    "original_ci_driver": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+    "selectors": [
+      "tests/assistant",
+      "tests/audio",
+      "tests/reader/test_narration_text.py",
+      "tests/ui/test_audio_studio.py",
+      "tests/ui/test_audio_playback_controls.py",
+      "tests/ui/test_api_connections.py",
+      "tests/e2e/test_provider_gateway.py",
+      "tests/e2e/test_provider_transport_boundaries.py",
+      "tests/e2e/test_provider_transport_contract.py",
+      "tests/e2e/test_provider_ledger_lifetime.py",
+      "tests/e2e/test_audio_cli.py"
+    ],
+    "parts": 8
+  },
+  "result": {
+    "count": 25348,
+    "counts": {
+      "ERROR": 0,
+      "FAILED": 0,
+      "PASSED": 24753,
+      "SKIPPED": 595,
+      "XFAIL": 0,
+      "XPASS": 0
+    },
+    "reporter_contracts_passed": 10,
+    "unique_original_skip_records": 595,
+    "subtest_and_skip_policy": "UNCHANGED_ORIGINAL_PYTEST_POLICY",
+    "authority_sha256": "3addb0e789316faaac79c8e6eb067313c91af2941391ad4c7ccee145c864ee8d",
+    "source_before_after_sha256": "25f11705bb27091668a2f0103d6b159d570ff1972985ac1075a132a6484cb7f2",
+    "prerequisites": {
+      "dependencies_sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39",
+      "ffmpeg_pin": {
+        "sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+        "size": 264268459,
+        "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip"
+      }
+    },
+    "union_job_id": 145133850382,
+    "union_status": "COMPLETE_EXACT_UNION_WITH_ORIGINAL_PYTEST_POLICY",
+    "partitions": [
+      {
+        "index": 0,
+        "job_id": 145124411479,
+        "count": 3169,
+        "counts": {
+          "ERROR": 0,
+          "FAILED": 0,
+          "PASSED": 3091,
+          "SKIPPED": 78,
+          "XFAIL": 0,
+          "XPASS": 0
+        },
+        "qualification_original": "2c2dc42400eddf8486ff5abcf59fcbb4b2d22a65f7fc94d374b7fe35e55255a2",
+        "retention_original": "e48095615a8d1ccbef638481f33055879f1aac652fc7bc1c777e7c3ca8c350d7",
+        "job_log": {
+          "path": "part-0/job-145124411479.log",
+          "bytes": 2175112,
+          "sha256": "40d2fdad10f2dd5943e87ed3799e20eb548d6dc2c764e58f9ade37d45763e199"
+        }
+      },
+      {
+        "index": 1,
+        "job_id": 145124411477,
+        "count": 3169,
+        "counts": {
+          "ERROR": 0,
+          "FAILED": 0,
+          "PASSED": 3092,
+          "SKIPPED": 77,
+          "XFAIL": 0,
+          "XPASS": 0
+        },
+        "qualification_original": "d487beded3c0d790a2fb5bfc745e2a66d5f0f007bc178fe9d59ae7d3015011cb",
+        "retention_original": "fa0a2c628608e657c1835360a03246a169a4c727d005a1b2b306298d59a4b8fb",
+        "job_log": {
+          "path": "part-1/job-145124411477.log",
+          "bytes": 2192682,
+          "sha256": "c439a3989139a2af4d31289cc605217cf2652e6ca4e607736280bbdd6e83d764"
+        }
+      },
+      {
+        "index": 2,
+        "job_id": 145124411473,
+        "count": 3169,
+        "counts": {
+          "ERROR": 0,
+          "FAILED": 0,
+          "PASSED": 3095,
+          "SKIPPED": 74,
+          "XFAIL": 0,
+          "XPASS": 0
+        },
+        "qualification_original": "8ce9cef6e9b2fba660e06e70abb16b8b1902cf18d12ff0dd898f684be0887501",
+        "retention_original": "e8321cb6cf5f81a10240f8507643acb877eb5794748e7d6161095c6ad9892484",
+        "job_log": {
+          "path": "part-2/job-145124411473.log",
+          "bytes": 2159517,
+          "sha256": "3b328bcc1b510a15bd31a2543332b09ba4edfb34008cb74758f6387d062a2206"
+        }
+      },
+      {
+        "index": 3,
+        "job_id": 145124411422,
+        "count": 3169,
+        "counts": {
+          "ERROR": 0,
+          "FAILED": 0,
+          "PASSED": 3094,
+          "SKIPPED": 75,
+          "XFAIL": 0,
+          "XPASS": 0
+        },
+        "qualification_original": "3b37df2fba5dbf58e8c6863b4341d7e00e6b88da208373cfbc94579eab3f9cfd",
+        "retention_original": "3b485091250dfd12e8566ba52ae529a3600b52935bc983c5d948f921bc10a044",
+        "job_log": {
+          "path": "part-3/job-145124411422.log",
+          "bytes": 2126417,
+          "sha256": "30c1310a6c4a14e8336a933d2a8e7779f858307afc7e317294db581152e9214c"
+        }
+      },
+      {
+        "index": 4,
+        "job_id": 145124411447,
+        "count": 3168,
+        "counts": {
+          "ERROR": 0,
+          "FAILED": 0,
+          "PASSED": 3096,
+          "SKIPPED": 72,
+          "XFAIL": 0,
+          "XPASS": 0
+        },
+        "qualification_original": "88487d290116b9c1e5805ded6b0bf8c75b2b26b4f6c80bf7e4e9d9cb9445259a",
+        "retention_original": "31813d499f56131875015e936b2c7104f56e037de032757c187c2290a1e9864a",
+        "job_log": {
+          "path": "part-4/job-145124411447.log",
+          "bytes": 2140260,
+          "sha256": "80cd734f4842845de982f7479c84f543520c5ad7440988d998b95baa72adf76e"
+        }
+      },
+      {
+        "index": 5,
+        "job_id": 145124411436,
+        "count": 3168,
+        "counts": {
+          "ERROR": 0,
+          "FAILED": 0,
+          "PASSED": 3095,
+          "SKIPPED": 73,
+          "XFAIL": 0,
+          "XPASS": 0
+        },
+        "qualification_original": "4c766ca734cd110141a410b1a37f5404b50bc9e96c07ab72d43280f0da855d3b",
+        "retention_original": "dec4d12f93f5c84bdb5e825b2a950c50a5a122fd41aa8c31d4de504abe075a70",
+        "job_log": {
+          "path": "part-5/job-145124411436.log",
+          "bytes": 2134995,
+          "sha256": "cd224dbe80e1dcc8fc55ffafca0d7596c01a789ebbf2d958ea1025740b068793"
+        }
+      },
+      {
+        "index": 6,
+        "job_id": 145124411472,
+        "count": 3168,
+        "counts": {
+          "ERROR": 0,
+          "FAILED": 0,
+          "PASSED": 3094,
+          "SKIPPED": 74,
+          "XFAIL": 0,
+          "XPASS": 0
+        },
+        "qualification_original": "96a7fb231a31dfc933722bf5e8b256f9d0d8a8fa87c31ead0e1bf315d714356d",
+        "retention_original": "b4f392aa16d030feb8458d10dd614f638b6c00282b5c3f1ec952ca013c868fe9",
+        "job_log": {
+          "path": "part-6/job-145124411472.log",
+          "bytes": 2183586,
+          "sha256": "29f1790f07b265f046172761c11df73f766dd8bc430a0f2ebcc368fca396c29c"
+        }
+      },
+      {
+        "index": 7,
+        "job_id": 145124411592,
+        "count": 3168,
+        "counts": {
+          "ERROR": 0,
+          "FAILED": 0,
+          "PASSED": 3096,
+          "SKIPPED": 72,
+          "XFAIL": 0,
+          "XPASS": 0
+        },
+        "qualification_original": "86f7421f7821ed497b946aad1e68348acbcce207d72a0b4e28735be7ceff9249",
+        "retention_original": "84fc660f8cf03888de83e9054bfc7cd4ffcca7b035f84bbab242998136ebc679",
+        "job_log": {
+          "path": "part-7/job-145124411592.log",
+          "bytes": 2201654,
+          "sha256": "51fec8c485846295f9ffd06dcb7c6d37a27918ed56e6e481194ffbea72e9fed1"
+        }
+      }
+    ]
+  },
+  "current_producer_source_relation": {
+    "commit": "14003785610c18b625a24cdd12f6ce65115f8159",
+    "tree": "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
+    "files": 4143,
+    "compared_rows": 4141,
+    "excluded_only": [
+      ".github/scripts/run_canonical_focused_cohort.py",
+      ".github/workflows/resonance-canonical-focused-product.yml"
+    ],
+    "complement_path": "source-complement.json",
+    "complement_bytes": 463745,
+    "complement_sha256": "bc20ed4697cec8438563867cda90ab3b6444d3f3c47f2448e616008d9234a951",
+    "both_corrected_audio_fixtures_included": true,
+    "producer_runtime_acceptance": "NOT_INFERRED"
+  },
+  "verification": {
+    "complete_job_logs_read_and_saved_once": 10,
+    "complete_inline_originals_decoded_and_rehashed": 36,
+    "exact_original_partition_qualification_hashes_linked_to_union": 8,
+    "exact_reconstructed_partition_retention_bytes_hash_matched_by_union": 8,
+    "unique_original_skip_rows_compared_across_parts_and_union": 595,
+    "all_saved_raw_readbacks_verified": true,
+    "artifacts_metadata_bound": 10,
+    "artifact_zip_bytes_downloaded_by_this_review": false,
+    "original_artifact_files_declared": 155
+  },
+  "union_artifact": {
+    "id": 15854710334,
+    "name": "canonical-audio-complete-union-9c40258293bc57f2224eaee5bbea2252f81f1233-1",
+    "size_in_bytes": 9326274,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15854710334",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15854710334/zip",
+    "expired": false,
+    "created_at": "2026-12-04T15:00:26Z",
+    "expires_at": "2026-12-18T15:00:24Z",
+    "updated_at": "2026-12-04T15:00:26Z",
+    "digest": "sha256:91eaebde7f478590a3bc310823639f972a4bf428c0452fbe0cd51c1b1baf534b",
+    "workflow_run": {
+      "id": 47356649677,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/canonical-full-audio-bytecode-20261204",
+      "head_sha": "9c40258293bc57f2224eaee5bbea2252f81f1233"
+    }
+  },
+  "union_original_members": {
+    "complete-case-verdicts.json": {
+      "bytes": 5631965,
+      "sha256": "1dc506822858be4c43526acc469dd1ab78c641c206cdc627e6401215bca0808d"
+    },
+    "complete-current-node-authority.json": {
+      "bytes": 3180163,
+      "sha256": "3addb0e789316faaac79c8e6eb067313c91af2941391ad4c7ccee145c864ee8d"
+    },
+    "qualification.json": {
+      "bytes": 512041,
+      "sha256": "bf4b450676a75c6b72893b37a7826e8096182c286afb06e26aa4ba69898a30de"
+    }
+  },
+  "artifact_metadata_path": "artifact-metadata.json",
+  "scope": {
+    "model_inference": "NOT_RUN",
+    "installer_or_whole_product_acceptance": "NOT_INFERRED",
+    "original_failed_run_preserved": 47274699150
+  },
+  "files": {
+    "artifact-metadata.json": {
+      "blob": "109aa0948fa2c1fc2a91ec274a372584376892fe",
+      "bytes": 8725,
+      "sha256": "5d1c115591ea26691eb623a130edcb79d8ac78e06fd12a051fc36902a27ec2bc",
+      "provenance": "GITHUB_ARTIFACT_METADATA_ARCHIVES_NOT_DOWNLOADED"
+    },
+    "collect/installed-self-test.txt": {
+      "blob": "a2fdba5d0b5e1fbedc83e30d3c81bad88c0c7793",
+      "bytes": 272,
+      "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "collect/job-145122850328.log": {
+      "blob": "9ad08fe57d9ca4ed82af99856b377c5c5f64387f",
+      "bytes": 3367984,
+      "sha256": "66d84bfeac65687ce1cf22f1887c69b946c11e98205151161f3936b131f16173",
+      "provenance": "COMPLETE_ORIGINAL_JOB_LOG"
+    },
+    "collect/pytest-exit.json": {
+      "blob": "00d09353b2fea4af61c27df03d1d379fde98dac3",
+      "bytes": 57,
+      "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "collect/qualification.json": {
+      "blob": "4c8fd609409ce883b77cb4c3cfe9e1e211ce7bb8",
+      "bytes": 1606,
+      "sha256": "01ecbdf4799275a23cf5cecf420c18cc7978d8dda54de28dc8bfb1fc597dd427",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "collect/retention-emitted.json": {
+      "blob": "df457e2c52de575a9025e8534146d11ce539103d",
+      "bytes": 2809,
+      "sha256": "90e7b2a55340be0476d12e26bc2184846c5f4734e648ef2b48dd42de986c178c",
+      "provenance": "COMPLETE_ORIGINAL_LOG_JSON_RECORD"
+    },
+    "collect/session.json": {
+      "blob": "1c8a367bfa730cca881f5c9116dec391bbfdee68",
+      "bytes": 98,
+      "sha256": "e8b665aacf362d2a6e5e2c30e7105d8c25e8921a1a234b9b60c10ffe9cbf46ae",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "job-metadata.json": {
+      "blob": "f4fcd1e8b96468e3c754c404898a4353a2007efa",
+      "bytes": 35205,
+      "sha256": "317af5eeb0ebb2020935fdcef4c3dea5330ea984ff7f7121e7e4da9d3893ed02",
+      "provenance": "GITHUB_JOB_METADATA_AS_RETURNED_BY_CONNECTOR"
+    },
+    "part-0/installed-self-test.txt": {
+      "blob": "a2fdba5d0b5e1fbedc83e30d3c81bad88c0c7793",
+      "bytes": 272,
+      "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-0/job-145124411479.log": {
+      "blob": "a60947e1837906195960c546a529539b3f92f0c1",
+      "bytes": 2175112,
+      "sha256": "40d2fdad10f2dd5943e87ed3799e20eb548d6dc2c764e58f9ade37d45763e199",
+      "provenance": "COMPLETE_ORIGINAL_JOB_LOG"
+    },
+    "part-0/pytest-exit.json": {
+      "blob": "00d09353b2fea4af61c27df03d1d379fde98dac3",
+      "bytes": 57,
+      "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-0/qualification.json": {
+      "blob": "b3d5b583cfc3dd992d8032b920f438238e79118f",
+      "bytes": 68151,
+      "sha256": "2c2dc42400eddf8486ff5abcf59fcbb4b2d22a65f7fc94d374b7fe35e55255a2",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-0/retention.json": {
+      "blob": "3950896727f378ec4b304989f289343dfb9e8017",
+      "bytes": 3438,
+      "sha256": "e48095615a8d1ccbef638481f33055879f1aac652fc7bc1c777e7c3ca8c350d7",
+      "provenance": "EXACT_RECONSTRUCTION_MATCHES_ACTUAL_UNION_ORIGINAL_SHA256"
+    },
+    "part-0/session.json": {
+      "blob": "17270ec8abbbdf29e8bafdffa9cda450772bfdbe",
+      "bytes": 90,
+      "sha256": "464bbdcb9dc5d9a4679d0e4a392871ee375a3cb76a598133407d1844ba09408f",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-1/installed-self-test.txt": {
+      "blob": "a2fdba5d0b5e1fbedc83e30d3c81bad88c0c7793",
+      "bytes": 272,
+      "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-1/job-145124411477.log": {
+      "blob": "f67f13026fb3d1c1f8db1205d1767e7050c0b92f",
+      "bytes": 2192682,
+      "sha256": "c439a3989139a2af4d31289cc605217cf2652e6ca4e607736280bbdd6e83d764",
+      "provenance": "COMPLETE_ORIGINAL_JOB_LOG"
+    },
+    "part-1/pytest-exit.json": {
+      "blob": "00d09353b2fea4af61c27df03d1d379fde98dac3",
+      "bytes": 57,
+      "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-1/qualification.json": {
+      "blob": "c650e92bdfc9a209fa918aad2041899b3879d265",
+      "bytes": 67330,
+      "sha256": "d487beded3c0d790a2fb5bfc745e2a66d5f0f007bc178fe9d59ae7d3015011cb",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-1/retention.json": {
+      "blob": "4400eec734050b72c9064682072688013536c8e9",
+      "bytes": 3438,
+      "sha256": "fa0a2c628608e657c1835360a03246a169a4c727d005a1b2b306298d59a4b8fb",
+      "provenance": "EXACT_RECONSTRUCTION_MATCHES_ACTUAL_UNION_ORIGINAL_SHA256"
+    },
+    "part-1/session.json": {
+      "blob": "a5cc0e7b71eb9b2b244d9f6db88ad36aa7e9380b",
+      "bytes": 90,
+      "sha256": "54df79fd52f92f29b68e90976589894d0e316911e392b5f20d231003ed839f38",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-2/installed-self-test.txt": {
+      "blob": "a2fdba5d0b5e1fbedc83e30d3c81bad88c0c7793",
+      "bytes": 272,
+      "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-2/job-145124411473.log": {
+      "blob": "fbed52c92b254eedb6b9398ef1a1466c581a9e5e",
+      "bytes": 2159517,
+      "sha256": "3b328bcc1b510a15bd31a2543332b09ba4edfb34008cb74758f6387d062a2206",
+      "provenance": "COMPLETE_ORIGINAL_JOB_LOG"
+    },
+    "part-2/pytest-exit.json": {
+      "blob": "00d09353b2fea4af61c27df03d1d379fde98dac3",
+      "bytes": 57,
+      "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-2/qualification.json": {
+      "blob": "f0dd1163c97fb31378f7277c1f76da52daccfeff",
+      "bytes": 65015,
+      "sha256": "8ce9cef6e9b2fba660e06e70abb16b8b1902cf18d12ff0dd898f684be0887501",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-2/retention.json": {
+      "blob": "9a5901b462c77790bbea34ea4c9ef5f3b2ffef7f",
+      "bytes": 3438,
+      "sha256": "e8321cb6cf5f81a10240f8507643acb877eb5794748e7d6161095c6ad9892484",
+      "provenance": "EXACT_RECONSTRUCTION_MATCHES_ACTUAL_UNION_ORIGINAL_SHA256"
+    },
+    "part-2/session.json": {
+      "blob": "eb319c2cf5d99a97b41194071775b3476694ca26",
+      "bytes": 90,
+      "sha256": "75c47560769ad8eaf010ccc6926e49dbf03b872c9dcc20be215d01bcc28b7fa7",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-3/installed-self-test.txt": {
+      "blob": "a2fdba5d0b5e1fbedc83e30d3c81bad88c0c7793",
+      "bytes": 272,
+      "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-3/job-145124411422.log": {
+      "blob": "fed75b1846cbd353b2d82f96994cd1c64f3e70a9",
+      "bytes": 2126417,
+      "sha256": "30c1310a6c4a14e8336a933d2a8e7779f858307afc7e317294db581152e9214c",
+      "provenance": "COMPLETE_ORIGINAL_JOB_LOG"
+    },
+    "part-3/pytest-exit.json": {
+      "blob": "00d09353b2fea4af61c27df03d1d379fde98dac3",
+      "bytes": 57,
+      "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-3/qualification.json": {
+      "blob": "f416fd857d5752aa5e7e2b51b0c0c56d49a25446",
+      "bytes": 65831,
+      "sha256": "3b37df2fba5dbf58e8c6863b4341d7e00e6b88da208373cfbc94579eab3f9cfd",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-3/retention.json": {
+      "blob": "f8d2de75c7b47aa44c23e990b80bba429c329805",
+      "bytes": 3438,
+      "sha256": "3b485091250dfd12e8566ba52ae529a3600b52935bc983c5d948f921bc10a044",
+      "provenance": "EXACT_RECONSTRUCTION_MATCHES_ACTUAL_UNION_ORIGINAL_SHA256"
+    },
+    "part-3/session.json": {
+      "blob": "bbe8386591a1a52d9ae8eca44ffcb7a20cfebd03",
+      "bytes": 90,
+      "sha256": "e76142599a78fafc441ebbb7b4c796f312c6ac97362c4a32e09f0536fc4ee7c6",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-4/installed-self-test.txt": {
+      "blob": "a2fdba5d0b5e1fbedc83e30d3c81bad88c0c7793",
+      "bytes": 272,
+      "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-4/job-145124411447.log": {
+      "blob": "a69f280540762457666e6346b3c334031ae697b2",
+      "bytes": 2140260,
+      "sha256": "80cd734f4842845de982f7479c84f543520c5ad7440988d998b95baa72adf76e",
+      "provenance": "COMPLETE_ORIGINAL_JOB_LOG"
+    },
+    "part-4/pytest-exit.json": {
+      "blob": "00d09353b2fea4af61c27df03d1d379fde98dac3",
+      "bytes": 57,
+      "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-4/qualification.json": {
+      "blob": "8ea0c8fdc8aee6a6d487cc7f5f9d6a6beca6ab71",
+      "bytes": 63457,
+      "sha256": "88487d290116b9c1e5805ded6b0bf8c75b2b26b4f6c80bf7e4e9d9cb9445259a",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-4/retention.json": {
+      "blob": "f96576ac649f409b8a1dec830d1e1e4834207ff3",
+      "bytes": 3438,
+      "sha256": "31813d499f56131875015e936b2c7104f56e037de032757c187c2290a1e9864a",
+      "provenance": "EXACT_RECONSTRUCTION_MATCHES_ACTUAL_UNION_ORIGINAL_SHA256"
+    },
+    "part-4/session.json": {
+      "blob": "f6a6b87942355352d5cb17ff4fac03ad22156224",
+      "bytes": 90,
+      "sha256": "e3cf7361fcb1d132c323da627fd167200682527e0a34184e075e0dba20d9e3a6",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-5/installed-self-test.txt": {
+      "blob": "a2fdba5d0b5e1fbedc83e30d3c81bad88c0c7793",
+      "bytes": 272,
+      "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-5/job-145124411436.log": {
+      "blob": "1e308ad779d89a4fed982de18b2705f495daae77",
+      "bytes": 2134995,
+      "sha256": "cd224dbe80e1dcc8fc55ffafca0d7596c01a789ebbf2d958ea1025740b068793",
+      "provenance": "COMPLETE_ORIGINAL_JOB_LOG"
+    },
+    "part-5/pytest-exit.json": {
+      "blob": "00d09353b2fea4af61c27df03d1d379fde98dac3",
+      "bytes": 57,
+      "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-5/qualification.json": {
+      "blob": "a6752698d5120945c6a8b29176955fbe9ef493a2",
+      "bytes": 64308,
+      "sha256": "4c766ca734cd110141a410b1a37f5404b50bc9e96c07ab72d43280f0da855d3b",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-5/retention.json": {
+      "blob": "b53e802c7fe09b82cc41ada6b972c82beaa2de42",
+      "bytes": 3438,
+      "sha256": "dec4d12f93f5c84bdb5e825b2a950c50a5a122fd41aa8c31d4de504abe075a70",
+      "provenance": "EXACT_RECONSTRUCTION_MATCHES_ACTUAL_UNION_ORIGINAL_SHA256"
+    },
+    "part-5/session.json": {
+      "blob": "63ff8d025f541f220f941734dd2ebf6ed82e68f1",
+      "bytes": 90,
+      "sha256": "234b25754957bf7e12f9d6ccda297be6931d534c8cfd89d3aa006405b4e6cbd2",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-6/installed-self-test.txt": {
+      "blob": "a2fdba5d0b5e1fbedc83e30d3c81bad88c0c7793",
+      "bytes": 272,
+      "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-6/job-145124411472.log": {
+      "blob": "0cfcca2af3469fc28986be574dd04b3ed4c00bce",
+      "bytes": 2183586,
+      "sha256": "29f1790f07b265f046172761c11df73f766dd8bc430a0f2ebcc368fca396c29c",
+      "provenance": "COMPLETE_ORIGINAL_JOB_LOG"
+    },
+    "part-6/pytest-exit.json": {
+      "blob": "00d09353b2fea4af61c27df03d1d379fde98dac3",
+      "bytes": 57,
+      "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-6/qualification.json": {
+      "blob": "6d0a1ec5093408693a402a0d75a7f8eff483dd69",
+      "bytes": 65238,
+      "sha256": "96a7fb231a31dfc933722bf5e8b256f9d0d8a8fa87c31ead0e1bf315d714356d",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-6/retention.json": {
+      "blob": "a04318982117bbea666f3a23c9c4a0eb4b903b5a",
+      "bytes": 3438,
+      "sha256": "b4f392aa16d030feb8458d10dd614f638b6c00282b5c3f1ec952ca013c868fe9",
+      "provenance": "EXACT_RECONSTRUCTION_MATCHES_ACTUAL_UNION_ORIGINAL_SHA256"
+    },
+    "part-6/session.json": {
+      "blob": "f2a1972dc4a7408832835065b6f0a3d828971b44",
+      "bytes": 90,
+      "sha256": "6089de212e839bf6d572f67c5876d91acbe0be58aeab4d4d9b0605452a5c17f8",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-7/installed-self-test.txt": {
+      "blob": "a2fdba5d0b5e1fbedc83e30d3c81bad88c0c7793",
+      "bytes": 272,
+      "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-7/job-145124411592.log": {
+      "blob": "4e59f835246a870b24088c6a2a4e6a64d0b7b296",
+      "bytes": 2201654,
+      "sha256": "51fec8c485846295f9ffd06dcb7c6d37a27918ed56e6e481194ffbea72e9fed1",
+      "provenance": "COMPLETE_ORIGINAL_JOB_LOG"
+    },
+    "part-7/pytest-exit.json": {
+      "blob": "00d09353b2fea4af61c27df03d1d379fde98dac3",
+      "bytes": 57,
+      "sha256": "82cf4365962b33c0f970c3569fb964e6cdd2ace26068e1c40633998a6169ca49",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-7/qualification.json": {
+      "blob": "474c056c281f6873ab223915d411f4d29ed1c06b",
+      "bytes": 63386,
+      "sha256": "86f7421f7821ed497b946aad1e68348acbcce207d72a0b4e28735be7ceff9249",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "part-7/retention.json": {
+      "blob": "df0db65c017c89abb4780719d7864012bbf9a64e",
+      "bytes": 3438,
+      "sha256": "84fc660f8cf03888de83e9054bfc7cd4ffcca7b035f84bbab242998136ebc679",
+      "provenance": "EXACT_RECONSTRUCTION_MATCHES_ACTUAL_UNION_ORIGINAL_SHA256"
+    },
+    "part-7/session.json": {
+      "blob": "163efad60c55a5ff681737b21f012f3d20d05ad7",
+      "bytes": 90,
+      "sha256": "f2a1e3aa795eccb32e62bd33fa7c8a2e9d2e34b7a5cbe23e21c2669295ff9cba",
+      "provenance": "COMPLETE_ORIGINAL_INLINE_BYTES_REHASHED"
+    },
+    "run-metadata.json": {
+      "blob": "c791eca68179ed233dfbd20568c97d042c95397f",
+      "bytes": 13627,
+      "sha256": "0ce2e1f9ea3d5a5ac1880a87255f57443d6535e1f27dfc84c071d1b2e03b9d4a",
+      "provenance": "ORIGINAL_GITHUB_REST_METADATA_TEXT"
+    },
+    "source-complement.json": {
+      "blob": "8fd24e09e642ccc9d6683939a7469373e3ec3cab",
+      "bytes": 463745,
+      "sha256": "bc20ed4697cec8438563867cda90ab3b6444d3f3c47f2448e616008d9234a951",
+      "provenance": "EXACT_SORTED_4141_PATH_BLOB_PAIRS_NO_TRAILING_NEWLINE"
+    },
+    "union/job-145133850382.log": {
+      "blob": "4d1ea674b82462a84bfec911d368124f04d18ce0",
+      "bytes": 566457,
+      "sha256": "bb431c0923f4fc75fec3edcd18c8972da2b868755be2140dd71e91d8215a6db2",
+      "provenance": "COMPLETE_ORIGINAL_JOB_LOG"
+    },
+    "union/qualification-emitted.json": {
+      "blob": "41913c1405b5c81e396d35917b956465817f688e",
+      "bytes": 421843,
+      "sha256": "69b09c654fcc389d3407ac8922446441ead7a4ef9c0dae0a2748a566a0bcc425",
+      "provenance": "COMPLETE_ORIGINAL_LOG_JSON_RECORD"
+    },
+    "union/retention-emitted.json": {
+      "blob": "ca0f06415c786dbecc31eeacffcf6af4e185dfd0",
+      "bytes": 1325,
+      "sha256": "a2e9b6214079c74e1acd03f907fd21606a6c99e9ad800b671fffaa53b7d20300",
+      "provenance": "COMPLETE_ORIGINAL_LOG_JSON_RECORD"
+    }
+  }
+}
