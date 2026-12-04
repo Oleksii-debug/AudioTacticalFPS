@@ -88,7 +88,8 @@ def _stopped(cancelled):
         raise InterruptedError('KX-47 voice operation cancelled.')
 
 
-def _read_wav(path, *, minimum=0, maximum=None, cancelled=lambda: False):
+def _read_wav(path, *, minimum=0, maximum=None, cancelled=lambda: False, fingerprint=False,
+              transfer_result=False):
     _stopped(cancelled)
     try:
         with verified_reader(path) as source, wave.open(source, 'rb') as stream:
@@ -125,6 +126,10 @@ def _read_wav(path, *, minimum=0, maximum=None, cancelled=lambda: False):
             stream.rewind()
             silence = b'\x80' if stream.getsampwidth() == 1 else b'\x00'
             remaining = frames
+            # Enrollment distinguishes recordings by PCM geometry and content,
+            # not by arbitrary RIFF metadata. Transfer keeps its early exit.
+            checksum = sha256() if fingerprint else None
+            has_signal = False
             while remaining:
                 _stopped(cancelled)
                 count = min(remaining, 65536)
@@ -133,11 +138,21 @@ def _read_wav(path, *, minimum=0, maximum=None, cancelled=lambda: False):
                 if len(block) != count * frame_bytes:
                     raise ValueError('The selected WAV recording is incomplete.')
                 remaining -= count
-                if block.strip(silence):
+                if not has_signal and block.strip(silence):
+                    has_signal = True
+                if checksum is not None:
+                    checksum.update(block)
+                elif has_signal:
                     break
-            else:
+            if not has_signal:
                 raise ValueError('The selected WAV recording is silent.')
             _stopped(cancelled)
+            # The pinned transfer worker writes mono PCM16, not the broad
+            # integer PCM geometry admitted for user-selected references.
+            if transfer_result and (stream.getnchannels(), stream.getsampwidth()) != (1, 2):
+                raise ValueError('OpenVoice transfer output must be mono PCM16.')
+            if checksum is not None:
+                return (rate, stream.getnchannels(), stream.getsampwidth(), frames, checksum.hexdigest())
     except (EOFError, wave.Error) as exc:
         raise ValueError('Choose a readable PCM WAV recording.') from exc
 
@@ -269,6 +284,7 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
     with TemporaryDirectory(prefix='.kx47-', dir=output.parent) as temp:
         stage = Path(temp)
         ready, identities, size = [], [], 0
+        pcm_identities = set()
         if progress:
             progress('Preparing exact local KX-47 inputs')
         for index, source in enumerate(paths):
@@ -284,10 +300,15 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                 _check_profile(candidate)
                 check_embedding(candidate, identity, cancelled=cancelled)
             else:
-                _read_wav(candidate, minimum=1.5 if action == 'enroll' else .5,
-                          maximum=60 if action == 'enroll' else 600, cancelled=cancelled)
-                if action == 'enroll' and identity in identities:
-                    raise ValueError('Select each distinct WAV reference once; duplicate recording bytes add no evidence.')
+                pcm_identity = _read_wav(candidate, minimum=1.5 if action == 'enroll' else .5,
+                          maximum=60 if action == 'enroll' else 600, cancelled=cancelled,
+                          fingerprint=action == 'enroll')
+                if action == 'enroll':
+                    if identity in identities:
+                        raise ValueError('Select each distinct WAV reference once; duplicate recording bytes add no evidence.')
+                    if pcm_identity in pcm_identities:
+                        raise ValueError('Select distinct WAV references; identical PCM audio adds no evidence even with different metadata.')
+                    pcm_identities.add(pcm_identity)
             ready.append(candidate)
             identities.append(identity)
         models, model_identity = _capture_models(root, stage, action, cancelled)
@@ -335,7 +356,7 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                 if action == 'enroll':
                     _check_profile(result, generated=True)
                 else:
-                    _read_wav(result, cancelled=cancelled)
+                    _read_wav(result, cancelled=cancelled, transfer_result=True)
                 if (digest_file(script, cancelled=cancelled, max_bytes=512 * 1024) != SCRIPT_SHA256
                         or digest_file(executable, cancelled=cancelled) != interpreter):
                     raise ValueError('The KX-47 entry files changed during the operation.')

@@ -248,3 +248,29 @@ def test_windows_control_double_does_not_import_optional_wx(monkeypatch):
     label = Label()
     literal.set_literal_static_text(label, "Prameň & AT&T")
     assert label.GetLabelText() == "Prameň & AT&T"
+
+
+@pytest.mark.parametrize("module_entry", ["absent", "none"])
+@pytest.mark.parametrize("text", ["Prameň & AT&T", "Джерело {title} & текст", ""])
+def test_windows_headless_caption_does_not_import_optional_wx(monkeypatch, module_entry, text):
+    import builtins
+    monkeypatch.setattr(literal.sys, "platform", "win32")
+    if module_entry == "absent":
+        monkeypatch.delitem(literal.sys.modules, "wx", raising=False)
+    else:
+        monkeypatch.setitem(literal.sys.modules, "wx", None)
+    original_import = builtins.__import__
+
+    def guarded_import(name, *args, **kwargs):
+        if name == "wx":
+            raise ModuleNotFoundError("No module named 'wx'", name="wx")
+        return original_import(name, *args, **kwargs)
+
+    def forbidden():
+        raise AssertionError("a headless control has no native HWND")
+
+    monkeypatch.setattr(builtins, "__import__", guarded_import)
+    monkeypatch.setattr(literal, "_WindowsStaticText", forbidden)
+    label = Label()
+    literal.set_literal_static_text(label, text)
+    assert label.GetLabelText() == text

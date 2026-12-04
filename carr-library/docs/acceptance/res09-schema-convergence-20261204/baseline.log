@@ -1,0 +1,593 @@
+.F.FFFFFFF..F                                                            [100%]
+=================================== FAILURES ===================================
+_ test_historical_qwen_partition_survives_resume_export_and_backup[en-uk-qwen-shared-v6] _
+
+qwen_local = namespace(app=<carr_library.application.LibraryApp object at 0x7fadea1bf7d0>, service=<carr_library.assistant.translat..., entered=<threading.Event at 0x7fadea1bfad0: unset>, release=<threading.Event at 0x7fadea1bfb50: unset>, quiet=False))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-46/test_historical_qwen_partition1')
+schema = 'carr-translation-job/6'
+parts = ('...............................................................................................................................', 'QX-17....................................................................................................')
+source = 'en', target = 'uk'
+
+    @pytest.mark.parametrize('schema,parts', [
+        ('carr-translation-job/5', QWEN_OLD_PARTS),
+        ('carr-translation-job/6', QWEN_NEW_PARTS),
+    ], ids=['qwen-original-v5', 'qwen-shared-v6'])
+    @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+    def test_historical_qwen_partition_survives_resume_export_and_backup(
+            qwen_local, tmp_path, schema, parts, source, target):
+        local = qwen_local
+        identity = historical_job(local, QWEN_SOURCE, schema, parts, source=source, target=target)
+        before = local.service.jobs.path(identity).read_bytes()
+>       initial = local.service.jobs.load(identity)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/loopback/test_translation_schema_convergence.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/assistant/translation_state.py:505: in load
+    return validate_state_document(path.name, read_bytes(path, maximum=MAX_JOB_BYTES))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/assistant/translation_state.py:389: in validate_state_document
+    return (validate_translation_job(value, identity=job[1]) if job
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'allocations': [0, 0], 'approval': {'allow_loopback': True, 'budget_micros': 0, 'currency': 'USD', 'job_id': '7c5fa8f5793241bc9595c71df8c87cef', ...}, 'created': '2026-12-04T21:01:25.272279+00:00', 'glossary': '', ...}
+
+    def validate_translation_job(value, *, identity=None):
+        if type(value) is not dict:
+            raise ValueError('Invalid typed translation checkpoint.')
+        advanced = is_advanced_job(value)
+        local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
+                'profile', 'title', 'source_text', 'source_sha256', 'source_language',
+                'target_language', 'language_catalog_sha256', 'approval', 'allocations',
+                'receipts', 'pending'}
+        if advanced or structured:
+            keys.add('glossary')
+        if structured:
+            keys.add('structure')
+        if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+                or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
+                or (identity is not None and value['id'] != identity)):
+            raise ValueError('Invalid typed translation checkpoint.')
+        root = text(value['library_root'], 'translation library binding', maximum=8192)
+        if not (Path(root).is_absolute() or PureWindowsPath(root).is_absolute()) or '://' in root or root.startswith(('\\\\', '//')):
+            raise ValueError('Invalid translation library binding.')
+        binding = value['ledger_identity']
+        if (type(binding) is not list or len(binding) != 2
+                or any(type(part) is not int or not 0 <= part < 2**128 for part in binding)):
+            raise ValueError('Invalid translation ledger binding.')
+        _stamp(value['created'])
+        _stamp(value['updated'])
+        if value['status'] not in ('queued', 'running', 'paused', 'attention', 'complete'):
+            raise ValueError('Invalid translation checkpoint status.')
+        text(value['title'], 'translation title', maximum=512)
+        if structured:
+            from .translation_structure import validate_structure
+            validate_structure(value['structure'], value['source_text'])
+        parts, mask = job_parts(value)
+        if value['source_sha256'] != text_hash(value['source_text']):
+            raise ValueError('The immutable translation source failed its hash check.')
+        _hash(value['language_catalog_sha256'])
+        try:
+            profile = ProviderProfile.from_dict(value['profile'])
+        except (TypeError, ValueError):
+            raise ValueError('Invalid translation profile binding.') from None
+        expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
+                             LOCAL_TRANSLATION_PROVIDER if local else
+                             'google-translation-v3' if advanced else 'google-translation-v2')
+        if (profile.provider != expected_provider or (not local and not profile.credential_ref)
+                or value['schema'] == HYMT_SCHEMA and profile.model != HYMT_MODEL):
+>           raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
+E           ValueError: Translation must bind the connected provider declared by its checkpoint version.
+
+src/carr_library/assistant/translation_state.py:231: ValueError
+_ test_historical_qwen_partition_survives_resume_export_and_backup[uk-en-qwen-shared-v6] _
+
+qwen_local = namespace(app=<carr_library.application.LibraryApp object at 0x7fadea2c9490>, service=<carr_library.assistant.translat..., entered=<threading.Event at 0x7fadea2ca390: unset>, release=<threading.Event at 0x7fadea2c8ed0: unset>, quiet=False))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-46/test_historical_qwen_partition3')
+schema = 'carr-translation-job/6'
+parts = ('...............................................................................................................................', 'QX-17....................................................................................................')
+source = 'uk', target = 'en'
+
+    @pytest.mark.parametrize('schema,parts', [
+        ('carr-translation-job/5', QWEN_OLD_PARTS),
+        ('carr-translation-job/6', QWEN_NEW_PARTS),
+    ], ids=['qwen-original-v5', 'qwen-shared-v6'])
+    @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+    def test_historical_qwen_partition_survives_resume_export_and_backup(
+            qwen_local, tmp_path, schema, parts, source, target):
+        local = qwen_local
+        identity = historical_job(local, QWEN_SOURCE, schema, parts, source=source, target=target)
+        before = local.service.jobs.path(identity).read_bytes()
+>       initial = local.service.jobs.load(identity)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/loopback/test_translation_schema_convergence.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/assistant/translation_state.py:505: in load
+    return validate_state_document(path.name, read_bytes(path, maximum=MAX_JOB_BYTES))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/assistant/translation_state.py:389: in validate_state_document
+    return (validate_translation_job(value, identity=job[1]) if job
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'allocations': [0, 0], 'approval': {'allow_loopback': True, 'budget_micros': 0, 'currency': 'USD', 'job_id': '3215b546fa9c407a8bc7dfc221307c78', ...}, 'created': '2026-12-04T21:01:25.677773+00:00', 'glossary': '', ...}
+
+    def validate_translation_job(value, *, identity=None):
+        if type(value) is not dict:
+            raise ValueError('Invalid typed translation checkpoint.')
+        advanced = is_advanced_job(value)
+        local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
+                'profile', 'title', 'source_text', 'source_sha256', 'source_language',
+                'target_language', 'language_catalog_sha256', 'approval', 'allocations',
+                'receipts', 'pending'}
+        if advanced or structured:
+            keys.add('glossary')
+        if structured:
+            keys.add('structure')
+        if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+                or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
+                or (identity is not None and value['id'] != identity)):
+            raise ValueError('Invalid typed translation checkpoint.')
+        root = text(value['library_root'], 'translation library binding', maximum=8192)
+        if not (Path(root).is_absolute() or PureWindowsPath(root).is_absolute()) or '://' in root or root.startswith(('\\\\', '//')):
+            raise ValueError('Invalid translation library binding.')
+        binding = value['ledger_identity']
+        if (type(binding) is not list or len(binding) != 2
+                or any(type(part) is not int or not 0 <= part < 2**128 for part in binding)):
+            raise ValueError('Invalid translation ledger binding.')
+        _stamp(value['created'])
+        _stamp(value['updated'])
+        if value['status'] not in ('queued', 'running', 'paused', 'attention', 'complete'):
+            raise ValueError('Invalid translation checkpoint status.')
+        text(value['title'], 'translation title', maximum=512)
+        if structured:
+            from .translation_structure import validate_structure
+            validate_structure(value['structure'], value['source_text'])
+        parts, mask = job_parts(value)
+        if value['source_sha256'] != text_hash(value['source_text']):
+            raise ValueError('The immutable translation source failed its hash check.')
+        _hash(value['language_catalog_sha256'])
+        try:
+            profile = ProviderProfile.from_dict(value['profile'])
+        except (TypeError, ValueError):
+            raise ValueError('Invalid translation profile binding.') from None
+        expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
+                             LOCAL_TRANSLATION_PROVIDER if local else
+                             'google-translation-v3' if advanced else 'google-translation-v2')
+        if (profile.provider != expected_provider or (not local and not profile.credential_ref)
+                or value['schema'] == HYMT_SCHEMA and profile.model != HYMT_MODEL):
+>           raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
+E           ValueError: Translation must bind the connected provider declared by its checkpoint version.
+
+src/carr_library/assistant/translation_state.py:231: ValueError
+_____ test_new_qwen_jobs_use_unshared_schema_and_intact_identifier[en-uk] ______
+
+qwen_local = namespace(app=<carr_library.application.LibraryApp object at 0x7fadea280890>, service=<carr_library.assistant.translat..., entered=<threading.Event at 0x7fadea280fd0: unset>, release=<threading.Event at 0x7fadea280a10: unset>, quiet=False))
+source = 'en', target = 'uk'
+
+    @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+    def test_new_qwen_jobs_use_unshared_schema_and_intact_identifier(qwen_local, source, target):
+        local = qwen_local
+        approval = translation_approval(local.profile, QWEN_SOURCE, source, target, 0)
+        identity = local.service.submit(local.profile, QWEN_SOURCE, source, target, approval=approval)
+        job = local.service.jobs.load(identity)
+>       assert job['schema'] == 'carr-translation-job/7'
+E       AssertionError: assert 'carr-translation-job/5' == 'carr-translation-job/7'
+E         
+E         - carr-translation-job/7
+E         ?                      ^
+E         + carr-translation-job/5
+E         ?                      ^
+
+tests/loopback/test_translation_schema_convergence.py:141: AssertionError
+_____ test_new_qwen_jobs_use_unshared_schema_and_intact_identifier[uk-en] ______
+
+qwen_local = namespace(app=<carr_library.application.LibraryApp object at 0x7fadea283310>, service=<carr_library.assistant.translat..., entered=<threading.Event at 0x7fadea280650: unset>, release=<threading.Event at 0x7fadea280e50: unset>, quiet=False))
+source = 'uk', target = 'en'
+
+    @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+    def test_new_qwen_jobs_use_unshared_schema_and_intact_identifier(qwen_local, source, target):
+        local = qwen_local
+        approval = translation_approval(local.profile, QWEN_SOURCE, source, target, 0)
+        identity = local.service.submit(local.profile, QWEN_SOURCE, source, target, approval=approval)
+        job = local.service.jobs.load(identity)
+>       assert job['schema'] == 'carr-translation-job/7'
+E       AssertionError: assert 'carr-translation-job/5' == 'carr-translation-job/7'
+E         
+E         - carr-translation-job/7
+E         ?                      ^
+E         + carr-translation-job/5
+E         ?                      ^
+
+tests/loopback/test_translation_schema_convergence.py:141: AssertionError
+_ test_shared_schema_does_not_rebind_historical_qwen_approval[local-provider] __
+
+qwen_local = namespace(app=<carr_library.application.LibraryApp object at 0x7fadea1e8390>, service=<carr_library.assistant.translat..., entered=<threading.Event at 0x7fadea282410: unset>, release=<threading.Event at 0x7fadea2835d0: unset>, quiet=False))
+damage = 'local-provider'
+
+    @pytest.mark.parametrize('damage', ['local-provider', 'hymt-profile', 'model', 'old-partition'])
+    def test_shared_schema_does_not_rebind_historical_qwen_approval(qwen_local, damage):
+        local = qwen_local
+        identity = historical_job(local, QWEN_SOURCE, 'carr-translation-job/6', QWEN_NEW_PARTS)
+        original = local.service.jobs.path(identity).read_bytes()
+>       job = local.service.jobs.load(identity)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/loopback/test_translation_schema_convergence.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/assistant/translation_state.py:505: in load
+    return validate_state_document(path.name, read_bytes(path, maximum=MAX_JOB_BYTES))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/assistant/translation_state.py:389: in validate_state_document
+    return (validate_translation_job(value, identity=job[1]) if job
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'allocations': [0, 0], 'approval': {'allow_loopback': True, 'budget_micros': 0, 'currency': 'USD', 'job_id': '4a54265defaf49e49a236520dee6825b', ...}, 'created': '2026-12-04T21:01:25.793566+00:00', 'glossary': '', ...}
+
+    def validate_translation_job(value, *, identity=None):
+        if type(value) is not dict:
+            raise ValueError('Invalid typed translation checkpoint.')
+        advanced = is_advanced_job(value)
+        local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
+                'profile', 'title', 'source_text', 'source_sha256', 'source_language',
+                'target_language', 'language_catalog_sha256', 'approval', 'allocations',
+                'receipts', 'pending'}
+        if advanced or structured:
+            keys.add('glossary')
+        if structured:
+            keys.add('structure')
+        if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+                or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
+                or (identity is not None and value['id'] != identity)):
+            raise ValueError('Invalid typed translation checkpoint.')
+        root = text(value['library_root'], 'translation library binding', maximum=8192)
+        if not (Path(root).is_absolute() or PureWindowsPath(root).is_absolute()) or '://' in root or root.startswith(('\\\\', '//')):
+            raise ValueError('Invalid translation library binding.')
+        binding = value['ledger_identity']
+        if (type(binding) is not list or len(binding) != 2
+                or any(type(part) is not int or not 0 <= part < 2**128 for part in binding)):
+            raise ValueError('Invalid translation ledger binding.')
+        _stamp(value['created'])
+        _stamp(value['updated'])
+        if value['status'] not in ('queued', 'running', 'paused', 'attention', 'complete'):
+            raise ValueError('Invalid translation checkpoint status.')
+        text(value['title'], 'translation title', maximum=512)
+        if structured:
+            from .translation_structure import validate_structure
+            validate_structure(value['structure'], value['source_text'])
+        parts, mask = job_parts(value)
+        if value['source_sha256'] != text_hash(value['source_text']):
+            raise ValueError('The immutable translation source failed its hash check.')
+        _hash(value['language_catalog_sha256'])
+        try:
+            profile = ProviderProfile.from_dict(value['profile'])
+        except (TypeError, ValueError):
+            raise ValueError('Invalid translation profile binding.') from None
+        expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
+                             LOCAL_TRANSLATION_PROVIDER if local else
+                             'google-translation-v3' if advanced else 'google-translation-v2')
+        if (profile.provider != expected_provider or (not local and not profile.credential_ref)
+                or value['schema'] == HYMT_SCHEMA and profile.model != HYMT_MODEL):
+>           raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
+E           ValueError: Translation must bind the connected provider declared by its checkpoint version.
+
+src/carr_library/assistant/translation_state.py:231: ValueError
+__ test_shared_schema_does_not_rebind_historical_qwen_approval[hymt-profile] ___
+
+qwen_local = namespace(app=<carr_library.application.LibraryApp object at 0x7fadea1dc810>, service=<carr_library.assistant.translat..., entered=<threading.Event at 0x7fadea1deb90: unset>, release=<threading.Event at 0x7fadea1de650: unset>, quiet=False))
+damage = 'hymt-profile'
+
+    @pytest.mark.parametrize('damage', ['local-provider', 'hymt-profile', 'model', 'old-partition'])
+    def test_shared_schema_does_not_rebind_historical_qwen_approval(qwen_local, damage):
+        local = qwen_local
+        identity = historical_job(local, QWEN_SOURCE, 'carr-translation-job/6', QWEN_NEW_PARTS)
+        original = local.service.jobs.path(identity).read_bytes()
+>       job = local.service.jobs.load(identity)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/loopback/test_translation_schema_convergence.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/assistant/translation_state.py:505: in load
+    return validate_state_document(path.name, read_bytes(path, maximum=MAX_JOB_BYTES))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/assistant/translation_state.py:389: in validate_state_document
+    return (validate_translation_job(value, identity=job[1]) if job
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'allocations': [0, 0], 'approval': {'allow_loopback': True, 'budget_micros': 0, 'currency': 'USD', 'job_id': '95edac3d9ed04d59943fbaa918860761', ...}, 'created': '2026-12-04T21:01:25.834675+00:00', 'glossary': '', ...}
+
+    def validate_translation_job(value, *, identity=None):
+        if type(value) is not dict:
+            raise ValueError('Invalid typed translation checkpoint.')
+        advanced = is_advanced_job(value)
+        local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
+                'profile', 'title', 'source_text', 'source_sha256', 'source_language',
+                'target_language', 'language_catalog_sha256', 'approval', 'allocations',
+                'receipts', 'pending'}
+        if advanced or structured:
+            keys.add('glossary')
+        if structured:
+            keys.add('structure')
+        if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+                or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
+                or (identity is not None and value['id'] != identity)):
+            raise ValueError('Invalid typed translation checkpoint.')
+        root = text(value['library_root'], 'translation library binding', maximum=8192)
+        if not (Path(root).is_absolute() or PureWindowsPath(root).is_absolute()) or '://' in root or root.startswith(('\\\\', '//')):
+            raise ValueError('Invalid translation library binding.')
+        binding = value['ledger_identity']
+        if (type(binding) is not list or len(binding) != 2
+                or any(type(part) is not int or not 0 <= part < 2**128 for part in binding)):
+            raise ValueError('Invalid translation ledger binding.')
+        _stamp(value['created'])
+        _stamp(value['updated'])
+        if value['status'] not in ('queued', 'running', 'paused', 'attention', 'complete'):
+            raise ValueError('Invalid translation checkpoint status.')
+        text(value['title'], 'translation title', maximum=512)
+        if structured:
+            from .translation_structure import validate_structure
+            validate_structure(value['structure'], value['source_text'])
+        parts, mask = job_parts(value)
+        if value['source_sha256'] != text_hash(value['source_text']):
+            raise ValueError('The immutable translation source failed its hash check.')
+        _hash(value['language_catalog_sha256'])
+        try:
+            profile = ProviderProfile.from_dict(value['profile'])
+        except (TypeError, ValueError):
+            raise ValueError('Invalid translation profile binding.') from None
+        expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
+                             LOCAL_TRANSLATION_PROVIDER if local else
+                             'google-translation-v3' if advanced else 'google-translation-v2')
+        if (profile.provider != expected_provider or (not local and not profile.credential_ref)
+                or value['schema'] == HYMT_SCHEMA and profile.model != HYMT_MODEL):
+>           raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
+E           ValueError: Translation must bind the connected provider declared by its checkpoint version.
+
+src/carr_library/assistant/translation_state.py:231: ValueError
+______ test_shared_schema_does_not_rebind_historical_qwen_approval[model] ______
+
+qwen_local = namespace(app=<carr_library.application.LibraryApp object at 0x7fadea42e690>, service=<carr_library.assistant.translat..., entered=<threading.Event at 0x7fadea42eb10: unset>, release=<threading.Event at 0x7fadea42ec50: unset>, quiet=False))
+damage = 'model'
+
+    @pytest.mark.parametrize('damage', ['local-provider', 'hymt-profile', 'model', 'old-partition'])
+    def test_shared_schema_does_not_rebind_historical_qwen_approval(qwen_local, damage):
+        local = qwen_local
+        identity = historical_job(local, QWEN_SOURCE, 'carr-translation-job/6', QWEN_NEW_PARTS)
+        original = local.service.jobs.path(identity).read_bytes()
+>       job = local.service.jobs.load(identity)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/loopback/test_translation_schema_convergence.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/assistant/translation_state.py:505: in load
+    return validate_state_document(path.name, read_bytes(path, maximum=MAX_JOB_BYTES))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/assistant/translation_state.py:389: in validate_state_document
+    return (validate_translation_job(value, identity=job[1]) if job
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'allocations': [0, 0], 'approval': {'allow_loopback': True, 'budget_micros': 0, 'currency': 'USD', 'job_id': '394c1cca1a4f4e6a8464cd5e7a7a30e6', ...}, 'created': '2026-12-04T21:01:25.877185+00:00', 'glossary': '', ...}
+
+    def validate_translation_job(value, *, identity=None):
+        if type(value) is not dict:
+            raise ValueError('Invalid typed translation checkpoint.')
+        advanced = is_advanced_job(value)
+        local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
+                'profile', 'title', 'source_text', 'source_sha256', 'source_language',
+                'target_language', 'language_catalog_sha256', 'approval', 'allocations',
+                'receipts', 'pending'}
+        if advanced or structured:
+            keys.add('glossary')
+        if structured:
+            keys.add('structure')
+        if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+                or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
+                or (identity is not None and value['id'] != identity)):
+            raise ValueError('Invalid typed translation checkpoint.')
+        root = text(value['library_root'], 'translation library binding', maximum=8192)
+        if not (Path(root).is_absolute() or PureWindowsPath(root).is_absolute()) or '://' in root or root.startswith(('\\\\', '//')):
+            raise ValueError('Invalid translation library binding.')
+        binding = value['ledger_identity']
+        if (type(binding) is not list or len(binding) != 2
+                or any(type(part) is not int or not 0 <= part < 2**128 for part in binding)):
+            raise ValueError('Invalid translation ledger binding.')
+        _stamp(value['created'])
+        _stamp(value['updated'])
+        if value['status'] not in ('queued', 'running', 'paused', 'attention', 'complete'):
+            raise ValueError('Invalid translation checkpoint status.')
+        text(value['title'], 'translation title', maximum=512)
+        if structured:
+            from .translation_structure import validate_structure
+            validate_structure(value['structure'], value['source_text'])
+        parts, mask = job_parts(value)
+        if value['source_sha256'] != text_hash(value['source_text']):
+            raise ValueError('The immutable translation source failed its hash check.')
+        _hash(value['language_catalog_sha256'])
+        try:
+            profile = ProviderProfile.from_dict(value['profile'])
+        except (TypeError, ValueError):
+            raise ValueError('Invalid translation profile binding.') from None
+        expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
+                             LOCAL_TRANSLATION_PROVIDER if local else
+                             'google-translation-v3' if advanced else 'google-translation-v2')
+        if (profile.provider != expected_provider or (not local and not profile.credential_ref)
+                or value['schema'] == HYMT_SCHEMA and profile.model != HYMT_MODEL):
+>           raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
+E           ValueError: Translation must bind the connected provider declared by its checkpoint version.
+
+src/carr_library/assistant/translation_state.py:231: ValueError
+__ test_shared_schema_does_not_rebind_historical_qwen_approval[old-partition] __
+
+qwen_local = namespace(app=<carr_library.application.LibraryApp object at 0x7fadea2704d0>, service=<carr_library.assistant.translat..., entered=<threading.Event at 0x7fadea2708d0: unset>, release=<threading.Event at 0x7fadea273650: unset>, quiet=False))
+damage = 'old-partition'
+
+    @pytest.mark.parametrize('damage', ['local-provider', 'hymt-profile', 'model', 'old-partition'])
+    def test_shared_schema_does_not_rebind_historical_qwen_approval(qwen_local, damage):
+        local = qwen_local
+        identity = historical_job(local, QWEN_SOURCE, 'carr-translation-job/6', QWEN_NEW_PARTS)
+        original = local.service.jobs.path(identity).read_bytes()
+>       job = local.service.jobs.load(identity)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/loopback/test_translation_schema_convergence.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/assistant/translation_state.py:505: in load
+    return validate_state_document(path.name, read_bytes(path, maximum=MAX_JOB_BYTES))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/assistant/translation_state.py:389: in validate_state_document
+    return (validate_translation_job(value, identity=job[1]) if job
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'allocations': [0, 0], 'approval': {'allow_loopback': True, 'budget_micros': 0, 'currency': 'USD', 'job_id': '9e5f7faccd32482ebd01f2188434cb73', ...}, 'created': '2026-12-04T21:01:25.927788+00:00', 'glossary': '', ...}
+
+    def validate_translation_job(value, *, identity=None):
+        if type(value) is not dict:
+            raise ValueError('Invalid typed translation checkpoint.')
+        advanced = is_advanced_job(value)
+        local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
+                'profile', 'title', 'source_text', 'source_sha256', 'source_language',
+                'target_language', 'language_catalog_sha256', 'approval', 'allocations',
+                'receipts', 'pending'}
+        if advanced or structured:
+            keys.add('glossary')
+        if structured:
+            keys.add('structure')
+        if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+                or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
+                or (identity is not None and value['id'] != identity)):
+            raise ValueError('Invalid typed translation checkpoint.')
+        root = text(value['library_root'], 'translation library binding', maximum=8192)
+        if not (Path(root).is_absolute() or PureWindowsPath(root).is_absolute()) or '://' in root or root.startswith(('\\\\', '//')):
+            raise ValueError('Invalid translation library binding.')
+        binding = value['ledger_identity']
+        if (type(binding) is not list or len(binding) != 2
+                or any(type(part) is not int or not 0 <= part < 2**128 for part in binding)):
+            raise ValueError('Invalid translation ledger binding.')
+        _stamp(value['created'])
+        _stamp(value['updated'])
+        if value['status'] not in ('queued', 'running', 'paused', 'attention', 'complete'):
+            raise ValueError('Invalid translation checkpoint status.')
+        text(value['title'], 'translation title', maximum=512)
+        if structured:
+            from .translation_structure import validate_structure
+            validate_structure(value['structure'], value['source_text'])
+        parts, mask = job_parts(value)
+        if value['source_sha256'] != text_hash(value['source_text']):
+            raise ValueError('The immutable translation source failed its hash check.')
+        _hash(value['language_catalog_sha256'])
+        try:
+            profile = ProviderProfile.from_dict(value['profile'])
+        except (TypeError, ValueError):
+            raise ValueError('Invalid translation profile binding.') from None
+        expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
+                             LOCAL_TRANSLATION_PROVIDER if local else
+                             'google-translation-v3' if advanced else 'google-translation-v2')
+        if (profile.provider != expected_provider or (not local and not profile.credential_ref)
+                or value['schema'] == HYMT_SCHEMA and profile.model != HYMT_MODEL):
+>           raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
+E           ValueError: Translation must bind the connected provider declared by its checkpoint version.
+
+src/carr_library/assistant/translation_state.py:231: ValueError
+_ test_historical_qwen_backup_still_checks_database_lineage[carr-translation-job/6] _
+
+qwen_local = namespace(app=<carr_library.application.LibraryApp object at 0x7fadea493790>, service=<carr_library.assistant.translat..., entered=<threading.Event at 0x7fadea493310: unset>, release=<threading.Event at 0x7fadea493bd0: unset>, quiet=False))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-46/test_historical_qwen_backup_st1')
+schema = 'carr-translation-job/6'
+
+    @pytest.mark.parametrize('schema', ['carr-translation-job/5', 'carr-translation-job/6'])
+    def test_historical_qwen_backup_still_checks_database_lineage(qwen_local, tmp_path, schema):
+        from tests.storage.test_translation_structure_backup import selection
+        local = qwen_local
+        app, _, _, document = selection(local.service)
+        original = source_text(document)
+        approval = translation_approval(local.profile, original, 'en', 'uk', 0, structure=document)
+        identity = local.service.submit(local.profile, original, 'en', 'uk', approval=approval, structure=document)
+        job = local.service.jobs.load(identity)
+        job['schema'] = schema
+        job['structure']['documents'][0]['context']['source_metadata']['author'] = 'Invented historical author'
+>       validate_translation_job(job)
+
+tests/loopback/test_translation_schema_convergence.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'allocations': [None, 0, None, None, 0, None, ...], 'approval': {'allow_loopback': True, 'budget_micros': 0, 'currenc...'job_id': 'd5c5922a4329468188dad0103f88fc38', ...}, 'created': '2026-12-04T21:01:26.502907+00:00', 'glossary': '', ...}
+
+    def validate_translation_job(value, *, identity=None):
+        if type(value) is not dict:
+            raise ValueError('Invalid typed translation checkpoint.')
+        advanced = is_advanced_job(value)
+        local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+        keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
+                'profile', 'title', 'source_text', 'source_sha256', 'source_language',
+                'target_language', 'language_catalog_sha256', 'approval', 'allocations',
+                'receipts', 'pending'}
+        if advanced or structured:
+            keys.add('glossary')
+        if structured:
+            keys.add('structure')
+        if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+                or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
+                or (identity is not None and value['id'] != identity)):
+            raise ValueError('Invalid typed translation checkpoint.')
+        root = text(value['library_root'], 'translation library binding', maximum=8192)
+        if not (Path(root).is_absolute() or PureWindowsPath(root).is_absolute()) or '://' in root or root.startswith(('\\\\', '//')):
+            raise ValueError('Invalid translation library binding.')
+        binding = value['ledger_identity']
+        if (type(binding) is not list or len(binding) != 2
+                or any(type(part) is not int or not 0 <= part < 2**128 for part in binding)):
+            raise ValueError('Invalid translation ledger binding.')
+        _stamp(value['created'])
+        _stamp(value['updated'])
+        if value['status'] not in ('queued', 'running', 'paused', 'attention', 'complete'):
+            raise ValueError('Invalid translation checkpoint status.')
+        text(value['title'], 'translation title', maximum=512)
+        if structured:
+            from .translation_structure import validate_structure
+            validate_structure(value['structure'], value['source_text'])
+        parts, mask = job_parts(value)
+        if value['source_sha256'] != text_hash(value['source_text']):
+            raise ValueError('The immutable translation source failed its hash check.')
+        _hash(value['language_catalog_sha256'])
+        try:
+            profile = ProviderProfile.from_dict(value['profile'])
+        except (TypeError, ValueError):
+            raise ValueError('Invalid translation profile binding.') from None
+        expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
+                             LOCAL_TRANSLATION_PROVIDER if local else
+                             'google-translation-v3' if advanced else 'google-translation-v2')
+        if (profile.provider != expected_provider or (not local and not profile.credential_ref)
+                or value['schema'] == HYMT_SCHEMA and profile.model != HYMT_MODEL):
+>           raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
+E           ValueError: Translation must bind the connected provider declared by its checkpoint version.
+
+src/carr_library/assistant/translation_state.py:231: ValueError
+=========================== short test summary info ============================
+FAILED tests/loopback/test_translation_schema_convergence.py::test_historical_qwen_partition_survives_resume_export_and_backup[en-uk-qwen-shared-v6]
+FAILED tests/loopback/test_translation_schema_convergence.py::test_historical_qwen_partition_survives_resume_export_and_backup[uk-en-qwen-shared-v6]
+FAILED tests/loopback/test_translation_schema_convergence.py::test_new_qwen_jobs_use_unshared_schema_and_intact_identifier[en-uk]
+FAILED tests/loopback/test_translation_schema_convergence.py::test_new_qwen_jobs_use_unshared_schema_and_intact_identifier[uk-en]
+FAILED tests/loopback/test_translation_schema_convergence.py::test_shared_schema_does_not_rebind_historical_qwen_approval[local-provider]
+FAILED tests/loopback/test_translation_schema_convergence.py::test_shared_schema_does_not_rebind_historical_qwen_approval[hymt-profile]
+FAILED tests/loopback/test_translation_schema_convergence.py::test_shared_schema_does_not_rebind_historical_qwen_approval[model]
+FAILED tests/loopback/test_translation_schema_convergence.py::test_shared_schema_does_not_rebind_historical_qwen_approval[old-partition]
+FAILED tests/loopback/test_translation_schema_convergence.py::test_historical_qwen_backup_still_checks_database_lineage[carr-translation-job/6]
+9 failed, 4 passed in 2.27s

@@ -13,6 +13,7 @@ import unittest
 from unittest import mock
 
 import product_diarization_probe as probe
+from compare_native_product import compare
 
 
 class ProductProbeContracts(unittest.TestCase):
@@ -116,6 +117,90 @@ class ProductProbeContracts(unittest.TestCase):
         self.assertFalse(receipt['inference_performed'])
         self.assertEqual(receipt['speaker_labels'], 'project_edits_with_native_observation')
 
+    def test_independent_export_semantics_reject_rehashed_payloads(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe.native, 'diarize_project',
+                side_effect=lambda project, *a, **kw: self.result(project, reviewed)):
+            probe.observe_case('audit', self.media, 5000, reviewed, self.private, self.evidence)
+        case = self.evidence / 'audit'
+        project = json.loads((case / 'saved-project.json').read_text('utf-8'))
+        folder = case / 'exports'
+        receipt_path = folder / 'edited-export.json'
+        original_receipt = receipt_path.read_bytes()
+        for name in ('transcript.txt', 'transcript.srt', 'transcript.vtt',
+                     'transcript.json', 'subtitle-project.json'):
+            with self.subTest(name=name):
+                path = folder / name
+                original = path.read_bytes()
+                raw = b'{}' if name.endswith('.json') else b'wrong'
+                path.write_bytes(raw)
+                receipt = json.loads(original_receipt)
+                for row in receipt['outputs']:
+                    if row['path'] == name:
+                        row.update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+                receipt_path.write_text(json.dumps(receipt), encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    probe.verify_exports(project, folder)
+                path.write_bytes(original)
+                receipt_path.write_bytes(original_receipt)
+        probe.verify_exports(project, folder)
+
+    def test_independent_export_inventory_and_truthful_provenance(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe.native, 'diarize_project',
+                side_effect=lambda project, *a, **kw: self.result(project, reviewed)):
+            probe.observe_case('audit', self.media, 5000, reviewed, self.private, self.evidence)
+        case = self.evidence / 'audit'
+        project = json.loads((case / 'saved-project.json').read_text('utf-8'))
+        folder = case / 'exports'
+        path = folder / 'edited-export.json'
+        original = path.read_bytes()
+        receipt = json.loads(original)
+        receipt['outputs'][-1] = receipt['outputs'][0]
+        path.write_text(json.dumps(receipt), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'inventory'):
+            probe.verify_exports(project, folder)
+        receipt = json.loads(original)
+        receipt['inference_performed'] = True
+        path.write_text(json.dumps(receipt), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'provenance'):
+            probe.verify_exports(project, folder)
+        path.write_bytes(original)
+        (folder / 'transcript.vtt').unlink()
+        with self.assertRaisesRegex(ValueError, 'inventory'):
+            probe.verify_exports(project, folder)
+
+    def test_full_attention_mode_must_reach_product_and_retained_provenance(self):
+        reviewed = self.reviewed()
+        def execute(project, media, manifest, **kwargs):
+            self.assertEqual(kwargs['inference_mode'], 'full-attention')
+            revised = self.result(project, reviewed)
+            revised['speaker_annotation']['runtime']['inference_mode'] = 'full-attention'
+            return probe.subtitles.validate_project(revised)
+        with mock.patch.object(probe.native, 'diarize_project', side_effect=execute):
+            result = probe.observe_case('full-attention', self.media, 5000, reviewed,
+                self.private, self.evidence, inference_mode='full-attention')
+        self.assertEqual(result['runtime']['inference_mode'], 'full-attention')
+        self.assertEqual(result['save_reopen_export'], 'PASS')
+
+    def test_wrong_retained_mode_is_not_admitted(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe.native, 'diarize_project',
+                side_effect=lambda project, *a, **kw: self.result(project, reviewed)):
+            with self.assertRaisesRegex(ValueError, 'selected inference mode'):
+                probe.observe_case('wrong-mode', self.media, 5000, reviewed,
+                    self.private, self.evidence, inference_mode='full-attention')
+
+    def test_product_score_rejects_mismatched_pcm_before_loading_project(self):
+        work = self.root / 'work'
+        media = work / 'pack' / probe.admitted.PCM_FILE
+        media.parent.mkdir(parents=True)
+        media.write_bytes(b'actual fixture bytes')
+        case = {'media_sha256': probe.admitted._digest(media),
+                'runtime': {'decoded_sha256': '0' * 64}}
+        with self.assertRaisesRegex(ValueError, 'exact public PCM'):
+            probe.score_product_case(work, self.evidence, case)
+
     def test_empty_silence_round_trips_as_success(self):
         reviewed = self.reviewed()
         with mock.patch.object(probe.native, 'diarize_project',
@@ -203,6 +288,130 @@ class ProductProbeContracts(unittest.TestCase):
                 mock.patch.object(probe.admitted, '_json', side_effect=OSError('diagnostic disk')):
             with self.assertRaisesRegex(RuntimeError, 'native primary'):
                 probe.qualify(self.root, self.evidence, '1' * 64, '2' * 64, 'a' * 40)
+
+
+    def test_full_recording_observer_uses_whole_duration_and_separate_silence(self):
+        reviewed = self.reviewed()
+        root = self.root / 'long-library'
+        evidence = self.root / 'long-evidence'
+        with mock.patch.object(probe, 'observe_case', return_value={'status': 'PASS'}) as run:
+            reports = probe.observe_cases(reviewed, self.media, root, evidence,
+                fixture_name='full-recording')
+        self.assertEqual(len(reports), 2)
+        self.assertEqual(run.call_args_list[0].args[:3], ('ami-public', self.media, 60000))
+        self.assertEqual(run.call_args_list[1].args[2], 5000)
+        self.assertTrue(run.call_args_list[1].kwargs['silence'])
+        with probe.wave.open(str(evidence / 'silence-control.wav'), 'rb') as source:
+            self.assertEqual(source.getnframes(), 80000)
+
+    def test_full_recording_score_rejects_wrong_duration_before_loading_project(self):
+        work = self.root / 'work'
+        fixture = probe.admitted.fixture_for('full-recording')
+        media = work / 'pack' / fixture['pcm']
+        media.parent.mkdir(parents=True)
+        media.write_bytes(b'actual full fixture bytes')
+        digest = probe.admitted._digest(media)
+        case = {'media_sha256': digest, 'runtime': {'decoded_sha256': digest},
+                'duration_ms': 30000}
+        with mock.patch.object(probe.subtitles, 'load_project') as load:
+            with self.assertRaisesRegex(ValueError, 'wrong fixture duration'):
+                probe.score_product_case(work, self.evidence, case, fixture_name='full-recording')
+        load.assert_not_called()
+
+    def test_full_recording_score_uses_exact_fixture_id_and_reference(self):
+        work = self.root / 'work'
+        fixture = probe.admitted.fixture_for('full-recording')
+        media = work / 'pack' / fixture['pcm']
+        reference = work / 'pack' / fixture['reference']
+        media.parent.mkdir(parents=True)
+        media.write_bytes(b'actual full fixture bytes')
+        reference.write_bytes(b'actual full reference bytes')
+        digest = probe.admitted._digest(media)
+        runtime = {'decoded_sha256': digest}
+        case = {'media_sha256': digest, 'runtime': runtime, 'duration_ms': 60000,
+                'project_sha256': 'p', 'native_observation_sha256': 'h'}
+        project = {'duration_ms': 60000, 'speaker_annotation': {
+            'sha256': 'h', 'runtime': runtime, 'observation': {}}}
+        with mock.patch.object(probe.subtitles, 'load_project', return_value=(project, 'p')), \
+                mock.patch.object(probe.admitted, 'rttm_observation', return_value={}) as ref, \
+                mock.patch.object(probe.admitted, 'score_pcm', return_value={'der': 0.25}) as score:
+            result = probe.score_product_case(work, self.evidence, case, fixture_name='full-recording')
+        self.assertEqual(result, {'der': 0.25})
+        self.assertEqual(ref.call_args.args, (media, reference))
+        self.assertEqual(ref.call_args.kwargs['duration_ms'], 60000)
+        self.assertEqual(ref.call_args.kwargs['recording_id'], fixture['recording_id'])
+        self.assertEqual(score.call_args.args[0], media)
+
+    def test_full_recording_preparation_binds_selected_pack(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe, 'source_identity'), \
+                mock.patch.object(probe.admitted, 'review_pack', return_value={'files': self.inventory}) as review, \
+                mock.patch.object(probe, 'materialize_runtime', return_value=reviewed):
+            result = probe.prepare(self.root, self.evidence, '1' * 64, 'a' * 40,
+                fixture_name='full-recording')
+        review.assert_called_once_with(self.root, '1' * 64, 'a' * 40, fixture_name='full-recording')
+        self.assertEqual(result['fixture']['duration_ms'], 60000)
+        self.assertEqual(result['native_inference'], 'NOT_RUN')
+
+
+
+class ParityContracts(unittest.TestCase):
+    def inputs(self):
+        fixture = {'duration_ms': 60000, 'recording_id': 'fixed'}
+        metrics = {'der': {'status': 'MEASURED', 'result': {'der': .25, 'missed_speaker_ms': 7}}}
+        hashes = dict(media_sha256='1'*64, reference_sha256='2'*64, hypothesis_sha256='3'*64)
+        standalone = dict(schema='res07-native-diarization-run-v1', status='PASS', phase='complete',
+            inference='NATIVE_PIPELINE_RETURNED', child_exit_code=0, source_commit='a'*40,
+            manifest_sha256='4'*64, fixture=fixture, duration_ms=60000, inference_mode='streaming',
+            segmentation_profile='default', model={'sha256': '5'*64, 'revision': 'pinned'},
+            metrics=metrics, **hashes)
+        score = dict(duration_ms=60000, metrics=deepcopy(metrics), **hashes)
+        case = dict(duration_ms=60000, media_sha256='1'*64,
+            runtime=dict(model_sha256='5'*64, model_revision='pinned', decoded_sha256='1'*64))
+        args = dict(fixture=fixture, source_commit='a'*40, manifest_sha256='4'*64, inference_mode='streaming')
+        return standalone, score, case, args
+
+    def test_equal_observations(self):
+        native, score, case, args = self.inputs()
+        report = compare(native, score, case, **args)
+        self.assertEqual(report['status'], 'PASS')
+        self.assertEqual(len(report['checks']), 9)
+
+    def test_stale_or_failed_standalone(self):
+        for key, value in [('source_commit', 'b'*40), ('manifest_sha256', '6'*64),
+                           ('child_exit_code', 1), ('phase', 'preflight'), ('inference_mode', 'full-attention'),
+                           ('segmentation_profile', 'short-turns'), ('duration_ms', 30000)]:
+            with self.subTest(key=key):
+                native, score, case, args = self.inputs()
+                native[key] = value
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_missing_or_changed_hashes(self):
+        for key in ('media_sha256', 'reference_sha256', 'hypothesis_sha256'):
+            with self.subTest(key=key):
+                native, score, case, args = self.inputs()
+                score[key] = '6'*64
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+                del score[key]
+                del native[key]
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_model_or_decoded_pcm_change(self):
+        for key in ('model_sha256', 'model_revision', 'decoded_sha256'):
+            with self.subTest(key=key):
+                native, score, case, args = self.inputs()
+                case['runtime'][key] = 'wrong'
+                self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
+
+    def test_same_der_scalar_different_components_fails(self):
+        native, score, case, args = self.inputs()
+        score['metrics']['der']['result']['missed_speaker_ms'] = 8
+        self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
+
+    def test_not_measured_is_not_parity(self):
+        native, score, case, args = self.inputs()
+        native['metrics'] = score['metrics'] = {'der': {'status': 'NOT_RUN'}}
+        self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
 
 
 if __name__ == '__main__':

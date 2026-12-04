@@ -95,6 +95,23 @@ def _paragraph_ranges(text):
     yield start, len(text)
 
 
+def _sentence_ranges(text, pattern):
+    # Coalesce punctuation-based ranges across a period between decimal
+    # digits. Stream matches rather than backtracking over an entire number
+    # or changing the source (dates and version numbers retain their dots).
+    start = None
+    for match in re.finditer(pattern, text):
+        if start is None:
+            start = match.start()
+        end = match.end()
+        if (end < len(text) and end - match.start() >= 2
+                and text[end - 1] == '.' and text[end - 2].isdecimal()
+                and text[end].isdecimal()):
+            continue
+        yield start, end
+        start = None
+
+
 def select_range(text, mode, *, cursor=0, selection=None):
     """Resolve a finite reading command without changing the source text."""
     _text(text)
@@ -120,10 +137,12 @@ def select_range(text, mode, *, cursor=0, selection=None):
             'word': r'\S+',
             'line': r'[^' + line_chars + r']+',
             'sentence': (r'[^.!?。！？' + line_chars + r']+'
-                         r'(?:[.!?。！？]+' + closers + r'|(?=[' + line_chars + r']|\Z))'),
+                         r'(?:[.!?。！？]+' + closers + r'|(?=[' + line_chars + r']|\Z))'
+                         r'|[.!?。！？]+' + closers),
         }
         point = min(cursor, len(text) - 1)
         ranges = (_paragraph_ranges(text) if mode == 'paragraph' else
+                  _sentence_ranges(text, patterns[mode]) if mode == 'sentence' else
                   (match.span() for match in re.finditer(patterns[mode], text)))
         for start, end in ranges:
             if end > point and text[start:end].strip():
@@ -149,7 +168,7 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     newline or the end of the selected range. Leading whitespace is consumed
     once by the existing scan, including a newline just beyond a previous cap.
     A terminator extending beyond that cap retains only its parser position,
-    punctuation family and closing-quote stage for the next bounded window.
+    presence of CJK punctuation and closing-quote stage for the next window.
     """
     if (not isinstance(text, str) or len(text) > MAX_TEXT_CHARACTERS
             or type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
@@ -166,25 +185,34 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     # do not require a following space, and retained source lines may use
     # CR, NEL or Unicode line/paragraph separators instead of LF.
     closers = r"[»”’\"')\]】」』）]*"
-    boundary = r'[.!?]+' + closers + r'(?=\s|$)|[。！？]+' + closers + r'|\r\n|[\r\n\x85\u2028\u2029]'
+    boundary = r'[.!?。！？]+' + closers + r'|\r\n|[\r\n\x85\u2028\u2029]'
     # Inspect one following character within the selected range so a period
     # at the artificial size limit is not mistaken for a sentence end.
     matches = list(re.finditer(boundary, text[start:min(end, stop + 1)]))
-    candidates = [match for match in matches if match.end() <= stop - start]
+    # Keep mixed ASCII/CJK terminal marks in one run. ASCII-only marks
+    # still require whitespace or the true selected-range end (not the
+    # artificial lookahead end); CJK marks and line breaks do not.
+    candidates = [match for match in matches if match.end() <= stop - start and (
+                      match.group()[0] in '\r\n\x85\u2028\u2029'
+                      or any(char in '。！？' for char in match.group())
+                      or start + match.end() == end
+                      or text[start + match.end()].isspace())]
     pending = None
     observed_end = None
     if not candidates and matches:
         # A terminator plus closing quotes may straddle the hard reader cap.
         # Keep its finite parser state rather than treating the following
         # quotes and sentence as one utterance or scanning the whole remainder.
-        match = matches[0]
-        first = text[start + match.start()]
-        if match.end() > stop - start and first in '.!?。！？':
+        # An earlier decimal dot is not a boundary and must not hide a
+        # later terminal run that extends through the lookahead character.
+        match = next((match for match in matches if match.end() > stop - start), None)
+        if match is not None and text[start + match.start()] in '.!?。！？':
             position = start + match.end()
             if position == end:
                 observed_end = position
             else:
-                pending = (position, first in '。！？', text[position - 1] in _UTTERANCE_CLOSERS)
+                pending = (position, any(char in '。！？' for char in match.group()),
+                           text[position - 1] in _UTTERANCE_CLOSERS)
     complete = bool(candidates) or stop == end
     if candidates:
         stop = start + candidates[0].end()
@@ -210,10 +238,10 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
 def _continue_utterance_boundary(text, pending, end, stop):
     """Advance only the pending punctuation/closers within this reader window."""
     position, cjk, closing = pending
-    punctuation = '。！？' if cjk else '.!?'
     while position < min(end, stop):
         char = text[position]
-        if not closing and char in punctuation:
+        if not closing and char in '.!?。！？':
+            cjk = cjk or char in '。！？'
             position += 1
         elif char in _UTTERANCE_CLOSERS:
             closing = True

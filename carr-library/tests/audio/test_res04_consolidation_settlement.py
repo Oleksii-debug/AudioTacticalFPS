@@ -1,5 +1,6 @@
 """Consolidation receipt and all referenced PCM must survive one validation interval."""
 from dataclasses import asdict
+import errno
 import json
 import os
 from pathlib import Path
@@ -59,7 +60,10 @@ def _mutate(path, mode):
         substitute = path.with_suffix('.swap')
         substitute.write_bytes(changed)
         os.utime(substitute, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
-        os.replace(substitute, path)
+        try:
+            os.replace(substitute, path)
+        finally:
+            substitute.unlink(missing_ok=True)
     else:
         path.write_bytes(changed)
         os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
@@ -74,7 +78,6 @@ def test_unchanged_receipt_and_pcm(tmp_path, rate, first_channels, second_channe
     assert [sha256_file(path) for path in (receipt, *assets)] == stamps
 
 
-@pytest.mark.skipif(os.name != 'posix', reason='POSIX external writer fault injection; Windows native leases tested separately')
 @pytest.mark.parametrize('rate', SAMPLE_RATES)
 @pytest.mark.parametrize('mode', ['rewrite', 'replace'])
 @pytest.mark.parametrize('target,after', [('receipt', 0), ('receipt', 3), ('first', 1), ('first', 2), ('first', 3),
@@ -85,23 +88,49 @@ def test_changed_receipt_or_previously_verified_asset(tmp_path, monkeypatch, rat
     original = consolidation._asset
     read_json = consolidation.read_json
     calls = 0
+    denied = []
+    before = {path: sha256_file(path) for path in (receipt, *assets)}
+
+    def attempt_change():
+        if os.name == 'nt':
+            # Real Windows read leases must refuse both write and rename.
+            # Do not let an arbitrary callback exception count as rejection.
+            with pytest.raises(OSError) as exc:
+                _mutate(selected, mode)
+            assert (exc.value.errno in (errno.EACCES, errno.EPERM)
+                    or getattr(exc.value, 'winerror', None) in (5, 32, 33))
+            denied.append(True)
+        else:
+            _mutate(selected, mode)
+
     def read_then_change(*args, **kwargs):
         value = read_json(*args, **kwargs)
         if after == 0:
-            _mutate(selected, mode)
+            attempt_change()
         return value
     def verify_then_change(*args, **kwargs):
         nonlocal calls
         result = original(*args, **kwargs)
         calls += 1
         if calls == after:
-            _mutate(selected, mode)
+            attempt_change()
         return result
     monkeypatch.setattr(consolidation, 'read_json', read_then_change)
     monkeypatch.setattr(consolidation, '_asset', verify_then_change)
-    with pytest.raises((ValueError, RuntimeError, OSError)):
-        consolidation.verify_receipt(tmp_path, receipt)
-    assert calls >= after or after == 0
+    if os.name == 'nt':
+        assert consolidation.verify_receipt(tmp_path, receipt) is not None
+        assert denied == [True] and calls == 3
+        assert {path: sha256_file(path) for path in before} == before
+        # Positive control: after all leases close, the same mutation is
+        # possible. A permission/configuration failure cannot fake protection.
+        _mutate(selected, mode)
+        assert sha256_file(selected) != before[selected]
+        assert all(sha256_file(path) == old for path, old in before.items() if path != selected)
+    else:
+        with pytest.raises((ValueError, RuntimeError, OSError)):
+            consolidation.verify_receipt(tmp_path, receipt)
+        assert calls >= after or after == 0
+        assert sha256_file(selected) != before[selected]
 
 
 @pytest.mark.parametrize('rate', SAMPLE_RATES)
@@ -197,7 +226,8 @@ def test_cancelled_directory_settlement_cannot_acknowledge(tmp_path, monkeypatch
     assert {key: sha256_file(path) for key,path in source.items()} == original
 
 
-@pytest.mark.skipif(os.name != 'posix', reason='External mutation fault injection is POSIX-specific')
+# No payload read lease is held during directory settlement on either OS.
+# Mutations must be detected during the subsequent final verification.
 @pytest.mark.parametrize('rate', SAMPLE_RATES)
 @pytest.mark.parametrize('boundary', ['assets', 'root'])
 @pytest.mark.parametrize('target', ['receipt', 'first', 'second', 'output'])

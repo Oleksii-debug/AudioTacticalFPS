@@ -143,6 +143,146 @@ def parts(project, timeline, provenance, language, creator, publisher, check):
         'styles.css': CSS, 'provenance.json': encode(provenance)}
 
 
+def _chapter_targets(provenance, intervals, check):
+    """Index the first measured interval once; keep cancellation responsive."""
+    first_by_chapter = {}
+    for row in intervals:
+        check()
+        chapter = row.get('chapter')
+        if not isinstance(chapter, str):
+            raise ValueError('Invalid DAISY interval chapter.')
+        first_by_chapter.setdefault(chapter, row['id'])
+    targets = [('title', provenance['title'], 'heading')]
+    for chapter in provenance['chapters']:
+        check()
+        if not isinstance(chapter, dict) or not isinstance(chapter.get('id'), str):
+            raise ValueError('Invalid DAISY chapter provenance.')
+        first = first_by_chapter.get(chapter['id'])
+        if first is None:
+            raise ValueError('DAISY chapter has no measured audio target.')
+        targets.append((chapter['id'], chapter['title'], 'par-' + first))
+    return targets
+
+
+def _daisy_v2_structure(content, provenance, intervals, check):
+    """Bind DAISY v2 chapter text, order, and roles to measured provenance."""
+    ns = '{' + XHTML + '}'
+    chapters = provenance['chapters']
+    groups = {chapter['id']: [] for chapter in chapters}
+    if len(groups) != len(chapters):
+        raise ValueError('DAISY chapter structure has duplicate provenance identities.')
+    order = []
+    for row in intervals:
+        check()
+        chapter = row['chapter']
+        if chapter not in groups:
+            raise ValueError('DAISY chapter structure has an undeclared interval.')
+        if not groups[chapter]:
+            order.append(chapter)
+        elif order[-1] != chapter:
+            raise ValueError('DAISY chapter structure has disjoint intervals.')
+        groups[chapter].append(row)
+    if order != list(groups):
+        raise ValueError('DAISY chapter structure differs from measured chapter order.')
+    bodies = content.findall(ns + 'body')
+    if len(bodies) != 1:
+        raise ValueError('DAISY chapter structure requires one content body.')
+    body = bodies[0]
+    if (len(body) != len(chapters) + 2 or body[0].tag != ns + 'h1'
+            or body[0].attrib != {'id': 'publication-title'} or len(body[0])
+            or body[0].text != provenance['title'] or body[1].tag != ns + 'p'
+            or body[1].attrib or len(body[1])
+            or not isinstance(provenance.get('timing_notice'), str)
+            or not provenance['timing_notice'].strip()
+            or body[1].text != provenance['timing_notice']
+            or (body.text or '').strip() or (body[0].tail or '').strip()
+            or (body[1].tail or '').strip()):
+        raise ValueError('DAISY chapter structure has unexpected content body members.')
+    for section, chapter in zip(list(body)[2:], chapters):
+        check()
+        rows = groups[chapter['id']]
+        if (section.tag != ns + 'div' or section.get('id') != chapter['id']
+                or len(section) != len(rows) + 1 or section[0].tag != ns + 'h2'
+                or len(section[0]) or section[0].text != chapter['title']
+                or (section.text or '').strip() or (section.tail or '').strip()
+                or (section[0].tail or '').strip()):
+            raise ValueError('DAISY chapter structure differs from its declared heading or intervals.')
+        for paragraph, row in zip(list(section)[1:], rows):
+            check()
+            role = row['role']
+            expected_class = 'spoken' if row['kind'] == 'line' else 'audio-interval'
+            if (row['scene'] != chapter['scene'] or row['kind'] not in ('line', 'audio-interval')
+                    or (row['kind'] == 'line') != isinstance(role, str)
+                    or (row['kind'] == 'audio-interval' and role is not None)
+                    or paragraph.tag != ns + 'p' or paragraph.get('class') != expected_class
+                    or len(paragraph) != (2 if role is not None else 1)
+                    or (paragraph.text or '').strip() or (paragraph.tail or '').strip()):
+                raise ValueError('DAISY chapter structure differs from its measured paragraph.')
+            if role is not None:
+                label = paragraph[0]
+                if (label.tag != ns + 'span' or label.attrib != {'class': 'role'}
+                        or len(label) or label.text != role + ': '
+                        or (label.tail or '').strip()):
+                    raise ValueError('DAISY chapter structure differs from its declared role.')
+            span = paragraph[-1]
+            if (span.tag != ns + 'span' or span.attrib != {'id': row['id']} or len(span)
+                    or (span.tail or '').strip()):
+                raise ValueError('DAISY chapter structure differs from its ordered text intervals.')
+    check()
+
+
+def _daisy_v2_ncc(ncc, provenance, required, metadata, targets, check):
+    """Bind the produced navigation document to its exact passive profile."""
+    ns = '{' + XHTML + '}'
+    creator = provenance.get('creator')
+    if not isinstance(creator, str):
+        raise ValueError('DAISY v2 navigation creator is invalid.')
+    expected = required | {'ncc:depth': '2', 'ncc:multimediaType': 'audioPartText',
+                           'ncc:generator': 'Resonance'}
+    if creator:
+        expected['dc:creator'] = creator
+    if metadata != expected:
+        raise ValueError('DAISY v2 navigation metadata differs from its retained profile.')
+    if ([node.tag for node in ncc] != [ns + 'head', ns + 'body']
+            or ncc.attrib != {'lang': provenance['language'],
+                '{http://www.w3.org/XML/1998/namespace}lang': provenance['language']}
+            or (ncc.text or '').strip()):
+        raise ValueError('DAISY v2 navigation document structure is invalid.')
+    head, body = ncc
+    if ((head.text or '').strip() or (head.tail or '').strip()
+            or (body.text or '').strip() or (body.tail or '').strip()):
+        raise ValueError('DAISY v2 navigation has text outside its declared labels.')
+    expected_head = [(ns + 'title', (), provenance['title']),
+        (ns + 'meta', (('content', 'text/html; charset=utf-8'), ('http-equiv', 'Content-Type')), ''),
+        (ns + 'link', (('href', 'styles.css'), ('rel', 'stylesheet'), ('type', 'text/css')), ''),
+        (ns + 'link', (('href', 'provenance.json'), ('rel', 'related'), ('type', 'application/json')), ''),
+        (ns + 'link', (('href', 'source.html'), ('rel', 'related'), ('type', 'application/xhtml+xml')), '')]
+    expected_head.extend((ns + 'meta', (('content', value), ('name', key)), '')
+                         for key, value in expected.items())
+    actual_head = []
+    for node in head:
+        check()
+        if len(node) or (node.tail or '').strip():
+            raise ValueError('DAISY v2 navigation head has unexpected content.')
+        actual_head.append((node.tag, tuple(sorted(node.attrib.items())),
+                            (node.text or '') if node.tag == ns + 'title' else (node.text or '').strip()))
+    if sorted(actual_head) != sorted(expected_head):
+        raise ValueError('DAISY v2 navigation head differs from its retained profile.')
+    if len(body) != len(targets):
+        raise ValueError('DAISY v2 navigation chapter count differs from measured targets.')
+    for index, (node, (identity, label, interval)) in enumerate(zip(body, targets)):
+        check()
+        if (node.tag != ns + ('h1' if index == 0 else 'h2')
+                or node.attrib != {'id': identity, 'class': 'title' if index == 0 else 'chapter'}
+                or len(node) != 1 or (node.text or '').strip() or (node.tail or '').strip()):
+            raise ValueError('DAISY v2 navigation heading differs from its declared target.')
+        link = node[0]
+        if (link.tag != ns + 'a' or link.attrib != {'href': 'book.smil#' + interval}
+                or len(link) or link.text != label or (link.tail or '').strip()):
+            raise ValueError('DAISY v2 navigation link differs from its declared target.')
+    check()
+
+
 def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
     """Validate this producer's exact bounded profile; never fetch DTD/resources."""
     path = local_path(path, exists=True)
@@ -285,6 +425,8 @@ def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
             cursor = expected['end']
         if sequence.get('dur') != _clock(provenance['duration']) or abs(cursor - provenance['duration']) > 1e-6:
             raise ValueError('DAISY synchronization duration is incomplete.')
+        if provenance['schema'] == 'resonance-daisy-2.02/2':
+            _daisy_v2_structure(content, provenance, intervals, check)
         metadata_nodes = ncc.findall(ns + 'head/' + ns + 'meta[@name]')
         metadata = {node.get('name'): node.get('content') for node in metadata_nodes}
         required = {'dc:format': 'Daisy 2.02', 'dc:identifier': 'urn:uuid:' + str(UUID(hex=provenance['publication_id'])),
@@ -296,20 +438,18 @@ def _inspect_daisy(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
         if len(metadata) != len(metadata_nodes) or any(metadata.get(key) != value for key, value in required.items()):
             raise ValueError('DAISY navigation metadata differs from its publication provenance.')
         navigation = ncc.find(ns + 'body')
-        targets = [('title', provenance['title'], 'heading')]
-        for chapter in provenance['chapters']:
-            first = next((row for row in intervals if row['chapter'] == chapter['id']), None)
-            if first is None:
-                raise ValueError('DAISY chapter has no measured audio target.')
-            targets.append((chapter['id'], chapter['title'], 'par-' + first['id']))
+        targets = _chapter_targets(provenance, intervals, check)
         if navigation is None or len(navigation) != len(targets):
             raise ValueError('DAISY chapter navigation is incomplete.')
         for index, (node, (identity, label, interval)) in enumerate(zip(navigation, targets)):
+            check()
             link = node.find(ns + 'a')
             if (node.tag != ns + ('h1' if index == 0 else 'h2') or node.get('id') != identity
                     or link is None or len(node) != 1 or ''.join(link.itertext()) != label
                     or link.get('href') != 'book.smil#' + interval):
                 raise ValueError('DAISY navigation does not target the declared measured chapter.')
+        if provenance['schema'] == 'resonance-daisy-2.02/2':
+            _daisy_v2_ncc(ncc, provenance, required, metadata, targets, check)
         smil_meta = {node.get('name'): node.get('content') for node in smil.findall('head/meta')}
         if (len(smil_meta) != len(smil_head) - 1 or smil_meta.get('dc:format') != 'Daisy 2.02'
                 or smil_meta.get('dc:identifier') != required['dc:identifier']

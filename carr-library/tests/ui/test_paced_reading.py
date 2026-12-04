@@ -8,7 +8,8 @@ from carr_library.ui import paced_reading as ui
 
 
 @pytest.fixture
-def paced(view, monkeypatch):
+def paced(view, monkeypatch, request):
+    view.owner.ui_language = getattr(request, 'param', 'en')
     clock, focus = [0.0], [None]
     class FocusButton(Widget):
         def SetFocus(self):
@@ -225,3 +226,124 @@ def test_preview_focus_is_not_stolen_on_pause_or_tick(paced):
     dialog.on_tick()
     dialog.on_pause()
     assert paced.focus[0] is dialog.preview
+
+
+@pytest.mark.parametrize('paced', ['en', 'uk'], indirect=True)
+def test_res13_paced_locale_preserves_canonical_choice_and_names(paced):
+    uk = paced.view.owner.ui_language == 'uk'
+    dialog = paced.dialog
+    assert dialog.range.choices == (['Виділений текст', 'Від початкової позиції курсора',
+        'Увесь поточний розділ тексту'] if uk else ['Selected text', 'From the initial cursor',
+        'Whole current text section'])
+    assert dialog.range.GetSelection() == 0
+    assert dialog.range.GetName() == ('Діапазон джерела' if uk else 'Source range')
+    assert dialog.rate.GetName() == ('Слів за хвилину' if uk else 'Words per minute')
+    assert dialog.group.GetName() == ('Слів у групі' if uk else 'Words per group')
+    assert dialog.buttons['start'].GetName() == ('Почати / продовжити' if uk else 'Start / resume')
+    assert dialog.buttons['close'].GetName() == ('Закрити' if uk else 'Close')
+    assert dialog.escape == paced.view.wx.ID_CANCEL
+    assert paced.focus[0] is dialog.buttons['start']
+
+
+@pytest.mark.parametrize('paced', ['en', 'uk'], indirect=True)
+def test_res13_paced_locale_status_preserves_exact_unicode_and_focus(paced):
+    uk = paced.view.owner.ui_language == 'uk'
+    dialog = paced.dialog
+    dialog.range.SetSelection(2)
+    dialog.group.SetValue(2)
+    dialog.on_start()
+    assert dialog.preview.GetValue() == '😀 first'
+    assert dialog.model.state == 'playing'
+    assert dialog.status.GetValue() == ('Група 1 з 3; символи джерела 1–7. Відтворення.' if uk
+        else 'Group 1 of 3; source characters 1–7. Playing.')
+    assert paced.focus[0] is dialog.buttons['pause']
+    dialog.on_pause()
+    assert dialog.status.GetValue() == ('Призупинено на поточній точній групі джерела. Команда «Почати» продовжить звідси.' if uk
+        else 'Paused at the current exact source group. Start resumes here.')
+    assert paced.focus[0] is dialog.buttons['start']
+    dialog.on_stop()
+    assert dialog.preview.GetValue() == ('Натисніть «Почати» або «Далі».' if uk else 'Press Start or Next.')
+    assert paced.view.control.selection == paced.initial
+    assert paced.current == [paced.source]
+
+
+@pytest.mark.parametrize('paced', ['en', 'uk'], indirect=True)
+def test_res13_paced_locale_error_and_retry_keep_focus(paced):
+    uk = paced.view.owner.ui_language == 'uk'
+    dialog = paced.dialog
+    dialog.timer.start_allowed = False
+    dialog.on_start()
+    assert dialog.status.GetValue() == ('Не вдалося запустити таймер. Натисніть «Почати», щоб повторити.' if uk
+        else 'The pacing timer could not start. Press Start to retry.')
+    assert paced.focus[0] is dialog.buttons['start']
+    assert dialog.preview.GetValue() == 'first'
+    dialog.report('RAW: user filename {original}.txt')
+    assert dialog.status.GetValue() == 'RAW: user filename {original}.txt'
+
+
+@pytest.mark.parametrize('paced', ['en', 'uk'], indirect=True)
+def test_res13_paced_locale_stale_source_never_restores_unrelated_selection(paced):
+    uk = paced.view.owner.ui_language == 'uk'
+    dialog = paced.dialog
+    dialog.on_start()
+    paced.current[0] = 'Different source.'
+    paced.clock[0] = 100
+    dialog.on_tick()
+    assert dialog.preview.GetValue() == ('Відкрийте темпове читання заново для поточного джерела.' if uk
+        else 'Reopen paced reading for the current source.')
+    assert dialog.status.GetValue() == ('Текст джерела змінився. Відкрийте темпове читання заново.' if uk
+        else 'The source text changed. Reopen paced reading.')
+    assert dialog.invalid and not dialog.timer.running
+    assert paced.focus[0] is dialog.buttons['close']
+    assert not paced.restored
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('text,selection,english,ukrainian', [
+    ('', (0, 0), 'Choose a current text section of at most 200,000 characters.',
+     'Виберіть поточний розділ тексту обсягом не більше 200 000 символів.'),
+    ('bad\0text', (0, 1), 'Choose a current text section of at most 200,000 characters.',
+     'Виберіть поточний розділ тексту обсягом не більше 200 000 символів.'),
+    ('\ud800', (0, 1), 'Paced reading requires valid Unicode source text.',
+     'Темпове читання потребує коректного тексту Unicode.'),
+    ('valid', (0, 6), 'Paced reading requires the current exact reader selection.',
+     'Темпове читання потребує точного поточного виділення читалки.'),
+    ('valid', (False, 1), 'Paced reading requires the current exact reader selection.',
+     'Темпове читання потребує точного поточного виділення читалки.'),
+])
+def test_res13_paced_preflight_localized_before_native_construction(language, text, selection,
+                                                                    english, ukrainian):
+    parent = SimpleNamespace(ui_language=language)
+    def unexpected(*args):
+        pytest.fail('Invalid input must not invoke a host callback or native control.')
+    with pytest.raises(ValueError) as error:
+        ui.create_paced_reader(parent, None, text, selection, current_text=unexpected,
+            highlight=unexpected, restore_selection=unexpected, guard=unexpected, wx_module=object())
+    assert str(error.value) == (ukrainian if language == 'uk' else english)
+
+
+@pytest.mark.parametrize('paced', ['en', 'uk'], indirect=True)
+@pytest.mark.parametrize('english,ukrainian', [
+    ('The source reader is closing.', 'Читалка джерела закривається.'),
+    ('The visible source changed. Reopen paced reading.',
+     'Відображене джерело змінилося. Відкрийте темпове читання заново.'),
+    ('The source changed. Reopen paced reading.',
+     'Джерело змінилося. Відкрийте темпове читання заново.'),
+    ('The source changed. The current selection was kept.',
+     'Джерело змінилося. Поточне виділення збережено.'),
+    ('The reading editor is closed.', 'Редактор читання закрито.'),
+    ('The visible reading copy changed. Reopen paced reading.',
+     'Відображена копія для читання змінилася. Відкрийте темпове читання заново.'),
+    ('The source text changed. The current selection was kept.',
+     'Текст джерела змінився. Поточне виділення збережено.'),
+])
+def test_res13_paced_host_callback_status_uses_interface_locale(paced, english, ukrainian):
+    dialog = paced.dialog
+    dialog.on_start()
+    dialog.invalid = True
+    dialog._error(ValueError(english))
+    assert dialog.status.GetValue() == (ukrainian if paced.view.owner.ui_language == 'uk' else english)
+    assert not dialog.timer.running and dialog.model is None
+    assert paced.focus[0] is dialog.buttons['close'] and not paced.restored
+    dialog.report('RAW: name {literal}.txt')
+    assert dialog.status.GetValue() == 'RAW: name {literal}.txt'

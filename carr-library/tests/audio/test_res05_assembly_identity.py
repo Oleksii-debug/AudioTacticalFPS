@@ -159,3 +159,167 @@ def test_cancellation_after_final_status_preserves_checkpoints(tmp_path, ffmpeg)
         music.render_music(target, **options(ffmpeg), on_status=status, cancelled=lambda: len(calls) == 2)
     assert not target.exists()
     assert len(json.loads((workdir(target) / 'state.json').read_text())['chunks']) == 2
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+def test_concat_refusal_is_not_success(tmp_path, ffmpeg, rate):
+    part = tmp_path / 'part-00000000.wav'
+    target = tmp_path / 'assembled.partial.wav'
+    for path, sample in ((part, 777), (target, -777)):
+        with wave.open(str(path), 'wb') as stream:
+            stream.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+            stream.writeframes(sample.to_bytes(2, 'little', signed=True) * 133)
+    before = part.read_bytes(), target.read_bytes()
+    with pytest.raises(music.EngineUnavailable):
+        music._assemble_music_chunks(ffmpeg, tmp_path, 1, target, 133, rate, lambda: False)
+    assert (part.read_bytes(), target.read_bytes()) == before
+    assert not list(tmp_path.glob('.music-*.concat'))
+
+
+def test_concat_same_geometry_collision_never_publishes(tmp_path, ffmpeg, monkeypatch):
+    target = tmp_path / 'collision.wav'
+    original = music._run
+    fired = []
+    def run(command, **kwargs):
+        if 'concat' in command:
+            fired.append(True)
+            with wave.open(str(command[-1]), 'wb') as stream:
+                stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x11\x00' * 40000)
+        return original(command, **kwargs)
+    monkeypatch.setattr(music, '_run', run)
+    with pytest.raises(music.EngineUnavailable):
+        music.render_music(target, **options(ffmpeg))
+    assert fired == [True]
+    assert not target.exists()
+    assert not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+    assert len(json.loads((workdir(target) / 'state.json').read_text())['chunks']) == 2
+
+
+def _collision_pcm(path, rate, frames, sample=-777):
+    with wave.open(str(path), 'wb') as stream:
+        stream.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+        stream.writeframes(sample.to_bytes(2, 'little', signed=True) * frames)
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+def test_procedural_render_refusal_is_not_success(tmp_path, ffmpeg, rate):
+    frames = rate
+    target = tmp_path / 'stage.wav'
+    _collision_pcm(target, rate, frames)
+    before = target.read_bytes()
+    with pytest.raises(music.EngineUnavailable):
+        music._render_procedural_chunk(
+            target, first_bar=0, start_frame=0, frame_count=frames,
+            total_frames=frames, sample_rate=rate, tempo=120, mood='calm',
+            seed=13, gain=.18, ffmpeg=ffmpeg, cancelled=lambda: False,
+            legacy_filter_script=music._legacy_filter_script(
+                music._run([ffmpeg, '-version'])))
+    assert target.read_bytes() == before
+    assert not list(tmp_path.glob('.music-*.filters'))
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+def test_chunk_conversion_refusal_is_not_success(tmp_path, ffmpeg, rate):
+    source, target = tmp_path / 'raw.wav', tmp_path / 'stage.wav'
+    _collision_pcm(source, rate, rate, sample=777)
+    _collision_pcm(target, rate, rate)
+    before = source.read_bytes(), target.read_bytes()
+    with pytest.raises(music.EngineUnavailable):
+        music._convert_music_chunk(source, target, frame_count=rate, sample_rate=rate,
+                                   gain=.18, ffmpeg=ffmpeg, cancelled=lambda: False)
+    assert (source.read_bytes(), target.read_bytes()) == before
+
+
+@pytest.mark.parametrize('cue', music.SOUND_CUES)
+def test_sound_cue_same_geometry_collision_never_publishes(tmp_path, ffmpeg, monkeypatch, cue):
+    target = tmp_path / 'cue.wav'
+    original = music._run
+    fired = []
+
+    def run(command, **kwargs):
+        if 'lavfi' in command:
+            fired.append(True)
+            _collision_pcm(Path(command[-1]), 24000, 240)
+        return original(command, **kwargs)
+
+    monkeypatch.setattr(music, '_run', run)
+    with pytest.raises(music.EngineUnavailable):
+        music.render_sound_cue(target, cue=cue, duration=.01, seed=2, ffmpeg=ffmpeg)
+    assert fired == [True]
+    assert not target.exists()
+    assert not target.with_suffix('.sfx.json').exists()
+    assert not list(tmp_path.glob('.carr-sound-cue-*'))
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+def test_musicgen_conversion_refusal_is_not_success(tmp_path, ffmpeg, monkeypatch, rate):
+    import sys
+    from types import SimpleNamespace
+    root = tmp_path / 'model'
+    (root / 'hf-cache').mkdir(parents=True)
+    manifest = SimpleNamespace(
+        root=root, files=(), asset=lambda name: Path(sys.executable).resolve(),
+        settings={'source_revision': music.MUSICGEN_SOURCE, 'python': 'python', 'device': 'cpu'})
+    target = tmp_path / 'stage.wav'
+    _collision_pcm(target, rate, rate)
+    before = target.read_bytes()
+    original = music._run
+    fired = []
+
+    def run(command, **kwargs):
+        if 'data' in kwargs:
+            request = json.loads(kwargs['data'])
+            _collision_pcm(Path(request['output']), rate, rate, sample=777)
+            return json.dumps(dict(engine='musicgen', frames=rate,
+                                   sample_rate=rate, channels=1)).encode()
+        fired.append(True)
+        return original(command, **kwargs)
+
+    monkeypatch.setattr(music, '_run', run)
+    with pytest.raises(music.EngineUnavailable):
+        music._render_musicgen_chunk(
+            target, frame_count=rate, sample_rate=rate, mood='calm', tempo=90,
+            seed=1, gain=.5, ffmpeg=ffmpeg, manifest=manifest, previous=None,
+            cancelled=lambda: False)
+    assert fired == [True]
+    assert target.read_bytes() == before
+    assert not list(tmp_path.glob('.musicgen-*'))
+
+
+@pytest.mark.parametrize('fade_in,fade_out', [(.1, 0), (0, .1), (.1, .1)])
+def test_transition_collision_never_publishes_and_resume_reuses_chunks(
+        tmp_path, ffmpeg, monkeypatch, fade_in, fade_out):
+    from carr_library.audio.models import MusicDirection
+    target = tmp_path / 'transition.wav'
+    direction = MusicDirection(fade_in=fade_in, fade_out=fade_out)
+    original = music._run
+    fired = []
+
+    def run(command, **kwargs):
+        if Path(command[-1]).name == 'faded.partial.wav':
+            fired.append(True)
+            _collision_pcm(Path(command[-1]), 8000, 40000)
+        return original(command, **kwargs)
+
+    monkeypatch.setattr(music, '_run', run)
+    with pytest.raises(music.EngineUnavailable):
+        music.render_music(target, direction=direction, **options(ffmpeg))
+    assert fired == [True]
+    assert not target.exists()
+    assert not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+    work = workdir(target)
+    assert not (work / 'faded.partial.wav').exists()
+    state = json.loads((work / 'state.json').read_text())
+    assert len(state['chunks']) == 2
+    chunks = sorted(work.glob('part-*.wav'))
+    before = [(digest(p), p.stat().st_mtime_ns) for p in chunks]
+    assert len(before) == 2
+    monkeypatch.setattr(music, '_run', original)
+    result = music.render_music(target, direction=direction, **options(ffmpeg))
+    assert result['provenance']['reused_chunks'] == 2
+    assert result['frames'] == 40000
+    assert result['provenance']['sha256'] == digest(target)
+    assert before == [(digest(p), p.stat().st_mtime_ns) for p in chunks]

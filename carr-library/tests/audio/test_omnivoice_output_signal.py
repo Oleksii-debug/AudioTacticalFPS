@@ -1,6 +1,7 @@
 """Synthetic local worker output admission, not acoustic or native inference."""
 from hashlib import sha256
 from pathlib import Path
+import os
 import subprocess
 import sys
 import wave
@@ -39,7 +40,7 @@ def run_worker(tmp_path, language, expression, rate=24000):
     result = subprocess.run([sys.executable, '-I', '-B', '-c', omni._WORKER,
         str(script), digest, str(tmp_path), str(tmp_path), 'CPU', language,
         '1', str(target)], input={'ja': '日本語の文章。', 'pl': 'Polskie zdanie.'}[language].encode('utf-8'),
-        cwd=tmp_path, capture_output=True, timeout=30)
+        cwd=tmp_path, capture_output=True, timeout=30, env=omni._worker_environment(tmp_path))
     assert (tmp_path / 'closed').is_file(), result.stderr.decode(errors='replace')
     return result, target
 
@@ -102,7 +103,8 @@ def test_old_admission_cache_identity_is_not_reused(monkeypatch):
     # No manifest format change: only the adapter admission revision changes.
     profile = SimpleNamespace(id='synthetic', name='Synthetic')
     engine = omni.OmniVoiceEngine(None, profile)
-    manifest = SimpleNamespace(settings={'toolkit_root':'synthetic', 'interpreter_sha256':'0'*64},
+    manifest = SimpleNamespace(settings={'toolkit_root':'synthetic', 'interpreter_sha256':'0'*64,
+                                         'device':'CPU', 'runtime':omni.digest(omni._ASSETS)},
                                revision='1'*64, manifest_sha256='2'*64)
     monkeypatch.setattr(engine, '_selected', lambda *args: (manifest, ('ja','pl')))
     @contextmanager
@@ -231,3 +233,32 @@ def test_worker_child_float16_full_scale(tmp_path, language):
     assert result.returncode == 0, result.stderr.decode(errors='replace')
     with wave.open(str(output), 'rb') as stream:
         assert struct.unpack('<4h', stream.readframes(4)) == (32767, -32768, 32767, -32768)
+
+
+@pytest.mark.parametrize('fixture', ['signal', 'admission'])
+def test_direct_worker_environment_matches_product(monkeypatch, tmp_path, fixture):
+    for key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
+        monkeypatch.setenv(key, '64')
+    monkeypatch.setenv('CARR_TEST_API_TOKEN', 'synthetic-do-not-forward')
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(kwargs)
+        (tmp_path / 'closed').touch()
+        return SimpleNamespace(returncode=0, stderr=b'')
+
+    monkeypatch.setattr(subprocess, 'run', run)
+    if fixture == 'signal':
+        run_worker(tmp_path, 'ja', 'np.ones(1)')
+    else:
+        from tests.audio.test_omnivoice_worker_admission import run_worker as admission_run_worker
+        admission_run_worker(tmp_path, b'test')
+    assert len(calls) == 1
+    assert calls[0]['timeout'] == 30
+    assert calls[0]['env'] == omni._worker_environment(tmp_path)
+    for key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
+        assert calls[0]['env'][key] == '1'
+        assert os.environ[key] == '64'
+    assert calls[0]['env']['TEMP'] == calls[0]['env']['TMP'] == str(tmp_path)
+    assert 'CARR_TEST_API_TOKEN' not in calls[0]['env']
+    assert calls[0]['env']['HF_HUB_OFFLINE'] == '1'

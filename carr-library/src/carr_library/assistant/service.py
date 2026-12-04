@@ -278,9 +278,7 @@ class AssistantService:
         self.store.control(identity, 'cancel')
 
     def resume(self, identity, **kwargs):
-        self._load(identity)
-        self.store.clear_control(identity)
-        return self.run(identity, **kwargs)
+        return self.run(identity, _resume=True, **kwargs)
 
     def _artifacts(self, result, scope, cancelled):
         from ..audio.jobs import file_identity, regular_file, sha256_file
@@ -296,7 +294,7 @@ class AssistantService:
         raw = result.get('artifacts', [])
         if not isinstance(raw, (list, tuple)) or len(raw) > scope.max_files:
             raise ValueError('Tool artifact manifest is invalid.')
-        records, seen = [], set()
+        records, seen, snapshots = [], set(), []
         total = 0
         for item in raw:
             check_stopped()
@@ -316,9 +314,16 @@ class AssistantService:
             total += info.st_size
             if total > scope.max_bytes:
                 raise ValueError('Produced artifacts exceed the approved byte budget.')
-            checksum = sha256_file(path, cancelled=check_stopped, expected_identity=file_identity(info))
+            identity = file_identity(info)
+            checksum = sha256_file(path, cancelled=check_stopped, expected_identity=identity)
+            snapshots.append((path, identity))
             records.append({'path': str(path), 'size': info.st_size, 'sha256': checksum})
         check_stopped()
+        # The last stop probe or verification of a later file may have changed
+        # an earlier file. Do not invoke external callbacks after this sweep.
+        for path, identity in snapshots:
+            if file_identity(regular_file(path)) != identity:
+                raise PermissionError('A verified assistant artifact changed before acceptance.')
         return records
 
     def _verify_completed(self, result, scope, cancelled, *, checkpoint=None):
@@ -338,11 +343,17 @@ class AssistantService:
             from .transcription import verify_completed
             verify_completed(self, checkpoint['intent'], result, scope, cancelled)
 
-    def run(self, identity, *, cancelled=lambda: False, progress=None, _schedule_ticket=None):
+    def run(self, identity, *, cancelled=lambda: False, progress=None, _schedule_ticket=None,
+            _resume=False):
         with self.store.lock(identity):
             record, plan = self._load(identity)
             from .scheduling import prepare_run, settle_run
             prepare_run(self, record, _schedule_ticket)
+            if _resume:
+                # Only the admitted execution may release its previous Stop.
+                # A concurrent or invalid Resume must not clear the active
+                # owner's durable pause/cancel request before lock admission.
+                self.store.clear_control(identity)
             # Integer high-resolution time avoids a same-tick admission on
             # Windows and float rounding of very small explicit budgets. Round
             # down: a sub-nanosecond allowance cannot authorize a new step.

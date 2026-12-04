@@ -80,6 +80,7 @@ def line_events(timeline):
             if event['kind'] == 'line']
 
 
+SHORT_ROLES = ('Guide', 'Guide', 'Guest', 'Guest', 'Guide')
 SHORT_PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic')
 SHORT_LANGUAGE_OVERRIDES = (None, 'uk', None, None, None)
 # Independent fixture expectations, not values derived from the production code.
@@ -153,8 +154,66 @@ def verify_srt_cues(document, lines, rate):
         require(rows[2] == payload, 'SRT role or spoken text mismatch')
 
 
+def verify_reaction_pcm(source, stem, total_frames):
+    """Independent PCM oracle for the fixed 0.25 s, -12 dB centered fixture clip."""
+    start, count = 2000, 1040
+    require(start + count <= total_frames <= 1000000, 'Reaction fixture geometry mismatch')
+    with wave.open(str(source), 'rb') as audio:
+        require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                == (RATE, 1, 2, count), 'Reaction input PCM geometry mismatch')
+        samples = struct.unpack('<' + 'h' * count, audio.readframes(count))
+    with wave.open(str(stem), 'rb') as audio:
+        require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                == (RATE, 2, 2, total_frames), 'Reaction stem PCM geometry mismatch')
+        require(audio.readframes(start) == bytes(start * 4), 'Reaction audio before its start')
+        active = struct.unpack('<' + 'h' * (count * 2), audio.readframes(count))
+        gain = 10 ** (-12 / 20) / math.sqrt(2)
+        require(any(active), 'Reaction audio is silent')
+        require(all(abs(value - sample * gain) <= 2
+                    for sample, pair in zip(samples, zip(active[::2], active[1::2]))
+                    for value in pair), 'Reaction stem differs from the centered, gain-adjusted source')
+        remaining = total_frames - start - count
+        while remaining:
+            block = min(remaining, 4096)
+            require(audio.readframes(block) == bytes(block * 4), 'Reaction audio outside its interval')
+            remaining -= block
+
+
+def verify_caption_identity(lines, expected_text, expected_roles):
+    """Bind caption text and speaker to the authored fixture, not to another receipt."""
+    require(len(lines) == len(expected_text) == len(expected_roles), 'Caption inventory mismatch')
+    require([line['text'] for line in lines] == list(expected_text), 'Subtitle text changed')
+    require([line['role'] for line in lines] == list(expected_roles), 'Subtitle speaker changed')
+
+
+def verify_chapter_pcm(folder, chapters, rate):
+    """Compare each chapter with the corresponding physical master PCM interval."""
+    with wave.open(str(folder / 'master.wav'), 'rb') as master:
+        require((master.getframerate(), master.getnchannels(), master.getsampwidth()) ==
+                (rate, 2, 2), 'Master PCM format mismatch')
+        cursor = 0
+        for number, chapter in enumerate(chapters, 1):
+            end = chapter['end_frame']
+            require(chapter['start_frame'] == cursor and cursor < end <= master.getnframes(),
+                    'Chapter PCM interval mismatch')
+            with wave.open(str(folder / f'chapter-{number:06d}.wav'), 'rb') as audio:
+                require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes()) ==
+                        (rate, 2, 2, end - cursor), 'Chapter PCM format mismatch')
+                remaining = end - cursor
+                while remaining:
+                    frames = min(remaining, 4096)
+                    chunk = audio.readframes(frames)
+                    actual = master.readframes(frames)
+                    require(len(chunk) == len(actual) == frames * 4 and chunk == actual,
+                            f'Chapter PCM differs from master: {number}')
+                    remaining -= frames
+            cursor = end
+        require(cursor == master.getnframes(), 'Chapter PCM does not span master')
+
+
 def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
-                  profiles=SHORT_PROFILES, language_overrides=SHORT_LANGUAGE_OVERRIDES):
+                  profiles=SHORT_PROFILES, language_overrides=SHORT_LANGUAGE_OVERRIDES,
+                  expected_roles=SHORT_ROLES):
     folder = Path(result['output']).parent
     require(result['status'] == 'complete', 'Production did not complete')
     require(Path(result['output']).name == 'master.mp3', 'MP3 was not selected')
@@ -178,13 +237,14 @@ def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
                 'Chapter PCM does not match its frame interval')
         cursor = chapter['end_frame']
     require(cursor == master.frames, 'Chapters do not span the master')
+    verify_chapter_pcm(folder, timeline['chapters'], RATE)
     require(len(result['stem_names']) >= 3, 'Role/effect stems missing')
     for name in result['stem_names']:
         stem = wav_info(folder / name)
         require((stem.rate, stem.channels, stem.frames) == (RATE, 2, master.frames),
                 'Stem duration or geometry mismatch')
     lines = timeline['lines']
-    require([line['text'] for line in lines] == expected_text, 'Subtitle text changed')
+    verify_caption_identity(lines, expected_text, expected_roles)
     require(all(0 <= line['start_frame'] < line['end_frame'] <= master.frames for line in lines),
             'Subtitle bounds outside master')
     require(all(a['end_frame'] <= b['start_frame'] for a, b in zip(lines, lines[1:])),
@@ -193,9 +253,22 @@ def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
     verify_line_timing(timeline)
     verify_srt_cues(srt, lines, RATE)
     verify_delivery_events(line_events(timeline), profiles, language_overrides)
-    require(len(timeline['scenes'][0]['clips']) == 1, 'Reaction clip missing')
-    require(timeline['scenes'][0]['clips'][0]['source_sha256'] ==
-            sha(folder.parent.parent / 'assets' / 'reaction.wav'), 'Reaction source hash mismatch')
+    require(len(timeline['scenes'][0]['clips']) == 1 and
+            not any(scene['clips'] for scene in timeline['scenes'][1:]), 'Reaction clip inventory mismatch')
+    reaction = timeline['scenes'][0]['clips'][0]
+    source = folder.parent.parent / 'assets' / 'reaction.wav'
+    require(reaction['source_sha256'] == sha(source), 'Reaction source hash mismatch')
+    require((reaction['clip_id'], reaction['asset'], reaction['track'],
+             reaction['start_frame'], reaction['frames'], reaction['source_start'],
+             reaction['source_end'], reaction['source_rate'], reaction['source_frames'],
+             reaction['fade_in'], reaction['fade_out']) ==
+            ('reaction', 'reaction.wav', 'sfx', 2000, 1040, 0, 1040, RATE, 1040, 0, 0),
+            'Reaction clip measured placement or identity mismatch')
+    candidates = [name for name, label in result['stem_labels'].items()
+                  if label in ('Clip track: sfx', 'Clip track: sfx (pre-master)')]
+    require(len(candidates) == 1 and candidates[0] in result['stem_names'],
+            'Reaction stem routing mismatch')
+    verify_reaction_pcm(source, folder / candidates[0], master.frames)
     subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i',
                     str(folder / 'master.mp3'), '-f', 'null', '-'],
                    check=True, timeout=60)

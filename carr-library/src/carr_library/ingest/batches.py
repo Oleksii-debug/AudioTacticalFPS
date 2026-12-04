@@ -156,6 +156,14 @@ class ImportBatchStore:
                     or manifest['mime'] not in _MIMES
                     or type(manifest['size']) is not int or not 0 < manifest['size'] <= MAX_BYTES):
                 raise ValueError('Invalid import batch source manifest.')
+            if row['state'] == 'complete':
+                result = row['result']
+                if (not isinstance(result, dict) or result.get('state') != 'complete'
+                        or result.get('edition') != row['edition_id']
+                        or ('workspace' in result and result['workspace'] != record['workspace'])
+                        or ('asset' in result and result['asset'] != manifest['sha256'])
+                        or ('id' in result and not _text(result['id'], 200, empty=False))):
+                    raise ValueError('Completed import batch result differs from its row identity.')
         counts = dict.fromkeys(STATES, 0)
         counts.update(Counter(row['state'] for row in record['rows']))
         if (type(record['total']) is not int or record['total'] != len(record['rows'])

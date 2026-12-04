@@ -1,0 +1,93 @@
+{
+  "scope": "RES-12 catalog COMMIT acknowledgement recovery",
+  "status": "DONE_SOURCE",
+  "base": "4a5975d260822cd61f4b4c7bf8acd5c6a68ec698",
+  "source_blobs": {
+    "carr-library/src/carr_library/ingest/pipeline.py": "85f0b47d913384ee70580440d9f01937e61623ac",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "8281cf2efd121bb46d4ecd480a2e02162f10b822",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "e6eeb88e359b3bbd7a3041407f0f8704d05d6a05",
+    "carr-library/tests/ingest/test_res12_catalog_commit_receipt.py": "9b34c7dbc9c29da96ac93949078ecf2858b0bdc9"
+  },
+  "runtime": "Linux CPython 3.11.18 / pytest 9.0.2 / pypdf 7.1.1 / pypdfium2 5.13.0",
+  "baseline": {
+    "passed": 9,
+    "failed": 18,
+    "cases": 27
+  },
+  "initial_candidate": {
+    "passed": 66,
+    "failed": 0,
+    "cases": 66
+  },
+  "expanded_fixture_error": {
+    "passed": 128,
+    "failed": 6,
+    "cause": "Test-only reopen block accidentally nested in the following function; NameError boundary. Original failure retained; moved unchanged block back to its original test."
+  },
+  "final": {
+    "passed": 134,
+    "failed": 0,
+    "skipped": 0,
+    "xfailed": 0,
+    "xpassed": 0,
+    "new_regressions": 39,
+    "seconds": 20.21,
+    "modules": [
+      "tests/ingest/test_res12_catalog_commit_receipt.py",
+      "tests/ingest/test_res12_terminal_receipt.py",
+      "tests/ingest/test_res12_sqlite_commit_death.py",
+      "tests/ingest/test_res12_ingest_journal_owners.py",
+      "tests/ingest/test_pipeline.py",
+      "tests/ingest/test_streamed_ingest.py",
+      "tests/storage/test_res12_outer_transaction_owners.py"
+    ]
+  },
+  "command": "python -B -m pytest -q -p no:cacheprovider <seven modules above> --junitxml=<retained original XML>",
+  "not_run": [
+    "Windows for this new scope",
+    "final application build/install",
+    "physical power-loss"
+  ],
+  "evidence": [
+    {
+      "path": "res12_catalog_commit_baseline.log",
+      "bytes": 73767,
+      "sha256": "749273bbd768677442c9e74a2be75cda4a4bf7bfa3d09669517d3e14d5c898d9"
+    },
+    {
+      "path": "res12_catalog_commit_baseline.xml",
+      "bytes": 76570,
+      "sha256": "7981badbaeb43a7512750d33645711fc6e18bd755d9542ccd966598da85b002e"
+    },
+    {
+      "path": "res12_catalog_commit_candidate.log",
+      "bytes": 100,
+      "sha256": "7ca1854162e23fe81cc9df58dac83bb06997fd6dbd5906f6fb242dd83e564234"
+    },
+    {
+      "path": "res12_catalog_commit_candidate.xml",
+      "bytes": 10915,
+      "sha256": "f115a48dcf0b4591337ca382e3b6dffa74bb4b55d3fbe6231d8a998ce946b9b5"
+    },
+    {
+      "path": "res12_catalog_commit_regressions.log",
+      "bytes": 27068,
+      "sha256": "778ec8576305960fb1da8473fc66191fb4ff1d8c55a32f35680c07f482218434"
+    },
+    {
+      "path": "res12_catalog_commit_regressions.xml",
+      "bytes": 46630,
+      "sha256": "45717541399b5074044fa8790d1ebb43f017fab28fcaa123e062dee19c6f8add"
+    },
+    {
+      "path": "res12_catalog_commit_final.log",
+      "bytes": 181,
+      "sha256": "831bf1796e80e091694d6098d49973a1d030c55ff00ced45789cde9d1bf2bdc7"
+    },
+    {
+      "path": "res12_catalog_commit_final.xml",
+      "bytes": 20803,
+      "sha256": "a856bb3a1f1b915f89402e47f2a3f644e8c9a9aab50149d20b88bd34398cb818"
+    }
+  ]
+}

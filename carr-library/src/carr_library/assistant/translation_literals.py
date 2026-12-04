@@ -1,7 +1,8 @@
 """Conservative exact literal spans for Markdown paragraphs.
 
 This is not a full Markdown parser. It protects matched equal-length backtick
-runs and narrow uppercase underscore/number or short code/number identifiers.
+runs, narrow uppercase identifiers, explicit HTTP(S)/mailto URI or email autolinks,
+and simple inline link and image destinations, including explicit local paths.
 It does not recognize arbitrary identifiers or terminology.
 """
 import re
@@ -10,6 +11,20 @@ MAX_BACKTICK_RUNS = 20_000
 # Match Python str.splitlines(), including Unicode line and paragraph separators.
 LINE_BREAK_CHARACTERS = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
 MAX_IDENTIFIER_SPANS = 10_000
+MAX_AUTOLINK_SPANS = 10_000
+MAX_INLINE_LINK_SPANS = 10_000
+MAX_INLINE_LINK_PAREN_DEPTH = 32
+# Only simple labels and explicit destinations, not a general Markdown parser.
+_INLINE_LINK_START = re.compile(
+    r"(?<![!\[])(?P<image>!)?\[(?P<label>[^\[\]\\`\r\n\v\f\x1c-\x1e\x85\u2028\u2029]{0,256})\]\((?P<angle><)?(?:(?ai:https?://|mailto:)|(?P<local>[/#]|(?(angle)[\w.%~+-][\w.%~+ -]{0,255}|[\w.%~+-]{1,256})(?:/|\.[A-Za-z][A-Za-z0-9]{0,15}(?=>?\)))))"
+)
+_AUTOLINK_START = re.compile(r"<(?ai:https?://|mailto:)?")
+# Conservative ASCII email autolinks: existing backtick precedence is retained.
+_EMAIL_AUTOLINK = re.compile(
+    r"[a-zA-Z0-9.!#$%&'*+/=?^_{|}~-]+@"
+    r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
+    r"(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*"
+)
 # Retain #934's underscore form. The actual MADLAD run 47003707014
 # corrupted QX-17; protect short uppercase code/number labels as well.
 # Do not capture general hyphenated words, paths or filenames.
@@ -142,6 +157,95 @@ def inline_parts(value, *, cancelled=lambda: False):
             raise ValueError('Choose a smaller Markdown paragraph within the identifier allowance.')
         start, end = _expand_whitespace(value, start, end, check)
         extra.append((start, end))
+    # Narrow Markdown autolinks: explicit angle-delimited HTTP(S)/mailto
+    # or ASCII email tokens, not bare addresses, HTML or arbitrary link syntax.
+    # Existing code spans win; do not spend the URI allowance inside them.
+    covered = 0
+    autolinks = 0
+    for match in _AUTOLINK_START.finditer(value):
+        check()
+        start = match.start()
+        while covered < len(ranges) and ranges[covered][1] <= start:
+            covered += 1
+        if covered < len(ranges) and ranges[covered][0] <= start:
+            continue
+        prefix = _escape_prefix(value, start, check)
+        if (start - prefix) % 2:
+            continue
+        end = match.end()
+        while end < len(value):
+            char = value[end]
+            if char in '<>`' or char.isspace() or ord(char) < 32 or ord(char) == 127:
+                break
+            end += 1
+            if (end - match.end()) % 1024 == 0:
+                check()
+        if end == match.end() or end == len(value) or value[end] != '>':
+            continue
+        if match.end() == start + 1 and not _EMAIL_AUTOLINK.fullmatch(value, start + 1, end):
+            continue
+        end += 1
+        if covered < len(ranges) and ranges[covered][0] < end:
+            continue
+        if autolinks >= MAX_AUTOLINK_SPANS:
+            raise ValueError('Choose a smaller Markdown paragraph within the autolink allowance.')
+        autolinks += 1
+        extra.append(_expand_whitespace(value, prefix, end, check))
+    # Preserve the brackets and destination of simple explicit Markdown links;
+    # only the label or image alt text is translatable. Local destinations use
+    # explicit slash-bearing path prefixes, fragment markers or simple filenames
+    # with a bounded extension. Titles, nested labels and escaped delimiters
+    # are out of scope. Bare destinations
+    # support bounded balanced parentheses; angle-wrapped explicit local paths
+    # also allow ASCII spaces (not line breaks or control characters).
+    covered = 0
+    links = 0
+    for match in _INLINE_LINK_START.finditer(value):
+        check()
+        if not match.group('image') and not match.group('label'):
+            continue
+        start = match.start()
+        prefix = _escape_prefix(value, start, check)
+        if (start - prefix) % 2:
+            continue
+        while covered < len(ranges) and ranges[covered][1] <= start:
+            covered += 1
+        if covered < len(ranges) and ranges[covered][0] < match.end():
+            continue
+        end = match.end()
+        angle = match.group('angle') is not None
+        local_angle = angle and match.group('local') is not None
+        forbidden = '<>[]`\\'
+        depth = 0
+        while end < len(value):
+            char = value[end]
+            if (char in forbidden or (char.isspace() and not (local_angle and char == ' '))
+                    or ord(char) < 32 or ord(char) == 127):
+                break
+            if not angle:
+                if char == '(':
+                    depth += 1
+                    if depth > MAX_INLINE_LINK_PAREN_DEPTH:
+                        break
+                elif char == ')':
+                    if not depth:
+                        break
+                    depth -= 1
+            end += 1
+            if (end - match.end()) % 1024 == 0:
+                check()
+        closing = '>)' if angle else ')'
+        if (depth or (end == match.end() and not match.group('local'))
+                or not value.startswith(closing, end)):
+            continue
+        end += len(closing)
+        if covered < len(ranges) and ranges[covered][0] < end:
+            continue
+        if links >= MAX_INLINE_LINK_SPANS:
+            raise ValueError('Choose a smaller Markdown paragraph within the inline link allowance.')
+        links += 1
+        extra.append(_expand_whitespace(value, prefix, match.start('label'), check))
+        extra.append(_expand_whitespace(value, match.end('label'), end, check))
     check()
     if extra:
         merged = []

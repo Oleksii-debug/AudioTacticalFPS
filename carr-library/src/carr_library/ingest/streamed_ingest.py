@@ -113,8 +113,6 @@ class StreamedTextIngest(Ingest):
         if next(published, None) is not None:
             raise IngestError('published streamed count mismatch')
         self.storage.check()
-        with self.transaction():
-            self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
         return True
 
     def run(self, workspace, job, root, relative, config=None, *,
@@ -125,12 +123,17 @@ class StreamedTextIngest(Ingest):
         if type(max_steps) is not int or not 1 <= max_steps <= maximum:
             raise IngestError('invalid streamed step limit')
         row = self._job(workspace, job)
+        completion_write = False
+        publication = None
         try:
             path, plan = self._source(root, relative, cancelled=cancelled)
             if (plan.digest, len(plan.fragments), canonical(self.profile.configuration())) != (
                     row['asset'], row['count'], row['config']):
                 raise IngestError('streamed source or configuration changed')
             if self._published(row, plan, cancelled):
+                completion_write = True
+                with self.transaction():
+                    self._set(job, 'complete' if self._active(workspace, row['edition']) == job else 'superseded')
                 return self.inspect(workspace, job)
             if row['state'] != 'pending':
                 return self.inspect(workspace, job)
@@ -170,18 +173,21 @@ class StreamedTextIngest(Ingest):
             # The final source checksum and native identity have been checked.
             # A cancelled page generator rolls back the whole existing catalog
             # transaction. Once it commits, report its durable completion.
+            publication = (row, lambda current: self._published(current, plan, lambda: False))
             self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
                                           self._pages(row, plan, cancelled))
+            publication = None
+            completion_write = True
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)
-        except InterruptedError:
-            with self.transaction():
-                self._set(job, 'cancelled')
+        except InterruptedError as primary:
+            self._record_failure(job, 'cancelled', None, primary,
+                                 preserve_terminal=completion_write, publication=publication)
             return self.inspect(workspace, job)
-        except Exception:
+        except Exception as primary:
             # A post-commit journal failure can still be reconciled from the
             # exact stored source on the next run; no partial revision is made.
-            with self.transaction():
-                self._set(job, 'failed', 'streamed_validation_failed')
+            self._record_failure(job, 'failed', 'streamed_validation_failed', primary,
+                                 preserve_terminal=completion_write, publication=publication)
             raise

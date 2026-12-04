@@ -449,3 +449,251 @@ def test_guard_rejects_changed_source_before_request(scenario):
     assert not s.devices and not s.progress._requests and not s.progress._holds
     with s.paths[0].open('r+b') as stream:
         assert stream.writable()
+
+
+_RELATIVE_COMMANDS = [
+    ('previous_recording', 'previous_track'),
+    ('next_recording', 'next_track'),
+    ('previous_segment', 'previous_segment'),
+    ('next_segment', 'next_segment'),
+]
+
+
+@pytest.mark.parametrize('command, method', _RELATIVE_COMMANDS)
+@pytest.mark.parametrize('change', ['queue', 'recording', 'segments', 'player', 'project', 'session'])
+def test_relative_navigation_cannot_retarget_pending_command(scenario, command, method, change):
+    from unittest.mock import Mock
+
+    s = scenario
+    player = s.owner.playback
+    # WavePlayer.play() replaces the queue with one item. Keep the two-item
+    # fixture queue so the recording-change case really changes selection.
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    player.set_segments([(.1, 'Requested chapter A'), (.35, 'Highlighted chapter B')])
+    assert tuple(player.playlist) == s.paths and player.playlist_index == 0
+    action = Mock(return_value=False)
+    setattr(player, method, action)
+    request = s.issue(command)
+    if change == 'queue':
+        player.set_playlist(s.paths)
+    elif change == 'recording':
+        player.play_index(1)
+        wait(player.native, lambda state: state.state == 'playing')
+    elif change == 'segments':
+        player.set_segments([(.3, 'Replacement A'), (.8, 'Replacement B')])
+    elif change == 'player':
+        s.owner.playback = s.make_player()
+    elif change == 'project':
+        s.owner.controller.project_id = 'replacement'
+    else:
+        player.play_index(0)
+        wait(player.native, lambda state: state.state == 'playing')
+    before = len(s.devices)
+    s.fire(request)
+    action.assert_not_called()
+    assert len(s.devices) == before
+    assert len(s.errors) == 1 and 'Playback changed' in str(s.errors[0])
+    request.action()
+    action.assert_not_called()
+
+
+@pytest.mark.parametrize('command, method', _RELATIVE_COMMANDS)
+def test_relative_navigation_preserves_boundary_feedback_and_dispatches_once(scenario, command, method):
+    from unittest.mock import Mock
+
+    s = scenario
+    s.prepare('selected_segment')
+    action = Mock(return_value=None if method.endswith('segment') else False)
+    setattr(s.owner.playback, method, action)
+    request = s.issue(command)
+    s.fire(request)
+    action.assert_called_once_with()
+    assert not s.errors
+    assert s.messages == ['No further recording or segment in that direction.']
+    request.action()
+    action.assert_called_once_with()
+
+
+_SESSION_SETTINGS = [
+    ('apply_loop', 'set_ab_loop', (.1, .6)),
+    ('clear_loop', 'clear_ab_loop', ()),
+    ('apply_sleep', 'set_sleep_timer', (120.0,)),
+]
+
+
+def _setting_controls(owner):
+    owner.loop_start = NS(GetValue=lambda: '0.1')
+    owner.loop_end = NS(GetValue=lambda: '0.6')
+    owner.sleep_minutes = NS(GetValue=lambda: '2')
+
+
+@pytest.mark.parametrize('command, method, expected', _SESSION_SETTINGS)
+@pytest.mark.parametrize('change', ['queue', 'recording', 'player', 'project', 'session', 'backend'])
+def test_deferred_settings_do_not_retarget(scenario, command, method, expected, change):
+    from unittest.mock import Mock
+
+    s = scenario
+    _setting_controls(s.owner)
+    player = s.owner.playback
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    action = Mock(return_value=None)
+    setattr(player, method, action)
+    request = s.issue(command)
+    replacement_action = Mock(return_value=None)
+    if change == 'queue':
+        player.set_playlist(s.paths)
+    elif change == 'recording':
+        player.play_index(1)
+        wait(player.native, lambda state: state.state == 'playing')
+    elif change == 'player':
+        s.owner.playback = s.make_player()
+        setattr(s.owner.playback, method, replacement_action)
+    elif change == 'project':
+        s.owner.controller.project_id = 'replacement'
+    elif change == 'session':
+        player.play_index(0)
+        wait(player.native, lambda state: state.state == 'playing')
+    else:
+        player.native = s.make_native()
+    before = len(s.devices)
+    s.fire(request)
+    action.assert_not_called()
+    replacement_action.assert_not_called()
+    assert len(s.devices) == before
+    assert len(s.errors) == 1 and 'Playback changed' in str(s.errors[0])
+    request.action()
+    action.assert_not_called()
+    replacement_action.assert_not_called()
+
+
+@pytest.mark.parametrize('command, method, expected', _SESSION_SETTINGS)
+@pytest.mark.parametrize('move_controls', [False, True])
+def test_deferred_settings_keep_admitted_values_and_dispatch_once(
+        scenario, command, method, expected, move_controls):
+    from unittest.mock import Mock
+
+    s = scenario
+    s.prepare('selected_segment')
+    _setting_controls(s.owner)
+    action = Mock(return_value=None)
+    setattr(s.owner.playback, method, action)
+    request = s.issue(command)
+    if move_controls:
+        s.owner.loop_start.GetValue = lambda: '0.3'
+        s.owner.loop_end.GetValue = lambda: '0.9'
+        s.owner.sleep_minutes.GetValue = lambda: '4'
+    s.fire(request)
+    action.assert_called_once_with(*expected)
+    assert not s.errors
+    request.action()
+    action.assert_called_once_with(*expected)
+
+
+def test_deferred_sleep_off_remains_off_after_control_edit(scenario):
+    from unittest.mock import Mock
+
+    s = scenario
+    s.prepare('selected_segment')
+    _setting_controls(s.owner)
+    s.owner.sleep_minutes.GetValue = lambda: '0'
+    action = Mock(return_value=None)
+    s.owner.playback.set_sleep_timer = action
+    request = s.issue('apply_sleep')
+    s.owner.sleep_minutes.GetValue = lambda: '3'
+    s.fire(request)
+    action.assert_called_once_with(None)
+    assert not s.errors
+
+
+@pytest.mark.parametrize('command, control', [('apply_loop', 'loop_start'),
+                                             ('apply_loop', 'loop_end'),
+                                             ('apply_sleep', 'sleep_minutes')])
+def test_invalid_setting_never_queues_a_media_request(scenario, command, control):
+    s = scenario
+    _setting_controls(s.owner)
+    getattr(s.owner, control).GetValue = lambda: 'invalid'
+    getattr(s.owner, command)()
+    assert len(s.errors) == 1
+    assert s.owner._content_request is None
+    assert not s.progress._requests and not s.progress._holds and not s.devices
+
+
+
+@pytest.mark.parametrize('change', ['same-file-restart', 'paused-seek', 'queue-replacement',
+                                     'project', 'segment-mapping', 'different-recording'])
+def test_deferred_studio_resume_rejects_replaced_paused_session(scenario, change):
+    from unittest.mock import Mock
+
+    s = scenario
+    player = s.owner.playback
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    assert player.pause()
+    wait(player.native, lambda state: state.state == 'paused')
+    request = s.issue('pause_resume')
+    if change == 'paused-seek':
+        player.seek(.25)
+    elif change == 'project':
+        s.owner.controller.project_id = 'replacement'
+    elif change == 'segment-mapping':
+        player.set_segments([(.3, 'Replacement')])
+    else:
+        if change == 'queue-replacement':
+            player.set_playlist(s.paths)
+        player.play_index(1 if change == 'different-recording' else 0, device_id=42)
+        wait(player.native, lambda state: state.state == 'playing')
+        assert player.pause()
+    wait(player.native, lambda state: state.state == 'paused')
+    replacement = player.native._thread
+    action = Mock(wraps=player.resume)
+    player.resume = action
+    s.fire(request)
+    action.assert_not_called()
+    assert player.native._thread is replacement
+    assert player.status().state == 'paused'
+    assert len(s.errors) == 1 and 'Playback changed' in str(s.errors[0])
+    request.action()
+    action.assert_not_called()
+
+
+def test_deferred_studio_resume_dispatches_original_session_once(scenario):
+    from unittest.mock import Mock
+
+    s = scenario
+    player = s.owner.playback
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    assert player.pause()
+    wait(player.native, lambda state: state.state == 'paused')
+    original = player.native._thread
+    action = Mock(wraps=player.resume)
+    player.resume = action
+    request = s.issue('pause_resume')
+    s.fire(request)
+    wait(player.native, lambda state: state.state == 'playing')
+    assert player.native._thread is original and not s.errors
+    action.assert_called_once_with()
+    request.action()
+    action.assert_called_once_with()
+
+
+def test_deferred_studio_resume_never_turns_into_pause(scenario):
+    from unittest.mock import Mock
+
+    s = scenario
+    player = s.owner.playback
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    assert player.pause()
+    wait(player.native, lambda state: state.state == 'paused')
+    request = s.issue('pause_resume')
+    assert player.resume()
+    wait(player.native, lambda state: state.state == 'playing')
+    player.resume = Mock(wraps=player.resume)
+    player.pause = Mock(wraps=player.pause)
+    s.fire(request)
+    player.resume.assert_not_called()
+    player.pause.assert_not_called()
+    assert not s.errors

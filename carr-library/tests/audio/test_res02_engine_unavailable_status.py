@@ -7,7 +7,7 @@ from carr_library.audio import engines
 
 
 @pytest.mark.parametrize('engine,reason', [
-    ('sapi4', 'Legacy SAPI 4 requires a separately validated 32-bit helper; it is not yet supported.'),
+    ('sapi4', 'SAPI 4 needs an explicitly verified installed 32-bit voice.'),
     ('sapi5', 'SAPI 5 requires Windows.'),
     ('sapi5-32', 'SAPI 5 requires Windows.'),
     ('piper', 'No verified local Piper voice is configured.'),
@@ -29,6 +29,10 @@ def test_missing_local_engine_preserves_configuration_reason(monkeypatch, tmp_pa
             getattr(registry, operation)(voice)
     assert reason in str(failure.value)
     assert 'No substitute was used.' in str(failure.value)
+    if engine == 'sapi4':
+        assert 'Open Local engine profiles, then Review installed SAPI 4.' in str(failure.value)
+        assert 'No voice is selected automatically.' in str(failure.value)
+        assert 'not yet supported' not in str(failure.value)
     assert not destination.exists()
     assert not registry.engines
 

@@ -236,6 +236,7 @@ jobs:
             'tests/conversion/test_calibre_process_ownership.py',
             'tests/assistant/test_typed_local_tools.py',
             'tests/assistant/test_scheduling.py',
+            'tests/assistant/test_resume_control_ownership.py',
             'tests/assistant/test_scheduling_cli.py',
             'tests/assistant/test_scheduling_handlers.py',
             'tests/storage/test_scoped_locator_capacity.py',
@@ -271,7 +272,7 @@ jobs:
       - name: Require the actual local HTTP planning fixture within numeric loopback
         timeout-minutes: 6
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_schema_convergence.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Check the installed offline OCR catalogue and console entrypoint
@@ -1189,7 +1190,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & (Join-Path $bundle 'runtime/python.exe') -I -B -c "import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after five unmasked embedded fixtures')" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-embedded-fixtures-seal.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installedPython -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
+          & $installedPython -I -B -X utf8 scripts/ci_check.py --installed tests/assistant/test_resume_control_ownership.py 2>&1 | Tee-Object 'ci-results/full-bundle-resume-control-ownership.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_schema_convergence.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & (Join-Path $bundle 'runtime/python.exe') -I -B -c "import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after installed loopback and setup contracts')" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-local-translation-seal.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1675,6 +1678,7 @@ jobs:
             tests/conversion/test_calibre_process_ownership.py \
             tests/assistant/test_typed_local_tools.py \
             tests/assistant/test_scheduling.py \
+            tests/assistant/test_resume_control_ownership.py \
             tests/assistant/test_scheduling_cli.py \
             tests/assistant/test_scheduling_handlers.py \
             tests/storage/test_scoped_locator_capacity.py \
@@ -1702,8 +1706,6 @@ jobs:
             tests/packaging/test_res14_wheel_admission.py \
             tests/test_installed_setup.py \
             tests/audio/test_res12_stage_close.py \
-            tests/audio/test_res12_chunk_rollback_owner.py \
-            tests/audio/test_res12_chunk_rollback_primary.py \
             tests/audio/test_res12_manifest_close.py \
             tests/storage/test_res12_backup_writer_close.py \
             tests/audio/test_publication_alias.py \
@@ -1721,7 +1723,7 @@ jobs:
         timeout-minutes: 3
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
+          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_schema_convergence.py tests/packaging/test_local_model_setup.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
       - name: Require the complete assistant platform-mixed modules on Linux
         timeout-minutes: 6
         run: |

@@ -1,13 +1,19 @@
 name: RES-09 Qwen source admission qualification
 on:
   pull_request:
-    branches: [resonance/cloud-handoff]
+    branches: [carr-library, resonance/cloud-handoff]
     paths:
       - '.github/workflows/res09-qwen-admission.yml'
       - 'carr-library/src/carr_library/assistant/translation_qwen.py'
+      - 'carr-library/src/carr_library/assistant/translation.py'
+      - 'carr-library/src/carr_library/assistant/translation_state.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/tests/assistant/test_translation_checkpoint_validation.py'
       - 'carr-library/tests/assistant/test_res09_qwen_control_preflight.py'
       - 'carr-library/tests/assistant/test_res09_qwen_receipt_json.py'
       - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
+      - 'carr-library/tests/loopback/test_translation_local_adapter.py'
+      - 'carr-library/tests/loopback/test_translation_schema_convergence.py'
 permissions:
   contents: read
 jobs:
@@ -68,13 +74,16 @@ jobs:
       - name: Verify Qwen admission and controlled loopback protocol
         run: |
           set -euo pipefail
-          git ls-tree HEAD -- src/carr_library/assistant/translation_qwen.py tests/assistant/test_res09_qwen_control_preflight.py tests/assistant/test_res09_qwen_receipt_json.py tests/loopback/test_translation_qwen_adapter.py > res09-qwen-admission-results/module-blobs.txt
+          git ls-tree HEAD -- src/carr_library/assistant/translation.py src/carr_library/assistant/translation_state.py src/carr_library/assistant/translation_qwen.py tests/assistant/test_res09_qwen_control_preflight.py tests/assistant/test_res09_qwen_receipt_json.py tests/assistant/test_translation_checkpoint_validation.py tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_schema_convergence.py > res09-qwen-admission-results/module-blobs.txt
           python scripts/ci_check.py --jobs 2 \
             tests/assistant/test_res09_qwen_control_preflight.py \
             tests/assistant/test_res09_qwen_receipt_json.py \
+            tests/assistant/test_translation_checkpoint_validation.py \
             2>&1 | tee res09-qwen-admission-results/strict-source.txt
           python scripts/ci_check.py --jobs 1 --allow-loopback \
             tests/loopback/test_translation_qwen_adapter.py \
+            tests/loopback/test_translation_local_adapter.py \
+            tests/loopback/test_translation_schema_convergence.py \
             2>&1 | tee res09-qwen-admission-results/numeric-loopback.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()

@@ -116,3 +116,142 @@ def test_late_worker_cancel_stops_before_conversion(tmp_path, monkeypatch, engin
         else:
             music._render_acestep_chunk(tmp_path / 'out.wav', **opts)
     assert not (tmp_path / 'out.wav').exists()
+
+
+@pytest.fixture
+def checkpoint_ffmpeg():
+    import shutil
+    from pathlib import Path
+    from carr_library.audio.runtime import resolve_ffmpeg
+    binary = resolve_ffmpeg() or shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('Actual local FFmpeg required.')
+    return Path(binary).resolve()
+
+
+def _accepted_first_checkpoint(tmp_path, checkpoint_ffmpeg):
+    target = tmp_path / 'score.wav'
+    options = dict(duration=1, sample_rate=8000, tempo=120, seed=19,
+                   ffmpeg=checkpoint_ffmpeg)
+    def stop(message):
+        raise InterruptedError('Stop after accepted checkpoint.')
+    with pytest.raises(InterruptedError, match='Stop after accepted'):
+        music.render_music(target, on_status=stop, **options)
+    return target, options, tmp_path / 'score.music-work'
+
+
+@pytest.mark.parametrize('name', ['state.json', 'part-00000000.wav'])
+def test_resume_refuses_linked_checkpoint_without_mutation(tmp_path, checkpoint_ffmpeg, name):
+    target, options, work = _accepted_first_checkpoint(tmp_path, checkpoint_ffmpeg)
+    source = work / name
+    alias = tmp_path / 'independent-file'
+    try:
+        os.link(source, alias)
+    except OSError:
+        pytest.skip('Hard links unavailable.')
+    before = {p.name: p.read_bytes() for p in work.iterdir()}
+    with pytest.raises(ValueError, match='hard-link'):
+        music.render_music(target, **options)
+    assert os.path.samefile(source, alias)
+    assert alias.read_bytes() == before[name]
+    assert {p.name: p.read_bytes() for p in work.iterdir()} == before
+    assert not target.exists() and not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+
+
+@pytest.mark.parametrize('bad_frames', [8000.0, '8000', True])
+def test_resume_requires_integer_checkpoint_frame_count(tmp_path, checkpoint_ffmpeg, bad_frames):
+    target, options, work = _accepted_first_checkpoint(tmp_path, checkpoint_ffmpeg)
+    state_path = work / 'state.json'
+    state = json.loads(state_path.read_text(encoding='utf-8'))
+    state['chunks']['0']['frames'] = bad_frames
+    music._atomic_json(state_path, state)
+    result = music.render_music(target, **options)
+    assert result['provenance']['reused_chunks'] == 0
+    repaired = json.loads(state_path.read_text(encoding='utf-8'))['chunks']['0']['frames']
+    assert type(repaired) is int and repaired == 8000
+
+
+def test_resume_refuses_alias_added_after_status_callback(tmp_path, checkpoint_ffmpeg):
+    target, options, work = _accepted_first_checkpoint(tmp_path, checkpoint_ffmpeg)
+    source = work / 'part-00000000.wav'
+    alias = tmp_path / 'late-alias'
+    original = source.read_bytes()
+    # Test hard-link support before exercising the callback.
+    try:
+        os.link(source, alias)
+    except OSError:
+        pytest.skip('Hard links unavailable.')
+    alias.unlink()
+    def link_after_reuse(message):
+        os.link(source, alias)
+    with pytest.raises(ValueError, match='no longer readable'):
+        music.render_music(target, **options, on_status=link_after_reuse)
+    assert os.path.samefile(source, alias)
+    assert alias.read_bytes() == original
+    assert not target.exists() and not target.with_suffix('.music.json').exists()
+
+
+@pytest.mark.parametrize('kind', ['midi', 'manifest'])
+@pytest.mark.parametrize('fault', ['existing-link', 'late-link', 'late-replacement'])
+def test_retained_companion_must_keep_private_identity(tmp_path, checkpoint_ffmpeg,
+                                                       monkeypatch, kind, fault):
+    target = tmp_path / 'Музика.wav'
+    options = dict(duration=.2, sample_rate=8000, tempo=120, seed=19,
+                   ffmpeg=checkpoint_ffmpeg)
+    first = music.render_music(target, **options)
+    target.unlink()  # Simulate interruption after publication of companions.
+    path = first[kind]
+    original = path.read_bytes()
+    alias = tmp_path / 'independent-file'
+    if fault != 'late-replacement':
+        try:
+            os.link(path, alias)
+        except OSError:
+            pytest.skip('Hard links unavailable.')
+        if fault == 'late-link':
+            alias.unlink()
+
+    publish = music._publish_wave_and_receipts
+    fired = []
+    def intercept(*args, **kwargs):
+        fired.append(True)
+        if fault == 'late-link':
+            os.link(path, alias)
+        elif fault == 'late-replacement':
+            alias.write_bytes(original)
+            os.replace(alias, path)
+        return publish(*args, **kwargs)
+
+    monkeypatch.setattr(music, '_publish_wave_and_receipts', intercept)
+    with pytest.raises(FileExistsError):
+        music.render_music(target, **options)
+    assert bool(fired) == (fault != 'existing-link')
+    assert not target.exists()
+    assert path.read_bytes() == original
+    if fault != 'late-replacement':
+        assert os.path.samefile(path, alias)
+        assert alias.read_bytes() == original
+    other = first['manifest' if kind == 'midi' else 'midi']
+    assert other.is_file()
+
+
+def test_retained_private_companions_are_preserved(tmp_path, checkpoint_ffmpeg):
+    target = tmp_path / 'score.wav'
+    options = dict(duration=.2, sample_rate=8000, tempo=120, seed=19,
+                   ffmpeg=checkpoint_ffmpeg)
+    first = music.render_music(target, **options)
+    target.unlink()
+    # Semantically identical JSON, including reformatting before the new run,
+    # remains eligible. The original bytes and inode must not be rewritten.
+    receipt = first['manifest']
+    data = json.loads(receipt.read_text(encoding='utf-8'))
+    data['reused_chunks'] = data['chunks']
+    receipt.write_text(json.dumps(data, indent=2), encoding='utf-8')
+    companions = [first['midi'], receipt]
+    before = [(p.read_bytes(), p.stat()) for p in companions]
+    result = music.render_music(target, **options)
+    assert target.is_file() and result['provenance']['reused_chunks'] == 1
+    for p, (raw, info) in zip(companions, before):
+        assert p.read_bytes() == raw
+        assert os.path.samestat(info, p.stat())

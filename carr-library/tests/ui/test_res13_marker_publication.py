@@ -15,6 +15,7 @@ class Widget:
         self.selection, self.enabled, self.focused = -1, True, False
         self.handlers, self.children = {}, []
         self.result, self.destroyed, self.escape = None, False, None
+        self.modal = False
         if hasattr(parent, 'children'):
             parent.children.append(self)
 
@@ -35,8 +36,14 @@ class Widget:
     def GetParent(self): return self.parent
     def Bind(self, event, handler, id=None): self.handlers[event, id] = handler
     def Unbind(self, event, handler=None): self.handlers.pop((event, None), None)
-    def EndModal(self, value): self.result = value
-    def Destroy(self): self.destroyed = True
+    def IsModal(self): return self.modal
+    def EndModal(self, value):
+        assert self.modal and not self.destroyed, 'EndModal requires a live modal dialog'
+        self.result = value
+        self.modal = False
+    def Destroy(self):
+        self.modal = False
+        self.destroyed = True
     def FindWindow(self, identifier): return next((child for child in self.children if child.id == identifier), None)
     def CreateStdDialogButtonSizer(self, flags):
         Widget(self, wx.ID_OK, label='System OK')
@@ -44,13 +51,18 @@ class Widget:
         return Sizer()
 
     def ShowModal(self):
-        callback = self.handlers.get((wx.EVT_SHOW, None))
-        if callback:
-            callback(SimpleNamespace(IsShown=lambda: True, Skip=lambda: None))
-        while wx.pending:
-            func, args = wx.pending.pop(0)
-            func(*args)
-        return wx.ID_CANCEL if self.result is None else self.result
+        assert not self.modal and not self.destroyed
+        self.modal = True
+        try:
+            callback = self.handlers.get((wx.EVT_SHOW, None))
+            if callback:
+                callback(SimpleNamespace(IsShown=lambda: True, Skip=lambda: None))
+            while wx.pending:
+                func, args = wx.pending.pop(0)
+                func(*args)
+            return wx.ID_CANCEL if self.result is None else self.result
+        finally:
+            self.modal = False
 
     def click(self, identifier=None):
         self.handlers[wx.EVT_BUTTON, identifier](None)
@@ -167,7 +179,9 @@ def test_publication_interface_language_independent_of_book_language(language, b
     ('epub','not a tag','','','Виберіть код мови'),
     ('epub','uk','a\x01b','','Ім’я автора неможливо'),
     ('daisy-2.02','zh-Hant','','Publisher','DAISY 2.02 потребує'),
-    ('daisy-2.02','uk','','','Назву видавця неможливо'),
+    ('daisy-2.02','uk','','','Вкажіть видавця для DAISY 2.02.'),
+    ('daisy-2.02','uk','','  ','Вкажіть видавця для DAISY 2.02.'),
+    ('daisy-2.02','uk','','a\x01b','Назву видавця неможливо'),
 ])
 def test_publication_invalid_form_no_output(book_format, code, creator, publisher, expected):
     def ready(dialog, fields, status):
@@ -276,3 +290,168 @@ def test_res13_clip_fields_and_mnemonics_keep_canonical_edit(language):
     assert result['values']['track'] == 'sfx'
     assert plan.scenes[0].clips[0].title == 'Мікрофон {A}&'
     assert seen[0].destroyed
+
+
+@pytest.mark.parametrize('book_format', ['epub', 'daisy-2.02'])
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_publication_duplicate_confirm_cannot_replace_settled_metadata(book_format, language):
+    seen = []
+    def ready(dialog, fields, status):
+        assert dialog.IsModal()
+        seen.append(dialog)
+        fields['language'].ChangeValue('uk')
+        fields['creator'].ChangeValue('First author')
+        if book_format == 'daisy-2.02':
+            fields['publisher'].ChangeValue('First publisher')
+        dialog.click(wx.ID_OK)
+        assert not dialog.IsModal()
+        fields['creator'].ChangeValue('Late author')
+        if book_format == 'daisy-2.02':
+            fields['publisher'].ChangeValue('Late publisher')
+        dialog.click(wx.ID_OK)
+    result = show_publication_options(owner(language), book_format, on_ready=ready)
+    expected = {'language': 'uk', 'creator': 'First author'}
+    if book_format == 'daisy-2.02':
+        expected['publisher'] = 'First publisher'
+    assert result == expected and seen[0].destroyed and not seen[0].IsModal()
+
+
+@pytest.mark.parametrize('book_format', ['epub', 'daisy-2.02'])
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_publication_deferred_confirm_after_cancel_is_inert(book_format, language):
+    seen = []
+    def ready(dialog, fields, status):
+        seen.append(dialog)
+        fields['language'].ChangeValue('uk')
+        fields['creator'].ChangeValue('Unapproved')
+        if book_format == 'daisy-2.02':
+            fields['publisher'].ChangeValue('Unapproved publisher')
+        dialog.EndModal(wx.ID_CANCEL)
+        wx.CallAfter(dialog.click, wx.ID_OK)
+    assert show_publication_options(owner(language), book_format, on_ready=ready) is None
+    assert seen[0].result == wx.ID_CANCEL and seen[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('book_format', ['epub', 'daisy-2.02'])
+def test_publication_delayed_ready_after_destroy_is_inert(monkeypatch, language, book_format):
+    captured, seen = [], []
+    def cancel_before_dispatch(dialog):
+        captured.append(dialog)
+        return wx.ID_CANCEL
+    monkeypatch.setattr(Widget, 'ShowModal', cancel_before_dispatch)
+    assert show_publication_options(owner(language), book_format,
+                                    on_ready=lambda *args: seen.append(args)) is None
+    assert captured[0].destroyed and not captured[0].IsModal()
+    assert len(wx.pending) == 1
+    callback, args = wx.pending.pop()
+    callback(*args)
+    assert not seen and captured[0].result is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('first', ['add', 'edit', 'remove'])
+def test_marker_single_settlement_duplicate_command(language, first):
+    plan = marker_plan()
+    seen = []
+    def ready(dialog, fields, buttons, status):
+        seen.append(dialog)
+        fields['label'].ChangeValue('First {marker}&')
+        fields['position'].ChangeValue('1')
+        buttons[first].click()
+        assert not dialog.IsModal()
+        fields['label'].ChangeValue('Late marker')
+        fields['position'].ChangeValue('2')
+        buttons['edit' if first == 'remove' else 'remove'].click()
+    actual = show_marker_editor(owner(language), plan, selected_id='marker-a', on_ready=ready)
+    expected = {'action': first}
+    expected.update({'scene_id': 'scene-a'} if first == 'add' else {'marker_id': 'marker-a'})
+    if first != 'remove':
+        expected.update(label='First {marker}&', position=1.0)
+    assert actual == expected and seen[0].destroyed
+    assert plan.markers[0].label == 'Мітка {A}&'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action', ['add', 'edit', 'remove'])
+def test_marker_single_settlement_deferred_command_after_cancel(language, action):
+    seen = []
+    def ready(dialog, fields, buttons, status):
+        seen.append(dialog)
+        fields['label'].ChangeValue('Unapproved')
+        fields['position'].ChangeValue('1')
+        dialog.EndModal(wx.ID_CANCEL)
+        wx.CallAfter(buttons[action].click)
+    assert show_marker_editor(owner(language), marker_plan(),
+                              selected_id='marker-a', on_ready=ready) is None
+    assert seen[0].result == wx.ID_CANCEL and seen[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_marker_single_settlement_delayed_ready_after_destroy(monkeypatch, language):
+    captured, seen = [], []
+    def cancel_before_dispatch(dialog):
+        captured.append(dialog)
+        return wx.ID_CANCEL
+    monkeypatch.setattr(Widget, 'ShowModal', cancel_before_dispatch)
+    assert show_marker_editor(owner(language), marker_plan(),
+                              on_ready=lambda *args: seen.append(args)) is None
+    assert captured[0].destroyed and not captured[0].IsModal()
+    assert len(wx.pending) == 1
+    callback, args = wx.pending.pop()
+    callback(*args)
+    assert not seen
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('raise_error', [False, True])
+def test_marker_single_settlement_cancel_during_current_check(language, raise_error):
+    captured = []
+    armed = False
+    def current():
+        if armed and captured[0].IsModal():
+            captured[0].EndModal(wx.ID_CANCEL)
+            if raise_error:
+                raise InterruptedError('Cancelled')
+    def ready(dialog, fields, buttons, status):
+        nonlocal armed
+        captured.append(dialog)
+        fields['label'].ChangeValue('Unapproved')
+        fields['position'].ChangeValue('1')
+        before = status.value
+        armed = True
+        buttons['edit'].click()
+        assert status.value == before and not status.focused
+    assert show_marker_editor(owner(language), marker_plan(), selected_id='marker-a',
+                              current=current, on_ready=ready) is None
+    assert captured[0].result == wx.ID_CANCEL and captured[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('choice', ['scene', 'marker'])
+def test_marker_single_settlement_late_selection_is_inert(language, choice):
+    def ready(dialog, fields, buttons, status):
+        fields['label'].ChangeValue('Do not replace')
+        fields['position'].ChangeValue('3')
+        fields[choice].SetSelection(-1)
+        dialog.EndModal(wx.ID_CANCEL)
+        wx.CallAfter(fields[choice].handlers[wx.EVT_CHOICE, None], object())
+        wx.CallAfter(lambda: (
+            fields['label'].value == 'Do not replace' and fields['position'].value == '3'
+        ) or pytest.fail('A late selection mutated a closed form'))
+    assert show_marker_editor(owner(language), marker_plan(),
+                              selected_id='marker-a', on_ready=ready) is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_marker_single_settlement_invalid_then_valid(language):
+    def ready(dialog, fields, buttons, status):
+        fields['position'].ChangeValue('bad')
+        buttons['edit'].click()
+        assert dialog.IsModal() and status.focused
+        fields['label'].ChangeValue('Corrected')
+        fields['position'].ChangeValue('2')
+        buttons['edit'].click()
+    assert show_marker_editor(owner(language), marker_plan(), selected_id='marker-a',
+                              on_ready=ready) == {
+        'action': 'edit', 'marker_id': 'marker-a', 'label': 'Corrected', 'position': 2.0}

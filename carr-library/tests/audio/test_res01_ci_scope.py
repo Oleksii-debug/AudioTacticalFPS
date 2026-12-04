@@ -11,7 +11,7 @@ SHARED = {
     PRODUCT + "pyproject.toml",
     PRODUCT + "src/carr_library/runtime_settings.py",
     *(PRODUCT + "src/carr_library/audio/" + name + ".py" for name in (
-        "engines", "jobs", "models", "model_manifest", "voice_profiles", "ffmpeg",
+        "engines", "jobs", "paths", "models", "model_manifest", "voice_profiles", "ffmpeg",
         "kx47_voice_profile", "kx47_named_voice", "kx47_omnivoice", "openvoice_npz",
     )),
 }
@@ -22,9 +22,16 @@ EXTRA = {
         PRODUCT + "src/carr_library/audio/production.py",
         PRODUCT + "src/carr_library/ui/audio_studio.py",
         PRODUCT + "src/carr_library/ui/kx47_omnivoice_dialog.py",
+        PRODUCT + "src/carr_library/operations/broker.py",
     },
     "openvoice-pcm": {
         PRODUCT + "src/carr_library/ui/kx47_named_voice_dialog.py",
+        PRODUCT + "src/carr_library/ui/kx47_omnivoice_dialog.py",
+        PRODUCT + "src/carr_library/ui/audio_studio.py",
+        PRODUCT + "src/carr_library/ui/speech_preparation.py",
+        PRODUCT + "src/carr_library/ui/studio_labels.py",
+        PRODUCT + "src/carr_library/ui/progress_labels.py",
+        PRODUCT + "src/carr_library/ui/research_actions.py",
         PRODUCT + "src/carr_library/audio/voiceworkshop_review.py",
         PRODUCT + "src/carr_library/audio/voiceworkshop_contour.py",
         PRODUCT + "src/carr_library/progress.py",
@@ -85,6 +92,9 @@ def test_registry_and_optional_workshop_matrices_are_selected(name, modules):
     "error-stem", "error-mp3", "unrelated-replacement", "wrong-name",
     "old-79-only", "missing-chapter", "duplicate-chapter", "skip-chapter",
     "fail-chapter", "error-chapter", "unrelated-chapter-replacement", "wrong-chapter-name",
+    "missing-premaster", "duplicate-premaster", "skip-premaster", "fail-premaster", "error-premaster",
+    "missing-render", "duplicate-render", "skip-render", "fail-render", "error-render",
+    "old-93-only", "wrong-render-name", "unrelated-premaster-replacement",
 ])
 def test_physical_receipt_gate(tmp_path, fault):
     import subprocess
@@ -103,18 +113,35 @@ def test_physical_receipt_gate(tmp_path, fault):
     groups = {}
     for function, count in (("test_actual_stem_reconstruction", 64),
                             ("test_actual_listening_copy", 15),
-                            ("test_actual_embedded_chapters", 14)):
+                            ("test_actual_embedded_chapters", 14),
+                            ("test_pre_master_stem_reconstruction", 27),
+                            ("test_actual_current_script_render_receipt", 2)):
         groups[function] = [
             ET.SubElement(root, "testcase", classname="tests.audio.test_res01_dry_stem",
                           name=f"{function}[{i}]") for i in range(count)
         ]
-    stem, mp3, chapter = groups.values()
+    stem, mp3, chapter, premaster, render = groups.values()
     if fault == "old-64-only":
         for case in mp3 + chapter:
             root.remove(case)
     elif fault == "old-79-only":
         for case in chapter:
             root.remove(case)
+    elif fault == "old-93-only":
+        for case in premaster + render:
+            root.remove(case)
+    elif fault == "missing-premaster":
+        root.remove(premaster[-1])
+    elif fault == "missing-render":
+        root.remove(render[-1])
+    elif fault == "duplicate-premaster":
+        premaster[-1].set("name", premaster[0].get("name"))
+    elif fault == "duplicate-render":
+        render[-1].set("name", render[0].get("name"))
+    elif fault == "wrong-render-name":
+        render[-1].set("name", "test_other[0]")
+    elif fault == "unrelated-premaster-replacement":
+        premaster[-1].set("classname", "tests.audio.test_other")
     elif fault == "missing-stem":
         root.remove(stem[-1])
     elif fault == "missing-mp3":
@@ -129,7 +156,8 @@ def test_physical_receipt_gate(tmp_path, fault):
         mp3[-1].set("name", mp3[0].get("name"))
     elif fault and fault.split("-")[0] in ("skip", "fail", "error"):
         kind, group = fault.split("-")
-        ET.SubElement({"stem": stem, "mp3": mp3, "chapter": chapter}[group][0],
+        ET.SubElement({"stem": stem, "mp3": mp3, "chapter": chapter,
+                       "premaster": premaster, "render": render}[group][0],
                       {"skip": "skipped", "fail": "failure", "error": "error"}[kind])
     elif fault == "unrelated-replacement":
         mp3[-1].set("classname", "tests.audio.test_other")
@@ -146,10 +174,14 @@ def test_physical_receipt_gate(tmp_path, fault):
                             capture_output=True, text=True, timeout=30)
     assert (result.returncode == 0) == (fault is None), result.stdout + result.stderr
     if fault is None:
-        assert all(f"{count} PASS" in result.stdout for count in (64, 15, 14))
+        assert all(f"{count} PASS" in result.stdout for count in (64, 15, 14, 27, 2))
 
 
 @pytest.mark.parametrize("module", [
+    "test_omnivoice_worker_admission",
+    "test_omnivoice_cpu_runtime",
+    "test_omnivoice_runtime_union",
+    "test_res01_omnivoice_final_admission",
     "test_res01_omnivoice_reference_runtime_matrix",
     "test_res01_source_provenance",
     "test_res01_preflight_language_evidence",
@@ -157,4 +189,10 @@ def test_physical_receipt_gate(tmp_path, fault):
 def test_received_omnivoice_matrix_is_selected(module):
     _, paths, tests = workflow_paths("omnivoice-receiver")
     required = PRODUCT + "tests/audio/" + module + ".py"
+    assert required in paths & tests
+
+
+def test_voice_registration_dialog_matrix_is_selected():
+    _, paths, tests = workflow_paths("openvoice-pcm")
+    required = PRODUCT + "tests/ui/test_res13_kx47_registration_locale.py"
     assert required in paths & tests

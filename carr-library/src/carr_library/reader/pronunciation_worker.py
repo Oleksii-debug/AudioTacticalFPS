@@ -129,13 +129,28 @@ def run():
                 or len(row['replacement']) > 4000 or '\x00' in row['pattern'] + row['replacement']
                 or type(row['regex']) is not bool or type(row['ignore_case']) is not bool):
             raise ValueError
+        # JSON escapes can carry lone surrogates even in an otherwise UTF-8 request.
+        row['pattern'].encode('utf-8')
+        row['replacement'].encode('utf-8')
         seen.add(row['index'])
         pattern = re.compile(row['pattern'] if row['regex'] else re.escape(row['pattern']),
                              re.IGNORECASE if row['ignore_case'] else 0)
+        if row['regex']:
+            # Validate the replacement grammar even when the source has no matches.
+            # Empty input prevents capture expansion from copying source text here.
+            pattern.sub(row['replacement'], '', count=1)
+            # A syntactically valid octal escape can emit a forbidden NUL.
+            # Validate it even for an unmatched rule; consuming escaped slash
+            # pairs prevents mistaking literal backslash-zero text for NUL.
+            if any(token in (r'\0', r'\00', r'\000') for token in
+                   re.findall(r'\\(?:0[0-7]{0,2}|.)', row['replacement'], re.DOTALL)):
+                return {'error': 'invalid-pattern'}
         for match in pattern.finditer(data['text']):
             if row['regex'] and not _expansion_fits(match, row['replacement'], MAX_RESPONSE - 32 - size):
                 return {'error': 'work-limit'}
             replacement = match.expand(row['replacement']) if row['regex'] else row['replacement']
+            if '\x00' in replacement:
+                return {'error': 'invalid-pattern'}
             item = [match.start(), match.end(), replacement, row['index']]
             size += len(json.dumps(item, ensure_ascii=False, separators=(',', ':')).encode('utf-8')) + 1
             if len(results) >= MAX_MATCHES or size > MAX_RESPONSE - 32:

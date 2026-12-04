@@ -152,6 +152,40 @@ def _refresh_render_voices(plan, registry, cancelled):
     _review_synthesis_controls(plan, selected, cancelled)
 
 
+def _completed_renderer_marker(result, project, output, plan, cancelled):
+    """Bind the default renderer's published completion marker to its return value.
+
+    The marker is written after the payload inventory and is deliberately not a
+    user export. A final progress callback can still change it before this
+    adapter receives the result. Reuse the renderer's public-result projection.
+    """
+    from ..audio.jobs import read_json, verified_reader
+    from ..audio.production import _public_result
+    from .models import canonical
+
+    check_cancelled(cancelled)
+    run_key = result.get('run_key')
+    if (not isinstance(run_key, str) or re.fullmatch('[0-9a-f]{64}', run_key) is None
+            or output != project / 'renders' / run_key / ('master.' + plan.output_format)):
+        raise ValueError('The completed audio result has an inconsistent render directory.')
+    marker = output.parent / 'complete.json'
+    if result.get('manifest') != str(marker):
+        raise ValueError('The completed audio result has an inconsistent completion marker.')
+    identity = file_identity(regular_file(marker))
+    check_cancelled(cancelled)
+    with verified_reader(marker, expected_identity=identity):
+        published = read_json(marker, limit=16 * 1024 ** 2)
+        if (type(published) is not dict or published.get('status') != 'complete'
+                or published.get('run_key') != run_key
+                or published.get('output_name') != output.name
+                or not isinstance(published.get('stem_names'), list)
+                or any(not isinstance(name, str) for name in published['stem_names'])
+                or canonical(_public_result(published, output.parent)) != canonical(result)):
+            raise ValueError('The published audio completion marker does not match the renderer result.')
+        check_cancelled(cancelled)
+    return marker, identity
+
+
 class LocalProduction:
     def __init__(self, private_root, *, registry=None, ffmpeg=None, renderer=None,
                  cancelled=lambda: False):
@@ -425,12 +459,24 @@ class LocalProduction:
         check_cancelled(cancelled)
         if output not in seen:
             raise ValueError('The audio inventory omits the selected master.')
+        # Only the actual shared renderer owns this publication format.
+        # An injected adapter can use the default broker without adopting it.
+        if self.renderer is render_project:
+            marker, marker_identity = _completed_renderer_marker(result, project, output, plan, cancelled)
+            if marker in seen:
+                raise ValueError('The completion marker cannot be a renderer payload.')
+            identities[marker] = marker_identity
         # Boundary recheck, not an atomic multi-file snapshot.
         for path, verified_identity in identities.items():
             check_cancelled(cancelled)
             if file_identity(regular_file(path)) != verified_identity:
                 raise RuntimeError('A verified renderer artifact changed before acceptance.')
         check_cancelled(cancelled)
+        # A non-stopping cancellation probe can still invalidate a previously
+        # checked artifact. Do not call external code after this final sweep.
+        for path, verified_identity in identities.items():
+            if file_identity(regular_file(path)) != verified_identity:
+                raise RuntimeError('A verified renderer artifact changed before acceptance.')
         return {'artifacts': artifacts, 'output': str(output), 'operation_id': identity,
                 '_renderer_receipts': renderer_receipts,
                 'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,

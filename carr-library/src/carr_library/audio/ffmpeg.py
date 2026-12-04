@@ -30,6 +30,11 @@ from .capture_process import native_audio_environment, start_owned_process, stop
 # a mixing algorithm changes, without invalidating expensive speech/music cues.
 MIX_REVISION = 2
 
+
+def generated_music_mix_identity(enabled):
+    """Version only scene mixes with a generated music envelope."""
+    return {'generated_music_filter_revision': 2} if enabled else {}
+
 # Completed M4A/M4B exports only; reusable PCM chunks keep their identities.
 AAC_MOV_TIMING_REVISION = 1
 
@@ -75,11 +80,12 @@ class WaveInfo:
         return self.frames / self.rate
 
 
-def wav_info(path, *, expected_identity=None, allowed_sample_widths=(2,)):
+def wav_info(path, *, expected_identity=None, allowed_sample_widths=(2,), allow_float32=False):
     """Validate a complete integer PCM RIFF/RF64 container with bounded header reads.
 
     Studio operations retain the PCM16 default; reference admission can opt
     into other integer PCM widths without creating a second container parser.
+    Only an explicitly selected engine boundary may admit finite IEEE float32.
 
     Inspect trailing chunks too: FFmpeg can select a later data/fmt chunk,
     which must never disagree with the duration accepted during preflight.
@@ -132,27 +138,45 @@ def wav_info(path, *, expected_identity=None, allowed_sample_widths=(2,)):
                 if encoding == 65534 and size >= 40:
                     extended = stream.read(24)
                     extension_size, valid_bits = struct.unpack('<HH', extended[:4])
-                    if not 22 <= extension_size <= size - 18 or valid_bits not in (0, bits) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
+                    if not 22 <= extension_size <= size - 18 or valid_bits not in (0, bits):
                         raise ValueError('Expected uncompressed integer PCM.')
-                    encoding = 1
-                if (encoding != 1 or channels not in (1, 2) or bits not in (8, 16, 24, 32)
-                        or bits // 8 not in allowed_sample_widths or not 8000 <= rate <= 192000
+                    if extended[8:] == bytes.fromhex('0100000000001000800000aa00389b71'):
+                        encoding = 1
+                    elif allow_float32 and extended[8:] == bytes.fromhex('0300000000001000800000aa00389b71'):
+                        encoding = 3
+                    else:
+                        raise ValueError('Expected uncompressed integer PCM.')
+                floating = allow_float32 and encoding == 3 and bits == 32
+                integer = encoding == 1 and bits in (8, 16, 24, 32) and bits // 8 in allowed_sample_widths
+                if (not (integer or floating) or channels not in (1, 2) or not 8000 <= rate <= 192000
                         or align != channels * (bits // 8) or byte_rate != rate * align):
                     raise ValueError('Expected mono or stereo PCM16 WAV.' if allowed_sample_widths == (2,)
                                      else 'Expected mono or stereo integer PCM WAV.')
-                format_info = (rate, channels, align)
+                format_info = (rate, channels, align, floating)
             elif name == b'data':
                 if rf64 and declared_chunk_size != 0xffffffff:
                     raise ValueError('RF64 data requires its 64-bit size sentinel.')
                 if result is not None or format_info is None or size <= 0 or (rf64 and data64 is None):
                     raise ValueError('Duplicate, empty or invalid WAV audio data.')
-                rate, channels, align = format_info
+                rate, channels, align, floating = format_info
                 if size % align:
                     raise ValueError('Incomplete audio frame.')
                 if frames64 not in (None, 0, size // align):
                     raise ValueError('RF64 frame count does not match its PCM data.')
                 if rf64 and size != data64:
                     raise ValueError('RF64 data size does not match its size table.')
+                if floating:
+                    # Reject non-finite neural output before FFmpeg can silently
+                    # quantize it. Float32 is an opt-in, bounded worker format.
+                    if size > 128 * 1024**2:
+                        raise ValueError('IEEE float32 WAV exceeds the music worker byte budget.')
+                    remaining = size
+                    while remaining:
+                        count = min(remaining, 64 * 1024)
+                        block = stream.read(count)
+                        if len(block) != count or any(not math.isfinite(value) for (value,) in struct.iter_unpack('<f', block)):
+                            raise ValueError('Truncated or non-finite IEEE float32 WAV audio.')
+                        remaining -= count
                 result = WaveInfo(rate, channels, size // align, at, size)
             stream.seek(at + size + padding)
         if stream.tell() != total:
@@ -627,19 +651,22 @@ def mix_scene(voices, music, output, *, ffmpeg, music_gain=0.15, cancelled=lambd
                 fade = min(0.25, info.seconds / 2)
                 # The sidechain filter can stop at the shorter queued block stream
                 # when a stereo WAV and mono WAV arrive in different decoder block
-                # sizes. Normalize both inputs to equal sample blocks and trim the
-                # padded tail back to the exact measured narration duration.
+                # sizes. Keep both inputs alive for one complete trailing silent
+                # block beyond the measured scene, then trim the mixed output.
+                # This also separates exact-block media EOF from filter drain.
                 graph = (f'[0:a]aformat=sample_fmts=fltp:channel_layouts=stereo,'
-                         'asetnsamples=n=1024:p=1,asplit=2[v][side];'
+                         'apad=pad_len=1024,asetnsamples=n=1024:p=1,asplit=2[v][side];'
                          '[1:a]aformat=sample_fmts=fltp:channel_layouts=stereo,'
                          f'volume={music_gain:.9f},afade=t=in:d={fade:.9f},'
                          f'afade=t=out:st={max(0, info.seconds-fade):.9f}:d={fade:.9f},'
-                         'asetnsamples=n=1024:p=1[bed];'
+                         'apad=pad_len=1024,asetnsamples=n=1024:p=1[bed];'
                          '[bed][side]sidechaincompress=threshold=0.035:ratio=8:attack=10:release=200[ducked];'
                          f'[v][ducked]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1,'
                          f'atrim=end_sample={info.frames}[out]')
             check_cancelled(cancelled)
-            run_ffmpeg(ffmpeg, [*args, '-filter_complex', graph, '-map', '[out]', *_wav_arguments(target, info.rate)], cancelled=cancelled)
+            # Retain the same worker configuration on both generated-bed routes.
+            filter_threads = ['-filter_complex_threads', '1'] if music is not None else []
+            run_ffmpeg(ffmpeg, [*args, *filter_threads, '-filter_complex', graph, '-map', '[out]', *_wav_arguments(target, info.rate)], cancelled=cancelled)
             check_cancelled(cancelled)
             result = wav_info(target)
             check_cancelled(cancelled)

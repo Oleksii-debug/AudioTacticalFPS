@@ -393,7 +393,7 @@ class SAPI5Engine:
             voices.append({'id': token.rsplit('\\', 1)[-1], 'native_token': token, 'name': item['name'],
                            'language': language, 'version': 'native-comtypes/1',
                            'default': token.casefold() == str(result.get('default_token', '')).casefold()})
-        if len(voices) == 1:
+        if len(voices) == 1 and not result.get('default_token'):
             voices[0]['default'] = True
         return voices
 
@@ -467,6 +467,9 @@ class SAPI5Engine:
                 'version': row['version'], 'binary_sha256': digest_file(sys.executable if native else self.binary,
                                                                          cancelled=cancelled)}
         if native:
+            # Keep persisted public voice IDs stable, but bind cached audio to
+            # the full COM token, not just its potentially reused leaf name.
+            result['native_token_sha256'] = hashlib.sha256(row['native_token'].encode('utf-8')).hexdigest()
             result['worker_sha256'] = digest_file(Path(__file__).with_name('sapi_native_worker.py'), cancelled=cancelled)
         return result
 
@@ -1106,12 +1109,32 @@ class VoiceRegistry:
                 staged, seen = [], set()
                 for voice in _invoke(engine.voices, cancelled=cancelled):
                     _cancelled(cancelled)
+                    # Match the existing SAPI catalogue ceiling and reject the
+                    # entire adapter snapshot, never truncate voice choices.
+                    if len(staged) >= 4096:
+                        raise ValueError('The local engine voice inventory exceeds its budget.')
                     if (not isinstance(voice, Voice) or voice.engine != engine.id
                             or not isinstance(voice.id, str)
                             or not voice.id.startswith(engine.id + ':')
                             or not voice.id.split(':', 1)[1].strip()
                             or voice.id in seen):
                         raise ValueError('The local engine returned an invalid voice identity.')
+                    # Voice is frozen, but its annotations do not validate adapter data.
+                    # Reject malformed or mutable fields before any UI/CLI sees the snapshot.
+                    if (not isinstance(voice.name, str) or not voice.name.strip()
+                            or type(voice.available) is not bool
+                            or not isinstance(voice.languages, tuple)
+                            or (voice.available and not voice.languages)
+                            or any(not isinstance(code, str) or not code.strip() for code in voice.languages)
+                            or not isinstance(voice.controls, tuple)
+                            or any(not isinstance(control, str) or not control.strip() for control in voice.controls)
+                            or not all(isinstance(value, str) for value in (voice.reason, voice.license, voice.revision))):
+                        raise ValueError('The local engine returned invalid voice metadata.')
+                    # Reject unpaired UTF-16 surrogates before publishing UI or
+                    # JSON metadata. Keep valid supplementary and combining text.
+                    for field in (voice.id, voice.name, voice.reason, voice.license,
+                                  voice.revision, *voice.languages, *voice.controls):
+                        field.encode('utf-8')
                     seen.add(voice.id)
                     staged.append(voice)
                 _cancelled(cancelled)
@@ -1132,8 +1155,15 @@ class VoiceRegistry:
 
     def capabilities(self):
         voices = self.voices()
-        return tuple([{'engine': identity, 'available': any(v.engine == identity for v in voices),
-                       'voices': sum(v.engine == identity for v in voices)} for identity in self.engines] + self.notices)
+        rows = []
+        for identity in self.engines:
+            listed = [voice for voice in voices if voice.engine == identity]
+            usable = sum(voice.available for voice in listed)
+            row = {'engine': identity, 'available': bool(usable), 'voices': usable}
+            if listed and not usable:
+                row['reason'] = 'No usable installed voices were enumerated.'
+            rows.append(row)
+        return tuple(rows + self.notices)
 
     def _engine(self, voice):
         if not isinstance(voice, str) or ':' not in voice:
@@ -1207,5 +1237,5 @@ def default_registry(*, dordiai_manifest=None, piper_executable=None, piper_mani
     else:
         notices.append({'engine': 'piper', 'available': False, 'reason': 'No verified local Piper voice is configured.'})
     notices.append({'engine': 'sapi4', 'available': False,
-                    'reason': 'Legacy SAPI 4 requires a separately validated 32-bit helper; it is not yet supported.'})
+                    'reason': 'SAPI 4 needs an explicitly verified installed 32-bit voice. Open Local engine profiles, then Review installed SAPI 4. No voice is selected automatically.'})
     return VoiceRegistry(engines, notices=notices)

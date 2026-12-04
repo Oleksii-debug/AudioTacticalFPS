@@ -226,9 +226,15 @@ class Detector:
 
 
 def choose_model(decision, selected):
-    """Map a confident language only after unrestricted classification."""
+    """Map only complete, confident evidence after unrestricted classification.
+
+    A bounded prefix can be useful diagnostic evidence, but its confidence
+    does not establish a language for the unexamined suffix of a source.
+    """
     if decision['status'] != 'confident':
         return None, decision['status']
+    if decision.get('sample_truncated'):
+        return None, 'truncated_language_sample'
     candidates = [code for code in MODEL_CODES.get(decision['language'], ()) if code in selected]
     if len(candidates) == 1:
         return candidates[0], 'selected'

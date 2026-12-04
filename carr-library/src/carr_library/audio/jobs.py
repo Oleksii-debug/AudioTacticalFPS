@@ -286,7 +286,7 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
     # Traverse/read attributes; do not share directory deletion. Keep this pin
     # and its identity checks even though the Win32 request uses an absolute path.
     directory_fd = _windows_descriptor(destination.parent, 0xA0, directory=True, share=0x3)
-    try:
+    with _close_stage_resource(directory_fd, label='JSON publication directory descriptor', close=os.close):
         directory_info = os.fstat(directory_fd)
         if (not stat.S_ISDIR(directory_info.st_mode)
                 or getattr(directory_info, 'st_file_attributes', 0) & 0x400
@@ -294,7 +294,7 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
             raise ValueError('JSON publication directory changed while opening.')
         # GENERIC_READ | DELETE; rename needs DELETE on the owned staging file.
         source_fd = _windows_descriptor(source, 0x80010000)
-        try:
+        with _close_stage_resource(source_fd, label='JSON publication source descriptor', close=os.close):
             info = os.fstat(source_fd)
             if (not stat.S_ISREG(info.st_mode)
                     or getattr(info, 'st_file_attributes', 0) & 0x400
@@ -336,10 +336,6 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
                     exc.add_note(f'Native JSON rename was unavailable (WinError {error}); '
                                  'the unchanged atomic fallback also failed.')
                     raise
-        finally:
-            os.close(source_fd)
-    finally:
-        os.close(directory_fd)
 
 
 def _json_target_identity(path):
@@ -424,8 +420,8 @@ def _admit_json_stage(stage, owner, encoded):
 
 
 @contextmanager
-def _close_stage_resource(resource, *, label, close=None):
-    """Close exactly once, preserving an earlier operation error on I/O failure."""
+def _close_stage_resource(resource, *, label, close=None, close_errors=(OSError,)):
+    """Close exactly once, preserving an earlier operation error on declared cleanup failure."""
     primary = None
     try:
         yield resource
@@ -438,14 +434,19 @@ def _close_stage_resource(resource, *, label, close=None):
                 resource.close()
             else:
                 close(resource)
-        except OSError as cleanup:
+        except close_errors as cleanup:
             if primary is None:
                 raise
-            primary.add_note(f'{label} close also failed (errno={cleanup.errno}).')
+            detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
+                      else type(cleanup).__name__)
+            primary.add_note(f'{label} close also failed ({detail}).')
 
 
-def atomic_json(path, value, *, guard=None, limit=None):
-    """Publish JSON; an optional guard raises on revoked pre-commit authority."""
+def atomic_json(path, value, *, guard=None, limit=None, create_only=False):
+    """Publish JSON; create_only never replaces a previously published record.
+
+    An optional guard raises on revoked pre-commit authority.
+    """
     if limit is not None and (type(limit) is not int or limit < 1):
         raise ValueError('Invalid checkpoint size limit.')
     if guard is not None:
@@ -457,6 +458,8 @@ def atomic_json(path, value, *, guard=None, limit=None):
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError('Unsafe checkpoint path.')
     target_identity = _json_target_identity(path)
+    if create_only and target_identity is not None:
+        raise FileExistsError(f'Checkpoint already exists: {path.name}')
     encoded = _json_bytes(value)
     if limit is not None and len(encoded) > limit:
         raise ValueError('Audio project manifest is too large.')
@@ -488,8 +491,24 @@ def atomic_json(path, value, *, guard=None, limit=None):
                       expected_target_identity=target_identity)
         if guard is not None:
             checks['guard'] = guard
-        replace_json_file(name, path, **checks)
-        _sync_directory(parent)
+        if create_only:
+            # Immutable receipts must not inherit mutable checkpoint overwrite
+            # authority, including when a competitor appears after staging.
+            def admit_guard():
+                if guard is not None:
+                    guard()
+                return False
+
+            publish_noreplace(stage, path, cancelled=admit_guard,
+                              expected_stage_identity=admitted,
+                              expected_parent_identity=parent_identity)
+            published = regular_file(path)
+            if (file_identity(published)[:4] != admitted[:4]
+                    or published.st_nlink != 1):
+                raise ValueError('JSON publication identity changed during creation.')
+        else:
+            replace_json_file(name, path, **checks)
+            _sync_directory(parent)
     except BaseException as error:
         primary = error
         raise
@@ -540,7 +559,7 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False,
     else:
         # Windows CRT rejects fsync on read-only file descriptors. Stages are
         # writable; immutable/read-only inputs use publish_new's private copy.
-        with source.open('r+b') as stream:
+        with _close_stage_resource(source.open('r+b'), label='Publication stage flush') as stream:
             if _replacement_identity(os.fstat(stream.fileno())) != admitted:
                 raise ValueError('Publication stage changed while opening.')
             os.fsync(stream.fileno())
@@ -857,8 +876,26 @@ class ChunkCache:
         audio, meta = self.root / (key + '.wav'), self.root / (key + '.json')
         paths = (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json'))
         check_cancelled(self.cancelled)
-        if not any(path.exists() or path.is_symlink() for path in paths):
+        def entry_snapshot(path):
+            # lstat also binds dangling links and distinguishes a missing
+            # component from an inaccessible one. Never follow a bad link.
+            try:
+                entry = path.lstat()
+            except FileNotFoundError:
+                return None
+            return (file_identity(entry), entry.st_mode, entry.st_nlink,
+                    getattr(entry, 'st_file_attributes', 0))
+
+        def require_empty_inventory():
+            # A Stop callback can dispatch a publisher. Do not authorize a new
+            # render using a stale cache miss, even for an incomplete receipt.
+            if any(entry_snapshot(path) is not None for path in paths):
+                raise RuntimeError('A cached audio component changed during verification; retry.')
+
+        admitted = {path: entry_snapshot(path) for path in paths}
+        if not any(value is not None for value in admitted.values()):
             check_cancelled(self.cancelled)
+            require_empty_inventory()
             return None
         try:
             check_cancelled(self.cancelled)
@@ -915,6 +952,11 @@ class ChunkCache:
                 check_cancelled(self.cancelled)
                 if current_identity != identity:
                     raise RuntimeError('A cached audio component changed during verification; retry.')
+            # The last Stop callback may have dispatched another operation.
+            # Recheck the entire admitted inventory, including absent
+            # companions, after every callback and before returning a hit.
+            if any(entry_snapshot(path) != admitted[path] for path in paths):
+                raise RuntimeError('A cached audio component changed during verification; retry.')
             return audio, info
         except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
             # Stop or an unreadable component is not proof of corruption.
@@ -924,19 +966,40 @@ class ChunkCache:
             # preserve the original cache and let the caller retry verification.
             if isinstance(exc, OSError) and not isinstance(exc, FileNotFoundError):
                 raise
+            # A corrupt receipt or payload describes the inventory we
+            # admitted, not a replacement published during verification.
+            # Preflight the complete inventory before moving any component.
+            check_cancelled(self.cancelled)
+            if any(entry_snapshot(path) != admitted[path] for path in paths):
+                raise RuntimeError('A cached audio component changed during verification; retry.') from exc
             quarantine = checked_directory(self.root / 'quarantine', create=True)
+            if any(entry_snapshot(path) != admitted[path] for path in paths):
+                raise RuntimeError('A cached audio component changed during quarantine; retry.') from exc
             for path in paths:
-                if path.exists() or path.is_symlink():
+                if entry_snapshot(path) != admitted[path]:
+                    raise RuntimeError('A cached audio component changed during quarantine; retry.') from exc
+                if admitted[path] is not None:
                     # Move a bad link itself; never read or erase its target.
                     path.rename(quarantine / (path.name + '.' + uuid.uuid4().hex))
             # Corruption may change a file's size. Retaining it never releases
             # its storage allowance, either now or after the next restart.
             self.used = self._retained_bytes()
+            # Accounting also probes Stop, so a newly published chunk must
+            # not be hidden behind the miss for the quarantined inventory.
+            require_empty_inventory()
             return None
 
     def seal(self, key, source, *, provenance=None, companions=()):
         check_cancelled(self.cancelled)
         key = self._key(key)
+        receipt = self.root / (key + '.json')
+        # Do not publish payloads against a checkpoint we did not create.
+        try:
+            receipt.lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            raise FileExistsError(f'Checkpoint already exists: {receipt.name}')
         source = Path(source)
         from .ffmpeg import wav_info
         source_identity = file_identity(regular_file(source))
@@ -972,8 +1035,48 @@ class ChunkCache:
         # exposing any new payload; quarantine never releases storage allowance.
         self.reserve(payload_size + metadata_size)
         published = []
-        receipt = self.root / (key + '.json')
-        receipt_started = False
+        inventory = {}
+        inventory_conflict = False
+        expected = {target: (size, checksum)}
+        expected.update({self.root / item['name']: (item['size'], item['sha256'])
+                         for item in metadata['companions']})
+        possible = (target, self.root / (key + '.mid'),
+                    self.root / (key + '.music.json'))
+
+        def snapshot(path, ownership):
+            from ..native_file_metadata import stream_change_time
+            owner, parent_identity = ownership
+            parent = checked_directory(path.parent).lstat()
+            info = regular_file(path)
+            if ((parent.st_dev, parent.st_ino) != parent_identity
+                    or (info.st_dev, info.st_ino) != owner
+                    or info.st_nlink != 1):
+                raise RuntimeError('Published audio inventory changed; retry.')
+            with verified_reader(path, expected_identity=file_identity(info)) as stream:
+                native_time = stream_change_time(stream)
+            return (_replacement_identity(info), native_time)
+
+        def require_inventory():
+            nonlocal inventory_conflict
+            try:
+                for path, ownership in published:
+                    if snapshot(path, ownership) != inventory[path]:
+                        raise RuntimeError('Published audio inventory changed; retry.')
+                for path in possible:
+                    if path not in expected:
+                        try:
+                            path.lstat()
+                        except FileNotFoundError:
+                            continue
+                        raise RuntimeError('Unexpected published audio companion; retry.')
+            except (OSError, ValueError, RuntimeError):
+                inventory_conflict = True
+                raise
+
+        def guard():
+            check_cancelled(self.cancelled)
+            require_inventory()
+
         try:
             for path, name, identity in prepared:
                 check_cancelled(self.cancelled)
@@ -984,14 +1087,38 @@ class ChunkCache:
             ownership = publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
             published.append((target, ownership))
             check_cancelled(self.cancelled)
-            receipt_started = True
-            atomic_json(receipt, metadata)
+            # Verify the actual destinations, not only the original/staging
+            # bytes. A callback or another publisher may have changed a path
+            # after publish_new returned. Retain the whole conflicting set
+            # for ordinary recovery rather than deleting a modified inode.
+            try:
+                for path, ownership in published:
+                    admitted = snapshot(path, ownership)
+                    wanted_size, wanted_hash = expected[path]
+                    if (admitted[0][2] != wanted_size
+                            or sha256_file(path, cancelled=self.cancelled,
+                                           expected_identity=admitted[0][:5]) != wanted_hash
+                            or snapshot(path, ownership) != admitted):
+                        raise RuntimeError('Published audio inventory checksum changed; retry.')
+                    inventory[path] = admitted
+            except RenderCancelled:
+                raise
+            except (OSError, ValueError, RuntimeError):
+                inventory_conflict = True
+                raise
+            guard()
+            atomic_json(receipt, metadata, create_only=True, guard=guard)
+            # Do not report a successful seal if a native publication hook
+            # changed the payload during the receipt rename itself.
+            require_inventory()
         except Exception as primary:
             # A directory-sync or identity error can follow the receipt rename.
             # Never destroy the payload of a possibly published receipt. The
             # next get() verifies all bytes; this call still reports failure.
-            retain = False
-            if receipt_started:
+            retain = inventory_conflict
+            # Stop or a payload publication failure may precede our own
+            # receipt attempt but follow an independent receipt publication.
+            if published:
                 try:
                     receipt.lstat()
                 except FileNotFoundError:
@@ -1009,6 +1136,24 @@ class ChunkCache:
                         continue
                     owner, parent_identity = ownership
                     if owner is None or not owner[1] or not parent_identity[1]:
+                        continue
+                    # Ownership alone is not authority to delete an in-place
+                    # edit. Stop can arrive before the first full admission,
+                    # or just after a later snapshot. Inspect without invoking
+                    # the revoked operation callback; preserve uncertainty.
+                    try:
+                        current = snapshot(path, ownership)
+                        if path in inventory:
+                            if current != inventory[path]:
+                                continue
+                        else:
+                            wanted_size, wanted_hash = expected[path]
+                            if (current[0][2] != wanted_size
+                                    or sha256_file(path, expected_identity=current[0][:5]) != wanted_hash
+                                    or snapshot(path, ownership) != current):
+                                continue
+                    except (OSError, ValueError, RuntimeError) as inspection:
+                        primary.add_note('Audio chunk rollback admission failed: ' + type(inspection).__name__)
                         continue
                     try:
                         _discard_owned_stage(path, owner, parent_identity)

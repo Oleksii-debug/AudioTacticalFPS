@@ -39,7 +39,8 @@ def _sync_selection_fixture(target):
 
 
 class CIEntrypointTests(unittest.TestCase):
-    def run_fixture(self, source, *suites, extra_env=None, fixture_path='test_sample.py', conftest=None):
+    def run_fixture(self, source, *suites, extra_env=None, fixture_path='test_sample.py',
+                    conftest=None, second_fixture_path=None):
         with tempfile.TemporaryDirectory(prefix='Research Ž ') as temp:
             root = Path(temp) / 'Дослідження'
             (root / 'scripts').mkdir(parents=True)
@@ -54,6 +55,10 @@ class CIEntrypointTests(unittest.TestCase):
             fixture = root / fixture_path
             fixture.parent.mkdir(parents=True, exist_ok=True)
             fixture.write_text(source, encoding='utf-8')
+            if second_fixture_path is not None:
+                second = root / second_fixture_path
+                second.parent.mkdir(parents=True, exist_ok=True)
+                second.write_text(source, encoding='utf-8')
             if conftest is not None:
                 (root / 'conftest.py').write_text(conftest, encoding='utf-8')
             env = dict(os.environ)
@@ -81,8 +86,8 @@ def test_unselected_skip(): pass
     def test_missing_explicit_function_does_not_fall_back_to_whole_module(self):
         result = self.run_fixture('def test_other(): pass\n', 'test_sample.py::test_missing')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('junit_passed=0', result.stdout)
-        self.assertIn('pytest_exit=4', result.stdout)
+        self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
+        self.assertNotIn('PASS: test_sample.py::test_missing:', result.stdout)
         self.assertNotIn('test_other PASSED', result.stdout)
 
     def test_selected_adverse_outcomes_remain_failed_required_suites(self):
@@ -191,7 +196,9 @@ def test_unselected_skip(): pass
                         observed.append(command)
                         report = Path(command[command.index('--junitxml') + 1])
                         report.write_text(
-                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            '<testsuite tests="1" failures="0" errors="0" skipped="0">'
+                            '<testcase classname="test_sample" name="owned_fixture"/>'
+                            '</testsuite>',
                             encoding='utf-8')
                         return 0
 
@@ -240,7 +247,8 @@ def test_offline():
     def test_empty_not_green(self):
         result = self.run_fixture('# no tests\n', 'test_sample.py')
         self.assertEqual(result.returncode, 1)
-        self.assertIn('pytest_exit=5', result.stdout)
+        self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
+        self.assertNotIn('PASS: test_sample.py:', result.stdout)
 
     def test_skipped_not_green(self):
         result = self.run_fixture('import pytest\n@pytest.mark.skip\ndef test_skip(): pass\n', 'test_sample.py')
@@ -317,7 +325,8 @@ def test_parallel_barrier():
         assert time.monotonic()<deadline, 'The second isolated suite never started'
         time.sleep(.02)
 '''
-        result = self.run_fixture(source, '--jobs', '2', 'test_sample.py', 'test_sample.py')
+        result = self.run_fixture(source, '--jobs', '2', 'test_sample.py', 'test_second.py',
+                                  second_fixture_path='test_second.py')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('Required suites complete: 2; passed=2; failed=0', result.stdout)
 
@@ -329,15 +338,82 @@ def test_parallel_barrier():
 
     def test_parallel_skips_remain_failed_required_suites(self):
         result = self.run_fixture('import pytest\n@pytest.mark.skip\ndef test_skip(): pass\n',
-                                  '--jobs', '2', 'test_sample.py', 'test_sample.py')
+                                  '--jobs', '2', 'test_sample.py', 'test_second.py',
+                                  second_fixture_path='test_second.py')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('Required suites complete: 2; passed=0; failed=2', result.stdout)
 
     def test_parallel_failures_remain_failed_required_suites(self):
         result = self.run_fixture('def test_bad(): assert False\n',
-                                  '--jobs', '2', 'test_sample.py', 'test_sample.py')
+                                  '--jobs', '2', 'test_sample.py', 'test_second.py',
+                                  second_fixture_path='test_second.py')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('Required suites complete: 2; passed=0; failed=2', result.stdout)
+
+    def test_duplicate_required_suite_is_rejected_before_launch(self):
+        for alias in ('test_sample.py', './test_sample.py'):
+            with self.subTest(alias=alias):
+                result = self.run_fixture('def test_ok(): assert True\n',
+                                          '--jobs', '2', 'test_sample.py', alias)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn('Duplicate required suite:', result.stderr)
+                self.assertNotIn('RUN: required suite:', result.stdout)
+
+    def test_overlapping_required_suites_rejected_before_launch(self):
+        file = 'fixtures/nested/test_sample.py'
+        for first, second in (('fixtures', file), (file, 'fixtures'),
+                              ('fixtures', 'fixtures/nested'), ('fixtures/nested', 'fixtures')):
+            with self.subTest(first=first, second=second):
+                result = self.run_fixture('def test_ok(): assert True\n',
+                                          '--jobs', '2', first, second, fixture_path=file)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn('Overlapping required suites:', result.stderr)
+                self.assertNotIn('RUN: required suite:', result.stdout)
+
+    def test_disjoint_directory_and_file_still_run(self):
+        result = self.run_fixture('def test_ok(): assert True\n',
+                                  '--jobs', '2', 'fixtures', 'other/test_second.py',
+                                  fixture_path='fixtures/test_sample.py',
+                                  second_fixture_path='other/test_second.py')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Required suites complete: 2; passed=2; failed=0', result.stdout)
+
+    def test_function_and_containing_module_or_directory_rejected_before_launch(self):
+        file = 'fixtures/test_sample.py'
+        function = file + '::test_ok'
+        for first, second in ((file, function), (function, file),
+                              ('fixtures', function), (function, 'fixtures')):
+            with self.subTest(first=first, second=second):
+                result = self.run_fixture('def test_ok(): pass\n', '--jobs', '2',
+                                          first, second, fixture_path=file)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn('Overlapping required suites:', result.stderr)
+                self.assertNotIn('RUN: required suite:', result.stdout)
+
+    def test_duplicate_function_aliases_rejected_before_launch(self):
+        for alias in ('test_sample.py::test_ok', './test_sample.py::test_ok'):
+            with self.subTest(alias=alias):
+                result = self.run_fixture('def test_ok(): pass\n', '--jobs', '2',
+                                          'test_sample.py::test_ok', alias)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn('Duplicate required suite:', result.stderr)
+                self.assertNotIn('RUN: required suite:', result.stdout)
+
+    def test_disjoint_functions_in_one_module_still_run_all_parameters(self):
+        source = '''import pytest
+@pytest.mark.parametrize('value', [0, 1])
+def test_first(value): assert value in (0, 1)
+def test_second(): pass
+def test_unselected_failure(): assert False
+'''
+        result = self.run_fixture(source, '--jobs', '2',
+                                  'test_sample.py::test_first',
+                                  './test_sample.py::test_second')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Required suites complete: 2; passed=2; failed=0', result.stdout)
+        self.assertIn('junit_passed=2, failed=0, skipped=0, pytest_exit=0', result.stdout)
+        self.assertIn('junit_passed=1, failed=0, skipped=0, pytest_exit=0', result.stdout)
+        self.assertNotIn('test_unselected_failure', result.stdout)
 
     def test_worker_limit_is_explicit_and_bounded(self):
         for workers in ('0', '5', 'not-a-number'):
@@ -375,7 +451,9 @@ def test_parallel_barrier():
                     raise subprocess.TimeoutExpired('synthetic required suite', .15)
                 report = Path(command[command.index('--junitxml') + 1])
                 report.write_text(
-                    '<testsuites><testsuite><testcase name="test_ok"/></testsuite></testsuites>',
+                    '<testsuites><testsuite tests="1" failures="0" errors="0" skipped="0">'
+                    '<testcase classname="test_sample" name="test_ok"/>'
+                    '</testsuite></testsuites>',
                     encoding='utf-8')
                 return 0
 
@@ -640,6 +718,7 @@ def test_local_only():
                      'tests/loopback/test_local_planning.py',
                      'tests/loopback/test_translation_local_adapter.py',
                      'tests/loopback/test_translation_qwen_adapter.py',
+                     'tests/loopback/test_translation_schema_convergence.py',
                      'tests/packaging/test_local_model_setup.py',
                      'tests/packaging/test_local_translation_setup.py'):
             with self.subTest(path=path):

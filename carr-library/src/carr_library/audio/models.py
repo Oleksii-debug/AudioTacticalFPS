@@ -320,7 +320,10 @@ class Clip:
         number(self.pan, -1, 1, 'Clip pan')
         number(self.fade_in, 0, MAX_CLIP_SECONDS, 'Clip fade in')
         number(self.fade_out, 0, MAX_CLIP_SECONDS, 'Clip fade out')
-        if self.duration is not None and self.fade_in + self.fade_out > self.duration:
+        # A decimal boundary such as 0.1 + 0.2 == 0.3 can round one ULP up.
+        # The PCM window still enforces the exact sample-grid fade bounds.
+        if (self.duration is not None
+                and self.fade_in + self.fade_out > math.nextafter(self.duration, math.inf)):
             raise ValueError('Clip fades cannot overlap or exceed the selected duration.')
         if self.track not in CLIP_TRACKS:
             raise ValueError('Choose a sound-effects, ambience, music or microphone track.')

@@ -1,8 +1,9 @@
 """Controlled worker/device boundaries; no native playback claim."""
-from threading import Event
+from threading import Event, RLock
 from types import SimpleNamespace as NS
 
 import pytest
+from carr_library.ui.audio_studio import AudioStudioDialog
 from carr_library.ui.playback_queue import StudioQueue
 from carr_library.audio.playlist import QueueChangeCommittedError
 
@@ -45,14 +46,22 @@ def scenario():
     device.GetSelection = lambda: device.index
     errors, messages, installs, plays, jobs, deferred, results = [], [], [], [], [], [], []
     owner = NS(closed=False, busy=False, cancelled=Event(),
-               controller=NS(project_id='one', project_path='one.json'),
+               controller=NS(project_id='one', project_path='one.json', result=None),
                playback_device=device, playback_device_ids=[None, 42],
                playlist_choice=NS(SetSelection=lambda value: None),
                _refresh_playback_choices=lambda: None,
                _message=lambda message, **kwargs: messages.append(message),
                _error=errors.append)
-    owner.playback = NS(set_playlist=lambda paths: installs.append(paths),
+    owner.playback = NS(_queue=(), path=None, playlist_index=None, segments=(), _device_id=None,
+                        native=NS(_lock=RLock(), _thread=object(), _stop_generation=0), process=None,
                         play_index=lambda index, **kwargs: plays.append((index, kwargs)) or True)
+
+    def install(paths):
+        installs.append(paths)
+        owner.playback._queue = tuple(list(paths))
+
+    owner.playback.set_playlist = install
+    owner._selected_playback_context = lambda: AudioStudioDialog._selected_playback_context(owner)
     queue = StudioQueue.__new__(StudioQueue)
     queue.owner = owner
     queue.library = None
@@ -123,6 +132,39 @@ def test_deferred_playback_revalidates_current_authority(scenario, change):
     elif change == 'closed': s.owner.closed = True
     s.activate()
     assert not s.plays and s.errors
+    assert not any('Resuming the historical' in message for message in s.messages)
+
+
+@pytest.mark.parametrize('change', [
+    'queue', 'player', 'thread', 'generation', 'segments', 'native', 'process',
+    'recording', 'index', 'current-device', 'controller', 'result', 'selector',
+    'inventory-same', 'inventory-unused', 'same-id-index', 'close-pending',
+])
+def test_saved_resume_rejects_replaced_session_or_output(scenario, change):
+    s = scenario
+    if change == 'same-id-index':
+        s.owner.playback_device_ids.append(42)
+    s.prepare()
+    player = s.owner.playback
+    if change == 'queue': player._queue = tuple(list(player._queue))
+    elif change == 'player': s.owner.playback = NS(**vars(player))
+    elif change == 'thread': player.native._thread = object()
+    elif change == 'generation': player.native._stop_generation += 1
+    elif change == 'segments': player.segments = ((0.0, 'replacement'),)
+    elif change == 'native': player.native = NS(**vars(player.native))
+    elif change == 'process': player.process = object()
+    elif change == 'recording': player.path = 'other.wav'
+    elif change == 'index': player.playlist_index = 0
+    elif change == 'current-device': player._device_id = 99
+    elif change == 'controller': s.owner.controller = NS(**vars(s.owner.controller))
+    elif change == 'result': s.owner.controller.result = object()
+    elif change == 'selector': s.owner.playback_device = NS(GetSelection=lambda: 1)
+    elif change == 'inventory-same': s.owner.playback_device_ids = list(s.owner.playback_device_ids)
+    elif change == 'inventory-unused': s.owner.playback_device_ids.append(99)
+    elif change == 'same-id-index': s.device.index = 2
+    elif change == 'close-pending': s.owner.close_pending = True
+    s.activate()
+    assert not s.plays and len(s.errors) == 1
     assert not any('Resuming the historical' in message for message in s.messages)
 
 
@@ -348,3 +390,85 @@ def test_old_native_position_does_not_enter_changed_project(measured_scenario):
     s.owner.controller.project_path = 'other.json'
     s.queue.observe()
     assert s.queue.cursor == (0, 4000, 'historical_cursor')
+
+
+@pytest.mark.parametrize('language, expected', [
+    ('en', ('Save queue and position', 'Restore saved queue', 'Resume saved position')),
+    ('uk', ('Зберегти чергу й позицію', 'Відновити збережену чергу',
+            'Продовжити відтворення зі збереженої позиції')),
+])
+def test_retained_queue_control_captions(language, expected):
+    from carr_library.ui.studio_labels import studio_text
+    assert tuple(studio_text(language, key) for key in (
+        'Save queue and position', 'Restore saved queue', 'Resume saved position')) == expected
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('command', ['restore', 'resume', 'completed', 'append', 'save', 'busy-save'])
+def test_retained_queue_status_language(scenario, language, command):
+    s = scenario
+    s.owner.parent = NS(ui_language=language)
+    expected = {
+        'restore': (
+            'Saved queue verified and restored in a stopped state. Choose the current output device and an explicit Play or Resume action. The saved position is a historical coordinate, not new device evidence.',
+            'Збережену чергу перевірено й відновлено в зупиненому стані. Виберіть поточний пристрій виведення та явно запустіть або продовжте відтворення. Збережена позиція є історичною координатою, а не новим вимірюванням пристрою.'),
+        'resume': (
+            'Resuming the historical saved coordinate; it is not a newly measured playback position.',
+            'Відтворення продовжується зі збереженої історичної координати, а не з нової виміряної позиції.'),
+        'completed': (
+            'The saved position is at the end of the recording. Choose a recording and Play explicitly.',
+            'Збережена позиція розташована в кінці запису. Виберіть запис і явно запустіть відтворення.'),
+        'append': (
+            'Saved 1 retained recordings. Choose Play selected recording or Resume saved position.',
+            'Збережено записів: 1. Виберіть «Відтворити вибраний запис» або «Продовжити відтворення зі збереженої позиції».'),
+        'save': (
+            'Playback queue, measured position and playback settings saved.',
+            'Чергу, виміряну позицію та налаштування відтворення збережено.'),
+        'busy-save': (
+            'The playback queue has a running operation; keep its window open.',
+            'У черзі відтворення виконується операція; залиште її вікно відкритим.'),
+    }[command][language == 'uk']
+    if command == 'restore':
+        s.queue.restore()
+        s.execute()
+    elif command == 'resume':
+        s.prepare()
+        assert not s.messages and not s.plays
+        s.activate()
+    elif command == 'completed':
+        s.store.value = s.store.receipt(frame=8000)
+        s.queue.restore(resume=True)
+        s.execute()
+        assert not s.deferred
+    elif command == 'append':
+        s.queue.save_now = lambda: True
+        s.store.append = lambda paths, **kw: s.store.receipt()
+        s.queue.append(['audio.wav'])
+        s.execute()
+    elif command == 'save':
+        assert s.queue.save()
+        s.execute()
+    else:
+        s.owner.busy = True
+        assert not s.queue.save_for_all(s.results.append)
+        assert not s.results[0].saved and s.results[0].message == expected
+        assert not s.jobs and not s.plays and not s.errors
+        return
+    assert s.messages == [expected] and not s.errors
+    assert bool(s.plays) == (command == 'resume')
+
+
+@pytest.mark.parametrize('message, expected', [
+    ('Choose an output device before resuming the saved position.',
+     'Виберіть пристрій виведення, перш ніж продовжити відтворення зі збереженої позиції.'),
+    ('No measured cursor is saved. Choose a recording and Play from its beginning.',
+     'Виміряну позицію не збережено. Виберіть запис і відтворіть його з початку.'),
+    ('The output device selection changed. Choose Resume again.',
+     'Вибір пристрою виведення змінився. Повторно виберіть продовження відтворення.'),
+    ('The saved playback request is no longer current.',
+     'Запит на відновлення відтворення більше не актуальний.'),
+])
+def test_retained_queue_errors_use_studio_translation(message, expected):
+    from carr_library.ui.studio_labels import studio_text
+    assert studio_text('uk', message) == expected
+    assert studio_text('en', message) == message

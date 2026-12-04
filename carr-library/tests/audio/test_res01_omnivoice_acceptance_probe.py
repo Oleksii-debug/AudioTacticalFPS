@@ -386,3 +386,237 @@ def test_exact_chapter_master_pcm(tmp_path, frames, fault):
     else:
         with pytest.raises(ValueError, match='Chapter PCM differs'):
             verify()
+
+
+@pytest.mark.parametrize('fault', [
+    None, 'case-alias', 'alternate-stream', 'trailing-dot', 'trailing-space',
+    'device', 'duplicate', 'marker', 'boolean-size', 'negative-size',
+    'uppercase-hash', 'bad-row', 'missing-on-disk', 'unlisted-on-disk',
+    'non-list',
+])
+def test_portable_completion_inventory(tmp_path, fault):
+    (tmp_path / 'complete.json').write_text('{}', encoding='utf-8')
+    (tmp_path / 'master.wav').write_bytes(b'PCM')
+    (tmp_path / 'master.mp3').write_bytes(b'copy')
+    records = [{'name': name, 'size': (tmp_path / name).stat().st_size,
+                'sha256': probe.sha(tmp_path / name)}
+               for name in ('master.wav', 'master.mp3')]
+    aliases = {'case-alias': 'MASTER.WAV', 'alternate-stream': 'master.wav:other',
+               'trailing-dot': 'master.wav.', 'trailing-space': 'master.wav ',
+               'device': 'NUL.wav', 'duplicate': 'master.wav', 'marker': 'complete.json'}
+    if fault in aliases:
+        records.append(dict(records[0], name=aliases[fault]))
+    elif fault == 'boolean-size':
+        records[0]['size'] = True
+    elif fault == 'negative-size':
+        records[0]['size'] = -1
+    elif fault == 'uppercase-hash':
+        records[0]['sha256'] = records[0]['sha256'].upper()
+    elif fault == 'bad-row':
+        records.append('not a file identity')
+    elif fault == 'missing-on-disk':
+        (tmp_path / 'master.mp3').unlink()
+    elif fault == 'unlisted-on-disk':
+        (tmp_path / 'unexpected.wav').write_bytes(b'extra')
+    elif fault == 'non-list':
+        records = {'files': records}
+    if fault is None:
+        assert probe._completion_names(tmp_path, records) == {'master.wav', 'master.mp3'}
+    else:
+        with pytest.raises(ValueError):
+            probe._completion_names(tmp_path, records)
+
+
+@pytest.mark.parametrize('when', ['never', 'before', 'during'])
+def test_observer_forwards_segment_cancellation(when):
+    state = {'stop': when == 'before'}
+    calls = []
+
+    def cancelled():
+        return state['stop']
+
+    class RegistryWithCancellation:
+        def segment_limit(self, voice, *, cancelled):
+            calls.append(voice)
+            assert cancelled is callback
+            if when == 'during':
+                state['stop'] = True
+                assert cancelled()
+            return 400
+
+    callback = cancelled
+    wrapper = probe.CountingRegistry(RegistryWithCancellation())
+    if when == 'never':
+        assert wrapper.segment_limit('local-abc:voice', cancelled=callback) == 400
+    else:
+        with pytest.raises(InterruptedError, match='cancelled'):
+            wrapper.segment_limit('local-abc:voice', cancelled=callback)
+    assert calls == ([] if when == 'before' else ['local-abc:voice'])
+    assert wrapper.calls == []
+
+
+@pytest.mark.parametrize('device,installed,required,expected', [
+    ('CPU', False, False, 'legacy'),
+    ('CPU', True, False, 'cpu'),
+    ('CPU', False, True, None),
+    ('CPU', True, True, 'cpu'),
+    ('Vulkan0', False, False, 'legacy'),
+    ('Vulkan0', True, False, 'legacy'),
+    ('Vulkan0', False, True, None),
+    ('Vulkan0', True, True, None),
+])
+def test_select_runtime_pack_uses_product_inventory(tmp_path, device, installed, required, expected):
+    from carr_library.audio import kx47_omnivoice as omni
+
+    if installed:
+        (tmp_path / omni._CPU_NATIVE).mkdir(parents=True)
+    if expected is None:
+        with pytest.raises(ValueError, match='dedicated.*CPU pack'):
+            probe.select_runtime_pack(omni, device, tmp_path, require_cpu_pack=required)
+        return
+    native, assets = probe.select_runtime_pack(omni, device, tmp_path, require_cpu_pack=required)
+    if expected == 'cpu':
+        assert native == omni._CPU_NATIVE
+        assert assets[native + '/libomnivoice.dll'] == omni._CPU_DLL_SHA256
+        assert not any(name.startswith(omni._NATIVE + '/') for name in assets)
+    else:
+        assert native == omni._NATIVE and assets == omni._ASSETS
+    assert omni._runtime_spec(device, runtime_sha=omni.digest(assets)) == (native, assets)
+
+
+@pytest.mark.parametrize('device', ['CPU', 'Vulkan0'])
+@pytest.mark.parametrize('baseline', [False, True])
+@pytest.mark.parametrize('optimized', [False, True])
+def test_require_avx2_pack_uses_product_selection(tmp_path, device, baseline, optimized):
+    from carr_library.audio import kx47_omnivoice as omni
+
+    if baseline:
+        (tmp_path / omni._CPU_NATIVE).mkdir(parents=True)
+    if optimized:
+        (tmp_path / omni._AVX2_NATIVE).mkdir(parents=True)
+    if device != 'CPU' or baseline or not optimized:
+        with pytest.raises(ValueError, match='dedicated.*CPU pack'):
+            probe.select_runtime_pack(omni, device, tmp_path, require_avx2_pack=True)
+        return
+    native, assets = probe.select_runtime_pack(omni, device, tmp_path, require_avx2_pack=True)
+    assert native == omni._AVX2_NATIVE
+    assert assets[native + '/libomnivoice.dll'] == omni._AVX2_DLL_SHA256
+    assert assets[native + '/capability.exe'] == omni._AVX2_OBSERVER_SHA256
+    assert omni._runtime_spec(device, runtime_sha=omni.digest(assets)) == (native, assets)
+
+
+def test_require_cpu_pack_still_rejects_avx2_only(tmp_path):
+    from carr_library.audio import kx47_omnivoice as omni
+
+    (tmp_path / omni._AVX2_NATIVE).mkdir(parents=True)
+    with pytest.raises(ValueError, match='dedicated.*CPU pack'):
+        probe.select_runtime_pack(omni, 'CPU', tmp_path, require_cpu_pack=True)
+
+
+def test_require_both_cpu_packs_rejected_before_selection(tmp_path, monkeypatch):
+    from carr_library.audio import kx47_omnivoice as omni
+
+    def unexpected(*args, **kwargs):
+        pytest.fail('Conflicting pack requirements must not inspect runtime paths.')
+
+    monkeypatch.setattr(omni, '_runtime_spec', unexpected)
+    with pytest.raises(ValueError, match='only one'):
+        probe.select_runtime_pack(omni, 'CPU', tmp_path, require_cpu_pack=True,
+                                  require_avx2_pack=True)
+
+
+@pytest.mark.parametrize('flags,valid', [
+    (['--require-avx2-pack'], True),
+    (['--require-avx2-pack', '--require-cpu-pack'], False),
+])
+def test_require_avx2_pack_cli(tmp_path, monkeypatch, flags, valid):
+    import sys
+
+    arguments = ['res01_omnivoice_acceptance.py']
+    for name in ('toolkit', 'reference', 'transcript', 'ffmpeg', 'output'):
+        arguments += ['--' + name, str(tmp_path / name)]
+    arguments += ['--reference-language', 'en', '--device', 'CPU', *flags]
+    monkeypatch.setattr(sys, 'argv', arguments)
+    seen = []
+    monkeypatch.setattr(probe, 'run', seen.append)
+    if valid:
+        probe.main()
+        assert len(seen) == 1 and seen[0].require_avx2_pack and not seen[0].require_cpu_pack
+    else:
+        with pytest.raises(SystemExit) as exc:
+            probe.main()
+        assert exc.value.code == 2 and not seen
+
+
+# Objective per-line metrics from real synthetic PCM, not voice quality scores.
+def _diagnostic_pcm(path, samples, rate=24000):
+    import struct
+    with wave.open(str(path), 'wb') as audio:
+        audio.setparams((2, 2, rate, 0, 'NONE', 'not compressed'))
+        audio.writeframes(b''.join(struct.pack('<hh', *row) for row in samples))
+
+
+def test_dialogue_metrics_exact_channels_and_silence(tmp_path):
+    import math
+    path = tmp_path / 'signal.wav'
+    _diagnostic_pcm(path, [(0, 0), (32767, -32768), (0, 0), (-3, 4), (0, 0), (0, 0), (100, 0)])
+    with wave.open(str(path), 'rb') as audio:
+        first, second = probe.dialogue_pcm_metrics(audio, [(0, 4), (4, 7)], 7)
+    assert first['peak_abs_pcm16'] == [32767, 32768]
+    assert first['rail_samples'] == [1, 1]
+    assert first['rms_pcm16'] == pytest.approx([math.sqrt((32767**2+9)/4), math.sqrt((32768**2+16)/4)])
+    assert first['mean_pcm16'] == [8191, -8191]
+    assert first['digital_zero_frames'] == 2
+    assert first['leading_digital_zero_frames'] == 1
+    assert first['trailing_digital_zero_frames'] == 0
+    assert second['longest_digital_zero_run_frames'] == 2
+    assert second['leading_digital_zero_frames'] == 2
+    assert second['peak_abs_pcm16'] == [100, 0]
+
+
+def test_dialogue_metrics_cross_block_silence_and_trailing(tmp_path):
+    path = tmp_path / 'signal.wav'
+    _diagnostic_pcm(path, [(1, -1)] + [(0, 0)] * 17000 + [(1, 1)] + [(0, 0)] * 5)
+    with wave.open(str(path), 'rb') as audio:
+        row, = probe.dialogue_pcm_metrics(audio, [(0, 17007)], 17007)
+    assert row['longest_digital_zero_run_frames'] == 17000
+    assert row['trailing_digital_zero_frames'] == 5
+    assert row['digital_zero_frames'] == 17005
+
+
+@pytest.mark.parametrize('intervals,frames,rate', [
+    ([], 4, 24000), ([(0, 0)], 4, 24000), ([(0, 5)], 4, 24000),
+    ([(0, 3), (2, 4)], 4, 24000), ([(True, 4)], 4, 24000),
+    ([(0, 4.0)], 4, 24000), ([(0, 4)], 5, 24000), ([(0, 4)], 4, 16000),
+])
+def test_dialogue_metrics_invalid_geometry(tmp_path, intervals, frames, rate):
+    path = tmp_path / 'signal.wav'
+    _diagnostic_pcm(path, [(1, 1)] * 4, rate)
+    with wave.open(str(path), 'rb') as audio, pytest.raises(ValueError):
+        probe.dialogue_pcm_metrics(audio, intervals, frames)
+
+
+def test_dialogue_metrics_truncated_pcm(tmp_path):
+    path = tmp_path / 'signal.wav'
+    _diagnostic_pcm(path, [(1, 1)] * 4)
+    path.write_bytes(path.read_bytes()[:-2])
+    with wave.open(str(path), 'rb') as audio, pytest.raises(ValueError, match='Incomplete'):
+        probe.dialogue_pcm_metrics(audio, [(0, 4)], 4)
+
+
+@pytest.mark.parametrize('fault', [None, 'master.wav', 'stem-001.wav', 'timeline.json'])
+def test_dialogue_metrics_bind_exact_completion_bytes(tmp_path, fault):
+    folder = tmp_path / 'render'
+    result, _ = make_render(folder, ['first', 'second'])
+    if fault:
+        path = folder / fault
+        path.write_bytes(path.read_bytes() + b'x')
+        with pytest.raises(ValueError, match='differs from completion receipt'):
+            probe.measure_scene_signal(result)
+    else:
+        metrics = probe.measure_scene_signal(result)
+        assert metrics['timeline_sha256'] == probe.sha(folder / 'timeline.json')
+        for key, name in (('master', 'master.wav'), ('dry_stem', 'stem-001.wav')):
+            assert metrics[key]['sha256'] == probe.sha(folder / name)
+            assert [row['frames'] for row in metrics[key]['lines']] == [40, 40]
+            assert all(row['peak_abs_pcm16'] == [4369, 4369] for row in metrics[key]['lines'])

@@ -305,3 +305,51 @@ def test_source_snapshot_type_and_empty_text():
             extract_epub(data)
     with pytest.raises(ValueError, match='no readable'):
         extract_epub(epub(documents=[('EPUB/one.xhtml', chapter('<p> </p>'))]))
+
+
+@pytest.mark.parametrize('head_extra', [
+    'Unrepresented prose',
+    '<p>Omitted prose</p>',
+    '<body><p>Second body</p></body>',
+    '<head><title>Second head</title></head>',
+    '<meta name="test">Omitted prose</meta>',
+    '<link href="other">Omitted prose</link>',
+    '<noscript><p>Omitted prose</p></noscript>',
+    '<meta name="test"/>Omitted prose',
+])
+def test_head_cannot_silently_discard_unrepresented_prose(head_extra):
+    source = chapter('<p>Body</p>').replace('</head>', head_extra + '</head>')
+    with pytest.raises(ValueError, match='structure'):
+        extract_epub(epub(documents=[('EPUB/one.xhtml', source)]))
+
+
+@pytest.mark.parametrize('body_extra', [
+    '<div><body><p>Second body</p></body></div>',
+    '<div><head><title>Second head</title></head></div>',
+    '<div><html><p>Second document</p></html></div>',
+])
+def test_nested_document_boundaries_are_not_accepted(body_extra):
+    with pytest.raises(ValueError, match='structure'):
+        extract_epub(epub(documents=[('EPUB/one.xhtml', chapter('<p>Body</p>' + body_extra))]))
+
+
+def test_reversed_document_boundary_and_nested_title_are_rejected():
+    for source in (
+            f'<html xmlns="{XHTML}"><body>Body</body><head><title>Title</title></head></html>',
+            chapter('<p>Body</p>', title='<em>Unexpected title markup</em>')):
+        with pytest.raises(ValueError, match='structure'):
+            extract_epub(epub(documents=[('EPUB/one.xhtml', source)]))
+
+
+def test_supported_head_metadata_and_inert_content_preserve_body():
+    source = chapter('<p>Ґанок і ĺ</p>').replace('</head>',
+        '<meta name="author" content="Test"/><link rel="stylesheet" href="style.css"/>'
+        '<style>p { color: red }</style><script>void(0)</script>'
+        '<noscript><link rel="stylesheet" href="fallback.css"/></noscript>'
+        '<template><p>Not body prose</p></template></head>')
+    result = extract_epub(epub(documents=[('EPUB/one.xhtml', source)]))
+    assert result['records'][0]['raw_text'] == 'Ґанок і ĺ'
+    assert result['records'][0]['logical_locator']['title'] == 'Chapter'
+    assert result['records'][0]['text_sha256'] == sha256('Ґанок і ĺ'.encode()).hexdigest()
+    assert result['status'] == 'review_required'
+    assert {'styles_not_rendered', 'script_content_omitted'} <= set(result['warnings'])

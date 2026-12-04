@@ -9,6 +9,7 @@ from time import monotonic
 import unicodedata
 
 from .anchored_export import SavedEvidence
+from .topic_search import _close_search_resources
 from .topic_tree import _VISIBLE, _id, _name, _bounded_text, _STORED_TOPIC_FIELDS, _stored_topic
 
 MAX_ROWS = 5000
@@ -213,7 +214,7 @@ def search_notebook(store, workspace, query, *, field='both', tag=None,
     rows, documents = [], {}
     source = store.db.execute(prefix + 'SELECT ' + _bounded_text('e.topic', 256) + ',' +
         _bounded_text('e.id', 256) + where + ' ORDER BY e.topic,e.id', params)
-    index = None
+    index = primary = None
     callback_error = None
 
     def progress():
@@ -277,13 +278,17 @@ def search_notebook(store, workspace, query, *, field='both', tag=None,
                              topics, include_archived, budget))
         budget.check()
         return NotebookSearchResult(tuple(hits), len(found), count, topic_count, len(found) > limit)
-    except sqlite3.OperationalError as exc:
-        if callback_error is not None:
-            raise callback_error from exc
-        if getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT or budget.stopped():
-            raise TimeoutError('notebook search cancelled or timed out') from exc
+    except BaseException as exc:
+        primary = exc
+        if isinstance(exc, sqlite3.OperationalError):
+            if callback_error is not None and callback_error is not exc:
+                primary = callback_error
+                raise callback_error from exc
+            # Preserve the notebook's existing native interruption contract.
+            # Never poll cancellation after an unrelated SQL failure.
+            if callback_error is None and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
+                primary = TimeoutError('notebook search cancelled or timed out')
+                raise primary from exc
         raise
     finally:
-        source.close()
-        if index is not None:
-            index.close()
+        _close_search_resources(source, index, primary)

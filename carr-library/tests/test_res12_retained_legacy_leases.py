@@ -47,6 +47,8 @@ def _late_close(tmp_path, monkeypatch, *, legacy, kind):
     manager, lease = None, None
     if legacy:
         path = _stale_v1(owner)
+        receipt = path.with_suffix('.json')
+        receipt_before = (receipt.stat().st_dev, receipt.stat().st_ino, receipt.read_bytes())
     else:
         manager = owner.reserve(ResourceRequest(), operation_id='current-generation')
         lease = manager.__enter__()
@@ -88,7 +90,10 @@ def _late_close(tmp_path, monkeypatch, *, legacy, kind):
         fault.setattr(_locks.NativeLock, 'acquire', observed_acquire)
         fault.setattr(_locks.os, 'close', close_then_replace)
         if legacy:
-            assert owner.snapshot()['leases'] == []
+            # V1 retirement rechecks the retained leaf after native release;
+            # the changed path must fail closed without deleting either leaf.
+            with pytest.raises((ResourceStateError, ValueError)):
+                owner.snapshot()
         else:
             manager.__exit__(None, None, None)
     assert selected['swapped'], 'The actual selected descriptor was not closed.'
@@ -100,7 +105,7 @@ def _late_close(tmp_path, monkeypatch, *, legacy, kind):
     assert sha256(foreign.read_bytes()).hexdigest() == expected_hash
     if legacy:
         assert not selected['closed_lock'].held
-        assert not path.with_suffix('.json').exists()
+        assert (receipt.stat().st_dev, receipt.stat().st_ino, receipt.read_bytes()) == receipt_before
     else:
         assert lease._released and not lease._lock.held
     with pytest.raises((ResourceStateError, ValueError)):
@@ -122,6 +127,8 @@ def test_retained_legacy_inventory_does_not_grow_with_new_work(tmp_path):
     owner = _owner(tmp_path)
     legacy = [_stale_v1(owner, with_receipt=value) for value in (False, True)]
     before = {path.name: (path.stat().st_dev, path.stat().st_ino) for path in legacy}
+    receipt = legacy[1].with_suffix('.json')
+    receipt_before = (receipt.stat().st_dev, receipt.stat().st_ino, receipt.read_bytes())
     assert owner.snapshot()['leases'] == []
     generations = set()
     for number in range(80):
@@ -132,7 +139,8 @@ def test_retained_legacy_inventory_does_not_grow_with_new_work(tmp_path):
         assert owner.snapshot()['leases'] == []
     assert {path.name: (path.stat().st_dev, path.stat().st_ino) for path in legacy} == before
     assert all(path.read_bytes() == b'' for path in legacy)
-    assert not list(owner.leases_root.glob('*.json'))
+    assert list(owner.leases_root.glob('*.json')) == [receipt]
+    assert (receipt.stat().st_dev, receipt.stat().st_ino, receipt.read_bytes()) == receipt_before
     assert len(list(owner.leases_root.glob('*.lock'))) <= len(legacy) + owner.limits.max_leases
     assert {path.name for path in owner.leases_root.glob('*.lock')
             if broker._IDENTITY.fullmatch(path.stem)} == set(before)

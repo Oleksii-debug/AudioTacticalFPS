@@ -1,5 +1,4 @@
 """Paired clip edits use real PCM, current draft history and current backup owners."""
-from contextlib import contextmanager
 from dataclasses import replace
 import errno
 import json
@@ -155,11 +154,12 @@ def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
             and error.errno == errno.EACCES and error.filename == str(path)))
     real_info, real_replace = clips.audio.wav_info, editor._replace
     real_open, streams = jobs._open_payload_file, []
-    @contextmanager
     def opened(path):
-        with real_open(path) as stream:
-            streams.append(stream)
-            yield stream
+        # Observe the actual returned resource; verified_reader alone owns
+        # its close, including when a real mutation aborts the edit.
+        stream = real_open(path)
+        streams.append(stream)
+        return stream
     def inspected(path):
         result = real_info(path)
         state['headers'] += 1
@@ -237,11 +237,10 @@ def test_final_callback_preserves_original_control_exception_and_closes_real_rea
     error = {'ordinary-error': RuntimeError('Original refusal'),
              'keyboard-interrupt': KeyboardInterrupt('Original stop'),
              'system-exit': SystemExit(17)}[kind]
-    @contextmanager
     def opened(path):
-        with original_open(path) as stream:
-            streams.append(stream)
-            yield stream
+        stream = original_open(path)
+        streams.append(stream)
+        return stream
     def prepared(edits):
         result = original_replace(edits)
         state['prepared'] = True

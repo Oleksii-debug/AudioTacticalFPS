@@ -47,11 +47,18 @@ def _slots(owner):
             for path in owner.leases_root.glob('slot-*.lock')}
 
 
+def _receipt(path):
+    receipt = path.with_suffix('.json')
+    info = receipt.lstat()
+    return info.st_dev, info.st_ino, receipt.read_bytes()
+
+
 def test_failed_first_update_retains_v1_namespace_and_original_program(managed):
     d = managed
     owner = ResourceBroker.for_app(d.app.root)
     assert not _slots(owner)
     legacy, identity = _legacy(owner)
+    receipt_before = _receipt(legacy)
     d.tx.idle_lease = lambda: _idle_library(d.app, lambda: False)
     d.adapter.failure = 'health'
     with pytest.raises(TrustError):
@@ -61,18 +68,20 @@ def test_failed_first_update_retains_v1_namespace_and_original_program(managed):
     assert json.loads(d.tx.journal.read_bytes())['phase'] == 'rolled-back'
     assert not _slots(owner), 'Maintenance must not publish a new V2 reservation.'
     assert (legacy.lstat().st_dev, legacy.lstat().st_ino) == identity
-    assert legacy.read_bytes() == b'' and not legacy.with_suffix('.json').exists()
+    assert legacy.read_bytes() == b'' and _receipt(legacy) == receipt_before
     assert d.tx.recover() == 'rolled-back'
     _assert_original(d)
     assert not _slots(owner)
     assert (legacy.lstat().st_dev, legacy.lstat().st_ino) == identity
     assert owner.snapshot()['leases'] == []
+    assert _receipt(legacy) == receipt_before
 
 
 def test_current_update_and_detached_restore_preserve_retained_slots(managed, tmp_path):
     d = managed
     owner = ResourceBroker.for_app(d.app.root)
     legacy, identity = _legacy(owner)
+    receipt_before = _receipt(legacy)
     for number in range(3):
         with owner.reserve(ResourceRequest(), operation_id=f'prior-current-work-{number}') as lease:
             assert lease.record['schema'] == 'carr-resource-lease/2'
@@ -87,7 +96,8 @@ def test_current_update_and_detached_restore_preserve_retained_slots(managed, tm
     assert _slots(owner) == before
     assert (legacy.lstat().st_dev, legacy.lstat().st_ino) == identity
     assert legacy.read_bytes() == b'' and owner.snapshot()['leases'] == []
-    assert not list(owner.leases_root.glob('*.json'))
+    assert list(owner.leases_root.glob('*.json')) == [legacy.with_suffix('.json')]
+    assert _receipt(legacy) == receipt_before
     restored_root = restore_backup(Path(result['backup']), tmp_path / 'detached-restored',
                                    result['backup_sha256'])
     assert not (restored_root / 'runtime/resources').exists()
@@ -97,3 +107,4 @@ def test_current_update_and_detached_restore_preserve_retained_slots(managed, tm
     with _idle_library(d.app, lambda: False):
         assert owner.snapshot()['leases'] == []
     assert _slots(owner) == before
+    assert _receipt(legacy) == receipt_before

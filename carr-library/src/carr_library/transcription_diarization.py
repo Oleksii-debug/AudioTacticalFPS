@@ -226,16 +226,29 @@ def _environment(runtime, stage, threads):
     return environment
 
 
+def _inference_options(mode, duration_ms):
+    """Bound the opt-in full-attention path to the measured short-clip range."""
+    if type(mode) is not str or mode not in ('streaming', 'full-attention'):
+        raise ValueError('Choose a supported local speaker detection mode.')
+    if mode == 'full-attention':
+        if type(duration_ms) is not int or not 1 <= duration_ms <= subtitles.MAX_FULL_ATTENTION_MS:
+            raise ValueError('Full-attention speaker detection is limited to 30-second recordings.')
+        return ['--offline']
+    return ['--preset', 'v3-offline']
+
+
 def diarize_project(project, media, manifest, *, expected_manifest_sha256, private_root,
-                    cancelled=lambda: False, timeout=3600, progress=None, broker=None, ffmpeg=None):
+                    cancelled=lambda: False, timeout=3600, progress=None, broker=None, ffmpeg=None,
+                    inference_mode='streaming'):
     """Return a complete revised project, or leave the input untouched on failure.
 
     The selected original file must match the subtitle source hash. Decoded
     duration must round to that exact source duration; no clipping or time warp
-    repairs a mismatch. One stateful full-file pass retains stable speaker IDs.
+    repairs a mismatch. The default remains one stateful full-file pass.
+    Explicit full-attention is limited to the currently measured short-clip range.
     An explicitly selected FFmpeg executable is used only when decoding is needed.
     """
-    if type(timeout) not in (int, float) or not math.isfinite(timeout) or not 1 <= timeout <= 604800:
+    if type(timeout) not in (int, float) or not 1 <= timeout <= 604800:
         raise ValueError('Choose a speaker detection deadline between one second and seven days.')
     content_hash(expected_manifest_sha256)
     started = time.monotonic()
@@ -249,6 +262,7 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
     snapshot = deepcopy(project)
     if not 0 < snapshot['duration_ms'] <= subtitles.MAX_DURATION_MS:
         raise ValueError('Choose a recording with a positive bounded duration for speaker detection.')
+    inference_options = _inference_options(inference_mode, snapshot['duration_ms'])
     root = checked_directory(private_root)
     root_info = root.stat()
     root_identity = (root_info.st_dev, root_info.st_ino)
@@ -329,7 +343,7 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                     runtime.manifest.verify(cancelled=running_cancelled,
                         require_complete=True, require_unlinked=True)
                     _run([runtime.executable, 'diarize', pcm, '--model', runtime.model,
-                        '--backend', 'cpu', '--preset', 'v3-offline', '--no-batching',
+                        '--backend', 'cpu', *inference_options, '--no-batching',
                         '--format', 'rttm', '--recording-id', recording_id, '--output', output],
                         cancelled=running_cancelled,
                         budget=replace(budget, max_output_bytes=MAX_RTTM_BYTES),
@@ -366,6 +380,8 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                             executable_sha256=inventory[runtime.manifest.settings['executable']],
                             model_sha256=inventory[runtime.manifest.settings['model']],
                             decoded_sha256=pcm_hash, rttm_sha256=sha256(raw).hexdigest()))
+                    if inference_mode == 'full-attention':
+                        result['speaker_annotation']['runtime']['inference_mode'] = inference_mode
                     subtitles.validate_project(result, cancelled=running_cancelled)
                 # All native processes and input read leases settled before acceptance.
                 check_cancelled(running_cancelled)

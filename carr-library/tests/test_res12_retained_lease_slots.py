@@ -127,7 +127,7 @@ def test_live_slot_without_record_fails_closed(tmp_path):
     assert path.exists()
 
 
-def test_v1_live_receipt_remains_visible_during_v2_admission(tmp_path):
+def test_v1_live_receipt_blocks_v2_until_drained(tmp_path):
     owner = _broker(tmp_path)
     identity = uuid4().hex
     receipt = owner.leases_root / (identity + '.json')
@@ -139,13 +139,19 @@ def test_v1_live_receipt_remains_visible_during_v2_admission(tmp_path):
     broker.atomic_json(receipt, record)
     try:
         assert owner.snapshot()['leases'] == [record]
-        with owner.reserve(ResourceRequest(), operation_id='new-generation') as lease:
-            assert {item['id'] for item in owner.snapshot()['leases']} == {identity, lease.id}
-            assert lease.record['schema'] == 'carr-resource-lease/2'
+        with pytest.raises(ResourceTimeout, match='legacy resource reservations'):
+            with owner.reserve(ResourceRequest(), operation_id='new-generation', timeout=0):
+                pytest.fail('A new generation must not start before old workers drain.')
+        assert list(owner.leases_root.glob('slot-*.lock')) == []
+        assert receipt.exists() and lock.held
     finally:
+        # The cooperating V1 owner removes its own receipt before release.
+        receipt.unlink()
         lock.release()
     assert owner.snapshot()['leases'] == []
-    assert not receipt.exists()
+    with owner.reserve(ResourceRequest(), operation_id='new-generation') as lease:
+        assert lease.record['schema'] == 'carr-resource-lease/2'
+        assert owner.snapshot()['leases'] == [lease.record]
 
 
 def test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner(tmp_path):
@@ -169,3 +175,50 @@ def test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner(tmp
         assert fresh.id not in (first_lease.id, second_lease.id)
     assert owner.snapshot()['leases'] == []
     assert len(list(owner.leases_root.glob('*.lock'))) == 2
+
+
+@pytest.mark.parametrize('with_receipt', [False, True], ids=['idle-slot', 'stale-generation'])
+@pytest.mark.parametrize('route', ['snapshot', 'reserve'])
+def test_observed_slot_disappears_before_native_probe(tmp_path, monkeypatch, with_receipt, route):
+    """Never recreate a previously observed slot during stale recovery."""
+    owner = _broker(tmp_path)
+    with owner.reserve(ResourceRequest(), operation_id='original') as lease:
+        path = lease._lock.path
+        record = dict(lease.record)
+    assert path.exists()
+    receipt = owner.leases_root / (record['id'] + '.json')
+    assert not receipt.exists()
+    if with_receipt:
+        broker.atomic_json(receipt, record)
+        before = receipt.read_bytes()
+    detached = tmp_path / 'detached-native-slot'
+    original_identity = broker._slot_identity(path)
+    original_acquire = NativeLock.acquire
+    removed = False
+
+    def disappear(lock):
+        nonlocal removed
+        if lock.path == path and not removed:
+            removed = True
+            path.rename(detached)
+        return original_acquire(lock)
+
+    monkeypatch.setattr(NativeLock, 'acquire', disappear)
+    with pytest.raises(ResourceStateError) as error:
+        if route == 'snapshot':
+            owner.snapshot()
+        else:
+            with owner.reserve(ResourceRequest(), operation_id='must-not-admit', timeout=0):
+                pytest.fail('A missing observed slot cannot authorize another operation.')
+    assert removed, 'fault injection did not reach the native recovery probe'
+    assert not os.path.lexists(path), 'recovery recreated a missing slot'
+    assert 'disappeared during recovery' in str(error.value)
+    assert broker._slot_identity(detached) == original_identity
+    if with_receipt:
+        assert receipt.read_bytes() == before
+        with pytest.raises(ResourceStateError, match='lost its native slot'):
+            owner.snapshot()
+        assert receipt.read_bytes() == before and not os.path.lexists(path)
+    else:
+        assert not receipt.exists()
+    assert set(owner.leases_root.iterdir()) == ({receipt} if with_receipt else set())

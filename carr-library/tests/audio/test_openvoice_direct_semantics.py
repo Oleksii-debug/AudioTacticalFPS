@@ -270,3 +270,35 @@ def test_duplicate_recording_bytes_never_reach_model_copy(toolkit, tmp_path, mon
     with pytest.raises(ValueError, match='duplicate recording bytes'):
         adapter.create_voice_profile(root, recordings, output, python=python)
     assert not output.exists() and not list(tmp_path.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('rate', [8000, 22050])
+@pytest.mark.parametrize('channels', [1, 2])
+@pytest.mark.parametrize('width', [1, 2, 3, 4])
+def test_direct_transfer_admits_only_worker_output_geometry(toolkit, tmp_path, monkeypatch,
+                                                          rate, channels, width):
+    root, recording, python = toolkit
+    source, output = tmp_path / 'selected.npz', tmp_path / 'output.wav'
+    checksum = profile(source)
+    original = recording.read_bytes()
+    # User reference admission remains deliberately broader than worker output.
+    def worker(*args, output, **kwargs):
+        sample = (129 if width == 1 else 257).to_bytes(width, 'little')
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((channels, width, rate, 0, 'NONE', 'not compressed'))
+            stream.writeframes(sample * channels * rate)
+        adapter._read_wav(output)
+    monkeypatch.setattr(adapter, 'run_engine', worker)
+    def transfer():
+        return adapter.transfer_voice_profile(root, recording, source, output, python=python,
+                                              expected_profile_sha256=checksum)
+    if (channels, width) == (1, 2):
+        receipt = transfer()
+        assert receipt['sha256'] == sha256(output.read_bytes()).hexdigest()
+    else:
+        with pytest.raises(ValueError, match='mono PCM16'):
+            transfer()
+        assert not output.exists()
+    assert recording.read_bytes() == original
+    assert sha256(source.read_bytes()).hexdigest() == checksum
+    assert not list(tmp_path.glob('.kx47-*'))

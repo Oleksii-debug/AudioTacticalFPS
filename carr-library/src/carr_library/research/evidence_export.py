@@ -144,8 +144,9 @@ def _records(workspace_id, topic_id, rows):
 
 
 def _citation(row):
+    edition = row.edition if row.edition.strip() else 'unknown'
     return (f"{row.author or 'Unknown author'}, {row.title or 'Unknown title'}, "
-            f"edition {row.edition or 'unknown'}, volume {row.volume or 'unknown'}, "
+            f"edition {edition}, volume {row.volume or 'unknown'}, "
             f"{_locator(row)}")
 
 
@@ -220,6 +221,14 @@ def _bibtex_text(value):
     return ''.join(result)
 
 
+def _bibliography_locator(slices):
+    """State uncertainty in a note, never as a fabricated edition field."""
+    locator = 'Source locator: ' + '; '.join(_locator(row) for row in slices)
+    if not slices[0].edition.strip():
+        locator += '; edition unknown'
+    return locator
+
+
 def _bibtex(workspace, topic, items):
     """Bibliography only: no source quotation or private research note.
 
@@ -239,9 +248,13 @@ def _bibtex(workspace, topic, items):
         fields = [('title', first.title)]
         for name in ('author', 'edition', 'volume'):
             value = getattr(first, name)
+            if name == 'edition' and not value.strip():
+                # Preserve the existing rejection of unsafe control characters.
+                _bibtex_text(value)
+                continue
             if value:
                 fields.append((name, value))
-        fields.append(('note', 'Source locator: ' + '; '.join(_locator(row) for row in slices)))
+        fields.append(('note', _bibliography_locator(slices)))
         entry = [f'@misc{{evidence_{key},']
         for name, value in fields:
             safe = _bibtex_text(value)
@@ -297,9 +310,11 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
             ref = dict(type_of_reference="GEN", id=single(row.evidence_id),
                        title=single(row.title), authors=[single(row.author)] if row.author else [],
                        edition=single(row.edition), volume=single(row.volume))
+            if not row.edition.strip():
+                del ref['edition']
             # Pinpoint locators are not the publication's start/end pages.
             # Only this generated locator note is exported, never row.note.
-            ref['notes'] = [single('Source locator: ' + '; '.join(_locator(part) for part in slices))]
+            ref['notes'] = [single(_bibliography_locator(slices))]
             refs.append(ref)
         return dumps(refs)
     chunks = ["# Research evidence" if format == "markdown" else "Research evidence"]
