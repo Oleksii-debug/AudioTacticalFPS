@@ -301,7 +301,7 @@ jobs:
               assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=root).strip()
           receipt = {'schema': 'resonance.musicgen-continuation-source/1', 'status': 'PASS',
               'product_commit': os.environ['PRODUCT_SHA'], 'source_commit': os.environ['SOURCE_SHA'],
-              'workflow_commit': os.environ['GITHUB_SHA'], 'passed': sum(expected.values()), 'failed': 0, 'skipped': 0,
+              'workflow_commit': os.environ['GITHUB_SHA'], 'passed': int(os.environ['EXPECTED_CASES']), 'failed': 0, 'skipped': 0,
               'pytest_exit': 0, 'production_files_unchanged': 556,
               'log_bytes': len(raw), 'log_sha256': hashlib.sha256(raw).hexdigest(),
               'actual_neural_generation': 'NOT_RUN', 'model_acquisition': False,
