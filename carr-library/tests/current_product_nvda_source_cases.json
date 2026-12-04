@@ -12,7 +12,7 @@
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
-  "required_methods": 122,
+  "required_methods": 128,
   "unchanged_helper_source_methods": 163,
   "modules": [
     {
@@ -113,8 +113,14 @@
     },
     {
       "path": "carr-library/tests/packaging/test_owned_devnode_cleanup_observer.py",
-      "required_methods": 47,
+      "required_methods": 53,
       "test_methods": [
+        "CaseInsensitiveDeviceIdentityContracts.test_actual_cm_returned_case_variants_preserve_raw_identity_and_complete_baseline",
+        "CaseInsensitiveDeviceIdentityContracts.test_actual_post_refusal_case_variants_preserve_parent_scope_and_forbid_enumeration",
+        "CaseInsensitiveDeviceIdentityContracts.test_case_equivalent_original_or_enumerated_duplicates_and_changed_handles_are_refused",
+        "CaseInsensitiveDeviceIdentityContracts.test_complete_case_variant_consumer_keeps_exact_request_and_non_case_identity_guards",
+        "CaseInsensitiveDeviceIdentityContracts.test_non_case_native_identity_changes_and_non_ascii_never_reach_status_or_parent",
+        "CaseInsensitiveDeviceIdentityContracts.test_real_owned_case_variant_baseline_and_after_readmission_preserve_originals_and_cleanup_failure",
         "ControllerDiagnosticWiringContracts.test_each_phase_invokes_complete_gates_and_retains_query_failure_without_touching_cleanup",
         "ControllerDiagnosticWiringContracts.test_fixed_worker_entry_requires_both_complete_source_gates_and_owners_before_native_boundary",
         "ControllerDiagnosticWiringContracts.test_invalid_worker_arguments_and_failed_source_gate_never_enter_observer",
@@ -163,7 +169,7 @@
         "WorkerReadmissionContracts.test_worker_independently_readmits_exact_request_before_actual_inert_ctypes_collection",
         "WorkerReadmissionContracts.test_worker_startup_native_error_is_retained_as_unobserved_with_zero_native_calls"
       ],
-      "git_blob_sha1": "13cdcb9be27e9a213aabdebf197cb9761fa96ddf"
+      "git_blob_sha1": "ac803e0ad75f0e4a04d8db73ac610a78e78620bf"
     }
   ],
   "compile_files": [
@@ -302,14 +308,14 @@
     {
       "root": "control",
       "path": "carr-library/scripts/observe_owned_devnode_cleanup.py",
-      "bytes": 49787,
-      "git_blob_sha1": "62c287f69d325f38494b87824197553766b15a92"
+      "bytes": 50945,
+      "git_blob_sha1": "aac8d38d1de0649406d112ac7702a4ca4bcb56e9"
     },
     {
       "root": "control",
       "path": "carr-library/tests/packaging/test_owned_devnode_cleanup_observer.py",
-      "bytes": 57667,
-      "git_blob_sha1": "13cdcb9be27e9a213aabdebf197cb9761fa96ddf"
+      "bytes": 68459,
+      "git_blob_sha1": "ac803e0ad75f0e4a04d8db73ac610a78e78620bf"
     }
   ]
 }
