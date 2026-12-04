@@ -1,0 +1,200 @@
+{
+  "copy": {
+    "copy_bytes": 797471800,
+    "files": 4385,
+    "free_bytes_before": 153730686976,
+    "fresh_destination": "D:\\a\\_temp\\Owner Setup CMD Україна",
+    "required_bytes": 1625301457,
+    "volume": "D:\\",
+    "wheel_expanded_bytes": 257404313
+  },
+  "identity_owner": {
+    "command": [
+      "D:\\a\\_temp\\Owner Setup CMD Україна\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "\ndef verify_packaged_python(source_checkout, selected_packages):\n    \"\"\"Compare every declared/shipped Python file, excluding unshipped probes.\"\"\"\n    import hashlib\n    import tomllib\n    from pathlib import Path\n    source_checkout = Path(source_checkout).resolve(strict=True)\n    configuration = tomllib.loads((source_checkout / 'pyproject.toml').read_text(encoding='utf-8'))\n    declared = configuration['tool']['setuptools']['packages']\n    if (type(declared) is not list or not declared\n            or any(type(name) is not str or not all(part.isidentifier() for part in name.split('.'))\n                   for name in declared)):\n        raise SystemExit('Installed acceptance requires the explicit package inventory')\n    if set(selected_packages) != {'carr_library', 'bootstrap'}:\n        raise SystemExit('Installed acceptance requires both application package roots')\n    total = 0\n    for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n        source = source_checkout / relative\n        selected = Path(selected_packages[name]).resolve(strict=True)\n        if not source.is_dir() or selected == source.resolve():\n            raise SystemExit('Installed acceptance refused a missing source or source-shadowed package: ' + name)\n        expected = {}\n        for package in declared:\n            if package != name and not package.startswith(name + '.'):\n                continue\n            directory = source.joinpath(*package.split('.')[1:])\n            if not directory.is_dir():\n                raise SystemExit('Declared source package is missing: ' + package)\n            for original in directory.glob('*.py'):\n                expected[original.relative_to(source).as_posix()] = original\n        actual = {path.relative_to(selected).as_posix(): path for path in selected.rglob('*.py')}\n        if not expected or set(expected) != set(actual):\n            missing = sorted(set(expected) - set(actual))\n            extra = sorted(set(actual) - set(expected))\n            raise SystemExit('Installed Python inventory differs for ' + name +\n                             ': missing=' + repr(missing) + '; unexpected=' + repr(extra))\n        for relative_path, original in expected.items():\n            if (hashlib.sha256(original.read_bytes()).digest() !=\n                    hashlib.sha256(actual[relative_path].read_bytes()).digest()):\n                raise SystemExit('Installed package differs from the tested source: ' + relative_path)\n        total += len(expected)\n    return total\n\n\nimport importlib, json, os, stat, sys\nfrom pathlib import Path\nbundle, source, commit, tree = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4]\nenvironment = bundle / \".venv\"\nif not (Path(sys.prefix).samefile(environment)\n        and Path(sys.base_prefix).samefile(bundle / \"runtime\")\n        and Path(sys.executable).samefile(environment / \"Scripts/python.exe\")\n        and sys.flags.isolated and sys.dont_write_bytecode):\n    raise RuntimeError(\"The installed interpreter or bundled base prefix differs.\")\nmarker = environment / \".installation-complete\"\ninfo = marker.lstat()\nif not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size != 0:\n    raise RuntimeError(\"The installer did not publish its ordinary empty completion marker.\")\nselected = {}\nfor name in (\"carr_library\", \"bootstrap\"):\n    path = Path(importlib.import_module(name).__file__).resolve(strict=True)\n    if not path.is_relative_to(environment.resolve(strict=True)) or \"site-packages\" not in path.parts:\n        raise RuntimeError(\"An application package was imported outside the installed environment.\")\n    selected[name] = path.parent\nchecked = verify_packaged_python(source, selected)\nif type(checked) is not int or checked <= 0:\n    raise RuntimeError(\"No declared installed package files were verified.\")\nprint(json.dumps({\"status\": \"PASS\", \"source_commit\": commit, \"source_tree\": tree,\n    \"python_files_checked\": checked, \"executable\": sys.executable,\n    \"prefix\": sys.prefix, \"base_prefix\": sys.base_prefix,\n    \"packages\": {k: str(v) for k, v in selected.items()}}, sort_keys=True), flush=True)\n",
+      "D:\\a\\_temp\\Owner Setup CMD Україна",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library",
+      "755161eb6afc7bf866f64df0c67c8abbba9c1988",
+      "d5d0acb2c9167aef32fadbdfbc8eecf04fd92931"
+    ],
+    "cwd": "D:\\a\\_temp\\Owner Setup CMD Україна",
+    "deadline_seconds": 120,
+    "elapsed_seconds": 0.45299999999997453,
+    "family_quiescent": true,
+    "pid": 6784,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 754,
+      "sha256": "7dd43e003786033b822ae1dbc7d551cdf65f6d16713be64fad5110d2858f95bf"
+    },
+    "stream_limit_bytes": 8388608
+  },
+  "installed_identity": {
+    "base_prefix": "D:\\a\\_temp\\Owner Setup CMD Україна\\runtime",
+    "executable": "D:\\a\\_temp\\Owner Setup CMD Україна\\.venv\\Scripts\\python.exe",
+    "packages": {
+      "bootstrap": "D:\\a\\_temp\\Owner Setup CMD Україна\\.venv\\Lib\\site-packages\\bootstrap",
+      "carr_library": "D:\\a\\_temp\\Owner Setup CMD Україна\\.venv\\Lib\\site-packages\\carr_library"
+    },
+    "prefix": "D:\\a\\_temp\\Owner Setup CMD Україна\\.venv",
+    "python_files_checked": 474,
+    "source_commit": "755161eb6afc7bf866f64df0c67c8abbba9c1988",
+    "source_tree": "d5d0acb2c9167aef32fadbdfbc8eecf04fd92931",
+    "status": "PASS"
+  },
+  "license_answer_supplied": false,
+  "manifest_sha256": "d66d38f9520f8e9bc7e43af8f185bed916acf10f9fdf8dae93c0e12caca61cae",
+  "microsoft_installer_ui": "NOT_RUN",
+  "owner_origins": {
+    "capture_process.py": {
+      "bytes": 19714,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\capture_process.py",
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    "windows_job.py": {
+      "bytes": 22256,
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\windows_job.py",
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    }
+  },
+  "prerequisite": {
+    "libraries": [
+      {
+        "path": "C:\\Windows\\system32\\msvcp140.dll",
+        "version": [
+          14,
+          52,
+          37029,
+          0
+        ]
+      },
+      {
+        "path": "C:\\Windows\\system32\\msvcp140_1.dll",
+        "version": [
+          14,
+          52,
+          37029,
+          0
+        ]
+      }
+    ],
+    "registry_version": [
+      14,
+      52,
+      37029,
+      0
+    ],
+    "status": "PASS"
+  },
+  "schema": 1,
+  "scope": "PUBLIC_ADVERTISED_SETUP_CMD",
+  "setup_owner": {
+    "command": [
+      "C:\\Windows\\System32\\cmd.exe",
+      "/d",
+      "/c",
+      ".\\Setup.cmd",
+      "--details"
+    ],
+    "cwd": "D:\\a\\_temp\\Owner Setup CMD Україна",
+    "deadline_seconds": 600,
+    "elapsed_seconds": 40.15700000000004,
+    "family_quiescent": true,
+    "pid": 7100,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 23569,
+      "sha256": "5f944a3f53da486b7e18f63fe55be99c6be1f0e8ff8a6de06199dcf42fd00f6e"
+    },
+    "stream_limit_bytes": 8388608
+  },
+  "source_after": {
+    "packaging/Install.cmd": {
+      "bytes": 528,
+      "sha256": "6da111023f18389e7912e19cd327f9cb2d43701a2a51ea9b5e721fdd6d62f49f"
+    },
+    "packaging/Setup.cmd": {
+      "bytes": 764,
+      "sha256": "131b70a5f06b8c52a9a94a81d6358223937d6a6a33f7bffbb40a6d5f3473a374"
+    },
+    "packaging/install_windows.py": {
+      "bytes": 25222,
+      "sha256": "aa5448febb6df3a2ec23a6e634acc2f3ff7761b8f5b1fd0c31ade31ecb56b1f8"
+    },
+    "packaging/setup_local_native.py": {
+      "bytes": 26235,
+      "sha256": "04977a5b914b568c8a038b7200a8c5ddf24b5ea2205ff44d879fbfb30b8241cf"
+    },
+    "scripts/ci_check.py": {
+      "bytes": 19421,
+      "sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd"
+    },
+    "scripts/qualify_owner_setup_cmd.py": {
+      "bytes": 20205,
+      "sha256": "0e9fb22cf12c7c3297f023044ab7dc6ab761f352ba2aebb056fce051d70551fc"
+    },
+    "src/carr_library/audio/capture_process.py": {
+      "bytes": 19714,
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    "src/carr_library/audio/windows_job.py": {
+      "bytes": 22256,
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    }
+  },
+  "source_before": {
+    "packaging/Install.cmd": {
+      "bytes": 528,
+      "sha256": "6da111023f18389e7912e19cd327f9cb2d43701a2a51ea9b5e721fdd6d62f49f"
+    },
+    "packaging/Setup.cmd": {
+      "bytes": 764,
+      "sha256": "131b70a5f06b8c52a9a94a81d6358223937d6a6a33f7bffbb40a6d5f3473a374"
+    },
+    "packaging/install_windows.py": {
+      "bytes": 25222,
+      "sha256": "aa5448febb6df3a2ec23a6e634acc2f3ff7761b8f5b1fd0c31ade31ecb56b1f8"
+    },
+    "packaging/setup_local_native.py": {
+      "bytes": 26235,
+      "sha256": "04977a5b914b568c8a038b7200a8c5ddf24b5ea2205ff44d879fbfb30b8241cf"
+    },
+    "scripts/ci_check.py": {
+      "bytes": 19421,
+      "sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd"
+    },
+    "scripts/qualify_owner_setup_cmd.py": {
+      "bytes": 20205,
+      "sha256": "0e9fb22cf12c7c3297f023044ab7dc6ab761f352ba2aebb056fce051d70551fc"
+    },
+    "src/carr_library/audio/capture_process.py": {
+      "bytes": 19714,
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    "src/carr_library/audio/windows_job.py": {
+      "bytes": 22256,
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    }
+  },
+  "source_commit": "755161eb6afc7bf866f64df0c67c8abbba9c1988",
+  "source_tree": "d5d0acb2c9167aef32fadbdfbc8eecf04fd92931",
+  "source_unchanged": true,
+  "status": "PASS",
+  "stdin": "One newline only; missing prerequisite must refuse.",
+  "transfer_base_unchanged": true
+}
