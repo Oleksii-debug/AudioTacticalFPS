@@ -1,0 +1,30 @@
+--- a/carr-library/tests/packaging/test_res09_translategemma_source_qualification.py
++++ b/carr-library/tests/packaging/test_res09_translategemma_source_qualification.py
+@@ -257,6 +257,9 @@
+             self.assertFalse(subject.owns_bound_log(root))
+             (root / 'server.stderr.log').write_bytes(marker)
+             self.assertTrue(subject.owns_bound_log(root))
++            # The actual pinned logger prefixes both a relative time and level.
++            (root / 'server.stderr.log').write_bytes(b'0.00.123.456 I main: ' + marker + b'\r\n')
++            self.assertTrue(subject.owns_bound_log(root))
+             with patch.object(subject, 'owns_bound_log', side_effect=(False, True)), \
+                     patch.object(subject, 'ready_response', return_value={'health': {'status': 'ok'}}) as http, \
+                     patch.object(subject, 'sleep') as sleep, patch.object(subject, 'limits'):
+@@ -285,9 +288,15 @@
+         self.assertEqual(argv[argv.index('--ctx-size') + 1], '2048')
+         for flag, expected in (('--threads', '2'), ('--threads-batch', '2'),
+                                ('--parallel', '1'), ('--batch-size', '128'),
+-                               ('--ubatch-size', '64')):
++                               ('--ubatch-size', '64'), ('--log-verbosity', '1')):
+             self.assertEqual(argv[argv.index(flag) + 1], expected)
+-        self.assertNotIn('--jinja', argv)
++            self.assertEqual(argv.count(flag), 1)
++        for flag in ('--log-prefix', '--log-timestamps', '--no-context-shift'):
++            self.assertEqual(argv.count(flag), 1)
++        for flag in ('--no-warmup', '--ignore-eos', '--logit-bias', '--jinja'):
++            self.assertNotIn(flag, argv)
++        self.assertEqual((subject.MAX_LOG, subject.MAX_EVIDENCE_FILE,
++                          subject.MAX_EVIDENCE_TOTAL), (4 * 1024**2, 4 * 1024**2, 64 * 1024**2))
+         self.assertEqual(argv[argv.index('--override-tensor') + 1], '.*=CPU')
+         self.assertEqual(argv[argv.index('--n-gpu-layers') + 1], '0')
+         child = subject.command(subject.source_client_python(), PRODUCT, 'res09_translategemma_runtime_probe.py')
