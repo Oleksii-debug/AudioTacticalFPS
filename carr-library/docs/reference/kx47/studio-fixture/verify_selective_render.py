@@ -153,6 +153,31 @@ def verify_srt_cues(document, lines, rate):
         require(rows[2] == payload, 'SRT role or spoken text mismatch')
 
 
+def verify_reaction_pcm(source, stem, total_frames):
+    """Independent PCM oracle for the fixed 0.25 s, -12 dB centered fixture clip."""
+    start, count = 2000, 1040
+    require(start + count <= total_frames <= 1000000, 'Reaction fixture geometry mismatch')
+    with wave.open(str(source), 'rb') as audio:
+        require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                == (RATE, 1, 2, count), 'Reaction input PCM geometry mismatch')
+        samples = struct.unpack('<' + 'h' * count, audio.readframes(count))
+    with wave.open(str(stem), 'rb') as audio:
+        require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                == (RATE, 2, 2, total_frames), 'Reaction stem PCM geometry mismatch')
+        require(audio.readframes(start) == bytes(start * 4), 'Reaction audio before its start')
+        active = struct.unpack('<' + 'h' * (count * 2), audio.readframes(count))
+        gain = 10 ** (-12 / 20) / math.sqrt(2)
+        require(any(active), 'Reaction audio is silent')
+        require(all(abs(value - sample * gain) <= 2
+                    for sample, pair in zip(samples, zip(active[::2], active[1::2]))
+                    for value in pair), 'Reaction stem differs from the centered, gain-adjusted source')
+        remaining = total_frames - start - count
+        while remaining:
+            block = min(remaining, 4096)
+            require(audio.readframes(block) == bytes(block * 4), 'Reaction audio outside its interval')
+            remaining -= block
+
+
 def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
                   profiles=SHORT_PROFILES, language_overrides=SHORT_LANGUAGE_OVERRIDES):
     folder = Path(result['output']).parent
@@ -193,9 +218,22 @@ def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
     verify_line_timing(timeline)
     verify_srt_cues(srt, lines, RATE)
     verify_delivery_events(line_events(timeline), profiles, language_overrides)
-    require(len(timeline['scenes'][0]['clips']) == 1, 'Reaction clip missing')
-    require(timeline['scenes'][0]['clips'][0]['source_sha256'] ==
-            sha(folder.parent.parent / 'assets' / 'reaction.wav'), 'Reaction source hash mismatch')
+    require(len(timeline['scenes'][0]['clips']) == 1 and
+            not any(scene['clips'] for scene in timeline['scenes'][1:]), 'Reaction clip inventory mismatch')
+    reaction = timeline['scenes'][0]['clips'][0]
+    source = folder.parent.parent / 'assets' / 'reaction.wav'
+    require(reaction['source_sha256'] == sha(source), 'Reaction source hash mismatch')
+    require((reaction['clip_id'], reaction['asset'], reaction['track'],
+             reaction['start_frame'], reaction['frames'], reaction['source_start'],
+             reaction['source_end'], reaction['source_rate'], reaction['source_frames'],
+             reaction['fade_in'], reaction['fade_out']) ==
+            ('reaction', 'reaction.wav', 'sfx', 2000, 1040, 0, 1040, RATE, 1040, 0, 0),
+            'Reaction clip measured placement or identity mismatch')
+    candidates = [name for name, label in result['stem_labels'].items()
+                  if label in ('Clip track: sfx', 'Clip track: sfx (pre-master)')]
+    require(len(candidates) == 1 and candidates[0] in result['stem_names'],
+            'Reaction stem routing mismatch')
+    verify_reaction_pcm(source, folder / candidates[0], master.frames)
     subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i',
                     str(folder / 'master.mp3'), '-f', 'null', '-'],
                    check=True, timeout=60)
