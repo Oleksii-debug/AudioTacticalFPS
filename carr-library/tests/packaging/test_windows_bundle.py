@@ -67,6 +67,13 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertFalse((self.output / "application-source.json").exists())
         self.assertEqual((self.output / "START_V3_UK.txt").read_bytes(),
                          (ROOT / "docs/START_V3_UK.txt").read_bytes())
+        guide = self.output / "SAPI4_COMPATIBILITY_UK.txt"
+        raw = (ROOT / "docs/SAPI4_COMPATIBILITY_UK.md").read_bytes()
+        self.assertEqual(guide.read_bytes(), raw)
+        self.assertEqual(manifest["files"][guide.name], hashlib.sha256(raw).hexdigest())
+        guide.write_bytes(raw + b"\n# changed after admission\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
 
 
     def test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle(self):

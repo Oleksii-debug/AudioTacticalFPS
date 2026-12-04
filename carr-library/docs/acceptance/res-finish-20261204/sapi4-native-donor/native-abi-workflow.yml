@@ -1,0 +1,67 @@
+name: Resonance SAPI 4 actual x86 ABI
+
+on:
+  push:
+    branches: ['resonance/res02-sapi4-selective-20261204']
+    paths:
+      - 'carr-library/src/carr_library/audio/sapi4_worker.py'
+      - 'carr-library/tests/packaging/test_sapi4_native_abi.py'
+      - '.github/workflows/res02-sapi4-native-abi.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sapi4-native-abi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-abi:
+    name: Windows / real x86 COM and Win32 ABI, no voice installation
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact source line endings
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare only the ABI controller dependencies and attest source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Source commit differs' }
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          python -m pip install pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          if ($LASTEXITCODE -ne 0) { throw 'Controller dependency preparation failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Controller dependency closure failed' }
+          $source = (Resolve-Path src).Path
+          $root = (Get-Location).Path
+          "PYTHONPATH=$source;$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require actual x86 layout, posted-message, COM-vtable and inproc-only activation checks
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -B scripts/ci_check.py --jobs 1 tests/packaging/test_sapi4_native_abi.py
+          if ($LASTEXITCODE -ne 0) { throw 'Actual x86 ABI contract gate failed' }
+      - name: Record native scope explicitly
+        if: always()
+        run: |
+          Write-Output 'This job runs the actual Windows x86 COM ABI and an owned registry marker only. No legacy voice/runtime installer was executed. Real SAPI 4 synthesis remains NOT_RUN.'
