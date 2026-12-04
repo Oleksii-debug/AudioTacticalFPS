@@ -425,6 +425,34 @@ def test_compare_expected_words_reports_character_omission_in_ukrainian_ui(tmp_p
     assert 'очікуваного символу 6' in report and 'で' in report
 
 
+def test_compare_expected_words_reuses_verified_json_cues_without_speaker_labels(tmp_path, monkeypatch):
+    from carr_library import transcription_subtitles
+    from carr_library.ui import research_actions
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    view.current_job = 'a' * 32
+    view.summary = {'output_settings': {'include_headers': True}, 'outputs': [
+        {'path': 'headings.txt', 'format': 'txt'},
+        {'path': 'group.json', 'format': 'json', 'source_indexes': [0, 1]},
+        {'path': 'single.json', 'format': 'json', 'source_indexes': [1]}]}
+    cues = Mock(return_value={'cues': [{'text': 'Доброго', 'speakers': ['Label one']},
+                                      {'text': 'дня!', 'speakers': ['Label two']}]})
+    show = Mock()
+    monkeypatch.setattr(transcription_subtitles, 'from_verified', cues)
+    monkeypatch.setattr(research_actions, 'NativeDialogs', lambda: SimpleNamespace(
+        text=Mock(return_value='Доброго дня.'), show=show))
+    for rejected in (0, 1):
+        view.outputs.SetSelection(rejected)
+        view.compare_words()
+        assert not view.session.busy
+    view.outputs.SetSelection(2)
+    view.compare_words()
+    finish()
+    cues.assert_called_once_with(view.service, 'a' * 32, 'single.json', cancelled=view.session.stopped)
+    assert 'Word error rate 0.00%' in show.call_args.args[2]
+    assert 'Label' not in show.call_args.args[2]
+
+
 def test_saved_runtime_profile_is_readmitted_before_prepare_and_start(tmp_path, monkeypatch):
     from carr_library import runtime_settings
     view, finish = view_fixture(tmp_path)
