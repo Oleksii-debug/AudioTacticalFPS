@@ -27,7 +27,7 @@ class PresentationService:
             LOCAL_TRANSLATION_PROVIDER, 'http://127.0.0.1:5000', 'Synthetic {model}',
             ('translation',), local=True)
         self.calls = []
-        self.jobs = N(load=lambda identity: {'receipts': [{'text': DERIVATIVE}]})
+        self.jobs = N(load=lambda identity: {'source_text': SOURCE, 'receipts': [{'text': DERIVATIVE}]})
 
     def available_profiles(self):
         return (self.profile,)
