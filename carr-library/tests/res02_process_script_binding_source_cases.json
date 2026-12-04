@@ -1,12 +1,12 @@
 {
   "schema": "carr-process-script-binding-source-cases/1",
   "source": {
-    "commit": "4bfac063d0cc2fc9040c71f0a7f68b8fd3aea37b",
-    "tree": "af622ae60df72814afc2cc98bac634c9a7812992",
+    "commit": "3ed7236ae010bca135618e339266a57a6138cb45",
+    "tree": "e47abb800c5e1453fc7839b708b7441b3d715e17",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
-  "required_methods": 154,
+  "required_methods": 158,
   "modules": [
     {
       "path": "carr-library/tests/ui/test_windows_process_loopback.py",
@@ -142,8 +142,8 @@
     },
     {
       "path": "carr-library/tests/ui/test_nvda_process_loopback_binding.py",
-      "git_blob_sha1": "6d111ab5681978c3e5138725929b24e2cc855dfe",
-      "required_methods": 37,
+      "git_blob_sha1": "8d240aac9d9213141e9c3b4891e70ce5b41e2282",
+      "required_methods": 41,
       "test_methods": [
         "CallerOwnershipContracts.test_actual_configuration_and_route_readback_remain_exact",
         "CallerOwnershipContracts.test_new_profile_keeps_source_plugin_bytes_and_only_child_environment",
@@ -181,7 +181,11 @@
         "PassiveObserverContracts.test_recorder_short_write_and_write_close_keep_first_failure_passively",
         "PassiveObserverContracts.test_runtime_archive_reader_is_same_retained_file_and_detects_substitution",
         "PassiveObserverContracts.test_runtime_origin_outside_exact_tree_and_empty_file_refuse",
-        "PassiveObserverContracts.test_sequence_records_only_actual_nested_reader_and_stop_callback_identity"
+        "PassiveObserverContracts.test_sequence_records_only_actual_nested_reader_and_stop_callback_identity",
+        "StableCodeIdentityContracts.test_all_five_real_selected_frame_hashes_remain_equal_with_a_live_nested_callback",
+        "StableCodeIdentityContracts.test_complete_code_content_or_mixed_hash_formats_cannot_pass_binding",
+        "StableCodeIdentityContracts.test_dynamic_origin_and_callback_producers_use_the_same_stable_complete_encoding",
+        "StableCodeIdentityContracts.test_static_nested_callback_lifetime_changes_reference_tags_without_changing_code_content"
       ]
     },
     {

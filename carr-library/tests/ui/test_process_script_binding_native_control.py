@@ -38,7 +38,7 @@ def gate_fixture():
     for row in manifest["modules"]:
         files[row["path"]]["git_blob_sha1"] = row["git_blob_sha1"]
     record = dict(schema="carr-process-script-binding-portable-contracts/1", status="PASS",
-        required_methods=154, tests=dict(run=154, failures=0, errors=0, skipped=0,
+        required_methods=158, tests=dict(run=158, failures=0, errors=0, skipped=0,
             expected_failures=0, unexpected_successes=0),
         identity_before=deepcopy(identities), identity_after=deepcopy(identities),
         driver_sha256=sha256(gate_raw).hexdigest(), compiled_source_files=files,
@@ -73,13 +73,13 @@ def family_fixture():
 
 
 class ProcessNativeControlContracts(unittest.TestCase):
-    def test_complete_source154_requires_original_logs_all_methods_and_zero_skips(self):
+    def test_complete_source158_requires_original_logs_all_methods_and_zero_skips(self):
         record, raw, manifest, driver = gate_fixture()
-        self.assertEqual(control.require_source_gate(record, raw, manifest, driver, CONTROL)["methods"], 154)
+        self.assertEqual(control.require_source_gate(record, raw, manifest, driver, CONTROL)["methods"], 158)
         changes = [
             lambda x: x.update(status="FAIL"),
-            lambda x: x.update(required_methods=153),
-            lambda x: x["tests"].update(run=153),
+            lambda x: x.update(required_methods=157),
+            lambda x: x["tests"].update(run=157),
             lambda x: x["tests"].update(failures=1),
             lambda x: x["tests"].update(errors=1),
             lambda x: x["tests"].update(skipped=1),
@@ -99,7 +99,7 @@ class ProcessNativeControlContracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             control.require_source_gate(record, raw + b"changed", manifest, driver, CONTROL)
 
-    def test_source154_compilation_and_immutable_identity_cannot_be_rebound_by_a_receipt(self):
+    def test_source158_compilation_and_immutable_identity_cannot_be_rebound_by_a_receipt(self):
         record, raw, manifest, driver = gate_fixture()
         for change in (
             lambda x: x["identity_after"]["source"].update(commit="d" * 40),

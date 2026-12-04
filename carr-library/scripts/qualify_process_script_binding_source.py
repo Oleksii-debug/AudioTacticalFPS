@@ -23,8 +23,8 @@ import traceback
 import unittest
 
 SOURCE = {
-    "commit": "4bfac063d0cc2fc9040c71f0a7f68b8fd3aea37b",
-    "tree": "af622ae60df72814afc2cc98bac634c9a7812992",
+    "commit": "3ed7236ae010bca135618e339266a57a6138cb45",
+    "tree": "e47abb800c5e1453fc7839b708b7441b3d715e17",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
 }
@@ -33,7 +33,7 @@ MODULES = (
     ("carr-library/tests/ui/test_windows_render_endpoints.py", 27),
     ("carr-library/tests/ui/test_windows_wasapi_capture.py", 27),
     ("carr-library/tests/ui/test_nvda_paired_audio.py", 24),
-    ("carr-library/tests/ui/test_nvda_process_loopback_binding.py", 37),
+    ("carr-library/tests/ui/test_nvda_process_loopback_binding.py", 41),
     ("carr-library/tests/ui/test_nvda_process_job_ownership.py", 13),
 )
 PYTHON_FILES = (
@@ -58,7 +58,7 @@ PYTHON_FILES = (
     "carr-library/src/carr_library/audio/capture_process.py",
 )
 MANIFEST = "carr-library/tests/res02_process_script_binding_source_cases.json"
-COUNT = 154
+COUNT = 158
 MAX_LOG_BYTES = 8 * 1024 * 1024
 
 
@@ -242,7 +242,7 @@ def main(argv=None):
             suite.addTests(selected)
         names = test_names(suite)
         require(len(names) == COUNT and len(set(names)) == COUNT,
-                "The six complete modules must contribute all 154 unique methods.")
+                "The six complete modules must contribute all 158 unique methods.")
         record["module_inventories"] = inventories
         log = (evidence / "unittest-original.log").open("x", encoding="utf-8", newline="\n")
         with redirect_stdout(log), redirect_stderr(log):
