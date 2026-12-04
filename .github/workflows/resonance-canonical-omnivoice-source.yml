@@ -1,0 +1,304 @@
+name: Canonical additive OmniVoice CPU source contracts
+on:
+  push:
+    branches: [resonance/canonical-omnivoice-additive-source-20261204]
+    paths:
+      - .github/workflows/resonance-canonical-omnivoice-source.yml
+permissions:
+  contents: read
+concurrency:
+  group: canonical-omnivoice-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Exact additive source / 346 cases / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+            platform: linux
+          - os: windows-2022
+            python: '3.11.9'
+            platform: win32
+    defaults:
+      run:
+        shell: bash
+        working-directory: product/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONNOUSERSITE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PRODUCT_SHA: ca9d10c0df9d2f01a2b1e50c34577a9a9075f4de
+      PRODUCT_TREE: 0e661a90107f6f5e199dc58b4facf7b47953a123
+      BASE_SHA: 8ee9b3d00f515ece29940c792acaa946446a3b53
+      BASE_TREE: 56ff16ba32ecbe39e23e3b053a28ef42100833ba
+      EXPECTED_PYTHON: ${{ matrix.python }}
+      EXPECTED_PLATFORM: ${{ matrix.platform }}
+      SOURCE_PINS: >-
+        {"carr-library/docs/omnivoice_public_cpu_setup.md":"92a6a5cf313303019ff35b13d99a3442098489a2","carr-library/docs/reference/omnivoice-avx2/upstream-lang-map.h":"adbd9974d6b41d0f7e114b569e5a99f61915f931","carr-library/packaging/prepare_omnivoice_avx2_toolkit.py":"12ee272a7221cfca3b7221c22aa6f13eac11122e","carr-library/src/carr_library/audio/engines.py":"2494df057a05e7526cda671c32bb931444e38be4","carr-library/src/carr_library/audio/kx47_omnivoice.py":"f2f9acc3c732a982676f0e77ca9acaeda8a1f7db","carr-library/src/carr_library/audio/model_manifest.py":"15fb8234f64a53b9261765ef42cde9ce7f66f2d2","carr-library/src/carr_library/audio/omnivoice_avx2.py":"65840fe0b8e0a386c92ffc4f54f968a407504344","carr-library/src/carr_library/audio/omnivoice_avx2_contract.py":"14e0fbc6af8969fec161e46a67a233386d0ac73f","carr-library/src/carr_library/audio/omnivoice_avx2_languages.py":"e24e998eab7f76fd1b38c36e5b94e88779add9f3","carr-library/src/carr_library/audio/omnivoice_avx2_setup.py":"8f5832aa916d2d5f398d38888ac277e3dc07a6e7","carr-library/src/carr_library/audio/omnivoice_avx2_worker.py":"24076e4c65463f6969fd1496a73eb2fe4856d4b9","carr-library/src/carr_library/audio/production.py":"57754683fe064ac15d83ae1e5b238fc100628e0f","carr-library/src/carr_library/audio/voice_profiles.py":"a0e8e6c820847411abd7ed80a14e634687abed1d","carr-library/src/carr_library/reader/live_speech.py":"9ce0aa829e2faf5b679fc98f417cf0e439162e32","carr-library/src/carr_library/runtime_settings.py":"b806a85a7520bd8e5df1b8415b96c3d18737ba7e","carr-library/src/carr_library/ui/audio_studio.py":"15bd4bf27ef23871e754f2e26b4bb105a66edd4e","carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py":"b9e0c7c50698f56bea6284a3bfaf90f881aa341a","carr-library/src/carr_library/ui/omnivoice_toolkit_dialog.py":"8cd318377cefc4033789f8bdcf47d98e93c5db7d","carr-library/src/carr_library/ui/studio_labels.py":"6fcb95cd3d28d01d7beb23263ca396ba6437972f","carr-library/tests/audio/test_omnivoice_avx2_admission.py":"c0f61846f31d82098dcb4250020693252e41f622","carr-library/tests/audio/test_omnivoice_avx2_contract.py":"9f4803a58cb5dd79e5182c72cc4ac393a7378507","carr-library/tests/audio/test_omnivoice_avx2_handoff.py":"cd8c9270f8c3c200f30cb5c8800937819f6f7dd5","carr-library/tests/audio/test_omnivoice_avx2_legacy_compatibility.py":"7b2f5fcec1eb645668a48ea421a2d441fb7f8d5b","carr-library/tests/audio/test_res01_dialog_manifest_authority.py":"6caeca61db40ffe77629e94c20484c99e34edaf2","carr-library/tests/packaging/test_prepare_omnivoice_avx2_toolkit.py":"c722fa5e478320672ae6272b90715a4d14c07aaa","carr-library/tests/reader/test_omnivoice_avx2_lease_routing.py":"80c8b5b2da39bddad908acdfe21992c4745bb546","carr-library/tests/ui/test_omnivoice_toolkit_setup.py":"6a96fdf23fc04f9d2dbe954d2658966c89faad6a","carr-library/pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","carr-library/scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","carr-library/tests/conftest.py":"2251b28b216497cf8a4b31a0bbef50d3c09ae58e","carr-library/tests/audio/test_omnivoice_cpu_runtime.py":"8af0a089184f276c035c2a3dbd5134fb2f48681c","carr-library/tests/audio/voice_profile_fixtures.py":"3b631a30c72280d9ad5c876d64ea54332c089817","carr-library/src/carr_library/operations/broker.py":"a821ff068a60d153bff45fc91f211ec45d449e72","carr-library/src/carr_library/operations/admission.py":"821b046791e2d247acfce68d283be61119a7e380","carr-library/src/carr_library/audio/jobs.py":"d542630569f30541e30fa628e3f3435fb19f746f","carr-library/src/carr_library/audio/capture_process.py":"ab51ef39e38ef55577d4c631ef22f66b0cff67f8","carr-library/src/carr_library/audio/omnivoice_cpu_runtime.py":"98dc65388291654d73cf77a4cad95cbbda89f59a","carr-library/src/carr_library/reader/language_routing.py":"6f218f240d89b4a16edc1ffccc4cf1634c5a003b"}
+      CHANGED_PATHS: >-
+        ["carr-library/docs/omnivoice_public_cpu_setup.md","carr-library/docs/reference/omnivoice-avx2/upstream-lang-map.h","carr-library/packaging/prepare_omnivoice_avx2_toolkit.py","carr-library/src/carr_library/audio/engines.py","carr-library/src/carr_library/audio/kx47_omnivoice.py","carr-library/src/carr_library/audio/model_manifest.py","carr-library/src/carr_library/audio/omnivoice_avx2.py","carr-library/src/carr_library/audio/omnivoice_avx2_contract.py","carr-library/src/carr_library/audio/omnivoice_avx2_languages.py","carr-library/src/carr_library/audio/omnivoice_avx2_setup.py","carr-library/src/carr_library/audio/omnivoice_avx2_worker.py","carr-library/src/carr_library/audio/production.py","carr-library/src/carr_library/audio/voice_profiles.py","carr-library/src/carr_library/reader/live_speech.py","carr-library/src/carr_library/runtime_settings.py","carr-library/src/carr_library/ui/audio_studio.py","carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py","carr-library/src/carr_library/ui/omnivoice_toolkit_dialog.py","carr-library/src/carr_library/ui/studio_labels.py","carr-library/tests/audio/test_omnivoice_avx2_admission.py","carr-library/tests/audio/test_omnivoice_avx2_contract.py","carr-library/tests/audio/test_omnivoice_avx2_handoff.py","carr-library/tests/audio/test_omnivoice_avx2_legacy_compatibility.py","carr-library/tests/audio/test_res01_dialog_manifest_authority.py","carr-library/tests/packaging/test_prepare_omnivoice_avx2_toolkit.py","carr-library/tests/reader/test_omnivoice_avx2_lease_routing.py","carr-library/tests/ui/test_omnivoice_toolkit_setup.py"]
+      REQUIRED_MODULES: >-
+        {"tests/packaging/test_prepare_omnivoice_avx2_toolkit.py":49,"tests/audio/test_omnivoice_avx2_contract.py":70,"tests/audio/test_omnivoice_avx2_admission.py":51,"tests/audio/test_omnivoice_avx2_handoff.py":22,"tests/ui/test_omnivoice_toolkit_setup.py":18,"tests/audio/test_res01_dialog_manifest_authority.py":119,"tests/audio/test_omnivoice_avx2_legacy_compatibility.py":11,"tests/reader/test_omnivoice_avx2_lease_routing.py":6}
+    steps:
+      - name: Preserve the exact committed LF bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: ca9d10c0df9d2f01a2b1e50c34577a9a9075f4de
+          path: product
+          fetch-depth: 5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind the complete additive tree and unchanged canonical product
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, platform, stat, struct, subprocess, sys
+          project = pathlib.Path.cwd().resolve(strict=True)
+          root = project.parent
+          output = root.parent / 'canonical-omnivoice-source-results'
+          output.mkdir(exist_ok=False)
+          assert platform.python_version() == os.environ['EXPECTED_PYTHON']
+          assert sys.platform == os.environ['EXPECTED_PLATFORM'] and struct.calcsize('P') == 8
+          def git(*args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root, timeout=30).decode('utf-8').strip()
+          def tree(ref):
+              rows = {}
+              raw = subprocess.check_output(['git', '--no-replace-objects', 'ls-tree', '-r', '-z', ref], cwd=root, timeout=30)
+              for entry in raw.split(b'\0'):
+                  if not entry:
+                      continue
+                  metadata, name = entry.split(b'\t', 1)
+                  mode, kind, digest = metadata.decode('ascii').split(' ')
+                  name = name.decode('utf-8')
+                  assert mode == '100644' and kind == 'blob' and name not in rows
+                  rows[name] = digest
+              return rows
+          def identity(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                      info.st_ctime_ns, info.st_mode, info.st_nlink)
+          def read(path):
+              initial = path.lstat()
+              assert stat.S_ISREG(initial.st_mode) and initial.st_nlink == 1
+              assert not getattr(initial, 'st_file_attributes', 0) & 0x400
+              assert 0 <= initial.st_size <= 2 * 1024**2
+              with path.open('rb', buffering=0) as held:
+                  assert identity(os.fstat(held.fileno())) == identity(initial)
+                  raw = held.read(2 * 1024**2 + 1)
+                  assert len(raw) == initial.st_size
+                  assert identity(os.fstat(held.fileno())) == identity(initial) == identity(path.lstat())
+              return raw
+          def blob(raw):
+              return hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+          assert git('rev-parse', 'HEAD') == os.environ['PRODUCT_SHA']
+          assert git('rev-parse', 'HEAD^{tree}') == os.environ['PRODUCT_TREE']
+          assert git('rev-parse', os.environ['BASE_SHA'] + '^{tree}') == os.environ['BASE_TREE']
+          actual, base = tree('HEAD'), tree(os.environ['BASE_SHA'])
+          pins = json.loads(os.environ['SOURCE_PINS'])
+          changes = json.loads(os.environ['CHANGED_PATHS'])
+          modules = json.loads(os.environ['REQUIRED_MODULES'])
+          assert len(actual) == 4141 and len(base) == 4125
+          assert len(pins) == 38 and len(changes) == len(set(changes)) == 27
+          assert set(base) <= set(actual)
+          assert {name for name in actual if actual[name] != base.get(name)} == set(changes)
+          assert all(actual[name] == pins[name] for name in changes)
+          assert len(modules) == 8 and sum(modules.values()) == 346
+          for relative, expected in pins.items():
+              raw = read(root / relative)
+              assert actual[relative] == blob(raw) == expected, relative
+              if relative.endswith('.py'):
+                  compile(raw, relative, 'exec', dont_inherit=True)
+          prefixes = ('carr-library/src/carr_library/', 'carr-library/bootstrap/')
+          product = {name: digest for name, digest in actual.items() if name.startswith(prefixes)}
+          assert len(product) == 556 and sum(name.endswith('.py') for name in product) == 482
+          observed = {}
+          for relative, expected in sorted(product.items()):
+              raw = read(root / relative)
+              assert blob(raw) == expected, relative
+              if relative.endswith('.py'):
+                  compile(raw, relative, 'exec', dont_inherit=True)
+              observed[relative] = {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'blob': expected}
+          assert not git('status', '--porcelain', '--untracked-files=no')
+          receipt = {'schema': 'resonance.canonical-omnivoice-source/1', 'status': 'SOURCE_BOUND',
+              'product_commit': os.environ['PRODUCT_SHA'], 'product_tree': os.environ['PRODUCT_TREE'],
+              'canonical_base': os.environ['BASE_SHA'], 'canonical_base_tree': os.environ['BASE_TREE'],
+              'workflow_commit': os.environ['GITHUB_SHA'], 'python': sys.version,
+              'platform': platform.platform(), 'source_pins': pins,
+              'changed_paths': changes, 'production_files': observed, 'modules': modules,
+              'scope': 'Eight complete source modules; no application installation, model, native voice or quality qualification.',
+              'final_selector_plan': 'NOT_EXECUTED_IN_THIS_SOURCE_ONLY_GATE'}
+          (output / 'source-before.json').write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps({key: value for key, value in receipt.items() if key != 'production_files'}, sort_keys=True))
+          PY
+      - name: Prepare only the original public source-test dependency profile
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import importlib.metadata as metadata
+          import pathlib, subprocess, sys, tomllib
+          project = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('The source gate requires the exact checkout, not a preinstalled application.')
+          requirements = [*project['dependencies'], *project['optional-dependencies']['test'],
+                          'setuptools==84.2.1', 'wheel==0.48.0']
+          subprocess.check_call([sys.executable, '-I', '-B', '-m', 'pip', 'install', *requirements])
+          PY
+          python -I -B -m pip check | tee ../../canonical-omnivoice-source-results/pip-check.txt
+          python -I -B -m pip list --format=json > ../../canonical-omnivoice-source-results/dependencies.json
+      - name: Run every complete source module through the original owned offline runner
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/ci_check.py --jobs 1 \
+            tests/packaging/test_prepare_omnivoice_avx2_toolkit.py \
+            tests/audio/test_omnivoice_avx2_contract.py \
+            tests/audio/test_omnivoice_avx2_admission.py \
+            tests/audio/test_omnivoice_avx2_handoff.py \
+            tests/ui/test_omnivoice_toolkit_setup.py \
+            tests/audio/test_res01_dialog_manifest_authority.py \
+            tests/audio/test_omnivoice_avx2_legacy_compatibility.py \
+            tests/reader/test_omnivoice_avx2_lease_routing.py \
+            2>&1 | tee ../../canonical-omnivoice-source-results/source-contracts.txt
+      - name: Require exact 346 cases and unchanged source after the complete run
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, re, stat, subprocess
+          project = pathlib.Path.cwd().resolve(strict=True)
+          root = project.parent
+          output = root.parent / 'canonical-omnivoice-source-results'
+          before = json.loads((output / 'source-before.json').read_bytes())
+          expected = json.loads(os.environ['REQUIRED_MODULES'])
+          assert before['product_commit'] == os.environ['PRODUCT_SHA'] and before['modules'] == expected
+          with (output / 'source-contracts.txt').open('rb', buffering=0) as stream:
+              raw = stream.read(16 * 1024**2 + 1)
+          assert len(raw) <= 16 * 1024**2
+          lines = raw.decode('utf-8-sig').splitlines()
+          pattern = re.compile(r'^(PASS|FAIL): (.+): junit_passed=([0-9]+), failed=([0-9]+), skipped=([0-9]+), pytest_exit=(-?[0-9]+), elapsed_seconds=[0-9]+\.[0-9]{2}$')
+          rows = [match.groups() for line in lines if (match := pattern.fullmatch(line))]
+          assert len(rows) == len(expected) == 8 and len({row[1] for row in rows}) == 8
+          assert {row[1] for row in rows} == set(expected)
+          for status, path, passed, failed, skipped, code in rows:
+              assert status == 'PASS' and (int(passed), int(failed), int(skipped), int(code)) == (expected[path], 0, 0, 0), path
+          assert [line for line in lines if line.startswith('Required suites complete:')] == [
+              'Required suites complete: 8; passed=8; failed=0']
+          assert sum(int(row[2]) for row in rows) == 346
+          def identity(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                      info.st_ctime_ns, info.st_mode, info.st_nlink)
+          def read(path):
+              initial = path.lstat()
+              assert stat.S_ISREG(initial.st_mode) and initial.st_nlink == 1
+              assert not getattr(initial, 'st_file_attributes', 0) & 0x400 and 0 <= initial.st_size <= 2 * 1024**2
+              with path.open('rb', buffering=0) as held:
+                  assert identity(os.fstat(held.fileno())) == identity(initial)
+                  raw = held.read(2 * 1024**2 + 1)
+                  assert len(raw) == initial.st_size
+                  assert identity(os.fstat(held.fileno())) == identity(initial) == identity(path.lstat())
+              return raw
+          for relative, row in before['production_files'].items():
+              data = read(root / relative)
+              assert len(data) == row['bytes'] and hashlib.sha256(data).hexdigest() == row['sha256'], relative
+          for relative, expected_blob in before['source_pins'].items():
+              data = read(root / relative)
+              assert hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest() == expected_blob
+          def git(*args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root, timeout=30).decode('utf-8').strip()
+          assert git('rev-parse', 'HEAD') == os.environ['PRODUCT_SHA']
+          assert git('rev-parse', 'HEAD^{tree}') == os.environ['PRODUCT_TREE']
+          assert not git('status', '--porcelain', '--untracked-files=no')
+          after = {'status': 'PASS_UNCHANGED', 'product_commit': os.environ['PRODUCT_SHA'],
+                   'product_tree': os.environ['PRODUCT_TREE'], 'source_pins': before['source_pins'],
+                   'production_files': before['production_files']}
+          (output / 'source-after.json').write_text(json.dumps(after, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          receipt = {'schema': 'resonance.canonical-omnivoice-source/1', 'status': 'PASS',
+              'product_commit': os.environ['PRODUCT_SHA'], 'product_tree': os.environ['PRODUCT_TREE'],
+              'workflow_commit': os.environ['GITHUB_SHA'], 'source_cases': 346,
+              'modules': [{'path': path, 'passed': expected[path], 'failed': 0, 'skipped': 0, 'exit': 0} for path in expected],
+              'log_bytes': len(raw), 'log_sha256': hashlib.sha256(raw).hexdigest(),
+              'production_files_unchanged': 556, 'production_python_files_unchanged': 482,
+              'application_install': 'NOT_RUN', 'native_voice': 'NOT_RUN', 'model_quality': 'NOT_ATTESTED'}
+          (output / 'result.json').write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(receipt, sort_keys=True))
+          PY
+      - name: Retain the fixed original source observations even on failure
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          from contextlib import ExitStack
+          import base64, hashlib, json, os, pathlib, stat
+          root = pathlib.Path('canonical-omnivoice-source-results')
+          names = ('source-before.json', 'pip-check.txt', 'dependencies.json',
+                   'source-contracts.txt', 'source-after.json', 'result.json')
+          def identity(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                      info.st_ctime_ns, info.st_mode, info.st_nlink)
+          total, records, held_rows = 0, [], []
+          with ExitStack() as stack:
+              for name in names:
+                  path = root / name
+                  try:
+                      initial = path.lstat()
+                  except FileNotFoundError:
+                      print('OMNIVOICE_SOURCE_NOT_CREATED ' + name)
+                      continue
+                  assert stat.S_ISREG(initial.st_mode) and initial.st_nlink == 1
+                  assert not getattr(initial, 'st_file_attributes', 0) & 0x400
+                  assert 0 <= initial.st_size <= 8 * 1024**2
+                  stream = stack.enter_context(path.open('rb', buffering=0))
+                  signature = identity(initial)
+                  assert identity(os.fstat(stream.fileno())) == signature
+                  raw = stream.read(8 * 1024**2 + 1)
+                  assert len(raw) == initial.st_size
+                  total += len(raw)
+                  assert total <= 8 * 1024**2
+                  digest = hashlib.sha256(raw).hexdigest()
+                  assert identity(os.fstat(stream.fileno())) == signature == identity(path.lstat())
+                  count = max(1, (len(raw) + 3071) // 3072)
+                  row = {'path': name, 'bytes': len(raw), 'sha256': digest, 'chunks': count}
+                  records.append(row)
+                  print('OMNIVOICE_SOURCE_RAW ' + json.dumps(row, sort_keys=True), flush=True)
+                  for index in range(count):
+                      data = raw[index * 3072:(index + 1) * 3072]
+                      print('OMNIVOICE_SOURCE_CHUNK ' + json.dumps(
+                          {'path': name, 'index': index, 'base64': base64.b64encode(data).decode('ascii')},
+                          sort_keys=True), flush=True)
+                  held_rows.append((path, stream, signature, digest, len(raw)))
+              for path, stream, signature, digest, length in held_rows:
+                  stream.seek(0)
+                  actual = stream.read(8 * 1024**2 + 1)
+                  assert len(actual) == length and hashlib.sha256(actual).hexdigest() == digest
+                  assert identity(os.fstat(stream.fileno())) == signature == identity(path.lstat())
+          print('OMNIVOICE_SOURCE_COMPLETE ' + json.dumps(
+              {'records': records, 'total_bytes': total, 'native_voice': 'NOT_RUN'}, sort_keys=True), flush=True)
+          PY
