@@ -1,0 +1,76 @@
+name: Shared receiver policy parser compatibility
+
+on:
+  push:
+    branches: ['resonance/canonical-receiver-policy-source-6701-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-receiver-policy-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-receiver-policy-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  parse:
+    name: Actual Windows PowerShell 5 and PowerShell 7 parser
+    runs-on: windows-2022
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Preserve exact LF bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7f6261d7faf5ac364bbe774c53755afe7b3384cb
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Require both actual parser versions on the exact reviewed policy
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne '7f6261d7faf5ac364bbe774c53755afe7b3384cb' -or
+              (git rev-parse 'HEAD^{tree}').Trim() -cne 'b5c81ca03e970edba79b122433cc58f4cdc07818') { throw 'Wrong exact policy source.' }
+          $policy = Join-Path (Get-Location) '.github/scripts/invoke-canonical-receiver-offline.ps1'
+          if ((Get-Item -LiteralPath $policy).Length -ne 40342 -or
+              (Get-FileHash -LiteralPath $policy -Algorithm SHA256).Hash.ToLowerInvariant() -cne '6e9d0df32721c38137d4c4988f238d11a7dfe6e86ea591e8d433426fdb8841cb') { throw 'Reviewed policy bytes changed.' }
+          $parserSource = @'
+          param([string]$Policy, [int]$ExpectedMajor)
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne $ExpectedMajor) { throw 'Wrong actual parser version.' }
+          $raw = [IO.File]::ReadAllBytes($Policy)
+          $sha = [Security.Cryptography.SHA256]::Create()
+          try { $digest = [BitConverter]::ToString($sha.ComputeHash($raw)).Replace('-', '').ToLowerInvariant() }
+          finally { $sha.Dispose() }
+          if ($raw.Length -ne 40342 -or $digest -cne '6e9d0df32721c38137d4c4988f238d11a7dfe6e86ea591e8d433426fdb8841cb') { throw 'The parser did not receive the original held source.' }
+          $tokens = $null; $errors = $null
+          $ast = [Management.Automation.Language.Parser]::ParseFile($Policy, [ref]$tokens, [ref]$errors)
+          if ($errors.Count -ne 0) { throw (($errors | ForEach-Object { $_.Message }) -join '; ') }
+          $functions = @($ast.FindAll({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] }, $true) |
+              ForEach-Object { $_.Name } | Sort-Object)
+          foreach ($name in @('Open-Held','Read-HeldBytes','Assert-ChildLineage','Get-RequiredPackagePolicy','Assert-Phase','Assert-ServerIntent','Remove-OwnedPolicy','Assert-Denial')) {
+              if ($name -cnotin $functions) { throw ('A required original policy boundary is missing: ' + $name) }
+          }
+          $again = [IO.File]::ReadAllBytes($Policy)
+          if ([Convert]::ToBase64String($again) -cne [Convert]::ToBase64String($raw)) { throw 'The policy changed while parsed.' }
+          [ordered]@{ schema='resonance.receiver-policy-parser/1'; status='PASS'
+              source_commit='7f6261d7faf5ac364bbe774c53755afe7b3384cb'
+              source_blob='6701c5113eeb1f4642e9a5a9300d6b093a4d2775'; bytes=$raw.Length; sha256=$digest
+              parser_version=$PSVersionTable.PSVersion.ToString(); parser_major=$ExpectedMajor
+              syntax_errors=0; functions=$functions; native_execution='NOT_RUN'
+              firewall_mutation='NOT_RUN'; model_acquisition=$false } | ConvertTo-Json -Depth 5 -Compress
+          '@
+          $parserFile = Join-Path $env:RUNNER_TEMP 'canonical-receiver-policy-parser.ps1'
+          if (Test-Path -LiteralPath $parserFile) { throw 'Never replace an existing parser helper.' }
+          [IO.File]::WriteAllText($parserFile, $parserSource, [Text.UTF8Encoding]::new($true))
+          & (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe') -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $parserFile -Policy $policy -ExpectedMajor 5
+          if ($LASTEXITCODE -ne 0) { throw 'Original Windows PowerShell 5 parser failed.' }
+          & (Get-Command pwsh -CommandType Application).Source -NoLogo -NoProfile -NonInteractive -File $parserFile -Policy $policy -ExpectedMajor 7
+          if ($LASTEXITCODE -ne 0) { throw 'PowerShell 7 parser failed.' }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked policy source changed.' }
+          if ((git status --porcelain --untracked-files=all)) { throw 'The original checkout changed.' }
