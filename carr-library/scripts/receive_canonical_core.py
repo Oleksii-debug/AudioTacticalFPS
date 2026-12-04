@@ -57,6 +57,9 @@ IDENTITY_BLOB = "dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f"
 PUBLISHER_BLOB = "a6b1dbe00e48d887924c8780531898431fb40138"
 PLAN_SCHEMA = "resonance.canonical-core-receiver-plan/1"
 
+QWEN_HELPER_NAME = "qualify_qwen_selected_fields_installed.py"
+QWEN_HELPER_BLOB = "f3e55077485dcdc1f18a416f8576a76cf1b49a8d"
+
 def require(value, message):
     if not value:
         raise ValueError(message)
@@ -164,7 +167,6 @@ class GitHub:
             return {"bytes": count, "sha256": digest.hexdigest()}
         finally:
             connection.close()
-
 
 def git_blob(raw):
     return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
@@ -670,7 +672,7 @@ def installed_observe(args):
     return observe([])
 
 
-def execute(args):
+def execute_core(args):
     control, publisher, plan, before, manifest_raw = read_plan(args)
     require(plan["operation"] == "native-core",
             "This controller revision admits only the prepared native core operation.")
@@ -774,6 +776,262 @@ def execute(args):
     return 0
 
 
+def validate_core_receipts(core, policy, plan, plan_sha256):
+    """Require completed original installation and restored actual OS policy."""
+    require(type(core) is dict and core.get("schema") == "resonance.canonical-core-native/1"
+            and core.get("status") == "PASS" and core.get("source_commit") == SOURCE_COMMIT
+            and core.get("source_tree") == SOURCE_TREE and core.get("plan_sha256") == plan_sha256
+            and core.get("bundle_manifest_sha256") == plan["bundle_manifest_sha256"]
+            and core.get("source_unchanged") is True and core.get("complete_bundle_unchanged") is True,
+            "Prepare a model only after the actual received core completed unchanged.")
+    require(type(policy) is dict
+            and policy.get("schema") == "resonance.canonical-receiver.firewall/1"
+            and policy.get("status") == "ENFORCED_BEFORE_AND_AFTER"
+            and policy.get("operation") == "native-core" and policy.get("source_commit") == SOURCE_COMMIT
+            and policy.get("source_tree") == SOURCE_TREE and policy.get("plan_sha256") == plan_sha256
+            and policy.get("controller_passed") is True and policy.get("primary_error") is None
+            and policy.get("cleanup_errors") == [] and policy.get("profiles_modified_by_probe") is False
+            and type(policy.get("original_persistent_profiles")) is list
+            and len(policy["original_persistent_profiles"]) == 3
+            and policy["original_persistent_profiles"] == policy.get("final_persistent_profiles")
+            and type(policy.get("removed_rule_names")) is list
+            and len(policy["removed_rule_names"]) in (4, 5),
+            "The completed core's original OS policy and cleanup receipts are required.")
+    return core, policy
+
+
+def core_receipts(work, plan, core_plan_sha256):
+    raw = read_bound(work / "native-core-plan.json")
+    require(checksum(core_plan_sha256) and hashlib.sha256(raw).hexdigest() == core_plan_sha256,
+            "The completed original core plan changed.")
+    original = decode(raw)
+    require(original.get("operation") == "native-core"
+            and all(original.get(key) == plan.get(key) for key in
+                    ("application_commit", "application_tree", "workflow_commit", "run_id",
+                     "run_attempt", "product", "work", "bundle", "bundle_manifest_sha256",
+                     "controller", "controller_python", "policy", "source_before_sha256")),
+            "The subsequent model phase must use the exact same received installation.")
+    core = decode(read_bound(work / "evidence/native-core.json"))
+    policy = decode(read_bound(work / "evidence/firewall-native-core-final.json"))
+    return validate_core_receipts(core, policy, plan, core_plan_sha256)
+
+
+def qwen_helper():
+    path = HERE / QWEN_HELPER_NAME
+    raw = read_bound(path)
+    require(git_blob(raw) == QWEN_HELPER_BLOB, "The independently reviewed Qwen qualifier changed.")
+    return path, {"path": str(path), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def validate_qwen_result(result, mode):
+    require(type(result) is dict
+            and result.get("schema") == "resonance.qwen-selected-fields.installed/1"
+            and result.get("status") == "PASS" and result.get("mode") == mode
+            and result.get("source_commit") == SOURCE_COMMIT and result.get("source_tree") == SOURCE_TREE
+            and result.get("held_contexts_exited") is True and result.get("source_after_equal") is True
+            and type(result.get("installed_before")) is dict
+            and result["installed_before"].get("python_files") == 474
+            and result["installed_before"] == result.get("installed_after"),
+            "The actual Qwen phase lacks complete unchanged installed-source closure.")
+    if mode == "prepare":
+        ready = result.get("preparation", {})
+        require(ready.get("status") == "PREPARED" and ready.get("registered") is False
+                and ready.get("endpoint") == "http://127.0.0.1:18089"
+                and ready.get("model_alias") == "qwen2.5-7b-instruct-q4_k_m",
+                "Use the unchanged shipped model preparation without registration.")
+    else:
+        require(mode == "qualify", "Unknown fixed Qwen result mode.")
+        cases = result.get("cases")
+        require(type(cases) is list and len(cases) == 2
+                and [row.get("locale") for row in cases] == ["en", "uk"],
+                "Both independent original EN/UK proposal results are required.")
+        for row in cases:
+            require(row.get("status") == "PASS" and type(row.get("model_calls")) is int
+                    and row["model_calls"] == 1 and row.get("jobs_before_separate_submit") == 0
+                    and all(row.get(key) is True for key in
+                        ("separate_submit", "saved_reopened_equal", "literal_source_unchanged",
+                         "job_checkpoint_unchanged")),
+                    "One original model call and separately saved unchanged draft are required.")
+        owner = result.get("native_owner", {})
+        require(owner.get("original_start_delegations") == 1
+                and owner.get("original_stop_delegations") == 1
+                and owner.get("owned_family_stopped") is True
+                and owner.get("native_reader_released_after_family") is True
+                and result.get("original_run") == {"status": "STOPPED",
+                    "endpoint": "http://127.0.0.1:18089", "owned_family_stopped": True},
+                "The one original native model family must settle before completion.")
+        for key in ("external_socket_before", "external_socket_after"):
+            denial = result.get(key, {})
+            require(denial.get("external_socket") == "DENIED" and denial.get("winerror") == 10013,
+                    "Actual installed OS network denial is required before and after inference.")
+    return result
+
+
+def qwen_arguments(plan, helper_path, helper_identity, mode):
+    work = Path(plan["work"])
+    return [Path(plan["bundle"]) / ".venv/Scripts/python.exe", "-I", "-B", "-X", "utf8",
+        helper_path, mode, "--bundle", Path(plan["bundle"]), "--product", Path(plan["product"]),
+        "--source-commit", SOURCE_COMMIT, "--source-tree", SOURCE_TREE,
+        "--bundle-manifest-sha256", plan["bundle_manifest_sha256"],
+        "--probe-sha256", helper_identity["sha256"], "--work", work / "qwen-selected"]
+
+
+def qwen_commands(control, plan, label, report):
+    work = Path(plan["work"])
+    evidence = work / "evidence" / label
+    evidence.mkdir()
+    commands = control.Commands(Path(plan["product"]), work, evidence, report)
+    commands.env.pop("GH_TOKEN", None)
+    commands.env.pop("GITHUB_TOKEN", None)
+    commands.env["LOCALAPPDATA"] = str(work / "local")
+    commands.env["APPDATA"] = str(work / "roaming")
+    return commands
+
+
+def close_qwen_identity(control, publisher, plan, before, manifest_raw, report, primary, phase):
+    work, product, bundle = Path(plan["work"]), Path(plan["product"]), Path(plan["bundle"])
+    try:
+        control.require_source_unchanged(product, before, work / "evidence" / ("source-after-" + phase + ".json"))
+        require(read_bound(bundle / "bundle-manifest.json", publisher.MAX_MANIFEST) == manifest_raw,
+                "The received core manifest changed during the Qwen phase.")
+        publisher._trusted_verify(bundle, manifest_bytes=manifest_raw)
+        report.update(source_unchanged=True, complete_bundle_unchanged=True)
+    except BaseException as error:
+        report["status"] = "FAIL"
+        report["identity_closure_error"] = {"class": type(error).__name__, "message": str(error)[:2000]}
+        if primary is None:
+            primary = error
+        else:
+            primary.add_note("Qwen final identity: " + str(error)[:1024])
+    return primary
+
+
+def prepare_qwen(args):
+    control, publisher, plan, before, manifest_raw = read_plan(args)
+    require(plan["operation"] == "native-core" and args.accept_licenses,
+            "Explicit original model acquisition follows the completed native core.")
+    work = Path(plan["work"])
+    core_receipts(work, plan, args.plan_sha256)
+    helper_path, helper_identity = qwen_helper()
+    qwen_work = work / "qwen-selected"
+    require(not os.path.lexists(qwen_work), "Never overwrite a previous Qwen preparation attempt.")
+    qwen_work.mkdir()
+    report = {"schema": "resonance.canonical-qwen-prepare/1", "status": "FAIL",
+        "source_commit": SOURCE_COMMIT, "source_tree": SOURCE_TREE,
+        "core_plan_sha256": args.plan_sha256, "model_inference": "NOT_RUN"}
+    commands = qwen_commands(control, plan, "qwen-prepare-controller", report)
+    primary = None
+    try:
+        # Three original per-asset 3600-second downloads plus 300 seconds for
+        # the unchanged complete native inventory/extraction and held closure.
+        command = qwen_arguments(plan, helper_path, helper_identity, "prepare")
+        commands.run("qwen-shipped-prepare", [*command, "--output", qwen_work / "qwen-runtime",
+                                             "--accept-licenses"], timeout=11100)
+        result_path = qwen_work / "selected-fields-prepare/qualification.json"
+        result = validate_qwen_result(decode(read_bound(result_path)), "prepare")
+        manifest_path = qwen_work / "qwen-runtime/qwen-runtime.json"
+        manifest = file_identity(manifest_path)
+        copied = read_bound(qwen_work / "selected-fields-prepare/prepared-runtime-manifest.json")
+        require(result["preparation"]["manifest"] == str(manifest_path)
+                and result["prepared_manifest"] == {key: manifest[key] for key in ("bytes", "sha256")}
+                and hashlib.sha256(copied).hexdigest() == manifest["sha256"]
+                and len(copied) == manifest["bytes"] and helper_identity == file_identity(helper_path),
+                "The held original preparation and its complete runtime manifest differ.")
+        next_plan = dict(plan, operation="qwen-selected-fields", core_plan_sha256=args.plan_sha256,
+            qwen_work=str(qwen_work), qwen_helper=helper_identity, qwen_helper_blob=QWEN_HELPER_BLOB,
+            qwen_runtime_manifest=manifest, qwen_preparation=file_identity(result_path))
+        report["prepared_plan"] = next_plan
+        report["status"] = "PREPARED_NOT_EXECUTED"
+    except BaseException as error:
+        primary = error
+        report["error"] = {"class": type(error).__name__, "message": str(error)[:2000]}
+    finally:
+        primary = close_qwen_identity(control, publisher, plan, before, manifest_raw,
+                                      report, primary, "qwen-prepare")
+    if primary is None:
+        try:
+            write(work / "qwen-selected-fields-plan.json", report.pop("prepared_plan"))
+            report["plan_sha256"] = hashlib.sha256(read_bound(work / "qwen-selected-fields-plan.json")).hexdigest()
+        except BaseException as error:
+            primary = error
+            report["status"] = "FAIL"
+    primary = publish_final(work / "evidence/qwen-prepare.json", report, primary)
+    if primary is not None:
+        raise primary
+    print(json.dumps({"status": report["status"], "plan_sha256": report["plan_sha256"]}, sort_keys=True))
+    return 0
+
+
+def execute_qwen(args):
+    control, publisher, plan, before, manifest_raw = read_plan(args)
+    require(plan["operation"] == "qwen-selected-fields", "Use the immutable prepared Qwen plan.")
+    work = Path(plan["work"])
+    core_receipts(work, plan, plan["core_plan_sha256"])
+    helper_path, helper_identity = qwen_helper()
+    qwen_work = work / "qwen-selected"
+    manifest_path = qwen_work / "qwen-runtime/qwen-runtime.json"
+    result_path = qwen_work / "selected-fields-prepare/qualification.json"
+    require(plan.get("qwen_work") == str(qwen_work) and plan.get("qwen_helper") == helper_identity
+            and plan.get("qwen_helper_blob") == QWEN_HELPER_BLOB
+            and plan.get("qwen_runtime_manifest") == file_identity(manifest_path)
+            and plan.get("qwen_preparation") == file_identity(result_path),
+            "The prepared qualifier, source or runtime manifest changed before inference.")
+    validate_qwen_result(decode(read_bound(result_path)), "prepare")
+    require(Path(args.policy_script).resolve(strict=True) == Path(plan["policy"]["path"])
+            and re.fullmatch(r"[A-Za-z0-9-]{1,100}", args.policy_prefix),
+            "Use the independently reviewed outer policy.")
+    phase_path = Path(args.policy_phase_record).resolve(strict=True)
+    require(phase_path == work / "evidence/firewall-qwen-selected-fields-before.json"
+            and checksum(args.policy_phase_sha256)
+            and hashlib.sha256(read_bound(phase_path)).hexdigest() == args.policy_phase_sha256,
+            "The exact original held Qwen policy phase changed.")
+    temp = qwen_work / "native-temp"
+    require(temp.is_dir() and Path(os.environ["TEMP"]).resolve(strict=True) == temp
+            and Path(os.environ["TMP"]).resolve(strict=True) == temp and not list(temp.iterdir()),
+            "The original server must use the fresh native TEMP admitted by the policy.")
+    report = {"schema": "resonance.canonical-qwen-native/1", "status": "FAIL",
+        "source_commit": SOURCE_COMMIT, "source_tree": SOURCE_TREE,
+        "plan_sha256": args.plan_sha256, "policy_phase_sha256": args.policy_phase_sha256,
+        "model": "qwen2.5-7b-instruct-q4_k_m", "speech_or_audio_render": "NOT_RUN"}
+    commands = qwen_commands(control, plan, "qwen-native-controller", report)
+    primary = None
+    try:
+        command = qwen_arguments(plan, helper_path, helper_identity, "qualify")
+        commands.run("qwen-original-selected-fields", [*command,
+            "--runtime-manifest", manifest_path, "--runtime-manifest-sha256", plan["qwen_runtime_manifest"]["sha256"],
+            "--authorize-selected-drafts", "--allow-loopback",
+            "--policy-script", args.policy_script, "--policy-sha256", plan["policy"]["sha256"],
+            "--policy-prefix", args.policy_prefix, "--policy-phase-record", phase_path,
+            "--policy-phase-sha256", args.policy_phase_sha256], timeout=1140)
+        actual_path = qwen_work / "selected-fields-qualify/qualification.json"
+        actual = validate_qwen_result(decode(read_bound(actual_path)), "qualify")
+        require(helper_identity == file_identity(helper_path)
+                and plan["qwen_runtime_manifest"] == file_identity(manifest_path)
+                and plan["qwen_preparation"] == file_identity(result_path)
+                and not list(temp.iterdir()), "Original Qwen inputs or settled TEMP changed.")
+        report.update(status="PASS", qualification=file_identity(actual_path),
+            locales=[row["locale"] for row in actual["cases"]], actual_model_calls=2,
+            separately_submitted_saved_drafts=2, original_family_stopped=True)
+    except BaseException as error:
+        primary = error
+        report["error"] = {"class": type(error).__name__, "message": str(error)[:2000]}
+    finally:
+        primary = close_qwen_identity(control, publisher, plan, before, manifest_raw,
+                                      report, primary, "qwen-native")
+        primary = publish_final(work / "evidence/qwen-native.json", report, primary)
+    if primary is not None:
+        raise primary
+    print(json.dumps({"status": report["status"], "actual_model_calls": 2,
+                      "separately_submitted_saved_drafts": 2}, sort_keys=True))
+    return 0
+
+
+def execute(args):
+    # read_plan revalidates every fixed identity again in the selected operation.
+    _, _, plan, _, _ = read_plan(args)
+    return {"native-core": execute_core, "qwen-selected-fields": execute_qwen}[plan["operation"]](args)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="operation", required=True)
@@ -781,7 +1039,7 @@ def main(argv=None):
     incoming.add_argument("--product", type=Path, required=True)
     incoming.add_argument("--work", type=Path, required=True)
     incoming.add_argument("--binding", type=Path, required=True)
-    for operation in ("execute", "installed-observe"):
+    for operation in ("execute", "installed-observe", "prepare-qwen"):
         command = actions.add_parser(operation)
         command.add_argument("--product", type=Path, required=True)
         command.add_argument("--work", type=Path, required=True)
@@ -792,11 +1050,13 @@ def main(argv=None):
             command.add_argument("--policy-prefix", required=True)
             command.add_argument("--policy-phase-record", type=Path, required=True)
             command.add_argument("--policy-phase-sha256", required=True)
+        elif operation == "prepare-qwen":
+            command.add_argument("--accept-licenses", action="store_true")
         else:
             command.add_argument("--observation", choices=("before", "after"), required=True)
     args = parser.parse_args(argv)
     return {"receive": receive, "execute": execute,
-            "installed-observe": installed_observe}[args.operation](args)
+            "installed-observe": installed_observe, "prepare-qwen": prepare_qwen}[args.operation](args)
 
 
 if __name__ == "__main__":

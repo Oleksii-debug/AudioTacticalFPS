@@ -341,5 +341,113 @@ class ReceiverBoundaries(unittest.TestCase):
         self.assertFalse((work / "evidence/installed-before.json").exists())
 
 
+    def completed_core_fixture(self):
+        plan = {"bundle_manifest_sha256": "a" * 64}
+        core = {"schema": "resonance.canonical-core-native/1", "status": "PASS",
+            "source_commit": RECEIVER.SOURCE_COMMIT, "source_tree": RECEIVER.SOURCE_TREE,
+            "plan_sha256": "b" * 64, "bundle_manifest_sha256": "a" * 64,
+            "source_unchanged": True, "complete_bundle_unchanged": True}
+        profiles = [{"Name": name, "Enabled": True} for name in ("Domain", "Private", "Public")]
+        policy = {"schema": "resonance.canonical-receiver.firewall/1",
+            "status": "ENFORCED_BEFORE_AND_AFTER", "operation": "native-core",
+            "source_commit": RECEIVER.SOURCE_COMMIT, "source_tree": RECEIVER.SOURCE_TREE,
+            "plan_sha256": "b" * 64, "controller_passed": True, "primary_error": None,
+            "cleanup_errors": [], "profiles_modified_by_probe": False,
+            "original_persistent_profiles": profiles, "final_persistent_profiles": copy.deepcopy(profiles),
+            "removed_rule_names": ["explicit-inert-fixed-" + str(i) for i in range(4)]}
+        return core, policy, plan, "b" * 64
+
+    def test_model_preparation_requires_completed_same_core_and_restored_policy(self):
+        values = self.completed_core_fixture()
+        self.assertEqual(RECEIVER.validate_core_receipts(*values), values[:2])
+        self.assertFalse((self.root / "qwen-runtime").exists())
+
+    def test_failed_or_other_core_policy_cannot_authorize_model_preparation(self):
+        for section, key, value in (
+            (0, "status", "FAIL"), (0, "source_commit", "0" * 40),
+            (0, "plan_sha256", "0" * 64), (0, "complete_bundle_unchanged", False),
+            (1, "status", "FAIL"), (1, "controller_passed", False),
+            (1, "cleanup_errors", ["Explicit cleanup failure"]),
+            (1, "profiles_modified_by_probe", True),
+            (1, "final_persistent_profiles", []), (1, "removed_rule_names", []),
+        ):
+            with self.subTest(section=section, key=key):
+                values = self.completed_core_fixture()
+                values[section][key] = value
+                with self.assertRaises(ValueError):
+                    RECEIVER.validate_core_receipts(*values)
+
+    def qwen_result_fixture(self, mode):
+        result = {"schema": "resonance.qwen-selected-fields.installed/1",
+            "status": "PASS", "mode": mode, "source_commit": RECEIVER.SOURCE_COMMIT,
+            "source_tree": RECEIVER.SOURCE_TREE, "held_contexts_exited": True,
+            "source_after_equal": True, "installed_before": {"python_files": 474, "explicit_inert": True},
+            "installed_after": {"python_files": 474, "explicit_inert": True}}
+        if mode == "prepare":
+            result["preparation"] = {"status": "PREPARED", "registered": False,
+                "endpoint": "http://127.0.0.1:18089", "model_alias": "qwen2.5-7b-instruct-q4_k_m"}
+        else:
+            result["cases"] = [{"locale": locale, "status": "PASS", "model_calls": 1,
+                "jobs_before_separate_submit": 0, "separate_submit": True,
+                "saved_reopened_equal": True, "literal_source_unchanged": True,
+                "job_checkpoint_unchanged": True} for locale in ("en", "uk")]
+            result["native_owner"] = {"original_start_delegations": 1, "original_stop_delegations": 1,
+                "owned_family_stopped": True, "native_reader_released_after_family": True}
+            result["original_run"] = {"status": "STOPPED", "endpoint": "http://127.0.0.1:18089",
+                "owned_family_stopped": True}
+            result["external_socket_before"] = {"external_socket": "DENIED", "winerror": 10013}
+            result["external_socket_after"] = {"external_socket": "DENIED", "winerror": 10013}
+        return result
+
+    def test_original_preparation_result_must_remain_unregistered_and_source_complete(self):
+        original = self.qwen_result_fixture("prepare")
+        self.assertIs(RECEIVER.validate_qwen_result(original, "prepare"), original)
+        for key, value in (("registered", True), ("endpoint", "http://example.invalid"),
+                           ("model_alias", "explicit-other-model")):
+            result = copy.deepcopy(original)
+            result["preparation"][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                RECEIVER.validate_qwen_result(result, "prepare")
+
+    def test_changed_installed_or_unclosed_qwen_result_is_refused(self):
+        for mode in ("prepare", "qualify"):
+            for key, value in (("status", "FAIL"), ("held_contexts_exited", False),
+                               ("source_after_equal", False), ("source_tree", "0" * 40),
+                               ("installed_after", {"python_files": 473})):
+                result = self.qwen_result_fixture(mode)
+                result[key] = value
+                with self.subTest(mode=mode, key=key), self.assertRaises(ValueError):
+                    RECEIVER.validate_qwen_result(result, mode)
+
+    def test_two_locales_each_require_one_call_and_separate_unchanged_saved_draft(self):
+        result = self.qwen_result_fixture("qualify")
+        self.assertIs(RECEIVER.validate_qwen_result(result, "qualify"), result)
+        for index, key, value in (
+            (1, "locale", "en"), (0, "model_calls", 0), (0, "model_calls", 2),
+            (0, "model_calls", True), (1, "separate_submit", False),
+            (1, "saved_reopened_equal", False), (0, "literal_source_unchanged", False),
+            (0, "job_checkpoint_unchanged", False), (1, "jobs_before_separate_submit", 1),
+        ):
+            changed = self.qwen_result_fixture("qualify")
+            changed["cases"][index][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                RECEIVER.validate_qwen_result(changed, "qualify")
+
+    def test_live_or_restarted_qwen_family_and_missing_native_denial_are_refused(self):
+        for section, key, value in (
+            ("native_owner", "original_start_delegations", 2),
+            ("native_owner", "original_stop_delegations", 0),
+            ("native_owner", "owned_family_stopped", False),
+            ("native_owner", "native_reader_released_after_family", False),
+            ("original_run", "status", "RUNNING"),
+            ("external_socket_before", "winerror", None),
+            ("external_socket_after", "external_socket", "CONNECTED"),
+        ):
+            result = self.qwen_result_fixture("qualify")
+            result[section][key] = value
+            with self.subTest(section=section, key=key), self.assertRaises(ValueError):
+                RECEIVER.validate_qwen_result(result, "qualify")
+
+
 if __name__ == "__main__":
     unittest.main()
