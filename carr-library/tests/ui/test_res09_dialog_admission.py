@@ -9,12 +9,13 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+import carr_library
 
 
 def callbacks(frame, service, *, current_job=None):
     override = os.environ.get('RES09_DIALOG_SOURCE')
-    path = (Path(override) if override else Path(__file__).resolve().parents[2]
-            / 'src/carr_library/ui/translation_dialog.py')
+    path = (Path(override) if override else Path(carr_library.__file__).resolve().parent
+            / 'ui/translation_dialog.py')
     content = path.read_text(encoding='utf-8')
     if override:
         content = 'def show_translation():\n' + content
