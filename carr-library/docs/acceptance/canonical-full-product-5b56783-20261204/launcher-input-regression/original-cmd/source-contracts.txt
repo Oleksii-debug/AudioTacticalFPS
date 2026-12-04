@@ -1,0 +1,24 @@
+RUN: required suite: tests/packaging/test_installer_launcher_streams.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/packaging/test_installer_launcher_streams.py::test_original_owned_input_guard_still_refuses_writable_file PASSED [ 20%]
+tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[original-setup-cmd-LF] PASSED [ 40%]
+tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[original-setup-cmd-CRLF] PASSED [ 60%]
+tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[original-start-cmd-LF] PASSED [ 80%]
+tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[original-start-cmd-CRLF] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-wunwjo93\junit.xml -
+============================= slowest 5 durations =============================
+0.69s call     tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[original-start-cmd-CRLF]
+0.21s call     tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[original-setup-cmd-LF]
+0.19s call     tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[original-start-cmd-LF]
+0.19s call     tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[original-setup-cmd-CRLF]
+0.00s setup    tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[original-setup-cmd-CRLF]
+============================== 5 passed in 1.41s ==============================
+PASS: tests/packaging/test_installer_launcher_streams.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.94
+Required suites complete: 1; passed=1; failed=0

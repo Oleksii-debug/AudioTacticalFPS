@@ -29,3 +29,11 @@ The original installer lifecycle, transferable-core lifecycle, owner-local setup
 Run 47281003725 / job 144866299094 at d7b1669f failed: one original writable-input refusal passed; both native CMD cases reached their expected exit but the authored `set /p` fixture did not read its second answer. All three original raw observations and the complete 91,597-byte log are retained under `launcher-input-regression/failed-set-p/`.
 
 The actual shipped CMD launchers invoke isolated Python and consume answers with Python `input()`. The new fixture had represented a different input consumer. The reviewed read-only-file fix remains separate from that fixture failure; no LF-to-CRLF product or qualifier serialization correction has been made. The new source candidate exercises both byte-exact shipped CMD files, real disposable Python and both LF/CRLF inputs while retaining both answer assertions. No corrected native result is claimed by this checkpoint.
+
+## Corrected original-consumer regression — actual PASS
+
+Run `47282396930` / job `144870897238` at `abf95ff3274057effc98e3c4e4716720abd4044e` passed all five cases with zero failures or skips. The complete 85,939-byte log (SHA256 `09e9175f69a634b25876f75fadd6ad3a6caf181bec6593c9fb7cecb4b379a496`) and all five raw records are retained under `launcher-input-regression/original-cmd/`; each original length and SHA256 was checked independently before this commit.
+
+The original writable-input guard still refuses writable files. Four real cases invoke the byte-exact shipped SetupLocalModel and StartLocalModel CMD files through the repaired qualifier and native JobProcess. A real disposable Python reads both answers with `input()` under the original isolated flags, for both LF and CRLF inputs and the expected exit codes 0 and 7. The tests verify both answers, exact raw input bytes, held read-only handles, owned-family cleanup and removal of the temporary tree. The qualifier's original LF serialization is unchanged.
+
+This closes the qualification-helper regression on source `616985330e3667dfc96dac129d1c89ca1c41d864`; it does not change the original 5b integrated failure or establish a completed installer, bundle or model result. The earlier two-set/p fixture failure remains retained above. The separate full original audio selection was still running at this checkpoint.

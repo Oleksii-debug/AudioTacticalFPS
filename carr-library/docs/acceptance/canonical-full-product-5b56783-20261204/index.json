@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "ORIGINAL_INTEGRATED_AND_AUDIO_FAILURES_PRESERVED_COMPOSITE_AUDIO_QA_RUNNING",
-  "observed_utc": "2026-12-04 06:10:54 UTC",
+  "observed_utc": "2026-12-04 06:41:21 UTC",
   "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
   "source_tree": "9693dd478440b531950d87b06655c2620129a6c7",
   "applicable_jobs": 7,
@@ -247,7 +247,7 @@
       "sha256": "99a6c7c8b68f2b5f5641236bd66b15cb0c9cd73cde104928d2502e7718510961"
     },
     "observed": "Read-only input and real CMD execution reached expected exit0/7, but the synthetic two-set/p fixture missed its second input record. Original shipped CMD uses Python input(), not set/p.",
-    "correction": "Exact shipped CMD / real Python input / LF and CRLF source candidate616985; no serialization change or actual corrected PASS yet.",
+    "correction": "Exact shipped CMD / real Python input / LF and CRLF source candidate616985 is now independently executed successfully; original failure preserved.",
     "original_records": [
       {
         "path": "launcher-input-regression/failed-set-p/source-before.json",
@@ -263,6 +263,53 @@
         "path": "launcher-input-regression/failed-set-p/source-contracts.txt",
         "bytes": 9147,
         "sha256": "57e748688dded67f7e03c42e1ded45cfb3dad4dd2748ca9507f92a23036e1884"
+      }
+    ]
+  },
+  "corrected_launcher_input": {
+    "workflow_commit": "abf95ff3274057effc98e3c4e4716720abd4044e",
+    "qualifier_commit": "616985330e3667dfc96dac129d1c89ca1c41d864",
+    "qualifier_tree": "6968273556ddf5cf63c5c22413eebf11876f9db2",
+    "helper_blob": "0ba2ab49c2f5fbd1d5300bc56b7b13dfc7a5d0a9",
+    "test_blob": "05e82095598a827281839c390c4c3916d3d1715c",
+    "run_id": 47282396930,
+    "job_id": 144870897238,
+    "status": "PASS",
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "actual_cmd_cases": 4,
+    "scope": "Original writable-input refusal plus four real unchanged SetupLocalModel/StartLocalModel CMD to Python input() cases: LF/CRLF and exact exit0/7. Original read-only guard and LF serialization unchanged; no installed bundle, model or delivery qualification.",
+    "log": {
+      "path": "launcher-input-regression/original-cmd/job.log",
+      "bytes": 85939,
+      "sha256": "09e9175f69a634b25876f75fadd6ad3a6caf181bec6593c9fb7cecb4b379a496"
+    },
+    "original_records": [
+      {
+        "path": "launcher-input-regression/original-cmd/source-before.json",
+        "bytes": 1893,
+        "sha256": "2641454a23c4a30a1b3f0736107ecf1996094883a685ad5a6dac4da2d454565b"
+      },
+      {
+        "path": "launcher-input-regression/original-cmd/dependencies.json",
+        "bytes": 2418,
+        "sha256": "a731341cfd610473c992936475e1c4787881f9d07681a1fcd7c02697c3fe2c20"
+      },
+      {
+        "path": "launcher-input-regression/original-cmd/source-contracts.txt",
+        "bytes": 2431,
+        "sha256": "e36add5d7d43c9d22bfa80a5fd8fc23145415e115fcc7b84592d212e42c5e17d"
+      },
+      {
+        "path": "launcher-input-regression/original-cmd/source-after.json",
+        "bytes": 1310,
+        "sha256": "ce2a2bb586d6763eae7b3896e293158c8c0f79e00e4cd9bc01b35dc57e8c502a"
+      },
+      {
+        "path": "launcher-input-regression/original-cmd/qualification.json",
+        "bytes": 894,
+        "sha256": "114c77105f174109e8186c59fa0f2e8e2db289c58cc3aeeb20b81fb74b404ff9"
       }
     ]
   }
