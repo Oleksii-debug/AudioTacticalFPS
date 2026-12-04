@@ -1,0 +1,1013 @@
+{
+  "schema": "resonance-hymt3-setup-source-timing-preparation/1",
+  "status": "ROOT_AND_PEER_SOURCE_REVIEWED_NOT_EXECUTED",
+  "purpose": "Measure the unchanged complete Windows setup module to identify the observed per-file timeout without changing product behavior or time allowances.",
+  "parent": {
+    "commit": "f9e7289fc8f85020e5d326662874a95e20c98ce8",
+    "tree": "d29ed963b370ca40a4c1fbe9300ed57639bcb9d8"
+  },
+  "donor": {
+    "commit": "3f99af2f23069b1c50122e364cfee7d4f982f98c",
+    "tree": "4480d741a2d27d30c2c0d4164e56e698573ff26c"
+  },
+  "product": {
+    "commit": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
+    "tree": "e49317e09374846497ce76060e9863627b54753d",
+    "source_tree": "ff704b4d98a73a0921bae0ec7708821c21641ca1",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+  },
+  "observed_failure": {
+    "run": 47418936971,
+    "attempt": 1,
+    "controller": "dcef72f6a9d7f8a5ba723c321f3228c5754bc065",
+    "windows_job": 145342026216,
+    "windows_primary": {
+      "bytes": 4223177,
+      "sha256": "31d3f471c0a41bf77c449125f0496a3f7d510f60c634e73d9dc52fea94b33f92"
+    },
+    "module": "tests/assistant/test_translation_hymt3_setup.py",
+    "whole_cases": 61,
+    "unchanged_suite_limit_seconds": 600,
+    "completed_cases_observed_before_timeout": 12,
+    "last_displayed_case": "test_prepared_recovery_rejects_changed_complete_inputs_before_pair_save[extra]",
+    "last_displayed_case_is_not_cause_attribution": true,
+    "setup_specific_120_second_stack": "NOT_OBSERVED",
+    "linux_whole_module": {
+      "passed": 61,
+      "outer_seconds": 167.51,
+      "pytest_seconds": 166.94
+    },
+    "source332": "FAILED_NOT_ADMITTED"
+  },
+  "fixed_source": {
+    "ci": "67fe07711fbac9685945ef806ec3abab2b3bad39",
+    "setup": "2cddfca4982d3781a48c0926375db2afe8098f45",
+    "whole_test_module": "1c67a652b59dc92ca55f3d32b7788ffa22c39202"
+  },
+  "changed_files": [
+    {
+      "path": "carr-library/scripts/profile_hymt3_setup_source.py",
+      "git_blob": "bda05070d445dcc7fa2759a12ce8d05547e061a9",
+      "bytes": 30639,
+      "sha256": "ac4f760e3c922dcc486e551c0b1735deba086f9c6ae17b783dc2c821539938d2"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_hymt3_setup_source_diagnostic.py",
+      "git_blob": "cb5b1b8ad10dc60dee18297d41ada64719c0989f",
+      "bytes": 19013,
+      "sha256": "0526f2d327435bbd293724bf22c35702915d0f6e9c3be5b279603679a19b26e5"
+    },
+    {
+      "path": ".github/workflows/current-product-hymt3-setup-diagnostic.yml",
+      "git_blob": "f9f62451737371697c66dac056827d6cffaa0592",
+      "bytes": 14914,
+      "sha256": "6f828a7d36bde32eb5db845cd6813e6f03cbc0f357ec26aa90a3941cb634ec91"
+    }
+  ],
+  "contracts": {
+    "whole_methods": 12,
+    "native_model_execution": false,
+    "ordinary_finite_children": true,
+    "real_cprofile": true,
+    "real_pytest": true,
+    "real_temporary_git": true
+  },
+  "observer": {
+    "api": "CPython 3.11.18 cProfile with no product callable replacement",
+    "original_test_bodies": "UNCHANGED",
+    "original_network_scope": "OFFLINE_UNCHANGED",
+    "per_phase_owner_seconds": 600,
+    "per_item_traceback_seconds": 120,
+    "cprofile_scope": "MAIN_THREAD_DIAGNOSTIC_INCLUDES_PROFILER_OVERHEAD",
+    "retained_rows_per_case": 64,
+    "frame_bytes": 49152,
+    "total_profile_output_bytes": 2097152,
+    "locals": false,
+    "caller_maps": false,
+    "marshal_binary_profile": false,
+    "first_errors_preserved": true,
+    "foreign_hook_not_cleared": true
+  },
+  "source_review": {
+    "root": "COMPLETE_DRIVER_WHOLE_12_CONTRACTS_AND_WORKFLOW_READ",
+    "peer": "COMPLETE_DRIVER_AND_WHOLE_12_CONTRACTS_CLEAR",
+    "cpython_exact_commit": "26badd80b6dc7786cd8fb63c3608a31f04754219",
+    "cprofile_blob": "44c028fe5e70e0153dd105a17918aa8aa4cdadee",
+    "lsprof_blob": "a0e262bdac26c63dcd890560a8aa40a89b87f75c"
+  },
+  "workflow": {
+    "path": ".github/workflows/current-product-hymt3-setup-diagnostic.yml",
+    "branch": "verification/current-product-hymt3-setup-profile-20261204",
+    "platform": "windows-2022",
+    "bootstrap": "3.11.9",
+    "actual_test_runtime": "3.11.18",
+    "test_dependencies": "UNCHANGED_F9_COMPLETE_SOURCE_ENVIRONMENT",
+    "job_minutes": 45,
+    "phase_step_minutes": 12,
+    "output_validation_minutes": 2,
+    "artifact_fixed_paths": 14,
+    "artifact_scope": "BOUNDED_REGULAR_UNCHANGED_UTF8_TEXT_ONLY",
+    "requires_contract_success_before_diagnostic": true
+  },
+  "trigger_closure": {
+    "branch": "verification/current-product-hymt3-setup-profile-20261204",
+    "inherited_workflows": 71,
+    "inherited_full_bytes": 853866,
+    "old_push_workflows": 51,
+    "old_push_matches": 0,
+    "new_only_workflow": ".github/workflows/current-product-hymt3-setup-diagnostic.yml",
+    "new_only_blob": "f9f62451737371697c66dac056827d6cffaa0592",
+    "unscoped_push": 0,
+    "workflow_completion_listeners": 0,
+    "workflow_calls": 0,
+    "latent_reusable_workflows": [
+      ".github/workflows/res07-native-diarization.yml",
+      ".github/workflows/res10-selected-converters.yml"
+    ],
+    "old_push_details": [
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*",
+          "resonance/res02-controls-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "branches": [
+          "carr-library",
+          "carr/v3-academic-interchange-*",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/carr-musicgen-qualification.yml",
+        "branches": [
+          "resonance/res05-real-musicgen-cpu-20261203",
+          "resonance/res05-musicgen-measured-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "branches": [
+          "carr/finish-desktop-20261126",
+          "carr/academic-research-e021-20261126",
+          "carr/academic-workbench-20261126",
+          "carr-library",
+          "carr/academic-research-workbench",
+          "carr/academic-search-20261126",
+          "carr/notebook-release-ascii-e021-20261126",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/current-product-hymt3-source.yml",
+        "branches": [
+          "verification/current-product-hymt3-pair-source-20261204"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res02-nvda-source-runtime.yml",
+        "branches": [
+          "verification/res02-nvda-source-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res02-real-piper-runtime.yml",
+        "branches": [
+          "resonance/piper-runtime-qualification-f1c8c1-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res02-source-reading.yml",
+        "branches": [
+          "resonance/res02-source-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res03-source-audio.yml",
+        "branches": [
+          "resonance/cloud-handoff"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "branches": [
+          "resonance/res04-product-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res05-exact-source.yml",
+        "branches": [
+          "resonance/res05-cross-runtime-faac2ec",
+          "resonance/res05-context-cli-70fff03",
+          "resonance/res05-cli-pcm-accce43",
+          "resonance/res05-cli-version-60b53b7",
+          "resonance/res05-midi-ci-af32622",
+          "resonance/res05-midi-wire-phase-48b5bd3",
+          "resonance/res05-midi-absolute-wire-06a88e2",
+          "resonance/res05-wire-period-0772eb8",
+          "resonance/res05-wire-matrix-3cf38d7",
+          "resonance/res05-ace-receipt-revision-20261202",
+          "resonance/res05-ace-receipt-reconcile-e2ab9c6",
+          "resonance/res05-receive-1357-75e9ac5"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res05-windows-native-library.yml",
+        "branches": [
+          "resonance/res05-native-windows-extraction-db6a015"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res06-real-piper-director.yml",
+        "branches": [
+          "resonance/res06-real-piper-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res07-native-diarization.yml",
+        "branches": [
+          "resonance/res07-product-final-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res07-public-windows-runtime.yml",
+        "branches": [
+          "resonance/res07-companion-recovery-*",
+          "resonance/res07-product-final-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "branches": [
+          "resonance/res08-qualification-*",
+          "resonance/res08-studio-resume-*",
+          "resonance/res08-borrowed-settings-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res09-madlad-diagnostic.yml",
+        "branches": [
+          "res09/madlad-finalization-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res09-windows-local-model.yml",
+        "branches": [
+          "resonance/local-qwen-setup-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res10-private-package-qualification.yml",
+        "branches": [
+          "resonance/res10-product-completion-20261202",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res10-product-qualification.yml",
+        "branches": [
+          "resonance/res10-product-completion-20261202",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res10-selected-converters.yml",
+        "branches": [
+          "resonance/document-converters-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res10-stopped-import-recovery.yml",
+        "branches": [
+          "resonance/import-cancellation-recovery-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-accessibility-provider-runtime.yml",
+        "branches": [
+          "resonance/res11-provider-qualification-*",
+          "resonance/res11-convergence-finish-literal-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-acquisition-source.yml",
+        "branches": [
+          "resonance/res11-acquisition-source-*",
+          "resonance/res11-convergence-finish-literal-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+        "branches": [
+          "resonance/res11-convergence-bibliographic-edition-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-convergence-source.yml",
+        "branches": [
+          "resonance/res11-convergence-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-local-voice-composed-source.yml",
+        "branches": [
+          "verification/res11-local-voice-composed-source-20261204"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-omnivoice-enrollment-source.yml",
+        "branches": [
+          "verification/res11-omnivoice-enrollment-source-20261204"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-omnivoice-integrated-source.yml",
+        "branches": [
+          "verification/res11-omnivoice-whole-pool-source-20261204"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-omnivoice-setup-source.yml",
+        "branches": [
+          "verification/res11-omnivoice-setup-source-20261204"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-provider-composed-source.yml",
+        "branches": [
+          "verification/res11-provider-composed-source-20261204"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-reviewed-canonical-source.yml",
+        "branches": [
+          "verification/res11-reviewed-canonical-source-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res11-selected-edition-runtime.yml",
+        "branches": [
+          "resonance/res11-convergence-finish-*",
+          "resonance/res11-convergence-bibliographic-edition-*",
+          "resonance/res11-convergence-export-picker-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res14-configured-https-source.yml",
+        "branches": [
+          "res14/compose-https-update-current-trust-*",
+          "resonance/full-product-composition-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res14-current-receiver-source.yml",
+        "branches": [
+          "resonance/res14-vault-sbom-receiver-dffcd1a"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res14-native-bootstrap-qualification.yml",
+        "branches": [
+          "resonance/res14-native-bootstrap-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "branches": [
+          "resonance/res14-compose-633-650-653-d1949c9",
+          "resonance/res14-source-*",
+          "resonance/res14-delivery-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res14-windows-egress.yml",
+        "branches": [
+          "resonance/res14-wfp-*",
+          "resonance/res14-source-compose-metadata-*",
+          "resonance/res14-source-finish-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "branches": [
+          "resonance/res15-res11-res13-909-6a400ab",
+          "resonance/res15-957-939-vault-ebae42e",
+          "resonance/res15-reconcile-50c9fc8",
+          "resonance/res15-reconcile-317a94c-office",
+          "resonance/res15-receiver-c0f60d2-real-studio",
+          "resonance/res15-receiver-f1d613f-progress-dsp",
+          "resonance/res15-receiver-161732c-current-contracts",
+          "resonance/res15-receiver-03680c3-strict-receipts",
+          "resonance/res15-receiver-ce14bcc-direct-policy",
+          "resonance/res15-receiver-a2eba82-suite-admission",
+          "resonance/res15-receiver-70fff03-studio-budget",
+          "resonance/res15-receiver-accce43-studio-player",
+          "resonance/res15-receiver-7486a43-stem-geometry",
+          "resonance/res15-receiver-2265b95-osd-dependency",
+          "resonance/res15-receiver-874b653-current-boundaries",
+          "resonance/res15-receiver-af32622-current-planning",
+          "resonance/res15-receiver-2b80098-recovery",
+          "resonance/res15-receiver-3cf38d7-marker-identity",
+          "resonance/res15-receiver-da50068-mp3-fixture",
+          "resonance/res15-receiver-ab7562c-role-translation",
+          "resonance/res15-receiver-06a88e2-music-translation",
+          "res09/madlad-finalization-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/resonance-academic-migration.yml",
+        "branches": [
+          "resonance/academic-migration-review-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/resonance-composed-source.yml",
+        "branches": [
+          "resonance/full-product-composition-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/resonance-first-party-build.yml",
+        "branches": [
+          "resonance/full-product-composition-20261203"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/resonance-source-runtime.yml",
+        "branches": [
+          "resonance/final-product-runtime-*"
+        ],
+        "matched": false
+      },
+      {
+        "path": ".github/workflows/resonance-windows-nvda.yml",
+        "branches": [
+          "resonance/windows-nvda-20261203",
+          "resonance/full-product-20261203",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": false
+      }
+    ],
+    "full_body_hashes": [
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "blob": "c48c297e5040203dfd632a6b7376eda3e22cc531",
+        "bytes": 21343,
+        "sha256": "194122c17f937448f39ad31a8d5d502dddc5e135a2e05494cd76b73a5b80ec76"
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "blob": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+        "bytes": 7379,
+        "sha256": "93438f616582f9d376c5215483549bb6da350db7935217e749c2f249b13440ee"
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "blob": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb",
+        "bytes": 5258,
+        "sha256": "88f482fcf0a8ba7fe87da0499ed79f1c9e1c0c111cb97fe4426b0f947e9fdbb2"
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "blob": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
+        "bytes": 6766,
+        "sha256": "575fafc41c40eddcf43f2909bf3b414b84ab9b31a5a158d261cd41ddc5de8f20"
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "blob": "56750833471c4eeb73926f7e4843649b47ad8788",
+        "bytes": 23830,
+        "sha256": "e9b1bdb5e11e5c4095c885f6c31c3da4f0e415c4e83ec13e7abaeaff49e6d5f7"
+      },
+      {
+        "path": ".github/workflows/carr-musicgen-qualification.yml",
+        "blob": "f2e9e165ab79ffee74b1951077ed096ddf157571",
+        "bytes": 5004,
+        "sha256": "d4a3fc3d532a834f3f734164349a8d225b086a6e3c973f46a1e27d6e8fb45376"
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "blob": "2522282ecb7d21d2599a9343ac6ab568a1fcbefc",
+        "bytes": 12697,
+        "sha256": "22d4e50f39c587ba13c1389f2c065fd8767f5041485a09395b6c5506c5ecb6c1"
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "blob": "fa62e98e1acc40d85436b409e77c9e53fc48e0fb",
+        "bytes": 4707,
+        "sha256": "1cd7303f790d6000df9be63508c054fc8bd1ac0bd9bf59a029d76fb576f3597f"
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "blob": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "bytes": 4977,
+        "sha256": "3d47567bb71045f91062c062bfda1f6ef9cbe6a8a15e83c60b802747f7670cec"
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "blob": "0a0aa34e32940c818967a479b389422510107f2b",
+        "bytes": 7926,
+        "sha256": "7e0f2a29d2ace86eb8d43a797f6c9b29d10b7f3d1229f7aeec5cd39ec05cba1d"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "blob": "cecf45d3cc2498b93fcef542c854a011ca4eeeef",
+        "bytes": 152198,
+        "sha256": "2bb2433fa2b6ebd49126b5bcfaf6059b53131577e95d669069e66f2223fa37be"
+      },
+      {
+        "path": ".github/workflows/current-product-hymt3-source.yml",
+        "blob": "db2e5332737171126131a6a84fc54a91bd61f05d",
+        "bytes": 18695,
+        "sha256": "52aaf464049d0e3f4a4f3dc8da10b43a398831aca3333096717d10b27ceac55b"
+      },
+      {
+        "path": ".github/workflows/res01-omnivoice-receiver-source.yml",
+        "blob": "5077402e9b5fbe94314bc83ec6b163e0cfc0f3e6",
+        "bytes": 8137,
+        "sha256": "49a10e3f26fead4872c04e924275fc77ffadb7f5cc7e9b383ebbc75f73539f5f"
+      },
+      {
+        "path": ".github/workflows/res01-openvoice-pcm-source.yml",
+        "blob": "f8155f37c0b3b16ab6d979070ddbf21d3fca5b5f",
+        "bytes": 5341,
+        "sha256": "0581aeef5276858faca8658e46753f560facd5446b00c5f48c19a728b3a335bf"
+      },
+      {
+        "path": ".github/workflows/res01-voiceworkshop-pcm-source.yml",
+        "blob": "71592d8103a829a0282b3c5054fbf3ee24a54bb3",
+        "bytes": 3889,
+        "sha256": "3ecd4936eaf840638085269c34331959b1883c65c9ff704095f593ff8abc5eac"
+      },
+      {
+        "path": ".github/workflows/res02-nvda-source-runtime.yml",
+        "blob": "ab604db0b595e8e56f281d202caedaaa3c155454",
+        "bytes": 25466,
+        "sha256": "794825f5cf067dd26285fe0930e91acd709200eccf83487568621d960e96ad62"
+      },
+      {
+        "path": ".github/workflows/res02-real-piper-runtime.yml",
+        "blob": "508ff9a009cda377fd7deb63597f4f88820d294d",
+        "bytes": 5104,
+        "sha256": "c49989c0e9e7dc4292af9f074cd5baa1d92debb910362a423cdd330af3aa2ece"
+      },
+      {
+        "path": ".github/workflows/res02-source-reading.yml",
+        "blob": "76a5e34eb0c8491619847c638a9b27b25db46893",
+        "bytes": 18313,
+        "sha256": "161be8e62b477576d0db4a770b4268f8d10024de3c2b0b53573db730d347b29d"
+      },
+      {
+        "path": ".github/workflows/res03-budget-recovery.yml",
+        "blob": "b3063c3f49c709778c1f893889929d76e000b4ae",
+        "bytes": 3841,
+        "sha256": "e4fd98ffaf0418dea257eddfe14e70ac8202f3299f641c7007328f06a7732863"
+      },
+      {
+        "path": ".github/workflows/res03-crash-recovery.yml",
+        "blob": "e09f11fb5ba939a8721990b36de493da0813daea",
+        "bytes": 3838,
+        "sha256": "36f5c2c6dbd952cdbea2d30a8ca6870bb0eab654fab87ab9d9c821aefdafdee3"
+      },
+      {
+        "path": ".github/workflows/res03-guard-reconcile.yml",
+        "blob": "f79c22bc6714286a433acd87ae38faf8e1f707b6",
+        "bytes": 4935,
+        "sha256": "30ca9ac4aaa5371de8b9633f97c76ae024226a19f44d85ccde939b6e4fde8248"
+      },
+      {
+        "path": ".github/workflows/res03-rf64-boundary.yml",
+        "blob": "818b19fd352f77cb6a7a74241052e6f8d910afe8",
+        "bytes": 3864,
+        "sha256": "db9a8c3c8e60ee55add982629b3a7153ce9b40a3d28a4c16b4c88d09728bda2f"
+      },
+      {
+        "path": ".github/workflows/res03-source-audio.yml",
+        "blob": "7ae60293891e48b198818ca5059405d7714c75a2",
+        "bytes": 18924,
+        "sha256": "065b5896a62c069087f7c49a125087bf604687b531a150fac1f25d9f1f652155"
+      },
+      {
+        "path": ".github/workflows/res03-two-hour-pcm.yml",
+        "blob": "0226579233b229644b5ff5b31b4e2c0cde650a33",
+        "bytes": 4010,
+        "sha256": "1111b0fd30ad82a5ae8c60819b3cecafb865d052ccd1400b324997e83c2fabc7"
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "blob": "37c0a213b336a0240e0a141c341dacee860fcbb8",
+        "bytes": 13803,
+        "sha256": "64d638885627d806f9063933efa32b6f75706216e82ad2ba0f5ab0547d540ed8"
+      },
+      {
+        "path": ".github/workflows/res05-exact-source.yml",
+        "blob": "6e806a28042d379e0a4c7ecb3c66e62af469d68d",
+        "bytes": 17436,
+        "sha256": "126c9d21255d7bf363f1bed327c63a51b34eebe0d461bcbe485d6e50a2a7646f"
+      },
+      {
+        "path": ".github/workflows/res05-windows-native-library.yml",
+        "blob": "e884015cd2fdadfb589cd184c1d154cef4b7035c",
+        "bytes": 11783,
+        "sha256": "741860401ed4caca0acc1eb7c42ab0d97fb663de0390f8988532fbe0fde97992"
+      },
+      {
+        "path": ".github/workflows/res06-real-piper-director.yml",
+        "blob": "c529008a716858ff7813372f9a970fd983f5a691",
+        "bytes": 10726,
+        "sha256": "64f7f7128bb758717f4c8fbaf26586541cb5b71815dd345bfb9da129e113b29e"
+      },
+      {
+        "path": ".github/workflows/res07-der-oracle.yml",
+        "blob": "770d0ba30c9b189e1fb57929ea57644b51872f69",
+        "bytes": 2188,
+        "sha256": "d1dbee6226d1deae5de45a80c33ade09035e1bcda1c78d201e85fe5158ebdd6a"
+      },
+      {
+        "path": ".github/workflows/res07-native-diarization.yml",
+        "blob": "4e8e284af6fac238a2aa653d7f8d69afc4a27369",
+        "bytes": 4340,
+        "sha256": "f008fe581547c8cb49ad71a6fe31c10889b192a2cf1b40fd6c920822468e441a"
+      },
+      {
+        "path": ".github/workflows/res07-public-windows-runtime.yml",
+        "blob": "174b80f06db5538133ef978b59b1abb053af5b0b",
+        "bytes": 4210,
+        "sha256": "0081282542af0d3efffd67c2d9e2e047467d44a0ad64329d4aa4a67773295888"
+      },
+      {
+        "path": ".github/workflows/res07-source-qualification.yml",
+        "blob": "054af1580349cad833fefdaae1f5086cc2602db8",
+        "bytes": 21115,
+        "sha256": "098a1c4687cfbe4209e0886efb1e335b4392f65e97ccc2a8ba25a3df0eef31a5"
+      },
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "blob": "05b3fb630f3fbf7c7552c33a523984de45731164",
+        "bytes": 15840,
+        "sha256": "f4279973f72efd9d501d53c5b2ea9fbbb6807d3f56617c374b7f4537fd192e33"
+      },
+      {
+        "path": ".github/workflows/res09-madlad-diagnostic.yml",
+        "blob": "08d809e6f35b13cfa7b9d66a12cd23205a33706d",
+        "bytes": 8302,
+        "sha256": "eca5b259f0f83e246bfb469fe06807db34a126db0369c41c6dbbebeb50649a58"
+      },
+      {
+        "path": ".github/workflows/res09-quality-receiver.yml",
+        "blob": "f9c8149e065334c1f7db121c4b7d513b63667fee",
+        "bytes": 5855,
+        "sha256": "202fd8f750e2bf7c919a6c4669789dd90c818ea799e992459462defcfc82d2ef"
+      },
+      {
+        "path": ".github/workflows/res09-qwen-admission.yml",
+        "blob": "478d02519697a2f3cb0078e9875eba1f3a466ca3",
+        "bytes": 3771,
+        "sha256": "98186eb66332097d001f1b2f600933ff20c9a287ddfe8a05540e35e2e90f96d2"
+      },
+      {
+        "path": ".github/workflows/res09-windows-local-model.yml",
+        "blob": "ce79c3161992d696edba8f6fcf0c1df9df37de31",
+        "bytes": 5462,
+        "sha256": "8a1e65f4a37fe22ad4828908a8fdaa013e9ce38e3a4375b29d653d1c79279fb8"
+      },
+      {
+        "path": ".github/workflows/res09-wire-literals-receiver.yml",
+        "blob": "11f13acb7619e9dec4d41f970d984945f20e1851",
+        "bytes": 4169,
+        "sha256": "cb1380fbfa80639df494062f799f4f11e98adc8a2b7bd0ceb3df4ea1c76add56"
+      },
+      {
+        "path": ".github/workflows/res10-private-package-qualification.yml",
+        "blob": "dec26c69888befd6533ca5802e745e3df6e2ee57",
+        "bytes": 9649,
+        "sha256": "7c60379fccfd84c2ae0926ff9f8936f15b4f5380b99036b322d64bb5ad26d8f1"
+      },
+      {
+        "path": ".github/workflows/res10-product-qualification.yml",
+        "blob": "ae22f4f17cb779e76011cf79893ccf117f318ec8",
+        "bytes": 11930,
+        "sha256": "e720881ae2444a49f686098a9ce60951041fb8975fbcb3a162893813b4fe0e08"
+      },
+      {
+        "path": ".github/workflows/res10-selected-converters.yml",
+        "blob": "d5076051b99989cadbd4c0b0e8381a0f16f82fec",
+        "bytes": 20952,
+        "sha256": "914f77c5fee7f82330a63e12493d64756420d2a059abda72042749877f049519"
+      },
+      {
+        "path": ".github/workflows/res10-stopped-import-recovery.yml",
+        "blob": "4cdbfa698e6f8d6ac96c06fedeaf9ca797dbbe31",
+        "bytes": 2484,
+        "sha256": "e246430fac6d15445fdd0cd74dd4da1fed494171d1a2a45cbccf0d19c83a120b"
+      },
+      {
+        "path": ".github/workflows/res11-accessibility-provider-runtime.yml",
+        "blob": "8923e60d1805b5d1afd97714a52abfe6b496d21c",
+        "bytes": 6152,
+        "sha256": "f0d53aaec0aa78e026372438604c09958cb1447b96d969102119cf4091dc597b"
+      },
+      {
+        "path": ".github/workflows/res11-acquisition-source.yml",
+        "blob": "d8af53bee3e123e6563c335a0c03cc71b949656b",
+        "bytes": 14037,
+        "sha256": "d258ba364a6e9cbd09f766f8f95728de3ca1c6622b413799b15028c377f138c5"
+      },
+      {
+        "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+        "blob": "3c58a8abd46aebbfe116fd0027c8041ff73fdf02",
+        "bytes": 5123,
+        "sha256": "8223121e9718c070115116a3b4394771e2850a6994a8b3b9dfdfd56f61df09fb"
+      },
+      {
+        "path": ".github/workflows/res11-convergence-source.yml",
+        "blob": "8a8692d4d86292f55fd21a7782523ab2bd9dd8bb",
+        "bytes": 8363,
+        "sha256": "1232a66348dfcd129ea7cf6464de856c85a0ad0127fa4597db426446e1b7ab15"
+      },
+      {
+        "path": ".github/workflows/res11-local-voice-composed-source.yml",
+        "blob": "178f38e5894b58b0be39a32ecdb4d8e66be060f3",
+        "bytes": 18697,
+        "sha256": "6db853742d069bab98f6c494e79746e7b450cb23a71a1aa10efe284f0e27e76a"
+      },
+      {
+        "path": ".github/workflows/res11-omnivoice-enrollment-source.yml",
+        "blob": "017654cf0d8c612b16ee3ad48959398cbbaaed4c",
+        "bytes": 10740,
+        "sha256": "1ab0eb24f298b057382ac35c1fabbb6e025313af04235158a7e6ab5cbabdff7b"
+      },
+      {
+        "path": ".github/workflows/res11-omnivoice-integrated-source.yml",
+        "blob": "22c2c8e106e505e8506e61635ba577aa88340bcd",
+        "bytes": 18697,
+        "sha256": "d891ac52140f2ee7902c929a121b0586134822bc931b7b898b35e84451b01fb9"
+      },
+      {
+        "path": ".github/workflows/res11-omnivoice-setup-source.yml",
+        "blob": "d81970286de3f20cb1f410a417d82a061d6cd562",
+        "bytes": 10696,
+        "sha256": "500839de763063454aed3d0218b4f9aaedfd18d7c1e3f09fae6f167a2e5df85a"
+      },
+      {
+        "path": ".github/workflows/res11-provider-composed-source.yml",
+        "blob": "6757bcb30abfe3a7643bcf554122f398cd904d0b",
+        "bytes": 18694,
+        "sha256": "66427cd454b221e49f3c41ab98a626f8408d004b27a22301072216c00bd42078"
+      },
+      {
+        "path": ".github/workflows/res11-reviewed-canonical-source.yml",
+        "blob": "cb7049dc908b59b212403152c91f914fdec1c3c0",
+        "bytes": 18693,
+        "sha256": "0cfbe4ecd2f42ee08e92600f0d068d43b841d9797e5d68c6a7e0a84a3f11b2a8"
+      },
+      {
+        "path": ".github/workflows/res11-selected-edition-runtime.yml",
+        "blob": "20f25b29988dafda1af0d09d4dec81d47a040391",
+        "bytes": 6934,
+        "sha256": "2b43a65c9fbfcecdeb2eb48ad4d0e9bdaa349bf4de1e3a83bbf65ba062561780"
+      },
+      {
+        "path": ".github/workflows/res14-bootstrap-maintenance-source.yml",
+        "blob": "9e1b8fe5e2bdcb351cc5b65493a8ac38230577dd",
+        "bytes": 2868,
+        "sha256": "3b581341775a65edc32e85bdd1412e53d5b79e5d7eded7bbdf1b4ff1bddc2676"
+      },
+      {
+        "path": ".github/workflows/res14-configured-https-source.yml",
+        "blob": "ad4460178506105ef8b4416282b915dd03638610",
+        "bytes": 3345,
+        "sha256": "3659f1e1a92bf583be3c53aa390bd3cf5f0f19681dd3d1b04b0b66502fae8cbf"
+      },
+      {
+        "path": ".github/workflows/res14-current-receiver-source.yml",
+        "blob": "8e8750ba1dc19e63be2675ceae83476425802282",
+        "bytes": 2525,
+        "sha256": "76a2b4d1c83ae2811725516c4674dbb77ddc08608a345646cfb76ca6937f55df"
+      },
+      {
+        "path": ".github/workflows/res14-delivery-admission-source.yml",
+        "blob": "43bcfead3bf836e549c63b2a6eb7ed650a56258e",
+        "bytes": 4172,
+        "sha256": "aa0590c74e12c883ca0396805d4279a9dbea69d84846f8dca5af02e06d4d66d0"
+      },
+      {
+        "path": ".github/workflows/res14-license-receiver-source.yml",
+        "blob": "621aa4df0ad6c868daf3c4639ef8fed08a0c5505",
+        "bytes": 6168,
+        "sha256": "3377488a105b72d501492869a0e4676d4ab1e5edbaee1b4d873bc6fc48a94598"
+      },
+      {
+        "path": ".github/workflows/res14-native-bootstrap-qualification.yml",
+        "blob": "80e2e282498c2a1d7a7ec00940647920e2ebe3eb",
+        "bytes": 9534,
+        "sha256": "b6d18a93d38a3eb02859edbcb29aba7f4d387817027a2ed224602727466f8ef9"
+      },
+      {
+        "path": ".github/workflows/res14-native-pdfium-provenance.yml",
+        "blob": "9e8f7ee91482474ab5cd1aec2bccf30cc9ad743f",
+        "bytes": 7747,
+        "sha256": "9e6a482438969453f53423f6013aaafe85034aebdca564f08365253fee3a46fe"
+      },
+      {
+        "path": ".github/workflows/res14-native-receipt-source.yml",
+        "blob": "74b29f7c59285e045bf80c0f05f0c5a6c1902581",
+        "bytes": 2537,
+        "sha256": "93022396ed010d534ad160618a318adb1416565a46dfefca312901d44ed485f3"
+      },
+      {
+        "path": ".github/workflows/res14-provider-receiver-source.yml",
+        "blob": "cd509ad3e19ee3a813e26cd60fbdd03e82c03643",
+        "bytes": 5327,
+        "sha256": "877629bedc08e55cca62324440147956c882eaf5876aa230d6bfdf15d1cb879d"
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "blob": "331cdf0a4089cb4d57eea15507fd501ac467241e",
+        "bytes": 18944,
+        "sha256": "469a2677f435cecc75981a4c44901f913b826ab59f0d2507d587fc2000aa8026"
+      },
+      {
+        "path": ".github/workflows/res14-update-path-publication-source.yml",
+        "blob": "0f4b28ff4e203655fe6fefcd3d5afebbcb855818",
+        "bytes": 8047,
+        "sha256": "a806c62e6e95ab1d941baa78fb7bf2760f48a44391d72d2a72b2c21a34cdce02"
+      },
+      {
+        "path": ".github/workflows/res14-windows-egress.yml",
+        "blob": "dbfe59d672bca0b6c70335b8ef3f23290fe84aab",
+        "bytes": 3212,
+        "sha256": "db93fdbae43e66863c58d58dcc491401f5625fcee9e4a7d9692272522e1a64fc"
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "blob": "3299b3974e09e86c6ea4b4fdbe295f6e2f86ebb9",
+        "bytes": 45256,
+        "sha256": "a633df760acc5a9dc603376f5f5d439b62c4f73df3e49bcc0d89a8d2ec556d96"
+      },
+      {
+        "path": ".github/workflows/resonance-academic-migration.yml",
+        "blob": "7bf9d706e425d4addabfaefa551ac07c40eb2eb9",
+        "bytes": 7067,
+        "sha256": "47339c777be8bac91e18052eccb1f5945517a4a8f8f8e5a5cbc779705569398c"
+      },
+      {
+        "path": ".github/workflows/resonance-composed-source.yml",
+        "blob": "212e19b52cfab36bd39a0ecc5700ba876ec1d445",
+        "bytes": 6158,
+        "sha256": "df9f032ae3392ea289f1946a4ac02868f4f1eb268fbac5c37901bc586d405941"
+      },
+      {
+        "path": ".github/workflows/resonance-first-party-build.yml",
+        "blob": "74bd14e50a5b91393f938a4a3874e4b32a735896",
+        "bytes": 12952,
+        "sha256": "70edd933dfc51bee91b5fe7faecccd9e2be4213fe7338a4e26eeadce249bd7b1"
+      },
+      {
+        "path": ".github/workflows/resonance-source-runtime.yml",
+        "blob": "2cbdae5b0a887519428616b4a655a6340904d9a6",
+        "bytes": 11776,
+        "sha256": "566bcf6cd0d5547e49a86885c3aa444b6e4af12af36072e7e05b90645c9fd123"
+      },
+      {
+        "path": ".github/workflows/resonance-windows-nvda.yml",
+        "blob": "c8bdf4ac5083ca5bacc3e0e5eef85191cb6ca1ed",
+        "bytes": 8948,
+        "sha256": "3822da4d5861f47c95eeeb02e66fb41ddf59d8a414896afe4f8d662f5dda2698"
+      }
+    ]
+  },
+  "publication": {
+    "ref_created": false,
+    "pr_created": false,
+    "required_final_checks": [
+      "ACTUAL_COMPOSED_TREE_DELTA",
+      "FRESH_REPOSITORY_STATE",
+      "ABSENT_BRANCH",
+      "NO_HEAD_PULL_REQUEST",
+      "FRESH_DEFAULT_REF_AND_ALL_REACHABLE_DEFAULT_WORKFLOWS"
+    ]
+  },
+  "non_claims": {
+    "full_source_acceptance": "NOT_GRANTED",
+    "performance_acceptance": "NOT_GRANTED",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "model_download": "NOT_RUN",
+    "native_translation": "NOT_RUN",
+    "private_delivery": "NOT_RUN"
+  }
+}
