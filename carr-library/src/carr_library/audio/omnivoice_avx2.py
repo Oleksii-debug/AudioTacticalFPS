@@ -281,6 +281,9 @@ def _worker_result(raw, manifest, language, spoken, rendered):
             or value.get('parameters') != {'steps': 8, 'guidance': 2.0, 'seed': 19, 'cpu_slots': 2}
             or value.get('native_threads') != 2 or type(value.get('native_threads')) is not int
             or value.get('native_version') != contract.VERSION
+            or type(value.get('native_language_catalog')) is not dict
+            or type(value['native_language_catalog'].get('count')) is not int
+            or value.get('native_language_catalog') != contract.catalog.inventory_identity()
             or value.get('inputs_after') != value.get('inputs_before')
             or value.get('cpu_after') != value.get('cpu_before')):
         raise ModelManifestError('The native result differs from the saved OmniVoice request.')
@@ -312,7 +315,7 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
 
     stopped = borrowed_lease(engine.store, resource_lease, cancelled)
     if language not in languages or language not in contract.LANGUAGES:
-        raise EngineUnavailable('Choose the explicitly admitted Ukrainian AVX2 voice language.')
+        raise EngineUnavailable('Choose a language declared by this saved OmniVoice profile and its pinned backend.')
     if not 1 <= len(spoken) <= 400:
         raise ValueError('OmniVoice renders at most 400 characters per segment.')
     volume = _number(volume, 0, 1, 'Speech volume')
@@ -345,7 +348,8 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
                     held.enter_context(verified_reader(path))
                     if digest_file(path, cancelled=stopped, max_bytes=maximum) != expected:
                         raise ModelManifestError('A staged OmniVoice input changed before launch.')
-                for path in (WORKER, Path(contract.__file__).resolve(), Path(__file__).resolve()):
+                for path in (WORKER, Path(contract.__file__).resolve(),
+                             Path(contract.catalog.__file__).resolve(), Path(__file__).resolve()):
                     held.enter_context(verified_reader(path))
                 result = owned_call([python, '-I', '-B', '-X', 'utf8', WORKER,
                                      root, incoming, expected_request, ready],

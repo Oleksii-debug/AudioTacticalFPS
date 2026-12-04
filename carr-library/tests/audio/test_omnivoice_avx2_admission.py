@@ -188,6 +188,7 @@ def result(tmp_path):
         reference_sha256='1' * 64, transcript_sha256='2' * 64,
         parameters={'steps': 8, 'guidance': 2., 'seed': 19, 'cpu_slots': 2},
         native_threads=2, native_version=native.VERSION,
+        native_language_catalog=native.catalog.inventory_identity(),
         inputs_before=deepcopy(native.ASSETS), inputs_after=deepcopy(native.ASSETS),
         cpu_before=deepcopy(cpu), cpu_after=deepcopy(cpu), capability=capability,
         output=dict(bytes=output.stat().st_size, sha256=sha256(output.read_bytes()).hexdigest(),
@@ -279,3 +280,21 @@ def test_checkpoint_refuses_actual_policy_expansion_while_original_lease_stays_h
             checkpoint()
         assert lease.request == original_request
     assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('fault', ['missing', 'count', 'count-float', 'ids', 'rows', 'source', 'extra'])
+def test_native_result_requires_the_exact_complete_language_inventory_receipt(result, fault):
+    value, _, _ = result
+    if fault == 'missing':
+        del value['native_language_catalog']
+    elif fault == 'count':
+        value['native_language_catalog']['count'] = 645
+    elif fault == 'count-float':
+        value['native_language_catalog']['count'] = 646.0
+    elif fault == 'extra':
+        value['native_language_catalog']['qualified_languages'] = ['uk', 'en']
+    else:
+        field = {'ids': 'ids_sha256', 'rows': 'rows_sha256', 'source': 'upstream_table_sha256'}[fault]
+        value['native_language_catalog'][field] = '0' * 64
+    with pytest.raises(ValueError, match='native result differs'):
+        inspect(result)

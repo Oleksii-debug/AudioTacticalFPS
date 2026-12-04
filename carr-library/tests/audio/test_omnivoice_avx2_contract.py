@@ -284,3 +284,110 @@ def test_native_log_disarm_failure_retains_callback_and_primary_error(monkeypatc
     assert raised.value is first
     assert len(retained) == 1 and retained[0][1] is log.callback
     assert any('secondary disarm failure' in note for note in first.__notes__)
+
+
+def test_declared_inventory_matches_all_rows_of_the_exact_original_upstream_table():
+    from hashlib import sha256
+    from pathlib import Path
+    import re
+    source = Path(__file__).resolve().parents[2] / 'docs/reference/omnivoice-avx2/upstream-lang-map.h'
+    raw = source.read_bytes()
+    assert len(raw) == 51510
+    assert sha256(raw).hexdigest() == 'cc5f5d8aa55662c7788090d5554c31e06e196353a903723e769e18c9a6c9dac5'
+    rows = tuple((code, name) for name, code in re.findall(
+        r'^\s*\{\s*"([^"\\]*)",\s*"([a-z]{2,3})"\s*\},\s*$', raw.decode('utf-8'), re.MULTILINE))
+    assert len(rows) == len({code for code, _ in rows}) == 646
+    assert native.catalog.declared_languages() == rows
+    assert native.LANGUAGES == tuple(code for code, _ in rows)
+    assert dict(rows)['uk'] == 'ukrainian' and dict(rows)['en'] == 'english'
+    assert rows[0] == ('kbt', 'abadi') and rows[-1] == ('aom', 'ömie')
+
+
+def language_library(rows=None, count=None):
+    rows = [(code.encode('ascii'), label.encode('utf-8'))
+            for code, label in native.catalog.declared_languages()] if rows is None else rows
+    calls = []
+    def get(index, field):
+        calls.append((index, field))
+        return rows[index][field]
+    return SimpleNamespace(
+        ov_n_languages=Function(lambda: len(rows) if count is None else count),
+        ov_language_id=Function(lambda index: get(index, 0)),
+        ov_language_name=Function(lambda index: get(index, 1)),
+        calls=calls)
+
+
+def test_native_inventory_checks_every_original_code_and_name_in_enumeration_order():
+    library = language_library()
+    assert native.native_languages(library) == native.LANGUAGES
+    assert library.calls == [(index, field) for index in range(646) for field in (0, 1)]
+    assert library.ov_n_languages.restype is C.c_int
+    assert library.ov_language_id.argtypes == library.ov_language_name.argtypes == [C.c_int]
+    assert library.ov_language_id.restype is library.ov_language_name.restype is C.c_char_p
+
+
+@pytest.mark.parametrize('fault', [
+    'count-short', 'count-long', 'count-bool', 'count-text',
+    'order', 'unknown-code', 'null-code', 'oversized-code', 'duplicate-code',
+    'null-name', 'oversized-name', 'renamed-name', 'invalid-name-utf8',
+])
+def test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory(fault):
+    rows = [[code.encode('ascii'), label.encode('utf-8')]
+            for code, label in native.catalog.declared_languages()]
+    index, count = 323, None
+    wrong_count = {'count-short': 645, 'count-long': 647, 'count-bool': True, 'count-text': '646'}
+    if fault in wrong_count:
+        count = wrong_count[fault]
+    elif fault == 'order':
+        rows[index], rows[index + 1] = rows[index + 1], rows[index]
+    elif fault == 'unknown-code':
+        rows[index][0] = b'zzz'
+    elif fault == 'null-code':
+        rows[index][0] = None
+    elif fault == 'oversized-code':
+        rows[index][0] = b'en-US'
+    elif fault == 'duplicate-code':
+        rows[index][0] = rows[index - 1][0]
+    elif fault == 'null-name':
+        rows[index][1] = None
+    elif fault == 'oversized-name':
+        rows[index][1] = b'x' * 257
+    elif fault == 'renamed-name':
+        rows[index][1] = b'another language'
+    else:
+        rows[index][1] = b'\xff'
+    library = language_library(rows, count)
+    with pytest.raises(ValueError, match='native language'):
+        native.native_languages(library)
+    if fault in wrong_count:
+        assert library.calls == []
+    else:
+        assert library.calls[-1] == (index, 1)
+
+
+def saved_language_request(path, language):
+    from hashlib import sha256
+    import json
+    value = dict(schema=1, family=native.FAMILY, text='A bounded source contract.',
+        language=language, reference_sha256='1' * 64, transcript_sha256='2' * 64,
+        toolkit_manifest_sha256='3' * 64, interpreter_sha256='4' * 64)
+    raw = json.dumps(value, ensure_ascii=True).encode('utf-8')
+    path.write_bytes(raw)
+    return value, sha256(raw).hexdigest()
+
+
+@pytest.mark.parametrize('language', ['uk', 'en', 'kbt', 'aom'])
+def test_worker_reads_each_selected_declared_language_from_the_bound_request(tmp_path, language):
+    path = tmp_path / 'request.json'
+    value, expected = saved_language_request(path, language)
+    assert worker._read_request(path, expected) == value
+
+
+@pytest.mark.parametrize('language', [
+    'auto', 'uk-UA', 'en-US', 'english', 'zzz', 'UK', None, 1, ['uk'],
+], ids=['auto', 'uk-region', 'en-region', 'language-name', 'unknown', 'noncanonical', 'null', 'number', 'list'])
+def test_worker_rejects_non_declared_or_inferred_language_in_the_bound_request(tmp_path, language):
+    path = tmp_path / 'request.json'
+    _, expected = saved_language_request(path, language)
+    with pytest.raises(ValueError, match='explicitly admitted language'):
+        worker._read_request(path, expected)

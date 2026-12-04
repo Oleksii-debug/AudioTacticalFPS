@@ -28,7 +28,7 @@ from carr_library.audio.capture_types import AudioBudget
 from carr_library.audio.jobs import checked_directory, file_identity, regular_file, verified_reader
 from carr_library.audio.model_manifest import digest_file, local_path
 
-for module in (runtime, native):
+for module in (runtime, native, native.catalog):
     if Path(module.__file__).resolve().parent != Path(__file__).resolve().parent:
         raise RuntimeError('The native worker requires its exact current product siblings.')
 
@@ -245,6 +245,7 @@ def run(toolkit, request_path, expected_request, output):
                   'transcript_sha256': request['transcript_sha256'],
                   'parameters': {'steps': 8, 'guidance': 2.0, 'seed': 19, 'cpu_slots': 2},
                   'native_version': native.VERSION, 'native_threads': messages.native_threads,
+                  'native_language_catalog': native.catalog.inventory_identity(),
                   'capability': capabilities, 'cpu_before': cpu, 'cpu_after': cpu_after,
                   'inputs_before': before_inputs, 'inputs_after': after_inputs,
                   'output': {'bytes': regular_file(output).st_size,

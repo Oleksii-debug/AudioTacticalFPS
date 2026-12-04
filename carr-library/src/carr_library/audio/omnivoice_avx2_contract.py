@@ -19,10 +19,12 @@ import sys
 import time
 import wave
 
+from . import omnivoice_avx2_languages as catalog
+
 FAMILY = 'resonance-omnivoice-avx2-fma-v1'
 VERSION = 'a5bd24f6b675 (2026-11-13)'
 NATIVE_LANGUAGE_COUNT = 646
-LANGUAGES = ('uk',)
+LANGUAGES = catalog.declared_ids()
 RATE = 24000
 MAX_SAMPLES = 120 * RATE
 MAX_REFERENCE_SAMPLES = 30 * RATE
@@ -500,18 +502,26 @@ def render(library, paths, pcm, transcript, text, language, *, deadline, clock=t
 
 
 def native_languages(library):
+    """Match the actual DLL's whole code/name inventory before model initialization."""
+    declared = catalog.declared_languages()
     library.ov_n_languages.argtypes, library.ov_n_languages.restype = [], C.c_int
     library.ov_language_id.argtypes, library.ov_language_id.restype = [C.c_int], C.c_char_p
+    library.ov_language_name.argtypes, library.ov_language_name.restype = [C.c_int], C.c_char_p
     count = library.ov_n_languages()
-    require(count == NATIVE_LANGUAGE_COUNT, 'The native language count differs from the pinned source.')
+    require(type(count) is int and count == NATIVE_LANGUAGE_COUNT == len(declared),
+            'The native language count differs from the pinned source.')
     languages = []
-    for index in range(count):
+    for index, (expected_code, expected_name) in enumerate(declared):
         value = library.ov_language_id(index)
-        require(value and len(value) <= 3, 'The native language code is invalid.')
-        code = value.decode('ascii')
-        require(re.fullmatch('[a-z]{2,3}', code), 'The native language code is invalid.')
-        languages.append(code)
-    require(len(set(languages)) == count, 'The native language inventory contains duplicate IDs.')
+        name = library.ov_language_name(index)
+        require(type(value) is bytes and 1 <= len(value) <= 3
+                and type(name) is bytes and 1 <= len(name) <= 256,
+                'The native language declaration is invalid.')
+        require(value == expected_code.encode('ascii') and name == expected_name.encode('utf-8'),
+                'The actual native language inventory differs from the pinned source.')
+        languages.append(expected_code)
+    require(tuple(languages) == LANGUAGES,
+            'The native language inventory differs from the current declared choices.')
     return tuple(languages)
 
 

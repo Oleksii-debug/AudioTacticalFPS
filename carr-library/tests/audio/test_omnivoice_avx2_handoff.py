@@ -244,7 +244,7 @@ def test_saved_avx2_enrollment_binds_exact_toolkit_current_interpreter_and_indep
     assert reference.read_bytes() == original
     assert len(published) == 1
     with legacy.profile_runtime(selected, lambda: False) as admitted:
-        assert admitted[0] == toolkit and admitted[1] == python and admitted[3] == ('uk',)
+        assert admitted[0] == toolkit and admitted[1] == python and admitted[3] == contract.LANGUAGES
 
 
 @pytest.mark.parametrize('changed', ['interpreter', 'native', 'toolkit-manifest'])
@@ -273,4 +273,106 @@ def test_saved_avx2_profile_does_not_overwrite_existing_private_destination(loca
         legacy.prepare_profile(reference, 'Авторизований текст.', toolkit, destination,
             name='Reviewed voice', languages=('uk',), device='CPU-AVX2', authorized=True)
     assert marker.read_text() == 'existing voice owner'
+    assert not list(tmp_path.glob('.omnivoice-avx2-profile-*'))
+
+
+def registered_language_profile(local_toolkit, tmp_path, languages=None):
+    """Persist the real registration; use inert fixed files and no native execution."""
+    from carr_library.audio import omnivoice_avx2_contract as contract
+    from carr_library.runtime_settings import EngineProfileStore
+    toolkit, _, reference = local_toolkit
+    path, expected = legacy.prepare_profile(reference, 'Авторизований текст.', toolkit,
+        tmp_path / 'catalog-profile', name='Declared language voice',
+        languages=contract.LANGUAGES if languages is None else languages,
+        device='CPU-AVX2', authorized=True, return_manifest_sha=True)
+    root = tmp_path / 'catalog-library'
+    root.mkdir()
+    store = EngineProfileStore(root)
+    registered = store.register(path, expected_sha256=expected)
+    engine = legacy.OmniVoiceEngine(store, registered)
+    return store, engine, VoiceRegistry((engine,)), reference
+
+
+def test_registered_voice_preserves_all_646_declarations_without_qualifying_the_canonical_catalog(
+        local_toolkit, tmp_path):
+    from carr_library.audio import omnivoice_avx2_contract as contract
+    from carr_library.language_qualification.catalog import build_capability_matrix
+    import os
+    store, engine, registry, reference = registered_language_profile(local_toolkit, tmp_path)
+    voices = registry.voices()
+    assert len(voices) == 1 and voices[0].id == engine.voice_id
+    assert voices[0].languages == contract.LANGUAGES and len(voices[0].languages) == 646
+    manifest = store.admit(engine.profile_id, engine=legacy.ENGINE).manifest
+    assert legacy.profile_parameters(manifest) == contract.LANGUAGES
+    assert not os.path.samefile(reference, manifest.asset(adapter.WAV))
+    assert reference.read_bytes() == manifest.asset(adapter.WAV).read_bytes()
+    assert {path.relative_to(manifest.root).as_posix() for path in manifest.root.rglob('*') if path.is_file()} == {
+        'manifest.json', adapter.WAV, adapter.TRANSCRIPT}
+    matrix = build_capability_matrix(voices=voices)
+    assert len(matrix.catalog.entries) == len(matrix.entries) == 135
+    assert matrix.summary()['qualified_entries'] == matrix.summary()['execution_observations'] == 0
+    assert all(not capability.observations and capability.status != 'verified'
+               for language in matrix.entries for capability in language.capabilities)
+
+
+@pytest.mark.parametrize('language', ['uk', 'en', 'kbt', 'aom'])
+def test_registry_selection_preserves_declared_language_and_real_lease_to_owned_worker_boundary(
+        local_toolkit, tmp_path, monkeypatch, language):
+    from carr_library.audio import omnivoice_avx2_worker as worker
+    store, engine, registry, reference = registered_language_profile(local_toolkit, tmp_path)
+    original = reference.read_bytes()
+    broker = broker_for(store.library_root)
+    target, calls = tmp_path / 'selected-language.wav', []
+    class WorkerBoundary(RuntimeError):
+        pass
+    first = WorkerBoundary('Stop before executing the inert native worker.')
+    def boundary(command, **options):
+        assert options['cancelled']() is False
+        request = worker._read_request(command[-3], command[-2])
+        assert request['language'] == language
+        assert request['text'] == 'Selected language source contract.'
+        assert command[-1].name == 'speech.wav' and not command[-1].exists()
+        held = broker.snapshot()['leases']
+        assert len(held) == 1 and held[0]['request']['cpu_slots'] == 2
+        assert held[0]['request']['memory_bytes'] == broker.limits.memory_bytes
+        calls.append((request, held[0]['id']))
+        raise first
+    monkeypatch.setattr(adapter, 'owned_call', boundary)
+    with broker.reserve(ResourceRequest(cpu_slots=2, memory_bytes=broker.limits.memory_bytes),
+                        operation_id='selected-native-language', timeout=0) as lease:
+        with pytest.raises(WorkerBoundary) as caught:
+            synthesize_with_resources(registry, 'Selected language source contract.', target,
+                resource_lease=lease, voice=engine.voice_id, language=language)
+        assert caught.value is first
+        assert calls[0][1] == lease.record['id'] and len(calls) == 1
+        assert broker.snapshot()['leases'] == [lease.record]
+    assert broker.snapshot()['leases'] == []
+    assert not target.exists() and reference.read_bytes() == original
+    assert not list(tmp_path.glob('.omnivoice-avx2-render-*'))
+
+
+def test_existing_uk_subset_profile_does_not_silently_add_unselected_english(local_toolkit, tmp_path):
+    from carr_library.audio.engines import EngineUnavailable
+    store, engine, registry, reference = registered_language_profile(local_toolkit, tmp_path, ('uk',))
+    assert registry.voices()[0].languages == ('uk',)
+    broker = broker_for(store.library_root)
+    target = tmp_path / 'unselected-language.wav'
+    with broker.reserve(ResourceRequest(cpu_slots=2, memory_bytes=broker.limits.memory_bytes),
+                        operation_id='unselected-native-language', timeout=0) as lease:
+        with pytest.raises(EngineUnavailable, match='declared by this OmniVoice voice'):
+            synthesize_with_resources(registry, 'An unselected language.', target,
+                resource_lease=lease, voice=engine.voice_id, language='en')
+        assert broker.snapshot()['leases'] == [lease.record]
+    assert not target.exists() and broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('language', ['uk-UA', 'zzz'])
+def test_backend_cannot_enroll_a_code_absent_from_its_exact_native_declarations(
+        local_toolkit, tmp_path, language):
+    toolkit, _, reference = local_toolkit
+    with pytest.raises(ValueError, match='declared by the reviewed OmniVoice package'):
+        legacy.prepare_profile(reference, 'Авторизований текст.', toolkit,
+            tmp_path / 'not-declared-profile', name='Unmatched code', languages=(language,),
+            device='CPU-AVX2', authorized=True)
+    assert not (tmp_path / 'not-declared-profile').exists()
     assert not list(tmp_path.glob('.omnivoice-avx2-profile-*'))
