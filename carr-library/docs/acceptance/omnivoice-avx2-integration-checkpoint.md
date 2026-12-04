@@ -12,7 +12,7 @@ The producer is `f72400e646a550d70cf5d77b1170c7ea9c559337`, run `47221659574`, j
 
 ## Owned execution and resources
 
-Reader and Studio already reserve their configured speech pool. The family borrows that exact live current-process lease from the canonical library broker, requires at least two CPU slots and positive memory, compares the actual published broker record and retains a deep snapshot of the request identity. No nested reservation occurs.
+Reader and Studio already reserve their configured speech pool. The family borrows that exact live current-process lease from the canonical library broker, requires at least two CPU slots and exactly the complete positive declared memory pool from the actual broker snapshot, compares the published live record and retains a deep snapshot of the request identity. Checkpoints re-read the typed memory policy and refuse a changed pool. This is cooperative exclusion of the configured pool; it is not an RSS measurement or a physical memory cap. No nested reservation occurs.
 
 Every invocation retains its current product sources, toolkit, interpreter and private request inputs until the owned process family positively settles. Pending cleanup preserves the first failure and keeps the lease and inputs held. The worker restricts its actual process to two permitted CPUs, checks affinity readback and the fixed two-thread environment, executes the exact baseline CPUID/XCR0 observer before the optimized DLL load, validates ABI4/default canaries and observes the native two-thread configuration. The 600-second bound, 8 steps, guidance 2 and seed 19 are unchanged.
 

@@ -208,19 +208,27 @@ def borrowed_lease(store, lease, cancelled):
 
     # A constructed object is not enough: native slot ownership must appear
     # in the real broker inventory with this exact published request.
-    request = lease.request
+    broker, request = lease.broker, lease.request
     record = deepcopy(lease.record)
-    actual = [row for row in lease.broker.snapshot(cancelled=cancelled)['leases']
-              if row['id'] == lease.id]
+    snapshot = broker.snapshot(cancelled=cancelled)
+    actual = [row for row in snapshot['leases'] if row['id'] == lease.id]
     if (actual != [record] or record['owner_pid'] != os.getpid()
             or record['request'] != request.to_dict()):
         raise ResourceUnavailable('The current resource reservation does not match its live broker record.')
+    memory_pool = snapshot['limits']['memory_bytes']
+    if type(memory_pool) is not int or memory_pool <= 0 or request.memory_bytes != memory_pool:
+        raise ResourceUnavailable('Reserve the whole declared memory pool from the live library broker before synthesis.')
 
     def stopped():
         _cancelled(cancelled)
         lease.checkpoint()
-        if lease.request != request or lease.record != record:
+        if lease.broker is not broker or lease.request != request or lease.record != record:
             raise ResourceUnavailable('The admitted speech resource request changed.')
+        # Re-read the small typed policy at checkpoints, without rescanning all
+        # lease records for every input/hash block. The actual slot stays held.
+        # This is cooperative pool exclusion, not a measured RSS/physical cap.
+        if broker.limits.memory_bytes != memory_pool:
+            raise ResourceUnavailable('The declared memory pool changed after speech admission.')
         return False
 
     stopped()

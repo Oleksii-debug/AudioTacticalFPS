@@ -84,7 +84,7 @@ def test_reader_forwards_live_two_cpu_lease_and_releases_only_after_return(tmp_p
         first = session.render_next()
         assert len(engine.received) == 1 and first.path.is_file()
         lease = engine.received[0]
-        assert lease.request.cpu_slots == 2 and lease.request.memory_bytes > 0
+        assert lease.request.cpu_slots == 2 and lease.request.memory_bytes == broker.limits.memory_bytes
         assert lease.broker is broker
         assert broker.snapshot()['leases'] == []
         session.release(completed=True)
@@ -105,7 +105,7 @@ def test_saved_managed_voice_alias_retains_exact_lease_through_both_registries(t
     _, base, registry, voice = bound(store, saved, engine=engine)
     broker = broker_for(store.library_root)
     target = tmp_path / 'managed.wav'
-    with broker.reserve(ResourceRequest(cpu_slots=2, memory_bytes=1024),
+    with broker.reserve(ResourceRequest(cpu_slots=2, memory_bytes=broker.limits.memory_bytes),
                         operation_id='managed-speech', timeout=0) as lease:
         assert synthesize_with_resources(registry, 'Тест.', target, resource_lease=lease,
                                           voice=voice, language='uk') == target
@@ -129,6 +129,7 @@ def test_studio_actual_scheduler_passes_lease_to_segment_before_native_boundary(
         assert len(engine.received) == 1
         lease = engine.received[0]
         assert lease.broker is broker and lease.request.cpu_slots == 2
+        assert lease.request.memory_bytes == broker.limits.memory_bytes
         assert broker.snapshot()['leases'] == [lease.record]
         raise first
     engine.hook = boundary

@@ -28,7 +28,7 @@ def admitted(tmp_path):
 
 def reserve(broker, **values):
     return broker.reserve(ResourceRequest(cpu_slots=values.pop('cpu_slots', 2),
-        memory_bytes=values.pop('memory_bytes', 1024), **values),
+        memory_bytes=values.pop('memory_bytes', broker.limits.memory_bytes), **values),
         operation_id='omnivoice-source-contract', timeout=0)
 
 
@@ -51,9 +51,10 @@ def test_plain_claim_is_not_live_native_resource_ownership(admitted, value):
         adapter.borrowed_lease(store, value, lambda: False)
 
 
-@pytest.mark.parametrize('cpu,memory', [(1, 1024), (2, 0)])
+@pytest.mark.parametrize('cpu,memory', [(1, None), (2, 0)])
 def test_inadequate_shared_request_never_starts_native_work(admitted, cpu, memory):
     store, broker = admitted
+    memory = broker.limits.memory_bytes if memory is None else memory
     with reserve(broker, cpu_slots=cpu, memory_bytes=memory) as lease:
         with pytest.raises(ResourceUnavailable, match='at least two CPU slots'):
             adapter.borrowed_lease(store, lease, lambda: False)
@@ -109,7 +110,7 @@ def test_nested_request_record_mutation_cannot_change_borrowed_authority(admitte
 def test_borrowed_callback_preserves_real_broker_stop_type(admitted):
     store, broker = admitted
     stopped = threading.Event()
-    with broker.reserve(ResourceRequest(cpu_slots=2, memory_bytes=1024),
+    with broker.reserve(ResourceRequest(cpu_slots=2, memory_bytes=broker.limits.memory_bytes),
             operation_id='stop-omnivoice', cancelled=stopped.is_set, timeout=0) as lease:
         callback = adapter.borrowed_lease(store, lease, lambda: False)
         stopped.set()
@@ -248,3 +249,33 @@ def test_substituted_native_receipt_or_pcm_is_refused(result, fault):
 def test_missing_duplicate_nonfinite_or_oversized_result_never_counts_as_success(result, raw):
     with pytest.raises(ValueError):
         inspect(result, raw)
+
+
+@pytest.mark.parametrize('memory', [1, 1024, 32 * 1024**2, 64 * 1024**2 - 1])
+def test_genuine_tiny_or_partial_memory_lease_cannot_admit_omnivoice(admitted, memory):
+    store, broker = admitted
+    with reserve(broker, memory_bytes=memory) as lease:
+        assert broker.snapshot()['leases'] == [lease.record]
+        lease.checkpoint()
+        with pytest.raises(ResourceUnavailable, match='whole declared memory pool'):
+            adapter.borrowed_lease(store, lease, lambda: False)
+        assert broker.snapshot()['leases'] == [lease.record]
+    assert broker.snapshot()['leases'] == []
+
+
+def test_checkpoint_refuses_actual_policy_expansion_while_original_lease_stays_held(admitted):
+    from dataclasses import replace
+    store, broker = admitted
+    with reserve(broker) as lease:
+        checkpoint = adapter.borrowed_lease(store, lease, lambda: False)
+        assert checkpoint() is False
+        original_request = lease.request
+        broker.configure(replace(broker.limits, memory_bytes=2 * original_request.memory_bytes))
+        # The existing slot is genuinely live and valid under the larger
+        # policy, but it no longer reserves the complete declared memory pool.
+        lease.checkpoint()
+        assert broker.snapshot()['leases'] == [lease.record]
+        with pytest.raises(ResourceUnavailable, match='memory pool changed'):
+            checkpoint()
+        assert lease.request == original_request
+    assert broker.snapshot()['leases'] == []
