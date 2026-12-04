@@ -26,6 +26,9 @@ import traceback
 import types
 
 FAMILY = 'hy-mt3-7b-q8_0-llama-cpu-1'
+# An unconfirmed child is stopped by the external retained JobProcess owner.
+# Keep its read/observer objects alive until that process boundary settles.
+_PENDING_LIFETIMES = []
 SUPPORT = {
     'identity': ('res09_installed_hymt3_service.py', 'dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f'),
     'trace': ('res09_installed_hymt3_observer.py', '1d6409ff6de0621b2fa1727af01b5e40bf908102'),
@@ -919,6 +922,17 @@ class Workstation:
         self.report['cleanup'] = 'PASS'
         return self.report
 
+def settle_owner_thread(thread, started, stopped, lifetime, report):
+    stopped.set()
+    if started:
+        thread.join(timeout=60)
+    if thread.is_alive():
+        _PENDING_LIFETIMES.append(lifetime)
+        report['cleanup'] = 'UNCONFIRMED_REQUIRES_OUTER_OWNED_PROCESS_STOP'
+        return False
+    return True
+
+
 def run_locale(args, modules, helper, manifest_path, output, locale, report):
     """Keep the shipped owner alive through the actual UI and normal cancellation."""
     import http.client
@@ -944,8 +958,10 @@ def run_locale(args, modules, helper, manifest_path, output, locale, report):
         finally:
             finished.set()
     thread = threading.Thread(target=owned_start, name='canonical-shipped-hymt-start')
-    thread.start()
+    started = False
     try:
+        thread.start()
+        started = True
         deadline = time.monotonic() + 600
         while not ready.wait(.1):
             require(not finished.is_set(), 'The unchanged shipped translator exited before readiness.')
@@ -1004,10 +1020,17 @@ def run_locale(args, modules, helper, manifest_path, output, locale, report):
     except BaseException as error:
         primary = error
     finally:
-        stopped.set()
-        thread.join(timeout=60)
+        lifetime = dict(thread=thread, trace=trace, helper=helper, frame=frame,
+                        driver=driver, native_observation=native_observation)
+        if not settle_owner_thread(thread, started, stopped, lifetime, report):
+            primary = keep_primary(primary, RuntimeError('The shipped bridge thread did not settle.'),
+                                   'Owned translator cleanup')
+            report['primary_error'] = ''.join(traceback.format_exception(primary))[-16384:]
+            # In particular, do not close the observer event stream/native handle
+            # or restore the factory while this retained worker can still write.
+            raise primary
         try:
-            require(not thread.is_alive() and finished.is_set(), 'The shipped bridge thread did not settle.')
+            require(not started or finished.is_set(), 'The shipped bridge thread did not report completion.')
             if native_observation is not None:
                 report['native_after_stop'] = native_observation.settled()
             require(native_observation is not None, 'No actual native process handle was admitted.')
@@ -1097,8 +1120,9 @@ def main(argv=None):
             and os.environ.get('GITHUB_ACTIONS') == 'true'
             and os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted'
             and args.allow_loopback, 'Use the explicitly authorized disposable installed Windows/loopback carrier.')
-    from carr_library.audio.jobs import checked_directory, verified_reader
+    from carr_library.audio.jobs import checked_directory
     from carr_library.installation_lease import plain
+    require(not _PENDING_LIFETIMES, 'A previous owned workstation lifetime is still unsettled.')
     # Reject symbolic/reparse ancestors before canonicalizing accepted local paths.
     product, bundle, support = (checked_directory(p).resolve(strict=True)
                                 for p in (args.product, args.bundle, args.support))
@@ -1183,11 +1207,16 @@ def main(argv=None):
                 primary = error
             # Failure-side readbacks use the same admitted source and installed roots.
             # Keep the GUI error primary while still attempting every independent check.
-            primary = final_readbacks(primary, modules.get('identity'), args, product, bundle,
-                                      before, manifest, installed, held_rows, report)
+            if _PENDING_LIFETIMES:
+                _PENDING_LIFETIMES[-1]['held_inputs'] = held.pop_all()
+                report['input_lifetime'] = 'RETAINED_FOR_OUTER_OWNED_PROCESS_STOP'
+                report['source_and_installed_after_equal'] = False
+            else:
+                primary = final_readbacks(primary, modules.get('identity'), args, product, bundle,
+                                          before, manifest, installed, held_rows, report)
         # Original verified-reader exits also precede PASS; they are never skipped by
         # throwing a previously caught GUI error through the held context.
-        report['held_contexts_exited'] = True
+        report['held_contexts_exited'] = not _PENDING_LIFETIMES
     except BaseException as error:
         primary = keep_primary(primary, error, 'Held input context exit')
     finally:

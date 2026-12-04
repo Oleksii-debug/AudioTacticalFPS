@@ -10,6 +10,7 @@ from hashlib import sha256
 import ctypes
 import importlib.util
 import json
+import threading
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -385,6 +386,80 @@ class WorkstationContracts(unittest.TestCase):
         driver.modal_calls[0]['returned'] = True
         driver.cleanup_tick()
         self.assertEqual(close_calls, ['frame'])
+
+
+    def test_settled_or_unstarted_owner_never_leaves_a_pending_lifetime(self):
+        original = list(PROBE._PENDING_LIFETIMES)
+        stopped = threading.Event()
+        returned = threading.Event()
+        def worker():
+            stopped.wait(5)
+            returned.set()
+        thread = threading.Thread(target=worker, name='inert-workstation-owned-thread')
+        thread.start()
+        self.assertTrue(PROBE.settle_owner_thread(thread, True, stopped, {}, {}))
+        self.assertTrue(returned.is_set())
+        self.assertFalse(thread.is_alive())
+        never_started = threading.Thread(target=lambda: None)
+        # Mirrors a start() failure: join on an unstarted Thread would raise,
+        # so the observer-restoration path must remain reachable.
+        self.assertTrue(PROBE.settle_owner_thread(never_started, False, stopped, {}, {}))
+        self.assertEqual(PROBE._PENDING_LIFETIMES, original)
+
+    def test_unsettled_actual_thread_keeps_event_stream_and_input_handle_alive(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            original = b'Pinned inert source remains readable'
+            source = root / 'source.py'
+            source.write_bytes(original)
+            release, entered, stopped = threading.Event(), threading.Event(), threading.Event()
+            observed, join_budgets = [], []
+            observer = (root / 'events.log').open('xb', buffering=0)
+            stack = ExitStack()
+            held = stack.enter_context(source.open('rb'))
+            def worker():
+                entered.set()
+                release.wait(5)
+                observed.append(held.read())
+                observer.write(b'original worker completed\n')
+            actual = threading.Thread(target=worker, name='inert-retained-observation')
+            actual.start()
+            self.assertTrue(entered.wait(2))
+            class Boundary:
+                # Source-contract injection only: do not spend the production
+                # sixty seconds to demonstrate an unconfirmed join.
+                def join(self, timeout):
+                    join_budgets.append(timeout)
+                    actual.join(timeout=0)
+                def is_alive(self):
+                    return actual.is_alive()
+            before = len(PROBE._PENDING_LIFETIMES)
+            lifetime = dict(thread=actual, event_stream=observer)
+            report = {}
+            try:
+                self.assertFalse(PROBE.settle_owner_thread(Boundary(), True, stopped, lifetime, report))
+                self.assertEqual(join_budgets, [60])
+                self.assertTrue(stopped.is_set())
+                self.assertIs(PROBE._PENDING_LIFETIMES[-1], lifetime)
+                lifetime['held_inputs'] = stack.pop_all()
+                stack.close()
+                self.assertFalse(held.closed)
+                self.assertFalse(observer.closed)
+                self.assertEqual(report['cleanup'], 'UNCONFIRMED_REQUIRES_OUTER_OWNED_PROCESS_STOP')
+                release.set()
+                actual.join(2)
+                self.assertFalse(actual.is_alive())
+                self.assertEqual(observed, [original])
+                self.assertEqual((root / 'events.log').read_bytes(), b'original worker completed\n')
+            finally:
+                release.set()
+                actual.join(2)
+                stack.close()
+                if 'held_inputs' in lifetime:
+                    lifetime['held_inputs'].close()
+                observer.close()
+                del PROBE._PENDING_LIFETIMES[before:]
+            self.assertTrue(held.closed)
 
 
 if __name__ == '__main__':
