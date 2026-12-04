@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "status": "INDEPENDENT_SOURCE_REVIEW_PASS_NOT_EXECUTED",
+  "reviewer_lane": "native_playback_finish",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewed_inputs": {
+    "before": {
+      "bytes": 28708,
+      "sha256": "75acc5d037d9a9af515032072f7a0d0486bbc8e637c579e2a41484d7e60a4b45",
+      "git_blob": "0ed270ef6283847e98826f9886bc117c22e73aa9"
+    },
+    "after": {
+      "bytes": 28708,
+      "sha256": "a847e6b64d95c25a25d138aa00aaee836363bf73231ac53200ccc9caddb13467",
+      "git_blob": "4ba833e7c59babd78348b88d8aec3df1d9c9e076"
+    },
+    "patch": {
+      "bytes": 2387,
+      "sha256": "048bbcd675bf92a617c3e16be581a32fca31a0477a62b26a051740452ef2b46f",
+      "git_blob": "792029e5dbbf09a31d5c0d635b4587d7c09c0fb5"
+    },
+    "receipt": {
+      "bytes": 7804,
+      "sha256": "60f38c07143bf9c32d0933538364b49dda92ebdc542f717019c33fd2ce1fbe5a",
+      "git_blob": "b53cc7eab9238f13693e06eef8b22b288e10d90e"
+    },
+    "overlay": {
+      "bytes": 2003,
+      "sha256": "3cac7be21cac28cfde2fda6a5a28edfe9f4bfebbe60c81063f04b718cf829b30",
+      "git_blob": "40778c1b80e6d363b812a3ae908c7755fb9f1e9d"
+    },
+    "workflow": {
+      "bytes": 2875,
+      "sha256": "b87b11cba4094b37bc1263ea92f7820f7c55b990bbce16c5df347d0519ccd5a3",
+      "git_blob": "a10b00f7a276431e72ba87cbfcb11a8efaea5b29"
+    }
+  },
+  "source": {
+    "commit": "daf4a17752a72be2d324ad4e79de6954993c4780",
+    "tree": "1c8b0be95723ea52d74dd4e0d880fdd4d60dac3f",
+    "parent": "3ddaa2ddadc3f2d01095024c14178375e52ea184",
+    "leaves": 4230,
+    "full_recursive_tree_untruncated": true
+  },
+  "independent_checks": {
+    "literal_occurrences": 9,
+    "substitutions": [
+      {
+        "field": "run",
+        "before": "47285069956",
+        "after": "47296910831",
+        "count": 2
+      },
+      {
+        "field": "source",
+        "before": "9bb2f02a974b165ce907636ef8ae188201046875",
+        "after": "daf4a17752a72be2d324ad4e79de6954993c4780",
+        "count": 2
+      },
+      {
+        "field": "tree",
+        "before": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+        "after": "1c8b0be95723ea52d74dd4e0d880fdd4d60dac3f",
+        "count": 1
+      },
+      {
+        "field": "workflow",
+        "before": "8a603e29820dd844a7c91d3345f95b4696c25ddd",
+        "after": "5cd3d59729d53a8add3331685c83c392478b6da8",
+        "count": 1
+      },
+      {
+        "field": "keyboard_job",
+        "before": "144879660112",
+        "after": "144918597867",
+        "count": 1
+      },
+      {
+        "field": "linux_job",
+        "before": "144879660292",
+        "after": "144918598381",
+        "count": 1
+      },
+      {
+        "field": "integrated_job",
+        "before": "144879659777",
+        "after": "144918598540",
+        "count": 1
+      }
+    ],
+    "whole_forward_inverse": true,
+    "patch_forward_inverse": true,
+    "hunks": 2,
+    "changed_lines": [
+      37,
+      38,
+      39,
+      43,
+      45,
+      46,
+      47,
+      70,
+      71
+    ],
+    "owner_block_exact": true,
+    "files_block_exact": true,
+    "body_class_failure_to_eof_exact": true,
+    "body_sha256": "d54f8862cd6291438fb6845173753593195373acb5ea2ea20df961e11942ebaa",
+    "all_other_source_bytes_exact": true,
+    "base_tree": "1c8b0be95723ea52d74dd4e0d880fdd4d60dac3f",
+    "base_leaves": 4230,
+    "proposed_tree": "f9959389980e6f8e8eb4c7ec380ab68fc1fc82eb",
+    "proposed_leaves": 4232,
+    "unchanged_parent_leaves": 4229,
+    "publisher_workflow_exact": {
+      "bytes": 2875,
+      "sha256": "b87b11cba4094b37bc1263ea92f7820f7c55b990bbce16c5df347d0519ccd5a3",
+      "git_blob": "a10b00f7a276431e72ba87cbfcb11a8efaea5b29"
+    },
+    "full_workflow_exact": {
+      "bytes": 156262,
+      "sha256": "1b9539319851f9433ffedd56b27c0c9f60374837bc4423a9992fc8838e6731f6",
+      "git_blob": "5cd3d59729d53a8add3331685c83c392478b6da8"
+    }
+  },
+  "required_actual_full_tuple": {
+    "run_id": 47296910831,
+    "run_number": 1185,
+    "workflow_id": 431790676,
+    "head_sha": "daf4a17752a72be2d324ad4e79de6954993c4780",
+    "workflow_git_blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+    "jobs": [
+      {
+        "id": 144918598540,
+        "name": "Windows x64 / CPython 3.11 / integrated desktop"
+      },
+      {
+        "id": 144918597867,
+        "name": "Windows x64 / native commands and draft recovery"
+      },
+      {
+        "id": 144918598381,
+        "name": "Linux / portable shared state and process boundaries"
+      }
+    ],
+    "tuple_provenance": "Exact actual IDs supplied by root/OCR observation; this bounded peer performs no fresh workflow poll and does not assert any terminal SUCCESS.",
+    "terminal_success": "PENDING"
+  },
+  "owner_and_artifacts": {
+    "owner_run": 47261873316,
+    "owner_job": 144803025494,
+    "source": "e56b7926ee5c88a72066a96650868f100a14afbd",
+    "tree": "e97f338c3d839aae660617f9528cbf910782077b",
+    "OWNER_block_exact": true,
+    "FILES_block_exact": true,
+    "files": [
+      {
+        "id": 15808002833,
+        "name": "Resonance-Windows-e56b7926ee5c.zip",
+        "bytes": 676686901,
+        "sha256": "943944bb5d4ae04d9b7e5039dec73e0d9f390e11453e3d758862f8c7248b9e94"
+      },
+      {
+        "id": 15808027692,
+        "name": "START_HERE_UK.txt",
+        "bytes": 1479,
+        "sha256": "e0a6ffd9a88e5de5682e8d76c49f4f4dd6cc95971dfc793af8ca809c42a232ae"
+      },
+      {
+        "id": 15807843217,
+        "name": "delivery-verification.json",
+        "bytes": 1172,
+        "sha256": "39ead779b69ada5209cce6b7f77398a0ca2cfe1b9f92643739d3ab63ffaf556c"
+      }
+    ],
+    "raw_artifact_retrieval_or_repacking": "NOT_PERFORMED"
+  },
+  "controls_preserved": {
+    "all_logic_from_class_Failure_to_EOF": true,
+    "total_seconds": 1500,
+    "file_seconds": 900,
+    "publisher_job_timeout_minutes": 30,
+    "owner_and_all_three_full_job_SUCCESS_admission": true,
+    "same_control_commit_successful_preflight": true,
+    "existing_release_and_asset_identity_admission": true,
+    "ordinary_create_draft_target_exact_e56": true,
+    "authorization_stripping_on_cross_host_redirect": true,
+    "finite_transport_size_hash_admission": true,
+    "contents_write_actions_read_permissions_unchanged": true,
+    "branches_and_tag_unchanged": true
+  },
+  "original_failed_9bb_proofs": [
+    {
+      "git_blob": "c3449c1c666613f10c8b68d226d0cdfff56e5607",
+      "paths": [
+        "carr-library/docs/acceptance/public-full-9bb-failure-20261204/integrated-original.log"
+      ],
+      "result": "EXACT_PARENT_LEAF"
+    },
+    {
+      "git_blob": "8298b3a0478949a6d083c4cc5f6ce31f3371a148",
+      "paths": [
+        "carr-library/docs/acceptance/public-full-9bb-failure-20261204/keyboard-original.log"
+      ],
+      "result": "EXACT_PARENT_LEAF"
+    },
+    {
+      "git_blob": "be9f31993b65311af26c92235a7cb4cb6ce63e0a",
+      "paths": [
+        "carr-library/docs/acceptance/public-full-9bb-failure-20261204/linux-original.log"
+      ],
+      "result": "EXACT_PARENT_LEAF"
+    },
+    {
+      "git_blob": "587a44e996d854084a1dd69efea67c56f9bca39b",
+      "paths": [
+        "carr-library/docs/acceptance/public-full-9bb-failure-20261204/observation.json"
+      ],
+      "result": "EXACT_PARENT_LEAF"
+    },
+    {
+      "git_blob": "4a51f60ae47f1136b40a9c24a5633e83cdcb2624",
+      "paths": [
+        "carr-library/docs/acceptance/public-full-9bb-failure-20261204/terminal-api.json"
+      ],
+      "result": "EXACT_PARENT_LEAF"
+    },
+    {
+      "git_blob": "2e600a5b078556014b794f1fbdbc4ad8ae111ccf",
+      "paths": [
+        "carr-library/docs/acceptance/public-full-9bb-failure-20261204/README.md"
+      ],
+      "result": "EXACT_PARENT_LEAF"
+    },
+    {
+      "git_blob": "ec6d15ce7b7164c908dff644bb642e6d89a75ca5",
+      "paths": [
+        "carr-library/docs/acceptance/public-full-9bb-failure-20261204/independent-peer.json"
+      ],
+      "result": "EXACT_PARENT_LEAF"
+    }
+  ],
+  "limits": {
+    "source_review_is_not_preflight": true,
+    "preflight_is_not_release_creation_permission": true,
+    "source_review_is_not_DRAFT_READY": true,
+    "no_failed_run_relabelled_as_SUCCESS": true,
+    "all_mutations_wait_for_actual_full_SUCCESS_and_root_decision": true
+  },
+  "actions": {
+    "source_tests": false,
+    "native_tests": false,
+    "models": false,
+    "publisher_preflight": false,
+    "publisher_publish": false,
+    "artifact_payload_downloads": false,
+    "refs_changed": false,
+    "commits_created": false,
+    "workflow_activated": false,
+    "release_modified": false
+  }
+}
