@@ -55,7 +55,7 @@ def translation_approval(profile, value, source, target, budget_micros, *, gloss
     if local and (type(budget_micros) is not int or budget_micros != 0):
         raise ValueError('The local translator uses zero remote reservation; enter a zero budget.')
     structure = _local_structure(profile, value, structure)
-    parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
+    parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model))
     hashes = tuple(translation_request(profile, part, source, target, glossary=glossary).fingerprint(profile)
                    for part, remote in zip(parts, mask) if remote)
     return JobApproval(uuid4().hex, profile.fingerprint, hashes,
@@ -174,7 +174,7 @@ class TranslationService:
     def preview(self, profile, value, source, target, *, rate_per_million=None, glossary='', structure=None):
         self._current_profile(profile)
         structure = _local_structure(profile, value, structure)
-        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
+        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model))
         first = next(part for part, remote in zip(parts, mask) if remote)
         billable = sum(len(part) for part, remote in zip(parts, mask) if remote)
         translation_request(profile, first, source, target, glossary=glossary)
@@ -224,7 +224,7 @@ class TranslationService:
         preview = self.preview(profile, value, source, target, glossary=glossary, structure=structure)
         if not isinstance(approval, JobApproval):
             raise PermissionError('Review a fresh exact translation approval.')
-        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
+        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model))
         stamp = now()
         schema = (QWEN3_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else
                   QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
@@ -500,7 +500,7 @@ class TranslationService:
                         'translated.txt': translated, 'original.txt': job['source_text'], 'bilingual.txt': bilingual}
             if job.get('structure') is not None:
                 payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled,
-                    splitter=profile_splitter(job['profile']['provider'])))
+                    splitter=profile_splitter(job['profile']['provider'], job['profile']['model'])))
             hashes = {}
             for name, value in payloads.items():
                 if cancelled():

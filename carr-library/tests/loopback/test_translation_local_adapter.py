@@ -372,3 +372,330 @@ def test_bidirectional_long_structured_job_resume_and_immutable_export(local, tm
     assert report['local_runtime_identity'] == 'not attested by the local API'
     assert service.resume(identity)['status'] == 'complete'
     assert len([call for call in state.calls if call[0] == 'POST']) == len(expected)
+
+
+# This versioned local model uses a different bounded request plan, while every
+# original generic-adapter contract above remains byte-for-byte unchanged.
+def _gemma4_profile(local):
+    from carr_library.assistant.translation_state import GEMMA4_TRANSLATION_MODEL
+    selected = local.service.profiles.save(replace(local.profile, model=GEMMA4_TRANSLATION_MODEL))
+    local.service.refresh_languages(selected, approval=language_approval(selected))
+    local.profile = selected
+    return selected
+
+
+def _gemma4_sentences():
+    return (
+        'First ' + 'ordinary ' * 65 + 'sentence.',
+        'Second ' + 'ordinary ' * 65 + 'sentence!',
+        'Третє ' + 'звичайне ' * 65 + 'речення…',
+    )
+
+
+@pytest.mark.parametrize('value', [
+    'The full context remains together. It has a second sentence.',
+    'Увесь короткий контекст залишається разом. Це друге речення.',
+    'A value of 3.14, the name Dr. Smith, and the literal &amp; stay exact.',
+    '«Цитата» — e\u0301, 🙂 and <literal> are unchanged source characters.',
+])
+def test_gemma4_short_unicode_context_is_one_unmodified_part(value):
+    from carr_library.assistant.translation_state import split_gemma4_v1_text
+    assert split_gemma4_v1_text(value) == (value,)
+
+
+def test_gemma4_sentence_boundaries_keep_exact_separate_whitespace():
+    from carr_library.assistant.translation_state import split_gemma4_v1_text
+    first, second, third = _gemma4_sentences()
+    value = '\t' + first + '\r\n \t' + second + '\u00a0' + third + '\r\n'
+    parts = split_gemma4_v1_text(value)
+    assert parts == ('\t', first, '\r\n \t', second, '\u00a0', third, '\r\n')
+    assert ''.join(parts).encode('utf-8') == value.encode('utf-8')
+    assert all(0 < len(part) <= 1000 for part in parts)
+    assert [part for part in parts if part.strip()] == [first, second, third]
+
+
+def test_gemma4_common_abbreviations_and_initials_do_not_replace_a_sentence_boundary():
+    from carr_library.assistant.translation_state import split_gemma4_v1_text
+    first = 'A complete sentence ' + 'word ' * 100 + 'ends.'
+    value = first + ' Dr. A. І. Петренко живе на вул. ' + 'continues with words ' * 100
+    parts = split_gemma4_v1_text(value)
+    assert parts[0] == first
+    assert ''.join(parts) == value
+    assert all(len(part) <= 1000 for part in parts)
+    assert any('Dr. A. І. Петренко живе на вул.' in part for part in parts)
+
+
+@pytest.mark.parametrize('ending,gap', [
+    ('.”', ' '),
+    ('…', '\t'),
+    ('...', '\u00a0'),
+    ('', '\r\n \r\n'),
+])
+def test_gemma4_quoted_ellipsis_and_paragraph_boundaries_are_preferred(ending, gap):
+    from carr_library.assistant.translation_state import split_gemma4_v1_text
+    first = 'descriptive ' * 47 + 'ending' + ending
+    value = first + gap + 'continuation with words ' * 90
+    parts = split_gemma4_v1_text(value)
+    assert parts[0] == first
+    assert parts[1] == gap
+    assert ''.join(parts) == value
+    assert all(len(part) <= 1000 for part in parts)
+
+
+def test_gemma4_overlong_sentence_uses_whole_words_without_truncation():
+    from carr_library.assistant.translation_state import split_gemma4_v1_text
+    value = 'unchanged ' * 240 + 'tail'
+    parts = split_gemma4_v1_text(value)
+    sent = [part for part in parts if part.strip()]
+    assert len(sent) == 3
+    assert all(part == part.strip() and len(part) <= 1000 for part in sent)
+    assert [word for part in sent for word in part.split()] == value.split()
+    assert ''.join(parts) == value
+    assert all(part.isspace() for part in parts if part not in sent)
+
+
+def test_gemma4_exact_limit_is_admitted_but_unbroken_overflow_is_never_cut():
+    from carr_library.assistant.translation_state import split_gemma4_v1_text
+    exact = 'a' * 1000
+    assert split_gemma4_v1_text(exact) == (exact,)
+    assert split_gemma4_v1_text(exact + '\u00a0tail') == (exact, '\u00a0', 'tail')
+    with pytest.raises(ValueError, match='unbroken.*1000'):
+        split_gemma4_v1_text(exact + 'a')
+
+
+def test_gemma4_large_literal_whitespace_and_combining_characters_roundtrip():
+    from carr_library.assistant.translation_state import split_gemma4_v1_text
+    value = '\r\n' * 1100 + 'e\u0301 ' * 350 + 'end \t\u00a0'
+    parts = split_gemma4_v1_text(value)
+    assert all(0 < len(part) <= 1000 for part in parts)
+    assert ''.join(parts).encode('utf-8') == value.encode('utf-8')
+    assert sha256(''.join(parts).encode('utf-8')).hexdigest() == sha256(value.encode('utf-8')).hexdigest()
+    assert all(part == part.strip() for part in parts if part.strip())
+    assert [word for part in parts if part.strip() for word in part.split()] == value.split()
+
+
+def test_gemma4_geometry_selects_only_exact_local_model_and_keeps_qwen_dispatch():
+    from carr_library.assistant.translation_state import (
+        GEMMA4_TRANSLATION_MODEL, job_parts, profile_splitter, split_gemma4_v1_text, split_text)
+    from carr_library.assistant.translation_qwen import split_text as qwen_split
+    from carr_library.assistant.translation_qwen3 import split_text as qwen3_split
+    from carr_library.providers import (
+        LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER)
+    assert profile_splitter(LOCAL_TRANSLATION_PROVIDER, GEMMA4_TRANSLATION_MODEL) is split_gemma4_v1_text
+    assert profile_splitter(QWEN_TRANSLATION_PROVIDER, GEMMA4_TRANSLATION_MODEL) is qwen_split
+    assert profile_splitter(QWEN3_TRANSLATION_PROVIDER, GEMMA4_TRANSLATION_MODEL) is qwen3_split
+    for provider in (None, 'google-translation-v2', 'google-translation-v3'):
+        assert profile_splitter(provider, GEMMA4_TRANSLATION_MODEL) is None
+    value = 'legacy geometry is unchanged ' * 400
+    for model in (None, 'declared-synthetic-models', 'hy-mt3-7b-q8_0-f116ef73-b12774-v1',
+                  'madlad400-3b-mt-ct2-int8@aa32bbdeba78',
+                  GEMMA4_TRANSLATION_MODEL.upper(), GEMMA4_TRANSLATION_MODEL + '-v2'):
+        assert profile_splitter(LOCAL_TRANSLATION_PROVIDER, model) is None
+        parts, mask = job_parts({'source_text': value, 'structure': None,
+            'profile': {'provider': LOCAL_TRANSLATION_PROVIDER, 'model': model}})
+        assert parts == split_text(value)
+        assert mask == tuple(bool(part.strip()) for part in parts)
+
+
+def test_gemma4_preview_approval_real_wire_and_export_share_the_same_exact_plan(local, tmp_path):
+    from carr_library.assistant.translation_state import job_parts
+    service, selected = local.service, _gemma4_profile(local)
+    first, second, third = _gemma4_sentences()
+    value = first + ' \t' + second + '\u00a0' + third
+    preview = service.preview(selected, value, 'en', 'uk')
+    permit = translation_approval(selected, value, 'en', 'uk', 0)
+    assert preview['calls'] == permit.max_calls == len(permit.request_hashes) == 3
+    assert preview['characters'] == len(value)
+    assert preview['billable_characters'] == sum(map(len, (first, second, third)))
+    assert preview['source_sha256'] == sha256(value.encode('utf-8')).hexdigest()
+    assert not [call for call in local.state.calls if call[0] == 'POST']
+    identity = service.submit(selected, value, 'en', 'uk', approval=permit)
+    initial = service.jobs.load(identity)
+    assert initial['schema'] == 'carr-translation-job/4'
+    assert validate_translation_job(initial) == initial
+    assert job_parts(initial) == ((first, ' \t', second, '\u00a0', third),
+                                  (True, False, True, False, True))
+    assert initial['allocations'] == [0, None, 0, None, 0]
+    assert service.resume(identity)['status'] == 'complete'
+    posts = [call for call in local.state.calls if call[0] == 'POST']
+    assert [call[2] for call in posts] == [
+        {'q': part, 'source': 'en', 'target': 'uk', 'format': 'text'}
+        for part in (first, second, third)]
+    saved = service.jobs.load(identity)
+    assert saved['receipts'][1]['text'] == ' \t'
+    assert saved['receipts'][3]['text'] == '\u00a0'
+    assert all(saved['receipts'][index]['operation_id'] is None for index in (1, 3))
+    assert len(service.gateway.ledger.report(identity)) == 3
+    assert all(row['estimate_micros'] == 0 for row in service.gateway.ledger.report(identity))
+    output = tmp_path / 'gemma-export'
+    assert service.export(identity, output)['status'] == 'complete'
+    assert (output / 'original.txt').read_bytes() == value.encode('utf-8')
+    expected = ' \t'.join(('DERIVED: ' + first + ' &amp;', 'DERIVED: ' + second + ' &amp;'))
+    expected += '\u00a0DERIVED: ' + third + ' &amp;'
+    assert (output / 'translated.txt').read_bytes() == expected.encode('utf-8')
+    structured = json.loads((output / 'structured-translation.json').read_text(encoding='utf-8'))
+    sections = structured['documents'][0]['sections']
+    assert ''.join(row['text'] for row in sections) == value
+    assert ''.join(row['translated'] for row in sections) == expected
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+def test_gemma4_real_pause_reopen_and_resume_does_not_repeat_accepted_parts(local, source, target):
+    from carr_library.assistant.translation_state import job_parts
+    selected, service = _gemma4_profile(local), local.service
+    sentences = _gemma4_sentences()
+    value = ' '.join(sentences)
+    permit = translation_approval(selected, value, source, target, 0)
+    identity = service.submit(selected, value, source, target, approval=permit)
+    stop = Event()
+    def progress(*args):
+        if any(call[0] == 'POST' for call in local.state.calls):
+            stop.set()
+    assert service.resume(identity, cancelled=stop.is_set, progress=progress)['status'] == 'paused'
+    accepted = deepcopy(service.jobs.load(identity)['receipts'])
+    assert len([call for call in local.state.calls if call[0] == 'POST']) == 1
+    reopened = TranslationService(local.app.root, profiles=service.profiles, gateway=service.gateway)
+    assert reopened.resume(identity)['status'] == 'complete'
+    saved = reopened.jobs.load(identity)
+    assert saved['receipts'][:len(accepted)] == accepted
+    assert ''.join(job_parts(saved)[0]) == value
+    posts = [call[2] for call in local.state.calls if call[0] == 'POST']
+    assert posts == [{'q': part, 'source': source, 'target': target, 'format': 'text'}
+                     for part in sentences]
+    assert reopened.resume(identity)['status'] == 'complete'
+    assert len([call for call in local.state.calls if call[0] == 'POST']) == 3
+
+
+def test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports(local, tmp_path):
+    from carr_library.assistant.translation_state import job_parts
+    selected, service = _gemma4_profile(local), local.service
+    first, second, third = _gemma4_sentences()
+    code = 'unchanged_code_' + 'x' * 1200
+    tick = chr(96)
+    value = ('# Exact heading\r\n\r\n' + ' '.join((first, second, third))
+        + '\r\n\r\nKeep ' + tick + 'INLINE_ID_42' + tick + ' and https://example.org/a?b=1 exact.\r\n\r\n'
+        + tick * 3 + 'text\r\n' + code + '\r\n' + tick * 3 + '\r\n')
+    document = capture_text(value, markdown=True)
+    permit = translation_approval(selected, value, 'en', 'uk', 0, structure=document)
+    identity = service.submit(selected, value, 'en', 'uk', approval=permit, structure=document)
+    original = service.jobs.load(identity)
+    parts, mask = job_parts(original)
+    assert ''.join(parts) == value
+    assert all(len(part) <= 1000 for part, send in zip(parts, mask) if send)
+    assert code in ''.join(part for part, send in zip(parts, mask) if not send)
+    assert service.resume(identity)['status'] == 'complete'
+    saved = service.jobs.load(identity)
+    for index, (part, send) in enumerate(zip(parts, mask)):
+        if not send:
+            assert saved['receipts'][index]['text'] == part
+            assert saved['receipts'][index]['operation_id'] is None
+    posts = [call[2]['q'] for call in local.state.calls if call[0] == 'POST']
+    assert all(code not in part and 'INLINE_ID_42' not in part
+               and 'https://example.org/a?b=1' not in part for part in posts)
+    output = tmp_path / 'protected-export'
+    assert service.export(identity, output)['status'] == 'complete'
+    assert (output / 'original.txt').read_bytes() == value.encode('utf-8')
+    result = json.loads((output / 'structured-translation.json').read_text(encoding='utf-8'))
+    sections = result['documents'][0]['sections']
+    assert ''.join(row['text'] for row in sections) == value
+    assert all(row['translated'] == row['text'] for row in sections if row['kind'] == 'literal')
+    assert code in (output / 'translated.txt').read_text(encoding='utf-8')
+
+
+def test_gemma4_new_model_requires_fresh_discovery_and_exact_translation_approval(local):
+    from carr_library.assistant.translation_state import GEMMA4_TRANSLATION_MODEL
+    service, old = local.service, local.profile
+    value = ' '.join(_gemma4_sentences())
+    old_permit = translation_approval(old, value, 'en', 'uk', 0)
+    assert old_permit.max_calls == 1
+    selected = service.profiles.save(replace(old, model=GEMMA4_TRANSLATION_MODEL))
+    calls = len(local.state.calls)
+    with pytest.raises(ValueError, match='refresh'):
+        service.languages(selected)
+    assert len(local.state.calls) == calls
+    service.refresh_languages(selected, approval=language_approval(selected))
+    with pytest.raises(ValueError, match='approval'):
+        service.submit(selected, value, 'en', 'uk', approval=old_permit)
+    assert not [call for call in local.state.calls if call[0] == 'POST']
+    assert service.list() == ()
+
+
+def test_gemma4_resealed_legacy_geometry_cannot_be_rebound_as_a_new_recipe(local):
+    from carr_library.assistant.translation_state import GEMMA4_TRANSLATION_MODEL, job_parts
+    from carr_library.providers import translation_request
+    value = ' '.join(_gemma4_sentences())
+    identity = submit(local, value)
+    original = local.service.jobs.load(identity)
+    old_parts, old_mask = job_parts(original)
+    assert old_parts == (value,) and old_mask == (True,)
+    assert validate_translation_job(original) == original
+    changed = deepcopy(original)
+    changed['profile']['model'] = GEMMA4_TRANSLATION_MODEL
+    selected = ProviderProfile.from_dict(changed['profile'])
+    changed['approval']['profile_fingerprint'] = selected.fingerprint
+    changed['approval']['request_hashes'] = [
+        translation_request(selected, part, 'en', 'uk').fingerprint(selected)
+        for part, send in zip(old_parts, old_mask) if send]
+    changed['approval']['max_calls'] = 1
+    assert changed['allocations'] == [0]
+    with pytest.raises(ValueError, match='approval'):
+        validate_translation_job(changed)
+    assert local.service.jobs.load(identity) == original
+    assert not [call for call in local.state.calls if call[0] == 'POST']
+
+
+def test_gemma4_unbroken_overflow_refuses_before_job_or_provider_mutation(local):
+    selected, service = _gemma4_profile(local), local.service
+    value = 'unbroken' * 126
+    calls = len(local.state.calls)
+    permit = translation_approval(selected, 'Short source.', 'en', 'uk', 0)
+    with pytest.raises(ValueError, match='unbroken.*1000'):
+        service.preview(selected, value, 'en', 'uk')
+    with pytest.raises(ValueError, match='unbroken.*1000'):
+        translation_approval(selected, value, 'en', 'uk', 0)
+    with pytest.raises(ValueError, match='unbroken.*1000'):
+        service.submit(selected, value, 'en', 'uk', approval=permit)
+    assert service.list() == ()
+    assert len(local.state.calls) == calls
+
+
+def test_gemma4_resealed_separator_mutation_is_not_a_translation_receipt(local):
+    from carr_library.assistant.translation_state import job_parts
+    selected, service = _gemma4_profile(local), local.service
+    value = ' '.join(_gemma4_sentences())
+    permit = translation_approval(selected, value, 'en', 'uk', 0)
+    identity = service.submit(selected, value, 'en', 'uk', approval=permit)
+    assert service.resume(identity)['status'] == 'complete'
+    saved = service.jobs.load(identity)
+    parts, mask = job_parts(saved)
+    index = next(index for index, send in enumerate(mask) if not send)
+    changed = deepcopy(saved)
+    changed['receipts'][index]['text'] = '\t'
+    changed['receipts'][index]['translation_sha256'] = sha256(b'\t').hexdigest()
+    assert parts[index] == ' '
+    with pytest.raises(ValueError, match='Whitespace and literal'):
+        validate_translation_job(changed)
+    assert service.jobs.load(identity) == saved
+
+
+def test_gemma4_backup_retains_new_literal_parts_and_exports_without_new_network(local, tmp_path):
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
+    selected, service = _gemma4_profile(local), local.service
+    value = ' \t'.join(_gemma4_sentences())
+    permit = translation_approval(selected, value, 'en', 'uk', 0)
+    identity = service.submit(selected, value, 'en', 'uk', approval=permit)
+    assert service.resume(identity)['status'] == 'complete'
+    exact = service.jobs.path(identity).read_bytes()
+    backup = tmp_path / 'gemma-backup'
+    pin = create_backup(local.app, backup)
+    verify_backup(backup, pin)
+    restored_root = tmp_path / 'gemma-restored'
+    restore_backup(backup, restored_root, pin)
+    assert (restored_root / 'state/translation' / (identity + '.json')).read_bytes() == exact
+    calls = len(local.state.calls)
+    restored = TranslationService(restored_root)
+    output = tmp_path / 'gemma-restored-export'
+    assert restored.export(identity, output)['status'] == 'complete'
+    assert (output / 'original.txt').read_bytes() == value.encode('utf-8')
+    assert len(local.state.calls) == calls

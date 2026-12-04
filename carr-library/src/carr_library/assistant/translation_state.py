@@ -79,6 +79,83 @@ def split_text(value, limit=4500):
     return tuple(parts)
 
 
+# This exact model label binds the fixed v1 request geometry in saved profiles,
+# approvals and jobs. Future sizing changes need another label, not a rewrite
+# of this algorithm for already approved or exported work.
+GEMMA4_TRANSLATION_MODEL = 'gemma4-12b-qat-q4_0-29d0977-translation-v1'
+_GEMMA4_SOURCE_LIMIT = 1000
+_GEMMA4_GAP = re.compile(r'\s+')
+_GEMMA4_ABBREVIATIONS = frozenset((
+    'mr', 'mrs', 'ms', 'dr', 'prof', 'sr', 'jr', 'st', 'etc', 'vs', 'no',
+    'fig', 'vol', 'pp', 'inc', 'ltd', 'ім', 'вул', 'буд', 'кв', 'ст', 'рр',
+    'тис', 'млн', 'млрд', 'грн', 'коп', 'див', 'напр', 'обл', 'рай', 'пл',
+    'пров', 'просп', 'акад', 'проф', 'доц'))
+
+
+def _gemma4_sentence_end(value, start, end):
+    while end > start and value[end - 1] in '"\'”’»)]}':
+        end -= 1
+    if end <= start or value[end - 1] not in '.!?…':
+        return False
+    if value[end - 1] != '.' or value[max(start, end - 3):end] == '...':
+        return True
+    # Conservatively avoid common abbreviations and dotted/one-letter initials.
+    # Only a bounded tail is examined; this is a boundary preference, not a
+    # claim to parse every language's sentences.
+    match = re.search(r'([\w.]+)\.$', value[max(start, end - 40):end])
+    if match is None:
+        return True
+    token = match.group(1).casefold()
+    initials = token.split('.')
+    return not (token in _GEMMA4_ABBREVIATIONS
+                or all(len(item) == 1 and item.isalpha() for item in initials))
+
+
+def split_gemma4_v1_text(value):
+    """Lossless fixed-size prose; prefer sentence gaps, then whole-word gaps.
+
+    Boundary whitespace is an unchanged literal part, never a model request.
+    A sentence longer than the limit uses whole-word gaps. An unbroken prose
+    span over the limit refuses before approval instead of truncating a word.
+    """
+    text(value, 'selected translation text', maximum=MAX_SOURCE_CHARACTERS)
+    parts, start = [], 0
+    while start < len(value):
+        leading = _GEMMA4_GAP.match(value, start)
+        if leading is not None:
+            stop = leading.end()
+            while start < stop:
+                end = min(start + _GEMMA4_SOURCE_LIMIT, stop)
+                parts.append(value[start:end])
+                start = end
+            continue
+        end = min(start + _GEMMA4_SOURCE_LIMIT, len(value))
+        if end < len(value):
+            sentence = None
+            fallback = end if value[end].isspace() else None
+            for gap in _GEMMA4_GAP.finditer(value, start, end):
+                boundary = gap.start()
+                if boundary <= start:
+                    continue
+                fallback = max(fallback or boundary, boundary)
+                whitespace = gap.group().replace('\r\n', '\n').replace('\r', '\n')
+                if (whitespace.count('\n') >= 2 or '\u2029' in whitespace
+                        or _gemma4_sentence_end(value, start, boundary)):
+                    sentence = boundary
+            end = sentence if sentence is not None else fallback
+            if end is None:
+                raise ValueError('An unbroken translation span exceeds the 1000-character model limit.')
+        # Preserve trailing whitespace separately even on the final request.
+        end = start + len(value[start:end].rstrip())
+        if end <= start:
+            raise ValueError('The bounded translation source has no complete text span.')
+        parts.append(value[start:end])
+        start = end
+    if ''.join(parts) != value:
+        raise ValueError('The bounded translation source did not retain its exact text.')
+    return tuple(parts)
+
+
 def allocations(parts, budget_micros, *, mask=None):
     mask = tuple(bool(part.strip()) for part in parts) if mask is None else tuple(mask)
     if len(mask) != len(parts) or any(type(item) is not bool for item in mask):
@@ -108,16 +185,20 @@ def job_parts(value):
     from .translation_structure import parts_and_mask
     profile = value.get('profile')
     return parts_and_mask(value['source_text'], value.get('structure'),
-                          splitter=profile_splitter(profile.get('provider') if type(profile) is dict else None))
+                          splitter=profile_splitter(
+                              profile.get('provider') if type(profile) is dict else None,
+                              profile.get('model') if type(profile) is dict else None))
 
 
-def profile_splitter(provider):
+def profile_splitter(provider, model=None):
     if provider == QWEN3_TRANSLATION_PROVIDER:
         from .translation_qwen3 import split_text as qwen3_split_text
         return qwen3_split_text
     if provider == QWEN_TRANSLATION_PROVIDER:
         from .translation_qwen import split_text as qwen_split_text
         return qwen_split_text
+    if provider == LOCAL_TRANSLATION_PROVIDER and model == GEMMA4_TRANSLATION_MODEL:
+        return split_gemma4_v1_text
     return None
 
 

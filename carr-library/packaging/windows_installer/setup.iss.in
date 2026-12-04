@@ -178,6 +178,9 @@ begin
       Exit;
     end;
     WizardForm.PreparingLabel.Caption := 'Applying the reviewed update while retaining the complete previous installation.';
+    WizardForm.PreparingLabel.AdjustHeight;
+    WizardForm.PreparingLabel.Visible := True;
+    WizardForm.Update;
     if not RunHelper('upgrade', True) then begin
       Result := 'The update requires recovery by its trusted owner. Retained files and research data were not removed.';
       ReleaseLease;
@@ -200,6 +203,9 @@ begin
     Exit;
   end;
   WizardForm.PreparingLabel.Caption := 'Installing the verified offline runtime; waiting for owned processes when needed. Previous files and research data are preserved.';
+  WizardForm.PreparingLabel.AdjustHeight;
+  WizardForm.PreparingLabel.Visible := True;
+  WizardForm.Update;
   if not RunHelper('install', True) then begin
     Result := 'Offline installation did not complete. The prior application and research data were retained. Review the setup log.';
     ReleaseLease;
