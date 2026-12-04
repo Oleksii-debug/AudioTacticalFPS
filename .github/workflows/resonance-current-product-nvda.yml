@@ -1,0 +1,482 @@
+name: Resonance current producer actual installed NVDA EN and UK
+'on':
+  push:
+    branches:
+    - resonance/current-product-nvda-20261204
+    paths:
+    - .github/workflows/resonance-current-product-nvda.yml
+  workflow_dispatch: null
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: resonance-current-product-nvda-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  contracts:
+    name: NVDA evidence admission and localized new-library handler
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: carr-library
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ env.PRODUCT_SOURCE_SHA }}
+        persist-credentials: false
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+    - name: Require evidence and real handler regressions
+      run: |
+        python -m pip install pytest==9.0.2
+        mkdir -p ci-results
+        python -B -m pytest -q tests/ui/test_nvda_probe_contracts.py tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus --junitxml=ci-results/nvda-contracts.xml
+    - name: Preserve contract results
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: Resonance-current-product-NVDA-contracts-2adac96-${{ github.run_id }}-${{ github.run_attempt }}
+        path: carr-library/ci-results/
+        if-no-files-found: error
+    env:
+      PRODUCT_SOURCE_SHA: 2adac96b248a8069cb4827fdd2613ec084357b9d
+  actual-installed-nvda:
+    name: Exact producer wheel / real NVDA / English and Ukrainian
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/resonance/current-product-nvda-20261204'
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PRODUCT_SOURCE_SHA: 2adac96b248a8069cb4827fdd2613ec084357b9d
+      PRODUCT_SOURCE_TREE: e4db193eb3d8c0a979c71a80ddc9b4b9844a584a
+      PRODUCT_PRODUCER_RUN: '47448624967'
+    steps:
+    - name: Preserve exact source line endings
+      shell: pwsh
+      working-directory: ${{ runner.temp }}
+      run: git config --global core.autocrlf false
+    - name: Check out the qualification control commit
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        path: qualification-control
+        persist-credentials: false
+        fetch-depth: 2
+    - name: Check out the exact producer application source
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ env.PRODUCT_SOURCE_SHA }}
+        path: product
+        persist-credentials: false
+    - name: Set up bootstrap Python for the existing runtime preparation
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Bind the separate control and unchanged complete product source
+      shell: python {0}
+      run: |
+        import hashlib, json, os, subprocess
+        from pathlib import Path
+        workspace = Path(os.environ['GITHUB_WORKSPACE'])
+        source = workspace / 'product'
+        control = workspace / 'qualification-control'
+        def git(root, *args):
+            return subprocess.check_output(['git', '--no-replace-objects', '-C', str(root), *args], text=True).strip()
+        selected = os.environ['PRODUCT_SOURCE_SHA']
+        assert git(source, 'rev-parse', 'HEAD') == selected
+        assert git(source, 'rev-parse', 'HEAD^{tree}') == os.environ['PRODUCT_SOURCE_TREE']
+        assert git(control, 'rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
+        assert git(control, 'rev-parse', 'HEAD^') == selected
+        changed = git(control, 'diff', '--name-only', 'HEAD^', 'HEAD', '--').splitlines()
+        assert changed == ['.github/workflows/resonance-current-product-nvda.yml'], changed
+        assert not git(source, 'status', '--porcelain', '--untracked-files=no')
+        assert not git(control, 'status', '--porcelain', '--untracked-files=no')
+        evidence = Path('ci-results')
+        evidence.mkdir()
+        sources = {}
+        for relative in ('scripts/windows_nvda_smoke.py', 'scripts/nvda_speech_observer.py',
+                         'scripts/nvda-runtime.json', 'scripts/windows_automatic_ocr_smoke.py',
+                         'scripts/ci_check.py', 'packaging/source_wheel.py',
+                         'packaging/windows-python.json', 'packaging/windows-semantic-cp311.lock'):
+            raw = Path(relative).read_bytes()
+            digest = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+            assert digest == git(source, 'rev-parse', 'HEAD:carr-library/' + relative)
+            sources[relative] = {'git_blob':digest, 'bytes':len(raw), 'sha256':hashlib.sha256(raw).hexdigest()}
+        report = {'schema':1, 'status':'SOURCE_BOUND', 'product_source':selected,
+            'product_tree':os.environ['PRODUCT_SOURCE_TREE'], 'control_commit':os.environ['GITHUB_SHA'],
+            'changed_control_paths':changed, 'preserved_inputs':sources,
+            'application_rebuild':'NOT_RUN', 'windows_nvda':'NOT_RUN', 'manual_nvda':'NOT_RUN'}
+        (evidence / 'source-binding.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps(report, sort_keys=True))
+    - name: Admit only the successful exact producer and its existing evidence artifact
+      id: producer
+      shell: python {0}
+      env:
+        ACTIONS_READ_TOKEN: ${{ github.token }}
+      run: |
+        import json, os, re, urllib.request
+        from pathlib import Path
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *args, **kwargs):
+                return None
+        api = urllib.request.build_opener(NoRedirect())
+        repository = 'Oleksii-debug/AudioTacticalFPS'
+        assert os.environ['GITHUB_REPOSITORY'] == repository
+        run_id = int(os.environ['PRODUCT_PRODUCER_RUN'])
+        token = os.environ['ACTIONS_READ_TOKEN']
+        assert token
+        def get(relative):
+            request = urllib.request.Request('https://api.github.com/repos/' + repository + relative,
+                headers={'Authorization':'Bearer ' + token, 'Accept':'application/vnd.github+json',
+                         'X-GitHub-Api-Version':'2022-11-28'})
+            with api.open(request, timeout=30) as response:
+                assert response.status == 200
+                raw = response.read(2 * 1024 * 1024 + 1)
+            assert len(raw) <= 2 * 1024 * 1024
+            return json.loads(raw)
+        run = get('/actions/runs/' + str(run_id))
+        assert run['id'] == run_id and run['workflow_id'] == 440658545
+        assert run['head_sha'] == os.environ['PRODUCT_SOURCE_SHA']
+        assert run['head_branch'] == 'resonance/canonical-focused-product-composed-20261204'
+        assert run['path'] == '.github/workflows/resonance-canonical-focused-product.yml'
+        assert run['event'] == 'push' and run['run_attempt'] == 1
+        assert run['status'] == 'completed' and run['conclusion'] == 'success', 'Exact producer is not yet successful'
+        expected = 'carr-windows-' + os.environ['PRODUCT_SOURCE_SHA'] + '-1'
+        listing = get('/actions/runs/' + str(run_id) + '/artifacts?per_page=100')
+        assert listing['total_count'] <= 100
+        artifacts = [row for row in listing['artifacts'] if row['name'] == expected]
+        assert len(artifacts) == 1, 'One exact original evidence artifact is required'
+        artifact = artifacts[0]
+        assert type(artifact['id']) is int and artifact['id'] > 0 and artifact['expired'] is False
+        assert 0 < artifact['size_in_bytes'] <= 512 * 1024 * 1024
+        assert re.fullmatch(r'sha256:[0-9a-f]{64}', artifact['digest'])
+        assert artifact['workflow_run']['id'] == run_id
+        assert artifact['workflow_run']['head_sha'] == os.environ['PRODUCT_SOURCE_SHA']
+        observed = {'schema':1, 'status':'EXACT_SUCCESSFUL_PRODUCER', 'repository':repository,
+            'run_id':run_id, 'run_attempt':1, 'workflow_id':440658545,
+            'source_commit':run['head_sha'], 'source_tree':os.environ['PRODUCT_SOURCE_TREE'],
+            'artifact':{key:artifact[key] for key in ('id','name','size_in_bytes','digest')}}
+        Path('ci-results/producer-artifact.json').write_text(json.dumps(observed, indent=2) + '\n', encoding='utf-8')
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+            output.write('artifact_id=' + str(artifact['id']) + '\n')
+        print(json.dumps(observed, sort_keys=True))
+    - name: Download the admitted existing producer evidence without rebuilding the app
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      with:
+        artifact-ids: ${{ steps.producer.outputs.artifact_id }}
+        github-token: ${{ github.token }}
+        repository: Oleksii-debug/AudioTacticalFPS
+        run-id: ${{ env.PRODUCT_PRODUCER_RUN }}
+        path: ${{ runner.temp }}/nvda-producer-download
+        digest-mismatch: error
+        skip-decompress: true
+    - name: Admit the original ZIP and copy only the six fixed wheel proof inputs
+      shell: python {0}
+      timeout-minutes: 3
+      run: |
+        import hashlib, json, os, stat, zipfile
+        from pathlib import Path
+        temporary = Path(os.environ['RUNNER_TEMP'])
+        download = temporary / 'nvda-producer-download'
+        entries = list(download.iterdir())
+        assert len(entries) == 1, 'One unchanged downloaded artifact file is required'
+        incoming = entries[0]
+        before = incoming.lstat()
+        assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+        assert not getattr(before, 'st_file_attributes', 0) & 0x400
+        admitted = json.loads(Path('ci-results/producer-artifact.json').read_bytes())['artifact']
+        assert before.st_size == admitted['size_in_bytes'] <= 512 * 1024 * 1024
+        selected = {
+            'tested-application-wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl':64 * 1024 * 1024,
+            'source-wheel-proof.json':1024 * 1024,
+            'tested-bundle-metadata/application-source.json':1024 * 1024,
+            'tested-bundle-metadata/bundle-manifest.json':8 * 1024 * 1024,
+            'tested-application-wheel.json':1024 * 1024,
+            'canonical-delivery.json':1024 * 1024,
+        }
+        destination = temporary / 'nvda-producer-evidence'
+        assert not destination.exists()
+        retained = {}
+        with incoming.open('rb') as stream:
+            opened = os.fstat(stream.fileno())
+            assert (opened.st_dev, opened.st_ino, opened.st_size) == (before.st_dev, before.st_ino, before.st_size)
+            digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+            assert 'sha256:' + digest == admitted['digest'], 'Downloaded bytes differ from admitted artifact'
+            # Same bounded stdlib EOCD/ZIP64 admission used by create_delivery.py.
+            end = zipfile._EndRecData(stream)
+            assert end is not None and end[zipfile._ECD_SIZE] <= 32 * 1024 * 1024
+            assert end[zipfile._ECD_ENTRIES_TOTAL] <= 50000
+            assert end[zipfile._ECD_ENTRIES_THIS_DISK] == end[zipfile._ECD_ENTRIES_TOTAL]
+            assert end[zipfile._ECD_DISK_NUMBER] == end[zipfile._ECD_DISK_START] == 0
+            assert 0 <= end[zipfile._ECD_OFFSET] <= end[zipfile._ECD_OFFSET] + end[zipfile._ECD_SIZE] <= before.st_size
+            stream.seek(0)
+            with zipfile.ZipFile(stream) as archive:
+                infos = archive.infolist()
+                assert len(infos) == end[zipfile._ECD_ENTRIES_TOTAL]
+                assert sum(info.file_size for info in infos) <= 2 * 1024 * 1024 * 1024
+                chosen = {}
+                for info in infos:
+                    assert len(info.filename) <= 1024
+                    if info.filename not in selected:
+                        continue
+                    assert info.filename not in chosen and info.orig_filename == info.filename
+                    kind = stat.S_IFMT(info.external_attr >> 16)
+                    assert not info.is_dir() and kind in (0, stat.S_IFREG)
+                    assert not info.external_attr & (stat.FILE_ATTRIBUTE_DIRECTORY | stat.FILE_ATTRIBUTE_REPARSE_POINT)
+                    assert not info.flag_bits & (1 | 0x40 | 0x2000)
+                    assert info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                    assert 0 < info.file_size <= selected[info.filename]
+                    chosen[info.filename] = info
+                assert set(chosen) == set(selected), 'All six original proof inputs are required once'
+                destination.mkdir()
+                for relative, limit in selected.items():
+                    path = destination / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    count, payload = 0, hashlib.sha256()
+                    with archive.open(chosen[relative]) as source, path.open('xb') as output:
+                        while block := source.read(1024 * 1024):
+                            count += len(block)
+                            assert count <= limit and count <= chosen[relative].file_size
+                            output.write(block)
+                            payload.update(block)
+                        output.flush()
+                        os.fsync(output.fileno())
+                    assert count == chosen[relative].file_size
+                    with path.open('rb') as output:
+                        assert hashlib.file_digest(output, 'sha256').hexdigest() == payload.hexdigest()
+                    retained[relative] = {'bytes':count, 'sha256':payload.hexdigest()}
+            stream.seek(0)
+            assert hashlib.file_digest(stream, 'sha256').hexdigest() == digest
+            after = incoming.lstat()
+            assert (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns) == (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+        record = {'schema':1, 'status':'SIX_FIXED_INPUTS_RETAINED', 'artifact':admitted,
+            'archive_entries':len(infos), 'archive_declared_unpacked_bytes':sum(info.file_size for info in infos),
+            'selected_inputs':retained, 'application_execution':'NOT_RUN',
+            'execution_profile':'fresh_venv_exact_tested_wheel', 'complete_core_installation':'NOT_RUN'}
+        Path('ci-results/selected-producer-evidence.json').write_text(json.dumps(record,indent=2) + '\n',encoding='utf-8')
+        print(json.dumps(record,sort_keys=True))
+    - name: Prepare the same pinned CPython and full desktop dependencies
+      shell: python {0}
+      timeout-minutes: 15
+      run: |
+        import hashlib, json, os, subprocess, sys, tarfile, urllib.request
+        from pathlib import Path
+        evidence = Path('ci-results')
+        temporary = Path(os.environ['RUNNER_TEMP'])
+        pin = json.loads(Path('packaging/windows-python.json').read_bytes())['download']
+        archive_path = temporary / 'current-product-nvda-cpython.tar.gz'
+        with urllib.request.urlopen(pin['url'], timeout=60) as response, archive_path.open('xb') as output:
+            size = 0
+            while block := response.read(1024 * 1024):
+                size += len(block)
+                assert size <= 128 * 1024 * 1024, 'Pinned interpreter download exceeds its limit'
+                output.write(block)
+        with archive_path.open('rb') as stream:
+            checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+        assert checksum == pin['sha256'], 'Pinned interpreter archive differs'
+        unpacked = temporary / 'current-product-nvda-cpython'
+        unpacked.mkdir()
+        with tarfile.open(archive_path, 'r:gz') as archive:
+            members = archive.getmembers()
+            assert len(members) <= 50000 and sum(item.size for item in members) <= 512 * 1024 * 1024
+            for item in members:
+                parts = Path(item.name).parts
+                assert parts and parts[0] == 'python' and '..' not in parts
+                assert item.isfile() or item.isdir(), 'Unexpected interpreter archive entry'
+            archive.extractall(unpacked, filter='data')
+        interpreter = unpacked / 'python/python.exe'
+        environment = temporary / 'current-product-nvda-installed'
+        assert not environment.exists()
+        subprocess.run([str(interpreter), '-I', '-B', '-m', 'venv', str(environment)], check=True)
+        python = environment / 'Scripts/python.exe'
+        identity = json.loads(subprocess.check_output([str(python), '-I', '-B', '-X', 'utf8', '-c',
+            'import json, struct, sys; assert sys.platform == "win32"; '
+            'assert sys.version_info[:3] == (3, 11, 18) and struct.calcsize("P") == 8; '
+            'print(json.dumps({"version": sys.version, "executable": sys.executable, "prefix": sys.prefix}))']))
+        subprocess.run([str(python), '-I', '-B', '-X', 'utf8', '-m', 'pip', 'install',
+            '--only-binary=:all:', '--no-deps', '--require-hashes',
+            '-r', 'packaging/windows-semantic-cp311.lock'], check=True)
+        subprocess.run([str(python), '-I', '-B', '-X', 'utf8', '-m', 'pip', 'check'], check=True)
+        subprocess.run([str(python), '-I', '-B', '-X', 'utf8', '-c',
+            'import importlib.metadata as m; assert not list(m.distributions(name="universal-research-library"))'], check=True)
+        (evidence / 'python-runtime.json').write_text(json.dumps({
+            'archive_sha256':checksum,'archive_bytes':size,'pin':'packaging/windows-python.json',
+            'bootstrap_python':sys.version,'runtime':identity}, indent=2) + '\n', encoding='utf-8')
+        with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+            output.write('NVDA_PYTHON=' + str(python) + '\n')
+    - name: Verify and install the exact previously tested application wheel
+      timeout-minutes: 4
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $verify = @'
+        import hashlib, importlib, json, os, re, runpy, subprocess, sys
+        from pathlib import Path
+        project = Path.cwd().resolve(strict=True)
+        incoming = Path(os.environ['RUNNER_TEMP']) / 'nvda-producer-evidence'
+        commit = os.environ['PRODUCT_SOURCE_SHA']
+        source_tree = os.environ['PRODUCT_SOURCE_TREE']
+        wheel = incoming / 'tested-application-wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl'
+        assert wheel.is_file() and wheel.stat().st_size <= 64 * 1024 * 1024
+        source = runpy.run_path(str(project / 'packaging/source_wheel.py'))
+        proof = source['verify_application_wheel'](wheel, project.parent, commit)
+        assert proof['source_tree'] == source_tree and proof['payload_files'] == 561
+        assert proof['required_runtime_files'] == 489
+        saved = json.loads((incoming / 'source-wheel-proof.json').read_text(encoding='utf-8-sig'))
+        assert saved == dict(status='PASS', **proof)
+        archived = json.loads((incoming / 'tested-bundle-metadata/application-source.json').read_bytes())
+        assert archived == proof
+        manifest_raw = (incoming / 'tested-bundle-metadata/bundle-manifest.json').read_bytes()
+        manifest = json.loads(manifest_raw)
+        assert manifest['source_commit'] == commit and manifest['source_tree'] == source_tree
+        assert manifest['files']['wheelhouse/' + wheel.name] == proof['wheel_sha256']
+        tested = json.loads((incoming / 'tested-application-wheel.json').read_text(encoding='utf-8-sig'))
+        assert tested['status'] == 'PASS' and tested['installed_bundle'] == 'PASS'
+        assert tested['source_commit'] == commit and tested['source_tree'] == source_tree
+        assert tested['wheel'] == wheel.name and tested['sha256'] == proof['wheel_sha256']
+        candidate = json.loads((incoming / 'canonical-delivery.json').read_bytes())
+        assert candidate['schema'] == 'resonance.canonical-transferable-candidate/1'
+        assert candidate['status'] == 'PASS_RETAINED_CANDIDATE'
+        assert candidate['source_commit'] == commit and candidate['source_tree'] == source_tree
+        assert candidate['same_source_full_bundle_checks'] == candidate['complete_archive_inverse'] == 'PASS'
+        subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'install',
+                        '--no-index', '--no-deps', str(wheel)], check=True)
+        subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'check'], check=True)
+        assert hashlib.sha256(wheel.read_bytes()).hexdigest() == proof['wheel_sha256']
+        checker = runpy.run_path(str(project / 'scripts/ci_check.py'))
+        identity = {}
+        exec(checker['INSTALLED_IDENTITY'], identity)
+        selected = {}
+        for name in ('carr_library', 'bootstrap'):
+            origin = Path(importlib.import_module(name).__file__).resolve(strict=True)
+            assert origin.is_relative_to(Path(sys.prefix).resolve(strict=True))
+            assert not origin.is_relative_to(project)
+            selected[name] = origin.parent
+        checked = identity['verify_packaged_python'](project, selected)
+        assert checked == 489
+        import importlib.metadata as metadata
+        lock = Path('packaging/windows-semantic-cp311.lock').read_text()
+        pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', lock, re.M))
+        actual = {name:metadata.version(name) for name in pins}
+        assert len(pins) == 55 and actual == pins
+        record = {'schema':1,'status':'PASS','source_commit':commit,'source_tree':source_tree,
+            'application_wheel':proof,'wheel_path':str(wheel),
+            'producer_run_id':int(os.environ['PRODUCT_PRODUCER_RUN']),
+            'producer_full_manifest_sha256':hashlib.sha256(manifest_raw).hexdigest(),
+            'installed_python_files':checked,'installed_package_roots':{k:str(v)for k,v in selected.items()},
+            'runtime_dependencies':actual,'application_rebuild':'NOT_RUN',
+            'native_nvda':'NOT_RUN','manual_nvda':'NOT_RUN',
+            'execution_profile':'fresh_venv_exact_tested_wheel','complete_core_installation':'NOT_RUN'}
+        Path('ci-results/installed-application.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps(record, sort_keys=True))
+        '@
+        & $env:NVDA_PYTHON -I -B -X utf8 -c $verify 2>&1 | Tee-Object 'ci-results/installed-application.log'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Prepare the hash-pinned official portable NVDA outside the product
+      timeout-minutes: 6
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $pin = Get-Content -Raw 'scripts/nvda-runtime.json' | ConvertFrom-Json
+        $asset = Join-Path $env:RUNNER_TEMP 'resonance-nvda-official.exe'
+        Invoke-WebRequest -Uri $pin.url -OutFile $asset
+        if ((Get-Item $asset).Length -ne $pin.bytes) { throw 'NVDA asset size differs from the official pin.' }
+        $digest = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($digest -ne $pin.sha256) { throw 'NVDA asset digest differs from the official pin.' }
+        $portable = Join-Path $env:RUNNER_TEMP 'resonance-nvda-portable'
+        $installLog = Join-Path (Get-Location) 'ci-results/nvda-portable-creation.log'
+        $created = Start-Process -FilePath $asset -ArgumentList @('--create-portable-silent', ('--portable-path="' + $portable + '"'), ('--log-file="' + $installLog + '"')) -PassThru -Wait
+        if ($created.ExitCode -ne 0) { throw "Portable NVDA creation exited $($created.ExitCode)." }
+        $executable = Join-Path $portable 'nvda.exe'
+        if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'The verified portable NVDA executable is absent.' }
+        "NVDA_EXE=$executable" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+        @{ status='PASS'; version=$pin.version; url=$pin.url; bytes=$pin.bytes; sha256=$digest; use=$pin.use } | ConvertTo-Json | Set-Content -Encoding utf8 'ci-results/nvda-runtime-identity.json'
+    - name: Require actual English and Ukrainian NVDA speech and ordinary keyboard workflows
+      timeout-minutes: 9
+      run: |
+        $ErrorActionPreference = 'Stop'
+        # Hosted Windows has no audio endpoint for eSpeak's WavePlayer. Use
+        # NVDA's real OneCore driver explicitly; queued speech and keyboard
+        # acceptance remain separate from physical audio/listening quality.
+        & $env:NVDA_PYTHON -I -B -X utf8 scripts/windows_nvda_smoke.py --nvda-exe $env:NVDA_EXE --synthesizer oneCore --source-commit $env:PRODUCT_SOURCE_SHA --output (Join-Path (Get-Location) 'ci-results/nvda')
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $receipt = Get-Content -Raw 'ci-results/nvda/result.json' | ConvertFrom-Json
+        if ($receipt.status -ne 'PASS' -or $receipt.languages.Count -ne 2) { throw 'Both real NVDA language runs are required.' }
+        foreach ($language in $receipt.languages) {
+          if ($language.status -ne 'PASS' -or $language.actual_nvda_queued_speech -ne 'PASS' -or $language.native_keyboard -ne 'PASS' -or $language.ordinary_shutdown -ne 'PASS' -or $language.nvda_ordinary_exit -ne 'PASS') { throw 'A mandatory native gate did not pass.' }
+          if ($language.app_owned_job_identity -ne 'PASS' -or $language.app_launcher_pid -le 0 -or $language.app_pid -le 0 -or $language.nvda_runtime.target_pid -ne $language.app_pid) { throw 'The actual interpreter must belong to the owned launch job and match the NVDA target.' }
+        }
+    - name: Recheck all installed bytes and preserve the exact bounded NVDA scope
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $verify = @'
+        import hashlib, importlib, json, os, runpy, subprocess, sys
+        from pathlib import Path
+        project = Path.cwd().resolve(strict=True)
+        before = json.loads(Path('ci-results/installed-application.json').read_bytes())
+        identity = {}
+        exec(runpy.run_path('scripts/ci_check.py')['INSTALLED_IDENTITY'], identity)
+        selected = {name:Path(importlib.import_module(name).__file__).resolve(strict=True).parent
+                    for name in ('carr_library','bootstrap')}
+        assert {k:str(v)for k,v in selected.items()} == before['installed_package_roots']
+        assert all(path.is_relative_to(Path(sys.prefix).resolve(strict=True)) for path in selected.values())
+        assert identity['verify_packaged_python'](project, selected) == before['installed_python_files'] == 489
+        assert hashlib.sha256(Path(before['wheel_path']).read_bytes()).hexdigest() == before['application_wheel']['wheel_sha256']
+        assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == os.environ['PRODUCT_SOURCE_SHA']
+        assert not subprocess.check_output(['git','status','--porcelain','--untracked-files=no']).strip()
+        result = json.loads(Path('ci-results/nvda/result.json').read_bytes())
+        assert result['status'] == 'PASS' and result['source_commit'] == os.environ['PRODUCT_SOURCE_SHA']
+        assert result['manual_nvda'] == result['auditory_quality'] == result['physical_braille'] == 'NOT_RUN'
+        assert result['selected_synthesizer'] == 'oneCore'
+        assert len(result['languages']) == 2 and {row['language']for row in result['languages']} == {'en','uk'}
+        for language in result['languages']:
+            assert language['status'] == 'PASS' and len(language['speech_checks']) == 5
+            assert all(language[key] == 'PASS'for key in ('actual_nvda_queued_speech','native_keyboard',
+                'ordinary_shutdown','nvda_ordinary_exit','app_owned_job_identity'))
+            assert language['nvda_runtime']['target_pid'] == language['app_pid']
+        receipt = {'schema':1,'status':'PASS','scope':'ACTUAL_INSTALLED_NVDA_EN_UK_DESKTOP',
+            'product_source':os.environ['PRODUCT_SOURCE_SHA'],'product_tree':os.environ['PRODUCT_SOURCE_TREE'],
+            'control_commit':os.environ['GITHUB_SHA'],'producer':json.loads(Path('ci-results/producer-artifact.json').read_bytes()),
+            'installed_application':before,'nvda_result_sha256':hashlib.sha256(Path('ci-results/nvda/result.json').read_bytes()).hexdigest(),
+            'unchanged_installed_python_files':489,'actual_nvda_queued_speech':'PASS','native_keyboard':'PASS',
+            'ordinary_app_and_nvda_shutdown':'PASS','application_rebuild':'NOT_RUN',
+            'manual_nvda':'NOT_RUN','auditory_quality':'NOT_RUN','physical_braille':'NOT_RUN',
+            'final_download_receiver':'SEPARATE_REQUIRED_GATE','private_components':'NOT_USED',
+            'execution_profile':'fresh_venv_exact_tested_wheel','complete_core_installation':'NOT_RUN'}
+        Path('ci-results/current-product-nvda-acceptance.json').write_text(json.dumps(receipt,indent=2) + '\n',encoding='utf-8')
+        print(json.dumps(receipt,sort_keys=True))
+        '@
+        & $env:NVDA_PYTHON -I -B -X utf8 -c $verify 2>&1 | Tee-Object 'ci-results/current-product-nvda-acceptance.log'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve only generated textual acceptance evidence
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: Resonance-current-product-NVDA-2adac96-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          product/carr-library/ci-results/*.json
+          product/carr-library/ci-results/*.txt
+          product/carr-library/ci-results/*.log
+          product/carr-library/ci-results/nvda/result.json
+          product/carr-library/ci-results/nvda/*/result.json
+          product/carr-library/ci-results/nvda/*/app-identity.json
+          product/carr-library/ci-results/nvda/*/start.json
+          product/carr-library/ci-results/nvda/*/nvda-events.jsonl
+          product/carr-library/ci-results/nvda/*/*.log
+        if-no-files-found: error
+        retention-days: 30
+    needs: contracts
