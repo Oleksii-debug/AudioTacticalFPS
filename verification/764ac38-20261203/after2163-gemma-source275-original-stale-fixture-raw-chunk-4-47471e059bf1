@@ -1,0 +1,22 @@
+-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T13:19:56.3147054Z Removing includeIf entries pointing to credentials config files
+2026-12-04T13:19:56.3156538Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T13:19:56.3386023Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T13:19:56.7488115Z Post job cleanup.
+2026-12-04T13:19:56.8912599Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T13:19:56.9132224Z git version 2.56.1.windows.1
+2026-12-04T13:19:56.9169749Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\9fe82dae-a7c7-4df5-a815-341f557d7c35\.gitconfig'
+2026-12-04T13:19:56.9185311Z Temporarily overriding HOME='D:\a\_temp\9fe82dae-a7c7-4df5-a815-341f557d7c35' before making global git config changes
+2026-12-04T13:19:56.9186102Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T13:19:56.9194182Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-04T13:19:56.9425347Z Removing SSH command configuration
+2026-12-04T13:19:56.9433915Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T13:19:56.9670329Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T13:19:57.3353799Z Removing HTTP extra header
+2026-12-04T13:19:57.3362021Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T13:19:57.3590125Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T13:19:57.7475674Z Removing includeIf entries pointing to credentials config files
+2026-12-04T13:19:57.7485085Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T13:19:57.7724947Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T13:19:58.1699657Z Cleaning up orphan processes
+2026-12-04T13:19:58.1778253Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

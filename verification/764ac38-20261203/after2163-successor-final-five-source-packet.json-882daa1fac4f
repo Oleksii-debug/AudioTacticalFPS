@@ -1,0 +1,122 @@
+{
+  "schema": "resonance-successor-final-five-input-source/1",
+  "status": "SOURCE_ONLY_PENDING_NATIVE16_AND_TRANSLATION_ACCEPTANCE",
+  "base_peer": "d4ded980e1085b790475341160f200b63a15c885",
+  "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+  "actual_build_receipt": "779f336dc3192c808de6eac89231cd2c8c9a38f8",
+  "actual_release": 469174855,
+  "contract": {
+    "blob": "3c9ec5d44b897ab9774038d5fb6f934e24a75c5a",
+    "bytes": 687,
+    "sha256": "17c4f91c26f1b065de7545afd54089500f9756a5e19fe98c5c46c13279194395"
+  },
+  "extra_assets": {
+    "sources": {
+      "id": 832208899,
+      "name": "Resonance-Sources-48f08eea2b57-setup-dff6ebaf23b7.zip",
+      "bytes": 329317432,
+      "sha256": "50499359bcd1f4216e6aff373d4faf44b018b8c4f72f0e11994dae4b4f745b58"
+    },
+    "guide_uk": {
+      "id": 832209588,
+      "name": "START_SETUP_UK.txt",
+      "bytes": 998,
+      "sha256": "d905e7ee09287b3d364867f670bba83406984979777fbd909f409014f9d74a40"
+    },
+    "guide_en": {
+      "id": 832209753,
+      "name": "START_SETUP_EN.txt",
+      "bytes": 659,
+      "sha256": "7e65729285ed1c447c3cceb4b196ae425d31af9a7b373a57f2f69a598699c1a3"
+    }
+  },
+  "reader": {
+    "path": "carr-library/scripts/read_successor_setup_finalization_inputs.py",
+    "before": "bf810a7b61c77602e6af3ed167ff3b7e10d656fb",
+    "after": "6d199e0838ca7f360271bc399ba201d8a595baff",
+    "bytes": 14815,
+    "sha256": "2361db4cdd1eaae1254e102128265c57ee1dc43f652e20e29d33c701f7ff9203",
+    "transforms": [
+      {
+        "before": "\"\"\"Read all five exact retained Setup assets for data-only final handoff.",
+        "after": "\"\"\"Read all five exact successor Setup assets for data-only final handoff.",
+        "note": "Current target scope"
+      },
+      {
+        "before": "APPLICATION = \"6556e370c7b179161148c03ee74c375ccdf99be5\"\nTREE = \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"",
+        "after": "APPLICATION = \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\nTREE = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"",
+        "note": "Actual successor application"
+      },
+      {
+        "before": "    \"carr-library/scripts/read_standard_setup_owner_assets.py\": \"5fda85837b2eeaf49dec049ee4e5760f78c2b1f3\",",
+        "after": "    \"carr-library/scripts/read_successor_setup_owner_assets.py\": \"0d5ab3e1ff1d2fb16c3f1d534c000133168a2255\",",
+        "note": "Source140-qualified successor materializer"
+      },
+      {
+        "before": "    \"carr-library/packaging/setup-nvda-owner-inputs.json\": \"8e5521582aa2eb87b1cdee2048d4f5d1a343d160\",",
+        "after": "    \"carr-library/packaging/successor-setup-nvda-owner-inputs.json\": \"3c9ec5d44b897ab9774038d5fb6f934e24a75c5a\",",
+        "note": "Exact actual current pair"
+      },
+      {
+        "before": "EXTRA_ASSETS = {\n    \"sources\": {\n        \"id\": 831382233,\n        \"name\": \"Resonance-Sources-6556e370c7b1-setup-030553b7baaf.zip\",\n        \"bytes\": 313325084,\n        \"sha256\": \"2e5e6d4c18f4d731554578caad33f6376539cfc187c37d48953364d988ec11e3\"\n    },\n    \"guide_uk\": {\n        \"id\": 831383038,\n        \"name\": \"START_SETUP_UK.txt\",\n        \"bytes\": 1418,\n        \"sha256\": \"c2f48f1baffd2f0b1ffe7c089d437c00e13c8306e6e2f9d006f776e1a48e0909\"\n    },\n    \"guide_en\": {\n        \"id\": 831383207,\n        \"name\": \"START_SETUP_EN.txt\",\n        \"bytes\": 837,\n        \"sha256\": \"4c589a8d512f81028c22e8629c73c048e5ec68698b41244f69aa70df4fa2e638\"\n    }\n}",
+        "after": "EXTRA_ASSETS = {\n    \"sources\": {\n        \"id\": 832208899,\n        \"name\": \"Resonance-Sources-48f08eea2b57-setup-dff6ebaf23b7.zip\",\n        \"bytes\": 329317432,\n        \"sha256\": \"50499359bcd1f4216e6aff373d4faf44b018b8c4f72f0e11994dae4b4f745b58\"\n    },\n    \"guide_uk\": {\n        \"id\": 832209588,\n        \"name\": \"START_SETUP_UK.txt\",\n        \"bytes\": 998,\n        \"sha256\": \"d905e7ee09287b3d364867f670bba83406984979777fbd909f409014f9d74a40\"\n    },\n    \"guide_en\": {\n        \"id\": 832209753,\n        \"name\": \"START_SETUP_EN.txt\",\n        \"bytes\": 659,\n        \"sha256\": \"7e65729285ed1c447c3cceb4b196ae425d31af9a7b373a57f2f69a598699c1a3\"\n    }\n}",
+        "note": "Actual separately measured Sources and two original guides"
+      },
+      {
+        "before": "    original = loaded(root, \"carr-library/scripts/read_standard_setup_owner_assets.py\",\n                      \"_setup_original_materializer\")",
+        "after": "    original = loaded(root, \"carr-library/scripts/read_successor_setup_owner_assets.py\",\n                      \"_setup_successor_materializer\")",
+        "note": "Load exact successor pair authority"
+      },
+      {
+        "before": "\"schema\": \"resonance-standard-setup-finalization-input-observation/1\"",
+        "after": "\"schema\": \"resonance-successor-setup-finalization-input-observation/1\"",
+        "note": "Distinct observation identity"
+      },
+      {
+        "before": "\"purpose\": \"standard-setup-native-finalization\"",
+        "after": "\"purpose\": \"successor-setup-native-finalization\"",
+        "note": "Current target purpose"
+      }
+    ],
+    "full_inverse": "EXACT"
+  },
+  "tests": {
+    "path": "carr-library/tests/packaging/test_successor_setup_finalization_inputs.py",
+    "before": "23320bf5032f4a655dee78562c09e28ae312ad04",
+    "after": "b6c83f082d3b1293a0df57bb4572e4fa4f42ef68",
+    "bytes": 14396,
+    "sha256": "704e606ad240854dec613b04950b103abcb1938f221d727f0204a52b6bc78eb6",
+    "methods": 4,
+    "transforms": [
+      {
+        "before": "q = loaded(\"_setup_finalization_inputs_contracts\", \"scripts/read_standard_setup_finalization_inputs.py\")",
+        "after": "q = loaded(\"_setup_successor_finalization_inputs_contracts\", \"scripts/read_successor_setup_finalization_inputs.py\")",
+        "note": "Current separate five-input reader module"
+      },
+      {
+        "before": "original = loaded(\"_setup_rebuild_original_materializer\", \"scripts/read_standard_setup_owner_assets.py\")",
+        "after": "original = loaded(\"_setup_successor_original_materializer\", \"scripts/read_successor_setup_owner_assets.py\")",
+        "note": "Qualified successor pair authority"
+      },
+      {
+        "before": "\"4c452f34c15b9e5312079261bb4b6f789d9a4c106e4993202c76326fe1dda08b\"",
+        "after": "\"17c4f91c26f1b065de7545afd54089500f9756a5e19fe98c5c46c13279194395\"",
+        "note": "Exact actual two-asset contract bytes"
+      },
+      {
+        "before": "        expected_extras = {\n            \"sources\": {\n                \"id\": 831382233,\n                \"name\": \"Resonance-Sources-6556e370c7b1-setup-030553b7baaf.zip\",\n                \"bytes\": 313325084,\n                \"sha256\": \"2e5e6d4c18f4d731554578caad33f6376539cfc187c37d48953364d988ec11e3\"\n            },\n            \"guide_uk\": {\n                \"id\": 831383038,\n                \"name\": \"START_SETUP_UK.txt\",\n                \"bytes\": 1418,\n                \"sha256\": \"c2f48f1baffd2f0b1ffe7c089d437c00e13c8306e6e2f9d006f776e1a48e0909\"\n            },\n            \"guide_en\": {\n                \"id\": 831383207,\n                \"name\": \"START_SETUP_EN.txt\",\n                \"bytes\": 837,\n                \"sha256\": \"4c589a8d512f81028c22e8629c73c048e5ec68698b41244f69aa70df4fa2e638\"\n            }\n        }\n",
+        "after": "        expected_extras = {\n            \"sources\": {\n                \"id\": 832208899,\n                \"name\": \"Resonance-Sources-48f08eea2b57-setup-dff6ebaf23b7.zip\",\n                \"bytes\": 329317432,\n                \"sha256\": \"50499359bcd1f4216e6aff373d4faf44b018b8c4f72f0e11994dae4b4f745b58\"\n            },\n            \"guide_uk\": {\n                \"id\": 832209588,\n                \"name\": \"START_SETUP_UK.txt\",\n                \"bytes\": 998,\n                \"sha256\": \"d905e7ee09287b3d364867f670bba83406984979777fbd909f409014f9d74a40\"\n            },\n            \"guide_en\": {\n                \"id\": 832209753,\n                \"name\": \"START_SETUP_EN.txt\",\n                \"bytes\": 659,\n                \"sha256\": \"7e65729285ed1c447c3cceb4b196ae425d31af9a7b373a57f2f69a598699c1a3\"\n            }\n        }\n",
+        "note": "Exact measured current Sources and guides"
+      }
+    ],
+    "full_inverse": "EXACT",
+    "original_four_methods_and_assertions_unchanged": true
+  },
+  "scope": [
+    "Fresh copy of the exact current two-asset contract extends with exactly three fixed measured rows; original contract is never mutated.",
+    "Underlying267df guard/download and stock publisher/wait/source/path behavior remain unchanged; same single900 active seconds plus completed3605 maximum wait.",
+    "All five actual files remain unchanged; source prepares later data-only final handoff only, no Setup/model execution or publication."
+  ],
+  "execution": "NOT_RUN"
+}

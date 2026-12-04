@@ -1,0 +1,485 @@
+{
+  "schema": "resonance-gemma4-stock-api-and-exact-wheel-continuation/1",
+  "status": "PREPARED_UNREFERENCED_AWAITING_FINAL_CALLER_PEER",
+  "original_native_failure": {
+    "run": 47336006655,
+    "job": 145051416721,
+    "qualifier": "d8f30e356734c04daab4db57c9c3b209b4656241",
+    "receipt": "895d87b49d6f35d5488da19b68fd6376ff30c01b",
+    "recovery": "872bcfbbcae0845546b8534c07a76a096bb19131",
+    "full66_chunk_index": "f63e5d0de6eea27afb68d8533f5c5d2b3c5c0487",
+    "model_completions": 0
+  },
+  "application": {
+    "commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "whole3259unchanged": true
+  },
+  "components": {
+    "api_projection": {
+      "packet": "56575f07ac8f985e734a289c0a1adcba43a5ac95",
+      "core_peer": "d3637400f298a7b7f4dfd24393291e7992cde39a",
+      "fixture_peer": "5dceb27a3fe24f601a69705eebba8c8209da1653",
+      "all_four_full_inverses_independently_verified": true,
+      "files": [
+        {
+          "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+          "blob": "fe53971734eb7255615e715477d6592decead1fd",
+          "bytes": 41585,
+          "sha256": "9bc0f71c4a14f21683b8da3a6987e46954e361fcc9a669684310a2271e57d5c4"
+        },
+        {
+          "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+          "blob": "4d95b7e88049fb7e420615d3b777726f300748be",
+          "bytes": 32518,
+          "sha256": "fb0277a4a71a570b826a25c350bcfe3f500cb866dddde9443ab236520805dc0d"
+        },
+        {
+          "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+          "blob": "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10",
+          "bytes": 46609,
+          "sha256": "f922f611bc5a24bf199e83ac5d56601614e9ea3b1fa3a5aed3234bbdd7bf6683"
+        },
+        {
+          "path": "carr-library/tests/qualification/test_gemma4_session.py",
+          "blob": "135a72365fd202299965ea781627c62504142efa",
+          "bytes": 39545,
+          "sha256": "371a58887ebf5848a9a2768f27988a53f0501436fd400dedd946ee9dc35d5634"
+        }
+      ]
+    },
+    "provided_wheel_core": {
+      "packet": "1d2ff49e513f4618d84abe7b383c14a271d20d40",
+      "peer": "d18c440edd554cbfad24f54ca1852789eb13388d",
+      "path": "carr-library/scripts/prepare_owner_engine_core.ps1",
+      "before": "c8c9845088f496737dc923e7a3c5864494ff2849",
+      "after": "a8e1a23cd998c7823572f2928f1785d13d542620",
+      "transforms": [
+        {
+          "before": "  [ValidateSet('Prepare','Verify')][string]$Stage = 'Prepare'\n",
+          "after": "  [ValidateSet('Prepare','Verify')][string]$Stage = 'Prepare',\n  [string]$QualifiedApplicationWheel = ''\n",
+          "count": 1
+        },
+        {
+          "before": "$expectedTree = '9cc9e4fdd5bf4fc45bc0c988042891531b76edeb'\n",
+          "after": "$expectedTree = '9cc9e4fdd5bf4fc45bc0c988042891531b76edeb'\n$qualifiedWheelName = 'universal_research_library-0.2.0.dev3-py3-none-any.whl'\n$qualifiedWheelBytes = 2737344\n$qualifiedWheelSha = 'a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580'\n",
+          "count": 1
+        },
+        {
+          "before": "    python -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .\n    if ($LASTEXITCODE -ne 0) { throw 'Application wheel creation failed.' }",
+          "after": "    if ($QualifiedApplicationWheel) {\n      if (-not [System.IO.Path]::IsPathFullyQualified($QualifiedApplicationWheel)) { throw 'Use an absolute qualified application wheel path.' }\n      $retainedWheel = Get-Item -LiteralPath $QualifiedApplicationWheel -Force\n      if ($retainedWheel -isnot [System.IO.FileInfo] -or ($retainedWheel.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 -or [string]$retainedWheel.LinkType -ne '') { throw 'The qualified application wheel must be an ordinary unlinked file.' }\n      if ($retainedWheel.Name -cne $qualifiedWheelName -or $retainedWheel.Length -ne $qualifiedWheelBytes -or (Get-FileHash -LiteralPath $retainedWheel.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -cne $qualifiedWheelSha) { throw 'The exact retained Windows application wheel differs.' }\n      $retainedCopy = Join-Path $firstParty $qualifiedWheelName\n      if (Test-Path -LiteralPath $retainedCopy) { throw 'The first-party wheel copy must be new.' }\n      [System.IO.File]::Copy($retainedWheel.FullName, $retainedCopy, $false)\n      $copiedWheel = Get-Item -LiteralPath $retainedCopy -Force\n      if ($copiedWheel.Length -ne $qualifiedWheelBytes -or (Get-FileHash -LiteralPath $retainedCopy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $qualifiedWheelSha) { throw 'The retained wheel changed during its exclusive copy.' }\n    } else {\n      python -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .\n      if ($LASTEXITCODE -ne 0) { throw 'Application wheel creation failed.' }\n    }",
+          "count": 1
+        },
+        {
+          "before": "  if ($LASTEXITCODE -ne 0) { throw 'The full build-host source-wheel verification failed.' }\n",
+          "after": "  if ($LASTEXITCODE -ne 0) { throw 'The full build-host source-wheel verification failed.' }\n  if ($QualifiedApplicationWheel) {\n    $qualifiedProof = Get-Content -LiteralPath $sourceProof -Raw | ConvertFrom-Json\n    if ($qualifiedProof.wheel_sha256 -cne $qualifiedWheelSha -or $qualifiedProof.wheel_relative -cne ('wheelhouse/' + $qualifiedWheelName)) { throw 'The installed CORE did not consume the exact retained Windows wheel.' }\n  }\n",
+          "count": 1
+        }
+      ],
+      "whole_forward_inverse": true
+    },
+    "unchanged_qualified_reader": {
+      "sources": [
+        {
+          "key": "wheel-reader",
+          "path": "carr-library/scripts/read_qualified_application_wheel.py",
+          "blob": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+          "bytes": 15666,
+          "sha256": "90eef415ff510003cf9c6e55642dcf00f0c4729ce962d01a15f0f10e4de0d9b6"
+        },
+        {
+          "key": "wheel-contract",
+          "path": "carr-library/packaging/qualified-windows-application-wheel-inputs.json",
+          "blob": "cc813d453e2a8e180d74f687702b6b7bb4bbc47e",
+          "bytes": 846,
+          "sha256": "51125d852eb830ede9c35cf798c229f55505a49e57f7fad96b7b0bb2aea5208c"
+        },
+        {
+          "key": "standard-reader",
+          "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+          "blob": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+          "bytes": 8370,
+          "sha256": "b82c0abbd0a1b3cb34815c8cd5b79e27f28554c667051afc2944de6e80dcf583"
+        },
+        {
+          "key": "asset-reader",
+          "path": "carr-library/scripts/read_setup_asset_bytes.py",
+          "blob": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+          "bytes": 11688,
+          "sha256": "c86d22f32e4415b49f294ba9fd7504ab6abf494172a73a0e2e76474ae40b7e4e"
+        },
+        {
+          "key": "setup-contract",
+          "path": "carr-library/packaging/setup-nvda-owner-inputs.json",
+          "blob": "f8d79f159d69d7bd659e5c52dc1488a2cc238064",
+          "bytes": 827,
+          "sha256": "dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee"
+        }
+      ],
+      "actual_source12_receipt": "04219940fe7b304d13acbe65390665833e46aa0a",
+      "fixed_private_authority": "39cf1d24dd6d8ce3fdea1950eacfc75dfeb20a98",
+      "fresh_release_and_two_asset_API_match": true
+    }
+  },
+  "dependent_sources": [
+    {
+      "key": "builder",
+      "path": "carr-library/packaging/build_gemma4_owner_kit.py",
+      "before": "9188eb9d13b1a34771f8d5251406897f39ab90fa",
+      "after": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+      "bytes": 40780,
+      "sha256": "e7a84d7608d7ecfee987d80b82960b6785387ef9af5ccbd9bbd0bd5846570530",
+      "transforms": [
+        {
+          "before": "c47ff8f837ada52773414084f92f4948019cd7e2",
+          "after": "fe53971734eb7255615e715477d6592decead1fd",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "controller",
+      "path": "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py",
+      "before": "5ef161f607de30a1e65751581d4aaedb1622a3d3",
+      "after": "4678e6b0ac759ed087e8f41882e9314421da7bfb",
+      "bytes": 47188,
+      "sha256": "e15f874fe12dff6dfea521febcb8c420e9178770857665686a7a64a5b4dae34a",
+      "transforms": [
+        {
+          "before": "9188eb9d13b1a34771f8d5251406897f39ab90fa",
+          "after": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+          "count": 1
+        },
+        {
+          "before": "c47ff8f837ada52773414084f92f4948019cd7e2",
+          "after": "fe53971734eb7255615e715477d6592decead1fd",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "binder",
+      "path": "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py",
+      "before": "26fe9b87a94e0692b56821fccfd3de5ab8235115",
+      "after": "1995abb5b2a7ade1da14ba3c2db356591c8c8f46",
+      "bytes": 24158,
+      "sha256": "130df18c5bffbb0fd503817bbbb6a9717774a6744aaf9483dfecd948ae9565e7",
+      "transforms": [
+        {
+          "before": "9188eb9d13b1a34771f8d5251406897f39ab90fa",
+          "after": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+          "count": 1
+        },
+        {
+          "before": "5ef161f607de30a1e65751581d4aaedb1622a3d3",
+          "after": "4678e6b0ac759ed087e8f41882e9314421da7bfb",
+          "count": 1
+        },
+        {
+          "before": "\"carr-library/tests/qualification/test_gemma4_protocol.py\": 32,",
+          "after": "\"carr-library/tests/qualification/test_gemma4_protocol.py\": 33,",
+          "count": 1
+        },
+        {
+          "before": "contracts[\"tests\"] == 274",
+          "after": "contracts[\"tests\"] == 275",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/resonance-gemma4-owner-native.yml",
+    "before": "e5610f53ae870907a93e2254da975d56c75ee779",
+    "after": "ee943ba2bb97b293e90f8c983b4f93114381cab1",
+    "bytes": 31079,
+    "sha256": "dc1cb2ef3e72b72a22b2bd1397627e6c92ce03a54c63ad6a03f75f176ca93df9",
+    "transforms": [
+      {
+        "before": "\"carr-library/scripts/qualification/gemma4/gemma4_core.py\": \"c47ff8f837ada52773414084f92f4948019cd7e2\"",
+        "after": "\"carr-library/scripts/qualification/gemma4/gemma4_core.py\": \"fe53971734eb7255615e715477d6592decead1fd\"",
+        "count": 1
+      },
+      {
+        "before": "\"carr-library/tests/qualification/test_gemma4_protocol.py\": \"c9f2e6e6101bba466821d90f8e297d3cf4317c10\"",
+        "after": "\"carr-library/tests/qualification/test_gemma4_protocol.py\": \"4d95b7e88049fb7e420615d3b777726f300748be\"",
+        "count": 1
+      },
+      {
+        "before": "\"carr-library/tests/qualification/test_gemma4_worker.py\": \"d87cff69360d94b117b8664b3b3afaba6d19c25d\"",
+        "after": "\"carr-library/tests/qualification/test_gemma4_worker.py\": \"36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10\"",
+        "count": 1
+      },
+      {
+        "before": "\"carr-library/tests/qualification/test_gemma4_session.py\": \"333e3f19b94e6fae81ddf183dff6e2614cfb4ce2\"",
+        "after": "\"carr-library/tests/qualification/test_gemma4_session.py\": \"135a72365fd202299965ea781627c62504142efa\"",
+        "count": 1
+      },
+      {
+        "before": "\"carr-library/packaging/build_gemma4_owner_kit.py\": \"9188eb9d13b1a34771f8d5251406897f39ab90fa\"",
+        "after": "\"carr-library/packaging/build_gemma4_owner_kit.py\": \"2ab39f4f634c748f6d88f21f995307aef22c102a\"",
+        "count": 1
+      },
+      {
+        "before": "\"carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py\": \"5ef161f607de30a1e65751581d4aaedb1622a3d3\"",
+        "after": "\"carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py\": \"4678e6b0ac759ed087e8f41882e9314421da7bfb\"",
+        "count": 1
+      },
+      {
+        "before": "\"carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py\": \"26fe9b87a94e0692b56821fccfd3de5ab8235115\"",
+        "after": "\"carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py\": \"1995abb5b2a7ade1da14ba3c2db356591c8c8f46\"",
+        "count": 1
+      },
+      {
+        "before": "\"carr-library/scripts/prepare_owner_engine_core.ps1\": \"c8c9845088f496737dc923e7a3c5864494ff2849\"",
+        "after": "\"carr-library/scripts/prepare_owner_engine_core.ps1\": \"a8e1a23cd998c7823572f2928f1785d13d542620\"",
+        "count": 1
+      },
+      {
+        "before": "              \"carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py\": \"6805500203409e6aafb120ac62703a3c7e101d45\",\n",
+        "after": "              \"carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py\": \"6805500203409e6aafb120ac62703a3c7e101d45\",\n              \"carr-library/scripts/read_qualified_application_wheel.py\": \"e14cadbd8cbf13acc483fee72389c23374c2ac50\",\n              \"carr-library/packaging/qualified-windows-application-wheel-inputs.json\": \"cc813d453e2a8e180d74f687702b6b7bb4bbc47e\",\n              \"carr-library/scripts/read_standard_setup_owner_assets.py\": \"5fda85837b2eeaf49dec049ee4e5760f78c2b1f3\",\n              \"carr-library/scripts/read_setup_asset_bytes.py\": \"267df4222b79fc6e9e975a62bb308dc1348e3445\",\n              \"carr-library/packaging/setup-nvda-owner-inputs.json\": \"f8d79f159d69d7bd659e5c52dc1488a2cc238064\",\n",
+        "count": 1
+      },
+      {
+        "before": "      - name: Bind every source and run all274 isolated stdlib contracts",
+        "after": "      - name: Bind every source and run all275 isolated stdlib contracts",
+        "count": 1
+      },
+      {
+        "before": "(\"carr-library/tests/qualification/test_gemma4_protocol.py\",32)",
+        "after": "(\"carr-library/tests/qualification/test_gemma4_protocol.py\",33)",
+        "count": 1
+      },
+      {
+        "before": "assert report[\"tests\"]==274",
+        "after": "assert report[\"tests\"]==275",
+        "count": 1
+      },
+      {
+        "before": "          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[\"bc3a8a6714f6499947d72553040d1026389cf139\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^\").split()[1:]==[base]\n          assert set(git(\"diff\",\"--name-only\",\"HEAD^\",\"HEAD\").splitlines())=={\n              workflow,\"carr-library/tests/qualification/test_gemma4_native_pe.py\"}\n          assert len(old)==3259 and len(new)==3300",
+        "after": "          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[\"d8f30e356734c04daab4db57c9c3b209b4656241\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^\").split()[1:]==[\"bc3a8a6714f6499947d72553040d1026389cf139\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^^\").split()[1:]==[base]\n          assert set(git(\"diff\",\"--name-only\",\"HEAD^\",\"HEAD\").splitlines())=={\n              \".github/workflows/resonance-gemma4-owner-native.yml\",\n              \"carr-library/packaging/build_gemma4_owner_kit.py\",\n              \"carr-library/packaging/qualified-windows-application-wheel-inputs.json\",\n              \"carr-library/packaging/setup-nvda-owner-inputs.json\",\n              \"carr-library/scripts/prepare_owner_engine_core.ps1\",\n              \"carr-library/scripts/qualification/gemma4/gemma4_core.py\",\n              \"carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py\",\n              \"carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py\",\n              \"carr-library/scripts/read_qualified_application_wheel.py\",\n              \"carr-library/scripts/read_setup_asset_bytes.py\",\n              \"carr-library/scripts/read_standard_setup_owner_assets.py\",\n              \"carr-library/tests/qualification/test_gemma4_protocol.py\",\n              \"carr-library/tests/qualification/test_gemma4_session.py\",\n              \"carr-library/tests/qualification/test_gemma4_worker.py\",\n          }\n          assert len(old)==3259 and len(new)==3305",
+        "count": 1
+      },
+      {
+        "before": "      - name: Build and admit the separate installed CORE3.11.18\n        id: core\n        timeout-minutes: 35\n        run: |\n          $ErrorActionPreference = 'Stop'\n          & ./carr-library/scripts/prepare_owner_engine_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:GEMMA_OWNER_STAGE 'core') -Evidence (Join-Path $env:GEMMA_OWNER_EVIDENCE 'core') -Stage Prepare\n          if ($LASTEXITCODE -ne 0) { throw 'The complete installed CORE preparation failed.' }\n      - name: Measure the exact Windows application wheel on the original build host\n        timeout-minutes: 5\n        run: |\n          $ErrorActionPreference = 'Stop'\n          python -I -B -X utf8 carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py\n          if ($LASTEXITCODE -ne 0) { throw 'The exact fresh Windows application source-wheel proof failed.' }\n      - name: Retain the actual consumed Windows wheel under complete installed CORE identity\n        timeout-minutes: 8\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $installed = Join-Path $env:GEMMA_OWNER_STAGE 'core/prepared/.venv/Scripts/python.exe'\n          & $installed -I -B -X utf8 carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py\n          if ($LASTEXITCODE -ne 0) { throw 'The exact installed Windows application wheel handoff failed.' }\n      - name: Retain the Windows application wheel and proof as a separately guarded private pair\n        timeout-minutes: 80\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          $ErrorActionPreference = 'Stop'\n          python -I -B -X utf8 carr-library/scripts/wait_owner_publisher.py --qualification-root (Get-Location).Path --qualification-commit $env:GITHUB_SHA --observation (Join-Path $env:GEMMA_OWNER_EVIDENCE 'private-windows-application-wheel-rate-wait.json') -- --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 48f08eea2b57d42e83d45493fda24c9df9db3898 --artifact-dir (Join-Path $env:GEMMA_OWNER_STAGE 'private-windows-application-wheel') --manifest (Join-Path $env:GEMMA_OWNER_STAGE 'private-windows-application-wheel/private-handoff-manifest.json') --receipt (Join-Path $env:GEMMA_OWNER_EVIDENCE 'private-windows-application-wheel-publication.json')\n          if ($LASTEXITCODE -ne 0) { throw 'The unchanged private publisher refused the Windows application wheel pair.' }\n",
+        "after": "      - name: Reuse the exact previously qualified Windows wheel and original receipt\n        timeout-minutes: 80\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $inputRoot = Join-Path $env:GEMMA_OWNER_STAGE 'qualified-wheel'\n          $inputReceipt = Join-Path $env:GEMMA_OWNER_EVIDENCE 'qualified-windows-application-wheel-input.json'\n          $observation = Join-Path $env:GEMMA_OWNER_EVIDENCE 'qualified-windows-application-wheel-requests.json'\n          python -I -B -X utf8 carr-library/scripts/read_qualified_application_wheel.py --qualification-root (Get-Location).Path --qualification-commit $env:GITHUB_SHA --output $inputRoot --receipt $inputReceipt --observation $observation\n          if ($LASTEXITCODE -ne 0) { throw 'The exact existing Windows wheel pair was not materialized.' }\n          $qualified = Get-Content -LiteralPath $inputReceipt -Raw | ConvertFrom-Json\n          if ($qualified.status -cne 'PASS' -or $qualified.application_commit -cne '48f08eea2b57d42e83d45493fda24c9df9db3898' -or $qualified.application_tree -cne '9cc9e4fdd5bf4fc45bc0c988042891531b76edeb' -or $qualified.qualification_commit -cne $env:GITHUB_SHA -or $qualified.selected_asset_count -ne 2) { throw 'The materialized wheel authority differs.' }\n          $wheel = $qualified.inputs.wheel\n          $receipt = $qualified.inputs.receipt\n          if ($wheel.bytes -ne 2737344 -or $wheel.sha256 -cne 'a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580' -or $receipt.bytes -ne 2880 -or $receipt.sha256 -cne 'c0527da7be900ddffccf58e29b88a21973d7d52abebf0b7bafa47f6f90661dae') { throw 'The measured original wheel or receipt identity differs.' }\n          if ((Get-FileHash -LiteralPath $wheel.path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $wheel.sha256 -or (Get-FileHash -LiteralPath $receipt.path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $receipt.sha256) { throw 'The materialized wheel pair changed.' }\n          $historical = Get-Content -LiteralPath $receipt.path -Raw | ConvertFrom-Json\n          if ($historical.schema -cne 'resonance-qualified-windows-application-wheel/1' -or $historical.status -cne 'PASS' -or $historical.stage -cne 'INSTALLED_CORE_SOURCE_IDENTITY_PASS' -or $historical.application_commit -cne $qualified.application_commit -or $historical.application_tree -cne $qualified.application_tree -or $historical.qualification_commit -cne 'd8f30e356734c04daab4db57c9c3b209b4656241' -or $historical.qualification_run -ne 47336006655 -or $historical.wheel.sha256 -cne $wheel.sha256 -or $historical.source_proof.wheel_sha256 -cne $wheel.sha256) { throw 'The unchanged original installed-source receipt does not bind this wheel.' }\n          $retainedReceipt = Join-Path $env:GEMMA_OWNER_EVIDENCE 'reused-windows-application-wheel-original-receipt.json'\n          [System.IO.File]::Copy($receipt.path, $retainedReceipt, $false)\n          if ((Get-FileHash -LiteralPath $retainedReceipt -Algorithm SHA256).Hash.ToLowerInvariant() -cne $receipt.sha256) { throw 'The retained original wheel receipt changed during copy.' }\n          \"GEMMA_OWNER_QUALIFIED_WHEEL=$($wheel.path)\" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8\n      - name: Build and admit CORE3.11.18 with the exact previously consumed wheel\n        id: core\n        timeout-minutes: 35\n        run: |\n          $ErrorActionPreference = 'Stop'\n          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Installed CORE preparation must not inherit API credentials.' }\n          if (-not $env:GEMMA_OWNER_QUALIFIED_WHEEL) { throw 'The exact retained Windows wheel path is missing.' }\n          & ./carr-library/scripts/prepare_owner_engine_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:GEMMA_OWNER_STAGE 'core') -Evidence (Join-Path $env:GEMMA_OWNER_EVIDENCE 'core') -Stage Prepare -QualifiedApplicationWheel $env:GEMMA_OWNER_QUALIFIED_WHEEL\n          if ($LASTEXITCODE -ne 0) { throw 'The complete installed CORE preparation failed.' }\n      - name: Measure the unchanged retained Windows wheel against the complete current source\n        timeout-minutes: 5\n        run: |\n          $ErrorActionPreference = 'Stop'\n          python -I -B -X utf8 carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py\n          if ($LASTEXITCODE -ne 0) { throw 'The exact fresh Windows application source-wheel proof failed.' }\n",
+        "count": 1
+      },
+      {
+        "before": "          & ./carr-library/scripts/prepare_owner_engine_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:GEMMA_OWNER_STAGE 'core') -Evidence (Join-Path $env:GEMMA_OWNER_EVIDENCE 'core') -Stage Verify",
+        "after": "          & ./carr-library/scripts/prepare_owner_engine_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:GEMMA_OWNER_STAGE 'core') -Evidence (Join-Path $env:GEMMA_OWNER_EVIDENCE 'core') -Stage Verify -QualifiedApplicationWheel $env:GEMMA_OWNER_QUALIFIED_WHEEL",
+        "count": 1
+      }
+    ],
+    "all15unique_forward_inverse_exact": true,
+    "pins": {
+      "carr-library/packaging/gemma4-setup/setup_gemma4_translation.py.in": "db340b0e794dda186709b1bfbf0d3dc2a78ec7e1",
+      "carr-library/tests/qualification/test_gemma4_owner_setup.py": "764731b58dd28f817a372d9a857b9416a81dfd19",
+      "carr-library/tests/qualification/test_gemma4_owner_launcher.py": "c01ee7b4737378c3af527ef2543203cde83931b8",
+      "carr-library/packaging/gemma4-setup/gemma4-owner.ps1": "4c475e785f1cbae993a1436ed5362139f9a50c43",
+      "carr-library/packaging/gemma4-setup/SetupGemma4Translation.cmd": "ff6d6c6897ecb7d30fc8b9bde018d5a559a9d00e",
+      "carr-library/packaging/gemma4-setup/StartGemma4Translation.cmd": "540016b285106d70720a43011f6148beebc41cc7",
+      "carr-library/packaging/gemma4-setup/START_UK_EN.txt": "e9c748fa7d4ecd6aa302a51fa6b82a2282236bb4",
+      "carr-library/scripts/qualification/gemma4/worker.py": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
+      "carr-library/scripts/qualification/gemma4/gemma4_core.py": "fe53971734eb7255615e715477d6592decead1fd",
+      "carr-library/scripts/qualification/gemma4/gemma4_inputs.py": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
+      "carr-library/scripts/qualification/gemma4/inspect_native_pe.py": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+      "carr-library/scripts/qualification/gemma4/input-inspection.json": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+      "carr-library/packaging/gemma4-setup/MODEL-LICENSE.txt": "bda551fa0d94f13745f72ee8336e5ff6d84c47e7",
+      "carr-library/packaging/gemma4-setup/MODEL-CARD.md": "86fecef2c5b4e165ab4276c8f8e4be9d994d4ce1",
+      "carr-library/packaging/gemma4-setup/RUNTIME-LICENSE.txt": "e7dca554bcb802f98408383a864404e3aa4eacca",
+      "carr-library/packaging/build_gemma4_owner_kit.py": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+      "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py": "4678e6b0ac759ed087e8f41882e9314421da7bfb",
+      "carr-library/scripts/qualification/gemma4/probe_installed_gemma4.py": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
+      "carr-library/scripts/qualification/gemma4/gemma4_session_evidence.py": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
+      "carr-library/scripts/qualification/gemma4/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+      "carr-library/scripts/prepare_owner_engine_core.ps1": "a8e1a23cd998c7823572f2928f1785d13d542620",
+      "carr-library/scripts/qualify_musicgen_owner_kit.py": "196445d357f173b0f79ae520c8619ee46ec20643",
+      "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+      "carr-library/tests/qualification/test_gemma4_inputs.py": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+      "carr-library/tests/qualification/test_gemma4_protocol.py": "4d95b7e88049fb7e420615d3b777726f300748be",
+      "carr-library/tests/qualification/test_gemma4_worker.py": "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10",
+      "carr-library/tests/qualification/test_gemma4_owner_builder.py": "387601e857ee9cdbe9a90f702e3617ba3e7c307b",
+      "carr-library/tests/qualification/test_gemma4_installed_probe.py": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
+      "carr-library/tests/qualification/test_gemma4_owner_controller.py": "92e1adaea506db86498cb4e15c7874b0b9da053f",
+      "carr-library/tests/qualification/test_gemma4_exports.py": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
+      "carr-library/tests/qualification/test_gemma4_session.py": "135a72365fd202299965ea781627c62504142efa",
+      "carr-library/tests/qualification/test_gemma4_native_pe.py": "11a8cef932e868e956618af350ff071e27f7e6c4",
+      "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+      "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py": "1995abb5b2a7ade1da14ba3c2db356591c8c8f46",
+      "carr-library/tests/qualification/test_gemma4_owner_delivery.py": "5836dd5546ef0e24711e509a776810233b44e139",
+      "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+      "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+      "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+      "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+      "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+      "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+      "carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py": "5071525d12844a4473499f6691f313e37b0355b1",
+      "carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py": "6805500203409e6aafb120ac62703a3c7e101d45",
+      "carr-library/scripts/read_qualified_application_wheel.py": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+      "carr-library/packaging/qualified-windows-application-wheel-inputs.json": "cc813d453e2a8e180d74f687702b6b7bb4bbc47e",
+      "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+      "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+      "carr-library/packaging/setup-nvda-owner-inputs.json": "f8d79f159d69d7bd659e5c52dc1488a2cc238064"
+    }
+  },
+  "candidate": {
+    "commit": "3a28977f7db318c4e1124601eb21d1379bf4cfb7",
+    "tree": "52d27f89dabcea24a14c7c5809673d576fc3954e",
+    "branch": "resonance/gemma4-owner-native-20261204-764ac38",
+    "expected_ref": "d8f30e356734c04daab4db57c9c3b209b4656241",
+    "parent": "d8f30e356734c04daab4db57c9c3b209b4656241",
+    "before_tree": "00ea61fadf229dd580b4569a9b5323f47d2ce8a8",
+    "after_tree": "52d27f89dabcea24a14c7c5809673d576fc3954e",
+    "before_leaves": 3300,
+    "after_leaves": 3305,
+    "changed": [
+      {
+        "status": "M",
+        "path": ".github/workflows/resonance-gemma4-owner-native.yml",
+        "before": "e5610f53ae870907a93e2254da975d56c75ee779",
+        "after": "ee943ba2bb97b293e90f8c983b4f93114381cab1",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "M",
+        "path": "carr-library/packaging/build_gemma4_owner_kit.py",
+        "before": "9188eb9d13b1a34771f8d5251406897f39ab90fa",
+        "after": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "M",
+        "path": "carr-library/scripts/prepare_owner_engine_core.ps1",
+        "before": "c8c9845088f496737dc923e7a3c5864494ff2849",
+        "after": "a8e1a23cd998c7823572f2928f1785d13d542620",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "M",
+        "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+        "before": "c47ff8f837ada52773414084f92f4948019cd7e2",
+        "after": "fe53971734eb7255615e715477d6592decead1fd",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "M",
+        "path": "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py",
+        "before": "5ef161f607de30a1e65751581d4aaedb1622a3d3",
+        "after": "4678e6b0ac759ed087e8f41882e9314421da7bfb",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "M",
+        "path": "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py",
+        "before": "26fe9b87a94e0692b56821fccfd3de5ab8235115",
+        "after": "1995abb5b2a7ade1da14ba3c2db356591c8c8f46",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "M",
+        "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+        "before": "c9f2e6e6101bba466821d90f8e297d3cf4317c10",
+        "after": "4d95b7e88049fb7e420615d3b777726f300748be",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "M",
+        "path": "carr-library/tests/qualification/test_gemma4_session.py",
+        "before": "333e3f19b94e6fae81ddf183dff6e2614cfb4ce2",
+        "after": "135a72365fd202299965ea781627c62504142efa",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "M",
+        "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+        "before": "d87cff69360d94b117b8664b3b3afaba6d19c25d",
+        "after": "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "A",
+        "path": "carr-library/packaging/qualified-windows-application-wheel-inputs.json",
+        "after": "cc813d453e2a8e180d74f687702b6b7bb4bbc47e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "A",
+        "path": "carr-library/packaging/setup-nvda-owner-inputs.json",
+        "after": "f8d79f159d69d7bd659e5c52dc1488a2cc238064",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "A",
+        "path": "carr-library/scripts/read_qualified_application_wheel.py",
+        "after": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "A",
+        "path": "carr-library/scripts/read_setup_asset_bytes.py",
+        "after": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "status": "A",
+        "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+        "after": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+        "mode": "100644",
+        "type": "blob"
+      }
+    ],
+    "unchanged_parent_leaves": 3291,
+    "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "all_3259_application_leaves_unchanged": true,
+    "all_49_workflow_pins_match": true,
+    "sole_parent": true
+  },
+  "execution_plan": {
+    "source_modules": 15,
+    "source_cases": 275,
+    "delta": "Original274 plus one actual API representation regression; no original assertions removed.",
+    "qualified_wheel": "Unchanged e14cad/cc813 reader before CORE Prepare; step-scoped credentials, original900 active plus3605 measured server-wait policy.",
+    "input_files": "Exact832118738 wheel2737344B/SHAa0f487 and832118946 original receipt2880B/SHAc0527.",
+    "wheel_receipt": "Original qualification47336006655/d8f remains unchanged and is copied byte-exact into current evidence; current materializer and full source proof record consuming qualification separately.",
+    "core": "Exact retained wheel passed to both Prepare and Verify. Original CORE18 acquisition/install/native/source checks retained; exclusive File.Copy overwrite=false; whole source proof requires a0f487.",
+    "early_private2_republication": false,
+    "early_core_handoff_repeated": false,
+    "fresh_whole_source_measurement": true,
+    "ready_assets": "Same three small owner assets only after complete native binding; original guarded publisher remains.",
+    "native": "Same delivered one-download Setup, complete move, Start, source-derived93POST/94wire/285native, original64 and long sources,14exports, live-before-stop and realJob settlement.",
+    "unchanged_budgets": {
+      "workflow_minutes": 360,
+      "source_minutes": 20,
+      "source_child_seconds": 150,
+      "private_input_total_minutes": 80,
+      "core_minutes": 35,
+      "native_step_minutes": 190,
+      "owner_ready_seconds": 300,
+      "native_transaction_seconds": 570,
+      "final_private_publication_total_minutes": 80
+    }
+  },
+  "claims": {
+    "source275": "NOT_RUN",
+    "model_native": "NOT_RUN_FOR_THIS_CANDIDATE",
+    "quality": "NOT_REVIEWED",
+    "original_failure": "RETAINED",
+    "no_model_recipe_or_APP_change": true
+  }
+}

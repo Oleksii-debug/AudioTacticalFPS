@@ -1,0 +1,59 @@
+{
+  "schema": "resonance-reuse-exact-qualified-windows-wheel-core/1",
+  "scope": "Qualification-only optional provided-wheel branch; no application, CORE dependency, installer, native model or runtime policy changes.",
+  "before": {
+    "blob": "c8c9845088f496737dc923e7a3c5864494ff2849",
+    "bytes": 10352,
+    "sha256": "ad00aad56a77e3dbda68cde3e74c14df5b2545fb455ae04bd2d09a5593e30aeb"
+  },
+  "after": {
+    "path": "carr-library/scripts/prepare_owner_engine_core.ps1",
+    "blob": "c5d4d4b4bd6d93252e74b3b4859d58ec6621a7eb",
+    "bytes": 12339,
+    "sha256": "560f76b2aa0d916135d5ed8571bbe5f717ed00c2eacff978cef885212965d728"
+  },
+  "transforms": [
+    {
+      "before": "  [ValidateSet('Prepare','Verify')][string]$Stage = 'Prepare'\n",
+      "after": "  [ValidateSet('Prepare','Verify')][string]$Stage = 'Prepare',\n  [string]$QualifiedApplicationWheel = ''\n",
+      "count": 1
+    },
+    {
+      "before": "$expectedTree = '9cc9e4fdd5bf4fc45bc0c988042891531b76edeb'\n",
+      "after": "$expectedTree = '9cc9e4fdd5bf4fc45bc0c988042891531b76edeb'\n$qualifiedWheelName = 'universal_research_library-0.2.0.dev3-py3-none-any.whl'\n$qualifiedWheelBytes = 2737344\n$qualifiedWheelSha = 'a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580'\n",
+      "count": 1
+    },
+    {
+      "before": "    python -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .\n    if ($LASTEXITCODE -ne 0) { throw 'Application wheel creation failed.' }",
+      "after": "    if ($QualifiedApplicationWheel) {\n      if (-not [System.IO.Path]::IsPathFullyQualified($QualifiedApplicationWheel)) { throw 'Use an absolute qualified application wheel path.' }\n      $retainedWheel = Get-Item -LiteralPath $QualifiedApplicationWheel -Force\n      if ($retainedWheel -isnot [System.IO.FileInfo] -or ($retainedWheel.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 -or [string]$retainedWheel.LinkType -ne '') { throw 'The qualified application wheel must be an ordinary unlinked file.' }\n      if ($retainedWheel.Name -cne $qualifiedWheelName -or $retainedWheel.Length -ne $qualifiedWheelBytes -or (Get-FileHash -LiteralPath $retainedWheel.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -cne $qualifiedWheelSha) { throw 'The exact retained Windows application wheel differs.' }\n      $retainedCopy = Join-Path $firstParty $qualifiedWheelName\n      if (Test-Path -LiteralPath $retainedCopy) { throw 'The first-party wheel copy must be new.' }\n      Copy-Item -LiteralPath $retainedWheel.FullName -Destination $retainedCopy -ErrorAction Stop\n      $copiedWheel = Get-Item -LiteralPath $retainedCopy -Force\n      if ($copiedWheel.Length -ne $qualifiedWheelBytes -or (Get-FileHash -LiteralPath $retainedCopy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $qualifiedWheelSha) { throw 'The retained wheel changed during its exclusive copy.' }\n    } else {\n      python -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .\n      if ($LASTEXITCODE -ne 0) { throw 'Application wheel creation failed.' }\n    }",
+      "count": 1
+    },
+    {
+      "before": "  if ($LASTEXITCODE -ne 0) { throw 'The full build-host source-wheel verification failed.' }\n",
+      "after": "  if ($LASTEXITCODE -ne 0) { throw 'The full build-host source-wheel verification failed.' }\n  if ($QualifiedApplicationWheel) {\n    $qualifiedProof = Get-Content -LiteralPath $sourceProof -Raw | ConvertFrom-Json\n    if ($qualifiedProof.wheel_sha256 -cne $qualifiedWheelSha -or $qualifiedProof.wheel_relative -cne ('wheelhouse/' + $qualifiedWheelName)) { throw 'The installed CORE did not consume the exact retained Windows wheel.' }\n  }\n",
+      "count": 1
+    }
+  ],
+  "full_forward_inverse": true,
+  "unchanged_original_admissions": [
+    "exact APP48f/tree9cc/source checkout",
+    "fixed build tools and18 wheel closure",
+    "pinned Python archive",
+    "original CORE builder",
+    "native-copy Plan/download",
+    "offline firewall installation",
+    "pip check/native checks/self-test",
+    "full source_wheel verification and Prepare/Verify proof equality"
+  ],
+  "provided_wheel": {
+    "name": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "bytes": 2737344,
+    "sha256": "a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580",
+    "authority": "39cf1d24dd6d8ce3fdea1950eacfc75dfeb20a98",
+    "reader": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+    "contract": "cc813d453e2a8e180d74f687702b6b7bb4bbc47e",
+    "original_receipt": "b2b12d0fd99daae141c0ac346e8e2016370b5d4e"
+  },
+  "next_caller": "Unchanged guarded two-asset reader before Prepare; pass exact wheel path in both Prepare/Verify, retain original receipt and fresh source proof, skip duplicate early private publication.",
+  "execution": "NOT_RUN"
+}

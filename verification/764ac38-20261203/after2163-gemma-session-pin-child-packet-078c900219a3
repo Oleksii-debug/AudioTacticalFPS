@@ -1,0 +1,158 @@
+{
+  "schema": "resonance-gemma4-session-fixture-pin-continuation/1",
+  "status": "PREPARED_UNREFERENCED_AWAITING_COMPONENT_AND_TREE_PEERS",
+  "original_failure": "0aeabac9d3e4499b0ff4e8d8b15ee1760a248089",
+  "root_complete15_stale_pin_scan": "1a191a19dc262944b2ec4e268631cf681f6fa94f",
+  "application": {
+    "commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"
+  },
+  "candidate": {
+    "commit": "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa",
+    "tree": "e3f25cf9c3afc69d6485e0ec2f668b607a6dd365",
+    "parent": "3a28977f7db318c4e1124601eb21d1379bf4cfb7",
+    "branch": "resonance/gemma4-owner-native-20261204-764ac38"
+  },
+  "scope": "One observed test-only load_source Git pin plus caller pin and exact child ancestry. No production/core/worker/model/recipe/deadline/geometry edits.",
+  "files": [
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_session.py",
+      "before": "135a72365fd202299965ea781627c62504142efa",
+      "after": "9002fa94398ae7465aebed0247001a1b09ebcc5c",
+      "bytes": 39545,
+      "sha256": "1262e0da0262cee5f3dfa27a6476b2b8f7c0482b790d64ae43f4eeac283ac3a8",
+      "transforms": [
+        {
+          "before": "c47ff8f837ada52773414084f92f4948019cd7e2",
+          "after": "fe53971734eb7255615e715477d6592decead1fd",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-gemma4-owner-native.yml",
+      "before": "ee943ba2bb97b293e90f8c983b4f93114381cab1",
+      "after": "f5bc04d89359a3cdaf3b2e9c5306aa666a7d0b7a",
+      "bytes": 30304,
+      "sha256": "4ad42b42993378d1024e50906da443f9d0514e05d398f78fcb02ed92c5a5845f",
+      "transforms": [
+        {
+          "before": "135a72365fd202299965ea781627c62504142efa",
+          "after": "9002fa94398ae7465aebed0247001a1b09ebcc5c",
+          "count": 1
+        },
+        {
+          "before": "          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[\"d8f30e356734c04daab4db57c9c3b209b4656241\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^\").split()[1:]==[\"bc3a8a6714f6499947d72553040d1026389cf139\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^^\").split()[1:]==[base]\n          assert set(git(\"diff\",\"--name-only\",\"HEAD^\",\"HEAD\").splitlines())=={\n              \".github/workflows/resonance-gemma4-owner-native.yml\",\n              \"carr-library/packaging/build_gemma4_owner_kit.py\",\n              \"carr-library/packaging/qualified-windows-application-wheel-inputs.json\",\n              \"carr-library/packaging/setup-nvda-owner-inputs.json\",\n              \"carr-library/scripts/prepare_owner_engine_core.ps1\",\n              \"carr-library/scripts/qualification/gemma4/gemma4_core.py\",\n              \"carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py\",\n              \"carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py\",\n              \"carr-library/scripts/read_qualified_application_wheel.py\",\n              \"carr-library/scripts/read_setup_asset_bytes.py\",\n              \"carr-library/scripts/read_standard_setup_owner_assets.py\",\n              \"carr-library/tests/qualification/test_gemma4_protocol.py\",\n              \"carr-library/tests/qualification/test_gemma4_session.py\",\n              \"carr-library/tests/qualification/test_gemma4_worker.py\",\n          }\n",
+          "after": "          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[\"3a28977f7db318c4e1124601eb21d1379bf4cfb7\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^\").split()[1:]==[\"d8f30e356734c04daab4db57c9c3b209b4656241\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^^\").split()[1:]==[\"bc3a8a6714f6499947d72553040d1026389cf139\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^^^\").split()[1:]==[base]\n          assert set(git(\"diff\",\"--name-only\",\"HEAD^\",\"HEAD\").splitlines())=={\n              \".github/workflows/resonance-gemma4-owner-native.yml\",\n              \"carr-library/tests/qualification/test_gemma4_session.py\",\n          }\n",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "union": {
+    "old_tree": "52d27f89dabcea24a14c7c5809673d576fc3954e",
+    "new_tree": "e3f25cf9c3afc69d6485e0ec2f668b607a6dd365",
+    "old_leaves": 3305,
+    "new_leaves": 3305,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-gemma4-owner-native.yml",
+        "before": [
+          "100644",
+          "blob",
+          "ee943ba2bb97b293e90f8c983b4f93114381cab1"
+        ],
+        "after": [
+          "100644",
+          "blob",
+          "f5bc04d89359a3cdaf3b2e9c5306aa666a7d0b7a"
+        ]
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_session.py",
+        "before": [
+          "100644",
+          "blob",
+          "135a72365fd202299965ea781627c62504142efa"
+        ],
+        "after": [
+          "100644",
+          "blob",
+          "9002fa94398ae7465aebed0247001a1b09ebcc5c"
+        ]
+      }
+    ],
+    "all_unchanged_original_other3303": true,
+    "all3259application": true,
+    "all49_workflow_pins": true,
+    "sole_parent": "3a28977f7db318c4e1124601eb21d1379bf4cfb7"
+  },
+  "invariants": {
+    "session_methods": 18,
+    "session_assertions_unchanged": true,
+    "source_modules": 15,
+    "source_cases": 275,
+    "full_source_gate_required": true,
+    "generic_posts": 93,
+    "generic_wire": 94,
+    "native_records": 285,
+    "quality_cases": 64,
+    "exports": 14,
+    "full_long_sources_unchanged": true,
+    "private_wheel_whole_sha256": "a0f4875d8270975b1e2b52e946963eb2d06c3afe7d950a2678671cf4aa68e580",
+    "no_duplicate_early_private_pair": true,
+    "actual_native": "NOT_RUN",
+    "quality": "NOT_REVIEWED"
+  },
+  "source_pins": {
+    "carr-library/packaging/gemma4-setup/setup_gemma4_translation.py.in": "db340b0e794dda186709b1bfbf0d3dc2a78ec7e1",
+    "carr-library/tests/qualification/test_gemma4_owner_setup.py": "764731b58dd28f817a372d9a857b9416a81dfd19",
+    "carr-library/tests/qualification/test_gemma4_owner_launcher.py": "c01ee7b4737378c3af527ef2543203cde83931b8",
+    "carr-library/packaging/gemma4-setup/gemma4-owner.ps1": "4c475e785f1cbae993a1436ed5362139f9a50c43",
+    "carr-library/packaging/gemma4-setup/SetupGemma4Translation.cmd": "ff6d6c6897ecb7d30fc8b9bde018d5a559a9d00e",
+    "carr-library/packaging/gemma4-setup/StartGemma4Translation.cmd": "540016b285106d70720a43011f6148beebc41cc7",
+    "carr-library/packaging/gemma4-setup/START_UK_EN.txt": "e9c748fa7d4ecd6aa302a51fa6b82a2282236bb4",
+    "carr-library/scripts/qualification/gemma4/worker.py": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
+    "carr-library/scripts/qualification/gemma4/gemma4_core.py": "fe53971734eb7255615e715477d6592decead1fd",
+    "carr-library/scripts/qualification/gemma4/gemma4_inputs.py": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
+    "carr-library/scripts/qualification/gemma4/inspect_native_pe.py": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+    "carr-library/scripts/qualification/gemma4/input-inspection.json": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+    "carr-library/packaging/gemma4-setup/MODEL-LICENSE.txt": "bda551fa0d94f13745f72ee8336e5ff6d84c47e7",
+    "carr-library/packaging/gemma4-setup/MODEL-CARD.md": "86fecef2c5b4e165ab4276c8f8e4be9d994d4ce1",
+    "carr-library/packaging/gemma4-setup/RUNTIME-LICENSE.txt": "e7dca554bcb802f98408383a864404e3aa4eacca",
+    "carr-library/packaging/build_gemma4_owner_kit.py": "2ab39f4f634c748f6d88f21f995307aef22c102a",
+    "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py": "4678e6b0ac759ed087e8f41882e9314421da7bfb",
+    "carr-library/scripts/qualification/gemma4/probe_installed_gemma4.py": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
+    "carr-library/scripts/qualification/gemma4/gemma4_session_evidence.py": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
+    "carr-library/scripts/qualification/gemma4/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "carr-library/scripts/prepare_owner_engine_core.ps1": "a8e1a23cd998c7823572f2928f1785d13d542620",
+    "carr-library/scripts/qualify_musicgen_owner_kit.py": "196445d357f173b0f79ae520c8619ee46ec20643",
+    "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+    "carr-library/tests/qualification/test_gemma4_inputs.py": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+    "carr-library/tests/qualification/test_gemma4_protocol.py": "4d95b7e88049fb7e420615d3b777726f300748be",
+    "carr-library/tests/qualification/test_gemma4_worker.py": "36aa793a73d80e36e8fc0fa2ce50d08f46ff7c10",
+    "carr-library/tests/qualification/test_gemma4_owner_builder.py": "387601e857ee9cdbe9a90f702e3617ba3e7c307b",
+    "carr-library/tests/qualification/test_gemma4_installed_probe.py": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
+    "carr-library/tests/qualification/test_gemma4_owner_controller.py": "92e1adaea506db86498cb4e15c7874b0b9da053f",
+    "carr-library/tests/qualification/test_gemma4_exports.py": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
+    "carr-library/tests/qualification/test_gemma4_session.py": "9002fa94398ae7465aebed0247001a1b09ebcc5c",
+    "carr-library/tests/qualification/test_gemma4_native_pe.py": "11a8cef932e868e956618af350ff071e27f7e6c4",
+    "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py": "1995abb5b2a7ade1da14ba3c2db356591c8c8f46",
+    "carr-library/tests/qualification/test_gemma4_owner_delivery.py": "5836dd5546ef0e24711e509a776810233b44e139",
+    "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+    "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+    "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+    "carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py": "5071525d12844a4473499f6691f313e37b0355b1",
+    "carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py": "6805500203409e6aafb120ac62703a3c7e101d45",
+    "carr-library/scripts/read_qualified_application_wheel.py": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+    "carr-library/packaging/qualified-windows-application-wheel-inputs.json": "cc813d453e2a8e180d74f687702b6b7bb4bbc47e",
+    "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+    "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "carr-library/packaging/setup-nvda-owner-inputs.json": "f8d79f159d69d7bd659e5c52dc1488a2cc238064"
+  }
+}

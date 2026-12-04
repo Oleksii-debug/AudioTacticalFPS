@@ -1,0 +1,108 @@
+{
+  "schema": "resonance-gemma4-source275-stale-fixture-pin-failure/1",
+  "status": "FAIL_SOURCE_BEFORE_ANY_INPUT_OR_NATIVE_EXECUTION",
+  "run": 47342549306,
+  "job": 145073843786,
+  "head": "3a28977f7db318c4e1124601eb21d1379bf4cfb7",
+  "application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "original_raw": {
+    "bytes": 763044,
+    "sha256": "551c0f5c27ed8ef676bec64d517d28fb922559e86eee9bbb4b91d9783fcc9c54",
+    "chunks": [
+      {
+        "index": 0,
+        "blob": "58898b3d894f13eb33ce4c67d6b0f5b6a64a150a",
+        "bytes": 190002,
+        "sha256": "9177e936f23481c5a2687303237d8b478d4af4da9150fd739c00a1619f27640a"
+      },
+      {
+        "index": 1,
+        "blob": "e9307505d2ca5a118014eadedf147227a278dc0f",
+        "bytes": 190000,
+        "sha256": "04270e3b2fafe85aca4f6e6f8cc0a38dc53ef7beaa36617e65d1deb52cdf73ca"
+      },
+      {
+        "index": 2,
+        "blob": "020d149f1480a7bec912b8f4d92040a4f30d6cdd",
+        "bytes": 190000,
+        "sha256": "bf5c45c6f710daeabb35101842c384a9ee42c1737e0b8e9f8649c54c32d4e81f"
+      },
+      {
+        "index": 3,
+        "blob": "680246f05e98958d326938f0a420c3f8b49b7d63",
+        "bytes": 190002,
+        "sha256": "d8c6a36e9210a597ae49433015309793aa35a6f04cdc4fde0a33401f12f98c65"
+      },
+      {
+        "index": 4,
+        "blob": "47471e059bf148e4d2a347d23bb0d75342854cad",
+        "bytes": 3040,
+        "sha256": "b6b2bb100c4396a14a81b1a3fa18e8b3549b3c0bfe7f9af11ac4f17d9059c337"
+      }
+    ],
+    "assembly": "Ascending index; exact UTF-8 concatenate with empty separator."
+  },
+  "complete_modules_before_failure": [
+    {
+      "tests": 22,
+      "seconds": 14.141
+    },
+    {
+      "tests": 35,
+      "seconds": 2.458
+    },
+    {
+      "tests": 17,
+      "seconds": 0.661
+    },
+    {
+      "tests": 33,
+      "seconds": 0.047
+    },
+    {
+      "tests": 34,
+      "seconds": 1.225
+    },
+    {
+      "tests": 21,
+      "seconds": 2.398
+    },
+    {
+      "tests": 8,
+      "seconds": 0.077
+    },
+    {
+      "tests": 8,
+      "seconds": 0.159
+    },
+    {
+      "tests": 14,
+      "seconds": 0.246
+    }
+  ],
+  "passed_cases_before_failure": 192,
+  "failed_module": "carr-library/tests/qualification/test_gemma4_session.py",
+  "failed_before_test_collection": true,
+  "observed_error": "AssertionError: The selected real source fixture changed.",
+  "source_cause": {
+    "fixture": "135a72365fd202299965ea781627c62504142efa",
+    "path": "gemma4_core.py",
+    "stale_fixture_git_blob": "c47ff8f837ada52773414084f92f4948019cd7e2",
+    "actual_reviewed_git_blob": "fe53971734eb7255615e715477d6592decead1fd",
+    "line": 48
+  },
+  "remaining_five_modules": "NOT_RUN",
+  "input_acquisition": "NOT_RUN",
+  "core_installation": "NOT_RUN",
+  "model_acquisition": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "artifact": {
+    "id": 15845866280,
+    "bytes": 11580,
+    "sha256": "sha256:33c07f541b8582295d4bd175ea6bd01ce78e8d3e77b309c60797cd6d808ccf30",
+    "uploaded_inventory_lines": [
+      "With the provided path, there will be 20 files uploaded"
+    ]
+  },
+  "proposed_scope": "One fixture load_source Git pin + caller pin and exact child ancestry; all18 methods/full275 retained; root independently scans all15 modules for any other stale pin."
+}

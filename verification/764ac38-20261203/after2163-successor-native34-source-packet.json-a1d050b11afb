@@ -1,0 +1,192 @@
+{
+  "schema": "resonance-successor-native34-chunk-reader-source/1",
+  "status": "SOURCE_REVIEW_PENDING_NO_REF",
+  "source": {
+    "path": ".github/workflows/resonance-retain-successor-native34.yml",
+    "blob": "a4add33710b7f723e6bf93d3e93991908c0354e2",
+    "bytes": 23231,
+    "sha256": "d4a579e7725bf73677e504f7de6a20e5199ced59524f0d6366df255a15949197",
+    "base_blob": "7246837a19f36c671ad62215e3322955e3a3bf87",
+    "transforms": 23
+  },
+  "transforms": [
+    {
+      "old": "name: Inspect the complete successful Setup and NVDA observations",
+      "new": "name: Retain all34 current successor Setup and NVDA observations",
+      "reason": "title"
+    },
+    {
+      "old": "resonance/inspect-setup-native-success-20261204-764ac38",
+      "new": "resonance/retain-successor-native34-20261204-764ac38",
+      "reason": "fresh branch"
+    },
+    {
+      "old": ".github/workflows/resonance-inspect-setup-native-success.yml",
+      "new": ".github/workflows/resonance-retain-successor-native34.yml",
+      "reason": "new path"
+    },
+    {
+      "old": "    timeout-minutes: 5\n    steps:",
+      "new": "    timeout-minutes: 5\n    permissions:\n      actions: read\n      contents: write\n    steps:",
+      "reason": "bounded immutable evidence blob authority"
+    },
+    {
+      "old": "      - name: Read all31 successful Setup and NVDA observations as bounded data",
+      "new": "      - name: Validate two pure chunk contracts and retain all34 original observations as bounded data",
+      "reason": "measured current file count and pure source controls"
+    },
+    {
+      "old": "          import stat\n",
+      "new": "          import stat\n          import unittest\n",
+      "reason": "source-only chunk response contracts"
+    },
+    {
+      "old": "          ARTIFACT_ID = 15834797428",
+      "new": "          ARTIFACT_ID = 15844602890",
+      "reason": "actual artifact"
+    },
+    {
+      "old": "          EXPECTED_SIZE = 208681",
+      "new": "          EXPECTED_SIZE = 427176",
+      "reason": "actual archive bytes"
+    },
+    {
+      "old": "          EXPECTED_SHA = \"bf68e5f44e5649c24d448e8400e61268382e4a150d90d258b1ad40b0cf418319\"",
+      "new": "          EXPECTED_SHA = \"38590ef37e1320cd3166a2d2c2712174d1b1b67a93ec59991957bcb8c97b4bfe\"",
+      "reason": "actual archive SHA"
+    },
+    {
+      "old": "          SOURCE = \"bce768e9a5cbacbf315d7dc3ce50f7c428ee22af\"",
+      "new": "          SOURCE = \"6ac687994670b0be8889b58697f5c8eeaab4e20f\"",
+      "reason": "actual native qualifier"
+    },
+    {
+      "old": "          RUN_ID = 47323153291",
+      "new": "          RUN_ID = 47341706409",
+      "reason": "actual native run"
+    },
+    {
+      "old": "          JOB_ID = 145007489373",
+      "new": "          JOB_ID = 145070950899",
+      "reason": "actual native job"
+    },
+    {
+      "old": "          opener = build_opener(NoRedirect())\n",
+      "new": "          REPOSITORY_API = \"https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS\"\n          CHUNK_BYTES = 190000\n\n          def blob_identity(raw):\n              return hashlib.sha1(b\"blob \" + str(len(raw)).encode(\"ascii\") + b\"\\0\" + raw).hexdigest()\n\n          def chunks(text):\n              require(type(text) is str, \"Complete original text must be a string.\")\n              raw = text.encode(\"ascii\")\n              require(0 < len(raw) <= 16 * 1024**2, \"Complete original text exceeds its fixed bound.\")\n              parts = [raw[offset:offset + CHUNK_BYTES] for offset in range(0, len(raw), CHUNK_BYTES)]\n              require(parts and b\"\".join(parts) == raw\n                      and all(0 < len(part) <= CHUNK_BYTES for part in parts),\n                      \"Exact original evidence chunking failed.\")\n              return raw, parts\n\n          def blob_response(raw, status, expected):\n              require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,\n                      \"Immutable evidence blob creation did not return its bounded success.\")\n              value = json.loads(raw.decode(\"utf-8\"), object_pairs_hook=unique,\n                                 parse_constant=bad_constant)\n              require(type(value) is dict and value.get(\"sha\") == expected\n                      and value.get(\"url\") == REPOSITORY_API + \"/git/blobs/\" + expected,\n                      \"Immutable evidence blob identity or repository differs.\")\n              return expected\n\n          class ChunkContracts(unittest.TestCase):\n              def test_exact_chunk_boundaries_and_roundtrip(self):\n                  original = '{\"original\":\"\\\\ufeff\\\\u0410::#\"}\\n' + \"x\" * (CHUNK_BYTES * 2 + 7)\n                  raw, parts = chunks(original)\n                  self.assertEqual(raw, original.encode(\"ascii\"))\n                  self.assertEqual(b\"\".join(parts).decode(\"utf-8\"), original)\n                  self.assertEqual([len(part) for part in parts[:2]], [CHUNK_BYTES, CHUNK_BYTES])\n                  self.assertEqual(len(parts), 3)\n                  self.assertTrue(0 < len(parts[-1]) < CHUNK_BYTES)\n                  self.assertEqual(chunks(\"a\" * CHUNK_BYTES)[1], [b\"a\" * CHUNK_BYTES])\n                  for invalid in (\"\", b\"x\", \"\\u0410\"):\n                      with self.subTest(invalid=repr(invalid)):\n                          with self.assertRaises((RuntimeError, UnicodeEncodeError)):\n                              chunks(invalid)\n\n              def test_blob_response_refuses_changed_status_repository_and_identity(self):\n                  expected = blob_identity(b\"retained original bytes\\n\")\n                  value = {\"sha\": expected, \"url\": REPOSITORY_API + \"/git/blobs/\" + expected}\n                  good = json.dumps(value).encode(\"utf-8\")\n                  self.assertEqual(blob_response(good, 201, expected), expected)\n                  negatives = [\n                      (good, 200),\n                      (json.dumps(dict(value, sha=\"0\" * 40)).encode(\"utf-8\"), 201),\n                      (json.dumps(dict(value, url=\"https://api.github.com/repos/foreign/repository/git/blobs/\" + expected)).encode(\"utf-8\"), 201),\n                      (b'{\"sha\":\"a\",\"sha\":\"b\"}', 201),\n                      (b'{\"sha\":NaN}', 201),\n                      (b'[]', 201),\n                      (b'', 201),\n                      (b'x' * 65537, 201),\n                  ]\n                  for data, status in negatives:\n                      with self.subTest(status=status, bytes=len(data)):\n                          with self.assertRaises((RuntimeError, ValueError)):\n                              blob_response(data, status, expected)\n\n          source_result = unittest.TextTestRunner(verbosity=2).run(\n              unittest.defaultTestLoader.loadTestsFromTestCase(ChunkContracts))\n          require(source_result.testsRun == 2 and source_result.wasSuccessful()\n                  and not source_result.skipped and not source_result.expectedFailures\n                  and not source_result.unexpectedSuccesses,\n                  \"The two source-only chunk/response contracts failed.\")\n\n          opener = build_opener(NoRedirect())\n",
+      "reason": "pure source contracts before any retrieval"
+    },
+    {
+      "old": "                      for number in range(1, 12))\n                  and steps[12][\"name\"] == \"Use native keys and generated NVDA speech through the actual visible Setup\"\n                  and steps[12][\"status\"] == \"completed\" and steps[12][\"conclusion\"] == ORIGINAL_CONCLUSION\n                  and all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                          for number in (13, 14, 15)),",
+      "new": "                      for number in range(1, 13))\n                  and steps[13][\"name\"] == \"Use native keys and generated NVDA speech through the actual visible Setup\"\n                  and steps[13][\"status\"] == \"completed\" and steps[13][\"conclusion\"] == ORIGINAL_CONCLUSION\n                  and all(steps[number][\"status\"] == \"completed\" and steps[number][\"conclusion\"] == \"success\"\n                          for number in (14, 15, 16)),",
+      "reason": "actual three-checkout stage numbering"
+    },
+    {
+      "old": "          request = Request(\n              \"https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/\"",
+      "new": "          evidence_token = token\n          request = Request(\n              \"https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/\"",
+      "reason": "retain scoped token solely for immutable same-repository evidence blob creates"
+    },
+    {
+      "old": "                  retained[entry.filename] = data.decode(\"utf-8-sig\")",
+      "new": "                  retained[entry.filename] = data.decode(\"utf-8\")",
+      "reason": "preserve any original UTF-8 BOM bytes during complete text recovery"
+    },
+    {
+      "old": "              require(len(files) == len(retained) == 31 and {\n                      \"source/result.json\", \"source/contracts.log\",",
+      "new": "              require(len(files) == len(retained) == 34 and {\n                      \"source/result.json\", \"source/after.json\", \"source/source140-actual.json\",\n                      \"source/source-admission.log\", \"source/after-source-admission.log\",",
+      "reason": "exact actual34 source retention files"
+    },
+    {
+      "old": "\"The complete original31-file Setup observation differs.\"",
+      "new": "\"The complete original34-file Setup observation differs.\"",
+      "reason": "actual inventory wording"
+    },
+    {
+      "old": "              require(source[\"status\"] == \"PASS\"\n                      and source[\"application_commit\"] == \"6556e370c7b179161148c03ee74c375ccdf99be5\"\n                      and source[\"qualification_commit\"] == SOURCE\n                      and sum(row[\"passed\"] for row in source[\"full_source_contracts\"]) == 130\n                      and all(row[\"failed\"] == row[\"skipped\"] == 0 for row in source[\"full_source_contracts\"]),\n                      \"The exact complete130 original source contracts differ.\")",
+      "new": "              after = decoded[\"source/after.json\"]\n              for current, stage in ((source, \"BEFORE_ACQUISITION\"), (after, \"AFTER_NATIVE\")):\n                  require(current[\"schema\"] == \"resonance-successor-setup-nvda-source-binding/1\"\n                          and current[\"status\"] == \"PASS\" and current[\"stage\"] == stage\n                          and current[\"application_commit\"] == \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\n                          and current[\"application_tree\"] == \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"\n                          and current[\"driver_commit\"] == \"6556e370c7b179161148c03ee74c375ccdf99be5\"\n                          and current[\"driver_tree\"] == \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"\n                          and current[\"qualification_commit\"] == SOURCE and current[\"exact_binding_count\"] == 3\n                          and current[\"actual_source140\"] == {\n                              \"receipt_blob\": \"c45e921f83c21e22581d25c696414ad5a2adb227\",\n                              \"run_id\": 47335909906, \"job_id\": 145051089199,\n                              \"status\": \"PRESERVED_ORIGINAL_PASS\", \"full_contracts\": 140, \"rerun\": False}\n                          and len(current[\"source_sha256\"]) == 30\n                          and len(current[\"checked_target_sources\"][\"target_sources\"]) == 651\n                          and len(current[\"checked_target_sources\"][\"original_package_sources\"]) == 2,\n                          \"The original140 result or current target/driver source binding differs.\")\n              require(source[\"source_sha256\"] == after[\"source_sha256\"]\n                      and source[\"checked_target_sources\"] == after[\"checked_target_sources\"]\n                      and blob_identity(retained[\"source/source140-actual.json\"].encode(\"utf-8\")) ==\n                          \"c45e921f83c21e22581d25c696414ad5a2adb227\",\n                      \"The complete original source admission changed or lost its actual140 receipt.\")",
+      "reason": "actual140 reuse and full source before/after target/driver admission"
+    },
+    {
+      "old": "                      and native[\"source_tree\"] == source[\"application_tree\"]\n                      and len(native[\"observations\"]) == 16",
+      "new": "                      and native[\"source_tree\"] == source[\"application_tree\"]\n                      and native[\"driver_source_commit\"] == source[\"driver_commit\"]\n                      and native[\"driver_source_tree\"] == source[\"driver_tree\"]\n                      and native[\"qualification_commit\"] == SOURCE\n                      and len(native[\"observations\"]) == 16",
+      "reason": "separate current target and historical driver identities"
+    },
+    {
+      "old": "              print(\"SETUP_NATIVE_SUCCESS_OBSERVATION_JSON_BEGIN\", flush=True)\n              output = json.dumps(",
+      "new": "              output = json.dumps(",
+      "reason": "avoid giant original text transport; anchored exact deletion"
+    },
+    {
+      "old": "\"original_full_job_log\": \"4c987b3550e5a0eb689e18c83f4dae4219da7732\"",
+      "new": "\"original_full_job_log\": \"bb92e59375b78dcccf5484ca90dcc0a38f9d2f9c\"",
+      "reason": "actual current complete raw"
+    },
+    {
+      "old": "              require(len(encoded.encode(\"ascii\")) <= 16 * 1024**2, \"Complete evidence output exceeds its fixed bound.\")\n              print(encoded, flush=True)\n              print(\"SETUP_NATIVE_SUCCESS_OBSERVATION_JSON_END\", flush=True)",
+      "new": "              complete, parts = chunks(encoded + \"\\n\")\n              chunk_index = []\n              try:\n                  for number, part in enumerate(parts):\n                      expected = blob_identity(part)\n                      request_body = json.dumps({\"encoding\": \"utf-8\", \"content\": part.decode(\"ascii\")},\n                                                ensure_ascii=True, separators=(\",\", \":\")).encode(\"ascii\")\n                      request = Request(REPOSITORY_API + \"/git/blobs\", data=request_body, method=\"POST\",\n                          headers={\"Authorization\": \"Bearer \" + evidence_token,\n                                   \"Accept\": \"application/vnd.github+json\", \"Content-Type\": \"application/json\",\n                                   \"X-GitHub-Api-Version\": \"2022-11-28\",\n                                   \"User-Agent\": \"Resonance-immutable-original-observation-retention\"})\n                      try:\n                          with opener.open(request, timeout=30) as response:\n                              created = blob_response(response.read(65537), response.status, expected)\n                      except HTTPError as error:\n                          error.close()\n                          raise RuntimeError(\"Immutable evidence blob creation failed.\") from None\n                      except (URLError, TimeoutError, OSError):\n                          raise RuntimeError(\"Immutable evidence blob creation did not complete.\") from None\n                      chunk_index.append({\"part\": number, \"bytes\": len(part),\n                          \"sha256\": hashlib.sha256(part).hexdigest(), \"git_blob\": created})\n              finally:\n                  del evidence_token\n              index = {\"schema\": \"resonance-original-native-evidence-chunks/1\", \"status\": \"PASS\",\n                  \"inspection\": \"COMPLETE_ALL_ORIGINAL34_BYTES\",\n                  \"source_chunk_contracts\": {\"passed\": 2, \"failed\": 0, \"skipped\": 0},\n                  \"original_qualification_commit\": SOURCE, \"original_run\": RUN_ID, \"original_job\": JOB_ID,\n                  \"original_attempt\": 1, \"original_status\": \"SUCCESS\", \"new_native_execution\": \"NOT_RUN\",\n                  \"original_full_job_log\": \"bb92e59375b78dcccf5484ca90dcc0a38f9d2f9c\",\n                  \"artifact_id\": ARTIFACT_ID, \"artifact_bytes\": len(raw), \"artifact_sha256\": EXPECTED_SHA,\n                  \"encoding\": \"UTF-8 (ASCII-escaped complete JSON; original text/BOM bytes re-encode exactly)\",\n                  \"whole_bytes\": len(complete), \"whole_sha256\": hashlib.sha256(complete).hexdigest(),\n                  \"whole_git_identity\": blob_identity(complete), \"max_chunk_bytes\": CHUNK_BYTES,\n                  \"chunks\": chunk_index, \"original_files\": files, \"original_file_count\": len(files),\n                  \"complete_original_text\": \"REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; no truncation or projections\",\n                  \"repository_mutations\": \"IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes\",\n                  \"source140\": source[\"actual_source140\"],\n                  \"reported_native_observations\": len(native[\"observations\"])}\n              safe_index = json.dumps(index, ensure_ascii=True, sort_keys=True, indent=2)\n              safe_index = safe_index.replace(\"#\", \"\\\\u0023\").replace(\"::\", \"\\\\u003a\\\\u003a\")\n              require(len(safe_index.encode(\"ascii\")) <= 65536\n                      and json.loads(safe_index) == index, \"Compact retention index changed.\")\n              print(\"SETUP_NATIVE34_CHUNK_INDEX_BEGIN\", flush=True)\n              print(safe_index, flush=True)\n              print(\"SETUP_NATIVE34_CHUNK_INDEX_END\", flush=True)",
+      "reason": "bounded immutable190KB chunks with whole size/hash and complete original inventory"
+    }
+  ],
+  "unique_full_forward_inverse": true,
+  "actual": {
+    "run": 47341706409,
+    "job": 145070950899,
+    "head": "6ac687994670b0be8889b58697f5c8eeaab4e20f",
+    "attempt": 1,
+    "status": "SUCCESS",
+    "native_step": 13,
+    "first12": "SUCCESS",
+    "post14_15_16": "SUCCESS",
+    "artifact": 15844602890,
+    "bytes": 427176,
+    "sha256": "38590ef37e1320cd3166a2d2c2712174d1b1b67a93ec59991957bcb8c97b4bfe",
+    "authored_files": 34,
+    "full_raw": "bb92e59375b78dcccf5484ca90dcc0a38f9d2f9c",
+    "receipt": "589fac028e472d9da9338b896384748ceff9c543"
+  },
+  "candidate": {
+    "commit": "01b9443c4fe0d95b84a291783b8562e36fe89514",
+    "tree": "bfa5f2aad938c185d7e82407bc46e884565c020e",
+    "parent": "6ac687994670b0be8889b58697f5c8eeaab4e20f",
+    "branch": "resonance/retain-successor-native34-20261204-764ac38"
+  },
+  "tree": {
+    "before": 3284,
+    "after": 3285,
+    "diff": [
+      {
+        "path": ".github/workflows/resonance-retain-successor-native34.yml",
+        "before": null,
+        "after": {
+          "path": ".github/workflows/resonance-retain-successor-native34.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a4add33710b7f723e6bf93d3e93991908c0354e2",
+          "size": 23231,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/a4add33710b7f723e6bf93d3e93991908c0354e2"
+        }
+      }
+    ],
+    "all_original_leaves_exact": true,
+    "untruncated": true
+  },
+  "contracts": {
+    "source_only": 2,
+    "real_boundary_chunk_roundtrip": true,
+    "status_repository_identity_duplicate_nonfinite_response_refusals": true,
+    "run_before_any_retrieval": true
+  },
+  "retention": {
+    "original34": "ALL_COMPLETE_RAW_UTF8_TEXT_BYTES; BOM_PRESERVED",
+    "max_chunk_bytes": 190000,
+    "whole_bytes_sha256_gitidentity": true,
+    "per_chunk_bytes_sha256_gitblob": true,
+    "output": "COMPACT_INDEX_ONLY",
+    "remote_writes": "POST exact same-repository /git/blobs only; no refs, commits, releases or model/native execution",
+    "job_permissions": {
+      "actions": "read",
+      "contents": "write"
+    },
+    "token_forwarding": "Authenticated GitHub API only; original credential-free artifact object GET unchanged",
+    "original_bounds": "5min job;30s requests;64 entries;8MiB ZIP expansion;4MiB member;16MiB complete JSON;64KiB index;all size/SHA/CRC"
+  }
+}

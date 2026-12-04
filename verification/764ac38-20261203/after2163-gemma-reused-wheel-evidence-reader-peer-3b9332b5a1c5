@@ -1,0 +1,32 @@
+{
+  "schema": "resonance-gemma4-reused-wheel-reader-template-root-peer/1",
+  "status": "CLEAR_UNBOUND_READONLY_TEMPLATE",
+  "packet": "5746cb6ebac7d6a561e1f40e254459a45f0cea6b",
+  "baseline": "4dfc65d24638fe03035912c2f324eb2d904d3d10",
+  "baseline_peer": "f54f4a773b3b3a2a2ca666bfa69d0e7085d96eff",
+  "source": {
+    "blob": "e720604b51f39465a79c253c1ff9e3d88b5e53ac",
+    "bytes": 13894,
+    "sha256": "7595f75924d12848dd61ce0c80931e1c62b4e9dabc5ea16f8b20dea96430a0ac"
+  },
+  "checks": {
+    "one_presence_block_forward_inverse_exact": true,
+    "all_other_source_bytes_unchanged": true,
+    "three_new_presence_names_match_actual_producer_workflow": true,
+    "source_bytes_sha256_verified": true
+  },
+  "unbound_authority_fields": [
+    "ARTIFACT_ID",
+    "EXPECTED_SIZE",
+    "EXPECTED_SHA",
+    "EXPECTED_FILES",
+    "SOURCE",
+    "ORIGINAL_RUN",
+    "ORIGINAL_STATUS",
+    "REQUIRED_SUFFIXES"
+  ],
+  "interpretation": "Only three nullable evidence-presence names change within a single exact block to match the real retained-wheel continuation producer. They do not establish original-file integrity or PASS; all archive transport, full hashes, CRC, paths, declared file counts, original/projection distinction, bounds and 4096-byte framing are byte-identical.",
+  "source_producer": "ee943ba2bb97b293e90f8c983b4f93114381cab1",
+  "native_execution_here": "NONE",
+  "publication": "NOT_AUTHORIZED_AS_BOUND_READER: all eight actual artifact/run/head/status/count/suffix fields remain unbound. Bind only measured original output after the real run, then review the exact literals/tree."
+}
