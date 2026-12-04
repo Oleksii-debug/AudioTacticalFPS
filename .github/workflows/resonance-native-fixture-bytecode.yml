@@ -123,7 +123,7 @@ jobs:
           $script = Join-Path $env:GITHUB_WORKSPACE 'observation-tool/.github/scripts/observe_native_fixture_bytecode.py'
           $work = Join-Path $env:RUNNER_TEMP 'native-fixture-bytecode'
           if ((Test-Path -LiteralPath $script) -and (Test-Path -LiteralPath $work)) {
-            & python -I -B $script emit --work $work
+            & python -I -B -X utf8 $script emit --work $work
             if ($LASTEXITCODE -ne 0) { throw 'Fixed diagnostic text retention failed.' }
           } else {
             Write-Output 'PYC_DIAGNOSTIC_NOT_STARTED: source or work directory is absent.'
