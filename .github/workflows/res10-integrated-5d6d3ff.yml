@@ -1,0 +1,68 @@
+name: RES-10 integrated extract and ingest regression
+on:
+  push:
+    branches: [resonance/ci-res10-merged-5d6d3ff]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PYTHONPATH: src
+    defaults:
+      run:
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5d6d3ff2b71b14193b83a98f72d80bab3c2975b1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Identify exact source and prepare declared dependencies only
+        run: |
+          test "$(git rev-parse HEAD)" = "5d6d3ff2b71b14193b83a98f72d80bab3c2975b1"
+          git rev-parse HEAD
+          git rev-parse HEAD:carr-library
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          req = list(p['dependencies'])
+          for group in ('test', 'sync', 'ocr-language-detection'):
+              req.extend(p['optional-dependencies'][group])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *req])
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not install the application.')
+          PY
+          python -m pip check
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          tesseract --version
+          tesseract --list-langs
+      - name: Require existing source gates and interleaving regressions
+        run: |
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/extract \
+            tests/ingest \
+            tests/test_res10_ocr_empty_candidates.py \
+            scripts/qualification/res10/test_mixed_pdf_authority.py \
+            tests/e2e/test_res10_archive_directory_import.py
+          git diff --exit-code HEAD
