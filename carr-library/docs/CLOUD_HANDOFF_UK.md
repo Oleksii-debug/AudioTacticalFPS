@@ -166,3 +166,14 @@ Prepared publisher5f17 remains source-only, preflight/publish NOT_RUN; its full6
 **IN_PROGRESS:** Windows20 source workflowf6c1c0097da83f5f444034d3a0f8180520f059cd and independent peer are included. Actual Windows20 and new full6610 are NOT_RUN at preparation. Windows20 requires exact20 IDs/plainOK, cap180seconds inside step5/job10. Only after its actual success activate the same exact source for the original full run. Full success requires6610 complete cases, final seal/verdict/DLL provenance and standard installer48. Old full65ec failure is never superseded by source-only review.
 
 Product684 fingerprint remains7b96a06d50782c912a9fae167fff58d6bea3daf297a17e82bc8e7d8fd3d14785; accepted owner e56 bytes remain exact. Publisher must be rebound to the eventual actual full source/run/jobs and new workflow blob before preflight. Private minimal runner probe47330725228 failed before any steps with runner0; cause unknown. MAIN remains held pending a real changed condition; combined private recipient is not accepted. No longHy or96-case rerun.
+
+
+## Actual Windows20 DONE; exact e073 full run and owner retention pending
+
+**DONE:** Windows controller run47340076251/job145065335206 at exacte073/tree7f85 passed all11 steps and all20 exact outer contracts, exit0/plainOK. Windows CPython3.11.9/pytest9.0.2/UTF8mode0 and all six before/after source pins are verified. Original log, five original artifact members and lossless ZIP retention have exact byte/SHA256/CRC readback; root independently read the original20 output, qualification/source and all five decoded ZIP members. The preceding historical NOT_RUN is closed for this narrow Windows20 scope only.
+
+**IN_PROGRESS:** Full run47340339987 on the same exacte073. Keyboard145066232105 and Linux145066231840 are SUCCESS; integrated145066232332 remains in progress. Do not infer6610/final seal/DLL verdict/installer48 from Windows20 or the successful sibling jobs.
+
+**DONE source preparation / NOT_RUN execution:** Publisher script9817a586e34de43caef56dc44f9202d6779bc4d8 binds exact full M/run/jobs and workflow88854f3a8d3d7580416c57b9a09dd2c32156723e. Only nine literals changed; exact inverse, independent source peer, unchanged OWNER/FILES/executable body/workflow/limits. Require actual full SUCCESS before preflight, then actual successful preflight on the SAME control commit before ordinary draft creation. Release ID and returned asset URLs remain absent until observed.
+
+The optional independent owner676686901-byte ZIP fetch was refused by the connector's536870912-byte transfer cap; only its exact metadata was confirmed in that observation. No extra local ZIP SHA/CRC is claimed; prior owner acceptance remains. Product684, version0.2.0.dev3 and all original failure evidence are preserved. No longHy or96-case rerun. Whole-product work remains IN_PROGRESS.

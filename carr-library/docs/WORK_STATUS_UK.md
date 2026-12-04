@@ -686,3 +686,14 @@ Run `47274848013` джерела `51164ddbee55094bfd581e9a740bdb9c99d42f4f` зб
 **IN_PROGRESS — Windows20 та повне приймання нового кандидата.** Окремий Windows workflow перевіряє точні 20 контрактів на Python 3.11 з owned cap 180 с, step 5 хв, job 10 хв. На час підготовки цього commit його фактичний Windows результат **NOT_RUN**. Наступний повний запуск мусить завершити всі 6610 installed cases, шостий seal, фінальний DLL/verdict і standard installer step 48; попередній full65ec FAIL збережено. Publisher і combined private recipient не позначені DONE.
 
 Усі 684 product entries мають незмінний fingerprint `7b96a06d50782c912a9fae167fff58d6bea3daf297a17e82bc8e7d8fd3d14785`; прийнятий owner e56 ZIP залишається тим самим. Довгий Hy та 96-case corpus не повторюються. Приватний мінімальний runner probe `47330725228` завершився до steps (runner 0); причина не встановлена, повтор MAIN без нової підстави не запущено.
+
+
+## Windows20 DONE; повне приймання e073 і доставка в роботі
+
+**DONE — фактичні 20 контрактів контролера на Windows.** Source `e0730143282e89d6dce82d64f50ffabdaf547ef1`, tree `7f85d0714ed4dbef3b09a6d4bb51c6194484ff03`; run `47340076251`, job `145065335206`: всі 11 кроків SUCCESS, усі 20 точних outer cases PASS, exit 0, фінальне OK. Фактичні CPython 3.11.9, pytest 9.0.2 та UTF-8 mode 0; шість source pins однакові до й після. Збережено оригінальний журнал та всі п'ять файлів artifact, перевірено CRC, точні байти і SHA-256. [Приймання](acceptance/installed-bulk-controller-windows-e073-20261204/acceptance.json), [оригінали](acceptance/installed-bulk-controller-windows-e073-20261204/retention-entries.json). Це закриває попередній NOT_RUN цього вузького Windows scope.
+
+**IN_PROGRESS — повний запуск тієї самої e073.** Run `47340339987`: keyboard `145066232105` та Linux `145066231840` завершилися SUCCESS. Integrated `145066232332` ще працює. Завершальний installed bulk 6610, шостий seal і standard installer не приймаються наперед.
+
+**DONE — source preparation остаточного publisher; фактичні preflight/publish NOT_RUN.** Script `9817a586e34de43caef56dc44f9202d6779bc4d8` прив'язаний до цього exact source/tree/run, трьох фактичних job IDs і workflow `88854f3a8d3d7580416c57b9a09dd2c32156723e`. Змінено рівно дев'ять значень, весь виконавчий код, OWNER, три оригінальні файли та ліміти незмінні; незалежний peer PASS. Активація preflight чекає фактичного full SUCCESS, publish — успішного preflight на тому самому control commit. [Підготовка](acceptance/owner-release-retention-e073-20261204/source-review.json).
+
+Метадані великого owner ZIP підтверджені, але додаткове завантаження через connector відхилене його лімітом 512 MiB; локальний SHA/CRC цього 676 686 901-byte ZIP не заявляється. Це не змінює вже прийнятого owner run. Попередні FAIL, довгий Hy і 96-case corpus збережено; повтору Hy/corpus немає. Загальне завершення ще IN_PROGRESS.
