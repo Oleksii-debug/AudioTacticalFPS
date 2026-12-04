@@ -561,5 +561,30 @@
     },
     "actual_cause": "UnicodeEncodeError printing actual UK native button label through cp1252 isolated diagnostic stdout",
     "final_product_artifact": "NOT_CREATED"
+  },
+  "focused_producer_utf8_failure": {
+    "status": "FAIL_PRESERVED",
+    "source_commit": "1eae3436afd9c7ea78c326e9651d53a6200c4a50",
+    "source_tree": "b9f51430941002b7f96ba1121909f03f26c93248",
+    "run": 47306216032,
+    "job": 144949775032,
+    "evidence": "focused-producer-1eae/evidence.json",
+    "log": {
+      "path": "job-144949775032.log",
+      "bytes": 1485540,
+      "sha256": "0160a1c1d959f2a68c99830462ff63be7a8a08cf1fd8258b53d27f4b3861458a",
+      "git_blob": "a7255b6f156bff5def1e0ef64ea5ffe4615ccd1d",
+      "complete": true
+    },
+    "source_cohort": {
+      "modules": 54,
+      "collected": 2470,
+      "passed": 2464,
+      "expected_posix_skips": 6
+    },
+    "last_complete_seal": "PASS at09:37:39 UTC after native GUI",
+    "first_failure": "copyreg.cpython-311.pyc checksum at09:41:39 UTC before installed bulk",
+    "writer_identity": "NOT_ESTABLISHED",
+    "final_product_artifact": "NOT_CREATED"
   }
 }

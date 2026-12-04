@@ -1,0 +1,1391 @@
+{
+  "schema": "resonance.canonical-focused-producer-utf8-failure/1",
+  "status": "FAIL_PRESERVED",
+  "source_commit": "1eae3436afd9c7ea78c326e9651d53a6200c4a50",
+  "source_tree": "b9f51430941002b7f96ba1121909f03f26c93248",
+  "workflow_blob": "20a0f8b18e06814748945746dd4f29a21345db9a",
+  "cohort_helper_blob": "410ba0b1821aa66b475c687b8d03350c93dae086",
+  "branch": "resonance/canonical-focused-product-utf8-20261204",
+  "run_id": 47306216032,
+  "job_id": 144949775032,
+  "run_attempt": 1,
+  "raw_log": {
+    "path": "job-144949775032.log",
+    "bytes": 1485540,
+    "sha256": "0160a1c1d959f2a68c99830462ff63be7a8a08cf1fd8258b53d27f4b3861458a",
+    "git_blob": "a7255b6f156bff5def1e0ef64ea5ffe4615ccd1d",
+    "complete": true
+  },
+  "source_cohort": {
+    "summary": {
+      "bundle_before": null,
+      "collected": 2470,
+      "errors": [],
+      "historical_920_node_sha256": "4f1308abfbc6dec7e89959eb357d33bcd11dcf2631462f8f742c9db21777641d",
+      "historical_failures": "PRESERVED",
+      "installed_identity": null,
+      "mode": "source",
+      "native_model_quality": "NOT_QUALIFIED",
+      "original_module_deadline_seconds": 600,
+      "passed": 2464,
+      "producer_commit": "1eae3436afd9c7ea78c326e9651d53a6200c4a50",
+      "producer_tree": "b9f51430941002b7f96ba1121909f03f26c93248",
+      "product_parent": "17486db7d82354205ee9e3411dfe5ce8b6bab245",
+      "schema": "resonance.canonical-focused-cohort/1",
+      "skipped": 6,
+      "status": "PASS",
+      "unchanged_production_files": 556,
+      "unchanged_production_python_files": 482,
+      "workers": 2
+    },
+    "modules": [
+      {
+        "blob": "162a5d2b77207b9bbf24b9bedb5c6e264e65d211",
+        "case_errors": 0,
+        "collected": 8,
+        "elapsed_seconds": 80.828,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 1552,
+          "path": "01.xml",
+          "sha256": "09ecdec869932a4e2d58cb749688f3ea275c14c6ef904fbdf15c98ba0f9e1c40"
+        },
+        "module": "tests/assistant/test_res06_render_stop_contract.py",
+        "passed": 8,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "49657bbabc419a45725f4cce1dd48f4119da75cd",
+        "case_errors": 0,
+        "collected": 56,
+        "elapsed_seconds": 2.765,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 9261,
+          "path": "02.xml",
+          "sha256": "af625e24c9255ba0cd91977fc0ce4f850dc5882864df2e7c4965071e9f3cef92"
+        },
+        "module": "tests/audio/test_clip_crossfade.py",
+        "passed": 56,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "8992da753b66357d1d13c902c8376476aaf7e963",
+        "case_errors": 0,
+        "collected": 36,
+        "elapsed_seconds": 17.11,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 5868,
+          "path": "03.xml",
+          "sha256": "f8ab12947841e198c3d8e7232ff7e6afd08473f8ae86f3313a66e5594c1b97e0"
+        },
+        "module": "tests/audio/test_dordiai_native_child.py",
+        "passed": 36,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "972a39d0ffe39f4e1603ccf13b9a494868261716",
+        "case_errors": 0,
+        "collected": 34,
+        "elapsed_seconds": 1,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 5093,
+          "path": "04.xml",
+          "sha256": "45627ca389df973cbb2c4006174df806afd00221b43e6811238f722a38a3d631"
+        },
+        "module": "tests/audio/test_engine_boundaries.py",
+        "passed": 34,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "b62cdd1abc44ba987aa73ac411f3a2ac24c3d986",
+        "case_errors": 0,
+        "collected": 38,
+        "elapsed_seconds": 3.859,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 5911,
+          "path": "05.xml",
+          "sha256": "d9505d3ed38553b4baaac9a17437dbc2753e6cf1db6f06cbe65da229f6662a95"
+        },
+        "module": "tests/audio/test_engine_profiles.py",
+        "passed": 38,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "10fdae75dbee50dbab0de41c7b502c5034fe0576",
+        "case_errors": 0,
+        "collected": 12,
+        "elapsed_seconds": 1.484,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 2114,
+          "path": "06.xml",
+          "sha256": "f144ba9ca9e510884e53db77260d86b633bebd4b48a8898efbb14735a76dd292"
+        },
+        "module": "tests/audio/test_engine_registry_transaction.py",
+        "passed": 12,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "8f51e19eec65d0cce84b401c858b0317f777f8cd",
+        "case_errors": 0,
+        "collected": 59,
+        "elapsed_seconds": 12.922,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 8317,
+          "path": "07.xml",
+          "sha256": "9787b98b3e28197989dd603aae3930f6337c5d4359e46bd10e1e906fa672c54d"
+        },
+        "module": "tests/audio/test_engines.py",
+        "passed": 59,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "460fee67def41681c6dcf5759bbaeb140772f7ac",
+        "case_errors": 0,
+        "collected": 36,
+        "elapsed_seconds": 27.375,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 5511,
+          "path": "08.xml",
+          "sha256": "0fbb1bea0ac672319e685c40c86bfe08ba3c5f104447fc6541902054dac78799"
+        },
+        "module": "tests/audio/test_kx47_omnivoice.py",
+        "passed": 36,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "b2c1440e43017170de820ca88e9c14ca2bdd0dd2",
+        "case_errors": 0,
+        "collected": 40,
+        "elapsed_seconds": 1.266,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 6414,
+          "path": "09.xml",
+          "sha256": "9c76aa713c80ae5feb0cd5cf4617186231ea9f7fcfac81dc5cb13602d09ba008"
+        },
+        "module": "tests/audio/test_local_setup_runtime.py",
+        "passed": 40,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "8e950bf86c48858250fac5cdb33f70b65f12d4ed",
+        "case_errors": 0,
+        "collected": 24,
+        "elapsed_seconds": 20.703,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 3732,
+          "path": "10.xml",
+          "sha256": "31bb8d1a28958d21f5ff7bbaf92339a4b79d8a8af720f8192150153fbac68b6e"
+        },
+        "module": "tests/audio/test_model_manifest.py",
+        "passed": 24,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "c0f61846f31d82098dcb4250020693252e41f622",
+        "case_errors": 0,
+        "collected": 51,
+        "elapsed_seconds": 4.953,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 8209,
+          "path": "11.xml",
+          "sha256": "b19e8b5c8d08706636385c5fd96be1970d4be29442899fd8b84fbc046aa72f3e"
+        },
+        "module": "tests/audio/test_omnivoice_avx2_admission.py",
+        "passed": 51,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "9f4803a58cb5dd79e5182c72cc4ac393a7378507",
+        "case_errors": 0,
+        "collected": 70,
+        "elapsed_seconds": 0.672,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 11611,
+          "path": "12.xml",
+          "sha256": "228a84b5ef55d55f6ac67f6d9f75cc95d0da055cb99405f6f267af3c4cefa26f"
+        },
+        "module": "tests/audio/test_omnivoice_avx2_contract.py",
+        "passed": 70,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "cd8c9270f8c3c200f30cb5c8800937819f6f7dd5",
+        "case_errors": 0,
+        "collected": 22,
+        "elapsed_seconds": 9.828,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 3813,
+          "path": "13.xml",
+          "sha256": "a0f28bd611b280daf8aaf275e8a16a26d7bf8989a852aab1bf6170e9c5902bd0"
+        },
+        "module": "tests/audio/test_omnivoice_avx2_handoff.py",
+        "passed": 22,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "7b2f5fcec1eb645668a48ea421a2d441fb7f8d5b",
+        "case_errors": 0,
+        "collected": 11,
+        "elapsed_seconds": 6.328,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 2158,
+          "path": "14.xml",
+          "sha256": "c237914202fe064472d3179bd0a14f7cc6ae01b62fd5135cc16d1bd86a064cea"
+        },
+        "module": "tests/audio/test_omnivoice_avx2_legacy_compatibility.py",
+        "passed": 11,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "8af0a089184f276c035c2a3dbd5134fb2f48681c",
+        "case_errors": 0,
+        "collected": 35,
+        "elapsed_seconds": 4.078,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 6281,
+          "path": "15.xml",
+          "sha256": "7b068d12af3180505faba17538bd6ec4a96f32e3e59542b51a0f6b18ecd7a8f0"
+        },
+        "module": "tests/audio/test_omnivoice_cpu_runtime.py",
+        "passed": 35,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "d5acc3204f20d79b4fdb29f814f3e3804712cbf0",
+        "case_errors": 0,
+        "collected": 16,
+        "elapsed_seconds": 199.562,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 2990,
+          "path": "00.xml",
+          "sha256": "6e7475445bd9680b591f48e75970090bd0b196ff08f4732395cc120f648380f4"
+        },
+        "module": "tests/assistant/test_res06_real_studio_production.py",
+        "passed": 16,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "8c877b8eef5bcda9273e8254b07b6fe53c1189d0",
+        "case_errors": 0,
+        "collected": 4,
+        "elapsed_seconds": 1.375,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 753,
+          "path": "17.xml",
+          "sha256": "8717fc6c3249e534bc60d8bf632b90e6397664a2c714e5f6c59ff7bff636cc08"
+        },
+        "module": "tests/audio/test_omnivoice_profile_cancel.py",
+        "passed": 4,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "934cb4667b57fa60f63d2ce2cc3ec599f2c1fc6e",
+        "case_errors": 0,
+        "collected": 19,
+        "elapsed_seconds": 0.859,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 3183,
+          "path": "18.xml",
+          "sha256": "aafb0693b239c9fb31674a50547d05cbdac4698269f8e8a9453ceaf13018ab61"
+        },
+        "module": "tests/audio/test_omnivoice_runtime_inventory.py",
+        "passed": 19,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "a433a016d3f607cf1cd78b2d2f7b555198e81677",
+        "case_errors": 0,
+        "collected": 89,
+        "elapsed_seconds": 12.593,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 14357,
+          "path": "16.xml",
+          "sha256": "ea7164da4a0d74ed4b64995f04ecf4cefe309a99385ee5a1b62aede883ea5a40"
+        },
+        "module": "tests/audio/test_omnivoice_output_signal.py",
+        "passed": 89,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "53bfda2b544824d48032c5bd2a9de524a6ac00c9",
+        "case_errors": 0,
+        "collected": 10,
+        "elapsed_seconds": 10.844,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 1688,
+          "path": "19.xml",
+          "sha256": "2cfeb52d86b8a26385abf23651395accd11705b0bed448ad288a63389fac0d61"
+        },
+        "module": "tests/audio/test_production_integrity.py",
+        "passed": 10,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "5fdbcfbcebba1b4c349e90f22df21036876b7986",
+        "case_errors": 0,
+        "collected": 17,
+        "elapsed_seconds": 0.766,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 2483,
+          "path": "21.xml",
+          "sha256": "1f24593884cc58c7a762273c1f3ee8a288bd86a3a1ca4f7dc3ad942775f87ca5"
+        },
+        "module": "tests/audio/test_res01_copy_enrollment.py",
+        "passed": 17,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "6caeca61db40ffe77629e94c20484c99e34edaf2",
+        "case_errors": 0,
+        "collected": 119,
+        "elapsed_seconds": 24.954,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 21248,
+          "path": "22.xml",
+          "sha256": "6034694580b46c10dae7a12c53dcbad39e80d46e4bd78b167ad506794198f18e"
+        },
+        "module": "tests/audio/test_res01_dialog_manifest_authority.py",
+        "passed": 119,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "ca92628f5d1890d9ae24aa312fc3cd5160c4d4cf",
+        "case_errors": 0,
+        "collected": 31,
+        "elapsed_seconds": 2.25,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 4315,
+          "path": "23.xml",
+          "sha256": "092546c42a4250dd6843e32011644ffb8799cfb520387e381d918a046193116f"
+        },
+        "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+        "passed": 31,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "d249405ddd02f2d50b63fdf36a3819875f3c04ff",
+        "case_errors": 0,
+        "collected": 20,
+        "elapsed_seconds": 0.484,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 4573,
+          "path": "24.xml",
+          "sha256": "d94c5f8fa18bb133390efe67ec5455dda825fe12cbd88ad83adb0789ad36c407"
+        },
+        "module": "tests/audio/test_res02_engine_unavailable_status.py",
+        "passed": 20,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "203a54c4a631cdb1d74744a411d8f20284e3469f",
+        "case_errors": 0,
+        "collected": 658,
+        "elapsed_seconds": 27.391,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 101770,
+          "path": "25.xml",
+          "sha256": "6dfc0e5a014cd35fa1984b77f16227d74918bb505e18f352559e7c38ef768d88"
+        },
+        "module": "tests/audio/test_res03_master_playback_preflight.py",
+        "passed": 658,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "1fe11e89f3beb70966920af809cf49d9e59e6390",
+        "case_errors": 0,
+        "collected": 79,
+        "elapsed_seconds": 0.766,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 11668,
+          "path": "26.xml",
+          "sha256": "a41b800153fa1193ebcbf64479149e55aa8007d1128bfbfea84e903c8a7ea828"
+        },
+        "module": "tests/audio/test_res03_speech_boundaries.py",
+        "passed": 79,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "873a5f3c0e3968632a85c6b928bc9993b4e497d8",
+        "case_errors": 0,
+        "collected": 51,
+        "elapsed_seconds": 2.672,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 7925,
+          "path": "27.xml",
+          "sha256": "968c645eda9cb3c2902a35f6f6532b62c85aee2497b6647a9e0f0b494357dd1c"
+        },
+        "module": "tests/audio/test_res04_output_inventory.py",
+        "passed": 51,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "b22021877e7c5410b50e2f7429d2758e9a30b483",
+        "case_errors": 0,
+        "collected": 4,
+        "elapsed_seconds": 19.266,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 786,
+          "path": "28.xml",
+          "sha256": "df1e0248f0ddd2fd4dd6ce772c984fc7d7e0f94de9bd6da245d8a884cecf74f0"
+        },
+        "module": "tests/audio/test_res05_encoded_production.py",
+        "passed": 4,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "bef540ccefbe45a920f772155b92b9b3faf3db91",
+        "case_errors": 0,
+        "collected": 18,
+        "elapsed_seconds": 0.859,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 3992,
+          "path": "29.xml",
+          "sha256": "9abee91128dc11f7d3b8a49d7b3045a84168ebb67e950cc54a4a99b492b19123"
+        },
+        "module": "tests/audio/test_res12_audio_snapshot_reads.py",
+        "passed": 12,
+        "pytest_exit": 0,
+        "skipped": 6,
+        "status": "PASS"
+      },
+      {
+        "blob": "33ff32e5d9eae835dedddf6295efa34ed7245997",
+        "case_errors": 0,
+        "collected": 13,
+        "elapsed_seconds": 13.469,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 2479,
+          "path": "30.xml",
+          "sha256": "3f90a706a11fe1e042ba6c7fb42644a52a77d45ff9e6042fad3600dde7bf346c"
+        },
+        "module": "tests/audio/test_voice_profile_exchange.py",
+        "passed": 13,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "162e0604ede78bd5bf544db97da58b47c08c2c30",
+        "case_errors": 0,
+        "collected": 26,
+        "elapsed_seconds": 7.062,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 4315,
+          "path": "31.xml",
+          "sha256": "4165cef1b1e9528d4e2a4658e564bf26d0f1e8f2aaff9ae3174a99ab57b2405a"
+        },
+        "module": "tests/audio/test_voice_profiles.py",
+        "passed": 26,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "05e82095598a827281839c390c4c3916d3d1715c",
+        "case_errors": 0,
+        "collected": 5,
+        "elapsed_seconds": 1.125,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 1137,
+          "path": "32.xml",
+          "sha256": "599229ce2488c98b3f79c75ea709c6ef1c2cafb822d73783fbadd0143d92f4c1"
+        },
+        "module": "tests/packaging/test_installer_launcher_streams.py",
+        "passed": 5,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "c722fa5e478320672ae6272b90715a4d14c07aaa",
+        "case_errors": 0,
+        "collected": 49,
+        "elapsed_seconds": 5.094,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 8111,
+          "path": "33.xml",
+          "sha256": "670df8ec98ec9cedd1127f75ceedb78b5495ffd5841d190b720b921cdad7a748"
+        },
+        "module": "tests/packaging/test_prepare_omnivoice_avx2_toolkit.py",
+        "passed": 49,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "0fff9a0bd6147de3bb946fefce0b3abb2967060f",
+        "case_errors": 0,
+        "collected": 32,
+        "elapsed_seconds": 111.875,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 5117,
+          "path": "20.xml",
+          "sha256": "a74b05260c6f06ec02e35c70cab66f1a9d4e64204c6ab4e877bd37b4d47274ca"
+        },
+        "module": "tests/audio/test_production.py",
+        "passed": 32,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+        "case_errors": 0,
+        "collected": 6,
+        "elapsed_seconds": 5.031,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 1234,
+          "path": "34.xml",
+          "sha256": "b670177b0bc3ce0ecd2ef5967a5945fd338bbf034c7c37b3ee0e4100e981e2ee"
+        },
+        "module": "tests/reader/test_live_playback_controls.py",
+        "passed": 6,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "a37fe8cdb274e438e119e8814866bc6ddee69055",
+        "case_errors": 0,
+        "collected": 50,
+        "elapsed_seconds": 5.781,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 15839,
+          "path": "35.xml",
+          "sha256": "2899bcafb8fd2d9d16ace6b3fae3ececca73f097ab64f22eebd33743cc19e837"
+        },
+        "module": "tests/reader/test_live_speech.py",
+        "passed": 50,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "dd793e5d1b2c224c16ac9b2e76929da37c25979f",
+        "case_errors": 0,
+        "collected": 20,
+        "elapsed_seconds": 0.5,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 11790,
+          "path": "37.xml",
+          "sha256": "dba7915567d9ee3abb197ccf37cd7ee1c8d76c973e6737c58095f838052f1b54"
+        },
+        "module": "tests/reader/test_res02_live_source_boundaries.py",
+        "passed": 20,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "80c8b5b2da39bddad908acdfe21992c4745bb546",
+        "case_errors": 0,
+        "collected": 6,
+        "elapsed_seconds": 8.484,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 1364,
+          "path": "36.xml",
+          "sha256": "d552e60da748adbde027ecd439404892ba71ff259c681e62fff6bf026ceb88ce"
+        },
+        "module": "tests/reader/test_omnivoice_avx2_lease_routing.py",
+        "passed": 6,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "38a54e4d393a6ac6bc22aed9748833c7c343ef28",
+        "case_errors": 0,
+        "collected": 216,
+        "elapsed_seconds": 7.422,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 49229,
+          "path": "38.xml",
+          "sha256": "b7ecbc919d349ed0148a2567546ecd5da38c3c2e8a38a083eef06be365b91984"
+        },
+        "module": "tests/reader/test_res02_live_transport.py",
+        "passed": 216,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "a512fd042b3c7c1083719ed6572bb40cc4596635",
+        "case_errors": 0,
+        "collected": 16,
+        "elapsed_seconds": 0.438,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 2582,
+          "path": "40.xml",
+          "sha256": "2bfb72502c97365a83e849eb16d4ae9014daa546e4c17eebe80b554956210ade"
+        },
+        "module": "tests/reader/test_res02_native_newlines.py",
+        "passed": 16,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "c4c74c92227edad089dda86b81550aa8e0159d74",
+        "case_errors": 0,
+        "collected": 24,
+        "elapsed_seconds": 1.359,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 4209,
+          "path": "41.xml",
+          "sha256": "b1144f2cc0772740d78ddd8762cd6eb5873eadf31f32f9e724ca3839d5609b67"
+        },
+        "module": "tests/reader/test_res02_speech_commit_guard.py",
+        "passed": 24,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "f27f0edf16f1d035acea38ae6e734e6cefb04410",
+        "case_errors": 0,
+        "collected": 14,
+        "elapsed_seconds": 0.438,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 2724,
+          "path": "42.xml",
+          "sha256": "54ac42ea2496270980fe9224aca3681bb822410da70dcc9ceac045a15a628606"
+        },
+        "module": "tests/reader/test_utterance_boundaries.py",
+        "passed": 14,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "ee89861cc24ea33fe82bafcc9b59790f4ca2c587",
+        "case_errors": 0,
+        "collected": 6,
+        "elapsed_seconds": 4.25,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 1261,
+          "path": "43.xml",
+          "sha256": "96dbb2b3156e6c533a3f16230615d74f87ff60f13f569d9239d6719ba1afd8c6"
+        },
+        "module": "tests/storage/test_voice_profile_backup.py",
+        "passed": 6,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "f74d4f0edb6b582f2129a0ae3c5b07778878f554",
+        "case_errors": 0,
+        "collected": 18,
+        "elapsed_seconds": 0.875,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 4682,
+          "path": "44.xml",
+          "sha256": "77b696028aa49e5c5eee3eccb5426db9c13e37134170b0d8318706d8c034e1a2"
+        },
+        "module": "tests/ui/test_api_connections_locale.py",
+        "passed": 18,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+        "case_errors": 0,
+        "collected": 5,
+        "elapsed_seconds": 0.796,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 1020,
+          "path": "45.xml",
+          "sha256": "aa1b3bc27b65e7961dc87f5f4e48c727b14095258af902524bf6ced6b638ac5a"
+        },
+        "module": "tests/ui/test_api_connections.py",
+        "passed": 5,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "d984c7134a4e2e8b4bcc57edd425fd2ca991b0b1",
+        "case_errors": 0,
+        "collected": 20,
+        "elapsed_seconds": 9.922,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 11872,
+          "path": "39.xml",
+          "sha256": "93cdef38e67f8f916a68e4096d11b8d1d44c91b36491435511c3138169ac4008"
+        },
+        "module": "tests/reader/test_res02_long_language_route.py",
+        "passed": 20,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "f25104d587066227f2363f76c6929a96c30aba98",
+        "case_errors": 0,
+        "collected": 27,
+        "elapsed_seconds": 0.563,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 6789,
+          "path": "47.xml",
+          "sha256": "41151bfb91ed28cb13f23945238f118f790b0a4afafaf0d5dc23271a8ab22589"
+        },
+        "module": "tests/ui/test_engine_settings.py",
+        "passed": 27,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "bea3fcf3820c2965638432f7ae2e07af03a578d0",
+        "case_errors": 0,
+        "collected": 47,
+        "elapsed_seconds": 1.5,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 6893,
+          "path": "46.xml",
+          "sha256": "e6bb0ae814ef7a09150c63ff3e6c041e19e570401aeff3644da5149e31796a66"
+        },
+        "module": "tests/ui/test_audio_studio.py",
+        "passed": 47,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "142d0d66c15f77d8e7651ad9541861b41890bace",
+        "case_errors": 0,
+        "collected": 15,
+        "elapsed_seconds": 2.578,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 2603,
+          "path": "48.xml",
+          "sha256": "b9a73f8f9eac2e8c766871fa45b980fff3b5097b3fdb42337329f19c2530b5a1"
+        },
+        "module": "tests/ui/test_managed_voice_profiles.py",
+        "passed": 15,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "dfdf30b8b6a7c7f43a4d4ee509ff49ba4a74227f",
+        "case_errors": 0,
+        "collected": 68,
+        "elapsed_seconds": 0.609,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 17722,
+          "path": "50.xml",
+          "sha256": "29779564d935ee739e0c8b9b84c68efd5cade46bd9248237d949a6ca20ccff85"
+        },
+        "module": "tests/ui/test_res13_engine_locale.py",
+        "passed": 68,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "610cf1ae5581bd0581600d6c1f20e4e8eab7c3b2",
+        "case_errors": 0,
+        "collected": 72,
+        "elapsed_seconds": 0.578,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 11276,
+          "path": "51.xml",
+          "sha256": "49443b0774be9b720a4a1ae0e96f583bfb209d996a18be5f1110c5ce9cca36e9"
+        },
+        "module": "tests/ui/test_res13_engine_projection.py",
+        "passed": 72,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "6a96fdf23fc04f9d2dbe954d2658966c89faad6a",
+        "case_errors": 0,
+        "collected": 18,
+        "elapsed_seconds": 3.625,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 2980,
+          "path": "49.xml",
+          "sha256": "ca1371fbc4f1f7b82c4d8c1cdf0c8b3a4509287e71e775ffad451812dd2d8a66"
+        },
+        "module": "tests/ui/test_omnivoice_toolkit_setup.py",
+        "passed": 18,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "f4cbd21b954769da471830d9186254c4ef5967f4",
+        "case_errors": 0,
+        "collected": 23,
+        "elapsed_seconds": 0.5,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 3921,
+          "path": "52.xml",
+          "sha256": "2737d6faa6a7f0c19d27a2669c8ec1cd1c1b231c04ae8c7317f61602aaa0b00a"
+        },
+        "module": "tests/ui/test_res13_studio_action_locale.py",
+        "passed": 23,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      {
+        "blob": "e3e152409aa43f4251a4799ffe7edddd2374a7a9",
+        "case_errors": 0,
+        "collected": 7,
+        "elapsed_seconds": 0.469,
+        "errors": [],
+        "failed": 0,
+        "junit": {
+          "bytes": 1114,
+          "path": "53.xml",
+          "sha256": "f3b86f21ee555364ddfff4c87baaf9755c28c152898cc28e3bedb8b0ff33cf90"
+        },
+        "module": "tests/ui/test_studio_control_language.py",
+        "passed": 7,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      }
+    ]
+  },
+  "last_complete_bundle_seal": {
+    "time_utc": "2026-12-04T09:37:39.1318640Z",
+    "status": "PASS",
+    "scope": "All sealed files verified after original installed native GUI checks; before test dependency installation and short pre-bulk suites.",
+    "original_line": "2026-12-04T09:37:39.1318640Z {\"status\": \"PASS\", \"runtime_sbom\": \"VERIFIED\", \"python\": \"3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]\", \"manifest_unchanged\": true, \"sealed_files_verified\": true, \"model\": \"INCLUDED\", \"ocr\": \"INCLUDED\", \"private_native_runtime\": \"INCLUDED\", \"audio_runtime\": \"INCLUDED\", \"nvda\": \"NOT_RUN\"}"
+  },
+  "first_failure": {
+    "time_utc": "2026-12-04T09:41:39.9907559Z",
+    "phase": "Step18 seal before installed bulk workflows",
+    "path": "runtime/Lib/__pycache__/copyreg.cpython-311.pyc",
+    "exception": "ValueError",
+    "message": "bundle checksum failed: runtime/Lib/__pycache__/copyreg.cpython-311.pyc",
+    "location": "install_windows.py:344",
+    "original_traceback": "2026-12-04T09:41:39.9899033Z Traceback (most recent call last):\r\n2026-12-04T09:41:39.9906516Z   File \"<string>\", line 1, in <module>\r\n2026-12-04T09:41:39.9906887Z   File \"D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\install_windows.py\", line 344, in verify\r\n2026-12-04T09:41:39.9907240Z     raise ValueError(f\"bundle checksum failed: {name}\")\r\n2026-12-04T09:41:39.9907559Z ValueError: bundle checksum failed: runtime/Lib/__pycache__/copyreg.cpython-311.pyc\r\n",
+    "writer_identity": "NOT_ESTABLISHED",
+    "changed_bytes_or_header": "NOT_RETAINED_IN_ORIGINAL_FAILURE_LOG"
+  },
+  "between_seals": [
+    {
+      "operation": "Install pytest9.0.2/reportlab4.4.9 from original test wheels",
+      "status": "PASS",
+      "argv_mode": "installed Python -I -B -m pip --no-index"
+    },
+    {
+      "operation": "Original five embedded fixtures",
+      "status": "PASS",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "operation": "tests/loopback/test_translation_local_adapter.py",
+      "status": "PASS",
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "operation": "tests/loopback/test_translation_qwen_adapter.py",
+      "status": "PASS",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "operation": "tests/packaging/test_local_model_setup.py",
+      "status": "PASS",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "operation": "scripts/installed_sync_probe.py",
+      "status": "PASS",
+      "passed": 383,
+      "selected": 383,
+      "collected": 398,
+      "original_posix_deselected": 15,
+      "failed_or_skipped": 0
+    }
+  ],
+  "source_triage": {
+    "status": "HYPOTHESIS_NOT_HISTORICAL_CAUSE_PROOF",
+    "test_path": "carr-library/tests/packaging/test_local_model_setup.py",
+    "test_blob": "9545eb4e94160ad83ca00bcc597aed4f50c7b277",
+    "test": "test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt",
+    "parameters": [
+      false,
+      true
+    ],
+    "observation": "The authored parent uses -I -B but launches its real descendant as [sys.executable, '-c', child_code]; the child imports pathlib. The original native controller environment excludes Python environment flags.",
+    "production_controller_blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982",
+    "next": "A bounded exact-runtime causal observation is required; no cache normalization or product-guard weakening."
+  },
+  "jobs": [
+    {
+      "id": 144949775032,
+      "run_id": 47306216032,
+      "workflow_name": "Resonance canonical focused full-bundle producer",
+      "head_branch": "resonance/canonical-focused-product-utf8-20261204",
+      "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47306216032",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOT_nmzs8AAAAhv64KuA",
+      "head_sha": "1eae3436afd9c7ea78c326e9651d53a6200c4a50",
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/144949775032",
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47306216032/job/144949775032",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-04T09:24:26Z",
+      "started_at": "2026-12-04T09:24:28Z",
+      "completed_at": "2026-12-04T09:41:46Z",
+      "name": "Windows / exact current source / full installed and transferable core",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-04T09:24:28Z",
+          "completed_at": "2026-12-04T09:24:29Z"
+        },
+        {
+          "name": "Preserve the exact original LF source bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-04T09:24:29Z",
+          "completed_at": "2026-12-04T09:24:30Z"
+        },
+        {
+          "name": "Check out the exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-04T09:24:30Z",
+          "completed_at": "2026-12-04T09:24:39Z"
+        },
+        {
+          "name": "Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-04T09:24:39Z",
+          "completed_at": "2026-12-04T09:24:39Z"
+        },
+        {
+          "name": "Parse every actual PowerShell step before acquisition",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-04T09:24:39Z",
+          "completed_at": "2026-12-04T09:24:39Z"
+        },
+        {
+          "name": "Bind the exact composition and every preserved producer body",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-04T09:24:39Z",
+          "completed_at": "2026-12-04T09:24:41Z"
+        },
+        {
+          "name": "Verify exact native CMD parsing before installation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-04T09:24:41Z",
+          "completed_at": "2026-12-04T09:24:42Z"
+        },
+        {
+          "name": "Compile the exact source and regression entrypoints",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-04T09:24:42Z",
+          "completed_at": "2026-12-04T09:24:46Z"
+        },
+        {
+          "name": "Install the actual desktop package in a fresh environment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-04T09:24:46Z",
+          "completed_at": "2026-12-04T09:25:13Z"
+        },
+        {
+          "name": "Prepare the separate exact code-only spelling component",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-04T09:25:13Z",
+          "completed_at": "2026-12-04T09:25:15Z"
+        },
+        {
+          "name": "Check the installed application through its self-test entrypoint",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-04T09:25:15Z",
+          "completed_at": "2026-12-04T09:25:16Z"
+        },
+        {
+          "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-04T09:25:16Z",
+          "completed_at": "2026-12-04T09:25:28Z"
+        },
+        {
+          "name": "Match production dependencies before required source suites",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-04T09:25:28Z",
+          "completed_at": "2026-12-04T09:25:39Z"
+        },
+        {
+          "name": "Require the complete current source cohort before OCR and model inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-04T09:25:39Z",
+          "completed_at": "2026-12-04T09:31:27Z"
+        },
+        {
+          "name": "Prepare the verified OCR engine before its required source regression",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-04T09:31:27Z",
+          "completed_at": "2026-12-04T09:33:02Z"
+        },
+        {
+          "name": "Prepare the pinned local model through the existing upstream verifier",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-04T09:33:02Z",
+          "completed_at": "2026-12-04T09:33:06Z"
+        },
+        {
+          "name": "Build and execute the native launcher privately",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-04T09:33:06Z",
+          "completed_at": "2026-12-04T09:34:04Z"
+        },
+        {
+          "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 18,
+          "started_at": "2026-12-04T09:34:04Z",
+          "completed_at": "2026-12-04T09:41:40Z"
+        },
+        {
+          "name": "Require the complete current installed cohort and reverify the original seal",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-12-04T09:41:40Z",
+          "completed_at": "2026-12-04T09:41:40Z"
+        },
+        {
+          "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20,
+          "started_at": "2026-12-04T09:41:40Z",
+          "completed_at": "2026-12-04T09:41:40Z"
+        },
+        {
+          "name": "Build the transferable core from the same admitted inputs and test its own setup",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21,
+          "started_at": "2026-12-04T09:41:40Z",
+          "completed_at": "2026-12-04T09:41:40Z"
+        },
+        {
+          "name": "Exercise the ordinary owner-local setup route from the transferable core",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 22,
+          "started_at": "2026-12-04T09:41:40Z",
+          "completed_at": "2026-12-04T09:41:40Z"
+        },
+        {
+          "name": "Preserve bounded original owner-local setup records even on failure",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-04T09:41:40Z",
+          "completed_at": "2026-12-04T09:41:41Z"
+        },
+        {
+          "name": "Bind the tested transferable setup and retain its complete public core and sources",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 24,
+          "started_at": "2026-12-04T09:41:41Z",
+          "completed_at": "2026-12-04T09:41:41Z"
+        },
+        {
+          "name": "Retain the actual tested core EXE and both complete portable archives",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 25,
+          "started_at": "2026-12-04T09:41:41Z",
+          "completed_at": "2026-12-04T09:41:41Z"
+        },
+        {
+          "name": "Preserve exact-commit runtime and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-04T09:41:41Z",
+          "completed_at": "2026-12-04T09:41:42Z"
+        },
+        {
+          "name": "Post Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 51,
+          "started_at": "2026-12-04T09:41:42Z",
+          "completed_at": "2026-12-04T09:41:42Z"
+        },
+        {
+          "name": "Post Check out the exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 52,
+          "started_at": "2026-12-04T09:41:42Z",
+          "completed_at": "2026-12-04T09:41:43Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 53,
+          "started_at": "2026-12-04T09:41:43Z",
+          "completed_at": "2026-12-04T09:41:43Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/144949775032",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000503608,
+      "runner_name": "GitHub Actions 1000503608",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": {
+    "metadata": [
+      {
+        "id": 15828231664,
+        "name": "carr-windows-1eae3436afd9c7ea78c326e9651d53a6200c4a50-1",
+        "size_in_bytes": 584619,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15828231664",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15828231664/zip",
+        "expired": false,
+        "created_at": "2026-12-04T09:41:42Z",
+        "expires_at": "2026-12-11T09:41:41Z",
+        "updated_at": "2026-12-04T09:41:42Z",
+        "digest": "sha256:0b24064efa0701ea83fe4182c9871a17eba71625b1b55accec00f55e1356ca7e",
+        "workflow_run": {
+          "id": 47306216032,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "resonance/canonical-focused-product-utf8-20261204",
+          "head_sha": "1eae3436afd9c7ea78c326e9651d53a6200c4a50"
+        }
+      }
+    ],
+    "archive_downloaded": false,
+    "product_artifact_created": false
+  },
+  "not_run": [
+    "Installed bulk workflows",
+    "Added installed54 source-equivalent cohort",
+    "Full-bundle standard installer lifecycle",
+    "Transferable core build and own setup lifecycle",
+    "Ordinary owner-local setup",
+    "Final15-file EXE/Application/Sources artifact"
+  ],
+  "limits": [
+    "No result from an earlier failed producer is promoted to PASS.",
+    "All historical failures remain retained.",
+    "A passing source cohort is not installed-product or model-quality acceptance.",
+    "The same failed1eae branch is frozen; no rerun is authorized by this record."
+  ]
+}
