@@ -76,3 +76,55 @@ def test_linked_state_rejected_without_touching_original(tmp_path):
     with pytest.raises(trust.TrustError):
         trust.atomic_write(link, b'{"version":2}')
     assert original.read_bytes() == b'{"version":1}'
+
+
+@pytest.mark.parametrize('name', [
+    'a\x7fb', 'a\x80b', 'a\x85b', 'a\x9fb', 'a\ud800b', 'a\udfffb',
+    '😀' * 121, 'a' * 239 + '😀', 'a' * 241,
+], ids=['DEL', 'C1-first', 'C1-NEL', 'C1-last', 'high-surrogate', 'low-surrogate',
+        'astral-overflow', 'mixed-overflow', 'ascii-overflow'])
+def test_trusted_component_rejects_nonportable_text_and_utf16_overflow(name):
+    with pytest.raises(trust.TrustError, match='Unsafe local filename'):
+        trust.component(name)
+
+
+@pytest.mark.parametrize('name', [
+    'a' * 240, '😀' * 120, 'a' * 238 + '😀', 'Резонанс.дані',
+    'Cafe\u0301.json', 'voice-🎙.json', 'a\u200db',
+], ids=['ascii-limit', 'astral-limit', 'mixed-limit', 'ukrainian', 'decomposed',
+        'astral-short', 'joiner'])
+def test_trusted_component_preserves_valid_names_without_normalization(name):
+    assert trust.component(name) == name
+
+
+@pytest.mark.parametrize('name', ['bad\x85.json', 'bad\ud800.json', '😀' * 121],
+                         ids=['control', 'surrogate', 'utf16-overflow'])
+def test_invalid_client_state_name_rejected_before_staging(tmp_path, monkeypatch, name):
+    original = tmp_path / 'state.json'
+    trust.atomic_write(original, b'previous')
+    def forbidden(*args, **kwargs):
+        pytest.fail('Invalid name must not reach staging')
+    monkeypatch.setattr(trust.tempfile, 'mkstemp', forbidden)
+    with pytest.raises(trust.TrustError, match='Unsafe local filename'):
+        trust.atomic_write(tmp_path / name, b'new')
+    assert original.read_bytes() == b'previous'
+    assert list(tmp_path.iterdir()) == [original]
+
+
+@pytest.mark.parametrize('name', ['CON', 'bad\x85.lock', 'bad\ud800.lock', '😀' * 121],
+                         ids=['device', 'control', 'surrogate', 'utf16-overflow'])
+def test_invalid_lock_name_does_not_create_root(tmp_path, name):
+    root = tmp_path / 'new-private-root'
+    with pytest.raises(trust.TrustError, match='Unsafe local filename'):
+        with trust.locked(root, name):
+            pytest.fail('Invalid lock acquired')
+    assert not root.exists()
+    with trust.locked(root, '.trust.lock') as admitted:
+        assert admitted == root
+
+
+def test_invalid_directory_component_does_not_create_parent(tmp_path):
+    parent = tmp_path / 'new-private-root'
+    with pytest.raises(trust.TrustError, match='Unsafe local filename'):
+        trust.directory(parent / 'bad\x85', create=True)
+    assert not parent.exists()
