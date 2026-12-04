@@ -1,0 +1,162 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\diarization-fixture-observation\original\.venv\Scripts\python.exe
+cachedir: D:\a\_temp\diarization-fixture-observation\original\pytest-cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\original-source\carr-library
+configfile: pyproject.toml
+collecting ... collected 79 items
+
+tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process PASSED [  1%]
+tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted] PASSED [  2%]
+tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights] PASSED [  3%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin] PASSED [  5%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model] PASSED [  6%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra] PASSED [  7%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[setting] PASSED [  8%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform] PASSED [ 10%]
+tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation FAILED [ 11%]DIARIZATION_FAILURE {"duration": 0.3438239999999837, "longrepr": "environment = {'broker': <carr_library.operations.broker.ResourceBroker object at 0x00000276B2483350>, 'calls': [(('D:\\\\a\\\\_temp\\\\di...iarization-fixture-observation/original/pytest-temp/test_actual_owned_child_applie0/reviewed-pack/manifest.json'), ...}\ntmp_path = WindowsPath('D:/a/_temp/diarization-fixture-observation/original/pytest-temp/test_actual_owned_child_applie0')\n\n    def test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation(environment, tmp_path):\n        env = environment\n        before = deepcopy(env['project'])\n        revised = env['run']()\n        assert env['project'] == before\n        assert [cue['speakers'] for cue in revised['cues']] == [\n            ['speaker_1', 'speaker_2'], ['speaker_2'], ['speaker_1']]\n        annotation = revised['speaker_annotation']\n        assert annotation['mode'] == 'native_intervals'\n        assert annotation['scope'] == 'observed_intervals'\n        assert annotation['sha256'] == subtitles._observation_digest(annotation['observation'])\n        assert annotation['runtime']['manifest_sha256'] == env['pin']\n        assert annotation['runtime']['model_sha256'] == sha256(env['model'].read_bytes()).hexdigest()\n        assert len(env['calls']) == 1\n        args, options = env['calls'][0]\n        assert args[1] == 'diarize' and '--offline' not in args\n        assert options['env']['PATH'] == str(env['executable'].parent)\n        assert options['budget'].max_log_bytes == 65536\n        assert options['budget'].max_output_bytes == native.MAX_RTTM_BYTES\n        assert options['watch'] == (options['cwd'],)\n        assert options['env']['NEMO_SPEECH_MODEL_DIR'] == str(options['cwd'] / 'cache')\n        saved = tmp_path / 'speakers.json'\n        subtitles.save_project(revised, saved, private_root=env['root'])\n        reopened, _ = subtitles.load_project(saved)\n        assert reopened == revised\n        # Later edits preserve the observed snapshot, not a claim about current labels.\n        edited = subtitles.revise_cue(reopened, 0, text='\u0412\u0438\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e', start_ms=100,\n            end_ms=1500, speakers=['\u041e\u043b\u0435\u043d\u0430'])\n        assert edited['speaker_annotation'] == annotation\n        subtitles.export_project(edited, tmp_path / 'export', private_root=env['root'])\n        receipt = json.loads((tmp_path / 'export/edited-export.json').read_text())\n        assert receipt['inference_performed'] is False\n        assert receipt['speaker_labels'] == 'project_edits_with_native_observation'\n>       assert json.loads((tmp_path / 'export/subtitle-project.json').read_text()) == edited\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_transcription_diarization.py:230: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = WindowsPath('D:/a/_temp/diarization-fixture-observation/original/pytest-temp/test_actual_owned_child_applie0/export/subtitle-project.json')\nencoding = 'locale', errors = None\n\n    def read_text(self, encoding=None, errors=None):\n        \"\"\"\n        Open the file in text mode, read it, and close the file.\n        \"\"\"\n        encoding = io.text_encoding(encoding)\n        with self.open(mode='r', encoding=encoding, errors=errors) as f:\n>           return f.read()\n                   ^^^^^^^^\n\nD:\\a\\_temp\\diarization-fixture-observation\\original\\runtime\\Lib\\pathlib.py:1059: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <encodings.cp1252.IncrementalDecoder object at 0x00000276B2475450>\ninput = b'{\\n  \"schema\": \"carr-transcription-subtitle-project/1\",\\n  \"id\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\\n  \"title\": \"\\x...xd0\\xb5\\xd0\\xbf\\xd0\\xbb\\xd1\\x96\\xd0\\xba\\xd0\\xb0.\",\\n      \"speakers\": [\\n        \"speaker_1\"\\n      ]\\n    }\\n  ]\\n}\\n'\nfinal = True\n\n    def decode(self, input, final=False):\n>       return codecs.charmap_decode(input,self.errors,decoding_table)[0]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 124: character maps to <undefined>\n\nD:\\a\\_temp\\diarization-fixture-observation\\original\\runtime\\Lib\\encodings\\cp1252.py:23: UnicodeDecodeError", "nodeid": "tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation", "outcome": "failed", "sections": [], "wasxfail": null, "when": "call"}
+
+tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence PASSED [ 12%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure] PASSED [ 13%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8] PASSED [ 15%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing] PASSED [ 16%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow] PASSED [ 17%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow] PASSED [ 18%]
+tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes] PASSED [ 20%]
+tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration] PASSED [ 21%]
+tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch PASSED [ 22%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project] PASSED [ 24%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original] PASSED [ 25%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model] PASSED [ 26%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel] PASSED [ 27%]
+tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release PASSED [ 29%]
+tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged PASSED [ 30%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[\xff] PASSED [ 31%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER wrong 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 32%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 2 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 34%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 -0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 35%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.0001 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 36%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 0.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 37%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 4.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 39%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 1.000 <NA> <NA> A;B <NA> <NA>\n] PASSED [ 40%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 NaN 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 41%]
+tests/test_transcription_diarization.py::test_native_rttm_enforces_model_speaker_count_and_byte_budget PASSED [ 43%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256] PASSED [ 44%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope] PASSED [ 45%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime] PASSED [ 46%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation] PASSED [ 48%]
+tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False] PASSED [ 49%]
+tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True] PASSED [ 50%]
+tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run PASSED [ 51%]
+tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library] PASSED [ 53%]
+tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli] PASSED [ 54%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[17] PASSED [ 55%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[39] PASSED [ 56%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[40] PASSED [ 58%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_checks_all_three_documented_features PASSED [ 59%]
+tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable PASSED [ 60%]
+tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False] PASSED [ 62%]
+tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True] PASSED [ 63%]
+tests/test_transcription_diarization.py::test_shared_or_linked_runtime_files_are_refused_before_execution PASSED [ 64%]
+tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering PASSED [ 65%]
+tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker PASSED [ 67%]
+tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract PASSED [ 68%]
+tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract PASSED [ 69%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True] PASSED [ 70%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True] PASSED [ 72%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False] PASSED [ 73%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False] PASSED [ 74%]
+tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization PASSED [ 75%]
+tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg PASSED [ 77%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\r] PASSED [ 78%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\r\r\n] PASSED [ 79%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[ \t\r\r\n] PASSED [ 81%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\r] PASSED [ 82%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\r\r\n] PASSED [ 83%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 \n] PASSED [ 84%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t] PASSED [ 86%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\x00\n] PASSED [ 87%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\xc2\x85\n] PASSED [ 88%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[] PASSED [ 89%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\n] PASSED [ 91%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\r\n] PASSED [ 92%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[] PASSED [ 93%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\n] PASSED [ 94%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\r\n] PASSED [ 96%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[ \t\r\n\n] PASSED [ 97%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \n] PASSED [ 98%]
+tests/test_transcription_diarization.py::test_native_rttm_honors_cancel_before_decoding PASSED [100%]
+
+================================== FAILURES ===================================
+_ test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation _
+
+environment = {'broker': <carr_library.operations.broker.ResourceBroker object at 0x00000276B2483350>, 'calls': [(('D:\\a\\_temp\\di...iarization-fixture-observation/original/pytest-temp/test_actual_owned_child_applie0/reviewed-pack/manifest.json'), ...}
+tmp_path = WindowsPath('D:/a/_temp/diarization-fixture-observation/original/pytest-temp/test_actual_owned_child_applie0')
+
+    def test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation(environment, tmp_path):
+        env = environment
+        before = deepcopy(env['project'])
+        revised = env['run']()
+        assert env['project'] == before
+        assert [cue['speakers'] for cue in revised['cues']] == [
+            ['speaker_1', 'speaker_2'], ['speaker_2'], ['speaker_1']]
+        annotation = revised['speaker_annotation']
+        assert annotation['mode'] == 'native_intervals'
+        assert annotation['scope'] == 'observed_intervals'
+        assert annotation['sha256'] == subtitles._observation_digest(annotation['observation'])
+        assert annotation['runtime']['manifest_sha256'] == env['pin']
+        assert annotation['runtime']['model_sha256'] == sha256(env['model'].read_bytes()).hexdigest()
+        assert len(env['calls']) == 1
+        args, options = env['calls'][0]
+        assert args[1] == 'diarize' and '--offline' not in args
+        assert options['env']['PATH'] == str(env['executable'].parent)
+        assert options['budget'].max_log_bytes == 65536
+        assert options['budget'].max_output_bytes == native.MAX_RTTM_BYTES
+        assert options['watch'] == (options['cwd'],)
+        assert options['env']['NEMO_SPEECH_MODEL_DIR'] == str(options['cwd'] / 'cache')
+        saved = tmp_path / 'speakers.json'
+        subtitles.save_project(revised, saved, private_root=env['root'])
+        reopened, _ = subtitles.load_project(saved)
+        assert reopened == revised
+        # Later edits preserve the observed snapshot, not a claim about current labels.
+        edited = subtitles.revise_cue(reopened, 0, text='\u0412\u0438\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e', start_ms=100,
+            end_ms=1500, speakers=['\u041e\u043b\u0435\u043d\u0430'])
+        assert edited['speaker_annotation'] == annotation
+        subtitles.export_project(edited, tmp_path / 'export', private_root=env['root'])
+        receipt = json.loads((tmp_path / 'export/edited-export.json').read_text())
+        assert receipt['inference_performed'] is False
+        assert receipt['speaker_labels'] == 'project_edits_with_native_observation'
+>       assert json.loads((tmp_path / 'export/subtitle-project.json').read_text()) == edited
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_transcription_diarization.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/a/_temp/diarization-fixture-observation/original/pytest-temp/test_actual_owned_child_applie0/export/subtitle-project.json')
+encoding = 'locale', errors = None
+
+    def read_text(self, encoding=None, errors=None):
+        """
+        Open the file in text mode, read it, and close the file.
+        """
+        encoding = io.text_encoding(encoding)
+        with self.open(mode='r', encoding=encoding, errors=errors) as f:
+>           return f.read()
+                   ^^^^^^^^
+
+D:\a\_temp\diarization-fixture-observation\original\runtime\Lib\pathlib.py:1059: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <encodings.cp1252.IncrementalDecoder object at 0x00000276B2475450>
+input = b'{\n  "schema": "carr-transcription-subtitle-project/1",\n  "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",\n  "title": "\x...xd0\xb5\xd0\xbf\xd0\xbb\xd1\x96\xd0\xba\xd0\xb0.",\n      "speakers": [\n        "speaker_1"\n      ]\n    }\n  ]\n}\n'
+final = True
+
+    def decode(self, input, final=False):
+>       return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 124: character maps to <undefined>
+
+D:\a\_temp\diarization-fixture-observation\original\runtime\Lib\encodings\cp1252.py:23: UnicodeDecodeError
+- generated xml file: D:\a\_temp\diarization-fixture-observation\original\results.xml -
+=========================== short test summary info ===========================
+FAILED tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation - UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 124: character maps to <undefined>
+======================== 1 failed, 78 passed in 11.88s ========================
