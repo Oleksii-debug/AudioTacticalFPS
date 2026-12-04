@@ -33,6 +33,8 @@ MAX_BYTES = 16 * 1024**2
 MAX_TEXT_BYTES = 8 * 1024**2
 MAX_CUES = 100000
 MAX_DURATION_MS = 7 * 86400 * 1000
+# Conservative admission bound for the separately qualified short-clip mode.
+MAX_FULL_ATTENTION_MS = 30_000
 MAX_JSON_DEPTH = 32
 # Match supplied_asr_v43_bridge.verified_segments: retained model timings may
 # end at duration + 1 second, and zero-duration segments are valid source data.
@@ -191,15 +193,21 @@ def validate_project(value, *, cancelled=lambda: False):
             if _observation_digest(observed, cancelled=cancelled) != annotation['sha256']:
                 raise ValueError('The retained native speaker observation changed.')
             runtime = annotation['runtime']
-            if (type(runtime) is not dict or set(runtime) != {
-                    'engine', 'protocol', 'model_id', 'model_revision', 'manifest_sha256',
-                    'executable_sha256', 'model_sha256', 'decoded_sha256', 'rttm_sha256'}
+            runtime_fields = {'engine', 'protocol', 'model_id', 'model_revision', 'manifest_sha256',
+                              'executable_sha256', 'model_sha256', 'decoded_sha256', 'rttm_sha256'}
+            if (type(runtime) is not dict or set(runtime) not in (
+                    runtime_fields, runtime_fields | {'inference_mode'})
                     or runtime['engine'] != 'nemo-diarization'
                     or runtime['protocol'] != 'nemo-speech-diarize/1'
                     or runtime['model_id'] != 'nvidia/Nemotron-3-Diarization'
                     or type(runtime['model_revision']) is not str
                     or re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', runtime['model_revision']) is None):
                 raise ValueError('Invalid retained native diarization identity.')
+            if ('inference_mode' in runtime
+                    and (type(runtime['inference_mode']) is not str
+                         or runtime['inference_mode'] != 'full-attention'
+                         or duration > MAX_FULL_ATTENTION_MS)):
+                raise ValueError('Invalid retained full-attention diarization mode or duration.')
             for key in ('manifest_sha256', 'executable_sha256', 'model_sha256',
                         'decoded_sha256', 'rttm_sha256'):
                 content_hash(runtime[key])
