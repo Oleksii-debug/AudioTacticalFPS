@@ -108,10 +108,8 @@ def metadata_projection(value):
 
 def languages():
     return [
-        {'language': 'en', 'name': 'English', 'source': True,
-         'target': True, 'targets': ['uk']},
-        {'language': 'uk', 'name': 'Українська', 'source': True,
-         'target': True, 'targets': ['en']},
+        {'language': 'en', 'name': 'English', 'targets': ['uk']},
+        {'language': 'uk', 'name': 'Українська', 'targets': ['en']},
     ]
 
 

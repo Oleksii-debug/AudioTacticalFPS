@@ -1,0 +1,141 @@
+{
+  "schema": "resonance-hymt3-source-failure-repair/1",
+  "status": "SOURCE_CORRECTION_NOT_EXECUTED",
+  "parent_product": {
+    "commit": "405a9a2cfec06783f4d682ea9fce21802fdc5017",
+    "tree": "7c29a4b37ae4942abe48b2842a866156d0c5952f"
+  },
+  "actual_failure": {
+    "run": 47418936971,
+    "attempt": 1,
+    "control": "dcef72f6a9d7f8a5ba723c321f3228c5754bc065",
+    "linux_job": 145342025681,
+    "conclusion": "failure",
+    "common": "failure",
+    "platform": "success",
+    "loopback": "success",
+    "mixed": "success",
+    "final": "failure",
+    "primary": {
+      "bytes": 3110325,
+      "sha256": "2e086cad48c480591c2967f47ccfa4bd914dcfcc5491bacaae43d4aef4f10a39",
+      "job": 145342025681,
+      "run": 47418936971,
+      "attempts": 2,
+      "first_no_bytes": true
+    },
+    "primary_first_attempt": "Transport error returned no bytes; one retry retrieved the original once.",
+    "artifact": {
+      "id": 15886239405,
+      "bytes": 37146292,
+      "sha256": "1646d30500eddd0d824b69efcf3ead5c1f347e0d5c905cd5f8f322d8c007bf19"
+    },
+    "failed_modules": [
+      {
+        "line": 18162,
+        "status": "FAIL",
+        "suite": "tests/assistant/test_translation_hymt3_runtime.py",
+        "passed": 21,
+        "failed": 4,
+        "skipped": 0,
+        "exit": 1
+      },
+      {
+        "line": 19175,
+        "status": "FAIL",
+        "suite": "tests/assistant/test_translation_hymt3_job.py",
+        "passed": 0,
+        "failed": 28,
+        "skipped": 0,
+        "exit": 1
+      }
+    ],
+    "failed_nodes": [
+      "tests/assistant/test_translation_hymt3_runtime.py::test_real_ordinary_child_keeps_inputs_and_lease_until_positive_family_settlement[None]",
+      "tests/assistant/test_translation_hymt3_runtime.py::test_real_ordinary_child_keeps_inputs_and_lease_until_positive_family_settlement[InterruptedError]",
+      "tests/assistant/test_translation_hymt3_runtime.py::test_real_ordinary_child_keeps_inputs_and_lease_until_positive_family_settlement[OSError]",
+      "tests/assistant/test_translation_hymt3_runtime.py::test_later_cleanup_interrupt_never_replaces_original_or_releases_live_inputs",
+      "tests/assistant/test_translation_hymt3_job.py::test_complete_real_job_has_one_intent_two_wires_and_portable_runtime_originals",
+      "tests/assistant/test_translation_hymt3_job.py::test_stop_between_complete_chunks_resumes_only_remaining_original_chunks",
+      "tests/assistant/test_translation_hymt3_job.py::test_sent_or_partial_original_remains_attention_and_is_never_replayed[invalid-utf8]",
+      "tests/assistant/test_translation_hymt3_job.py::test_sent_or_partial_original_remains_attention_and_is_never_replayed[stop]",
+      "tests/assistant/test_translation_hymt3_job.py::test_atomic_wire_publication_failure_keeps_first_error_and_blocks_next_send[tokenize-observed-False]",
+      "tests/assistant/test_translation_hymt3_job.py::test_atomic_wire_publication_failure_keeps_first_error_and_blocks_next_send[tokenize-observed-True]",
+      "tests/assistant/test_translation_hymt3_job.py::test_atomic_wire_publication_failure_keeps_first_error_and_blocks_next_send[completion-intent-False]",
+      "tests/assistant/test_translation_hymt3_job.py::test_atomic_wire_publication_failure_keeps_first_error_and_blocks_next_send[completion-observed-True]",
+      "tests/assistant/test_translation_hymt3_job.py::test_actual_wire_readback_failure_retains_original_fallback_until_job_adoption",
+      "tests/assistant/test_translation_hymt3_job.py::test_prelaunch_publication_failure_is_explicit_unsent_and_never_enters_owner[before]",
+      "tests/assistant/test_translation_hymt3_job.py::test_prelaunch_publication_failure_is_explicit_unsent_and_never_enters_owner[after]",
+      "tests/assistant/test_translation_hymt3_job.py::test_prelaunch_publication_failure_is_explicit_unsent_and_never_enters_owner[readback]",
+      "tests/assistant/test_translation_hymt3_job.py::test_prelaunch_first_error_survives_second_publication_failure",
+      "tests/assistant/test_translation_hymt3_job.py::test_exact_known_unsent_intent_survives_later_early_failure_then_explicit_resume[prelaunch]",
+      "tests/assistant/test_translation_hymt3_job.py::test_exact_known_unsent_intent_survives_later_early_failure_then_explicit_resume[startup]",
+      "tests/assistant/test_translation_hymt3_job.py::test_exact_known_unsent_intent_survives_later_early_failure_then_explicit_resume[stop]",
+      "tests/assistant/test_translation_hymt3_job.py::test_final_runtime_readback_failure_preserves_discoverable_original_files",
+      "tests/assistant/test_translation_hymt3_job.py::test_final_adoption_reads_exact_published_record_before_each_owned_removal",
+      "tests/assistant/test_translation_hymt3_job.py::test_same_store_snapshot_capacity_refuses_before_owner_and_keeps_original_jobs",
+      "tests/assistant/test_translation_hymt3_job.py::test_stale_selected_runtime_or_displayed_job_refuses_before_owner[disabled]",
+      "tests/assistant/test_translation_hymt3_job.py::test_stale_selected_runtime_or_displayed_job_refuses_before_owner[manifest]",
+      "tests/assistant/test_translation_hymt3_job.py::test_stale_selected_runtime_or_displayed_job_refuses_before_owner[displayed-job]",
+      "tests/assistant/test_translation_hymt3_job.py::test_archive_validation_is_inert_and_restored_job_does_not_rebind_permission",
+      "tests/assistant/test_translation_hymt3_job.py::test_pure_job_validator_refuses_changed_originals_or_invented_settlement",
+      "tests/assistant/test_translation_hymt3_job.py::test_real_ledger_receipt_loss_or_extra_operation_blocks_resume_without_new_owner",
+      "tests/assistant/test_translation_hymt3_job.py::test_first_wire_failure_survives_later_job_adoption_failure_without_discard",
+      "tests/assistant/test_translation_hymt3_job.py::test_consumed_unsent_intent_is_not_restored_after_next_chunk_pre_gateway_failure[intent-save]",
+      "tests/assistant/test_translation_hymt3_job.py::test_consumed_unsent_intent_is_not_restored_after_next_chunk_pre_gateway_failure[checkpoint]"
+    ],
+    "windows": "IN_PROGRESS_AT_REPAIR_PREPARATION"
+  },
+  "diagnoses": [
+    {
+      "boundary": "actual Hy3 catalog -> TranslationService.preview -> translation_local.require_pair",
+      "observed": "The shipped Hy3 language rows contained source and target keys in addition to language/name/targets. The actual shared local validator requires exactly the latter three keys. All28 complete job/store cases failed before runtime entry.",
+      "repair": "Return the two existing explicit directional pairs in the required exact schema. Keep the shared strict validator and all provider authorization unchanged.",
+      "regression": "The existing whole language-gateway contract now passes the actual decoded reply through require_pair for EN->UK and UK->EN and refuses same-language/undeclared pairs."
+    },
+    {
+      "boundary": "ordinary owned-child RuntimeSession -> real socket.bind -> CI network audit",
+      "observed": "Four ordinary-child lifecycle cases reached the actual fixed numeric-loopback port reservation while their whole module was classified offline.",
+      "repair": "Add only the complete existing runtime module to the explicit LOOPBACK_SUITES allowlist, then move that same whole module from common to numeric-loopback in the next controller. No runtime/test/socket substitutes, skipped cases, policy implementation change, host allowance, native-model execution or broader permission is introduced.",
+      "whole_runtime_blob": "62c1257baf3e1a58a7e5bc871cc067d269f19d61",
+      "whole_runtime_cases": 25
+    }
+  ],
+  "source_files": [
+    {
+      "kind": "gateway",
+      "bytes": 21405,
+      "sha256": "0d2eb4dde238f2ff5eb824bb58caf436947f30ec2104090c93d34e94650850bc",
+      "blob": "0c15fbc638c152eba44ecdfda823167de86d33ff"
+    },
+    {
+      "kind": "gateway_tests",
+      "bytes": 20010,
+      "sha256": "af6fb4e2b4f42956f96d3b9e8c785e97448df7a6b0097076c4141cddd8df8eb1",
+      "blob": "07b73c9f8db7f6ae91d6db265ef97302f70ceba4"
+    },
+    {
+      "kind": "ci",
+      "bytes": 30847,
+      "sha256": "c39e8a0f4c74f0c3c12a01a9f75d9557c19417f8785dfe1a0443832f877eb50b",
+      "blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+    }
+  ],
+  "next_full_gate": {
+    "unique_modules": 332,
+    "common": 285,
+    "loopback": 8,
+    "linux_modules": 300,
+    "windows_modules": 329,
+    "expected_original_mixed_nodes": 56,
+    "controller_contracts": 9,
+    "execution": "NOT_RUN"
+  },
+  "retained": {
+    "all_prior_test_ids": true,
+    "application_runtime_ownership_unchanged": true,
+    "network_policy_body_unchanged": true,
+    "per_file_seconds": 600,
+    "model_native_and_application_build": "NOT_RUN"
+  }
+}

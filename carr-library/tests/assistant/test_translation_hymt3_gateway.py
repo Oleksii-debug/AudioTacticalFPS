@@ -280,7 +280,16 @@ def test_declared_languages_are_static_local_data_without_runtime_or_network(sce
     raw = scene['gateway'].perform(scene['profile'], request, approval=approval,
         operation_id=approval.job_id, estimated_micros=0)
     assert raw == hy.language_response()
-    assert decode_translation_response(request, raw, profile=scene['profile']) == {'languages': hy.languages()}
+    decoded = decode_translation_response(request, raw, profile=scene['profile'])
+    assert decoded == {'languages': hy.languages()}
+    # The actual translation service consumes this exact directional schema.
+    from carr_library.assistant.translation_local import require_pair
+    rows = decoded['languages']
+    assert require_pair(rows, 'en', 'uk') is rows
+    assert require_pair(rows, 'uk', 'en') is rows
+    for source, target in (('en', 'en'), ('uk', 'uk'), ('en', 'fr')):
+        with pytest.raises(ValueError):
+            require_pair(rows, source, target)
     assert scene['transport'].calls == [] and scene['checks'] == []
     assert scene['ledger'].report(approval.job_id)[0]['state'] == 'complete'
     with pytest.raises(ProviderError):
