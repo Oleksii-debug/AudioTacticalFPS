@@ -1,0 +1,84 @@
+RUN: required suite: tests/packaging/test_musicgen_continuation_probe.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\qa\carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/packaging/test_musicgen_continuation_probe.py::test_real_pcm_checkpoint_binds_exact_geometry_and_parent[accepted-first] PASSED [  8%]
+tests/packaging/test_musicgen_continuation_probe.py::test_real_pcm_checkpoint_binds_exact_geometry_and_parent[accepted-parent-and-continuation] PASSED [ 16%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[mutated-pcm] PASSED [ 25%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[wrong-accepted-parent] PASSED [ 33%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[changed-score] PASSED [ 41%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[wrong-frame-count] PASSED [ 50%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[foreign-workspace-file] PASSED [ 58%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_snapshot_refuses_a_second_hardlink_without_changing_either PASSED [ 66%]
+tests/packaging/test_musicgen_continuation_probe.py::test_actual_unbuffered_second_read_detects_same_size_rewrite_with_frozen_metadata PASSED [ 75%]
+tests/packaging/test_musicgen_continuation_probe.py::test_observer_delegates_original_owned_path_argv_and_restores[actual-child-success] PASSED [ 83%]
+tests/packaging/test_musicgen_continuation_probe.py::test_observer_delegates_original_owned_path_argv_and_restores[actual-child-primary-error] PASSED [ 91%]
+tests/packaging/test_musicgen_continuation_probe.py::test_scoped_restore_does_not_replace_an_existing_primary_error PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ozx7igxw\junit.xml -
+============================= slowest 5 durations =============================
+0.16s call     tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[wrong-accepted-parent]
+0.16s call     tests/packaging/test_musicgen_continuation_probe.py::test_real_pcm_checkpoint_binds_exact_geometry_and_parent[accepted-parent-and-continuation]
+0.14s call     tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[wrong-frame-count]
+0.13s call     tests/packaging/test_musicgen_continuation_probe.py::test_actual_checkpoint_refuses_changed_boundaries[mutated-pcm]
+0.12s call     tests/packaging/test_musicgen_continuation_probe.py::test_real_pcm_checkpoint_binds_exact_geometry_and_parent[accepted-first]
+============================= 12 passed in 2.04s ==============================
+PASS: tests/packaging/test_musicgen_continuation_probe.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.50
+RUN: required suite: tests/packaging/test_musicgen_continuation_installed.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\qa\carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/packaging/test_musicgen_continuation_installed.py::test_actual_entrypoint_passes_arguments_holds_real_lease_and_closes_before_installed_receipt PASSED [ 14%]
+tests/packaging/test_musicgen_continuation_installed.py::test_original_phase_failure_survives_after_inventory_refusal_and_releases_actual_lease PASSED [ 28%]
+tests/packaging/test_musicgen_continuation_installed.py::test_actual_source_music_module_is_refused_without_inserting_source_path_in_installed_mode PASSED [ 42%]
+tests/packaging/test_musicgen_continuation_installed.py::test_resume_refuses_a_prior_receipt_from_another_received_manifest_before_callback PASSED [ 57%]
+tests/packaging/test_musicgen_continuation_installed.py::test_identity_only_mode_uses_actual_entrypoint_without_calling_generation PASSED [ 71%]
+tests/packaging/test_musicgen_continuation_installed.py::test_prepare_delegates_original_cli_under_real_lease_and_retains_complete_original_result PASSED [ 85%]
+tests/packaging/test_musicgen_continuation_installed.py::test_resume_refuses_substituted_original_receipt_even_when_installed_envelope_still_matches PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-3oo6ddkp\junit.xml -
+============================= slowest 5 durations =============================
+0.05s call     tests/packaging/test_musicgen_continuation_installed.py::test_actual_entrypoint_passes_arguments_holds_real_lease_and_closes_before_installed_receipt
+0.05s call     tests/packaging/test_musicgen_continuation_installed.py::test_resume_refuses_substituted_original_receipt_even_when_installed_envelope_still_matches
+0.05s call     tests/packaging/test_musicgen_continuation_installed.py::test_resume_refuses_a_prior_receipt_from_another_received_manifest_before_callback
+0.04s call     tests/packaging/test_musicgen_continuation_installed.py::test_prepare_delegates_original_cli_under_real_lease_and_retains_complete_original_result
+0.03s call     tests/packaging/test_musicgen_continuation_installed.py::test_original_phase_failure_survives_after_inventory_refusal_and_releases_actual_lease
+============================== 7 passed in 0.49s ==============================
+PASS: tests/packaging/test_musicgen_continuation_installed.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.86
+RUN: required suite: tests/packaging/test_musicgen_continuation_carrier.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\qa\carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/packaging/test_musicgen_continuation_carrier.py::test_expected_original_exit_retains_both_exact_streams_after_owned_settlement PASSED [ 10%]
+tests/packaging/test_musicgen_continuation_carrier.py::test_actual_bad_exit_stays_primary_and_other_stream_survives_exclusive_write_refusal PASSED [ 20%]
+tests/packaging/test_musicgen_continuation_carrier.py::test_actual_same_descriptor_hash_ignores_primed_buffer_and_restores_stream_position PASSED [ 30%]
+tests/packaging/test_musicgen_continuation_carrier.py::test_whole_archive_derives_distinct_base_and_venv_images_and_refuses_duplicates[False] PASSED [ 40%]
+tests/packaging/test_musicgen_continuation_carrier.py::test_whole_archive_derives_distinct_base_and_venv_images_and_refuses_duplicates[True] PASSED [ 50%]
+tests/packaging/test_musicgen_continuation_carrier.py::test_installed_envelope_refuses_same_size_substituted_original_receipt PASSED [ 60%]
+tests/packaging/test_musicgen_continuation_carrier.py::test_real_held_venv_configuration_binds_only_original_received_base[None] PASSED [ 70%]
+tests/packaging/test_musicgen_continuation_carrier.py::test_real_held_venv_configuration_binds_only_original_received_base[home] PASSED [ 80%]
+tests/packaging/test_musicgen_continuation_carrier.py::test_real_held_venv_configuration_binds_only_original_received_base[executable] PASSED [ 90%]
+tests/packaging/test_musicgen_continuation_carrier.py::test_real_held_venv_configuration_binds_only_original_received_base[command] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-gb7wu1c7\junit.xml -
+============================= slowest 5 durations =============================
+0.07s call     tests/packaging/test_musicgen_continuation_carrier.py::test_expected_original_exit_retains_both_exact_streams_after_owned_settlement
+0.04s call     tests/packaging/test_musicgen_continuation_carrier.py::test_actual_bad_exit_stays_primary_and_other_stream_survives_exclusive_write_refusal
+0.02s call     tests/packaging/test_musicgen_continuation_carrier.py::test_whole_archive_derives_distinct_base_and_venv_images_and_refuses_duplicates[False]
+0.01s call     tests/packaging/test_musicgen_continuation_carrier.py::test_whole_archive_derives_distinct_base_and_venv_images_and_refuses_duplicates[True]
+0.01s call     tests/packaging/test_musicgen_continuation_carrier.py::test_real_held_venv_configuration_binds_only_original_received_base[None]
+============================= 10 passed in 0.30s ==============================
+PASS: tests/packaging/test_musicgen_continuation_carrier.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+Required suites complete: 3; passed=3; failed=0
