@@ -170,3 +170,71 @@ def test_direct_requires_complete_lifecycle(tmp_path, mode, expected):
     assert run.returncode == expected, (run.stdout + run.stderr).decode(errors='replace')
     if expected:
         assert b'FAIL: required pytest reported' in run.stdout
+
+
+@pytest.mark.parametrize('mode,expected', [
+    ('distinct_classes', 2), ('distinct_params', 2), ('distinct_suites', 2),
+    ('legacy_name_only', 1), ('subtest_count', 1),
+    ('duplicate_same_suite', None), ('duplicate_across_suites', None),
+    ('duplicate_name_only', None), ('missing_name', None),
+    ('empty_name', None), ('blank_name', None),
+])
+def test_direct_receipt_case_identity(tmp_path, mode, expected):
+    import xml.etree.ElementTree as ET
+
+    root = ET.Element('testsuites')
+    suite = ET.SubElement(root, 'testsuite', tests='1', errors='0', failures='0', skipped='0')
+    first = ET.SubElement(suite, 'testcase', classname='test_probe', name='test_one')
+    if mode in ('distinct_classes', 'distinct_params', 'duplicate_same_suite', 'duplicate_name_only'):
+        suite.set('tests', '2')
+        second = ET.SubElement(suite, 'testcase', first.attrib.copy())
+        if mode == 'distinct_classes':
+            second.set('classname', 'test_other')
+        elif mode == 'distinct_params':
+            first.set('name', 'test_one[a]')
+            second.set('name', 'test_one[b]')
+        elif mode == 'duplicate_name_only':
+            del first.attrib['classname']
+            del second.attrib['classname']
+    elif mode in ('distinct_suites', 'duplicate_across_suites'):
+        other = ET.SubElement(root, 'testsuite', suite.attrib.copy())
+        second = ET.SubElement(other, 'testcase', first.attrib.copy())
+        if mode == 'distinct_suites':
+            second.set('name', 'test_two')
+    elif mode == 'legacy_name_only':
+        del first.attrib['classname']
+    elif mode == 'subtest_count':
+        suite.set('tests', '4')
+    elif mode == 'missing_name':
+        del first.attrib['name']
+    elif mode in ('empty_name', 'blank_name'):
+        first.set('name', '' if mode == 'empty_name' else '  ')
+    path = tmp_path / 'identity.xml'
+    ET.ElementTree(root).write(path, encoding='utf-8')
+    if expected is None:
+        with pytest.raises(ValueError):
+            require_pass(path)
+    else:
+        assert require_pass(path) == expected
+
+
+def test_direct_receipt_rejects_replaced_real_case(tmp_path):
+    import xml.etree.ElementTree as ET
+
+    source = tmp_path / 'test_probe.py'
+    source.write_text('def test_one(): pass\ndef test_two(): pass\n', encoding='utf-8')
+    path = tmp_path / 'real.xml'
+    run = subprocess.run([sys.executable, '-m', 'pytest', '-q', '--noconftest',
+                          '--junitxml', str(path), str(source)], cwd=tmp_path,
+                         capture_output=True, timeout=30)
+    assert run.returncode == 0, run.stdout
+    assert require_pass(path) == 2
+    root = ET.parse(path).getroot()
+    suite = root.find('testsuite')
+    first, second = suite.findall('testcase')
+    second.set('name', first.attrib['name'])
+    second.set('classname', first.attrib['classname'])
+    ET.ElementTree(root).write(path, encoding='utf-8')
+    # The number of cases and every summary counter are unchanged.
+    with pytest.raises(ValueError, match='Duplicate JUnit case identity'):
+        require_pass(path)
