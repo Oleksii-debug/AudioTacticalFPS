@@ -1,0 +1,187 @@
+"""Finite PE32+ byte fixtures; no PE image is loaded or executed."""
+import copy
+import importlib.util
+from pathlib import Path
+import struct
+import unittest
+
+SOURCE = Path(__file__).resolve().parents[2] / 'scripts/qualification/hymt3/inspect_native_pe.py'
+SPEC = importlib.util.spec_from_file_location('_hymt_native_pe_data', SOURCE)
+assert SPEC is not None and SPEC.loader is not None
+pe = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(pe)
+
+PE_OFFSET, OPTIONAL, SECTION = 0x80, 0x98, 0x188
+
+
+def put(raw, offset, fmt, *values):
+    struct.pack_into('<' + fmt, raw, offset, *values)
+
+
+def at(rva):
+    return rva - 0x1000 + 0x200
+
+
+def fixture():
+    raw = bytearray(0x2200)
+    raw[:2] = b'MZ'
+    put(raw, 0x3c, 'I', PE_OFFSET)
+    raw[PE_OFFSET:PE_OFFSET + 4] = b'PE\0\0'
+    put(raw, PE_OFFSET + 4, 'HHIIIHH', 0x8664, 1, 0, 0, 0, 240, 0x2022)
+    put(raw, OPTIONAL, 'H', 0x20b)
+    put(raw, OPTIONAL + 24, 'Q', 0x180000000)
+    put(raw, OPTIONAL + 60, 'I', 0x200)
+    put(raw, OPTIONAL + 108, 'I', 16)
+    raw[SECTION:SECTION + 8] = b'.rdata\0\0'
+    put(raw, SECTION + 8, 'IIII', 0x2000, 0x1000, 0x2000, 0x200)
+    put(raw, OPTIONAL + 112 + 8, 'II', 0x1100, 40)
+    put(raw, at(0x1100), 'IIIII', 0x1280, 0, 0, 0x1200, 0x1280)
+    raw[at(0x1200):at(0x1200) + 17] = b'VCRUNTIME140.dll\0'
+    put(raw, at(0x1280), 'QQQ', 0x1300, (1 << 63) | 7, 0)
+    put(raw, at(0x1300), 'H', 0)
+    raw[at(0x1302):at(0x1302) + 7] = b'memcpy\0'
+    put(raw, OPTIONAL + 112 + 13 * 8, 'II', 0x1400, 64)
+    put(raw, at(0x1400), 'IIIIIIII', 1, 0x1500, 0, 0x1580, 0x1580, 0, 0, 0)
+    raw[at(0x1500):at(0x1500) + 13] = b'MSVCP140.dll\0'
+    put(raw, at(0x1580), 'QQ', 0x1600, 0)
+    raw[at(0x1600):at(0x1600) + 2] = b'\0\0'
+    raw[at(0x1602):at(0x1602) + 8] = b'?locale\0'
+    put(raw, OPTIONAL + 112, 'II', 0x1700, 0x200)
+    put(raw, at(0x1700), 'IIHHIIIIIII', 0, 0, 0, 0, 0x17b0, 1, 2, 1,
+        0x1740, 0x1750, 0x1760)
+    put(raw, at(0x1740), 'II', 0x1a00, 0x17e0)
+    put(raw, at(0x1750), 'I', 0x17c0)
+    put(raw, at(0x1760), 'H', 0)
+    raw[at(0x17b0):at(0x17b0) + 12] = b'fixture.dll\0'
+    raw[at(0x17c0):at(0x17c0) + 4] = b'foo\0'
+    raw[at(0x17e0):at(0x17e0) + 18] = b'KERNEL32.Sleep\0\0\0\0'
+    return raw
+
+
+class NativePEContracts(unittest.TestCase):
+    def test_real_rva_mapping_named_ordinal_and_delay_imports(self):
+        value = pe.PE(bytes(fixture())).report()
+        self.assertEqual(value['imports'], [{
+            'dll': 'VCRUNTIME140.dll', 'names': ['memcpy'], 'ordinals': [7]}])
+        self.assertEqual(value['delay_imports'], [{
+            'dll': 'MSVCP140.dll', 'names': ['?locale'], 'ordinals': []}])
+        self.assertEqual(value['machine'], 0x8664)
+        self.assertEqual(value['format'], 'PE32+')
+        self.assertEqual(value['execution'], 'NOT_RUN')
+
+    def test_export_names_ordinals_and_forwarders_are_preserved(self):
+        value = pe.PE(bytes(fixture())).exports()
+        self.assertEqual(value, [
+            {'ordinal': 1, 'names': ['foo'], 'forwarder': None},
+            {'ordinal': 2, 'names': [], 'forwarder': 'KERNEL32.Sleep'}])
+
+    def test_images_without_any_directory_are_valid_data(self):
+        raw = fixture()
+        put(raw, OPTIONAL + 108, 'I', 0)
+        value = pe.PE(bytes(raw)).report()
+        self.assertEqual((value['imports'], value['delay_imports'], value['exports']), ([], [], []))
+
+    def test_missing_lookup_table_uses_the_original_iat_only(self):
+        raw = fixture()
+        put(raw, at(0x1100), 'I', 0)
+        self.assertEqual(pe.PE(bytes(raw)).imports()[0]['names'], ['memcpy'])
+
+    def test_machine_magic_optional_header_and_section_bounds_refuse(self):
+        cases = [(PE_OFFSET + 4, 'H', 0x14c), (OPTIONAL, 'H', 0x10b),
+                 (PE_OFFSET + 20, 'H', 111), (OPTIONAL + 108, 'I', 17),
+                 (OPTIONAL + 60, 'I', 0x100), (SECTION + 20, 'I', 0x2100),
+                 (PE_OFFSET + 6, 'H', 97)]
+        for offset, fmt, value in cases:
+            raw = fixture()
+            put(raw, offset, fmt, value)
+            with self.subTest(offset=offset, value=value), self.assertRaises(ValueError):
+                pe.PE(bytes(raw))
+        raw = fixture()
+        put(raw, 0x3c, 'I', len(raw))
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw))
+
+    def test_virtual_zero_fill_and_truncated_thunks_are_not_file_bytes(self):
+        raw = fixture()
+        put(raw, SECTION + 8, 'I', 0x3000)
+        put(raw, at(0x1100), 'I', 0x3100)
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw)).imports()
+        raw = fixture()
+        put(raw, at(0x1100), 'I', 0x2ff8)
+        put(raw, at(0x2ff8), 'Q', (1 << 63) | 7)
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw)).imports()
+
+    def test_import_and_delay_descriptors_require_complete_null_terminators(self):
+        for index, length in ((1, 20), (13, 32)):
+            raw = fixture()
+            put(raw, OPTIONAL + 112 + index * 8 + 4, 'I', length)
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                pe.PE(bytes(raw)).imports(delayed=index == 13)
+        raw = fixture()
+        put(raw, at(0x1400), 'I', 0)
+        with self.assertRaisesRegex(ValueError, 'RVA-based'):
+            pe.PE(bytes(raw)).imports(delayed=True)
+
+    def test_dll_paths_nonascii_and_unterminated_symbols_refuse(self):
+        raw = fixture()
+        raw[at(0x1200)] = ord('/')
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw)).imports()
+        raw = fixture()
+        raw[at(0x1302)] = 255
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw)).imports()
+        raw = fixture()
+        put(raw, at(0x1280), 'Q', 0x2ff8)
+        raw[at(0x2ffa):] = b'x' * 6
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw)).imports()
+
+    def test_ordinal_high_bits_and_incomplete_directory_refuse(self):
+        raw = fixture()
+        put(raw, at(0x1288), 'Q', (1 << 63) | (1 << 17) | 7)
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw)).imports()
+        raw = fixture()
+        put(raw, OPTIONAL + 112 + 8, 'II', 0x1100, 0)
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw)).imports()
+
+    def test_overlapping_sections_cannot_alias_an_import_rva(self):
+        raw = fixture()
+        put(raw, PE_OFFSET + 6, 'H', 2)
+        raw[SECTION + 40:SECTION + 80] = raw[SECTION:SECTION + 40]
+        with self.assertRaisesRegex(ValueError, 'Overlapping'):
+            pe.PE(bytes(raw))
+
+    def test_invalid_export_ordinal_and_out_of_bound_forwarder_refuse(self):
+        raw = fixture()
+        put(raw, at(0x1760), 'H', 2)
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw)).exports()
+        raw = fixture()
+        put(raw, at(0x1744), 'I', 0x18ff)
+        raw[at(0x18ff)] = ord('A')
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw)).exports()
+        raw = fixture()
+        put(raw, at(0x1700) + 20, 'I', pe.MAX_SYMBOLS + 1)
+        with self.assertRaises(ValueError):
+            pe.PE(bytes(raw)).exports()
+
+    def test_complete_dependency_union_keeps_casefold_and_both_import_kinds(self):
+        image = pe.PE(bytes(fixture())).report()
+        other = copy.deepcopy(image)
+        other['imports'][0]['dll'] = 'vcruntime140.DLL'
+        other['imports'][0]['names'] = ['memmove']
+        result = pe.requirement_map({'a.exe': image, 'b.dll': other})
+        self.assertEqual(result['vcruntime140.dll'], {
+            'names': ['memcpy', 'memmove'], 'ordinals': [7],
+            'importers': ['a.exe', 'b.dll'], 'kinds': ['imports']})
+        self.assertEqual(result['msvcp140.dll']['kinds'], ['delay_imports'])
+
+
+if __name__ == '__main__':
+    unittest.main()
