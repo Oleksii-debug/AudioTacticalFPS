@@ -167,7 +167,23 @@ def command_types(row):
     return [value["type"] for value in values]
 
 
-def control_only(row, reader_token):
+def control_only(row, reader_token, *, selected_line_callback=None):
+    # A callback-only continuation is not another utterance. Admit only the
+    # exact concrete callback already validated in the selected script queue.
+    if (type(selected_line_callback) is dict
+            and selected_line_callback.get("type") == "speech.commands.CallbackCommand"
+            and selected_line_callback.get("role") == "selected_say_all_line"
+            and selected_line_callback.get("owner_token") == reader_token
+            and selected_line_callback.get("code_hash_format") == CODE_HASH_FORMAT
+            and type(selected_line_callback.get("code_sha256")) is str
+            and re.fullmatch(r"[0-9a-f]{64}", selected_line_callback["code_sha256"]) is not None
+            and row.get("kind") == "queued"
+            and type(row.get("text")) is list and row["text"] == []
+            and row.get("redacted_text") is False
+            and type(row.get("commands")) is list and len(row["commands"]) == 1
+            and type(row["commands"][0]) is dict
+            and row["commands"][0] == selected_line_callback):
+        return True
     if text_parts(row) or row.get("redacted_text") is not False:
         return False
     if not all(value in CONTROL_COMMANDS for value in command_types(row)):
@@ -445,6 +461,8 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
         candidates.append(row)
     require(len(candidates) == 1, "Require exactly one actual selected say-all queued nonce.")
     queued = candidates[0]
+    selected_line_callback = next(value for value in queued["commands"]
+                                  if value["type"] == "speech.commands.CallbackCommand")
     require(gesture_before <= decimal(queued["qpc"]["ticks"]) <= gesture_after + 10 * frequency,
             "The actual script queue is outside the requested keyboard action budget.")
     synths = [row for row in events if row["sequence"] > queued["sequence"]
@@ -483,7 +501,8 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
         if row["kind"] == "cancel":
             raise EvidenceError("Speech was canceled before the bound interval completed.")
         if row["kind"] in ("queued", "synth") and row is not synth:
-            require(control_only(row, queued["execution"]["reader_token"]),
+            require(control_only(row, queued["execution"]["reader_token"],
+                                 selected_line_callback=selected_line_callback),
                     "Other text/phoneme/callback speech intervened in the bound interval.")
             intervening.append(row["sequence"])
     packets = verify_original_pcm(capture, wav)

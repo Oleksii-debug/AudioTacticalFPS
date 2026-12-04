@@ -1435,5 +1435,216 @@ class StableCodeIdentityContracts(unittest.TestCase):
                         bind(data)
 
 
+
+class EmptyContinuationContracts(unittest.TestCase):
+    def continuation_fixture(self):
+        """Actual frame and callback producers; inert transcript/PCM boundary."""
+        data = fixture()
+        callbacks, selected, callback_only = [], {}, [False]
+
+        class IndexCommand:
+            def __init__(self, index):
+                self.index = index
+
+        class CallbackCommand:
+            def __init__(self, callback):
+                self._callback = callback
+
+        for command in (IndexCommand, CallbackCommand):
+            command.__module__, command.__qualname__ = "speech.commands", command.__name__
+        commands = types.SimpleNamespace(IndexCommand=IndexCommand, CallbackCommand=CallbackCommand)
+
+        def observe_selected():
+            selected["execution"] = evidence.script_context(sys._getframe(), **frames.arguments())
+            selected.update(record([CallbackCommand(callbacks[-1]), data[3]["source"]]))
+
+        frames = Frames(callback=observe_selected)
+
+        def nextLine(self):
+            def _onLineReached():
+                return self
+            callbacks.append(_onLineReached)
+            if callback_only[0]:
+                return _onLineReached
+            return frames.manager.speak()
+
+        def record(sequence, *, owned=True):
+            return observer.sequence_record(sequence, owned=owned, commands=commands,
+                stop_function=type(frames.reader).stop, next_line_function=nextLine)
+
+        type(frames.reader).nextLine = nextLine
+        frames.functions["next_line"] = nextLine
+        frames.run()
+        self.assertEqual(selected["execution"]["status"], evidence.SCRIPT_STATUS)
+        self.assertEqual(selected["execution"]["reader_token"], str(id(frames.reader)))
+        self.assertEqual(selected["commands"][0]["owner_token"], str(id(frames.reader)))
+        for name, function in frames.functions.items():
+            actual = sha256(marshal.dumps(function.__code__, 2)).hexdigest()
+            self.assertEqual(selected["execution"]["code_hashes"][name], actual)
+            data[3]["expected_origins"][name]["code_sha256"] = actual
+            data[1][-1]["code_origins"][name]["code_sha256"] = actual
+        data[1][2].update(selected)
+        callback_only[0] = True
+        continuation = frames.reader.nextLine()
+        self.assertIsNot(continuation, callbacks[0])
+        self.assertIs(continuation.__code__, callbacks[0].__code__)
+        row = dict(kind="queued", qpc=dict(ticks="9007199255240993", frequency="10000000"),
+            nvda_pid=111, target_pid=222,
+            execution=dict(status="NOT_SELECTED_EXECUTION",
+                           reason="Ordinary callback continuation outside the script dispatch."),
+            focus=deepcopy(data[1][2]["focus"]),
+            **record([CallbackCommand(continuation)]))
+        data[1].insert(4, row)
+        resequence(data[1])
+        return dict(data=data, row=row, selected_callback=data[1][2]["commands"][0],
+                    continuation=continuation, frames=frames, record=record, commands=commands)
+
+    def test_actual_observer_empty_same_reader_continuation_binds_and_stop_stays_admitted(self):
+        case = self.continuation_fixture()
+        data, row = case["data"], case["row"]
+        self.assertEqual(row["text"], [])
+        self.assertIs(row["redacted_text"], False)
+        self.assertEqual(row["commands"], [case["selected_callback"]])
+        self.assertFalse(evidence.control_only(row, str(id(case["frames"].reader))))
+        before = deepcopy(data)
+        result = bind(data)
+        self.assertEqual(result["control_only_intervening_sequences"], [5])
+        self.assertEqual(result["complete_signal_packet_numbers"], list(range(1, 12)))
+        self.assertEqual(data, before)
+        self.assertEqual(result["acoustic_text_identity"], "NOT_ESTABLISHED")
+        self.assertEqual(result["product_reader_acceptance"], "NOT_RUN")
+
+        stop = dict(kind="queued", qpc=dict(ticks="9007199255340993", frequency="10000000"),
+            nvda_pid=111, target_pid=222,
+            **case["record"]([case["commands"].CallbackCommand(case["frames"].reader.stop)]))
+        data[1].insert(5, stop)
+        resequence(data[1])
+        self.assertTrue(evidence.control_only(stop, str(id(case["frames"].reader))))
+        self.assertEqual(bind(data)["control_only_intervening_sequences"], [5, 6])
+
+    def test_empty_continuation_requires_every_exact_selected_callback_field(self):
+        case = self.continuation_fixture()
+        original = deepcopy(case["data"])
+        changes = [
+            ("owner_token", "43"), ("owner_token", 42), ("role", "unadmitted_callback"),
+            ("code_hash_format", "cpython-marshal-v3"), ("code_hash_format", 2),
+            ("code_sha256", "f" * 64), ("code_sha256", None),
+            ("type", "speech.commands.ForeignCallbackCommand"), ("extra", "not in selected callback"),
+        ]
+        for key, value in changes:
+            data = deepcopy(original)
+            data[1][4]["commands"][0][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+        for key in tuple(case["selected_callback"]):
+            data = deepcopy(original)
+            data[1][4]["commands"][0].pop(key)
+            with self.subTest(missing=key), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+        # Equality includes additional fields, not just a digest/role allowlist.
+        data = deepcopy(original)
+        data[1][2]["commands"][0]["selected_extra"] = "only on the selected original"
+        with self.assertRaises(evidence.EvidenceError):
+            bind(data)
+        # Missing/wrong identity on both records cannot bootstrap admission.
+        for key in ("owner_token", "code_hash_format", "code_sha256"):
+            data = deepcopy(original)
+            for row in (data[1][2], data[1][4]):
+                row["commands"][0].pop(key)
+            with self.subTest(missing_from_both=key), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+
+    def test_empty_continuation_refuses_text_redaction_mixed_commands_and_synth(self):
+        case = self.continuation_fixture()
+        original = deepcopy(case["data"])
+        changes = [
+            lambda row: row.update(text=[""]),
+            lambda row: row.update(text=[" \t\r\n"]),
+            lambda row: row.update(text=["other audible text"]),
+            lambda row: row.update(redacted_text=True),
+            lambda row: row.update(redacted_text=0),
+            lambda row: row.update(kind="synth"),
+            lambda row: row["commands"].append(dict(type="speech.commands.IndexCommand", index=8)),
+            lambda row: row["commands"].append(deepcopy(row["commands"][0])),
+            lambda row: row["commands"].append(dict(type="speech.commands.PhonemeCommand")),
+            lambda row: row["commands"].append(dict(type="speech.commands.BeepCommand")),
+            lambda row: row["commands"].append(dict(type="speech.commands.CallbackCommand",
+                role="selected_say_all_stop", owner_token=row["commands"][0]["owner_token"])),
+            lambda row: row["commands"][0].update(role="unadmitted_callback"),
+        ]
+        for change in changes:
+            data = deepcopy(original)
+            change(data[1][4])
+            with self.subTest(change=change), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+        for kind in ("synth", "focus", "ready", "stopped", "index", "done", "cancel", "unknown"):
+            row = deepcopy(case["row"])
+            row["kind"] = kind
+            with self.subTest(kind=kind):
+                self.assertFalse(evidence.control_only(row, str(id(case["frames"].reader)),
+                    selected_line_callback=case["selected_callback"]))
+        redacted = case["record"]([case["commands"].CallbackCommand(case["continuation"]),
+                                   "foreign text"], owned=False)
+        self.assertEqual(redacted["text"], [])
+        self.assertTrue(redacted["redacted_text"])
+        self.assertNotIn("foreign text", json.dumps(redacted))
+        data = deepcopy(original)
+        data[1][4].update(redacted)
+        with self.assertRaises(evidence.EvidenceError):
+            bind(data)
+
+    def test_actual_observer_foreign_or_modified_callback_cannot_supply_continuation(self):
+        case = self.continuation_fixture()
+        callback, frames = case["continuation"], case["frames"]
+        other_reader = type(frames.reader)(frames.handler)
+        foreign_owner = other_reader.nextLine()
+        copied_globals = types.FunctionType(callback.__code__, dict(callback.__globals__),
+            callback.__name__, callback.__defaults__, callback.__closure__)
+        changed_code = types.FunctionType(callback.__code__.replace(
+            co_consts=callback.__code__.co_consts + ("changed callback content",)),
+            callback.__globals__, callback.__name__, callback.__defaults__, callback.__closure__)
+        unrelated = lambda: None
+        for candidate, expected_role in (
+            (foreign_owner, "selected_say_all_line"),
+            (copied_globals, "unadmitted_callback"),
+            (changed_code, "unadmitted_callback"),
+            (unrelated, "unadmitted_callback"),
+            (other_reader.stop, "selected_say_all_stop"),
+        ):
+            produced = case["record"]([case["commands"].CallbackCommand(candidate)])
+            self.assertEqual(produced["commands"][0]["role"], expected_role)
+            data = deepcopy(case["data"])
+            data[1][4].update(produced)
+            with self.subTest(role=expected_role), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+
+    def test_empty_continuation_preserves_cancel_final_index_owner_and_gesture_guards(self):
+        case = self.continuation_fixture()
+        original = deepcopy(case["data"])
+        changes = [
+            lambda data: data[1][5].update(kind="cancel"),
+            lambda data: data[1][5].update(index=8),
+            lambda data: data[1][5].update(synth_token="45"),
+            lambda data: data[1][5].update(is_current=False),
+            lambda data: data[1][6].update(synth_token="45"),
+            lambda data: data[1][3].update(indices=[]),
+            lambda data: data[1][2]["execution"]["code_hashes"].update(next_line="f" * 64),
+            lambda data: data[1][2]["execution"]["gesture"].update(vk_code=0x26),
+            lambda data: data[3]["gesture_window"]["before_qpc"].update(ticks="9007199256740993"),
+        ]
+        for change in changes:
+            data = deepcopy(original)
+            change(data)
+            with self.subTest(change=change), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+        data = deepcopy(original)
+        cancel = dict(kind="cancel", qpc=dict(ticks="9007199255340993", frequency="10000000"),
+                      nvda_pid=111, target_pid=222)
+        data[1].insert(5, cancel)
+        resequence(data[1])
+        with self.assertRaisesRegex(evidence.EvidenceError, "canceled"):
+            bind(data)
+
+
 if __name__ == "__main__":
     unittest.main()
