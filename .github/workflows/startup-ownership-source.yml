@@ -1,0 +1,111 @@
+name: Startup ownership complete source53
+
+on:
+  push:
+    branches:
+      - verification/startup-ownership-source53-20261204
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+  PYTHONNOUSERSITE: '1'
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+
+jobs:
+  source:
+    name: Ubuntu24.04 / both complete startup modules / 53 cases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve original Git source bytes
+        run: git config --global core.autocrlf false
+      - name: Check out this exact source controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the exact reviewed startup remedy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '63670d182602b483459502374ef18d1ed9462008'
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Prepare only an isolated CPython3.11.18 source environment
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys
+          if sys.version_info[:3] != (3, 11, 18) or sys.maxsize <= 2**32:
+              raise SystemExit('Exact 64-bit CPython3.11.18 is required.')
+          path = pathlib.Path('control/carr-library/packaging/startup-ownership-source.lock')
+          if path.stat().st_size != 1338:
+              raise SystemExit('The exact nine-tool lock size changed.')
+          raw = path.read_bytes()
+          if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != 'c9d0b46e18b3b5ceb843992ac3ec8aadc60ed30c':
+              raise SystemExit('The existing exact nine-tool lock changed.')
+          runner = pathlib.Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          stage = runner / 'startup-ownership-python'
+          output = runner / 'startup-ownership-source'
+          if stage.exists() or output.exists():
+              raise SystemExit('Both source environment and evidence directory must be fresh.')
+          subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'venv', str(stage)],
+                         timeout=180, check=True)
+          selected = stage / 'bin/python'
+          subprocess.run([str(selected), '-I', '-B', '-X', 'utf8', '-c',
+                          'import sys; assert sys.version_info[:3] == (3,11,18); assert sys.prefix != sys.base_prefix'],
+                         timeout=30, check=True)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('STARTUP53_PYTHON=' + str(selected) + '\n')
+              stream.write('STARTUP53_OUTPUT=' + str(output) + '\n')
+          PY
+      - name: Install the unchanged nine pinned source tools only
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          "$STARTUP53_PYTHON" -I -B -X utf8 -m pip --isolated install \
+            --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes \
+            -r control/carr-library/packaging/startup-ownership-source.lock
+          "$STARTUP53_PYTHON" -I -B -X utf8 -m pip --isolated check
+      - name: Run both complete offline modules through the unchanged product owner
+        id: source
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          "$STARTUP53_PYTHON" -I -B -X utf8 \
+            control/carr-library/scripts/qualify_startup_ownership_source.py \
+            --product product/carr-library --output "$STARTUP53_OUTPUT"
+      - name: Retain only exact admitted UTF8 source originals
+        if: ${{ always() && steps.source.outputs.text_artifact == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: startup-ownership-source53-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/startup-ownership-source/text-originals
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,203 @@
+{
+  "schema": "carr-startup-ownership-source/1",
+  "scope": "STARTUP_OWNERSHIP53_ONLY_NOT_FULL332",
+  "product": {
+    "commit": "63670d182602b483459502374ef18d1ed9462008",
+    "tree": "8f6a99c4b903b9069273444b305eaac7862d9073",
+    "source_tree": "307796fc149854b62762fb712e56494d1f5c4b4e",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+  },
+  "branch": "verification/startup-ownership-source53-20261204",
+  "platform": "ubuntu-24.04",
+  "python": "3.11.18",
+  "whole_modules": [
+    {
+      "name": "owned",
+      "path": "tests/audio/test_owned_audio_processes.py",
+      "network": "offline",
+      "seconds": 600,
+      "methods": [
+        {
+          "name": "test_process_liveness_probe_does_not_resurrect_a_reaped_child",
+          "cases": 2
+        },
+        {
+          "name": "test_adapter_reaps_actual_descendant_after_its_leader_exits",
+          "cases": 8
+        },
+        {
+          "name": "test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible",
+          "cases": 1
+        },
+        {
+          "name": "test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock",
+          "cases": 1
+        },
+        {
+          "name": "test_wait_defers_interrupt_until_the_retained_owner_is_quiescent",
+          "cases": 2
+        },
+        {
+          "name": "test_stop_defers_its_initial_interrupt_before_unwinding_native_resources",
+          "cases": 2
+        },
+        {
+          "name": "test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early",
+          "cases": 1
+        },
+        {
+          "name": "test_stream_thread_admission_failure_reaps_actual_owned_child",
+          "cases": 2
+        },
+        {
+          "name": "test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit",
+          "cases": 2
+        },
+        {
+          "name": "test_version_identity_keeps_combined_output_hash_and_failure_diagnostics",
+          "cases": 1
+        },
+        {
+          "name": "test_ffmpeg_retains_error_tail_while_speech_errors_remain_redacted",
+          "cases": 1
+        },
+        {
+          "name": "test_ffmpeg_duration_remains_owned_by_caller_cancellation",
+          "cases": 1
+        },
+        {
+          "name": "test_first_cleanup_status_interrupt_still_settles_an_event_only_owner",
+          "cases": 2
+        },
+        {
+          "name": "test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid",
+          "cases": 1
+        },
+        {
+          "name": "test_retry_worker_admission_keeps_exact_owner_and_unmodified_interruption",
+          "cases": 6
+        },
+        {
+          "name": "test_started_retry_worker_stays_serialized_after_admission_interrupt",
+          "cases": 2
+        },
+        {
+          "name": "test_real_stop_admission_interrupt_preserves_first_cause_and_held_resources",
+          "cases": 8
+        }
+      ],
+      "cases": 43
+    },
+    {
+      "name": "startup",
+      "path": "tests/audio/test_capture_startup_ownership.py",
+      "network": "offline",
+      "seconds": 600,
+      "methods": [
+        {
+          "name": "test_first_post_launch_failure_reaps_child_and_closes_pipes",
+          "cases": 4
+        },
+        {
+          "name": "test_post_launch_pending_cleanup_retains_first_error_streams_and_native_lock",
+          "cases": 1
+        },
+        {
+          "name": "test_post_launch_stream_cleanup_failure_keeps_first_error_and_closes_other_pipe",
+          "cases": 1
+        },
+        {
+          "name": "test_real_windows_constructor_retains_created_job_through_retry_admission_interrupt",
+          "cases": 4
+        }
+      ],
+      "cases": 10
+    }
+  ],
+  "total_cases": 53,
+  "total_methods": 21,
+  "inputs": [
+    {
+      "path": "scripts/ci_check.py",
+      "git_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
+      "bytes": 30847
+    },
+    {
+      "path": "src/carr_library/audio/cleanup.py",
+      "git_blob": "6fff2a942e87792341d556002a0837ceaeba3f8d",
+      "bytes": 4605
+    },
+    {
+      "path": "src/carr_library/audio/capture_process.py",
+      "git_blob": "08e8d3dcb4bcbaabbd29edae96ba1940fdc1c0b3",
+      "bytes": 20954
+    },
+    {
+      "path": "src/carr_library/audio/capture_types.py",
+      "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "bytes": 3069
+    },
+    {
+      "path": "src/carr_library/audio/windows_job.py",
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "bytes": 22256
+    },
+    {
+      "path": "tests/audio/test_owned_audio_processes.py",
+      "git_blob": "836253de7e27b7ed74f79b5fbc18cef9fd2a51cf",
+      "bytes": 28715
+    },
+    {
+      "path": "tests/audio/test_capture_startup_ownership.py",
+      "git_blob": "b0e652a0e153c731202bcaff12abf8a8d1f5af27",
+      "bytes": 11844
+    },
+    {
+      "path": "tests/conftest.py",
+      "git_blob": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e",
+      "bytes": 1231
+    },
+    {
+      "path": "pyproject.toml",
+      "git_blob": "9b5ca6dff2a4b2e82d639f577867c1afbf20d6cf",
+      "bytes": 4231
+    }
+  ],
+  "dependencies": {
+    "pytest": "9.0.2",
+    "pluggy": "1.7.0",
+    "iniconfig": "2.3.1",
+    "Pygments": "2.21.0",
+    "colorama": "0.4.6",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0",
+    "packaging": "26.4",
+    "filelock": "3.29.0"
+  },
+  "lock": {
+    "path": "packaging/startup-ownership-source.lock",
+    "git_blob": "c9d0b46e18b3b5ceb843992ac3ec8aadc60ed30c",
+    "bytes": 1338
+  },
+  "policy": {
+    "ci_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
+    "pytest_child": "UNCHANGED",
+    "required_all_collected": true,
+    "network": "offline",
+    "suite_seconds": 600,
+    "traceback_seconds": 120,
+    "log_bytes_per_stream": 16777216
+  },
+  "platform_scope": {
+    "windows_constructor": "EXPLICIT_UNSUPPORTED_PLATFORM_ASSERTION_ONLY_ON_LINUX",
+    "ordinary_child": "REAL_SYNTHETIC_PYTHON_CHILDREN"
+  },
+  "excluded": [
+    "full332_acceptance",
+    "application_build",
+    "application_install",
+    "model_execution",
+    "native_windows_qualification",
+    "private_execution"
+  ]
+}
