@@ -1,0 +1,81 @@
+{
+  "status": "PASS_BOUNDED_SOURCE_REVIEW",
+  "base_fix_commit": "0b2ac69c8529afa7c45c134a6859ec2d5a8b752a",
+  "reviewed_current_blobs": {
+    "carr-library/src/carr_library/ingest/pipeline.py": "9de4dc8290d98f7f0aa62d2fedbc36d30613e77e",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "3211722f11d0c4b98cac735d0728fa98118b41c3",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "e3b4f3eb16fb3a14bb56ebcdafa29081e6ed7af4",
+    "carr-library/tests/ingest/test_res12_catalog_commit.py": "cb37d56c01e0127729b868a9605a6d584450fc2d",
+    "carr-library/tests/ingest/test_res12_sqlite_commit_death.py": "96f72587c1edfc0430ce2e885a37a4a70ab9a0a4"
+  },
+  "review": "Independent adversarial review of cross-database durable catalog COMMIT acknowledgement handling and subsequent cursor-ownership correction.",
+  "findings": [
+    {
+      "severity": "blocking",
+      "status": "RESOLVED",
+      "summary": "Streamed/PDF published verification retained open catalog cursors through secondary exception tracebacks, preventing fresh Storage write admission after close. Explicit ownership now closes storage and journal readers and page/record generators while preserving primary exception and diagnostics.",
+      "before": {
+        "passed": 14,
+        "failed": 4,
+        "skipped": 0
+      },
+      "after": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 2.88
+      }
+    }
+  ],
+  "checked_invariants": [
+    "Invalidated or unsettled catalog transactions cannot supply a completion receipt.",
+    "Recovery compares exact workspace/edition/asset/config, seal, page count/content/digests and full catalog integrity.",
+    "Original EIO/InterruptedError is preserved when successful or unsuccessful reconciliation follows it.",
+    "Actual catalog publication with newer active revision produces superseded, preserving the newer active revision and index.",
+    "Transient catalog reads leave pending, preserving durable catalog and checkpoints; reopening recovers without republishing.",
+    "Corrupt checkpoints never produce complete; all handles can close and fresh writers reopen with primary exception/context/traceback retained.",
+    "Test-only checkpoint repair permits deterministic replay without changing the catalog or original input.",
+    "Existing terminal journal receipt handling remains intact.",
+    "Six historical persistent-COMMIT-fault assertions now require pending plus original exception and reopen/run; immutable graph/checkpoint assertions and original fault injection remain."
+  ],
+  "probe_environment": {
+    "python": "/workspace/scratch/6e054e298937/test-env/bin/python",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPATH": "src:.",
+    "working_directory": "/workspace/scratch/6e054e298937/ingest-work/carr-library"
+  },
+  "limitations": [
+    "Linux source verification only.",
+    "Windows/native/filesystem crash acceptance and full installed-product acceptance are separate.",
+    "Full16-module surrounding regression owned by implementing agent; no result borrowed into independent18-case count."
+  ],
+  "files": {
+    "test_catalog_adversarial_review.py": {
+      "bytes": 5690,
+      "sha256": "53c0837dd4852c6a54bd79b3e0061b53d69b03718735506c3c3adaa3daf9ac39"
+    },
+    "catalog-adversarial-review.log": {
+      "bytes": 27748,
+      "sha256": "bdfd99e6b3f63846d792be6d0890b5e6677502aad4b9868aa8b06609b7f15ea0"
+    },
+    "catalog-adversarial-review.xml": {
+      "bytes": 30194,
+      "sha256": "c748eb7169a99d294ab72920a779e620a1092352239fe6d29ec08312e63609f9"
+    },
+    "catalog-adversarial-fixed.log": {
+      "bytes": 99,
+      "sha256": "143364f74e6df5c35b16a6adad26c8a31717d5726fb588d9ee0a2e2cd4870377"
+    },
+    "catalog-adversarial-fixed.xml": {
+      "bytes": 3177,
+      "sha256": "c6a94e0919439706fa9ec648398bc00a612b0448838de41b3cfb77092ee75ba9"
+    },
+    "catalog-cursor-finding.json": {
+      "bytes": 2241,
+      "sha256": "596ad8a3da4e010915d6370969628b673e64774f0ccd48ae6e0105090606014f"
+    }
+  },
+  "reviewed_final_commit": "2ec1eb89a51e51f341c3a2ce5fe8bf33d9443072",
+  "final_worktree_status": "CLEAN"
+}

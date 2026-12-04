@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "catalog_edition": "edition",
+      "checkpoints_unchanged": true,
+      "error": null,
+      "false_completion": false,
+      "journal_edition": "changed-edition",
+      "journal_mutation_before_reconciliation": true,
+      "notes": [
+        "Import catalog publication could not be reconciled (IngestError); reopen and inspect both databases."
+      ],
+      "real_commit_then_EIO": true,
+      "route": "ordinary",
+      "same_primary": true,
+      "source_bytes_unchanged": true,
+      "state": "pending",
+      "transactions_settled": true
+    },
+    {
+      "catalog_edition": "edition",
+      "checkpoints_unchanged": true,
+      "error": null,
+      "false_completion": false,
+      "journal_edition": "changed-edition",
+      "journal_mutation_before_reconciliation": true,
+      "notes": [
+        "Import catalog publication could not be reconciled (IngestError); reopen and inspect both databases."
+      ],
+      "real_commit_then_EIO": true,
+      "route": "streamed",
+      "same_primary": true,
+      "source_bytes_unchanged": true,
+      "state": "pending",
+      "transactions_settled": true
+    },
+    {
+      "catalog_edition": "edition",
+      "checkpoints_unchanged": true,
+      "error": null,
+      "false_completion": false,
+      "journal_edition": "changed-edition",
+      "journal_mutation_before_reconciliation": true,
+      "notes": [
+        "Import catalog publication could not be reconciled (IngestError); reopen and inspect both databases."
+      ],
+      "real_commit_then_EIO": true,
+      "route": "file-pdf",
+      "same_primary": true,
+      "source_bytes_unchanged": true,
+      "state": "pending",
+      "transactions_settled": true
+    }
+  ],
+  "schema": "resonance.independent-journal-identity-probe/1",
+  "scope": "Three actual SQLite probes: exact durable catalog COMMIT, original EIO, journal edition corruption before reconciliation; no product modification.",
+  "source_blobs": {
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "e3b4f3eb16fb3a14bb56ebcdafa29081e6ed7af4",
+    "carr-library/src/carr_library/ingest/pipeline.py": "5b4ad89d428746b7ca0282b172d053f67bce50a1",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "3211722f11d0c4b98cac735d0728fa98118b41c3",
+    "carr-library/tests/ingest/test_res12_catalog_commit.py": "b7165e9054e3a726f764f7576e894829dd0b4a14"
+  },
+  "source_commit": "e56ea91c51ac3e0f5729a4d63e82880a62679df3",
+  "status": "PASS_REFUSED_MISMATCH"
+}

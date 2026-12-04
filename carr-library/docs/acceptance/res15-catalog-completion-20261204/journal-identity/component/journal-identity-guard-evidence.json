@@ -1,0 +1,109 @@
+{
+  "schema": "resonance.catalog-journal-identity-guard-evidence/1",
+  "recorded_utc": "2026-12-04T21:38:07.095588+00:00",
+  "status": "DONE_FOCUSED_GUARD_AND_SOURCE_REGRESSION",
+  "commit": "e56ea91c51ac3e0f5729a4d63e82880a62679df3",
+  "whole_tree": "97d7d9ed05a812e01c2ba3ace6ab525ec7d9713b",
+  "product_src_tree": "d2529e539c9c9015eede323b56cf6c79e79e1ac0",
+  "source_blobs": {
+    "carr-library/src/carr_library/ingest/pipeline.py": "5b4ad89d428746b7ca0282b172d053f67bce50a1",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "3211722f11d0c4b98cac735d0728fa98118b41c3",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "e3b4f3eb16fb3a14bb56ebcdafa29081e6ed7af4",
+    "carr-library/tests/ingest/test_res12_catalog_commit.py": "b7165e9054e3a726f764f7576e894829dd0b4a14",
+    "carr-library/tests/search/test_res11_gold_metadata_binding.py": "e55e72c46bf2eb471db3296bd42b3f31cc10ef66"
+  },
+  "production_change": {
+    "file": "carr-library/src/carr_library/ingest/pipeline.py",
+    "added_lines": 4,
+    "behavior": "Inside the journal reconciliation transaction, reread the current job by original workspace/id and reject workspace, edition, asset, config, count or expected_active changes before verifying durable catalog publication. Preserve original primary exception and pending state on mismatch.",
+    "unchanged": "Existing explicit cursor ownership, retained failure context, storage transaction settlement checks and terminal receipt handling remain intact."
+  },
+  "permanent_regression": {
+    "file": "carr-library/tests/ingest/test_res12_catalog_commit.py",
+    "new_cases": 36,
+    "routes": [
+      "ordinary",
+      "streamed",
+      "file-pdf"
+    ],
+    "primary_errors": [
+      "OSError(EIO)",
+      "InterruptedError"
+    ],
+    "journal_fields": [
+      "workspace",
+      "edition",
+      "asset",
+      "config",
+      "count",
+      "expected_active"
+    ],
+    "fault": "Actual sqlite3.Connection.commit succeeds, then primary acknowledgement error; current journal field mutated immediately before reconciliation transaction.",
+    "assertions": [
+      "Same original primary exception retained",
+      "No false complete receipt; pending with no invented journal error",
+      "Checkpoint, published catalog and original source bytes unchanged",
+      "Both databases reopen while exception/context/traceback remain retained",
+      "After repairing only synthetic journal mutation, recovery completes without republishing"
+    ]
+  },
+  "baseline_new_tests": {
+    "exit_code": 1,
+    "failed": 36,
+    "deselected_existing_cases": 36,
+    "elapsed_seconds": 4.2,
+    "log": {
+      "path": "/workspace/scratch/6e054e298937/verification/journal-identity-guard/baseline.log",
+      "sha256": "b2f36ed02fb8b313e5933c3243af81b8132af957f9a90a8c5468db3a3648160e",
+      "bytes": 19500
+    }
+  },
+  "fixed_catalog_and_terminal_modules": {
+    "exit_code": 0,
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0,
+    "catalog_cases": 72,
+    "terminal_receipt_cases": 24,
+    "elapsed_seconds": 14.47,
+    "log": {
+      "path": "/workspace/scratch/6e054e298937/verification/journal-identity-guard/fixed-catalog-terminal.log",
+      "sha256": "e3ff9a3982182be37f93ff4c6b89e65407fd8cd8a48284e9cfa12081ab82748c",
+      "bytes": 180
+    }
+  },
+  "independent_review": {
+    "baseline": {
+      "path": "/workspace/scratch/6e054e298937/qualification/probe-2140-journal-identity-f90.json",
+      "sha256": "a86580c706f73ae0f3264dc5d002be7974fa6788f0e9842e2962c7d86347a818",
+      "bytes": 2433
+    },
+    "fixed": {
+      "path": "/workspace/scratch/6e054e298937/qualification/probe-2140-journal-identity-e56ea91c.json",
+      "sha256": "e297004d918ca777f0b4f1e945602427ccd455a51119edb4c3d22457275a7c91",
+      "bytes": 2484
+    },
+    "fixed_status": "PASS_REFUSED_MISMATCH",
+    "fixed_routes": 3,
+    "reviewer": "/root/integration_review",
+    "scope": "Unchanged independent real-SQLite edition-mutation probe; exact source/test blobs checked before and after."
+  },
+  "strict_source_17_modules_manifest": "/workspace/scratch/6e054e298937/verification/journal-identity-guard/source-17-manifest.json",
+  "installed_current_candidate": {
+    "status": "PARENT_OWNED_NEW_WHEEL_VERIFICATION",
+    "note": "Earlier f90 fixture source/installed37 proofs and full122-module runs are prior-candidate evidence, not current product acceptance."
+  },
+  "limitations": "This focused correction and its tests do not alone establish full product/release readiness.",
+  "strict_source_17_modules_manifest_sha256": "b8d1b5d9d4e738cd3012370bf73aa4f69e161fd4ff1d33f2476c87d6eea4a5b8",
+  "source_selected_coverage": {
+    "status": "PASS_WITH_PRESERVED_INITIAL_CAPACITY_FAILURE",
+    "method": "Use 14 complete passing modules from initial exit1 run plus 3 complete passing modules from separate exit0 capacity recovery; initial failed attempt is not relabeled.",
+    "unique_modules": 17,
+    "unique_passed_test_ids": 495,
+    "failed": 0,
+    "skipped": 0,
+    "duplicates": 0,
+    "sorted_passed_test_ids_sha256": "d1529fb0a16df5251394f378ebfd1359423c8708a20a3490e9dc197da757ce02",
+    "source_unchanged_after": true
+  }
+}

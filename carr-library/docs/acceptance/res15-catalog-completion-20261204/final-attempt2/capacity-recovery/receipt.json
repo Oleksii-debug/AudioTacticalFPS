@@ -1,0 +1,48 @@
+{
+  "source": "bcb28e50c0f4918a28481c9d70bb4fb60ac6fb5c",
+  "reason": "Repeat the complete three modules that failed before import resource admission while actual temporary free space was below unchanged reservation. No code, tests, quota or timeout edits.",
+  "results": [
+    {
+      "mode": "source",
+      "argv": [
+        "/workspace/scratch/6e054e298937/test-env/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "1",
+        "tests/e2e/test_res10_archive_directory_import.py",
+        "tests/e2e/test_res10_batch_result_binding.py",
+        "tests/e2e/test_epub_import.py"
+      ],
+      "cwd": "/workspace/scratch/6e054e298937/resonance/carr-library",
+      "actual_tmp_free_before": 4962656256,
+      "started_at_utc": "2026-12-04T21:40:52.857644+00:00",
+      "exit_code": 0,
+      "ended_at_utc": "2026-12-04T21:41:52.799386+00:00",
+      "log_bytes": 6524,
+      "log_sha256": "347773b441ce2209a6921cd120ab4dfebe174618db185ab9c250b85a3c6991bd"
+    },
+    {
+      "mode": "installed",
+      "argv": [
+        "/workspace/scratch/6e054e298937/installed-env/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--installed",
+        "--jobs",
+        "1",
+        "tests/e2e/test_res10_archive_directory_import.py",
+        "tests/e2e/test_res10_batch_result_binding.py",
+        "tests/e2e/test_epub_import.py"
+      ],
+      "cwd": "/workspace/scratch/6e054e298937/resonance/carr-library",
+      "actual_tmp_free_before": 4874219520,
+      "started_at_utc": "2026-12-04T21:41:52.799811+00:00",
+      "exit_code": 0,
+      "ended_at_utc": "2026-12-04T21:42:43.220576+00:00",
+      "log_bytes": 6854,
+      "log_sha256": "09153ed0f1eb31063938b47c6c53b8d737a8f4d01b7895c981fe8d75d71ed346"
+    }
+  ],
+  "complete": true
+}

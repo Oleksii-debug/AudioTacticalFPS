@@ -1,0 +1,49 @@
+{
+  "status": "BLOCKING_FINDING",
+  "source": "0b2ac69c8529afa7c45c134a6859ec2d5a8b752a",
+  "finding": "Unclosed catalog SELECT iterator is retained in cleanup exception traceback after durable COMMIT acknowledgement failure and checkpoint corruption. Closing Storage does not finalize that cursor; fresh Storage write admission fails database is locked.",
+  "affected": [
+    "StreamedTextIngest._published",
+    "FilePdfIngest._published"
+  ],
+  "baseline_review_probe": {
+    "passed": 14,
+    "failed": 4,
+    "skipped": 0,
+    "failures": "corrupt_checkpoint \u00d7 streamed/file-pdf \u00d7 EIO/InterruptedError; failure occurs reopening Storage after initial handles close"
+  },
+  "positive_probes": [
+    "all six newer-active scenarios preserve newer active revision and classify old job superseded",
+    "all six transient catalog-read failures leave pending and recover without republishing",
+    "ordinary corrupt-checkpoint scenarios leave pending and reopen safely"
+  ],
+  "causal_probe": {
+    "passed": 6,
+    "deselected": 12,
+    "delta": "only clear primary.__context__ and force collection before reopening",
+    "purpose": "isolate retained traceback cursor ownership; not proposed as a production fix"
+  },
+  "required_fix": "Explicitly own/close catalog cursors and relevant journal iterators/generators, preserving original exception and diagnostics. Re-run unchanged18-case independent probe and permanent regressions.",
+  "files": {
+    "test_catalog_adversarial_review.py": {
+      "bytes": 5690,
+      "sha256": "53c0837dd4852c6a54bd79b3e0061b53d69b03718735506c3c3adaa3daf9ac39"
+    },
+    "catalog-adversarial-review.log": {
+      "bytes": 27748,
+      "sha256": "bdfd99e6b3f63846d792be6d0890b5e6677502aad4b9868aa8b06609b7f15ea0"
+    },
+    "catalog-adversarial-review.xml": {
+      "bytes": 30194,
+      "sha256": "c748eb7169a99d294ab72920a779e620a1092352239fe6d29ec08312e63609f9"
+    },
+    "test_catalog_adversarial_clear_context.py": {
+      "bytes": 5752,
+      "sha256": "965036455050925f1efabacec0510afec8a80942dec12b0a0ba9019c676897c0"
+    },
+    "catalog-adversarial-clear-context.log": {
+      "bytes": 113,
+      "sha256": "5c9f4a846cdd093e2ee0319ebf25ce9cda844aed6da6b582fc8906cd04877e71"
+    }
+  }
+}

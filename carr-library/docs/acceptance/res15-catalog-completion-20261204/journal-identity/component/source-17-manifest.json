@@ -1,0 +1,321 @@
+{
+  "recorded_utc": "2026-12-04T21:38:07.094578+00:00",
+  "status": "PASS_RECOVERED_SELECTED_SOURCE_COVERAGE",
+  "checkout": "/workspace/scratch/6e054e298937/fixture-work",
+  "commit": "e56ea91c51ac3e0f5729a4d63e82880a62679df3",
+  "whole_tree": "97d7d9ed05a812e01c2ba3ace6ab525ec7d9713b",
+  "product_src_tree": "d2529e539c9c9015eede323b56cf6c79e79e1ac0",
+  "environment": {
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+  },
+  "cwd": "/workspace/scratch/6e054e298937/fixture-work/carr-library",
+  "initial_attempt": {
+    "exit_code": 1,
+    "argv": [
+      "/workspace/scratch/6e054e298937/test-env/bin/python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "2",
+      "tests/ingest/test_res12_catalog_commit.py",
+      "tests/ingest/test_res12_terminal_receipt.py",
+      "tests/ingest/test_pipeline.py",
+      "tests/ingest/test_streamed_ingest.py",
+      "tests/ingest/test_large_source_profiles.py",
+      "tests/ingest/test_res12_ingest_journal_owners.py",
+      "tests/ingest/test_res12_sqlite_commit_death.py",
+      "tests/ingest/test_worker_publication_boundary.py",
+      "tests/ingest/test_canonical_publication_binding.py",
+      "tests/ingest/test_res10_txt_checkpoint_source.py",
+      "tests/ingest/test_res10_checkpoint_canonical.py",
+      "tests/ingest/test_terminal_replay_registration.py",
+      "tests/ingest/test_txt_replay_registration.py",
+      "tests/storage/test_res12_storage_transaction_owners.py",
+      "tests/storage/test_revisions.py",
+      "tests/storage/test_res12_revision_savepoint_owners.py",
+      "tests/search/test_res11_gold_metadata_binding.py"
+    ],
+    "log": "/workspace/scratch/6e054e298937/verification/journal-identity-guard/source-17-modules.log",
+    "sha256": "5f6e6cefdb59c959142f1073375e3291fa279d5caa429b9f9768f815507af833",
+    "modules": [
+      {
+        "module": "tests/ingest/test_res12_terminal_receipt.py",
+        "outcome": "PASS",
+        "junit_passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 4.72
+      },
+      {
+        "module": "tests/ingest/test_pipeline.py",
+        "outcome": "PASS",
+        "junit_passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.75
+      },
+      {
+        "module": "tests/ingest/test_streamed_ingest.py",
+        "outcome": "PASS",
+        "junit_passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.41
+      },
+      {
+        "module": "tests/ingest/test_res12_catalog_commit.py",
+        "outcome": "PASS",
+        "junit_passed": 72,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 10.1
+      },
+      {
+        "module": "tests/ingest/test_res12_ingest_journal_owners.py",
+        "outcome": "PASS",
+        "junit_passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.6
+      },
+      {
+        "module": "tests/ingest/test_res12_sqlite_commit_death.py",
+        "outcome": "PASS",
+        "junit_passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 4.98
+      },
+      {
+        "module": "tests/ingest/test_large_source_profiles.py",
+        "outcome": "FAIL",
+        "junit_passed": 26,
+        "failed": 3,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 181.19
+      },
+      {
+        "module": "tests/ingest/test_canonical_publication_binding.py",
+        "outcome": "FAIL",
+        "junit_passed": 4,
+        "failed": 2,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 173.68
+      },
+      {
+        "module": "tests/ingest/test_res10_txt_checkpoint_source.py",
+        "outcome": "PASS",
+        "junit_passed": 100,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 6.25
+      },
+      {
+        "module": "tests/ingest/test_res10_checkpoint_canonical.py",
+        "outcome": "PASS",
+        "junit_passed": 78,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 4.22
+      },
+      {
+        "module": "tests/ingest/test_terminal_replay_registration.py",
+        "outcome": "PASS",
+        "junit_passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 14.16
+      },
+      {
+        "module": "tests/ingest/test_txt_replay_registration.py",
+        "outcome": "PASS",
+        "junit_passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 5.38
+      },
+      {
+        "module": "tests/storage/test_res12_storage_transaction_owners.py",
+        "outcome": "PASS",
+        "junit_passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.08
+      },
+      {
+        "module": "tests/storage/test_revisions.py",
+        "outcome": "PASS",
+        "junit_passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.92
+      },
+      {
+        "module": "tests/storage/test_res12_revision_savepoint_owners.py",
+        "outcome": "PASS",
+        "junit_passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.44
+      },
+      {
+        "module": "tests/search/test_res11_gold_metadata_binding.py",
+        "outcome": "PASS",
+        "junit_passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.47
+      },
+      {
+        "module": "tests/ingest/test_worker_publication_boundary.py",
+        "outcome": "FAIL",
+        "junit_passed": 35,
+        "failed": 5,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 382.34
+      }
+    ],
+    "totals": {
+      "modules": 17,
+      "passing_modules": 14,
+      "failing_modules": 3,
+      "junit_passed": 485,
+      "failed": 10,
+      "skipped": 0,
+      "unique_passed_test_ids": 485
+    },
+    "failures": [
+      "FAILED tests/ingest/test_large_source_profiles.py::test_actual_owned_large_txt_profile_keeps_exact_crlf_and_frozen_identity - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.",
+      "FAILED tests/ingest/test_large_source_profiles.py::test_actual_owned_file_pdf_preserves_review_authority - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.",
+      "FAILED tests/ingest/test_large_source_profiles.py::test_cancelled_large_pdf_review_does_not_launch_renderer_or_save_approval - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.",
+      "FAILED tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[source] - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.",
+      "FAILED tests/ingest/test_canonical_publication_binding.py::test_actual_child_rejects_sidecar_change_after_parent_fingerprint[configuration] - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.",
+      "FAILED tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-docx] - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.",
+      "FAILED tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-md] - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.",
+      "FAILED tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-txt] - assert 0 == 1",
+      "FAILED tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-pdf] - carr_library.operations.models.ResourceTimeout: Timed out waiting for actual free disk reserve; heavy work was not started.",
+      "FAILED tests/ingest/test_worker_publication_boundary.py::test_durable_publication_survives_stopped_worker[cancel-epub] - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started."
+    ]
+  },
+  "recovery": {
+    "status": "PASS",
+    "policy": "Rerun precisely failed full modules sequentially with unchanged source, checks and resource limits after real free-space recovery. Preserve initial exit1 and failures.",
+    "argv": [
+      "/workspace/scratch/6e054e298937/test-env/bin/python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "1",
+      "tests/ingest/test_large_source_profiles.py",
+      "tests/ingest/test_worker_publication_boundary.py",
+      "tests/ingest/test_canonical_publication_binding.py"
+    ],
+    "started_utc": "2026-12-04T21:36:19.861588+00:00",
+    "capacity_before": {
+      "/tmp": {
+        "total": 5225701376,
+        "used": 868962304,
+        "free": 4356739072
+      },
+      "/workspace/scratch/6e054e298937": {
+        "total": 20957446144,
+        "used": 17265803264,
+        "free": 2601123840
+      }
+    },
+    "log": "/workspace/scratch/6e054e298937/verification/journal-identity-guard/source-3-modules-capacity-recovery.log",
+    "exit_code": 0,
+    "modules": [
+      {
+        "module": "tests/ingest/test_large_source_profiles.py",
+        "outcome": "PASS",
+        "junit_passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 11.91
+      },
+      {
+        "module": "tests/ingest/test_worker_publication_boundary.py",
+        "outcome": "PASS",
+        "junit_passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 60.43
+      },
+      {
+        "module": "tests/ingest/test_canonical_publication_binding.py",
+        "outcome": "PASS",
+        "junit_passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 8.28
+      }
+    ],
+    "totals": {
+      "modules": 3,
+      "junit_passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "unique_passed_test_ids": 75
+    },
+    "sha256": "f58af2ed19c0064d702591fddb188b988c77fbe27089d6a2d68d3fbf10dee96d",
+    "terminal_receipt": "/workspace/scratch/6e054e298937/verification/journal-identity-guard/source-3-modules-capacity-recovery-exit.json",
+    "terminal_receipt_sha256": "b2dae565637ddb15c659e708d1312cae7827bf7320c661ca91e788c2be92af31",
+    "finished_utc": "2026-12-04T21:37:40.664041+00:00",
+    "capacity_after": {
+      "/tmp": {
+        "total": 5225701376,
+        "used": 542121984,
+        "free": 4683579392
+      },
+      "/workspace/scratch/6e054e298937": {
+        "total": 20957446144,
+        "used": 17272455168,
+        "free": 2594471936
+      }
+    }
+  },
+  "capacity": {
+    "/tmp": {
+      "total": 5225701376,
+      "used": 563122176,
+      "free": 4662579200
+    },
+    "/workspace/scratch/6e054e298937": {
+      "total": 20957446144,
+      "used": 17265328128,
+      "free": 2601598976
+    }
+  },
+  "effective_selected_coverage": {
+    "status": "PASS_WITH_PRESERVED_INITIAL_CAPACITY_FAILURE",
+    "method": "Use 14 complete passing modules from initial exit1 run plus 3 complete passing modules from separate exit0 capacity recovery; initial failed attempt is not relabeled.",
+    "unique_modules": 17,
+    "unique_passed_test_ids": 495,
+    "failed": 0,
+    "skipped": 0,
+    "duplicates": 0,
+    "sorted_passed_test_ids_sha256": "d1529fb0a16df5251394f378ebfd1359423c8708a20a3490e9dc197da757ce02",
+    "source_unchanged_after": true
+  }
+}

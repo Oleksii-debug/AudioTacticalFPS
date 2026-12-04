@@ -1,0 +1,129 @@
+{
+  "schema": "resonance.independent-bcb-receipt-recount/1",
+  "source": "bcb28e50c0f4918a28481c9d70bb4fb60ac6fb5c",
+  "identical_reviewed_local_source": "e56ea91c51ac3e0f5729a4d63e82880a62679df3",
+  "whole_tree": "97d7d9ed05a812e01c2ba3ace6ab525ec7d9713b",
+  "source_tree": "d2529e539c9c9015eede323b56cf6c79e79e1ac0",
+  "claim_scope": "Selected Linux source and isolated Python wheel module coverage on this exact source only. No acceptance transfer to a later receiver composition.",
+  "modes": {
+    "source": {
+      "original_attempt": {
+        "status": "FAIL",
+        "unique_module_receipts": 122,
+        "passing_complete_modules": 119,
+        "failing_modules": [
+          "tests/e2e/test_epub_import.py",
+          "tests/e2e/test_res10_archive_directory_import.py",
+          "tests/e2e/test_res10_batch_result_binding.py"
+        ],
+        "passed_testcase_ids": 4656,
+        "failed_testcases": 6,
+        "skipped_testcases": 0
+      },
+      "separate_recovery": {
+        "status": "PASS",
+        "complete_modules": 3,
+        "passed_testcase_ids": 23,
+        "failed_testcases": 0,
+        "skipped_testcases": 0
+      },
+      "reconciled_passing_module_coverage": {
+        "status": "PASS_SELECTED_COMPLETE_MODULE_COVERAGE",
+        "unique_complete_modules": 122,
+        "unique_passed_testcase_ids": 4662,
+        "failed_testcases": 0,
+        "skipped_testcases": 0,
+        "duplicate_prior_partial_passes_excluded": 17,
+        "sorted_passed_test_ids_sha256": "94fa2563a78ee1a979717b03fd798e4b20f55b94106470a85551c9af93d8716e",
+        "hash_format": "UTF-8; sorted testcase IDs; one LF after every ID including the last",
+        "method": "Use complete passing modules from the initial run and complete passing recovery modules. Do not relabel the initial run."
+      },
+      "original_group_exit_codes": {
+        "offline": 1,
+        "numeric-loopback": 0
+      },
+      "recovery_exit_code": 0,
+      "checkout_unchanged_and_clean_before_after": true
+    },
+    "installed": {
+      "original_attempt": {
+        "status": "FAIL",
+        "unique_module_receipts": 122,
+        "passing_complete_modules": 119,
+        "failing_modules": [
+          "tests/e2e/test_epub_import.py",
+          "tests/e2e/test_res10_archive_directory_import.py",
+          "tests/e2e/test_res10_batch_result_binding.py"
+        ],
+        "passed_testcase_ids": 4656,
+        "failed_testcases": 6,
+        "skipped_testcases": 0
+      },
+      "separate_recovery": {
+        "status": "PASS",
+        "complete_modules": 3,
+        "passed_testcase_ids": 23,
+        "failed_testcases": 0,
+        "skipped_testcases": 0
+      },
+      "reconciled_passing_module_coverage": {
+        "status": "PASS_SELECTED_COMPLETE_MODULE_COVERAGE",
+        "unique_complete_modules": 122,
+        "unique_passed_testcase_ids": 4662,
+        "failed_testcases": 0,
+        "skipped_testcases": 0,
+        "duplicate_prior_partial_passes_excluded": 17,
+        "sorted_passed_test_ids_sha256": "94fa2563a78ee1a979717b03fd798e4b20f55b94106470a85551c9af93d8716e",
+        "hash_format": "UTF-8; sorted testcase IDs; one LF after every ID including the last",
+        "method": "Use complete passing modules from the initial run and complete passing recovery modules. Do not relabel the initial run."
+      },
+      "original_group_exit_codes": {
+        "offline": 1,
+        "numeric-loopback": 0
+      },
+      "recovery_exit_code": 0,
+      "checkout_unchanged_and_clean_before_after": true,
+      "installed_identity": {
+        "declared_python_files": 475,
+        "initial_module_checks": 122,
+        "recovery_module_checks": 3
+      }
+    }
+  },
+  "component_source_scope": {
+    "original_attempt": {
+      "status": "FAIL",
+      "unique_module_receipts": 17,
+      "passing_complete_modules": 14,
+      "failing_modules": [
+        "tests/ingest/test_canonical_publication_binding.py",
+        "tests/ingest/test_large_source_profiles.py",
+        "tests/ingest/test_worker_publication_boundary.py"
+      ],
+      "passed_testcase_ids": 485,
+      "failed_testcases": 10,
+      "skipped_testcases": 0
+    },
+    "separate_recovery": {
+      "status": "PASS",
+      "complete_modules": 3,
+      "passed_testcase_ids": 75,
+      "failed_testcases": 0,
+      "skipped_testcases": 0
+    },
+    "reconciled_passing_module_coverage": {
+      "status": "PASS_SELECTED_COMPLETE_MODULE_COVERAGE",
+      "unique_complete_modules": 17,
+      "unique_passed_testcase_ids": 495,
+      "failed_testcases": 0,
+      "skipped_testcases": 0,
+      "duplicate_prior_partial_passes_excluded": 65,
+      "sorted_passed_test_ids_sha256": "d1529fb0a16df5251394f378ebfd1359423c8708a20a3490e9dc197da757ce02",
+      "hash_format": "UTF-8; sorted testcase IDs; one LF after every ID including the last",
+      "method": "Use complete passing modules from the initial run and complete passing recovery modules. Do not relabel the initial run."
+    }
+  },
+  "source_and_installed_testcase_sets_identical": true,
+  "component_495_cases_are_subset_of_4662": true,
+  "count_policy": "Modes, component scopes and retries are not additive. Original complete runs remain FAIL; recovered complete-module coverage is PASS."
+}

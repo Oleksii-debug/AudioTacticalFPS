@@ -1,0 +1,168 @@
+{
+  "actions": {
+    "dispatch": 0,
+    "merge": 0,
+    "paid_runs": 0,
+    "push": 0,
+    "retry": 0
+  },
+  "control_ref_review": {
+    "broad_trigger_matches": {
+      ".github/workflows/res15-integrated-source.yml": [],
+      ".github/workflows/res15-schema-fixture-source.yml": []
+    },
+    "changed": [
+      ".github/workflows/res15-final-regressions-source.yml"
+    ],
+    "control": "d9f58f50b6d7fa36a7fdb3ec30f21fdd0672a0e2",
+    "control_tree": "0cfd074598ea141e58ba2b61100bba6e07bf2a38",
+    "diff": "diff --git a/.github/workflows/res15-final-regressions-source.yml b/.github/workflows/res15-final-regressions-source.yml\nindex 2313f447..55b099c7 100644\n--- a/.github/workflows/res15-final-regressions-source.yml\n+++ b/.github/workflows/res15-final-regressions-source.yml\n@@ -2,7 +2,7 @@ name: RES-15 receiver recovery and audio source regressions\n \n on:\n   push:\n-    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification']\n+    branches: ['resonance/res12-catalog-guard-source-20261204', 'resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification']\n     paths:\n       - 'carr-library/src/**'\n       - 'carr-library/tests/**'\n",
+    "exact_literal_replacement": true,
+    "expected_source_modules": 26,
+    "expected_unique_cases_per_OS": 827,
+    "jobs": [
+      145383314818,
+      145383315137
+    ],
+    "run": 47430815369,
+    "runtime_claim": "NOT_COMPLETED; expected count is not actual execution.",
+    "schema": "resonance.ci-control-source-equivalence/1",
+    "source": "bcb28e50c0f4918a28481c9d70bb4fb60ac6fb5c",
+    "status": "PASS_EXACT_TRIGGER_ONLY_DELTA",
+    "status_at_review": "both queued",
+    "subtrees": {
+      "carr-library": {
+        "control": "8879e315bf8c7c9e1de58a48abc45586633d7aea",
+        "source": "8879e315bf8c7c9e1de58a48abc45586633d7aea"
+      },
+      "carr-library/packaging": {
+        "control": "d417e26ceda4c41cf11a8135ac41714be7e2c524",
+        "source": "d417e26ceda4c41cf11a8135ac41714be7e2c524"
+      },
+      "carr-library/scripts": {
+        "control": "13d219d0c9feaac5a8ae99aa9346a8c5753ef408",
+        "source": "13d219d0c9feaac5a8ae99aa9346a8c5753ef408"
+      },
+      "carr-library/src": {
+        "control": "d2529e539c9c9015eede323b56cf6c79e79e1ac0",
+        "source": "d2529e539c9c9015eede323b56cf6c79e79e1ac0"
+      },
+      "carr-library/tests": {
+        "control": "c18970e73692cc2ee539118698d3aa46be29a3db",
+        "source": "c18970e73692cc2ee539118698d3aa46be29a3db"
+      }
+    },
+    "workflow_after": "55b099c719333ecaf4271089d2b055da7c58c7a3",
+    "workflow_before": "2313f447796077e331fded9586fed05f3874d670"
+  },
+  "final_regressions_run": 47430815369,
+  "head": "bcb28e50c0f4918a28481c9d70bb4fb60ac6fb5c",
+  "identical_reviewed_local_commit": "e56ea91c51ac3e0f5729a4d63e82880a62679df3",
+  "job_observation": {
+    "current_original_logs": "Not available; all observed corrected-head jobs remain queued.",
+    "integrated": [
+      {
+        "conclusion": null,
+        "id": 145377641872,
+        "os": "Windows",
+        "status": "queued"
+      },
+      {
+        "conclusion": null,
+        "id": 145377641418,
+        "os": "Linux",
+        "status": "queued"
+      }
+    ],
+    "no_job_steps": true,
+    "schema": [
+      {
+        "conclusion": null,
+        "id": 145377641259,
+        "os": "Windows",
+        "status": "queued"
+      },
+      {
+        "conclusion": null,
+        "id": 145377641732,
+        "os": "Linux",
+        "status": "queued"
+      }
+    ]
+  },
+  "local_complete_gate": {
+    "actual_counts": "Not inferred by this CI review",
+    "expected_per_lane": {
+      "cases": 4662,
+      "modules": 122
+    },
+    "owner": "root",
+    "status": "IN_PROGRESS"
+  },
+  "logs": [],
+  "mergeability": {
+    "actual_conflicts": "Three ingest modules. Workflow merges additively: receiver5assistant selectors plus donor16catalog modules.",
+    "actual_receiver": "6d1c7db0b5a6e22eaec89899c130a6e947f26552",
+    "common_base": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+    "full_read_only_merge_output": "/workspace/scratch/6e054e298937/qualification/review-2140-receiver-merge-tree.txt",
+    "github_draft": true,
+    "github_mergeable": null,
+    "github_mergeable_state": "unknown",
+    "initial_receiver_scope": "The earlier16730 evidence-only observation was stale PR metadata, not current live branch authority.",
+    "must_preserve_receiver_evidence": true,
+    "overlapping_paths": [
+      ".github/workflows/res15-final-regressions-source.yml",
+      "carr-library/src/carr_library/ingest/pipeline.py",
+      "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "carr-library/src/carr_library/ingest/file_pdf_ingest.py"
+    ],
+    "preceding_receiver": "8a0526236bf87da252b7a5cda7bb913113173786",
+    "prior_observation": "Initial live API returned dirty/false; latest API is recomputing unknown/null. Read-only source path compatibility is unchanged.",
+    "receiver": "16730bc766ba8dbc51381a37b7deb2f24c8d0b46",
+    "receiver_change_scope": "Two added technical evidence files; no overlap with seven corrected PR paths",
+    "resolution": "release_gap_audit composes against actual6d receiver; preserve all unrelated receiver changes, checkpoint-equality/current-identity guards, pending refusal and explicit cursor closure. Include both catalog regression modules in required gate.",
+    "source_compatibility": "REQUIRES_COMPOSITION_ON_ACTUAL_RECEIVER"
+  },
+  "observed_utc": "2026-12-04 21:38:31 UTC",
+  "pr": 2140,
+  "prior_f90_results": "Historical only; not claimed for corrected source.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "runs": [
+    {
+      "attempt": 1,
+      "conclusion": null,
+      "created_at": "2026-12-04T21:29:56Z",
+      "event": "push",
+      "head_sha": "bcb28e50c0f4918a28481c9d70bb4fb60ac6fb5c",
+      "id": 47429173128,
+      "name": "RES-15 current schema document and citation source regressions",
+      "path": ".github/workflows/res15-schema-fixture-source.yml",
+      "status": "queued",
+      "updated_at": "2026-12-04T21:29:56Z",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47429173128",
+      "workflow_id": 439535021
+    },
+    {
+      "attempt": 1,
+      "conclusion": null,
+      "created_at": "2026-12-04T21:29:56Z",
+      "event": "push",
+      "head_sha": "bcb28e50c0f4918a28481c9d70bb4fb60ac6fb5c",
+      "id": 47429173062,
+      "name": "RES-15 integrated source qualification",
+      "path": ".github/workflows/res15-integrated-source.yml",
+      "status": "queued",
+      "updated_at": "2026-12-04T21:29:56Z",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47429173062",
+      "workflow_id": 437740920
+    }
+  ],
+  "schema": "resonance.corrected-public-ci-review/1",
+  "source_review": {
+    "fixture": "Only explicit trusted sibling fixture module loading changed; all37 existing bodies and assertions retained.",
+    "identity_guard": "Four production lines; accepted after same independent3route probe changed from3falsecomplete to3pending refusals.",
+    "whole_tree_readback": "Exact remote tree equals reviewed local tree"
+  },
+  "status": "IN_PROGRESS",
+  "tree": "97d7d9ed05a812e01c2ba3ace6ab525ec7d9713b"
+}

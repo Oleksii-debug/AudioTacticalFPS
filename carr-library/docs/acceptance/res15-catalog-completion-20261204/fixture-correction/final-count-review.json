@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "source": "f90bf30a7798121249df04002bf570bb34155e5c",
+  "whole_tree": "c1ab1dab998bfb21aac395507209f51b3b933785",
+  "source_tree": "520a01a9a9be3297e2337c57641b844f8c125851",
+  "expected_unique_modules": 122,
+  "selection_sha256": "6073824cf4fdfab8fb3bf42823d21b9781d2a830d56094fb28256e2f344d34c7",
+  "stages": {
+    "source": {
+      "exit_codes": {
+        "offline": 0,
+        "numeric-loopback": 0
+      },
+      "groups": {
+        "offline": {
+          "status": "PASS",
+          "expected_modules": 119,
+          "completed_modules": 119,
+          "distinct_modules": 119,
+          "duplicate_modules": [],
+          "missing_modules": [],
+          "unexpected_modules": [],
+          "passing_modules": 119,
+          "junit_passed": 4565,
+          "junit_failed_or_collection_error": 0,
+          "junit_skipped": 0,
+          "failure_modules": [],
+          "individual_passed_rows": 4565,
+          "distinct_passed_test_ids": 4565,
+          "duplicate_passed_test_ids": [],
+          "installed_identity_checks": 0,
+          "installed_identity_python_counts": [],
+          "log_bytes": 896710,
+          "log_sha256": "a88f6b063c47fb8e71c0b068b89de188bda5da7739704629f848d66c1f6c817f"
+        },
+        "numeric-loopback": {
+          "status": "PASS",
+          "expected_modules": 3,
+          "completed_modules": 3,
+          "distinct_modules": 3,
+          "duplicate_modules": [],
+          "missing_modules": [],
+          "unexpected_modules": [],
+          "passing_modules": 3,
+          "junit_passed": 61,
+          "junit_failed_or_collection_error": 0,
+          "junit_skipped": 0,
+          "failure_modules": [],
+          "individual_passed_rows": 61,
+          "distinct_passed_test_ids": 61,
+          "duplicate_passed_test_ids": [],
+          "installed_identity_checks": 0,
+          "installed_identity_python_counts": [],
+          "log_bytes": 13018,
+          "log_sha256": "446b31915f8a99d61537c5effbc7183ecda1fdd2389fd73386f125bd282f6133"
+        }
+      },
+      "status": "PASS",
+      "completed_modules": 122,
+      "distinct_modules": 122,
+      "passing_modules": 122,
+      "junit_passed": 4626,
+      "junit_failed_or_collection_error": 0,
+      "junit_skipped": 0,
+      "individual_passed_rows": 4626,
+      "distinct_passed_test_ids": 4626,
+      "duplicate_passed_test_ids": []
+    },
+    "installed": {
+      "exit_codes": {
+        "offline": 1,
+        "numeric-loopback": 0
+      },
+      "groups": {
+        "offline": {
+          "status": "FAIL",
+          "expected_modules": 119,
+          "completed_modules": 119,
+          "distinct_modules": 119,
+          "duplicate_modules": [],
+          "missing_modules": [],
+          "unexpected_modules": [],
+          "passing_modules": 118,
+          "junit_passed": 4528,
+          "junit_failed_or_collection_error": 1,
+          "junit_skipped": 0,
+          "failure_modules": [
+            {
+              "path": "tests/search/test_res11_gold_metadata_binding.py",
+              "junit_passed": 0,
+              "failed": 1,
+              "skipped": 0,
+              "pytest_exit": 2
+            }
+          ],
+          "individual_passed_rows": 4528,
+          "distinct_passed_test_ids": 4528,
+          "duplicate_passed_test_ids": [],
+          "installed_identity_checks": 119,
+          "installed_identity_python_counts": [
+            475
+          ],
+          "log_bytes": 904579,
+          "log_sha256": "cbae21b5daa143c972da11f921ae3b82641edfca53ec2ae1da3bd2de645af113"
+        },
+        "numeric-loopback": {
+          "status": "PASS",
+          "expected_modules": 3,
+          "completed_modules": 3,
+          "distinct_modules": 3,
+          "duplicate_modules": [],
+          "missing_modules": [],
+          "unexpected_modules": [],
+          "passing_modules": 3,
+          "junit_passed": 61,
+          "junit_failed_or_collection_error": 0,
+          "junit_skipped": 0,
+          "failure_modules": [],
+          "individual_passed_rows": 61,
+          "distinct_passed_test_ids": 61,
+          "duplicate_passed_test_ids": [],
+          "installed_identity_checks": 3,
+          "installed_identity_python_counts": [
+            475
+          ],
+          "log_bytes": 13332,
+          "log_sha256": "8952faeba69e75ce483c662b4120f8f3eda9b4daaf06b08d8d30865f086a6eac"
+        }
+      },
+      "status": "FAIL",
+      "completed_modules": 122,
+      "distinct_modules": 122,
+      "passing_modules": 121,
+      "junit_passed": 4589,
+      "junit_failed_or_collection_error": 1,
+      "junit_skipped": 0,
+      "individual_passed_rows": 4589,
+      "distinct_passed_test_ids": 4589,
+      "duplicate_passed_test_ids": []
+    }
+  },
+  "platform": "Linux only; native Windows NOT_RUN",
+  "status": "FAIL",
+  "published_tree_matches_selection": true,
+  "finding": {
+    "path": "tests/search/test_res11_gold_metadata_binding.py",
+    "cause": "Installed importlib mode cannot import sibling _res11_source_fixture by top-level module name; collection fails before any case. Fixture loader correction pending.",
+    "product_test_cases_failed": 0,
+    "collection_errors": 1,
+    "correction_status": "PASS",
+    "correction_commit": "f3b4f9e672cdde4543f71ea9d9b38e2b60c2c522"
+  },
+  "fixture_correction": {
+    "status": "PASS",
+    "commit": "f3b4f9e672cdde4543f71ea9d9b38e2b60c2c522",
+    "source_tree_unchanged": true,
+    "test_module": "tests/search/test_res11_gold_metadata_binding.py",
+    "source_passed": 37,
+    "installed_passed": 37,
+    "installed_identity_python_files": 475,
+    "evidence": "/workspace/scratch/6e054e298937/verification/fixture-import/evidence.json"
+  },
+  "reconciled_selected_coverage": {
+    "status": "PASS",
+    "unique_modules": 122,
+    "unique_installed_passed_test_ids": 4626,
+    "failed_test_cases": 0,
+    "skipped_test_cases": 0,
+    "basis": "121 passing initial installed modules plus corrected full 37-case fixture module; original 122-module installed run remains FAIL for its collection error. This is reconciled component coverage, not an unexecuted new full run."
+  }
+}

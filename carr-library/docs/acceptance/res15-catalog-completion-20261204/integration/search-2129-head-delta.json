@@ -1,0 +1,50 @@
+{
+  "recorded_utc": "2026-12-04T21:03:03.229826+00:00",
+  "pr": 2129,
+  "tested_head": "d1fe7df785b70aa7ec1ca91a602f8a22bfcf1ab3",
+  "new_head": "9982a32fb0282c816919bfafdd3fcd2e565be889",
+  "changed_paths": [
+    ".github/workflows/res11-convergence-source.yml"
+  ],
+  "exact_delta": "Two required-suite selectors added; no removed selectors or other content changes",
+  "carr_library_subtree_identical": true,
+  "carr_library_tree": "3d4030606debc0d20747672e357bb7d143d15d9c",
+  "workflow_old_blob": "8a8692d4d86292f55fd21a7782523ab2bd9dd8bb",
+  "workflow_new_blob": "cfc2f643dcd090f7aadcd2f290ec4258f511a5e0",
+  "added_selectors": [
+    "tests/search/test_res11_thematic_source_admission.py",
+    "tests/search/test_res11_active_thematic_preflight.py"
+  ],
+  "shell_syntax": "bash -n PASS for complete changed command",
+  "already_executed_receipts": [
+    {
+      "suite": "tests/search/test_res11_active_thematic_preflight.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.34
+    },
+    {
+      "suite": "tests/search/test_res11_thematic_source_admission.py",
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.55
+    }
+  ],
+  "prior_full_checkout_result": {
+    "complete_modules": 19,
+    "distinct_passed_cases": 363,
+    "failed": 0,
+    "skipped": 0,
+    "source": "d1fe7df785b70aa7ec1ca91a602f8a22bfcf1ab3"
+  },
+  "verdict": "PASS_SOURCE_DELTA_REVIEW",
+  "new_runtime_execution": "NOT_NEEDED: complete product, scripts, tests and fixture subtree is identical; only these already-executed selectors were added to CI",
+  "limits": [
+    "No new full workflow execution claimed",
+    "Windows/native/installed product qualification remains separate"
+  ]
+}

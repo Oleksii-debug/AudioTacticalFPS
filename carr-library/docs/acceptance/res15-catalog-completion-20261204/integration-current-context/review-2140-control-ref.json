@@ -1,0 +1,49 @@
+{
+  "broad_trigger_matches": {
+    ".github/workflows/res15-integrated-source.yml": [],
+    ".github/workflows/res15-schema-fixture-source.yml": []
+  },
+  "changed": [
+    ".github/workflows/res15-final-regressions-source.yml"
+  ],
+  "control": "d9f58f50b6d7fa36a7fdb3ec30f21fdd0672a0e2",
+  "control_tree": "0cfd074598ea141e58ba2b61100bba6e07bf2a38",
+  "diff": "diff --git a/.github/workflows/res15-final-regressions-source.yml b/.github/workflows/res15-final-regressions-source.yml\nindex 2313f447..55b099c7 100644\n--- a/.github/workflows/res15-final-regressions-source.yml\n+++ b/.github/workflows/res15-final-regressions-source.yml\n@@ -2,7 +2,7 @@ name: RES-15 receiver recovery and audio source regressions\n \n on:\n   push:\n-    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification']\n+    branches: ['resonance/res12-catalog-guard-source-20261204', 'resonance/res15-qualification-*', 'resonance/res15-pr-a9e6b77-receive-final-regressions', 'resonance/res15-pr-6b89e8e-combined-qualification']\n     paths:\n       - 'carr-library/src/**'\n       - 'carr-library/tests/**'\n",
+  "exact_literal_replacement": true,
+  "expected_source_modules": 26,
+  "expected_unique_cases_per_OS": 827,
+  "jobs": [
+    145383314818,
+    145383315137
+  ],
+  "run": 47430815369,
+  "runtime_claim": "NOT_COMPLETED; expected count is not actual execution.",
+  "schema": "resonance.ci-control-source-equivalence/1",
+  "source": "bcb28e50c0f4918a28481c9d70bb4fb60ac6fb5c",
+  "status": "PASS_EXACT_TRIGGER_ONLY_DELTA",
+  "status_at_review": "both queued",
+  "subtrees": {
+    "carr-library": {
+      "control": "8879e315bf8c7c9e1de58a48abc45586633d7aea",
+      "source": "8879e315bf8c7c9e1de58a48abc45586633d7aea"
+    },
+    "carr-library/packaging": {
+      "control": "d417e26ceda4c41cf11a8135ac41714be7e2c524",
+      "source": "d417e26ceda4c41cf11a8135ac41714be7e2c524"
+    },
+    "carr-library/scripts": {
+      "control": "13d219d0c9feaac5a8ae99aa9346a8c5753ef408",
+      "source": "13d219d0c9feaac5a8ae99aa9346a8c5753ef408"
+    },
+    "carr-library/src": {
+      "control": "d2529e539c9c9015eede323b56cf6c79e79e1ac0",
+      "source": "d2529e539c9c9015eede323b56cf6c79e79e1ac0"
+    },
+    "carr-library/tests": {
+      "control": "c18970e73692cc2ee539118698d3aa46be29a3db",
+      "source": "c18970e73692cc2ee539118698d3aa46be29a3db"
+    }
+  },
+  "workflow_after": "55b099c719333ecaf4271089d2b055da7c58c7a3",
+  "workflow_before": "2313f447796077e331fded9586fed05f3874d670"
+}

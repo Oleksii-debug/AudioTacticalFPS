@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "base": "4a5975d260822cd61f4b4c7bf8acd5c6a68ec698",
+  "commit": "0b2ac69c8529afa7c45c134a6859ec2d5a8b752a",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "sqlite": "3.53.1",
+  "dependencies": {
+    "pytest": "9.0.2",
+    "pypdf": "7.1.1",
+    "pypdfium2": "5.13.0",
+    "filelock": "3.29.0",
+    "platformdirs": "4.10.0"
+  },
+  "source_files": {
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": {
+      "bytes": 13557,
+      "sha256": "16e4b660507042735016254866dae25dfa3baa65f9ae8f5252fdf1bbe26a59cc"
+    },
+    "carr-library/src/carr_library/ingest/pipeline.py": {
+      "bytes": 19377,
+      "sha256": "c569e4974c91dd6d1d780f05ad41effea6b699c3f25ed8e6eb0a5c3397c216fb"
+    },
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": {
+      "bytes": 10937,
+      "sha256": "c6ec3c8648e06b3d6d06fcec1d06ebe6d3bd1e5a1900c145f13b5a6b8a3f0ae1"
+    },
+    "carr-library/tests/ingest/test_res12_catalog_commit.py": {
+      "bytes": 13242,
+      "sha256": "08d2cfb9c90579db00acb34416b7479d781daafe71a2ca44728fd98065b8368d"
+    },
+    "carr-library/tests/ingest/test_res12_sqlite_commit_death.py": {
+      "bytes": 10127,
+      "sha256": "21b2b2bfe93c5afb200f8395fee76a8b772af801e459305b52b3c06a0b280da8"
+    }
+  },
+  "logs": {
+    "catalog-baseline.log": {
+      "bytes": 2772,
+      "sha256": "4d14f61e24b7976e5d801dc96c92f1d80655571d76c3c4941e0845b1f8614f1f"
+    },
+    "catalog-fixed.log": {
+      "bytes": 99,
+      "sha256": "972bf923de4f54264f5dab26fc8ea5937274f9d57ea997f85d65d051a7118b2d"
+    },
+    "catalog-regression-final.log": {
+      "bytes": 501,
+      "sha256": "67587b967e7fcfb617a3075c9a41e0e96107cbc82d210dad95be35ab7faf2934"
+    },
+    "catalog-regression.log": {
+      "bytes": 7350,
+      "sha256": "4219aace26285497b51b96ca8448d5003c71fcce533ba2444f289f56a6833f46"
+    }
+  },
+  "results": {
+    "original_12_case_catalog_boundary_matrix": {
+      "failed": 6,
+      "passed": 6
+    },
+    "new_30_and_existing_24_receipt_cases": {
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0
+    },
+    "initial_16_modules_with_historical_expectations": {
+      "passed": 410,
+      "failed": 6,
+      "skipped": 0
+    },
+    "final_16_modules": {
+      "passed": 416,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 51.59
+    }
+  },
+  "native_windows": "NOT_RUN",
+  "published": "NOT_RUN",
+  "notes": [
+    "The six initial regression failures were existing tests asserting false cancelled/failed on a durable catalog publication. Their persistent SQLite COMMIT fault also affects the recovery integrity transaction; corrected assertions preserve pending and original exception, then directly resume/reconcile after reopen.",
+    "No existing fault injection or graph/checkpoint assertion was removed.",
+    "Existing terminal receipt tests and failure helper unchanged."
+  ]
+}

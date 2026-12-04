@@ -1,0 +1,471 @@
+{
+  "actions": {
+    "billing_or_permissions": 0,
+    "dispatch": 0,
+    "local_tests": "Only three-case independent corruption probe, then same saved probe baseline repeat for durable receipt.",
+    "merge": 0,
+    "paid_runs": 0,
+    "product_or_workflow_edits": 0,
+    "push": 0
+  },
+  "compatibility": {
+    "base": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+    "component_blobs": {
+      "carr-library/src/carr_library/ingest/file_pdf_ingest.py": {
+        "component": "e3b4f3eb16fb3a14bb56ebcdafa29081e6ed7af4",
+        "head": "e3b4f3eb16fb3a14bb56ebcdafa29081e6ed7af4"
+      },
+      "carr-library/src/carr_library/ingest/pipeline.py": {
+        "component": "9de4dc8290d98f7f0aa62d2fedbc36d30613e77e",
+        "head": "9de4dc8290d98f7f0aa62d2fedbc36d30613e77e"
+      },
+      "carr-library/src/carr_library/ingest/streamed_ingest.py": {
+        "component": "3211722f11d0c4b98cac735d0728fa98118b41c3",
+        "head": "3211722f11d0c4b98cac735d0728fa98118b41c3"
+      },
+      "carr-library/tests/ingest/test_res12_catalog_commit.py": {
+        "component": "cb37d56c01e0127729b868a9605a6d584450fc2d",
+        "head": "cb37d56c01e0127729b868a9605a6d584450fc2d"
+      },
+      "carr-library/tests/ingest/test_res12_sqlite_commit_death.py": {
+        "component": "96f72587c1edfc0430ce2e885a37a4a70ab9a0a4",
+        "head": "96f72587c1edfc0430ce2e885a37a4a70ab9a0a4"
+      }
+    },
+    "github_observation": {
+      "draft": true,
+      "mergeable": false,
+      "mergeable_state": "dirty"
+    },
+    "head": "f90bf30a7798121249df04002bf570bb34155e5c",
+    "limits": "Explicit-base local read-only merge-tree has no conflicts. Preserve the receiver's two evidence additions; do not overwrite receiver tree with donor tree. GitHub metadata still reports dirty; no merge attempted.",
+    "merge_tree_conflict_markers": false,
+    "merge_tree_output_sha256": "3b64484beaa63ce90feaecfeb4d386abf112ef385eed30cf17363c987b6b7367",
+    "overlap": [],
+    "pr_changes": [
+      ".github/workflows/res15-final-regressions-source.yml",
+      "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "carr-library/src/carr_library/ingest/pipeline.py",
+      "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "carr-library/tests/ingest/test_res12_catalog_commit.py",
+      "carr-library/tests/ingest/test_res12_sqlite_commit_death.py"
+    ],
+    "receiver": "16730bc766ba8dbc51381a37b7deb2f24c8d0b46",
+    "receiver_changes": [
+      "carr-library/review/qualified-integration-5b0edf6c-20261204/acceptance.json",
+      "carr-library/review/qualified-integration-5b0edf6c-20261204/source.log"
+    ],
+    "tree": "c1ab1dab998bfb21aac395507209f51b3b933785",
+    "verdict": "PASS_DISJOINT_SOURCE_MERGE",
+    "workflow_blob": "2313f447796077e331fded9586fed05f3874d670"
+  },
+  "final_recommendation": "Accept the narrow e56ea91c guard after exact composition; f90 alone is not qualified because its false-success finding remains reproducible. Preserve receiver evidence additions and separate2139 SaveAll scope. Final source/installed and fixed-head Windows gates are recorded by parent.",
+  "finding": {
+    "actual_probe": {
+      "baseline_result": "/workspace/scratch/6e054e298937/qualification/probe-2140-journal-identity-f90.json",
+      "checkpoints_and_source_unchanged": true,
+      "expected": "Retain primary error and pending state when current journal identity differs; do not mutate immutable catalog.",
+      "false_complete": 3,
+      "path": "/workspace/scratch/6e054e298937/qualification/probe-2140-journal-identity.py",
+      "primary_EIO_preserved": true,
+      "real_commit": true,
+      "routes": 3,
+      "sha256": "76cd4c8d1307b11322f843d37ed92c3e7c5b2982bff1c1864446b602d66c3194"
+    },
+    "description": "Reconciliation validates the captured pre-publication row and then updates the current job by ID without rereading its identity. An edition changed immediately before the recovery transaction can receive complete despite the immutable catalog belonging to the original edition.",
+    "followup": "Rerun the exact unchanged independent probe against committed fixed bytes; preserve this baseline.",
+    "id": "RES2140-JOURNAL-IDENTITY",
+    "location": "carr-library/src/carr_library/ingest/pipeline.py::_reconcile_catalog_error",
+    "owner": "release_gap_audit",
+    "recommended_narrow_fix": "Inside the reconciliation journal transaction, reread self._job(row['workspace'],row['id']) and compare workspace,edition,asset,config,count,expected_active before published(). On mismatch raise IngestError; retain existing primary-error/pending behavior and all explicit cursor closures.",
+    "resolution": {
+      "component_runtime": "Implementing agent reports96 catalog+terminal cases PASS and36 baseline identity cases FAIL; complete17module check in progress. This review independently executed only the unchanged3route probe, avoiding duplicate broad qualification.",
+      "delta_sha256": "fe9a53165dbd8aff840eda362ed0316ebc47b98a2acafc39255b3b7f7dce4758",
+      "head": "e56ea91c51ac3e0f5729a4d63e82880a62679df3",
+      "limits": "The oldf90 Windows791 PASS remains prior-candidate evidence. No fresh fixed-head Windows or full installed-wheel PASS inferred. Parent is rebuilding/requalifying final scope.",
+      "observed_utc": "2026-12-04T21:30:06.544162+00:00",
+      "parent": "f3b4f9e672cdde4543f71ea9d9b38e2b60c2c522",
+      "production_change": "Four lines only inside the existing reconciliation journal transaction: reread current job and require equality of workspace,edition,asset,config,count,expected_active before validating publication. Existing primary-exception, uncertain-pending and cursor-closure behavior retained.",
+      "source_blobs": {
+        "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "e3b4f3eb16fb3a14bb56ebcdafa29081e6ed7af4",
+        "carr-library/src/carr_library/ingest/pipeline.py": "5b4ad89d428746b7ca0282b172d053f67bce50a1",
+        "carr-library/src/carr_library/ingest/streamed_ingest.py": "3211722f11d0c4b98cac735d0728fa98118b41c3",
+        "carr-library/tests/ingest/test_res12_catalog_commit.py": "b7165e9054e3a726f764f7576e894829dd0b4a14"
+      },
+      "source_verdict": "PASS_NARROW_GUARD",
+      "status": "DONE_FIXED_SOURCE_REVIEW_AND_UNCHANGED_INDEPENDENT_PROBE",
+      "test_change": "36 permanent actual SQLite cases across3routes,2primary errors and6identity fields. Tests retain original exception/context and verify immutable catalog/checkpoint/source bytes, then reopen, repair only synthetic journal corruption and replay without republication.",
+      "tree": "97d7d9ed05a812e01c2ba3ace6ab525ec7d9713b",
+      "unchanged_probe": {
+        "exit_code": 0,
+        "fixed_report": "/workspace/scratch/6e054e298937/qualification/probe-2140-journal-identity-e56ea91c.json",
+        "fixed_report_sha256": "e297004d918ca777f0b4f1e945602427ccd455a51119edb4c3d22457275a7c91",
+        "path": "/workspace/scratch/6e054e298937/qualification/probe-2140-journal-identity.py",
+        "result": "All three mismatch cases retain pending, original EIO, settled transactions and unchanged catalog/source/checkpoints. Source/test blob identities checked before and after.",
+        "routes": 3,
+        "sha256": "76cd4c8d1307b11322f843d37ed92c3e7c5b2982bff1c1864446b602d66c3194"
+      }
+    },
+    "severity": "data-integrity false-success receipt under corruption",
+    "status": "CONFIRMED_AT_F90_RESOLVED_ON_E56EA91C"
+  },
+  "head": "f90bf30a7798121249df04002bf570bb34155e5c",
+  "later_gate_observation": {
+    "f90_receiver_run": 47426631033,
+    "interpretation": "All still refer to exact f90; no new fixed guard acceptance is inferred.",
+    "linux_conclusion": "success",
+    "linux_counts": "NOT_RECOUNTED_FROM_ORIGINAL_LOG",
+    "linux_current_step": "Direct receipt gate and POSIX storage recheck",
+    "linux_job": 145368749216,
+    "linux_job_qualification": 145368744545,
+    "linux_status": "in_progress",
+    "source_qualification_run": 47426631455,
+    "windows_conclusion": "success",
+    "windows_current_step": "Translation and UI projection",
+    "windows_job": 145368743862,
+    "windows_status": "in_progress"
+  },
+  "observed_utc": "2026-12-04 21:28:35 UTC",
+  "other_gates": {
+    "root_composed": {
+      "claim": "No complete source+installed candidate PASS.",
+      "fixture_correction": "being implemented separately",
+      "installed": "121 modules /4589 PASS plus one collection error in37-case goldmetadata module",
+      "source": "122 modules /4626 PASS",
+      "status": "PARENT_REPORTED_NOT_INDEPENDENTLY_RECOUNTED"
+    },
+    "source_qualification": {
+      "linux_job_id": 145368744545,
+      "run_id": 47426631455,
+      "status": "both queued at last read",
+      "windows_job_id": 145368743862
+    }
+  },
+  "overlap_2139": {
+    "head": "1575b509f59e7168103bd0dfe3fb82b709c5d31e",
+    "observations": [
+      "2139's current-row identity check motivates the narrow concrete guard above.",
+      "2139 does not add the explicit streamed/PDF catalog/checkpoint reader closures; preserve2140's fix.",
+      "2139 changes the existing repeated COMMIT fault to one-shot via armed=False; preserve2140's persistent-fault/pending expectations.",
+      "2139 writes failed/cancelled when reconciliation cannot verify; retain2140's uncertain-pending contract.",
+      "Save All production, test and native probe changes are independent of2140 and should be reconciled separately.",
+      "Additional actual production _CatalogPublisher schemas5/6 coverage in2139 is useful; no duplicate implementation or broad rerun was undertaken."
+    ],
+    "overlapping_paths": [
+      "carr-library/src/carr_library/ingest/pipeline.py",
+      "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "carr-library/tests/ingest/test_res12_sqlite_commit_death.py"
+    ]
+  },
+  "pr": 2140,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewer": "integration_review",
+  "schema": "resonance.independent-pr-review/1",
+  "scope": "Complete six-file PR delta, full three ingest modules, unchanged RuntimeBoundIngest and storage transaction context, new real SQLite tests, existing persistent-fault test delta, workflow gate and narrow PR2139 overlap.",
+  "source_verdict": "FINDING_OPEN",
+  "tree": "c1ab1dab998bfb21aac395507209f51b3b933785",
+  "windows": {
+    "artifact": {
+      "id": 15891121207,
+      "size_in_bytes": 19953,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47426631033/artifacts/15891121207"
+    },
+    "attempt": 1,
+    "broader_run": {
+      "linux_job_id": 145368749216,
+      "overall_run_complete": false,
+      "status": "queued"
+    },
+    "candidate_finding": "The Windows PASS is retained for f90 only; later independent journal-identity corruption probe found false completion in all three routes.",
+    "groups": {
+      "catalog_commit": {
+        "modules": 16,
+        "new_module_passed": 36,
+        "passed": 422
+      },
+      "existing_source": {
+        "modules": 10,
+        "passed": 369
+      }
+    },
+    "head": "f90bf30a7798121249df04002bf570bb34155e5c",
+    "job_conclusion": "success",
+    "job_id": 145368748793,
+    "modules": [
+      {
+        "elapsed_seconds": 8.75,
+        "failed": 0,
+        "passed": 178,
+        "path": "tests/audio/test_res03_receipt_provenance.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 12.72,
+        "failed": 0,
+        "passed": 10,
+        "path": "tests/audio/test_production_integrity.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 0.77,
+        "failed": 0,
+        "passed": 12,
+        "path": "tests/audio/test_res03_render_stop.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 24.34,
+        "failed": 0,
+        "passed": 21,
+        "path": "tests/audio/test_legacy_playlist.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 10.67,
+        "failed": 0,
+        "passed": 21,
+        "path": "tests/storage/test_legacy_playlist_backup.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 4.08,
+        "failed": 0,
+        "passed": 14,
+        "path": "tests/ingest/test_publication_config_compatibility.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 18.38,
+        "failed": 0,
+        "passed": 51,
+        "path": "tests/test_transcription_service.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 0.42,
+        "failed": 0,
+        "passed": 10,
+        "path": "tests/packaging/test_res15_nvda_console.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 6.86,
+        "failed": 0,
+        "passed": 27,
+        "path": "tests/test_transcription_terminal_diagnostics.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 110.2,
+        "failed": 0,
+        "passed": 25,
+        "path": "tests/audio/test_publication.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 12.8,
+        "failed": 0,
+        "passed": 24,
+        "path": "tests/ingest/test_res12_terminal_receipt.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 13.64,
+        "failed": 0,
+        "passed": 36,
+        "path": "tests/ingest/test_res12_catalog_commit.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 2.67,
+        "failed": 0,
+        "passed": 9,
+        "path": "tests/ingest/test_pipeline.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 2.61,
+        "failed": 0,
+        "passed": 10,
+        "path": "tests/ingest/test_streamed_ingest.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 3.88,
+        "failed": 0,
+        "passed": 23,
+        "path": "tests/ingest/test_res12_ingest_journal_owners.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 6.66,
+        "failed": 0,
+        "passed": 29,
+        "path": "tests/ingest/test_large_source_profiles.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 7.66,
+        "failed": 0,
+        "passed": 15,
+        "path": "tests/ingest/test_res12_sqlite_commit_death.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 4.67,
+        "failed": 0,
+        "passed": 6,
+        "path": "tests/ingest/test_canonical_publication_binding.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 45.12,
+        "failed": 0,
+        "passed": 40,
+        "path": "tests/ingest/test_worker_publication_boundary.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 47.75,
+        "failed": 0,
+        "passed": 100,
+        "path": "tests/ingest/test_res10_txt_checkpoint_source.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 18.94,
+        "failed": 0,
+        "passed": 78,
+        "path": "tests/ingest/test_res10_checkpoint_canonical.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 10.12,
+        "failed": 0,
+        "passed": 16,
+        "path": "tests/ingest/test_terminal_replay_registration.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 4.47,
+        "failed": 0,
+        "passed": 5,
+        "path": "tests/ingest/test_txt_replay_registration.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 1.09,
+        "failed": 0,
+        "passed": 12,
+        "path": "tests/storage/test_res12_storage_transaction_owners.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 1,
+        "failed": 0,
+        "passed": 5,
+        "path": "tests/storage/test_revisions.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      },
+      {
+        "elapsed_seconds": 1.23,
+        "failed": 0,
+        "passed": 14,
+        "path": "tests/storage/test_res12_revision_savepoint_owners.py",
+        "pytest_exit": 0,
+        "skipped": 0
+      }
+    ],
+    "observed_utc": "2026-12-04 21:28:35 UTC",
+    "original_log": {
+      "bytes": 257602,
+      "path": "/workspace/scratch/6e054e298937/qualification/review-2140-windows-original.log",
+      "sha256": "b2dfd9515036f91675ca5499102664cb448699f0643c6825694114ca34c5fe7e"
+    },
+    "platform": "win32",
+    "pytest": "9.0.2",
+    "python": "3.11.9",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run_id": 47426631033,
+    "schema": "resonance.independent-windows-source-review/1",
+    "scope": "Source CI only. No installed-wheel/native UI/owner installer proof.",
+    "total": {
+      "all_pytest_exits_zero": true,
+      "complete_modules": 26,
+      "failed": 0,
+      "passed": 791,
+      "skipped": 0,
+      "unique_passed_ids": 791
+    },
+    "tree": "c1ab1dab998bfb21aac395507209f51b3b933785"
+  },
+  "workflow_review": {
+    "added_step": "Require actual catalog and journal COMMIT recovery",
+    "matrix": [
+      "ubuntu-24.04 / Python3.11.18",
+      "windows-2022 / Python3.11.9"
+    ],
+    "no_diagnostic_workflow_merge": true,
+    "preserved": [
+      "existing ten-module source step",
+      "read-only contents permission",
+      "exact github.sha checkout/source assertion",
+      "pinned Windows FFmpeg preparation",
+      "plugin autoload disabled",
+      "offline model settings",
+      "30-minute job limit",
+      "cancel-in-progress false",
+      "always upload text/JSON evidence"
+    ],
+    "runner": "scripts/ci_check.py --jobs 2",
+    "selector_count": 16,
+    "selectors": [
+      "tests/ingest/test_res12_catalog_commit.py",
+      "tests/ingest/test_res12_terminal_receipt.py",
+      "tests/ingest/test_pipeline.py",
+      "tests/ingest/test_streamed_ingest.py",
+      "tests/ingest/test_large_source_profiles.py",
+      "tests/ingest/test_res12_ingest_journal_owners.py",
+      "tests/ingest/test_res12_sqlite_commit_death.py",
+      "tests/ingest/test_worker_publication_boundary.py",
+      "tests/ingest/test_canonical_publication_binding.py",
+      "tests/ingest/test_res10_txt_checkpoint_source.py",
+      "tests/ingest/test_res10_checkpoint_canonical.py",
+      "tests/ingest/test_terminal_replay_registration.py",
+      "tests/ingest/test_txt_replay_registration.py",
+      "tests/storage/test_res12_storage_transaction_owners.py",
+      "tests/storage/test_revisions.py",
+      "tests/storage/test_res12_revision_savepoint_owners.py"
+    ],
+    "shell": "bash; set -euo pipefail",
+    "step_condition": "!cancelled() && steps.prepare.outcome == 'success'",
+    "unique_whole_modules": true,
+    "verdict": "PASS"
+  }
+}

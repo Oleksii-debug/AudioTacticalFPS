@@ -1,0 +1,28 @@
+{
+  "observed_at_utc": "2026-12-04T21:35:27.937759+00:00",
+  "volumes": {
+    "/tmp": {
+      "total": 5225701376,
+      "used": 336904192,
+      "free": 4888797184
+    },
+    "/workspace": {
+      "total": 20957446144,
+      "used": 17345597440,
+      "free": 2521329664
+    },
+    "/home/agent": {
+      "total": 5225701376,
+      "used": 409792512,
+      "free": 4815908864
+    },
+    "/dev/shm": {
+      "total": 5225701376,
+      "used": 1495080960,
+      "free": 3730620416
+    }
+  },
+  "resource_requirement_bytes": 1879048192,
+  "requirement": "1 GiB document output plus 512 MiB temporary working space plus unchanged 256 MiB minimum free reserve",
+  "evidence": "Actual traceback ResourceTimeout at operations/broker.py:550 before heavy work. No product limit or timeout changed. Other workers temporary directories not removed."
+}
