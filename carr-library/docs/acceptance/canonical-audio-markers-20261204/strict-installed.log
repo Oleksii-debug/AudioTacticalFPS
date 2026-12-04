@@ -1,0 +1,27 @@
+RUN: required suite: tests/packaging/test_audio_ci_markers.py
+PASS: isolated installed package bytes match this exact source checkout; 475 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7096a59715ad/canonical-audio-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/canonical-audio-progress/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/packaging/test_audio_ci_markers.py::test_real_pytest_exit_and_last_case_survive[pass-0-0-0] PASSED [ 14%]
+tests/packaging/test_audio_ci_markers.py::test_real_pytest_exit_and_last_case_survive[fail-1-1-0] PASSED [ 28%]
+tests/packaging/test_audio_ci_markers.py::test_real_pytest_exit_and_last_case_survive[skip-0-0-1] PASSED [ 42%]
+tests/packaging/test_audio_ci_markers.py::test_real_pytest_exit_and_last_case_survive[xfail-0-0-1] PASSED [ 57%]
+tests/packaging/test_audio_ci_markers.py::test_real_pytest_exit_and_last_case_survive[interrupt-2-0-0] PASSED [ 71%]
+tests/packaging/test_audio_ci_markers.py::test_oversized_collection_still_fails_before_any_case PASSED [ 85%]
+tests/packaging/test_audio_ci_markers.py::test_marker_write_failure_cannot_report_success PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-p9qblmzn/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.29s call     tests/packaging/test_audio_ci_markers.py::test_real_pytest_exit_and_last_case_survive[interrupt-2-0-0]
+0.20s call     tests/packaging/test_audio_ci_markers.py::test_marker_write_failure_cannot_report_success
+0.18s call     tests/packaging/test_audio_ci_markers.py::test_real_pytest_exit_and_last_case_survive[fail-1-1-0]
+0.16s call     tests/packaging/test_audio_ci_markers.py::test_real_pytest_exit_and_last_case_survive[skip-0-0-1]
+0.16s call     tests/packaging/test_audio_ci_markers.py::test_real_pytest_exit_and_last_case_survive[pass-0-0-0]
+============================== 7 passed in 1.32s ===============================
+PASS: tests/packaging/test_audio_ci_markers.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.59
+Required suites complete: 1; passed=1; failed=0

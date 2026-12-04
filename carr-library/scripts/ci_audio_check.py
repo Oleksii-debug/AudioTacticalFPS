@@ -12,6 +12,12 @@ import pytest
 
 
 class CaseProgress:
+    @staticmethod
+    def _write_marker(name, line):
+        # Collection preflight creates this directory before any case starts.
+        # Persist in the child so the parent need not rewrite every output line.
+        (Path('audio-ci-results') / name).write_text(line[:512] + '\n', encoding='utf-8')
+
     def pytest_sessionstart(self, session):
         self.reporter = session.config.pluginmanager.get_plugin("terminalreporter")
         self.number = 0
@@ -54,12 +60,16 @@ class CaseProgress:
         self.number += 1
         self.started = time.monotonic()
         label = nodeid.partition("[")[0][:240]
-        self.reporter.write_line(f"CASE_START {self.number:03d} {label}")
+        line = f"CASE_START {self.number:03d} {label}"
+        self._write_marker('audio-source-last-start.txt', line)
+        self.reporter.write_line(line)
 
     def pytest_runtest_logfinish(self, nodeid, location):
         elapsed = time.monotonic() - self.started
+        line = f"CASE_END {self.number:03d} {elapsed:.3f}s"
+        self._write_marker('audio-source-last-end.txt', line)
         self.reporter.write_line("")
-        self.reporter.write_line(f"CASE_END {self.number:03d} {elapsed:.3f}s")
+        self.reporter.write_line(line)
 
 
 if __name__ == "__main__":
