@@ -1,0 +1,246 @@
+name: RES09 Hy-MT3 inert GGUF header observation
+
+on:
+  push:
+    branches:
+      - verification/res09-hymt3-gguf-header-source-20261204
+      - verification/res09-hymt3-gguf-header-20261204
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    if: >-
+      github.repository == 'Oleksii-debug/AudioTacticalFPS' &&
+      (github.ref == 'refs/heads/verification/res09-hymt3-gguf-header-source-20261204' ||
+       github.ref == 'refs/heads/verification/res09-hymt3-gguf-header-20261204')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - name: Preserve exact committed source bytes
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Prepare one fresh standard-library-only source environment
+        shell: bash
+        run: python -I -B -m venv --without-pip "$RUNNER_TEMP/hymt3-header-venv"
+
+      - name: Compile all five selected files and require all original20 plus new33 whole contracts
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/hymt3-header-venv/bin/python" -I -B -X utf8 - <<'PY'
+          import ast, hashlib, importlib.util, json, os, stat, sys, unittest
+          from pathlib import Path
+          
+          root = Path(os.environ["GITHUB_WORKSPACE"]).absolute()
+          output = Path(os.environ["RUNNER_TEMP"]) / "hymt3-header-source"
+          output.mkdir(mode=0o700)
+          first, driver, before, after, run_result = None, None, None, None, None
+          report = dict(schema="resonance-hymt3-inert-header-source/1", status="FAIL",
+                        tests=0, errors=0, failures=0, skipped=0,
+                        model_download="NOT_RUN", model_header_download="NOT_RUN",
+                        native_execution="NOT_RUN", quality="NOT_ACCEPTED")
+          
+          def retain(primary, later):
+              if primary is None:
+                  return later
+              if later is not primary:
+                  try:
+                      primary.add_note("Later source/evidence error: " + type(later).__name__ + ": " + str(later))
+                  except BaseException:
+                      pass
+              return primary
+          
+          def require(value, message):
+              if not value:
+                  raise ValueError(message)
+          
+          def original(path, expected):
+              candidate = root / path
+              info = candidate.lstat()
+              require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                      and not getattr(info, "st_file_attributes", 0) & 0x400
+                      and info.st_size == expected["bytes"] <= 256 * 1024,
+                      "A source/input file is not the original bounded plain file.")
+              raw = candidate.read_bytes()
+              actual = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                  git_blob_sha1=hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())
+              wanted = expected["git_blob_sha1"] if "git_blob_sha1" in expected else expected["blob"]
+              require(actual == dict(bytes=expected["bytes"], sha256=expected["sha256"], git_blob_sha1=wanted),
+                      "A complete source/input byte identity differs.")
+              return raw, actual
+          
+          def flatten(suite):
+              for item in suite:
+                  if isinstance(item, unittest.TestSuite):
+                      yield from flatten(item)
+                  else:
+                      yield item
+          
+          class Result(unittest.TextTestResult):
+              def __init__(self, *args, **kwargs):
+                  super().__init__(*args, **kwargs)
+                  self.events = []
+              def addSuccess(self, test):
+                  self.events.append(dict(id=test.id(), status="PASS"))
+                  super().addSuccess(test)
+              def addFailure(self, test, error):
+                  self.events.append(dict(id=test.id(), status="FAILURE"))
+                  super().addFailure(test, error)
+              def addError(self, test, error):
+                  self.events.append(dict(id=test.id(), status="ERROR"))
+                  super().addError(test, error)
+              def addSkip(self, test, reason):
+                  self.events.append(dict(id=test.id(), status="SKIP", reason=reason))
+                  super().addSkip(test, reason)
+              def addUnexpectedSuccess(self, test):
+                  self.events.append(dict(id=test.id(), status="UNEXPECTED_SUCCESS"))
+                  super().addUnexpectedSuccess(test)
+              def addExpectedFailure(self, test, error):
+                  self.events.append(dict(id=test.id(), status="EXPECTED_FAILURE"))
+                  super().addExpectedFailure(test, error)
+          
+          try:
+              require(sys.version_info[:3] == (3, 11, 9) and sys.prefix != sys.base_prefix,
+                      "Use the fixed fresh CPython3.11.9 virtual environment.")
+              require(all(importlib.util.find_spec(name) is None
+                          for name in ("pip", "pytest", "filelock", "numpy")),
+                      "The isolated source gate must remain standard-library-only.")
+              manifest_raw = (root / "carr-library/tests/hymt3_gguf_header_source_cases.json").read_bytes()
+              require(hashlib.sha256(manifest_raw).hexdigest() ==
+                      "a90916b108983efe68849f6ff2cac36c744a2542a875c5301c6ccc4707b6669b",
+                      "The exact complete source53 manifest differs.")
+              manifest = json.loads(manifest_raw)
+              require(manifest["case_count"] == 53 and len(manifest["files"]) == 5
+                      and len(manifest["complete_modules"]) == 2,
+                      "The complete source inventory changed.")
+              originals_before, source_raw = {}, {}
+              for row in manifest["files"]:
+                  raw, identity = original(row["path"], row)
+                  source_raw[row["path"]] = raw
+                  originals_before[row["path"]] = identity
+              for row in manifest["original_inputs"]:
+                  raw, identity = original(row["path"], row)
+                  originals_before[row["path"]] = identity
+              for path, raw in source_raw.items():
+                  compile(raw, str(root / path), "exec")
+              sys.path.insert(0, str(root / "carr-library/scripts"))
+              import inspect_hymt3_gguf as driver
+              require(Path(driver.__file__).absolute() == root / "carr-library/scripts/inspect_hymt3_gguf.py"
+                      and Path(driver.gguf.__file__).absolute() == root / "carr-library/scripts/res09_hymt3_gguf.py"
+                      and Path(driver.originals.__file__).absolute() == root / "carr-library/scripts/inspect_hymt3_inputs.py",
+                      "The actual controlled import origins differ.")
+              before = driver.source_identity()
+              suite, wanted = unittest.TestSuite(), []
+              for row in manifest["complete_modules"]:
+                  tree = ast.parse(source_raw[row["module"]], filename=row["module"])
+                  classes = [node for node in tree.body if isinstance(node, ast.ClassDef)
+                             and node.name == row["class_name"]]
+                  require(len(classes) == 1, "The complete selected test class differs.")
+                  methods = sorted(node.name for node in classes[0].body
+                                   if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"))
+                  require(methods == row["methods"], "A whole test method was omitted or added.")
+                  specification = importlib.util.spec_from_file_location(row["import_name"], root / row["module"])
+                  module = importlib.util.module_from_spec(specification)
+                  sys.modules[row["import_name"]] = module
+                  specification.loader.exec_module(module)
+                  suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))
+                  wanted.extend(row["import_name"] + "." + row["class_name"] + "." + name for name in methods)
+              selected = [test.id() for test in flatten(suite)]
+              require(selected == wanted and len(selected) == 53 and len(set(selected)) == 53,
+                      "The actual complete unittest inventory differs.")
+              report.update(selected_ids=selected, python=sys.version.split()[0],
+                            compiled_files=list(source_raw), inputs_before=originals_before)
+              run_result = unittest.TextTestRunner(verbosity=2, resultclass=Result).run(suite)
+              report.update(tests=run_result.testsRun, errors=len(run_result.errors),
+                  failures=len(run_result.failures), skipped=len(run_result.skipped),
+                  events=run_result.events)
+              require(run_result.wasSuccessful() and run_result.testsRun == 53
+                      and not run_result.skipped and not run_result.expectedFailures
+                      and not run_result.unexpectedSuccesses
+                      and run_result.events == [dict(id=name, status="PASS") for name in wanted],
+                      "All53 complete source contracts must pass without skips.")
+          except BaseException as error:
+              first = error
+          if driver is not None:
+              try:
+                  after = driver.source_identity()
+                  require(before == after, "The complete source identity changed.")
+                  originals_after = {}
+                  for row in manifest["files"] + manifest["original_inputs"]:
+                      raw, identity = original(row["path"], row)
+                      originals_after[row["path"]] = identity
+                  require(originals_before == originals_after, "A source/input byte identity changed.")
+                  report["inputs_after"] = originals_after
+              except BaseException as error:
+                  first = retain(first, error)
+          report.update(status="PASS" if first is None else "FAIL",
+                        source_before=before, source_after=after)
+          if first is not None:
+              report["error"] = dict(type=type(first).__name__, message=str(first)[:4096])
+          raw = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+          stream = None
+          try:
+              stream = (output / "source53-original.json").open("xb")
+              require(stream.write(raw) == len(raw), "Source original write was incomplete.")
+              stream.flush()
+              os.fsync(stream.fileno())
+          except BaseException as error:
+              first = retain(first, error)
+          if stream is not None:
+              try:
+                  stream.close()
+              except BaseException as error:
+                  first = retain(first, error)
+          try:
+              print("HYMT3_HEADER_SOURCE " + json.dumps(report, ensure_ascii=True, sort_keys=True), flush=True)
+              if driver is not None:
+                  driver.originals.emit_original("source53-original.json", raw)
+                  driver.originals.emit_frame(dict(kind="source-complete",
+                      status="PASS" if first is None else "FAIL", tests=report["tests"],
+                      source=after, model_download="NOT_RUN", runtime_executed=False))
+          except BaseException as error:
+              first = retain(first, error)
+          if first is not None:
+              raise first.with_traceback(first.__traceback__)
+          PY
+
+      - name: Authenticate full fixed GGUF then observe metadata and complete tensor directory only
+        if: github.ref == 'refs/heads/verification/res09-hymt3-gguf-header-20261204'
+        timeout-minutes: 80
+        shell: bash
+        run: |
+          env -u GITHUB_TOKEN -u GH_TOKEN -u GH_READ_TOKEN -u ACTIONS_RUNTIME_TOKEN \
+            "$RUNNER_TEMP/hymt3-header-venv/bin/python" -I -B -X utf8 -c \
+            'import runpy,sys;from pathlib import Path;p=Path(sys.argv[1]);sys.path.insert(0,str(p.parent));sys.argv=[str(p),*sys.argv[2:]];runpy.run_path(str(p),run_name="__main__")' \
+            "$GITHUB_WORKSPACE/carr-library/scripts/inspect_hymt3_gguf.py" \
+            --output "$RUNNER_TEMP/hymt3-gguf-observation"
+
+      - name: Optionally retain closed source and metadata originals only
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: hymt3-inert-header-originals-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/hymt3-header-source/
+            ${{ runner.temp }}/hymt3-gguf-observation/observations/
+          if-no-files-found: warn
+          retention-days: 14
