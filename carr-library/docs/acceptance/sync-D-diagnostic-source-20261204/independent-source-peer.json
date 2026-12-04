@@ -1,0 +1,124 @@
+{
+  "schema": "resonance.sync-D-timing-independent-source-peer/1",
+  "status": "SOURCE_REVIEW_PASS_WINDOWS_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewed_at_utc": "2026-12-04 21:13:31 UTC",
+  "source": {
+    "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "tree": "95f9d2495bf7be839a805df9704dc2be660519aa"
+  },
+  "materials": [
+    {
+      "key": "observer",
+      "git_blob": "dd2430dba7c22c9eb300fa0163b352f98bfa0027",
+      "bytes": 5162,
+      "sha256": "1fcbc3f8952dea2c3ea27adb256ca02d70a62c4e1ee208ed6dea809d1a338be1"
+    },
+    {
+      "key": "workflow",
+      "git_blob": "ef98d416de9102c7fa92945599b68b75db75a0df",
+      "bytes": 17484,
+      "sha256": "c1798179254e9ad9f67c8d7db36ec2396fe795b45ba74ac54864fc5f73e05645"
+    },
+    {
+      "key": "manifest",
+      "git_blob": "a4ecf6b17e521572fca712d2e1b87b7b27a77fb8",
+      "bytes": 1690,
+      "sha256": "425c0e67b53facd11a50fddb090e8ba0f4670ee9e69332d6cc4a19d8cfbdcfaa"
+    },
+    {
+      "key": "policy",
+      "git_blob": "7ab9db11322f99b013c08f89445c54c5dfb66e84",
+      "bytes": 6143,
+      "sha256": "611c5cb8aea70a4e3e06c386053ab3d8555b33fe3d4e0722bd3bcadd545c6c3c"
+    },
+    {
+      "key": "baseline_workflow",
+      "git_blob": "fa62e98e1acc40d85436b409e77c9e53fc48e0fb",
+      "bytes": 4707,
+      "sha256": "1cd7303f790d6000df9be63508c054fc8bd1ac0bd9bf59a029d76fb576f3597f"
+    }
+  ],
+  "independent_checks": {
+    "same_before_after_identity_body": true,
+    "inline_identity_bodies": 2,
+    "summary_inline_body": 1,
+    "exact7pins": [
+      {
+        "path": "carr-library/scripts/sync_platform_policy.py",
+        "sha": "7ab9db11322f99b013c08f89445c54c5dfb66e84"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "sha": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "sha": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "sha": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      },
+      {
+        "path": "carr-library/packaging/windows-cp311.lock",
+        "sha": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+      },
+      {
+        "path": "carr-library/packaging/windows-sync-cp311.lock",
+        "sha": "cd9c18a24d7a7ac203d81cf6a8d82d8bcb8f8ab3"
+      },
+      {
+        "path": "carr-library/packaging/windows-sync-test-cp311.lock",
+        "sha": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a"
+      }
+    ],
+    "source_identity_checked_files": 2477,
+    "actualproduct684": true,
+    "original_source_command_prefix_exact": true,
+    "added_observation_options": " -vv --durations=0 -o faulthandler_timeout=120 -p _sync_timing_diagnostic --sync-timing-events=sync-ci-results/timing.jsonl 2>&1 | Tee-Object sync-ci-results/source-observed.txt",
+    "original_dependency_commands_exact": [
+      "python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/windows-sync-cp311.lock -r packaging/windows-sync-test-cp311.lock",
+      "python -m pip install --no-deps --no-build-isolation ."
+    ],
+    "original_policy_wrapper_480_ownership": true,
+    "declared_posix_only_cases": 15,
+    "observer_writes_do_not_mutate_reports_or_exitstatus": true,
+    "observer_has_no_collection_modifyitems_hook": true,
+    "observer_has_no_phase_uniqueness_assertions": true,
+    "subreports_recorded_without_rejection": true,
+    "captured_clock_before_tests": true,
+    "outputs_untracked_and_diagnostic_only": true
+  },
+  "review": {
+    "plugin_api": "All named hooks use pytest's existing configure/collection/logstart/logreport/logfinish/sessionfinish/unconfigure signatures. There is no report outcome assignment, no pytest exitstatus assignment and no collection mutation. TestReport and SubtestReport are recorded as observations without a phase uniqueness/count guard.",
+    "observer_origin": "The fixed-hash file is copied from the control checkout to an otherwise absent untracked source/carr-library/_sync_timing_diagnostic.py. The actual policy's child PYTHONPATH includes this project root and explicitly preloads _carr_sync_platform_policy; the observer verifies both resolved module paths and policy Git bytes before tests.",
+    "timing_and_failure": "The perf_counter and JSON serialization callables are captured before test execution. Ordinary JSONL writes are flushed without fsync; write/close exceptions are reported to the retained original stderr and do not replace an application/test result. Real parent report durations are recorded separately from typed subreports.",
+    "owned_lifetime": "No new subprocess ownership implementation is introduced. The unchanged 7ab9 policy calls the existing ci_check _run_test_process with timeout=480, offline/source mode, fixed selectors and original environment filtering. Its original owner performs settlement before returning. The observer closes its stream in unconfigure, or the original owned process teardown closes it on forced termination.",
+    "caller_verdict": "The observation step exits with the original policy process exit code. Always-run source identity and observation summaries do not turn a failed earlier step green. Summary is explicitly OBSERVATIONS_ONLY_NOT_AN_ADDITIONAL_TEST_VERDICT.",
+    "source_guard": "Both identical identity bodies verify exact D HEAD/tree plus all2477 tracked source/bootstrap/packaging/scripts/tests/pyproject inputs, including684 product files and the seven explicit fixed pins. The observer is required to be untracked and exact. No tracked source/test/runtime/controller is edited.",
+    "actions_and_permissions": "Dedicated exact repository+push+branch guard, contents:read, persist-credentials:false, original pinned checkout/setup-python/upload actions and CPython3.11 selector. Job20min is unchanged from the sync baseline. The normal carr-sync branch filter does not match this diagnostic branch; this review does not independently rescan all76 workflow predicates.",
+    "scope": "This is only a separate source timing diagnostic. No model/private payload download, no application replacement, no test filtering, no retry of another workflow, no changed resource budget and no physical/NVDA acceptance is introduced."
+  },
+  "received_original_inventory": {
+    "collected": 629,
+    "selected": 614,
+    "declared_platform_exclusions": 15,
+    "source": "OCR original D policy-selection receipt; not recollected by this peer",
+    "original_failure_manifest": "80a49f51aea1e2ff4362c5a7b412d90aeef20dbb"
+  },
+  "findings": [],
+  "execution": {
+    "pytest": "NOT_RUN",
+    "PowerShell": "NOT_RUN",
+    "Windows": "NOT_RUN",
+    "application_or_models": "NOT_RUN"
+  },
+  "mutations": {
+    "only_this_loose_PUBLIC_peer_blob": true,
+    "commits": false,
+    "refs": false,
+    "workflow_runs": false,
+    "product_source": false
+  }
+}

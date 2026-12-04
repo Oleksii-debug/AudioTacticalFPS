@@ -1,0 +1,292 @@
+name: CARR exact D sync timing diagnostic
+
+on:
+  push:
+    branches: [resonance/sync-source-diagnostic-20261204]
+
+permissions:
+  contents: read
+
+jobs:
+  sync-source-timing:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/resonance/sync-source-diagnostic-20261204'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CARR_SYNC_TIMING_OBSERVER_SHA256: '1fcbc3f8952dea2c3ea27adb256ca02d70a62c4e1ee208ed6dea809d1a338be1'
+    steps:
+      - name: Preserve exact source bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check out this diagnostic control only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - name: Check out exact unchanged canonical D inputs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 01691ea24ea919b76aff8083a7fa489ac06ec506
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit source and the untracked log-only observer
+        run: |
+          New-Item -ItemType Directory -Force source/carr-library/sync-ci-results | Out-Null
+          $observer = 'source/carr-library/_sync_timing_diagnostic.py'
+          if (Test-Path $observer) { throw 'Diagnostic observer destination already exists' }
+          Copy-Item control/.github/qualification/sync_timing_observer.py $observer
+          $code = @'
+          import hashlib, json, os, subprocess, sys
+          from pathlib import Path
+
+          SOURCE = '01691ea24ea919b76aff8083a7fa489ac06ec506'
+          TREE = '95f9d2495bf7be839a805df9704dc2be660519aa'
+          OBSERVER_SHA = '1fcbc3f8952dea2c3ea27adb256ca02d70a62c4e1ee208ed6dea809d1a338be1'
+          workspace = Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+          root = workspace / 'source'
+          project = root / 'carr-library'
+          results = project / 'sync-ci-results'
+          prefixes = tuple('carr-library/' + name + '/' for name in
+                           ('src', 'bootstrap', 'packaging', 'scripts', 'tests'))
+          pins = {
+              'carr-library/scripts/sync_platform_policy.py': '7ab9db11322f99b013c08f89445c54c5dfb66e84',
+              'carr-library/scripts/ci_check.py': 'edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5',
+              'carr-library/src/carr_library/audio/capture_process.py': 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8',
+              'carr-library/src/carr_library/audio/windows_job.py': '64953a31f6949c9f85ff5a2c6426f6126715e473',
+              'carr-library/packaging/windows-cp311.lock': '70203838a49053d37fb3f3edc79bcdf223a40f4b',
+              'carr-library/packaging/windows-sync-cp311.lock': 'cd9c18a24d7a7ac203d81cf6a8d82d8bcb8f8ab3',
+              'carr-library/packaging/windows-sync-test-cp311.lock': 'e3f6eda5976e867abe7267c04e0b867b1fd16f7a',
+          }
+
+          def git(*args):
+              return subprocess.check_output(['git', '-C', str(root), *args])
+
+          if git('rev-parse', 'HEAD').decode().strip() != SOURCE:
+              raise SystemExit('Diagnostic source HEAD differs')
+          if git('rev-parse', 'HEAD^{tree}').decode().strip() != TREE:
+              raise SystemExit('Diagnostic source tree differs')
+          records = {}
+          for row in git('ls-tree', '-rz', '--full-tree', 'HEAD').split(b'\0'):
+              if not row:
+                  continue
+              header, path_bytes = row.split(b'\t', 1)
+              mode, kind, oid = header.decode('ascii').split()
+              path = path_bytes.decode('utf-8')
+              if not (path.startswith(prefixes) or path == 'carr-library/pyproject.toml'):
+                  continue
+              if kind != 'blob' or mode not in ('100644', '100755'):
+                  raise SystemExit('Unexpected input type: ' + path)
+              selected = root / path
+              if selected.is_symlink():
+                  raise SystemExit('Source input is a symbolic link: ' + path)
+              data = selected.read_bytes()
+              actual_oid = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+              if actual_oid != oid:
+                  raise SystemExit('Source bytes differ from exact D: ' + path)
+              records[path] = {'git_blob': oid, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+          if any(records[path]['git_blob'] != oid for path, oid in pins.items()):
+              raise SystemExit('A fixed source, owner, or dependency pin differs')
+          product_count = sum(path.startswith(tuple('carr-library/' + name + '/'
+                              for name in ('src', 'bootstrap', 'packaging'))) for path in records)
+          if product_count != 684:
+              raise SystemExit('The exact 684-file product projection differs')
+          observer = project / '_sync_timing_diagnostic.py'
+          observer_bytes = observer.read_bytes()
+          if observer.is_symlink() or hashlib.sha256(observer_bytes).hexdigest() != OBSERVER_SHA:
+              raise SystemExit('Untracked diagnostic observer differs from control')
+          if git('ls-files', '--', 'carr-library/_sync_timing_diagnostic.py').strip():
+              raise SystemExit('The diagnostic observer must not replace a tracked D file')
+          identity = {'schema': 'resonance.sync-diagnostic-source/1', 'source': SOURCE,
+                      'tree': TREE, 'product_files': product_count, 'records': records,
+                      'observer_origin': str(observer), 'observer_sha256': OBSERVER_SHA,
+                      'python': sys.executable, 'python_version': sys.version}
+          stage = sys.argv[1]
+          if stage == 'before':
+              (results / 'identity-before.json').write_text(json.dumps(identity, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          elif stage == 'after':
+              before = json.loads((results / 'identity-before.json').read_text(encoding='utf-8'))
+              if identity != before:
+                  raise SystemExit('Source or observer identity changed during the diagnostic')
+              (results / 'identity-after.json').write_text(json.dumps(identity, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          else:
+              raise SystemExit('Unknown source-identity stage')
+          print(json.dumps({'stage': stage, 'source': SOURCE, 'tree': TREE,
+                            'product_files': product_count, 'checked_files': len(records),
+                            'observer_sha256': OBSERVER_SHA, 'source_identity': 'PASS'}))
+          '@
+          python -I -B -c $code before
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install the unchanged pinned desktop encryption and test dependencies
+        run: |
+          Set-Location source/carr-library
+          New-Item -ItemType Directory -Force sync-ci-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/windows-sync-cp311.lock -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-deps --no-build-isolation .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Observe the original source batch under its original 480 second owner
+        id: observe
+        run: |
+          Set-Location source/carr-library
+          python scripts/sync_platform_policy.py --sync-platform-report=sync-ci-results/source-platform.json -q -rs --junitxml=sync-ci-results/source.xml tests/sync tests/ui/test_portable_sync.py tests/ui/test_desktop_handlers.py tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py --import-mode=importlib -vv --durations=0 -o faulthandler_timeout=120 -p _sync_timing_diagnostic --sync-timing-events=sync-ci-results/timing.jsonl 2>&1 | Tee-Object sync-ci-results/source-observed.txt
+          $code = $LASTEXITCODE
+          "exit_code=$code" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          exit $code
+      - name: Recheck unchanged source and summarize observations without changing the test verdict
+        if: always()
+        env:
+          OBSERVED_EXIT: ${{ steps.observe.outputs.exit_code }}
+        run: |
+          $code = @'
+          import hashlib, json, os, subprocess, sys
+          from pathlib import Path
+
+          SOURCE = '01691ea24ea919b76aff8083a7fa489ac06ec506'
+          TREE = '95f9d2495bf7be839a805df9704dc2be660519aa'
+          OBSERVER_SHA = '1fcbc3f8952dea2c3ea27adb256ca02d70a62c4e1ee208ed6dea809d1a338be1'
+          workspace = Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+          root = workspace / 'source'
+          project = root / 'carr-library'
+          results = project / 'sync-ci-results'
+          prefixes = tuple('carr-library/' + name + '/' for name in
+                           ('src', 'bootstrap', 'packaging', 'scripts', 'tests'))
+          pins = {
+              'carr-library/scripts/sync_platform_policy.py': '7ab9db11322f99b013c08f89445c54c5dfb66e84',
+              'carr-library/scripts/ci_check.py': 'edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5',
+              'carr-library/src/carr_library/audio/capture_process.py': 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8',
+              'carr-library/src/carr_library/audio/windows_job.py': '64953a31f6949c9f85ff5a2c6426f6126715e473',
+              'carr-library/packaging/windows-cp311.lock': '70203838a49053d37fb3f3edc79bcdf223a40f4b',
+              'carr-library/packaging/windows-sync-cp311.lock': 'cd9c18a24d7a7ac203d81cf6a8d82d8bcb8f8ab3',
+              'carr-library/packaging/windows-sync-test-cp311.lock': 'e3f6eda5976e867abe7267c04e0b867b1fd16f7a',
+          }
+
+          def git(*args):
+              return subprocess.check_output(['git', '-C', str(root), *args])
+
+          if git('rev-parse', 'HEAD').decode().strip() != SOURCE:
+              raise SystemExit('Diagnostic source HEAD differs')
+          if git('rev-parse', 'HEAD^{tree}').decode().strip() != TREE:
+              raise SystemExit('Diagnostic source tree differs')
+          records = {}
+          for row in git('ls-tree', '-rz', '--full-tree', 'HEAD').split(b'\0'):
+              if not row:
+                  continue
+              header, path_bytes = row.split(b'\t', 1)
+              mode, kind, oid = header.decode('ascii').split()
+              path = path_bytes.decode('utf-8')
+              if not (path.startswith(prefixes) or path == 'carr-library/pyproject.toml'):
+                  continue
+              if kind != 'blob' or mode not in ('100644', '100755'):
+                  raise SystemExit('Unexpected input type: ' + path)
+              selected = root / path
+              if selected.is_symlink():
+                  raise SystemExit('Source input is a symbolic link: ' + path)
+              data = selected.read_bytes()
+              actual_oid = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+              if actual_oid != oid:
+                  raise SystemExit('Source bytes differ from exact D: ' + path)
+              records[path] = {'git_blob': oid, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+          if any(records[path]['git_blob'] != oid for path, oid in pins.items()):
+              raise SystemExit('A fixed source, owner, or dependency pin differs')
+          product_count = sum(path.startswith(tuple('carr-library/' + name + '/'
+                              for name in ('src', 'bootstrap', 'packaging'))) for path in records)
+          if product_count != 684:
+              raise SystemExit('The exact 684-file product projection differs')
+          observer = project / '_sync_timing_diagnostic.py'
+          observer_bytes = observer.read_bytes()
+          if observer.is_symlink() or hashlib.sha256(observer_bytes).hexdigest() != OBSERVER_SHA:
+              raise SystemExit('Untracked diagnostic observer differs from control')
+          if git('ls-files', '--', 'carr-library/_sync_timing_diagnostic.py').strip():
+              raise SystemExit('The diagnostic observer must not replace a tracked D file')
+          identity = {'schema': 'resonance.sync-diagnostic-source/1', 'source': SOURCE,
+                      'tree': TREE, 'product_files': product_count, 'records': records,
+                      'observer_origin': str(observer), 'observer_sha256': OBSERVER_SHA,
+                      'python': sys.executable, 'python_version': sys.version}
+          stage = sys.argv[1]
+          if stage == 'before':
+              (results / 'identity-before.json').write_text(json.dumps(identity, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          elif stage == 'after':
+              before = json.loads((results / 'identity-before.json').read_text(encoding='utf-8'))
+              if identity != before:
+                  raise SystemExit('Source or observer identity changed during the diagnostic')
+              (results / 'identity-after.json').write_text(json.dumps(identity, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          else:
+              raise SystemExit('Unknown source-identity stage')
+          print(json.dumps({'stage': stage, 'source': SOURCE, 'tree': TREE,
+                            'product_files': product_count, 'checked_files': len(records),
+                            'observer_sha256': OBSERVER_SHA, 'source_identity': 'PASS'}))
+          '@
+          python -I -B -c $code after
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $code = @'
+          import json, os
+          from pathlib import Path
+
+          results = Path(os.environ['GITHUB_WORKSPACE']) / 'source' / 'carr-library' / 'sync-ci-results'
+          path = results / 'timing.jsonl'
+          events, malformed = [], []
+          if path.exists():
+              for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+                  try:
+                      events.append(json.loads(line))
+                  except json.JSONDecodeError as exc:
+                      malformed.append({'line': number, 'error': str(exc), 'characters': len(line)})
+          active, phase_seconds, node_seconds = {}, {}, {}
+          for event in events:
+              kind, node = event.get('event'), event.get('nodeid')
+              if kind == 'start':
+                  active[node] = event
+              elif kind == 'finish':
+                  active.pop(node, None)
+              elif kind == 'report' and event.get('report_type') == 'TestReport':
+                  duration = event.get('duration_seconds', 0)
+                  phase = event.get('when')
+                  phase_seconds[phase] = phase_seconds.get(phase, 0) + duration
+                  node_seconds[node] = node_seconds.get(node, 0) + duration
+          policy_path = results / 'source-platform.json'
+          policy = json.loads(policy_path.read_text(encoding='utf-8')) if policy_path.exists() else None
+          exit_text = os.environ.get('OBSERVED_EXIT', '')
+          summary = {'schema': 'resonance.sync-timing-summary/1',
+                     'kind': 'OBSERVATIONS_ONLY_NOT_AN_ADDITIONAL_TEST_VERDICT',
+                     'source_process_exit': int(exit_text) if exit_text.isdecimal() else None,
+                     'complete_jsonl_events': len(events), 'malformed_or_partial_lines': malformed,
+                     'last_event': events[-1] if events else None, 'unfinished_starts': list(active.values()),
+                     'parent_report_phase_seconds': phase_seconds,
+                     'slowest_parent_nodes_by_reported_duration': [
+                         {'nodeid': node, 'reported_seconds': duration}
+                         for node, duration in sorted(node_seconds.items(), key=lambda row: (-row[1], row[0]))[:30]],
+                     'original_policy_report': policy,
+                     'subtest_reports_observed_separately': sum(
+                         event.get('event') == 'report' and event.get('report_type') != 'TestReport'
+                         for event in events)}
+          (results / 'timing-summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(summary, indent=2, sort_keys=True))
+          '@
+          python -I -B -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain original diagnostic text only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sync-source-timing-D-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            source/carr-library/sync-ci-results/*.json
+            source/carr-library/sync-ci-results/*.jsonl
+            source/carr-library/sync-ci-results/*.xml
+            source/carr-library/sync-ci-results/*.txt
+          if-no-files-found: warn
+          retention-days: 7

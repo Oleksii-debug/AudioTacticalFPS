@@ -1,0 +1,73 @@
+{
+  "schema": "resonance.sync-source-diagnostic-static/1",
+  "status": "SOURCE_DRAFT_ONLY",
+  "source": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+  "baseline_workflow": "fa62e98e1acc40d85436b409e77c9e53fc48e0fb",
+  "files": [
+    {
+      "path": ".github/qualification/sync_timing_observer.py",
+      "bytes": 5162,
+      "sha256": "1fcbc3f8952dea2c3ea27adb256ca02d70a62c4e1ee208ed6dea809d1a338be1",
+      "git_blob": "dd2430dba7c22c9eb300fa0163b352f98bfa0027"
+    },
+    {
+      "path": ".github/workflows/resonance-sync-source-diagnostic.yml",
+      "bytes": 17484,
+      "sha256": "c1798179254e9ad9f67c8d7db36ec2396fe795b45ba74ac54864fc5f73e05645",
+      "git_blob": "ef98d416de9102c7fa92945599b68b75db75a0df"
+    }
+  ],
+  "static_checks": {
+    "YAML_parse": true,
+    "observer_AST": true,
+    "three_inline_Python_AST": true,
+    "identical_before_after_identity_function": true,
+    "original_dependency_install_body_exact": true,
+    "original_source_argv_prefix_exact": true,
+    "only_observation_options_added": " -vv --durations=0 -o faulthandler_timeout=120 -p _sync_timing_diagnostic --sync-timing-events=sync-ci-results/timing.jsonl 2>&1 | Tee-Object sync-ci-results/source-observed.txt",
+    "job20_preserved": true,
+    "policy480_original_file_unmodified": true,
+    "no_report_or_exitstatus_assignment": true,
+    "no_collection_filter_hook": true,
+    "full_newfile_patch_forward_and_inverse_exact": true,
+    "patch_entries": 2
+  },
+  "original_cases": {
+    "collected": 629,
+    "selected": 614,
+    "policy_deselected": 15
+  },
+  "actual_execution": {
+    "PowerShell": "NOT_RUN",
+    "Windows": "NOT_RUN",
+    "pytest_or_application": "NOT_RUN",
+    "model": "NOT_RUN"
+  },
+  "max_run_body": 6867,
+  "named_and_action_steps": 9,
+  "scope": {
+    "source_checkout": "exact D separate source/ checkout",
+    "control_checkout": "event SHA under control/",
+    "untracked_observer": "source/carr-library/_sync_timing_diagnostic.py",
+    "checked_files": 2477,
+    "counts": {
+      "carr-library/src/": 528,
+      "carr-library/bootstrap/": 22,
+      "carr-library/packaging/": 134,
+      "carr-library/scripts/": 191,
+      "carr-library/tests/": 1601
+    },
+    "all_source_hashes_expected_from_exact_D_Git_tree": true,
+    "original_product_files": 684,
+    "source_prefix_and_dependency_setup_unchanged": true,
+    "unchanged_owned_source_timeout_seconds": 480,
+    "job_timeout_minutes": 20,
+    "observer_io": "ordinary flushed JSONL only; no fsync; captures stable perf_counter callable; report and test exit statuses untouched; repeated/subtest reports recorded without phase uniqueness; write errors reported without replacing test result",
+    "original_failure_manifest": "80a49f51aea1e2ff4362c5a7b412d90aeef20dbb",
+    "actual_original_artifact_readback": "052485aaa7d892e63513ed3342345b281baafa3a",
+    "trigger_scope": "Only exact dedicated push branch; canonical branch and existing global workflow files unchanged. No refs or run initiated by author.",
+    "new_file_paths_absent_D": true,
+    "installed_application_models_executed_in_preparation": false
+  }
+}

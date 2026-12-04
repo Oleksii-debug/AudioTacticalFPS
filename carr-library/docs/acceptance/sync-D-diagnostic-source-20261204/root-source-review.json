@@ -1,0 +1,66 @@
+{
+  "schema": "resonance-sync-D-diagnostic-root-review/1",
+  "status": "STATIC_REVIEW_PASS_ONE_BOUNDED_DIAGNOSTIC_READY_NOT_YET_RUN",
+  "purpose": "Identify the unfinished source test and observed timings after the actual D whole-batch timeout, without claiming a product assertion or host cause.",
+  "application": {
+    "commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+    "tracked_inputs": 2477,
+    "product_files": 684
+  },
+  "original_failure": {
+    "run": 47421489654,
+    "job": 145350887512,
+    "manifest": "80a49f51aea1e2ff4362c5a7b412d90aeef20dbb",
+    "exception": "subprocess.TimeoutExpired",
+    "whole_batch_seconds": 480,
+    "collected": 629,
+    "selected": 614,
+    "declared_posix_deselections": 15,
+    "completed_count": null,
+    "unfinished_node": null,
+    "original_policy_sha256": "611c5cb8aea70a4e3e06c386053ab3d8555b33fe3d4e0722bd3bcadd545c6c3c",
+    "raw_policy_hash_matches_D_blob": true
+  },
+  "control": {
+    "observer": "dd2430dba7c22c9eb300fa0163b352f98bfa0027",
+    "workflow": "ef98d416de9102c7fa92945599b68b75db75a0df",
+    "independent_peer": "3338dd65bf8b3ef9020bbc2faa8e0db39ee7761a",
+    "new_files": 2,
+    "existing_files_modified": 0
+  },
+  "root_checks": {
+    "status": "PASS",
+    "new_files": 2,
+    "exact_new_file_patch": true,
+    "original_policy_hash_verified": true,
+    "observer_reports_only": true,
+    "no_verdict_phase_uniqueness_or_filter_changes": true,
+    "subtest_reports_separate": true,
+    "logging_write_errors_do_not_replace_actual_test_exceptions": true,
+    "source_and_observer_origin_pins_before_after": true,
+    "original_install_body_and_test_argv_prefix_exact": true,
+    "shared_480_second_owner_unchanged": true,
+    "job_limit_minutes": 20,
+    "faulthandler_seconds": 120,
+    "faulthandler_is_diagnostic_not_deadline": true,
+    "original_exit_propagated": true,
+    "retention_always": true,
+    "only_added_explicit_plugin_untracked_in_exact_D_checkout": true
+  },
+  "trigger": {
+    "status": "PASS_ONLY_NEW_DIAGNOSTIC_EXPECTED",
+    "source_commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "source_tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+    "branch": "resonance/sync-source-diagnostic-20261204",
+    "existing_workflows": 76,
+    "existing_workflow_possible_matches": [],
+    "all_existing_source_blobs_previously_verified": true,
+    "new_workflow": ".github/workflows/resonance-sync-source-diagnostic.yml",
+    "new_workflow_blob": "ef98d416de9102c7fa92945599b68b75db75a0df",
+    "expected_new_jobs": 1,
+    "models_or_other_completed_scopes_to_repeat": false
+  },
+  "actual_execution": "NOT_RUN_BEFORE_CONTROL_PUBLICATION",
+  "scope": "One diagnostic source batch only. No canonical workflow edits, model runs, physical audio/NVDA or new global acceptance gate."
+}
