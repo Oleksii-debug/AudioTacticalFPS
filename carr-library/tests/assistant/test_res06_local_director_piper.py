@@ -32,6 +32,17 @@ def case(tmp_path, monkeypatch):
     return probe, service, scope, profile, engine
 
 
+def indexed_instruction(content):
+    value = json.loads(content.split('USER INSTRUCTION JSON:\n', 1)[1])
+    assert type(value) is dict and set(value) == {'instruction_lines'}
+    rows = value['instruction_lines']
+    assert type(rows) is list and rows
+    assert all(type(row) is list and len(row) == 2 and type(row[0]) is int
+               and row[0] == number and type(row[1]) is str
+               for number, row in enumerate(rows, 1))
+    return ''.join(row[1] for row in rows)
+
+
 def response(probe, arguments, *, tool='audio.plan', extra=False, model=None):
     steps = [{'tool': tool, 'arguments': arguments}]
     if extra:
@@ -80,8 +91,7 @@ def test_model_response_must_match_operator_fixture_before_any_job(case, monkeyp
         assert selected == profile and route == '/chat/completions' and not headers
         assert body['model'] == probe.MODEL_ID and body['response_format'] == {'type': 'json_object'}
         assert body['stream'] is False
-        instruction = json.loads(body['messages'][0]['content'].split(
-            'USER INSTRUCTION JSON:\n', 1)[1])['instruction']
+        instruction = indexed_instruction(body['messages'][0]['content'])
         assert ('The operator has selected the verified local Piper voice ID '
                 + json.dumps(VOICE) + ' for the Narrator role, language uk-UA.') in instruction
         calls.append(payload)
@@ -238,7 +248,7 @@ def test_request_explicitly_preserves_title_and_the_final_script_line_break(case
     def post(self, selected, route, payload, headers, **options):
         body = json.loads(payload)
         content = body['messages'][0]['content']
-        instruction = json.loads(content.split('USER INSTRUCTION JSON:\n', 1)[1])['instruction']
+        instruction = indexed_instruction(content)
         start, end = 'BEGIN AUTHORED SCRIPT\n', 'END AUTHORED SCRIPT\n'
         assert instruction.count(start) == instruction.count(end) == 1
         authored = instruction.split(start, 1)[1].split(end, 1)[0]
