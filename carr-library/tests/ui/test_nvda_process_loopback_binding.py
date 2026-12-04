@@ -1005,5 +1005,245 @@ class CallerOwnershipContracts(unittest.TestCase):
             process.stdin.close()
 
 
+
+@contextmanager
+def owned_focus_scenario(*, owned_after=5, lose_after_modifier=False):
+    """Real shipped caller/key-release code; only wx/native boundaries are fixtures."""
+    reader_module = load("windows_nvda_reader_smoke")
+    with TemporaryDirectory() as folder:
+        path = Path(folder).resolve() / "events.ndjson"
+        output = path.open("xb")
+        state = dict(now=100.0, yields=0, trace=[], rows=[], text=None, frame=None,
+                     native_foreground=True, owned_event=None, modifier=False)
+        nvda_pid, target_pid = os.getpid() + 1000, os.getpid()
+        qpc = lambda: dict(ticks=str(round(state["now"] * 10000000)), frequency="10000000")
+        def emit(kind, **values):
+            row = dict(sequence=len(state["rows"]) + 1, kind=kind, qpc=qpc(),
+                       nvda_pid=nvda_pid, target_pid=target_pid, **values)
+            raw = (json.dumps(row, ensure_ascii=True) + "\n").encode("ascii")
+            output.write(raw)
+            output.flush()
+            state["rows"].append(row)
+            return row
+        def focused():
+            return dict(owned=True, process_id=target_pid, hwnd=333,
+                        role="EDITABLETEXT", text_info=state["text"].value,
+                        states=["FOCUSABLE", "FOCUSED", "MULTILINE", "READONLY"])
+        emit("ready")
+        class App:
+            def __init__(self, unused):
+                pass
+            def Yield(self):
+                state["yields"] += 1
+                state["now"] += .02
+                if state["yields"] == 1:
+                    emit("focus", focus=dict(owned=False))
+                if state["yields"] == 2:
+                    # Source text in an ordinary queue is not a gain-focus event.
+                    emit("queued", focus=focused(), text=[state["text"].value],
+                         execution=dict(status="NOT_SELECTED_EXECUTION"))
+                if state["yields"] == owned_after:
+                    state["owned_event"] = emit("focus", focus=focused())
+            def ProcessPendingEvents(self):
+                state["trace"].append("pending")
+            def Destroy(self):
+                state["trace"].append("app-destroy")
+        class Frame:
+            def __init__(self, parent, **kwargs):
+                state["frame"] = self
+            def Show(self):
+                state["trace"].append("show")
+            def Raise(self):
+                state["trace"].append("raise")
+            def GetHandle(self):
+                return 222
+            def Destroy(self):
+                state["trace"].append("frame-destroy")
+        class Text:
+            def __init__(self, frame, *, value, style):
+                self.value, self.position = value, 0
+                state["text"] = self
+            def SetName(self, value):
+                pass
+            def SetInsertionPoint(self, value):
+                self.position = value
+            def SetFocus(self):
+                pass
+            def GetHandle(self):
+                return 333
+            def GetInsertionPoint(self):
+                return self.position
+            def GetValue(self):
+                return self.value
+        class Simulator:
+            def KeyDown(self, key):
+                state["trace"].append(("down", key, state["yields"]))
+                state["modifier"] = True
+                state["now"] += .001
+                if lose_after_modifier:
+                    emit("focus", focus=dict(owned=False))
+                return True
+            def Char(self, key):
+                state["trace"].append(("char", key, state["yields"]))
+                source = state["text"].value
+                for kind, values in (
+                    ("queued", dict(text=[source], execution=dict(status=evidence.SCRIPT_STATUS))),
+                    ("synth", dict(text=[source], indices=[7], synth_token="44")),
+                    ("index", dict(index=7, synth_token="44")),
+                    ("done", dict(synth_token="44")),
+                ):
+                    state["now"] += .001
+                    emit(kind, **values)
+                return True
+            def KeyUp(self, key):
+                state["trace"].append(("up", key, state["yields"]))
+                state["modifier"] = False
+                return True
+        wx = types.ModuleType("wx")
+        vars(wx).update(Platform="__WXMSW__", App=App, GUIEventLoop=lambda: object(),
+            EventLoopActivator=lambda loop: object(), Frame=Frame, TextCtrl=Text,
+            UIActionSimulator=Simulator, Window=types.SimpleNamespace(FindFocus=lambda: state["text"]),
+            WXK_DOWN=40, WXK_INSERT=45, TE_MULTILINE=1, TE_READONLY=2,
+            MilliSleep=lambda milliseconds: state.update(now=state["now"] + milliseconds / 1000))
+        reader = types.SimpleNamespace(spoken_source_marker=reader_module.spoken_source_marker,
+            window_pid=lambda native, hwnd: target_pid, press_nvda_key=reader_module.press_nvda_key)
+        native = types.SimpleNamespace(GetForegroundWindow=lambda: 222 if state["native_foreground"] else 0)
+        nvda = types.SimpleNamespace(pid=nvda_pid, poll=lambda: None)
+        report = dict(owned_nvda_pid=nvda_pid)
+        state.update(path=path, report=report,
+            run=lambda: caller.exercise_owned_text(reader, native, nvda, path, report, qpc))
+        try:
+            with patch.dict(sys.modules, {"wx": wx}), patch.object(caller.time, "monotonic",
+                                                                  side_effect=lambda: state["now"]):
+                yield state
+        finally:
+            output.close()
+
+
+class FocusAdmissionContracts(unittest.TestCase):
+    def test_exact_latest_nvda_focus_is_required_and_later_contrary_observation_revokes_it(self):
+        source = "Process audio observation amber birch cedar daisy elm fern garden hazel."
+        focus = dict(owned=True, process_id=222, hwnd=333, role="EDITABLETEXT", text_info=source,
+                     states=["FOCUSABLE", "FOCUSED", "MULTILINE", "READONLY"])
+        def row(kind, **values):
+            return dict(sequence=0, kind=kind, qpc=dict(ticks="123456789", frequency="10000000"),
+                        nvda_pid=111, target_pid=222, **values)
+        rows = [row("ready"), row("focus", focus=dict(owned=False)),
+                row("queued", focus=deepcopy(focus), text=[source]),
+                row("focus", focus=deepcopy(focus)), row("synth", focus=deepcopy(focus))]
+        resequence(rows)
+        arguments = dict(nvda_pid=111, target_pid=222, hwnd=333, source=source, after_sequence=1)
+        original = deepcopy(rows)
+        self.assertIsNone(caller.observed_owned_edit(rows[:3], **arguments))
+        self.assertIs(caller.observed_owned_edit(rows, **arguments), rows[3])
+        self.assertEqual(rows, original)
+        for change in (
+            lambda value: value.update(owned=False),
+            lambda value: value.update(process_id=999),
+            lambda value: value.update(process_id=True),
+            lambda value: value.update(hwnd=334),
+            lambda value: value.update(role="WINDOW"),
+            lambda value: value.update(text_info=source + " altered"),
+            lambda value: value.update(states=["FOCUSABLE", "MULTILINE", "READONLY"]),
+            lambda value: value.update(states=focus["states"] + ["OFFSCREEN"]),
+            lambda value: value.update(states=focus["states"] + ["FOCUSED"]),
+        ):
+            changed = deepcopy(rows)
+            change(changed[3]["focus"])
+            with self.subTest(change=repr(change)):
+                self.assertIsNone(caller.observed_owned_edit(changed, **arguments))
+        for tail in (row("focus", focus=dict(owned=False)),
+                     row("queued", focus=dict(owned=False)), row("error"), row("stopped")):
+            changed = deepcopy(rows) + [tail]
+            resequence(changed)
+            self.assertIsNone(caller.observed_owned_edit(changed, **arguments))
+        for key, value in (("nvda_pid", 999), ("target_pid", 333), ("sequence", True)):
+            changed = deepcopy(rows)
+            changed[3][key] = value
+            self.assertIsNone(caller.observed_owned_edit(changed, **arguments))
+        self.assertIsNone(caller.observed_owned_edit(rows, **dict(arguments, after_sequence=4)))
+        changed = deepcopy(rows)
+        changed[3]["qpc"]["ticks"] = True
+        with self.assertRaises(ValueError):
+            caller.observed_owned_edit(changed, **arguments)
+
+    def test_shipped_caller_waits_for_observed_focus_before_one_real_key_protocol(self):
+        with owned_focus_scenario(owned_after=5) as state:
+            state["run"]()
+            keys = [item for item in state["trace"] if isinstance(item, tuple)]
+            self.assertEqual([item[:2] for item in keys], [("down", 45), ("char", 40), ("up", 45)])
+            self.assertTrue(all(item[2] >= 5 for item in keys))
+            self.assertFalse(state["modifier"])
+            admission = state["report"]["focus_admission"]
+            self.assertEqual([item["phase"] for item in admission["checks"]],
+                             ["focus_ready", "before_modifier", "before_command"])
+            self.assertTrue(all(item["focus_event"] == state["owned_event"] for item in admission["checks"]))
+            self.assertIs(caller.require_focus_admission(state["report"], state["rows"]), admission)
+            self.assertTrue(state["report"]["keyboard"]["sent"])
+            self.assertEqual(state["report"]["observed_done"]["kind"], "done")
+            self.assertEqual(state["trace"][-3:], ["frame-destroy", "pending", "app-destroy"])
+            self.assertLess(state["now"], 104)
+
+    def test_native_foreground_and_nonce_queue_alone_cannot_extend_four_second_focus_budget(self):
+        for owned_after, native_foreground in ((1000, True), (5, False)):
+            with self.subTest(native_foreground=native_foreground), owned_focus_scenario(
+                    owned_after=owned_after) as state:
+                state["native_foreground"] = native_foreground
+                with self.assertRaisesRegex(ValueError, "both native and observed NVDA focus"):
+                    state["run"]()
+                self.assertFalse(any(isinstance(item, tuple) for item in state["trace"]))
+                self.assertNotIn("keyboard", state["report"])
+                self.assertEqual(state["report"]["focus_admission"]["status"], "WAITING")
+                self.assertEqual(state["report"]["focus_admission"]["checks"], [])
+                self.assertGreaterEqual(state["now"], 104)
+                self.assertLess(state["now"], 104.05)
+                self.assertEqual(state["trace"][-3:], ["frame-destroy", "pending", "app-destroy"])
+
+    def test_focus_loss_after_modifier_refuses_command_and_releases_only_owned_modifier(self):
+        with owned_focus_scenario(lose_after_modifier=True) as state:
+            with self.assertRaisesRegex(ValueError, "both native and observed NVDA focus") as caught:
+                state["run"]()
+            self.assertEqual([item[:2] for item in state["trace"] if isinstance(item, tuple)],
+                             [("down", 45), ("up", 45)])
+            self.assertFalse(state["modifier"])
+            self.assertFalse(state["report"]["keyboard"]["sent"])
+            self.assertEqual(len(state["report"]["focus_admission"]["checks"]), 2)
+            self.assertEqual(state["trace"][-3:], ["frame-destroy", "pending", "app-destroy"])
+            self.assertNotIn("cleanup", str(caught.exception).lower())
+
+    def test_closed_original_focus_prefixes_and_keyboard_clocks_are_revalidated(self):
+        with owned_focus_scenario() as state:
+            state["run"]()
+            original, rows = deepcopy(state["report"]), deepcopy(state["rows"])
+            self.assertEqual(caller.require_focus_admission(original, rows), original["focus_admission"])
+            for change in (
+                lambda r: r["focus_admission"].update(maximum_focus_wait_seconds=5),
+                lambda r: r["focus_admission"].update(maximum_focus_wait_seconds=True),
+                lambda r: r["focus_admission"].update(maximum_action_seconds=17),
+                lambda r: r["focus_admission"].update(status="NATIVE_FOREGROUND_ONLY"),
+                lambda r: r["focus_admission"].update(extra="unbounded"),
+                lambda r: r["focus_admission"]["checks"].pop(),
+                lambda r: r["focus_admission"]["checks"].append(deepcopy(r["focus_admission"]["checks"][-1])),
+                lambda r: r["focus_admission"]["checks"][1].update(phase="after_command"),
+                lambda r: r["focus_admission"]["checks"][1].update(through_sequence=len(rows)),
+                lambda r: r["focus_admission"]["checks"][1]["focus_event"]["focus"].update(hwnd=999),
+                lambda r: r["focus_admission"]["checks"][1]["checked_qpc"].update(ticks="0"),
+                lambda r: r["focus_admission"]["checks"][1]["checked_qpc"].update(frequency="999"),
+                lambda r: r["keyboard"].update(sent=False),
+                lambda r: r["keyboard"]["after_qpc"].update(ticks="0"),
+                lambda r: r.update(after_sequence=0),
+            ):
+                changed = deepcopy(original)
+                change(changed)
+                with self.subTest(change=repr(change)), self.assertRaises(ValueError):
+                    caller.require_focus_admission(changed, rows)
+            changed_rows = deepcopy(rows)
+            number = original["focus_admission"]["checks"][0]["focus_event"]["sequence"]
+            changed_rows[number - 1]["focus"] = dict(owned=False)
+            with self.assertRaises(ValueError):
+                caller.require_focus_admission(original, changed_rows)
+            self.assertEqual(state["report"], original)
+
+
 if __name__ == "__main__":
     unittest.main()

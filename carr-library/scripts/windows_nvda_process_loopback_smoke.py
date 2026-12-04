@@ -272,6 +272,115 @@ def final_observed_index(rows, marker, after):
                  and row.get("synth_token") == synth.get("synth_token")), None)
 
 
+
+def _focus_clock(value):
+    require(type(value) is dict and set(value) == {"ticks", "frequency"}
+            and all(type(value[key]) is str and re.fullmatch(r"0|[1-9][0-9]{0,18}", value[key])
+                    for key in ("ticks", "frequency")),
+            "The original focus observation needs exact decimal QPC operands.")
+    ticks, frequency = int(value["ticks"]), int(value["frequency"])
+    require(0 <= ticks < 2**63 and 0 < frequency <= 10**12,
+            "The focus observation clock exceeds its native bounds.")
+    return ticks, frequency
+
+
+def observed_owned_edit(rows, *, nvda_pid, target_pid, hwnd, source, after_sequence):
+    """Wait for NVDA's own focus event, retaining the original row.
+
+    Native foreground alone can precede NVDA's asynchronous focus processing.
+    Later contrary observations invalidate an earlier matching focus event;
+    queued text or a source nonce cannot create focus or script authority.
+    """
+    require(type(rows) is list and len(rows) <= 10000
+            and type(nvda_pid) is int and 0 < nvda_pid <= 0xFFFFFFFF
+            and type(target_pid) is int and 0 < target_pid <= 0xFFFFFFFF
+            and nvda_pid != target_pid and type(hwnd) is int and 0 < hwnd < 2**64
+            and type(source) is str and 0 < len(source) <= 1024
+            and type(after_sequence) is int and 0 <= after_sequence <= len(rows),
+            "The current owned edit focus boundary is invalid.")
+
+    def matching(value):
+        return (type(value) is dict and value.get("owned") is True
+                and type(value.get("process_id")) is int and value["process_id"] == target_pid
+                and type(value.get("hwnd")) is int and value["hwnd"] == hwnd
+                and value.get("role") == "EDITABLETEXT"
+                and type(value.get("text_info")) is str
+                and value["text_info"].replace("\r\n", "\n") == source.replace("\r\n", "\n")
+                and type(value.get("states")) is list and len(value["states"]) <= 64
+                and all(type(item) is str for item in value["states"])
+                and len(set(value["states"])) == len(value["states"])
+                and {"FOCUSED", "FOCUSABLE", "MULTILINE", "READONLY"} <= set(value["states"])
+                and not ({"INVISIBLE", "OFFSCREEN", "UNAVAILABLE"} & set(value["states"])))
+
+    selected = None
+    for number, row in enumerate(rows, 1):
+        if (type(row) is not dict or type(row.get("sequence")) is not int
+                or row["sequence"] != number or type(row.get("nvda_pid")) is not int
+                or row["nvda_pid"] != nvda_pid or type(row.get("target_pid")) is not int
+                or row["target_pid"] != target_pid):
+            return None
+        if number <= after_sequence:
+            continue
+        if row.get("kind") in ("ready", "error", "stopped"):
+            return None
+        elif row.get("kind") == "focus":
+            selected = row if matching(row.get("focus")) else None
+        elif "focus" in row and not matching(row["focus"]):
+            selected = None
+    if selected is not None:
+        _focus_clock(selected.get("qpc"))
+    return selected
+
+
+def require_focus_admission(report, rows):
+    """Re-admit each original focus prefix after the observer has closed."""
+    value = report.get("focus_admission")
+    require(type(value) is dict and set(value) == {
+                "schema", "status", "maximum_focus_wait_seconds", "maximum_action_seconds",
+                "after_sequence", "checks"}
+            and value.get("schema") == "resonance-owned-edit-focus-admission/1"
+            and value.get("status") == "OBSERVED_BEFORE_SINGLE_GESTURE"
+            and type(value.get("maximum_focus_wait_seconds")) is int
+            and value["maximum_focus_wait_seconds"] == 4
+            and type(value.get("maximum_action_seconds")) is int
+            and value["maximum_action_seconds"] == 16
+            and type(value.get("after_sequence")) is int
+            and 0 <= value["after_sequence"] < len(rows)
+            and type(value.get("checks")) is list and len(value["checks"]) == 3,
+            "The exact original owned-focus admission is incomplete.")
+    keys = dict(nvda_pid=report["owned_nvda_pid"], target_pid=report["target_pid"],
+                hwnd=report["edit_hwnd"], source=report["source_text"],
+                after_sequence=value["after_sequence"])
+    times, prefixes = [], []
+    for check, phase in zip(value["checks"], ("focus_ready", "before_modifier", "before_command")):
+        require(type(check) is dict and set(check) == {
+                    "phase", "through_sequence", "focus_event", "checked_qpc"}
+                and check.get("phase") == phase and type(check.get("through_sequence")) is int
+                and value["after_sequence"] < check["through_sequence"] <= len(rows),
+                "An original key-boundary focus prefix is invalid.")
+        prefix = rows[:check["through_sequence"]]
+        actual = observed_owned_edit(prefix, **keys)
+        require(actual is not None and actual == check["focus_event"],
+                "A stored focus witness differs from its original observer prefix.")
+        checked, frequency = _focus_clock(check["checked_qpc"])
+        for row in (actual, prefix[-1]):
+            ticks, observed_frequency = _focus_clock(row.get("qpc"))
+            require(observed_frequency == frequency and ticks <= checked,
+                    "The original NVDA focus prefix follows its caller observation.")
+        times.append((checked, frequency))
+        prefixes.append(check["through_sequence"])
+    before, frequency = _focus_clock(report["keyboard"]["before_qpc"])
+    after, after_frequency = _focus_clock(report["keyboard"]["after_qpc"])
+    require(report["keyboard"].get("sent") is True
+            and all(item[1] == frequency for item in times) and after_frequency == frequency
+            and times[0][0] <= before <= times[1][0] <= times[2][0] <= after
+            and prefixes[0] <= prefixes[1] <= prefixes[2]
+            and type(report.get("after_sequence")) is int
+            and prefixes[0] <= report["after_sequence"] <= prefixes[1],
+            "The actual single keyboard action is not bracketed by its owned-focus checks.")
+    return value
+
+
 def exercise_owned_text(reader, native, nvda, events, report, qpc):
     import wx
     require(wx.Platform == "__WXMSW__", "Use the actual Windows wx native control.")
@@ -287,6 +396,14 @@ def exercise_owned_text(reader, native, nvda, events, report, qpc):
         frame = wx.Frame(None, title="Owned process audio observation", size=(900, 300))
         text = wx.TextCtrl(frame, value=source, style=wx.TE_MULTILINE | wx.TE_READONLY)
         text.SetName("Owned process audio source")
+        initial_rows = read_events(events)
+        focus_after = initial_rows[-1]["sequence"] if initial_rows else 0
+        admission = dict(schema="resonance-owned-edit-focus-admission/1", status="WAITING",
+            maximum_focus_wait_seconds=4, maximum_action_seconds=16,
+            after_sequence=focus_after, checks=[])
+        report.update(nonce=nonce, spoken_marker=marker, source_text=source,
+            source_sha256=sha256(source.encode("utf-8")).hexdigest(), target_pid=os.getpid(),
+            edit_hwnd=int(text.GetHandle()), focus_admission=admission)
         frame.Show()
         frame.Raise()
         text.SetInsertionPoint(0)
@@ -300,6 +417,8 @@ def exercise_owned_text(reader, native, nvda, events, report, qpc):
             while time.monotonic() < end:
                 gui.Yield()
                 healthy()
+                if time.monotonic() >= end:
+                    break
                 if predicate():
                     return True
                 wx.MilliSleep(20)
@@ -307,21 +426,40 @@ def exercise_owned_text(reader, native, nvda, events, report, qpc):
         def foreground():
             return (wx.Window.FindFocus() is text and native.GetForegroundWindow() == frame.GetHandle()
                     and reader.window_pid(native, frame.GetHandle()) == os.getpid())
+        focus_rows, focus_event = [], None
+        def observed_foreground():
+            nonlocal focus_rows, focus_event
+            if not foreground():
+                focus_event = None
+                return False
+            focus_rows = read_events(events)
+            focus_event = observed_owned_edit(focus_rows, nvda_pid=nvda.pid,
+                target_pid=os.getpid(), hwnd=int(text.GetHandle()), source=source,
+                after_sequence=focus_after)
+            return focus_event is not None
+        def record_focus(phase):
+            admission["checks"].append(dict(phase=phase,
+                through_sequence=focus_rows[-1]["sequence"], focus_event=focus_event,
+                checked_qpc=qpc()))
         def verify_foreground():
-            require(foreground(), "The original native edit must retain its actual foreground focus.")
-        require(pump(foreground, 4), "The owned edit did not acquire native foreground focus.")
-        require(text.GetInsertionPoint() == 0 and text.GetValue() == source,
-                "The actual source/caret changed before the selected keyboard action.")
-        rows = read_events(events)
-        after = rows[-1]["sequence"] if rows else 0
-        report.update(nonce=nonce, spoken_marker=marker, source_text=source,
-            source_sha256=sha256(source.encode("utf-8")).hexdigest(), target_pid=os.getpid(),
-            edit_hwnd=int(text.GetHandle()), after_sequence=after,
+            healthy()
+            require(observed_foreground(),
+                    "The original native edit must retain both native and observed NVDA focus.")
+            require(text.GetInsertionPoint() == 0 and text.GetValue() == source,
+                    "The actual source/caret changed before the selected keyboard action.")
+            require(len(admission["checks"]) in (1, 2), "The single owned keyboard action repeated.")
+            record_focus("before_modifier" if len(admission["checks"]) == 1 else "before_command")
+        require(pump(observed_foreground, 4),
+                "The owned edit did not acquire both native and observed NVDA focus.")
+        record_focus("focus_ready")
+        after = focus_rows[-1]["sequence"]
+        report.update(after_sequence=after,
             keyboard=dict(modifier="extended_insert", key="down", command="say_all",
                           requested=True, sent=False, before_qpc=qpc()))
         reader.press_nvda_key(simulator, wx.WXK_DOWN, insert_key=wx.WXK_INSERT,
                               verify_foreground=verify_foreground)
         report["keyboard"].update(sent=True, after_qpc=qpc())
+        admission["status"] = "OBSERVED_BEFORE_SINGLE_GESTURE"
         require(pump(lambda: final_observed_index(read_events(events), marker, after) is not None, 10),
                 "The real selected say-all script did not produce a complete synth/index/done observation.")
         report["observed_done"] = final_observed_index(read_events(events), marker, after)
@@ -593,6 +731,7 @@ def run(args, report):
         require(capture_result is not None and rows is not None and report["keyboard"]["sent"] is True,
                 "The actual script/capture observation is incomplete.")
         wav = read_bytes(args.report.parent / "owned-process.wav", contracts.MAX_PCM + 1024)
+        require_focus_admission(report, rows)
         report["binding"] = contracts.bind_interval(capture_result, rows, wav,
             nvda_pid=nvda.pid, target_pid=os.getpid(), hwnd=report["edit_hwnd"],
             source=report["source_text"], marker=report["spoken_marker"],
