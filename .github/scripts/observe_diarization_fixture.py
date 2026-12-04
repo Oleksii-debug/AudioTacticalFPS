@@ -359,13 +359,13 @@ def run_case(args):
                     and nodes[8] == NINTH_CASE,
                     "The unchanged whole-module collection is not the original 79 cases.")
 
-        def pytest_runtest_logreport(self, item):
+        def pytest_runtest_logreport(self, report):
             try:
-                row = {"nodeid": item.nodeid, "when": item.when, "outcome": item.outcome,
-                       "duration": item.duration, "wasxfail": getattr(item, "wasxfail", None)}
-                if item.failed:
-                    row["longrepr"] = str(item.longrepr)
-                    row["sections"] = list(item.sections)
+                row = {"nodeid": report.nodeid, "when": report.when, "outcome": report.outcome,
+                       "duration": report.duration, "wasxfail": getattr(report, "wasxfail", None)}
+                if report.failed:
+                    row["longrepr"] = str(report.longrepr)
+                    row["sections"] = list(report.sections)
                     # ASCII JSON preserves actual Unicode failure text even under
                     # the original cp1252 parent stream. No test outcome changes.
                     print("DIARIZATION_FAILURE " + json.dumps(row, ensure_ascii=True,
