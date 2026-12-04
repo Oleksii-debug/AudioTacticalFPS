@@ -688,14 +688,18 @@ def test_selected_hymt_locator_is_separate_from_existing_madlad_and_planner(tmp_
     settings.remember_companion("translation", roots["madlad"], "b" * 64, settings=legacy)
     settings.remember_companion("planner", roots["planner"], "c" * 64, settings=legacy)
     before = legacy.read_bytes()
-    with pytest.raises(runtime.LocalHymtUnavailable, match="Choose or prepare"):
-        runtime.HymtOwner.selected()
-    assert not current.exists()
-    monkeypatch.setattr(runtime, "QUALIFIED_MANIFESTS", frozenset((PIN,)))
-    settings.remember_companion("translation", roots["hymt"], PIN, settings=current)
     def forbidden():
         pytest.fail("Reading a selected locator must not load owner helpers.")
     monkeypatch.setattr(runtime, "_tools", forbidden)
+    assert runtime.selection() is None
+    with pytest.raises(runtime.LocalHymtUnavailable, match="Choose or prepare"):
+        runtime.HymtOwner.selected()
+    assert not current.exists()
+    settings.remember_companion("translation", roots["hymt"], PIN, settings=current)
+    assert runtime.selection() == {"root": str(roots["hymt"]), "manifest_sha256": PIN}
+    with pytest.raises(runtime.LocalHymtUnavailable, match="qualified"):
+        runtime.HymtOwner.selected()
+    monkeypatch.setattr(runtime, "QUALIFIED_MANIFESTS", frozenset((PIN,)))
     owner = runtime.HymtOwner.selected()
     assert owner.root == roots["hymt"].absolute() and owner.checksum == PIN
     assert owner.process is None and owner.state is None and owner.ready is None

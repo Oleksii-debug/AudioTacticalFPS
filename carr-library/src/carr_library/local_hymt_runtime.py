@@ -165,6 +165,12 @@ def _tools():
                "installation_root": root, "environment": environment}
 
 
+def selection():
+    """Read the separate remembered locator without granting execution authority."""
+    return selected_companion("translation",
+        settings=preference_file().with_name("local-hymt-companion.json"))
+
+
 def choose_companion(root, *, cancelled=lambda: False):
     """Select an exact previously qualified package without running its model."""
     from .local_companion_host import admitted_companion_host
@@ -415,8 +421,7 @@ class HymtOwner:
 
     @classmethod
     def selected(cls):
-        value = selected_companion("translation",
-            settings=preference_file().with_name("local-hymt-companion.json"))
+        value = selection()
         if value is None:
             raise LocalHymtUnavailable("Choose or prepare a local Hy-MT3 translator first.")
         return cls(value["root"], value["manifest_sha256"])
