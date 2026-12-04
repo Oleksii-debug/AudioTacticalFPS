@@ -50,10 +50,37 @@ def identity(path, digest):
     return key(after), sha
 
 
-def checkpoint(work, frames, engine, digest):
-    state_path = work / 'state.json'
-    require(state_path.stat().st_size <= 16 * 1024**2, 'Checkpoint state exceeds the probe budget.')
-    state = json.loads(state_path.read_text(encoding='utf-8'))
+def checked_json(path, digest, maximum=16 * 1024**2):
+    require(path.is_file() and not path.is_symlink() and path.stat().st_size <= maximum,
+            'Missing, redirected or oversized JSON evidence.')
+    before = identity(path, digest)
+    with path.open('rb') as source:
+        data = source.read(maximum + 1)
+    require(len(data) <= maximum and hashlib.sha256(data).hexdigest() == before[1]
+            and identity(path, digest) == before, 'JSON evidence changed during reading.')
+
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, 'Duplicate JSON evidence key.')
+            result[key] = value
+        return result
+
+    return json.loads(data.decode('utf-8'), object_pairs_hook=unique)
+
+
+def checkpoint(work, frames, engine, digest, expected_settings):
+    require(work.is_dir() and not work.is_symlink(), 'Missing or redirected checkpoint directory.')
+    state = checked_json(work / 'state.json', digest)
+    require(isinstance(state, dict) and type(state.get('schema_version')) is int
+            and state['schema_version'] == 1 and isinstance(state.get('settings'), dict)
+            and isinstance(state.get('chunks'), dict), 'Invalid checkpoint schema.')
+    settings = state['settings']
+    settings_hash = hashlib.sha256(canonical(settings).encode('utf-8')).hexdigest()
+    require(state.get('settings_sha256') == settings_hash
+            and all(k in settings and canonical(settings[k]) == canonical(v)
+                    for k, v in expected_settings.items()),
+            'Checkpoint settings do not bind the requested score and model.')
     records = state['chunks']
     require(set(records) == {str(n) for n in range(len(frames))}, 'Unexpected accepted chunk count.')
     identities = []
@@ -72,7 +99,7 @@ def checkpoint(work, frames, engine, digest):
                     == (count, RATE, 1, 2), 'Accepted chunk PCM geometry differs.')
         identities.append(current)
         parent = current[1]
-    return identities
+    return identities, settings_hash
 
 
 def pcm_digest(paths):
@@ -107,12 +134,16 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
     require(not any(p.exists() or p.is_symlink() for p in family), 'Choose a completely new probe output stem.')
     manifest.verify(require_complete=True)
     model_identity = canonical(manifest.cache_identity())
-    settings = dict(duration=duration, sample_rate=RATE, mood='bright', tempo=100, seed=107,
+    settings = dict(duration=duration, sample_rate=RATE, mood='bright', tempo=100.0, seed=107,
                     gain=.18, engine=engine, manifest=manifest, ffmpeg=ffmpeg,
                     description='Original gentle instrumental piano and strings, no vocals.',
                     max_output_bytes=sum(frames) * 2 + 4096)
+    expected_settings = {k: settings[k] for k in
+                         ('engine', 'sample_rate', 'mood', 'tempo', 'seed', 'gain', 'description')}
+    expected_settings.update(frames=sum(frames), model=json.loads(model_identity))
     elapsed = time.monotonic()
     first = None
+    first_settings_hash = None
     if mode == 'resume':
         stopped = False
         def stop_after_chunk(_message):
@@ -125,12 +156,14 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
         else:
             raise ValueError('The renderer did not stop after the first accepted chunk.')
         require(not output.exists() and not receipt_path.exists(), 'Cancellation published final output.')
-        first = checkpoint(work, frames[:1], engine, digest)[0]
+        partial, first_settings_hash = checkpoint(work, frames[:1], engine, digest, expected_settings)
+        first = partial[0]
     result = render(output, **settings)
     render_elapsed = time.monotonic() - elapsed
-    actual = checkpoint(work, frames, engine, digest)
+    actual, settings_hash = checkpoint(work, frames, engine, digest, expected_settings)
     if first is not None:
-        require(first == actual[0], 'Resume rewrote or substituted the accepted first chunk.')
+        require(first == actual[0] and first_settings_hash == settings_hash,
+                'Resume rewrote or substituted the accepted first chunk or its settings.')
     provenance = result['provenance']
     receipt_identity = identity(receipt_path, digest)
     state_identity = identity(work / 'state.json', digest)
@@ -145,7 +178,8 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
             and provenance['frames'] == sum(frames) and provenance['sample_rate'] == RATE
             and provenance['channels'] == 1 and provenance['chunks'] == len(frames)
             and provenance['reused_chunks'] == int(first is not None)
-            and canonical(json.loads(receipt_path.read_text(encoding='utf-8'))) == canonical(provenance),
+            and provenance.get('settings_sha256') == settings_hash
+            and canonical(checked_json(receipt_path, digest)) == canonical(provenance),
             'Final output provenance does not match the probe.')
     expected_sha = provenance['sha256']
     output_identity = identity(output, digest)
@@ -168,7 +202,7 @@ def run_probe(*, engine, manifest, mode, max_chunk_seconds, output, ffmpeg,
     require(identity(output, digest) == output_identity
             and identity(receipt_path, digest) == receipt_identity
             and identity(work / 'state.json', digest) == state_identity
-            and checkpoint(work, frames, engine, digest) == actual,
+            and checkpoint(work, frames, engine, digest, expected_settings) == (actual, settings_hash),
             'Final WAV, receipt or accepted checkpoints changed during qualification.')
     return dict(status='PASS', engine=engine, mode=mode, device=manifest.settings.get('device', 'cpu'),
                 duration_seconds=duration, frames=sum(frames), sample_rate=RATE, chunks=len(frames),

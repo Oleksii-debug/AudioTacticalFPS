@@ -1,5 +1,13 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 
+## 04.12.2026 — приймання спільного коду та зовнішній JUnit gate
+
+Receiver `807f67025669ebc68d5aa7115e01e141437401cb`. GitHub confirms #1896 and #1921 merged (merge commits 8a7ba91d794674b846428919ab1ff88001f90713 and d9b612f62be193db0700ae51bd3304ced72b4680). #99 merged to canonical, #152/#173/#199–202 still open against canonical; untouched. Exact push workflow search returned no runs for d9b612f and receiver 807f670; this is NOT_RUN, not PASS. The existing qualification branch trigger will exercise the new composition. Historical 18-row and eight-language tables below retain their exact prior SHA and evidence, not a current release verdict.
+
+**DONE — isolated outer receipt defect.** Reuse the direct gate's case identity contract in `scripts/ci_check.py::run_suite`: reject missing/blank names and duplicate (classname, name) across the entire XML receipt, preserve valid parameters, separate classes, separate suites and pytest 9 subtest counts. Native owner/cleanup and child admission unchanged. Generated real pytest XML then mutated only the receipt, with the native process wrapper replaced by the existing isolated test boundary. Baseline 20 PASS / 5 FAIL, corrected 25 PASS / 0 FAIL (10 added regression cases including 5 positive controls). Existing test module is selected on both OS; no change to the workflow trigger or selectors.
+
+Command from product root: `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q --noconftest -p no:cacheprovider tests/packaging/test_res15_runner_receipt_structure.py`. Full checkout DNS unavailable; only exact run_suite fragment and test module executed on Linux. Exact fragment FNV-1a64 before 8ccee27c6c623008, after ade36c3f933bbe8 (trimmed trailing whitespace); current full module, Windows, integrated routes and all final gates NOT_RUN on this receiver. No final application build or install. Both synthetic integration routes retain historical exact-donor evidence; final native keyboard, real authorized professional cloning, listening, NVDA speech, signed delivery and rollback remain OPEN.
+
 ## 04.12.2026 — консолідація прийнятих #1853, #1862 і #1879
 
 **DONE — independently audited exact PR-event and push evidence.** Ten job logs, 874 strict receipts, each selector unique within its job, failed=skipped=pytest_exit=0. Exact checkout refs verified. Repeated jobs and OS cases are not unique product tests.

@@ -367,3 +367,61 @@ def test_final_receipt_callback_cannot_invalidate_earlier_artifact(tmp_path, mon
         with pytest.raises(error):
             run()
     assert fired
+
+
+@pytest.mark.parametrize('when', ['next', 'final'])
+@pytest.mark.parametrize('kind', ['replace', 'rewrite', 'remove', 'stop', 'none'])
+def test_generic_artifact_receipt_rechecks_earlier_files(tmp_path, monkeypatch, when, kind):
+    from carr_library.audio import jobs
+
+    private = tmp_path / 'private'
+    private.mkdir()
+    output = tmp_path / 'output'
+    output.mkdir()
+    paths = [output / name for name in ('master.wav', 'stem.wav')]
+    for path in paths:
+        path.write_bytes(b'old')
+    scope = Scope(output_root=output)
+    service = object.__new__(AssistantService)
+    service.app = SimpleNamespace(root=private)
+    hashes = 0
+    fired = False
+    real_hash = jobs.sha256_file
+
+    def hash_file(*args, **kwargs):
+        nonlocal hashes
+        digest = real_hash(*args, **kwargs)
+        hashes += 1
+        return digest
+
+    def cancelled():
+        nonlocal fired
+        if not fired and hashes == (1 if when == 'next' else 2):
+            fired = True
+            if kind == 'replace':
+                replacement = output / 'replacement'
+                replacement.write_bytes(b'new')
+                replacement.replace(paths[0])
+            elif kind == 'rewrite':
+                paths[0].write_bytes(b'new-longer')
+            elif kind == 'remove':
+                paths[0].unlink()
+            elif kind == 'stop':
+                return True
+        return False
+
+    monkeypatch.setattr(jobs, 'sha256_file', hash_file)
+
+    def run():
+        return service._artifacts({'artifacts': list(paths)}, scope, cancelled)
+
+    if kind == 'none':
+        assert run() == [dict(path=str(path), size=3, sha256=sha256(b'old').hexdigest())
+                         for path in paths]
+    elif kind == 'stop':
+        with pytest.raises(InterruptedError):
+            run()
+    else:
+        with pytest.raises((PermissionError, FileNotFoundError)):
+            run()
+    assert fired

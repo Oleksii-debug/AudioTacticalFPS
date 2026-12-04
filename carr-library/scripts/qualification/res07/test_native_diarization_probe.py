@@ -224,6 +224,29 @@ class NativeProbeContracts(unittest.TestCase):
             with self.subTest(delta=delta):
                 self.assertFalse(probe.firewall_claim(dict(row, **delta), exe))
 
+    def test_workflow_firewall_names_are_admitted_by_the_same_observer(self):
+        import re
+        workflow = (Path(__file__).resolve().parents[4] /
+                    '.github/workflows/res07-native-diarization.yml').read_text('utf-8')
+        prefixes = re.findall(r"\$rule = '([^']+)' \+ \[Guid\]::NewGuid\(\)\.ToString\('N'\)", workflow)
+        self.assertEqual(len(prefixes), 2)
+        with mock.patch.dict(probe.os.environ, {'SystemRoot': str(self.root)}), \
+                mock.patch.object(probe, 'run_process', return_value=mock.Mock(returncode=1)) as runner:
+            for index, prefix in enumerate(prefixes):
+                name = prefix + format(index, '032x')
+                result = probe.observe_firewall(name, self.root / 'nemo-speech.exe')
+                self.assertEqual(result['reason'], 'RULE_OBSERVATION_FAILED')
+                self.assertEqual(runner.call_args.kwargs['env']['RES07_RULE_NAME'], name)
+            with self.assertRaisesRegex(ValueError, 'Invalid task-owned firewall'):
+                probe.observe_firewall('foreign-' + '0' * 32, self.root / 'nemo-speech.exe')
+            self.assertEqual(runner.call_count, 2)
+
+    def test_workflow_retains_anchored_product_hash_and_single_artifact_step(self):
+        workflow = (Path(__file__).resolve().parents[4] /
+                    '.github/workflows/res07-native-diarization.yml').read_text('utf-8')
+        self.assertIn("if ($prepared.product_manifest_sha256 -notmatch '^[0-9a-f]{64}$')", workflow)
+        self.assertEqual(workflow.count('uses: actions/upload-artifact@'), 1)
+
     def test_unavailable_cpu_never_starts_native_and_is_retained_as_preflight_failure(self):
         work, evidence = self.root / "work", self.root / "evidence"
         work.mkdir()
@@ -324,6 +347,32 @@ class NativeProbeContracts(unittest.TestCase):
             admission=lambda *a: score, persistence=OSError("report disk full"))
         with self.assertRaisesRegex(OSError, "report disk full"):
             probe.qualify(work, evidence, "0"*64, "1"*40)
+
+    def test_native_inference_modes_are_explicit_and_mutually_exclusive(self):
+        for mode, flags in (("streaming", ["--preset", "v3-offline"]),
+                            ("full-attention", ["--offline"])):
+            with self.subTest(mode=mode):
+                args = probe.inference_args("local.exe", "fixed.wav", "local.gguf", mode)
+                self.assertEqual(args, ["local.exe", "diarize", "fixed.wav", "--model",
+                    "local.gguf", "--backend", "cpu", *flags, "--no-batching",
+                    "--format", "rttm", "--recording-id", probe.RECORDING_ID])
+        with self.assertRaises(ValueError):
+            probe.inference_args("local.exe", "fixed.wav", "local.gguf", "unknown")
+
+    def test_full_attention_mode_reaches_native_process_and_is_recorded(self):
+        from carr_library.audio.capture_process import ProcessResult
+        score = dict(media_sha256="2"*64, duration_ms=30000, reference_sha256="3"*64,
+                     hypothesis_sha256="4"*64, metrics={})
+        work, evidence = self._mocked_native_run(ProcessResult(b"fixture", b"", .25, 0),
+            admission=lambda *a: score)
+        result = probe.qualify(work, evidence, "0"*64, "1"*40,
+                               inference_mode="full-attention")
+        args = probe.run_process.call_args.args[0]
+        self.assertIn("--offline", args)
+        self.assertNotIn("--preset", args)
+        self.assertEqual(result["inference_mode"], "full-attention")
+        self.assertEqual(json.loads((evidence / "report.json").read_text())["inference_mode"],
+                         "full-attention")
 
     def test_manifest_rejects_an_alternate_engine_even_with_callers_hash(self):
         work = self.root / "work"

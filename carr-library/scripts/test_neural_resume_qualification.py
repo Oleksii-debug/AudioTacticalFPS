@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import wave
 
 import pytest
-from neural_resume_qualification import RATE, plan, run_probe
+from neural_resume_qualification import RATE, canonical, plan, run_probe
 
 
 def digest(path):
@@ -51,6 +51,10 @@ def test_invalid_plan(engine,mode,chunk,budget):
     ('ace-step','short','changed_receipt'), ('ace-step','short','changed_output_identity'),
     ('ace-step','short','changed_state'), ('ace-step','short','model_changed'),
     ('ace-step','short','uppercase_lock'),
+    ('ace-step','short','bad_state_hash'), ('ace-step','short','wrong_state_gain'),
+    ('ace-step','short','wrong_state_model'), ('ace-step','short','wrong_state_schema'),
+    ('ace-step','short','wrong_receipt_hash'), ('musicgen','resume','changed_state_settings'),
+    ('ace-step','short','duplicate_state_key'), ('ace-step','short','duplicate_receipt_key'),
 
 ])
 def test_probe(tmp_path,engine,mode,defect):
@@ -76,7 +80,20 @@ def test_probe(tmp_path,engine,mode,defect):
         assert settings['duration']==duration and settings['sample_rate']==RATE
         work.mkdir(exist_ok=True)
         state_path=work/'state.json'
-        state=json.loads(state_path.read_text()) if state_path.exists() else {'chunks':{}}
+        requested = {k: settings[k] for k in ('engine','sample_rate','mood','tempo','seed','gain','description')}
+        # Production _settings delegates to _number, returning a float tempo.
+        requested.update(frames=sum(frames), model=manifest.cache_identity(), version='fixture',
+                         tempo=float(settings['tempo']))
+        if defect == 'wrong_state_gain': requested['gain'] = .9
+        if defect == 'wrong_state_model': requested['model']['manifest_sha256'] = 'b'*64
+        state=json.loads(state_path.read_text()) if state_path.exists() else {
+            'schema_version': True if defect=='wrong_state_schema' else 1,
+            'settings':requested, 'settings_sha256':hashlib.sha256(canonical(requested).encode()).hexdigest(),
+            'chunks':{}}
+        if defect=='bad_state_hash': state['settings_sha256']='0'*64
+        if state['chunks'] and defect=='changed_state_settings':
+            state['settings']['version']='other runtime'
+            state['settings_sha256']=hashlib.sha256(canonical(state['settings']).encode()).hexdigest()
         reused=len(state['chunks'])
         if reused and defect=='rewrite':
             write_pcm(work/'part-00000000.wav',frames[0],value=3000)
@@ -86,7 +103,7 @@ def test_probe(tmp_path,engine,mode,defect):
             path=work/f'part-{n:08d}.wav'; write_pcm(path,count)
             parent=state['chunks'][str(n-1)]['sha256'] if n and engine=='musicgen' and defect!='parent' else None
             state['chunks'][str(n)]={'frames':count,'sha256':digest(path),'parent_sha256':parent}
-            state_path.write_text(json.dumps(state))
+            state_path.write_text(json.dumps(state) if defect!='duplicate_state_key' else '{"chunks":{},'+json.dumps(state)[1:])
             on_status('verified')
             if cancelled() and defect!='no_cancel':
                 if defect=='publish_on_cancel': write_pcm(output, sum(frames))
@@ -94,13 +111,14 @@ def test_probe(tmp_path,engine,mode,defect):
         write_pcm(output,sum(frames),value=3000 if defect=='wrong_assembly' else 2000)
         provenance=dict(engine=engine,frames=sum(frames),sample_rate=RATE,channels=1,chunks=len(frames),
                         reused_chunks=reused,sha256=digest(output),model=manifest.cache_identity(),
-                        mood=settings['mood'],tempo=settings['tempo'],seed=settings['seed'],
+                        mood=settings['mood'],tempo=float(settings['tempo']),seed=settings['seed'],
                         description=settings['description'])
+        provenance['settings_sha256']=state['settings_sha256'] if defect!='wrong_receipt_hash' else '0'*64
         if defect=='wrong_model': provenance['model']['manifest_sha256']='b'*64
         if defect=='wrong_prompt': provenance['description']='another prompt'
         if defect=='wrong_seed': provenance['seed']=108
         if defect=='bool_channels': provenance['channels']=True
-        receipt.write_text(json.dumps(provenance))
+        receipt.write_text(json.dumps(provenance) if defect!='duplicate_receipt_key' else '{"seed":999,'+json.dumps(provenance)[1:])
         if defect=='bad_receipt': provenance['chunks']+=1
         return dict(path=output,manifest=receipt,midi=None,provenance=provenance)
     def peak(_):

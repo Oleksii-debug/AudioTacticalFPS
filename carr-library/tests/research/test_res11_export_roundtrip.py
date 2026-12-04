@@ -152,3 +152,52 @@ def test_exported_citation_states_unknown_edition(edition, expected, locator, co
         result = export_saved('a', 'topic', [row], load, format=format)
         assert json.dumps(citation, ensure_ascii=False) in result
     assert anchor.metadata.edition == edition
+
+
+
+@pytest.mark.parametrize('edition', [None, '', ' ', '\u00a0', '\u2003', '2', ' 2 '])
+@pytest.mark.parametrize('format', ['ris', 'bibtex'])
+def test_interchange_explicit_edition_uncertainty(edition, format):
+    rows, pages, load = fixture()
+    original = rows[0]
+    anchors = tuple(replace(a, metadata=replace(a.metadata, edition=edition))
+                    for a in original.anchors)
+    row = replace(original, anchor=anchors[0], span=anchors)
+    snapshot = pages.copy()
+    result = export_saved('a', 'topic', [row], load, format=format)
+    known = bool(edition and edition.strip())
+    locator = 'Source locator: PDF page 1; printed page iv; PDF page 2; printed page unknown'
+    if not known:
+        locator += '; edition unknown'
+    if format == 'ris':
+        lines = result.splitlines()
+        assert 'N1  - ' + locator in lines
+        assert [line for line in lines if line.startswith('ET  - ')] == (
+            ['ET  - ' + edition] if known else [])
+        assert sum(line.startswith('TY  - ') for line in lines) == 1
+        assert not any(line.startswith(('SP  - ', 'EP  - ')) for line in lines)
+    else:
+        assert 'note = {' + locator + '}' in result
+        assert result.count('edition = ') == int(known)
+        if known:
+            assert 'edition = {' + edition + '}' in result
+        assert result.count('@misc{') == 1
+    assert 'PRIVATE-NOTE' not in result and 'exact ' + chr(96) * 3 + ' passage' not in result
+    assert 'printed page 99' not in result
+    assert pages == snapshot and row.anchor.metadata.edition == edition
+
+
+@pytest.mark.parametrize('format,edition,error', [
+    ('ris', '\t', 'unsafe multiline RIS metadata'),
+    ('ris', '\n', 'unsafe multiline RIS metadata'),
+    ('bibtex', '\x85', 'unsafe control character'),
+    ('bibtex', '\x1c', 'unsafe control character'),
+])
+def test_interchange_unknown_edition_does_not_bypass_control_validation(format, edition, error):
+    rows, _, load = fixture()
+    row = rows[0]
+    anchors = tuple(replace(a, metadata=replace(a.metadata, edition=edition))
+                    for a in row.anchors)
+    row = replace(row, anchor=anchors[0], span=anchors)
+    with pytest.raises(ValueError, match=error):
+        export_saved('a', 'topic', [row], load, format=format)
