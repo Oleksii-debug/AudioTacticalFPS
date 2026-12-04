@@ -116,6 +116,37 @@ class ProductProbeContracts(unittest.TestCase):
         self.assertFalse(receipt['inference_performed'])
         self.assertEqual(receipt['speaker_labels'], 'project_edits_with_native_observation')
 
+    def test_full_attention_mode_must_reach_product_and_retained_provenance(self):
+        reviewed = self.reviewed()
+        def execute(project, media, manifest, **kwargs):
+            self.assertEqual(kwargs['inference_mode'], 'full-attention')
+            revised = self.result(project, reviewed)
+            revised['speaker_annotation']['runtime']['inference_mode'] = 'full-attention'
+            return probe.subtitles.validate_project(revised)
+        with mock.patch.object(probe.native, 'diarize_project', side_effect=execute):
+            result = probe.observe_case('full-attention', self.media, 5000, reviewed,
+                self.private, self.evidence, inference_mode='full-attention')
+        self.assertEqual(result['runtime']['inference_mode'], 'full-attention')
+        self.assertEqual(result['save_reopen_export'], 'PASS')
+
+    def test_wrong_retained_mode_is_not_admitted(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe.native, 'diarize_project',
+                side_effect=lambda project, *a, **kw: self.result(project, reviewed)):
+            with self.assertRaisesRegex(ValueError, 'selected inference mode'):
+                probe.observe_case('wrong-mode', self.media, 5000, reviewed,
+                    self.private, self.evidence, inference_mode='full-attention')
+
+    def test_product_score_rejects_mismatched_pcm_before_loading_project(self):
+        work = self.root / 'work'
+        media = work / 'pack' / probe.admitted.PCM_FILE
+        media.parent.mkdir(parents=True)
+        media.write_bytes(b'actual fixture bytes')
+        case = {'media_sha256': probe.admitted._digest(media),
+                'runtime': {'decoded_sha256': '0' * 64}}
+        with self.assertRaisesRegex(ValueError, 'exact public PCM'):
+            probe.score_product_case(work, self.evidence, case)
+
     def test_empty_silence_round_trips_as_success(self):
         reviewed = self.reviewed()
         with mock.patch.object(probe.native, 'diarize_project',
