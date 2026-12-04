@@ -583,5 +583,242 @@ class NvdaFocusSynchronizationContracts(unittest.TestCase):
 
 
 
+class ReadonlySummarySelectionContracts(unittest.TestCase):
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.fixture_number = 0
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def fixture(self):
+        self.fixture_number += 1
+        work = self.root / str(self.fixture_number)
+        work.mkdir()
+        log, events = work / "nvda.log", work / "events.jsonl"
+        log.write_bytes(b"Input: kb(desktop):control+home\nInput: kb(desktop):control+shift+end\n")
+        events.write_bytes(b"")
+        target = r"D:\Resonance Україна Ω" + "\U0001f600"
+        content = "Destination location:\r\n      " + target + "\r\n"
+        memo = {"hwnd": 200, "class": "TNewMemo", "enabled": True,
+                "style": 0x10800, "text": content}
+        state = SimpleNamespace(now=10.0, foreground=100, hwnd=200, alive=True,
+                                current=dict(memo), positions=(7, 7), pending=None,
+                                delays=[.125, .125], emit=True, complete=True,
+                                wrong_gesture=None, refuse=None, refuse_up=None, raise_char=False,
+                                preparations=[], queries=[],
+                                actions=[], sequence=0, on_sleep=lambda: None)
+        def append(row):
+            state.sequence += 1
+            with events.open("ab") as stream:
+                stream.write(encoded({"sequence": state.sequence, **row}))
+        focus = {"process_id": 88, "window_handle": 200, "role": "EDITABLETEXT",
+                 "states": ["FOCUSED", "READONLY", "MULTILINE"]}
+        append({"kind": "focus", "pid": 77, **focus})
+        def owned(hwnd):
+            subject.require(hwnd in (100, 200) and state.alive, "The retained native process is not alive.")
+            return 88
+        def foreground(root):
+            subject.require(root == 100 and state.foreground == root, "The wizard lost native foreground.")
+            return owned(root)
+        def control(root, predicate):
+            foreground(root)
+            self.assertTrue(predicate(state.current))
+            return dict(state.current)
+        def sleep(seconds):
+            state.now += seconds
+            state.on_sleep()
+            pending = state.pending
+            if pending is not None and state.now >= pending["due"]:
+                if state.complete:
+                    state.positions = pending["selection"]
+                if state.emit:
+                    with log.open("ab") as stream:
+                        stream.write(("Input: kb(desktop):" + pending["gesture"] + "\n").encode())
+                state.pending = None
+        wx = SimpleNamespace(WXK_HOME=313, WXK_END=312, MOD_CONTROL=2, MOD_SHIFT=4,
+                             WXK_INSERT=45, WXK_TAB=9, WXK_CONTROL=308, WXK_SHIFT=306)
+        units = len(content.encode("utf-16-le")) // 2
+        def char(key, modifiers=0):
+            state.actions.append(("char", key, modifiers, state.now))
+            if modifiers:
+                number = len(state.preparations)
+                expected = [(wx.WXK_HOME, wx.MOD_CONTROL, "control+home", (0, 0)),
+                            (wx.WXK_END, wx.MOD_CONTROL | wx.MOD_SHIFT,
+                             "control+shift+end", (0, units))][number]
+                self.assertEqual((key, modifiers), expected[:2])
+                state.preparations.append(expected[2])
+                if state.raise_char:
+                    raise OSError("Synthetic native keyboard exception")
+                if state.refuse == number:
+                    return False
+                state.pending = {"due": state.now + state.delays[number],
+                                 "gesture": state.wrong_gesture or expected[2],
+                                 "selection": expected[3]}
+                return True
+            self.assertEqual(key, wx.WXK_TAB)
+            state.queries.append((key, state.now))
+            with log.open("ab") as stream:
+                stream.write(b"Input: kb(desktop):NVDA+tab\n")
+            spoken = content if state.positions == (0, units) else content.splitlines()[0]
+            append({"kind": "generated_speech", "pid": 77, "synth": "silence",
+                    "text": spoken, "focus": focus})
+            return True
+        def modifier(action, key):
+            state.actions.append((action, key, state.now))
+            return not (action == "up" and key == state.refuse_up)
+        observer = subject.Observer.__new__(subject.Observer)
+        observer.native = SimpleNamespace(foreground=foreground, owned=owned,
+                                          focus=lambda root: state.hwnd, control=control,
+                                          selection=lambda hwnd: state.positions)
+        observer.simulator = SimpleNamespace(Char=char,
+            KeyDown=lambda key: modifier("down", key),
+            KeyUp=lambda key: modifier("up", key))
+        observer.nvda_child = SimpleNamespace(pid=77)
+        observer.nvda_tools = {"read_log": lambda path: path.read_bytes()}
+        observer.log, observer.events = log, events
+        observer.last_query, observer.deadline = 0, 100.0
+        observer.report = {"observations": []}
+        observer.live = lambda: None
+        timing = SimpleNamespace(monotonic=lambda: state.now, sleep=sleep)
+        def run():
+            with patch.object(subject, "time", timing), patch.dict("sys.modules", {"wx": wx}):
+                observer.select_readonly_summary(100, memo)
+                observer.query(100, "ready-summary", (target,), hwnd=200, role="EDITABLETEXT")
+        return observer, state, memo, run
+
+    def test_native_selection_is_an_owned_read_only_bounded_em_getsel(self):
+        native = subject.Native.__new__(subject.Native)
+        calls = []
+        state = SimpleNamespace(packed=(103 << 16) | 7, accepted=True, alive=True)
+        def owned(hwnd):
+            calls.append(("owned", hwnd))
+            subject.require(state.alive, "owner ended")
+            return 88
+        def send(hwnd, message, first, second, flags, milliseconds, result):
+            calls.append(("send", hwnd, message, first, second, flags, milliseconds))
+            result._obj.value = state.packed
+            return state.accepted
+        native.owned = owned
+        native.api = SimpleNamespace(SendMessageTimeoutW=send)
+        self.assertEqual(native.selection(200), (7, 103))
+        self.assertEqual(calls, [("owned", 200), ("send", 200, 0xB0, 0, 0, 2, 1000)])
+        for packed, accepted in ((0xFFFFFFFF, True), ((7 << 16) | 103, True), (0, False)):
+            with self.subTest(packed=packed, accepted=accepted):
+                state.packed, state.accepted = packed, accepted
+                with self.assertRaises(AssertionError):
+                    native.selection(200)
+        calls.clear()
+        state.alive = False
+        with self.assertRaisesRegex(AssertionError, "owner ended"):
+            native.selection(200)
+        self.assertEqual(calls, [("owned", 200)])
+
+    def test_two_native_chords_select_unchanged_unicode_memo_before_one_exact_query(self):
+        observer, state, memo, run = self.fixture()
+        original = dict(memo)
+        run()
+        self.assertEqual(state.preparations, ["control+home", "control+shift+end"])
+        self.assertEqual(len(state.queries), 1)
+        self.assertEqual([row[1] for row in state.actions if row[0] == "up"], [308, 306, 308, 45])
+        units = len(memo["text"].encode("utf-16-le")) // 2
+        self.assertGreater(units, len(memo["text"]))
+        self.assertEqual(state.positions, (0, units))
+        self.assertEqual(state.current, original)
+        receipt = observer.report["readonly_summary_selection"]
+        self.assertEqual(receipt["selection"], [0, units])
+        self.assertEqual(receipt["utf16_units"], units)
+        self.assertEqual(receipt["text_sha256"], digest(memo["text"].encode()))
+        self.assertTrue(receipt["readonly"] and receipt["text_unchanged"])
+        self.assertEqual(receipt["native_preparation"], state.preparations)
+        self.assertEqual(len(observer.report["observations"]), 1)
+        observed = observer.report["observations"][0]
+        self.assertEqual((observed["key"], observed["hwnd"], observed["role"]),
+                         ("ready-summary", 200, "EDITABLETEXT"))
+        self.assertIn(memo["text"], observed["generated_speech"][0]["text"])
+        self.assertEqual(subject.input_names(observer.log.read_bytes()[receipt["log_start"]:receipt["log_end"]]),
+                         ["control+home", "control+shift+end"])
+
+    def test_wrong_control_content_readonly_bound_or_owner_refuses_before_keyboard(self):
+        variants = (("class", "OtherEdit"), ("enabled", False), ("style", 0x10000),
+                    ("text", "Changed summary"), ("foreground", 999), ("hwnd", 999),
+                    ("alive", False), ("oversized", "x" * 512), ("empty", ""))
+        for field, value in variants:
+            with self.subTest(field=field):
+                observer, state, memo, run = self.fixture()
+                if field in ("class", "enabled", "style", "text"):
+                    state.current[field] = value
+                elif field in ("oversized", "empty"):
+                    memo["text"] = state.current["text"] = value
+                else:
+                    setattr(state, field, value)
+                with self.assertRaises(AssertionError):
+                    run()
+                self.assertEqual(state.actions, [])
+                self.assertNotIn("readonly_summary_selection", observer.report)
+
+    def test_stale_io_incomplete_selection_and_each_preparation_timeout_cannot_trigger_query(self):
+        for variant in ("first-timeout", "second-timeout", "stale-io", "incomplete-selection"):
+            with self.subTest(variant=variant):
+                observer, state, memo, run = self.fixture()
+                if variant == "first-timeout":
+                    state.delays[0] = 3.0
+                elif variant == "second-timeout":
+                    state.delays[1] = 3.0
+                elif variant == "stale-io":
+                    state.emit = False
+                else:
+                    state.complete = False
+                with self.assertRaisesRegex(AssertionError, "summary selection did not settle"):
+                    run()
+                self.assertEqual(state.queries, [])
+                self.assertNotIn("readonly_summary_selection", observer.report)
+                self.assertLessEqual(state.now, 12.3)
+                self.assertEqual(observer.report["observations"], [])
+
+    def test_owner_focus_readonly_and_exact_text_remain_checked_while_keys_settle(self):
+        for field, value in (("foreground", 999), ("hwnd", 999), ("alive", False),
+                             ("text", "Modified while waiting"), ("style", 0x10000)):
+            with self.subTest(field=field):
+                observer, state, memo, run = self.fixture()
+                def change(field=field, value=value):
+                    if field in ("text", "style"):
+                        state.current[field] = value
+                    else:
+                        setattr(state, field, value)
+                state.on_sleep = change
+                with self.assertRaises(AssertionError):
+                    run()
+                self.assertEqual(state.queries, [])
+                self.assertNotIn("readonly_summary_selection", observer.report)
+
+    def test_refused_or_different_native_selection_actions_never_reach_nvda_query(self):
+        for variant in ("first-refused", "second-refused", "wrong-io", "char-raises",
+                        "shift-release-refused", "control-release-refused"):
+            with self.subTest(variant=variant):
+                observer, state, memo, run = self.fixture()
+                if variant == "first-refused":
+                    state.refuse = 0
+                elif variant == "second-refused":
+                    state.refuse = 1
+                elif variant == "wrong-io":
+                    state.wrong_gesture = "control+end"
+                elif variant == "char-raises":
+                    state.raise_char = True
+                elif variant == "shift-release-refused":
+                    state.refuse_up = 306
+                else:
+                    state.refuse_up = 308
+                with self.assertRaises((AssertionError, OSError)):
+                    run()
+                releases = [row[1] for row in state.actions if row[0] == "up"]
+                self.assertEqual(releases, [308, 306, 308] if variant in
+                                 ("second-refused", "shift-release-refused") else [308])
+                self.assertEqual(state.queries, [])
+                self.assertEqual(observer.report["observations"], [])
+                self.assertNotIn("readonly_summary_selection", observer.report)
+
+
 if __name__ == "__main__":
     unittest.main()

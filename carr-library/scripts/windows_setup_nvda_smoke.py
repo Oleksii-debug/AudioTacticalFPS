@@ -330,6 +330,16 @@ class Native:
             require(size < len(result) - 1, "Native caption exceeds the observation bound.")
         return result.value
 
+    def selection(self, hwnd):
+        self.owned(hwnd)
+        value = ctypes.c_size_t()
+        require(self.api.SendMessageTimeoutW(hwnd, 0xB0, 0, 0, 2, 1000, ctypes.byref(value)),
+                "The native summary did not answer its bounded read-only selection query.")
+        require(value.value < 0xFFFFFFFF, "Native selection exceeds the bounded text representation.")
+        start, end = value.value & 0xFFFF, value.value >> 16
+        require(start <= end, "Native selection positions are invalid.")
+        return start, end
+
     def foreground(self, root):
         require(int(self.api.GetForegroundWindow() or 0) == root, "The wizard lost native foreground.")
         return self.owned(root)
@@ -509,6 +519,55 @@ class Observer:
             self.key(root, wx.WXK_TAB)
             self.wait(lambda: self.native.focus(root) != current, 5, "Native Tab did not move focus.")
         raise AssertionError("Native Tab traversal exceeded its finite bound.")
+
+    def select_readonly_summary(self, root, memo):
+        import wx
+        hwnd, original = memo["hwnd"], memo["text"]
+        units = len(original.encode("utf-16-le")) // 2
+        require(0 < len(original) < 512 and units < 65536,
+                "The fixed summary exceeds NVDA's complete selected-text reporting bound.")
+        start_log = len(self.nvda_tools["read_log"](self.log))
+        expected = []
+        def exact_memo():
+            self.native.foreground(root)
+            require(self.native.focus(root) == hwnd, "The readonly summary lost native keyboard focus.")
+            current = self.native.control(root, lambda row: row["hwnd"] == hwnd)
+            require(current["class"] == "TNewMemo" and current["enabled"]
+                    and current["style"] & 0x800 and current["text"] == original,
+                    "The exact readonly summary changed during native selection.")
+            return self.native.selection(hwnd)
+        exact_memo()
+        for key, modifiers, gesture, selection in (
+                (wx.WXK_HOME, wx.MOD_CONTROL, "control+home", (0, 0)),
+                (wx.WXK_END, wx.MOD_CONTROL | wx.MOD_SHIFT, "control+shift+end", (0, units))):
+            exact_memo()
+            expected.append(gesture)
+            try:
+                require(self.simulator.Char(key, modifiers), "Windows refused native summary selection.")
+            finally:
+                try:
+                    if modifiers & wx.MOD_SHIFT:
+                        require(self.simulator.KeyUp(wx.WXK_SHIFT),
+                                "Native summary Shift release was refused.")
+                finally:
+                    require(self.simulator.KeyUp(wx.WXK_CONTROL),
+                            "Native summary Control release was refused.")
+            def selected():
+                positions = exact_memo()
+                names = input_names(self.nvda_tools["read_log"](self.log)[start_log:])
+                require(names == expected[:len(names)],
+                        "NVDA received a different native summary selection action.")
+                return names == expected and positions == selection
+            self.wait(selected, 2, "The exact native summary selection did not settle.")
+        require(exact_memo() == (0, units), "The complete native summary is not selected.")
+        self.report["readonly_summary_selection"] = {
+            "root": root, "hwnd": hwnd, "setup_pid": self.native.owned(hwnd),
+            "role": "EDITABLETEXT", "readonly": True, "text_unchanged": True,
+            "text_sha256": sha256(original.encode("utf-8")).hexdigest(),
+            "characters": len(original), "utf16_units": units, "selection": [0, units],
+            "native_preparation": expected, "log_start": start_log,
+            "log_end": len(self.nvda_tools["read_log"](self.log)),
+        }
 
     def button(self, root, label, key):
         target = self.tab_to(root, lambda row: row["class"].endswith("Button")
@@ -710,6 +769,7 @@ def run_native(args, shared, nvda, standard, retained, before):
                 memo = watch.tab_to(root, lambda row: row["class"] == "TNewMemo")
                 require(memo["style"] & 0x800 and str(target) in memo["text"],
                         "The real read-only installation summary changed.")
+                watch.select_readonly_summary(root, memo)
                 watch.query(root, "ready-summary", (str(target),), hwnd=memo["hwnd"], role="EDITABLETEXT")
                 watch.button(root, "Back", "back")
                 watch.key(root, wx.WXK_SPACE)
