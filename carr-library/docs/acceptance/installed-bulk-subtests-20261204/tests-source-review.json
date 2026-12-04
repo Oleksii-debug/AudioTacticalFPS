@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "status": "SOURCE_PREPARATION_REVIEWED_EXECUTION_NOT_RUN",
+  "scope": "Tests-only regression additions for typed pytest 9 subreports and exact parent/JUnit accounting.",
+  "file": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+  "preimage": {
+    "bytes": 21242,
+    "sha256": "212d41e56da18aced6c2b99d11dd3d6d6cbdd5e3c0e25917e940283c26a92bd1",
+    "git_blob": "01d7a00ee7ce72df226f2dfb86fe4509350e11d9"
+  },
+  "postimage": {
+    "bytes": 31470,
+    "sha256": "2352013b0af6149986fd1ac352b3c3024f82fc5ba911b144357b154bf82c4d88",
+    "git_blob": "16525ccf67bcfb874213b1e4f3bb7e827f7105f2"
+  },
+  "patch": {
+    "bytes": 12312,
+    "sha256": "2374a01b323e474595232f627828596c2ffbfe04cd0fffff28d4ec7b54c84fba",
+    "git_blob": "5db3b239130d747b74d0f682185af0d6d9ad3745"
+  },
+  "patch_replay": {
+    "forward_exact": true,
+    "reverse_exact": true,
+    "hunks": 5
+  },
+  "helper_under_test": {
+    "bytes": 51808,
+    "sha256": "4eecea037682b856a877a63e43f3657a4f9a5ac6337856dcb574ed8275aef45c",
+    "git_blob": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e"
+  },
+  "preservation": {
+    "old_method_count": 20,
+    "new_method_count": 27,
+    "old_method_bodies_exact": true,
+    "old_ids": [
+      "test_installed_bulk_qualification.SelectionAndResults.test_partition_keeps_every_occurrence_and_both_real_duplicates",
+      "test_installed_bulk_qualification.SelectionAndResults.test_missing_reordered_extra_or_filter_argument_is_refused_before_launch",
+      "test_installed_bulk_qualification.SelectionAndResults.test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour",
+      "test_installed_bulk_qualification.SelectionAndResults.test_prefix_only_or_swapped_completed_occurrence_is_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_missing_teardown_is_not_complete_despite_equal_counts",
+      "test_installed_bulk_qualification.SelectionAndResults.test_equal_junit_count_with_wrong_case_or_failure_is_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_keeps_original_duplicate_argument_collection_semantics",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_two_real_children_complete_without_default_600_second_wrapper",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_failure_stops_parallel_waiting_family_and_preserves_original_trace",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_shared_deadline_stops_both_real_families_before_logs_close",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_completed_leader_cannot_leave_a_descendant_alive",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_failure_marker_cancels_both_before_the_leader_exits",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_deferred_cleanup_retains_both_streams_until_actual_family_settlement",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_second_stream_open_failure_closes_first_and_stops_existing_family",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_close_and_evidence_failures_do_not_replace_original_failure",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_output_overrun_stops_both_without_accepting_truncation"
+    ],
+    "all_ids": [
+      "test_installed_bulk_qualification.SelectionAndResults.test_partition_keeps_every_occurrence_and_both_real_duplicates",
+      "test_installed_bulk_qualification.SelectionAndResults.test_missing_reordered_extra_or_filter_argument_is_refused_before_launch",
+      "test_installed_bulk_qualification.SelectionAndResults.test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour",
+      "test_installed_bulk_qualification.SelectionAndResults.test_prefix_only_or_swapped_completed_occurrence_is_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_missing_teardown_is_not_complete_despite_equal_counts",
+      "test_installed_bulk_qualification.SelectionAndResults.test_equal_junit_count_with_wrong_case_or_failure_is_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate",
+      "test_installed_bulk_qualification.SelectionAndResults.test_subreport_ledger_rejects_adverse_or_foreign_parent_records",
+      "test_installed_bulk_qualification.SelectionAndResults.test_duplicate_ordinary_call_report_is_still_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence",
+      "test_installed_bulk_qualification.SelectionAndResults.test_junit_refuses_forged_totals_or_a_foreign_parent_allowance",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_keeps_original_duplicate_argument_collection_semantics",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_subtest_failures_skips_and_xfail_keep_original_reasons",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_two_real_children_complete_without_default_600_second_wrapper",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_failure_stops_parallel_waiting_family_and_preserves_original_trace",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_shared_deadline_stops_both_real_families_before_logs_close",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_completed_leader_cannot_leave_a_descendant_alive",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_failure_marker_cancels_both_before_the_leader_exits",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_deferred_cleanup_retains_both_streams_until_actual_family_settlement",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_second_stream_open_failure_closes_first_and_stops_existing_family",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_close_and_evidence_failures_do_not_replace_original_failure",
+      "test_installed_bulk_qualification.RealOwnedWorkers.test_output_overrun_stops_both_without_accepting_truncation"
+    ],
+    "added_ids": [
+      "test_installed_bulk_qualification.SelectionAndResults.test_subreport_ledger_rejects_adverse_or_foreign_parent_records",
+      "test_installed_bulk_qualification.SelectionAndResults.test_duplicate_ordinary_call_report_is_still_refused",
+      "test_installed_bulk_qualification.SelectionAndResults.test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence",
+      "test_installed_bulk_qualification.SelectionAndResults.test_junit_refuses_forged_totals_or_a_foreign_parent_allowance",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent",
+      "test_installed_bulk_qualification.ActualPytestObserver.test_real_subtest_failures_skips_and_xfail_keep_original_reasons"
+    ]
+  },
+  "changes": [
+    "completed() supplies the required empty subtest ledger; its existing parent phases are unchanged.",
+    "run_observed passes the exact successful finish() result into checked_junit().",
+    "Seven new outer unittest methods exercise ledger refusal, ordinary duplicate-call refusal, per-occurrence JUnit allowance, real unittest subtests, real pytest fixture setup/call/teardown subreports, and original failure/skip/XFAIL evidence."
+  ],
+  "actual_pytest_negative_child_variants": [
+    "unittest.subTest assertion failure",
+    "unittest.subTest SkipTest",
+    "pytest subtests assertion failure",
+    "pytest subtests skip",
+    "pytest subtests XFAIL"
+  ],
+  "source_checks": {
+    "original_20_method_bodies_exact": true,
+    "full_file_and_patch_github_readbacks_exact": true,
+    "new_ordinary_report_test_closes_event_handle_before_temporary_directory_removal": true,
+    "successful_subreports_remain_nested_parent_records": true,
+    "actual_child_tests_use_existing_owned_run_test_process_and_unchanged_30_second_deadline": true,
+    "no_dependencies_application_tests_product_runtime_workflow_caps_or_selectors_changed": true,
+    "final_source_manually_reviewed": true,
+    "python_syntax_execution": "NOT_RUN",
+    "windows_outer_27_execution": "NOT_RUN",
+    "full_6610_execution": "NOT_RUN"
+  },
+  "failure_history": {
+    "run": 47340339987,
+    "job": 145066232332,
+    "source": "e0730143282e89d6dce82d64f50ffabdaf547ef1",
+    "actual_result": "FAILURE",
+    "original_log_blob": "e6571f34d0d70ca30907a60d1d7df559a8d4edd1",
+    "observer_error": "Repeated or unknown test phase.",
+    "underlying_first_F": "UNRESOLVED: original A/failure.json and A/junit.xml have not yet been read."
+  },
+  "authorization_boundary": "Loose source/proof blobs only. No commits, refs, issue changes, workflow activation, test execution, or acceptance transfer."
+}

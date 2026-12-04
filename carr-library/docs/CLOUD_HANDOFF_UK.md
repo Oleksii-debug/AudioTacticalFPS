@@ -177,3 +177,14 @@ Product684 fingerprint remains7b96a06d50782c912a9fae167fff58d6bea3daf297a17e82bc
 **DONE source preparation / NOT_RUN execution:** Publisher script9817a586e34de43caef56dc44f9202d6779bc4d8 binds exact full M/run/jobs and workflow88854f3a8d3d7580416c57b9a09dd2c32156723e. Only nine literals changed; exact inverse, independent source peer, unchanged OWNER/FILES/executable body/workflow/limits. Require actual full SUCCESS before preflight, then actual successful preflight on the SAME control commit before ordinary draft creation. Release ID and returned asset URLs remain absent until observed.
 
 The optional independent owner676686901-byte ZIP fetch was refused by the connector's536870912-byte transfer cap; only its exact metadata was confirmed in that observation. No extra local ZIP SHA/CRC is claimed; prior owner acceptance remains. Product684, version0.2.0.dev3 and all original failure evidence are preserved. No longHy or96-case rerun. Whole-product work remains IN_PROGRESS.
+
+
+## Full e073: FAIL збережено; виправлення обліку вкладених тестів підготовлено
+
+**DONE — збережено фактичний невдалий повний прогін.** Run `47340339987`, source `e0730143282e89d6dce82d64f50ffabdaf547ef1`: keyboard та Linux SUCCESS; integrated пройшов етапи 1–46, а етап 47 завершився FAILURE. Це не зовнішній timeout: етап тривав 19 хв 56 с. Оригінальні `1 failed, 751 passed` worker A є частковим результатом; worker B не завершився. Повні 6610 cases, фінальний seal і validator271 не прийняті; standard installer step 48 SKIPPED. [Оригінали невдалого прогону](acceptance/public-full-e073-failure-20261204/retention-entries.json).
+
+**DONE — підготовлено точкове виправлення контролера; виконання ще NOT_RUN.** Helper `3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e` окремо зберігає справжні pytest 9 `SubtestReport` у межах відповідного основного тесту. Усі несприятливі subreports залишаються помилкою. Оригінальний JUnit перевіряється за його фактичними parent occurrences та незалежно записаними subreports; XML не переписується. Точні 6512 + 98 = 6610 основних випадків, три звичайні фази, порядок, контролі цілісності, owned cleanup, усі ліміти й 684 product files незмінні. Самостійна причина першого `F` остаточно перевіряється за збереженим артефактом.
+
+**IN_PROGRESS — фактична Windows-кваліфікація 27 контрактів.** Збережено всі 20 попередніх методів і додано сім перевірок реальних unittest/pytest subtests, негативних результатів, повторної звичайної фази та підроблених JUnit totals. Перш ніж запускати наступне повне приймання, необхідний фактичний результат цього виправлення. Короткий read-only етап також читає точний оригінальний артефакт M для розбору першого `F`, без виконання його вмісту.
+
+Publisher Q, прив'язаний до невдалого M, залишається неактивним; preflight/publish NOT_RUN. Загальне завершення IN_PROGRESS. Довгий Hy та 96-case corpus залишаються DONE і повторно не запускаються.

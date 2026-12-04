@@ -314,7 +314,7 @@ def selector_matches(nodeid, selector):
 
 
 class CompleteCollection:
-    """Retain real collection and all three outcomes for each occurrence."""
+    """Retain parent phases and typed subreports for each collected occurrence."""
     def __init__(self, directory, selectors, expected):
         self.directory, self.selectors, self.expected = directory, selectors, expected
         self.collected, self.completed = [], []
@@ -365,11 +365,26 @@ class CompleteCollection:
         require(self.current is None and index < len(self.collected) and
                 self.collected[index]['nodeid'] == nodeid,
                 'Test execution differs from the retained collection order.')
-        self.current = {'nodeid': nodeid, 'phases': {}, 'durations': {}}
+        self.current = {'nodeid': nodeid, 'phases': {}, 'durations': {}, 'subtests': []}
 
     def pytest_runtest_logreport(self, report):
         require(self.current is not None and self.current['nodeid'] == report.nodeid,
                 'A test report has no matching collected occurrence.')
+        # Pytest 9 emits additional call-labelled SubtestReport objects for
+        # unittest.subTest and its native subtests fixture. These belong to
+        # their active parent; they do not consume the parent's call phase.
+        from _pytest.subtests import SubtestReport
+        if isinstance(report, SubtestReport):
+            require(report.when == 'call', 'A subtest reported an unknown phase.')
+            subtest = {'nodeid': report.nodeid, 'phase': report.when,
+                       'outcome': report.outcome, 'duration': report.duration,
+                       'wasxfail': hasattr(report, 'wasxfail'),
+                       'context': report._sub_test_description()}
+            self.current['subtests'].append(subtest)
+            if report.outcome != 'passed' or hasattr(report, 'wasxfail'):
+                self.reject('A selected subtest reported failure/error/skip/XFAIL/XPASS.', {
+                    **subtest, 'traceback': str(report.longrepr)})
+            return
         require(report.when in ('setup', 'call', 'teardown') and
                 report.when not in self.current['phases'], 'Repeated or unknown test phase.')
         self.current['phases'][report.when] = report.outcome
@@ -408,9 +423,16 @@ def validate_execution(collection, result, expected):
             'Completed node occurrences differ from the collection.')
     require(all(row['phases'] == {'setup': 'passed', 'call': 'passed', 'teardown': 'passed'}
                 for row in cases), 'A case did not pass all three phases.')
+    require(all(isinstance(row.get('subtests'), list) for row in cases),
+            'A case has no complete subtest observation list.')
+    for case in cases:
+        require(all(isinstance(row, dict) and row.get('nodeid') == case['nodeid'] and
+                    row.get('phase') == 'call' and row.get('outcome') == 'passed' and
+                    row.get('wasxfail') is False for row in case['subtests']),
+                'A subtest is adverse or belongs to another parent occurrence.')
 
 
-def checked_junit(path, collection):
+def checked_junit(path, collection, execution=None):
     require(0 < path.stat().st_size <= MAX_TEXT_BYTES, 'JUnit is missing, empty, or oversized.')
     root = ET.parse(path).getroot()
     require(root.tag in ('testsuites', 'testsuite'), 'Unexpected JUnit root.')
@@ -423,10 +445,28 @@ def checked_junit(path, collection):
             'JUnit case identities differ from collected occurrences.')
     suites = [root] if root.tag == 'testsuite' else list(root)
     require(suites and all(suite.tag == 'testsuite' for suite in suites), 'Unexpected JUnit suite.')
+    # The pinned pytest 9 JUnit writer increments its suite statistics for
+    # each passing subreport, while retaining one testcase per parent. Match
+    # that original header to the independent execution ledger; never rewrite
+    # XML or count subreports as additional collected tests.
+    subtest_counts = [0] * len(collection)
+    if execution is not None:
+        validate_execution(collection, execution, len(collection))
+        subtest_counts = [len(row['subtests']) for row in execution['cases']]
+    remaining = {}
+    for row, count in zip(collection, subtest_counts):
+        remaining.setdefault((row['classname'], row['name']), []).append(count)
     for suite in suites:
-        require(int(suite.get('tests', '-1')) == len(list(suite.iter('testcase'))) and
+        parents = list(suite.iter('testcase'))
+        subreports = 0
+        for case in parents:
+            occurrences = remaining.get((case.get('classname'), case.get('name')), [])
+            require(occurrences, 'JUnit has an unmatched parent occurrence.')
+            subreports += occurrences.pop(0)
+        require(int(suite.get('tests', '-1')) == len(parents) + subreports and
                 all(int(suite.get(key, '-1')) == 0 for key in ('failures', 'errors', 'skipped')),
-                'JUnit suite totals are incomplete or adverse.')
+                'JUnit suite totals differ from observed parent/subtest outcomes.')
+    require(not any(remaining.values()), 'JUnit omitted a recorded parent occurrence.')
     return suites
 
 
@@ -466,7 +506,8 @@ def worker(plan_path):
         after = identity(ci, bundle)
         require(before == after, 'Installed worker origin or Python inventory changed.')
         write_json(directory / 'installed-after.json', after)
-        checked_junit(directory / 'junit.xml', policy.collected)
+        checked_junit(directory / 'junit.xml', policy.collected,
+                      read_json(directory / 'execution.json'))
         write_json(directory / 'result.json', {'status': 'PASS', 'worker': plan['worker'],
                    'cases': len(policy.completed), 'installed_python_files': EXPECTED_PYTHON_FILES,
                    'native_dll_paths': 'PASS'})
@@ -714,7 +755,7 @@ def merge_results(evidence, destination, expected=EXPECTED_CASES):
                 'Worker did not finish installed identity and native-DLL checks.')
         require(read_json(directory / 'installed-before.json') ==
                 read_json(directory / 'installed-after.json'), 'Installed worker identity changed.')
-        for suite in checked_junit(directory / 'junit.xml', collection):
+        for suite in checked_junit(directory / 'junit.xml', collection, execution):
             merged.append(suite)
         counts[name] = count
     require(sum(counts.values()) == sum(expected.values()), 'Combined case count differs.')

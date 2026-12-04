@@ -1,0 +1,11 @@
+# Full CARR M: actual failure retained
+
+Source `e0730143282e89d6dce82d64f50ffabdaf547ef1`, tree `7f85d0714ed4dbef3b09a6d4bb51c6194484ff03`; run `47340339987`, attempt 1. Integrated job `145066232332` failed at step 47. Linux and keyboard jobs succeeded independently. Overall full acceptance is **not established**.
+
+The exact original reports the controller's `Repeated or unknown test phase` error after the first visible F in `probe_catalog_insights_actions.py`. Worker A collected 6,512 and printed a partial 751 passed / 1 failed summary; B collected 98 and was stopped before a complete result. The full 6,610 collection is preserved as an observation, never a passing gate. Step 47 lasted 19m56s; this was not the 60-minute outer timeout. Step 48 was skipped. The first five seal stages passed; the post-bulk seal and final whole-bulk validator were not reached.
+
+All counts in `counts.json` were recomputed from this run's originals: pre-bundle strict 444 rows / 12,125 passes, assistant 129 modules / 5,711 passes with 55 reviewed platform deselections, installed loopback/setup 3 / 133, five unmasked fixtures, and installed sync 383 passes with 15 reviewed platform deselections. Partial bulk results are excluded from accepted totals. The completed sibling peer is retained separately.
+
+The three full original job logs and terminal run/jobs/artifact API responses are retained. The integrated archive is artifact `15853475331`, 1,194,075 bytes, with GitHub-reported SHA256 `06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18`. The connector returned its file reference, but the executor connection was unavailable: independent ZIP-byte/hash/CRC/member verification for this artifact is **NOT_RUN**. No artifact failure marker, completed worker receipt or underlying first-F traceback is invented. Root/Native's separate source diagnosis concerns pytest 9 subtest reports; the current packet retains the actual failure unchanged.
+
+The already downloaded Linux and keyboard archives are preserved losslessly as base64 with their actual CRC/member-hash readbacks. Those prior checks completed before the executor outage. No new tests, model runs, workflow triggers or branch changes were performed for this evidence retention.
