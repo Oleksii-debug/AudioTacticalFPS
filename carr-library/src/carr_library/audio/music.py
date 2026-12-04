@@ -890,6 +890,14 @@ with contextlib.redirect_stdout(sys.stderr):
         raise RuntimeError('ACE-Step checkpoint code differs from the reviewed installed code')
     torch.manual_seed(job['seed']); torch.set_num_threads(job['threads'])
     class OfflineAceStepHandler(AceStepHandler):
+        # The pinned upstream resolver normally falls back from unavailable CUDA
+        # to MPS, XPU or CPU. Reject that before loading any model: the Studio
+        # resource lease and the recipe identify the explicitly selected device.
+        def _resolve_initialize_device(self, requested_device):
+            resolved = super()._resolve_initialize_device(requested_device)
+            if resolved != job['device'] or requested_device != job['device']:
+                raise RuntimeError('The selected ACE-Step device is unavailable; automatic fallback is disabled')
+            return resolved
         # The exact reviewed initializer ordinarily downloads absent components
         # (including an unused LM) and rewrites mismatched checkpoint code.
         # Its two verified extension hooks enforce read-only local assets here.
@@ -1138,6 +1146,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # Reject legacy checkpoints without deleting their audio or state.
     elif engine == 'ace-step':
         settings['acestep_receipt_revision'] = 1
+        # The former CUDA path could silently produce audio on CPU/MPS/XPU.
+        # Preserve its files but reject those ambiguous direct-job checkpoints.
+        if model.settings.get('device', 'cpu') == 'cuda':
+            settings['acestep_device_revision'] = 1
     if description:
         settings['description'] = description
     if direction is not None:

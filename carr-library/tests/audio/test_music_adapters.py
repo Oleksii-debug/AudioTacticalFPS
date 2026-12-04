@@ -338,3 +338,42 @@ def test_ace_step_parent_excludes_space_environment(tmp_path, monkeypatch, ffmpe
     if name is not None:
         assert os.environ[name] == value
     assert not list(tmp_path.glob('.ace-step-*'))
+
+
+@pytest.mark.parametrize('requested,resolved,accepted', [
+    ('cpu', 'cpu', True), ('cuda', 'cuda', True),
+    ('cuda', 'cpu', False), ('cuda', 'mps', False),
+    ('cuda', 'xpu', False), ('cpu', 'cuda', False),
+])
+def test_ace_step_worker_refuses_implicit_device_fallback(tmp_path, requested, resolved, accepted):
+    """The upstream initializer resolves its device before loading any weights."""
+    import subprocess
+
+    package = fake_ace_package(tmp_path)
+    request = request_for_worker(tmp_path, package)
+    request['device'] = requested
+    stage = Path(request['stage'])
+    (package / 'acestep/handler.py').write_text(
+        'from pathlib import Path\n'
+        'class AceStepHandler:\n'
+        ' def _resolve_initialize_device(self, requested_device):\n'
+        f'  return {resolved!r}\n'
+        ' def initialize_service(self, **kwargs):\n'
+        '  self.device = self._resolve_initialize_device(kwargs["device"])\n'
+        '  Path("model-load-marker").write_text(self.device)\n'
+        '  return "ready", True\n', encoding='utf-8')
+    result = subprocess.run(
+        [sys.executable, '-I', '-S', '-B', '-c', music._ACESTEP_WORKER],
+        input=json.dumps(request).encode(), capture_output=True,
+        cwd=stage, timeout=10, check=False)
+    marker = stage / 'model-load-marker'
+    if accepted:
+        assert result.returncode == 0, result.stderr.decode(errors='replace')
+        assert marker.read_text() == requested
+        assert json.loads(result.stdout)['frames'] == 80000
+        assert Path(request['output']).is_file()
+    else:
+        assert result.returncode != 0
+        assert b'automatic fallback is disabled' in result.stderr
+        assert not marker.exists()
+        assert not Path(request['output']).exists()
