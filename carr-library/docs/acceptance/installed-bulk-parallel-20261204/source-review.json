@@ -1,0 +1,125 @@
+{
+  "schema": "resonance.installed-bulk-source-review/1",
+  "status": "LOCAL_SOURCE_AND_CONTROLLER_CONTRACTS_PASS_WINDOWS_NOT_RUN",
+  "base_commit": "5f17bbfd8b7bd3035600bd8d89949c69fa0bdb59",
+  "entries": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "bytes": 135409,
+      "git_blob": "88854f3a8d3d7580416c57b9a09dd2c32156723e",
+      "sha256": "280820f4a81b209302c6a38c4aa1157ec733c7c03f9c18cdcb7eff0d6e06f230",
+      "preimage": "5cd3d59729d53a8add3331685c83c392478b6da8"
+    },
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "bytes": 49140,
+      "git_blob": "7699072b1c076a298cf145937d6d056e1950969f",
+      "sha256": "77363bc1e326f01cf157f577316ee67b6beb03de52d1534ccc14a6d165bc5eca",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "bytes": 21242,
+      "git_blob": "01d7a00ee7ce72df226f2dfb86fe4509350e11d9",
+      "sha256": "212d41e56da18aced6c2b99d11dd3d6d6cbdd5e3c0e25917e940283c26a92bd1",
+      "preimage": null
+    }
+  ],
+  "workflow_inverse_exact": true,
+  "original_child_sha256": "320005e393e8ecfcbd26c16cc8451abf2cd55f67ebd159d43a3bb153a1890589",
+  "original_prefix_only_root_argument_changed": true,
+  "original_postfix_exact": true,
+  "original_options_and_238_occurrences_exact": true,
+  "unique_selector_strings": 236,
+  "unique_modules": 233,
+  "A": {
+    "selector_occurrences": 233,
+    "cases": 6512
+  },
+  "B": {
+    "selector_occurrences": 5,
+    "cases": 98,
+    "modules": [
+      "tests/audio/test_media_conversion.py",
+      "tests/storage/test_media_conversion_backup.py",
+      "tests/audio/test_measured_book_audio.py",
+      "tests/audio/test_publication_cleanup.py",
+      "tests/audio/test_book_batch.py"
+    ]
+  },
+  "unchanged_all_cases": 6610,
+  "pytest_duplicate_arguments": "Preserved; pytest9.0.2 own normal deduplication unchanged; no --keep-duplicates",
+  "all_timeouts_unchanged": true,
+  "timeout_scalar_count": 62,
+  "seal_commands": 6,
+  "deadline": "Absolute original 60-minute step deadline captured at first PS line; cleanup/postseal reserve60; no new half-bulk limit",
+  "concurrency": "Exactly two existing owned families; original installed -I -B without -X utf8; worker-private TMP/TEMP/TMPDIR/cache/basetemp",
+  "identity": "Both workers check exactly474 installed Python files against existing ci_check identity before/after; original origin and native DLL postfix retained",
+  "failure_policy": "Root-approved fail-fast on actual adverse pytest report; both families settle, full partial evidence kept, no merged qualification on failure",
+  "cleanup_fixes": "Immediate stream registration; all closes/retention attempted with primary preservation; interrupt-deferred same-owner settlement before work removal",
+  "test_receipt": {
+    "command": [
+      "/workspace/scratch/resonance-finish-20261204-bulk/test-env/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "carr-library/tests/packaging",
+      "-p",
+      "test_installed_bulk_qualification.py",
+      "-v"
+    ],
+    "cwd": "/workspace/scratch/resonance-finish-20261204",
+    "exit_code": 0,
+    "elapsed_seconds": 2.5220706462860107,
+    "stdout_bytes": 8194,
+    "stdout_sha256": "0694981bbe0002054c5fef6d3a7164350d20f9a91d6340f10eba1aa3a7ea9b42",
+    "python": "Python 3.12.16",
+    "pytest": "9.0.2",
+    "scope": "local controller contracts only; no installed application/model/Windows acceptance"
+  },
+  "prior_local_failed_contract": "unittest-pytest-original.txt preserves incorrect synthetic duplicate expected4; actual original pytest9 dedup2 confirmed, new test corrected without production change",
+  "unexecuted": [
+    "Windows controller safety contracts",
+    "full 6610 installed bulk",
+    "complete bundle/installer qualification"
+  ],
+  "model_runs": 0,
+  "remote_mutations": 0,
+  "all_six_seal_commands_exact": true,
+  "local_originals": {
+    "original-child.py": {
+      "bytes": 18251,
+      "sha256": "320005e393e8ecfcbd26c16cc8451abf2cd55f67ebd159d43a3bb153a1890589"
+    },
+    "original-workflow.yml": {
+      "bytes": 156262,
+      "sha256": "1b9539319851f9433ffedd56b27c0c9f60374837bc4423a9992fc8838e6731f6"
+    },
+    "selection.json": {
+      "bytes": 11940,
+      "sha256": "e7a8dcdee42d2700e9bdad05705bce8962f8b31429fd4d77c0d47933c7ad1a2b"
+    },
+    "unittest-original.txt": {
+      "bytes": 4779,
+      "sha256": "ea79cad029bad58c036f64f3ce697326f727ec0bce344f8376df9e383b4aa481"
+    },
+    "unittest-pytest-original.txt": {
+      "bytes": 13500,
+      "sha256": "08dd3c5dcac716c8e1feca5c68f1bb53d7df11206bda39233e16e22d60605c96"
+    },
+    "unittest-pytest-corrected.txt": {
+      "bytes": 8194,
+      "sha256": "addc8ed341c7a845a4d4a962705a8b3b190a8096d3f7dc6a33c7c79c924a37d6"
+    },
+    "unittest-final-original.txt": {
+      "bytes": 8194,
+      "sha256": "0694981bbe0002054c5fef6d3a7164350d20f9a91d6340f10eba1aa3a7ea9b42"
+    },
+    "installed-bulk.patch": {
+      "bytes": 111237,
+      "sha256": "07da91dea8fccedca3d3038ff2e38caf66765459bc17094a2e50fc06bb01b719"
+    }
+  }
+}
