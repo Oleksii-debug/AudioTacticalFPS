@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   windows:
-    name: Windows / actual CMD and original JobProcess / three cases
+    name: Windows / actual CMD and original JobProcess / five cases
     runs-on: windows-2022
     timeout-minutes: 20
     defaults:
@@ -31,11 +31,11 @@ jobs:
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      PRODUCT_SHA: 5123720b1cf2896dc50abb23fd6040b229965a32
-      PRODUCT_TREE: fb637ab38d1e0ad2f23825a4dbd4058717f16d4d
+      PRODUCT_SHA: 616985330e3667dfc96dac129d1c89ca1c41d864
+      PRODUCT_TREE: 6968273556ddf5cf63c5c22413eebf11876f9db2
       BASE_SHA: 5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec
       SOURCE_PINS: >-
-        {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","src/carr_library/__init__.py":"e1c00d8eef35e3406c7bf4240adea8fd61a2793f","src/carr_library/audio/__init__.py":"fa4f87daacff1691f322fa3f67ea92bf0983dd50","src/carr_library/offline_policy.py":"8af7970729ebdbad82c2ebc6888b78efd140bbe5","src/carr_library/audio/capture_process.py":"ab51ef39e38ef55577d4c631ef22f66b0cff67f8","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/cleanup.py":"f73a023a1078cce32138bfe0d8ba88076f40da4c","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","scripts/windows_installer_launchers_smoke.py":"0ba2ab49c2f5fbd1d5300bc56b7b13dfc7a5d0a9","tests/packaging/test_installer_launcher_streams.py":"84cb0b5d9d70fa7d93f904aef1cc2deeb4be953b"}
+        {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","src/carr_library/__init__.py":"e1c00d8eef35e3406c7bf4240adea8fd61a2793f","src/carr_library/audio/__init__.py":"fa4f87daacff1691f322fa3f67ea92bf0983dd50","src/carr_library/offline_policy.py":"8af7970729ebdbad82c2ebc6888b78efd140bbe5","src/carr_library/audio/capture_process.py":"ab51ef39e38ef55577d4c631ef22f66b0cff67f8","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/cleanup.py":"f73a023a1078cce32138bfe0d8ba88076f40da4c","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","scripts/windows_installer_launchers_smoke.py":"0ba2ab49c2f5fbd1d5300bc56b7b13dfc7a5d0a9","tests/packaging/test_installer_launcher_streams.py":"05e82095598a827281839c390c4c3916d3d1715c","packaging/SetupLocalModel.cmd":"2ee28480a523c5f1e0e2ac9df76dee01eec8c3d4","packaging/StartLocalModel.cmd":"2f6b91bcbcfdb277beaf12294f5b709024e7baf6"}
     steps:
       - name: Preserve original LF bytes
         working-directory: ${{ github.workspace }}
@@ -43,10 +43,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Oleksii-debug/AudioTacticalFPS
-          ref: 5123720b1cf2896dc50abb23fd6040b229965a32
+          ref: 616985330e3667dfc96dac129d1c89ca1c41d864
           path: product
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11.9'
@@ -65,14 +65,15 @@ jobs:
               return subprocess.check_output(['git', *args], cwd=root).decode('ascii').strip()
           assert git('rev-parse', 'HEAD') == os.environ['PRODUCT_SHA']
           assert git('rev-parse', 'HEAD^{tree}') == os.environ['PRODUCT_TREE']
-          assert git('rev-parse', 'HEAD^') == os.environ['BASE_SHA']
+          assert git('rev-parse', 'HEAD^') == '5123720b1cf2896dc50abb23fd6040b229965a32'
+          assert git('rev-parse', 'HEAD^^') == os.environ['BASE_SHA']
           assert not git('status', '--porcelain', '--untracked-files=no')
           expected_delta = {
               'M\tcarr-library/scripts/windows_installer_launchers_smoke.py',
               'A\tcarr-library/tests/packaging/test_installer_launcher_streams.py'}
-          assert set(git('diff', '--name-status', 'HEAD^', 'HEAD', '--').splitlines()) == expected_delta
+          assert set(git('diff', '--name-status', 'HEAD^^', 'HEAD', '--').splitlines()) == expected_delta
           pins = json.loads(os.environ['SOURCE_PINS'])
-          assert len(pins) == 11
+          assert len(pins) == 13
           for relative, expected in pins.items():
               path = root / relative
               assert path.is_file() and not path.is_symlink(), relative
@@ -86,7 +87,7 @@ jobs:
               'workflow_commit': os.environ['GITHUB_SHA'], 'source_blobs': pins,
               'python': sys.version, 'platform': platform.platform(),
               'changed_paths': sorted(expected_delta),
-              'scope': 'Qualifier stdin and three focused real owned-stream cases; product unchanged.'}
+              'scope': 'Qualifier stdin and five focused real owned-stream cases; product unchanged.'}
           (output / 'source-before.json').write_text(json.dumps(record, sort_keys=True, indent=2) + '\n', encoding='utf-8')
           print(json.dumps(record, sort_keys=True))
           PY
@@ -117,7 +118,7 @@ jobs:
           python -I -B -X utf8 scripts/ci_check.py --jobs 1 \
             tests/packaging/test_installer_launcher_streams.py \
             2>&1 | tee ../../canonical-launcher-results/source-contracts.txt
-      - name: Require all three cases and unchanged source
+      - name: Require all five cases and unchanged source
         run: |
           set -euo pipefail
           python -I -B -X utf8 - <<'PY'
@@ -132,7 +133,7 @@ jobs:
           rows = [match.groups() for line in lines if (match := pattern.fullmatch(line))]
           assert len(rows) == 1
           assert rows[0][:2] == ('PASS', 'tests/packaging/test_installer_launcher_streams.py')
-          assert tuple(map(int, rows[0][2:])) == (3, 0, 0, 0)
+          assert tuple(map(int, rows[0][2:])) == (5, 0, 0, 0)
           assert [line for line in lines if line.startswith('Required suites complete:')] == [
               'Required suites complete: 1; passed=1; failed=0']
           pins = json.loads(os.environ['SOURCE_PINS'])
@@ -149,8 +150,10 @@ jobs:
           (output / 'source-after.json').write_text(json.dumps(after, sort_keys=True, indent=2) + '\n', encoding='utf-8')
           receipt = {'schema': 'resonance.canonical-launcher-stdin/1', 'status': 'PASS',
               'product_commit': os.environ['PRODUCT_SHA'], 'product_tree': os.environ['PRODUCT_TREE'],
-              'workflow_commit': os.environ['GITHUB_SHA'], 'passed': 3, 'failed': 0, 'skipped': 0,
-              'writable_input_refusal': 'PASS', 'actual_native_cmd_cases': 2,
+              'workflow_commit': os.environ['GITHUB_SHA'], 'passed': 5, 'failed': 0, 'skipped': 0,
+              'writable_input_refusal': 'PASS', 'actual_native_cmd_cases': 4,
+              'input_consumers': 'Unchanged shipped SetupLocalModel/StartLocalModel CMD and real Python input()',
+              'input_line_endings': ['LF', 'CRLF'], 'serialization': 'UNCHANGED',
               'owned_jobprocess_and_readonly_lifetime': 'PASS',
               'log_bytes': len(raw), 'log_sha256': hashlib.sha256(raw).hexdigest(),
               'installed_bundle': 'NOT_RUN', 'model_inference': 'NOT_RUN',
