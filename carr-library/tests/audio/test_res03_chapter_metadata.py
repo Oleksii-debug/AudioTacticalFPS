@@ -1075,3 +1075,62 @@ def test_epub_v2_exact_package_binding(rendered, tmp_path, monkeypatch):
     assert sha256(original.read_bytes()).hexdigest() == old_hash
     assert publishing.inspect_epub(original) == accepted
     assert len(tone.calls) == 2
+
+
+def test_epub_v2_exact_provenance_envelope(rendered, tmp_path, monkeypatch):
+    """Reject ambiguous provenance without changing the measured audio or original."""
+    import json
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-envelope.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = ('root-tag', 'root-attr', 'root-text', 'extra-sibling', 'duplicate',
+             'node-attr', 'node-child', 'node-tail', 'float-size', 'formatting')
+    for fault in cases:
+        target = tmp_path / ('envelope-' + fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == 'META-INF/metadata.xml':
+                    root = ET.fromstring(raw)
+                    node = root[0]
+                    if fault == 'root-tag':
+                        root.tag = 'metadata'
+                    elif fault == 'root-attr':
+                        root.set('href', 'outside.xml')
+                    elif fault == 'root-text':
+                        root.text = 'unbound metadata'
+                    elif fault == 'extra-sibling':
+                        ET.SubElement(root, 'unbound').text = 'extra'
+                    elif fault == 'duplicate':
+                        ET.SubElement(root, node.tag, format='application/json').text = '{}'
+                    elif fault == 'node-attr':
+                        node.set('href', 'outside.xml')
+                    elif fault == 'node-child':
+                        ET.SubElement(node, 'unbound').text = 'extra'
+                    elif fault == 'node-tail':
+                        node.tail = 'unbound metadata'
+                    elif fault == 'float-size':
+                        data = json.loads(node.text)
+                        data['audio']['identity']['size'] = float(data['audio']['identity']['size'])
+                        node.text = json.dumps(data, ensure_ascii=False)
+                    else:
+                        ET.indent(root)
+                    raw = ET.tostring(root, encoding='utf-8', xml_declaration=True)
+                output.writestr(info, raw)
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_metadata', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted, fault
+        if fault == 'formatting':
+            assert publishing.inspect_epub(target) == accepted
+        else:
+            with pytest.raises(ValueError, match='EPUB (provenance envelope|audio identity)'):
+                publishing.inspect_epub(target)
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted
