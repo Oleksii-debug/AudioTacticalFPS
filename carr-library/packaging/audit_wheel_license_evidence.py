@@ -6,6 +6,7 @@ installation, execution or redistribution of downloaded wheel contents.
 from __future__ import annotations
 
 import argparse
+from email.header import Header, decode_header
 from hashlib import sha256
 import json
 from pathlib import Path, PurePosixPath
@@ -41,15 +42,34 @@ REVIEWED_NOTICE_ENCODINGS = {
 
 def _safe_notice_path(name):
     """Admit an ordinary relative path representable by Windows file APIs."""
-    if (not name or PurePosixPath(name).is_absolute()
-            or any(ord(c) < 32 or ord(c) == 127 or c in '\\:<>"|?*' for c in name)):
+    if (not isinstance(name, str) or not name or PurePosixPath(name).is_absolute()
+            or any(ord(c) < 32 or 127 <= ord(c) <= 159 or 0xd800 <= ord(c) <= 0xdfff
+                   or c in '\\:<>"|?*' for c in name)):
         return False
     reserved = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
     reserved.update(prefix + digit for prefix in ("COM", "LPT")
                     for digit in "123456789¹²³")
     return all(part not in ("", ".", "..") and not part.endswith((" ", "."))
+               and len(part.encode("utf-16-le")) <= 510
                and part.split(".", 1)[0].rstrip(" ").upper() not in reserved
                for part in name.split("/"))
+
+
+def _declared_notice_path(value):
+    # The shared wheel parser uses email's compat32 policy. Its Header object
+    # preserves non-ASCII raw header bytes; str(value) would replace them.
+    if isinstance(value, Header):
+        chunks = decode_header(value)
+        if (len(chunks) != 1 or chunks[0][1] != "unknown-8bit"
+                or not isinstance(chunks[0][0], bytes)):
+            raise ValueError("unsafe declared license path encoding")
+        try:
+            value = chunks[0][0].decode("utf-8", errors="strict")
+        except UnicodeDecodeError as exc:
+            raise ValueError("unsafe declared license path encoding") from exc
+    if not _safe_notice_path(value):
+        raise ValueError("unsafe declared license path")
+    return value
 
 
 def _bounded_bytes(path, maximum):
@@ -118,6 +138,7 @@ def _license_members(path, metadata):
     declared = metadata.get_all("License-File", [])
     if len(declared) > MAX_LICENSE_FILES:
         raise ValueError("license declaration exceeds file-count budget")
+    declared = [_declared_notice_path(value) for value in declared]
     if len({name.casefold() for name in declared}) != len(declared):
         raise ValueError("ambiguous declared license path")
     with ZipFile(path) as archive:
@@ -159,8 +180,6 @@ def _license_members(path, metadata):
                 by_name[name] = info
         missing = []
         for name in declared:
-            if not _safe_notice_path(name):
-                raise ValueError("unsafe declared license path")
             matches = [candidate for candidate in (prefix + "licenses/" + name, prefix + name)
                        if candidate in archive.namelist()]
             if len(matches) > 1:
