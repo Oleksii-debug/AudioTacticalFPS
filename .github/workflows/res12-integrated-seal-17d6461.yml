@@ -395,7 +395,7 @@ jobs:
           assert not any(c.find(k) is not None for c in cases for k in ('failure','error','skipped'))
           PY
       - name: Newly integrated published inventory and Stop rollback
-        if: '!cancelled() && steps.admission.outcome == \'success\''
+        if: steps.admission.outcome == 'success' && !cancelled()
         run: |
           set -euo pipefail
           python -m pytest -ra -q tests/audio/test_res12_seal_inventory.py tests/audio/test_res12_seal_stop_inventory.py --junitxml=res12-native-results/seal-inventory.xml
@@ -406,7 +406,7 @@ jobs:
           assert not any(c.find(k) is not None for c in cases for k in ('failure','error','skipped'))
           PY
       - name: Adjacent assistant review, diarization and research export regressions
-        if: '!cancelled() && steps.admission.outcome == \'success\''
+        if: steps.admission.outcome == 'success' && !cancelled()
         run: python -m pytest -ra -q tests/assistant/test_res06_review_voice_binding.py tests/test_transcription_diarization.py tests/research/test_res11_export_roundtrip.py --junitxml=res12-native-results/adjacent-postmerge.xml
       - name: Current audio production and cache identity regressions
         if: steps.admission.outcome == 'success' && !cancelled()
