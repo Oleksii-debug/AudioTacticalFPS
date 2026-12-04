@@ -1,0 +1,42 @@
+name: RES-06 CI-only bytecode provenance
+on:
+  push:
+    branches: ['resonance/res06-bytecode-ci-41f888b']
+permissions:
+  contents: read
+jobs:
+  source-provenance:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Bind exact source candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "41f888b434237ac5ef3ad8d45a19ffbacc70096f"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/res06-ci-only-bytecode.yml"
+          git rev-parse HEAD
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install only source-test dependency
+        run: python -m pip install pytest==9.0.2
+      - name: Run real Git and CPython source provenance tests
+        working-directory: carr-library
+        run: |
+          python --version
+          git --version
+          python -B -m pytest -q -p no:cacheprovider tests/audio/test_res01_source_provenance.py tests/audio/test_res06_working_directory_provenance.py
