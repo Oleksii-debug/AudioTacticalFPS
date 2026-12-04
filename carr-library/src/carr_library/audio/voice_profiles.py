@@ -717,12 +717,16 @@ class ManagedVoiceEngine:
         with self._admitted(voice, cancelled) as (_, _, binding, _, _):
             return self.registry.segment_limit(binding['voice_id'], cancelled=cancelled)
 
-    def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
+    def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+        return self.synthesize(text, output, resource_lease=resource_lease, **settings)
+
+    def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False,
+                   resource_lease=None, **settings):
         _cancel(cancelled)
         if type(language) is not str or len(language) > 64 or not language.isascii():
             raise ValueError('Use an explicit language code such as uk or en-US.')
         normalized = _languages([language], output=True)[0]
-        from .engines import _output, _publish, _wave_info
+        from .engines import _output, _publish, _wave_info, synthesize_with_resources
         from tempfile import TemporaryDirectory
 
         _cancel(cancelled)
@@ -742,8 +746,8 @@ class ManagedVoiceEngine:
                 _cancel(cancelled)
                 if normalized not in binding['languages']:
                     raise ValueError('This profile has no reviewed binding for that language; no fallback was used.')
-                self.registry.synthesize(text, ready, voice=binding['voice_id'],
-                    language=language, cancelled=cancelled, **settings)
+                synthesize_with_resources(self.registry, text, ready, resource_lease=resource_lease,
+                    voice=binding['voice_id'], language=language, cancelled=cancelled, **settings)
                 _wave_info(ready, cancelled=cancelled)
             return output
         except AudioCleanupPending as exc:

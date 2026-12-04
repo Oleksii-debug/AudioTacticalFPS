@@ -15,7 +15,7 @@ import threading
 import unicodedata
 from uuid import uuid4
 
-from ..audio.engines import Voice, _request, speech_segment_limit
+from ..audio.engines import Voice, _request, speech_segment_limit, synthesize_with_resources
 from ..audio.ffmpeg import wav_info
 from ..audio.capture_types import AudioBudget
 from ..audio.playback_processing import PlaybackControls, prepare_playback
@@ -493,7 +493,8 @@ class SpeechSession:
                         lease.checkpoint()
                         return False
                     stopped()
-                    self.registry.synthesize(value, path, **asdict(settings), cancelled=stopped)
+                    synthesize_with_resources(self.registry, value, path, resource_lease=lease,
+                                              **asdict(settings), cancelled=stopped)
                     stopped()
                     payload_identity = file_identity(regular_file(path))
                     info = wav_info(path)
