@@ -1,0 +1,1265 @@
+{
+  "schema": "res09-hymt3-receiver/1",
+  "phase": "final",
+  "status": "PASS",
+  "started_at": "2026-12-04T15:12:18.357971+00:00",
+  "source_only": true,
+  "application_build_install": "NOT_RUN",
+  "model_download": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "linguistic_quality": "NOT_REVIEWED",
+  "quality_acceptance": "NOT_ACCEPTED",
+  "manifest": {
+    "bytes": 18273,
+    "sha256": "4142fcd0eb2e55aeb09ddd82b1ea3ff6994018c7bdd15d8fda4c11547573b91c"
+  },
+  "evaluation_recipe": {
+    "id": "hymt3-readme-hf-dual-eos-absent-eom-v1",
+    "label": "Hy3 README sampling + HF dual-EOS via absent-EOM mapping",
+    "sampling": {
+      "temperature": 0.7,
+      "seed": 42,
+      "top_k": 20,
+      "top_p": 0.6,
+      "min_p": 0,
+      "repeat_penalty": 1.05,
+      "presence_penalty": 0,
+      "frequency_penalty": 0,
+      "repeat_last_n": 2048
+    },
+    "default_recipe": "hymt3-readme-hf-dual-eos-absent-eom-v1",
+    "baseline_source_lock_sha256": "286a5de22bcf37ab47efccd59a637035f36d4bdb18e1b21b8b97f3458ce5f135",
+    "input": {
+      "path": "carr-library/packaging/hymt3-qualification/evaluation-recipes.json",
+      "bytes": 769,
+      "sha256": "478e6e23fcdd996c607e9f48e1fbeb57da32a9964037541708936e9005da227f"
+    },
+    "quality_acceptance": "NOT_ACCEPTED"
+  },
+  "identity_before": {
+    "product": {
+      "commit": "d5849eb878a165af5b0c29e10a7204253796c6fa",
+      "tree": "8c36dba0a83123d72825ad9ae5fbd96689877d42",
+      "clean": true,
+      "application_installed": false,
+      "application_source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
+      "base_product": "75ffb29717a42551e1d248a17be595ac572446fc"
+    },
+    "control_commit": "b884def79fb04474301e5ad85ba6aa60c48d4afe",
+    "control_tree": "55878ea612a366c35e5d6d03c7aaac7632118960",
+    "compiled_inputs": {
+      "product/carr-library/scripts/res09_hymt3_protocol.py": {
+        "bytes": 12937,
+        "sha256": "396dc9a9c28cf8eee493f0eb3ae00d8b19dc12157d2d5de187288cb8d314a5a1",
+        "blob": "375ecceec345453044854d9f1b2d4bb77edb58f8"
+      },
+      "product/carr-library/scripts/res09_hymt3_assets.py": {
+        "bytes": 16593,
+        "sha256": "6428045459ca424a02987fc24defb03ebc028489214f70490cdd10bfc41a93bc",
+        "blob": "1b226a9318ba64d88baf7da5b26ffbdbd258f6b9"
+      },
+      "product/carr-library/scripts/res09_hymt3_model.py": {
+        "bytes": 24075,
+        "sha256": "8eff069d943ee8177161b751e6a41161d9506dc19dc9959f125e8c97ad3fe7e8",
+        "blob": "24b0018594f4f77b414beeb13adbb94fe4fbdf17"
+      },
+      "product/carr-library/scripts/res09_hymt3_gguf.py": {
+        "bytes": 17412,
+        "sha256": "53cd98e51c3bf9e1ac8616f93dd4de2ae64fbf01393b73fc920e2bdafb8a82e2",
+        "blob": "c49a13c4d8ca97d4300eb1038a545f14d8c0774d"
+      },
+      "product/carr-library/scripts/res09_hymt3_runtime_probe.py": {
+        "bytes": 16379,
+        "sha256": "5966ba5334c3e216446b76de57b49b769226fbd2b5907816e011e4f4abdf9541",
+        "blob": "1bc046d4e5beb59576167bd408b85988474e05d3"
+      },
+      "product/carr-library/scripts/qualify_res09_hymt3_source.py": {
+        "bytes": 47259,
+        "sha256": "85ff793e0d97c054c585618ad8146850c7d7354be996d26797e54babfaf317d7",
+        "blob": "25a320c3aceeac0c4b44b1ced26848b268e88311"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt3_protocol.py": {
+        "bytes": 17492,
+        "sha256": "b109e00988fd82b8562d63e36c2db7f638799ba9788ed2c91172df076508c7c6",
+        "blob": "83aa78302ec2cbc1b03f986c764733f18ffb62fb"
+      },
+      "product/carr-library/tests/test_res09_hymt3_model.py": {
+        "bytes": 22892,
+        "sha256": "b35cb0f97bc7da184c967d85310ad5608376cf11ff2fc59ea6618f1b990668d9",
+        "blob": "e671d2af84740639ea167e024b4ca6b98faf8aa2"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt3_source_qualification.py": {
+        "bytes": 39128,
+        "sha256": "447dd1050beedf01a45208c9a543dbda9f6cb0b3bb6cb7710a1974a30b40f933",
+        "blob": "979f03e0454d4cbd80e8511bb3d67820c52381d4"
+      },
+      "product/carr-library/tests/loopback/test_hymt3_native_protocol.py": {
+        "bytes": 23364,
+        "sha256": "c9421fd665cb31ad0383c0957bb8dd1d13d35eb855cf7585edeaae90667ad854",
+        "blob": "cd967c5b4e84d1355fe71605cef577485c9da5c0"
+      },
+      "product/carr-library/packaging/setup_local_model.py": {
+        "bytes": 26051,
+        "sha256": "8e15702a9b45fb1a2b514abe8cb52148177709b6d7dbb89977e265978efd4a8c",
+        "blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982"
+      },
+      "product/carr-library/scripts/ci_check.py": {
+        "bytes": 30738,
+        "sha256": "3036754d6eb49126d85bf61513a9d071ac2f8e5fecbcbaabb5e57fac9964f07b",
+        "blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61"
+      },
+      "product/carr-library/scripts/res09_quality_cases.py": {
+        "bytes": 13346,
+        "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+        "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25"
+      },
+      "product/carr-library/scripts/res09_hplt_holdout.json": {
+        "bytes": 3155,
+        "sha256": "01a3f05ece4111748d415671d7de7492c34fab8778289fca3248d56fa09c1ea6",
+        "blob": "2062a6b23edb2fb83cb5b75413ceeb422468dd7b"
+      },
+      "product/carr-library/scripts/res09_translategemma_holdout.json": {
+        "bytes": 3576,
+        "sha256": "db0e0e7b1efd96f9bb8a53225f0b2547865f4727a3a4479e78960b61006e171f",
+        "blob": "d0a7658c7528708076f9476f6c97a873d688d91b"
+      },
+      "product/carr-library/packaging/hymt3-qualification/source-lock.json": {
+        "bytes": 15609,
+        "sha256": "286a5de22bcf37ab47efccd59a637035f36d4bdb18e1b21b8b97f3458ce5f135",
+        "blob": "b5698e79180eb75efa6246fa672d08760013e68d"
+      },
+      "product/carr-library/packaging/hymt3-qualification/requirements.lock": {
+        "bytes": 344,
+        "sha256": "73780315c51544cbd1507e0c251157405825659aaf6daba53c33029fc858e297",
+        "blob": "4efd2832ccdc23930b42244044bc2dea9a5d8fb4"
+      },
+      "product/carr-library/packaging/hymt3-qualification/evaluation-recipes.json": {
+        "bytes": 769,
+        "sha256": "478e6e23fcdd996c607e9f48e1fbeb57da32a9964037541708936e9005da227f",
+        "blob": "2f9566e628cf6c59d37ee109f9a4ea16bbf0244a"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt3_recipes.py": {
+        "bytes": 20362,
+        "sha256": "810c9124785205cd08f9fa22e5e1e565c93ecb2e67b42c782fdd42701cc4bc7a",
+        "blob": "4fd733d82da7ab570b2ad54b23c9485321fc19d3"
+      },
+      "product/carr-library/tests/fixtures/hymt3/gguf-observation-original.json": {
+        "bytes": 203887,
+        "sha256": "b1be6017e7f1f4920b0dc1058d4c4cffb47970a62717654a54144d62d8a0106f",
+        "blob": "33967849010e1c4e10e847a80013d5c78e4f87a8"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/LICENSE.txt": {
+        "bytes": 9673,
+        "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+        "blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/README.md": {
+        "bytes": 21221,
+        "sha256": "dcba51d1b15ba208a4646ba96440ddae40ba748402051e7c738d20267fca575a",
+        "blob": "08571c1adfd84b3597fb1978325ab4b1bafad11e"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/chat_template.jinja": {
+        "bytes": 662,
+        "sha256": "788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677",
+        "blob": "cfa52f550c16e3be14adcf73aa87454840365af2"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/config.json": {
+        "bytes": 1349,
+        "sha256": "fde831b202d5e43429c43a425d9d3d139e9453502a2dd84f64e362fa0dac983a",
+        "blob": "33721a59fe602c4f126fd8e8c93a6598da3657ca"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/generation_config.json": {
+        "bytes": 217,
+        "sha256": "f786ed6734246caf78549360455c8bd56f6a8dae891a8e276235edb4a02bef47",
+        "blob": "6029032f51d6ae962d02e6e291144c1a512ddf94"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/special_tokens_map.json": {
+        "bytes": 431,
+        "sha256": "c6571f2ee67c36fa93d7f688ee6fd43f5b84784e895f3e6a4eb8c2657379758e",
+        "blob": "69616c3ce4f112e9b3b7e24bc0b3cfb6e8a85ad0"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/tokenizer_config.json": {
+        "bytes": 37763,
+        "sha256": "1fffdb809549222938f4a732645dd984c7c0b2973d592c2d01e05425274317da",
+        "blob": "35aaca5bec41602707a6a10c46faa419ddb2b6ab"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/gguf/Hy-MT3-7B-Q8_0.gguf.lfs-pointer.txt": {
+        "bytes": 135,
+        "sha256": "42c683ed8f4e7d5fd26fc6ce7d73024b019a2232e3415b471da2a5b1e15303ce",
+        "blob": "1c139e2b2e90345aa9d71a78292ec1c1a5061a78"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/gguf/LICENSE.txt": {
+        "bytes": 9673,
+        "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+        "blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/gguf/README.md": {
+        "bytes": 21327,
+        "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b",
+        "blob": "35287e2b457916b76fb3c65d30f715fe38035b32"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/inspection.json": {
+        "bytes": 83897,
+        "sha256": "9bfcd45380f69d9e0de251f31d6b242e9c42abfdda9c1d4553f5189642f32cc3",
+        "blob": "f4db665fa18ad56b9fac6d649181b7a6114bddee"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-inventory.json": {
+        "bytes": 8644,
+        "sha256": "4a34c8d3a61750be4460d7fe98f5b4723e615603c90004c53106e20f2c2e46d7",
+        "blob": "5b37a788203261de66a7b517e497de629441c2fa"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-notices/LICENSE-curl": {
+        "bytes": 1062,
+        "sha256": "55f407e7e7100c3188c8988374f472e0a7c0ecaf7ee3ff4796ea391274cc346d",
+        "blob": "ecaca48e687318a3a5be6e6b7bef37a3c0470d9c"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-notices/LICENSE-httplib": {
+        "bytes": 1095,
+        "sha256": "d5eab7ee2adb2247b367450741f932c6820a883a45ea682a4e2588a8d28b88e9",
+        "blob": "d95fc43e8f9fdb98e4fb550273545542d44bae6d"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-notices/LICENSE-jsonhpp": {
+        "bytes": 1096,
+        "sha256": "61e08da79c44061654015ce6b0c4061c23ee1dd18237fbf09e9bfda3c0ea2831",
+        "blob": "7ea9a8d4f9a81081a69dd151581b3aa93c33f79d"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-notices/LICENSE-linenoise": {
+        "bytes": 1498,
+        "sha256": "6d7830bc0b53fa551168ef13b12e27073f451edd751d4b4b2ff03442cfe77378",
+        "blob": "455160f181435bfd84c1923352e4a41e69cc2941"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-source/LLAMA_LICENSE.txt": {
+        "bytes": 1078,
+        "sha256": "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d",
+        "blob": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a"
+      },
+      "control/carr-library/scripts/qualify_res09_hymt3_receiver.py": {
+        "bytes": 48297,
+        "sha256": "56778ac9a95cdd59b9583393193efb05a3de7aa9510dfe847945de3eac0b539e",
+        "blob": "729a10af7afb8ee4d7ae93968cc41b2085346c27"
+      },
+      "control/carr-library/tests/packaging/test_hymt3_receiver.py": {
+        "bytes": 38276,
+        "sha256": "cf522aea07f9ec89a0439f66109b28fb555a7b2b04cea193d1b492f597e84636",
+        "blob": "a5616387ba177e7b68571d2dd5d017e636b9b803"
+      }
+    }
+  },
+  "phases": {
+    "identity": "PASS",
+    "oracles": "PASS",
+    "common": "PASS",
+    "loopback": "PASS"
+  },
+  "module_results": [
+    {
+      "module": "carr-library/tests/packaging/test_hymt3_receiver.py",
+      "passed": 10,
+      "nodes": [
+        {
+          "id": "ReceiverOracles.test_direct_native_selection_cannot_bypass_any_original_source_receipt",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "ReceiverOracles.test_exact_manifest_retains_all_84_product_and_ten_receiver_methods",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "ReceiverOracles.test_finalization_reopens_original_nodes_logs_process_and_source_identity",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "ReceiverOracles.test_native_cannot_drop_original_case_hide_refusal_or_promote_quality",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "ReceiverOracles.test_native_command_failure_stays_primary_after_parent_framing_failure",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "ReceiverOracles.test_native_requires_actual_source_runtime_owners_and_effective_loaded_eog",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "ReceiverOracles.test_parent_frames_complete_source_bound_files_after_exact_settled_owner",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "ReceiverOracles.test_parent_reopened_provenance_and_mutated_inventory_are_retained_without_admission",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "ReceiverOracles.test_parent_requires_positive_exact_owner_before_any_evidence",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "ReceiverOracles.test_real_whole_unittest_adapter_refuses_failure_skip_xfail_xpass_and_subtest",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        }
+      ],
+      "receipt": {
+        "bytes": 41252,
+        "sha256": "debfa06df4d2aaae8d66c60d1b9bcfc842e44f84fd9ffa026e57331625f07aa1"
+      },
+      "logs": {
+        "stdout": {
+          "bytes": 56059,
+          "sha256": "9dff9b740c871374707ff58c27cb6318d88996e26fff748cfa7ec16d5daae0de"
+        },
+        "stderr": {
+          "bytes": 2038,
+          "sha256": "99dbf0d11ff946bae4d2dfc10e8cef01be4a9a3d844b9e15232e70a62545a8c0"
+        }
+      },
+      "process_sha256": "e03140bb9dc42577359aace81d7664235a1eb262b71bb966464ebf6f850c559d",
+      "seconds": 1.2180000000000177
+    },
+    {
+      "module": "carr-library/tests/packaging/test_res09_hymt3_protocol.py",
+      "passed": 20,
+      "nodes": [
+        {
+          "id": "HyMT3ProtocolContracts.test_admitted_tokens_and_completion_request_own_their_lists",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_ambiguous_tokenizer_response_is_refused",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_bounded_json_rejects_duplicates_nonfinite_invalid_utf8_and_overflow",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_changed_missing_duplicate_or_untyped_metadata_cannot_admit_tokens",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_changed_original_request_is_not_accepted_as_the_fixed_protocol",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_complete_exact_prompt_completion_preserves_original_output",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_completion_request_has_fixed_original_limits_and_sampling",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_completion_settings_cannot_replace_fixed_sampling_or_stop_rules",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_context_input_bound_is_exact_and_cannot_be_bypassed_with_boolean_ids",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_extra_bos_eos_system_turn_and_invalid_token_shapes_are_refused",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_identifier_multisets_are_checked_without_claiming_translation_quality",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_incomplete_foreign_or_untyped_completion_outcomes_fail",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_input_controls_empty_oversize_and_undeclared_directions_fail",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_native_float32_sampling_receipts_are_admitted_without_tolerance",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_native_tokenization_explicitly_uses_the_full_turn_without_auto_tokens",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_nonfinite_or_negative_native_timings_are_refused",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_official_single_user_prompt_preserves_complete_source_bytes",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_original_token_counts_and_completion_budget_are_required",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_processed_prompt_rejects_extra_bos_changed_source_or_wrong_template",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ProtocolContracts.test_the_exact_single_dense_bpe_model_declaration_is_required",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        }
+      ],
+      "receipt": {
+        "bytes": 44197,
+        "sha256": "93e2fcc4563c6e4d1f686e41a1a6774413b0ced7cff6fbfea6d331bf8abc51cd"
+      },
+      "logs": {
+        "stdout": {
+          "bytes": 60075,
+          "sha256": "3a2f79eb71cc58249937cbca14198b972291157c8fa23a73b0183ed0dbc5f665"
+        },
+        "stderr": {
+          "bytes": 3836,
+          "sha256": "c5271edd90b16a37039f5a7254abef550ccc6d38244b3ceb6e2ee97ee6ce7a9c"
+        }
+      },
+      "process_sha256": "a240aa629cfa54b6ac1f6ee7855bf5c700bb02b8cac488e40788aca106d8e171",
+      "seconds": 0.03100000000000591
+    },
+    {
+      "module": "carr-library/tests/test_res09_hymt3_model.py",
+      "passed": 24,
+      "nodes": [
+        {
+          "id": "Hy3ModelAdmissionTests.test_actual_print_info_grammar_records_full_raw_binary_hash",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_actual_string_bound_utf8_truncation_and_digest_refuse",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_all209_actual_control_rows_are_required_and_typed",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_ambiguous_roles_refuse_and_exact_native_harmony_exception_is_preserved",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_array_ranges_and_types_cannot_escape_the_old_header_caps",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_cancellation_after_final_data_is_preserved_and_reader_is_restored",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_complete128167_entry_classifier_retains_all_named_and_raw_special_ids",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_complete_header_array_and_byte_accounting_authorities_are_fixed",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_duplicate_effective_vocabulary_strings_including_empty_alias_refuse",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_exact_captured354_directory_and_metadata_are_admitted",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_existing_automatically_detected_eom_is_not_replaced",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_full_classifier_refuses_bad_last_type_piece_and_incomplete_arrays",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_full_tensor_rows_refuse_shape_type_offset_duplicate_and_omission",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_inspect_original_failure_survives_late_rewind_and_final_cancellation",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_inspect_uses_same_borrowed_reader_and_restores_after_success",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_last_vocabulary_entry_and_all_native_heuristic_matches_are_observed",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_native_eog_and_fim_superset_is_preserved_without_exact_hf_equivalence",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_old_hy2_eos_and_declared_eom_cannot_enter_hy3",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_only_absent_eom_maps_to_second_hf_eos_preserving_original_roles",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_original_read_error_survives_restore_failure_without_close",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_partial_forged_or_untyped_scan_receipts_are_refused",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_raw_dump_missing_duplicate_and_foreign_loaded_roles_are_refused",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_real_array_read_retains_position_and_authenticates_original_bytes",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "Hy3ModelAdmissionTests.test_scalar_and_type_changes_including_captured_float_are_refused",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        }
+      ],
+      "receipt": {
+        "bytes": 45383,
+        "sha256": "5e529d08da38018e84f121de65880c0b36af2543d799c50d590078d2522e7b01"
+      },
+      "logs": {
+        "stdout": {
+          "bytes": 61655,
+          "sha256": "d8bb83562c60d4d29ac452e839810deca56a1b131030ea1d0fa1bacb9c8eb02d"
+        },
+        "stderr": {
+          "bytes": 4608,
+          "sha256": "aa349ed66ed7ec4ef2d91cad49c87d14835a80a15ffec0ff5f1377443ca0af85"
+        }
+      },
+      "process_sha256": "1522d79ebda9f87fbb0cd64634d65d580682d78cce392e59a7bd765be255f7ac",
+      "seconds": 0.7340000000000373
+    },
+    {
+      "module": "carr-library/tests/packaging/test_res09_hymt3_source_qualification.py",
+      "passed": 19,
+      "nodes": [
+        {
+          "id": "HyMT3ControllerContracts.test_authentic_originals_are_copied_before_first_fixed_transport_boundary",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_consent_refuses_before_source_or_download_mutation",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_current_source_admission_uses_exact_checkout_and_sanitized_git",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_exact_original_inspection_model_runtime_and_protocol_inputs_are_bound",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_final_hash_data_and_eof_observations_still_obey_cancellation",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_fixed_command_absent_eom_override_and_environment_preserve_all_budgets",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_observed_nonzero_stays_primary_across_log_and_receipt_retention_failures",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_original_frames_keep_raw_bytes_and_preserve_read_failure_through_close",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_parent_authority_waits_for_reader_close_and_retains_first_failure",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_parent_handoff_real_child_keeps_large_originals_out_of_ordinary_logs",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_parent_mode_failed_run_preserves_original_without_dumping_all_files",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_parent_pair_validation_is_quiet_and_still_refuses_changed_originals",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_pending_cleanup_retains_inputs_through_errors_and_interrupts",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_public_evidence_keeps_exact_original_metadata_and_refuses_binary_extra",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_quiescence_predicate_interrupt_keeps_original_input_and_logs_owned",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_quiet_and_failed_real_commands_keep_settlement_and_first_error",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_readiness_requires_owned_bind_loaded_tokens_and_live_server",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_real_spawn_failure_settles_before_retained_inputs_and_logs_close",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3ControllerContracts.test_tampered_original_metadata_and_disk_refuse_before_transport",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        }
+      ],
+      "receipt": {
+        "bytes": 44578,
+        "sha256": "f19b2c0ea864274a928b8a70c657868c42b41011cc3d5686b30394d1ff2b45ef"
+      },
+      "logs": {
+        "stdout": {
+          "bytes": 60583,
+          "sha256": "8780ab0159a658c133fde548880d4c7d9b4357fee6f4f3c810dedbc208fc68e2"
+        },
+        "stderr": {
+          "bytes": 3872,
+          "sha256": "962163026d9b4435118b7bee22bb7711bf381507d828fe2ab9bb26d98d518552"
+        }
+      },
+      "process_sha256": "13779c3454d828a0963bbb4fc272163f98481bb27ad391cd35b85763b18a2990",
+      "seconds": 17.687999999999988
+    },
+    {
+      "module": "carr-library/tests/packaging/test_res09_hymt3_recipes.py",
+      "passed": 10,
+      "nodes": [
+        {
+          "id": "HyMT3RecipeContracts.test_actual_response_must_match_readme_recipe_and_original_request",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3RecipeContracts.test_changed_capped_and_nonordinary_recipe_inputs_are_refused",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3RecipeContracts.test_one_case_binds_recipe_and_actual_settings_without_adding_payload_metadata",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3RecipeContracts.test_owner_failure_preserves_recipe_input_originals_and_first_error",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3RecipeContracts.test_real_cli_and_probe_argv_keep_explicit_recipe_and_refuse_unknown",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3RecipeContracts.test_recipe_name_cannot_substitute_for_measured_sampling_or_stop_receipts",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3RecipeContracts.test_recipe_reader_retains_original_read_error_across_close_and_rejects_close_failure",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3RecipeContracts.test_requests_keep_exact_source_vector_readme_sampling_and_limits",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3RecipeContracts.test_single_pinned_recipe_keeps_readme_sampling_and_original_metadata_distinct",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3RecipeContracts.test_unknown_recipe_refuses_before_any_source_or_case_mutation",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        }
+      ],
+      "receipt": {
+        "bytes": 41732,
+        "sha256": "64825926bde06bb6949c755a1a4015150276a1df0670404852b9bc09964776d2"
+      },
+      "logs": {
+        "stdout": {
+          "bytes": 56699,
+          "sha256": "aa7a444b38cbb5385c321ffad24bad3ba6ad7962373087910adc17405c7ad623"
+        },
+        "stderr": {
+          "bytes": 2060,
+          "sha256": "15f57b81b1b13787bf59cfb565259e0a86c79b3da4c56b1c13f1a6ed856ba438"
+        }
+      },
+      "process_sha256": "105044245b440cc4d1a8b094cd4f368febe4789064dbca3bf2afdc96a904cd72",
+      "seconds": 6.406000000000006
+    },
+    {
+      "module": "carr-library/tests/loopback/test_hymt3_native_protocol.py",
+      "passed": 11,
+      "nodes": [
+        {
+          "id": "HyMT3LoopbackContracts.test_actual_ambiguous_tokenizer_refuses_before_any_completion",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3LoopbackContracts.test_actual_extra_raw_special_and_native_role_refuse_before_completion",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3LoopbackContracts.test_actual_oversized_and_malformed_response_keeps_observed_bytes",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3LoopbackContracts.test_actual_redirect_refuses_and_records_original_failure",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3LoopbackContracts.test_delayed_headers_body_and_partial_bytes_share_one_absolute_deadline",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3LoopbackContracts.test_identifier_refusal_retains_original_response_and_next_case",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3LoopbackContracts.test_original_frame_gate_refuses_missing_changed_or_duplicate_evidence",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3LoopbackContracts.test_post_read_deadline_refuses_late_data_and_eof_before_complete_receipt",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3LoopbackContracts.test_raw_write_and_close_faults_preserve_first_error_and_short_write",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3LoopbackContracts.test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        },
+        {
+          "id": "HyMT3LoopbackContracts.test_second_official_eos_inside_token_vector_stops_before_completion",
+          "status": "PASS",
+          "events": [
+            "PASS"
+          ]
+        }
+      ],
+      "receipt": {
+        "bytes": 41610,
+        "sha256": "16197d1643cd0834389a474aa6052acd0737ceabcb1b0248ef9cc5b993fd2a48"
+      },
+      "logs": {
+        "stdout": {
+          "bytes": 56535,
+          "sha256": "806b89d67025cfb7e82891bcb5a21cdb06e96b8f429c1fc073550ec849ec76e6"
+        },
+        "stderr": {
+          "bytes": 2205,
+          "sha256": "02fdfdfb3b2e04abd19871e54ae2987c6ed8e0eabef3755fa4b264781544bafe"
+        }
+      },
+      "process_sha256": "7f42cd39b9ef514352cf7d56e96d332994d6cf9d5a51c33a6a60adfa908ba2ae",
+      "seconds": 9.859000000000037
+    }
+  ],
+  "totals": {
+    "modules": 6,
+    "passed": 94,
+    "failed": 0,
+    "skipped": 0,
+    "product_methods": 84,
+    "controller_methods": 10
+  },
+  "identity_after": {
+    "product": {
+      "commit": "d5849eb878a165af5b0c29e10a7204253796c6fa",
+      "tree": "8c36dba0a83123d72825ad9ae5fbd96689877d42",
+      "clean": true,
+      "application_installed": false,
+      "application_source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
+      "base_product": "75ffb29717a42551e1d248a17be595ac572446fc"
+    },
+    "control_commit": "b884def79fb04474301e5ad85ba6aa60c48d4afe",
+    "control_tree": "55878ea612a366c35e5d6d03c7aaac7632118960",
+    "compiled_inputs": {
+      "product/carr-library/scripts/res09_hymt3_protocol.py": {
+        "bytes": 12937,
+        "sha256": "396dc9a9c28cf8eee493f0eb3ae00d8b19dc12157d2d5de187288cb8d314a5a1",
+        "blob": "375ecceec345453044854d9f1b2d4bb77edb58f8"
+      },
+      "product/carr-library/scripts/res09_hymt3_assets.py": {
+        "bytes": 16593,
+        "sha256": "6428045459ca424a02987fc24defb03ebc028489214f70490cdd10bfc41a93bc",
+        "blob": "1b226a9318ba64d88baf7da5b26ffbdbd258f6b9"
+      },
+      "product/carr-library/scripts/res09_hymt3_model.py": {
+        "bytes": 24075,
+        "sha256": "8eff069d943ee8177161b751e6a41161d9506dc19dc9959f125e8c97ad3fe7e8",
+        "blob": "24b0018594f4f77b414beeb13adbb94fe4fbdf17"
+      },
+      "product/carr-library/scripts/res09_hymt3_gguf.py": {
+        "bytes": 17412,
+        "sha256": "53cd98e51c3bf9e1ac8616f93dd4de2ae64fbf01393b73fc920e2bdafb8a82e2",
+        "blob": "c49a13c4d8ca97d4300eb1038a545f14d8c0774d"
+      },
+      "product/carr-library/scripts/res09_hymt3_runtime_probe.py": {
+        "bytes": 16379,
+        "sha256": "5966ba5334c3e216446b76de57b49b769226fbd2b5907816e011e4f4abdf9541",
+        "blob": "1bc046d4e5beb59576167bd408b85988474e05d3"
+      },
+      "product/carr-library/scripts/qualify_res09_hymt3_source.py": {
+        "bytes": 47259,
+        "sha256": "85ff793e0d97c054c585618ad8146850c7d7354be996d26797e54babfaf317d7",
+        "blob": "25a320c3aceeac0c4b44b1ced26848b268e88311"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt3_protocol.py": {
+        "bytes": 17492,
+        "sha256": "b109e00988fd82b8562d63e36c2db7f638799ba9788ed2c91172df076508c7c6",
+        "blob": "83aa78302ec2cbc1b03f986c764733f18ffb62fb"
+      },
+      "product/carr-library/tests/test_res09_hymt3_model.py": {
+        "bytes": 22892,
+        "sha256": "b35cb0f97bc7da184c967d85310ad5608376cf11ff2fc59ea6618f1b990668d9",
+        "blob": "e671d2af84740639ea167e024b4ca6b98faf8aa2"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt3_source_qualification.py": {
+        "bytes": 39128,
+        "sha256": "447dd1050beedf01a45208c9a543dbda9f6cb0b3bb6cb7710a1974a30b40f933",
+        "blob": "979f03e0454d4cbd80e8511bb3d67820c52381d4"
+      },
+      "product/carr-library/tests/loopback/test_hymt3_native_protocol.py": {
+        "bytes": 23364,
+        "sha256": "c9421fd665cb31ad0383c0957bb8dd1d13d35eb855cf7585edeaae90667ad854",
+        "blob": "cd967c5b4e84d1355fe71605cef577485c9da5c0"
+      },
+      "product/carr-library/packaging/setup_local_model.py": {
+        "bytes": 26051,
+        "sha256": "8e15702a9b45fb1a2b514abe8cb52148177709b6d7dbb89977e265978efd4a8c",
+        "blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982"
+      },
+      "product/carr-library/scripts/ci_check.py": {
+        "bytes": 30738,
+        "sha256": "3036754d6eb49126d85bf61513a9d071ac2f8e5fecbcbaabb5e57fac9964f07b",
+        "blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61"
+      },
+      "product/carr-library/scripts/res09_quality_cases.py": {
+        "bytes": 13346,
+        "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+        "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25"
+      },
+      "product/carr-library/scripts/res09_hplt_holdout.json": {
+        "bytes": 3155,
+        "sha256": "01a3f05ece4111748d415671d7de7492c34fab8778289fca3248d56fa09c1ea6",
+        "blob": "2062a6b23edb2fb83cb5b75413ceeb422468dd7b"
+      },
+      "product/carr-library/scripts/res09_translategemma_holdout.json": {
+        "bytes": 3576,
+        "sha256": "db0e0e7b1efd96f9bb8a53225f0b2547865f4727a3a4479e78960b61006e171f",
+        "blob": "d0a7658c7528708076f9476f6c97a873d688d91b"
+      },
+      "product/carr-library/packaging/hymt3-qualification/source-lock.json": {
+        "bytes": 15609,
+        "sha256": "286a5de22bcf37ab47efccd59a637035f36d4bdb18e1b21b8b97f3458ce5f135",
+        "blob": "b5698e79180eb75efa6246fa672d08760013e68d"
+      },
+      "product/carr-library/packaging/hymt3-qualification/requirements.lock": {
+        "bytes": 344,
+        "sha256": "73780315c51544cbd1507e0c251157405825659aaf6daba53c33029fc858e297",
+        "blob": "4efd2832ccdc23930b42244044bc2dea9a5d8fb4"
+      },
+      "product/carr-library/packaging/hymt3-qualification/evaluation-recipes.json": {
+        "bytes": 769,
+        "sha256": "478e6e23fcdd996c607e9f48e1fbeb57da32a9964037541708936e9005da227f",
+        "blob": "2f9566e628cf6c59d37ee109f9a4ea16bbf0244a"
+      },
+      "product/carr-library/tests/packaging/test_res09_hymt3_recipes.py": {
+        "bytes": 20362,
+        "sha256": "810c9124785205cd08f9fa22e5e1e565c93ecb2e67b42c782fdd42701cc4bc7a",
+        "blob": "4fd733d82da7ab570b2ad54b23c9485321fc19d3"
+      },
+      "product/carr-library/tests/fixtures/hymt3/gguf-observation-original.json": {
+        "bytes": 203887,
+        "sha256": "b1be6017e7f1f4920b0dc1058d4c4cffb47970a62717654a54144d62d8a0106f",
+        "blob": "33967849010e1c4e10e847a80013d5c78e4f87a8"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/LICENSE.txt": {
+        "bytes": 9673,
+        "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+        "blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/README.md": {
+        "bytes": 21221,
+        "sha256": "dcba51d1b15ba208a4646ba96440ddae40ba748402051e7c738d20267fca575a",
+        "blob": "08571c1adfd84b3597fb1978325ab4b1bafad11e"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/chat_template.jinja": {
+        "bytes": 662,
+        "sha256": "788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677",
+        "blob": "cfa52f550c16e3be14adcf73aa87454840365af2"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/config.json": {
+        "bytes": 1349,
+        "sha256": "fde831b202d5e43429c43a425d9d3d139e9453502a2dd84f64e362fa0dac983a",
+        "blob": "33721a59fe602c4f126fd8e8c93a6598da3657ca"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/generation_config.json": {
+        "bytes": 217,
+        "sha256": "f786ed6734246caf78549360455c8bd56f6a8dae891a8e276235edb4a02bef47",
+        "blob": "6029032f51d6ae962d02e6e291144c1a512ddf94"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/special_tokens_map.json": {
+        "bytes": 431,
+        "sha256": "c6571f2ee67c36fa93d7f688ee6fd43f5b84784e895f3e6a4eb8c2657379758e",
+        "blob": "69616c3ce4f112e9b3b7e24bc0b3cfb6e8a85ad0"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/base/tokenizer_config.json": {
+        "bytes": 37763,
+        "sha256": "1fffdb809549222938f4a732645dd984c7c0b2973d592c2d01e05425274317da",
+        "blob": "35aaca5bec41602707a6a10c46faa419ddb2b6ab"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/gguf/Hy-MT3-7B-Q8_0.gguf.lfs-pointer.txt": {
+        "bytes": 135,
+        "sha256": "42c683ed8f4e7d5fd26fc6ce7d73024b019a2232e3415b471da2a5b1e15303ce",
+        "blob": "1c139e2b2e90345aa9d71a78292ec1c1a5061a78"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/gguf/LICENSE.txt": {
+        "bytes": 9673,
+        "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+        "blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/hf/gguf/README.md": {
+        "bytes": 21327,
+        "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b",
+        "blob": "35287e2b457916b76fb3c65d30f715fe38035b32"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/inspection.json": {
+        "bytes": 83897,
+        "sha256": "9bfcd45380f69d9e0de251f31d6b242e9c42abfdda9c1d4553f5189642f32cc3",
+        "blob": "f4db665fa18ad56b9fac6d649181b7a6114bddee"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-inventory.json": {
+        "bytes": 8644,
+        "sha256": "4a34c8d3a61750be4460d7fe98f5b4723e615603c90004c53106e20f2c2e46d7",
+        "blob": "5b37a788203261de66a7b517e497de629441c2fa"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-notices/LICENSE-curl": {
+        "bytes": 1062,
+        "sha256": "55f407e7e7100c3188c8988374f472e0a7c0ecaf7ee3ff4796ea391274cc346d",
+        "blob": "ecaca48e687318a3a5be6e6b7bef37a3c0470d9c"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-notices/LICENSE-httplib": {
+        "bytes": 1095,
+        "sha256": "d5eab7ee2adb2247b367450741f932c6820a883a45ea682a4e2588a8d28b88e9",
+        "blob": "d95fc43e8f9fdb98e4fb550273545542d44bae6d"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-notices/LICENSE-jsonhpp": {
+        "bytes": 1096,
+        "sha256": "61e08da79c44061654015ce6b0c4061c23ee1dd18237fbf09e9bfda3c0ea2831",
+        "blob": "7ea9a8d4f9a81081a69dd151581b3aa93c33f79d"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-notices/LICENSE-linenoise": {
+        "bytes": 1498,
+        "sha256": "6d7830bc0b53fa551168ef13b12e27073f451edd751d4b4b2ff03442cfe77378",
+        "blob": "455160f181435bfd84c1923352e4a41e69cc2941"
+      },
+      "product/carr-library/packaging/hymt3-qualification/originals/runtime-source/LLAMA_LICENSE.txt": {
+        "bytes": 1078,
+        "sha256": "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d",
+        "blob": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a"
+      },
+      "control/carr-library/scripts/qualify_res09_hymt3_receiver.py": {
+        "bytes": 48297,
+        "sha256": "56778ac9a95cdd59b9583393193efb05a3de7aa9510dfe847945de3eac0b539e",
+        "blob": "729a10af7afb8ee4d7ae93968cc41b2085346c27"
+      },
+      "control/carr-library/tests/packaging/test_hymt3_receiver.py": {
+        "bytes": 38276,
+        "sha256": "cf522aea07f9ec89a0439f66109b28fb555a7b2b04cea193d1b492f597e84636",
+        "blob": "a5616387ba177e7b68571d2dd5d017e636b9b803"
+      }
+    }
+  },
+  "loaded_source_origins": {},
+  "finished_at": "2026-12-04T15:12:21.846817+00:00"
+}
