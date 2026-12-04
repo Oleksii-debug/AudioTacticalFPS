@@ -1,0 +1,139 @@
+name: Canonical Windows source path and descriptor metadata
+on:
+  push:
+    branches: [resonance/canonical-source-stat-2e-20261204]
+    paths: [.github/workflows/resonance-canonical-source-stat.yml]
+permissions:
+  contents: read
+concurrency:
+  group: canonical-source-stat-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  observe:
+    name: Windows / original floating Python request / actual seven fields
+    runs-on: windows-2022
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Preserve original LF bytes
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          # Match the failed producer request; record the interpreter actually selected.
+          python-version: '3.11'
+          architecture: x64
+      - name: Observe every exact pinned source path without changing the original guard
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $observe = @'
+          import base64, hashlib, json, os, pathlib, platform, re, stat, subprocess, sys
+          SOURCE = '2e52459c558026bfd3a31fabb1283e1aa9e33482'
+          TREE = '967b85508290c63beb04e19a5513856e6134f04c'
+          WORKFLOW = '.github/workflows/resonance-canonical-focused-product.yml'
+          WORKFLOW_BLOB = 'e29ef3a27cd4b107191999463158ac6f526bf7af'
+          SELF = '.github/workflows/resonance-canonical-source-stat.yml'
+          FIELDS = ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns', 'st_mode', 'st_nlink')
+          root = pathlib.Path.cwd().resolve(strict=True).parent
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=root).decode('utf-8').strip()
+          def blob(raw):
+              return hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+          def tree(ref):
+              rows = {}
+              for raw in subprocess.check_output(['git', 'ls-tree', '-r', '-z', ref], cwd=root).split(b'\0'):
+                  if not raw:
+                      continue
+                  metadata, name = raw.split(b'\t', 1)
+                  mode, kind, digest = metadata.decode('ascii').split(' ')
+                  name = name.decode('utf-8')
+                  assert mode == '100644' and kind == 'blob' and name not in rows
+                  rows[name] = digest
+              return rows
+          def identity(info):
+              return {name: getattr(info, name) for name in FIELDS}
+          assert git('rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
+          assert git('rev-parse', 'HEAD^') == SOURCE
+          assert git('rev-parse', SOURCE + '^{tree}') == TREE
+          original, current = tree(SOURCE), tree('HEAD')
+          assert len(original) == 4143 and len(current) == 4144 and SELF not in original
+          assert set(original) <= set(current) and {key for key in current if current[key] != original.get(key)} == {SELF}
+          workflow = (root / WORKFLOW).read_bytes()
+          assert original[WORKFLOW] == blob(workflow) == WORKFLOW_BLOB
+          match = re.search(r'      SOURCE_PINS: >-\n        (.+)\n', workflow.decode('utf-8'))
+          assert match
+          pins = json.loads(match.group(1))
+          assert len(pins) == 87 and all(original[name] == expected for name, expected in pins.items())
+          selected = pathlib.Path(os.environ['pythonLocation']).resolve(strict=True)
+          executable = pathlib.Path(sys.executable).resolve(strict=True)
+          assert executable.is_relative_to(selected), (str(executable), str(selected))
+          assert sys.version_info[:2] == (3, 11) and platform.architecture()[0] == '64bit'
+          report = {'schema': 'resonance.canonical-source-stat-observation/1',
+                    'status': 'OBSERVED_COMPLETE_NOT_A_PRODUCER_PASS',
+                    'source_commit': SOURCE, 'source_tree': TREE,
+                    'diagnostic_commit': os.environ['GITHUB_SHA'],
+                    'original_failed_run': 47299934053, 'original_failed_job': 144928654992,
+                    'original_failure_preserved': True, 'original_guard_unchanged': True,
+                    'python': sys.version, 'python_executable': str(executable),
+                    'setup_python_location': str(selected), 'python_build': platform.python_build(),
+                    'implementation': platform.python_implementation(), 'platform': platform.platform(),
+                    'identity_fields': FIELDS, 'files': [], 'model_or_product_execution': False}
+          for position, (relative, expected) in enumerate(pins.items(), 1):
+              path = root / relative
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert 0 <= before.st_size <= 2 * 1024 * 1024
+              path_stat = path.stat()
+              with path.open('rb', buffering=0) as stream:
+                  opened = os.fstat(stream.fileno())
+                  assert stat.S_ISREG(opened.st_mode) and opened.st_nlink == 1
+                  raw = stream.read(2 * 1024 * 1024 + 1)
+                  assert len(raw) == before.st_size and blob(raw) == expected
+                  stream.seek(0)
+                  assert stream.read(2 * 1024 * 1024 + 1) == raw
+                  final_handle = os.fstat(stream.fileno())
+                  final_path_held = path.lstat()
+              final_path_closed = path.lstat()
+              row = {'position': position, 'path': relative, 'suffix': path.suffix.lower(),
+                     'blob': expected, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                     'before_lstat': identity(before), 'before_stat': identity(path_stat),
+                     'opened_fstat': identity(opened), 'final_fstat': identity(final_handle),
+                     'final_lstat_held': identity(final_path_held), 'final_lstat_closed': identity(final_path_closed),
+                     'path_attributes': getattr(before, 'st_file_attributes', None),
+                     'descriptor_attributes': getattr(opened, 'st_file_attributes', None),
+                     'different_cross_api_fields': [name for name in FIELDS if getattr(before, name) != getattr(opened, name)],
+                     'original_cross_api_guard': 'ACCEPTED' if identity(before) == identity(opened) else 'REFUSED',
+                     'same_path_identity_unchanged': identity(before) == identity(final_path_held) == identity(final_path_closed),
+                     'same_descriptor_identity_unchanged': identity(opened) == identity(final_handle)}
+              report['files'].append(row)
+              print(json.dumps({'record': 'OBSERVED_SOURCE_FILE', **row}, sort_keys=True), flush=True)
+              assert row['same_path_identity_unchanged'] and row['same_descriptor_identity_unchanged'], relative
+          assert len(report['files']) == 87
+          assert (root / WORKFLOW).read_bytes() == workflow
+          assert not git('status', '--porcelain', '--untracked-files=no')
+          report['cross_api_refusals'] = [row['path'] for row in report['files'] if row['original_cross_api_guard'] == 'REFUSED']
+          raw = (json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('ascii')
+          assert len(raw) <= 1024 * 1024
+          print(json.dumps({'record': 'ORIGINAL_FILE', 'name': 'source-stat.json', 'bytes': len(raw),
+                            'sha256': hashlib.sha256(raw).hexdigest()}, sort_keys=True))
+          for offset in range(0, len(raw), 16384):
+              part = raw[offset:offset + 16384]
+              print(json.dumps({'record': 'ORIGINAL_BYTES', 'name': 'source-stat.json', 'offset': offset,
+                  'bytes': len(part), 'sha256': hashlib.sha256(part).hexdigest(),
+                  'base64': base64.b64encode(part).decode('ascii')}, sort_keys=True))
+          print(json.dumps({key: value for key, value in report.items() if key != 'files'}, sort_keys=True))
+          '@
+          $observe | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
