@@ -1,0 +1,329 @@
+name: Actual standard Setup wizard with NVDA
+run-name: Actual retained Setup and NVDA / 6556e370c7b179161148c03ee74c375ccdf99be5 / ${{ github.sha }}
+on:
+  push:
+    branches: ["resonance/standard-setup-native-20261203-764ac38"]
+    paths:
+      - .github/workflows/resonance-standard-setup-nvda.yml
+      - carr-library/scripts/prepare_setup_nvda_core.ps1
+      - carr-library/scripts/qualify_setup_nvda_installed_identity.py
+      - carr-library/scripts/windows_setup_nvda_smoke.py
+      - carr-library/scripts/read_standard_setup_owner_assets.py
+      - carr-library/scripts/read_setup_asset_bytes.py
+      - carr-library/packaging/setup-nvda-owner-inputs.json
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-standard-setup-native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  actual-retained-setup:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - name: Preserve exact qualification and application source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          path: qualification
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6556e370c7b179161148c03ee74c375ccdf99be5
+          fetch-depth: 1
+          path: application
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Reserve separate empty acquisition and evidence paths
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP ('resonance-setup-nvda-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $root) { throw 'The native qualification directory must be new.' }
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $evidence = Join-Path $root 'evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "SETUP_RUN_ROOT=$root"
+          Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "SETUP_EVIDENCE=$evidence"
+      - name: Require exact original source and all54 complete stdlib contracts
+        shell: pwsh
+        working-directory: qualification
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          New-Item -ItemType Directory -Force 'wizard-source-evidence' | Out-Null
+          @'
+          import ast
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+          import unittest
+
+          root = Path.cwd()
+          app = "6556e370c7b179161148c03ee74c375ccdf99be5"
+          tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30).decode().strip()
+          assert git("rev-parse", app + "^{tree}") == tree
+          head = git("rev-parse", "HEAD")
+          expected = {
+              "carr-library/scripts/prepare_setup_nvda_core.ps1": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
+              "carr-library/scripts/qualify_setup_nvda_installed_identity.py": "09f5183b17831999103db472617bca8ebb149a7d",
+              "carr-library/scripts/windows_setup_nvda_smoke.py": "842738c3257ee658bfa9082d2c90808050010abe",
+              "carr-library/tests/packaging/test_standard_setup_nvda.py": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+              "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+              "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+              "carr-library/tests/packaging/test_standard_setup_private_assets.py": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1",
+          }
+          expected["carr-library/packaging/setup-nvda-owner-inputs.json"] = "f8d79f159d69d7bd659e5c52dc1488a2cc238064"
+          workflow = ".github/workflows/resonance-standard-setup-nvda.yml"
+          changed = git("diff", "--name-status", app, head, "--").splitlines()
+          assert set(changed) == {"A\t" + name for name in [*expected, workflow]}, changed
+          frozen = {
+              "carr-library/scripts/windows_installed_nvda_smoke.py": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+              "carr-library/scripts/windows_standard_installer_smoke.py": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+              "carr-library/scripts/retain_standard_setup.py": "6b47aa300106252ddb693b04cd9560151d440c9e",
+              "carr-library/tests/ui/test_windows_installed_nvda_smoke.py": "9e5e76b296f4221f057519fb0f29909c33321e5d",
+              "carr-library/tests/packaging/test_setup_owner_retention.py": "abd0f24e19d72d4f50bcf176e5b02e65d6f54846",
+          }
+          all_pins = {**expected, **frozen}
+          before = {}
+          for name, sha in all_pins.items():
+              raw = (root / name).read_bytes()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              assert actual == sha == git("rev-parse", head + ":" + name), name
+              before[name] = hashlib.sha256(raw).hexdigest()
+              if name.endswith(".py"):
+                  text = raw.decode("utf-8")
+                  ast.parse(text, filename=name, feature_version=(3, 11))
+                  compile(text, name, "exec")
+          records = []
+          for relative, pattern, count in (
+              ("carr-library/tests/packaging", "test_standard_setup_nvda.py", 17),
+              ("carr-library/tests/ui", "test_windows_installed_nvda_smoke.py", 14),
+              ("carr-library/tests/packaging", "test_setup_owner_retention.py", 12),
+              ("carr-library/tests/packaging", "test_standard_setup_private_assets.py", 11),
+          ):
+              suite = unittest.TestLoader().discover(str(root / relative), pattern=pattern)
+              assert suite.countTestCases() == count, (pattern, suite.countTestCases())
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.testsRun == count and result.wasSuccessful() and not result.skipped, pattern
+              records.append({"module": relative + "/" + pattern, "passed": count, "failed": 0, "skipped": 0})
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in all_pins}
+          assert after == before
+          assert not git("diff", "--name-only", "HEAD", "--")
+          application = root.parent / "application"
+          def application_git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", "-C",
+                  str(application), *args], timeout=30).decode().strip()
+          assert application_git("rev-parse", "HEAD") == app
+          assert application_git("rev-parse", "HEAD^{tree}") == tree
+          assert not application_git("diff", "--name-only", "HEAD", "--")
+          result = {"status": "PASS", "scope": "Source contracts only",
+                    "application_commit": app, "application_tree": tree, "qualification_commit": head,
+                    "full_source_contracts": records, "source_sha256": before,
+                    "installer_acquisition": "NOT_RUN", "native_execution": "NOT_RUN",
+                    "model_acquisition": "NOT_RUN", "human_acceptance": "NOT_RUN"}
+          (root / "wizard-source-evidence/result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(result, sort_keys=True))
+          '@ | Set-Content -Encoding utf8 'wizard-source-evidence/verify.py'
+          python -I -B -X utf8 'wizard-source-evidence/verify.py' 2>&1 | Tee-Object 'wizard-source-evidence/contracts.log'
+          if ($LASTEXITCODE -ne 0) { throw 'Complete source contracts failed.' }
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path (Get-Location) 'carr-library/scripts/prepare_setup_nvda_core.ps1'),
+            [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if (@($parseErrors).Count -ne 0) { throw 'The unchanged CORE caller no longer parses.' }
+      - name: Materialize only the two exact private retained Setup inputs
+        timeout-minutes: 16
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 qualification/carr-library/scripts/read_standard_setup_owner_assets.py --qualification-root qualification --qualification-commit $env:GITHUB_SHA --output "$env:SETUP_RUN_ROOT/inputs" --receipt "$env:SETUP_EVIDENCE/assets.json"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact private Setup inputs were not admitted.' }
+      - name: Build and install the separate original sealed CORE driver
+        id: core
+        timeout-minutes: 30
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Native preparation must not inherit API credentials.' }
+          & ./qualification/carr-library/scripts/prepare_setup_nvda_core.ps1 -ApplicationCheckout ./application/carr-library -Work "$env:SETUP_RUN_ROOT/core-work" -Evidence "$env:SETUP_EVIDENCE/core" -Stage Prepare
+          if ($LASTEXITCODE -ne 0) { throw 'The separate exact installed CORE driver failed.' }
+      - name: Acquire the exact already selected NVDA installer
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Join-Path $env:SETUP_RUN_ROOT 'nvda_2026.3.2.exe'
+          if (Test-Path -LiteralPath $installer) { throw 'The NVDA acquisition target must be new.' }
+          Invoke-WebRequest -Uri 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe' -OutFile $installer -TimeoutSec 180
+          if ((Get-Item -LiteralPath $installer).Length -ne 70215952 -or (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e') { throw 'The exact NVDA installer identity differs.' }
+      - name: Prepare the pinned dedicated portable NVDA profile
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Native children must not inherit API credentials.' }
+          $state = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/core/core-state.json" -Raw | ConvertFrom-Json
+          $inputs = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/assets.json" -Raw | ConvertFrom-Json
+          if ($state.status -ne 'READY' -or $inputs.status -ne 'PASS' -or $state.application_commit -ne '6556e370c7b179161148c03ee74c375ccdf99be5' -or $inputs.application_commit -ne '6556e370c7b179161148c03ee74c375ccdf99be5' -or $state.application_tree -ne '9e9e9ff2c419461e5584fe6059311dcd2d69f464' -or $inputs.application_tree -ne '9e9e9ff2c419461e5584fe6059311dcd2d69f464' -or $inputs.qualification_commit -ne $env:GITHUB_SHA) { throw 'The materialized inputs and driver do not bind this qualification.' }
+          if ((Get-FileHash -LiteralPath $state.source_proof -Algorithm SHA256).Hash.ToLowerInvariant() -ne $state.source_proof_sha256) { throw 'The complete driver source proof changed.' }
+          $nativeArguments = @(
+            '-I', '-B', '-X', 'utf8',
+            (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/windows_setup_nvda_smoke.py'),
+            'prepare-nvda',
+            '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'),
+            '--qualification-root', (Join-Path $env:GITHUB_WORKSPACE 'qualification'),
+            '--qualification-commit', $env:GITHUB_SHA,
+            '--bundle', $state.bundle,
+            '--source-proof', $state.source_proof,
+            '--source-proof-sha256', $state.source_proof_sha256,
+            '--setup', $inputs.inputs.setup.path,
+            '--setup-sha256', $inputs.inputs.setup.sha256,
+            '--setup-bytes', [string]$inputs.inputs.setup.bytes,
+            '--qualification', $inputs.inputs.qualification.path,
+            '--qualification-sha256', $inputs.inputs.qualification.sha256,
+            '--qualification-bytes', [string]$inputs.inputs.qualification.bytes,
+            '--work-dir', "$env:SETUP_RUN_ROOT/wizard",
+            '--report', "$env:SETUP_EVIDENCE/nvda-prepare.json"
+          )
+          $nativeArguments += @("--nvda-installer", "$env:SETUP_RUN_ROOT/nvda_2026.3.2.exe")
+          & $state.installed_python @nativeArguments 2>&1 | Tee-Object "$env:SETUP_EVIDENCE/nvda-prepare-console.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact retained Setup NVDA stage failed.' }
+      - name: Use native keys and generated NVDA speech through the actual visible Setup
+        timeout-minutes: 45
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Native children must not inherit API credentials.' }
+          $state = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/core/core-state.json" -Raw | ConvertFrom-Json
+          $inputs = Get-Content -LiteralPath "$env:SETUP_EVIDENCE/assets.json" -Raw | ConvertFrom-Json
+          if ($state.status -ne 'READY' -or $inputs.status -ne 'PASS' -or $state.application_commit -ne '6556e370c7b179161148c03ee74c375ccdf99be5' -or $inputs.application_commit -ne '6556e370c7b179161148c03ee74c375ccdf99be5' -or $state.application_tree -ne '9e9e9ff2c419461e5584fe6059311dcd2d69f464' -or $inputs.application_tree -ne '9e9e9ff2c419461e5584fe6059311dcd2d69f464' -or $inputs.qualification_commit -ne $env:GITHUB_SHA) { throw 'The materialized inputs and driver do not bind this qualification.' }
+          if ((Get-FileHash -LiteralPath $state.source_proof -Algorithm SHA256).Hash.ToLowerInvariant() -ne $state.source_proof_sha256) { throw 'The complete driver source proof changed.' }
+          $nativeArguments = @(
+            '-I', '-B', '-X', 'utf8',
+            (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/windows_setup_nvda_smoke.py'),
+            'run',
+            '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'),
+            '--qualification-root', (Join-Path $env:GITHUB_WORKSPACE 'qualification'),
+            '--qualification-commit', $env:GITHUB_SHA,
+            '--bundle', $state.bundle,
+            '--source-proof', $state.source_proof,
+            '--source-proof-sha256', $state.source_proof_sha256,
+            '--setup', $inputs.inputs.setup.path,
+            '--setup-sha256', $inputs.inputs.setup.sha256,
+            '--setup-bytes', [string]$inputs.inputs.setup.bytes,
+            '--qualification', $inputs.inputs.qualification.path,
+            '--qualification-sha256', $inputs.inputs.qualification.sha256,
+            '--qualification-bytes', [string]$inputs.inputs.qualification.bytes,
+            '--work-dir', "$env:SETUP_RUN_ROOT/wizard",
+            '--report', "$env:SETUP_EVIDENCE/nvda-run.json"
+          )
+          & $state.installed_python @nativeArguments 2>&1 | Tee-Object "$env:SETUP_EVIDENCE/native-console.log"
+          if ($LASTEXITCODE -ne 0) { throw 'The exact retained Setup NVDA stage failed.' }
+      - name: Recheck the complete source wheel and separate driver after native execution
+        if: always() && steps.core.outcome == 'success'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./qualification/carr-library/scripts/prepare_setup_nvda_core.ps1 -ApplicationCheckout ./application/carr-library -Work "$env:SETUP_RUN_ROOT/core-work" -Evidence "$env:SETUP_EVIDENCE/core" -Stage Verify
+          if ($LASTEXITCODE -ne 0) { throw 'The exact driver source or closure changed after the native attempt.' }
+      - name: Retain only bounded source and authored native observations
+        if: always() && env.SETUP_RUN_ROOT != ''
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, json, os
+          from pathlib import Path
+          import shutil, stat
+          root = Path(os.environ["SETUP_RUN_ROOT"]).resolve(strict=True)
+          evidence = root / "evidence"
+          qualification = Path(os.environ["GITHUB_WORKSPACE"]) / "qualification"
+          target = root / "public-evidence"
+          assert not target.exists()
+          target.mkdir()
+          selected = []
+          for path in evidence.rglob("*"):
+              if path.is_file() and path.suffix in (".json", ".txt", ".log"):
+                  selected.append((path, "execution/" + path.relative_to(evidence).as_posix()))
+          source = qualification / "wizard-source-evidence"
+          for name in ("result.json", "contracts.log"):
+              if (source / name).is_file():
+                  selected.append((source / name, "source/" + name))
+          wizard = root / "wizard"
+          for name in ("nvda.log", "nvda-process.log", "uninstall-setup.log",
+                       "uninstall-process.log", "installed-check-process.log",
+                       "installed-selftest-process.log"):
+              if (wizard / name).is_file():
+                  selected.append((wizard / name, "wizard/" + name))
+          events = wizard / "wizard-profile/resonance-speech.jsonl"
+          if events.is_file():
+              selected.append((events, "wizard/resonance-speech.jsonl"))
+          assert 0 < len(selected) <= 128
+          inventory, total = {}, 0
+          for path, relative in selected:
+              meta = path.lstat()
+              assert stat.S_ISREG(meta.st_mode) and not path.is_symlink()
+              assert meta.st_nlink == 1 and not (getattr(meta, "st_file_attributes", 0) & 0x400)
+              assert 0 <= meta.st_size <= 32 * 1024**2
+              total += meta.st_size
+              assert total <= 130 * 1024**2
+              destination = target / relative
+              assert not destination.exists() and destination.resolve().is_relative_to(target)
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              raw = path.read_bytes()
+              assert len(raw) == meta.st_size
+              with destination.open("xb") as stream:
+                  stream.write(raw)
+              inventory[relative] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+          assert not any(Path(name).suffix.casefold() in (".exe", ".zip", ".whl", ".dll")
+                         for name in inventory)
+          summary = {"schema": 1, "application_commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+                     "application_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+                     "qualification_commit": os.environ["GITHUB_SHA"],
+                     "scope": "Bounded source and authored native observations only; no original executable or archive payload",
+                     "files": inventory}
+          (target / "inventory.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          for name in ("nvda-prepare.json", "nvda-run.json"):
+              path = evidence / name
+              if path.is_file():
+                  value = json.loads(path.read_bytes())
+                  print(json.dumps({"report": name, "status": value.get("status"),
+                      "actual_visible_install": value.get("actual_visible_install"),
+                      "installer_nvda_generated_speech": value.get("installer_nvda_generated_speech"),
+                      "installer_native_keyboard": value.get("installer_native_keyboard"),
+                      "native_uninstall_cleanup": value.get("native_uninstall_cleanup"),
+                      "human_nvda_acceptance": "NOT_RUN", "authenticode_verified": False}, sort_keys=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded native evidence collection failed.' }
+      - name: Preserve observed Setup and NVDA evidence
+        if: always() && env.SETUP_RUN_ROOT != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: standard-setup-native-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SETUP_RUN_ROOT }}/public-evidence/
+          if-no-files-found: error
+          retention-days: 14
