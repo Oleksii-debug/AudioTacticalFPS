@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "status": "INDEPENDENT_SOURCE_REVIEW_PASS",
+  "reviewer_lane": "native_playback_finish",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "9bb2f02a974b165ce907636ef8ae188201046875",
+    "tree": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+    "workflow_git_blob": "8a603e29820dd844a7c91d3345f95b4696c25ddd"
+  },
+  "reviewed_inputs": {
+    "before": {
+      "bytes": 18794,
+      "sha256": "919cb28e285ab9a007d52694a68a78e2313e13b4f1aa8895fa307b84c0b49eb1",
+      "git_blob": "9545eb4e94160ad83ca00bcc597aed4f50c7b277"
+    },
+    "after": {
+      "bytes": 18799,
+      "sha256": "58e257f469757f72b030b7c7ca0b6b18e178224f0f58d3ab71349e28e8928e11",
+      "git_blob": "5166b1e93de16e962cb06fc63d362f5fa33dc522"
+    },
+    "patch": {
+      "bytes": 1017,
+      "sha256": "c1869830321503db6a7efcf321a73096fddb8e9986a6ccf44b1c1afdd9d76ad1",
+      "git_blob": "9312d41039ecb8b4d5dcbed51e3c3a39947b0c9d"
+    },
+    "receipt": {
+      "bytes": 10749,
+      "sha256": "f706b26b8b3426f1612f4e9027fd83ded12e975abac58a9b5a9b90f61dd8e44b",
+      "git_blob": "c79e0156ba1b144de80b4def241297b434dd7147"
+    },
+    "overlay": {
+      "bytes": 1444,
+      "sha256": "98f2c315f27bcc27a6d4f7628016b3d65e14475c031b90772b499073cd02ebd6",
+      "git_blob": "80a076725088a083020885c581ad0dbbd862f933"
+    }
+  },
+  "scope": "Only the reviewed one-line local-model fixture descendant argv correction and its three-entry inactive overlay. This peer neither reruns the fixture nor re-audits Import's other sync modules.",
+  "checks": {
+    "one_literal": true,
+    "whole_forward_inverse": true,
+    "patch_forward_reverse": true,
+    "assertions": 43,
+    "definition_decorator_lines": 29,
+    "overlay_entries": 3,
+    "raw_source_and_all_input_blob_identities_verified": true,
+    "all_nonflag_source_bytes_identical": true,
+    "all_43_assertions_identical": true,
+    "all_test_definition_and_decorator_lines_identical": true,
+    "source_preimage_matches_exact_tree": true,
+    "proof_paths_absent_from_base": true,
+    "all_three_overlay_bytes_and_hashes_exact": true
+  },
+  "exact_change": {
+    "path": "carr-library/tests/packaging/test_local_model_setup.py",
+    "line": 266,
+    "old_fragment": "subprocess.Popen([sys.executable,\"-c\",",
+    "new_fragment": "subprocess.Popen([sys.executable,\"-B\",\"-c\",",
+    "added_bytes": 5,
+    "hunks": 1
+  },
+  "process_semantics": {
+    "unchanged_owner_argv": "[sys.executable, '-I', '-B', '-c', parent_code]",
+    "corrected_descendant_argv": "[sys.executable,\"-B\",\"-c\",child_code]",
+    "unchanged_child_program": "Imports pathlib/time and updates its explicit heartbeat; -B suppresses implicit Python cache writes without changing these operations.",
+    "unchanged_cleanup_assertions": "Both cancel and KeyboardInterrupt variants still require one captured owner, terminated parent, _carr_family_quiescent true, and no later heartbeat changes.",
+    "exact_environment_helper": {
+      "path": "carr-library/packaging/setup_local_model.py",
+      "bytes": 26051,
+      "sha256": "8e15702a9b45fb1a2b514abe8cb52148177709b6d7dbb89977e265978efd4a8c",
+      "git_blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982",
+      "environment_lines": [
+        320,
+        328
+      ],
+      "own_session_lines": [
+        413,
+        417
+      ],
+      "finding": "_own_session passes a finite inherited-variable allowlist through _environment. PYTHONDONTWRITEBYTECODE is absent. The parent's -B does not propagate as a flag of its separately spawned Python grandchild."
+    }
+  },
+  "selector_checks": {
+    "plan": {
+      "bytes": 30621,
+      "sha256": "466ccf1ee5397483fc97f950ca4c762c76a4e41d82695f0aeee77503da08c5d1",
+      "git_blob": "2b41487c75bdbc9952282ff80fd5201b269375ec"
+    },
+    "reader": {
+      "bytes": 5416,
+      "sha256": "39571df3ecdf55a4dbef7c5f2ff2d058777ed63d60f573f292952baaeea9b34f",
+      "git_blob": "edd9d9106a534e17fbf5d9c11ca004f1a3de10e7"
+    },
+    "module_pin_count": 109,
+    "affected_module_or_preimage_in_plan_or_reader": false,
+    "plan_refresh_required": false,
+    "exact_public_workflow_selections": [
+      {
+        "line": 274,
+        "text": "& $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'"
+      },
+      {
+        "line": 1187,
+        "text": "& $installedPython -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'"
+      },
+      {
+        "line": 1993,
+        "text": "python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt"
+      }
+    ]
+  },
+  "original_failure_boundary": {
+    "original_log_git_blob": "c3449c1c666613f10c8b68d226d0cdfff56e5607",
+    "original_log_bytes": 5506380,
+    "original_log_sha256": "9502915c9089af97004ff56e895487abc9ba79436bf4891417e5968a091ec609",
+    "actual_preimage_cases": "The author receipt retains original PASS lines for both variants and the 35-case module summary. Root/OCR/Import own original log extraction; this peer reviews source semantics and does not claim a fresh test result.",
+    "unique_writer_attribution": "NOT_ESTABLISHED; this selected descendant was write-capable, but the retained failed run does not have per-process file-write telemetry.",
+    "corrected_fixture_execution": "PENDING; later workflow seal checks must pass before actual acceptance."
+  },
+  "preserved": {
+    "all_test_bodies_except_single_argv_flag": true,
+    "all_test_parameters": true,
+    "all_assertions": true,
+    "all_production_bytes": true,
+    "all_deadlines": true,
+    "all_selectors": true,
+    "all_locale_settings": true,
+    "all_sealed_inventory_guards": true
+  },
+  "actions": {
+    "tests_run": false,
+    "models_run": false,
+    "refs_changed": false,
+    "commits_created": false,
+    "workflow_activation": false
+  }
+}

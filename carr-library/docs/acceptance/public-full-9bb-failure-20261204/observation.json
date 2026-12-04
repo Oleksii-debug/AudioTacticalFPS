@@ -1,0 +1,1031 @@
+{
+  "schema": "resonance.public-full-terminal-observation/1",
+  "identity": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "source_commit": "9bb2f02a974b165ce907636ef8ae188201046875",
+    "source_tree": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+    "workflow_path": ".github/workflows/carr-windows.yml",
+    "workflow_git_blob": "8a603e29820dd844a7c91d3345f95b4696c25ddd",
+    "workflow_sha256": "d95cce777d73f9c9e190cf35aace9cb4fc243c3b20f48c7cd5049ef24837b8a5",
+    "branch": "resonance/full-qualification-20261203",
+    "run_id": 47285069956,
+    "run_number": 1184,
+    "workflow_id": 431790676
+  },
+  "overall_status": "FAILURE",
+  "observed_at_utc": "2026-12-04 07:59:01 UTC",
+  "originals": [
+    {
+      "role": "integrated",
+      "filename": "integrated-original.log",
+      "job_id": 144879659777,
+      "status": "FAILURE",
+      "git_blob": "c3449c1c666613f10c8b68d226d0cdfff56e5607",
+      "bytes": 5506380,
+      "sha256": "9502915c9089af97004ff56e895487abc9ba79436bf4891417e5968a091ec609",
+      "remote_readback": "EXACT"
+    },
+    {
+      "role": "keyboard",
+      "filename": "keyboard-original.log",
+      "job_id": 144879660112,
+      "status": "SUCCESS",
+      "git_blob": "8298b3a0478949a6d083c4cc5f6ce31f3371a148",
+      "bytes": 199019,
+      "sha256": "08678006e5a6637877ac934907dae85842f7094c2322606ec36e4e8cb208fb11",
+      "remote_readback": "EXACT"
+    },
+    {
+      "role": "linux",
+      "filename": "linux-original.log",
+      "job_id": 144879660292,
+      "status": "SUCCESS",
+      "git_blob": "be9f31993b65311af26c92235a7cb4cb6ce63e0a",
+      "bytes": 1868643,
+      "sha256": "9b35b73077c8da3ba86bff19bfab217db6347e3e9599d8a91894b7abdb12397c",
+      "remote_readback": "EXACT"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 144879659777,
+      "name": "Windows x64 / CPython 3.11 / integrated desktop",
+      "status": "completed",
+      "conclusion": "failure",
+      "first_failed_step": {
+        "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 47
+      },
+      "skipped_steps": [
+        {
+          "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 48
+        },
+        {
+          "name": "Post Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 97
+        }
+      ],
+      "steps": 52
+    },
+    {
+      "id": 144879660112,
+      "name": "Windows x64 / native commands and draft recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "first_failed_step": null,
+      "skipped_steps": [],
+      "steps": 22
+    },
+    {
+      "id": 144879660292,
+      "name": "Linux / portable shared state and process boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "first_failed_step": null,
+      "skipped_steps": [],
+      "steps": 13
+    }
+  ],
+  "first_failure": {
+    "job_id": 144879659777,
+    "step": 47,
+    "step_name": "Build, install and exercise the complete bundle with runtime egress blocked",
+    "timestamp": "2026-12-04T07:57:33.6138980Z",
+    "exception": "ValueError",
+    "message": "bundle checksum failed: runtime/Lib/__pycache__/copyreg.cpython-311.pyc",
+    "verifier": "complete bundle/install_windows.py:344, verify(root)",
+    "workflow_line": 1191,
+    "invocation": "& (Join-Path $bundle 'runtime/python.exe') -I -B -c \"import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged before installed bulk workflows')\" $bundle",
+    "traceback": [
+      "2026-12-04T07:57:33.6126658Z Traceback (most recent call last):",
+      "2026-12-04T07:57:33.6137586Z   File \"<string>\", line 1, in <module>",
+      "2026-12-04T07:57:33.6138177Z   File \"D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\install_windows.py\", line 344, in verify",
+      "2026-12-04T07:57:33.6138597Z     raise ValueError(f\"bundle checksum failed: {name}\")",
+      "2026-12-04T07:57:33.6138980Z ValueError: bundle checksum failed: runtime/Lib/__pycache__/copyreg.cpython-311.pyc"
+    ],
+    "phase": "Sealed-runtime recheck after the installed preliminary tests, BEFORE installed bulk workflows.",
+    "writer_status": "NOT_ESTABLISHED_BY_RETAINED_OUTPUT",
+    "last_successful_seal": {
+      "original_line": 34644,
+      "timestamp": "2026-12-04T07:53:26.1905764Z",
+      "report": {
+        "status": "PASS",
+        "runtime_sbom": "VERIFIED",
+        "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+        "manifest_unchanged": true,
+        "sealed_files_verified": true,
+        "model": "INCLUDED",
+        "ocr": "INCLUDED",
+        "private_native_runtime": "INCLUDED",
+        "audio_runtime": "INCLUDED",
+        "nvda": "NOT_RUN"
+      }
+    },
+    "bounded_intervening_commands": [
+      "Offline installation of pytest==9.0.2 and reportlab==4.4.9 into the installed environment",
+      "Five embedded-interpreter fixtures",
+      "Installed local adapter60, Qwen38 and local-model setup35 cases",
+      "Installed sync383 cases with15 explicit POSIX deselections"
+    ],
+    "last_completed_installed_report": {
+      "original_line": 34895,
+      "timestamp": "2026-12-04T07:57:31.8929007Z",
+      "report": {
+        "status": "PASS",
+        "installed_module": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\sync\\service.py",
+        "tests": 383,
+        "failed_or_skipped": 0,
+        "platform_selection": {
+          "collected": 398,
+          "deselected": [
+            "tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]",
+            "tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected",
+            "tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation",
+            "tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker"
+          ],
+          "platform": "win32",
+          "policy_sha256": "611c5cb8aea70a4e3e06c386053ab3d8555b33fe3d4e0722bd3bcadd545c6c3c",
+          "posix_cases": [
+            "tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]",
+            "tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected",
+            "tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation",
+            "tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker"
+          ],
+          "selected": 383,
+          "status": "PASS",
+          "unexpected_skips": []
+        },
+        "nvda": "NOT_RUN"
+      }
+    }
+  },
+  "strict_groups": [
+    {
+      "scope": "source",
+      "label": "supplied supervision, storage and recovery",
+      "original_line": 1651,
+      "timestamp": "2026-12-04T06:57:35.9045465Z",
+      "module_results": 19,
+      "passed_cases": 771,
+      "failed": 0,
+      "skipped": 0,
+      "collection_and_junit_counts_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "core and native source contracts",
+      "original_line": 6807,
+      "timestamp": "2026-12-04T07:04:16.4933151Z",
+      "module_results": 119,
+      "passed_cases": 2865,
+      "failed": 0,
+      "skipped": 0,
+      "collection_and_junit_counts_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "numeric-loopback planning and local translation",
+      "original_line": 7088,
+      "timestamp": "2026-12-04T07:06:37.1806256Z",
+      "module_results": 4,
+      "passed_cases": 150,
+      "failed": 0,
+      "skipped": 0,
+      "collection_and_junit_counts_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "native event helpers",
+      "original_line": 7583,
+      "timestamp": "2026-12-04T07:07:03.2338601Z",
+      "module_results": 2,
+      "passed_cases": 8,
+      "failed": 0,
+      "skipped": 0,
+      "collection_and_junit_counts_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "audio source contracts",
+      "original_line": 8138,
+      "timestamp": "2026-12-04T07:09:54.9407443Z",
+      "module_results": 4,
+      "passed_cases": 250,
+      "failed": 0,
+      "skipped": 0,
+      "collection_and_junit_counts_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "library/audio follow-up contracts",
+      "original_line": 9080,
+      "timestamp": "2026-12-04T07:16:22.2125806Z",
+      "module_results": 24,
+      "passed_cases": 486,
+      "failed": 0,
+      "skipped": 0,
+      "collection_and_junit_counts_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "operation budget",
+      "original_line": 10585,
+      "timestamp": "2026-12-04T07:18:18.9633098Z",
+      "module_results": 1,
+      "passed_cases": 26,
+      "failed": 0,
+      "skipped": 0,
+      "collection_and_junit_counts_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "required integrated source workflows",
+      "original_line": 32050,
+      "timestamp": "2026-12-04T07:48:12.8582420Z",
+      "module_results": 271,
+      "passed_cases": 7569,
+      "failed": 0,
+      "skipped": 0,
+      "collection_and_junit_counts_reconciled": true
+    },
+    {
+      "scope": "installed",
+      "label": "installed local translation and model setup",
+      "original_line": 34861,
+      "timestamp": "2026-12-04T07:55:09.4318322Z",
+      "module_results": 3,
+      "passed_cases": 133,
+      "failed": 0,
+      "skipped": 0,
+      "collection_and_junit_counts_reconciled": true
+    }
+  ],
+  "counts": {
+    "count_kind": "Executed case results within named runs; not a unique-case union.",
+    "integrated_source": {
+      "strict_module_results": 444,
+      "strict_passed_cases": 12125,
+      "assistant_whole_modules": 129,
+      "assistant_passed_cases": 5711,
+      "assistant_failed": 0,
+      "assistant_skipped": 0,
+      "assistant_explicit_platform_deselections": 55
+    },
+    "integrated_installed_preliminary": {
+      "strict_modules": 3,
+      "strict_passed_cases": 133,
+      "embedded_cases_passed": 5,
+      "encrypted_sync_passed": 383,
+      "encrypted_sync_explicit_platform_deselections": 15,
+      "failed_or_skipped": 0
+    },
+    "keyboard": {
+      "strict_modules": 10,
+      "strict_passed_cases": 302,
+      "failed_or_skipped": 0
+    },
+    "linux": {
+      "strict_modules": 233,
+      "strict_passed_cases": 6341,
+      "assistant_whole_modules": 5,
+      "assistant_passed_cases": 751,
+      "explicit_platform_deselections": 0,
+      "failed_or_skipped": 0
+    }
+  },
+  "source_assistant_results": {
+    "whole_module_rows": 129,
+    "passed_cases": 5711,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit_nonzero": 0,
+    "explicit_platform_deselections": 55,
+    "all_original_rows": "The complete 129 original JSON result rows remain in integrated-original.log; each was parsed and reconciled here.",
+    "mixed_platform_rows": [
+      {
+        "original_line": 10665,
+        "suite": "tests/assistant/test_backup_receipt_open.py",
+        "status": "PASS",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "collected": 26,
+        "deselected": [
+          "tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[directory-1]",
+          "tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[directory-2]",
+          "tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[directory-3]",
+          "tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[directory-4]",
+          "tests/assistant/test_backup_receipt_open.py::test_fifo_substitution_does_not_block[1]",
+          "tests/assistant/test_backup_receipt_open.py::test_fifo_substitution_does_not_block[2]",
+          "tests/assistant/test_backup_receipt_open.py::test_fifo_substitution_does_not_block[3]",
+          "tests/assistant/test_backup_receipt_open.py::test_fifo_substitution_does_not_block[4]"
+        ]
+      },
+      {
+        "original_line": 11070,
+        "suite": "tests/assistant/test_res06_artifact_receipts.py",
+        "status": "PASS",
+        "passed": 70,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "collected": 71,
+        "deselected": [
+          "tests/assistant/test_res06_artifact_receipts.py::test_bind_budget_and_digest_to_one_file_identity[overwrite-restored-mtime]"
+        ]
+      },
+      {
+        "original_line": 13860,
+        "suite": "tests/assistant/test_res06_renderer_identity.py",
+        "status": "PASS",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "collected": 17,
+        "deselected": [
+          "tests/assistant/test_res06_renderer_identity.py::test_bind_size_and_digest_to_same_identity[overwrite-restored-mtime]"
+        ]
+      },
+      {
+        "original_line": 15410,
+        "suite": "tests/assistant/test_res09_argos_archive_evidence.py",
+        "status": "PASS",
+        "passed": 168,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "collected": 169,
+        "deselected": [
+          "tests/assistant/test_res09_argos_archive_evidence.py::test_refuse_replaced_path_during_hash"
+        ]
+      },
+      {
+        "original_line": 16888,
+        "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+        "status": "PASS",
+        "passed": 424,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "collected": 468,
+        "deselected": [
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-first_archive-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-first_archive-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-first_tree-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-first_tree-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-second_archive-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-second_archive-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-second_tree-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-second_tree-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-first_archive-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-first_archive-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-first_tree-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-first_tree-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-second_archive-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-second_archive-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-second_tree-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-second_tree-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-first_archive-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-first_archive-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-first_tree-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-first_tree-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-second_archive-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-second_archive-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-second_tree-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-second_tree-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-first_archive-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-first_archive-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-first_tree-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-first_tree-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-second_archive-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-second_archive-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-second_tree-0]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-second_tree-1]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_directory_case_alias[en-uk]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_directory_case_alias[uk-en]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[README.MD-en-uk]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[README.MD-uk-en]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[model/CON.txt-en-uk]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[model/CON.txt-uk-en]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[model/LPT\\xb9-en-uk]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[model/LPT\\xb9-uk-en]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_fifo[en-uk]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_fifo[uk-en]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_invalid_unicode_directory[en-uk]",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_invalid_unicode_directory[uk-en]"
+        ]
+      }
+    ]
+  },
+  "installed_source_identity": {
+    "observations": [
+      {
+        "line": 34672,
+        "text": "2026-12-04T07:54:04.9554991Z PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files"
+      },
+      {
+        "line": 34751,
+        "text": "2026-12-04T07:55:06.6128552Z PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files"
+      },
+      {
+        "line": 34808,
+        "text": "2026-12-04T07:55:09.4012239Z PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files"
+      },
+      {
+        "line": 34862,
+        "text": "2026-12-04T07:57:31.8869689Z PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files"
+      }
+    ],
+    "declared_python_files": 474,
+    "exact_source_commit": "9bb2f02a974b165ce907636ef8ae188201046875",
+    "status": "PASS",
+    "scope": "The existing installed child guards verified the package bytes in the fresh .venv. This is not a final whole-bundle seal claim."
+  },
+  "fresh_bundle": {
+    "initial_build": {
+      "target": "Windows x64 / CPython 3.11",
+      "wheels": 57,
+      "output": "D:\\a\\_temp\\carr-bundle-ci\\base bundle",
+      "manifest_sha256": "c4ec1c2f0f94ed3509cfa1c2b9b3fcf559fe70c56db492218962247f89efc50a"
+    },
+    "sealed_metadata": {
+      "manifest_sha256": "659917560000046c3745d42ec42002920feed92ef892ffcf96a252311e5f8593",
+      "metadata_files": 13,
+      "source_commit": "9bb2f02a974b165ce907636ef8ae188201046875",
+      "source_tree": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+      "status": "SEALED_NOT_INSTALLED",
+      "wheel_sha256": "712ca9ccfb51cde6c5b4973e26fc9127bcf82b73c2ac267dd9b3038cf828b14c"
+    },
+    "native_dependency_report": {
+      "status": "PASS",
+      "platform": "win32",
+      "machine": "AMD64",
+      "python": "3.11.18",
+      "windows_execution": "PASS",
+      "native_gui": "NOT_RUN",
+      "windows_nvda": "NOT_RUN",
+      "checks": [
+        "wx desktop extension",
+        "PDFium renderer",
+        "lxml document parser",
+        "Pillow image extension",
+        "ONNX Runtime offline initialization",
+        "tokenizers native extension",
+        "bundled OCR engine"
+      ],
+      "semantic": {
+        "status": "PASS",
+        "telemetry": "disabled",
+        "inference": "NOT_RUN"
+      },
+      "ocr": {
+        "status": "PASS",
+        "engine": "tesseract 5.5.4",
+        "languages": [
+          "eng",
+          "osd",
+          "slk",
+          "ukr"
+        ],
+        "runtime": "portable",
+        "manifest_sha256": "a81c4297303078d5ca0f1ab12adee792ef97f426128140f266f8eb12428ebe8c",
+        "synthetic_recognition": "RESEARCH",
+        "platform": "win32",
+        "windows_execution": "PASS"
+      },
+      "bundle_target": "Windows x64 / CPython 3.11"
+    },
+    "production_install_message": {
+      "original_line": 33259,
+      "text": "Installation complete. Open ResearchLibrary.exe. Research data has not been changed."
+    },
+    "packaged_runtime": "CPython 3.11.18, Windows AMD64",
+    "first_post_native_seal": "PASS",
+    "pre_bulk_seal": "FAIL",
+    "final_bundle_acceptance": "NOT_ACCEPTED"
+  },
+  "installed_embedded_fixtures": {
+    "original_line": 34670,
+    "report": {
+      "status": "PASS",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "preferred_encoding": "cp1252",
+      "utf8_mode": 0,
+      "installed_origins": {
+        "carr_library": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\__init__.py",
+        "carr_library.ui.audio_studio": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\audio_studio.py",
+        "carr_library.audio.media_conversion": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\media_conversion.py",
+        "carr_library.citations.csl": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\citations\\csl.py"
+      }
+    }
+  },
+  "installed_loopback_rows": [
+    {
+      "line": 34749,
+      "suite": "tests/loopback/test_translation_local_adapter.py",
+      "passed": 60,
+      "timestamp": "2026-12-04T07:54:05.0430622Z"
+    },
+    {
+      "line": 34806,
+      "suite": "tests/loopback/test_translation_qwen_adapter.py",
+      "passed": 38,
+      "timestamp": "2026-12-04T07:55:06.6986909Z"
+    },
+    {
+      "line": 34860,
+      "suite": "tests/packaging/test_local_model_setup.py",
+      "passed": 35,
+      "timestamp": "2026-12-04T07:55:09.4317743Z"
+    }
+  ],
+  "installed_native_reports": [
+    {
+      "original_line": 33256,
+      "timestamp": "2026-12-04T07:50:42.2167739Z",
+      "status": "PASS",
+      "checks": 7,
+      "observed_scope": {
+        "native_gui": "NOT_RUN",
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33257,
+      "timestamp": "2026-12-04T07:50:43.7204284Z",
+      "status": "PASS",
+      "checks": 9,
+      "observed_scope": {
+        "native_gui": "NOT_RUN",
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33260,
+      "timestamp": "2026-12-04T07:50:45.7929572Z",
+      "status": "PASS",
+      "checks": 9,
+      "observed_scope": {
+        "native_gui": "NOT_RUN",
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33271,
+      "timestamp": "2026-12-04T07:50:47.6320215Z",
+      "status": "PASS",
+      "checks": null,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33272,
+      "timestamp": "2026-12-04T07:50:53.2174026Z",
+      "status": "PASS",
+      "checks": 6,
+      "observed_scope": {
+        "model_inference": "NOT_RUN",
+        "local_model_helpers": "DECLINE_CHECKED",
+        "local_translator_helpers": "NOT_RUN",
+        "cpu_voice_helper": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33273,
+      "timestamp": "2026-12-04T07:50:55.8065081Z",
+      "status": "PASS",
+      "checks": 23,
+      "observed_scope": {
+        "nvda": "NOT_RUN",
+        "physical_devices": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33274,
+      "timestamp": "2026-12-04T07:50:58.0806864Z",
+      "status": "PASS",
+      "checks": 8,
+      "observed_scope": {
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33316,
+      "timestamp": "2026-12-04T07:51:00.4338447Z",
+      "status": "PASS",
+      "checks": 41,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33493,
+      "timestamp": "2026-12-04T07:51:07.8176788Z",
+      "status": "PASS",
+      "checks": 108,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33545,
+      "timestamp": "2026-12-04T07:51:24.2793149Z",
+      "status": "PASS",
+      "checks": 51,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33560,
+      "timestamp": "2026-12-04T07:51:34.5875546Z",
+      "status": "PASS",
+      "checks": null,
+      "observed_scope": {
+        "schema": "carr-native-assistant-schedule/1",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33573,
+      "timestamp": "2026-12-04T07:51:37.1069417Z",
+      "status": "PASS",
+      "checks": 12,
+      "observed_scope": {
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33586,
+      "timestamp": "2026-12-04T07:51:39.5070025Z",
+      "status": "PASS",
+      "checks": 12,
+      "observed_scope": {
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33587,
+      "timestamp": "2026-12-04T07:51:41.7407073Z",
+      "status": "PASS",
+      "checks": null,
+      "observed_scope": {
+        "schema": "carr-native-assistant-templates/1",
+        "model_inference": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33588,
+      "timestamp": "2026-12-04T07:51:44.1647031Z",
+      "status": "PASS",
+      "checks": 9,
+      "observed_scope": {
+        "manual_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33595,
+      "timestamp": "2026-12-04T07:51:46.1013351Z",
+      "status": "PASS",
+      "checks": null,
+      "observed_scope": {
+        "schema": "carr-native-translation-smoke/1",
+        "local_runtime_inference": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33602,
+      "timestamp": "2026-12-04T07:51:50.1783103Z",
+      "status": "PASS",
+      "checks": null,
+      "observed_scope": {
+        "schema": "carr-native-translation-smoke/1",
+        "local_runtime_inference": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33603,
+      "timestamp": "2026-12-04T07:51:52.0950749Z",
+      "status": "PASS",
+      "checks": null,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33604,
+      "timestamp": "2026-12-04T07:51:52.4842145Z",
+      "status": "UNAVAILABLE",
+      "checks": null,
+      "observed_scope": {
+        "manual_listening": "NOT_RUN",
+        "reason": "Windows reports no audio output device."
+      }
+    },
+    {
+      "original_line": 33640,
+      "timestamp": "2026-12-04T07:51:54.4803636Z",
+      "status": "PASS",
+      "checks": 35,
+      "observed_scope": {
+        "mode": "installed",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33793,
+      "timestamp": "2026-12-04T07:51:55.8741245Z",
+      "status": "PASS",
+      "checks": 152,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33823,
+      "timestamp": "2026-12-04T07:51:57.0309533Z",
+      "status": "PASS",
+      "checks": 29,
+      "observed_scope": {
+        "manual_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33859,
+      "timestamp": "2026-12-04T07:51:59.7683975Z",
+      "status": "PASS",
+      "checks": 35,
+      "observed_scope": {
+        "nvda": "NOT_RUN",
+        "physical_playback": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33925,
+      "timestamp": "2026-12-04T07:52:04.1687699Z",
+      "status": "PASS",
+      "checks": 65,
+      "observed_scope": {
+        "actual_conversions": 4,
+        "conversion_done_callbacks": 2,
+        "nested_reader_jobs": 1,
+        "saved_and_reopened_projects": 2,
+        "interface_languages": [
+          "en",
+          "uk"
+        ],
+        "manual_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33971,
+      "timestamp": "2026-12-04T07:52:12.0253804Z",
+      "status": "PASS",
+      "checks": 45,
+      "observed_scope": {
+        "nvda": "NOT_RUN",
+        "physical_playback": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 33991,
+      "timestamp": "2026-12-04T07:52:13.8820792Z",
+      "status": "PASS",
+      "checks": 19,
+      "observed_scope": {
+        "nvda": "NOT_RUN",
+        "physical_playback": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34022,
+      "timestamp": "2026-12-04T07:52:17.9278058Z",
+      "status": "PASS",
+      "checks": 30,
+      "observed_scope": {
+        "scope": "Actual installed Windows media controls, synthetic PCM conversion and lifecycle.",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34072,
+      "timestamp": "2026-12-04T07:52:19.6459624Z",
+      "status": "PASS",
+      "checks": 43,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34137,
+      "timestamp": "2026-12-04T07:52:20.9782522Z",
+      "status": "PASS",
+      "checks": 64,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34186,
+      "timestamp": "2026-12-04T07:52:22.2620050Z",
+      "status": "PASS",
+      "checks": 48,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34453,
+      "timestamp": "2026-12-04T07:52:31.3128102Z",
+      "status": "PASS",
+      "checks": 158,
+      "observed_scope": {
+        "mode": "installed",
+        "scope": "Actual English and Ukrainian Windows transcription, timed-subtitle and local-speaker controls and lifecycle with public synthetic fixtures.",
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34507,
+      "timestamp": "2026-12-04T07:52:33.9057607Z",
+      "status": "PASS",
+      "checks": 53,
+      "observed_scope": {
+        "scope": "Actual Windows recovery controls and current preparation over public synthetic data.",
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34508,
+      "timestamp": "2026-12-04T07:52:56.2301195Z",
+      "status": "PASS",
+      "checks": 17,
+      "observed_scope": {
+        "manual_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34555,
+      "timestamp": "2026-12-04T07:52:59.6749491Z",
+      "status": "PASS",
+      "checks": 44,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34556,
+      "timestamp": "2026-12-04T07:53:02.8440657Z",
+      "status": "PASS",
+      "checks": 18,
+      "observed_scope": {
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34557,
+      "timestamp": "2026-12-04T07:53:10.6589748Z",
+      "status": "PASS",
+      "checks": 12,
+      "observed_scope": {
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34558,
+      "timestamp": "2026-12-04T07:53:13.0969536Z",
+      "status": "PASS",
+      "checks": 9,
+      "observed_scope": {
+        "manual_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34586,
+      "timestamp": "2026-12-04T07:53:17.3588608Z",
+      "status": "PASS",
+      "checks": 26,
+      "observed_scope": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34643,
+      "timestamp": "2026-12-04T07:53:23.0777735Z",
+      "status": "PASS",
+      "checks": 56,
+      "observed_scope": {
+        "runtime_integrity": "portable_sha256",
+        "english_inference": "PASS",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "original_line": 34644,
+      "timestamp": "2026-12-04T07:53:26.1905764Z",
+      "status": "PASS",
+      "checks": null,
+      "observed_scope": {
+        "runtime_sbom": "VERIFIED",
+        "manifest_unchanged": true,
+        "sealed_files_verified": true,
+        "nvda": "NOT_RUN"
+      }
+    }
+  ],
+  "installed_cmd_decline": {
+    "original_line": 33272,
+    "report": {
+      "status": "PASS",
+      "checks": 6,
+      "cases": [
+        "ResearchLibrary.cmd: incomplete install rejected",
+        "CheckInstallation.cmd: incomplete install rejected",
+        "ResearchLibrary.cmd: completed install passed",
+        "CheckInstallation.cmd: completed install passed",
+        "SetupLocalModel.cmd: installed interactive decline left all selected files unchanged",
+        "StartLocalModel.cmd: installed interactive decline left all selected files unchanged"
+      ],
+      "local_model_helpers": "DECLINE_CHECKED",
+      "local_translator_helpers": "NOT_RUN",
+      "cpu_voice_helper": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    }
+  },
+  "document_conversion": {
+    "original_line": 33925,
+    "timestamp": "2026-12-04T07:52:04.1687699Z",
+    "status": "PASS",
+    "checks": 65,
+    "interface_languages": [
+      "en",
+      "uk"
+    ],
+    "actual_conversions": 4,
+    "conversion_done_callbacks": 2,
+    "nested_reader_jobs": 1,
+    "saved_and_reopened_projects": 2,
+    "installed": true,
+    "manual_nvda": "NOT_RUN",
+    "speech_playback": "NOT_RUN"
+  },
+  "not_run_after_failure": [
+    "Remaining installed bulk workflow suite and its strict JUnit receipt",
+    "Post-bulk complete bundle verification",
+    "Final tested-wheel/bundle handoff promotion after those gates",
+    "Step48 standard installer install, repair and uninstall"
+  ],
+  "limitations": [
+    "Overall GitHub run and integrated job remain FAILURE. Passed partial scopes are not an overall success.",
+    "Artifact ZIP contents were not downloaded or decoded here; artifact IDs, sizes and digests are API observations.",
+    "The raw log establishes the checksum mismatch and bounded mutation window, not the writing process or bytecode content.",
+    "Installed physical audio reports UNAVAILABLE: Windows reports no audio output device. Physical playback and manual listening are not claimed.",
+    "Native translation UI reports use explicit synthetic provider responses. No new Qwen/Hy linguistic or model inference qualification is claimed.",
+    "NVDA is NOT_RUN in these reports; separate owner and historic Hy evidence keep their original identities.",
+    "Earlier e56/f15/511 failures remain unchanged. No rerun, code edit, ref mutation, publisher activation or private delivery acceptance is performed by this retention."
+  ]
+}
