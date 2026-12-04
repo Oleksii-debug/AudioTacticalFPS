@@ -17,7 +17,9 @@ from ..reader.narration import (
     protect_original_path,
     revise, save_as, undo,
 )
-from .research_actions import NativeDialogs
+from .research_actions import NativeDialogs, localize_dialog_buttons
+from .narration_editor_labels import controller_status, translator
+from .studio_dialog_language import accessible_caption
 from .export_destination import approve_export_destination
 
 
@@ -191,18 +193,21 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     import wx
     from .save_all import SaveCoordinator, SaveResult, coordinator_for, defer_close
 
+    tr = translator(parent)
+
     controller = NarrationController(store, project, expected_digest=expected_digest,
                                      draft_digest=draft_digest, guard=guard)
     dialogs = dialogs or NativeDialogs()
-    dialog = wx.Dialog(parent, title='Reading copy — ' + project.title, size=(960, 820),
+    dialog = wx.Dialog(parent, title=tr('Reading copy — {title}', title=project.title), size=(960, 820),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     layout = wx.BoxSizer(wx.VERTICAL)
 
     def text_control(label, value='', *, readonly=False, proportion=0, height=None):
+        label = tr(label)
         layout.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 7)
         style = wx.TE_MULTILINE | (wx.TE_READONLY if readonly else wx.TE_PROCESS_TAB)
         control = wx.TextCtrl(dialog, value=value, style=style)
-        control.SetName(label.replace('&', ''))
+        control.SetName(accessible_caption(label))
         if height:
             control.SetMinSize((-1, height))
         layout.Add(control, proportion, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 7)
@@ -216,7 +221,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     # Native multiline text must allow Tab to leave the editor; no TE_PROCESS_TAB.
     editor.SetWindowStyleFlag(editor.GetWindowStyleFlag() & ~wx.TE_PROCESS_TAB)
     status = text_control('Reading-copy save and operation status',
-                          'Edit the reading copy. Ctrl+S saves; Ctrl+Shift+S creates a new copy.',
+                          tr('Edit the reading copy. Ctrl+S saves; Ctrl+Shift+S creates a new copy.'),
                           readonly=True, height=70)
     buttons = wx.WrapSizer(wx.HORIZONTAL)
     layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 5)
@@ -240,7 +245,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             editor.ChangeValue(controller.pending_text)
             origin.ChangeValue(controller.project.provenance)
             original.ChangeValue(controller.project.original_text)
-            dialog.SetTitle('Reading copy — ' + controller.project.title)
+            dialog.SetTitle(tr('Reading copy — {title}', title=controller.project.title))
         finally:
             state['refreshing'] = False
             state['text_dirty'] = False
@@ -255,10 +260,10 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     def run(operation, *, focus=True, completed=None):
         if state['closed']:
             if completed is not None:
-                completed(SaveResult(False, 'The reading editor is closed.'))
+                completed(SaveResult(False, tr('The reading editor is closed.')))
             return
         if preview.busy:
-            outcome = SaveResult(False, 'Cancel or finish the pronunciation preview before saving.')
+            outcome = SaveResult(False, tr('Cancel or finish the pronunciation preview before saving.'))
             say(outcome.message, focus=focus)
             if completed is not None:
                 completed(outcome)
@@ -268,7 +273,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             result = operation()
             refresh()
             if result:
-                say(result, focus=focus)
+                say(controller_status(result, tr), focus=focus)
             timer.StartOnce(1200)
             outcome = SaveResult(True)
         except Exception as exc:
@@ -287,10 +292,10 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             if not state['closed']:
                 say(summary.message())
         if not coordinator.save_all(completed, cancelled=lambda: state['closed']):
-            say('Save All is already waiting for a durable save result.')
+            say(tr('Save All is already waiting for a durable save result.'))
 
     def save_new(event=None):
-        title = dialogs.text(dialog, 'Save reading project as', 'Name of the new reading project',
+        title = dialogs.text(dialog, tr('Save reading project as'), tr('Name of the new reading project'),
                              controller.project.title)
         if title is not None:
             run(lambda: controller.save_as(title))
@@ -310,10 +315,10 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
                 factory = AudioStudioDialog
             factory(dialog, studio).show()
             guard()
-            say('Reading project saved. Audio Studio uses a separate literal narration project; '
-                'its edits do not replace this reading copy or the original source.')
+            say(tr('Reading project saved. Audio Studio uses a separate literal narration project; '
+                   'its edits do not replace this reading copy or the original source.'))
         except Exception as exc:
-            say('Audio Studio was not opened or could not finish: ' + str(exc))
+            say(tr('Audio Studio was not opened or could not finish: {error}', error=exc))
         finally:
             if not state['closed']:
                 timer.StartOnce(1200)
@@ -335,7 +340,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             warning = show_live_reader(dialog, controller.store.root, current,
                 title=controller.project.title, cursor=cursor, selection=selection,
                 location=location, guard=guard)
-            say(warning or 'Live reading closed. Your editor and original source are unchanged.')
+            say(warning or tr('Live reading closed. Your editor and original source are unchanged.'))
         except Exception as exc:
             say(str(exc))
         finally:
@@ -345,24 +350,24 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     def preview_transform(title, text, description):
         capture()
         candidate = revise(controller.candidate(), text, label=title)
-        choice = dialogs.choose(dialog, title, description + '\nThe source will remain unchanged.',
-                                ('Read the proposed text', 'Apply the proposed change', 'Cancel'))
+        choice = dialogs.choose(dialog, tr(title), description + '\n' + tr('The source will remain unchanged.'),
+                                tuple(map(tr, ('Read the proposed text', 'Apply the proposed change', 'Cancel'))))
         if choice == 0:
-            dialogs.show(dialog, title + ' — preview', text)
-            choice = dialogs.choose(dialog, title, 'Apply this reading-only change?', ('Apply', 'Cancel'))
+            dialogs.show(dialog, tr('{title} — preview', title=tr(title)), text)
+            choice = dialogs.choose(dialog, tr(title), tr('Apply this reading-only change?'), tuple(map(tr, ('Apply', 'Cancel'))))
             choice = 1 if choice == 0 else 2
         if choice == 1:
             controller.apply(candidate.current_text, label=title)
             refresh()
-            say(description + ' Applied to reading copy. Ctrl+S saves the project.')
+            say(description + tr(' Applied to reading copy. Ctrl+S saves the project.'))
             timer.StartOnce(1200)
 
     def normalize(event=None):
         try:
             capture()
             preview_transform('Normalize spacing', normalization_preview(controller.pending_text),
-                              'Normalize line endings, repeated spaces and extra blank lines. '
-                              'Punctuation, accents and words are not guessed.')
+                              tr('Normalize line endings, repeated spaces and extra blank lines. '
+                                 'Punctuation, accents and words are not guessed.'))
         except Exception as exc:
             say(str(exc))
 
@@ -390,11 +395,11 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             controller.guard()
             current = (controller.pending_text, controller.project.rules, controller.project.id)
             if current != state['preview_snapshot']:
-                raise ValueError('The reading copy changed during preview. Run the preview again.')
+                raise ValueError(tr('The reading copy changed during preview. Run the preview again.'))
             text, count = result
             preview_transform('Apply pronunciation dictionary', text,
-                f'{count} replacements for the selected context; one non-cascading pass. '
-                'Original sources and unselected language/voice rules remain unchanged.')
+                tr('{count} replacements for the selected context; one non-cascading pass. '
+                   'Original sources and unselected language/voice rules remain unchanged.', count=count))
         except Exception as exc:
             say(str(exc))
         finally:
@@ -410,7 +415,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
         if preview.busy:
             preview.stop()
             preview_controls()
-            say('Cancelling pronunciation preview; waiting for its isolated worker.', focus=False)
+            say(tr('Cancelling pronunciation preview; waiting for its isolated worker.'), focus=False)
 
     def pronunciation(event=None):
         if preview.busy or state['closed']:
@@ -419,10 +424,10 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             capture()
             rules = controller.project.rules
             if any(rule.language_scope or rule.voice_id for rule in rules):
-                context = dialogs.fields(dialog, 'Pronunciation context', (
-                    ('language', 'Exact language identifier (empty uses only unscoped rules)',
+                context = dialogs.fields(dialog, tr('Pronunciation context'), (
+                    ('language', tr('Exact language identifier (empty uses only unscoped rules)'),
                      state['pronunciation_language'], False),
-                    ('voice_id', 'Exact installed voice ID (empty uses only rules without a voice scope)',
+                    ('voice_id', tr('Exact installed voice ID (empty uses only rules without a voice scope)'),
                      state['pronunciation_voice'], False),
                 ))
                 if context is None:
@@ -434,7 +439,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             preview.start(controller.pending_text, rules, language=state['pronunciation_language'],
                           voice_id=state['pronunciation_voice'])
             preview_controls()
-            say('Preparing pronunciation preview. Cancel preview or Close stops it without applying partial edits.',
+            say(tr('Preparing pronunciation preview. Cancel preview or Close stops it without applying partial edits.'),
                 focus=False)
         except Exception as exc:
             preview_controls()
@@ -444,9 +449,9 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
         if preview.busy:
             return
         try:
-            value = dialogs.text(dialog, 'Pronunciation dictionary',
-                'Versioned JSON dictionary; explicit language_scope, voice_id, regex and ignore_case. '
-                'Old language labels remain descriptive unless language_scope is true.',
+            value = dialogs.text(dialog, tr('Pronunciation dictionary'),
+                tr('Versioned JSON dictionary; explicit language_scope, voice_id, regex and ignore_case. '
+                   'Old language labels remain descriptive unless language_scope is true.'),
                 _dictionary_text(controller.project.rules), multiline=True)
             if value is not None:
                 run(lambda: (controller.set_rules(_parse_rules(value)) or
@@ -457,19 +462,19 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     def add_rule(event=None):
         if preview.busy:
             return
-        mode = dialogs.choose(dialog, 'Pronunciation match mode', 'Choose how the written phrase is matched.',
-                              ('Literal, case sensitive', 'Literal, ignore case',
-                               'Regular expression, case sensitive', 'Regular expression, ignore case'))
+        mode = dialogs.choose(dialog, tr('Pronunciation match mode'), tr('Choose how the written phrase is matched.'),
+                              tuple(map(tr, ('Literal, case sensitive', 'Literal, ignore case',
+                               'Regular expression, case sensitive', 'Regular expression, ignore case'))))
         if mode is None:
             return
         if type(mode) is not int or not 0 <= mode < 4:
-            say('Choose a pronunciation match mode.')
+            say(tr('Choose a pronunciation match mode.'))
             return
-        values = dialogs.fields(dialog, 'Add pronunciation replacement', (
-            ('written', 'Written phrase or regular-expression pattern', '', False),
-            ('spoken', 'Replacement (regex mode supports captured groups; empty removes a match)', '', False),
-            ('language', 'Only this exact language identifier (empty means any)', '', False),
-            ('voice_id', 'Only this exact voice ID (empty means any)', '', False),
+        values = dialogs.fields(dialog, tr('Add pronunciation replacement'), (
+            ('written', tr('Written phrase or regular-expression pattern'), '', False),
+            ('spoken', tr('Replacement (regex mode supports captured groups; empty removes a match)'), '', False),
+            ('language', tr('Only this exact language identifier (empty means any)'), '', False),
+            ('voice_id', tr('Only this exact voice ID (empty means any)'), '', False),
         ))
         if values is not None:
             run(lambda: (controller.set_rules(controller.project.rules + (
@@ -480,10 +485,11 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     def import_dictionary(event=None):
         if preview.busy:
             return
-        picker = wx.FileDialog(dialog, 'Import pronunciation dictionary',
-                               wildcard='JSON dictionaries (*.json)|*.json',
+        picker = wx.FileDialog(dialog, tr('Import pronunciation dictionary'),
+                               wildcard=tr('JSON dictionaries (*.json)|*.json'),
                                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
+            localize_dialog_buttons(picker, dialog, wx)
             if picker.ShowModal() == wx.ID_OK:
                 run(lambda: controller.import_dictionary(picker.GetPath()))
         finally:
@@ -492,9 +498,10 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     def export_dictionary(event=None):
         if preview.busy:
             return
-        picker = wx.FileDialog(dialog, 'Export pronunciation dictionary',
-                               wildcard='JSON dictionaries (*.json)|*.json', style=wx.FD_SAVE)
+        picker = wx.FileDialog(dialog, tr('Export pronunciation dictionary'),
+                               wildcard=tr('JSON dictionaries (*.json)|*.json'), style=wx.FD_SAVE)
         try:
+            localize_dialog_buttons(picker, dialog, wx)
             if picker.ShowModal() == wx.ID_OK:
                 path = picker.GetPath()
                 approval = approve_export_destination(dialog, path, private_root=controller.store.root)
@@ -508,7 +515,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     def compare(event=None):
         try:
             capture()
-            dialogs.show(dialog, 'Original and reading-copy comparison', comparison_text(controller.candidate()))
+            dialogs.show(dialog, tr('Original and reading-copy comparison'), comparison_text(controller.candidate()))
         except Exception as exc:
             say(str(exc))
 
@@ -517,11 +524,11 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             return
         query = state['find_query']
         if not repeat or not query:
-            query = dialogs.text(dialog, 'Find in the current reading copy', 'Text to find', value=query)
+            query = dialogs.text(dialog, tr('Find in the current reading copy'), tr('Text to find'), value=query)
             if query is None:
                 return
         if not query.strip() or len(query) > 256 or '\r' in query or '\n' in query:
-            say('Enter up to 256 characters on one line to find in the current copy.')
+            say(tr('Enter up to 256 characters on one line to find in the current copy.'))
             return
         state['find_query'] = query
         try:
@@ -535,37 +542,38 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             if wrapped:
                 match = pattern.search(text)
             if match is None:
-                say('No match in the current reading copy.')
+                say(tr('No match in the current reading copy.'))
                 return
             first = native_offset(editor, text, match.start())
             last = native_offset(editor, text, match.end())
             editor.SetFocus()
             editor.SetSelection(first, last)
             editor.ShowPosition(first)
-            say('Match selected after wrapping to the beginning.' if wrapped else 'Match selected.', focus=False)
+            say(tr('Match selected after wrapping to the beginning.' if wrapped else 'Match selected.'), focus=False)
         except Exception as exc:
             say(str(exc))
 
     def replace_text(event=None):
         if preview.busy:
             return
-        fields = dialogs.fields(dialog, 'Find and replace literal text', (
-            ('written', 'Find exact text (case sensitive)', '', False),
-            ('spoken', 'Replace with', '', False),
+        fields = dialogs.fields(dialog, tr('Find and replace literal text'), (
+            ('written', tr('Find exact text (case sensitive)'), '', False),
+            ('spoken', tr('Replace with'), '', False),
         ))
         if fields is None:
             return
         try:
             capture()
             text, count = pronunciation_preview(controller.pending_text, (PronunciationRule(**fields),))
-            preview_transform('Replace literal text', text, f'{count} literal replacements.')
+            preview_transform('Replace literal text', text, tr('{count} literal replacements.', count=count))
         except Exception as exc:
             say(str(exc))
 
     def export(event=None):
-        picker = wx.FileDialog(dialog, 'Export UTF-8 reading text', wildcard='Text files (*.txt)|*.txt',
+        picker = wx.FileDialog(dialog, tr('Export UTF-8 reading text'), wildcard=tr('Text files (*.txt)|*.txt'),
                                style=wx.FD_SAVE)
         try:
+            localize_dialog_buttons(picker, dialog, wx)
             if picker.ShowModal() == wx.ID_OK:
                 path = picker.GetPath()
                 approval = approve_export_destination(dialog, path, private_root=controller.store.root)
@@ -590,22 +598,22 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
 
             def current():
                 if state['closed']:
-                    raise InterruptedError('The reading editor is closed.')
+                    raise InterruptedError(tr('The reading editor is closed.'))
                 controller.guard()
                 if state['text_dirty'] or _normalized(editor.GetValue()) != _normalized(controller.pending_text):
-                    raise ValueError('The visible reading copy changed. Preview speech preparation again.')
+                    raise ValueError(tr('The visible reading copy changed. Preview speech preparation again.'))
                 return capture_speech(controller,
                     selected_source_offsets(editor, controller.pending_text))
 
             def keep_draft():
                 try:
-                    return controller.autosave()
+                    return controller_status(controller.autosave(), tr)
                 except Exception as exc:
-                    return 'The change remains in this open reading copy; recovery saving failed: ' + str(exc)
+                    return tr('The change remains in this open reading copy; recovery saving failed: {error}', error=exc)
 
             def apply_reviewed(proposal):
                 if not apply_speech(controller, proposal, current()):
-                    raise ValueError('The proposed reading text is unchanged.')
+                    raise ValueError(tr('The proposed reading text is unchanged.'))
                 refresh()
                 start = proposal.bounds[0]
                 editor.SetSelection(native_offset(editor, controller.pending_text, start),
@@ -643,21 +651,21 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
 
             def current():
                 if state['closed']:
-                    raise ValueError('The reading editor is closed.')
+                    raise ValueError(tr('The reading editor is closed.'))
                 controller.guard()
                 if _normalized(editor.GetValue()) != _normalized(controller.pending_text):
-                    raise ValueError('The visible reading copy changed. Reopen paced reading.')
+                    raise ValueError(tr('The visible reading copy changed. Reopen paced reading.'))
                 return controller.pending_text
 
             def highlight(first, last):
                 if current() != source:
-                    raise ValueError('The source text changed. Reopen paced reading.')
+                    raise ValueError(tr('The source text changed. Reopen paced reading.'))
                 editor.SetSelection(native_offset(editor, source, first),
                                     native_offset(editor, source, last))
 
             def restore():
                 if current() != source:
-                    raise ValueError('The source text changed. The current selection was kept.')
+                    raise ValueError(tr('The source text changed. The current selection was kept.'))
                 editor.SetSelection(*initial_native)
 
             (pacing_factory or show_paced_reader)(dialog, store.root, source, selection,
@@ -694,16 +702,16 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
 
             def current():
                 if state['closed']:
-                    raise InterruptedError('The reading editor is closed.')
+                    raise InterruptedError(tr('The reading editor is closed.'))
                 controller.guard()
                 return capture_spelling(controller,
                     selected_source_offsets(editor, controller.pending_text))
 
             def keep_draft():
                 try:
-                    return controller.autosave()
+                    return controller_status(controller.autosave(), tr)
                 except Exception as exc:
-                    return 'The change remains in this open reading copy; recovery saving failed: ' + str(exc)
+                    return tr('The change remains in this open reading copy; recovery saving failed: {error}', error=exc)
 
             def apply_reviewed(proposal):
                 apply_spelling_preview(controller, proposal, current())
@@ -744,9 +752,9 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
         try:
             capture()
             if controller.dirty:
-                choice = dialogs.choose(dialog, 'Unsaved reading copy',
-                                        'Keep your reading edits before closing.',
-                                        ('Save project and close', 'Keep recovery draft and close', 'Keep editing'))
+                choice = dialogs.choose(dialog, tr('Unsaved reading copy'),
+                                        tr('Keep your reading edits before closing.'),
+                                        tuple(map(tr, ('Save project and close', 'Keep recovery draft and close', 'Keep editing'))))
                 if choice is None or choice == 2:
                     if event is not None and hasattr(event, 'Veto'):
                         event.Veto()
@@ -756,7 +764,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             timer.Stop()
             dialog.EndModal(wx.ID_OK)
         except Exception as exc:
-            say('Reading copy remains open because saving did not complete. ' + str(exc))
+            say(tr('Reading copy remains open because saving did not complete. {error}', error=exc))
             if event is not None and hasattr(event, 'Veto'):
                 event.Veto()
 
@@ -778,9 +786,9 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             if signature != state['last_autosaved']:
                 message = controller.autosave()
                 state['last_autosaved'] = signature
-                say(message, focus=False)
+                say(controller_status(message, tr), focus=False)
         except Exception as exc:
-            say('Recovery draft could not be saved. Your editor remains open: ' + str(exc), focus=False)
+            say(tr('Recovery draft could not be saved. Your editor remains open: {error}', error=exc), focus=False)
 
     actions = (
         ('&Save project (Ctrl+S)', save), ('Save &as (Ctrl+Shift+S)', save_new),
@@ -800,7 +808,9 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     )
     ids, native_buttons = [], []
     for label, handler in actions:
+        label = tr(label)
         button = wx.Button(dialog, label=label)
+        button.SetName(accessible_caption(label))
         button.Bind(wx.EVT_BUTTON, handler)
         buttons.Add(button, 0, wx.ALL, 4)
         ids.append(button.GetId())
@@ -822,7 +832,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
     editor.SetFocus()
     editor.SetInsertionPoint(0)
     unregister = coordinator.register(
-        f'reading.{id(dialog)}', 'Reading copy — ' + project.title,
+        f'reading.{id(dialog)}', tr('Reading copy — {title}', title=project.title),
         dirty=lambda: not state['closed'] and (state['text_dirty'] or controller.dirty),
         save=lambda completed: save(completed=completed, focus=False), focus=editor.SetFocus)
     try:
@@ -862,21 +872,22 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
 
 def show_narration_projects(parent, store, *, workspace=None, guard=lambda: None, dialogs=None):
     """Choose a saved project or explicitly recover its autosaved draft."""
+    tr = translator(parent)
     dialogs = dialogs or NativeDialogs()
     guard()
     rows = store.list_projects(workspace)
     if workspace is None:
         rows = tuple(row for row in rows if row['project'].workspace is None)
     if not rows:
-        dialogs.show(parent, 'Reading copies', 'There are no saved reading copies or recovery drafts.')
+        dialogs.show(parent, tr('Reading copies'), tr('There are no saved reading copies or recovery drafts.'))
         return None
-    labels = [row['project'].title + (' — recovery draft available' if row['draft'] else '')
+    labels = [row['project'].title + (tr(' — recovery draft available') if row['draft'] else '')
               + ' — ' + row['project'].id for row in rows]
-    index = dialogs.choose(parent, 'Open reading copy', 'Choose a reading project.', labels)
+    index = dialogs.choose(parent, tr('Open reading copy'), tr('Choose a reading project.'), labels)
     if index is None:
         return None
     if type(index) is not int or not 0 <= index < len(rows):
-        raise ValueError('Choose one reading project.')
+        raise ValueError(tr('Choose one reading project.'))
     guard()
     row = rows[index]
     project_id = row['project'].id
@@ -885,7 +896,7 @@ def show_narration_projects(parent, store, *, workspace=None, guard=lambda: None
         guard()
         if (loaded.workspace is not None
                 and (workspace is None or loaded.workspace != workspace)):
-            raise ValueError('The reading project belongs to a different library. Open it in that library.')
+            raise ValueError(tr('The reading project belongs to a different library. Open it in that library.'))
     # Re-read identities after the selection dialog. A file or recovery draft
     # may have changed since the initial list was constructed.
     authorize(project)
@@ -895,8 +906,8 @@ def show_narration_projects(parent, store, *, workspace=None, guard=lambda: None
         authorize(draft)
         options = ('Recover saved draft', 'Open last saved project', 'Cancel') if row['saved'] else (
             'Recover saved draft', 'Cancel')
-        selection = dialogs.choose(parent, 'Recover reading draft',
-                                   'A recovery draft exists. Choose explicitly which text to open.', options)
+        selection = dialogs.choose(parent, tr('Recover reading draft'),
+                                   tr('A recovery draft exists. Choose explicitly which text to open.'), tuple(map(tr, options)))
         if selection is None or selection == len(options) - 1:
             return None
         if selection == 0:
@@ -910,10 +921,12 @@ def show_narration_projects(parent, store, *, workspace=None, guard=lambda: None
 
 def import_reading_text(parent, store, *, guard=lambda: None):
     import wx
-    picker = wx.FileDialog(parent, 'Import UTF-8 text as a reading copy',
-                           wildcard='UTF-8 text files (*.txt)|*.txt|All files (*.*)|*.*',
+    tr = translator(parent)
+    picker = wx.FileDialog(parent, tr('Import UTF-8 text as a reading copy'),
+                           wildcard=tr('UTF-8 text files (*.txt)|*.txt|All files (*.*)|*.*'),
                            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
+        localize_dialog_buttons(picker, parent, wx)
         if picker.ShowModal() != wx.ID_OK:
             return None
         guard()

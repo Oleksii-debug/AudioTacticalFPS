@@ -25,7 +25,7 @@ from .audio.model_manifest import LocalModelManifest, ModelManifestError, _read_
 MAX_SETTINGS_BYTES = 512 * 1024
 MAX_PROFILES = 100
 ENGINES = frozenset(('piper', 'dordiai-voices', 'musicgen', 'ace-step', 'fluidsynth',
-                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice'))
+                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice', 'hymt3-draft'))
 SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice', 'kx47-omnivoice'))
 MUSIC_ENGINES = frozenset(('musicgen', 'ace-step', 'fluidsynth'))
 PROFILE_ID = re.compile(r'[0-9a-f]{32}')
@@ -219,6 +219,20 @@ class EngineProfileStore:
             raise ModelManifestError('Choose an engine installation separate from the library and its portable projects.')
         if not manifest.trusted_weights:
             raise ModelManifestError('Review the runtime and model before setting trusted_weights in its local manifest.')
+        if manifest.engine == 'hymt3-draft':
+            # The fixed translation adapter admits the configured memory/CPU
+            # reservation before hashing its large model inventory. It owns
+            # that complete check; the generic verifier must not run first.
+            from .assistant.translation_hymt3_runtime import inspect_manifest
+            report = inspect_manifest(manifest, library_root=self.library_root,
+                                      cancelled=cancelled)
+            if (type(report) is not dict or set(report) != {'files', 'bytes'}
+                    or any(type(report[key]) is not int or report[key] <= 0
+                           for key in ('files', 'bytes'))):
+                raise ModelManifestError('The translation runtime verification result is invalid.')
+            _cancel(cancelled)
+            self._root()
+            return ReviewedEngine(manifest, report['files'], report['bytes'])
         report = manifest.verify(require_complete=True, cancelled=cancelled)
         if manifest.engine == 'piper':
             executable = manifest.settings.get('executable')

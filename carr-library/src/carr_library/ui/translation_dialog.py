@@ -15,6 +15,7 @@ from ..assistant.translation_structure import capture_text, source_text, structu
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
 from .translation_labels import UK
+from . import hymt3_translation_view as hymt3_view
 
 
 class TranslationController:
@@ -70,6 +71,7 @@ class TranslationController:
 def show_translation(frame, *, initial_text='', title='Translation', service=None):
     import wx
     t = dialog_translator(frame, UK)
+    ht = hymt3_view.translator(frame)
     if (not isinstance(initial_text, str) or len(initial_text) > MAX_SOURCE_CHARACTERS
             or not isinstance(title, str) or not title.strip() or len(title) > 512):
         raise ValueError('Choose bounded selected text and a translation title.')
@@ -194,7 +196,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                        and (local_targets is None or row['language'] in local_targets)]
         auto = not (profiles and 0 <= provider.GetSelection() < len(profiles)
                     and profiles[provider.GetSelection()].provider in
-                    (QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER))
+                    (QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER, HYMT3_TRANSLATION_PROVIDER))
         source_codes = (['auto'] if auto else []) + [row['language'] for row in source_rows]
         target_codes = [row['language'] for row in target_rows]
         source.SetItems(([t('auto — detect source language')] if auto else []) +
@@ -287,7 +289,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         try:
             chosen = profile()
             if wx.MessageBox(
-                    (t('Check the selected Qwen model at {endpoint}? No selected text is sent. '
+                    (ht('Load English/Ukrainian directions for this local profile? The model does not start and no selected text is sent.')
+                     if chosen.provider == HYMT3_TRANSLATION_PROVIDER else
+                     t('Check the selected Qwen model at {endpoint}? No selected text is sent. '
                        'English/Ukrainian are adapter directions, not independently qualified language quality.',
                        endpoint=chosen.endpoint) if chosen.provider in (QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER) else
                      t('Contact this selected local translator at {endpoint} for its declared language pairs? '
@@ -296,13 +300,16 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                      if chosen.local else
                      t('Contact Google Translation to fetch its NMT supported-language list for this account? '
                      'No selected text is sent. The account credential stays in its HTTPS header.')),
+                    ht('Load local translation directions') if chosen.provider == HYMT3_TRANSLATION_PROVIDER else
                     t('Approve supported-language discovery'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                     dialog) != wx.YES:
                 return
             approval = language_approval(chosen)
             def complete(rows):
                 load_languages()
-                report(t('The selected Qwen model declared readiness. English/Ukrainian adapter directions cached; '
+                report(ht('English/Ukrainian directions are ready for this profile. The model has not started; translation quality still needs human review.')
+                       if chosen.provider == HYMT3_TRANSLATION_PROVIDER else
+                       t('The selected Qwen model declared readiness. English/Ukrainian adapter directions cached; '
                          'model bytes and language quality are not attested by this request.')
                        if chosen.provider in (QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER) else
                        t('{count} provider-declared language codes cached for this exact profile. '
@@ -369,9 +376,12 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             result = controller.preview(*values(), title=job_title.GetValue(), rate=rate.GetValue().strip(),
                                         glossary=glossary.GetValue().strip(), structure=structured_source)
             result_view.ChangeValue('')
-            report(json.dumps(result, ensure_ascii=False, indent=2) +
-                   t('\n\nNo text sent. Translate asks permission for these exact data. '
-                   'This budget limits local reservations; provider billing is not guaranteed by this application.'))
+            if result.get('provider') == HYMT3_TRANSLATION_PROVIDER:
+                report(hymt3_view.preview(result, ht))
+            else:
+                report(json.dumps(result, ensure_ascii=False, indent=2) +
+                       t('\n\nNo text sent. Translate asks permission for these exact data. '
+                       'This budget limits local reservations; provider billing is not guaranteed by this application.'))
         except Exception as exc:
             controller.reviewed = None
             report(str(exc))
@@ -379,14 +389,21 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     def completed(result):
         nonlocal displayed_job_sha256
         displayed_job_sha256 = None
+        selected_profile = provider.GetSelection()
+        local_hymt3 = (0 <= selected_profile < len(profiles)
+                       and profiles[selected_profile].provider == HYMT3_TRANSLATION_PROVIDER)
         if result['status'] == 'complete':
             job = service.jobs.load(result['id'])
+            local_hymt3 = job.get('profile', {}).get('provider') == HYMT3_TRANSLATION_PROVIDER
             result_view.ChangeValue(''.join(row['text'] for row in job['receipts']))
             displayed_job_sha256 = job_digest(job)
         controls()
-        report(json.dumps(result, ensure_ascii=False, indent=2) +
-               t('\nExport creates new original, translation, bilingual, narration-draft and provenance files.') +
-               t('\nReview/edit opens a separate reading copy. Machine translation still requires checking.'))
+        if local_hymt3:
+            report(hymt3_view.summary(result, ht))
+        else:
+            report(json.dumps(result, ensure_ascii=False, indent=2) +
+                   t('\nExport creates new original, translation, bilingual, narration-draft and provenance files.') +
+                   t('\nReview/edit opens a separate reading copy. Machine translation still requires checking.'))
 
     def run(event):
         nonlocal current_job
@@ -398,19 +415,23 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                     glossary.GetValue().strip(), structured_source)
                 if exact != controller.reviewed:
                     raise ValueError('Preview the current exact account, text, language pair and budget first.')
-                if wx.MessageBox(
-                        t('Account: {account}\nEndpoint: {endpoint}\nModel: {model}\n'
-                          'Glossary: {glossary}\nCharacters: {characters}\nLanguage pair: {source} → {target}\n'
-                          'Approved total reservation: USD {amount}\n',
-                          account=chosen[0].name, endpoint=chosen[0].endpoint, model=chosen[0].model,
-                          glossary=exact[7] or t('none'), characters=len(chosen[1]),
-                          source=chosen[2], target=chosen[3], amount=Decimal(exact[4]) / 1000000)
-                        + (t('Send this selected text to the displayed local endpoint? Zero remote reservation. '
-                           'The local API does not attest runtime identity, offline egress or language quality. ')
-                           if chosen[0].local else
-                           t('Send only this selected text? The provider may charge your account. '))
-                        + t('No automatic retry or fallback will be made.'),
-                        t('Approve exact text transfer'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                local_hymt3 = chosen[0].provider == HYMT3_TRANSLATION_PROVIDER
+                question = (hymt3_view.approval(chosen[0], chosen[1], chosen[2], chosen[3], ht)
+                    if local_hymt3 else
+                    t('Account: {account}\nEndpoint: {endpoint}\nModel: {model}\n'
+                      'Glossary: {glossary}\nCharacters: {characters}\nLanguage pair: {source} → {target}\n'
+                      'Approved total reservation: USD {amount}\n',
+                      account=chosen[0].name, endpoint=chosen[0].endpoint, model=chosen[0].model,
+                      glossary=exact[7] or t('none'), characters=len(chosen[1]),
+                      source=chosen[2], target=chosen[3], amount=Decimal(exact[4]) / 1000000)
+                    + (t('Send this selected text to the displayed local endpoint? Zero remote reservation. '
+                       'The local API does not attest runtime identity, offline egress or language quality. ')
+                       if chosen[0].local else
+                       t('Send only this selected text? The provider may charge your account. '))
+                    + t('No automatic retry or fallback will be made.'))
+                caption = (ht('Start local machine translation') if local_hymt3
+                           else t('Approve exact text transfer'))
+                if wx.MessageBox(question, caption, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                         dialog) != wx.YES:
                     return
                 if controller.selection(*values(), job_title.GetValue(), rate.GetValue().strip(),
@@ -500,11 +521,14 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 rate.ChangeValue('')
                 current_job = result['id']
                 controller.reviewed = None
-                report(json.dumps(result, ensure_ascii=False, indent=2) +
-                       t('\nApproved account: {account}; {endpoint}.\nSaved inputs are read-only. '
-                         'Resume uses the original account, pair and reservation. '
-                         'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
-                         account=job['profile']['name'], endpoint=job['profile']['endpoint']))
+                if job['profile']['provider'] == HYMT3_TRANSLATION_PROVIDER:
+                    report(hymt3_view.summary(result, ht, restored=True))
+                else:
+                    report(json.dumps(result, ensure_ascii=False, indent=2) +
+                           t('\nApproved account: {account}; {endpoint}.\nSaved inputs are read-only. '
+                             'Resume uses the original account, pair and reservation. '
+                             'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
+                             account=job['profile']['name'], endpoint=job['profile']['endpoint']))
                 controls()
             finally:
                 chooser.Destroy()

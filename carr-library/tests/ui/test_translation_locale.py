@@ -422,3 +422,195 @@ def test_paused_result_does_not_enable_or_dispatch_review(open_workspace):
         assert 'complete saved translation' in view.find('Preview, language inventory and charge status').value
 
     open_workspace('en', inspect)
+
+
+def _use_hymt3_presentation(monkeypatch, *, status='complete'):
+    """Keep the real dialog/controller while recording its exact typed approvals."""
+    from dataclasses import asdict
+    from pathlib import Path
+    from carr_library.assistant import translation_hymt3 as hy
+    from carr_library.providers import HYMT3_TRANSLATION_PROVIDER
+
+    class Hy3PresentationService(PresentationService):
+        def __init__(self, root):
+            super().__init__(root)
+            self.profile = ProviderProfile('b' * 32, 'Local {account} & Hy3',
+                HYMT3_TRANSLATION_PROVIDER, hy.ORIGIN, hy.MODEL, ('translation',), local=True)
+            self.binding = {'id': self.profile.id, 'name': self.profile.name,
+                'engine': hy.ENGINE, 'manifest_path': str(Path(root) / 'prepared-hy3' / 'manifest.json'),
+                'manifest_sha256': 'c' * 64, 'enabled': True}
+            self.current_job = {'id': 'displayed', 'title': TITLE, 'status': status,
+                'profile': asdict(self.profile), 'source_text': SOURCE,
+                'source_language': 'en', 'target_language': 'uk',
+                'receipts': [{'text': DERIVATIVE}] if status == 'complete' else []}
+            self.jobs = N(load=lambda identity: self.current_job)
+
+        def preview(self, profile, value, source, target, *, rate_per_million=None):
+            result = super().preview(profile, value, source, target,
+                                     rate_per_million=rate_per_million)
+            return {**result, 'estimated_cost': '0', 'provider': profile.provider,
+                'source': source, 'target': target, 'documents': 1, 'chunks': 1,
+                'runtime_binding': dict(self.binding), 'output_kind': 'MACHINE_DRAFT_REQUIRES_REVIEW',
+                'planning_scope': 'Internal reviewed limits', 'model': profile.model}
+
+        def refresh_languages(self, profile, *, approval, cancelled):
+            assert not cancelled()
+            assert approval.profile_fingerprint == profile.fingerprint
+            assert approval.mode == 'LOCAL_ONLY' and approval.allow_loopback
+            assert approval.budget_micros == 0 and approval.max_calls == 1
+            self.calls.append(('directions',))
+            return self.languages(profile)
+
+        def submit(self, profile, value, source, target, *, approval, title, cancelled):
+            identity = super().submit(profile, value, source, target,
+                approval=approval, title=title, cancelled=cancelled)
+            self.current_job.update(id=identity, title=title, source_text=value,
+                                    source_language=source, target_language=target)
+            return identity
+
+        def resume(self, identity, *, cancelled, progress):
+            assert not cancelled()
+            self.calls.append(('resume', identity))
+            return {'id': identity, 'title': self.current_job['title'], 'status': status,
+                'completed': len(self.current_job['receipts']), 'total': 1,
+                'source': self.current_job['source_language'],
+                'target': self.current_job['target_language']}
+
+    monkeypatch.setitem(globals(), 'PresentationService', Hy3PresentationService)
+
+
+def _hymt3_names(language):
+    return {
+        'en': dict(source='Source language', preview='Preview', run='Translate / resume',
+            fetch='Fetch languages', status='Preview, language inventory and charge status',
+            selected='Selected text; originals remain unchanged',
+            result='Accepted translation derivative; not a source quotation',
+            review='Review/edit reading copy'),
+        'uk': dict(source='Мова оригіналу', preview='Переглянути', run='Перекласти / продовжити',
+            fetch='Отримати перелік мов', status='Перегляд, перелік мов і стан оплати',
+            selected='Вибраний текст; оригінали залишаються без змін',
+            result='Прийнята похідна версія перекладу; не цитата з джерела',
+            review='Переглянути й редагувати копію'),
+    }[language]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_hymt3_dialog_uses_explicit_pair_and_truthful_local_direction_loading(
+        open_workspace, monkeypatch, language):
+    _use_hymt3_presentation(monkeypatch)
+    names = _hymt3_names(language)
+
+    def inspect(view):
+        assert view.find(names['source']).choices == ['en — English', 'uk — Українська']
+        assert view.find(names['source']).GetSelection() == 0
+        assert not view.service.calls and not view.frame.jobs and not view.questions
+        view.click(names['fetch'])
+        view.drain()
+        assert view.service.calls == [('directions',)]
+        assert len(view.questions) == 1 and view.questions[0][2] & view.wx.NO_DEFAULT
+        question = view.questions[0][0]
+        assert ('The model does not start' if language == 'en' else 'Модель не запускається') in question
+        assert ('no selected text is sent' if language == 'en' else 'вибраний текст не надсилається') in question
+        assert view.questions[0][1] == (
+            'Load local translation directions' if language == 'en'
+            else 'Завантажити напрямки локального перекладу')
+        message = view.find(names['status']).value
+        assert ('The model has not started' if language == 'en' else 'Модель ще не запускалася') in message
+        assert SOURCE == view.find(names['selected']).value
+
+    open_workspace(language, inspect)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_hymt3_readable_preview_and_declined_approval_keep_exact_input_without_worker(
+        open_workspace, monkeypatch, language):
+    _use_hymt3_presentation(monkeypatch)
+    names = _hymt3_names(language)
+
+    def inspect(view):
+        view.click(names['preview'])
+        message = view.find(names['status']).value
+        assert message.startswith('Local machine translation' if language == 'en' else 'Локальний машинний переклад')
+        assert view.service.profile.name in message and view.service.profile.model in message
+        assert ('English → Ukrainian' if language == 'en' else 'Англійська → Українська') in message
+        assert str(len(SOURCE)) in message
+        assert 'runtime_binding' not in message and 'source_sha256' not in message
+        assert view.service.binding['manifest_path'] not in message
+        view.click(names['run'])
+        view.drain()
+        assert [call[0] for call in view.service.calls] == ['preview']
+        assert not view.frame.jobs and len(view.questions) == 1
+        question = view.questions[0]
+        assert question[2] & view.wx.NO_DEFAULT
+        assert question[1] == ('Start local machine translation' if language == 'en'
+                               else 'Запустити локальний машинний переклад')
+        assert view.service.profile.name in question[0] and str(len(SOURCE)) in question[0]
+        assert ('machine draft' if language == 'en' else 'машинна чернетка') in question[0]
+        assert view.service.binding['manifest_path'] not in question[0]
+        assert view.find(names['selected']).value == SOURCE
+        assert view.find(names['result']).value == ''
+
+    open_workspace(language, inspect, approve=lambda *args: False)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_hymt3_completion_chrome_keeps_real_runtime_approval_and_literal_machine_text(
+        open_workspace, monkeypatch, language):
+    from carr_library.providers import translation_request
+    _use_hymt3_presentation(monkeypatch)
+    names = _hymt3_names(language)
+
+    def inspect(view):
+        view.click(names['preview'])
+        view.click(names['run'])
+        view.drain()
+        assert [call[0] for call in view.service.calls] == ['preview', 'submit', 'resume']
+        submission = view.service.calls[1]
+        assert submission[1:5] == (view.service.profile, SOURCE, 'en', 'uk')
+        assert submission[6] == TITLE
+        approval = submission[5]
+        request = translation_request(view.service.profile, SOURCE, 'en', 'uk',
+                                      runtime_binding=view.service.binding)
+        assert approval.request_hashes == (request.fingerprint(view.service.profile),)
+        assert approval.profile_fingerprint == view.service.profile.fingerprint
+        assert approval.mode == 'LOCAL_ONLY' and approval.allow_loopback
+        assert approval.budget_micros == 0 and approval.max_calls == 1
+        assert view.find(names['selected']).value == SOURCE
+        assert view.find(names['result']).value == DERIVATIVE
+        assert view.find(names['review']).enabled
+        message = view.find(names['status']).value
+        assert TITLE in message and '1 / 1' in message
+        assert ('Ready for review' if language == 'en' else 'Готово до перевірки') in message
+        assert ('machine draft' if language == 'en' else 'машинна чернетка') in message
+        assert 'runtime_binding' not in message and 'MACHINE_DRAFT_REQUIRES_REVIEW' not in message
+        assert view.service.binding['manifest_path'] not in message
+
+    open_workspace(language, inspect)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('state', ['paused', 'attention'])
+def test_hymt3_incomplete_status_keeps_saved_job_without_automatic_retry_or_editable_result(
+        open_workspace, monkeypatch, language, state):
+    _use_hymt3_presentation(monkeypatch, status=state)
+    names = _hymt3_names(language)
+
+    def inspect(view):
+        view.click(names['preview'])
+        view.click(names['run'])
+        view.drain()
+        assert [call[0] for call in view.service.calls] == ['preview', 'submit', 'resume']
+        assert len(view.questions) == 1 and len(view.frame.jobs) == 1
+        assert view.find(names['selected']).value == SOURCE
+        assert view.find(names['result']).value == ''
+        assert not view.find(names['review']).enabled
+        message = view.find(names['status']).value
+        expected = {('en', 'paused'): 'Paused', ('en', 'attention'): 'Needs attention',
+                    ('uk', 'paused'): 'Призупинено', ('uk', 'attention'): 'Потрібна увага'}[(language, state)]
+        assert expected in message and '0 / 1' in message and TITLE in message
+        assert ('Saved parts are kept' if language == 'en' else 'Збережені частини залишаються') in message
+        if state == 'attention':
+            assert ('never repeated automatically' if language == 'en'
+                    else 'ніколи не повторюється автоматично') in message
+
+    open_workspace(language, inspect)

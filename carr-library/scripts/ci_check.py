@@ -35,6 +35,7 @@ LOOPBACK_SUITES = frozenset((
     'tests/assistant/test_res06_script_disk_budget.py',
     'tests/assistant/test_res09_gateway_loopback.py',
     'tests/assistant/test_res09_runtime_probe_wire.py',
+    'tests/e2e/test_hymt3_transport_boundaries.py',
     'tests/loopback/test_local_planning.py',
     'tests/loopback/test_provider_absolute_deadline.py',
     'tests/loopback/test_translation_local_adapter.py',

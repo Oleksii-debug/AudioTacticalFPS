@@ -214,7 +214,10 @@ class EngineSettingsDialog:
         def saved(profile):
             self.reviewed = None
             self.refresh()
-            self.report(self._text('Registered {name}. Reload Studio voices or choose this saved transcription runtime.', name=profile.name))
+            message = ('Registered {name} as a translation runtime. Translation uses a separately registered connection; guided Hy3 setup prepares both.'
+                       if profile.engine == 'hymt3-draft' else
+                       'Registered {name}. Reload Studio voices or choose this saved transcription runtime.')
+            self.report(self._text(message, name=profile.name))
         self.session.submit(self._text('Saving reviewed local engine registration'),
             lambda: self.store.register(reviewed.manifest.path, name=name,
                 expected_sha256=reviewed.manifest.manifest_sha256, cancelled=self.session.stopped),
@@ -359,6 +362,24 @@ def show_local_translation_start(frame, event=None):
         'Opening Qwen3 translation. Select the prepared qwen3-runtime.json and confirm there. Keep that window open while translating; close it to stop the server.')
 
 
+def show_hymt3_translation_setup(frame, event=None):
+    if getattr(frame, '_closing', False):
+        return
+    translate = engine_translator(frame)
+    if getattr(frame, 'working', False):
+        frame.report(translate('Finish or stop the current operation before starting another.'))
+        return
+    if getattr(frame, 'library', None) is None:
+        frame.report(translate('Open a library before setting up Hy3 translation.'))
+        return
+    try:
+        from .hymt3_setup_dialog import show_hymt3_setup
+        return show_hymt3_setup(frame)
+    except Exception as error:
+        frame.report(engine_status(translate, _error_text(error)))
+
+
+
 def install_engine_settings_actions(frame):
     import wx
     from .command_registry import CommandSpec
@@ -382,7 +403,8 @@ def install_engine_settings_actions(frame):
             ('engines.local_model_setup', 'Set up local model', 'Set up local &model...', show_local_model_setup),
             ('engines.local_model_start', 'Start local model', 'Start local mo&del...', show_local_model_start),
             ('engines.qwen3_translation_setup', 'Set up Qwen3 translation', 'Set up &Qwen3 translation...', show_local_translation_setup),
-            ('engines.qwen3_translation_start', 'Start Qwen3 translation', 'Start Qwen3 &translation...', show_local_translation_start)):
+            ('engines.qwen3_translation_start', 'Start Qwen3 translation', 'Start Qwen3 &translation...', show_local_translation_start),
+            ('engines.hymt3_translation_setup', 'Set up Hy3 translation', 'Set up &Hy3 translation...', show_hymt3_translation_setup)):
         item = menu.Append(wx.ID_ANY, label)
         frame.Bind(wx.EVT_MENU, lambda event, handler=handler: handler(frame, event), item)
         register_menu_command(frame, CommandSpec(command, caption, 'main'), item)

@@ -90,6 +90,17 @@ Keep that server window open while using the explicitly configured local
 translation profile. Model preparation, server launch and provider registration
 remain separate choices. See [local model setup](LOCAL_MODEL_SETUP_EN.txt).
 
+For Hy3, choose **Tools → Set up Hy3 translation…**. Its setup window prepares
+and registers the fixed model, and can verify an already prepared folder to
+finish registration without downloading it again. Configure the required
+9 GiB memory pool and two CPU slots through **Tasks and resources**; the
+pool setting does not measure available RAM. Then choose the Hy3 connection
+in **Translate selected text**, load its English/Ukrainian directions, preview
+the selected text and confirm translation. The application manages this local
+runtime. **Review/edit reading copy** opens a separate editable result for
+checking against the retained original. See the Hy3 section of the
+[Ukrainian starting guide](START_V3_UK.txt) for the complete steps.
+
 ## Installation from a source checkout
 
 Use Python 3.11 or later. From the `carr-library` directory:

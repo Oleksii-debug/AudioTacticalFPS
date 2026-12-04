@@ -1475,6 +1475,16 @@ class DirectTransport:
                             _secondary(final_error, later, 'Hy3 HTTP close failed')
                     elif not isinstance(later, Exception):
                         raise
+            if hymt3:
+                try:
+                    # Retaining the original and closing both HTTP owners spend
+                    # the same request deadline. A late Stop cannot admit success.
+                    active()
+                except BaseException as later:
+                    if final_error is None:
+                        final_error = later
+                    else:
+                        _secondary(final_error, later, 'Final Hy3 exchange admission failed')
             if hymt3 and primary_error is None and final_error is not None:
                 raise final_error
 

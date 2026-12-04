@@ -107,11 +107,12 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
     monkeypatch.setattr(ui, 'show_engine_settings', show)
     action = ui.install_engine_settings_actions(frame)
     assert ui.install_engine_settings_actions(frame) is action
-    assert len(menu.items) == registered.call_count == 7
+    assert len(menu.items) == registered.call_count == 8
     assert [call.args[1].command_id for call in registered.call_args_list] == [
         'engines.local', 'engines.ukrainian_setup', 'engines.local_audio_setup',
         'engines.local_model_setup', 'engines.local_model_start',
-        'engines.qwen3_translation_setup', 'engines.qwen3_translation_start']
+        'engines.qwen3_translation_setup', 'engines.qwen3_translation_start',
+        'engines.hymt3_translation_setup']
     show.assert_not_called()
     action()
     show.assert_called_once_with(frame)
@@ -373,3 +374,79 @@ def test_qwen3_handoff_reports_unavailable_and_respects_busy_or_closing(monkeypa
     opened.assert_not_called()
     frame.report.assert_not_called()
     native.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_hymt3_setup_action_has_its_own_native_entry_and_localized_command(monkeypatch, language):
+    from carr_library.ui import hymt3_setup_dialog
+    from carr_library.ui.command_registry import CommandSpec
+    from carr_library.ui.keyboard_labels import command_label, matches_command
+    from carr_library.ui.menu_localization import localized_action_caption
+    opened = Mock()
+    monkeypatch.setattr(hymt3_setup_dialog, 'show_hymt3_setup', opened)
+    frame = SimpleNamespace(library=object(), ui_language=language, working=False, _closing=False, report=Mock())
+
+    ui.show_hymt3_translation_setup(frame)
+
+    opened.assert_called_once_with(frame)
+    frame.report.assert_not_called()
+    spec = CommandSpec('engines.hymt3_translation_setup', 'Set up Hy3 translation')
+    caption = 'Налаштувати переклад Hy3' if language == 'uk' else 'Set up Hy3 translation'
+    assert command_label(language, spec) == caption
+    assert matches_command(language, spec, '', caption)
+    assert localized_action_caption('Set up &Hy3 translation...') == 'Налаштувати переклад Hy3... (&H)'
+
+
+def test_hymt3_setup_action_preserves_existing_work_and_closing_window(monkeypatch):
+    from carr_library.ui import hymt3_setup_dialog
+    opened = Mock()
+    monkeypatch.setattr(hymt3_setup_dialog, 'show_hymt3_setup', opened)
+    frame = SimpleNamespace(library=object(), ui_language='uk', working=True, _closing=False, report=Mock())
+    ui.show_hymt3_translation_setup(frame)
+    opened.assert_not_called()
+    assert 'поточну операцію' in frame.report.call_args.args[0]
+    frame.working, frame._closing = False, True
+    frame.report.reset_mock()
+    ui.show_hymt3_translation_setup(frame)
+    opened.assert_not_called()
+    frame.report.assert_not_called()
+    frame._closing, frame.library = False, None
+    ui.show_hymt3_translation_setup(frame)
+    opened.assert_not_called()
+    assert 'Відкрийте бібліотеку' in frame.report.call_args.args[0]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_hymt3_engine_only_registration_has_truthful_separate_connection_guidance(tmp_path, language):
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    path = tmp_path / 'installation' / 'manifest.json'
+    view.reviewed = SimpleNamespace(manifest=SimpleNamespace(path=path, manifest_sha256='b' * 64))
+    view.name.ChangeValue('Reviewed Hy3 runtime')
+    saved = profile()
+    saved.engine, saved.name = 'hymt3-draft', 'Reviewed Hy3 runtime'
+    view.store.register = Mock(return_value=saved)
+
+    view.register()
+    finish()
+
+    message = view.status.GetValue()
+    assert saved.name in message and 'Hy3' in message
+    assert ('окремо зареєстроване підключення' if language == 'uk'
+            else 'separately registered connection') in message
+    assert 'Studio' not in message and 'транскрипції' not in message
+    view.store.register.assert_called_once_with(path, name='Reviewed Hy3 runtime',
+        expected_sha256='b' * 64, cancelled=view.session.stopped)
+
+
+def test_hymt3_setup_failure_remains_visible_without_an_alternate_handoff(monkeypatch):
+    from carr_library.ui import hymt3_setup_dialog
+    first = ValueError('Fixed setup inputs are unavailable: original {identity}.')
+    opened = Mock(side_effect=first)
+    monkeypatch.setattr(hymt3_setup_dialog, 'show_hymt3_setup', opened)
+    frame = SimpleNamespace(library=object(), ui_language='en', working=False, _closing=False, report=Mock())
+
+    ui.show_hymt3_translation_setup(frame)
+
+    opened.assert_called_once_with(frame)
+    frame.report.assert_called_once_with(str(first))

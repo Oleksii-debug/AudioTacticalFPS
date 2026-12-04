@@ -106,6 +106,7 @@ _ACTION_UK = {
     'Set up local audio...': 'Налаштувати локальне аудіо...',
     'Set up local model...': 'Налаштувати локальну модель...',
     'Start local model...': 'Запустити локальну модель...',
+    'Set up Hy3 translation...': 'Налаштувати переклад Hy3...',
     'Set up Qwen3 translation...': 'Налаштувати перекладач Qwen3...',
     'Start Qwen3 translation...': 'Запустити перекладач Qwen3...',
     'Tasks and resources...': 'Завдання й ресурси...',

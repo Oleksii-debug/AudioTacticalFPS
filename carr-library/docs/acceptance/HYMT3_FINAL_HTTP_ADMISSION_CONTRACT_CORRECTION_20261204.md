@@ -1,0 +1,3 @@
+# Hy3 final admission contract correction
+
+The unexecuted69cc546a3b0d9728eba9ecbeaf6756d135977edf donor's two new first-error test functions expected raw secondary exception text. The actual existing hy._secondary deliberately retains only the exception class name. This successor checks ProviderError in the secondary note and separately checks the exact final clock and Stop state. It changes no production source, older test method, networking, case inventory, body or time allowance. Whole module remains16 methods/39 declared cases, NOT_RUN. All raw first exception objects and original body assertions are retained.
