@@ -5,7 +5,7 @@ on:
     branches: [carr-library, carr/v3-local-studio-20261126-a4f9]
     paths: [carr-library/**, .github/workflows/carr-sync.yml]
   push:
-    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
+    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', resonance/backup-modal-2149-20261204]
     paths: [carr-library/**, .github/workflows/carr-sync.yml]
   workflow_dispatch:
 
@@ -56,7 +56,7 @@ jobs:
       - name: Require incremental and publication boundaries without skips
         timeout-minutes: 5
         run: |
-          python scripts/ci_check.py --jobs 3 tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py tests/sync/test_service_commit_boundaries.py tests/sync/test_service.py tests/sync/test_vault.py tests/ui/test_desktop_handlers.py 2>&1 | Tee-Object sync-ci-results/strict-incremental.txt
+          python scripts/ci_check.py --jobs 3 tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py tests/sync/test_service_commit_boundaries.py tests/sync/test_service.py tests/sync/test_vault.py tests/ui/test_desktop_handlers.py tests/packaging/test_incremental_backup_native_probe.py 2>&1 | Tee-Object sync-ci-results/strict-incremental.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require exact isolated installed recovery and composed menus
         timeout-minutes: 8
@@ -75,6 +75,15 @@ jobs:
         timeout-minutes: 3
         run: |
           python -I -B scripts/windows_incremental_backup_smoke.py --native 2>&1 | Tee-Object sync-ci-results/native-incremental.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise exact source incremental backup in English and Ukrainian
+        timeout-minutes: 3
+        run: |
+          $sourceCommit = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit $sourceCommit --output sync-ci-results/native-incremental-source.json 2>&1 | Tee-Object sync-ci-results/native-incremental-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -c "import json, sys; from pathlib import Path; r = json.loads(Path('sync-ci-results/native-incremental-source.json').read_text(encoding='utf-8')); assert r['status'] == 'PASS' and r['mode'] == 'source-only' and r['source_commit'] == sys.argv[1]; checks = r['checks']; assert len(checks) == len(set(checks)) == 46; assert sum(c.startswith('en: ') for c in checks) == sum(c.startswith('uk: ') for c in checks) == 23; print('PASS: exact source, combined English 23 and Ukrainian 23 native checks')" $sourceCommit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain synthetic evidence only
         if: always()

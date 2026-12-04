@@ -15,6 +15,7 @@ from pathlib import Path
 import platform
 import re
 import subprocess
+import traceback
 import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
@@ -142,6 +143,8 @@ def _installed_origins(source_root):
 
 
 def _exercise_language(app, native_loop, language, result, *, extended):
+    result['active_language'] = language
+    result['active_phase'] = 'create library and native frame'
     import wx
     from carr_library.application import LibraryApp
     from carr_library.progress import ProgressPreferences, save_preferences
@@ -159,6 +162,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
             raise AssertionError(label)
         assert label not in result['checks'], 'Duplicate native check identity'
         result['checks'].append(label)
+        result['last_completed_check'] = label
 
     def descendants(parent):
         for child in parent.GetChildren():
@@ -206,8 +210,13 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                     if isinstance(window, wx.Dialog) and window and not window.IsBeingDeleted()
                     and window.IsShown() and window.GetParent() is frame]
 
+        def active_modals():
+            # Dispatch only to a currently modal dialog, but keep the broader
+            # visible-window inventory for the leak and reentrancy assertions.
+            return [dialog for dialog in dialogs() if dialog.IsModal()]
+
         def close_modals():
-            for dialog in dialogs():
+            for dialog in active_modals():
                 if dialog.IsModal():
                     dialog.EndModal(wx.ID_CANCEL)
 
@@ -239,6 +248,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                 assert frame.GetEventHandler().ProcessEvent(event)
 
             def command(action, folders=(), texts=(), *, cancel_action=False):
+                result['active_phase'] = f'command {action}, cancel_action={cancel_action}'
                 paths, values = list(folders), list(texts)
                 completed, errors, output, timers = [], [], [], []
                 seen_action, seen_texts = [], []
@@ -247,7 +257,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                     try:
                         if monotonic() >= deadline:
                             raise TimeoutError('Incremental native command did not complete.')
-                        active = dialogs()
+                        active = active_modals()
                         if active:
                             dialog = active[-1]
                             if isinstance(dialog, wx.SingleChoiceDialog):
@@ -343,6 +353,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                 # Keep real wx controls and native OK dispatch. Only a forbidden
                 # worker submission is replaced, so a failed guard cannot write.
                 def guard_case(stage, change):
+                    result['active_phase'] = f'admission {stage}/{change}'
                     errors, timers, stages = [], [], []
                     original = (frame.library, library.root, frame.working, frame._closing)
                     deadline = monotonic() + 5
@@ -361,7 +372,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                         try:
                             if monotonic() >= deadline:
                                 raise TimeoutError('Native guard modal exceeded five seconds.')
-                            active = dialogs()
+                            active = active_modals()
                             if not active:
                                 timers.append(wx.CallLater(25, visit))
                                 return
@@ -437,10 +448,11 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                 guard_case('action', 'reentrant')
 
                 for selection in (0, 1, None):
+                    result['active_phase'] = f'capacity {selection}'
                     errors, seen = [], []
                     def choose_capacity():
                         try:
-                            active = dialogs()
+                            active = active_modals()
                             assert len(active) == 1
                             dialog = active[0]
                             remember_dialog(dialog)
@@ -478,6 +490,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                 check('all modal windows destroyed', bool(owned_dialogs)
                       and all(not bool(dialog) for dialog in owned_dialogs) and not dialogs())
         finally:
+            result['cleanup_phase'] = 'close frame and settle worker'
             frame.cancel_event.set()
             close_modals()
             if frame.working:
@@ -490,6 +503,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
             # before the synthetic library is removed; the outer watchdog is
             # still active if an unexpected shutdown defect prevents joining.
             executor.shutdown(wait=True, cancel_futures=True)
+            result.pop('cleanup_phase', None)
         if extended:
             check('frame destroyed after worker settlement', not bool(frame))
     if extended:
@@ -510,10 +524,16 @@ def run_native(args, result, context):
     else:
         result['origins'] = _installed_origins(args.source_root)
     app = wx.App(False)
+    # The source gate deliberately destroys a frame and opens another in the
+    # same wx application. Do not exit the event loop on the first frame's close.
+    app.SetExitOnFrameDelete(False)
     native_loop = wx.GUIEventLoop()
     activation = wx.EventLoopActivator(native_loop)
-    for language in (('en', 'uk') if args.source_only else ('en',)):
+    languages = (args.language,) if args.language else (('en', 'uk') if args.source_only else ('en',))
+    for language in languages:
         _exercise_language(app, native_loop, language, result, extended=args.source_only)
+        app.ProcessPendingEvents()
+        native_loop.ProcessIdle()
     if context is not None:
         names = [name for name in sys.modules if name == 'carr_library' or name.startswith('carr_library.')]
         result['source_files_after'] = source_module_proof(context, names)
@@ -538,10 +558,13 @@ def main(argv=None):
     parser.add_argument('--native', action='store_true')
     parser.add_argument('--source-only', action='store_true')
     parser.add_argument('--expected-source-commit')
+    parser.add_argument('--language', choices=('en', 'uk'), help='Run one locale in isolation; default source gate still runs both.')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args(argv)
     if bool(args.expected_source_commit) != args.source_only:
         parser.error('--source-only and --expected-source-commit must be supplied together.')
+    if args.language and not args.source_only:
+        parser.error('--language requires --source-only.')
     result = {'schema': 'resonance-incremental-backup-native/2', 'status': 'FAIL', 'checks': [],
               'mode': 'source-only' if args.source_only else 'installed-wheel',
               'manual_nvda': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'physical_media': 'NOT_RUN',
@@ -567,8 +590,11 @@ def main(argv=None):
         handle = activate_bundled_runtime()
         run_native(args, result, context)
         result['status'] = 'PASS'
+        result.pop('active_language', None)
+        result.pop('active_phase', None)
     except Exception as error:
-        result['error'] = {'type': type(error).__name__, 'message': str(error)}
+        result['error'] = {'type': type(error).__name__, 'message': str(error),
+                           'traceback': traceback.format_exc()}
     finally:
         if handle is not None:
             try:
