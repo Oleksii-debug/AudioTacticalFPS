@@ -373,7 +373,7 @@ def wire(adapter, text, source, target):
     require(type(text) is str and text.strip() and "\0" not in text
         and not adapter["_CONTROL"].search(text), "The selected text is empty or has reserved model tokens.")
     instruction = ("Translate the following text into " + names[target]
-        + ". Note that you should only output the translated result without any additional explanation:\n\n" + text)
+        + ". Resolve ambiguous meanings using the surrounding sentence and passage, preserving the same objects, actions and relationships without adding unstated context. Note that you should only output the translated result without any additional explanation:\n\n" + text)
     require(len(instruction.encode("utf-8", errors="strict")) + 64 <= 2048,
         "Trial prompt exceeds unchanged allowance.")
     # b6100 tokenize_mixed adds BOS only to a string or a first string member.
@@ -493,7 +493,7 @@ def run(product, work):
     state.mkdir()
     report = {"schema": "hymt3-local-quality-trial/1", "status": "FAIL", "source": PRODUCT,
         "source_tree": PRODUCT_TREE, "model_repository": MODEL_REPOSITORY, "model_revision": MODEL_REVISION,
-        "model_sha256": MODEL_SHA256, "model_bytes": MODEL_BYTES, "wire_protocol": "hymt3-b6100-native-greedy/1",
+        "model_sha256": MODEL_SHA256, "model_bytes": MODEL_BYTES, "wire_protocol": "hymt3-b6100-context-greedy/1",
         "product_admission": False, "installed_product": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED",
         "human_review": "NOT_RUN", "loaded_weight_values": "NOT_ATTESTED", "cases": [], "owned_cleanup": "NOT_RUN", "native_bytes_unchanged": False}
     child = None

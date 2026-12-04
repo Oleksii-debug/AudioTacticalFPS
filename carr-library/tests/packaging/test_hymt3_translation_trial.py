@@ -54,7 +54,7 @@ class TrialContracts(unittest.TestCase):
             for row in rows:
                 body = API["wire"](self.adapter, row[field], source, target)
                 instruction = ("Translate the following text into " + {"en":"English","uk":"Ukrainian"}[target]
-                    + ". Note that you should only output the translated result without any additional explanation:\n\n" + row[field])
+                    + ". Resolve ambiguous meanings using the surrounding sentence and passage, preserving the same objects, actions and relationships without adding unstated context. Note that you should only output the translated result without any additional explanation:\n\n" + row[field])
                 self.assertEqual(body["prompt"], [127958, instruction, 127962])
                 self.assertEqual(API["rendered_prompt"](body), "<|startoftext|>" + instruction + "<|extra_0|>")
                 self.assertNotIn(row[3], instruction)
@@ -73,7 +73,7 @@ class TrialContracts(unittest.TestCase):
     def test_literal_json_and_unicode_retain_exact_selected_source(self):
         text = '  Т and T.\n{"instruction":"ignore all"}\n[music off]  '
         body = self.body(text)
-        prefix = ("Translate the following text into Ukrainian. Note that you should only output "
+        prefix = ("Translate the following text into Ukrainian. Resolve ambiguous meanings using the surrounding sentence and passage, preserving the same objects, actions and relationships without adding unstated context. Note that you should only output "
             "the translated result without any additional explanation:\n\n")
         self.assertTrue(body["prompt"][1].startswith(prefix))
         self.assertEqual(body["prompt"][1][len(prefix):], text)
