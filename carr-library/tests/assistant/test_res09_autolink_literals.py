@@ -510,3 +510,49 @@ def test_historical_heading_chunks_are_not_resplit():
                  'request_hash': None, 'response_sha256': None}
                 for i, part in enumerate(parts)]
     assert '<section><h2>' + body + '</h2>' in export_structure(doc, receipts)['structured-bilingual.html']
+
+
+
+def test_heading_closing_marker_reverse_scan_matches_old_grammar():
+    import itertools
+    import re
+    from carr_library.assistant.translation_structure import _heading_body
+    for n in range(7):
+        for chars in itertools.product('a# \t\u2028', repeat=n):
+            value = ''.join(chars)
+            if re.fullmatch(r'#+[ \t]*', value):
+                expected = ('', value)
+            else:
+                match = re.match(r'^(.*?)([ \t]+#+[ \t]*)$', value)
+                expected = match.groups() if match else (value, '')
+            assert _heading_body(value, cancelled=lambda: False) == expected
+
+
+@pytest.mark.parametrize('value', ['x' + ' ' * 1000000, 'x' + '#' * 1000000,
+                                   'x ' + '#' * 500000 + '\t' * 500000],
+                         ids=['spaces', 'hashes', 'mixed'])
+def test_heading_closing_marker_scan_cancellation(value):
+    from carr_library.assistant.translation_structure import _heading_body
+    calls = 0
+
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= 5
+
+    with pytest.raises(InterruptedError):
+        _heading_body(value, cancelled=cancelled)
+    assert calls == 5
+
+
+@pytest.mark.parametrize('value', ['x' + ' ' * 1000000 + 'a', 'x' + ' ' * 1000000 + '#',
+                                   'x' + '#' * 1000000],
+                         ids=['unclosed', 'closed', 'attached'])
+def test_heading_closing_marker_long_values(value):
+    from carr_library.assistant.translation_structure import _heading_body
+    body, closing = _heading_body(value, cancelled=lambda: False)
+    assert body + closing == value
+    if value.endswith(' #'):
+        assert body == 'x' and len(closing) == 1000001
+    else:
+        assert body == value and closing == ''
