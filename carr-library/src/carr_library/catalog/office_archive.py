@@ -164,9 +164,14 @@ def _check_member(raw, archive, info, end_offset):
     if descriptor:
         fmt = '<IQQ' if extended or max(info.compress_size, info.file_size) >= 0xffffffff else '<III'
         expected = struct.pack(fmt, *receipt)
-        actual = raw.read(min(len(expected) + 4, end_offset - raw.tell()))
-        if not (actual.startswith(expected) or actual.startswith(b'PK\x07\x08' + expected)):
+        size = end_offset - raw.tell()
+        if size not in (len(expected), len(expected) + 4):
+            raise ValueError('archive data descriptor extent mismatch')
+        actual = raw.read(size)
+        if actual not in (expected, b'PK\x07\x08' + expected):
             raise ValueError('archive data descriptor mismatch')
+    elif raw.tell() != end_offset:
+        raise ValueError('archive local record extent mismatch')
 
 
 def _open_checked_archive(raw, max_members):
