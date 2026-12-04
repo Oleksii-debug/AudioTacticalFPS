@@ -1,0 +1,691 @@
+"""Exact source-first Hy-MT2 qualification; native selection remains separately gated.
+
+Only the explicit Windows native phase may acquire fixed public inputs. Every
+source phase uses complete unittest modules and the existing owned-family helper.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import base64
+from datetime import datetime, timezone
+import hashlib
+import importlib
+import importlib.metadata as metadata
+import importlib.util
+import io
+import json
+import math
+import os
+from pathlib import Path
+import re
+import struct
+import sys
+from time import monotonic
+import unittest
+
+CONTROL = Path(__file__).resolve().parents[2]
+MANIFEST = CONTROL / 'carr-library/tests/res09_hymt2_prospective_cases.json'
+PRODUCT = '1e3bb3dd98501d905139c5005cc045183f300c84'
+PRODUCT_TREE = 'dd58729da01a5435d9aa1f7545218291e930d41a'
+SOURCE_TREE = '1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c'
+BOOTSTRAP_TREE = 'f0122ae5349f55ccf39137ca85961e230bfc2212'
+CI_BLOB = '6b501eec6e4fcfbf6113af484135e428bf517878'
+MAX_FILE = 4 * 1024**2
+MAX_LOG = 4 * 1024**2
+GROUPS = ('oracles', 'common', 'loopback')
+COUNTS = {'oracles': 6, 'common': 46, 'loopback': 10}
+CONTROL_TEST = 'carr-library/tests/packaging/test_hymt2_receiver.py'
+CONTROL_SCRIPT = 'carr-library/scripts/qualify_res09_hymt2_receiver.py'
+
+
+def require(value, message):
+    if not value:
+        raise AssertionError(message)
+
+
+def retain(first, later, label):
+    if first is None:
+        return later
+    if first is not later:
+        try:
+            first.add_note(label + ': ' + type(later).__name__ + ': ' + str(later)[:2048])
+        except BaseException:
+            pass
+    return first
+
+
+def error_record(error):
+    try:
+        message = str(error)[:4096]
+    except BaseException as later:
+        retain(error, later, 'Original error formatting')
+        message = 'Original message unavailable'
+    notes = getattr(error, '__notes__', ())
+    return {'type': type(error).__name__, 'message': message,
+            'notes': [note[:4096] for note in notes if type(note) is str][:32]
+                     if isinstance(notes, (list, tuple)) else []}
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def gitblob(raw):
+    return hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+
+
+def read(path, maximum=MAX_FILE):
+    before = path.stat()
+    require(path.is_file() and not path.is_symlink() and before.st_nlink == 1
+            and not getattr(before, 'st_file_attributes', 0) & 0x400
+            and before.st_size <= maximum, 'Source evidence must be one bounded plain file.')
+    stream, primary, raw = None, None, None
+    try:
+        stream = path.open('rb')
+        raw = stream.read(maximum + 1)
+        require(len(raw) == before.st_size and len(raw) <= maximum,
+                'The original bounded file changed while read.')
+        after = path.stat()
+        require((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) ==
+                (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns),
+                'The original bounded file identity changed.')
+    except BaseException as error:
+        primary = error
+    finally:
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as error:
+                primary = retain(primary, error, 'Original reader close')
+    if primary is not None:
+        raise primary.with_traceback(primary.__traceback__)
+    return raw
+
+
+def file_row(path, maximum=MAX_FILE):
+    raw = read(path, maximum)
+    return raw, {'bytes': len(raw), 'sha256': digest(raw)}
+
+
+def save(path, value):
+    raw = json.dumps(value, ensure_ascii=True, indent=2, allow_nan=False).encode('utf-8') + b'\n'
+    stream, primary = None, None
+    try:
+        stream = path.open('xb')
+        require(stream.write(raw) == len(raw), 'Incomplete original receiver evidence write.')
+        stream.flush()
+    except BaseException as error:
+        primary = error
+    finally:
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as error:
+                primary = retain(primary, error, 'Original evidence writer close')
+    if primary is not None:
+        raise primary.with_traceback(primary.__traceback__)
+
+
+def inventory():
+    raw, observed = file_row(MANIFEST, 128 * 1024)
+    value = json.loads(raw)
+    require(value.get('schema') == 'res09-hymt2-prospective-source/1', 'Wrong source manifest.')
+    expected = {'commit': PRODUCT, 'tree': PRODUCT_TREE, 'source_tree': SOURCE_TREE,
+                'bootstrap_tree': BOOTSTRAP_TREE, 'ci_check_blob': CI_BLOB}
+    require(value.get('product') == expected, 'The immutable prospective source changed.')
+    require(value.get('counts') == {'oracles': 6, 'common': 46, 'loopback': 10,
+                'product_methods': 56, 'all_methods': 62, 'product_modules': 4,
+                'controller_modules': 1, 'linux': 62, 'windows': 62},
+            'The complete source counts changed.')
+    groups, modules = value.get('groups'), value.get('modules')
+    require(type(groups) is dict and set(groups) == set(GROUPS)
+            and type(modules) is dict, 'The source groups are incomplete.')
+    expected_groups = {
+        'oracles': [CONTROL_TEST],
+        'common': ['carr-library/tests/packaging/test_res09_hymt2_protocol.py',
+                   'carr-library/tests/packaging/test_res09_hymt2_gguf.py',
+                   'carr-library/tests/packaging/test_res09_hymt2_source_qualification.py'],
+        'loopback': ['carr-library/tests/loopback/test_hymt2_native_protocol.py']}
+    require(groups == expected_groups and set(modules) == set(sum(groups.values(), [])),
+            'A complete source module was removed, duplicated or replaced.')
+    for group, paths in groups.items():
+        count = 0
+        for path in paths:
+            row = modules[path]
+            require(type(row) is dict and set(row) == {'checkout', 'ids'}
+                    and row['checkout'] == ('control' if group == 'oracles' else 'product')
+                    and type(row['ids']) is list and row['ids'] == sorted(set(row['ids']))
+                    and all(type(node) is str and re.fullmatch(
+                        r'[A-Za-z][A-Za-z0-9_]*\.test_[a-z0-9_]+', node) for node in row['ids']),
+                    'The exact whole-module method list changed shape.')
+            count += len(row['ids'])
+        require(count == COUNTS[group], 'The exact source group count changed.')
+    files = value.get('product_files')
+    require(type(files) is dict and len(files) == 16
+            and all(type(path) is str and path.startswith('carr-library/')
+                    and type(blob) is str and re.fullmatch('[0-9a-f]{40}', blob)
+                    for path, blob in files.items()),
+            'The compiled product/dependency source inventory is incomplete.')
+    require(value.get('compiled_product') == [path for path in files if path.endswith('.py')]
+            and value.get('compiled_control') == [CONTROL_SCRIPT, CONTROL_TEST],
+            'The complete compile inventory changed.')
+    require(value.get('runtime') == {'python': '3.11.18', 'bits': 64,
+                'dependency': 'filelock==3.29.0', 'per_module_seconds': 600,
+                'network_policy_blob': CI_BLOB},
+            'The isolated source runtime or ownership budget changed.')
+    return value, observed
+
+
+def complete_methods(raw):
+    value = ast.parse(raw)
+    ids = []
+    for item in value.body:
+        if isinstance(item, ast.ClassDef):
+            for method in item.body:
+                if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)) and method.name.startswith('test_'):
+                    ids.append(item.name + '.' + method.name)
+    return sorted(ids)
+
+
+def compile_inputs(product, manifest):
+    observed = {}
+    for relative, expected in manifest['product_files'].items():
+        path = product / relative
+        raw = read(path)
+        require(gitblob(raw) == expected, 'A selected product input changed: ' + relative)
+        observed['product/' + relative] = {'bytes': len(raw), 'sha256': digest(raw), 'blob': expected}
+        if relative.endswith('.py'):
+            compile(raw, str(path), 'exec')
+    for relative in manifest['compiled_control']:
+        path = CONTROL / relative
+        raw = read(path)
+        compile(raw, str(path), 'exec')
+        observed['control/' + relative] = {'bytes': len(raw), 'sha256': digest(raw), 'blob': gitblob(raw)}
+    for relative, row in manifest['modules'].items():
+        root = CONTROL if row['checkout'] == 'control' else product
+        require(complete_methods(read(root / relative)) == row['ids'],
+                'The complete source method declarations differ from the exact manifest.')
+    return observed
+
+
+def module_from_file(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    require(spec is not None and spec.loader is not None, 'Cannot load the exact source module.')
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_owner(product, manifest):
+    # Compilation and exact input blobs are checked before any selected code import.
+    compile_inputs(product, manifest)
+    scripts = product / 'carr-library/scripts'
+    for name in ('res09_hymt2_assets', 'res09_hymt2_protocol', 'res09_hymt2_gguf'):
+        existing = sys.modules.get(name)
+        if existing is not None:
+            require(Path(existing.__file__).resolve(strict=True) == scripts / (name + '.py'),
+                    'A qualification helper was imported from another checkout.')
+    sys.path.insert(0, str(scripts))
+    owner = module_from_file('_hymt2_selected_owner', scripts / 'qualify_res09_hymt2_source.py')
+    require(Path(owner.__file__).resolve(strict=True) == scripts / 'qualify_res09_hymt2_source.py',
+            'The owner did not come from the immutable prospective source.')
+    return owner
+
+
+def identity(product, control_commit, manifest, owner):
+    require(re.fullmatch('[0-9a-f]{40}', control_commit)
+            and owner.git(CONTROL, 'rev-parse', 'HEAD') == control_commit,
+            'The receiver checkout differs from its actual immutable selection.')
+    root, observed = owner.admitted_source(product, PRODUCT)
+    require(root == product and observed['tree'] == PRODUCT_TREE,
+            'The prospective product tree differs from its reviewed identity.')
+    require(not owner.git(CONTROL, 'status', '--porcelain=v1', '--untracked-files=all',
+            '--ignored=matching', '--', 'carr-library', '.github/workflows'),
+            'Control source contains changed, extra or ignored files.')
+    compiled = compile_inputs(product, manifest)
+    for relative in manifest['compiled_control']:
+        require(owner.git(CONTROL, 'rev-parse', 'HEAD:' + relative) ==
+                compiled['control/' + relative]['blob'], 'Loaded control bytes differ from Git.')
+    require(owner.git(CONTROL, 'rev-parse', 'HEAD:carr-library/tests/res09_hymt2_prospective_cases.json')
+            == gitblob(read(MANIFEST)), 'The source case manifest differs from Git.')
+    return {'product': observed, 'control_commit': control_commit,
+            'control_tree': owner.git(CONTROL, 'rev-parse', 'HEAD^{tree}'),
+            'compiled_inputs': compiled}
+
+
+def runtime(product, owner, *, first=True):
+    require(sys.implementation.name == 'cpython' and sys.version_info[:3] == (3, 11, 18)
+            and struct.calcsize('P') == 8 and sys.prefix != sys.base_prefix
+            and sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode,
+            'Use exact isolated CPython3.11.18 x64 venv with -I -B -X utf8.')
+    distributions = sorted(({'name': row.metadata['Name'], 'version': row.version}
+                           for row in metadata.distributions()), key=lambda row: row['name'].casefold())
+    names = {row['name'].casefold().replace('_', '-') for row in distributions}
+    require(names <= {'filelock', 'pip', 'setuptools'} and metadata.version('filelock') == '3.29.0',
+            'Only the exact required filelock wheel and venv packaging tools are admitted.')
+    for name in ('universal-research-library', 'carr-library'):
+        require(not list(metadata.distributions(name=name)), 'The application must remain uninstalled.')
+    if first:
+        for family in ('carr_library', 'bootstrap'):
+            require(not any(name == family or name.startswith(family + '.') for name in sys.modules)
+                    and importlib.util.find_spec(family) is None,
+                    'An ambient application package preceded actual source admission.')
+    owner.load_setup(product)
+    import filelock
+    require(Path(filelock.__file__).resolve(strict=True).is_relative_to(Path(sys.prefix).resolve(strict=True)),
+            'The required dependency came from outside the isolated environment.')
+    return {'python': sys.version, 'executable': str(Path(sys.executable).absolute()),
+            'prefix': sys.prefix, 'base_prefix': sys.base_prefix,
+            'application_distribution': 'ABSENT', 'dependencies': distributions,
+            'filelock_origin': str(Path(filelock.__file__).resolve(strict=True)),
+            'source_origins': owner.loaded_origins(product)}
+
+
+def node_id(test):
+    return '.'.join(test.id().split('.')[-2:])
+
+
+class ExactResult(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.started, self.events = [], {}
+
+    def startTest(self, test):
+        key = node_id(test)
+        self.started.append(key)
+        self.events.setdefault(key, [])
+        super().startTest(test)
+
+    def _record(self, test, status):
+        self.events.setdefault(node_id(test), []).append(status)
+
+    def addSuccess(self, test):
+        self._record(test, 'PASS')
+        super().addSuccess(test)
+
+    def addFailure(self, test, error):
+        self._record(test, 'FAIL')
+        super().addFailure(test, error)
+
+    def addError(self, test, error):
+        self._record(test, 'ERROR')
+        super().addError(test, error)
+
+    def addSkip(self, test, reason):
+        self._record(test, 'SKIP')
+        super().addSkip(test, reason)
+
+    def addExpectedFailure(self, test, error):
+        self._record(test, 'XFAIL')
+        super().addExpectedFailure(test, error)
+
+    def addUnexpectedSuccess(self, test):
+        self._record(test, 'XPASS')
+        super().addUnexpectedSuccess(test)
+
+    def addSubTest(self, test, subtest, error):
+        if error is not None:
+            self._record(test, 'SUBTEST_FAIL')
+        super().addSubTest(test, subtest, error)
+
+
+def flatten(suite):
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from flatten(item)
+        else:
+            yield item
+
+
+def execute_module(path, expected, *, stream=None):
+    # Called for an admitted full file by the child; inert oracles exercise this
+    # same function against ordinary finite temporary unittest modules.
+    raw = read(path)
+    compile(raw, str(path), 'exec')
+    module = module_from_file('_hymt2_required_suite', path)
+    loader = unittest.TestLoader()
+    suite = loader.loadTestsFromModule(module)
+    selected = [node_id(test) for test in flatten(suite)]
+    require(not loader.errors and selected == expected
+            and suite.countTestCases() == len(expected),
+            'The actual whole-module collection differs from its required method IDs.')
+    began = monotonic()
+    result = unittest.TextTestRunner(stream=sys.stderr if stream is None else stream,
+                                    verbosity=2, resultclass=ExactResult).run(suite)
+    rows = [{'id': key, 'status': 'PASS' if result.events.get(key) == ['PASS'] else 'FAIL',
+             'events': result.events.get(key, [])} for key in result.started]
+    return {'selected_ids': selected, 'nodes': rows, 'tests_run': result.testsRun,
+            'failures': len(result.failures), 'errors': len(result.errors), 'skips': len(result.skipped),
+            'expected_failures': len(result.expectedFailures), 'unexpected_successes': len(result.unexpectedSuccesses),
+            'seconds': monotonic() - began}
+
+
+def verify_result(value, expected):
+    require(type(value) is dict and value.get('selected_ids') == expected
+            and value.get('tests_run') == len(expected)
+            and all(type(value.get(key)) is int and value[key] == 0 for key in
+                    ('failures', 'errors', 'skips', 'expected_failures', 'unexpected_successes'))
+            and type(value.get('seconds')) in (int, float) and math.isfinite(value['seconds'])
+            and value['seconds'] >= 0, 'A required full source module failed, skipped or changed inventory.')
+    rows = value.get('nodes')
+    require(type(rows) is list and [row.get('id') for row in rows] == expected
+            and all(row == {'id': key, 'status': 'PASS', 'events': ['PASS']}
+                    for row, key in zip(rows, expected, strict=True)),
+            'Every original method needs one genuine pass, without replacement or omission.')
+    return rows
+
+
+def source_child(product, manifest, group, relative, owner, report):
+    require(group in GROUPS and relative in manifest['groups'][group], 'An undeclared source child was selected.')
+    report['runtime_before'] = runtime(product, owner)
+    ci = module_from_file('_hymt2_network_policy', product / 'carr-library/scripts/ci_check.py')
+    require(ci.SUITE_TIMEOUT_SECONDS == 600, 'The existing source owner budget changed.')
+    mode = 'numeric-loopback' if group == 'loopback' else 'offline'
+    sys.argv.insert(1, mode)
+    # Exact existing current-product audit hook; no foreign hosts in source tests.
+    exec(compile(ci.NETWORK_POLICY, str(product / 'carr-library/scripts/ci_check.py') + ':NETWORK_POLICY', 'exec'),
+         {'__name__': '_hymt2_required_network'})
+    selected = CONTROL if group == 'oracles' else product
+    report['network_scope'] = mode
+    report['module'] = relative
+    report['result'] = execute_module(selected / relative, manifest['modules'][relative]['ids'])
+    verify_result(report['result'], manifest['modules'][relative]['ids'])
+    report['runtime_after'] = runtime(product, owner, first=False)
+    require(report['runtime_after']['dependencies'] == report['runtime_before']['dependencies'],
+            'The isolated dependency inventory changed during a source module.')
+    report['status'] = 'PASS'
+
+
+def check_child(folder, relative, group, manifest, expected_identity):
+    record_path = folder / 'child.json'
+    record_raw = read(record_path)
+    row = json.loads(record_raw)
+    expected = manifest['modules'][relative]['ids']
+    require(row.get('schema') == 'res09-hymt2-receiver/1' and row.get('phase') == 'child'
+            and row.get('status') == 'PASS' and row.get('module') == relative
+            and row.get('identity_before') == expected_identity
+            and row.get('identity_after') == expected_identity
+            and row.get('network_scope') == ('numeric-loopback' if group == 'loopback' else 'offline'),
+            'The actual source child lacks unchanged-source completion.')
+    nodes = verify_result(row.get('result'), expected)
+    process = json.loads(read(folder / 'required.process.json'))
+    require(process.get('status') == 'PASS' and type(process.get('returncode')) is int
+            and process['returncode'] == 0 and type(process.get('pid')) is int and process['pid'] > 0
+            and process.get('owned_family_settled') is True,
+            'A source family did not pass and positively settle.')
+    logs = {}
+    for kind in ('stdout', 'stderr'):
+        raw, observed = file_row(folder / ('required.' + kind + '.log'), MAX_LOG)
+        require(process.get(kind) == observed, 'An original source log changed after settlement.')
+        logs[kind] = observed
+    return {'module': relative, 'passed': len(nodes), 'nodes': nodes,
+            'receipt': {'bytes': len(record_raw), 'sha256': digest(record_raw)},
+            'logs': logs, 'process_sha256': digest(read(folder / 'required.process.json')),
+            'seconds': row['result']['seconds']}
+
+
+def emit_original(path, label, maximum=MAX_LOG):
+    raw, observed = file_row(path, maximum)
+    print('HYMT2_SOURCE_ORIGINAL ' + json.dumps({'kind': 'begin', 'path': label, **observed},
+          ensure_ascii=True), flush=True)
+    for index, offset in enumerate(range(0, len(raw), 6144)):
+        print('HYMT2_SOURCE_ORIGINAL ' + json.dumps({'kind': 'data', 'path': label, 'index': index,
+              'base64': base64.b64encode(raw[offset:offset + 6144]).decode('ascii')},
+              ensure_ascii=True), flush=True)
+    print('HYMT2_SOURCE_ORIGINAL ' + json.dumps({'kind': 'end', 'path': label, **observed},
+          ensure_ascii=True), flush=True)
+
+
+def run_group(product, evidence, control_commit, group, manifest, owner, report):
+    report['module_results'] = []
+    primary = None
+    for index, relative in enumerate(manifest['groups'][group]):
+        folder = evidence / (group + '-' + str(index).zfill(2))
+        failure = None
+        argv = [str(owner.source_client_python()), '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()),
+                '--phase', 'child', '--group', group, '--module', relative,
+                '--product', str(product), '--control-commit', control_commit, '--evidence', str(folder)]
+        try:
+            folder.mkdir(mode=0o700)
+            owner.run_command(argv, folder, 'required', 600, env=owner.environment(folder))
+            report['module_results'].append(check_child(folder, relative, group, manifest, report['identity_before']))
+        except BaseException as error:
+            failure = error
+        finally:
+            for name in ('required.stdout.log', 'required.stderr.log', 'required.process.json', 'child.json'):
+                try:
+                    path = folder / name
+                    if path.exists():
+                        emit_original(path, folder.name + '/' + name)
+                except BaseException as error:
+                    failure = retain(failure, error, 'Original source child evidence')
+        if failure is not None:
+            primary = retain(primary, failure, 'Another complete source module')
+            if not isinstance(failure, Exception):
+                break
+    if primary is not None:
+        raise primary.with_traceback(primary.__traceback__)
+    require(sum(row['passed'] for row in report['module_results']) == COUNTS[group],
+            'The complete source group did not run every method.')
+    report.update(status='PASS', passed=COUNTS[group], failed=0, skipped=0)
+
+
+def finalize(evidence, manifest, report):
+    records, modules = {}, []
+    for phase in ('identity', *GROUPS):
+        row = json.loads(read(evidence / (phase + '.json')))
+        require(row.get('schema') == 'res09-hymt2-receiver/1' and row.get('phase') == phase
+                and row.get('status') == 'PASS'
+                and row.get('identity_before') == report['identity_before']
+                and row.get('identity_after') == report['identity_before'],
+                'A required complete unchanged-source phase did not pass.')
+        records[phase] = 'PASS'
+        if phase == 'identity':
+            continue
+        checked = [check_child(evidence / (phase + '-' + str(index).zfill(2)), relative,
+                               phase, manifest, report['identity_before'])
+                   for index, relative in enumerate(manifest['groups'][phase])]
+        require(row.get('module_results') == checked and row.get('passed') == COUNTS[phase],
+                'A retained phase differs from its original whole-module receipts and logs.')
+        modules.extend(checked)
+    require(len(modules) == 5 and sum(row['passed'] for row in modules) == 62,
+            'All six receiver plus all 56 product contracts are mandatory.')
+    report.update(status='PASS', phases=records, module_results=modules,
+                  totals={'modules': 5, 'passed': 62, 'failed': 0, 'skipped': 0,
+                          'product_methods': 56, 'controller_methods': 6})
+
+
+def native_contract(qualification, provenance, files, probe, lock):
+    expected_source = dict(commit=PRODUCT, tree=PRODUCT_TREE, clean=True,
+        application_installed=False, application_source_tree=SOURCE_TREE,
+        base_product='0c5c8fa6a22f7456a960084a8d4980a20575bb2d')
+    require(qualification.get('schema') == 'res09-hymt2-source-qualification/1'
+            and qualification.get('status') == 'SOURCE_NATIVE_PROTOCOL_PASS'
+            and qualification.get('native_protocol') == 'PASS'
+            and qualification.get('quality_acceptance') == 'NOT_ACCEPTED'
+            and qualification.get('linguistic_quality') == 'NOT_REVIEWED'
+            and qualification.get('source') == expected_source
+            and qualification.get('model') == lock['model']
+            and qualification.get('sampling') == lock['sampling']
+            and qualification.get('prompt') == lock['prompt']
+            and qualification.get('retained_inputs_reverified_after_family_settlement') is True,
+            'The actual native result lacks exact source/model/protocol/settlement admission.')
+    require(qualification.get('original_pair_frames') == dict(frozen64=64, previous16=16, fresh16=16)
+            and (qualification.get('frozen_cases'), qualification.get('previous_cases'),
+                 qualification.get('fresh_cases')) == (64, 16, 16),
+            'The actual unchanged historical 96-case inventory is incomplete.')
+    for key in ('server_process', 'probe_process'):
+        process = qualification.get(key, {})
+        require(type(process.get('pid')) is int and process['pid'] > 0
+                and process.get('owned_family_settled') is True,
+                'A native/probe owner did not positively settle.')
+    require(qualification['probe_process'].get('status') == 'PASS'
+            and type(qualification['probe_process'].get('returncode')) is int
+            and qualification['probe_process']['returncode'] == 0,
+            'The actual protocol child failed.')
+    require(provenance == dict(qualification=qualification, files=files),
+            'Original files differ from the actual emitted provenance.')
+    expected = {(direction, prefix + str(i).zfill(3))
+                for direction in ('en-uk', 'uk-en')
+                for prefix, count in (('Q', 32), ('H', 8), ('T', 8))
+                for i in range(1, count + 1)}
+    rows = probe.get('cases', [])
+    require(probe.get('status') == 'NATIVE_PROTOCOL_PASS' and probe.get('source_commit') == PRODUCT
+            and probe.get('quality_acceptance') == 'NOT_ACCEPTED'
+            and len(rows) == 96 and len({(r.get('direction'), r.get('id')) for r in rows}) == 96
+            and {(r.get('direction'), r.get('id')) for r in rows} == expected,
+            'The retained original 96 directional outputs changed inventory.')
+    for row in rows:
+        require(row.get('response_admitted') is True
+                and type(row.get('source')) is str and type(row.get('derivative')) is str
+                and row.get('source_sha256') == digest(row['source'].encode('utf-8'))
+                and row.get('derivative_sha256') == digest(row['derivative'].encode('utf-8'))
+                and row.get('quality_acceptance') == 'NOT_ACCEPTED',
+                'An original output is missing, changed or falsely qualified.')
+    token_plan = qualification.get('effective_native_token_plan')
+    require(type(token_plan) is dict and token_plan.get('header_rewritten') is False
+            and token_plan.get('argv_overrides') in ([], ['tokenizer.ggml.eot_token_id=int:127967']),
+            'The original header or narrowly fixed effective EOG plan changed.')
+    for observed in (qualification.get('server', {}).get('effective_loaded_tokens'),
+                     qualification.get('effective_loaded_tokens_after_settlement')):
+        require(type(observed) is dict
+                and observed.get('roles') == {role: value for role, value in token_plan.get('effective_roles', {}).items()
+                                              if value is not None}
+                and observed.get('eog') == token_plan.get('effective_eog')
+                and type(observed.get('original_log_bytes')) is int and observed['original_log_bytes'] > 0
+                and type(observed.get('original_log_sha256')) is str
+                and re.fullmatch('[0-9a-f]{64}', observed['original_log_sha256']),
+                'The actual loaded native roles/EOG must match before requests and after settlement.')
+    require(qualification.get('runtime') == {'release': lock['runtime']['release'],
+                'source_commit': lock['runtime']['revision'],
+                'archive': lock['runtime']['archive'], 'files': lock['runtime']['files']}
+            and qualification.get('original_metadata_and_notices') == lock['originals']
+            and qualification.get('accepted_metadata_proof') == lock['inspection'],
+            'The actual runtime archive/member/metadata provenance changed.')
+
+
+def run_native(product, evidence, destination, manifest, owner, report):
+    # Actual original receipts/logs, not workflow outcome labels, admit this phase.
+    finalize(evidence, manifest, report)
+    report.update(status='FAIL', source_only=False, model_download='ATTEMPTED',
+                  model_inference='NOT_RUN', quality_acceptance='NOT_ACCEPTED')
+    require(os.name == 'nt', 'The fixed native runtime is Windows x64 only.')
+    report['runtime'] = runtime(product, owner)
+    destination = destination.resolve()
+    require(not destination.exists() and not destination.is_symlink()
+            and not any(destination.is_relative_to(root) or root.is_relative_to(destination)
+                        for root in (product, CONTROL, evidence)),
+            'Native evidence must be fresh and separate from all source/control evidence.')
+    lock, lock_raw = owner.models.load_lock(product)
+    report['source_lock_sha256'] = digest(lock_raw)
+    argv = owner.command(owner.source_client_python(), product, 'qualify_res09_hymt2_source.py',
+        '--product', product, '--source-commit', PRODUCT, '--output', destination,
+        '--allow-public-models', '--allow-loopback')
+    primary = None
+    try:
+        report['native_process'] = owner.run_command(argv, evidence, 'native-command',
+            owner.TOTAL_SECONDS + 60, env=owner.environment(evidence))
+        qualification = owner.models.decode(owner.bounded_read(destination / 'qualification.json'))
+        provenance = owner.models.decode(owner.bounded_read(destination / 'provenance.json'))
+        probe = owner.models.decode(owner.bounded_read(destination / 'probe/runtime-evidence.json'))
+        files = owner.collect_evidence(destination, lock)
+        native_contract(qualification, provenance, files, probe, lock)
+        require(qualification['source_lock_sha256'] == report['source_lock_sha256'],
+                'The actual input lock changed during native handoff.')
+        report.update(status='PASS', model_inference='NATIVE_PROTOCOL_PASS',
+                      native_qualification=qualification, original_files=files,
+                      linguistic_quality='NOT_REVIEWED', quality_acceptance='NOT_ACCEPTED')
+    except BaseException as error:
+        primary = error
+    finally:
+        for kind in ('stdout', 'stderr'):
+            try:
+                path = evidence / ('native-command.' + kind + '.log')
+                if path.exists():
+                    raw, observed = file_row(path, MAX_LOG)
+                    report['native_' + kind] = observed
+                    # The owner already emits the complete original evidence
+                    # frame stream after positive family settlement.
+                    sys.stdout.buffer.write(raw)
+                    sys.stdout.buffer.flush()
+            except BaseException as error:
+                primary = retain(primary, error, 'Original native owner output')
+    if primary is not None:
+        raise primary.with_traceback(primary.__traceback__)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--phase', choices=('identity', *GROUPS, 'child', 'final', 'native'), required=True)
+    parser.add_argument('--product', type=Path, required=True)
+    parser.add_argument('--control-commit', required=True)
+    parser.add_argument('--evidence', type=Path, required=True)
+    parser.add_argument('--group', choices=GROUPS)
+    parser.add_argument('--module')
+    parser.add_argument('--native-output', type=Path)
+    args = parser.parse_args(argv)
+    product, evidence = args.product.resolve(strict=True), args.evidence.resolve(strict=True)
+    require(not any(evidence.is_relative_to(root) or root.is_relative_to(evidence)
+                    for root in (product, CONTROL))
+            and not product.is_relative_to(CONTROL) and not CONTROL.is_relative_to(product),
+            'Keep product, control and evidence roots separate.')
+    manifest, owner = None, None
+    report = {'schema': 'res09-hymt2-receiver/1', 'phase': args.phase, 'status': 'FAIL',
+              'started_at': datetime.now(timezone.utc).isoformat(),
+              'source_only': True, 'application_build_install': 'NOT_RUN',
+              'model_download': 'NOT_RUN', 'model_inference': 'NOT_RUN',
+              'linguistic_quality': 'NOT_REVIEWED', 'quality_acceptance': 'NOT_ACCEPTED'}
+    primary = None
+    try:
+        manifest, observed = inventory()
+        report['manifest'] = observed
+        owner = load_owner(product, manifest)
+        report['identity_before'] = identity(product, args.control_commit, manifest, owner)
+        if args.phase == 'identity':
+            report['runtime'] = runtime(product, owner)
+            report['status'] = 'PASS'
+        elif args.phase == 'child':
+            source_child(product, manifest, args.group, args.module, owner, report)
+        elif args.phase == 'final':
+            finalize(evidence, manifest, report)
+        elif args.phase == 'native':
+            require(args.native_output is not None, 'Native output requires a separate explicit path.')
+            run_native(product, evidence, args.native_output, manifest, owner, report)
+        else:
+            # Import the genuine setup dependency before the existing family
+            # owner; tests themselves still run only in bounded fresh children.
+            report['runtime'] = runtime(product, owner)
+            run_group(product, evidence, args.control_commit, args.phase, manifest, owner, report)
+    except BaseException as error:
+        primary = error
+    finally:
+        try:
+            if owner is not None:
+                report['identity_after'] = identity(product, args.control_commit, manifest, owner)
+                require(report['identity_after'] == report.get('identity_before'),
+                        'Actual immutable source changed during the phase.')
+                report['loaded_source_origins'] = owner.loaded_origins(product)
+        except BaseException as error:
+            primary = retain(primary, error, 'Final source identity')
+        if primary is not None:
+            report['status'] = 'FAIL'
+            report['error'] = error_record(primary)
+        try:
+            report['finished_at'] = datetime.now(timezone.utc).isoformat()
+            target = evidence / (args.phase + '.json')
+            save(target, report)
+            emit_original(target, target.name)
+            print('HYMT2_SOURCE_PHASE ' + json.dumps({'phase': args.phase, 'status': report['status'],
+                  'passed': report.get('passed'), 'totals': report.get('totals'),
+                  'quality_acceptance': 'NOT_ACCEPTED'}, ensure_ascii=True), flush=True)
+        except BaseException as error:
+            primary = retain(primary, error, 'Final original phase evidence')
+    if primary is not None:
+        raise primary.with_traceback(primary.__traceback__)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -1,0 +1,173 @@
+{
+  "schema": "res09-hymt2-prospective-source/1",
+  "product": {
+    "commit": "1e3bb3dd98501d905139c5005cc045183f300c84",
+    "tree": "dd58729da01a5435d9aa1f7545218291e930d41a",
+    "source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "6b501eec6e4fcfbf6113af484135e428bf517878"
+  },
+  "counts": {
+    "oracles": 6,
+    "common": 46,
+    "loopback": 10,
+    "product_methods": 56,
+    "all_methods": 62,
+    "product_modules": 4,
+    "controller_modules": 1,
+    "linux": 62,
+    "windows": 62
+  },
+  "groups": {
+    "oracles": [
+      "carr-library/tests/packaging/test_hymt2_receiver.py"
+    ],
+    "common": [
+      "carr-library/tests/packaging/test_res09_hymt2_protocol.py",
+      "carr-library/tests/packaging/test_res09_hymt2_gguf.py",
+      "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py"
+    ],
+    "loopback": [
+      "carr-library/tests/loopback/test_hymt2_native_protocol.py"
+    ]
+  },
+  "modules": {
+    "carr-library/tests/packaging/test_hymt2_receiver.py": {
+      "checkout": "control",
+      "ids": [
+        "ReceiverOracles.test_direct_native_selection_cannot_bypass_any_original_source_receipt",
+        "ReceiverOracles.test_exact_manifest_retains_all_56_product_and_six_receiver_methods",
+        "ReceiverOracles.test_finalization_reopens_original_nodes_logs_process_and_source_identity",
+        "ReceiverOracles.test_native_cannot_drop_original_case_hide_refusal_or_promote_quality",
+        "ReceiverOracles.test_native_requires_actual_source_runtime_owners_and_effective_loaded_eog",
+        "ReceiverOracles.test_real_whole_unittest_adapter_refuses_failure_skip_xfail_xpass_and_subtest"
+      ]
+    },
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py": {
+      "checkout": "product",
+      "ids": [
+        "HyMT2ProtocolContracts.test_admitted_tokens_and_completion_request_own_their_lists",
+        "HyMT2ProtocolContracts.test_ambiguous_tokenizer_response_is_refused",
+        "HyMT2ProtocolContracts.test_bounded_json_rejects_duplicates_nonfinite_invalid_utf8_and_overflow",
+        "HyMT2ProtocolContracts.test_changed_missing_duplicate_or_untyped_metadata_cannot_admit_tokens",
+        "HyMT2ProtocolContracts.test_changed_original_request_is_not_accepted_as_the_fixed_protocol",
+        "HyMT2ProtocolContracts.test_complete_exact_prompt_completion_preserves_original_output",
+        "HyMT2ProtocolContracts.test_completion_request_has_fixed_original_limits_and_sampling",
+        "HyMT2ProtocolContracts.test_completion_settings_cannot_replace_fixed_sampling_or_stop_rules",
+        "HyMT2ProtocolContracts.test_context_input_bound_is_exact_and_cannot_be_bypassed_with_boolean_ids",
+        "HyMT2ProtocolContracts.test_extra_bos_eos_system_turn_and_invalid_token_shapes_are_refused",
+        "HyMT2ProtocolContracts.test_identifier_multisets_are_checked_without_claiming_translation_quality",
+        "HyMT2ProtocolContracts.test_incomplete_foreign_or_untyped_completion_outcomes_fail",
+        "HyMT2ProtocolContracts.test_input_controls_empty_oversize_and_undeclared_directions_fail",
+        "HyMT2ProtocolContracts.test_native_float32_sampling_receipts_are_admitted_without_tolerance",
+        "HyMT2ProtocolContracts.test_native_tokenization_explicitly_uses_the_full_turn_without_auto_tokens",
+        "HyMT2ProtocolContracts.test_nonfinite_or_negative_native_timings_are_refused",
+        "HyMT2ProtocolContracts.test_official_single_user_prompt_preserves_complete_source_bytes",
+        "HyMT2ProtocolContracts.test_original_token_counts_and_completion_budget_are_required",
+        "HyMT2ProtocolContracts.test_processed_prompt_rejects_extra_bos_changed_source_or_wrong_template",
+        "HyMT2ProtocolContracts.test_the_exact_single_dense_bpe_model_declaration_is_required"
+      ]
+    },
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py": {
+      "checkout": "product",
+      "ids": [
+        "HyMT2GgufContracts.test_actual_loaded_print_info_roles_and_eog_are_required_including_native_default",
+        "HyMT2GgufContracts.test_cancellation_keeps_caller_owned_stream_without_native_or_template_execution",
+        "HyMT2GgufContracts.test_complete_actual_id_header_is_inert_and_bound_to_original_template",
+        "HyMT2GgufContracts.test_duplicate_keys_named_tokens_and_wrong_array_types_refuse",
+        "HyMT2GgufContracts.test_existing_second_eos_eot_or_eom_is_preserved_without_override",
+        "HyMT2GgufContracts.test_foreign_existing_eot_and_ambiguous_native_heuristic_are_not_replaced",
+        "HyMT2GgufContracts.test_noncanonical_boolean_nonfinite_nested_and_oversize_arrays_refuse",
+        "HyMT2GgufContracts.test_official_architecture_layer_attention_vocabulary_template_and_qk_admission",
+        "HyMT2GgufContracts.test_only_absent_eot_gets_fixed_second_eos_override_and_original_stays_unchanged",
+        "HyMT2GgufContracts.test_tampered_observation_role_and_token_string_bindings_refuse",
+        "HyMT2GgufContracts.test_tensor_directory_alignment_dimensions_and_offsets_are_bounded",
+        "HyMT2GgufContracts.test_truncation_version_inventory_and_header_allowance_refuse"
+      ]
+    },
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py": {
+      "checkout": "product",
+      "ids": [
+        "HyMT2ControllerContracts.test_authentic_originals_are_copied_before_first_fixed_transport_boundary",
+        "HyMT2ControllerContracts.test_consent_refuses_before_source_or_download_mutation",
+        "HyMT2ControllerContracts.test_current_source_admission_uses_exact_checkout_and_sanitized_git",
+        "HyMT2ControllerContracts.test_exact_original_inspection_model_runtime_and_protocol_inputs_are_bound",
+        "HyMT2ControllerContracts.test_fixed_command_conditional_override_and_environment_preserve_all_budgets",
+        "HyMT2ControllerContracts.test_observed_nonzero_stays_primary_across_log_and_receipt_retention_failures",
+        "HyMT2ControllerContracts.test_original_frames_keep_raw_bytes_and_preserve_read_failure_through_close",
+        "HyMT2ControllerContracts.test_pending_cleanup_retains_inputs_through_errors_and_interrupts",
+        "HyMT2ControllerContracts.test_public_evidence_keeps_exact_original_metadata_and_refuses_binary_extra",
+        "HyMT2ControllerContracts.test_quiescence_predicate_interrupt_keeps_original_input_and_logs_owned",
+        "HyMT2ControllerContracts.test_quiet_and_failed_real_commands_keep_settlement_and_first_error",
+        "HyMT2ControllerContracts.test_readiness_requires_owned_bind_loaded_tokens_and_live_server",
+        "HyMT2ControllerContracts.test_real_spawn_failure_settles_before_retained_inputs_and_logs_close",
+        "HyMT2ControllerContracts.test_tampered_original_metadata_and_disk_refuse_before_transport"
+      ]
+    },
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py": {
+      "checkout": "product",
+      "ids": [
+        "HyMT2LoopbackContracts.test_actual_ambiguous_tokenizer_refuses_before_any_completion",
+        "HyMT2LoopbackContracts.test_actual_oversized_and_malformed_response_keeps_observed_bytes",
+        "HyMT2LoopbackContracts.test_actual_redirect_refuses_and_records_original_failure",
+        "HyMT2LoopbackContracts.test_delayed_headers_body_and_partial_bytes_share_one_absolute_deadline",
+        "HyMT2LoopbackContracts.test_identifier_refusal_retains_original_response_and_next_case",
+        "HyMT2LoopbackContracts.test_original_frame_gate_refuses_missing_changed_or_duplicate_evidence",
+        "HyMT2LoopbackContracts.test_post_read_deadline_refuses_late_data_and_eof_before_complete_receipt",
+        "HyMT2LoopbackContracts.test_raw_write_and_close_faults_preserve_first_error_and_short_write",
+        "HyMT2LoopbackContracts.test_real_http_all_96_cases_keep_raw_requests_outputs_and_no_references",
+        "HyMT2LoopbackContracts.test_second_official_eos_inside_token_vector_stops_before_completion"
+      ]
+    }
+  },
+  "product_files": {
+    "carr-library/scripts/res09_hymt2_protocol.py": "45819037a141c9540c88711e89c1f6b0749c7926",
+    "carr-library/scripts/res09_hymt2_assets.py": "98efb28d4e58acd524a4235e2938efb4555dfa7b",
+    "carr-library/scripts/res09_hymt2_gguf.py": "d73aa23d12a0beef457a777352ca99a648ba7c72",
+    "carr-library/scripts/res09_hymt2_runtime_probe.py": "db16c4d604729ade8b67f8e5236959795bb47ac7",
+    "carr-library/scripts/qualify_res09_hymt2_source.py": "612a00a53ff11b81c9e2fd20443602217cdc75a8",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py": "5335ccf12c06a230e88e599cf29061ee41fc5f5a",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py": "1b44d6c06a8c163a1c1401b1612baa9b9e826cfd",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py": "070e351176c56bcf14375353b04c9a4b142116cc",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py": "2c0461710b1b47647aeffa22bc58fdbcfa17fc76",
+    "carr-library/packaging/setup_local_model.py": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982",
+    "carr-library/scripts/ci_check.py": "6b501eec6e4fcfbf6113af484135e428bf517878",
+    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "carr-library/scripts/res09_hplt_holdout.json": "2062a6b23edb2fb83cb5b75413ceeb422468dd7b",
+    "carr-library/scripts/res09_translategemma_holdout.json": "d0a7658c7528708076f9476f6c97a873d688d91b",
+    "carr-library/packaging/hymt2-qualification/source-lock.json": "955dcd015b26a217ac6b5123e40483dc18688d10",
+    "carr-library/packaging/hymt2-qualification-requirements.lock": "4efd2832ccdc23930b42244044bc2dea9a5d8fb4"
+  },
+  "compiled_product": [
+    "carr-library/scripts/res09_hymt2_protocol.py",
+    "carr-library/scripts/res09_hymt2_assets.py",
+    "carr-library/scripts/res09_hymt2_gguf.py",
+    "carr-library/scripts/res09_hymt2_runtime_probe.py",
+    "carr-library/scripts/qualify_res09_hymt2_source.py",
+    "carr-library/tests/packaging/test_res09_hymt2_protocol.py",
+    "carr-library/tests/packaging/test_res09_hymt2_gguf.py",
+    "carr-library/tests/packaging/test_res09_hymt2_source_qualification.py",
+    "carr-library/tests/loopback/test_hymt2_native_protocol.py",
+    "carr-library/packaging/setup_local_model.py",
+    "carr-library/scripts/ci_check.py",
+    "carr-library/scripts/res09_quality_cases.py"
+  ],
+  "compiled_control": [
+    "carr-library/scripts/qualify_res09_hymt2_receiver.py",
+    "carr-library/tests/packaging/test_hymt2_receiver.py"
+  ],
+  "runtime": {
+    "python": "3.11.18",
+    "bits": 64,
+    "dependency": "filelock==3.29.0",
+    "per_module_seconds": 600,
+    "network_policy_blob": "6b501eec6e4fcfbf6113af484135e428bf517878"
+  },
+  "native_scope": {
+    "cases": 96,
+    "source_gate": "All original six receiver and 56 product methods on both platforms; separate root-reviewed native entrance only",
+    "model_weights": "NOT_DOWNLOADED",
+    "native": "NOT_RUN",
+    "quality_acceptance": "NOT_ACCEPTED"
+  }
+}
