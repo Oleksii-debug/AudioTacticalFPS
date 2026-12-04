@@ -505,7 +505,7 @@ def admit_output(pack, evidence, data):
     _json(evidence / "reference.observation.json", ref)
     _json(evidence / "hypothesis.observation.json", hyp)
     scored = score_pcm(media, evidence / "reference.observation.json",
-                        evidence / "hypothesis.observation.json")
+                        evidence / "hypothesis.observation.json", speaker_diagnostics=True)
     _json(evidence / "score.json", scored)
     return scored
 
