@@ -488,9 +488,9 @@ class NvdaFocusSynchronizationContracts(unittest.TestCase):
             return True
         def char(key):
             state.actions.append(("query", key, state.now))
-            self.assertEqual(key, ord("B"))
+            self.assertEqual(key, wx.WXK_TAB)
             with log.open("ab") as stream:
-                stream.write(b"Input: kb(desktop):NVDA+b\n")
+                stream.write(b"Input: kb(desktop):NVDA+tab\n")
             append({"kind": "generated_speech", "pid": 77, "synth": "silence",
                     "text": "Select Destination Location Resonance",
                     "focus": {"process_id": 88, "window_handle": reply_hwnd}})
@@ -510,10 +510,10 @@ class NvdaFocusSynchronizationContracts(unittest.TestCase):
         observer.live = lambda: None
         def query():
             with patch.object(subject, "time", timing), patch.dict("sys.modules", {"wx": wx}):
-                observer.query(100, "destination-page", ("Select Destination Location", "Resonance"), window=True)
+                observer.query(100, "destination-page", ("Select Destination Location", "Resonance"), hwnd=200)
         return observer, state, query
 
-    def test_dialog_to_edit_focus_settles_before_the_single_original_window_query(self):
+    def test_dialog_to_edit_focus_settles_before_the_single_focused_control_query(self):
         observer, state, query = self.fixture(ready_after=.125)
         query()
         actions = [row for row in state.actions if row[0] == "query"]

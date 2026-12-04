@@ -88,7 +88,7 @@ jobs:
               "carr-library/scripts/prepare_setup_nvda_core.ps1": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
               "carr-library/scripts/qualify_setup_nvda_installed_identity.py": "09f5183b17831999103db472617bca8ebb149a7d",
               "carr-library/scripts/windows_setup_nvda_smoke.py": "4af4b868ada5315cc70bb87d927482f6c20132b5",
-              "carr-library/tests/packaging/test_standard_setup_nvda.py": "e9603775739cc35d2c04dcdb6f7a84323a44d605",
+              "carr-library/tests/packaging/test_standard_setup_nvda.py": "94d9c3e7433c468e8101d12a214ba3387e5638fa",
               "carr-library/scripts/qualification/setup_nvda_window_capture.py": "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38",
               "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
               "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
@@ -102,8 +102,8 @@ jobs:
           }
           expected["carr-library/packaging/setup-nvda-owner-inputs.json"] = "8e5521582aa2eb87b1cdee2048d4f5d1a343d160"
           workflow = ".github/workflows/resonance-standard-setup-nvda.yml"
-          assert git("rev-parse", "HEAD^") == "1788e1d614eaa53c8e814ba9e61fba5bd0563e56"
-          assert git("rev-parse", "HEAD^^{tree}") == "9a88dab068e74d53379fcb99d78d89c580c363a0"
+          assert git("rev-parse", "HEAD^") == "14600402fc52365f2521784ff75b3992866b167a"
+          assert git("rev-parse", "HEAD^^{tree}") == "ad60e24ee0dc0b077556e4dfae1e6381dd9337a5"
           changed = git("diff", "--name-status", app, head, "--").splitlines()
           assert set(changed) == {"A\t" + name for name in [*expected, workflow]}, changed
           frozen = {
