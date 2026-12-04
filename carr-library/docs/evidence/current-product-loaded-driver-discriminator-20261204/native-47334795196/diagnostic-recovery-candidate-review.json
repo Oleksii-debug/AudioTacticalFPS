@@ -1,0 +1,329 @@
+{
+  "schema": "current-reader-diagnostic-original-recovery-review/1",
+  "status": "UNREFERENCED_SOURCE_CANDIDATE_FOR_ROOT_REVIEW",
+  "candidate": {
+    "commit": "1e974e1d8c644bdcbbe27fa0763090bec55bb354",
+    "tree": "20d6c97dcdd27ca488f6b3fc77f0bf57436d2f89",
+    "parent": "6df71e61cc131d571545c49ffb1f386398c1dcc2"
+  },
+  "proposed_branch": "verification/res02-current-75ff-loaded-driver-diagnostic-originals-20261204",
+  "readbacks": [
+    {
+      "path": "carr-library/scripts/read_current_product_nvda_originals.py",
+      "git_blob_sha1": "3bb605f1ff41ce1c8bc94781f64a00ecf070fc11",
+      "bytes": 33422,
+      "sha256": "64b64162ccdd92a2de6a76a883937e45b1b6f93d9ad62c0058d8fe488aa49528",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/test_read_current_product_nvda_originals.py",
+      "git_blob_sha1": "5f961e37eb9b60d111f1d72a7ec2ebe50f38cce3",
+      "bytes": 49583,
+      "sha256": "35b602fdb6654035716534c3c1bf1ab04ac940b8aafe739fcf4ad84ee335a463",
+      "readback": "EXACT"
+    },
+    {
+      "path": ".github/workflows/res02-current-product-native-originals.yml",
+      "git_blob_sha1": "424350332d3f50adb29e7a0805edf5e3b82377e7",
+      "bytes": 2464,
+      "sha256": "c648ba9df8793f574bda63ed5da990bfedc92c2b7c299c13de5ddfd3eca43264",
+      "readback": "EXACT"
+    }
+  ],
+  "preserved_actual_failure": {
+    "proof": "6df71e61cc131d571545c49ffb1f386398c1dcc2",
+    "tree": "bb7edf11ee5bfd0a2b63ed1d6952977d77feb353",
+    "parent": "c789daec13853613f005b6c77f6b1006e18111e2",
+    "readbacks": [
+      {
+        "path": "carr-library/docs/evidence/current-product-loaded-driver-discriminator-20261204/native-47334795196/collector-failed-47337692279/inspect-primary.log",
+        "git_blob_sha1": "1568d3ec15ba6b71492d6a0cae3cf871f0fdb807",
+        "bytes": 26643,
+        "sha256": "e789d1ddb5b3e8f95099b762d05332bfbc9817a36897372f707cf3b2f45784d3",
+        "readback": "EXACT"
+      },
+      {
+        "path": "carr-library/docs/evidence/current-product-loaded-driver-discriminator-20261204/native-47334795196/collector-failed-47337692279/collector-run-api-observation.json",
+        "git_blob_sha1": "bc86b1b81ed28d740647bcb26b7007117c989460",
+        "bytes": 14977,
+        "sha256": "551a7bceeb5e1662e6b868712ed9cfb09af40f8d25394aa3c46f7f235b8a3ab5",
+        "readback": "EXACT"
+      },
+      {
+        "path": "carr-library/docs/evidence/current-product-loaded-driver-discriminator-20261204/native-47334795196/collector-failed-47337692279/collector-jobs-api-observation.json",
+        "git_blob_sha1": "666a2bd9a418c77ca3d1866c2e589d29a702f89a",
+        "bytes": 4517,
+        "sha256": "2768c016802fc83561a85e11168f7e2c1a7738b35aaef4af265cca27567e6ac1",
+        "readback": "EXACT"
+      },
+      {
+        "path": "carr-library/docs/evidence/current-product-loaded-driver-discriminator-20261204/native-47334795196/collector-failed-47337692279/source20-original-console.json",
+        "git_blob_sha1": "420afbe3afea7d7305c8ad6da9a8a0754b306fbe",
+        "bytes": 2458,
+        "sha256": "2f4702ecf452b7c4de97b4a3474a07ea41c4235b55fe7093d139070580d64510",
+        "readback": "EXACT"
+      },
+      {
+        "path": "carr-library/docs/evidence/current-product-loaded-driver-discriminator-20261204/native-47334795196/collector-failed-47337692279/failure-review.json",
+        "git_blob_sha1": "8e470c95907fb07cf6f8ec98b705d864e2733d05",
+        "bytes": 8992,
+        "sha256": "964f8145baa61703b91efa3db67d6e4d7955cf9cd4f59d1657a4983725f59fc1",
+        "readback": "EXACT"
+      }
+    ],
+    "run": 47337692279,
+    "attempt": 1,
+    "head": "c789daec13853613f005b6c77f6b1006e18111e2",
+    "inspect_job": 145057172428,
+    "whole20_original_outcome": "ALL20_LITERAL_PASS_ZERO_FAILURE_ERROR_SKIP",
+    "collector_outcome": "FAIL",
+    "failure": "KeyError: original_evidence at validate_originals rows lookup",
+    "archive_metadata_or_original_frames_emitted": 0,
+    "skipped_shard_placeholder": 145057348463,
+    "primary_requests": 1
+  },
+  "exact_target": {
+    "native_run": 47334795196,
+    "native_attempt": 1,
+    "native_job": 145047327162,
+    "head": "3208f8a8cac6c6df9769d0c727114eba24b879d5",
+    "tree": "1a86d27aa91856cecb59a42fd19c0c90b7f36049",
+    "branch": "verification/res02-current-75ff-loaded-driver-scope-native-20261204",
+    "artifact": {
+      "id": 15840513084,
+      "name": "current-product-nvda-native-47334795196-1",
+      "bytes": 3175494,
+      "sha256": "fe66f626b6113924a2586ba5c4d4536e70c90fe441af3647b9d28b1d42c03c99"
+    },
+    "native_conclusion": "FAILURE",
+    "native_primary_requests": 0,
+    "primary_job_log": "NOT_REQUESTED_PRIOR_COMPARABLE_PRIMARY_OVERSIZED"
+  },
+  "recovery_admission": {
+    "explicit_phases": [
+      "recover-inspect",
+      "recover-shard"
+    ],
+    "canonical_phases_unchanged": [
+      "inspect",
+      "shard"
+    ],
+    "no_automatic_fallback": true,
+    "canonical_validator_byte_identical": true,
+    "only_admitted_missing_field": "original_evidence",
+    "canonical_final_schema_owner_product_helpers_identity_before_after_and_FAIL_guards_still_execute": true,
+    "exact_KeyError_args_required": [
+      "original_evidence"
+    ],
+    "actual_key_absence_independently_required": true,
+    "present_valid_or_null_or_malformed_inventory_refused": true,
+    "other_missing_or_foreign_final_fields_refused": true,
+    "fixed107_allowlist_and_bytes_bounds_still_required": true,
+    "whole_authentic_ZIP_length_SHA256_and_all_member_CRC_type_path_bounds_unchanged": true
+  },
+  "recovery_output": {
+    "status": "RECOVERED_DIAGNOSTIC_ONLY_MISSING_PRODUCER_INVENTORY",
+    "schema": "resonance-current-reader-artifact-diagnostic-recovery/1",
+    "diagnostic_only": true,
+    "producer_original_inventory": "MISSING",
+    "native_readmission": false,
+    "source_readmission": false,
+    "source_gate_readmission": "NOT_RUN_BY_COLLECTOR",
+    "native_acceptance": "NOT_READMITTED_BY_COLLECTOR",
+    "complete_product_acceptance": "NOT_ESTABLISHED",
+    "original_inventory_field": "ABSENT_NOT_INVENTED",
+    "archive_presence_inventory": "107 fixed allowlisted rows observed from this authenticated archive; distinct from a producer receipt",
+    "presence_row_keys": [
+      "path",
+      "archive_presence",
+      "bytes",
+      "sha256"
+    ],
+    "absence_row_keys": [
+      "path",
+      "archive_presence"
+    ],
+    "original_final_bytes": "RETAINED_LOSSLESSLY_AS_SEPARATE_final.json",
+    "final_status": "REQUIRES_ORIGINAL_FAIL",
+    "frames": "Existing bounded original chunks remain lossless; diagnostic manifest/hash plus every shard header/completion and inspect completion carry explicit recovery tags",
+    "mixed_manifest_modes": "REFUSED_BEFORE_EMISSION"
+  },
+  "delta_checks": {
+    "canonical_and_bound_functions_byte_identical": [
+      "validate_originals",
+      "build_manifest",
+      "validate_binding",
+      "read_archive",
+      "open_api",
+      "read_binding",
+      "source_identity",
+      "read_bounded",
+      "write_plan",
+      "emit",
+      "emit_metadata",
+      "fingerprint",
+      "decode",
+      "unique",
+      "encoded"
+    ],
+    "all20_old_test_bodies_byte_identical": true,
+    "new_test_methods": 8,
+    "complete_test_methods": 28,
+    "old_changed_functions": [
+      "emit_shard",
+      "main"
+    ],
+    "new_functions": [
+      "diagnostic_tags",
+      "recover_missing_inventory",
+      "build_diagnostic_manifest"
+    ],
+    "fixed_artifact_identity_unchanged": true
+  },
+  "complete_delta": [
+    {
+      "path": ".github/workflows/res02-current-product-native-originals.yml",
+      "sha": "424350332d3f50adb29e7a0805edf5e3b82377e7",
+      "patch": "@@ -1,7 +1,7 @@\n name: RES-02 collect exact completed current Reader originals\n on:\n   push:\n-    branches: [verification/res02-current-75ff-loaded-driver-native-originals-20261204]\n+    branches: [verification/res02-current-75ff-loaded-driver-diagnostic-originals-20261204]\n permissions:\n   contents: read\n   actions: read\n@@ -10,7 +10,7 @@ concurrency:\n   cancel-in-progress: false\n jobs:\n   inspect:\n-    name: Admit exact failed native artifact and complete107 inventory\n+    name: Recover diagnostic originals from exact failed archive\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5\n     outputs:\n@@ -25,21 +25,21 @@ jobs:\n         with:\n           ref: ${{ github.sha }}\n           persist-credentials: false\n-      - name: Require all20 inert original-collection contracts\n+      - name: Require all28 inert original-collection contracts\n         run: |\n           set -euo pipefail\n           python3 -I -B -X utf8 carr-library/tests/test_read_current_product_nvda_originals.py 2>&1 | tee \"$RUNNER_TEMP/current-reader-original-contracts.log\"\n           git diff --exit-code\n-      - name: Read only the pinned public artifact and emit its complete fixed inventory\n+      - name: Read only the pinned archive and emit its diagnostic presence inventory\n         id: originals\n         env:\n           GH_READ_TOKEN: ${{ github.token }}\n         run: |\n           set -euo pipefail\n-          python3 -I -B -X utf8 carr-library/scripts/read_current_product_nvda_originals.py --phase inspect\n+          python3 -I -B -X utf8 carr-library/scripts/read_current_product_nvda_originals.py --phase recover-inspect\n           git diff --exit-code\n   original-shard:\n-    name: Read-only original shard ${{ matrix.shard }}\n+    name: Diagnostic original shard ${{ matrix.shard }}\n     needs: inspect\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5\n@@ -58,11 +58,11 @@ jobs:\n         with:\n           ref: ${{ github.sha }}\n           persist-credentials: false\n-      - name: Re-admit the exact original artifact and emit only one bounded shard\n+      - name: Recheck the exact archive and emit one bounded diagnostic shard\n         env:\n           GH_READ_TOKEN: ${{ github.token }}\n           COLLECTOR_SHARD: ${{ matrix.shard }}\n         run: |\n           set -euo pipefail\n-          python3 -I -B -X utf8 carr-library/scripts/read_current_product_nvda_originals.py --phase shard --shard \"$COLLECTOR_SHARD\"\n+          python3 -I -B -X utf8 carr-library/scripts/read_current_product_nvda_originals.py --phase recover-shard --shard \"$COLLECTOR_SHARD\"\n           git diff --exit-code",
+      "additions": 8,
+      "deletions": 8
+    },
+    {
+      "path": "carr-library/scripts/read_current_product_nvda_originals.py",
+      "sha": "3bb605f1ff41ce1c8bc94781f64a00ecf070fc11",
+      "patch": "@@ -192,6 +192,7 @@\n MAX_ENTRIES, MAX_META, CHUNK, SHARD_CHUNKS = 512, 512 * 1024, 6144, 128\n MAX_SHARDS, MAX_FRAME = 128, 16384\n ROOT = Path(__file__).resolve().parents[2]\n+RECOVERY_STATUS = \"RECOVERED_DIAGNOSTIC_ONLY_MISSING_PRODUCER_INVENTORY\"\n \n def require(condition, message):\n     if not condition:\n@@ -432,6 +433,62 @@ def build_manifest(selected, inventory, collector):\n     require(len(encoded(manifest)) <= MAX_META, \"The complete collection manifest exceeds its bound.\")\n     return manifest\n \n+\n+def diagnostic_tags():\n+    return dict(status=RECOVERY_STATUS, diagnostic_only=True,\n+        producer_original_inventory=\"MISSING\", native_readmission=False, source_readmission=False)\n+\n+def recover_missing_inventory(selected):\n+    names = {**ORIGINALS, \"final.json\": MAX_JSON}\n+    require(type(selected) is dict and \"final.json\" in selected and set(selected) <= set(names),\n+            \"Diagnostic recovery accepts only the fixed original allowlist and final receipt.\")\n+    for name, raw in selected.items():\n+        require(type(raw) is bytes and len(raw) <= names[name]\n+                and (name != \"final.json\" or len(raw) > 0),\n+                \"A diagnostic original is outside its unchanged byte bound.\")\n+    require(sum(len(raw) for name, raw in selected.items() if name != \"final.json\") <= MAX_ORIGINALS,\n+            \"The diagnostic originals exceed the unchanged total byte bound.\")\n+    try:\n+        validate_originals(selected)\n+    except KeyError as error:\n+        require(error.args == (\"original_evidence\",),\n+                \"Diagnostic recovery requires only the observed missing producer inventory.\")\n+    else:\n+        raise ValueError(\"A canonical producer inventory cannot enter missing-inventory recovery.\")\n+    final = decode(selected[\"final.json\"])\n+    require(\"original_evidence\" not in final,\n+            \"Diagnostic recovery cannot reinterpret a present producer inventory.\")\n+    # These rows describe the authenticated archive, not an invented producer\n+    # receipt. The complete original final bytes remain a separate retained file.\n+    observed = [dict(path=name, archive_presence=\"PRESENT\", **fingerprint(selected[name]))\n+                if name in selected else dict(path=name, archive_presence=\"ABSENT\")\n+                for name in ORIGINALS]\n+    return final, observed\n+\n+def build_diagnostic_manifest(selected, inventory, collector):\n+    final, observed = recover_missing_inventory(selected)\n+    files, chunk_total = [], 0\n+    for name, raw in sorted(selected.items()):\n+        count = (len(raw) + CHUNK - 1) // CHUNK\n+        files.append(dict(path=name, **fingerprint(raw), chunks=count, first_chunk=chunk_total))\n+        chunk_total += count\n+    shards = (chunk_total + SHARD_CHUNKS - 1) // SHARD_CHUNKS\n+    require(1 <= shards <= MAX_SHARDS, \"The complete fixed shard plan exceeds its bound.\")\n+    manifest = dict(schema=\"resonance-current-reader-artifact-diagnostic-recovery/1\",\n+        **diagnostic_tags(), repository=REPOSITORY, source_run=RUN, source_attempt=ATTEMPT,\n+        source_job=JOB, source_control=CONTROL, source_control_tree=CONTROL_TREE,\n+        source_branch=BRANCH, artifact=ARTIFACT, collector=collector, product=PRODUCT, helpers=HELPERS,\n+        source_gate_expectation=SOURCE_GATES, source_gate_readmission=\"NOT_RUN_BY_COLLECTOR\",\n+        original_final_status=final[\"status\"], native_acceptance=\"NOT_READMITTED_BY_COLLECTOR\",\n+        complete_product_acceptance=\"NOT_ESTABLISHED\",\n+        primary_job_log=\"NOT_REQUESTED_PRIOR_COMPARABLE_PRIMARY_OVERSIZED\",\n+        archive_presence_inventory=observed, archive_inventory=inventory,\n+        files=files, chunks=chunk_total, shard_chunks=SHARD_CHUNKS, shards=shards,\n+        archive_extraction=\"NOT_RUN\", archive_member_execution=\"NOT_RUN\",\n+        driver_or_cleanup_operations=\"NOT_RUN\")\n+    require(len(encoded(manifest)) <= MAX_META, \"The complete diagnostic manifest exceeds its bound.\")\n+    return manifest\n+\n def emit(kind, value):\n     require(kind in (\"RES02_ARCHIVE_META_CHUNK\", \"RES02_ARCHIVE_ORIGINAL_CHUNK\",\n                      \"RES02_ARCHIVE_SHARD\", \"RES02_ARCHIVE_COLLECTION\"),\n@@ -449,14 +506,23 @@ def emit_metadata(name, raw):\n         emit(\"RES02_ARCHIVE_META_CHUNK\", dict(path=name, index=index, chunks=chunks,\n             **fingerprint(raw), data_base64=base64.b64encode(raw[index*CHUNK:(index+1)*CHUNK]).decode(\"ascii\")))\n \n-def emit_shard(manifest, selected, shard):\n+def emit_shard(manifest, selected, shard, *, diagnostic=False):\n+    require(type(diagnostic) is bool and (\n+        not diagnostic and manifest.get(\"status\") == \"COLLECTED_EXACT_ARTIFACT_ORIGINALS\"\n+        or diagnostic and \"original_inventory\" not in manifest and all(\n+            type(manifest.get(key)) is type(value) and manifest.get(key) == value\n+            for key, value in diagnostic_tags().items())),\n+        \"Canonical and diagnostic shard modes cannot be mixed.\")\n     require(type(shard) is int and 0 <= shard < manifest[\"shards\"],\n             \"An unadmitted original shard was requested.\")\n     manifest_hash = hashlib.sha256(encoded(manifest)).hexdigest()\n     start, end = shard * SHARD_CHUNKS, min((shard + 1) * SHARD_CHUNKS, manifest[\"chunks\"])\n-    emit(\"RES02_ARCHIVE_SHARD\", dict(shard=shard, shards=manifest[\"shards\"],\n+    header = dict(shard=shard, shards=manifest[\"shards\"],\n         first_chunk=start, end_chunk=end, manifest_sha256=manifest_hash,\n-        source_run=RUN, source_attempt=ATTEMPT, source_control=CONTROL, artifact=ARTIFACT))\n+        source_run=RUN, source_attempt=ATTEMPT, source_control=CONTROL, artifact=ARTIFACT)\n+    if diagnostic:\n+        header.update(diagnostic_tags())\n+    emit(\"RES02_ARCHIVE_SHARD\", header)\n     emitted, raw_bytes = 0, 0\n     for file in manifest[\"files\"]:\n         raw = selected[file[\"path\"]]\n@@ -474,10 +540,13 @@ def emit_shard(manifest, selected, shard):\n                 raw_bytes += len(block)\n     require(emitted == end - start and raw_bytes <= SHARD_CHUNKS * CHUNK,\n             \"The complete original shard was not emitted.\")\n-    emit(\"RES02_ARCHIVE_COLLECTION\", dict(status=\"COLLECTED_EXACT_ORIGINAL_SHARD\",\n+    completion = dict(status=\"COLLECTED_EXACT_ORIGINAL_SHARD\",\n         shard=shard, shards=manifest[\"shards\"], chunks=emitted, raw_bytes=raw_bytes,\n         manifest_sha256=manifest_hash, original_final_status=\"FAIL\",\n-        native_acceptance=\"NOT_READMITTED_BY_COLLECTOR\", source_run=RUN, source_attempt=ATTEMPT))\n+        native_acceptance=\"NOT_READMITTED_BY_COLLECTOR\", source_run=RUN, source_attempt=ATTEMPT)\n+    if diagnostic:\n+        completion.update(diagnostic_tags())\n+    emit(\"RES02_ARCHIVE_COLLECTION\", completion)\n \n def write_plan(shards):\n     require(type(shards) is int and 1 <= shards <= MAX_SHARDS, \"The shard plan exceeds its bound.\")\n@@ -491,32 +560,37 @@ def write_plan(shards):\n \n def main(argv=None):\n     parser = argparse.ArgumentParser(description=__doc__)\n-    parser.add_argument(\"--phase\", choices=(\"inspect\", \"shard\"), required=True)\n+    parser.add_argument(\"--phase\", choices=(\"inspect\", \"shard\", \"recover-inspect\", \"recover-shard\"), required=True)\n     parser.add_argument(\"--shard\", type=int)\n     args = parser.parse_args(argv)\n-    require((args.phase == \"inspect\" and args.shard is None)\n-            or (args.phase == \"shard\" and type(args.shard) is int and 0 <= args.shard < MAX_SHARDS),\n+    diagnostic = args.phase.startswith(\"recover-\")\n+    mode = args.phase.removeprefix(\"recover-\")\n+    require((mode == \"inspect\" and args.shard is None)\n+            or (mode == \"shard\" and type(args.shard) is int and 0 <= args.shard < MAX_SHARDS),\n             \"Only the fixed complete collection or one bounded shard is admitted.\")\n     collector = source_identity()\n     before = read_binding()\n     raw = open_api(\"/actions/artifacts/\" + str(ARTIFACT[\"id\"]) + \"/zip\", ARTIFACT[\"bytes\"])\n     selected, inventory = read_archive(raw, ARTIFACT)\n-    manifest = build_manifest(selected, inventory, collector)\n+    manifest = (build_diagnostic_manifest if diagnostic else build_manifest)(selected, inventory, collector)\n     after = read_binding()\n     require(source_identity() == collector, \"The collector source identity changed.\")\n     # These are separately labelled API observations, never reserialized copies\n     # of original archive members.\n-    if args.phase == \"inspect\":\n+    if mode == \"inspect\":\n         emit_metadata(\"binding-before.json\", encoded(before))\n         emit_metadata(\"binding-after.json\", encoded(after))\n         emit_metadata(\"manifest.json\", encoded(manifest))\n         write_plan(manifest[\"shards\"])\n-        emit(\"RES02_ARCHIVE_COLLECTION\", dict(status=\"COLLECTED_EXACT_ORIGINAL_INVENTORY\",\n+        completion = dict(status=\"COLLECTED_EXACT_ORIGINAL_INVENTORY\",\n             source_run=RUN, source_attempt=ATTEMPT, files=len(selected), shards=manifest[\"shards\"],\n             manifest_sha256=hashlib.sha256(encoded(manifest)).hexdigest(),\n-            original_final_status=\"FAIL\", native_acceptance=\"NOT_READMITTED_BY_COLLECTOR\"))\n+            original_final_status=\"FAIL\", native_acceptance=\"NOT_READMITTED_BY_COLLECTOR\")\n+        if diagnostic:\n+            completion.update(diagnostic_tags())\n+        emit(\"RES02_ARCHIVE_COLLECTION\", completion)\n     else:\n-        emit_shard(manifest, selected, args.shard)\n+        emit_shard(manifest, selected, args.shard, diagnostic=diagnostic)\n     return 0\n \n if __name__ == \"__main__\":",
+      "additions": 87,
+      "deletions": 13
+    },
+    {
+      "path": "carr-library/tests/test_read_current_product_nvda_originals.py",
+      "sha": "5f961e37eb9b60d111f1d72a7ec2ebe50f38cce3",
+      "patch": "@@ -543,18 +543,258 @@ def test_unadmitted_cli_shard_is_refused_before_git_or_network(self):\n                 identity.assert_not_called()\n                 network.assert_not_called()\n \n+\n+def missing_inventory_originals(extra_body=b\"\"):\n+    selected = originals(extra_body)\n+    final = subject.decode(selected[\"final.json\"])\n+    del final[\"original_evidence\"]\n+    final[\"error\"] = \"RuntimeError: original cleanup fixture failure\"\n+    final[\"secondary_notes\"] = [\"A separate producer retention fixture failed.\"]\n+    selected[\"final.json\"] = (\"\\ufeff\" + json.dumps(final, ensure_ascii=False) + \"\\r\\n\").encode(\"utf-8\")\n+    return selected\n+\n+def run_missing_inventory_main(phase, fault=None):\n+    selected = missing_inventory_originals()\n+    raw, pin = archive(selected, {\"outside.bin\": b\"opaque\"})\n+    collector = dict(commit=\"a\" * 40, tree=\"b\" * 40, clean=True)\n+    calls, artifact_reads = [], 0\n+    def read(path, archive_bytes=0):\n+        nonlocal artifact_reads\n+        calls.append((path, archive_bytes))\n+        if path.endswith(\"/zip\"):\n+            if archive_bytes != len(raw):\n+                raise AssertionError(\"Changed whole archive bound\")\n+            return raw\n+        run, jobs, artifact = binding()\n+        if \"/artifacts/\" in path:\n+            artifact_reads += 1\n+            if (fault == \"artifact_before\" and artifact_reads == 1\n+                    or fault == \"artifact_after\" and artifact_reads == 2):\n+                artifact[\"digest\"] = \"sha256:\" + \"0\" * 64\n+        value = jobs if \"/attempts/\" in path else artifact if \"/artifacts/\" in path else run\n+        return subject.encoded(value)\n+    with tempfile.TemporaryDirectory() as directory:\n+        root = Path(directory).resolve()\n+        target = root / \"output\"\n+        target.write_bytes(b\"\")\n+        output, caught, code = io.StringIO(), None, None\n+        identities = [collector, {**collector, \"tree\": \"c\" * 40} if fault == \"source_after\" else collector]\n+        with mock.patch.object(subject, \"ARTIFACT\", pin), \\\n+                mock.patch.object(subject, \"open_api\", side_effect=read), \\\n+                mock.patch.object(subject, \"source_identity\", side_effect=identities) as identity, \\\n+                mock.patch.object(subject, \"write_plan\", wraps=subject.write_plan) as plan, \\\n+                mock.patch.dict(os.environ, {\"RUNNER_TEMP\": str(root), \"GITHUB_OUTPUT\": str(target)}), \\\n+                contextlib.redirect_stdout(output):\n+            try:\n+                code = subject.main([\"--phase\", phase])\n+            except (ValueError, KeyError) as error:\n+                caught = error\n+        return dict(selected=selected, output=output.getvalue(), calls=calls, error=caught, code=code,\n+                    source_reads=identity.call_count, plan_calls=plan.call_count,\n+                    plan_bytes=target.read_bytes(), artifact=pin)\n+\n+class NativeOriginalMissingInventoryContracts(unittest.TestCase):\n+    def test_authenticated_missing_inventory_preserves_final_bytes_and_all107_archive_presence_rows(self):\n+        expected = missing_inventory_originals()\n+        final_raw = expected[\"final.json\"]\n+        raw, pin = archive(expected, {\"outside/opaque.py\": b\"raise AssertionError('not executable')\\n\"},\n+                           zipfile.ZIP_DEFLATED)\n+        selected, inventory = subject.read_archive(raw, pin)\n+        manifest = subject.build_diagnostic_manifest(selected, inventory, {\"commit\": \"a\" * 40})\n+        self.assertEqual(selected, expected)\n+        self.assertEqual(selected[\"final.json\"], final_raw)\n+        self.assertEqual(manifest[\"status\"], subject.RECOVERY_STATUS)\n+        self.assertIs(manifest[\"native_readmission\"], False)\n+        self.assertIs(manifest[\"source_readmission\"], False)\n+        self.assertIs(manifest[\"diagnostic_only\"], True)\n+        self.assertEqual(manifest[\"producer_original_inventory\"], \"MISSING\")\n+        self.assertNotIn(\"original_inventory\", manifest)\n+        observed = manifest[\"archive_presence_inventory\"]\n+        self.assertEqual(len(observed), 107)\n+        self.assertEqual([row[\"path\"] for row in observed], list(subject.ORIGINALS))\n+        for row in observed:\n+            name = row[\"path\"]\n+            if name in selected:\n+                self.assertEqual(row, dict(path=name, archive_presence=\"PRESENT\",\n+                                           **subject.fingerprint(selected[name])))\n+            else:\n+                self.assertEqual(row, dict(path=name, archive_presence=\"ABSENT\"))\n+        empty = next(row for row in observed if row[\"path\"].endswith(\"loaded-driver-after-refusal.stderr.bin\"))\n+        self.assertEqual(empty[\"bytes\"], 0)\n+        self.assertEqual(empty[\"sha256\"], hashlib.sha256(b\"\").hexdigest())\n+        self.assertEqual(manifest[\"original_final_status\"], \"FAIL\")\n+        self.assertEqual(manifest[\"archive_extraction\"], \"NOT_RUN\")\n+        self.assertEqual(manifest[\"driver_or_cleanup_operations\"], \"NOT_RUN\")\n+        with self.assertRaises(KeyError):\n+            subject.validate_originals(selected)\n+        self.assertTrue(all(row[\"crc_verified\"] for row in inventory))\n+\n+    def test_recovery_refuses_present_malformed_foreign_or_different_missing_final_fields(self):\n+        with self.assertRaisesRegex(ValueError, \"canonical\"):\n+            subject.recover_missing_inventory(originals())\n+        for change in (\"null\", \"empty\", \"mapping\", \"missing_schema\", \"foreign_control\",\n+                       \"wrong_status\", \"changed_after_identity\", \"duplicate_key\"):\n+            with self.subTest(change=change):\n+                selected = missing_inventory_originals()\n+                final = subject.decode(selected[\"final.json\"])\n+                if change == \"null\": final[\"original_evidence\"] = None\n+                elif change == \"empty\": final[\"original_evidence\"] = []\n+                elif change == \"mapping\": final[\"original_evidence\"] = {}\n+                elif change == \"missing_schema\": del final[\"schema\"]\n+                elif change == \"foreign_control\": final[\"control\"] = \"0\" * 40\n+                elif change == \"wrong_status\": final[\"status\"] = \"PASS\"\n+                elif change == \"changed_after_identity\": final[\"identity_after\"][\"product\"][\"tree\"] = \"0\" * 40\n+                selected[\"final.json\"] = subject.encoded(final)\n+                if change == \"duplicate_key\":\n+                    selected[\"final.json\"] = selected[\"final.json\"].replace(\n+                        b'\"phase\": \"final\"', b'\"phase\": \"final\", \"phase\": \"final\"')\n+                with self.assertRaises(ValueError):\n+                    subject.recover_missing_inventory(selected)\n+\n+    def test_recovery_refuses_selected_aliases_nonbytes_and_unchanged_member_or_total_caps(self):\n+        base = missing_inventory_originals()\n+        for selected in ({key: value for key, value in base.items() if key != \"final.json\"},\n+                         {**base, \"outside.bin\": b\"foreign\"},\n+                         {**base, \"native/report.json\": \"not original bytes\"},\n+                         {**base, \"final.json\": b\"\"}):\n+            with self.subTest(keys=list(selected)), self.assertRaises(ValueError):\n+                subject.recover_missing_inventory(selected)\n+        for name, value in ((\"MAX_ORIGINALS\", 1), (\"MAX_JSON\", 1),\n+                            (\"ORIGINALS\", {**subject.ORIGINALS, \"native/report.json\": 1})):\n+            with self.subTest(bound=name), mock.patch.object(subject, name, value):\n+                with self.assertRaises(ValueError):\n+                    subject.recover_missing_inventory(base)\n+        with mock.patch.object(subject, \"MAX_META\", 1):\n+            with self.assertRaisesRegex(ValueError, \"diagnostic manifest\"):\n+                subject.build_diagnostic_manifest(base, [], {\"commit\": \"a\" * 40})\n+\n+    def test_explicit_recovery_main_rechecks_all_fixed_bindings_and_labels_manifest_without_producer_rows(self):\n+        result = run_missing_inventory_main(\"recover-inspect\")\n+        self.assertIsNone(result[\"error\"])\n+        self.assertEqual(result[\"code\"], 0)\n+        manifest = subject.decode(metadata(result[\"output\"], \"manifest.json\"))\n+        self.assertEqual(manifest[\"status\"], subject.RECOVERY_STATUS)\n+        self.assertEqual(manifest[\"source_gate_expectation\"], subject.SOURCE_GATES)\n+        self.assertEqual(manifest[\"source_gate_readmission\"], \"NOT_RUN_BY_COLLECTOR\")\n+        self.assertEqual(manifest[\"producer_original_inventory\"], \"MISSING\")\n+        self.assertIs(manifest[\"source_readmission\"], False)\n+        self.assertIs(manifest[\"native_readmission\"], False)\n+        self.assertNotIn(\"original_inventory\", manifest)\n+        self.assertEqual(subject.decode(metadata(result[\"output\"], \"binding-before.json\"))[\"run\"][\"id\"], subject.RUN)\n+        self.assertEqual(subject.decode(metadata(result[\"output\"], \"binding-after.json\"))[\"artifact\"][\"digest\"],\n+                         \"sha256:\" + result[\"artifact\"][\"sha256\"])\n+        completion = rows(result[\"output\"], \"RES02_ARCHIVE_COLLECTION\")\n+        self.assertEqual(len(completion), 1)\n+        for key, value in subject.diagnostic_tags().items():\n+            self.assertEqual(completion[0][key], value)\n+            self.assertIs(type(completion[0][key]), type(value))\n+        self.assertEqual(completion[0][\"original_final_status\"], \"FAIL\")\n+        self.assertEqual(result[\"source_reads\"], 2)\n+        self.assertEqual(result[\"plan_calls\"], 1)\n+        self.assertEqual(len(result[\"calls\"]), 7)\n+        self.assertEqual(sum(path.endswith(\"/zip\") for path, _ in result[\"calls\"]), 1)\n+        self.assertEqual(json.loads(result[\"plan_bytes\"].decode(\"ascii\").split(\"=\", 1)[1]),\n+                         list(range(manifest[\"shards\"])))\n+        self.assertFalse(rows(result[\"output\"], \"RES02_ARCHIVE_ORIGINAL_CHUNK\"))\n+        final_entry = next(row for row in manifest[\"files\"] if row[\"path\"] == \"final.json\")\n+        self.assertEqual(final_entry[\"sha256\"], hashlib.sha256(result[\"selected\"][\"final.json\"]).hexdigest())\n+\n+    def test_actual_diagnostic_shards_reconstruct_complete_final_binary_and_empty_originals_without_acceptance(self):\n+        expected = missing_inventory_originals(b\"\\x00\\xff\" * (subject.CHUNK * subject.SHARD_CHUNKS // 2 + 7))\n+        raw, pin = archive(expected, {\"outside.bin\": b\"unselected\"}, zipfile.ZIP_DEFLATED)\n+        selected, inventory = subject.read_archive(raw, pin)\n+        manifest = subject.build_diagnostic_manifest(selected, inventory, {\"commit\": \"a\" * 40})\n+        self.assertGreater(manifest[\"shards\"], 1)\n+        parts, global_ids = {}, []\n+        for shard in range(manifest[\"shards\"]):\n+            output = io.StringIO()\n+            with contextlib.redirect_stdout(output):\n+                subject.emit_shard(manifest, selected, shard, diagnostic=True)\n+            headers = rows(output.getvalue(), \"RES02_ARCHIVE_SHARD\")\n+            completions = rows(output.getvalue(), \"RES02_ARCHIVE_COLLECTION\")\n+            self.assertEqual(len(headers), 1)\n+            self.assertEqual(len(completions), 1)\n+            for value in (headers[0], completions[0]):\n+                for key, expected_value in subject.diagnostic_tags().items():\n+                    self.assertEqual(value[key], expected_value)\n+                    self.assertIs(type(value[key]), type(expected_value))\n+            self.assertLessEqual(completions[0][\"chunks\"], subject.SHARD_CHUNKS)\n+            self.assertLessEqual(completions[0][\"raw_bytes\"], subject.SHARD_CHUNKS * subject.CHUNK)\n+            self.assertTrue(all(len(line.encode(\"ascii\")) + 1 <= subject.MAX_FRAME\n+                                for line in output.getvalue().splitlines()))\n+            for frame in rows(output.getvalue(), \"RES02_ARCHIVE_ORIGINAL_CHUNK\"):\n+                parts.setdefault(frame[\"path\"], []).append(frame)\n+                global_ids.append(frame[\"global_chunk\"])\n+        self.assertEqual(global_ids, list(range(manifest[\"chunks\"])))\n+        for entry in manifest[\"files\"]:\n+            frames = parts.get(entry[\"path\"], [])\n+            self.assertEqual([part[\"index\"] for part in frames], list(range(entry[\"chunks\"])))\n+            reconstructed = b\"\".join(base64.b64decode(part[\"data_base64\"], validate=True) for part in frames)\n+            self.assertEqual(reconstructed, expected[entry[\"path\"]])\n+            self.assertEqual(subject.fingerprint(reconstructed),\n+                             {\"bytes\": entry[\"bytes\"], \"sha256\": entry[\"sha256\"]})\n+        self.assertEqual(b\"\".join(base64.b64decode(part[\"data_base64\"], validate=True)\n+                                 for part in parts[\"final.json\"]), expected[\"final.json\"])\n+\n+    def test_mixed_modes_changed_originals_and_forged_recovery_tags_never_emit_diagnostic_success(self):\n+        selected = missing_inventory_originals()\n+        manifest = subject.build_diagnostic_manifest(selected, [], {\"commit\": \"a\" * 40})\n+        canonical = subject.build_manifest(originals(), [], {\"commit\": \"a\" * 40})\n+        changes = [(canonical, True), (manifest, False), (manifest, 1)]\n+        for key, value in ((\"status\", \"COLLECTED_EXACT_ARTIFACT_ORIGINALS\"),\n+                           (\"native_readmission\", True), (\"source_readmission\", 0),\n+                           (\"producer_original_inventory\", \"AVAILABLE\"), (\"original_inventory\", [])):\n+            changes.append(({**manifest, key: value}, True))\n+        for changed, mode in changes:\n+            with self.subTest(mode=mode, keys=list(changed)), contextlib.redirect_stdout(io.StringIO()) as output:\n+                with self.assertRaisesRegex(ValueError, \"cannot be mixed\"):\n+                    subject.emit_shard(changed, selected, 0, diagnostic=mode)\n+                self.assertEqual(output.getvalue(), \"\")\n+        selected[\"final.json\"] += b\"changed\"\n+        output = io.StringIO()\n+        with contextlib.redirect_stdout(output), self.assertRaisesRegex(ValueError, \"changed before\"):\n+            subject.emit_shard(manifest, selected, 0, diagnostic=True)\n+        self.assertFalse(rows(output.getvalue(), \"RES02_ARCHIVE_COLLECTION\"))\n+\n+    def test_recovery_cli_bounds_and_canonical_missing_inventory_refusal_remain_explicit(self):\n+        for argv in ([\"--phase\", \"recover-inspect\", \"--shard\", \"0\"],\n+                     [\"--phase\", \"recover-shard\"],\n+                     [\"--phase\", \"recover-shard\", \"--shard\", \"-1\"],\n+                     [\"--phase\", \"recover-shard\", \"--shard\", str(subject.MAX_SHARDS)]):\n+            with self.subTest(argv=argv), mock.patch.object(subject, \"source_identity\") as identity, \\\n+                    mock.patch.object(subject, \"open_api\") as network:\n+                with self.assertRaises(ValueError):\n+                    subject.main(argv)\n+                identity.assert_not_called()\n+                network.assert_not_called()\n+        result = run_missing_inventory_main(\"inspect\")\n+        self.assertIsInstance(result[\"error\"], KeyError)\n+        self.assertEqual(result[\"error\"].args, (\"original_evidence\",))\n+        self.assertEqual(result[\"output\"], \"\")\n+        self.assertEqual(result[\"plan_calls\"], 0)\n+\n+    def test_recovery_foreign_before_after_binding_or_changed_checkout_emits_no_admitted_diagnostic(self):\n+        for fault in (\"artifact_before\", \"artifact_after\", \"source_after\"):\n+            with self.subTest(fault=fault):\n+                result = run_missing_inventory_main(\"recover-inspect\", fault)\n+                self.assertIsInstance(result[\"error\"], ValueError)\n+                self.assertIsNone(result[\"code\"])\n+                self.assertEqual(result[\"output\"], \"\")\n+                self.assertEqual(result[\"plan_calls\"], 0)\n+                self.assertEqual(result[\"plan_bytes\"], b\"\")\n+\n if __name__ == \"__main__\":\n     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])\n     def all_ids(node):\n         if isinstance(node, unittest.TestSuite):\n             return [name for child in node for name in all_ids(child)]\n         return [node.id()]\n     required = all_ids(suite)\n-    if len(required) != 20 or len(set(required)) != 20:\n-        raise RuntimeError(\"All20 complete collector contracts are required.\")\n+    if len(required) != 28 or len(set(required)) != 28:\n+        raise RuntimeError(\"All28 complete collector contracts are required.\")\n     result = unittest.TextTestRunner(verbosity=2).run(suite)\n     print(\"RES02_ARCHIVE_SOURCE_CONTRACTS \" + json.dumps(dict(\n         methods=required, tests_run=result.testsRun, failures=len(result.failures),\n         errors=len(result.errors), skipped=len(result.skipped)), separators=(\",\", \":\")), flush=True)\n-    if not result.wasSuccessful() or result.testsRun != 20 or result.skipped:\n+    if not result.wasSuccessful() or result.testsRun != 28 or result.skipped:\n         raise SystemExit(1)",
+      "additions": 243,
+      "deletions": 3
+    }
+  ],
+  "test_methods": [
+    "test_exact107_inventory_retains_binary_empty_bom_unicode_and_all_member_crcs",
+    "test_zip_digest_length_missing_or_empty_final_are_refused",
+    "test_ambiguous_paths_case_collisions_nul_and_symlink_members_are_refused",
+    "test_corrupt_unselected_member_crc_is_not_ignored",
+    "test_declared_member_and_archive_bounds_precede_selected_payload_reads",
+    "test_exact_failed_run_attempt_job_and_artifact_metadata_are_required",
+    "test_final_identity_failure_status_duplicate_json_and_nonfinite_values_are_preserved_strictly",
+    "test_every_present_absent_order_size_and_hash_inventory_boundary_is_enforced",
+    "test_actual_multishard_frames_reconstruct_all_original_bytes_and_empty_members",
+    "test_shard_range_boolean_and_changed_original_never_emit_a_complete_success",
+    "test_metadata_frames_are_exact_and_short_or_oversized_output_is_refused",
+    "test_bounded_read_uses_single_progress_reads_and_rejects_overflow_or_expiration",
+    "test_only_four_exact_get_paths_are_admitted_before_any_network_open",
+    "test_signed_archive_redirect_never_carries_the_repository_token",
+    "test_foreign_or_additional_redirect_and_ordinary_api_errors_are_not_followed",
+    "test_actual_private_git_fixture_ignores_inherited_git_overrides_and_detects_source_change",
+    "test_fixed_github_output_plan_stays_in_real_runner_temp_and_has_only_bounded_integers",
+    "test_actual_main_reads_one_fixed_archive_and_frames_complete_manifest_before_bounded_plan",
+    "test_changed_after_binding_or_collector_identity_cannot_emit_an_admitted_inventory",
+    "test_unadmitted_cli_shard_is_refused_before_git_or_network",
+    "test_authenticated_missing_inventory_preserves_final_bytes_and_all107_archive_presence_rows",
+    "test_recovery_refuses_present_malformed_foreign_or_different_missing_final_fields",
+    "test_recovery_refuses_selected_aliases_nonbytes_and_unchanged_member_or_total_caps",
+    "test_explicit_recovery_main_rechecks_all_fixed_bindings_and_labels_manifest_without_producer_rows",
+    "test_actual_diagnostic_shards_reconstruct_complete_final_binary_and_empty_originals_without_acceptance",
+    "test_mixed_modes_changed_originals_and_forged_recovery_tags_never_emit_diagnostic_success",
+    "test_recovery_cli_bounds_and_canonical_missing_inventory_refusal_remain_explicit",
+    "test_recovery_foreign_before_after_binding_or_changed_checkout_emits_no_admitted_diagnostic"
+  ],
+  "unchanged_bounds": {
+    "fixed_api_path_classes": [
+      "/actions/runs/<actual RUN>",
+      "/actions/runs/<actual RUN>/attempts/<actual ATTEMPT>/jobs?per_page=100",
+      "/actions/artifacts/<actual ARTIFACT id>",
+      "/actions/artifacts/<actual ARTIFACT id>/zip"
+    ],
+    "admitted_get_paths": 4,
+    "ordinary_api_reads_per_process": 6,
+    "zip_api_reads_per_process": 1,
+    "allowed_archive_redirects": 1,
+    "redirect_hosts": [
+      "*.blob.core.windows.net",
+      "*.actions.githubusercontent.com"
+    ],
+    "token_absent_from_archive_redirect": true,
+    "proxy_inheritance_disabled": true,
+    "followup_redirect_refused": true,
+    "deadline_seconds": 240,
+    "connection_timeout_seconds": 25,
+    "ordinary_api_response_bytes": 1048576,
+    "complete_api_metadata_bytes": 524288,
+    "exact_compressed_size_and_sha256": {
+      "id": 15840513084,
+      "name": "current-product-nvda-native-47334795196-1",
+      "bytes": 3175494,
+      "sha256": "fe66f626b6113924a2586ba5c4d4536e70c90fe441af3647b9d28b1d42c03c99"
+    },
+    "max_archive_entries": 512,
+    "max_expanded_bytes": 134217728,
+    "max_single_member_bytes": 33554432,
+    "max_fixed_original_bytes": 67108864,
+    "max_final_bytes": 8388608,
+    "max_read_chunk_bytes": 65536,
+    "max_metadata_bytes": 524288,
+    "original_chunk_bytes": 6144,
+    "original_chunks_per_shard": 128,
+    "max_original_bytes_per_shard": 786432,
+    "max_frame_bytes": 16384,
+    "max_shards": 128,
+    "workflow_minutes_per_job": 5,
+    "workflow_max_parallel_shards": 4,
+    "workflow_permissions": {
+      "contents": "read",
+      "actions": "read"
+    },
+    "selected_count_upper_bound": 108,
+    "conservative_chunk_count_upper_bound": 12395,
+    "conservative_shard_count_upper_bound": 97,
+    "bound_derivation": "At most64MiB of107 inventoried files plus8MiB final.json. ceil(total/6144)+(108-1) <=12395; ceil(12395/128)=97, below unchanged128.",
+    "archive_sha256_before_parsing": true,
+    "every_member_crc_read_to_eof": true,
+    "every_member_sha256_and_byte_count_in_manifest": true,
+    "outside_inventory_members_retained_as_metadata_only": true,
+    "opaque_full_archive_reemission": "NOT_REQUIRED; the entire authentic archive is downloaded and checked, and fixed binary originals are retained losslessly.",
+    "archive_extraction": "NOT_RUN",
+    "archive_member_execution": "NOT_RUN",
+    "native_or_cleanup_operation": "NOT_RUN"
+  },
+  "original_inventory_derivation": {
+    "proof_commit": "3632bf1e9cbc5610e428fcd50ac9ba41157ea696",
+    "blob": "64df4c217811564aaf6bddc2dea6c20ed8de089a",
+    "current107_unchanged": true,
+    "old95_order_and_bounds_unchanged": true,
+    "loaded_driver12_order_and_bounds_unchanged": true,
+    "separate_final_bound": 8388608,
+    "total_original_bound": 67108864
+  },
+  "diagnosis_boundary": {
+    "cleanup_cause": "UNKNOWN_PENDING_ACTUAL_ORIGINALS",
+    "possible_producer_frame_cap": "UNCONFIRMED_ROOT_SOURCE_HYPOTHESIS_ONLY",
+    "root_hypothesis": "retain_originals emits the aggregate107 inventory through MAX_FRAME16384 before assigning record.original_evidence; exact final secondary_notes must establish any actual failure cause",
+    "no_frame_cap_increase": true,
+    "no_native_or_cleanup_retry": true,
+    "no_service_registry_reboot_privilege_or_target_change": true
+  },
+  "next_original_recovery": {
+    "inspect_primary": "Once after terminal",
+    "each_shard_primary": "Once after terminal",
+    "final_json": "Prioritize its bounded shard(s), then loaded-driver before/after originals and exact cleanup failures",
+    "persist": "Small immutable batches with complete raw fingerprints; no producer/native acceptance inferred from collector success"
+  },
+  "claims": {
+    "new_source28_execution": "NOT_RUN",
+    "new_diagnostic_collection": "NOT_RUN",
+    "canonical_collection_failure": "PRESERVED",
+    "native_failure": "PRESERVED",
+    "native_acceptance": false,
+    "source_readmission": false,
+    "complete_product_acceptance": false,
+    "private_installed_acceptance": "UNBOUND",
+    "ref_publication": "NONE_BY_AGENT"
+  }
+}
