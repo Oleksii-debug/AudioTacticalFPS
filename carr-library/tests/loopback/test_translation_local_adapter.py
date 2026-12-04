@@ -376,9 +376,18 @@ def test_bidirectional_long_structured_job_resume_and_immutable_export(local, tm
 
 # This versioned local model uses a different bounded request plan, while every
 # original generic-adapter contract above remains byte-for-byte unchanged.
-def _gemma4_profile(local):
+_BOUNDED_MODEL_LABELS = (
+    'gemma4-12b-qat-q4_0-29d0977-translation-v1',
+    'madlad7b-mt-bt-int8_float32-3a41f00-translation-v1',
+    'translategemma-12b-q6_k-41d7c8a-translation-v1',
+)
+
+
+def _gemma4_profile(local, model=None):
     from carr_library.assistant.translation_state import GEMMA4_TRANSLATION_MODEL
-    selected = local.service.profiles.save(replace(local.profile, model=GEMMA4_TRANSLATION_MODEL))
+    if model is None:
+        model = GEMMA4_TRANSLATION_MODEL
+    selected = local.service.profiles.save(replace(local.profile, model=model))
     local.service.refresh_languages(selected, approval=language_approval(selected))
     local.profile = selected
     return selected
@@ -497,9 +506,10 @@ def test_gemma4_geometry_selects_only_exact_local_model_and_keeps_qwen_dispatch(
         assert mask == tuple(bool(part.strip()) for part in parts)
 
 
-def test_gemma4_preview_approval_real_wire_and_export_share_the_same_exact_plan(local, tmp_path):
+@pytest.mark.parametrize('model', _BOUNDED_MODEL_LABELS)
+def test_gemma4_preview_approval_real_wire_and_export_share_the_same_exact_plan(local, tmp_path, model):
     from carr_library.assistant.translation_state import job_parts
-    service, selected = local.service, _gemma4_profile(local)
+    service, selected = local.service, _gemma4_profile(local, model)
     first, second, third = _gemma4_sentences()
     value = first + ' \t' + second + '\u00a0' + third
     preview = service.preview(selected, value, 'en', 'uk')
@@ -541,9 +551,10 @@ def test_gemma4_preview_approval_real_wire_and_export_share_the_same_exact_plan(
 
 @pytest.mark.parametrize('local', [True], indirect=True)
 @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
-def test_gemma4_real_pause_reopen_and_resume_does_not_repeat_accepted_parts(local, source, target):
+@pytest.mark.parametrize('model', _BOUNDED_MODEL_LABELS)
+def test_gemma4_real_pause_reopen_and_resume_does_not_repeat_accepted_parts(local, source, target, model):
     from carr_library.assistant.translation_state import job_parts
-    selected, service = _gemma4_profile(local), local.service
+    selected, service = _gemma4_profile(local, model), local.service
     sentences = _gemma4_sentences()
     value = ' '.join(sentences)
     permit = translation_approval(selected, value, source, target, 0)
@@ -567,9 +578,10 @@ def test_gemma4_real_pause_reopen_and_resume_does_not_repeat_accepted_parts(loca
     assert len([call for call in local.state.calls if call[0] == 'POST']) == 3
 
 
-def test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports(local, tmp_path):
+@pytest.mark.parametrize('model', _BOUNDED_MODEL_LABELS)
+def test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports(local, tmp_path, model):
     from carr_library.assistant.translation_state import job_parts
-    selected, service = _gemma4_profile(local), local.service
+    selected, service = _gemma4_profile(local, model), local.service
     first, second, third = _gemma4_sentences()
     code = 'unchanged_code_' + 'x' * 1200
     tick = chr(96)
@@ -605,13 +617,14 @@ def test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports(loc
     assert code in (output / 'translated.txt').read_text(encoding='utf-8')
 
 
-def test_gemma4_new_model_requires_fresh_discovery_and_exact_translation_approval(local):
+@pytest.mark.parametrize('model', _BOUNDED_MODEL_LABELS)
+def test_gemma4_new_model_requires_fresh_discovery_and_exact_translation_approval(local, model):
     from carr_library.assistant.translation_state import GEMMA4_TRANSLATION_MODEL
     service, old = local.service, local.profile
     value = ' '.join(_gemma4_sentences())
     old_permit = translation_approval(old, value, 'en', 'uk', 0)
     assert old_permit.max_calls == 1
-    selected = service.profiles.save(replace(old, model=GEMMA4_TRANSLATION_MODEL))
+    selected = service.profiles.save(replace(old, model=model))
     calls = len(local.state.calls)
     with pytest.raises(ValueError, match='refresh'):
         service.languages(selected)
@@ -681,9 +694,10 @@ def test_gemma4_resealed_separator_mutation_is_not_a_translation_receipt(local):
     assert service.jobs.load(identity) == saved
 
 
-def test_gemma4_backup_retains_new_literal_parts_and_exports_without_new_network(local, tmp_path):
+@pytest.mark.parametrize('model', _BOUNDED_MODEL_LABELS)
+def test_gemma4_backup_retains_new_literal_parts_and_exports_without_new_network(local, tmp_path, model):
     from carr_library.library_backup import create_backup, restore_backup, verify_backup
-    selected, service = _gemma4_profile(local), local.service
+    selected, service = _gemma4_profile(local, model), local.service
     value = ' \t'.join(_gemma4_sentences())
     permit = translation_approval(selected, value, 'en', 'uk', 0)
     identity = service.submit(selected, value, 'en', 'uk', approval=permit)
@@ -701,3 +715,49 @@ def test_gemma4_backup_retains_new_literal_parts_and_exports_without_new_network
     assert restored.export(identity, output)['status'] == 'complete'
     assert (output / 'original.txt').read_bytes() == value.encode('utf-8')
     assert len(local.state.calls) == calls
+
+
+@pytest.mark.parametrize('model,next_model', [
+    (_BOUNDED_MODEL_LABELS[0], _BOUNDED_MODEL_LABELS[1]),
+    (_BOUNDED_MODEL_LABELS[0], _BOUNDED_MODEL_LABELS[2]),
+    (_BOUNDED_MODEL_LABELS[1], _BOUNDED_MODEL_LABELS[0]),
+    (_BOUNDED_MODEL_LABELS[1], _BOUNDED_MODEL_LABELS[2]),
+    (_BOUNDED_MODEL_LABELS[2], _BOUNDED_MODEL_LABELS[0]),
+    (_BOUNDED_MODEL_LABELS[2], _BOUNDED_MODEL_LABELS[1]),
+])
+def test_equal_geometry_does_not_reuse_another_models_discovery_or_approval(local, model, next_model):
+    from carr_library.assistant.translation_state import job_parts, profile_splitter, split_gemma4_v1_text
+    from carr_library.providers import LOCAL_TRANSLATION_PROVIDER
+    service = local.service
+    old = _gemma4_profile(local, model)
+    value = ' \t'.join(_gemma4_sentences())
+    permit = translation_approval(old, value, 'en', 'uk', 0)
+    identity = service.submit(old, value, 'en', 'uk', approval=permit)
+    original = service.jobs.load(identity)
+    assert permit.max_calls == 3
+    assert profile_splitter(LOCAL_TRANSLATION_PROVIDER, model) is split_gemma4_v1_text
+    assert profile_splitter(LOCAL_TRANSLATION_PROVIDER, next_model) is split_gemma4_v1_text
+    for wrong in (model.upper(), model + '-other', next_model + '-other'):
+        assert profile_splitter(LOCAL_TRANSLATION_PROVIDER, wrong) is None
+    selected = service.profiles.save(replace(old, model=next_model))
+    assert selected.fingerprint != old.fingerprint
+    changed_plan = dict(original, profile=dict(original['profile'], model=next_model))
+    assert job_parts(changed_plan) == job_parts(original)
+    calls = len(local.state.calls)
+    with pytest.raises(ValueError, match='refresh'):
+        service.languages(selected)
+    with pytest.raises(PermissionError, match='changed or was disconnected'):
+        service.resume(identity)
+    assert len(local.state.calls) == calls
+    assert service.jobs.load(identity) == original
+    service.refresh_languages(selected, approval=language_approval(selected))
+    with pytest.raises(ValueError, match='approval'):
+        service.submit(selected, value, 'en', 'uk', approval=permit)
+    assert not [call for call in local.state.calls if call[0] == 'POST']
+    assert service.jobs.load(identity) == original
+    fresh = translation_approval(selected, value, 'en', 'uk', 0)
+    assert fresh.max_calls == permit.max_calls == 3
+    assert fresh.request_hashes != permit.request_hashes
+    new_identity = service.submit(selected, value, 'en', 'uk', approval=fresh)
+    assert new_identity != identity
+    assert service.jobs.load(new_identity)['profile']['model'] == next_model

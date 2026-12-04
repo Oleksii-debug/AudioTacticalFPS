@@ -79,10 +79,14 @@ def split_text(value, limit=4500):
     return tuple(parts)
 
 
-# This exact model label binds the fixed v1 request geometry in saved profiles,
-# approvals and jobs. Future sizing changes need another label, not a rewrite
-# of this algorithm for already approved or exported work.
+# These exact model labels bind the fixed v1 request geometry in saved profiles,
+# approvals and jobs. Each model keeps its own identity. Future sizing changes
+# need another label; retain this algorithm for already saved work.
 GEMMA4_TRANSLATION_MODEL = 'gemma4-12b-qat-q4_0-29d0977-translation-v1'
+MADLAD7_TRANSLATION_MODEL = 'madlad7b-mt-bt-int8_float32-3a41f00-translation-v1'
+TRANSLATEGEMMA12_TRANSLATION_MODEL = 'translategemma-12b-q6_k-41d7c8a-translation-v1'
+_LOSSLESS_1000_TRANSLATION_MODELS = (
+    GEMMA4_TRANSLATION_MODEL, MADLAD7_TRANSLATION_MODEL, TRANSLATEGEMMA12_TRANSLATION_MODEL)
 _GEMMA4_SOURCE_LIMIT = 1000
 _GEMMA4_GAP = re.compile(r'\s+')
 _GEMMA4_ABBREVIATIONS = frozenset((
@@ -197,7 +201,7 @@ def profile_splitter(provider, model=None):
     if provider == QWEN_TRANSLATION_PROVIDER:
         from .translation_qwen import split_text as qwen_split_text
         return qwen_split_text
-    if provider == LOCAL_TRANSLATION_PROVIDER and model == GEMMA4_TRANSLATION_MODEL:
+    if provider == LOCAL_TRANSLATION_PROVIDER and model in _LOSSLESS_1000_TRANSLATION_MODELS:
         return split_gemma4_v1_text
     return None
 
