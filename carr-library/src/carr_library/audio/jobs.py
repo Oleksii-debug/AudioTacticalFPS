@@ -1091,12 +1091,14 @@ class ChunkCache:
             # for ordinary recovery rather than deleting a modified inode.
             try:
                 for path, ownership in published:
-                    admitted = inventory[path] = snapshot(path, ownership)
+                    admitted = snapshot(path, ownership)
                     wanted_size, wanted_hash = expected[path]
                     if (admitted[0][2] != wanted_size
                             or sha256_file(path, cancelled=self.cancelled,
-                                           expected_identity=admitted[0][:5]) != wanted_hash):
+                                           expected_identity=admitted[0][:5]) != wanted_hash
+                            or snapshot(path, ownership) != admitted):
                         raise RuntimeError('Published audio inventory checksum changed; retry.')
+                    inventory[path] = admitted
             except RenderCancelled:
                 raise
             except (OSError, ValueError, RuntimeError):
@@ -1132,6 +1134,24 @@ class ChunkCache:
                         continue
                     owner, parent_identity = ownership
                     if owner is None or not owner[1] or not parent_identity[1]:
+                        continue
+                    # Ownership alone is not authority to delete an in-place
+                    # edit. Stop can arrive before the first full admission,
+                    # or just after a later snapshot. Inspect without invoking
+                    # the revoked operation callback; preserve uncertainty.
+                    try:
+                        current = snapshot(path, ownership)
+                        if path in inventory:
+                            if current != inventory[path]:
+                                continue
+                        else:
+                            wanted_size, wanted_hash = expected[path]
+                            if (current[0][2] != wanted_size
+                                    or sha256_file(path, expected_identity=current[0][:5]) != wanted_hash
+                                    or snapshot(path, ownership) != current):
+                                continue
+                    except (OSError, ValueError, RuntimeError) as inspection:
+                        primary.add_note('Audio chunk rollback admission failed: ' + type(inspection).__name__)
                         continue
                     try:
                         _discard_owned_stage(path, owner, parent_identity)
