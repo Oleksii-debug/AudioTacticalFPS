@@ -978,6 +978,7 @@ def run_locale(args, modules, helper, manifest_path, output, locale, report):
         native_observation = identity.NativeObservation(ready_rows[0]['native_pid'],
                                                         executables[0].resolve(strict=True))
         report['ready'] = ready_rows[0]
+        trace.install_probe(modules['ordinary'])
         app = wx.GetApp() or wx.App(False)
         app.SetExitOnFrameDelete(False)
         library = LibraryApp(output / 'library')
@@ -994,6 +995,8 @@ def run_locale(args, modules, helper, manifest_path, output, locale, report):
         frame.Show()
         driver = Workstation(wx, app, frame, modules, output, locale, endpoint, trace, report)
         driver.run(source_file, original_bytes, exports)
+        require(trace.posts == report['posts'] == 2,
+                'The original raw observer did not retain exactly the two approved application POSTs.')
         require(driver.cancel_issued, 'The actual separately approved in-flight Pause path was not exercised.')
         require(identity.read(source_file) == original_bytes, 'The retained source changed after closing.')
         require(len(trace.sessions) == 1, 'Another native session was introduced.')
