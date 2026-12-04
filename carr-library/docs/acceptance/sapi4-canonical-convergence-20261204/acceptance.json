@@ -1,0 +1,594 @@
+{
+  "schema": 1,
+  "status": "DONE_SOURCE_AND_LINUX_INSTALLED",
+  "scope": "Receive reviewed SAPI4 adapter and local setup onto the current canonical product without losing accepted owner gates",
+  "pinned_receiver": "00e8a727211e5b51c9ef79b9ab7adc2f8c635b69",
+  "reviewed_donor": "b6dd110468706c96c3d5087a5c21640161f59ca8",
+  "related_pr": 2172,
+  "tested_local_commit": "dd790b12d3761208437f87790226bd567330ecfc",
+  "tested_tree_before_final_evidence": "08e708128eb307aad99511b488b7b3162fcb548f",
+  "delivery_policy": "Only acceptance documentation is added after qualification; all 27 composed source, test, documentation and workflow blobs remain unchanged. The local test commit does not claim a published remote identity.",
+  "source": {
+    "source_commit": "dd790b12d3761208437f87790226bd567330ecfc",
+    "receiver": "00e8a727211e5b51c9ef79b9ab7adc2f8c635b69",
+    "source_tree": "08e708128eb307aad99511b488b7b3162fcb548f",
+    "modules": 15,
+    "passed": 514,
+    "failed": 0,
+    "skipped": 0,
+    "rows": [
+      {
+        "suite": "tests/ui/test_sapi4_setup.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_engine_settings.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_res02_voice_status.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/audio/test_sapi4_contract.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_res13_engine_projection.py",
+        "passed": 72,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_res13_engine_locale.py",
+        "passed": 68,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/audio/test_engine_profiles.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_transcription_dialog.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/audio/test_res02_engine_unavailable_status.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/audio/test_model_manifest.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_res13_sapi4_accessible_names.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_windows_bundle.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_res14_staged_wheel_runtime.py",
+        "passed": 66,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_incremental_backup_native_probe.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_installed_bulk_qualification.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "log_sha256": "ab8fb9044813175edd02e1e4667dfbc47e0bedbda30aae4cb96dee82bc8a3e27",
+    "log_bytes": 105669,
+    "all_27_composed_blobs_unchanged": true,
+    "finite_plan_read_all_populations": "PASS"
+  },
+  "installed": {
+    "modules": 15,
+    "passed": 514,
+    "failed": 0,
+    "skipped": 0,
+    "controller_exit": 0,
+    "rows": [
+      {
+        "suite": "tests/ui/test_sapi4_setup.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_engine_settings.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/audio/test_sapi4_contract.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_res02_voice_status.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_res13_engine_locale.py",
+        "passed": 68,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_res13_engine_projection.py",
+        "passed": 72,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/audio/test_engine_profiles.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_transcription_dialog.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/audio/test_res02_engine_unavailable_status.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/ui/test_res13_sapi4_accessible_names.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/audio/test_model_manifest.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_res14_staged_wheel_runtime.py",
+        "passed": 66,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_windows_bundle.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_incremental_backup_native_probe.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "suite": "tests/packaging/test_installed_bulk_qualification.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "log_sha256": "a14754d0f8adb4524dbbe9c87c2d96ae369cb58c480a434aa2939de1e11f007e",
+    "log_bytes": 106575,
+    "installed_identity_workers": 15,
+    "declared_python_files_per_worker": 478,
+    "isolated_python_mode": true,
+    "pythonpath": null,
+    "actual_runtime": "installed-runtime.json",
+    "new_wheel": "wheel.json"
+  },
+  "wheel": {
+    "filename": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "bytes": 2764912,
+    "sha256": "f78a770d66a261b32f8988a515ebc9deb991206c065dbd2ea714fbae5506d604",
+    "venv": "/workspace/scratch/7096a59715ad/sapi4-canonical-installed-env"
+  },
+  "composition": {
+    "receiver": "00e8a727211e5b51c9ef79b9ab7adc2f8c635b69",
+    "branch": "resonance/sapi4-canonical-convergence-20261204",
+    "donor": "b6dd110468706c96c3d5087a5c21640161f59ca8",
+    "paths": 27,
+    "exact_donor_paths": [
+      "carr-library/docs/LOCAL_VOICES_AND_MUSIC.md",
+      "carr-library/docs/SAPI4_COMPATIBILITY_UK.md",
+      "carr-library/packaging/build_windows_bundle.py",
+      "carr-library/src/carr_library/audio/SAPI4_ABI.md",
+      "carr-library/src/carr_library/audio/engines.py",
+      "carr-library/src/carr_library/audio/model_manifest.py",
+      "carr-library/src/carr_library/audio/sapi4.py",
+      "carr-library/src/carr_library/audio/sapi4_worker.py",
+      "carr-library/src/carr_library/runtime_settings.py",
+      "carr-library/src/carr_library/ui/engine_settings.py",
+      "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "carr-library/src/carr_library/ui/sapi4_setup.py",
+      "carr-library/tests/audio/test_res02_engine_unavailable_status.py",
+      "carr-library/tests/audio/test_sapi4_contract.py",
+      "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
+      "carr-library/tests/packaging/test_sapi4_native_abi.py",
+      "carr-library/tests/packaging/test_windows_bundle.py",
+      "carr-library/tests/ui/test_engine_settings.py",
+      "carr-library/tests/ui/test_res02_voice_status.py",
+      "carr-library/tests/ui/test_res13_engine_locale.py",
+      "carr-library/tests/ui/test_res13_engine_projection.py",
+      "carr-library/tests/ui/test_res13_sapi4_accessible_names.py",
+      "carr-library/tests/ui/test_sapi4_setup.py"
+    ],
+    "reconciled_paths": [
+      ".github/workflows/resonance-owner-install.yml",
+      "carr-library/scripts/final_core_selectors.py",
+      "carr-library/scripts/final_core_windows_selectors.json",
+      "carr-library/scripts/installed_bulk_qualification.py"
+    ],
+    "all_production_blobs_match_reviewed_donor": true,
+    "plan_bytes": 30621,
+    "plan_sha256": "eb90342ee3a2aea92d235eb60b18a086cfcac55cc07d61103943599f6a1d2c3e",
+    "plan_pins": 109,
+    "expected_python_files": 478,
+    "expected_cases": {
+      "A": 6517,
+      "B": 117
+    },
+    "expected_total": 6634,
+    "files": [
+      {
+        "path": "carr-library/docs/LOCAL_VOICES_AND_MUSIC.md",
+        "preimage_blob": "fb920dd2621fa007864a2850827c769a2838158e",
+        "blob": "e049ac074842d588c12b3cf529f4bcc5448252cf",
+        "sha256": "cd761b2ea68b9fcebc193a3dac491d0f8c4e18bdadbd17a0b20c75efb1ad5987"
+      },
+      {
+        "path": "carr-library/docs/SAPI4_COMPATIBILITY_UK.md",
+        "preimage_blob": null,
+        "blob": "6698d33fae146c1aba1753ecf3aa355700c0f8df",
+        "sha256": "5e7480da62cb41a451801f73884835aedd5426b55099768eecfe5675003eecdc"
+      },
+      {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "preimage_blob": "a3853716f2db5edfc91a981d748eef1ad3342adb",
+        "blob": "acbf875f6fec93c11f2284bde119aadc9ba60798",
+        "sha256": "b20aa30be15990ff3b548dcea154600e8d6eb6b55ad173a4795230eb090a32ea"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/SAPI4_ABI.md",
+        "preimage_blob": null,
+        "blob": "7a9a14ebe4d0c97de43a817a70f3e4562770076a",
+        "sha256": "bf0718ec67da761bbcd954b573754093b1b41ff427703de147f1dfe4396ad7cb"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/engines.py",
+        "preimage_blob": "7f37f0adf2b268ca4154b7f7968e4adbee717df1",
+        "blob": "4b05d70cece9cfb34e40173f693dcf6dc47d6332",
+        "sha256": "5c195758877c124da708bb5909a4d1f3503c82fd7cd9c7c0ce7db8a8cd4a79ce"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/model_manifest.py",
+        "preimage_blob": "fb23c16969c7d149f9db6ba1ae4377ff76b4a2dc",
+        "blob": "10d28f37b043b046c941ad1c9f0abb625010856a",
+        "sha256": "f0dc043a63793abd3aec03c75843d9a8d9788c4cd6ea6080d93be800571fbf78"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/sapi4.py",
+        "preimage_blob": null,
+        "blob": "fab3b2a21244c687812b49cc03c34fe1408b1b2a",
+        "sha256": "b238a959c9fdbe8019780860e8bd5713d515552f86bedf0c239d57aa87229b1d"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/sapi4_worker.py",
+        "preimage_blob": null,
+        "blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f",
+        "sha256": "ad285ff682fe1d33e929342997dde1571c0bccaa120cf5f1372b9adae80d2889"
+      },
+      {
+        "path": "carr-library/src/carr_library/runtime_settings.py",
+        "preimage_blob": "7f6f2d9f978c2aeedfe8b37e6cd63396316fe90b",
+        "blob": "8619ef7233ee5923cd6aefb697c43dba4045cab5",
+        "sha256": "2ac6f34418d30e6d9abb911629943d8f1f0dd0437c093d2fc4686974b1f8c8c6"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/engine_settings.py",
+        "preimage_blob": "883e7d4064d775bdc7fedec18c2790cf556d3957",
+        "blob": "14fea2b1335bc02cfe4a8a3fa76e273c59a1c688",
+        "sha256": "41f27a8940ba7673e35e47ce332a9ca3cddb09c8c85f65f302699d8c2a735fbc"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+        "preimage_blob": "0b9d78831fb49c28c814d2e3fc30a1bb5ca63608",
+        "blob": "5363a6fc6cba2177896d7dc7645ffefab0d19cee",
+        "sha256": "4a69a26a6c2b12be09cd5df2f40f6552080347222a0ef7bcf8829a7e634d3607"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/sapi4_setup.py",
+        "preimage_blob": null,
+        "blob": "7dd848b4349903409f9fb4918ca66d63688dd681",
+        "sha256": "785e38b920da542b3ac4ce531ec7cdc910fb7c8ffa0a643aac8846ffd5346429"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res02_engine_unavailable_status.py",
+        "preimage_blob": "d249405ddd02f2d50b63fdf36a3819875f3c04ff",
+        "blob": "9ea7fc8039256b5e81f0f9158711481c4e1affbe",
+        "sha256": "870aba8416f9bb725304f7bf13a4692983caa6f6668ec3ca49760d4fed9f77e1"
+      },
+      {
+        "path": "carr-library/tests/audio/test_sapi4_contract.py",
+        "preimage_blob": null,
+        "blob": "1236911db2fcc4fa60ad8163fb084c1b04a3ba48",
+        "sha256": "c6d66980d4182656c68a3e4d12337aa0863f11c79156ff45ac58bb76dd21644b"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
+        "preimage_blob": "9332361ceda474cf3311b79843a0cec8efe5c7b7",
+        "blob": "09e96759f7dc82e2c3843d00eea4ef71def4a9ba",
+        "sha256": "715dac3d9b9e1644ac322d48ffdf876c56b7a0117714f5661d8cce2b4c8c82a0"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_sapi4_native_abi.py",
+        "preimage_blob": null,
+        "blob": "f3255cecace78867b757a6ae3ad47dc79e5dac1f",
+        "sha256": "49116b42cc0790abed8914f56b195cbb8275e953e91ceed00620dd59dad59e45"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_windows_bundle.py",
+        "preimage_blob": "a416bd43e118d029100fea3bfd4b13fd369cbdd7",
+        "blob": "92756aa5d0d6264863d9cee023d1bcf9cc1dab99",
+        "sha256": "c8434d3b561c01db4be3f3a6c906e0bb21528861c677e809bb960f26e9d592c4"
+      },
+      {
+        "path": "carr-library/tests/ui/test_engine_settings.py",
+        "preimage_blob": "f25104d587066227f2363f76c6929a96c30aba98",
+        "blob": "04beb7660477fdb91793753e0d6a2c58cbadd78a",
+        "sha256": "cb5adde39a18772d3723cf43f65ac017ec3f91f05f3484bbc8259f4020379da2"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res02_voice_status.py",
+        "preimage_blob": "5eda6e6706a5658d8f572876d6d3f19ae535f73b",
+        "blob": "951305999d36d91ae71e7f4745a3f8701cabed9e",
+        "sha256": "b781e093149715d41c6f556f4a9de24e2f0ebda8dc8f41c6f957e713d9c9c13a"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_engine_locale.py",
+        "preimage_blob": "dfdf30b8b6a7c7f43a4d4ee509ff49ba4a74227f",
+        "blob": "0aae9c619f6480392db3c9acd40ab5b695fe4a66",
+        "sha256": "c40fc4750c9449cb317bcd5a1cad10726c6259772373585b1f47571eccbeb104"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_engine_projection.py",
+        "preimage_blob": "610cf1ae5581bd0581600d6c1f20e4e8eab7c3b2",
+        "blob": "198ace23e7f0578926ba4491a28d0fa524af5f02",
+        "sha256": "1304540523f029785a72800d3a1f6b5d76f3435b5a2e674be71696f00aa2534b"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_sapi4_accessible_names.py",
+        "preimage_blob": null,
+        "blob": "c7a868f99946075b0d2dda6c5a4c9550ccf751e8",
+        "sha256": "c0cffff5870b6f9a27c251df66d1df0b36b6e7ced7ae50b14ca8c2f8c5a508f0"
+      },
+      {
+        "path": "carr-library/tests/ui/test_sapi4_setup.py",
+        "preimage_blob": null,
+        "blob": "807513840aab829e66721d04e87575cf31e3294d",
+        "sha256": "b151f8f131981ebd18c9e08a7fd7a1057ec474fc3255d1950212ffef1203ae44"
+      },
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "preimage_blob": "aae25efcd290373f447c427df7137f45283af380",
+        "blob": "8c93a87020860f24159b872828e90ac844bf01fd",
+        "sha256": "b6ac66a1ef37eb24802d16e635724c729034a25c8a6d26baaea751f74bb11307"
+      },
+      {
+        "path": "carr-library/scripts/installed_bulk_qualification.py",
+        "preimage_blob": "361eb42eb9738e3d8bf28f76c1d2bd4ef4dd8d89",
+        "blob": "6b59ae319573a3e84015704956bef4819d06321a",
+        "sha256": "991495e0f5d7f62b6894394072e97ddf9d717fe81ff1bc49491aab668ce45095"
+      },
+      {
+        "path": "carr-library/scripts/final_core_windows_selectors.json",
+        "preimage_blob": "fd0f10167e29062fd75a6d4c43aa0158526e54b8",
+        "blob": "f0459db78b8ceab3137abcd036e26c18585b985f",
+        "sha256": "eb90342ee3a2aea92d235eb60b18a086cfcac55cc07d61103943599f6a1d2c3e"
+      },
+      {
+        "path": "carr-library/scripts/final_core_selectors.py",
+        "preimage_blob": "154e9aa7668f0d5994ece769d322b051c4b61eb9",
+        "blob": "cf644aceb4072518b67807f64607675d7f864ef7",
+        "sha256": "b240c773f3e5504b8aa775af96a5a5dc518a07a9babbc20f3f7fe9e4bff96894"
+      }
+    ]
+  },
+  "qualification_boundaries": {
+    "windows_owner_workflow": "PENDING exact published head",
+    "native_sapi4_x86_abi": "NOT_RUN on this final canonical candidate",
+    "licensed_real_sapi4_voice": "NOT_RUN",
+    "physical_listening_and_native_keyboard_nvda_for_sapi4": "NOT_RUN",
+    "full_installed_windows_bulk_6634": "NOT_RUN; this is the expected selected count for the pinned receiver",
+    "whole_product": "IN_PROGRESS"
+  },
+  "preservation": {
+    "all_reviewed_production_blobs_exact": true,
+    "source_product_paths_outside_scope": "UNCHANGED from pinned receiver",
+    "bulk_inventory": "478 declared Python files; A6517 + B117 = 6634 expected cases. Later guard work is separate.",
+    "finite_plan": "30621 bytes; 109 module pins; unchanged 105/81/19 selector arrays; two previously repaired root pins retained, only two SAPI pins added.",
+    "owner_workflow": "Current 16 installed integrity selectors and result, Book selectors/results, source backup 46 (23 EN / 23 UK), installed backup 7 EN, all existing gates and budgets retained.",
+    "license": "Only the original client/guide are included; no voice or legacy runtime is redistributed, downloaded or automatically selected."
+  },
+  "counting": "514 unique portable cases per environment. Donor 514, source 514 and installed 514 are the same module set exercised at different stages. The 40 reported bulk-controller subtests are not added as parent test cases.",
+  "evidence": [
+    {
+      "path": "composition.json",
+      "bytes": 9580,
+      "sha256": "ce93c629ab0faf3c3256f037292b6121cf9d5cbf3cd260d6fc22ed2d4792ed23"
+    },
+    {
+      "path": "preimage-comparison.json",
+      "bytes": 5394,
+      "sha256": "1dba4fc963582216344662dd18b25e412ab00ca19cca8023d895214afae02ff6"
+    },
+    {
+      "path": "source-invocation.json",
+      "bytes": 1061,
+      "sha256": "4af2bf88a4a25c9b444a35869089bbfde7a71f299c2cec7be3445a47e0cf2cae"
+    },
+    {
+      "path": "source-acceptance.json",
+      "bytes": 2772,
+      "sha256": "8c6bea57c73c91ea9a9ba5eb0dc74bb4a0344ba02e39a462c7960f304389cc92"
+    },
+    {
+      "path": "source-required-suites.log",
+      "bytes": 105669,
+      "sha256": "ab8fb9044813175edd02e1e4667dfbc47e0bedbda30aae4cb96dee82bc8a3e27"
+    },
+    {
+      "path": "installed-invocation.json",
+      "bytes": 1102,
+      "sha256": "fc721ebbe85821fa48d3193e30fc2aecc95450d883532cdc0f76ba2b0f213410"
+    },
+    {
+      "path": "installed-acceptance.json",
+      "bytes": 2733,
+      "sha256": "224fbd5e6eeb1dc9c52c47bce031a41f024ace242fd626d22f47d769b36da9b3"
+    },
+    {
+      "path": "installed-required-suites.log",
+      "bytes": 106575,
+      "sha256": "a14754d0f8adb4524dbbe9c87c2d96ae369cb58c480a434aa2939de1e11f007e"
+    },
+    {
+      "path": "installed-runtime.json",
+      "bytes": 455,
+      "sha256": "9e3e5e60b60188bbcf9d161e20caaf1df18f8ed6b6831b0ebd573f451bac3b69"
+    },
+    {
+      "path": "installed-provision.log",
+      "bytes": 1254,
+      "sha256": "6423793a8aae929195d67c44ff8279a0d932ca375022df1d615a61bc175dc3d7"
+    },
+    {
+      "path": "wheel.json",
+      "bytes": 250,
+      "sha256": "a710a52ab617fddeaf0ca87c600b43e4025b6676bae6759cadc441ac97cb867e"
+    },
+    {
+      "path": "wheel-build.log",
+      "bytes": 899,
+      "sha256": "e811b98bbfc60b323372c8c8e8026253b551fc0929f32ac36f4373892f9d24a5"
+    },
+    {
+      "path": "selectors-source.txt",
+      "bytes": 5339,
+      "sha256": "b9a5d1ea52913e915ee2d6fac5d8dfddfe112a44993c473f1c36240dfe67e241"
+    },
+    {
+      "path": "selectors-installed.txt",
+      "bytes": 4251,
+      "sha256": "e5c0756d81800313e7b5854c1d6bfb59a026580f3ddd26fdae39fb93ca9e7912"
+    },
+    {
+      "path": "selectors-installed_media.txt",
+      "bytes": 815,
+      "sha256": "43cefc886a170404a9018650e02c74b66a375de1e6b88a6b0c77b5847d9f7e8b"
+    },
+    {
+      "path": "donor-review.json",
+      "bytes": 2029,
+      "sha256": "64e0521ecd48cbc71ca8e6cd53d0407b6c35825348ac652e99309c656bfb6c82"
+    },
+    {
+      "path": "donor-independent-source-acceptance.json",
+      "bytes": 2641,
+      "sha256": "97efed247bd162be037a95f25e6e3b8ddd696c3aebb42ca4f8020540d1f78113"
+    },
+    {
+      "path": "donor-independent-source.log",
+      "bytes": 106194,
+      "sha256": "1f6b9ec619fa18309b8019b13e97de302f86faa7eb22efe963f7db8a1d3ba18d"
+    },
+    {
+      "path": "donor-independent-package-plan.json",
+      "bytes": 582,
+      "sha256": "df96891805de273ba6e73ec93756f52c52ad8d48f7e2241e5d65e84752a4fbe7"
+    },
+    {
+      "path": "independent-composition-review.json",
+      "bytes": 2282,
+      "sha256": "70357d6674a4721ba015a8b8af79156aa65b6ed09029a53455d217d990a6ee74"
+    }
+  ],
+  "independent_composition_review": {
+    "status": "ACCEPT",
+    "receipt": "independent-composition-review.json",
+    "scope": "Reversed only agreed owner additions to recover receiver workflow byte-for-byte; all pre/postimages, package inventory, finite pins, selector populations and deadlines retained."
+  }
+}
