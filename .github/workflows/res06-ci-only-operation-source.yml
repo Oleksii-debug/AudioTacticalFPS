@@ -1,0 +1,56 @@
+name: RES-06 CI-only operation receipt source qualification
+on:
+  push:
+    branches: ['resonance/res06-operation-source-d20c9d1']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Require exact candidate and source dependencies
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "d20c9d13014e8e0ef95c277dbbc19e3eb3ce00cd"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/res06-ci-only-operation-source.yml"
+          python -B - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          python -B -m pip check
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5 espeak-ng=1.51+dfsg-12build1
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          git diff --exit-code
+      - name: Run nine source suites including operation binding and real FFmpeg synthetic handoff
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res06_local_director_piper.py \
+            tests/assistant/test_res06_registered_profile_handoff.py \
+            tests/assistant/test_res06_json_object_planning.py \
+            tests/assistant/test_res06_local_step_schema.py \
+            tests/assistant/test_res06_editable_source_authority.py \
+            tests/assistant/test_res06_review_voice_binding.py \
+            tests/audio/test_project_backup.py \
+            tests/assistant/test_res06_bound_parser_language.py \
+            tests/assistant/test_res06_direct_operation_receipt.py
