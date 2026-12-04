@@ -1,0 +1,1141 @@
+{
+  "schema": "resonance.audio-original-failure-inventory/1",
+  "run": 47274699150,
+  "job": 144845511500,
+  "product_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+  "qa_commit": "6f3bef26a158cdf288d592e7f5abba66f9dc96d6",
+  "workflow_commit": "6e562e0dea1e5ac7527257462005d9370094b1c4",
+  "outcome": "CANCELLED_NOT_PASSED",
+  "stdout_bytes": 9259576,
+  "stdout_sha256": "90d6b48be89262d011f3a6dd1738e621c74ee4bd6618d57456ba408c7438332a",
+  "collected": 25143,
+  "case_starts": 24038,
+  "case_ends": 24037,
+  "failed_verbose_records": 141,
+  "failed_by_module": {
+    "tests/audio/test_clip_crossfade.py": 13,
+    "tests/audio/test_omnivoice_output_signal.py": 1,
+    "tests/audio/test_res01_copy_enrollment.py": 1,
+    "tests/audio/test_res01_omnivoice_final_admission.py": 13,
+    "tests/audio/test_res03_master_playback_preflight.py": 84,
+    "tests/audio/test_res04_output_inventory.py": 27,
+    "tests/audio/test_res12_audio_snapshot_reads.py": 2
+  },
+  "failures": [
+    {
+      "line": 42133,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]"
+    },
+    {
+      "line": 42140,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-first]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-first]"
+    },
+    {
+      "line": 42147,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-second]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-second]"
+    },
+    {
+      "line": 42154,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-last-callback-first]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-last-callback-first]"
+    },
+    {
+      "line": 42161,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-last-callback-second]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-last-callback-second]"
+    },
+    {
+      "line": 42168,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-first-header-first]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-first-header-first]"
+    },
+    {
+      "line": 42175,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-second-header-first]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-second-header-first]"
+    },
+    {
+      "line": 42182,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-second-header-second]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-second-header-second]"
+    },
+    {
+      "line": 42189,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-last-callback-first]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-last-callback-first]"
+    },
+    {
+      "line": 42196,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-last-callback-second]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[replace-last-callback-second]"
+    },
+    {
+      "line": 42203,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error]"
+    },
+    {
+      "line": 42210,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_final_callback_preserves_original_control_exception_and_closes_real_readers[keyboard-interrupt]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[keyboard-interrupt]"
+    },
+    {
+      "line": 42217,
+      "module": "tests/audio/test_clip_crossfade.py",
+      "case": "test_final_callback_preserves_original_control_exception_and_closes_real_readers[system-exit]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[system-exit]"
+    },
+    {
+      "line": 51303,
+      "module": "tests/audio/test_omnivoice_output_signal.py",
+      "case": "test_old_admission_cache_identity_is_not_reused",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_omnivoice_output_signal.py::test_old_admission_cache_identity_is_not_reused"
+    },
+    {
+      "line": 61460,
+      "module": "tests/audio/test_res01_copy_enrollment.py",
+      "case": "test_enrollment_counts_distinct_reference_bytes[distinct]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct]"
+    },
+    {
+      "line": 66969,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_wrong_worker_geometry[24000-22050-1]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1]"
+    },
+    {
+      "line": 66976,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_wrong_worker_geometry[24000-24000-2]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-24000-2]"
+    },
+    {
+      "line": 66983,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_wrong_worker_geometry[2880001-24000-1]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[2880001-24000-1]"
+    },
+    {
+      "line": 66990,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_gain_geometry[23999-24000-1]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_gain_geometry[23999-24000-1]"
+    },
+    {
+      "line": 66997,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_gain_geometry[24000-16000-1]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_gain_geometry[24000-16000-1]"
+    },
+    {
+      "line": 67004,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_gain_geometry[24000-24000-2]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_gain_geometry[24000-24000-2]"
+    },
+    {
+      "line": 67011,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_runtime_mutation_during_gain",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_runtime_mutation_during_gain"
+    },
+    {
+      "line": 67025,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_valid_two_language_routes[pl-0]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0]"
+    },
+    {
+      "line": 67032,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_valid_two_language_routes[pl-0.5]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0.5]"
+    },
+    {
+      "line": 67039,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_valid_two_language_routes[pl-1]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-1]"
+    },
+    {
+      "line": 67046,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_valid_two_language_routes[ja-0]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[ja-0]"
+    },
+    {
+      "line": 67053,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_valid_two_language_routes[ja-0.5]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[ja-0.5]"
+    },
+    {
+      "line": 67060,
+      "module": "tests/audio/test_res01_omnivoice_final_admission.py",
+      "case": "test_valid_two_language_routes[ja-1]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[ja-1]"
+    },
+    {
+      "line": 87689,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-1-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-wav]"
+    },
+    {
+      "line": 87696,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-1-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-mp3]"
+    },
+    {
+      "line": 87703,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-1-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-no-chapters]"
+    },
+    {
+      "line": 87710,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-1-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-shared-frame]"
+    },
+    {
+      "line": 87717,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-1-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-last-frame]"
+    },
+    {
+      "line": 87724,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-1-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-long-title]"
+    },
+    {
+      "line": 87731,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-2-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-wav]"
+    },
+    {
+      "line": 87738,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-2-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-mp3]"
+    },
+    {
+      "line": 87745,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-2-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-no-chapters]"
+    },
+    {
+      "line": 87752,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-2-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-shared-frame]"
+    },
+    {
+      "line": 87759,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-2-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-last-frame]"
+    },
+    {
+      "line": 87766,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[8000-2-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-2-long-title]"
+    },
+    {
+      "line": 87773,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-1-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-wav]"
+    },
+    {
+      "line": 87780,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-1-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-mp3]"
+    },
+    {
+      "line": 87787,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-1-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-no-chapters]"
+    },
+    {
+      "line": 87794,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-1-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-shared-frame]"
+    },
+    {
+      "line": 87801,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-1-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-last-frame]"
+    },
+    {
+      "line": 87808,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-1-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-1-long-title]"
+    },
+    {
+      "line": 87815,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-2-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-wav]"
+    },
+    {
+      "line": 87822,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-2-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-mp3]"
+    },
+    {
+      "line": 87829,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-2-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-no-chapters]"
+    },
+    {
+      "line": 87836,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-2-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-shared-frame]"
+    },
+    {
+      "line": 87843,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-2-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-last-frame]"
+    },
+    {
+      "line": 87850,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[16000-2-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[16000-2-long-title]"
+    },
+    {
+      "line": 87857,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-1-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-wav]"
+    },
+    {
+      "line": 87864,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-1-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-mp3]"
+    },
+    {
+      "line": 87871,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-1-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-no-chapters]"
+    },
+    {
+      "line": 87878,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-1-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-shared-frame]"
+    },
+    {
+      "line": 87885,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-1-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-last-frame]"
+    },
+    {
+      "line": 87892,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-1-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-1-long-title]"
+    },
+    {
+      "line": 87899,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-2-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-wav]"
+    },
+    {
+      "line": 87906,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-2-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-mp3]"
+    },
+    {
+      "line": 87913,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-2-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-no-chapters]"
+    },
+    {
+      "line": 87920,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-2-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-shared-frame]"
+    },
+    {
+      "line": 87927,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-2-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-last-frame]"
+    },
+    {
+      "line": 87934,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[22050-2-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[22050-2-long-title]"
+    },
+    {
+      "line": 87941,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-1-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-wav]"
+    },
+    {
+      "line": 87948,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-1-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-mp3]"
+    },
+    {
+      "line": 87955,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-1-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-no-chapters]"
+    },
+    {
+      "line": 87962,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-1-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-shared-frame]"
+    },
+    {
+      "line": 87969,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-1-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-last-frame]"
+    },
+    {
+      "line": 87976,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-1-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-1-long-title]"
+    },
+    {
+      "line": 87983,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-2-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-wav]"
+    },
+    {
+      "line": 87990,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-2-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-mp3]"
+    },
+    {
+      "line": 87997,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-2-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-no-chapters]"
+    },
+    {
+      "line": 88004,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-2-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-shared-frame]"
+    },
+    {
+      "line": 88011,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-2-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-last-frame]"
+    },
+    {
+      "line": 88018,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[24000-2-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[24000-2-long-title]"
+    },
+    {
+      "line": 88025,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-1-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-wav]"
+    },
+    {
+      "line": 88032,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-1-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-mp3]"
+    },
+    {
+      "line": 88039,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-1-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-no-chapters]"
+    },
+    {
+      "line": 88046,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-1-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-shared-frame]"
+    },
+    {
+      "line": 88053,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-1-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-last-frame]"
+    },
+    {
+      "line": 88060,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-1-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-1-long-title]"
+    },
+    {
+      "line": 88067,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-2-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-wav]"
+    },
+    {
+      "line": 88074,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-2-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-mp3]"
+    },
+    {
+      "line": 88081,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-2-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-no-chapters]"
+    },
+    {
+      "line": 88088,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-2-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-shared-frame]"
+    },
+    {
+      "line": 88095,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-2-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-last-frame]"
+    },
+    {
+      "line": 88102,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[44100-2-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[44100-2-long-title]"
+    },
+    {
+      "line": 88109,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-1-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-wav]"
+    },
+    {
+      "line": 88116,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-1-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-mp3]"
+    },
+    {
+      "line": 88123,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-1-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-no-chapters]"
+    },
+    {
+      "line": 88130,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-1-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-shared-frame]"
+    },
+    {
+      "line": 88137,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-1-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-last-frame]"
+    },
+    {
+      "line": 88144,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-1-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-1-long-title]"
+    },
+    {
+      "line": 88151,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-2-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-wav]"
+    },
+    {
+      "line": 88158,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-2-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-mp3]"
+    },
+    {
+      "line": 88165,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-2-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-no-chapters]"
+    },
+    {
+      "line": 88172,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-2-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-shared-frame]"
+    },
+    {
+      "line": 88179,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-2-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-last-frame]"
+    },
+    {
+      "line": 88186,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[48000-2-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[48000-2-long-title]"
+    },
+    {
+      "line": 88193,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-1-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-wav]"
+    },
+    {
+      "line": 88200,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-1-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-mp3]"
+    },
+    {
+      "line": 88207,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-1-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-no-chapters]"
+    },
+    {
+      "line": 88214,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-1-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-shared-frame]"
+    },
+    {
+      "line": 88221,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-1-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-last-frame]"
+    },
+    {
+      "line": 88228,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-1-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-1-long-title]"
+    },
+    {
+      "line": 88235,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-2-wav]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-wav]"
+    },
+    {
+      "line": 88242,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-2-mp3]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-mp3]"
+    },
+    {
+      "line": 88249,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-2-no-chapters]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-no-chapters]"
+    },
+    {
+      "line": 88256,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-2-shared-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-shared-frame]"
+    },
+    {
+      "line": 88263,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-2-last-frame]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-last-frame]"
+    },
+    {
+      "line": 88270,
+      "module": "tests/audio/test_res03_master_playback_preflight.py",
+      "case": "test_valid_studio_navigation_starts_once[96000-2-long-title]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[96000-2-long-title]"
+    },
+    {
+      "line": 120071,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_extra_output_is_not_reused[last-snapshot-stem-8000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-8000]"
+    },
+    {
+      "line": 120078,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_extra_output_is_not_reused[last-snapshot-stem-48000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-48000]"
+    },
+    {
+      "line": 120085,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_extra_output_is_not_reused[last-snapshot-stem-96000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-96000]"
+    },
+    {
+      "line": 120092,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_extra_output_is_not_reused[last-snapshot-file-8000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-file-8000]"
+    },
+    {
+      "line": 120099,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_extra_output_is_not_reused[last-snapshot-file-48000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-file-48000]"
+    },
+    {
+      "line": 120106,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_extra_output_is_not_reused[last-snapshot-file-96000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-file-96000]"
+    },
+    {
+      "line": 120113,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_extra_output_is_not_reused[last-snapshot-directory-8000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-directory-8000]"
+    },
+    {
+      "line": 120120,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_extra_output_is_not_reused[last-snapshot-directory-48000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-directory-48000]"
+    },
+    {
+      "line": 120127,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_extra_output_is_not_reused[last-snapshot-directory-96000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-directory-96000]"
+    },
+    {
+      "line": 120176,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000]"
+    },
+    {
+      "line": 120183,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-48000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-48000]"
+    },
+    {
+      "line": 120190,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-96000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-96000]"
+    },
+    {
+      "line": 120197,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-8000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-8000]"
+    },
+    {
+      "line": 120204,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-48000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-48000]"
+    },
+    {
+      "line": 120211,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-96000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-96000]"
+    },
+    {
+      "line": 120218,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-8000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-8000]"
+    },
+    {
+      "line": 120225,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-48000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-48000]"
+    },
+    {
+      "line": 120232,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-96000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-96000]"
+    },
+    {
+      "line": 120239,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-8000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-8000]"
+    },
+    {
+      "line": 120246,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-48000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-48000]"
+    },
+    {
+      "line": 120253,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-96000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-96000]"
+    },
+    {
+      "line": 120260,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-8000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-8000]"
+    },
+    {
+      "line": 120267,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-48000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-48000]"
+    },
+    {
+      "line": 120274,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-96000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-96000]"
+    },
+    {
+      "line": 120281,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-8000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-8000]"
+    },
+    {
+      "line": 120288,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-48000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-48000]"
+    },
+    {
+      "line": 120295,
+      "module": "tests/audio/test_res04_output_inventory.py",
+      "case": "test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-96000]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-96000]"
+    },
+    {
+      "line": 166908,
+      "module": "tests/audio/test_res12_audio_snapshot_reads.py",
+      "case": "test_reads_only_admitted_bytes_plus_one[json]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json]"
+    },
+    {
+      "line": 166915,
+      "module": "tests/audio/test_res12_audio_snapshot_reads.py",
+      "case": "test_reads_only_admitted_bytes_plus_one[snapshot]",
+      "outcome": "FAILED",
+      "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[snapshot]"
+    }
+  ],
+  "first_failure_context": "CASE_END 6016 0.047s\n\ntests/audio/test_clip_crossfade.py::test_invalid_crossfade_cannot_change_script_or_actual_sources[unknown-other] \nCASE_START 6017 tests/audio/test_clip_crossfade.py::test_invalid_crossfade_cannot_change_script_or_actual_sources\n\ntests/audio/test_clip_crossfade.py::test_invalid_crossfade_cannot_change_script_or_actual_sources[unknown-other] PASSED [ 23%]\n\nCASE_END 6017 0.031s\n\ntests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first] \nCASE_START 6018 tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit\n\ntests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first] FAILED [ 23%]\n\nCASE_END 6018 0.297s\n\ntests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-first] \nCASE_START 6019 tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit\n\ntests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-first] FAILED [ 23%]\n\nCASE_END 6019 0.391s\n\ntests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-second-header-second] ",
+  "terminal_context": "CASE_START 24034 tests/audio/test_res12_project_restore_close.py::test_written_snapshot_verification_close\n\ntests/audio/test_res12_project_restore_close.py::test_written_snapshot_verification_close[close-only-member] PASSED [ 95%]\n\nCASE_END 24034 0.312s\n\ntests/audio/test_res12_project_restore_close.py::test_written_snapshot_verification_close[close-only-archive] \nCASE_START 24035 tests/audio/test_res12_project_restore_close.py::test_written_snapshot_verification_close\n\ntests/audio/test_res12_project_restore_close.py::test_written_snapshot_verification_close[close-only-archive] PASSED [ 95%]\n\nCASE_END 24035 0.329s\n\ntests/audio/test_res12_publication_admission.py::test_stage_admission[source-file] \nCASE_START 24036 tests/audio/test_res12_publication_admission.py::test_stage_admission\n\ntests/audio/test_res12_publication_admission.py::test_stage_admission[source-file] PASSED [ 95%]\n\nCASE_END 24036 0.062s\n\ntests/audio/test_res12_publication_admission.py::test_stage_admission[source-directory] \nCASE_START 24037 tests/audio/test_res12_publication_admission.py::test_stage_admission\n\ntests/audio/test_res12_publication_admission.py::test_stage_admission[source-directory] PASSED [ 95%]\n\nCASE_END 24037 0.063s\n\ntests/audio/test_res12_publication_admission.py::test_stage_admission[source-parent-file] \nCASE_START 24038 tests/audio/test_res12_publication_admission.py::test_stage_admission\n",
+  "missing_original_records": [
+    "full-collection.json",
+    "audio-source.xml",
+    "pytest-exit.txt",
+    "installed-self-test.txt"
+  ],
+  "traceback_summary": "NOT_EMITTED_BEFORE_CANCELLATION",
+  "complete_execution": "NOT_ESTABLISHED",
+  "new_test_execution": false,
+  "failed_module_blobs": {
+    "tests/audio/test_clip_crossfade.py": "be0a785a8a29710b31f2d3c0fc316b4a489fc5f0",
+    "tests/audio/test_omnivoice_output_signal.py": "37af5d87935233a246137e7eedf6a62b14a0e709",
+    "tests/audio/test_res01_copy_enrollment.py": "39aa301608104d4d0ea60e3cf63f6197088e06c0",
+    "tests/audio/test_res01_omnivoice_final_admission.py": "647f8a6972fac4f414697d367fee1eaad3a3c50c",
+    "tests/audio/test_res03_master_playback_preflight.py": "b6234d17b9e8d0ea02f8fa7d1f8991d2a367e902",
+    "tests/audio/test_res04_output_inventory.py": "8668851a5ea3381369bb3362c1c2b975f5487b3c",
+    "tests/audio/test_res12_audio_snapshot_reads.py": "12b0fc76cdd5158f96e20be33f62382b25081a3e"
+  },
+  "driver": {
+    "path": "scripts/ci_audio_check.py",
+    "blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+    "argv": [
+      "python",
+      "scripts/ci_audio_check.py",
+      "-vv",
+      "-rs",
+      "--durations=20",
+      "--tb=short",
+      "-o",
+      "faulthandler_timeout=90",
+      "--junitxml=../../canonical-audio-source-results/audio-source.xml",
+      "tests/assistant",
+      "tests/audio",
+      "tests/reader/test_narration_text.py",
+      "tests/ui/test_audio_studio.py",
+      "tests/ui/test_audio_playback_controls.py",
+      "tests/ui/test_api_connections.py",
+      "tests/e2e/test_provider_gateway.py",
+      "tests/e2e/test_provider_transport_boundaries.py",
+      "tests/e2e/test_provider_transport_contract.py",
+      "tests/e2e/test_provider_ledger_lifetime.py",
+      "tests/e2e/test_audio_cli.py",
+      "--import-mode=importlib"
+    ]
+  },
+  "ffmpeg": {
+    "pin": {
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+      "sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+      "size": 264268459
+    },
+    "version": "9.1",
+    "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+    "actual_native_validation": {
+      "filter_count": 586,
+      "helpers": {
+        "ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers",
+        "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      },
+      "license_report": "ffmpeg is free software; you can redistribute it and/or modify\r\nit under the terms of the GNU General Public License as published by\r\nthe Free Software Foundation; either version 3 of the License, or\r\n(at your option) any later version.\r\n\r\nffmpeg is distributed in the hope that it will be useful,\r\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\r\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\nGNU General Public License for more details.\r\n\r\nYou should have received a copy of the GNU General Public License\r\nalong with ffmpeg.  If not, see <http://www.gnu.org/licenses/>.\r\n",
+      "platform": "Windows",
+      "required_filters": [
+        "aresample",
+        "atrim",
+        "asetpts",
+        "volume",
+        "highpass",
+        "lowpass",
+        "equalizer",
+        "acompressor",
+        "agate",
+        "afftdn",
+        "aecho",
+        "pan",
+        "aformat",
+        "afade",
+        "anullsrc",
+        "concat",
+        "apad",
+        "amix",
+        "asplit",
+        "anull",
+        "sidechaincompress",
+        "alimiter",
+        "sine",
+        "adelay",
+        "loudnorm",
+        "asetnsamples",
+        "flite"
+      ],
+      "status": "PASS",
+      "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+    },
+    "executables": {
+      "ffmpeg.exe": {
+        "bytes": 231078400,
+        "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+      },
+      "ffplay.exe": {
+        "bytes": 232610304,
+        "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"
+      },
+      "ffprobe.exe": {
+        "bytes": 230862848,
+        "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"
+      }
+    }
+  },
+  "source_pins": {
+    "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+    "packaging/windows-cp311.lock": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+    "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "scripts/ci_audio_check.py": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+    "scripts/ci_check.py": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+    "scripts/final_core_selectors.py": "edd9d9106a534e17fbf5d9c11ca004f1a3de10e7",
+    "scripts/final_core_windows_selectors.json": "2b41487c75bdbc9952282ff80fd5201b269375ec",
+    "src/carr_library/audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+    "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+    "tests/audio/test_dordiai_discovery.py": "2b579fc2486cc39d64c914d9bf3f6d06fd0f5599",
+    "tests/audio/test_dordiai_native_child.py": "8992da753b66357d1d13c902c8376476aaf7e963",
+    "tests/audio/test_dordiai_output_identity.py": "68263134bdc7b1ed006fafce21af947ce0f4021c",
+    "tests/audio/test_local_setup_runtime.py": "b2c1440e43017170de820ca88e9c14ca2bdd0dd2",
+    "tests/audio/test_owned_audio_processes.py": "7933c55f8e7240766e18ec2c5b803411648055d0"
+  },
+  "new_execution": false,
+  "cause": "NOT_ESTABLISHED_WITHOUT_ORIGINAL_TRACEBACK"
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "resonance.audio-failure-readback/1",
+  "status": "EXACT_BYTES_RECOVERED_ORIGINAL_EXECUTION_CANCELLED_NOT_PASSED",
+  "original_run": 47274699150,
+  "original_job": 144845511500,
+  "original_workflow_commit": "6e562e0dea1e5ac7527257462005d9370094b1c4",
+  "artifact": {
+    "id": 15818342246,
+    "bytes": 9411730,
+    "sha256": "b3b93a505a100fe2c5c5bc9c8cc26c69089afc3f045351aaab69732c74c26061"
+  },
+  "reader_commit": "c296aa11b146c81d7b0b44552e91764645d04139",
+  "reader_run": 47288370450,
+  "reader_jobs": [
+    {
+      "part": 0,
+      "job": 144890495336,
+      "bytes": 4336537,
+      "sha256": "23304e185df4e028c2ac8ac206fda9d90cd9141c010caa4a68fa244aa4835eda",
+      "status": "SUCCESS"
+    },
+    {
+      "part": 1,
+      "job": 144890495530,
+      "bytes": 4335899,
+      "sha256": "5766a8f7dbe9d2de73562c4e8cfc003480286d1a7cadd093a619aae590efb489",
+      "status": "SUCCESS"
+    },
+    {
+      "part": 2,
+      "job": 144890495466,
+      "bytes": 4301899,
+      "sha256": "d2eaafa890cf3eee66566f94fc7ea891221755b33fa28744010aa32a28d412fb",
+      "status": "SUCCESS"
+    },
+    {
+      "part": 3,
+      "job": 144890495001,
+      "bytes": 73103,
+      "sha256": "c98db1417e277c72f7a1fb71c5a73db29ca67be94446b27b59444202acde457f",
+      "status": "SUCCESS"
+    }
+  ],
+  "originals": {
+    "audio-source-last-end.txt": {
+      "bytes": 23,
+      "sha256": "a8bbf61ca90d15d5cb13cf7f43668c4235b5a9083a470ed63ec36c6863fe151d"
+    },
+    "audio-source-last-start.txt": {
+      "bytes": 88,
+      "sha256": "08951f0a73a666dc07caf4d5f39ec98bdd7f7498c3a4a6ca3feac3656c65fb05"
+    },
+    "audio-source.txt": {
+      "bytes": 9259576,
+      "sha256": "90d6b48be89262d011f3a6dd1738e621c74ee4bd6618d57456ba408c7438332a"
+    },
+    "dependencies.json": {
+      "bytes": 1217,
+      "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39"
+    },
+    "ffmpeg-pin.json": {
+      "bytes": 206,
+      "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a"
+    },
+    "ffmpeg-preparation.json": {
+      "bytes": 7477,
+      "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+    },
+    "ffmpeg-version.txt": {
+      "bytes": 2400,
+      "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+    },
+    "qualification.json": {
+      "bytes": 2535,
+      "sha256": "39fe6618b3e56a2d908e6789074466db7295afea2e0874b422b0c6f31beaf2a1"
+    },
+    "retention.json": {
+      "bytes": 1673,
+      "sha256": "7c03f3985a850a29d9d69552540a5fe49133cc5cf063427eca369d16b4e75a53"
+    },
+    "source-before.json": {
+      "bytes": 135211,
+      "sha256": "9851ecc8e67e68b172e260d62743ebed2051c6c7bd0767e86ffd5c90e77d6002"
+    }
+  },
+  "recovered_file_count": 10,
+  "recovered_bytes": 9410406,
+  "independent_checks": "Every fixed byte chunk, complete file length and SHA256 matched the original bounded artifact retention and original whole-artifact authority; no extraction, native execution or test rerun.",
+  "limits": [
+    "The original audio selection was cancelled before its final pytest reports.",
+    "141 FAILED verbose records are observed, not a complete-suite verdict.",
+    "No traceback summary, pytest exit record or JUnit XML was present in the retained original artifact.",
+    "Reader source contracts and successful retrieval do not qualify product audio."
+  ]
+}

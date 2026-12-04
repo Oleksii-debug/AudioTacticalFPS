@@ -1,6 +1,6 @@
 # Canonical product: actual acceptance remains incomplete
 
-Exact source: `5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec`, tree `9693dd478440b531950d87b06655c2620129a6c7`. Five of seven applicable jobs completed successfully; the audio job failed during final bulk collection, and the integrated build remains in progress. This is **not final product or installer acceptance**.
+Exact source: `5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec`, tree `9693dd478440b531950d87b06655c2620129a6c7`. Five of seven applicable jobs completed successfully; the original audio job failed during final bulk collection and the integrated build failed at its qualification-helper input guard. The separate repaired audio source run also ended cancelled, with 141 actual FAILED records recovered below. This is **not final product or installer acceptance**.
 
 `audio-collection-failure.json` names both actual collection seams: a bare sibling test import under importlib mode and one auto-generated parameter ID exceeding the Windows environment limit. No tests executed in that failed bulk stage. The complete original failure log is retained unchanged. Proposed test-only corrections are separate source objects and do not relabel the original failure.
 
@@ -37,3 +37,13 @@ Run `47282396930` / job `144870897238` at `abf95ff3274057effc98e3c4e4716720abd40
 The original writable-input guard still refuses writable files. Four real cases invoke the byte-exact shipped SetupLocalModel and StartLocalModel CMD files through the repaired qualifier and native JobProcess. A real disposable Python reads both answers with `input()` under the original isolated flags, for both LF and CRLF inputs and the expected exit codes 0 and 7. The tests verify both answers, exact raw input bytes, held read-only handles, owned-family cleanup and removal of the temporary tree. The qualifier's original LF serialization is unchanged.
 
 This closes the qualification-helper regression on source `616985330e3667dfc96dac129d1c89ca1c41d864`; it does not change the original 5b integrated failure or establish a completed installer, bundle or model result. The earlier two-set/p fixture failure remains retained above. The separate full original audio selection was still running at this checkpoint.
+
+## Complete repaired audio source run — cancelled with 141 actual failures
+
+Run `47274699150` / job `144845511500` at `6e562e0dea1e5ac7527257462005d9370094b1c4` reached the original 90-minute job bound. The complete unchanged eleven-selector selection collected 25,143 cases and retained 24,038 starts / 24,037 completed-case markers. Its exact 9,259,576-byte stdout is now retained at `audio-source-composite-6e562/originals/audio-source.txt` (SHA256 `90d6b48be89262d011f3a6dd1738e621c74ee4bd6618d57456ba408c7438332a`). It contains **141 explicit FAILED records across seven modules**. This is not a complete-suite result or a source PASS.
+
+`audio-source-composite-6e562/failure-inventory.json` lists every failed node ID, its original stdout line, the first failure's neighboring output, the final unfinished case, exact source/module/driver pins and the actual FFmpeg profile. `audio-source.xml`, `pytest-exit.txt`, `full-collection.json` and `installed-self-test.txt` were absent. Pytest had not emitted its final traceback summary before cancellation; no cause is inferred from a missing traceback. The original qualification receipt remains FAIL.
+
+The original artifact (15818342246, 9,411,730 bytes, SHA256 `b3b93a505a100fe2c5c5bc9c8cc26c69089afc3f045351aaab69732c74c26061`) was read once by the fixed GET-only reader at `c296aa11b146c81d7b0b44552e91764645d04139`. Run `47288370450` completed all four fixed output partitions. All ten original files were reconstructed from bounded byte chunks and independently checked against their complete original lengths and SHA256. `recovery.json` records all identities; the originals were not normalized or rewritten. No tests, application code, native programs or models ran in that recovery.
+
+The focused producer remains held. The next useful action is source-grounded diagnosis of the seven failing modules with the unchanged runtime and assertions, followed by concrete reviewed corrections. The original full audio failure and integrated failure remain historical failures.

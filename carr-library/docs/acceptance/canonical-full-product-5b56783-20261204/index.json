@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "ORIGINAL_INTEGRATED_AND_AUDIO_FAILURES_PRESERVED_COMPOSITE_AUDIO_QA_RUNNING",
-  "observed_utc": "2026-12-04 06:41:21 UTC",
+  "observed_utc": "2026-12-04 07:33:47 UTC",
   "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
   "source_tree": "9693dd478440b531950d87b06655c2620129a6c7",
   "applicable_jobs": 7,
@@ -223,8 +223,43 @@
     "qa_commit": "6f3bef26a158cdf288d592e7f5abba66f9dc96d6",
     "run_id": 47274699150,
     "job_id": 144845511500,
-    "status": "IN_PROGRESS_AT_OBSERVATION",
-    "scope": "Original complete 11-selector audio source selection against unchanged 5b production, with the two separately reviewed test-only repairs. Not a rerun or PASS of the original failed audio run."
+    "status": "CANCELLED_NOT_PASSED",
+    "scope": "Original complete 11-selector audio source selection against unchanged 5b production, with the two separately reviewed test-only repairs. Not a rerun or PASS of the original failed audio run.",
+    "original_stdout": {
+      "bytes": 9259576,
+      "sha256": "90d6b48be89262d011f3a6dd1738e621c74ee4bd6618d57456ba408c7438332a",
+      "path": "audio-source-composite-6e562/originals/audio-source.txt"
+    },
+    "collected": 25143,
+    "case_starts": 24038,
+    "case_ends": 24037,
+    "failed_verbose_records": 141,
+    "failed_by_module": {
+      "tests/audio/test_clip_crossfade.py": 13,
+      "tests/audio/test_omnivoice_output_signal.py": 1,
+      "tests/audio/test_res01_copy_enrollment.py": 1,
+      "tests/audio/test_res01_omnivoice_final_admission.py": 13,
+      "tests/audio/test_res03_master_playback_preflight.py": 84,
+      "tests/audio/test_res04_output_inventory.py": 27,
+      "tests/audio/test_res12_audio_snapshot_reads.py": 2
+    },
+    "missing_original_records": [
+      "full-collection.json",
+      "audio-source.xml",
+      "pytest-exit.txt",
+      "installed-self-test.txt"
+    ],
+    "complete_execution": "NOT_ATTESTED",
+    "recovery": "audio-source-composite-6e562/recovery.json",
+    "failure_inventory": "audio-source-composite-6e562/failure-inventory.json",
+    "reader_run": 47288370450,
+    "reader_jobs": [
+      144890495336,
+      144890495530,
+      144890495466,
+      144890495001
+    ],
+    "next_action": "Source-map the seven failed modules and diagnose bounded actual failures with original source/profile/oracles; no blind full rerun or producer launch."
   },
   "delivery": {
     "status": "NOT_PRODUCED",
