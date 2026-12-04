@@ -136,7 +136,8 @@ def select_range(text, mode, *, cursor=0, selection=None):
             'word': r'\S+',
             'line': r'[^' + line_chars + r']+',
             'sentence': (r'[^.!?。！？' + line_chars + r']+'
-                         r'(?:[.!?。！？]+' + closers + r'|(?=[' + line_chars + r']|\Z))'),
+                         r'(?:[.!?。！？]+' + closers + r'|(?=[' + line_chars + r']|\Z))'
+                         r'|[.!?。！？]+' + closers),
         }
         point = min(cursor, len(text) - 1)
         ranges = (_paragraph_ranges(text) if mode == 'paragraph' else
@@ -167,11 +168,18 @@ def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     # do not require a following space, and retained source lines may use
     # CR, NEL or Unicode line/paragraph separators instead of LF.
     closers = r"[»”’\"')\]】」』）]*"
-    boundary = r'[.!?]+' + closers + r'(?=\s|$)|[。！？]+' + closers + r'|\r\n|[\r\n\x85\u2028\u2029]'
+    boundary = r'[.!?。！？]+' + closers + r'|\r\n|[\r\n\x85\u2028\u2029]'
     # Inspect one following character within the selected range so a period
     # at the artificial size limit is not mistaken for a sentence end.
+    # Keep mixed ASCII/CJK terminal marks in one run. ASCII-only marks
+    # still require whitespace or the true selected-range end (not the
+    # artificial lookahead end); CJK marks and line breaks do not.
     candidates = [match for match in re.finditer(boundary, text[start:min(end, stop + 1)])
-                  if match.end() <= stop - start]
+                  if match.end() <= stop - start and (
+                      match.group()[0] in '\r\n\x85\u2028\u2029'
+                      or any(char in '。！？' for char in match.group())
+                      or start + match.end() == end
+                      or text[start + match.end()].isspace())]
     if candidates:
         stop = start + candidates[0].end()
     elif stop < end:
