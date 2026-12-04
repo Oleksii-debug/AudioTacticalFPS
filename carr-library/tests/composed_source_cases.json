@@ -2,18 +2,18 @@
   "schema": 1,
   "kind": "resonance-composed-source-qualification",
   "product": {
-    "commit": "fbeb864ae99a9b54d9dccad48d2f9230abfbc134",
-    "tree": "c2a1971d7df52724874d70d917ae74e271bf7bd4",
-    "source_tree": "21ece602c0e6d8d90312e8e389b4d1d37bb162e4",
+    "commit": "f41cb74ed08565e1a437fc000e55528c6d51e7bd",
+    "tree": "5eeb7d975a74cb44a5dc8005a0d519a641a307f3",
+    "source_tree": "df667d798a0681e0f2ba13df5f1e0d1cf535c2f5",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"
   },
   "counts": {
-    "unique_offline": 306,
-    "strict_unique_offline": 302,
-    "common": 267,
-    "linux_offline": 274,
-    "windows_offline": 303,
+    "unique_offline": 310,
+    "strict_unique_offline": 306,
+    "common": 271,
+    "linux_offline": 278,
+    "windows_offline": 307,
     "loopback": 5,
     "mixed": 4
   },
@@ -285,7 +285,11 @@
       "tests/e2e/test_res10_batch_result_binding.py",
       "tests/ingest/test_res10_batch_journal_integrity.py",
       "tests/ui/test_res14_pdfium_credits.py",
-      "tests/assistant/test_res06_local_step_schema.py"
+      "tests/assistant/test_res06_local_step_schema.py",
+      "tests/packaging/test_prepare_omnivoice_avx2_toolkit.py",
+      "tests/audio/test_omnivoice_avx2_contract.py",
+      "tests/audio/test_omnivoice_avx2_admission.py",
+      "tests/audio/test_omnivoice_avx2_handoff.py"
     ],
     "linux": [
       "tests/storage/test_res12_descriptor_close.py",
@@ -432,7 +436,9 @@
     "coherent_asr_nemo_ed90": "ed90d8f11af6d85699eb199df44fd66e9212ff8a",
     "reviewed_canonical_donor": "a4d38fef88a96c044e70220e6803fd7628a5c714",
     "reviewed_canonical_selection": "87d10dd82b62ff7591c9843bc4d625c6f1a3275a",
-    "reviewed_sapi_local_step": "fbeb864ae99a9b54d9dccad48d2f9230abfbc134"
+    "reviewed_sapi_local_step": "fbeb864ae99a9b54d9dccad48d2f9230abfbc134",
+    "full311_source_control": "644a7c12cf4d89c13f50ad63971ee98c8f333235",
+    "omnivoice_integrated_donor": "f41cb74ed08565e1a437fc000e55528c6d51e7bd"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -444,10 +450,10 @@
     "managed_windows_update": "NOT_RUN"
   },
   "strict_counts": {
-    "unique_offline": 302,
-    "common": 267,
-    "linux_offline": 270,
-    "windows_offline": 299,
+    "unique_offline": 306,
+    "common": 271,
+    "linux_offline": 274,
+    "windows_offline": 303,
     "loopback": 5
   },
   "mixed_platform": {

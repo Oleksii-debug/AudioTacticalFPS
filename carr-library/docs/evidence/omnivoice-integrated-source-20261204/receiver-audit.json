@@ -1,0 +1,2513 @@
+{
+  "schema": "res11-omnivoice-integrated-source-receiver-audit/1",
+  "status": "PREPUBLICATION_SOURCE_ONLY_CANDIDATE_NOT_RUN",
+  "observed_at_utc": "2026-12-04 02:00:51 UTC",
+  "proposed_branch": "verification/res11-omnivoice-integrated-source-20261204",
+  "product": {
+    "commit": "f41cb74ed08565e1a437fc000e55528c6d51e7bd",
+    "tree": "5eeb7d975a74cb44a5dc8005a0d519a641a307f3",
+    "source_tree": "df667d798a0681e0f2ba13df5f1e0d1cf535c2f5",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "a2c674e1c1f1f80290f5a94578716a2f0a864d81"
+  },
+  "controller_donor": {
+    "commit": "644a7c12cf4d89c13f50ad63971ee98c8f333235",
+    "tree": "ed9b6cc5ff46994b460c7c4e2af6e4d167bcffea",
+    "driver_blob": "d51846dba5cfa421b43ff2065544021928b2171f",
+    "manifest_blob": "77cef294a3f70cf9904bd87df3b66349838cadb5",
+    "obligation_tests_blob": "e4b8cfeb8f65d5fe80a483a2485803c02217d0a8"
+  },
+  "source_scope": {
+    "original_unique_modules": 311,
+    "original_group_lists_sha256_of_compact_json": "bb2261af6e014167c7e4514838a407e7fa714f5c17029c1c4983c8da48b23377",
+    "original_paths_and_group_order": "EXACT_PREFIX_PRESERVED_IN_EVERY_GROUP",
+    "appended_common_modules": [
+      {
+        "path": "tests/packaging/test_prepare_omnivoice_avx2_toolkit.py",
+        "git_blob": "b71fc1f24a3ff5983d08ee0bbd5ebf4bd95eb0fc",
+        "bytes": 10831
+      },
+      {
+        "path": "tests/audio/test_omnivoice_avx2_contract.py",
+        "git_blob": "c12f5e3e66309691938a9262e9ddd6a84dd98463",
+        "bytes": 13002
+      },
+      {
+        "path": "tests/audio/test_omnivoice_avx2_admission.py",
+        "git_blob": "50107f7e20aef89cccb2b68b9868162579a73dfe",
+        "bytes": 11751
+      },
+      {
+        "path": "tests/audio/test_omnivoice_avx2_handoff.py",
+        "git_blob": "173ee7582b37ec64c4a8ada96c7469da8411be84",
+        "bytes": 14244
+      }
+    ],
+    "unique_modules": 315,
+    "strict_offline_modules": 306,
+    "mixed_modules": 4,
+    "loopback_modules": 5,
+    "linux_modules": 283,
+    "windows_modules": 312,
+    "groups": {
+      "common": 271,
+      "linux": 3,
+      "windows": 2,
+      "windows_media": 30,
+      "loopback": 5,
+      "mixed": 4
+    },
+    "complete_module_inventory": {
+      "common": [
+        {
+          "path": "tests/packaging/test_nemo_utf8_manifest.py",
+          "git_blob": "b930f0c681afa76d07435475c5689536bcc8fa47"
+        },
+        {
+          "path": "tests/packaging/test_nemo_utf8_pack.py",
+          "git_blob": "21f06965857c0d607234bb11d94461b31099d06b"
+        },
+        {
+          "path": "tests/test_local_transcription_setup.py",
+          "git_blob": "4f2f02f7242630ce014f04dcb00be1a2cf69d872"
+        },
+        {
+          "path": "tests/ui/test_transcription_dialog.py",
+          "git_blob": "625a224b2a2a0a2b0b28a2d5bf1b0aa2b5e3ddac"
+        },
+        {
+          "path": "tests/ui/test_transcription_dialog_language.py",
+          "git_blob": "e73a3b90c304795174aac45553edbe467bbce889"
+        },
+        {
+          "path": "tests/packaging/test_transcription_package_gui_probe.py",
+          "git_blob": "2fc83efb39c5b1b95bd9d378c36049327503802c"
+        },
+        {
+          "path": "tests/packaging/test_transcription_native_support.py",
+          "git_blob": "611eec035a31fa3154200f05d23f767a8e2962f3"
+        },
+        {
+          "path": "tests/audio/test_engine_profiles.py",
+          "git_blob": "b62cdd1abc44ba987aa73ac411f3a2ac24c3d986"
+        },
+        {
+          "path": "tests/storage/test_legacy_state_portability.py",
+          "git_blob": "9af28f3ee7a7e900dc70481979fdc2ebc264ef9b"
+        },
+        {
+          "path": "tests/storage/test_legacy_playlist_backup.py",
+          "git_blob": "2760f5bd89443b845b6ce909dc16d69cd0141992"
+        },
+        {
+          "path": "tests/storage/test_canonical_common_backup.py",
+          "git_blob": "af2ad8a3cc5c9627be165ee872f9a81a0f228b1e"
+        },
+        {
+          "path": "tests/storage/test_legacy_transcription_recovery.py",
+          "git_blob": "a4cec2993295270273623338be4fcbe742b467f8"
+        },
+        {
+          "path": "tests/research/test_academic_editions.py",
+          "git_blob": "8c9001c6e53c928165c10bd3c709ead5b96bebfe"
+        },
+        {
+          "path": "tests/research/test_academic_library.py",
+          "git_blob": "25f21a3da2c9d203e9535628d59811e7ec50a0c5"
+        },
+        {
+          "path": "tests/research/test_bibtex_import.py",
+          "git_blob": "e5f6214cc1c7fbf90f7cf7bf947e330b9e350c86"
+        },
+        {
+          "path": "tests/research/test_res11_bibtex_depth.py",
+          "git_blob": "6624db9e70415bceee1b6025e19a16c455a9edc7"
+        },
+        {
+          "path": "tests/storage/test_academic_edition_backup.py",
+          "git_blob": "330d3a58a726468828554213981226796fca24f0"
+        },
+        {
+          "path": "tests/storage/test_res11_bibliographic_edition_compat.py",
+          "git_blob": "03156cc1340ea24e66a97ab99053c663407b3ea0"
+        },
+        {
+          "path": "tests/storage/test_academic_migration.py",
+          "git_blob": "4bc28c63b43e8cf7a3f72b82bddc0c9f194d3ab9"
+        },
+        {
+          "path": "tests/storage/test_publication_migration.py",
+          "git_blob": "787028fd491e4b423da5c78bf71291f0933710a0"
+        },
+        {
+          "path": "tests/storage/test_backup_schema_identity.py",
+          "git_blob": "3d4627fa6495bb99ad79034d54288c889c3a0283"
+        },
+        {
+          "path": "tests/storage/test_schema_boundary.py",
+          "git_blob": "2b647eb1d6d39b4b9a59a30caa41e25ad66b9f85"
+        },
+        {
+          "path": "tests/storage/test_pending_backup.py",
+          "git_blob": "ae3ebeabb6d605c2d6190e32248a3655a4dda489"
+        },
+        {
+          "path": "tests/storage/test_complete_pending_backup.py",
+          "git_blob": "dc7d6a9d955e4a5116a3916966bd1ab5bae45359"
+        },
+        {
+          "path": "tests/storage/test_backup_pending_integration.py",
+          "git_blob": "c20f875e0114b4d389a53885b021bf7e241e116c"
+        },
+        {
+          "path": "tests/storage/test_incremental_backup.py",
+          "git_blob": "84e72c98629ac18c64f6fd8ba129780d094ed726"
+        },
+        {
+          "path": "tests/e2e/test_academic_workflow.py",
+          "git_blob": "b036fefe93d13d96e4b6a39608c9012e5fbc5b02"
+        },
+        {
+          "path": "tests/e2e/test_academic_workflows.py",
+          "git_blob": "35f92816f4320c7526468fed124d40f049abaae6"
+        },
+        {
+          "path": "tests/citations/test_bibliography_workbench.py",
+          "git_blob": "98574ab7874228cb32e1d3062149b1ef4c2fa35e"
+        },
+        {
+          "path": "tests/citations/test_csl.py",
+          "git_blob": "eab5b324ba623021a7fb20cb47fc22a85164d490"
+        },
+        {
+          "path": "tests/ui/test_res11_academic_edition.py",
+          "git_blob": "bc81e7645e54fc51c9a1b90490ed9979d432bf4c"
+        },
+        {
+          "path": "tests/ui/test_res13_academic_locale.py",
+          "git_blob": "9ec7bd04c724f872cbed88c015172b3dc689008d"
+        },
+        {
+          "path": "tests/ui/test_academic_actions.py",
+          "git_blob": "183f00b7ad47b30d72067c9ce8d27e202d8a2233"
+        },
+        {
+          "path": "tests/ui/test_academic_export_handler.py",
+          "git_blob": "ca6013cc92ed4e96f97d99fe46631b7f167e2b61"
+        },
+        {
+          "path": "tests/ui/test_academic_library_dialog.py",
+          "git_blob": "04c4e4c2acf9b3532822ce5e95adf9b0e1554d39"
+        },
+        {
+          "path": "tests/ui/test_academic_tools.py",
+          "git_blob": "4829886cb8c33ae08307643b1d98a4c9c238aa8d"
+        },
+        {
+          "path": "tests/ui/probe_catalog_insights_actions.py",
+          "git_blob": "52615dbca0b85e300819785871bbea62d8da802d"
+        },
+        {
+          "path": "tests/ui/test_export_destination_approval.py",
+          "git_blob": "0e047df3557f0374797b97bdde843f865923a1ed"
+        },
+        {
+          "path": "tests/reader/test_file_export.py",
+          "git_blob": "19624469ef38a1879480268649924d8845e39017"
+        },
+        {
+          "path": "tests/ui/test_search_panel_accessibility.py",
+          "git_blob": "46a4eb4c4b1a0d627dbf95c2de41db0225281c23"
+        },
+        {
+          "path": "tests/ui/test_literal_static_text.py",
+          "git_blob": "9777869e192942327b76668edf48f59d37cc884e"
+        },
+        {
+          "path": "tests/ui/test_accessibility_provider_values.py",
+          "git_blob": "a210be58996ab3f3632a32df0607da996b8bc3df"
+        },
+        {
+          "path": "tests/search/test_res11_exact_edition.py",
+          "git_blob": "e2c3d28c035347ba65be414a1b5286533495cbce"
+        },
+        {
+          "path": "tests/search/test_federated_pagination.py",
+          "git_blob": "c12be81ca07b62deb210ff70fe3467129803e616"
+        },
+        {
+          "path": "tests/search/test_federated.py",
+          "git_blob": "0f87fece338e9246ad4918677fbc2ddf9badabc7"
+        },
+        {
+          "path": "tests/search/test_federated_independent.py",
+          "git_blob": "5dfb7b38492a6d5a7b55a17c5a7d5431cd9041ee"
+        },
+        {
+          "path": "tests/e2e/test_search_pages_cli.py",
+          "git_blob": "8e963693b47cf1e2e95b4957ba9af3e944ce35ae"
+        },
+        {
+          "path": "tests/e2e/test_advanced_research_search.py",
+          "git_blob": "cb074a2b95e4aa65152c2f313d6f31bacb42e04b"
+        },
+        {
+          "path": "tests/ui/test_res11_exact_edition_search.py",
+          "git_blob": "8e4636ae28acd0dec050525808cfe3cba5972546"
+        },
+        {
+          "path": "tests/search/test_res11_window_identity_admission.py",
+          "git_blob": "de9e28b396e15904bddabe340d8f7526bfb7dd3f"
+        },
+        {
+          "path": "tests/search/test_res11_evaluation_input_integrity.py",
+          "git_blob": "c12d4485b8dd83a84cb40c36bbbedfad452d8a09"
+        },
+        {
+          "path": "tests/citations/test_res11_word_transport_boundaries.py",
+          "git_blob": "de45e512067cc4c9abeffe59fee99faf3abae20e"
+        },
+        {
+          "path": "tests/search/test_res11_excerpt_control_signals.py",
+          "git_blob": "f3aa6da01a6ee4356c7dd82754853d0b9b79a838"
+        },
+        {
+          "path": "tests/search/test_res11_literal_control_signals.py",
+          "git_blob": "1c429f58b40f493e12f773bfcc8a38191675b1ee"
+        },
+        {
+          "path": "tests/search/test_res11_model_manifest_admission.py",
+          "git_blob": "186756011daaadddc52c1bd910c8c7d829181072"
+        },
+        {
+          "path": "tests/test_res11_metadata_aliases.py",
+          "git_blob": "fb25630ae79a83b6a3badfaf932e8e83bbb33e2a"
+        },
+        {
+          "path": "tests/test_res11_metadata_cleanup.py",
+          "git_blob": "f09a2aff0c737cbf18dc5498b2b27f32a860ebbd"
+        },
+        {
+          "path": "tests/research/test_res11_topic_search_signals.py",
+          "git_blob": "33e824a6700884b82b7327a1bcae665c8a72b19a"
+        },
+        {
+          "path": "tests/research/test_res11_saved_query_binding.py",
+          "git_blob": "5bd8929d7a2867fc9c678bc548bae2ec3e3a9178"
+        },
+        {
+          "path": "tests/research/test_res11_saved_query_fts.py",
+          "git_blob": "2a16a0b6504a0fa97b766db8895cf6548dad2a7b"
+        },
+        {
+          "path": "tests/research/test_res11_export_preflight.py",
+          "git_blob": "388ead7b6d39ad45894cacc97756f77c535fa080"
+        },
+        {
+          "path": "tests/research/test_res11_dossier_admission.py",
+          "git_blob": "a93984729ae13e312c0610e9b10f74d676913fb0"
+        },
+        {
+          "path": "tests/research/test_res11_export_roundtrip.py",
+          "git_blob": "37ad5167c9f9cf67b03fc3384e79090ac447201e"
+        },
+        {
+          "path": "tests/catalog/test_res11_catalog_topic_preflight.py",
+          "git_blob": "697af6a917b7a44c976b3899f08b20916b651d34"
+        },
+        {
+          "path": "tests/citations/test_res11_underline_exports.py",
+          "git_blob": "c075808d8ee818440f27fafa5988368462ebebd6"
+        },
+        {
+          "path": "tests/e2e/test_res11_topic_export_cancellation.py",
+          "git_blob": "929e510b93f66bd4e8c7bcb5f9f42e862d093ad5"
+        },
+        {
+          "path": "tests/search/test_thematic_budget.py",
+          "git_blob": "ab905368dccd34302f44d7fabce0342835155c1c"
+        },
+        {
+          "path": "tests/search/test_semantic_cache.py",
+          "git_blob": "a396017b48e8423a41e58477ca2874d474b328d5"
+        },
+        {
+          "path": "tests/search/test_res11_semantic_snapshot_bounds.py",
+          "git_blob": "fb171e61d09450861981473527da45aa59189502"
+        },
+        {
+          "path": "tests/search/test_res11_semantic_token_admission.py",
+          "git_blob": "f3c0a7e93bbb94daf60a72ea656b9ed30b3969a0"
+        },
+        {
+          "path": "tests/search/test_thematic_semantic_windows.py",
+          "git_blob": "589dc2173355c5497cd9f6ae2e51d2ad05198c33"
+        },
+        {
+          "path": "tests/search/test_res11_semantic_admission.py",
+          "git_blob": "a8261bfe6c8c9602e568cfc4c4eb89ce437ff699"
+        },
+        {
+          "path": "tests/search/test_res11_semantic_source_id.py",
+          "git_blob": "01093560b7a8dc27171351c59eadd75425b17b18"
+        },
+        {
+          "path": "tests/search/test_res11_thematic_control_signals.py",
+          "git_blob": "5b5996e431b1ec1bebbd5fd2368a5abb67053f12"
+        },
+        {
+          "path": "tests/search/test_res11_thematic_source_cleanup.py",
+          "git_blob": "665a616ea4c7bea383ed8afcb18d74924d6e074e"
+        },
+        {
+          "path": "tests/search/test_thematic_active_locator.py",
+          "git_blob": "3d4f01d4cd267fa57c294439cdacb39927fd8d6d"
+        },
+        {
+          "path": "tests/search/test_thematic_catalog_handoff.py",
+          "git_blob": "076fdf53fb2a00fde569d88123804c6e516b2eda"
+        },
+        {
+          "path": "tests/search/test_res11_paged_source_admission.py",
+          "git_blob": "1076a760045479525127e14c8cd595c437517b76"
+        },
+        {
+          "path": "tests/search/test_res11_cursor_bounds.py",
+          "git_blob": "db316e52ff108c9c0d8cfe62464fe17a35b00e24"
+        },
+        {
+          "path": "tests/search/test_source_pagination.py",
+          "git_blob": "73a7257ef4065ebd2732fda4cdfb59a3b0c11512"
+        },
+        {
+          "path": "tests/search/test_res11_threshold_selection.py",
+          "git_blob": "2a5ce1f9a7406ae1d69a446d50e9d6ddedd14779"
+        },
+        {
+          "path": "tests/search/test_res11_prominence_diagnostic.py",
+          "git_blob": "250620a6efa33a4313c93908a6f50acf4df651b1"
+        },
+        {
+          "path": "tests/search/test_res11_diagnostic_admission.py",
+          "git_blob": "c376e5bfab64a1570c7f9c76ce8bc2d26009f4d9"
+        },
+        {
+          "path": "tests/search/test_res11_source_evidence_admission.py",
+          "git_blob": "45ec3692dad8c753c9f80ebcebd234ab9c605ed0"
+        },
+        {
+          "path": "tests/search/test_res11_hybrid_terminal_admission.py",
+          "git_blob": "1b0039c23cdfe204ee7b3ea9ef42c65547cea7b6"
+        },
+        {
+          "path": "tests/search/test_hybrid_clock_budget.py",
+          "git_blob": "cb2a4e5cb627bfe7186d821a57b0fc8d1fe2095f"
+        },
+        {
+          "path": "tests/search/test_thematic_hybrid_handoff.py",
+          "git_blob": "e4836c77c7e345ec8029d0bd39ed2dc8d0d0d600"
+        },
+        {
+          "path": "tests/search/test_thematic_hybrid_fusion.py",
+          "git_blob": "999bea45aaf400c4c60df3d84509db8680819b2c"
+        },
+        {
+          "path": "tests/acquisition/test_acquisition_cli.py",
+          "git_blob": "9216fe2dd6a88e4675471d5574417cc65f4c17eb"
+        },
+        {
+          "path": "tests/acquisition/test_acquisition_security.py",
+          "git_blob": "c216fa1804fd03b73a8b354ad5de48909c8c9dcf"
+        },
+        {
+          "path": "tests/acquisition/test_acquisition_workflow.py",
+          "git_blob": "720031acc6d17bb9e900e7b11936f4c2ff7fd58e"
+        },
+        {
+          "path": "tests/acquisition/test_providers.py",
+          "git_blob": "cd64240593c62a08531fb39626f941657ef8a546"
+        },
+        {
+          "path": "tests/ui/test_res13_composed_menu_contract.py",
+          "git_blob": "88ea18313dc5d667d631beab8263324eec924fd9"
+        },
+        {
+          "path": "tests/ui/test_res13_interface_language_dialog.py",
+          "git_blob": "0b21adfcc5fda9460363ecd8135657c78897c89e"
+        },
+        {
+          "path": "tests/security/test_schema_transition_health.py",
+          "git_blob": "4e3922dc4de0f4cf379bed2f49ce3bb8363e6604"
+        },
+        {
+          "path": "tests/security/test_managed_academic_migration.py",
+          "git_blob": "f779a5e4ee7e57843236fc80e48578103ca4e7c1"
+        },
+        {
+          "path": "tests/security/test_managed_maintenance_entry.py",
+          "git_blob": "5ce6e570f32a0cfb7f1615c0cfdf0eb963067898"
+        },
+        {
+          "path": "tests/security/test_managed_installation.py",
+          "git_blob": "a41a25378d77aaa059f5e4b220fb0c491b0cb0a3"
+        },
+        {
+          "path": "tests/ui/test_federated_labels.py",
+          "git_blob": "5fbf2a3c11de91d56361483c8b12ccb4ad1003e9"
+        },
+        {
+          "path": "tests/packaging/test_ci_check.py",
+          "git_blob": "aa2002a3548db8d524f63fa321be53e234ee0067"
+        },
+        {
+          "path": "tests/ui/test_nvda_probe_contracts.py",
+          "git_blob": "13d7cb820902da98052cc7420ec68df43ce47202"
+        },
+        {
+          "path": "tests/assistant/test_res06_local_director_piper.py",
+          "git_blob": "18aae009575015c62437fa37d49b5343b7cbcb73"
+        },
+        {
+          "path": "tests/security/test_res14_download_identity.py",
+          "git_blob": "16a5d7abd258658f2ab5c4531f1b6d9030a69af3"
+        },
+        {
+          "path": "tests/packaging/test_windows_bundle.py",
+          "git_blob": "219357e65a0f159d0e57609035d8833e891c8d2c"
+        },
+        {
+          "path": "tests/packaging/test_ocr_language_detector_inventory.py",
+          "git_blob": "a19ad23741f8e4c476bee24fdf8430734310f91b"
+        },
+        {
+          "path": "tests/audio/test_res03_receipt_provenance.py",
+          "git_blob": "53d94caecb698b7c9ecf837f26acd55c84ebedbb"
+        },
+        {
+          "path": "tests/audio/test_res03_stem_inventory.py",
+          "git_blob": "471a812cd4401f266831810bdd24ff37a6820ead"
+        },
+        {
+          "path": "tests/audio/test_collection_import_modes.py",
+          "git_blob": "ca325b2a1f998ed5a54582c7d2f39a1d6b879379"
+        },
+        {
+          "path": "tests/audio/test_res12_chunk_rollback_owner.py",
+          "git_blob": "a250f86926715264934bbcb0e3644ab4b16c6a8c"
+        },
+        {
+          "path": "tests/audio/test_res12_chunk_rollback_primary.py",
+          "git_blob": "1f7b99d555aa148ceda34f10f9c8abe1e244ae56"
+        },
+        {
+          "path": "tests/audio/test_res12_manifest_close.py",
+          "git_blob": "1a89631e8f5a4084a33f5b4f217916bb565d528f"
+        },
+        {
+          "path": "tests/storage/test_res12_backup_writer_close.py",
+          "git_blob": "c2d5bd9f24901dff233579b26ddb037c80e7174a"
+        },
+        {
+          "path": "tests/test_installed_setup.py",
+          "git_blob": "b171b25412220cbd71fe9a1850badb6d02d53bfd"
+        },
+        {
+          "path": "tests/ui/test_engine_settings.py",
+          "git_blob": "33d082d2a4095a692fc579ffbe85d7feb6b009e9"
+        },
+        {
+          "path": "tests/e2e/test_desktop_preferences.py",
+          "git_blob": "7f7b32fc8812eb07fa496c47ced113f7b621c375"
+        },
+        {
+          "path": "tests/test_transcription_diarization.py",
+          "git_blob": "99607ced0556f94d231af873fc8918e93cebbb92"
+        },
+        {
+          "path": "tests/ui/test_transcription_diarization.py",
+          "git_blob": "10f16ace8882aff17a1704b7d6aa5d15407a99e1"
+        },
+        {
+          "path": "tests/packaging/test_nemo_diarization_package.py",
+          "git_blob": "53f5c3103f1444788e34f93a5fafc576480cc6b1"
+        },
+        {
+          "path": "tests/test_transcription_subtitles.py",
+          "git_blob": "5b7eb42df7f903819cd67bd7b2eeae424e1a6014"
+        },
+        {
+          "path": "tests/test_transcription_subtitle_safety.py",
+          "git_blob": "7b0477500232138220245e0f8b39daf0030d1b93"
+        },
+        {
+          "path": "tests/test_transcription_cli.py",
+          "git_blob": "89f1f2f3d0e41da4ac08ad6c787b9c4ff0cf4ba6"
+        },
+        {
+          "path": "tests/ui/test_transcription_subtitle_editor.py",
+          "git_blob": "d81137807b656470890d6c897b3acc50b6ad1097"
+        },
+        {
+          "path": "tests/audio/test_model_manifest.py",
+          "git_blob": "8e950bf86c48858250fac5cdb33f70b65f12d4ed"
+        },
+        {
+          "path": "scripts/qualification/res07/test_product_diarization_probe.py",
+          "git_blob": "5255c8d874c3dcb0839c81b6af3891711c35c698"
+        },
+        {
+          "path": "tests/security/test_academic_managed_migration.py",
+          "git_blob": "5185ec58b2a3fa0a71b7a5a4afcb437b29f1f82d"
+        },
+        {
+          "path": "tests/storage/test_preserved_source_graph.py",
+          "git_blob": "3ff9390bb107bd26cdf50e4983e2f91890e7d974"
+        },
+        {
+          "path": "tests/security/test_maintenance_ownership.py",
+          "git_blob": "774001404d022adf7f228e4e8585790648cd0345"
+        },
+        {
+          "path": "tests/packaging/test_managed_maintenance_host.py",
+          "git_blob": "26784e552ef0bae714e155557c49b91410d7ba2a"
+        },
+        {
+          "path": "tests/packaging/test_academic_migration_native_policy.py",
+          "git_blob": "3c8b394aa79aeb80e662d078ca71837615df48d6"
+        },
+        {
+          "path": "tests/ui/test_res08_selected_command.py",
+          "git_blob": "f19cafd1d1b5a4cc1f450d61bbeab23726cec2d0"
+        },
+        {
+          "path": "tests/ui/test_res08_studio_deferred_resume.py",
+          "git_blob": "611f36fbcd72356f00bc5fc5174384692f23d739"
+        },
+        {
+          "path": "tests/ui/test_res08_queue_activation.py",
+          "git_blob": "b4935715b32806bb4765afd7576ebbeb53bf8e34"
+        },
+        {
+          "path": "tests/ui/test_audio_playback_controls.py",
+          "git_blob": "302aae5306f6035906d23c7c140f70c702cabb7c"
+        },
+        {
+          "path": "tests/ui/test_playback_controls.py",
+          "git_blob": "232cbf3e946620a920f96d76ae834b420534305d"
+        },
+        {
+          "path": "tests/ui/test_managed_playback_queue.py",
+          "git_blob": "acbc25234f300d63c82b188c5ee42596f076d147"
+        },
+        {
+          "path": "tests/ui/test_operation_progress.py",
+          "git_blob": "c9209258424c446077748e987bb5fbb38ea8e587"
+        },
+        {
+          "path": "tests/ui/test_res13_studio_action_locale.py",
+          "git_blob": "f4cbd21b954769da471830d9186254c4ef5967f4"
+        },
+        {
+          "path": "tests/ui/test_audio_studio.py",
+          "git_blob": "bea3fcf3820c2965638432f7ae2e07af03a578d0"
+        },
+        {
+          "path": "scripts/qualification/res07/test_score_observation.py",
+          "git_blob": "ab3eb3f7805cf56a40a70626a43f4d8d9bec9555"
+        },
+        {
+          "path": "scripts/qualification/res07/test_supplied_json_observation.py",
+          "git_blob": "5739a9eff2c5860be5a8218058ddc41a7c425116"
+        },
+        {
+          "path": "scripts/qualification/res07/test_score_pcm_observation.py",
+          "git_blob": "0d1bb1b16f35d7b848293d7169576e44ed5b9231"
+        },
+        {
+          "path": "tests/audio/test_capture_startup_ownership.py",
+          "git_blob": "18c6fa2e0b12b21360f74e11c7ee4c662a48772b"
+        },
+        {
+          "path": "tests/audio/test_capture_ownership.py",
+          "git_blob": "29ce8bc044523aff5f03ada0336031af207975fd"
+        },
+        {
+          "path": "tests/audio/test_owned_audio_processes.py",
+          "git_blob": "7933c55f8e7240766e18ec2c5b803411648055d0"
+        },
+        {
+          "path": "tests/audio/test_subprocess_environment.py",
+          "git_blob": "51d7ab2d2a635fce6eb53016dccd9953ae43aff3"
+        },
+        {
+          "path": "tests/audio/test_res03_marker_receipt.py",
+          "git_blob": "59be74783b5b247594301a435ae96a570c2be753"
+        },
+        {
+          "path": "tests/audio/test_res03_marker_receipt_integration.py",
+          "git_blob": "7da6df14f1a4b4020a2224ba892d5ce5529c7550"
+        },
+        {
+          "path": "docs/reference/kx47/studio-fixture/test_delivery_contract.py",
+          "git_blob": "3097b9ed401bbd92ba2a0bdd7be42a37e1175e4c"
+        },
+        {
+          "path": "tests/ui/test_accessible_edit_name.py",
+          "git_blob": "e87adf5bbeb2384975fe6f92bfadc0368f2d5b3f"
+        },
+        {
+          "path": "tests/security/test_schema_transition_snapshot_mutex.py",
+          "git_blob": "6a6e9ac0469a7aa6ef8795f4c38880587628b507"
+        },
+        {
+          "path": "tests/operations/test_resources.py",
+          "git_blob": "d31c3020c1df300c3cfed65f09ec22382f7367ec"
+        },
+        {
+          "path": "tests/ui/test_res13_academic_native_label_order.py",
+          "git_blob": "09a2b251be4b528da9fda7e5a6d985cf47a022ba"
+        },
+        {
+          "path": "tests/ui/test_res13_main_menu_caption_coverage.py",
+          "git_blob": "c6250f342d4a374db40d650462b8376404cd88b4"
+        },
+        {
+          "path": "tests/ui/test_keyboard_manager.py",
+          "git_blob": "15b3c63c317398bb6d91aedd89554f4cccb7d661"
+        },
+        {
+          "path": "tests/audio/test_res03_render_stop.py",
+          "git_blob": "3d8609c968b04e575043076b25f211735b271cd6"
+        },
+        {
+          "path": "tests/audio/test_legacy_playlist.py",
+          "git_blob": "5f259979c7ad41e754e75f477453e003cf6b7ba8"
+        },
+        {
+          "path": "tests/ingest/test_publication_config_compatibility.py",
+          "git_blob": "bbbc17c5f609165251caebcbde8fc74a19c057a3"
+        },
+        {
+          "path": "tests/test_transcription_service.py",
+          "git_blob": "cf68daa2327eccc2621671df914735f885548f69"
+        },
+        {
+          "path": "tests/test_transcription_terminal_diagnostics.py",
+          "git_blob": "902267bc9f48467dda57eb588fcb7864b796956b"
+        },
+        {
+          "path": "tests/security/test_schema_transition_admission_snapshot.py",
+          "git_blob": "3e9af4623af237f8208a06b44200d56b2287a022"
+        },
+        {
+          "path": "scripts/qualification/res07/test_rttm_observation.py",
+          "git_blob": "20e0b8496692851e0c0a5daf5eb214b1919dee5a"
+        },
+        {
+          "path": "tests/audio/test_clips.py",
+          "git_blob": "fefabd28a037e0cfd29473cfa8bcf7b3e1efacf5"
+        },
+        {
+          "path": "tests/audio/test_kx47_omnivoice.py",
+          "git_blob": "460fee67def41681c6dcf5759bbaeb140772f7ac"
+        },
+        {
+          "path": "tests/audio/test_omnivoice_output_signal.py",
+          "git_blob": "9a795f30ab9ad08e818ad0a57a7f086a3c432211"
+        },
+        {
+          "path": "tests/audio/test_res01_ci_scope.py",
+          "git_blob": "3330efe93c2f361721fbe98e7726295ffb9f0922"
+        },
+        {
+          "path": "tests/audio/test_res01_named_publication.py",
+          "git_blob": "a6e0c5cc6cea904c1dd433c751c6d4324ee6362a"
+        },
+        {
+          "path": "tests/audio/test_res01_portable_receipt.py",
+          "git_blob": "d19d278054d3cf95b3345525d1cc19b5d91add01"
+        },
+        {
+          "path": "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "git_blob": "bc66b7ae8544eed307226e7849386263fb95ce51"
+        },
+        {
+          "path": "scripts/qualification/res07/test_der_capacity_oracle.py",
+          "git_blob": "76acfcf40ff47e937e6b3f67b0705dccf049e4e1"
+        },
+        {
+          "path": "tests/audio/test_res01_omnivoice_reference_runtime_matrix.py",
+          "git_blob": "8c7e530fb3520cf1c58f9a0620af27a4ce3890b7"
+        },
+        {
+          "path": "tests/audio/test_res01_source_provenance.py",
+          "git_blob": "fea82133d3aac7008f97c89914783a768c1d1b69"
+        },
+        {
+          "path": "tests/audio/test_res03_dialogue_pcm_binding.py",
+          "git_blob": "f75d42a3e38b4e79079b25875e5c6be18319da77"
+        },
+        {
+          "path": "tests/audio/test_res03_dialogue_range_cancel.py",
+          "git_blob": "8e6d2e2e11bfe9d8eb0cb5a1fc0298f04a40ff26"
+        },
+        {
+          "path": "tests/audio/test_res03_publication_timeline.py",
+          "git_blob": "f0dba27a741aaa8b633c1d89c31f0af475a3fdd9"
+        },
+        {
+          "path": "tests/audio/test_res03_publication_verify_boundary.py",
+          "git_blob": "4f38a15b4c49e79c58e58cc93e869b412e7d5a09"
+        },
+        {
+          "path": "tests/audio/test_res04_clip_directive_fields.py",
+          "git_blob": "1054034ee82f181cdc9c81d281549f3aee182bf0"
+        },
+        {
+          "path": "tests/audio/test_res04_clipboard_scope.py",
+          "git_blob": "6b1b7a40c923107290aab250f11931f9741f3938"
+        },
+        {
+          "path": "tests/audio/test_res04_implicit_clip_identity.py",
+          "git_blob": "2629bb883a87eb1bf8514dd43a855194f57e3c1b"
+        },
+        {
+          "path": "tests/audio/test_res04_monitor_acquisition.py",
+          "git_blob": "78bc7c029b572c1a76bb1e74f12fa8dc2d8acbc7"
+        },
+        {
+          "path": "tests/audio/test_res04_monitor_header_bound.py",
+          "git_blob": "ebf5a13de3dbbb8ecaab46ce76023a2246e8b7c1"
+        },
+        {
+          "path": "tests/audio/test_res04_retained_lra.py",
+          "git_blob": "4a6336a5e3efe86cb3fa536cf789c03d18298415"
+        },
+        {
+          "path": "tests/e2e/test_res14_approval_types.py",
+          "git_blob": "7cf682ce6a8f66b55a1c187d81aad437b656b2c0"
+        },
+        {
+          "path": "tests/search/test_res11_diagnostic_execution_identity.py",
+          "git_blob": "fb295266f57349e6531629b66f744e8949614412"
+        },
+        {
+          "path": "tests/search/test_res11_projection_admission.py",
+          "git_blob": "b6215f1b5da64bc804cee583925b1f6cedd1685d"
+        },
+        {
+          "path": "tests/search/test_res11_prominence_score_bounds.py",
+          "git_blob": "950637d8e67bb3f96aa0622aaae3294a953de0b4"
+        },
+        {
+          "path": "tests/search/test_res11_receipt_metric_bounds.py",
+          "git_blob": "a9b8290ec216e8479dfccddbd11b071bf97e73f9"
+        },
+        {
+          "path": "tests/test_excerpt_cleanup.py",
+          "git_blob": "84d2fced681ad916599d386b2cfccb0140b80f0e"
+        },
+        {
+          "path": "tests/test_res11_literal_cleanup.py",
+          "git_blob": "d04097f571b8f4fcf109aba609c03331ccfaae81"
+        },
+        {
+          "path": "tests/audio/test_chunk_cache_budget.py",
+          "git_blob": "1144a769155d3200a9d5f235bab84d85eb794620"
+        },
+        {
+          "path": "tests/audio/test_res12_reader_close.py",
+          "git_blob": "a79f74a0fe3529c060e5312c7a779bac40fec464"
+        },
+        {
+          "path": "tests/audio/test_res12_uncertain_receipt.py",
+          "git_blob": "7cefc693669dc08f13b2ec9c3c8c6c8688c8c73b"
+        },
+        {
+          "path": "tests/test_res12_broker_io_cleanup.py",
+          "git_blob": "f0e643c132694a9d083a4153d49d742652a91fb1"
+        },
+        {
+          "path": "tests/test_res12_native_validation_cleanup.py",
+          "git_blob": "0bca1a87216c1bcb1110b2dad3b7ef11b60a3767"
+        },
+        {
+          "path": "tests/assistant/test_translation_structure.py",
+          "git_blob": "3f200c2879416b3af45bca9df5178fabed7fc25c"
+        },
+        {
+          "path": "tests/audio/test_res02_engine_unavailable_status.py",
+          "git_blob": "d249405ddd02f2d50b63fdf36a3819875f3c04ff"
+        },
+        {
+          "path": "tests/audio/test_res02_piper_combining_stress.py",
+          "git_blob": "90982727a702ae3bcbae9b971332e6af29160749"
+        },
+        {
+          "path": "tests/audio/test_res02_registry_atomic_inventory.py",
+          "git_blob": "54e5e96f1d64dc1099f800103800aba820751823"
+        },
+        {
+          "path": "tests/audio/test_res03_publication_source_types.py",
+          "git_blob": "0099de6d482792b586b2e790bacdba09973a4851"
+        },
+        {
+          "path": "tests/audio/test_res12_project_restore_close.py",
+          "git_blob": "241c92f4822bae1fb70d8ffc91dcfb15b1581f34"
+        },
+        {
+          "path": "tests/audio/test_sapi_native_worker_admission.py",
+          "git_blob": "db93270bd3a9f5e22458aaeb54476b28a543cd81"
+        },
+        {
+          "path": "tests/reader/test_res02_language_ranking.py",
+          "git_blob": "ba6861a37e72c7eaeb1a407e8ecd368f9f86dee8"
+        },
+        {
+          "path": "tests/reader/test_speech_normalization.py",
+          "git_blob": "910c52e387985af483db1be9c6aeb587d75b06a1"
+        },
+        {
+          "path": "tests/test_res12_resource_metadata_close.py",
+          "git_blob": "946e96277b3af89a740b9ad8e051b6c5228741fd"
+        },
+        {
+          "path": "tests/ui/test_reader_appearance.py",
+          "git_blob": "6ecffa456cc3cc85ae429932d029627d83e589be"
+        },
+        {
+          "path": "tests/ui/test_res02_bookmark_modal.py",
+          "git_blob": "e5838b64bf6e9f022cb716962209b34b3c09eedb"
+        },
+        {
+          "path": "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+          "git_blob": "ddaded6b6abd9baa50825bcc9411cd76caecbdf3"
+        },
+        {
+          "path": "tests/assistant/test_res09_literal_cancellation.py",
+          "git_blob": "ed8d1d536e9f5d85fe5393280eee10b3878ea630"
+        },
+        {
+          "path": "tests/assistant/test_res09_qwen_control_preflight.py",
+          "git_blob": "3b7f08cdf41ca189926fbb87691f64775dacb562"
+        },
+        {
+          "path": "tests/assistant/test_res09_qwen_receipt_json.py",
+          "git_blob": "0a236e2299dc640822db671716178fd2aaed52d0"
+        },
+        {
+          "path": "tests/audio/test_bounded_seek.py",
+          "git_blob": "a9dddeb6fe71263d5515dd4254f6a5f4f31a22d5"
+        },
+        {
+          "path": "tests/audio/test_playback_devices.py",
+          "git_blob": "b555c8edea8c489724a6625f1c3c097794873bdb"
+        },
+        {
+          "path": "tests/audio/test_player.py",
+          "git_blob": "2a2ea3e0085383a44917e8d69dda7c5f725b023e"
+        },
+        {
+          "path": "tests/audio/test_res08_configuration_validation.py",
+          "git_blob": "4eda58ecd1cacbdc43dda14c2b65c6d9bb18306b"
+        },
+        {
+          "path": "tests/audio/test_res08_frame_navigation.py",
+          "git_blob": "b13c55697efc8118fe94b2ea994233a47f8ca2cd"
+        },
+        {
+          "path": "tests/audio/test_res08_player_state_commit.py",
+          "git_blob": "61fd36c926dee92267c569f697f059378a22e419"
+        },
+        {
+          "path": "tests/audio/test_res08_repeat_arming.py",
+          "git_blob": "1edd8aea53501e03de1aea84d626d6dfe0aac271"
+        },
+        {
+          "path": "tests/security/test_res14_anchor_primitives.py",
+          "git_blob": "41ee4be85e42108069698f2582cf48b670cbe863"
+        },
+        {
+          "path": "tests/security/test_res14_envelope_bytes.py",
+          "git_blob": "dd7f8eda57394443c246a377465b417f66ca5536"
+        },
+        {
+          "path": "tests/security/test_res14_policy_snapshot.py",
+          "git_blob": "ef8d75f208d534ba3a4acb9a80a3d514284aa14a"
+        },
+        {
+          "path": "tests/security/test_res14_refresh_clock.py",
+          "git_blob": "1ebf60e6e3f2fe461751adddb67dd6b15a4272e2"
+        },
+        {
+          "path": "tests/security/test_res14_update_admission.py",
+          "git_blob": "754185baab4df08d4d61b9b5982e204992ee488a"
+        },
+        {
+          "path": "tests/audio/test_res03_dialogue_admission.py",
+          "git_blob": "6e051224bc10a0414c0d7592ea9cac6d0ed26c18"
+        },
+        {
+          "path": "tests/audio/test_res04_dshow_inventory_authority.py",
+          "git_blob": "3e4d4056bdae6917ea4e4c7d0a7b40b03e5e6fed"
+        },
+        {
+          "path": "tests/audio/test_res03_completion_receipt.py",
+          "git_blob": "c7f1da07299fb15f893407b61ce6f3d021bb4d7d"
+        },
+        {
+          "path": "tests/assistant/test_translation_qwen3_wire.py",
+          "git_blob": "083f4146297f8bfb35bf1ca850f558a9978a0bb6"
+        },
+        {
+          "path": "tests/ui/test_api_connections_locale.py",
+          "git_blob": "736dd671f0619ae030482888ba4348a1c73043f0"
+        },
+        {
+          "path": "tests/ui/test_translation_locale.py",
+          "git_blob": "a9b6ae0f16801cc19b918b9a4f9b1487c2cbbeef"
+        },
+        {
+          "path": "tests/audio/test_res03_publication_admission.py",
+          "git_blob": "743d773db970737a9b4994301d949e8ec0267fb0"
+        },
+        {
+          "path": "tests/audio/test_res05_generation_intent.py",
+          "git_blob": "3b301a7030e74402f079ddb1841ceaaef8ef1df1"
+        },
+        {
+          "path": "tests/audio/test_res12_windows_json_rename_cleanup.py",
+          "git_blob": "56536501ed1c0203b43260f0b7945bcc4b678749"
+        },
+        {
+          "path": "tests/e2e/test_res10_archive_directory_import.py",
+          "git_blob": "a8cf3497882c0bcc49822116baf8dbc5e68434d0"
+        },
+        {
+          "path": "tests/extract/test_ocr_language_regions.py",
+          "git_blob": "aab89d7b1c2fbb6ddd728d94b3845f0764594c7e"
+        },
+        {
+          "path": "tests/extract/test_ocr_page_coverage.py",
+          "git_blob": "d589ef58d87f840a706977a3f2d2d80ac2635052"
+        },
+        {
+          "path": "tests/extract/test_res10_archive_extra.py",
+          "git_blob": "0139039c6f7f82b2090c77883411d946b80f2358"
+        },
+        {
+          "path": "tests/extract/test_res10_distinct_geometry.py",
+          "git_blob": "36dda48a60e8f4b512e8d59b6f84b9f90dc2431b"
+        },
+        {
+          "path": "tests/extract/test_res10_docx_cell_revisions.py",
+          "git_blob": "2bff529fc2b866694958048d9370b4295baaccaf"
+        },
+        {
+          "path": "tests/extract/test_res10_docx_grid.py",
+          "git_blob": "50aaf1ab4e3fcf0a7c07e8a2e380b2f117d652c9"
+        },
+        {
+          "path": "tests/extract/test_res10_epub_anchor_authority.py",
+          "git_blob": "2e2192602818320b6c173315a86eee0cfb614749"
+        },
+        {
+          "path": "tests/extract/test_res10_epub_encryption_structure.py",
+          "git_blob": "d1c4ad1544faa93fba95c150d07ff5945ad2ee25"
+        },
+        {
+          "path": "tests/extract/test_res10_epub_navigation_structure.py",
+          "git_blob": "945d6d439e5be26974554529f339daef37b4910c"
+        },
+        {
+          "path": "tests/extract/test_res10_epub_package_structure.py",
+          "git_blob": "5eb9ba1528f24b9cfabdcd6c65e33452fb47cd13"
+        },
+        {
+          "path": "tests/extract/test_res10_preset_snapshot.py",
+          "git_blob": "e69303e13713bb181007afe421bdf276ea4ecab4"
+        },
+        {
+          "path": "tests/packaging/test_res14_pdfium_sbom_identity.py",
+          "git_blob": "37be65da3ad77480f3e814244bcdd88c3c796644"
+        },
+        {
+          "path": "tests/search/test_res11_lexical_cross_language_control.py",
+          "git_blob": "9a01c45c65db048e13f067ab18a6fefb7958cce5"
+        },
+        {
+          "path": "tests/test_res10_ocr_empty_candidates.py",
+          "git_blob": "f5822272d2633b19949ff87d425c2f16f9b8d0cc"
+        },
+        {
+          "path": "tests/ui/test_accessible_check_list.py",
+          "git_blob": "63339498e5e0034132c0c1bd5838a00d4101f508"
+        },
+        {
+          "path": "scripts/qualification/res07/test_public_asr_quality_matrix.py",
+          "git_blob": "3e4be15818e020241aa4ccd4e64fc7d5b714e92b"
+        },
+        {
+          "path": "scripts/qualification/res10/test_process_death_corpus.py",
+          "git_blob": "de1b5a0136c1da2a5cac708028d0abd13fab6db0"
+        },
+        {
+          "path": "tests/audio/test_omnivoice_worker_admission.py",
+          "git_blob": "be8159bf91acef9f0a005d26293ecf15962cf928"
+        },
+        {
+          "path": "tests/audio/test_res03_master_playback_preflight.py",
+          "git_blob": "c144f3020ec853af15ffb1512fe0af7ce0e61d55"
+        },
+        {
+          "path": "tests/audio/test_res04_output_inventory.py",
+          "git_blob": "8ceb079f10d20527eebda8306a49577ee69fb2cc"
+        },
+        {
+          "path": "tests/audio/test_res08_playback_source.py",
+          "git_blob": "7a23d8440f4b8c3d0be4a444db44527936702042"
+        },
+        {
+          "path": "tests/packaging/test_res15_check_junit.py",
+          "git_blob": "5f94706cdecbdcbcb3a9826bae696054ce46d892"
+        },
+        {
+          "path": "tests/packaging/test_res15_nested_outcome_receipts.py",
+          "git_blob": "d111a22c88f8c735c7e5e139a517357a503de29a"
+        },
+        {
+          "path": "tests/packaging/test_res15_nvda_console.py",
+          "git_blob": "0a827763255a8524ad141d40ae12f5aa811d7190"
+        },
+        {
+          "path": "tests/packaging/test_res15_required_execution.py",
+          "git_blob": "9d4ca6c87008394a6f3817e5935dc53530a67171"
+        },
+        {
+          "path": "tests/packaging/test_res15_runner_receipt_structure.py",
+          "git_blob": "2a6aaa3416b87080c113a992d20fef490b209a65"
+        },
+        {
+          "path": "tests/packaging/test_res15_strict_lifecycle.py",
+          "git_blob": "07a9473fa0b0efaed6f5efa1c74da63f24341c8a"
+        },
+        {
+          "path": "tests/packaging/test_res15_unique_selection.py",
+          "git_blob": "8a5e33a01d2daf9b5de201c313e3dc1a7d6616a9"
+        },
+        {
+          "path": "tests/operations/test_res12_reusable_lock_slots.py",
+          "git_blob": "c5127a9c654885553203724fd173516f501f208c"
+        },
+        {
+          "path": "tests/assistant/test_res09_autolink_literals.py",
+          "git_blob": "33565e2b42fc1f553e8089c21ff568f522bd70c6"
+        },
+        {
+          "path": "tests/audio/test_res03_measured_mapping_cancel.py",
+          "git_blob": "d932789673427082d57d76563638219a91e9ef2c"
+        },
+        {
+          "path": "tests/audio/test_res12_publication_flush_close.py",
+          "git_blob": "ba24e34f687cc3eafb9f399fbc6e3a50936d93ec"
+        },
+        {
+          "path": "tests/e2e/test_res10_batch_result_binding.py",
+          "git_blob": "7a327aba1c51c77597738864d6597b89855adb6e"
+        },
+        {
+          "path": "tests/ingest/test_res10_batch_journal_integrity.py",
+          "git_blob": "61ff1dcfe038697283cf74abd1be6adf907bbc49"
+        },
+        {
+          "path": "tests/ui/test_res14_pdfium_credits.py",
+          "git_blob": "17d7676a9e122fa623a39e2e53860d7e969e7468"
+        },
+        {
+          "path": "tests/assistant/test_res06_local_step_schema.py",
+          "git_blob": "59e22f1b25c1b875787398df0d6933874cf0acb3"
+        },
+        {
+          "path": "tests/packaging/test_prepare_omnivoice_avx2_toolkit.py",
+          "git_blob": "b71fc1f24a3ff5983d08ee0bbd5ebf4bd95eb0fc"
+        },
+        {
+          "path": "tests/audio/test_omnivoice_avx2_contract.py",
+          "git_blob": "c12f5e3e66309691938a9262e9ddd6a84dd98463"
+        },
+        {
+          "path": "tests/audio/test_omnivoice_avx2_admission.py",
+          "git_blob": "50107f7e20aef89cccb2b68b9868162579a73dfe"
+        },
+        {
+          "path": "tests/audio/test_omnivoice_avx2_handoff.py",
+          "git_blob": "173ee7582b37ec64c4a8ada96c7469da8411be84"
+        }
+      ],
+      "linux": [
+        {
+          "path": "tests/storage/test_res12_descriptor_close.py",
+          "git_blob": "88bc5a15db1a83720fa47f0f72a2785fcfd9856d"
+        },
+        {
+          "path": "tests/test_res12_native_lock_nontruncating.py",
+          "git_blob": "b14f58e2711d4327db9b010105af852c7b0ae1c5"
+        },
+        {
+          "path": "tests/extract/test_res10_osd_consistency.py",
+          "git_blob": "fd20c9cfcba13dad4193331b414e50276455681a"
+        }
+      ],
+      "windows": [
+        {
+          "path": "tests/ui/test_keyboard_labels.py",
+          "git_blob": "f67b444c4f026bdf71850f17e9801e0b6859bc12"
+        },
+        {
+          "path": "tests/ui/test_native_acquisition.py",
+          "git_blob": "ba0ac1e49e096be18c61c3e6e17e0af6fdff617c"
+        }
+      ],
+      "windows_media": [
+        {
+          "path": "scripts/qualification/res07/test_score_batch_observations.py",
+          "git_blob": "eb34656027e9559366397cca4076f9b78abab93a"
+        },
+        {
+          "path": "scripts/qualification/res07/test_verify_subtitle_exports.py",
+          "git_blob": "e7de9827640fa8a9e76bafded315bcc7af8c3a9b"
+        },
+        {
+          "path": "scripts/qualification/res07/test_score_video_observation.py",
+          "git_blob": "0bb7a8df1c8accd1553f4a3ec5c432782c8b67ac"
+        },
+        {
+          "path": "tests/audio/test_publication.py",
+          "git_blob": "67b0f22a5784723891ffb202962106790d4da846"
+        },
+        {
+          "path": "tests/audio/test_production_integrity.py",
+          "git_blob": "53bfda2b544824d48032c5bd2a9de524a6ac00c9"
+        },
+        {
+          "path": "tests/audio/test_res04_loudness_measurement.py",
+          "git_blob": "bc60d168593f7f76329277a2347ec83f61b69ce2"
+        },
+        {
+          "path": "tests/audio/test_res04_positioned_ducking_native.py",
+          "git_blob": "15255479d65de534fd6475bf4a739e8b851392e8"
+        },
+        {
+          "path": "tests/audio/test_res08_adts_conversion_boundary.py",
+          "git_blob": "016a3abbba68af0b593a77f201c3a4991db21ea5"
+        },
+        {
+          "path": "tests/audio/test_res08_adts_extent.py",
+          "git_blob": "3608a893f2e12595b5035c32d8cac8cc9641ce6b"
+        },
+        {
+          "path": "tests/audio/test_res08_aiff_metadata.py",
+          "git_blob": "39557c29bfecdae94c25ee47da14f0ea16cc00e5"
+        },
+        {
+          "path": "tests/audio/test_res08_asf_conversion_boundary.py",
+          "git_blob": "aa77668b3031c0f5186e78b45e1800479a0deb58"
+        },
+        {
+          "path": "tests/audio/test_res08_asf_extent.py",
+          "git_blob": "d8cf8c264b02fab363879304ac0131e9a9e1e597"
+        },
+        {
+          "path": "tests/audio/test_res08_flac_crc.py",
+          "git_blob": "c756b4bc4cd9b2b7da444118c664ee299e9b34e5"
+        },
+        {
+          "path": "tests/audio/test_res08_mov_conversion_boundary.py",
+          "git_blob": "6da38a58f77ff09ffa3e1a7f8067998f3430a194"
+        },
+        {
+          "path": "tests/audio/test_res08_mov_extent.py",
+          "git_blob": "c9e35f5f82b7400aee55adb5cd81c60b8cfab12d"
+        },
+        {
+          "path": "tests/audio/test_res08_mov_video_extent.py",
+          "git_blob": "be3577c59e9cbdd9b718ecc0583f99a93b6a8b3b"
+        },
+        {
+          "path": "tests/audio/test_res08_ogg_extent.py",
+          "git_blob": "fd70362e4bc2110d7090bf7783a556af17282a38"
+        },
+        {
+          "path": "tests/audio/test_res08_stereo_stream_identity.py",
+          "git_blob": "c1a92c6688bd50e24d5fe39fe77f6f9ae98c4ab3"
+        },
+        {
+          "path": "tests/audio/test_res08_vorbis_pages.py",
+          "git_blob": "15a480c7f654f7e9387b3f2f443fe1364c82e370"
+        },
+        {
+          "path": "tests/test_res08_mp3_count_conversion.py",
+          "git_blob": "5efa2e7e12dd067771dc7cbabb93efb94f0bbec6"
+        },
+        {
+          "path": "tests/test_res08_mp3_frame_count.py",
+          "git_blob": "d4fe53306b07b99968d32ffa73d312a3344f2caf"
+        },
+        {
+          "path": "tests/test_res08_ogg_continuation.py",
+          "git_blob": "6f88113425c60e090ae81ae0a74d5b298f6754ce"
+        },
+        {
+          "path": "tests/audio/test_measured_book_audio.py",
+          "git_blob": "83a74a8aa31fb1d092c126a3846173469fecb91e"
+        },
+        {
+          "path": "tests/audio/test_music.py",
+          "git_blob": "95f7700e52dc265ad209295e81936859e92c6874"
+        },
+        {
+          "path": "tests/audio/test_res05_musicgen_strict_receipt.py",
+          "git_blob": "643752c13e0b84ae650c44df86fc8cbe176a2107"
+        },
+        {
+          "path": "tests/audio/test_res05_sfx_seed_geometry.py",
+          "git_blob": "cf56eca703b7a309df8816601a16dabd34284127"
+        },
+        {
+          "path": "tests/audio/test_res03_chapter_metadata.py",
+          "git_blob": "c7fa14aa44191fefa34dff8c79f915455a47a7ef"
+        },
+        {
+          "path": "tests/audio/test_res05_musicgen_context.py",
+          "git_blob": "c4a375f840b5fbe413f4a77125927749534e655e"
+        },
+        {
+          "path": "tests/audio/test_res05_neural_checkpoint_revision.py",
+          "git_blob": "831b6fb6806a9f59ab0d39da261268bc746ebb15"
+        },
+        {
+          "path": "tests/audio/test_engines.py",
+          "git_blob": "13bce58f9e67612bb68d6ddaab014a287f544b13"
+        }
+      ],
+      "loopback": [
+        {
+          "path": "tests/packaging/test_local_model_setup.py",
+          "git_blob": "9545eb4e94160ad83ca00bcc597aed4f50c7b277"
+        },
+        {
+          "path": "tests/loopback/test_translation_qwen_adapter.py",
+          "git_blob": "cb315fc5ade7bb196fcce7121c9a0fa899bff2b9"
+        },
+        {
+          "path": "tests/security/test_update_https.py",
+          "git_blob": "e95d3cd167725329d08dd860daa9e4ef65dda8f1"
+        },
+        {
+          "path": "tests/loopback/test_translation_qwen3_adapter.py",
+          "git_blob": "0ad159b57a865d35bf5c76efd9f34e74dbb91887"
+        },
+        {
+          "path": "tests/packaging/test_local_qwen3_setup.py",
+          "git_blob": "65e602faee2a679ef7cba080f2012c3edfc5b158"
+        }
+      ],
+      "mixed": [
+        {
+          "path": "tests/storage/test_res12_restore_writer_close.py",
+          "git_blob": "b86d8d64a8ab4b7118c2661c36f1012a6809e854"
+        },
+        {
+          "path": "tests/test_res12_persistent_admission_gate.py",
+          "git_blob": "60fb48e8b2487ffb892fa4d8057fb63a4fb4984a"
+        },
+        {
+          "path": "tests/audio/test_res12_read_descriptor_adoption.py",
+          "git_blob": "0460252b04c9b2586d48c241ec98be8d96dc4796"
+        },
+        {
+          "path": "tests/audio/test_music_adapters.py",
+          "git_blob": "818ac1bfacf90098b303e05dbd7cfa18d3b84d2e"
+        }
+      ]
+    }
+  },
+  "executable_delta": {
+    "driver": {
+      "changes": [
+        {
+          "before": "EXPECTED_GROUP_COUNTS = dict(common=267, linux=3, windows=2, windows_media=30, loopback=5, mixed=4)",
+          "after": "EXPECTED_GROUP_COUNTS = dict(common=271, linux=3, windows=2, windows_media=30, loopback=5, mixed=4)"
+        },
+        {
+          "before": "if (len(offline) != 302 or len(set(offline)) != 302",
+          "after": "if (len(offline) != 306 or len(set(offline)) != 306"
+        },
+        {
+          "before": "if manifest[\"counts\"] != dict(unique_offline=306, strict_unique_offline=302,\n                                  common=267, linux_offline=274,\n                                  windows_offline=303, loopback=5, mixed=4):",
+          "after": "if manifest[\"counts\"] != dict(unique_offline=310, strict_unique_offline=306,\n                                  common=271, linux_offline=278,\n                                  windows_offline=307, loopback=5, mixed=4):"
+        },
+        {
+          "before": "if manifest[\"strict_counts\"] != dict(unique_offline=302, common=267, linux_offline=270,\n                                         windows_offline=299, loopback=5):",
+          "after": "if manifest[\"strict_counts\"] != dict(unique_offline=306, common=271, linux_offline=274,\n                                         windows_offline=303, loopback=5):"
+        }
+      ],
+      "remaining_source": "BYTE_IDENTICAL_TO_644a"
+    },
+    "workflow": {
+      "new_path": ".github/workflows/res11-omnivoice-integrated-source.yml",
+      "template": ".github/workflows/res11-reviewed-canonical-source.yml",
+      "template_blob": "cb7049dc908b59b212403152c91f914fdec1c3c0",
+      "changes": [
+        "Receiver display name",
+        "Fresh literal push branch",
+        "Exactly two immutable product commit pins",
+        "Common full-module count label 267 to 271"
+      ],
+      "inherited_workflow": "RETAINED_BYTE_IDENTICALLY",
+      "remaining_source": "BYTE_IDENTICAL_TO_644a_TEMPLATE"
+    },
+    "obligation_tests": "BYTE_IDENTICAL_ALL_NINE_REQUIRED",
+    "product_source": "Separate immutable f41 checkout. No application source is edited by this control successor."
+  },
+  "unchanged_policy": {
+    "mixed_nodes": 56,
+    "linux_mixed": {
+      "passed": 52,
+      "skipped": 4
+    },
+    "windows_mixed": {
+      "passed": 41,
+      "skipped": 15
+    },
+    "strict_groups_skipped": 0,
+    "app_build_install": "NOT_RUN",
+    "native_model_inference": "NOT_RUN",
+    "linux_common_minutes": 32,
+    "linux_job_minutes": 45,
+    "windows_common_minutes": 120,
+    "windows_job_minutes": 180,
+    "cancel_in_progress": false,
+    "all_prior_mixed_obligations_sha256_of_compact_json": "b5e23780ec7bc8385b1a968f496ff0b2c691041075cfce1fd7efe18e9874cc74",
+    "all_new_modules_strict_zero_skip": true,
+    "linux_bootstrap_python": "3.11.18",
+    "windows_bootstrap_python": "3.11.9",
+    "both_actual_source_controllers": "3.11.18",
+    "windows_controller_archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+    "source_inventory_and_import_provenance": "Unchanged protected CHECKED paths, independent exact commit/tree checkouts, absent installed application, mandatory current source import origins, before/after clean-source comparison.",
+    "original_report_framing": "Unchanged phase invocation/identity/command records, full original logs and JUnit, mixed lifecycle observer, original exception trace and secondary notes, final exact module-union and zero strict-skip receiver."
+  },
+  "dependencies": {
+    "requirements_blob": "685c88eada16fa2d4bbc494ec6310cc065532845",
+    "oracle_lock_blob": "07db9c47ef0f2bd2f1116b25239be775a24334dc",
+    "product_locks": "UNCHANGED",
+    "new_direct_third_party_test_imports": [
+      "pytest"
+    ],
+    "new_direct_native_model_dependencies": [],
+    "actual_import_and_collection": "NOT_RUN",
+    "additional_dependencies_or_relaxed_environment": "NONE. Any real import or collection failure must produce a reviewed exact successor; do not reduce the inventory or weaken admission."
+  },
+  "inherited_trigger_review": {
+    "base_commit": "644a7c12cf4d89c13f50ad63971ee98c8f333235",
+    "workflow_count": 65,
+    "all_complete_on_blocks_read": true,
+    "all_raw_git_blob_hashes_match": true,
+    "events": {
+      "pull_request": 35,
+      "push": 45,
+      "workflow_dispatch": 47,
+      "workflow_call": 2
+    },
+    "inherited_push_matches": [],
+    "completion_triggered_receivers": [],
+    "matching_method": "Conservative anchored wildcard superset; asterisk may also match slash. No inherited pattern matches even this broader interpretation.",
+    "workflows": [
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "sha": "c48c297e5040203dfd632a6b7376eda3e22cc531",
+        "bytes": 21343,
+        "sha256": "194122c17f937448f39ad31a8d5d502dddc5e135a2e05494cd76b73a5b80ec76",
+        "on": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-audio.yml\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-audio.yml\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*",
+          "resonance/res02-controls-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "sha": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+        "bytes": 7379,
+        "sha256": "93438f616582f9d376c5215483549bb6da350db7935217e749c2f249b13440ee",
+        "on": "on:\n  pull_request:\n    branches: [carr-library]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-bibliography.yml\n  push:\n    branches: [carr-library, 'carr/v3-academic-interchange-*', carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-bibliography.yml\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "carr-library",
+          "carr/v3-academic-interchange-*",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "sha": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb",
+        "bytes": 5258,
+        "sha256": "88f482fcf0a8ba7fe87da0499ed79f1c9e1c0c111cb97fe4426b0f947e9fdbb2",
+        "on": "on:\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/scripts/benchmark_library_corpus.py\n      - carr-library/pyproject.toml\n      - carr-library/src/carr_library/__init__.py\n      - carr-library/docs/acceptance/canonical-e3cf-*.json\n      - carr-library/docs/CANONICAL_CONVERGENCE_FINAL_20261127.md\n      - carr-library/src/carr_library/storage/revisions.py\n      - carr-library/src/carr_library/search/pagination.py\n      - carr-library/src/carr_library/ingest/source_profiles.py\n      - carr-library/src/carr_library/library_backup.py\n      - carr-library/src/carr_library/pending_backup.py\n      - carr-library/src/carr_library/backup_capacity.py\n      - carr-library/tests/storage/test_scoped_locator_capacity.py\n      - carr-library/tests/storage/test_pending_backup.py\n      - carr-library/tests/packaging/test_library_corpus_benchmark.py\n      - .github/workflows/carr-capacity.yml\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "sha": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
+        "bytes": 6766,
+        "sha256": "575fafc41c40eddcf43f2909bf3b414b84ab9b31a5a158d261cd41ddc5de8f20",
+        "on": "on:\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/src/carr_library/ingest/**\n      - carr-library/src/carr_library/extract/page_ocr.py\n      - carr-library/src/carr_library/backup_capacity.py\n      - carr-library/src/carr_library/library_backup.py\n      - carr-library/src/carr_library/pending_backup.py\n      - carr-library/tests/storage/test_pending_backup.py\n      - carr-library/src/carr_library/storage/revisions.py\n      - carr-library/scripts/large_source_acceptance.py\n      - carr-library/src/carr_library/audio/legacy_playlist.py\n      - carr-library/src/carr_library/audio/legacy_playlist_state.py\n      - carr-library/src/carr_library/audio/playlist.py\n      - carr-library/src/carr_library/audio/backup.py\n      - carr-library/src/carr_library/backup_historical.py\n      - carr-library/src/carr_library/backup_legacy_state.py\n      - carr-library/tests/storage/test_legacy_playlist*\n      - carr-library/tests/audio/test_legacy_playlist.py\n      - carr-library/scripts/legacy_playlist_acceptance.py\n      - .github/workflows/carr-large-sources.yml\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "sha": "56750833471c4eeb73926f7e4843649b47ad8788",
+        "bytes": 23830,
+        "sha256": "e9b1bdb5e11e5c4095c885f6c31c3da4f0e415c4e83ec13e7abaeaff49e6d5f7",
+        "on": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-managed-update.yml\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-managed-update.yml\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-musicgen-qualification.yml",
+        "sha": "f2e9e165ab79ffee74b1951077ed096ddf157571",
+        "bytes": 5004,
+        "sha256": "d4a3fc3d532a834f3f734164349a8d225b086a6e3c973f46a1e27d6e8fb45376",
+        "on": "on:\n  push:\n    branches: [resonance/res05-real-musicgen-cpu-20261203, resonance/res05-musicgen-measured-20261203]\n    paths:\n      - carr-library/scripts/musicgen_qualification.py\n      - carr-library/src/carr_library/audio/model_manifest.py\n      - .github/workflows/carr-musicgen-qualification.yml\n  workflow_dispatch:\n    inputs:\n      accept_nc_weights:\n        description: Acquire the pinned MusicGen CC-BY-NC weights for this personal-use test\n        required: true\n        type: boolean\n        default: false\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res05-real-musicgen-cpu-20261203",
+          "resonance/res05-musicgen-measured-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "sha": "2522282ecb7d21d2599a9343ac6ab568a1fcbefc",
+        "bytes": 12697,
+        "sha256": "22d4e50f39c587ba13c1389f2c065fd8767f5041485a09395b6c5506c5ecb6c1",
+        "on": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths: ['carr-library/**', '.github/workflows/carr-publication.yml']\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: ['carr-library/**', '.github/workflows/carr-publication.yml']\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "sha": "fa62e98e1acc40d85436b409e77c9e53fc48e0fb",
+        "bytes": 4707,
+        "sha256": "1cd7303f790d6000df9be63508c054fc8bd1ac0bd9bf59a029d76fb576f3597f",
+        "on": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths: [carr-library/**, .github/workflows/carr-sync.yml]\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: [carr-library/**, .github/workflows/carr-sync.yml]\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "sha": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "bytes": 4977,
+        "sha256": "3d47567bb71045f91062c062bfda1f6ef9cbe6a8a15e83c60b802747f7670cec",
+        "on": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-trusted-client.yml\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-trusted-client.yml\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "sha": "0a0aa34e32940c818967a479b389422510107f2b",
+        "bytes": 7926,
+        "sha256": "7e0f2a29d2ace86eb8d43a797f6c9b29d10b7f3d1229f7aeec5cd39ec05cba1d",
+        "on": "on:\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: [carr-library/**, .github/workflows/carr-v3-contracts.yml]\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "sha": "cecf45d3cc2498b93fcef542c854a011ca4eeeef",
+        "bytes": 152198,
+        "sha256": "2bb2433fa2b6ebd49126b5bcfaf6059b53131577e95d669069e66f2223fa37be",
+        "on": "on:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-windows.yml\n  push:\n    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-windows.yml\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "carr/finish-desktop-20261126",
+          "carr/academic-research-e021-20261126",
+          "carr/academic-workbench-20261126",
+          "carr-library",
+          "carr/academic-research-workbench",
+          "carr/academic-search-20261126",
+          "carr/notebook-release-ascii-e021-20261126",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res01-omnivoice-receiver-source.yml",
+        "sha": "5077402e9b5fbe94314bc83ec6b163e0cfc0f3e6",
+        "bytes": 8137,
+        "sha256": "49a10e3f26fead4872c04e924275fc77ffadb7f5cc7e9b383ebbc75f73539f5f",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res01-omnivoice-receiver-source.yml'\n      - 'carr-library/docs/reference/kx47/unified_model.py'\n      - 'carr-library/src/carr_library/audio/kx47_omnivoice.py'\n      - 'carr-library/tests/audio/test_kx47_pinned_loader_abi.py'\n      - 'carr-library/pyproject.toml'\n      - 'carr-library/src/carr_library/runtime_settings.py'\n      - 'carr-library/src/carr_library/audio/engines.py'\n      - 'carr-library/src/carr_library/audio/jobs.py'\n      - 'carr-library/src/carr_library/audio/models.py'\n      - 'carr-library/src/carr_library/audio/model_manifest.py'\n      - 'carr-library/src/carr_library/audio/voice_profiles.py'\n      - 'carr-library/src/carr_library/audio/kx47_voice_profile.py'\n      - 'carr-library/src/carr_library/audio/kx47_named_voice.py'\n      - 'carr-library/src/carr_library/audio/openvoice_npz.py'\n      - 'carr-library/scripts/res01_omnivoice_acceptance.py'\n      - 'carr-library/src/carr_library/audio/production.py'\n      - 'carr-library/src/carr_library/ui/audio_studio.py'\n      - 'carr-library/tests/audio/test_kx47_omnivoice.py'\n      - 'carr-library/tests/audio/test_omnivoice_worker_admission.py'\n      - 'carr-library/tests/audio/test_omnivoice_output_signal.py'\n      - 'carr-library/tests/audio/test_omnivoice_profile_cancel.py'\n      - 'carr-library/tests/audio/test_omnivoice_runtime_inventory.py'\n      - 'carr-library/tests/audio/test_res01_dialog_manifest_authority.py'\n      - 'carr-library/tests/audio/test_res01_portable_receipt.py'\n      - 'carr-library/tests/audio/test_omnivoice_silence.py'\n      - 'carr-library/tests/audio/test_res01_omnivoice_acceptance_probe.py'\n      - 'carr-library/tests/audio/test_res01_omnivoice_reference_runtime_matrix.py'\n      - 'carr-library/tests/audio/test_res01_source_provenance.py'\n      - 'carr-library/tests/audio/test_res01_preflight_language_evidence.py'\n      - 'carr-library/tests/audio/test_res01_timeline_authority.py'\n      - 'carr-library/tests/audio/test_res01_dry_stem.py'\n      - 'carr-library/src/carr_library/audio/ffmpeg.py'\n      - 'carr-library/tests/audio/test_voice_reference_pcm_quality.py'\n      - 'carr-library/tests/audio/test_voice_reference_admission.py'\n      - 'carr-library/tests/audio/test_openvoice_reference_container.py'\n      - 'carr-library/tests/audio/test_res01_ci_scope.py'\n      - 'carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py'\n      - 'carr-library/tests/audio/test_engine_registry_transaction.py'\n      - 'carr-library/tests/audio/test_engine_profiles.py'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res01-openvoice-pcm-source.yml",
+        "sha": "f8155f37c0b3b16ab6d979070ddbf21d3fca5b5f",
+        "bytes": 5341,
+        "sha256": "0581aeef5276858faca8658e46753f560facd5446b00c5f48c19a728b3a335bf",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res01-openvoice-pcm-source.yml'\n      - 'carr-library/src/carr_library/audio/kx47_voice_profile.py'\n      - 'carr-library/src/carr_library/audio/kx47_named_voice.py'\n      - 'carr-library/tests/audio/test_openvoice_pcm_output.py'\n      - 'carr-library/tests/audio/test_openvoice_reference_signal.py'\n      - 'carr-library/tests/audio/test_kx47_voice_profile.py'\n      - 'carr-library/pyproject.toml'\n      - 'carr-library/src/carr_library/runtime_settings.py'\n      - 'carr-library/src/carr_library/audio/engines.py'\n      - 'carr-library/src/carr_library/audio/jobs.py'\n      - 'carr-library/src/carr_library/audio/ffmpeg.py'\n      - 'carr-library/src/carr_library/audio/models.py'\n      - 'carr-library/src/carr_library/audio/model_manifest.py'\n      - 'carr-library/src/carr_library/audio/voice_profiles.py'\n      - 'carr-library/src/carr_library/audio/kx47_omnivoice.py'\n      - 'carr-library/src/carr_library/audio/openvoice_npz.py'\n      - 'carr-library/tests/audio/test_openvoice_direct_semantics.py'\n      - 'carr-library/tests/audio/test_res01_direct_stage_authority.py'\n      - 'carr-library/tests/audio/test_openvoice_npz_dispatch.py'\n      - 'carr-library/tests/audio/test_res01_voice_final_admission.py'\n      - 'carr-library/tests/audio/test_openvoice_cancel.py'\n      - 'carr-library/tests/audio/test_kx47_input_cancellation.py'\n      - 'carr-library/src/carr_library/ui/kx47_named_voice_dialog.py'\n      - 'carr-library/tests/audio/test_res01_named_manifest_authority.py'\n      - 'carr-library/tests/audio/test_res01_named_publication.py'\n      - 'carr-library/tests/audio/test_openvoice_admission_boundaries.py'\n      - 'carr-library/tests/audio/test_res01_copy_enrollment.py'\n      - 'carr-library/tests/audio/test_res01_omnivoice_reference_abi.py'\n      - 'carr-library/tests/audio/test_voice_profiles.py'\n      - 'carr-library/tests/audio/test_res01_ci_scope.py'\n      - 'carr-library/src/carr_library/audio/voiceworkshop_review.py'\n      - 'carr-library/src/carr_library/audio/voiceworkshop_contour.py'\n      - 'carr-library/src/carr_library/progress.py'\n      - 'carr-library/tests/audio/test_voiceworkshop_complete_pcm.py'\n      - 'carr-library/tests/audio/test_voiceworkshop_contour_seal.py'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res01-voiceworkshop-pcm-source.yml",
+        "sha": "71592d8103a829a0282b3c5054fbf3ee24a54bb3",
+        "bytes": 3889,
+        "sha256": "3ecd4936eaf840638085269c34331959b1883c65c9ff704095f593ff8abc5eac",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res01-voiceworkshop-pcm-source.yml'\n      - 'carr-library/src/carr_library/audio/voiceworkshop_*.py'\n      - 'carr-library/tests/audio/test_voiceworkshop_*.py'\n      - 'carr-library/pyproject.toml'\n      - 'carr-library/tests/conftest.py'\n      - 'carr-library/src/carr_library/audio/jobs.py'\n      - 'carr-library/src/carr_library/audio/ffmpeg.py'\n      - 'carr-library/src/carr_library/audio/models.py'\n      - 'carr-library/src/carr_library/audio/model_manifest.py'\n      - 'carr-library/src/carr_library/audio/kx47_voice_profile.py'\n      - 'carr-library/src/carr_library/audio/engines.py'\n      - 'carr-library/src/carr_library/audio/paths.py'\n      - 'carr-library/src/carr_library/audio/mp3_gapless.py'\n      - 'carr-library/src/carr_library/reader/narration_text.py'\n      - 'carr-library/src/carr_library/research/export_file.py'\n      - 'carr-library/src/carr_library/progress.py'\n      - 'carr-library/src/carr_library/native_file_metadata.py'\n      - 'carr-library/src/carr_library/ingest/writer_guard.py'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res02-nvda-source-runtime.yml",
+        "sha": "ab604db0b595e8e56f281d202caedaaa3c155454",
+        "bytes": 25466,
+        "sha256": "794825f5cf067dd26285fe0930e91acd709200eccf83487568621d960e96ad62",
+        "on": "on:\n  push:\n    branches: ['verification/res02-nvda-source-*']\n    paths: ['carr-library/**', '.github/workflows/res02-nvda-source-runtime.yml']\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "verification/res02-nvda-source-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res02-real-piper-runtime.yml",
+        "sha": "508ff9a009cda377fd7deb63597f4f88820d294d",
+        "bytes": 5104,
+        "sha256": "c49989c0e9e7dc4292af9f074cd5baa1d92debb910362a423cdd330af3aa2ece",
+        "on": "on:\n  push:\n    branches: [resonance/piper-runtime-qualification-f1c8c1-20261203]\n",
+        "events": [
+          "push"
+        ],
+        "push_branches": [
+          "resonance/piper-runtime-qualification-f1c8c1-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res02-source-reading.yml",
+        "sha": "76a5e34eb0c8491619847c638a9b27b25db46893",
+        "bytes": 18313,
+        "sha256": "161be8e62b477576d0db4a770b4268f8d10024de3c2b0b53573db730d347b29d",
+        "on": "on:\n  push:\n    branches:\n      - 'resonance/res02-source-*'\n  pull_request:\n    branches:\n      - resonance/res15-topic-projection-36f7022\n    paths:\n      - carr-library/src/**\n      - carr-library/tests/**\n      - carr-library/scripts/windows_*reading*.py\n      - carr-library/scripts/windows_reader_appearance_smoke.py\n      - carr-library/scripts/windows_speech_preparation_smoke.py\n      - .github/workflows/res02-source-reading.yml\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res02-source-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res03-budget-recovery.yml",
+        "sha": "b3063c3f49c709778c1f893889929d76e000b4ae",
+        "bytes": 3841,
+        "sha256": "e4fd98ffaf0418dea257eddfe14e70ac8202f3299f641c7007328f06a7732863",
+        "on": "on:\n  pull_request:\n    branches:\n      - 'resonance/cloud-handoff'\n    paths:\n      - 'carr-library/docs/reference/kx47/studio-fixture/verify_budget_recovery.py'\n      - '.github/workflows/res03-budget-recovery.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res03-crash-recovery.yml",
+        "sha": "e09f11fb5ba939a8721990b36de493da0813daea",
+        "bytes": 3838,
+        "sha256": "36f5c2c6dbd952cdbea2d30a8ca6870bb0eab654fab87ab9d9c821aefdafdee3",
+        "on": "on:\n  pull_request:\n    branches:\n      - 'resonance/cloud-handoff'\n    paths:\n      - 'carr-library/docs/reference/kx47/studio-fixture/verify_crash_recovery.py'\n      - '.github/workflows/res03-crash-recovery.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res03-guard-reconcile.yml",
+        "sha": "f79c22bc6714286a433acd87ae38faf8e1f707b6",
+        "bytes": 4935,
+        "sha256": "30ca9ac4aaa5371de8b9633f97c76ae024226a19f44d85ccde939b6e4fde8248",
+        "on": "on:\n  pull_request:\n    branches:\n      - 'resonance/cloud-handoff'\n    paths:\n      - 'carr-library/tests/audio/test_res03_global_event_identity.py'\n      - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_master_playback_preflight.py'\n      - 'carr-library/tests/audio/test_res03_history_stress_boundaries.py'\n      - 'carr-library/tests/ui/test_res03_studio_result_binding.py'\n      - 'carr-library/src/carr_library/audio/player.py'\n      - 'carr-library/src/carr_library/ui/audio_studio.py'\n      - '.github/workflows/res03-guard-reconcile.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res03-rf64-boundary.yml",
+        "sha": "818b19fd352f77cb6a7a74241052e6f8d910afe8",
+        "bytes": 3864,
+        "sha256": "db9a8c3c8e60ee55add982629b3a7153ce9b40a3d28a4c16b4c88d09728bda2f",
+        "on": "on:\n  pull_request:\n    branches:\n      - 'resonance/cloud-handoff'\n    paths:\n      - 'carr-library/docs/reference/kx47/studio-fixture/verify_rf64_boundary.py'\n      - '.github/workflows/res03-rf64-boundary.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res03-source-audio.yml",
+        "sha": "7ae60293891e48b198818ca5059405d7714c75a2",
+        "bytes": 18924,
+        "sha256": "065b5896a62c069087f7c49a125087bf604687b531a150fac1f25d9f1f652155",
+        "on": "on:\n  push:\n    branches:\n      - 'resonance/cloud-handoff'\n    paths:\n      - 'carr-library/src/carr_library/audio/**'\n      - 'carr-library/src/carr_library/ui/audio_studio*.py'\n      - 'carr-library/src/carr_library/reader/speech_normalization.py'\n      - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'\n      - 'carr-library/docs/reference/kx47/studio-fixture/test_delivery_contract.py'\n      - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'\n      - 'carr-library/tests/audio/test_res03_global_event_identity.py'\n      - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_stem_inventory.py'\n      - 'carr-library/tests/audio/test_res03_stem_routing.py'\n      - 'carr-library/tests/audio/test_res03_completion_receipt.py'\n      - 'carr-library/tests/audio/test_res03_export_receipt_identity.py'\n      - 'carr-library/tests/audio/test_res03_stem_geometry.py'\n      - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'\n      - 'carr-library/tests/audio/test_res03_plan_save_limit.py'\n      - 'carr-library/tests/audio/test_res03_narration_cross_contract.py'\n      - 'carr-library/tests/audio/test_res03_narration_planner_compat.py'\n      - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_speech_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_render_stop.py'\n      - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'\n      - 'carr-library/tests/audio/test_res03_publication_source_types.py'\n      - 'carr-library/tests/audio/test_res03_chapter_metadata.py'\n      - 'carr-library/tests/audio/test_res03_marker_receipt.py'\n      - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'\n      - 'carr-library/tests/audio/test_res03_receipt_provenance.py'\n      - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'\n      - 'carr-library/tests/audio/test_res03_dialogue_admission.py'\n      - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'\n      - 'carr-library/tests/audio/test_res03_publication_timeline.py'\n      - 'carr-library/pyproject.toml'\n      - '.github/workflows/res03-source-audio.yml'\n  pull_request:\n    branches:\n      - 'resonance/cloud-handoff'\n    paths:\n      - 'carr-library/tests/audio/test_res03_global_event_identity.py'\n      - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_stem_inventory.py'\n      - 'carr-library/tests/audio/test_res03_stem_routing.py'\n      - 'carr-library/tests/audio/test_res03_completion_receipt.py'\n      - 'carr-library/tests/audio/test_res03_export_receipt_identity.py'\n      - 'carr-library/tests/audio/test_res03_stem_geometry.py'\n      - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'\n      - 'carr-library/tests/audio/test_res03_plan_save_limit.py'\n      - 'carr-library/tests/audio/test_res03_narration_cross_contract.py'\n      - 'carr-library/tests/audio/test_res03_narration_planner_compat.py'\n      - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_speech_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_render_stop.py'\n      - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'\n      - 'carr-library/tests/audio/test_res03_publication_source_types.py'\n      - 'carr-library/tests/audio/test_res03_chapter_metadata.py'\n      - 'carr-library/tests/audio/test_res03_marker_receipt.py'\n      - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'\n      - 'carr-library/tests/audio/test_res03_receipt_provenance.py'\n      - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'\n      - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'\n      - 'carr-library/tests/audio/test_res03_dialogue_admission.py'\n      - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'\n      - 'carr-library/tests/audio/test_res03_publication_timeline.py'\n      - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'\n      - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'\n      - 'carr-library/docs/reference/kx47/studio-fixture/test_delivery_contract.py'\n      - '.github/workflows/res03-source-audio.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/cloud-handoff"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res03-two-hour-pcm.yml",
+        "sha": "0226579233b229644b5ff5b31b4e2c0cde650a33",
+        "bytes": 4010,
+        "sha256": "1111b0fd30ad82a5ae8c60819b3cecafb865d052ccd1400b324997e83c2fabc7",
+        "on": "on:\n  pull_request:\n    branches:\n      - 'resonance/cloud-handoff'\n    paths:\n      - 'carr-library/docs/reference/kx47/studio-fixture/verify_two_hour_pcm.py'\n      - '.github/workflows/res03-two-hour-pcm.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "sha": "37c0a213b336a0240e0a141c341dacee860fcbb8",
+        "bytes": 13803,
+        "sha256": "64d638885627d806f9063933efa32b6f75706216e82ad2ba0f5ab0547d540ed8",
+        "on": "on:\n  push:\n    branches:\n      - 'resonance/res04-product-*'\n  pull_request:\n    branches:\n      - resonance/res15-topic-projection-36f7022\n    paths:\n      - carr-library/src/**\n      - carr-library/tests/**\n      - carr-library/scripts/windows_audio_effects_smoke.py\n      - .github/workflows/res04-studio-source.yml\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res04-product-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res05-exact-source.yml",
+        "sha": "6e806a28042d379e0a4c7ecb3c66e62af469d68d",
+        "bytes": 17436,
+        "sha256": "126c9d21255d7bf363f1bed327c63a51b34eebe0d461bcbe485d6e50a2a7646f",
+        "on": "on:\n  push:\n    branches: ['resonance/res05-cross-runtime-faac2ec', 'resonance/res05-context-cli-70fff03', 'resonance/res05-cli-pcm-accce43', 'resonance/res05-cli-version-60b53b7', 'resonance/res05-midi-ci-af32622', 'resonance/res05-midi-wire-phase-48b5bd3', 'resonance/res05-midi-absolute-wire-06a88e2', 'resonance/res05-wire-period-0772eb8', 'resonance/res05-wire-matrix-3cf38d7', 'resonance/res05-ace-receipt-revision-20261202', 'resonance/res05-ace-receipt-reconcile-e2ab9c6', 'resonance/res05-receive-1357-75e9ac5']\n  pull_request:\n    branches: ['resonance/cloud-handoff']\n    paths:\n      - '.github/workflows/res05-exact-source.yml'\n      - 'carr-library/src/carr_library/audio/**'\n      - 'carr-library/src/carr_library/ui/audio_generation.py'\n      - 'carr-library/src/carr_library/ui/studio_labels.py'\n      - 'carr-library/tests/audio/**'\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res05-cross-runtime-faac2ec",
+          "resonance/res05-context-cli-70fff03",
+          "resonance/res05-cli-pcm-accce43",
+          "resonance/res05-cli-version-60b53b7",
+          "resonance/res05-midi-ci-af32622",
+          "resonance/res05-midi-wire-phase-48b5bd3",
+          "resonance/res05-midi-absolute-wire-06a88e2",
+          "resonance/res05-wire-period-0772eb8",
+          "resonance/res05-wire-matrix-3cf38d7",
+          "resonance/res05-ace-receipt-revision-20261202",
+          "resonance/res05-ace-receipt-reconcile-e2ab9c6",
+          "resonance/res05-receive-1357-75e9ac5"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res05-windows-native-library.yml",
+        "sha": "e884015cd2fdadfb589cd184c1d154cef4b7035c",
+        "bytes": 11783,
+        "sha256": "741860401ed4caca0acc1eb7c42ab0d97fb663de0390f8988532fbe0fde97992",
+        "on": "on:\n  push:\n    branches: ['resonance/res05-native-windows-extraction-db6a015']\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res05-native-windows-extraction-db6a015"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res06-real-piper-director.yml",
+        "sha": "c529008a716858ff7813372f9a970fd983f5a691",
+        "bytes": 10726,
+        "sha256": "64f7f7128bb758717f4c8fbaf26586541cb5b71815dd345bfb9da129e113b29e",
+        "on": "on:\n  push:\n    branches: ['resonance/res06-real-piper-*']\n    paths: ['carr-library/**', '.github/workflows/res06-real-piper-director.yml']\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res06-real-piper-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res07-der-oracle.yml",
+        "sha": "770d0ba30c9b189e1fb57929ea57644b51872f69",
+        "bytes": 2188,
+        "sha256": "d1dbee6226d1deae5de45a80c33ade09035e1bcda1c78d201e85fe5158ebdd6a",
+        "on": "on:\n  pull_request:\n    branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff']\n    paths:\n      - 'carr-library/src/carr_library/transcription_timing.py'\n      - 'carr-library/src/carr_library/__init__.py'\n      - 'carr-library/scripts/qualification/res07/test_der_capacity_oracle.py'\n      - 'carr-library/tests/conftest.py'\n      - 'carr-library/pyproject.toml'\n      - '.github/workflows/res07-der-oracle.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res07-native-diarization.yml",
+        "sha": "4e8e284af6fac238a2aa653d7f8d69afc4a27369",
+        "bytes": 4340,
+        "sha256": "f008fe581547c8cb49ad71a6fe31c10889b192a2cf1b40fd6c920822468e441a",
+        "on": "on:\n  workflow_dispatch:\n  workflow_call:\n  push:\n    branches: ['resonance/res07-product-final-20261203']\n    paths:\n      - '.github/workflows/res07-native-diarization.yml'\n      - 'carr-library/scripts/qualification/res07/native_diarization_probe.py'\n      - 'carr-library/scripts/qualification/res07/test_native_diarization_probe.py'\n",
+        "events": [
+          "workflow_dispatch",
+          "workflow_call",
+          "push"
+        ],
+        "push_branches": [
+          "resonance/res07-product-final-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res07-public-windows-runtime.yml",
+        "sha": "174b80f06db5538133ef978b59b1abb053af5b0b",
+        "bytes": 4210,
+        "sha256": "0081282542af0d3efffd67c2d9e2e047467d44a0ad64329d4aa4a67773295888",
+        "on": "on:\n  workflow_dispatch:\n    inputs:\n      inference:\n        description: Run public English speech and three natural Ukrainian rows after native imports\n        type: boolean\n        default: true\n  push:\n    branches: ['resonance/res07-companion-recovery-*', 'resonance/res07-product-final-20261203']\n    paths:\n      - '.github/workflows/res07-public-windows-runtime.yml'\n      - 'carr-library/scripts/public_windows_asr_probe.py'\n      - 'carr-library/scripts/public_windows_asr_uk_quality.py'\n      - 'carr-library/packaging/build_supplied_asr_companion.py'\n      - 'carr-library/packaging/build_windows_bundle.py'\n      - 'carr-library/packaging/windows-semantic-cp311.lock'\n      - 'carr-library/packaging/supplied-asr-build-requirements.txt'\n      - 'carr-library/packaging/windows-python.json'\n      - 'carr-library/packaging/prepare_native_runtime.py'\n      - 'carr-library/packaging/native-runtime/**'\n      - 'carr-library/src/carr_library/native_runtime.py'\n",
+        "events": [
+          "workflow_dispatch",
+          "push"
+        ],
+        "push_branches": [
+          "resonance/res07-companion-recovery-*",
+          "resonance/res07-product-final-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res07-source-qualification.yml",
+        "sha": "054af1580349cad833fefdaae1f5086cc2602db8",
+        "bytes": 21115,
+        "sha256": "098a1c4687cfbe4209e0886efb1e335b4392f65e97ccc2a8ba25a3df0eef31a5",
+        "on": "on:\n  pull_request:\n    branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff']\n    paths:\n      - 'carr-library/scripts/qualification/res07/**'\n      - 'carr-library/scripts/supplied_asr_v43_bridge.py'\n      - 'carr-library/src/carr_library/**'\n      - 'carr-library/scripts/prepare_supplied_asr.py'\n      - 'carr-library/scripts/windows_transcription_smoke.py'\n      - 'carr-library/scripts/ci_check.py'\n      - 'carr-library/packaging/source_wheel.py'\n      - 'carr-library/packaging/build_supplied_asr_companion.py'\n      - 'carr-library/packaging/supplied-asr-build-requirements.txt'\n      - 'carr-library/bootstrap/**'\n      - 'carr-library/tests/conftest.py'\n      - 'carr-library/tests/test_transcription*.py'\n      - 'carr-library/tests/test_supplied_asr*.py'\n      - 'carr-library/tests/assistant/test_res07_assistant_checkpoint.py'\n      - 'carr-library/tests/ui/test_res07_session_guards.py'\n      - 'carr-library/tests/packaging/test_source_wheel.py'\n      - 'carr-library/tests/packaging/test_ci_check.py'\n      - 'carr-library/tests/packaging/test_supplied_asr_companion.py'\n      - 'carr-library/tests/storage/*transcription*.py'\n      - 'carr-library/tests/assistant/*transcription*.py'\n      - 'carr-library/tests/ui/*transcription*.py'\n      - 'carr-library/pyproject.toml'\n      - 'carr-library/tests/test_res07_*.py'\n      - '.github/workflows/res07-source-qualification.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "sha": "05b3fb630f3fbf7c7552c33a523984de45731164",
+        "bytes": 15840,
+        "sha256": "f4279973f72efd9d501d53c5b2ea9fbbb6807d3f56617c374b7f4537fd192e33",
+        "on": "on:\n  push:\n    branches:\n      - 'resonance/res08-qualification-*'\n      - 'resonance/res08-studio-resume-*'\n      - 'resonance/res08-borrowed-settings-*'\n",
+        "events": [
+          "push"
+        ],
+        "push_branches": [
+          "resonance/res08-qualification-*",
+          "resonance/res08-studio-resume-*",
+          "resonance/res08-borrowed-settings-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res09-madlad-diagnostic.yml",
+        "sha": "08d809e6f35b13cfa7b9d66a12cd23205a33706d",
+        "bytes": 8302,
+        "sha256": "eca5b259f0f83e246bfb469fe06807db34a126db0369c41c6dbbebeb50649a58",
+        "on": "on:\n  push:\n    branches: [res09/madlad-finalization-20261203]\n",
+        "events": [
+          "push"
+        ],
+        "push_branches": [
+          "res09/madlad-finalization-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res09-quality-receiver.yml",
+        "sha": "f9c8149e065334c1f7db121c4b7d513b63667fee",
+        "bytes": 5855,
+        "sha256": "202fd8f750e2bf7c919a6c4669789dd90c818ea799e992459462defcfc82d2ef",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res09-quality-receiver.yml'\n      - 'carr-library/scripts/res09_local_runtime_probe.py'\n      - 'carr-library/scripts/res09_quality_cases.py'\n      - 'carr-library/scripts/res09_argos_archive_evidence.py'\n      - 'carr-library/scripts/res09_argos_installed_evidence.py'\n      - 'carr-library/scripts/res09_installed_ci.py'\n      - 'carr-library/tests/assistant/test_res09_installed_ci.py'\n      - 'carr-library/tests/assistant/test_res09_argos_installed_evidence.py'\n      - 'carr-library/tests/assistant/test_res09_archive_pair_*.py'\n      - 'carr-library/tests/assistant/test_res09_observer_schema.py'\n      - 'carr-library/tests/assistant/test_res09_wire_response_binding.py'\n      - 'carr-library/tests/assistant/test_res09_quality_*.py'\n      - 'carr-library/src/carr_library/assistant/translation_literals.py'\n      - 'carr-library/tests/assistant/test_res09_identifier_punctuation_boundary.py'\n      - 'carr-library/tests/assistant/test_res09_literal_cancellation.py'\n      - 'carr-library/tests/assistant/test_res09_escaped_*.py'\n      - 'carr-library/src/carr_library/providers.py'\n      - 'carr-library/tests/assistant/test_res09_local_header_budget.py'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res09-qwen-admission.yml",
+        "sha": "478d02519697a2f3cb0078e9875eba1f3a466ca3",
+        "bytes": 3771,
+        "sha256": "98186eb66332097d001f1b2f600933ff20c9a287ddfe8a05540e35e2e90f96d2",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res09-qwen-admission.yml'\n      - 'carr-library/src/carr_library/assistant/translation_qwen.py'\n      - 'carr-library/tests/assistant/test_res09_qwen_control_preflight.py'\n      - 'carr-library/tests/assistant/test_res09_qwen_receipt_json.py'\n      - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res09-windows-local-model.yml",
+        "sha": "ce79c3161992d696edba8f6fcf0c1df9df37de31",
+        "bytes": 5462,
+        "sha256": "8a1e65f4a37fe22ad4828908a8fdaa013e9ce38e3a4375b29d653d1c79279fb8",
+        "on": "on:\n  push:\n    branches:\n      - resonance/local-qwen-setup-20261203\n    paths:\n      - carr-library/packaging/setup_local_model.py\n      - carr-library/packaging/qwen-setup/**\n      - carr-library/packaging/SetupLocalModel.cmd\n      - carr-library/packaging/StartLocalModel.cmd\n      - carr-library/scripts/res09_windows_local_model_smoke.py\n      - carr-library/tests/packaging/test_local_model_setup.py\n      - .github/workflows/res09-windows-local-model.yml\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/local-qwen-setup-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res09-wire-literals-receiver.yml",
+        "sha": "11f13acb7619e9dec4d41f970d984945f20e1851",
+        "bytes": 4169,
+        "sha256": "cb1380fbfa80639df494062f799f4f11e98adc8a2b7bd0ceb3df4ea1c76add56",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res09-wire-literals-receiver.yml'\n      - 'carr-library/src/carr_library/assistant/translation_local.py'\n      - 'carr-library/src/carr_library/assistant/translation_literals.py'\n      - 'carr-library/src/carr_library/assistant/translation_state.py'\n      - 'carr-library/tests/assistant/test_res09_inventory_case_boundaries.py'\n      - 'carr-library/tests/assistant/test_res09_literal_reconciliation.py'\n      - 'carr-library/tests/assistant/test_res09_local_detection_receipts.py'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res10-private-package-qualification.yml",
+        "sha": "dec26c69888befd6533ca5802e745e3df6e2ee57",
+        "bytes": 9649,
+        "sha256": "7c60379fccfd84c2ae0926ff9f8936f15b4f5380b99036b322d64bb5ad26d8f1",
+        "on": "on:\n  push:\n    branches: [resonance/res10-product-completion-20261202, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/res10-private-package-qualification.yml\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res10-product-completion-20261202",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res10-product-qualification.yml",
+        "sha": "ae22f4f17cb779e76011cf79893ccf117f318ec8",
+        "bytes": 11930,
+        "sha256": "e720881ae2444a49f686098a9ce60951041fb8975fbcb3a162893813b4fe0e08",
+        "on": "on:\n  push:\n    branches: [resonance/res10-product-completion-20261202, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/res10-product-qualification.yml\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res10-product-completion-20261202",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res10-selected-converters.yml",
+        "sha": "d5076051b99989cadbd4c0b0e8381a0f16f82fec",
+        "bytes": 20952,
+        "sha256": "914f77c5fee7f82330a63e12493d64756420d2a059abda72042749877f049519",
+        "on": "on:\n  push:\n    branches: [resonance/document-converters-20261203]\n    paths:\n      - carr-library/**\n      - .github/workflows/res10-selected-converters.yml\n  workflow_dispatch:\n  workflow_call:\n",
+        "events": [
+          "push",
+          "workflow_dispatch",
+          "workflow_call"
+        ],
+        "push_branches": [
+          "resonance/document-converters-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res10-stopped-import-recovery.yml",
+        "sha": "4cdbfa698e6f8d6ac96c06fedeaf9ca797dbbe31",
+        "bytes": 2484,
+        "sha256": "e246430fac6d15445fdd0cd74dd4da1fed494171d1a2a45cbccf0d19c83a120b",
+        "on": "on:\n  push:\n    branches: [resonance/import-cancellation-recovery-20261203]\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/import-cancellation-recovery-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res11-accessibility-provider-runtime.yml",
+        "sha": "8923e60d1805b5d1afd97714a52abfe6b496d21c",
+        "bytes": 6152,
+        "sha256": "f0d53aaec0aa78e026372438604c09958cb1447b96d969102119cf4091dc597b",
+        "on": "on:\n  push:\n    branches: ['resonance/res11-provider-qualification-*', 'resonance/res11-convergence-finish-literal-20261203']\n    paths: ['carr-library/**', '.github/workflows/res11-accessibility-provider-runtime.yml']\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res11-provider-qualification-*",
+          "resonance/res11-convergence-finish-literal-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res11-acquisition-source.yml",
+        "sha": "d8af53bee3e123e6563c335a0c03cc71b949656b",
+        "bytes": 14037,
+        "sha256": "d258ba364a6e9cbd09f766f8f95728de3ca1c6622b413799b15028c377f138c5",
+        "on": "on:\n  push:\n    branches: ['resonance/res11-acquisition-source-*', 'resonance/res11-convergence-finish-literal-20261203']\n    paths: ['carr-library/**', '.github/workflows/res11-acquisition-source.yml']\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res11-acquisition-source-*",
+          "resonance/res11-convergence-finish-literal-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+        "sha": "3c58a8abd46aebbfe116fd0027c8041ff73fdf02",
+        "bytes": 5123,
+        "sha256": "8223121e9718c070115116a3b4394771e2850a6994a8b3b9dfdfd56f61df09fb",
+        "on": "on:\n  push:\n    branches: ['resonance/res11-convergence-bibliographic-edition-*']\n    paths: ['carr-library/**', '.github/workflows/res11-bibliographic-edition-runtime.yml']\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res11-convergence-bibliographic-edition-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res11-convergence-source.yml",
+        "sha": "8a8692d4d86292f55fd21a7782523ab2bd9dd8bb",
+        "bytes": 8363,
+        "sha256": "1232a66348dfcd129ea7cf6464de856c85a0ad0127fa4597db426446e1b7ab15",
+        "on": "on:\n  push:\n    branches: ['resonance/res11-convergence-*']\n    paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res11-convergence-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res11-reviewed-canonical-source.yml",
+        "sha": "cb7049dc908b59b212403152c91f914fdec1c3c0",
+        "bytes": 18693,
+        "sha256": "0cfbe4ecd2f42ee08e92600f0d068d43b841d9797e5d68c6a7e0a84a3f11b2a8",
+        "on": "on:\n  workflow_dispatch:\n  push:\n    branches:\n      - verification/res11-reviewed-canonical-source-20261203\n",
+        "events": [
+          "workflow_dispatch",
+          "push"
+        ],
+        "push_branches": [
+          "verification/res11-reviewed-canonical-source-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res11-selected-edition-runtime.yml",
+        "sha": "20f25b29988dafda1af0d09d4dec81d47a040391",
+        "bytes": 6934,
+        "sha256": "2b43a65c9fbfcecdeb2eb48ad4d0e9bdaa349bf4de1e3a83bbf65ba062561780",
+        "on": "on:\n  push:\n    branches: ['resonance/res11-convergence-finish-*', 'resonance/res11-convergence-bibliographic-edition-*', 'resonance/res11-convergence-export-picker-20261203']\n    paths: ['carr-library/**', '.github/workflows/res11-selected-edition-runtime.yml']\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res11-convergence-finish-*",
+          "resonance/res11-convergence-bibliographic-edition-*",
+          "resonance/res11-convergence-export-picker-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-bootstrap-maintenance-source.yml",
+        "sha": "9e1b8fe5e2bdcb351cc5b65493a8ac38230577dd",
+        "bytes": 2868,
+        "sha256": "3b581341775a65edc32e85bdd1412e53d5b79e5d7eded7bbdf1b4ff1bddc2676",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res14-bootstrap-maintenance-source.yml'\n      - 'carr-library/packaging/install_windows.py'\n      - 'carr-library/packaging/windows_installer/maintenance.py'\n      - 'carr-library/tests/packaging/test_res14_*'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-configured-https-source.yml",
+        "sha": "ad4460178506105ef8b4416282b915dd03638610",
+        "bytes": 3345,
+        "sha256": "3659f1e1a92bf583be3c53aa390bd3cf5f0f19681dd3d1b04b0b66502fae8cbf",
+        "on": "on:\n  push:\n    branches: ['res14/compose-https-update-current-trust-*', 'resonance/full-product-composition-20261203']\n  pull_request:\n    branches: ['resonance/cloud-handoff']\n    paths:\n      - 'carr-library/src/carr_library/security/update_transport.py'\n      - 'carr-library/src/carr_library/security/update_http_worker.py'\n      - 'carr-library/tests/security/test_update_https.py'\n      - '.github/workflows/res14-configured-https-source.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "res14/compose-https-update-current-trust-*",
+          "resonance/full-product-composition-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-current-receiver-source.yml",
+        "sha": "8e8750ba1dc19e63be2675ceae83476425802282",
+        "bytes": 2525,
+        "sha256": "76a2b4d1c83ae2811725516c4674dbb77ddc08608a345646cfb76ca6937f55df",
+        "on": "on:\n  push:\n    branches:\n      - resonance/res14-vault-sbom-receiver-dffcd1a\n",
+        "events": [
+          "push"
+        ],
+        "push_branches": [
+          "resonance/res14-vault-sbom-receiver-dffcd1a"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-delivery-admission-source.yml",
+        "sha": "43bcfead3bf836e549c63b2a6eb7ed650a56258e",
+        "bytes": 4172,
+        "sha256": "aa0590c74e12c883ca0396805d4279a9dbea69d84846f8dca5af02e06d4d66d0",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res14-delivery-admission-source.yml'\n      - 'carr-library/packaging/create_delivery.py'\n      - 'carr-library/packaging/install_windows.py'\n      - 'carr-library/packaging/windows_installer/create_update_target.py'\n      - 'carr-library/packaging/windows_installer/maintenance.py'\n      - 'carr-library/packaging/trusted-client.lock'\n      - 'carr-library/tests/packaging/test_res14_delivery_shared_admission.py'\n      - 'carr-library/tests/packaging/test_res14_update_metadata_admission.py'\n      - 'carr-library/tests/packaging/test_res14_runtime_transfer_rights.py'\n      - 'carr-library/tests/packaging/test_delivery_archive.py'\n      - 'carr-library/tests/packaging/test_res14_update_target_admission.py'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-license-receiver-source.yml",
+        "sha": "621aa4df0ad6c868daf3c4639ef8fed08a0c5505",
+        "bytes": 6168,
+        "sha256": "3377488a105b72d501492869a0e4676d4ab1e5edbaee1b4d873bc6fc48a94598",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res14-license-receiver-source.yml'\n      - 'carr-library/packaging/build_windows_bundle.py'\n      - 'carr-library/packaging/audit_wheel_license_evidence.py'\n      - 'carr-library/packaging/wheel-notices/**'\n      - 'carr-library/packaging/windows*.lock'\n      - 'carr-library/packaging/windows*-sbom.cdx.json'\n      - 'carr-library/tests/packaging/test_res14_notice_admission.py'\n      - 'carr-library/tests/packaging/test_res14_sbom_validation.py'\n      - 'carr-library/tests/packaging/test_res14_sbom_hash_text_integrity.py'\n      - 'carr-library/tests/packaging/test_res14_wheel_admission.py'\n      - 'carr-library/tests/packaging/test_res14_archive_normalization.py'\n      - 'carr-library/tests/packaging/test_res14_metadata_archive_admission.py'\n      - 'carr-library/tests/packaging/test_res14_wheel_license_evidence.py'\n      - 'carr-library/tests/packaging/test_res14_license_input_admission.py'\n      - 'carr-library/tests/packaging/test_res14_notice_source_path.py'\n      - 'carr-library/tests/packaging/test_res14_notice_text_candidate.py'\n      - 'carr-library/tests/packaging/test_res14_supplemental_notice_text.py'\n      - 'carr-library/tests/packaging/test_res14_notice_version_binding.py'\n      - 'carr-library/tests/packaging/test_res14_reviewed_notice_encoding.py'\n      - 'carr-library/tests/packaging/test_windows_bundle.py'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-native-bootstrap-qualification.yml",
+        "sha": "80e2e282498c2a1d7a7ec00940647920e2ebe3eb",
+        "bytes": 9534,
+        "sha256": "b6d18a93d38a3eb02859edbcb29aba7f4d387817027a2ed224602727466f8ef9",
+        "on": "on:\n  push:\n    branches: ['resonance/res14-native-bootstrap-*']\n",
+        "events": [
+          "push"
+        ],
+        "push_branches": [
+          "resonance/res14-native-bootstrap-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-native-pdfium-provenance.yml",
+        "sha": "9e8f7ee91482474ab5cd1aec2bccf30cc9ad743f",
+        "bytes": 7747,
+        "sha256": "9e6a482438969453f53423f6013aaafe85034aebdca564f08365253fee3a46fe",
+        "on": "on:\n  pull_request:\n    paths:\n      - 'carr-library/docs/acceptance/res14-pdfium-provenance-20261202/**'\n      - '.github/workflows/res14-native-pdfium-provenance.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-native-receipt-source.yml",
+        "sha": "74b29f7c59285e045bf80c0f05f0c5a6c1902581",
+        "bytes": 2537,
+        "sha256": "93022396ed010d534ad160618a318adb1416565a46dfefca312901d44ed485f3",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res14-native-receipt-source.yml'\n      - 'carr-library/packaging/native-launcher/probe_pe.py'\n      - 'carr-library/packaging/build_windows_bundle.py'\n      - 'carr-library/tests/packaging/test_res14_native_receipt_admission.py'\n      - 'carr-library/tests/packaging/test_res14_pe_admission.py'\n      - 'carr-library/tests/packaging/test_native_launcher_bundle.py'\n      - 'carr-library/tests/packaging/test_native_integration.py'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-provider-receiver-source.yml",
+        "sha": "cd509ad3e19ee3a813e26cd60fbdd03e82c03643",
+        "bytes": 5327,
+        "sha256": "877629bedc08e55cca62324440147956c882eaf5876aa230d6bfdf15d1cb879d",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res14-provider-receiver-source.yml'\n      - 'carr-library/src/carr_library/providers.py'\n      - 'carr-library/tests/e2e/test_provider*.py'\n      - 'carr-library/tests/e2e/test_res14_*.py'\n      - 'carr-library/tests/e2e/test_google_translation*.py'\n      - 'carr-library/tests/assistant/test_res06_local*.py'\n      - 'carr-library/tests/security/test_*vault*.py'\n      - 'carr-library/packaging/trusted-client.lock'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-source-trust.yml",
+        "sha": "331cdf0a4089cb4d57eea15507fd501ac467241e",
+        "bytes": 18944,
+        "sha256": "469a2677f435cecc75981a4c44901f913b826ab59f0d2507d587fc2000aa8026",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res14-source-trust.yml'\n      - 'carr-library/src/carr_library/security/entitlements.py'\n      - 'carr-library/src/carr_library/security/refresh.py'\n      - 'carr-library/src/carr_library/security/anchors.py'\n      - 'carr-library/src/carr_library/security/credentials.py'\n      - 'carr-library/tests/security/test_res14_anchor_primitives.py'\n      - 'carr-library/tests/packaging/test_res14_staged_wheel_runtime.py'\n      - 'carr-library/tests/security/test_res14_policy_snapshot.py'\n      - 'carr-library/tests/security/test_res14_refresh_clock.py'\n      - 'carr-library/tests/security/test_res14_envelope_bytes.py'\n  push:\n    branches:\n      - resonance/res14-compose-633-650-653-d1949c9\n      - 'resonance/res14-source-*'\n      - 'resonance/res14-delivery-*'\n  workflow_dispatch:\n",
+        "events": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res14-compose-633-650-653-d1949c9",
+          "resonance/res14-source-*",
+          "resonance/res14-delivery-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-update-path-publication-source.yml",
+        "sha": "0f4b28ff4e203655fe6fefcd3d5afebbcb855818",
+        "bytes": 8047,
+        "sha256": "a806c62e6e95ab1d941baa78fb7bf2760f48a44391d72d2a72b2c21a34cdce02",
+        "on": "on:\n  pull_request:\n    branches: [resonance/cloud-handoff]\n    paths:\n      - '.github/workflows/res14-update-path-publication-source.yml'\n      - 'carr-library/src/carr_library/security/updates.py'\n      - 'carr-library/src/carr_library/security/installation.py'\n      - 'carr-library/src/carr_library/security/managed_installation.py'\n      - 'carr-library/src/carr_library/security/_files.py'\n      - 'carr-library/src/carr_library/operations/jobs.py'\n      - 'carr-library/packaging/install_windows.py'\n      - 'carr-library/packaging/trusted-client.lock'\n      - 'carr-library/tests/security/test_res14_update_path_identity.py'\n      - 'carr-library/tests/security/test_res14_update_admission.py'\n      - 'carr-library/tests/security/test_res14_update_commit_authority.py'\n      - 'carr-library/tests/security/test_managed_academic_migration.py'\n      - 'carr-library/tests/security/test_res14_download_identity.py'\n      - 'carr-library/tests/security/conftest.py'\n      - 'carr-library/src/carr_library/pending_backup.py'\n      - 'carr-library/packaging/create_delivery.py'\n      - 'carr-library/packaging/windows_installer/create_update_target.py'\n      - 'carr-library/packaging/windows_installer/maintenance.py'\n      - 'carr-library/tests/storage/test_res12_nested_pending_schema.py'\n      - 'carr-library/tests/storage/test_res12_pending_cancel_admission.py'\n      - 'carr-library/packaging/build_windows_bundle.py'\n      - 'carr-library/src/carr_library/security/academic_migration.py'\n      - 'carr-library/tests/security/test_academic_managed_migration.py'\n      - 'carr-library/tests/packaging/test_res14_staged_wheel_runtime.py'\n      - 'carr-library/tests/packaging/test_res14_sbom_authority.py'\n      - 'carr-library/tests/packaging/test_res14_bundle_publication.py'\n      - 'carr-library/tests/packaging/test_res14_final_bundle_admission.py'\n",
+        "events": [
+          "pull_request"
+        ],
+        "push_branches": [],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res14-windows-egress.yml",
+        "sha": "dbfe59d672bca0b6c70335b8ef3f23290fe84aab",
+        "bytes": 3212,
+        "sha256": "db93fdbae43e66863c58d58dcc491401f5625fcee9e4a7d9692272522e1a64fc",
+        "on": "on:\n  push:\n    branches: ['resonance/res14-wfp-*', 'resonance/res14-source-compose-metadata-*', 'resonance/res14-source-finish-*']\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/res14-wfp-*",
+          "resonance/res14-source-compose-metadata-*",
+          "resonance/res14-source-finish-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/res15-integrated-source.yml",
+        "sha": "3299b3974e09e86c6ea4b4fdbe295f6e2f86ebb9",
+        "bytes": 45256,
+        "sha256": "a633df760acc5a9dc603376f5f5d439b62c4f73df3e49bcc0d89a8d2ec556d96",
+        "on": "on:\n  push:\n    branches:\n      - resonance/res15-res11-res13-909-6a400ab\n      - resonance/res15-957-939-vault-ebae42e\n      - resonance/res15-reconcile-50c9fc8\n      - resonance/res15-reconcile-317a94c-office\n      - resonance/res15-receiver-c0f60d2-real-studio\n      - resonance/res15-receiver-f1d613f-progress-dsp\n      - resonance/res15-receiver-161732c-current-contracts\n      - resonance/res15-receiver-03680c3-strict-receipts\n      - resonance/res15-receiver-ce14bcc-direct-policy\n      - resonance/res15-receiver-a2eba82-suite-admission\n      - resonance/res15-receiver-70fff03-studio-budget\n      - resonance/res15-receiver-accce43-studio-player\n      - resonance/res15-receiver-7486a43-stem-geometry\n      - resonance/res15-receiver-2265b95-osd-dependency\n      - resonance/res15-receiver-874b653-current-boundaries\n      - resonance/res15-receiver-af32622-current-planning\n      - resonance/res15-receiver-2b80098-recovery\n      - resonance/res15-receiver-3cf38d7-marker-identity\n      - resonance/res15-receiver-da50068-mp3-fixture\n      - resonance/res15-receiver-ab7562c-role-translation\n      - resonance/res15-receiver-06a88e2-music-translation\n      - res09/madlad-finalization-20261203\n\n  pull_request:\n    branches:\n      - resonance/cloud-handoff\n    paths:\n      - '.github/workflows/res15-integrated-source.yml'\n",
+        "events": [
+          "push",
+          "pull_request"
+        ],
+        "push_branches": [
+          "resonance/res15-res11-res13-909-6a400ab",
+          "resonance/res15-957-939-vault-ebae42e",
+          "resonance/res15-reconcile-50c9fc8",
+          "resonance/res15-reconcile-317a94c-office",
+          "resonance/res15-receiver-c0f60d2-real-studio",
+          "resonance/res15-receiver-f1d613f-progress-dsp",
+          "resonance/res15-receiver-161732c-current-contracts",
+          "resonance/res15-receiver-03680c3-strict-receipts",
+          "resonance/res15-receiver-ce14bcc-direct-policy",
+          "resonance/res15-receiver-a2eba82-suite-admission",
+          "resonance/res15-receiver-70fff03-studio-budget",
+          "resonance/res15-receiver-accce43-studio-player",
+          "resonance/res15-receiver-7486a43-stem-geometry",
+          "resonance/res15-receiver-2265b95-osd-dependency",
+          "resonance/res15-receiver-874b653-current-boundaries",
+          "resonance/res15-receiver-af32622-current-planning",
+          "resonance/res15-receiver-2b80098-recovery",
+          "resonance/res15-receiver-3cf38d7-marker-identity",
+          "resonance/res15-receiver-da50068-mp3-fixture",
+          "resonance/res15-receiver-ab7562c-role-translation",
+          "resonance/res15-receiver-06a88e2-music-translation",
+          "res09/madlad-finalization-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/resonance-academic-migration.yml",
+        "sha": "7bf9d706e425d4addabfaefa551ac07c40eb2eb9",
+        "bytes": 7067,
+        "sha256": "47339c777be8bac91e18052eccb1f5945517a4a8f8f8e5a5cbc779705569398c",
+        "on": "on:\n  push:\n    branches: ['resonance/academic-migration-review-20261203']\n    paths:\n      - carr-library/src/**\n      - carr-library/tests/**\n      - carr-library/scripts/windows_managed_academic_migration_smoke.py\n      - carr-library/packaging/windows_installer/managed_update.py\n      - carr-library/pyproject.toml\n      - .github/workflows/resonance-academic-migration.yml\n      - .github/workflows/carr-managed-update.yml\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/academic-migration-review-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/resonance-composed-source.yml",
+        "sha": "212e19b52cfab36bd39a0ecc5700ba876ec1d445",
+        "bytes": 6158,
+        "sha256": "df9f032ae3392ea289f1946a4ac02868f4f1eb268fbac5c37901bc586d405941",
+        "on": "on:\n  push:\n    branches: ['resonance/full-product-composition-20261203']\n    paths:\n      - 'carr-library/src/**'\n      - 'carr-library/tests/**'\n      - 'carr-library/packaging/**'\n      - 'carr-library/scripts/**'\n      - 'carr-library/pyproject.toml'\n      - '.github/workflows/resonance-composed-source.yml'\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/full-product-composition-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/resonance-first-party-build.yml",
+        "sha": "74bd14e50a5b91393f938a4a3874e4b32a735896",
+        "bytes": 12952,
+        "sha256": "70edd933dfc51bee91b5fe7faecccd9e2be4213fe7338a4e26eeadce249bd7b1",
+        "on": "on:\n  push:\n    branches: ['resonance/full-product-composition-20261203']\n    paths:\n      - '.github/workflows/resonance-first-party-build.yml'\n      - 'carr-library/pyproject.toml'\n      - 'carr-library/docs/RUNNING.md'\n      - 'carr-library/src/**'\n      - 'carr-library/bootstrap/**'\n      - 'carr-library/packaging/source_wheel.py'\n      - 'carr-library/packaging/native-launcher/**'\n      - 'carr-library/scripts/ci_check.py'\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/full-product-composition-20261203"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/resonance-source-runtime.yml",
+        "sha": "2cbdae5b0a887519428616b4a655a6340904d9a6",
+        "bytes": 11776,
+        "sha256": "566bcf6cd0d5547e49a86885c3aa444b6e4af12af36072e7e05b90645c9fd123",
+        "on": "on:\n  push:\n    branches: ['resonance/final-product-runtime-*']\n    paths: ['carr-library/**', '.github/workflows/resonance-source-runtime.yml']\n  pull_request:\n    branches: ['resonance/res15-topic-projection-36f7022']\n    paths: ['carr-library/**', '.github/workflows/resonance-source-runtime.yml']\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/final-product-runtime-*"
+        ],
+        "push_matches": []
+      },
+      {
+        "path": ".github/workflows/resonance-windows-nvda.yml",
+        "sha": "c8bdf4ac5083ca5bacc3e0e5eef85191cb6ca1ed",
+        "bytes": 8948,
+        "sha256": "3822da4d5861f47c95eeeb02e66fb41ddf59d8a414896afe4f8d662f5dda2698",
+        "on": "on:\n  push:\n    branches:\n      - resonance/windows-nvda-20261203\n      - resonance/full-product-20261203\n      - 'carr/v3-acceptance-*'\n    paths:\n      - carr-library/**\n      - .github/workflows/resonance-windows-nvda.yml\n  workflow_dispatch:\n",
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_branches": [
+          "resonance/windows-nvda-20261203",
+          "resonance/full-product-20261203",
+          "carr/v3-acceptance-*"
+        ],
+        "push_matches": []
+      }
+    ],
+    "branch_result": "NO_INHERITED_AUTOMATIC_RECEIVER_MATCH",
+    "new_workflow": {
+      "path": ".github/workflows/res11-omnivoice-integrated-source.yml",
+      "git_blob": "0dd825a484bb6373ca6938a66b1fbe102b0e6005",
+      "on": "on:\n  workflow_dispatch:\n  push:\n    branches:\n      - verification/res11-omnivoice-integrated-source-20261204\n",
+      "push_match": "EXACT_LITERAL",
+      "application_build_install": "NOT_RUN"
+    },
+    "freshness": {
+      "checked_at_utc": "2026-12-04 02:00:51 UTC",
+      "api_path": "/repos/Oleksii-debug/AudioTacticalFPS/git/ref/heads/verification/res11-omnivoice-integrated-source-20261204",
+      "status": "ABSENT_HTTP_404",
+      "publication": "NOT_PERFORMED",
+      "recheck": "Root must recheck branch absence immediately before any publication."
+    }
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualify_composed_source.py",
+      "sha": "2f77b3808cf83006872bdef5e3190d54dcd2c41a",
+      "bytes": 42601,
+      "sha256": "54e58bf55815679bfdaef23248644f3b9852e7660dbd0d0211383eaccf3f2343"
+    },
+    {
+      "path": "carr-library/tests/composed_source_cases.json",
+      "sha": "64955b2459325e4fa6707053ca89fa6ad98d5f65",
+      "bytes": 35469,
+      "sha256": "3f57c606b1527be798abd6287c688f8b3ad0f061a213d15e89d1f95c69c62bc7"
+    },
+    {
+      "path": ".github/workflows/res11-omnivoice-integrated-source.yml",
+      "sha": "0dd825a484bb6373ca6938a66b1fbe102b0e6005",
+      "bytes": 18697,
+      "sha256": "4ee0f6e74918718fa74f4e6d3d712d6be5690fd1aeae9fbe9ded9d8776ee7951"
+    },
+    {
+      "path": "carr-library/packaging/composed-source-test-requirements.txt",
+      "sha": "685c88eada16fa2d4bbc494ec6310cc065532845",
+      "bytes": 1264,
+      "sha256": "8c9acb04f7a28dba87c39e80c46a8fca45cce537e83542cdcbc617fa158c4800",
+      "status": "UNCHANGED_FROM_644a"
+    },
+    {
+      "path": "carr-library/packaging/composed-oracle-cp311.lock",
+      "sha": "07db9c47ef0f2bd2f1116b25239be775a24334dc",
+      "bytes": 1388,
+      "sha256": "f69a83c6aa27c67c452d291f5fd8807962c52faa26432b3a316f53576c09cd6f",
+      "status": "UNCHANGED_FROM_644a"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_composed_source_obligations.py",
+      "sha": "e4b8cfeb8f65d5fe80a483a2485803c02217d0a8",
+      "bytes": 15913,
+      "sha256": "47e96554ebeda045097ba82995e9fbb2e973ee6d2b1571f144cd84558b3337d8",
+      "status": "UNCHANGED_FROM_644a"
+    }
+  ],
+  "qualification_limits": {
+    "exact_product_only": "f41cb74ed08565e1a437fc000e55528c6d51e7bd",
+    "does_not_cover_later_compositions": true,
+    "nvda_or_other_future_source_donor": "Any changed product commit/tree needs an explicitly rebound exact-source gate and its own complete result.",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "optimized_dll_actual_execution": "NOT_RUN",
+    "current_saved_profile_inference": "NOT_RUN",
+    "listening": "NOT_RUN"
+  },
+  "validation": {
+    "javascript_exact_blobs_and_inventory": "PASS",
+    "python_parse": "NOT_RUN",
+    "yaml_parse": "NOT_RUN",
+    "receiver_contract_execution": "NOT_RUN",
+    "source_execution": "NOT_RUN",
+    "workflow_publication": "NOT_PERFORMED"
+  }
+}
