@@ -28,6 +28,9 @@ def originals(extra_body=b""):
     selected["native/profile-before.ini"] = b"\xef\xbb\xbf" + "Українська 😀\r\n".encode("utf-8")
     selected["native/owned-process.wav"] = b"\x00\xfffinite-opaque-binary" + extra_body
     selected["vbcable-prerequisites/vbcable-install.log.stderr"] = b""
+    for mode in ("devnodes-before-removal", "devnodes-after-refusal"):
+        selected["readonly-endpoint/" + mode + ".stdout.bin"] = b"\x00\xff\r\n" + mode.encode("ascii")
+        selected["readonly-endpoint/" + mode + ".stderr.bin"] = b""
     return finish(selected)
 
 def finish(selected):
@@ -84,7 +87,7 @@ def metadata(text, name):
     return raw
 
 class NativeOriginalCollectionContracts(unittest.TestCase):
-    def test_exact83_inventory_retains_binary_empty_bom_unicode_and_all_member_crcs(self):
+    def test_exact95_inventory_retains_binary_empty_bom_unicode_and_all_member_crcs(self):
         expected = originals()
         opaque = b"raise AssertionError('This archive member must never execute')\n"
         raw, pin = archive(expected, {"outside/opaque.py": opaque}, zipfile.ZIP_DEFLATED)
@@ -93,8 +96,20 @@ class NativeOriginalCollectionContracts(unittest.TestCase):
             selected, inventory = subject.read_archive(raw, pin)
         self.assertEqual(selected, expected)
         final = subject.validate_originals(selected)
-        self.assertEqual(len(final["original_evidence"]), 83)
+        self.assertEqual(len(final["original_evidence"]), 95)
         self.assertEqual(final["status"], "FAIL")
+        devnodes = [name for name in subject.ORIGINALS if "devnodes-" in name]
+        self.assertEqual(len(devnodes), 12)
+        for name in devnodes:
+            self.assertEqual(selected[name], expected[name])
+        for name in devnodes:
+            absent = finish({key: value for key, value in expected.items() if key != name})
+            admitted = subject.validate_originals(absent)
+            row = next(row for row in admitted["original_evidence"] if row["path"] == name)
+            self.assertEqual(row, dict(path=name, status="ABSENT"))
+            absent[name] = expected[name]
+            with self.assertRaisesRegex(ValueError, "silently introduced"):
+                subject.validate_originals(absent)
         self.assertEqual(selected["vbcable-prerequisites/vbcable-install.log.stderr"], b"")
         self.assertTrue(all(item["crc_verified"] for item in inventory))
         outside = next(item for item in inventory if item["path"] == "outside/opaque.py")
@@ -455,7 +470,10 @@ class NativeOriginalCollectionContracts(unittest.TestCase):
                 self.assertEqual(subject.main(["--phase", "inspect"]), 0)
             manifest = subject.decode(metadata(output.getvalue(), "manifest.json"))
             self.assertEqual(manifest["original_inventory"], subject.decode(selected["final.json"])["original_evidence"])
-            self.assertEqual(len(manifest["original_inventory"]), 83)
+            self.assertEqual(len(manifest["original_inventory"]), 95)
+            self.assertEqual(manifest["source_gate_expectation"], subject.SOURCE_GATES)
+            self.assertEqual(manifest["source_gate_expectation"]["required_methods"], 285)
+            self.assertEqual(manifest["source_gate_readmission"], "NOT_RUN_BY_COLLECTOR")
             self.assertEqual(manifest["original_final_status"], "FAIL")
             self.assertEqual(manifest["native_acceptance"], "NOT_READMITTED_BY_COLLECTOR")
             self.assertEqual(subject.decode(metadata(output.getvalue(), "binding-before.json"))["run"]["id"], subject.RUN)

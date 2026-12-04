@@ -21,21 +21,21 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN, ATTEMPT, JOB = 47284222456, 1, 144876896977
-CONTROL = "7c7e1765cbc3b5b847d9fa05eb63a58c677fd53f"
-CONTROL_TREE = "954e0d3807be7ee6cfb6b4c0e66bc83f14997572"
-BRANCH = "verification/res02-current-product-origin-setupapi-fixture-native-20261204"
+RUN, ATTEMPT, JOB = 47305423320, 1, 144947071055
+CONTROL = "14f234ac079d0a8a3c7e26bf159fb66695b56bc0"
+CONTROL_TREE = "1ee399c0c0b13ab1913b779ea5162515bf1f359e"
+BRANCH = "verification/res02-current-75ff-devnodes-fixture-native-20261204"
 WORKFLOW = ".github/workflows/res02-process-script-binding-native.yml"
-JOB_NAME = "Windows / helper163 + Reader43 + SetupAPI32 + controller12 + prerequisite190"
+JOB_NAME = "Windows / helper163 + Reader43 + SetupAPI32 + Devnode47 + controller12 + prerequisite190"
 ARTIFACT = {
-    "id": 15817322846, "name": "current-product-nvda-native-47284222456-1",
-    "bytes": 3037434,
-    "sha256": "a43a02870c4491210aee1519c04e3bc9c241d6134ad758e1d8fb36b6f821fda4",
+    "id": 15825803171, "name": "current-product-nvda-native-47305423320-1",
+    "bytes": 3070006,
+    "sha256": "295529e594db1d25cb1bfa137432ddb62a55cab43321d55b66ebe16416057321",
 }
 PRODUCT = {
-    "commit": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d",
-    "tree": "8d4b269947af3c62dc3a5014f4f1b0f0cdab32b3",
-    "source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+    "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
+    "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
+    "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
 }
 HELPERS = {
@@ -46,7 +46,36 @@ HELPERS = {
 }
 CONTROL_IDENTITY = dict(commit=CONTROL, tree=CONTROL_TREE,
     source_tree=HELPERS["source_tree"], bootstrap_tree=HELPERS["bootstrap_tree"])
-# The frozen producer's complete83 paths, insertion order and original bounds.
+# These are immutable expectations, not a source/native acceptance verdict.
+SOURCE_GATES = {
+    "scope": "EXPECTED_ORIGINAL_SOURCE285_BINDINGS",
+    "required_methods": 285,
+    "run_id": "47305423320",
+    "run_attempt": "1",
+    "control_commit": "14f234ac079d0a8a3c7e26bf159fb66695b56bc0",
+    "helper163": {
+        "required_methods": 163,
+        "receipt": "source163/qualification.json",
+        "original_log": "source163/unittest-original.log",
+        "controller_path": "carr-library/scripts/qualify_process_script_binding_source.py",
+        "controller_git_blob_sha1": "63eb3d33da443617a817d4f22e5e0b5127395b6b",
+        "controller_sha256": "d7297f31bcc417e4564dcc48b3b1365781b1d0df52bda6cf8078a0da02a7fd3a",
+        "manifest_path": "carr-library/tests/res02_process_script_binding_source_cases.json",
+        "manifest_git_blob_sha1": "7befca208f7cadbdb075e758e93913c47f607338"
+    },
+    "current122": {
+        "required_methods": 122,
+        "receipt": "product-source/qualification.json",
+        "original_log": "product-source/unittest-original.log",
+        "controller_path": "carr-library/scripts/qualify_current_product_nvda.py",
+        "controller_git_blob_sha1": "89ed5061720844b5db93fbecb57536f390d6bde6",
+        "controller_sha256": "ed396264b0400496bd1e7af6356976a6a3891c8419438fa0213177931dd799ae",
+        "manifest_path": "carr-library/tests/current_product_nvda_source_cases.json",
+        "manifest_git_blob_sha1": "81a8481e595745e5a5e672662c669ece3dd8f1ae",
+        "manifest_sha256": "a7f8492aa7e59b95ea3fb367d227945dd42539192b7a289db5bfa765812d405c"
+    }
+}
+# The frozen producer's complete95 paths, insertion order and original bounds.
 ORIGINALS = {
     "native/report.json": 8388608,
     "native/nvda-events.ndjson": 8388608,
@@ -118,6 +147,18 @@ ORIGINALS = {
     "cleanup-readonly-admission.json": 8388608,
     "setupapi-after-refusal.json": 8388608,
     "readonly-endpoint/setupapi-after-refusal.json": 524288,
+    "devnodes-before-removal.json": 8388608,
+    "devnodes-after-refusal.json": 8388608,
+    "readonly-endpoint/devnodes-before-removal.json": 65536,
+    "readonly-endpoint/devnodes-before-removal.request.json": 65536,
+    "readonly-endpoint/devnodes-before-removal.audio.json": 8388608,
+    "readonly-endpoint/devnodes-before-removal.stdout.bin": 65536,
+    "readonly-endpoint/devnodes-before-removal.stderr.bin": 65536,
+    "readonly-endpoint/devnodes-after-refusal.json": 65536,
+    "readonly-endpoint/devnodes-after-refusal.request.json": 65536,
+    "readonly-endpoint/devnodes-after-refusal.audio.json": 8388608,
+    "readonly-endpoint/devnodes-after-refusal.stdout.bin": 65536,
+    "readonly-endpoint/devnodes-after-refusal.stderr.bin": 65536,
     "native/reader-source.txt": 16384,
     "native/reader-state-before.json": 65536,
     "native/reader-state-after.json": 65536,
@@ -334,9 +375,9 @@ def validate_originals(selected):
             and final["product"] == PRODUCT and final["helpers"] == HELPERS,
             "The original product, helper or control identity changed.")
     rows = final["original_evidence"]
-    require(type(rows) is list and len(rows) == len(ORIGINALS) == 83
+    require(type(rows) is list and len(rows) == len(ORIGINALS) == 95
             and [row.get("path") for row in rows] == list(ORIGINALS),
-            "The complete fixed83 original inventory changed.")
+            "The complete fixed95 original inventory changed.")
     present = {"final.json"}
     for row in rows:
         name = row["path"]
@@ -368,6 +409,7 @@ def build_manifest(selected, inventory, collector):
         source_run=RUN, source_attempt=ATTEMPT, source_job=JOB, source_control=CONTROL,
         source_control_tree=CONTROL_TREE, source_branch=BRANCH, artifact=ARTIFACT,
         collector=collector, product=PRODUCT, helpers=HELPERS,
+        source_gate_expectation=SOURCE_GATES, source_gate_readmission="NOT_RUN_BY_COLLECTOR",
         original_final_status=final["status"], native_acceptance="NOT_READMITTED_BY_COLLECTOR",
         complete_product_acceptance="NOT_ESTABLISHED", primary_job_log="UNAVAILABLE_TRANSPORT_CLOSED",
         original_inventory=final["original_evidence"], archive_inventory=inventory,
