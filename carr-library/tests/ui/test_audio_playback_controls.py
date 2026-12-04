@@ -256,8 +256,10 @@ def segment_view():
 @pytest.mark.parametrize('selected', [1, 2])
 def test_refresh_preserves_exact_segment_selection_without_rebuilding(segment_view, selected):
     choice = segment_view.segment_choice
-    # Distinct PCM frame starts can share the same two-decimal display text.
-    assert choice.GetItems()[1] == choice.GetItems()[2]
+    # Distinct PCM frame starts must remain distinguishable in the native choice.
+    assert choice.GetItems()[1].startswith('2. ')
+    assert choice.GetItems()[2].startswith('3. ')
+    assert choice.GetItems()[1] != choice.GetItems()[2]
     choice.SetSelection(selected)
     AudioStudioDialog._refresh_playback_choices(segment_view)
     assert choice.GetSelection() == selected
@@ -287,4 +289,30 @@ def test_refresh_rebuilds_changed_labels_without_losing_exact_selection(segment_
     AudioStudioDialog._refresh_playback_choices(segment_view)
     assert choice.GetSelection() == 2
     assert choice.rebuilds == 2
-    assert all(label.startswith('Localized: ') for label in choice.GetItems())
+    assert choice.GetItems()[0].startswith('Localized: ')
+    assert choice.GetItems()[1].startswith('2. Localized: ')
+    assert choice.GetItems()[2].startswith('3. Localized: ')
+
+
+
+@pytest.mark.parametrize('rate', [8000, 44100, 48000, 96000, 192000])
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels(segment_view, rate, language, monkeypatch):
+    template = '{seconds:.2f} с — {title}' if language == 'uk' else '{seconds:.2f} seconds — {title}'
+    monkeypatch.setattr('carr_library.ui.audio_studio._studio_text',
+                        lambda self, message, **values: template.format(**values))
+    player, choice = segment_view.playback, segment_view.segment_choice
+    player.segments = ((0.0, 'Початок'), (1 / rate, 'Мітка'), (2 / rate, 'Мітка'), (1.0, 'End'))
+    raw = [template.format(seconds=seconds, title=title) for seconds, title in player.segments]
+    AudioStudioDialog._refresh_playback_choices(segment_view)
+    assert choice.GetItems() == [raw[0], '2. ' + raw[1], '3. ' + raw[2], raw[3]]
+    rebuilds = choice.rebuilds
+    for index in (1, 2):
+        choice.SetSelection(index)
+        AudioStudioDialog._refresh_playback_choices(segment_view)
+        assert choice.GetSelection() == index
+        assert choice.rebuilds == rebuilds
+    player.segments = ((1 / rate, 'Мітка'),)
+    AudioStudioDialog._refresh_playback_choices(segment_view)
+    assert choice.GetItems() == [raw[1]]
+    assert choice.GetSelection() == 0
