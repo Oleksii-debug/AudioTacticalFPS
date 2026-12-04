@@ -23,6 +23,10 @@ _CATALOG = 'Багатомовне ядро/omnivoice_languages.tsv'
 _MODELS = 'Моделі/GGUF'
 _NATIVE = 'Інструменти/OmniVoiceVulkan'
 _CPU_NATIVE = 'Інструменти/OmniVoiceCPU'
+_AVX2_NATIVE = 'Інструменти/OmniVoiceCPUAVX2'
+# RES-02 reproducible producer 47221659574; guarded inference 47232455561.
+_AVX2_DLL_SHA256 = '6b230d7dcdcbcb2cbef01bd340a62d544c4a17a40d91be35be07036db9a15f65'
+_AVX2_OBSERVER_SHA256 = '653ffbfbf3b43dbb613a7483a149707642fd10c335333ddf6d2b2da95773849e'
 # Two reproducible Windows builds and native ABI acceptance: run 47145374195.
 _CPU_DLL_SHA256 = 'b119b3335bb17a4d16971ccf6165e32b7981a7f3f01b6a44210817d4c7765665'
 _ASSETS = {
@@ -57,7 +61,122 @@ def offline(event, args):
     if event.startswith('socket.') or event in ('os.system', 'subprocess.Popen'):
         raise PermissionError('The OmniVoice worker uses local inputs and no subprocesses.')
 
-sys.addaudithook(offline)
+
+# The pure receipt contract is received from the exact RES-02 reviewed
+# res02_omnivoice_avx2.py at 4658ac9ef4ced69ac942e8ba5a32c1686402711c.
+REQUIRED_LEAF1 = sum(1 << bit for bit in (0, 9, 12, 19, 20, 26, 27, 28))
+REQUIRED_LEAF7 = 1 << 5
+AVX2_OBSERVER_SHA256 = '@AVX2_OBSERVER_SHA256@'
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def validate_capabilities(value, *, expected_process_mask=None):
+    keys = {'schema', 'kind', 'pid', 'processor_group', 'process_mask', 'system_mask',
+            'process_mask_after', 'system_mask_after', 'thread_mask_before',
+            'thread_mask_after', 'processors'}
+    require(type(value) is dict and set(value) == keys
+            and value['schema'] == 1 and type(value['schema']) is int
+            and value['kind'] == 'windows-avx2-os-state', 'Wrong native capability receipt.')
+    for key in ('pid', 'process_mask', 'system_mask', 'process_mask_after',
+                'system_mask_after', 'thread_mask_before', 'thread_mask_after'):
+        require(type(value[key]) is int and 0 < value[key] < 2**64,
+                'Malformed native CPU observation: ' + key)
+    require(type(value['processor_group']) is int and 0 <= value['processor_group'] < 64,
+            'Unsupported processor group observation.')
+    mask, system = value['process_mask'], value['system_mask']
+    require(not mask & ~system and value['process_mask_after'] == mask
+            and value['system_mask_after'] == system
+            and value['thread_mask_before'] == value['thread_mask_after']
+            and not value['thread_mask_before'] & ~mask,
+            'Capability observation changed actual affinity.')
+    if expected_process_mask is not None:
+        require(type(expected_process_mask) is int and expected_process_mask == mask,
+                'The capability child did not inspect its actual loading process affinity.')
+    rows = value['processors']
+    bits = [i for i in range(64) if mask & (1 << i)]
+    require(type(rows) is list and len(rows) == len(bits), 'Missing permitted processor observations.')
+    for bit, row in zip(bits, rows):
+        require(type(row) is dict and set(row) ==
+                {'bit', 'maximum_leaf', 'leaf1_ecx', 'leaf7_ebx', 'xgetbv_called', 'xcr0'},
+                'Malformed per-processor capability evidence.')
+        require(type(row['bit']) is int and row['bit'] == bit
+                and type(row['maximum_leaf']) is int and 7 <= row['maximum_leaf'] < 2**32,
+                'The CPUID observation is missing or belongs to another processor.')
+        for key in ('leaf1_ecx', 'leaf7_ebx'):
+            require(type(row[key]) is int and 0 <= row[key] < 2**32, 'Malformed CPUID register.')
+        require(row['leaf1_ecx'] & REQUIRED_LEAF1 == REQUIRED_LEAF1
+                and row['leaf7_ebx'] & REQUIRED_LEAF7 == REQUIRED_LEAF7,
+                'A permitted processor lacks the explicit AVX2/FMA instruction capability.')
+        require(row['xgetbv_called'] is True and type(row['xcr0']) is int
+                and 0 <= row['xcr0'] < 2**64 and row['xcr0'] & 6 == 6,
+                'Windows has not enabled both XMM and YMM state for this processor.')
+    return value
+
+
+def _avx2_affinity(kernel, process):
+    from ctypes import wintypes
+    allowed, system = ctypes.c_size_t(), ctypes.c_size_t()
+    require(kernel.GetProcessAffinityMask(process, ctypes.byref(allowed), ctypes.byref(system)),
+            'Cannot recheck the optimized worker CPU mask.')
+    count = wintypes.USHORT(64)
+    groups = (wintypes.USHORT * 64)()
+    kernel.GetProcessGroupAffinity.argtypes = (wintypes.HANDLE,
+        ctypes.POINTER(wintypes.USHORT), ctypes.POINTER(wintypes.USHORT))
+    kernel.GetProcessGroupAffinity.restype = wintypes.BOOL
+    require(kernel.GetProcessGroupAffinity(process, ctypes.byref(count), groups)
+            and count.value == 1 and 0 <= groups[0] < 64,
+            'The optimized worker requires a single observed processor group.')
+    require(allowed.value and not allowed.value & ~system.value,
+            'The optimized worker has an invalid CPU mask.')
+    return allowed.value, system.value, groups[0]
+
+
+def _avx2_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, 'Duplicate key in native capability observation.')
+        result[key] = value
+    return result
+
+
+def _avx2_guard(native, kernel, process, expected_mask):
+    import json
+    import subprocess
+    before = _avx2_affinity(kernel, process)
+    require(before[0] == expected_mask, 'The optimized worker CPU mask changed before inspection.')
+    observer = Path(native) / 'capability.exe'
+    require(observer.is_absolute(), 'Use the authenticated local capability executable.')
+    with observer.open('rb') as stream:
+        raw = stream.read(23041)
+    require(len(raw) == 23040 and sha256(raw).hexdigest() == AVX2_OBSERVER_SHA256,
+            'The reviewed baseline capability executable changed.')
+    # The parent runtime retains exact readers for both executable and DLL.
+    # This one fixed child is launched before any third-party code and remains
+    # inside the existing owned Windows job. No breakaway or shell is allowed.
+    result = subprocess.run([str(observer)], stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False,
+        cwd=str(Path.cwd()), timeout=15, check=False,
+        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= 32768,
+            'The native capability observation failed.')
+    receipt = validate_capabilities(json.loads(result.stdout, object_pairs_hook=_avx2_pairs),
+                                    expected_process_mask=before[0])
+    require(receipt['system_mask'] == before[1] and receipt['processor_group'] == before[2],
+            'The capability child observed another processor group or system mask.')
+    require(_avx2_affinity(kernel, process) == before,
+            'The optimized worker CPU mask changed during inspection.')
+    return before
+
+optimized = Path(native).name == '@AVX2_DIR@'
+if optimized and (device != 'CPU' or sys.platform != 'win32'
+                  or ctypes.sizeof(ctypes.c_void_p) != 8):
+    raise RuntimeError('The optimized OmniVoice pack requires Windows x64 CPU execution.')
+if not optimized:
+    sys.addaudithook(offline)
 if sys.platform == 'win32':
     from ctypes import wintypes
     kernel = ctypes.WinDLL('kernel32', use_last_error=True)
@@ -87,6 +206,10 @@ if sys.platform == 'win32':
         if (not kernel.GetProcessAffinityMask(process, ctypes.byref(actual), ctypes.byref(current_system))
                 or actual.value != mask or actual.value & ~current_system.value):
             raise RuntimeError('Could not verify the applied worker CPU budget.')
+if optimized:
+    avx2_state = _avx2_guard(native, kernel, process, mask)
+    # From here onwards even the optimized worker forbids Python subprocesses.
+    sys.addaudithook(offline)
 raw = sys.stdin.buffer.read(1601)
 if len(raw) > 1600:
     raise ValueError('Choose a short OmniVoice speech segment.')
@@ -96,6 +219,9 @@ if not 1 <= len(text) <= 400:
 import numpy as np
 namespace = {'__name__': '_kx47_omnivoice', '__file__': script}
 exec(compile(source, script, 'exec'), namespace)
+if optimized:
+    require(_avx2_affinity(kernel, process) == avx2_state,
+            'The optimized worker CPU mask changed before the pinned loader opens the DLL.')
 model = namespace['UnifiedVoiceModel'](Path(models), Path.cwd(), Path(native), device=device)
 try:
     samples, rate = model.synthesize('sample', language, text, steps=8)
@@ -114,15 +240,16 @@ try:
         stream.writeframes(pcm.tobytes())
 finally:
     model.close()
-'''
+'''.replace('@AVX2_OBSERVER_SHA256@', _AVX2_OBSERVER_SHA256).replace(
+    '@AVX2_DIR@', Path(_AVX2_NATIVE).name)
 
 
 def _worker_cpu_slots(device, native):
-    # Only the independently admitted CPU pack has a two-slot diagnostic.
+    # The separately reviewed baseline and AVX2 CPU packs use the same broker.
     # Do not increase unbrokered work or change the legacy/Vulkan route.
     if device != 'CPU':
         return '2'
-    if native != _CPU_NATIVE:
+    if native not in (_CPU_NATIVE, _AVX2_NATIVE):
         return '1'
     from ..operations.broker import current_cpu_allowance
     allowed = current_cpu_allowance()
@@ -210,16 +337,25 @@ def _runtime_spec(device=None, *, runtime_sha=None, root=None):
     """Select a pinned inventory; existing manifests never auto-switch packs."""
     cpu = {name: checksum for name, checksum in _ASSETS.items()
            if not name.startswith(_NATIVE + '/')}
+    optimized = dict(cpu)
     cpu[_CPU_NATIVE + '/libomnivoice.dll'] = _CPU_DLL_SHA256
+    optimized[_AVX2_NATIVE + '/libomnivoice.dll'] = _AVX2_DLL_SHA256
+    optimized[_AVX2_NATIVE + '/capability.exe'] = _AVX2_OBSERVER_SHA256
     if runtime_sha is None:
-        # Only new enrollment can opt into the separately installed CPU pack.
-        if device == 'CPU' and root is not None and os.path.lexists(Path(root) / _CPU_NATIVE):
-            return _CPU_NATIVE, cpu
+        # Keep the existing CPU preference when both variants are present.
+        # An owner may select the separate AVX2-only toolkit for new enrollment.
+        if device == 'CPU' and root is not None:
+            if os.path.lexists(Path(root) / _CPU_NATIVE):
+                return _CPU_NATIVE, cpu
+            if os.path.lexists(Path(root) / _AVX2_NATIVE):
+                return _AVX2_NATIVE, optimized
         return _NATIVE, _ASSETS
     if runtime_sha == digest(_ASSETS):
         return _NATIVE, _ASSETS
     if device == 'CPU' and runtime_sha == digest(cpu):
         return _CPU_NATIVE, cpu
+    if device == 'CPU' and runtime_sha == digest(optimized):
+        return _AVX2_NATIVE, optimized
     raise ModelManifestError('The OmniVoice runtime identity is not reviewed for this device.')
 
 
@@ -228,8 +364,9 @@ def _runtime(root, cancelled, *, interpreter_sha=None, device=None, runtime_sha=
     _cancelled(cancelled)
     native, assets = _runtime_spec(device, runtime_sha=runtime_sha)
     root = checked_directory(local_path(root))
-    if os.name == 'nt' or native == _CPU_NATIVE:
-        expected_dlls = {Path(name).name for name in assets if name.startswith(native + '/')}
+    if os.name == 'nt' or native in (_CPU_NATIVE, _AVX2_NATIVE):
+        expected_dlls = {Path(name).name for name in assets if name.startswith(native + '/')
+                         and Path(name).suffix.casefold() == '.dll'}
         if {path.name for path in checked_directory(root / native).iterdir()
                 if path.suffix.casefold() == '.dll'} != expected_dlls:
             raise ModelManifestError('The KX-47 OmniVoice DLL set differs from the reviewed package.')
