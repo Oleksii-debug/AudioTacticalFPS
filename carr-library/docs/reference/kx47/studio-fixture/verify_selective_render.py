@@ -80,6 +80,7 @@ def line_events(timeline):
             if event['kind'] == 'line']
 
 
+SHORT_ROLES = ('Guide', 'Guide', 'Guest', 'Guest', 'Guide')
 SHORT_PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic')
 SHORT_LANGUAGE_OVERRIDES = (None, 'uk', None, None, None)
 # Independent fixture expectations, not values derived from the production code.
@@ -178,8 +179,41 @@ def verify_reaction_pcm(source, stem, total_frames):
             remaining -= block
 
 
+def verify_caption_identity(lines, expected_text, expected_roles):
+    """Bind caption text and speaker to the authored fixture, not to another receipt."""
+    require(len(lines) == len(expected_text) == len(expected_roles), 'Caption inventory mismatch')
+    require([line['text'] for line in lines] == list(expected_text), 'Subtitle text changed')
+    require([line['role'] for line in lines] == list(expected_roles), 'Subtitle speaker changed')
+
+
+def verify_chapter_pcm(folder, chapters, rate):
+    """Compare each chapter with the corresponding physical master PCM interval."""
+    with wave.open(str(folder / 'master.wav'), 'rb') as master:
+        require((master.getframerate(), master.getnchannels(), master.getsampwidth()) ==
+                (rate, 2, 2), 'Master PCM format mismatch')
+        cursor = 0
+        for number, chapter in enumerate(chapters, 1):
+            end = chapter['end_frame']
+            require(chapter['start_frame'] == cursor and cursor < end <= master.getnframes(),
+                    'Chapter PCM interval mismatch')
+            with wave.open(str(folder / f'chapter-{number:06d}.wav'), 'rb') as audio:
+                require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes()) ==
+                        (rate, 2, 2, end - cursor), 'Chapter PCM format mismatch')
+                remaining = end - cursor
+                while remaining:
+                    frames = min(remaining, 4096)
+                    chunk = audio.readframes(frames)
+                    actual = master.readframes(frames)
+                    require(len(chunk) == len(actual) == frames * 4 and chunk == actual,
+                            f'Chapter PCM differs from master: {number}')
+                    remaining -= frames
+            cursor = end
+        require(cursor == master.getnframes(), 'Chapter PCM does not span master')
+
+
 def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
-                  profiles=SHORT_PROFILES, language_overrides=SHORT_LANGUAGE_OVERRIDES):
+                  profiles=SHORT_PROFILES, language_overrides=SHORT_LANGUAGE_OVERRIDES,
+                  expected_roles=SHORT_ROLES):
     folder = Path(result['output']).parent
     require(result['status'] == 'complete', 'Production did not complete')
     require(Path(result['output']).name == 'master.mp3', 'MP3 was not selected')
@@ -203,13 +237,14 @@ def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
                 'Chapter PCM does not match its frame interval')
         cursor = chapter['end_frame']
     require(cursor == master.frames, 'Chapters do not span the master')
+    verify_chapter_pcm(folder, timeline['chapters'], RATE)
     require(len(result['stem_names']) >= 3, 'Role/effect stems missing')
     for name in result['stem_names']:
         stem = wav_info(folder / name)
         require((stem.rate, stem.channels, stem.frames) == (RATE, 2, master.frames),
                 'Stem duration or geometry mismatch')
     lines = timeline['lines']
-    require([line['text'] for line in lines] == expected_text, 'Subtitle text changed')
+    verify_caption_identity(lines, expected_text, expected_roles)
     require(all(0 <= line['start_frame'] < line['end_frame'] <= master.frames for line in lines),
             'Subtitle bounds outside master')
     require(all(a['end_frame'] <= b['start_frame'] for a, b in zip(lines, lines[1:])),
