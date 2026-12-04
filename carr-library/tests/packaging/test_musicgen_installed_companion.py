@@ -267,3 +267,53 @@ def test_complete_source_zip_binds_actual_git_blobs_and_refuses_changed_source(t
         API.source_archive(refused, product, listing, PACKAGE, CARRIER, observer)
     assert not refused.exists()
     assert API.verify_archive(target, expected, PACKAGE, CARRIER)["sha256"] == record["sha256"]
+
+
+def test_late_earlier_file_mutation_is_denied_or_refused_before_publication_success(tmp_path, monkeypatch):
+    root = tmp_path.resolve()
+    stage = root / "stage"
+    stage.mkdir()
+    code_zip, code_expected = archive(stage, {"MusicGen-CPU/code/a.dll": b"original code"})
+    code_zip.rename(stage / "code.zip")
+    source_zip, source_expected = archive(stage, {"Resonance-source/original.py": b"original source"})
+    source_zip.rename(stage / "source.zip")
+    (stage / "companion-manifest.json").write_bytes(b'{"fixture":"original"}\n')
+    (stage / "START_MUSICGEN_UK.txt").write_bytes(b"original guide")
+    code_inverse = API.verify_archive(stage / "code.zip", code_expected, PACKAGE, CARRIER)
+    source_inverse = API.verify_archive(stage / "source.zip", source_expected, PACKAGE, CARRIER)
+    delivery = {"status": "PASS", "complete_zip_inverse": code_inverse, "source_zip_inverse": source_inverse,
+        "files": {name: API.row((stage / name).read_bytes()) for name in (
+            "code.zip", "source.zip", "companion-manifest.json", "START_MUSICGEN_UK.txt")}}
+    delivery_raw = API.encode(delivery)
+    (stage / "delivery.json").write_bytes(delivery_raw)
+    output = root / "published"
+    original_inverse = API.verify_archive
+    attempted, denied = [], []
+
+    def mutate_during_later_inverse(path, expected, package, carrier):
+        result = original_inverse(path, expected, package, carrier)
+        if path == output / "code.zip":
+            attempted.append(path)
+            try:
+                with (output / "START_MUSICGEN_UK.txt").open("r+b", buffering=0) as writer:
+                    writer.write(b"mutated_ guide")
+                    writer.flush()
+                    os.fsync(writer.fileno())
+            except PermissionError:
+                assert os.name == "nt"
+                denied.append(path)
+        return result
+
+    monkeypatch.setattr(API, "verify_archive", mutate_during_later_inverse)
+    try:
+        API.publish_delivery(stage, output, delivery, delivery_raw, "code.zip", code_expected,
+                             "source.zip", source_expected, PACKAGE, CARRIER)
+    except ValueError as error:
+        assert not denied and "earlier published transfer file changed" in str(error)
+        assert (output / "START_MUSICGEN_UK.txt").read_bytes() == b"mutated_ guide"
+    else:
+        assert denied == attempted == [output / "code.zip"]
+        assert (output / "START_MUSICGEN_UK.txt").read_bytes() == b"original guide"
+    assert attempted == [output / "code.zip"]
+    assert output.is_dir() and not stage.exists()
+    assert not (root / "companion-delivery.json").exists()

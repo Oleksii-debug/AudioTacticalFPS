@@ -32,7 +32,7 @@ MIB = 1024**2
 MAX_ARCHIVE = 2 * 1024**3 - 1
 MAX_EVIDENCE = 64 * MIB
 MAX_SOURCE_EXPANDED = 192 * MIB
-SOURCE_CASES = 42
+SOURCE_CASES = 43
 DIAGNOSTICS = frozenset((
     ".github/scripts/musicgen_continuation_carrier.py",
     ".github/scripts/invoke-musicgen-continuation-offline.ps1",
@@ -310,22 +310,34 @@ def source_archive(path, product, listing, package, carrier, observer):
 
 def publish_delivery(stage, output, delivery, delivery_raw, archive_name,
                      archive_expected, source_name, source_expected, package, carrier):
-    """Re-admit the committed destination; leave it in place if proof fails."""
+    """Hold every committed file across inverse checks and the final hash sweep."""
     package.publish_directory_no_replace(stage, output)
     package.checked_directory(package.model_manifest.local_path(output))
-    require(package._inventory(output, lambda: False) == set(delivery["files"]) | {"delivery.json"},
+    expected_files = {**delivery["files"], "delivery.json": row(delivery_raw)}
+    require(package._inventory(output, lambda: False) == set(expected_files),
             "The published transfer has missing or unexpected files.")
-    require(package._read(output / "delivery.json") == delivery_raw,
-            "The published transfer receipt changed.")
-    for name, expected in delivery["files"].items():
-        checksum, size = package.model_manifest._digest_snapshot(output / name,
-            max_bytes=expected["bytes"], expected_root=output, require_unlinked=True)
-        require(expected == {"bytes": size, "sha256": checksum},
-                "A published transfer file changed.")
-    require(verify_archive(output / archive_name, archive_expected, package, carrier)
-            == delivery["complete_zip_inverse"], "Published code ZIP inverse changed.")
-    require(verify_archive(output / source_name, source_expected, package, carrier)
-            == delivery["source_zip_inverse"], "Published source ZIP inverse changed.")
+    with ExitStack() as stack:
+        held = []
+        for name, expected in expected_files.items():
+            path = output / name
+            before = package.plain(path)
+            require(before.st_nlink == 1 and before.st_size == expected["bytes"],
+                    "A published transfer file changed length or identity.")
+            identity = package.file_identity(before)
+            stream = stack.enter_context(package.verified_reader(path, expected_identity=identity))
+            require(carrier.held_hash(stream, expected["bytes"]) == expected["sha256"],
+                    "A published transfer file changed.")
+            held.append((path, stream, identity, expected))
+        require(verify_archive(output / archive_name, archive_expected, package, carrier)
+                == delivery["complete_zip_inverse"], "Published code ZIP inverse changed.")
+        require(verify_archive(output / source_name, source_expected, package, carrier)
+                == delivery["source_zip_inverse"], "Published source ZIP inverse changed.")
+        for path, stream, identity, expected in held:
+            require(carrier.held_hash(stream, expected["bytes"]) == expected["sha256"]
+                    and package.file_identity(package.plain(path)) == identity,
+                    "An earlier published transfer file changed during later verification.")
+        require(package._inventory(output, lambda: False) == set(expected_files),
+                "The published transfer inventory changed before context exit.")
 
 
 def guide(original):
