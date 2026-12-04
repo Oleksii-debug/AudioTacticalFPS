@@ -1281,7 +1281,8 @@ def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
         raise ValueError('Pending import backup has missing or unlisted files.')
     verified = stage / '.pending-import-verify'
     verified.mkdir(mode=0o700)
-    try:
+    import shutil
+    with _close_stage_resource(verified, label='Pending verification stage', close=shutil.rmtree):
         for entry in metadata['files']:
             _check(cancelled)
             name = entry['filename']
@@ -1293,9 +1294,6 @@ def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
                             journal_path=verified / 'imports.sqlite', cancelled=cancelled)
         if _component_inventory(source, cancelled=cancelled) != before:
             raise ValueError('Pending import backup changed during verification.')
-    finally:
-        import shutil
-        shutil.rmtree(verified)
 
 
 def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: False,
