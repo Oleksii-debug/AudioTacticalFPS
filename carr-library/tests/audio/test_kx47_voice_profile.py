@@ -435,3 +435,53 @@ def test_invalid_last_reference_rejects_entire_enrollment_before_models(input_da
         module.create_voice_profile(root, selected, profile, python=_reviewed_python())
     assert (recording.read_bytes(), last.read_bytes()) == before
     assert not profile.exists() and not list(profile.parent.glob('.kx47-*'))
+
+
+def _with_riff_metadata(path, target, *, before_data):
+    raw = path.read_bytes()
+    # Synthetic WAVs use the standard 16-byte fmt chunk.
+    assert raw[36:40] == b'data'
+    offset = 36 if before_data else len(raw)
+    chunk = b'JUNK' + pack('<I', 4) + b'test'
+    result = raw[:offset] + chunk + raw[offset:]
+    target.write_bytes(result[:4] + pack('<I', len(result) - 8) + result[8:])
+
+
+@pytest.mark.parametrize('width', [1, 2, 3, 4])
+@pytest.mark.parametrize('channels', [1, 2])
+@pytest.mark.parametrize('before_data', [True, False])
+def test_metadata_only_copy_is_not_an_independent_reference(input_data, monkeypatch, width, channels, before_data):
+    root, recording, profile = input_data
+    sample = (129 if width == 1 else 1).to_bytes(width, 'little')
+    with wave.open(str(recording), 'wb') as stream:
+        stream.setparams((channels, width, 8000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(sample * channels * 12000)
+    copy = recording.with_name('Metadata only.wav')
+    _with_riff_metadata(recording, copy, before_data=before_data)
+    originals = [path.read_bytes() for path in (recording, copy)]
+    assert sha256(originals[0]).digest() != sha256(originals[1]).digest()
+    monkeypatch.setattr(module, '_capture_models', lambda *a, **k: pytest.fail('Duplicate PCM reached models'))
+    monkeypatch.setattr(module, 'run_engine', lambda *a, **k: pytest.fail('Duplicate PCM reached child'))
+    with pytest.raises(ValueError, match='identical PCM audio'):
+        module.create_voice_profile(root, [recording, copy], profile, python=_reviewed_python())
+    assert [path.read_bytes() for path in (recording, copy)] == originals
+    assert not profile.exists() and not list(profile.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('difference', ['rate', 'last_frame'])
+def test_distinct_geometry_or_late_pcm_difference_remains_eligible(input_data, difference):
+    root, recording, profile = input_data
+    # More than one read block: do not confuse a common prefix with a duplicate.
+    pcm = b'\x10\x01' * 96000
+    with wave.open(str(recording), 'wb') as stream:
+        stream.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(pcm)
+    other = recording.with_name('Distinct reference.wav')
+    with wave.open(str(other), 'wb') as stream:
+        stream.setparams((1, 2, 24000 if difference == 'rate' else 16000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(pcm if difference == 'rate' else pcm[:-2] + b'\x11\x01')
+    expected = [sha256(path.read_bytes()).hexdigest() for path in (recording, other)]
+    result = module.create_voice_profile(root, [recording, other], profile, python=_reviewed_python())
+    assert result['inputs_sha256'] == expected
+    assert result['sha256'] == sha256(profile.read_bytes()).hexdigest()
+    assert not list(profile.parent.glob('.kx47-*'))
