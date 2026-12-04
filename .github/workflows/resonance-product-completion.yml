@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: resonance-product-completion-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   PRODUCT_SOURCE_SHA: ${{ github.sha }}
