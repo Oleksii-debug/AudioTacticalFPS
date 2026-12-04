@@ -198,4 +198,12 @@ UK = {
     'cancelled': 'скасовано',
     'failed': 'помилка',
     'complete': 'завершено',
+    "Download about 5.3 GB of original Hy-MT3 model and runtime components? Preparation needs at least 12 GiB of free space and creates a new separate folder. The model uses the Apache 2.0 license; the original component licenses will be saved with it. Preparation runs the local setup program. The translator starts only when you press Start. Your library text is not sent during installation.": "Завантажити приблизно 5,3 ГБ оригінальної моделі Hy-MT3 та компонентів рушія? Для підготовки потрібно щонайменше 12 ГіБ вільного місця; буде створено нову окрему папку. Модель поширюється за ліцензією Apache 2.0; оригінальні ліцензії компонентів буде збережено разом із нею. Підготовка запускає локальну програму встановлення. Перекладач запускається лише після натискання кнопки «Запустити». Під час встановлення текст вашої бібліотеки не надсилається.",
+    "Verified translator input: {name}": "Перевірено компонент перекладача: {name}",
+    " of {size} MiB": " із {size} МіБ",
+    "Downloading {name}: {received} MiB{total}": "Завантаження {name}: {received} МіБ{total}",
+    "Building the local translator from verified originals.": "Підготовка локального перекладача з перевірених оригінальних компонентів.",
+    "The setup worker finished; verifying the complete local translator.": "Встановлення завершено; перевіряється весь пакет локального перекладача.",
+    "Local Hy-MT3 installation is not available in this build.": "У цій версії встановлення локального Hy-MT3 ще недоступне.",
+    "Local translation operation was cancelled.": "Операцію локального перекладу скасовано.",
 }

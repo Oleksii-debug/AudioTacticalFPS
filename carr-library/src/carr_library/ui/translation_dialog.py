@@ -13,7 +13,8 @@ from ..assistant.translation_structure import capture_text, source_text, structu
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
 from .translation_labels import UK
-from .local_translation import LocalTranslationControls, TranslationCloseGuard
+from .local_translation import TranslationCloseGuard
+from .local_hymt_translation import LocalHyMTControls
 
 
 class TranslationController:
@@ -119,7 +120,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                         style=wx.TE_MULTILINE | wx.TE_READONLY)
     status = field('Preview, language inventory and charge status', proportion=1,
                    style=wx.TE_MULTILINE | wx.TE_READONLY)
-    local_controls = LocalTranslationControls(
+    local_controls = LocalHyMTControls(
         wx, frame, dialog, layout, field, translate=t,
         begin=lambda *args, **kwargs: begin(*args, **kwargs),
         busy=lambda: busy, closing=lambda: close_guard is not None and close_guard.closing,
