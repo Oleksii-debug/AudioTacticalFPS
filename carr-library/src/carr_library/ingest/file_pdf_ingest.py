@@ -162,6 +162,7 @@ class FilePdfIngest(RuntimeBoundIngest):
         row = self._job(workspace, job)
         self._cancelled = cancelled
         completion_write = False
+        recover_publication = None
         try:
             path = self._path(root, relative)
             with self._open(path, asset=row['asset'], cancelled=cancelled) as (reader, document, snapshot):
@@ -216,16 +217,29 @@ class FilePdfIngest(RuntimeBoundIngest):
                 with self.transaction():
                     self._set(job, 'conflict', 'active_revision_changed')
                 return self.inspect(workspace, job)
+            def recover_publication():
+                # Cancellation may stop publication, but cannot undo a catalog
+                # commit. Recheck accepted rows without reapplying that stop.
+                previous = self._cancelled
+                self._cancelled = lambda: False
+                try:
+                    return self._reconcile_publication(row, self._published)
+                finally:
+                    self._cancelled = previous
+
             self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
                                           self._pages(row))
+            recover_publication = None
             completion_write = True
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)
         except InterruptedError as primary:
-            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
+            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write,
+                                 recover_publication=recover_publication)
             return self.inspect(workspace, job)
         except Exception as primary:
             self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary,
-                                 preserve_terminal=completion_write)
+                                 preserve_terminal=completion_write,
+                                 recover_publication=recover_publication)
             raise

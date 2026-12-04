@@ -124,6 +124,7 @@ class StreamedTextIngest(Ingest):
             raise IngestError('invalid streamed step limit')
         row = self._job(workspace, job)
         completion_write = False
+        recover_publication = None
         try:
             path, plan = self._source(root, relative, cancelled=cancelled)
             if (plan.digest, len(plan.fragments), canonical(self.profile.configuration())) != (
@@ -172,18 +173,23 @@ class StreamedTextIngest(Ingest):
             # The final source checksum and native identity have been checked.
             # A cancelled page generator rolls back the whole existing catalog
             # transaction. Once it commits, report its durable completion.
+            recover_publication = lambda: self._reconcile_publication(
+                row, lambda current: self._published(current, plan, lambda: False))
             self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
                                           self._pages(row, plan, cancelled))
+            recover_publication = None
             completion_write = True
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)
         except InterruptedError as primary:
-            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
+            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write,
+                                 recover_publication=recover_publication)
             return self.inspect(workspace, job)
         except Exception as primary:
             # A post-commit journal failure can still be reconciled from the
             # exact stored source on the next run; no partial revision is made.
             self._record_failure(job, 'failed', 'streamed_validation_failed', primary,
-                                 preserve_terminal=completion_write)
+                                 preserve_terminal=completion_write,
+                                 recover_publication=recover_publication)
             raise
