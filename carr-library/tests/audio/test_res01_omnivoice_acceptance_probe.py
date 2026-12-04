@@ -546,3 +546,77 @@ def test_require_avx2_pack_cli(tmp_path, monkeypatch, flags, valid):
         with pytest.raises(SystemExit) as exc:
             probe.main()
         assert exc.value.code == 2 and not seen
+
+
+# Objective per-line metrics from real synthetic PCM, not voice quality scores.
+def _diagnostic_pcm(path, samples, rate=24000):
+    import struct
+    with wave.open(str(path), 'wb') as audio:
+        audio.setparams((2, 2, rate, 0, 'NONE', 'not compressed'))
+        audio.writeframes(b''.join(struct.pack('<hh', *row) for row in samples))
+
+
+def test_dialogue_metrics_exact_channels_and_silence(tmp_path):
+    import math
+    path = tmp_path / 'signal.wav'
+    _diagnostic_pcm(path, [(0, 0), (32767, -32768), (0, 0), (-3, 4), (0, 0), (0, 0), (100, 0)])
+    with wave.open(str(path), 'rb') as audio:
+        first, second = probe.dialogue_pcm_metrics(audio, [(0, 4), (4, 7)], 7)
+    assert first['peak_abs_pcm16'] == [32767, 32768]
+    assert first['rail_samples'] == [1, 1]
+    assert first['rms_pcm16'] == pytest.approx([math.sqrt((32767**2+9)/4), math.sqrt((32768**2+16)/4)])
+    assert first['mean_pcm16'] == [8191, -8191]
+    assert first['digital_zero_frames'] == 2
+    assert first['leading_digital_zero_frames'] == 1
+    assert first['trailing_digital_zero_frames'] == 0
+    assert second['longest_digital_zero_run_frames'] == 2
+    assert second['leading_digital_zero_frames'] == 2
+    assert second['peak_abs_pcm16'] == [100, 0]
+
+
+def test_dialogue_metrics_cross_block_silence_and_trailing(tmp_path):
+    path = tmp_path / 'signal.wav'
+    _diagnostic_pcm(path, [(1, -1)] + [(0, 0)] * 17000 + [(1, 1)] + [(0, 0)] * 5)
+    with wave.open(str(path), 'rb') as audio:
+        row, = probe.dialogue_pcm_metrics(audio, [(0, 17007)], 17007)
+    assert row['longest_digital_zero_run_frames'] == 17000
+    assert row['trailing_digital_zero_frames'] == 5
+    assert row['digital_zero_frames'] == 17005
+
+
+@pytest.mark.parametrize('intervals,frames,rate', [
+    ([], 4, 24000), ([(0, 0)], 4, 24000), ([(0, 5)], 4, 24000),
+    ([(0, 3), (2, 4)], 4, 24000), ([(True, 4)], 4, 24000),
+    ([(0, 4.0)], 4, 24000), ([(0, 4)], 5, 24000), ([(0, 4)], 4, 16000),
+])
+def test_dialogue_metrics_invalid_geometry(tmp_path, intervals, frames, rate):
+    path = tmp_path / 'signal.wav'
+    _diagnostic_pcm(path, [(1, 1)] * 4, rate)
+    with wave.open(str(path), 'rb') as audio, pytest.raises(ValueError):
+        probe.dialogue_pcm_metrics(audio, intervals, frames)
+
+
+def test_dialogue_metrics_truncated_pcm(tmp_path):
+    path = tmp_path / 'signal.wav'
+    _diagnostic_pcm(path, [(1, 1)] * 4)
+    path.write_bytes(path.read_bytes()[:-2])
+    with wave.open(str(path), 'rb') as audio, pytest.raises(ValueError, match='Incomplete'):
+        probe.dialogue_pcm_metrics(audio, [(0, 4)], 4)
+
+
+@pytest.mark.parametrize('fault', [None, 'master.wav', 'stem-001.wav', 'timeline.json'])
+def test_dialogue_metrics_bind_exact_completion_bytes(tmp_path, fault):
+    folder = tmp_path / 'render'
+    result, _ = make_render(folder, ['first', 'second'])
+    if fault:
+        path = folder / fault
+        path.write_bytes(path.read_bytes() + b'x')
+        with pytest.raises(ValueError, match='differs from completion receipt'):
+            probe.measure_scene_signal(result)
+    else:
+        metrics = probe.measure_scene_signal(result)
+        assert metrics['timeline_sha256'] == probe.sha(folder / 'timeline.json')
+        for key, name in (('master', 'master.wav'), ('dry_stem', 'stem-001.wav')):
+            assert metrics[key]['sha256'] == probe.sha(folder / name)
+            assert [row['frames'] for row in metrics[key]['lines']] == [40, 40]
+            assert all(row['peak_abs_pcm16'] == [4369, 4369] for row in metrics[key]['lines'])

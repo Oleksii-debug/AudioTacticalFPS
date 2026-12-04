@@ -202,6 +202,101 @@ def verify_render(result, expected, *, stem_label='Narrator'):
     return [event['sha256'] for event in events]
 
 
+def dialogue_pcm_metrics(audio, intervals, frames):
+    """Measure signal geometry, not speaker similarity or intelligibility."""
+    import math
+    import struct
+
+    require(type(frames) is int and frames > 0 and
+            (audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+            == (24000, 2, 2, frames), 'Invalid dialogue measurement PCM geometry.')
+    rows = []
+    cursor = 0
+    for start, end in intervals:
+        require(type(start) is int and type(end) is int and cursor <= start < end <= frames,
+                'Invalid dialogue measurement interval.')
+        audio.setpos(start)
+        peak = [0, 0]
+        energy = [0, 0]
+        total = [0, 0]
+        rail = [0, 0]
+        silent = run = longest = leading = 0
+        seen_signal = False
+        remaining = end - start
+        while remaining:
+            count = min(remaining, 16384)
+            raw = audio.readframes(count)
+            require(len(raw) == count * 4, 'Incomplete dialogue measurement PCM.')
+            for left, right in struct.iter_unpack('<hh', raw):
+                for channel, sample in enumerate((left, right)):
+                    peak[channel] = max(peak[channel], abs(sample))
+                    energy[channel] += sample * sample
+                    total[channel] += sample
+                    rail[channel] += sample in (-32768, 32767)
+                if left == right == 0:
+                    silent += 1
+                    run += 1
+                    longest = max(longest, run)
+                    if not seen_signal:
+                        leading += 1
+                else:
+                    seen_signal = True
+                    run = 0
+            remaining -= count
+        length = end - start
+        rows.append({'start_frame': start, 'end_frame': end,
+                     'frames': length, 'seconds': length / 24000,
+                     'peak_abs_pcm16': peak,
+                     'rms_pcm16': [math.sqrt(x / length) for x in energy],
+                     'mean_pcm16': [x / length for x in total],
+                     'rail_samples': rail, 'digital_zero_frames': silent,
+                     'longest_digital_zero_run_frames': longest,
+                     'leading_digital_zero_frames': leading,
+                     'trailing_digital_zero_frames': run})
+        cursor = end
+    require(bool(rows), 'No dialogue intervals to measure.')
+    return rows
+
+
+def measure_scene_signal(result):
+    """Bind diagnostics to the completed master/stem/timeline byte receipts."""
+    from contextlib import contextmanager
+    from carr_library.audio.jobs import verified_reader
+
+    folder = Path(result['output']).parent
+    with verified_reader(folder / 'complete.json') as stream:
+        manifest = json.load(stream)
+    _completion_names(folder, manifest['files'])
+    files = {row['name']: row for row in manifest['files']}
+
+    @contextmanager
+    def admitted(name):
+        require(name in files, 'Missing dialogue measurement artifact.')
+        row = files[name]
+        with verified_reader(folder / name) as stream:
+            def check():
+                stream.seek(0)
+                require(os.fstat(stream.fileno()).st_size == row['size'] and
+                        hashlib.file_digest(stream, 'sha256').hexdigest() == row['sha256'],
+                        'Dialogue measurement artifact differs from completion receipt.')
+                stream.seek(0)
+            check()
+            yield stream
+            check()
+
+    with admitted('timeline.json') as stream:
+        timeline = json.load(stream)
+    require(timeline['sample_rate'] == 24000, 'Invalid dialogue measurement timeline rate.')
+    intervals = [(line['start_frame'], line['end_frame']) for line in timeline['lines']]
+    result_metrics = {'algorithm': 'dialogue-pcm16-v1', 'sample_rate': 24000,
+                      'timeline_sha256': files['timeline.json']['sha256']}
+    for key, name in (('master', 'master.wav'), ('dry_stem', 'stem-001.wav')):
+        with admitted(name) as stream, wave.open(stream, 'rb') as audio:
+            rows = dialogue_pcm_metrics(audio, intervals, result['frames'])
+        result_metrics[key] = {'sha256': files[name]['sha256'], 'lines': rows}
+    return result_metrics
+
+
 def verify_requested_timeline(result, plan):
     """Bind every rendered line and its frame span to the dry probe plan."""
     path = Path(result['output']).parent / 'timeline.json'
@@ -717,6 +812,7 @@ def run(args):
             and sha(transcript_path) == transcript_sha, 'Original source, reference or transcript changed.')
     require(clean_source(repo) == source_sha and sha(ffmpeg) == ffmpeg_sha,
             'Checkout or FFmpeg changed during acceptance.')
+    signal_diagnostics = measure_scene_signal(second)
     receipt = {'status': 'PASS', 'source_sha': source_sha, 'engine': omni.ENGINE,
         'device': args.device, 'declared_languages': sorted(declared), 'rendered_languages': list(languages),
         'reference_language_attested': args.reference_language, 'runtime_pack': native,
@@ -730,6 +826,7 @@ def run(args):
         'dry_stem_correspondence': 'PASS',
         'decoded_mp3_geometry_and_signal': 'PASS',
         'decoded_mp3_waveform_correspondence': 'PASS',
+        'signal_diagnostics': signal_diagnostics,
         'listening_quality': 'NOT_RUN', 'network_isolation': 'NOT_RUN', 'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
         'LoRA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'}
     with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:
