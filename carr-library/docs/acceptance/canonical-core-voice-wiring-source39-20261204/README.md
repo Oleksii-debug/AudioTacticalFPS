@@ -1,0 +1,7 @@
+# Received-core voice phase source boundaries
+
+Run [47292068664](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47292068664) completed on the original Linux CPython 3.11.18 and Windows CPython 3.11.9 source hosts. Each ran all 39 receiver source contracts with zero failures or skips. The first 31 contracts remain byte-identical; eight additional contracts exercise required original Qwen completion and policy restoration, fixed public-input identities, separate installed toolkit preparation, Reader Stop and saved-state evidence, both preserved EN/UK projects, cached render closure and actual-denial result requirements.
+
+The checked diagnostic source is `91c94db370daa5b88e98fb984222141477b44fe1`. Both jobs bound the complete unchanged historical 5b product, all 550 production files, nine diagnostic additions and fourteen exact dependencies before and after execution. The installed voice helper is deliberately unbound in this source checkpoint. No acquisition, application installation, firewall body, model inference or voice render was executed. These source results do not attest any later product composition or native result.
+
+The two complete original job logs preserve their original BOM and line endings. All eight embedded original files were independently decoded from those logs and rehashed against their emitted exact lengths and SHA-256 values. `index.json` binds the original run, jobs, source, workflow and every original record. The original 5b producer and audio failures remain failures.
