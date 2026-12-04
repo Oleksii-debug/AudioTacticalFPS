@@ -1,0 +1,724 @@
+"""Import and own the separately reviewed English/Ukrainian Marian pair.
+
+Setup imports one complete local archive into a new external directory. Start
+extracts that archive into a fresh owned runtime, admits every member, owns one
+fixed loopback child and keeps the application lease and input files until the
+child and pipe readers have stopped. It never modifies CORE dependencies or
+registers a provider. Setup is not linguistic acceptance.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import deque
+from contextlib import ExitStack, contextmanager
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path, PurePosixPath
+import queue
+import re
+import shutil
+import socket
+import stat
+import struct
+import sys
+import tempfile
+import threading
+import time
+from uuid import uuid4
+import zipfile
+
+from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+from carr_library.audio.jobs import checked_directory, verified_reader
+from carr_library.audio.model_manifest import local_path
+from carr_library.file_publication import publish_directory_no_replace
+from carr_library.installation_lease import installed_entrypoint, plain
+from carr_library.providers import LOCAL_TRANSLATION_PROVIDER
+
+HERE = Path(__file__).absolute().parent
+SUPPORT = HERE if HERE.name == 'marian-pair-setup' else HERE / 'marian-pair-setup'
+KIT_ROOT = SUPPORT.parent.parent
+LOCK_SHA256 = '__MARIAN_SOURCE_LOCK_SHA256__'
+ENGINE = 'opus-marian-pair-local'
+PROTOCOL = 'opus-marian-pair-ct2/1'
+MODEL = 'opus-marian-pair-en-uk-634fdc4-uk-en-1b9a2a0-v1'
+ENDPOINT = 'http://127.0.0.1:18091'
+HOST, PORT = '127.0.0.1', 18091
+MANIFEST = 'marian-translation-runtime.json'
+ARCHIVE = 'marian-pair-runtime.zip'
+MAX_SMALL = 16 * 1024**2
+MAX_FILES = 40000
+MAX_PATHS = 65536
+MAX_EXPANDED = 2 * 1024**3
+RESERVE = 256 * 1024**2
+START_SECONDS = 300
+READY_BYTES = 2048
+MODEL_PAIR = {
+    'en-uk': {'repository': 'Helsinki-NLP/opus-mt-en-uk',
+              'revision': '634fdc4b28bf0c8a1d4359cbbcfb29190a09dc0e',
+              'source_weight_sha256': '1fc8dc07ff5880253c0a51946f28ee4977efb84fa4e4586258994845b7384780',
+              'license': 'Apache-2.0', 'beam_size': 4},
+    'uk-en': {'repository': 'Helsinki-NLP/opus-mt-uk-en',
+              'revision': '1b9a2a0d1aa2a329d8476d2be5c7b0b27d5397b0',
+              'source_weight_sha256': 'db67251736c28c6c703ce2ad11fbf2134f0d95b7ef053352d9e9df0f1b7ec633',
+              'license': 'Apache-2.0', 'beam_size': 6},
+}
+
+def _cancel(cancelled):
+    if cancelled():
+        raise InterruptedError('Local model operation cancelled.')
+
+def _unique(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError('Duplicate local model manifest field.')
+        result[key] = value
+    return result
+
+def _decode(raw):
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
+        parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite manifest value.')))
+
+def _read(path, maximum=MAX_SMALL):
+    info = plain(path)
+    if not 0 < info.st_size <= maximum:
+        raise ValueError('The local model metadata exceeds its byte limit.')
+    with verified_reader(path) as stream:
+        raw = stream.read(maximum + 1)
+    if len(raw) != info.st_size:
+        raise ValueError('The local model metadata changed while reading.')
+    return raw
+
+
+def _relative(value):
+    if (type(value) is not str or not value or len(value) > 240
+            or '\\' in value or any(c in value for c in ':*?"<>|\x00')
+            or any(ord(c) < 32 for c in value)):
+        raise ValueError('Invalid reviewed runtime member name.')
+    path = PurePosixPath(value)
+    if path.is_absolute() or path.as_posix() != value or any(
+            part in ('', '.', '..') or part.rstrip(' .') != part for part in path.parts):
+        raise ValueError('Invalid reviewed runtime member path.')
+    for part in path.parts:
+        stem = part.split('.', 1)[0].casefold()
+        if stem in {'con', 'prn', 'aux', 'nul'} or re.fullmatch(r'(?:com|lpt)[1-9]', stem):
+            raise ValueError('Reserved Windows runtime member name.')
+    return value
+
+
+def _row(value, *, empty=True):
+    if (type(value) is not dict or set(value) != {'bytes', 'sha256'}
+            or type(value['bytes']) is not int
+            or not (0 if empty else 1) <= value['bytes'] <= MAX_EXPANDED
+            or type(value['sha256']) is not str
+            or re.fullmatch('[0-9a-f]{64}', value['sha256']) is None):
+        raise ValueError('Incomplete reviewed file identity.')
+    return value
+
+
+def inputs():
+    raw = _read(SUPPORT / 'source-lock.json')
+    if hashlib.sha256(raw).hexdigest() != LOCK_SHA256:
+        raise ValueError('The reviewed Marian pair source lock changed.')
+    lock = _decode(raw)
+    if (type(lock) is not dict
+            or set(lock) != {'schema', 'engine', 'protocol', 'revision',
+                            'model_pair', 'runtime', 'notices', 'provenance'}
+            or lock['schema'] != 'resonance-marian-pair-owner-source/1'
+            or lock['engine'] != ENGINE or lock['protocol'] != PROTOCOL
+            or lock['revision'] != MODEL or lock['model_pair'] != MODEL_PAIR
+            or LOCAL_TRANSLATION_PROVIDER != 'libretranslate-local'):
+        raise ValueError('The selected pair or local translation contract changed.')
+    runtime = lock['runtime']
+    if (type(runtime) is not dict
+            or set(runtime) != {'archive', 'files', 'python', 'versions'}
+            or runtime['python'] != '3.11.18'
+            or type(runtime['versions']) is not dict
+            or any(runtime['versions'].get(name) != version for name, version in {
+                'ctranslate2': '4.9.1', 'sentencepiece': '0.2.3',
+                'transformers': '4.57.6', 'sacremoses': '0.1.1',
+                'numpy': '1.26.4'}.items())
+            or 'torch' in runtime['versions']):
+        raise ValueError('The separate Windows inference closure changed.')
+    _row(runtime['archive'], empty=False)
+    files = runtime['files']
+    if (type(files) is not dict or not 4 <= len(files) <= MAX_FILES
+            or not {'worker.py', 'marian_pair_core.py', 'native_runtime.py',
+                    'native_file_metadata.py'} <= set(files)
+            or 'manifest.json' in files):
+        raise ValueError('The complete runtime inventory is required.')
+    required_models = {
+        'models/' + direction + '/ct2/' + name
+        for direction in MODEL_PAIR for name in ('model.bin', 'config.json')}
+    required_models.update(
+        'models/' + direction + '/tokenizer/' + name
+        for direction in MODEL_PAIR for name in (
+            'README.md', 'config.json', 'generation_config.json', 'source.spm',
+            'target.spm', 'vocab.json', 'tokenizer_config.json'))
+    if not required_models <= set(files):
+        raise ValueError('Both complete converted models and original tokenizer data are required.')
+    folded = set()
+    for name, row in files.items():
+        _relative(name)
+        if name.casefold() in folded:
+            raise ValueError('Case-colliding runtime members.')
+        folded.add(name.casefold())
+        _row(row)
+        if PurePosixPath(name).name in {'pytorch_model.bin', 'tf_model.h5'}:
+            raise ValueError('Original training-framework weights do not belong in the owner runtime.')
+        if (name not in {'worker.py', 'marian_pair_core.py', 'native_runtime.py', 'native_file_metadata.py'}
+                and name.split('/', 1)[0] not in {'site', 'models', 'wheels', 'notices'}):
+            raise ValueError('An unreviewed runtime root was included.')
+    if not 0 < sum(row['bytes'] for row in files.values()) <= MAX_EXPANDED:
+        raise ValueError('The runtime expanded allowance changed.')
+    notices = lock['notices']
+    if type(notices) is not dict or not 1 <= len(notices) <= 32:
+        raise ValueError('Original source notices are required.')
+    if len({name.casefold() for name in notices if type(name) is str}) != len(notices):
+        raise ValueError('Case-colliding or invalid original notice names.')
+    for name, row in notices.items():
+        _relative(name)
+        if '/' in name:
+            raise ValueError('Original support notices must be flat.')
+        _row(row, empty=False)
+        notice = _read(SUPPORT / name)
+        if len(notice) != row['bytes'] or hashlib.sha256(notice).hexdigest() != row['sha256']:
+            raise ValueError('An original source notice changed.')
+    if type(lock['provenance']) is not dict or not lock['provenance']:
+        raise ValueError('The measured conversion provenance is required.')
+    return lock, raw
+
+
+def _files(lock, raw):
+    result = {'source-lock.json': dict(bytes=len(raw), sha256=LOCK_SHA256),
+              'runtime/' + ARCHIVE: lock['runtime']['archive']}
+    result.update({'notices/' + name: row for name, row in lock['notices'].items()})
+    return result
+
+
+def _manifest(lock, raw):
+    return dict(schema='resonance-local-marian-pair/1', engine=ENGINE,
+        source_lock_sha256=LOCK_SHA256, protocol=PROTOCOL, revision=MODEL,
+        model_pair=MODEL_PAIR, license_accepted=True, trusted_weights=True,
+        files=_files(lock, raw), settings=dict(host=HOST, port=PORT, threads=2))
+
+
+def _worker_manifest(lock):
+    return dict(schema_version=1, engine=ENGINE, revision=MODEL, protocol=PROTOCOL,
+        model_pair=MODEL_PAIR, license_accepted=True, trusted_weights=True,
+        files={name: row['sha256'] for name, row in lock['runtime']['files'].items()},
+        settings=dict(port=PORT))
+
+
+def _encoded(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True,
+                       indent=2, allow_nan=False) + '\n').encode('utf-8')
+
+
+def plan():
+    lock, raw = inputs()
+    copied = sum(row['bytes'] for row in _files(lock, raw).values())
+    expanded = sum(row['bytes'] for row in lock['runtime']['files'].values())
+    return dict(schema=1, action='PLAN_ONLY', model_pair=MODEL_PAIR,
+        model_label=MODEL, protocol=PROTOCOL, endpoint=ENDPOINT,
+        runtime='Separate Windows x64 CT2 int8 / installed CPython3.11.18',
+        import_bytes=copied, required_free_bytes=copied + expanded + 2 * RESERVE,
+        startup_temporary_bytes=expanded + RESERVE, cpu_threads=2,
+        model_license='Apache-2.0; original cards and canonical notice retained',
+        runtime_license='Original dependency notices retained in the complete runtime',
+        scope='Local import and owned start; no downloads or automatic provider registration.',
+        quality='Machine translation requires review; setup does not certify linguistic quality.')
+
+def _windows():
+    if (sys.platform != 'win32' or struct.calcsize('P') != 8
+            or sys.version_info[:3] != (3, 11, 18)):
+        raise ValueError('Use the installed Windows x64 CPython 3.11.18 controller for this pinned runtime.')
+
+def _external(value, *, new=False):
+    path = Path(value)
+    if not path.is_absolute() or '..' in path.parts:
+        raise ValueError('Choose an absolute local path without parent traversal.')
+    path = local_path(path, must_exist=not new)
+    program = Path(sys.prefix).absolute().parent
+    installed = local_path(program.parent if program.name.casefold() == 'app' else program)
+    kit = local_path(KIT_ROOT)
+    if (path.is_relative_to(installed) or installed.is_relative_to(path)
+            or path.is_relative_to(kit) or kit.is_relative_to(path)):
+        raise ValueError('Keep the optional runtime separate from the application and the supplied kit.')
+    if new and os.path.lexists(path):
+        raise FileExistsError('The selected model folder already exists; choose a new folder.')
+    return path
+
+def _copy_asset(source, destination, row, cancelled):
+    _cancel(cancelled)
+    if plain(source).st_size != row['bytes']:
+        raise ValueError('A delivered local input changed size.')
+    count, digest = 0, hashlib.sha256()
+    with verified_reader(source) as incoming, destination.open('xb') as output:
+        while True:
+            _cancel(cancelled)
+            block = incoming.read(min(1024**2, row['bytes'] - count + 1))
+            if not block:
+                break
+            count += len(block)
+            if count > row['bytes'] or shutil.disk_usage(destination.parent).free < RESERVE:
+                raise OSError('The local import exceeded its size or free-space allowance.')
+            output.write(block)
+            digest.update(block)
+        output.flush()
+        os.fsync(output.fileno())
+    _cancel(cancelled)
+    if count != row['bytes'] or digest.hexdigest() != row['sha256']:
+        raise ValueError('A delivered local input differs from the pinned bytes.')
+
+def _hold(held, path, row, cancelled):
+    _cancel(cancelled)
+    if plain(path).st_size != row['bytes']:
+        raise ValueError('A local model asset changed size.')
+    stream = held.enter_context(verified_reader(path))
+    digest, count = hashlib.sha256(), 0
+    while True:
+        _cancel(cancelled)
+        block = stream.read(min(1024**2, row['bytes'] - count + 1))
+        if not block:
+            break
+        count += len(block)
+        if count > row['bytes']:
+            raise ValueError('A local model asset exceeded its size limit.')
+        digest.update(block)
+    if count != row['bytes'] or digest.hexdigest() != row['sha256']:
+        raise ValueError('A local model asset differs from the pinned upstream bytes.')
+    stream.seek(0)
+    return stream
+
+
+def _inventory(root, expected):
+    actual, count = set(), 0
+    for parent, folders, names in os.walk(checked_directory(root), followlinks=False):
+        count += len(folders) + len(names)
+        if count > MAX_PATHS:
+            raise ValueError('The local runtime exceeds its reviewed path allowance.')
+        for name in folders:
+            checked_directory(Path(parent) / name)
+        for name in names:
+            path = Path(parent) / name
+            plain(path)
+            actual.add(path.relative_to(root).as_posix())
+    if actual != expected:
+        raise ValueError('The runtime has missing or unlisted files.')
+
+
+@contextmanager
+def verified_runtime(manifest, *, cancelled=lambda: False):
+    lock, raw = inputs()
+    manifest = _external(manifest)
+    if manifest.name != MANIFEST:
+        raise ValueError('Choose the prepared marian-translation-runtime.json file.')
+    expected = _manifest(lock, raw)
+    with ExitStack() as held:
+        plain(manifest)
+        stream = held.enter_context(verified_reader(manifest))
+        size = os.fstat(stream.fileno()).st_size
+        if not 0 < size <= MAX_SMALL:
+            raise ValueError('The prepared runtime manifest exceeds its allowance.')
+        data = stream.read(MAX_SMALL + 1)
+        if len(data) != size or _decode(data) != expected:
+            raise ValueError('The selected runtime manifest differs from this exact pair.')
+        _inventory(manifest.parent, set(expected['files']) | {MANIFEST})
+        streams = {name: _hold(held, manifest.parent / name, row, cancelled)
+                   for name, row in expected['files'].items()}
+        yield lock, streams
+        _inventory(manifest.parent, set(expected['files']) | {MANIFEST})
+
+
+def _verify_extracted(root, lock, cancelled):
+    expected = lock['runtime']['files']
+    _inventory(root, set(expected) | {'manifest.json'})
+    raw = _read(root / 'manifest.json')
+    if raw != _encoded(_worker_manifest(lock)):
+        raise ValueError('The owned worker manifest changed.')
+    for name, row in expected.items():
+        with ExitStack() as held:
+            _hold(held, root / name, row, cancelled)
+    _inventory(root, set(expected) | {'manifest.json'})
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _unpack(archive, destination, lock, cancelled):
+    archive.seek(0)
+    expected = lock['runtime']['files']
+    with zipfile.ZipFile(archive) as zipped:
+        entries = zipped.infolist()
+        if (len(entries) != len(expected) or len(entries) > MAX_FILES
+                or {row.filename for row in entries} != set(expected)
+                or sum(row.file_size for row in entries) != sum(row['bytes'] for row in expected.values())):
+            raise ValueError('The complete runtime ZIP inventory changed.')
+        for item in entries:
+            name = _relative(item.filename)
+            row = expected[name]
+            mode = item.external_attr >> 16
+            if (item.is_dir() or item.flag_bits & 1
+                    or item.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                    or mode and stat.S_IFMT(mode) not in (0, stat.S_IFREG)
+                    or item.file_size != row['bytes']):
+                raise ValueError('The reviewed archive contains an unsafe member.')
+        for item in entries:
+            _cancel(cancelled)
+            row = expected[item.filename]
+            target = destination / item.filename
+            checked_directory(target.parent, create=True)
+            checksum, count = hashlib.sha256(), 0
+            with zipped.open(item, 'r') as incoming, target.open('xb') as output:
+                while True:
+                    _cancel(cancelled)
+                    block = incoming.read(min(1024**2, row['bytes'] - count + 1))
+                    if not block:
+                        break
+                    count += len(block)
+                    if count > row['bytes'] or shutil.disk_usage(destination).free < RESERVE:
+                        raise OSError('Runtime extraction exceeded its byte or disk allowance.')
+                    output.write(block)
+                    checksum.update(block)
+                output.flush()
+                os.fsync(output.fileno())
+            if count != row['bytes'] or checksum.hexdigest() != row['sha256']:
+                raise ValueError('A runtime ZIP member changed.')
+    with (destination / 'manifest.json').open('xb') as output:
+        output.write(_encoded(_worker_manifest(lock)))
+        output.flush()
+        os.fsync(output.fileno())
+    return _verify_extracted(destination, lock, cancelled)
+
+
+def prepare(output, *, cancelled=lambda: False):
+    _windows()
+    lock, raw = inputs()
+    output = _external(output, new=True)
+    checked_directory(output.parent, create=True)
+    needed = sum(row['bytes'] for row in _files(lock, raw).values()) + sum(
+        row['bytes'] for row in lock['runtime']['files'].values()) + 2 * RESERVE
+    if shutil.disk_usage(output.parent).free < needed:
+        raise OSError('The local import needs ' + str(needed) + ' free bytes in the selected volume.')
+    with tempfile.TemporaryDirectory(prefix='.marian-prepare-', dir=output.parent) as temporary:
+        stage = Path(temporary) / 'prepared'
+        stage.mkdir(mode=0o700)
+        for folder in ('runtime', 'notices'):
+            (stage / folder).mkdir()
+        _copy_asset(SUPPORT / ARCHIVE, stage / 'runtime' / ARCHIVE,
+                    lock['runtime']['archive'], cancelled)
+        with (stage / 'source-lock.json').open('xb') as output_file:
+            output_file.write(raw)
+        for name in lock['notices']:
+            _copy_asset(SUPPORT / name, stage / 'notices' / name, lock['notices'][name], cancelled)
+        with (stage / MANIFEST).open('xb') as output_file:
+            output_file.write(_encoded(_manifest(lock, raw)))
+        with verified_runtime(stage / MANIFEST, cancelled=cancelled) as (checked, streams):
+            native = Path(temporary) / 'native'
+            native.mkdir(mode=0o700)
+            _unpack(streams['runtime/' + ARCHIVE], native, checked, cancelled)
+        _cancel(cancelled)
+        publish_directory_no_replace(stage, output)
+    return dict(status='PREPARED', manifest=str(output / MANIFEST), endpoint=ENDPOINT,
+                model_label=MODEL, registered=False)
+
+
+def _worker_interpreter():
+    """Admit the direct bundled CPython image, not its venv redirector."""
+    _windows()
+    values = [getattr(sys, name, None) for name in
+              ('prefix', 'base_prefix', 'executable', '_base_executable')]
+    if any(type(value) is not str or not Path(value).is_absolute()
+           or '..' in Path(value).parts for value in values):
+        raise ValueError('The installed interpreter paths are not explicit local identities.')
+    prefix, base, launcher, executable = map(Path, values)
+    checked_directory(prefix)
+    checked_directory(base)
+    plain(launcher)
+    plain(executable)
+    prefix, base, launcher, executable = (
+        path.resolve(strict=True) for path in (prefix, base, launcher, executable))
+    if (prefix.name.casefold() != '.venv' or base != prefix.parent / 'runtime'
+            or launcher != prefix / 'Scripts/python.exe'
+            or executable != base / 'python.exe' or executable == launcher):
+        raise ValueError('Use the direct interpreter from this installed application bundle.')
+    manifest_path = prefix.parent / 'bundle-manifest.json'
+    raw = _read(manifest_path)
+    manifest = _decode(raw)
+    files = manifest.get('files') if type(manifest) is dict else None
+    if (type(manifest) is not dict or type(manifest.get('schema')) is not int
+            or manifest['schema'] != 1 or manifest.get('target') != 'Windows x64 / CPython 3.11'
+            or manifest.get('bundled_python') is not True or type(files) is not dict
+            or not 1 <= len(files) <= 50000
+            or [name for name in files if name.casefold() == 'runtime/python.exe']
+                != ['runtime/python.exe']):
+        raise ValueError('The installed bundle does not admit one direct CPython interpreter.')
+    expected = files['runtime/python.exe']
+    if (type(expected) is not str or re.fullmatch('[0-9a-f]{64}', expected) is None
+            or hashlib.sha256(_read(executable)).hexdigest() != expected):
+        raise ValueError('The direct installed CPython interpreter bytes changed.')
+    if _read(manifest_path) != raw:
+        raise ValueError('The installed interpreter manifest changed during admission.')
+    return executable
+
+
+def _command(root, manifest_sha256):
+    # The venv redirector creates another PID. Launch the admitted base image so
+    # the unchanged owned-process PID must equal the worker's real readiness PID.
+    return [str(_worker_interpreter()), '-I', '-S', '-B',
+            str(root / 'worker.py'), str(root), manifest_sha256]
+
+def _environment(native, temporary):
+    allowed = {'systemroot', 'windir', 'systemdrive', 'comspec', 'number_of_processors',
+               'processor_architecture', 'processor_identifier'}
+    result = {key: value for key, value in os.environ.items() if key.casefold() in allowed}
+    system = os.environ.get('SystemRoot', r'C:\Windows')
+    result.update(PATH=str(native) + os.pathsep + str(Path(system) / 'System32'),
+        TEMP=str(temporary), TMP=str(temporary), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1',
+        HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1')
+    return result
+
+@contextmanager
+def _reserve_endpoint():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        try:
+            reservation.bind((HOST, PORT))
+        except OSError as error:
+            raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+        yield reservation
+
+
+class _Output:
+    """Bounded pipe draining with one exact stdout readiness declaration."""
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.blocks, self.size = deque(), 0
+        self.error, self.threads = None, []
+        self.ready = queue.Queue(maxsize=1)
+
+    def start(self, stream, *, readiness=False):
+        def read():
+            pending, first = b'', readiness
+            try:
+                while True:
+                    block = stream.read1(4096) if hasattr(stream, 'read1') else stream.read(4096)
+                    if not block:
+                        if first:
+                            self.ready.put_nowait(b'')
+                        return
+                    with self.lock:
+                        self.blocks.append(block)
+                        self.size += len(block)
+                        while self.size > 256 * 1024:
+                            self.size -= len(self.blocks.popleft())
+                    if first:
+                        pending += block
+                        if b'\n' in pending:
+                            line = pending.split(b'\n', 1)[0] + b'\n'
+                            if len(line) > READY_BYTES:
+                                raise ValueError('The owned readiness line exceeded its allowance.')
+                            self.ready.put_nowait(line)
+                            first = False
+                        elif len(pending) > READY_BYTES:
+                            raise ValueError('The owned readiness line exceeded its allowance.')
+            except Exception as error:
+                self.error = error
+        thread = threading.Thread(target=read, name='marian-owned-output', daemon=True)
+        self.threads.append(thread)
+        thread.start()
+
+    def finish(self, process):
+        for thread in self.threads:
+            thread.join(timeout=5)
+        if any(thread.is_alive() for thread in self.threads):
+            raise RuntimeError('The stopped translator still has an unsettled output reader.')
+        for stream in (process.stdin, process.stdout, process.stderr):
+            if stream is not None:
+                stream.close()
+
+    def snapshot(self):
+        with self.lock:
+            return b''.join(self.blocks)
+
+
+def _health(expected):
+    connection = http.client.HTTPConnection(HOST, PORT, timeout=2)
+    try:
+        connection.request('GET', '/health/' + expected['nonce'])
+        response = connection.getresponse()
+        raw = response.read(READY_BYTES + 1)
+        if (response.status != 200 or len(raw) > READY_BYTES
+                or _decode(raw) != expected):
+            raise RuntimeError('The exact owned translator health identity changed.')
+    finally:
+        connection.close()
+
+
+def _own_session(command, native, temporary, manifest_sha256, cancelled, on_ready, diagnostics):
+    output, process = _Output(), None
+    nonce = uuid4().hex
+    try:
+        process = start_owned_process(command, cwd=native,
+            env=_environment(native, temporary), stdin_pipe=True)
+        output.start(process.stdout, readiness=True)
+        output.start(process.stderr)
+        expected = dict(schema='resonance-opus-marian-owner/1', nonce=nonce,
+            manifest_sha256=manifest_sha256, revision=MODEL, model_pair=MODEL_PAIR,
+            protocol=PROTOCOL, port=PORT, pid=process.pid)
+        process.stdin.write(json.dumps({'nonce': nonce, 'threads': 2}).encode('utf-8') + b'\n')
+        process.stdin.flush()
+        deadline, ready = time.monotonic() + START_SECONDS, False
+        while not cancelled():
+            if process.poll() is not None:
+                raise RuntimeError('The owned translator exited before it was stopped.')
+            if output.error is not None:
+                raise RuntimeError('Cannot read the owned translator output.') from output.error
+            if not ready:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError('The owned translator did not become ready within five minutes.')
+                try:
+                    line = output.ready.get_nowait()
+                except queue.Empty:
+                    line = None
+                if line is not None:
+                    if not line or _decode(line) != expected or process.poll() is not None:
+                        raise RuntimeError('The child did not return the exact owned readiness identity.')
+                    _health(expected)
+                    if process.poll() is not None:
+                        raise RuntimeError('The owned translator exited during readiness.')
+                    ready = True
+                    on_ready(dict(endpoint=ENDPOINT, model_label=MODEL, pid=process.pid,
+                        source_lock_sha256=LOCK_SHA256, manifest_sha256=manifest_sha256,
+                        protocol=PROTOCOL, model_pair=MODEL_PAIR,
+                        api_weight_attestation=False))
+            time.sleep(.1)
+    finally:
+        if process is not None:
+            try:
+                stop_owned_process(process)
+            finally:
+                output.finish(process)
+        if diagnostics is not None:
+            diagnostics(output.snapshot())
+
+
+def run(manifest, *, cancelled=lambda: False, on_ready=lambda info: None, diagnostics=None):
+    _windows()
+    manifest = _external(manifest)
+    with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+        with tempfile.TemporaryDirectory(prefix='resonance-marian-owned-') as temporary:
+            temporary = checked_directory(temporary)
+            expanded = sum(row['bytes'] for row in lock['runtime']['files'].values())
+            if shutil.disk_usage(temporary).free < expanded + RESERVE:
+                raise OSError('The owned runtime needs ' + str(expanded + RESERVE) + ' free temporary bytes.')
+            native = temporary / 'native'
+            native.mkdir(mode=0o700)
+            manifest_sha256 = _unpack(streams['runtime/' + ARCHIVE], native, lock, cancelled)
+            _cancel(cancelled)
+            command = _command(native, manifest_sha256)
+            reservation.close()
+            try:
+                _own_session(command, native, temporary, manifest_sha256,
+                             cancelled, on_ready, diagnostics)
+            finally:
+                # This executes only after the owned family and pipe readers
+                # have settled. Cancellation must not skip the final audit.
+                _verify_extracted(native, lock, lambda: False)
+    return dict(status='STOPPED', endpoint=ENDPOINT, owned_family_stopped=True,
+                complete_runtime_after_audit=True)
+
+
+def _default_root():
+    base = os.environ.get('LOCALAPPDATA')
+    if not base:
+        raise ValueError('LOCALAPPDATA is unavailable; choose an explicit absolute folder.')
+    return Path(base) / 'Resonance/runtimes/opus-marian-en-uk-pair-v1'
+
+
+def _choose(prompt, default):
+    value = input(prompt + '\n[' + str(default) + ']\n> ').strip()
+    return Path(value) if value else default
+
+
+def _announce(info):
+    print('\nГотово / Ready: ' + info['endpoint'], flush=True)
+    print('Модель / Model: ' + info['model_label'], flush=True)
+    print('Залиште це вікно відкритим. Ctrl+C або закриття вікна зупиняє сервер.\n'
+          'Keep this window open. Ctrl+C or closing this window stops the server.', flush=True)
+
+
+@installed_entrypoint
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--interactive', action='store_true')
+    action.add_argument('--install', action='store_true')
+    action.add_argument('--start-interactive', action='store_true')
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--manifest', type=Path)
+    parser.add_argument('--accept-licenses', action='store_true')
+    parser.add_argument('--pause', action='store_true')
+    args = parser.parse_args(argv)
+    if args.install and not args.accept_licenses:
+        parser.error('Review the original notices and use --accept-licenses for explicit local import.')
+    if args.manifest is not None and not args.start_interactive:
+        parser.error('--manifest belongs to --start-interactive.')
+    if args.start_interactive and args.output is not None:
+        parser.error('--output belongs to setup.')
+    try:
+        if not (args.interactive or args.install or args.start_interactive):
+            print(json.dumps(plan(), ensure_ascii=False, indent=2))
+            return 0
+        if args.start_interactive:
+            manifest = args.manifest or _choose(
+                'Виберіть marian-translation-runtime.json / Choose marian-translation-runtime.json',
+                _default_root() / MANIFEST)
+            manifest = _external(manifest)
+            print('Локальний перекладач Marian EN ↔ UK / Local Marian EN ↔ UK: ' + ENDPOINT)
+            print('Перевірка та розпакування локальних файлів; без завантаження.\n'
+                  'Verify and unpack local files; no download.')
+            if input('Запустити? / Start? Enter YES: ').strip() != 'YES':
+                return 0
+            run(manifest, on_ready=_announce)
+            return 0
+        output = args.output or (_choose(
+            'Нова папка перекладача / New translator folder', _default_root())
+            if args.interactive else _default_root())
+        output = _external(output, new=True)
+        if args.interactive:
+            info = plan()
+            print('Helsinki-NLP OPUS Marian EN ↔ UK / CTranslate2 int8 / Windows x64 CPU')
+            print('Локальне копіювання / Local import: ' + str(info['import_bytes']) + ' bytes.')
+            print('Потрібно вільного місця / Free bytes required: ' + str(info['required_free_bytes']))
+            print('Моделі / Models: Apache-2.0. Оригінальні ліцензії / Original notices: ' + str(SUPPORT))
+            print('Папка / Folder: ' + str(output))
+            print('Переклад потребує перевірки; профіль створюється окремо.\n'
+                  'Review machine translation; create a provider profile separately.')
+            if input('Прийняти ліцензії та встановити? / Accept licenses and install? Enter YES: ').strip() != 'YES':
+                return 0
+        result = prepare(output)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print('Далі відкрийте StartMarianTranslation.cmd / Next open StartMarianTranslation.cmd.')
+        return 0
+    except EOFError:
+        print('Скасовано / Cancelled.')
+        return 0
+    except (KeyboardInterrupt, InterruptedError):
+        print('\nЗупинено / Stopped. Provider registration was not changed.', file=sys.stderr)
+        return 130
+    except Exception as error:
+        print('Не виконано / Not completed: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr)
+        return 1
+    finally:
+        if args.pause:
+            try:
+                input('Натисніть Enter, щоб закрити / Press Enter to close: ')
+            except (EOFError, KeyboardInterrupt):
+                pass
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

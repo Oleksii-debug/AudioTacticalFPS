@@ -1,0 +1,46 @@
+{
+  "schema": "resonance-setup-next-original-reader-peer/1",
+  "status": "CLEAR_SOURCE_AND_TREE",
+  "reviewer": "runtime_completion",
+  "packet": "b002def7005c2bb747229550046578373173bb2c",
+  "workflow": "7715d8b2b7c522968c633388616a27864d52846f",
+  "baseline": "4a425085c8b9743572fb7de1f34131c3c63e5a58",
+  "candidate": "907c132cce14fcd51210f9eb29bf25f9b2811ca8",
+  "tree": "42409e727f4bd75473d6283f2d24429d618c2388",
+  "parent": "6fba4cd2d1a19ad78bd546ec294560a68d072a29",
+  "path": ".github/workflows/resonance-inspect-setup-next.yml",
+  "source": {
+    "bytes": 13402,
+    "sha256": "daaf22fd2cf5f0b6afc385a922bccbc4e9d3aeae200e3fde15ebb61d7c476fb2",
+    "complete_read": true,
+    "unique_full_forward_and_inverse_transforms": 15
+  },
+  "full_tree": {
+    "before": 3273,
+    "after": 3274,
+    "exact_one_addition": true,
+    "all_original_mode_type_sha_unchanged": true,
+    "sole_parent_verified": true
+  },
+  "fresh_actual_metadata": {
+    "run": 47286898084,
+    "job": 144885645638,
+    "source": "6fba4cd2d1a19ad78bd546ec294560a68d072a29",
+    "artifact_id": 15818397752,
+    "bytes": 108462,
+    "digest": "sha256:cbdea57c4f4a4de60f5caa161447d727eccf07f82dd4ae7f5f0e6e7f6211740d",
+    "first11_steps": "SUCCESS",
+    "visible_step12": "FAILURE",
+    "cleanup_and_evidence13_15": "SUCCESS"
+  },
+  "findings": [
+    "All15 literal changes reproduce the complete candidate and invert to the executed donor exactly.",
+    "Full source preserves metadata guards, original API-only authorization and credential-free signed download, complete size/SHA/CRC/path checks, finite transfer/output limits and escaped JSON roundtrip.",
+    "Source104 and exact observed native Next-control error remain fixed admission predicates; no native executable or archive member is extracted or executed.",
+    "All23 original text files are retained completely, including NVDA JSONL; original failure status and cleanup success are preserved.",
+    "The complete candidate tree adds only the reader to its sole observed qualification parent; no source/runtime/test/timeout mutation occurs."
+  ],
+  "blocking_findings": [],
+  "execution": "NOT_RUN_BY_REVIEWER",
+  "result_semantics": "Data recovery only; no native replay or inferred Next-control cause."
+}

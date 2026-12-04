@@ -1,0 +1,101 @@
+{
+  "schema": "resonance-marian-direct-interpreter-source/1",
+  "status": "SOURCE_PREPARED_AND_INDEPENDENTLY_PEERED_NOT_EXECUTED",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "native_baseline": {
+    "qualification_commit": "ec4ca44af3d3d79c59fb92f7205bf9d6e9010326",
+    "run": 47282782854,
+    "job": 144872166737,
+    "original_failure_audit": "d7479b665edf5220ac0cb406411df5baf8b60ebf"
+  },
+  "files": [
+    {
+      "path": "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in",
+      "baseline": "ce3099a60cfb5b18df5d944d590bf15100562965",
+      "blob": "204d2bd700e2306cc138411762dda7987fc8f0cd",
+      "bytes": 34965,
+      "sha256": "7d8a882512296555c0ce7e6f760643e4dad0f281bc085c8fd431304e1aef440b",
+      "changes": [
+        {
+          "from": "def _command(root, manifest_sha256):\n    return [str(Path(sys.executable).resolve(strict=True)), '-I', '-S', '-B',\n            str(root / 'worker.py'), str(root), manifest_sha256]\n",
+          "to": "def _worker_interpreter():\n    \"\"\"Admit the direct bundled CPython image, not its venv redirector.\"\"\"\n    _windows()\n    values = [getattr(sys, name, None) for name in\n              ('prefix', 'base_prefix', 'executable', '_base_executable')]\n    if any(type(value) is not str or not Path(value).is_absolute()\n           or '..' in Path(value).parts for value in values):\n        raise ValueError('The installed interpreter paths are not explicit local identities.')\n    prefix, base, launcher, executable = map(Path, values)\n    checked_directory(prefix)\n    checked_directory(base)\n    plain(launcher)\n    plain(executable)\n    prefix, base, launcher, executable = (\n        path.resolve(strict=True) for path in (prefix, base, launcher, executable))\n    if (prefix.name.casefold() != '.venv' or base != prefix.parent / 'runtime'\n            or launcher != prefix / 'Scripts/python.exe'\n            or executable != base / 'python.exe' or executable == launcher):\n        raise ValueError('Use the direct interpreter from this installed application bundle.')\n    manifest_path = prefix.parent / 'bundle-manifest.json'\n    raw = _read(manifest_path)\n    manifest = _decode(raw)\n    files = manifest.get('files') if type(manifest) is dict else None\n    if (type(manifest) is not dict or type(manifest.get('schema')) is not int\n            or manifest['schema'] != 1 or manifest.get('target') != 'Windows x64 / CPython 3.11'\n            or manifest.get('bundled_python') is not True or type(files) is not dict\n            or not 1 <= len(files) <= 50000\n            or [name for name in files if name.casefold() == 'runtime/python.exe']\n                != ['runtime/python.exe']):\n        raise ValueError('The installed bundle does not admit one direct CPython interpreter.')\n    expected = files['runtime/python.exe']\n    if (type(expected) is not str or re.fullmatch('[0-9a-f]{64}', expected) is None\n            or hashlib.sha256(_read(executable)).hexdigest() != expected):\n        raise ValueError('The direct installed CPython interpreter bytes changed.')\n    if _read(manifest_path) != raw:\n        raise ValueError('The installed interpreter manifest changed during admission.')\n    return executable\n\n\ndef _command(root, manifest_sha256):\n    # The venv redirector creates another PID. Launch the admitted base image so\n    # the unchanged owned-process PID must equal the worker's real readiness PID.\n    return [str(_worker_interpreter()), '-I', '-S', '-B',\n            str(root / 'worker.py'), str(root), manifest_sha256]\n",
+          "count": 1
+        }
+      ],
+      "exact_forward_and_inverse": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_owner_setup.py",
+      "baseline": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+      "blob": "c134d8f5963ef465deef4ec7fabdbdee8c21b281",
+      "bytes": 21312,
+      "sha256": "0f9eb4d08d761eebd8e206f08a51df402d9207fa0df1f60abf4c8f39d8b39550",
+      "changes": [
+        {
+          "from": "        (self.installed / '.venv/Scripts/python.exe').write_bytes(b'fixture only')\n        self.ns.update(\n",
+          "to": "        (self.installed / '.venv/Scripts/python.exe').write_bytes(b'fixture only')\n        (self.installed / 'runtime').mkdir()\n        base_bytes = b'direct bundled CPython fixture; never executed'\n        (self.installed / 'runtime/python.exe').write_bytes(base_bytes)\n        (self.installed / 'bundle-manifest.json').write_bytes(json.dumps({\n            'schema': 1, 'target': 'Windows x64 / CPython 3.11', 'bundled_python': True,\n            'files': {'runtime/python.exe': sha(base_bytes)},\n        }).encode('utf-8'))\n        self.ns.update(\n",
+          "count": 1
+        },
+        {
+          "from": "                executable=str(self.installed / '.venv/Scripts/python.exe'),\n                platform='win32', version_info=(3, 11, 18)),\n",
+          "to": "                executable=str(self.installed / '.venv/Scripts/python.exe'),\n                base_prefix=str(self.installed / 'runtime'),\n                _base_executable=str(self.installed / 'runtime/python.exe'),\n                platform='win32', version_info=(3, 11, 18)),\n",
+          "count": 1
+        }
+      ],
+      "exact_forward_and_inverse": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_direct_interpreter.py",
+      "baseline": null,
+      "blob": "49f0968a38802509932a87c22bcf5ec6f34b1a11",
+      "bytes": 14708,
+      "sha256": "d7ec273253927b2839012bc782986b7b3ce99daeb55261ca6826b2c69c055129",
+      "methods": 17,
+      "author": "product_failures"
+    }
+  ],
+  "independent_peers": {
+    "implementation": "da5c2c19df51e7e65705a194e0e6f4efb2ee01df",
+    "focused_tests_and_original23_fixture": "059d127a4b4791ee00e067a41511941b321d49bd"
+  },
+  "scope": {
+    "production_delta": "Owner template _command now selects an ordinary, path-bound direct bundled CPython image with exact original local bundle-manifest digest admission instead of the venv redirector.",
+    "unchanged": [
+      "Worker os.getpid readiness identity",
+      "Exact owner process.pid equality",
+      "Nonce and complete model/protocol/manifest readiness identity",
+      "Health verification",
+      "300-second readiness limit",
+      "Creation-time Job ownership and owned-family cleanup",
+      "Worker/runtime/tokenizer/model/translation recipe",
+      "Original80POST/64cases/14exports",
+      "Original private2 conversion inputs"
+    ],
+    "fixture_delta": "Only truthful shared setUp base paths, ordinary fake executable and matching bundle manifest; all23 original methods/assertions are exact.",
+    "focused17": "New real-file admission/refusal/foreign-PID controls plus bounded actual Windows JobProcess venv/direct comparison on the source host.",
+    "source_gate_plan": {
+      "original_owner": 109,
+      "separate_publisher": 30,
+      "separate_startup": 45,
+      "separate_direct_interpreter": 17,
+      "total": 201
+    }
+  },
+  "primary_source_proof": {
+    "cpython_version": "v3.11.18",
+    "launcher": {
+      "url": "https://github.com/python/cpython/blob/v3.11.18/PC/launcher.c",
+      "git_blob": "da566a180168c5d80104e68b3595f140c4ba989f",
+      "sha256": "492f7b8ec9312976c7428f4265866e89d2d187001931c31018de73440dfe4aaa"
+    },
+    "venv_project": {
+      "url": "https://github.com/python/cpython/blob/v3.11.18/PCbuild/venvlauncher.vcxproj",
+      "sha256": "e1960f17be3d7674286e57f0220dafdd7fc1753ecdadc2ab0c4a67edd4989d4a"
+    },
+    "conclusion": "The Windows venv launcher is built with VENV_REDIRECT and invokes the base interpreter via CreateProcessW; its PID differs from the spawned worker. The original failing run did not retain both PIDs, so its numeric pair is not claimed."
+  },
+  "caller_remaining": "Product owns dependent helper pins, the one controller command[0] base identity check, its one fixture element, full tree and native continuation; no branch/ref changed by this source packet."
+}

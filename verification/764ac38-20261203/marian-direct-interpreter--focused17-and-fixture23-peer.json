@@ -1,0 +1,47 @@
+{
+  "schema": "resonance-marian-direct-interpreter-tests-peer/1",
+  "status": "CLEAR_SOURCE_API_SCOPE",
+  "reviewer": "runtime_completion",
+  "implementation": {
+    "template": "204d2bd700e2306cc138411762dda7987fc8f0cd",
+    "independent_implementation_peer": "da5c2c19df51e7e65705a194e0e6f4efb2ee01df"
+  },
+  "files": {
+    "focused_tests": {
+      "path": "carr-library/tests/qualification/test_marian_direct_interpreter.py",
+      "blob": "49f0968a38802509932a87c22bcf5ec6f34b1a11",
+      "bytes": 14708,
+      "sha256": "d7ec273253927b2839012bc782986b7b3ce99daeb55261ca6826b2c69c055129",
+      "methods": 17
+    },
+    "original_owner_fixture": {
+      "path": "carr-library/tests/qualification/test_marian_owner_setup.py",
+      "baseline": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+      "blob": "c134d8f5963ef465deef4ec7fabdbdee8c21b281",
+      "bytes": 21312,
+      "sha256": "0f9eb4d08d761eebd8e206f08a51df402d9207fa0df1f60abf4c8f39d8b39550",
+      "exact_unique_forward_inverse_changes": 2,
+      "all_23_test_method_bodies_and_assertions_unchanged": true
+    },
+    "job_process": {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "complete_constructor_wait_close_and_stream_APIs_read": true
+    }
+  },
+  "findings": [
+    "The new module loads the existing fixture as a module, not a TestCase alias; unittest therefore collects only its own17 methods.",
+    "Real-file tests cover exact direct argv, missing/nonstring/relative/traversal and mismatched identities, all manifest identity flags and selected digest, duplicate keys, changed/empty/hardlinked executable, held manifest mutation and native helper refusals.",
+    "Existing exact owned PID equality remains enforced: synthetic foreign readiness PID fails before health and settles all streams; matching PID reaches exact health then preserves callback-failure cleanup.",
+    "The real Windows control uses the byte-bound stock JobProcess, a fresh stdlib no-pip venv, direct host base image and identical -I -S -B child source. Each wait is10s and stock close has a5s owned-family bound; no network/model execution occurs.",
+    "The real control explicitly reports the source-gate host version and both owned/report PIDs. It does not replace the separately required installed CORE3.11.18 native result.",
+    "The original23 fixture gains only ordinary base-image bytes, matching original-style local bundle manifest and truthful base_prefix/_base_executable fields; all23 existing test bodies are unchanged."
+  ],
+  "blocking_findings": [],
+  "execution": "NOT_RUN_BY_REVIEWER",
+  "remaining_actual_gates": [
+    "Source17 on Windows with real Job control",
+    "Original109 plus separate30 and45 unchanged",
+    "Installed CORE3.11.18 original80POST/64cases/14exports with unchanged300s startup"
+  ]
+}

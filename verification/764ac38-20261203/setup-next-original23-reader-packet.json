@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "scope": "Fixed original23 Next-control failure data recovery only; no native execution or payload extraction",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline_workflow": "4a425085c8b9743572fb7de1f34131c3c63e5a58",
+  "workflow": "7715d8b2b7c522968c633388616a27864d52846f",
+  "path": ".github/workflows/resonance-inspect-setup-next.yml",
+  "parent": "6fba4cd2d1a19ad78bd546ec294560a68d072a29",
+  "parent_tree": "25c19434e2acd83b3e97d0f394908a6bf9ccfa91",
+  "candidate": "907c132cce14fcd51210f9eb29bf25f9b2811ca8",
+  "tree": "42409e727f4bd75473d6283f2d24429d618c2388",
+  "branch": "resonance/inspect-setup-next-20261204-764ac38",
+  "utf8_bytes": 13402,
+  "sha256": "daaf22fd2cf5f0b6afc385a922bccbc4e9d3aeae200e3fde15ebb61d7c476fb2",
+  "transforms": [
+    {
+      "before": "name: Inspect the original retained Setup destination-page observation",
+      "after": "name: Inspect the original retained Setup Next-control observation"
+    },
+    {
+      "before": "branches: [resonance/inspect-setup-destination-20261204-764ac38]",
+      "after": "branches: [resonance/inspect-setup-next-20261204-764ac38]"
+    },
+    {
+      "before": "paths: [.github/workflows/resonance-inspect-setup-destination.yml]",
+      "after": "paths: [.github/workflows/resonance-inspect-setup-next.yml]"
+    },
+    {
+      "before": "ARTIFACT_ID = 15816793990",
+      "after": "ARTIFACT_ID = 15818397752"
+    },
+    {
+      "before": "EXPECTED_SIZE = 107710",
+      "after": "EXPECTED_SIZE = 108462"
+    },
+    {
+      "before": "EXPECTED_SHA = \"295c1f755c86121aaf38865ff8ed9559a6927a8f3faf4746ba3538eded259022\"",
+      "after": "EXPECTED_SHA = \"cbdea57c4f4a4de60f5caa161447d727eccf07f82dd4ae7f5f0e6e7f6211740d\""
+    },
+    {
+      "before": "SOURCE = \"8f05b4e56afbd8e83faf0d2029f2197686d7cf09\"",
+      "after": "SOURCE = \"6fba4cd2d1a19ad78bd546ec294560a68d072a29\""
+    },
+    {
+      "before": "RUN_ID = 47284686304",
+      "after": "RUN_ID = 47286898084"
+    },
+    {
+      "before": "JOB_ID = 144878407772",
+      "after": "JOB_ID = 144885645638"
+    },
+    {
+      "before": "sum(row[\"passed\"] for row in source[\"full_source_contracts\"]) == 98",
+      "after": "sum(row[\"passed\"] for row in source[\"full_source_contracts\"]) == 104"
+    },
+    {
+      "before": "The exact complete98 original source contracts differ.",
+      "after": "The exact complete104 original source contracts differ."
+    },
+    {
+      "before": "native[\"error\"] == \"NVDA did not read the exact owned wizard state: destination-page\"",
+      "after": "native[\"error\"] == \"The expected native control is absent or ambiguous.\""
+    },
+    {
+      "before": "\"original_full_job_log\": \"849225d3353d75f70037d9e34ffc84986627e89d\"",
+      "after": "\"original_full_job_log\": \"476d526376214cea0ce9fa38734686dda387c3fb\""
+    },
+    {
+      "before": "\"SETUP_DESTINATION_OBSERVATION_JSON_BEGIN\"",
+      "after": "\"SETUP_NEXT_OBSERVATION_JSON_BEGIN\""
+    },
+    {
+      "before": "\"SETUP_DESTINATION_OBSERVATION_JSON_END\"",
+      "after": "\"SETUP_NEXT_OBSERVATION_JSON_END\""
+    }
+  ],
+  "forward_unique": true,
+  "inverse_exact": true,
+  "full_union": "3273→3274 one addition; every original mode/type/SHA unchanged",
+  "actual": {
+    "run": 47286898084,
+    "job": 144885645638,
+    "attempt": 1,
+    "status": "FAILURE",
+    "source_contracts": 104,
+    "failed_step": 12,
+    "original_raw": "476d526376214cea0ce9fa38734686dda387c3fb",
+    "artifact": {
+      "id": 15818397752,
+      "name": "standard-setup-native-47286898084-1",
+      "size_in_bytes": 108462,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15818397752",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15818397752/zip",
+      "expired": false,
+      "created_at": "2026-12-04T07:13:00Z",
+      "expires_at": "2026-12-18T07:12:58Z",
+      "updated_at": "2026-12-04T07:13:00Z",
+      "digest": "sha256:cbdea57c4f4a4de60f5caa161447d727eccf07f82dd4ae7f5f0e6e7f6211740d",
+      "workflow_run": {
+        "id": 47286898084,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/standard-setup-native-20261203-764ac38",
+        "head_sha": "6fba4cd2d1a19ad78bd546ec294560a68d072a29"
+      }
+    }
+  },
+  "unchanged": "Whole transport/auth isolation/CRC/hash/finite8-4-16MiB bounds, complete23 text retention, stage guards and cleanup",
+  "ref": "UNCHANGED",
+  "execution": "NOT_RUN"
+}

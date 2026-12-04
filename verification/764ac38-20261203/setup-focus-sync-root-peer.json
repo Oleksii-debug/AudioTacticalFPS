@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "status": "CLEAR_FOR_EXACT_CAS_AND_ACTUAL104_THEN16",
+  "scope": "Independent actual-data-backed NVDA focus synchronization and complete caller review",
+  "packet": "dad9017f1f5c3966662b9d9047a4dcb71b46e461",
+  "candidate": "6fba4cd2d1a19ad78bd546ec294560a68d072a29",
+  "tree": "25c19434e2acd83b3e97d0f394908a6bf9ccfa91",
+  "parent": "8f05b4e56afbd8e83faf0d2029f2197686d7cf09",
+  "parent_tree": "0c7936a12c497f5f884f1c5c1e950f7c4807cf4a",
+  "branch": "resonance/standard-setup-native-20261203-764ac38",
+  "proof": {
+    "files": [
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "changes": 1,
+        "bytes": 47562,
+        "sha256": "2f223e40205d77b024a9d6d0bd6b065034a2cdcc35d7a5ada95a95c6f0f3734f",
+        "forward_exact": true,
+        "inverse_exact": true
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "changes": 1,
+        "bytes": 31527,
+        "sha256": "a6dfc77c2abc8d36c3f4b6636fbed1809761d31eebfe8530ceb255b334f5f590",
+        "forward_exact": true,
+        "inverse_exact": true
+      },
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "changes": 6,
+        "bytes": 22298,
+        "sha256": "cd745f7559c78e4dd5dae1029b97c5ca6ceaa94447b2c63f85381adf9fd9111e",
+        "forward_exact": true,
+        "inverse_exact": true
+      }
+    ],
+    "changed": [
+      ".github/workflows/resonance-standard-setup-nvda.yml",
+      "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "carr-library/tests/packaging/test_standard_setup_nvda.py"
+    ],
+    "oldLeaves": 3273,
+    "newLeaves": 3273,
+    "unchanged": 3270,
+    "appExact": 3258,
+    "original23Bytes": 333994
+  },
+  "actual_basis": {
+    "run": 47284686304,
+    "job": 144878407772,
+    "full_original23": "a00163b3aa3d8d0f847aedb966f61ff6a6b562e2",
+    "receipt": "0dfabda3b2851782572d64294b83af7e8007ff54",
+    "all23_texts_rehashed": true,
+    "total_utf8_bytes": 333994,
+    "cancel4_complete": true,
+    "destination_setup_pid": 8016,
+    "dialog_hwnd": 262828,
+    "native_edit_hwnd": 262776,
+    "observed_sequence": "One original query; correct full page speech with dialog focus; subsequent actual edit focus then edit-only speech. Exact-child matcher therefore rejected the earlier page rows."
+  },
+  "review": {
+    "helper_single_replacement": true,
+    "original_query_spacing_retained": true,
+    "same_original_two_second_settle_limit": true,
+    "latest_current_nvda_focus_event_required": true,
+    "exact_nvda_pid_setup_pid_native_hwnd_and_focused_state": true,
+    "native_foreground_focus_live_owned_job_rechecked": true,
+    "single_original_query_actions_unchanged": true,
+    "post_query_ten_second_budget_unchanged": true,
+    "exact_child_speech_role_name_and_retained_ranges_unchanged": true,
+    "all_original23_test_bodies_exact": true,
+    "six_new_real_file_query_regressions": true,
+    "all_source_contracts": 104,
+    "all_original16_native_observations": true,
+    "all3270_other_leaves_exact": true,
+    "all3258_application_leaves_exact": true,
+    "compiled_setup_and_private5_unchanged": true
+  },
+  "execution": "Source review only. Publish once by exact8f05 CAS and run the complete original actual native sequence; no successful corrected native claim yet."
+}

@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "scope": "Qualifier-only original2s focus synchronization; no new query, matcher relaxation, or timeout increase",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/standard-setup-native-20261203-764ac38",
+  "parent": "8f05b4e56afbd8e83faf0d2029f2197686d7cf09",
+  "parent_tree": "0c7936a12c497f5f884f1c5c1e950f7c4807cf4a",
+  "commit": "6fba4cd2d1a19ad78bd546ec294560a68d072a29",
+  "tree": "25c19434e2acd83b3e97d0f394908a6bf9ccfa91",
+  "complete_union": {
+    "base": 3273,
+    "candidate": 3273,
+    "changed": [
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "24c6b25b08bd8a51c699c83dd51e8bf6ef0d024a"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d4798b6ba3269bde96db5eb41308fd168ee0d187"
+      },
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "535d44c70bc47d97737d8611d6c3e7cb52498c0f"
+      }
+    ],
+    "other3270_unchanged": true,
+    "all3258_application_leaves_unchanged": true
+  },
+  "original_failure": "7b8ce9bb1c73fc312787eb2bfc02be79c184e11d",
+  "original_full23": "a00163b3aa3d8d0f847aedb966f61ff6a6b562e2",
+  "original23_receipt": "0dfabda3b2851782572d64294b83af7e8007ff54",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "24c6b25b08bd8a51c699c83dd51e8bf6ef0d024a",
+      "base": "6e4a45c04852dc32ab63aea4765f4410b7c1dc30",
+      "utf8_bytes": 47562,
+      "sha256": "2f223e40205d77b024a9d6d0bd6b065034a2cdcc35d7a5ada95a95c6f0f3734f",
+      "transforms": [
+        {
+          "before": "        self.wait(lambda: time.monotonic() - self.last_query >= .9, 2, \"The prior NVDA query did not settle.\")",
+          "after": "        def focus_ready():\n            self.native.foreground(root)\n            require(self.native.focus(root) == hwnd, \"Native focus changed before the NVDA query.\")\n            setup_pid = self.native.owned(root)\n            rows = [row for row in event_rows(self.events)\n                    if row.get(\"kind\") == \"focus\" and row.get(\"pid\") == self.nvda_child.pid]\n            if not rows:\n                return False\n            latest = rows[-1]\n            return (time.monotonic() - self.last_query >= .9\n                    and latest.get(\"process_id\") == setup_pid\n                    and latest.get(\"window_handle\") == hwnd\n                    and \"FOCUSED\" in latest.get(\"states\", ()))\n        self.wait(focus_ready, 2, \"The prior NVDA query or exact native focus did not settle.\")"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d4798b6ba3269bde96db5eb41308fd168ee0d187",
+      "base": "4d8f1e1851bdb5e14dace2f8125de5431cde0def",
+      "utf8_bytes": 31527,
+      "sha256": "a6dfc77c2abc8d36c3f4b6636fbed1809761d31eebfe8530ceb255b334f5f590",
+      "transforms": [
+        {
+          "before": "\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "after": "\n\nclass NvdaFocusSynchronizationContracts(unittest.TestCase):\n    def setUp(self):\n        self.temporary = TemporaryDirectory()\n        self.root = Path(self.temporary.name)\n        self.fixture_number = 0\n\n    def tearDown(self):\n        self.temporary.cleanup()\n\n    def fixture(self, *, initial=None, ready_after=None, reply_hwnd=200):\n        self.fixture_number += 1\n        work = self.root / str(self.fixture_number)\n        work.mkdir()\n        log, events = work / \"nvda.log\", work / \"events.jsonl\"\n        log.write_bytes(b\"\")\n        events.write_bytes(b\"\")\n        state = SimpleNamespace(now=10.0, sequence=0, foreground=100, hwnd=200,\n                                alive=True, ready_after=ready_after, ready_written=False,\n                                actions=[], on_sleep=lambda: None)\n        def append(row):\n            state.sequence += 1\n            with events.open(\"ab\") as stream:\n                stream.write(encoded({\"sequence\": state.sequence, **row}))\n        def focus(pid=77, process_id=88, hwnd=200, states=(\"FOCUSED\",), kind=\"focus\"):\n            append({\"kind\": kind, \"pid\": pid, \"process_id\": process_id,\n                    \"window_handle\": hwnd, \"states\": list(states)})\n        if initial is None:\n            focus(hwnd=100, states=(\"FOCUSABLE\",))\n        else:\n            for row in initial:\n                focus(**row)\n        def sleep(seconds):\n            state.now += seconds\n            if (state.ready_after is not None and not state.ready_written\n                    and state.now >= 10.0 + state.ready_after):\n                focus()\n                state.ready_written = True\n            state.on_sleep()\n        timing = SimpleNamespace(monotonic=lambda: state.now, sleep=sleep)\n        def foreground(root):\n            subject.require(root == 100 and state.foreground == root, \"The wizard lost native foreground.\")\n            return 88\n        def owned(root):\n            subject.require(root == 100 and state.alive, \"The retained native process is not alive.\")\n            return 88\n        def down(key):\n            state.actions.append((\"down\", key, state.now))\n            return True\n        def char(key):\n            state.actions.append((\"query\", key, state.now))\n            self.assertEqual(key, ord(\"B\"))\n            with log.open(\"ab\") as stream:\n                stream.write(b\"Input: kb(desktop):NVDA+b\\n\")\n            append({\"kind\": \"generated_speech\", \"pid\": 77, \"synth\": \"silence\",\n                    \"text\": \"Select Destination Location Resonance\",\n                    \"focus\": {\"process_id\": 88, \"window_handle\": reply_hwnd}})\n            return True\n        def up(key):\n            state.actions.append((\"up\", key, state.now))\n            return True\n        wx = SimpleNamespace(WXK_INSERT=45, WXK_TAB=9)\n        observer = subject.Observer.__new__(subject.Observer)\n        observer.native = SimpleNamespace(foreground=foreground, focus=lambda root: state.hwnd, owned=owned)\n        observer.nvda_child = SimpleNamespace(pid=77)\n        observer.nvda_tools = {\"read_log\": lambda path: path.read_bytes()}\n        observer.log, observer.events = log, events\n        observer.last_query, observer.deadline = 0, 100.0\n        observer.simulator = SimpleNamespace(KeyDown=down, Char=char, KeyUp=up)\n        observer.report = {\"observations\": []}\n        observer.live = lambda: None\n        def query():\n            with patch.object(subject, \"time\", timing), patch.dict(\"sys.modules\", {\"wx\": wx}):\n                observer.query(100, \"destination-page\", (\"Select Destination Location\", \"Resonance\"), window=True)\n        return observer, state, query\n\n    def test_dialog_to_edit_focus_settles_before_the_single_original_window_query(self):\n        observer, state, query = self.fixture(ready_after=.125)\n        query()\n        actions = [row for row in state.actions if row[0] == \"query\"]\n        self.assertEqual(len(actions), 1)\n        self.assertGreaterEqual(actions[0][2], 10.125)\n        self.assertLess(actions[0][2], 12.0)\n        self.assertEqual([row[0] for row in state.actions], [\"down\", \"query\", \"up\"])\n        self.assertEqual(len(observer.report[\"observations\"]), 1)\n        self.assertEqual(observer.report[\"observations\"][0][\"hwnd\"], 200)\n        self.assertEqual(observer.report[\"observations\"][0][\"generated_speech\"][0][\"focus\"][\"window_handle\"], 200)\n\n    def test_wrong_or_stale_nvda_focus_cannot_authorize_any_keyboard_query(self):\n        variants = [\n            [{\"pid\": 78}],\n            [{\"process_id\": 89}],\n            [{\"hwnd\": 201}],\n            [{\"states\": [\"FOCUSABLE\"]}],\n            [{\"kind\": \"generated_speech\"}],\n            [{}, {\"process_id\": 89}],\n        ]\n        for initial in variants:\n            with self.subTest(initial=initial):\n                observer, state, query = self.fixture(initial=initial)\n                with self.assertRaisesRegex(AssertionError, \"exact native focus did not settle\"):\n                    query()\n                self.assertEqual(state.actions, [])\n                self.assertEqual(observer.report[\"observations\"], [])\n                self.assertLessEqual(state.now, 12.026)\n\n    def test_foreground_native_focus_and_live_owner_are_rechecked_during_settling(self):\n        for field, value, message in ((\"foreground\", 999, \"lost native foreground\"),\n                                      (\"hwnd\", 999, \"Native focus changed\"),\n                                      (\"alive\", False, \"not alive\")):\n            with self.subTest(field=field):\n                observer, state, query = self.fixture()\n                state.on_sleep = lambda: setattr(state, field, value)\n                with self.assertRaisesRegex(AssertionError, message):\n                    query()\n                self.assertEqual(state.actions, [])\n                self.assertEqual(observer.report[\"observations\"], [])\n\n    def test_existing_query_spacing_remains_required_after_exact_focus_is_ready(self):\n        observer, state, query = self.fixture(initial=[{}])\n        observer.last_query = state.now\n        query()\n        action = next(row for row in state.actions if row[0] == \"query\")\n        self.assertGreaterEqual(action[2], 10.9)\n        self.assertLess(action[2], 12.0)\n        self.assertEqual(len(observer.report[\"observations\"]), 1)\n\n    def test_focus_after_the_original_two_second_bound_does_not_trigger_a_late_query(self):\n        observer, state, query = self.fixture(ready_after=2.1)\n        with self.assertRaisesRegex(AssertionError, \"exact native focus did not settle\"):\n            query()\n        self.assertFalse(state.ready_written)\n        self.assertEqual(state.actions, [])\n        self.assertLessEqual(state.now, 12.026)\n\n    def test_root_window_speech_still_cannot_replace_the_exact_focused_child_receipt(self):\n        observer, state, query = self.fixture(initial=[{}], reply_hwnd=100)\n        with self.assertRaisesRegex(AssertionError, \"exact owned wizard state: destination-page\"):\n            query()\n        self.assertEqual([row[0] for row in state.actions], [\"down\", \"query\", \"up\"])\n        self.assertEqual(observer.report[\"observations\"], [])\n        self.assertGreaterEqual(state.now, 20.0)\n        self.assertLessEqual(state.now, 20.026)\n\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "535d44c70bc47d97737d8611d6c3e7cb52498c0f",
+      "base": "b9cf05dd2779804105c06c080c387064e9857d0d",
+      "utf8_bytes": 22298,
+      "sha256": "cd745f7559c78e4dd5dae1029b97c5ca6ceaa94447b2c63f85381adf9fd9111e",
+      "transforms": [
+        {
+          "before": "Require all92 original contracts plus6 exact confirmation-selection controls",
+          "after": "Require all98 original contracts plus6 exact NVDA focus-synchronization controls"
+        },
+        {
+          "before": "6e4a45c04852dc32ab63aea4765f4410b7c1dc30",
+          "after": "24c6b25b08bd8a51c699c83dd51e8bf6ef0d024a"
+        },
+        {
+          "before": "4d8f1e1851bdb5e14dace2f8125de5431cde0def",
+          "after": "d4798b6ba3269bde96db5eb41308fd168ee0d187"
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^\") == \"707d17808763a9102269fec66b72ed381f40b2d0\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^\") == \"8f05b4e56afbd8e83faf0d2029f2197686d7cf09\""
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"2d2eccfbbde8d39afa65387dc82305638c1ba671\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"0c7936a12c497f5f884f1c5c1e950f7c4807cf4a\""
+        },
+        {
+          "before": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 23)",
+          "after": "(\"carr-library/tests/packaging\", \"test_standard_setup_nvda.py\", 29)"
+        }
+      ]
+    }
+  ],
+  "forward_unique": true,
+  "inverse_exact": true,
+  "complete_source_readback": true,
+  "counts": {
+    "original_wizard": 23,
+    "additional": 6,
+    "wizard": 29,
+    "all_source": 104,
+    "native_required": 16
+  },
+  "boundary": "Existing2s settling now requires latest exact current NVDA FOCUSED event, live owned Setup PID and current native HWND; original single query,10s reply, exact child/speech/role/name matcher, all16 actions and post-rederivation untouched.",
+  "execution": "NOT_RUN",
+  "ref": "UNCHANGED"
+}

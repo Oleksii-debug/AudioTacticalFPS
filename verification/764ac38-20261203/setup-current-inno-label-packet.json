@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Four literal qualifier caption corrections proven by pinned Inno6.7.4 runtime normalization; all104 source tests and16 native actions unchanged",
+  "branch": "resonance/standard-setup-native-20261203-764ac38",
+  "parent": "6fba4cd2d1a19ad78bd546ec294560a68d072a29",
+  "parent_tree": "25c19434e2acd83b3e97d0f394908a6bf9ccfa91",
+  "commit": "012a4ba69cc2cbcde34739896dcdcd888ff2405e",
+  "tree": "a558dda45822594e930e2088f9eecc73c3d51a5c",
+  "full_union": {
+    "base": 3273,
+    "candidate": 3273,
+    "changed": [
+      {
+        "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ba8bf2eade85d2a1d8bc423e9fcff6fdacc379b8"
+      },
+      {
+        "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2c9f57db25d0cfdbc4207439a077ad76d2ae28d8"
+      }
+    ],
+    "other3271_mode_type_sha_unchanged": true,
+    "all3258_application_leaves_unchanged": true
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba8bf2eade85d2a1d8bc423e9fcff6fdacc379b8",
+      "base": "24c6b25b08bd8a51c699c83dd51e8bf6ef0d024a",
+      "utf8_bytes": 47554,
+      "sha256": "0b10dcda31a357e3a7e3969bac4a66b9c6f629c82f7f92e7ffd94fe313a91073",
+      "transforms": [
+        {
+          "before": "and caption(row[\"text\"]) == \"Next >\")",
+          "after": "and caption(row[\"text\"]) == \"Next\")"
+        },
+        {
+          "before": "watch.button(root, \"Next >\", \"next\")",
+          "after": "watch.button(root, \"Next\", \"next\")"
+        },
+        {
+          "before": "watch.button(root, \"< Back\", \"back\")",
+          "after": "watch.button(root, \"Back\", \"back\")"
+        },
+        {
+          "before": "watch.button(root, \"Next >\", \"next-return\")",
+          "after": "watch.button(root, \"Next\", \"next-return\")"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c9f57db25d0cfdbc4207439a077ad76d2ae28d8",
+      "base": "535d44c70bc47d97737d8611d6c3e7cb52498c0f",
+      "utf8_bytes": 22298,
+      "sha256": "0d1267e26850375fbb56207ec15ed8e068aaa41724da79beb9ece5b66663d4ab",
+      "transforms": [
+        {
+          "before": "24c6b25b08bd8a51c699c83dd51e8bf6ef0d024a",
+          "after": "ba8bf2eade85d2a1d8bc423e9fcff6fdacc379b8"
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^\") == \"8f05b4e56afbd8e83faf0d2029f2197686d7cf09\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^\") == \"6fba4cd2d1a19ad78bd546ec294560a68d072a29\""
+        },
+        {
+          "before": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"0c7936a12c497f5f884f1c5c1e950f7c4807cf4a\"",
+          "after": "assert git(\"rev-parse\", \"HEAD^^{tree}\") == \"25c19434e2acd83b3e97d0f394908a6bf9ccfa91\""
+        }
+      ]
+    }
+  ],
+  "forward_unique": true,
+  "inverse_exact": true,
+  "full_readback": true,
+  "existing_tests": {
+    "blob": "d4798b6ba3269bde96db5eb41308fd168ee0d187",
+    "methods": 29,
+    "all_bodies_unchanged": true,
+    "total_contracts": 104
+  },
+  "primary_source": {
+    "repository": "jrsoftware/issrc",
+    "tag": "is-6_7_4",
+    "default_isl": "925f95f594dac5e5cc4eaa238d6007840bc3bd61",
+    "mainfunc": "7a4c508b43da427561d167c19108f410651f0a5b",
+    "phase": "SetActiveLanguage after AssignSetupMessages",
+    "normalization": [
+      "StringChange(SetupMessages[msgButtonBack], '< ', '');",
+      "StringChange(SetupMessages[msgButtonNext], ' >', '');"
+    ],
+    "independent_peer": "7146a93dcd0d77ad33cc10576f39fc043fa215f6"
+  },
+  "original_failure": {
+    "run": 47286898084,
+    "job": 144885645638,
+    "raw": "476d526376214cea0ce9fa38734686dda387c3fb",
+    "error": "The expected native control is absent or ambiguous.",
+    "call": "watch.button(root, \"Next >\", \"next\")",
+    "artifact": {
+      "id": 15818397752,
+      "name": "standard-setup-native-47286898084-1",
+      "size_in_bytes": 108462,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15818397752",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15818397752/zip",
+      "expired": false,
+      "created_at": "2026-12-04T07:13:00Z",
+      "expires_at": "2026-12-18T07:12:58Z",
+      "updated_at": "2026-12-04T07:13:00Z",
+      "digest": "sha256:cbdea57c4f4a4de60f5caa161447d727eccf07f82dd4ae7f5f0e6e7f6211740d",
+      "workflow_run": {
+        "id": 47286898084,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/standard-setup-native-20261203-764ac38",
+        "head_sha": "6fba4cd2d1a19ad78bd546ec294560a68d072a29"
+      }
+    },
+    "data_recovery": "Concurrent bounded original23 reader907c; no rerun"
+  },
+  "boundaries": "Only four exact expected runtime labels changed; generic caption() unchanged, no alternative/wildcard label, no assertion/focus/ownership/query/deadline or compiled Setup change",
+  "execution": "NOT_RUN",
+  "ref": "UNCHANGED"
+}

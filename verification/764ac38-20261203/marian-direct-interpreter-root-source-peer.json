@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "status": "CLEAR_SOURCE_FOR_PINNED_DIRECT_INTERPRETER_CONTINUATION",
+  "scope": "Independent narrow owner command selection and unchanged process lifetime review; no new execution",
+  "base": "ce3099a60cfb5b18df5d944d590bf15100562965",
+  "candidate": "204d2bd700e2306cc138411762dda7987fc8f0cd",
+  "path": "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in",
+  "utf8_bytes": 34965,
+  "sha256": "7d8a882512296555c0ce7e6f760643e4dad0f281bc085c8fd431304e1aef440b",
+  "changes": {
+    "single_whole_command_replacement": true,
+    "forward_unique": true,
+    "inverse_exact": true,
+    "all_other_template_bytes_unchanged": true
+  },
+  "original_actual": {
+    "receipt": "9e10fe6faa1e8805fbc6ad1420ab41e843b0f32e",
+    "original60": "b8f31f76d636a4c2f0adab630482ba599660b8e9",
+    "run": 47282782854,
+    "job": 144872166737,
+    "models_loaded_and_ready_at_ms": 8562,
+    "reported_worker_pid": 1632,
+    "expected_owner_pid": "NOT_RECORDED",
+    "interpretation": "The immutable data proves ready/serving and exact-owner identity refusal. CPython's .venv redirector creates and waits on another process, supporting the PID mismatch inference; the exact observed numeric pair is unavailable."
+  },
+  "primary_source": {
+    "repository": "python/cpython",
+    "ref": "v3.11.18",
+    "path": "PC/launcher.c",
+    "blob": "da566a180168c5d80104e68b3595f140c4ba989f",
+    "reviewed": [
+      "VENV_REDIRECT resolves pyvenv.cfg home and sets __PYVENV_LAUNCHER__",
+      "run_child calls CreateProcessW and waits for the created interpreter"
+    ]
+  },
+  "admission": {
+    "original_windows_x64_cpython_3_11_18_gate": true,
+    "all_four_absolute_nontraversing_sys_paths": true,
+    "ordinary_nonlinked_paths_checked_before_resolution": true,
+    "venv_runtime_siblings_and_exact_launcher_and_base_path": true,
+    "current_base_prefix_and_base_executable_agree": true,
+    "original_bundle_schema1_and_windows_cpython_target": true,
+    "bundled_python_true": true,
+    "sole_casefolded_runtime_python_exe_entry": true,
+    "lowercase_sha256_and_nonempty_executable_bytes": true,
+    "stable_manifest_readback": true,
+    "actual_core_native_runtime_schema_and_base_prefix_conventions_match": true
+  },
+  "preserved": {
+    "argv_after_executable": "-I -S -B worker.py native-root manifest-sha256",
+    "environment_allowlist": true,
+    "creation_time_noninheritable_kill_on_close_job": true,
+    "strict_actual_worker_pid_equals_owned_process_pid": true,
+    "nonce_manifest_model_pair_protocol_port_dictionary_equality": true,
+    "health_entire_identity_equality": true,
+    "start_seconds": 300,
+    "worker_blob": "4bf77526df8796b557d4099da1ed5656a57ea871",
+    "stdin_import_order_and_shutdown": true,
+    "stop_owned_family_before_pipe_finish_and_final_file_audit": true,
+    "model_recipe_and_inputs": true
+  },
+  "qualification": "This source peer does not claim corrected readiness or linguistic acceptance. Preserve complete source gates, exact observer coupling and run the original80 requests/64 corpus."
+}

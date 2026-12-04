@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "status": "CLEAR_FOUR_EXACT_RUNTIME_LABEL_CORRECTIONS",
+  "scope": "Independent exact Inno6.7.4 runtime normalization research and four-literal qualification helper review",
+  "candidate": "ba8bf2eade85d2a1d8bc423e9fcff6fdacc379b8",
+  "base": "24c6b25b08bd8a51c699c83dd51e8bf6ef0d024a",
+  "utf8_bytes": 47554,
+  "sha256": "0b10dcda31a357e3a7e3969bac4a66b9c6f629c82f7f92e7ffd94fe313a91073",
+  "changes": [
+    {
+      "before": "and caption(row[\"text\"]) == \"Next >\")",
+      "after": "and caption(row[\"text\"]) == \"Next\")"
+    },
+    {
+      "before": "watch.button(root, \"Next >\", \"next\")",
+      "after": "watch.button(root, \"Next\", \"next\")"
+    },
+    {
+      "before": "watch.button(root, \"< Back\", \"back\")",
+      "after": "watch.button(root, \"Back\", \"back\")"
+    },
+    {
+      "before": "watch.button(root, \"Next >\", \"next-return\")",
+      "after": "watch.button(root, \"Next\", \"next-return\")"
+    }
+  ],
+  "all_four_unique_forward_and_exact_inverse": true,
+  "upstream": {
+    "repository": "jrsoftware/issrc",
+    "tag": "is-6_7_4",
+    "toolchain_lock": "5092ad9c032b5b497f00b841295263a997534f9c",
+    "default_messages": {
+      "path": "Files/Default.isl",
+      "blob": "925f95f594dac5e5cc4eaa238d6007840bc3bd61",
+      "static_button_back": "< &Back",
+      "static_button_next": "&Next >"
+    },
+    "runtime_normalization": {
+      "path": "Projects/Src/Setup.MainFunc.pas",
+      "blob": "7a4c508b43da427561d167c19108f410651f0a5b",
+      "function": "SetActiveLanguage",
+      "behavior": "After assigning the messages, removes '< ' from Back and ' >' from Next unconditionally before applying the language. This is deliberately done at runtime while the static Default.isl strings keep their older markers."
+    },
+    "wizard_assignment": {
+      "path": "Projects/Src/Setup.WizardForm.pas",
+      "blob": "96f9039a3f263a5ee1f7a9a95a7d28ff47b84d66",
+      "behavior": "Assigns button captions from the already-normalized SetupMessages."
+    },
+    "project_template": {
+      "blob": "4b8ad93718e4e04e088478648247552ca1969ac8",
+      "has_button_message_override": false
+    }
+  },
+  "preserved": {
+    "generic_caption_mnemonic_function": true,
+    "original29_tests_and104_source_count": true,
+    "all16_observation_keys_and_actions": true,
+    "exact_single_control_and_speech_role_name_matching": true,
+    "native_focus_and_two_second_sync": true,
+    "one_query_ten_second_reply": true,
+    "deadlines_and_ownership": true,
+    "compiled6556_setup_unchanged": true
+  },
+  "qualification": "No claim that corrected Next/Back lookup has executed. Run unchanged complete104 source and original16 native actions; preserve original47286898084 failure and data recovery."
+}

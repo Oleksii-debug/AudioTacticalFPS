@@ -1,0 +1,357 @@
+{
+  "schema": "resonance-marian-direct-base-native-continuation/1",
+  "status": "SOURCE_READY_EXECUTION_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "qualifier": {
+    "before": "ec4ca44af3d3d79c59fb92f7205bf9d6e9010326",
+    "commit": "238deef21ecc19b9afc773c6509acf01c4a21bb8",
+    "tree": "7f09c001ec0bd438257d2087074de15224f00afa",
+    "branch": "resonance/marian-owner-native-20261204-764ac38",
+    "ref_mutation": "NOT_YET"
+  },
+  "actual_cause_scope": {
+    "prior_failure": "9e10fe6faa1e8805fbc6ad1420ab41e843b0f32e",
+    "original60": "b8f31f76d636a4c2f0adab630482ba599660b8e9",
+    "facts": "The original worker completed imports and both model constructors and emitted readiness at 8562ms; owner rejected exact readiness. The expected owned PID was not recorded. Exact CPython redirector source explains why the venv launcher process and worker can have distinct PIDs.",
+    "retains_prior_failures": true
+  },
+  "peers": {
+    "template": "da5c2c19df51e7e65705a194e0e6f4efb2ee01df",
+    "focused17_and_original23_fixture": "059d127a4b4791ee00e067a41511941b321d49bd"
+  },
+  "existing_changes": [
+    {
+      "path": "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in",
+      "before": "ce3099a60cfb5b18df5d944d590bf15100562965",
+      "after": "204d2bd700e2306cc138411762dda7987fc8f0cd",
+      "bytes": 34965,
+      "sha256": "7d8a882512296555c0ce7e6f760643e4dad0f281bc085c8fd431304e1aef440b",
+      "transforms": [
+        {
+          "before": "def _command(root, manifest_sha256):\n    return [str(Path(sys.executable).resolve(strict=True)), '-I', '-S', '-B',\n            str(root / 'worker.py'), str(root), manifest_sha256]\n\n",
+          "after": "def _worker_interpreter():\n    \"\"\"Admit the direct bundled CPython image, not its venv redirector.\"\"\"\n    _windows()\n    values = [getattr(sys, name, None) for name in\n              ('prefix', 'base_prefix', 'executable', '_base_executable')]\n    if any(type(value) is not str or not Path(value).is_absolute()\n           or '..' in Path(value).parts for value in values):\n        raise ValueError('The installed interpreter paths are not explicit local identities.')\n    prefix, base, launcher, executable = map(Path, values)\n    checked_directory(prefix)\n    checked_directory(base)\n    plain(launcher)\n    plain(executable)\n    prefix, base, launcher, executable = (\n        path.resolve(strict=True) for path in (prefix, base, launcher, executable))\n    if (prefix.name.casefold() != '.venv' or base != prefix.parent / 'runtime'\n            or launcher != prefix / 'Scripts/python.exe'\n            or executable != base / 'python.exe' or executable == launcher):\n        raise ValueError('Use the direct interpreter from this installed application bundle.')\n    manifest_path = prefix.parent / 'bundle-manifest.json'\n    raw = _read(manifest_path)\n    manifest = _decode(raw)\n    files = manifest.get('files') if type(manifest) is dict else None\n    if (type(manifest) is not dict or type(manifest.get('schema')) is not int\n            or manifest['schema'] != 1 or manifest.get('target') != 'Windows x64 / CPython 3.11'\n            or manifest.get('bundled_python') is not True or type(files) is not dict\n            or not 1 <= len(files) <= 50000\n            or [name for name in files if name.casefold() == 'runtime/python.exe']\n                != ['runtime/python.exe']):\n        raise ValueError('The installed bundle does not admit one direct CPython interpreter.')\n    expected = files['runtime/python.exe']\n    if (type(expected) is not str or re.fullmatch('[0-9a-f]{64}', expected) is None\n            or hashlib.sha256(_read(executable)).hexdigest() != expected):\n        raise ValueError('The direct installed CPython interpreter bytes changed.')\n    if _read(manifest_path) != raw:\n        raise ValueError('The installed interpreter manifest changed during admission.')\n    return executable\n\n\ndef _command(root, manifest_sha256):\n    # The venv redirector creates another PID. Launch the admitted base image so\n    # the unchanged owned-process PID must equal the worker's real readiness PID.\n    return [str(_worker_interpreter()), '-I', '-S', '-B',\n            str(root / 'worker.py'), str(root), manifest_sha256]\n\n"
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_owner_setup.py",
+      "before": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+      "after": "c134d8f5963ef465deef4ec7fabdbdee8c21b281",
+      "bytes": 21312,
+      "sha256": "0f9eb4d08d761eebd8e206f08a51df402d9207fa0df1f60abf4c8f39d8b39550",
+      "transforms": [
+        {
+          "before": "        (self.installed / '.venv/Scripts/python.exe').write_bytes(b'fixture only')\n",
+          "after": "        (self.installed / '.venv/Scripts/python.exe').write_bytes(b'fixture only')\n        (self.installed / 'runtime').mkdir()\n        base_bytes = b'direct bundled CPython fixture; never executed'\n        (self.installed / 'runtime/python.exe').write_bytes(base_bytes)\n        (self.installed / 'bundle-manifest.json').write_bytes(json.dumps({\n            'schema': 1, 'target': 'Windows x64 / CPython 3.11', 'bundled_python': True,\n            'files': {'runtime/python.exe': sha(base_bytes)},\n        }).encode('utf-8'))\n"
+        },
+        {
+          "before": "                executable=str(self.installed / '.venv/Scripts/python.exe'),\n",
+          "after": "                executable=str(self.installed / '.venv/Scripts/python.exe'),\n                base_prefix=str(self.installed / 'runtime'),\n                _base_executable=str(self.installed / 'runtime/python.exe'),\n"
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "key": "builder",
+      "path": "carr-library/packaging/build_marian_owner_kit.py",
+      "before": "83e68c681c7040f18ba9b3286fd47d540be40104",
+      "after": "8a3efcc02210dc5799715bd60c15f933afcc00bd",
+      "bytes": 34008,
+      "sha256": "8f6edd8f56fe0073ffa0de15a1e33f2f396e1ec084a0f7a7cdff25e309c20079",
+      "transforms": [
+        {
+          "before": "ce3099a60cfb5b18df5d944d590bf15100562965",
+          "after": "204d2bd700e2306cc138411762dda7987fc8f0cd"
+        }
+      ],
+      "full_inverse": true
+    },
+    {
+      "key": "controller",
+      "path": "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py",
+      "before": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
+      "after": "f127e57c015c5e10583d23bc8965ba94ec62a236",
+      "bytes": 39752,
+      "sha256": "4fed97ea27d9ba8206ff5ebbaf9fb229dbe1bc3707331211c894a68e7852bdbb",
+      "transforms": [
+        {
+          "before": "83e68c681c7040f18ba9b3286fd47d540be40104",
+          "after": "8a3efcc02210dc5799715bd60c15f933afcc00bd"
+        },
+        {
+          "before": "and Path(command[0]) == Path(sys.executable).resolve(strict=True)",
+          "after": "and Path(command[0]) == Path(sys._base_executable).resolve(strict=True)"
+        }
+      ],
+      "full_inverse": true
+    },
+    {
+      "key": "materializer",
+      "path": "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py",
+      "before": "aea9b656b23e892c082d294cad07a6818dd15b76",
+      "after": "db594d955dc7c2d3ffe765c01dcbbdc01480b32d",
+      "bytes": 13644,
+      "sha256": "5fe4b9a14de41eab9983e8e357c52f8f05c6f9c6d78563127c347f36191f2773",
+      "transforms": [
+        {
+          "before": "83e68c681c7040f18ba9b3286fd47d540be40104",
+          "after": "8a3efcc02210dc5799715bd60c15f933afcc00bd"
+        }
+      ],
+      "full_inverse": true
+    },
+    {
+      "key": "binder",
+      "path": "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py",
+      "before": "3aa35d0c3fca704eb5c765828f22026381f47c57",
+      "after": "cc411ab06e24dc011072480770bdec50a56522f5",
+      "bytes": 20926,
+      "sha256": "775272666f4cbf02cb0e818f1d755435bbe7842a15a99b8ab80d782186f1936c",
+      "transforms": [
+        {
+          "before": "83e68c681c7040f18ba9b3286fd47d540be40104",
+          "after": "8a3efcc02210dc5799715bd60c15f933afcc00bd"
+        },
+        {
+          "before": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
+          "after": "f127e57c015c5e10583d23bc8965ba94ec62a236"
+        }
+      ],
+      "full_inverse": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_owner.py",
+      "before": "b2de7874d10526ea32eccaaf67f67a46274e7834",
+      "after": "ba3f9c9ef61d623714cf403d7793ffbb443265cc",
+      "bytes": 14462,
+      "sha256": "5c581f2c78f67033858a2b06dec6bb01e285c7fdd268fa06a9b26b875370ed94",
+      "transforms": [
+        {
+          "before": "            str(executable.resolve(strict=True)), \"-I\", \"-S\", \"-B\",",
+          "after": "            str(base_executable.resolve(strict=True)), \"-I\", \"-S\", \"-B\","
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "path": ".github/workflows/resonance-marian-owner-native.yml",
+      "before": "ed059a0a9859252d1955efbf6b63422f7469720d",
+      "after": "cf20efe0b2a774199cd335ed6514f4df56166edc",
+      "bytes": 30807,
+      "sha256": "17861199867a94f4eb6e6cd044b4220f1e61d3f91dcfdf4470aff603aac59ed4",
+      "transforms": [
+        {
+          "before": "83e68c681c7040f18ba9b3286fd47d540be40104",
+          "after": "8a3efcc02210dc5799715bd60c15f933afcc00bd"
+        },
+        {
+          "before": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
+          "after": "f127e57c015c5e10583d23bc8965ba94ec62a236"
+        },
+        {
+          "before": "aea9b656b23e892c082d294cad07a6818dd15b76",
+          "after": "db594d955dc7c2d3ffe765c01dcbbdc01480b32d"
+        },
+        {
+          "before": "3aa35d0c3fca704eb5c765828f22026381f47c57",
+          "after": "cc411ab06e24dc011072480770bdec50a56522f5"
+        },
+        {
+          "before": "ce3099a60cfb5b18df5d944d590bf15100562965",
+          "after": "204d2bd700e2306cc138411762dda7987fc8f0cd"
+        },
+        {
+          "before": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+          "after": "c134d8f5963ef465deef4ec7fabdbdee8c21b281"
+        },
+        {
+          "before": "b2de7874d10526ea32eccaaf67f67a46274e7834",
+          "after": "ba3f9c9ef61d623714cf403d7793ffbb443265cc"
+        },
+        {
+          "before": "      - name: Bind every source and run all109 isolated stdlib contracts",
+          "after": "      - name: Bind sources and run original109 plus separate30/45/17 contracts"
+        },
+        {
+          "before": "              \"carr-library/tests/qualification/test_marian_startup_diagnostics.py\": \"4cb27f8afc072adbbe1dca75d69afb897559fad8\",",
+          "after": "              \"carr-library/tests/qualification/test_marian_startup_diagnostics.py\": \"4cb27f8afc072adbbe1dca75d69afb897559fad8\",\n              \"carr-library/tests/qualification/test_marian_direct_interpreter.py\": \"49f0968a38802509932a87c22bcf5ec6f34b1a11\",\n              \"carr-library/src/carr_library/audio/windows_job.py\": \"64953a31f6949c9f85ff5a2c6426f6126715e473\","
+        },
+        {
+          "before": "          existing={\"carr-library/scripts/publish_owner_draft.py\",\"carr-library/tests/packaging/test_owner_draft_delivery.py\"}",
+          "after": "          existing={\"carr-library/scripts/publish_owner_draft.py\",\"carr-library/tests/packaging/test_owner_draft_delivery.py\",\n                    \"carr-library/src/carr_library/audio/windows_job.py\"}"
+        },
+        {
+          "before": "              startup_reports.append({\"path\":path,**row})\n          after=sources()",
+          "after": "              startup_reports.append({\"path\":path,**row})\n          launcher_reports=[]\n          launcher_selected=(\n              (\"carr-library/tests/qualification/test_marian_direct_interpreter.py\",17),\n          )\n          for path,count in launcher_selected:\n              result=subprocess.run([sys.executable,\"-I\",\"-B\",\"-X\",\"utf8\",\"-c\",script,str(root/path),str(count)],\n                                    capture_output=True,timeout=150,check=False)\n              assert len(result.stdout)<=8*1024**2 and len(result.stderr)<=8*1024**2\n              (evidence/(pathlib.Path(path).stem+\".stdout.log\")).write_bytes(result.stdout)\n              (evidence/(pathlib.Path(path).stem+\".stderr.log\")).write_bytes(result.stderr)\n              print(result.stderr.decode(\"utf-8\",errors=\"replace\"),end=\"\")\n              assert result.returncode==0, \"Complete direct interpreter contract module failed: \"+path\n              row=json.loads(result.stdout.decode(\"utf-8\").splitlines()[-1])\n              assert row=={\"status\":\"PASS\",\"tests\":count,\"skipped\":0}\n              launcher_reports.append({\"path\":path,**row})\n          after=sources()"
+        },
+        {
+          "before": "          report={\"status\":\"PASS\",\"scope\":\"SOURCE_CONTRACTS_ONLY\",\"source_commit\":git(\"rev-parse\",\"HEAD\"),",
+          "after": "          launcher_report={\"status\":\"PASS\",\"scope\":\"SEPARATE_MARIAN_DIRECT_INTERPRETER_CONTRACTS_ONLY\",\n                           \"source_commit\":git(\"rev-parse\",\"HEAD\"),\n                           \"tests\":sum(r[\"tests\"] for r in launcher_reports),\"modules\":launcher_reports,\n                           \"source_before\":before,\"source_after\":after,\n                           \"original_marian_source_tests\":109,\"separate_publisher_source_tests\":30,\n                           \"separate_worker_startup_source_tests\":45,\n                           \"pid_control\":\"ACTUAL_SOURCE_GATE_HOST_NOT_INSTALLED_CORE\",\n                           \"model_acquisition\":\"NOT_RUN\",\"translation_inference\":\"NOT_RUN\"}\n          assert launcher_report[\"tests\"]==17\n          (evidence/\"direct-interpreter-contracts.json\").write_text(json.dumps(launcher_report,indent=2)+\"\\n\",\n                                                                  encoding=\"utf-8\",newline=\"\\n\")\n          report={\"status\":\"PASS\",\"scope\":\"SOURCE_CONTRACTS_ONLY\",\"source_commit\":git(\"rev-parse\",\"HEAD\"),"
+        }
+      ],
+      "full_forward_inverse": true
+    }
+  ],
+  "addition": {
+    "path": "carr-library/tests/qualification/test_marian_direct_interpreter.py",
+    "sha": "49f0968a38802509932a87c22bcf5ec6f34b1a11",
+    "bytes": 14708,
+    "sha256": "d7ec273253927b2839012bc782986b7b3ce99daeb55261ca6826b2c69c055129",
+    "tests": 17,
+    "scope": "Real committed helper with ordinary synthetic files; separate exact JobProcess host-Python no-pip venv/direct PID control. No models or translation calls.",
+    "collects_fixture_cases_twice": false
+  },
+  "tree_union": {
+    "before": "140df82191479510e9b57a4e91eb2eaafecc25dd",
+    "after": "7f09c001ec0bd438257d2087074de15224f00afa",
+    "before_leaves": 3297,
+    "after_leaves": 3298,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-marian-owner-native.yml",
+        "before": "ed059a0a9859252d1955efbf6b63422f7469720d",
+        "after": "cf20efe0b2a774199cd335ed6514f4df56166edc",
+        "kind": "M"
+      },
+      {
+        "path": "carr-library/packaging/build_marian_owner_kit.py",
+        "before": "83e68c681c7040f18ba9b3286fd47d540be40104",
+        "after": "8a3efcc02210dc5799715bd60c15f933afcc00bd",
+        "kind": "M"
+      },
+      {
+        "path": "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in",
+        "before": "ce3099a60cfb5b18df5d944d590bf15100562965",
+        "after": "204d2bd700e2306cc138411762dda7987fc8f0cd",
+        "kind": "M"
+      },
+      {
+        "path": "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py",
+        "before": "aea9b656b23e892c082d294cad07a6818dd15b76",
+        "after": "db594d955dc7c2d3ffe765c01dcbbdc01480b32d",
+        "kind": "M"
+      },
+      {
+        "path": "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py",
+        "before": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
+        "after": "f127e57c015c5e10583d23bc8965ba94ec62a236",
+        "kind": "M"
+      },
+      {
+        "path": "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py",
+        "before": "3aa35d0c3fca704eb5c765828f22026381f47c57",
+        "after": "cc411ab06e24dc011072480770bdec50a56522f5",
+        "kind": "M"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_marian_owner.py",
+        "before": "b2de7874d10526ea32eccaaf67f67a46274e7834",
+        "after": "ba3f9c9ef61d623714cf403d7793ffbb443265cc",
+        "kind": "M"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_marian_owner_setup.py",
+        "before": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+        "after": "c134d8f5963ef465deef4ec7fabdbdee8c21b281",
+        "kind": "M"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_marian_direct_interpreter.py",
+        "before": null,
+        "after": "49f0968a38802509932a87c22bcf5ec6f34b1a11",
+        "kind": "A"
+      }
+    ],
+    "unchanged_leaves": 3289,
+    "application_leaves_unchanged": 3258,
+    "explicit_source_pins": 42,
+    "truncated": false
+  },
+  "all_source_pins": {
+    "carr-library/packaging/build_marian_owner_kit.py": "8a3efcc02210dc5799715bd60c15f933afcc00bd",
+    "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in": "204d2bd700e2306cc138411762dda7987fc8f0cd",
+    "carr-library/packaging/marian-pair-setup/MARIAN_OWNER_SETUP.txt": "48eb8337b8b74d290826ecc2ed9bfb36054eaf71",
+    "carr-library/packaging/marian-owner.ps1": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
+    "carr-library/packaging/SetupMarianTranslation.cmd": "653c359a9dc623454bbeda00125a78fd176ec434",
+    "carr-library/packaging/StartMarianTranslation.cmd": "8e4135c7ddd3adf761fea59bde8a041488c9f6f6",
+    "carr-library/scripts/prepare_owner_engine_core.ps1": "103dcc68c6894d8947d108922d369f82c61a65eb",
+    "carr-library/scripts/qualify_musicgen_owner_kit.py": "504248217e601b2a4aea79e6515c1ef88adc44c4",
+    "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+    "carr-library/scripts/qualification/marian_pair/probe_installed_marian_pair.py": "f4ccf855a7109eb781d7654669da629acc4c9cf6",
+    "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py": "f127e57c015c5e10583d23bc8965ba94ec62a236",
+    "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py": "db594d955dc7c2d3ffe765c01dcbbdc01480b32d",
+    "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py": "cc411ab06e24dc011072480770bdec50a56522f5",
+    "carr-library/scripts/materialize_marian_conversion_input.py": "456056fdfd29346c3779f0b727322e5b3d0b9045",
+    "carr-library/tests/qualification/test_marian_owner_setup.py": "c134d8f5963ef465deef4ec7fabdbdee8c21b281",
+    "carr-library/tests/qualification/test_marian_owner_builder.py": "fc91294fbbf32937af55eed3350f38e0408538c3",
+    "carr-library/tests/qualification/test_marian_installed_probe.py": "5ffce2f793165a0c294702392e47051ede795f96",
+    "carr-library/tests/qualification/test_marian_owner.py": "ba3f9c9ef61d623714cf403d7793ffbb443265cc",
+    "carr-library/tests/qualification/test_marian_exports.py": "ea9b6993bb7b3a40fe00b6a302d52da7c3e98d52",
+    "carr-library/tests/qualification/test_marian_conversion_materializer.py": "8c0aae49e687adc6551d88c654f28419372379f2",
+    "carr-library/tests/qualification/test_marian_owner_delivery.py": "2d205a4b9399b0580bc91e442de6c44ff62de190",
+    "carr-library/tests/packaging/test_marian_conversion_inputs.py": "21602d545f85172d08c46a64ee67aed04dd688e3",
+    "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+    "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+    "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+    "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
+    "carr-library/tests/qualification/test_marian_pair_contracts.py": "b86227bd9e83bab25352a2ae979790e1f663b821",
+    "carr-library/tests/qualification/test_marian_startup_diagnostics.py": "4cb27f8afc072adbbe1dca75d69afb897559fad8",
+    "carr-library/tests/qualification/test_marian_direct_interpreter.py": "49f0968a38802509932a87c22bcf5ec6f34b1a11",
+    "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "carr-library/scripts/qualification/marian_pair/marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",
+    "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "4bf77526df8796b557d4099da1ed5656a57ea871",
+    "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+    "carr-library/scripts/qualification/marian_pair/marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",
+    "carr-library/scripts/qualification/marian_pair/marian-official-inputs.json": "cca48cf4f96c8715887cdfcde8b6ce4884db4a6c",
+    "carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock": "c181c3f92c0a264293258060dfbb254ac6674852",
+    "carr-library/scripts/qualification/marian_pair/marian-runtime-wheels.lock": "9b250e6fd94d3032588007cce7458979cedfe6b5",
+    "carr-library/scripts/qualification/marian_pair/APACHE-2.0.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "carr-library/packaging/owner-engine-inputs/marian-conversion.json": "cbe8266e6af306b8dde00d7e512e152a233259e9"
+  },
+  "preserved": {
+    "original_owner23_method_bodies": true,
+    "original_controller8_method_bodies": true,
+    "original_source_tests": 109,
+    "separate_publisher_tests": 30,
+    "separate_worker_startup_tests": 45,
+    "separate_new_launcher_tests": 17,
+    "total_source_tests": 201,
+    "binder_required_original_source_tests": 109,
+    "source_module_seconds": 150,
+    "source_step_minutes": 20,
+    "private_input_contract": "cbe8266e6af306b8dde00d7e512e152a233259e9",
+    "worker": "4bf77526df8796b557d4099da1ed5656a57ea871",
+    "full_corpus": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "post_requests": 80,
+    "quality_rows": 64,
+    "exports": 14,
+    "readiness_seconds": 300,
+    "owner_and_firewall_and_core_and_publication_predicates": "UNCHANGED",
+    "full_pid_and_health_identity": "UNCHANGED",
+    "installed_counts": {
+      "python": 475,
+      "archive": 564,
+      "non_record": 563
+    }
+  },
+  "new_execution": {
+    "source201": "NOT_RUN",
+    "native64": "NOT_RUN",
+    "linguistic_quality": "NOT_REVIEWED",
+    "default_promotion": "NOT_QUALIFIED"
+  },
+  "notes": [
+    "The direct image is admitted by current leased bundle path layout, manifest fields and exact selected interpreter hash; no hardcoded historical whole-wheel or app commit is introduced into the owner kit.",
+    "The controller still checks the exact stock command and independently matches argv0 to sys._base_executable. Its existing WFP set already includes both the venv and base executables.",
+    "The added windows_job source pin is an unchanged existing APP leaf; the exact source diff allow-set includes it as existing, not a newly added production file.",
+    "Original source109, publisher30 and startup45 report schemas and success predicates stay unchanged; separate direct-interpreter-contracts.json records17."
+  ]
+}
