@@ -1127,8 +1127,10 @@ def _preserved_source_schema(app, version, expected=None):
                 database_info.st_dev, database_info.st_ino)
     if expected is not None and identity != expected:
         raise RestoreError('The source root or database changed during the historical snapshot.')
-    with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True,
-                                 isolation_level=None, timeout=5)) as db:
+    with file_jobs._close_stage_resource(
+            sqlite3.connect(database.as_uri() + '?mode=ro', uri=True,
+                            isolation_level=None, timeout=5),
+            label='Historical schema reader', close_errors=(OSError, sqlite3.Error)) as db:
         db.execute('PRAGMA query_only=ON')
         db.execute('BEGIN')
         if (db.execute('PRAGMA user_version').fetchone()[0] != version
@@ -1929,7 +1931,9 @@ def _copy_database(source, target, library_manifest, *, cancelled=lambda: False)
     if count != manifest['size_bytes'] or digest.hexdigest() != manifest['sha256']:
         raise RestoreError('database digest mismatch')
     # Inspect the closed private copy before allowing writable Storage access.
-    with closing(sqlite3.connect(target.as_uri() + '?mode=ro', uri=True)) as db:
+    with file_jobs._close_stage_resource(
+            sqlite3.connect(target.as_uri() + '?mode=ro', uri=True),
+            label='Restored schema reader', close_errors=(OSError, sqlite3.Error)) as db:
         db.execute('PRAGMA trusted_schema=OFF')
         fingerprint = schema_fingerprint(db)
         if fingerprint != expected_schema_fingerprint(library_manifest['schema_version']):
