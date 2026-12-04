@@ -1,0 +1,249 @@
+name: Canonical retained managed-update adapter source contracts
+on:
+  push:
+    branches: ['resonance/canonical-managed-wrapper-source-760498b-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-managed-wrapper-source.yml'
+permissions:
+  contents: read
+concurrency:
+  group: canonical-managed-wrapper-source-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source:
+    name: Source / ${{ matrix.os }} / ten original managed adapter contracts
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+        working-directory: control/carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      SOURCE_SHA: 760498bdf62ece9197a622aee0003eb012ab4c0c
+      SOURCE_TREE: ee4807c0573ebc1386aba95e00312835d763a57b
+      PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+      PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+      CONTROL_PINS: >-
+        {".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"84a9aa1c01d33859eb1c408d76b7fdf702667f20","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"f9322ef41c3f112986be59745519f692d440d29a","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"1f8c49e1e2a457f9d1efa12f02399492b910248a","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+    steps:
+      - name: Preserve the exact original source bytes on both hosts
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - name: Check out the reviewed adapter and exact receiver dependencies
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 760498bdf62ece9197a622aee0003eb012ab4c0c
+          path: control
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check out the unchanged product solely as source data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 1771dde9c662e3d781824a70a829d32bdf430300
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up the original CPython controller
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind complete source maps and compile only the admitted source
+        timeout-minutes: 5
+        env:
+          OBSERVED_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import ast, hashlib, importlib.util, json, os, pathlib, platform, stat, subprocess, sys
+          project = pathlib.Path.cwd().resolve(strict=True)
+          control, product = project.parent, project.parent.parent / 'product'
+          output = control.parent / 'managed-wrapper-source-results'
+          output.mkdir(exist_ok=False)
+          assert platform.python_version() == '3.11.9' and sys.platform in ('win32', 'linux')
+          assert os.environ['OBSERVED_RUNNER_ENVIRONMENT'] == 'github-hosted'
+          def git(root, *args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root, timeout=60)
+          def tree(root):
+              result = {}
+              for entry in git(root, 'ls-tree', '-r', '-z', 'HEAD').split(b'\0'):
+                  if not entry:
+                      continue
+                  metadata, name = entry.split(b'\t', 1)
+                  mode, kind, oid = metadata.decode('ascii').split()
+                  name = name.decode('utf-8')
+                  assert mode == '100644' and kind == 'blob' and name not in result
+                  result[name] = oid
+              return result
+          def read(path):
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert not getattr(info, 'st_file_attributes', 0) & 0x400
+              assert 0 <= info.st_size <= 32*1024**2
+              stamp = lambda s: (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns,s.st_nlink)
+              with path.open('rb', buffering=0) as stream:
+                  assert stamp(os.fstat(stream.fileno())) == stamp(info)
+                  raw = stream.read(info.st_size+1)
+                  assert len(raw) == info.st_size and stamp(os.fstat(stream.fileno())) == stamp(info)
+              assert stamp(path.lstat()) == stamp(info)
+              return raw
+          def blob(raw):
+              return hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()
+          for root, commit, selected_tree in ((control,os.environ['SOURCE_SHA'],os.environ['SOURCE_TREE']),
+                                            (product,os.environ['PRODUCT_SHA'],os.environ['PRODUCT_TREE'])):
+              assert git(root,'rev-parse','HEAD').decode().strip() == commit
+              assert git(root,'rev-parse','HEAD^{tree}').decode().strip() == selected_tree
+          original, current, pins = tree(product), tree(control), json.loads(os.environ['CONTROL_PINS'])
+          assert len(original) == 4143 and len(current) == 4156 and len(pins) == 13
+          assert not set(original).intersection(pins) and set(current) == set(original) | set(pins)
+          assert all(current[name] == oid for name,oid in original.items())
+          assert all(current[name] == oid for name,oid in pins.items())
+          population = {p:v for p,v in original.items() if p.startswith(('carr-library/src/carr_library/','carr-library/bootstrap/'))}
+          assert len(population) == 556 and sum(p.endswith('.py') for p in population) == 482
+          module_path = project / 'scripts/qualify_hymt3_workstation_public.py'
+          module_raw = read(module_path)
+          assert blob(module_raw) == pins['carr-library/scripts/qualify_hymt3_workstation_public.py']
+          spec = importlib.util.spec_from_file_location('_managed_contract_source_identity', module_path)
+          support = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = support
+          exec(compile(module_raw,str(module_path),'exec'),support.__dict__)
+          before = support.source_snapshot(product)
+          assert before['file_count'] == 4143
+          for name,identity in before['files'].items():
+              raw = read(control/name)
+              assert len(raw) == identity['bytes'] and hashlib.sha256(raw).hexdigest() == identity['sha256']
+              assert blob(raw) == original[name] == identity['git_blob']
+          observed = {}
+          for name,oid in pins.items():
+              raw = read(control/name)
+              assert blob(raw) == oid
+              if name.endswith('.py'):
+                  compile(raw,name,'exec',dont_inherit=True)
+              observed[name] = {'blob':oid,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+          wrapper = read(project/'scripts/qualify_canonical_managed_update.py')
+          literals = {}
+          for node in ast.parse(wrapper).body:
+              if isinstance(node,ast.Assign):
+                  for target in node.targets:
+                      if isinstance(target,ast.Name) and target.id in ('SOURCE_CASES','PRODUCT_PINS','SOURCE_COMMIT','SOURCE_TREE','RECEIVER_BLOB'):
+                          literals[target.id] = ast.literal_eval(node.value)
+          assert literals['SOURCE_CASES'] == 10
+          assert literals['SOURCE_COMMIT'] == os.environ['PRODUCT_SHA'] and literals['SOURCE_TREE'] == os.environ['PRODUCT_TREE']
+          assert literals['RECEIVER_BLOB'] == pins['carr-library/scripts/receive_canonical_core.py']
+          assert len(literals['PRODUCT_PINS']) == 19
+          for name,oid in literals['PRODUCT_PINS'].items():
+              assert original[name] == oid
+              raw = read(product/name)
+              assert blob(raw) == oid
+              if name.endswith('.py'):
+                  compile(raw,name,'exec',dont_inherit=True)
+          for root in (control,product):
+              assert not git(root,'status','--porcelain','--untracked-files=no').strip()
+          state = {'product':before,'diagnostics':observed}
+          state_raw = (json.dumps(state,sort_keys=True,separators=(',',':'))+'\n').encode('utf-8')
+          assert len(state_raw) <= 4*1024**2
+          (control.parent/'managed-wrapper-source-state.json').write_bytes(state_raw)
+          record = {'schema':'resonance.managed-wrapper-source-binding/1','status':'SOURCE_BOUND',
+              'source_commit':os.environ['SOURCE_SHA'],'source_tree':os.environ['SOURCE_TREE'],
+              'product_commit':os.environ['PRODUCT_SHA'],'product_tree':os.environ['PRODUCT_TREE'],
+              'product_files':4143,'diagnostic_files':13,'production_files':556,'production_python_files':482,
+              'complete_inventory_bytes':len(state_raw),'complete_inventory_sha256':hashlib.sha256(state_raw).hexdigest(),
+              'diagnostics':observed,'required_cases':10,'native':'NOT_RUN','models':'NONE'}
+          (output/'source-before.json').write_text(json.dumps(record,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(record,sort_keys=True))
+          PY
+      - name: Execute exactly the ten original stdlib file contracts
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/qualify_canonical_managed_update.py contracts --product ../../product \
+            2>&1 | tee ../../managed-wrapper-source-results/contracts.txt
+      - name: Require ten passes without skips and unchanged complete source
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, sys
+          project = pathlib.Path.cwd().resolve(strict=True)
+          control, product = project.parent, project.parent.parent/'product'
+          output = control.parent/'managed-wrapper-source-results'
+          before = json.loads((output/'source-before.json').read_bytes())
+          state_raw = (control.parent/'managed-wrapper-source-state.json').read_bytes()
+          assert len(state_raw) == before['complete_inventory_bytes']
+          assert hashlib.sha256(state_raw).hexdigest() == before['complete_inventory_sha256']
+          state = json.loads(state_raw)
+          raw = (output/'contracts.txt').read_bytes()
+          assert len(raw) <= 2*1024**2
+          rows = [json.loads(line) for line in raw.decode('utf-8').splitlines() if line.startswith('{')]
+          actual = [row for row in rows if row.get('schema') == 'resonance.canonical-managed-wrapper-source/1']
+          assert len(actual) == 1
+          actual = actual[0]
+          assert (actual['cases'],actual['failures'],actual['errors'],actual['skipped'],actual['expectedFailures'],actual['unexpectedSuccesses']) == (10,0,0,0,0,0)
+          assert actual['source_commit'] == before['product_commit'] and actual['source_tree'] == before['product_tree']
+          assert actual['native'] == 'NOT_RUN' and actual['models'] == 'NONE' and actual['compiled'] is False
+          module_path = project/'scripts/qualify_hymt3_workstation_public.py'
+          module_raw = module_path.read_bytes()
+          assert hashlib.sha256(module_raw).hexdigest() == state['diagnostics']['carr-library/scripts/qualify_hymt3_workstation_public.py']['sha256']
+          spec = importlib.util.spec_from_file_location('_managed_contract_source_after',module_path)
+          support = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = support
+          exec(compile(module_raw,str(module_path),'exec'),support.__dict__)
+          assert support.source_snapshot(product) == state['product']
+          for name,identity in {**state['product']['files'],**state['diagnostics']}.items():
+              payload = support.ordinary_bytes(control/name)
+              assert len(payload) == identity['bytes'] and hashlib.sha256(payload).hexdigest() == identity['sha256']
+          for root in (control,product):
+              assert not support.git(root,'status','--porcelain','--untracked-files=no').strip()
+          after = dict(before,status='UNCHANGED',whole_product_and_diagnostics_unchanged=True)
+          (output/'source-after.json').write_text(json.dumps(after,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          result = dict(actual,status='PASS',controller_source=before['source_commit'],
+              controller_tree=before['source_tree'],whole_source_unchanged=True,
+              original_log_bytes=len(raw),original_log_sha256=hashlib.sha256(raw).hexdigest())
+          (output/'source-qualification.json').write_text(json.dumps(result,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(result,sort_keys=True))
+          PY
+      - name: Retain four complete original source records including first failure
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import base64,hashlib,json,os,pathlib,stat
+          root = pathlib.Path('../../managed-wrapper-source-results').resolve()
+          total = 0
+          for name in ('source-before.json','contracts.txt','source-after.json','source-qualification.json'):
+              path = root/name
+              if not path.exists():
+                  print(json.dumps({'original_record':name,'status':'NOT_CREATED'},sort_keys=True))
+                  continue
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert not getattr(info,'st_file_attributes',0) & 0x400 and 0 <= info.st_size <= 2*1024**2
+              stamp = lambda item: (item.st_dev,item.st_ino,item.st_size,item.st_mtime_ns,item.st_ctime_ns,item.st_nlink)
+              with path.open('rb',buffering=0) as stream:
+                  assert stamp(os.fstat(stream.fileno())) == stamp(info)
+                  raw = stream.read(2*1024**2+1)
+                  assert stamp(os.fstat(stream.fileno())) == stamp(info)
+              assert len(raw) == info.st_size and stamp(path.lstat()) == stamp(info)
+              total += len(raw)
+              assert total <= 4*1024**2
+              record = {'original_record':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+              try:
+                  record['raw_text'] = raw.decode('utf-8')
+              except UnicodeDecodeError:
+                  record['raw_base64'] = base64.b64encode(raw).decode('ascii')
+              print(json.dumps(record,ensure_ascii=True,sort_keys=True),flush=True)
+          PY
