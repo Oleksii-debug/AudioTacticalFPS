@@ -1,0 +1,14 @@
+diff --git a/carr-library/scripts/windows_standard_installer_smoke.py b/carr-library/scripts/windows_standard_installer_smoke.py
+--- a/carr-library/scripts/windows_standard_installer_smoke.py
++++ b/carr-library/scripts/windows_standard_installer_smoke.py
+@@ -314,8 +314,8 @@
+         if child.poll() is not None:
+             raise RuntimeError('Maintenance stopped the running application.')
+     finally:
+-        release.write_text('release')
+-        try:
++        try:
++            release.write_text('release')
+             child.wait(timeout=10)
+         finally:
+             stop_owned_process(child)

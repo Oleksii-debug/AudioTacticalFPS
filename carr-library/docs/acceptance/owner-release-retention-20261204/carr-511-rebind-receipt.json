@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "kind": "public-owner-release-carr-qualification-identity-rebind",
+  "status": "INACTIVE_SOURCE_REVIEW_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+  "base_tree": "de8771627c4d1c23dbe04e2abe7e8ee42d6153b5",
+  "script": {
+    "path": "carr-library/scripts/retain_owner_release.py",
+    "before": {
+      "bytes": 28708,
+      "sha256": "e1f454c96fb83135dc2ff15a5d27cd60d6a0460761eed13095a4e1cc28533078",
+      "git_blob": "09cfb255eb5aac6cc95ed6ea1574ecbd2f3150f8"
+    },
+    "after": {
+      "bytes": 28708,
+      "sha256": "e85cf5b77c92d8bc47b5b6b05a7afc739c539449b028b9dd6b31a5e496ca1d32",
+      "git_blob": "aa809549de726bc2f6cce7f8d0e2b6256e80c1c3"
+    }
+  },
+  "unchanged_publisher_workflow": {
+    "path": ".github/workflows/resonance-retain-owner-release.yml",
+    "bytes": 2875,
+    "sha256": "b87b11cba4094b37bc1263ea92f7820f7c55b990bbce16c5df347d0519ccd5a3",
+    "git_blob": "a10b00f7a276431e72ba87cbfcb11a8efaea5b29"
+  },
+  "old_full_carr": {
+    "run_id": 47264682033,
+    "source_commit": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+    "conclusion": "FAILURE",
+    "accepted_by_new_publisher": false
+  },
+  "required_full_carr": {
+    "run_id": 47274848013,
+    "run_number": 1182,
+    "source_commit": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+    "source_tree": "de8771627c4d1c23dbe04e2abe7e8ee42d6153b5",
+    "workflow_id": 431790676,
+    "workflow_blob": "b795d33f8217f380c217741e82a24f8c4887ff27",
+    "jobs": {
+      "144846004037": "Windows x64 / native commands and draft recovery",
+      "144846004019": "Linux / portable shared state and process boundaries",
+      "144846003600": "Windows x64 / CPython 3.11 / integrated desktop"
+    },
+    "actual_job_id_origin": "ocr_integration actual GitHub job snapshot at 2026-12-04 05:35:30 UTC; all three initially queued. This receipt is not a SUCCESS claim.",
+    "current_acceptance": "PENDING_ACTUAL_FULL_SUCCESS",
+    "source_and_workflow_pin_readback": "PASS"
+  },
+  "unchanged_owner": {
+    "run_id": 47261873316,
+    "job_id": 144803025494,
+    "source_commit": "e56b7926ee5c88a72066a96650868f100a14afbd",
+    "source_tree": "e97f338c3d839aae660617f9528cbf910782077b",
+    "workflow_blob": "167264bec72708b653c76758b1ca2bfae9fc2fd8",
+    "artifact_ids": [
+      15808002833,
+      15808027692,
+      15807843217
+    ]
+  },
+  "substitutions": [
+    {
+      "from": "47264682033",
+      "to": "47274848013",
+      "occurrences": 2
+    },
+    {
+      "from": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+      "to": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+      "occurrences": 2
+    },
+    {
+      "from": "7dc781d67aaf5526b6dc794e3ae0714a8d273114",
+      "to": "de8771627c4d1c23dbe04e2abe7e8ee42d6153b5",
+      "occurrences": 1
+    },
+    {
+      "from": "144812302803",
+      "to": "144846004037",
+      "occurrences": 1
+    },
+    {
+      "from": "144812303096",
+      "to": "144846004019",
+      "occurrences": 1
+    },
+    {
+      "from": "144812303190",
+      "to": "144846003600",
+      "occurrences": 1
+    }
+  ],
+  "checks": {
+    "changed_literal_occurrences": 8,
+    "all_old_full_carr_source_run_tree_job_ids_absent_from_candidate": true,
+    "exact_full_script_inverse": true,
+    "patch_forward_and_inverse": true,
+    "executable_logic_from_class_Failure_onward_byte_identical": true,
+    "OWNER_and_FILES_sections_byte_identical": true,
+    "user_visible_CARR_run_and_source_updated": true,
+    "all_other_release_body_text_unchanged": true,
+    "workflow_bytes_permissions_deadlines_branches_unchanged": true,
+    "original_owner_archive_and_sidecars_untouched": true
+  },
+  "source_patch": {
+    "path": "carr-library/docs/acceptance/owner-release-retention-20261204/carr-511-source.patch",
+    "bytes": 2120,
+    "sha256": "4652cddc24176e7256261e2ae9f5006dbb51f057e3f44d2f9b43a6af25b63a8e",
+    "git_blob": "e37e0255c987d54b90b50e2297098b8c765d86ef"
+  },
+  "required_before_publication": [
+    "Independent source rebind review",
+    "Actual terminal SUCCESS of required full CARR run and all three exact jobs",
+    "Actual read-only preflight SUCCESS at the same immutable publisher commit",
+    "Root decision before activating publish branch"
+  ],
+  "mutation_scope": {
+    "loose_blobs_only": true,
+    "refs_updated": 0,
+    "commits_created": 0,
+    "runs_triggered": 0,
+    "release_mutations": 0,
+    "tag_mutations": 0,
+    "models_or_product_runs": 0
+  }
+}

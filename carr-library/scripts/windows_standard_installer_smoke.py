@@ -314,8 +314,8 @@ def probe(setup, build_evidence, work, report):
         if child.poll() is not None:
             raise RuntimeError('Maintenance stopped the running application.')
     finally:
-        release.write_text('release')
         try:
+            release.write_text('release')
             child.wait(timeout=10)
         finally:
             stop_owned_process(child)
