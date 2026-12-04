@@ -1,0 +1,145 @@
+name: Observe the original hosted MSVC discovery boundary
+on:
+  push:
+    branches:
+      - resonance/musicgen-msvc-discovery-20261204
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Compare the original pipeline with complete native output
+        shell: pwsh
+        timeout-minutes: 4
+        env:
+          OBSERVED_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          $OutputEncoding = [Console]::OutputEncoding
+          function Read-ExitState {
+            $variable = Get-Variable -Name LASTEXITCODE -ErrorAction SilentlyContinue
+            $value = $null
+            $type = $null
+            if ($null -ne $variable) {
+              $value = $variable.Value
+              if ($null -ne $value) { $type = $value.GetType().FullName }
+            }
+            return [ordered]@{ exists = ($null -ne $variable); type = $type; value = $value }
+          }
+          function Assert-BoundedLines($Lines) {
+            if ($Lines.Count -gt 512) { throw 'The fixed discovery output exceeded 512 lines.' }
+            foreach ($line in $Lines) {
+              if ($line -isnot [string] -or $line.Length -gt 4096) { throw 'Invalid discovery output line.' }
+            }
+            if ([Text.Encoding]::UTF8.GetByteCount(($Lines -join [char]10)) -gt 65536) { throw 'The fixed discovery output exceeded 64 KiB.' }
+          }
+          function Read-OrdinaryFile($Path) {
+            $before = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
+            if ($before.PSIsContainer -or ($before.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $before.Length -le 0 -or $before.Length -gt 67108864) { throw "Nonordinary or unbounded tool file: $Path" }
+            $hash = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+            $after = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
+            if ($after.PSIsContainer -or ($after.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $after.Length -ne $before.Length -or $after.LastWriteTimeUtc.Ticks -ne $before.LastWriteTimeUtc.Ticks) { throw "Tool file changed while observed: $Path" }
+            return [ordered]@{ path = $after.FullName; bytes = $after.Length; sha256 = $hash }
+          }
+          if ($env:OBSERVED_RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'This observation requires the original ordinary hosted runner.' }
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          if (-not (Test-Path -LiteralPath $vswhere -PathType Leaf)) { throw 'The existing hosted MSVC discovery tool is absent.' }
+          $observation = [ordered]@{
+            schema = 'resonance.musicgen-msvc-discovery/1'
+            scope = 'READ_ONLY_HOSTED_TOOLCHAIN_DISCOVERY'
+            original_run = 47371687193
+            original_job = 145175948742
+            original_workflow_commit = 'b7f8c30052b90dd7cc6346da110dfaf459520162'
+            workflow_commit = $env:GITHUB_SHA
+            run_id = $env:GITHUB_RUN_ID
+            run_attempt = $env:GITHUB_RUN_ATTEMPT
+            runner_environment = $env:OBSERVED_RUNNER_ENVIRONMENT
+            image_os = $env:ImageOS
+            image_version = $env:ImageVersion
+            original_image_version = '20261129.381.1'
+            powershell_version = $PSVersionTable.PSVersion.ToString()
+            powershell_edition = $PSVersionTable.PSEdition
+            native_error_preference = $PSNativeCommandUseErrorActionPreference
+            compiler_executed = $false
+            sdk_built = $false
+            models_acquired = $false
+            core_acquired = $false
+          }
+          $installation = $null
+          $originalError = $null
+          $originalBefore = Read-ExitState
+          try {
+            $installation = (& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1)
+          } catch {
+            $originalError = [ordered]@{ type = $_.Exception.GetType().FullName; message = $_.Exception.Message }
+          }
+          $originalAfter = Read-ExitState
+          $originalWouldReject = ($LASTEXITCODE -ne 0 -or [string]::IsNullOrEmpty($installation))
+          $observation.original = [ordered]@{
+            before = $originalBefore
+            after = $originalAfter
+            installation_path = $installation
+            exact_guard_would_reject = $originalWouldReject
+            error = $originalError
+          }
+          $completeLines = @()
+          $completeError = $null
+          $completeBefore = Read-ExitState
+          try {
+            $completeLines = @(& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath)
+          } catch {
+            $completeError = [ordered]@{ type = $_.Exception.GetType().FullName; message = $_.Exception.Message }
+          }
+          $completeAfter = Read-ExitState
+          Assert-BoundedLines $completeLines
+          $completePath = $null
+          if ($completeLines.Count -gt 0) { $completePath = $completeLines[0] }
+          $observation.complete_capture = [ordered]@{
+            before = $completeBefore
+            after = $completeAfter
+            lines = $completeLines
+            installation_path = $completePath
+            exact_guard_would_reject = ($completeAfter.value -ne 0 -or [string]::IsNullOrEmpty($completePath))
+            error = $completeError
+          }
+          $primary = $null
+          try {
+            $instanceBefore = Read-ExitState
+            $instanceLines = @(& $vswhere -all -prerelease -products '*' -format json -utf8)
+            $instanceAfter = Read-ExitState
+            Assert-BoundedLines $instanceLines
+            $observation.instances = [ordered]@{ before = $instanceBefore; after = $instanceAfter; lines = $instanceLines }
+            if ($instanceAfter.value -ne 0) { throw 'The complete instance inventory command failed.' }
+            $instanceText = $instanceLines -join [char]10
+            $instances = @($instanceText | ConvertFrom-Json -Depth 20)
+            if ($instances.Count -gt 16) { throw 'Unexpected hosted Visual Studio instance count.' }
+            $observation.instance_count = $instances.Count
+            $observation.vswhere = Read-OrdinaryFile $vswhere
+            if ($null -ne $completeError -or -not $completeAfter.exists -or $completeAfter.value -ne 0 -or [string]::IsNullOrEmpty($completePath)) { throw 'The complete required-component query did not establish an installation.' }
+            $expectedInstallation = 'C:\Program Files\Microsoft Visual Studio\2022\Enterprise'
+            if (-not [string]::Equals([IO.Path]::GetFullPath($completePath), $expectedInstallation, [StringComparison]::OrdinalIgnoreCase)) { throw 'The observed installation differs from the original image inventory.' }
+            $module = Join-Path $completePath 'Common7/Tools/Microsoft.VisualStudio.DevShell.dll'
+            $observation.devshell = Read-OrdinaryFile $module
+            Import-Module $module
+            Enter-VsDevShell -VsInstallPath $completePath -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
+            $cl = (Get-Command cl.exe -CommandType Application -ErrorAction Stop).Source
+            $observation.tools = @(
+              (Read-OrdinaryFile $cl),
+              (Read-OrdinaryFile 'C:\msys64\usr\bin\bash.exe'),
+              (Read-OrdinaryFile 'C:\msys64\usr\bin\make.exe'),
+              (Read-OrdinaryFile 'C:\msys64\usr\bin\cygpath.exe')
+            )
+            $observation.status = 'OBSERVED'
+          } catch {
+            $primary = $_
+            $observation.status = 'OBSERVATION_FAILED'
+            $observation.error = [ordered]@{ type = $_.Exception.GetType().FullName; message = $_.Exception.Message }
+          } finally {
+            $raw = $observation | ConvertTo-Json -Depth 20 -Compress
+            if ([Text.Encoding]::UTF8.GetByteCount($raw) -gt 131072) { throw 'The complete observation exceeded 128 KiB.' }
+            Write-Output ('MSVC_DISCOVERY_JSON=' + $raw)
+          }
+          if ($null -ne $primary) { throw $primary }
