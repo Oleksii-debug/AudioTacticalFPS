@@ -16,11 +16,11 @@ on:
 permissions:
   contents: read
 
-# Keep distinct source acceptance runs alive while development continues.
-# Duplicate push/PR runs of the same source still coalesce.
+# Canonical pushes share one pending slot without cancelling the active run.
+# PRs, manual runs and other refs retain the exact-source concurrency policy.
 concurrency:
-  group: carr-audio-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: true
+  group: carr-audio-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
+  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
 
 jobs:
   windows-audio:
