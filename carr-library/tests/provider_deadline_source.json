@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "purpose": "Focused source-only production transport deadline, body ownership, cancellation, TLS and provider accounting regression; does not replace complete composed-source acceptance.",
+  "product": {
+    "commit": "9dac61682b884a3b05f22426ac61896646357d22",
+    "tree": "e36748e60fd0a55e3157421803fc8d799aef89be",
+    "source_tree": "e905667af9d7b59f47bac05dc62685cfc5a27f89",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61"
+  },
+  "inputs": [
+    {
+      "path": "src/carr_library/providers.py",
+      "git_blob": "4fd3338ac4b12cf1a0f22774c6939bf1d4029c00",
+      "bytes": 83447,
+      "sha256": "4c2c448e9d82052f370cf4798dc443371938c374b874416bc588bf779d222193"
+    },
+    {
+      "path": "scripts/ci_check.py",
+      "git_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61",
+      "bytes": 30738,
+      "sha256": "3036754d6eb49126d85bf61513a9d071ac2f8e5fecbcbaabb5e57fac9964f07b"
+    },
+    {
+      "path": "tests/e2e/test_provider_transport_boundaries.py",
+      "git_blob": "304347d62484e3a61f622202f2fd7293adaa1305",
+      "bytes": 9383,
+      "sha256": "a60a8b951f2d8bd03ee8939c630ef61d7094c41d2eabf2d3a14912f0ef5d486b"
+    },
+    {
+      "path": "tests/e2e/test_provider_transport_contract.py",
+      "git_blob": "a17e7b8f9a150584c858967d3bf0c9ab85121772",
+      "bytes": 4169,
+      "sha256": "33fec4372380cbe62bcaebc781cc8e202e586ba0a94d70a0b1e74534bf1d44c0"
+    },
+    {
+      "path": "tests/loopback/test_provider_absolute_deadline.py",
+      "git_blob": "f120527eced926457f364441356d91d41c7f864d",
+      "bytes": 6612,
+      "sha256": "fea4b9b2aa3e3210bbb1b4d7b6b3d8beebfeefdea8269add1f9efbf9eb4f03ad"
+    }
+  ],
+  "modules": [
+    {
+      "path": "tests/e2e/test_provider_transport_boundaries.py",
+      "network": "offline",
+      "node_ids": [
+        "tests/e2e/test_provider_transport_boundaries.py::test_unknown_charge_blocks_different_operation_id_after_restart",
+        "tests/e2e/test_provider_transport_boundaries.py::test_budget_is_reserved_before_any_secret_is_opened",
+        "tests/e2e/test_provider_transport_boundaries.py::test_cancelled_during_vault_access_never_reaches_transport",
+        "tests/e2e/test_provider_transport_boundaries.py::test_failed_vault_access_releases_unsent_cost_but_retains_attempt",
+        "tests/e2e/test_provider_transport_boundaries.py::test_failed_profile_deletion_does_not_destroy_saved_key",
+        "tests/e2e/test_provider_transport_boundaries.py::test_unused_key_cleanup_failure_preserves_committed_profile_state",
+        "tests/e2e/test_provider_transport_boundaries.py::test_key_write_error_is_redacted_and_previous_profile_preserved",
+        "tests/e2e/test_provider_transport_boundaries.py::test_cancellation_during_connect_prevents_post_and_closes_connection",
+        "tests/e2e/test_provider_transport_boundaries.py::test_inherited_tls_key_logging_is_disabled_without_weakening_verification",
+        "tests/e2e/test_provider_transport_boundaries.py::test_streaming_response_cannot_extend_total_elapsed_time_forever[False-301.0]",
+        "tests/e2e/test_provider_transport_boundaries.py::test_streaming_response_cannot_extend_total_elapsed_time_forever[True-121.0]",
+        "tests/e2e/test_provider_transport_boundaries.py::test_connection_cleanup_exception_cannot_expose_headers"
+      ]
+    },
+    {
+      "path": "tests/e2e/test_provider_transport_contract.py",
+      "network": "offline",
+      "node_ids": [
+        "tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_cancel_during_connect_sends_no_request",
+        "tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_tls_keylog_environment_is_ignored_without_disabling_verification"
+      ]
+    },
+    {
+      "path": "tests/loopback/test_provider_absolute_deadline.py",
+      "network": "numeric-loopback",
+      "node_ids": [
+        "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_real_length_chunked_and_close_delimited_bodies_keep_the_socket_until_complete",
+        "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline",
+        "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives"
+      ]
+    }
+  ],
+  "dependencies": {
+    "pytest": "9.0.2",
+    "pluggy": "1.7.0",
+    "iniconfig": "2.3.1",
+    "Pygments": "2.21.0",
+    "colorama": "0.4.6",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0",
+    "packaging": "26.4",
+    "filelock": "3.29.0"
+  },
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN"
+}
