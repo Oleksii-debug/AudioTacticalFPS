@@ -1,0 +1,352 @@
+{
+  "schema": "resonance.qwen-source-narration-carrier-binding/1",
+  "status": "UNREFERENCED_SOURCE_ONLY_NOT_RUN",
+  "base_executed_carrier": {
+    "commit": "22f3b2f816debbc2db4cba14709c8a69c2bf7bea",
+    "tree": "b414c8305891daae35d8cef71f56b03818673c22",
+    "driver": "e5c2f776681d864cd4225b9ee17a7cfd71f187d8",
+    "workflow": "c23624c4803524b2cdbd905e612a7076689c719a"
+  },
+  "source": {
+    "commit": "6e578d0dff34f74a9c34ee298084995011814e70",
+    "tree": "e26e9f90a235d734dfcc698dc26300d30d99cc33",
+    "parent": "f8f5a5490ae25bdde293ae2d3ff5afb567ab2750",
+    "files": 4143,
+    "bytes": 149365252,
+    "changed_existing_files": [
+      {
+        "path": "carr-library/src/carr_library/assistant/llm.py",
+        "old_blob": "98264f28a19bd458c1fd12bde33e15fb70411a46",
+        "blob": "09b00e690693d4c69476e10c3a802c050aadd730",
+        "bytes": 25061
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/proposal_review.py",
+        "old_blob": "983a883257a48d22e16947fa465b01753d2e039f",
+        "blob": "0dd23093dd1354c9e6b1a42e0cfb6e08c91b8104",
+        "bytes": 12766
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+        "old_blob": "6980fcc512432367f7d2b6596bc10c65864552a1",
+        "blob": "70ccdccf184c882b7c33794cc3b3a8a08a3f0a2f",
+        "bytes": 57521
+      },
+      {
+        "path": "carr-library/tests/assistant/test_local_llm.py",
+        "old_blob": "51bcb5e623768134cbd39a67c8805de6e9fd492b",
+        "blob": "6df217bd1df49f73f5270368ebef341efece25fe",
+        "bytes": 56081
+      },
+      {
+        "path": "carr-library/tests/assistant/test_planning_handlers.py",
+        "old_blob": "1b0ea5429e343e355bcfd25cb1f7c08a4b5f9527",
+        "blob": "3178c8149f24cc820848ac0f3f77220a18de8056",
+        "bytes": 42685
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_proposal_review_source.py",
+        "old_blob": "57f8a9dbf9f2f9781daa2b16e01911830c7e7806",
+        "blob": "2bbe0f3e55d2c1b7bc3c5ab3356c21c2fb5c89cd",
+        "bytes": 13524
+      }
+    ]
+  },
+  "payload": {
+    "commit": "32dd99212625f9cb47b0d6630a537ab3a75488ab",
+    "tree": "bab8a157480170aaa7160c87b6ad09ba76bacd02",
+    "parent": "6e578d0dff34f74a9c34ee298084995011814e70",
+    "files": 4147,
+    "additions": 4
+  },
+  "carrier": {
+    "commit": "dfaeb61000cd20dea5da5c5fe72f5d092efc6879",
+    "tree": {
+      "sha": "d422a152be0b9498bbe9c8e991c1406ce93e2d1d",
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/trees/d422a152be0b9498bbe9c8e991c1406ce93e2d1d"
+    },
+    "parent": "32dd99212625f9cb47b0d6630a537ab3a75488ab",
+    "files": 4148,
+    "additions_on_payload": 1,
+    "proposed_branch": "resonance/canonical-qwen-source-narration-20261204",
+    "branch_absent_observed": true
+  },
+  "controls": [
+    {
+      "path": ".github/scripts/observe_qwen_source_selected.py",
+      "blob": "84a14024aaa7f66bb0f532019215cae378a3e880",
+      "bytes": 29848,
+      "sha256": "5840f1e9f7a42c58e00a097872cf5ca09c5ebd6d2048e1bb8a0dce98837ee874"
+    },
+    {
+      "path": ".github/scripts/qwen_source_original_cases.py",
+      "blob": "32263a81a253e5b8a92a70ed30f5e6d060c715de",
+      "bytes": 46886,
+      "sha256": "3f9aac6b3aff985591defa42d631c312e1611d2564b3afc4324d782a01a99bb4"
+    },
+    {
+      "path": ".github/scripts/qwen_source_stock_runtime.py",
+      "blob": "6bb0b67992eee9b9a5f913b8b0f8714c7afd6567",
+      "bytes": 34297,
+      "sha256": "215bb67606d1e3c35f801f5f5b7576d94230c9a249cf0d9d9814e06458ee5826"
+    },
+    {
+      "path": ".github/scripts/res09_installed_hymt3_service.py",
+      "blob": "dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f",
+      "bytes": 22241,
+      "sha256": "ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287"
+    }
+  ],
+  "driver": {
+    "blob": "84a14024aaa7f66bb0f532019215cae378a3e880",
+    "bytes": 29848,
+    "sha256": "5840f1e9f7a42c58e00a097872cf5ca09c5ebd6d2048e1bb8a0dce98837ee874",
+    "whole_inverse": true,
+    "replacements": [
+      {
+        "label": "Source identity",
+        "before": "PRODUCT = \"f8f5a5490ae25bdde293ae2d3ff5afb567ab2750\"",
+        "after": "PRODUCT = \"6e578d0dff34f74a9c34ee298084995011814e70\""
+      },
+      {
+        "label": "Source tree",
+        "before": "PRODUCT_TREE = \"bf287b876c330a514a2d8c43088f564a3f0e53fc\"",
+        "after": "PRODUCT_TREE = \"e26e9f90a235d734dfcc698dc26300d30d99cc33\""
+      },
+      {
+        "label": "Same six whole modules with new expected source counts",
+        "before": "SOURCE_TARGETS_JSON = \"{\\\"tests/assistant/test_local_llm.py\\\":75,\\\"tests/assistant/test_planning_handlers.py\\\":33,\\\"tests/assistant/test_res06_proposal_review_source.py\\\":24,\\\"tests/assistant/test_res06_final_model_review.py\\\":12,\\\"tests/assistant/test_dialog_lifecycle.py\\\":1,\\\"tests/assistant/test_res06_review_to_studio.py\\\":1}\"",
+        "after": "SOURCE_TARGETS_JSON = \"{\\\"tests/assistant/test_local_llm.py\\\":124,\\\"tests/assistant/test_planning_handlers.py\\\":42,\\\"tests/assistant/test_res06_proposal_review_source.py\\\":33,\\\"tests/assistant/test_res06_final_model_review.py\\\":12,\\\"tests/assistant/test_dialog_lifecycle.py\\\":1,\\\"tests/assistant/test_res06_review_to_studio.py\\\":1}\""
+      },
+      {
+        "label": "Reviewed public narration case adapter",
+        "before": "\"qwen_source_original_cases.py\": \"f2be9d52e07e9180077465d5007ccb241e353106\"",
+        "after": "\"qwen_source_original_cases.py\": \"32263a81a253e5b8a92a70ed30f5e6d060c715de\""
+      },
+      {
+        "label": "Exact public narration API",
+        "before": "\"src/carr_library/assistant/llm.py\": \"98264f28a19bd458c1fd12bde33e15fb70411a46\"",
+        "after": "\"src/carr_library/assistant/llm.py\": \"09b00e690693d4c69476e10c3a802c050aadd730\""
+      }
+    ],
+    "all_function_bodies_exact": true,
+    "unchanged_functions_bytes": 26078,
+    "unchanged_functions_sha256": "7fca42c3e8340588e0c5d2c29f31ae92709dd7fbe30068060faadd9dee4bfa72"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-canonical-qwen-source-selected.yml",
+    "blob": "da7b1a77f13724cd62552fbf1f69242c59445020",
+    "bytes": 16416,
+    "sha256": "b373872caaa7440585262e3c6defbae353e8bb10115e22339558307b930f921c",
+    "whole_inverse": true,
+    "replacements": [
+      {
+        "label": "Fresh source observation branch",
+        "before": "resonance/canonical-qwen-source-typed-20261204",
+        "after": "resonance/canonical-qwen-source-narration-20261204",
+        "count": 1
+      },
+      {
+        "label": "Exact new product",
+        "before": "f8f5a5490ae25bdde293ae2d3ff5afb567ab2750",
+        "after": "6e578d0dff34f74a9c34ee298084995011814e70",
+        "count": 1
+      },
+      {
+        "label": "Exact new product tree",
+        "before": "bf287b876c330a514a2d8c43088f564a3f0e53fc",
+        "after": "e26e9f90a235d734dfcc698dc26300d30d99cc33",
+        "count": 1
+      },
+      {
+        "label": "Exact four-control payload",
+        "before": "8dc43c12e2a260286019826575321d7dfc8366c0",
+        "after": "32dd99212625f9cb47b0d6630a537ab3a75488ab",
+        "count": 1
+      },
+      {
+        "label": "Exact driver pin and independent environment declaration",
+        "before": "e5c2f776681d864cd4225b9ee17a7cfd71f187d8",
+        "after": "84a14024aaa7f66bb0f532019215cae378a3e880",
+        "count": 2
+      },
+      {
+        "label": "Reviewed exact-narration case control",
+        "before": "f2be9d52e07e9180077465d5007ccb241e353106",
+        "after": "32263a81a253e5b8a92a70ed30f5e6d060c715de",
+        "count": 1
+      },
+      {
+        "label": "Whole local API source module count",
+        "before": "assert targets['tests/assistant/test_local_llm.py'] == 75",
+        "after": "assert targets['tests/assistant/test_local_llm.py'] == 124",
+        "count": 1
+      },
+      {
+        "label": "Fresh work and artifact names",
+        "before": "typed-f8f5",
+        "after": "narration-6e578",
+        "count": 2
+      },
+      {
+        "label": "Require new public exact-narration selection receipt",
+        "before": "              assert row['selection_authority']['values'] == {key: row['selected_fields'][key] for key in ('title','language','format','stems')}\n",
+        "after": "              assert row['selection_authority']['values'] == {\n                  **{key: row['selected_fields'][key] for key in ('title','language','format','stems')},\n                  'narration_text': row['selected_fields']['text']}\n              assert row['selection_authority']['derived_argument_authority'] == row['selected_fields']\n",
+        "count": 1
+      }
+    ],
+    "receipt_schema_delta": {
+      "scope": "New accepted public AudioDraftSelection.narration_text observation only",
+      "expected_values": "Exact old four fields plus narration_text == original selected_fields.text",
+      "derived_argument_authority": "Must exactly equal original selected_fields",
+      "all_other_receipt_checks_unchanged": true
+    }
+  },
+  "case_adapter": {
+    "blob": "32263a81a253e5b8a92a70ed30f5e6d060c715de",
+    "review_manifest": "4a02e9f3a4cba371388de6e32289bb9d788e7869",
+    "changed_function": "actual_case",
+    "unchanged_other_top_level_bodies": 20,
+    "original_cases_instructions_strict_oracles": true,
+    "public_narration_authority_before_approval": true,
+    "raw_response_modified": false,
+    "qualifier_modifies_reviewed_plan": false
+  },
+  "product_pins": {
+    "scripts/ci_check.py": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+    "packaging/setup_local_model.py": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982",
+    "packaging/qwen-setup/source-lock.json": "fe41486242086f745062a45c06d460fbad36c749",
+    "packaging/qwen-setup/LLAMA_LICENSE.txt": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a",
+    "packaging/qwen-setup/LLVM_LICENSE.txt": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe",
+    "packaging/qwen-setup/QWEN_LICENSE.txt": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+    "packaging/qwen-setup/QWEN_MODEL_CARD.md": "4e9536cebaeb5cac673952ad5d0eeae469900f81",
+    "packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+    "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "src/carr_library/assistant/llm.py": "09b00e690693d4c69476e10c3a802c050aadd730",
+    "src/carr_library/providers.py": "db31a91791933bb8138d31f2f08c6e3d0c768dd3",
+    "src/carr_library/assistant/production.py": "8d9c769d2edd23b3bead4c976629d3ee224d6a5d",
+    "src/carr_library/assistant/service.py": "ff9203a0223b673d546b940462882ac9c4a59bdf",
+    "src/carr_library/assistant/studio_handoff.py": "703a79fa37b4d5475c71349780830f918cbee886",
+    "src/carr_library/ui/audio_studio.py": "15bd4bf27ef23871e754f2e26b4bb105a66edd4e",
+    "src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+    "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+  },
+  "target_modules": {
+    "tests/assistant/test_local_llm.py": {
+      "expected_cases": 124,
+      "git_blob": "6df217bd1df49f73f5270368ebef341efece25fe"
+    },
+    "tests/assistant/test_planning_handlers.py": {
+      "expected_cases": 42,
+      "git_blob": "3178c8149f24cc820848ac0f3f77220a18de8056"
+    },
+    "tests/assistant/test_res06_proposal_review_source.py": {
+      "expected_cases": 33,
+      "git_blob": "2bbe0f3e55d2c1b7bc3c5ab3356c21c2fb5c89cd"
+    },
+    "tests/assistant/test_res06_final_model_review.py": {
+      "expected_cases": 12,
+      "git_blob": "c41943d8f821d497a3b9c341e92bcde9bbfed1ef"
+    },
+    "tests/assistant/test_dialog_lifecycle.py": {
+      "expected_cases": 1,
+      "git_blob": "e56758fa97849e1dab329931b214dcae0bed5cb5"
+    },
+    "tests/assistant/test_res06_review_to_studio.py": {
+      "expected_cases": 1,
+      "git_blob": "846cc5443bb8ddc63c4b0f5d87c111d20ce0f52a"
+    }
+  },
+  "expected_source_cases": 213,
+  "expected_source_failures": 0,
+  "expected_source_skips": 0,
+  "unchanged_bounds": {
+    "job_minutes": 125,
+    "contracts_step_minutes": 33,
+    "contracts_module_seconds": 600,
+    "contracts_outer_seconds": 1920,
+    "contracts_workers": 2,
+    "prepare_step_minutes": 35,
+    "prepare_seconds": 1800,
+    "native_step_minutes": 35,
+    "native_seconds": 1680,
+    "startup_seconds": 300,
+    "request_seconds": 600
+  },
+  "unchanged_native_scope": {
+    "original_stock_controller": true,
+    "threads": 2,
+    "ctx_size": 4096,
+    "one_request_each_of_original_en_uk": true,
+    "automatic_retry": false,
+    "separate_submit": true,
+    "studio_save_and_reopen": true,
+    "owned_family_before_held_image_release": true,
+    "source_runtime_before_after": true,
+    "installed480": "NOT_RUN",
+    "os_external_denial": "NOT_RUN",
+    "speech_or_audio_render": "NOT_RUN"
+  },
+  "maps": {
+    "source_preserved_in_payload": true,
+    "payload_preserved_in_carrier": true,
+    "all_modes": "100644",
+    "same_path_population_as_executed_carrier": true,
+    "changed_rows_from_executed_carrier": [
+      {
+        "path": ".github/scripts/observe_qwen_source_selected.py",
+        "before": "e5c2f776681d864cd4225b9ee17a7cfd71f187d8",
+        "after": "84a14024aaa7f66bb0f532019215cae378a3e880"
+      },
+      {
+        "path": ".github/scripts/qwen_source_original_cases.py",
+        "before": "f2be9d52e07e9180077465d5007ccb241e353106",
+        "after": "32263a81a253e5b8a92a70ed30f5e6d060c715de"
+      },
+      {
+        "path": ".github/workflows/resonance-canonical-qwen-source-selected.yml",
+        "before": "c23624c4803524b2cdbd905e612a7076689c719a",
+        "after": "da7b1a77f13724cd62552fbf1f69242c59445020"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/llm.py",
+        "before": "98264f28a19bd458c1fd12bde33e15fb70411a46",
+        "after": "09b00e690693d4c69476e10c3a802c050aadd730"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/proposal_review.py",
+        "before": "983a883257a48d22e16947fa465b01753d2e039f",
+        "after": "0dd23093dd1354c9e6b1a42e0cfb6e08c91b8104"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+        "before": "6980fcc512432367f7d2b6596bc10c65864552a1",
+        "after": "70ccdccf184c882b7c33794cc3b3a8a08a3f0a2f"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_local_llm.py",
+        "before": "51bcb5e623768134cbd39a67c8805de6e9fd492b",
+        "after": "6df217bd1df49f73f5270368ebef341efece25fe"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_planning_handlers.py",
+        "before": "1b0ea5429e343e355bcfd25cb1f7c08a4b5f9527",
+        "after": "3178c8149f24cc820848ac0f3f77220a18de8056"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_proposal_review_source.py",
+        "before": "57f8a9dbf9f2f9781daa2b16e01911830c7e7806",
+        "after": "2bbe0f3e55d2c1b7bc3c5ab3356c21c2fb5c89cd"
+      }
+    ]
+  },
+  "raw_readbacks_closed": true,
+  "ref_created": false,
+  "run_created": false,
+  "superseded_unactivated_carrier": {
+    "commit": "eaf68ae6a533d5e17167b0623af0681bd5b32424",
+    "tree": "cd037d9f00934e1928a63fdb0358c5d3bdd24956",
+    "workflow": "fcb7c057262cd7d3537f9de77dac8841035e4349",
+    "reason": "Original four-field selection receipt did not admit the new explicit narration field."
+  }
+}

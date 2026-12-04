@@ -1,0 +1,339 @@
+{
+  "schema": "resonance.qwen-source-narration-evidence-analysis/1",
+  "status": "PASS",
+  "scope": "SOURCE_PROMPT_AND_TYPED_DRAFT_ONLY",
+  "source_commit": "6e578d0dff34f74a9c34ee298084995011814e70",
+  "source_tree": "e26e9f90a235d734dfcc698dc26300d30d99cc33",
+  "workflow_commit": "dfaeb61000cd20dea5da5c5fe72f5d092efc6879",
+  "run_id": 47410277253,
+  "job_id": 145311622319,
+  "run_attempt": 1,
+  "source_contracts": {
+    "status": "PASS",
+    "passed": 213,
+    "failed": 0,
+    "skipped": 0,
+    "actual": {
+      "tests/assistant/test_dialog_lifecycle.py": {
+        "elapsed_seconds": 0.83,
+        "failed": 0,
+        "passed": 1,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/assistant/test_local_llm.py": {
+        "elapsed_seconds": 20.91,
+        "failed": 0,
+        "passed": 124,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/assistant/test_planning_handlers.py": {
+        "elapsed_seconds": 9.2,
+        "failed": 0,
+        "passed": 42,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/assistant/test_res06_final_model_review.py": {
+        "elapsed_seconds": 0.86,
+        "failed": 0,
+        "passed": 12,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/assistant/test_res06_proposal_review_source.py": {
+        "elapsed_seconds": 0.97,
+        "failed": 0,
+        "passed": 33,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/assistant/test_res06_review_to_studio.py": {
+        "elapsed_seconds": 1.95,
+        "failed": 0,
+        "passed": 1,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "status": "PASS"
+      }
+    },
+    "modules": {
+      "tests/assistant/test_dialog_lifecycle.py": {
+        "expected_cases": 1,
+        "git_blob": "e56758fa97849e1dab329931b214dcae0bed5cb5"
+      },
+      "tests/assistant/test_local_llm.py": {
+        "expected_cases": 124,
+        "git_blob": "6df217bd1df49f73f5270368ebef341efece25fe"
+      },
+      "tests/assistant/test_planning_handlers.py": {
+        "expected_cases": 42,
+        "git_blob": "3178c8149f24cc820848ac0f3f77220a18de8056"
+      },
+      "tests/assistant/test_res06_final_model_review.py": {
+        "expected_cases": 12,
+        "git_blob": "c41943d8f821d497a3b9c341e92bcde9bbfed1ef"
+      },
+      "tests/assistant/test_res06_proposal_review_source.py": {
+        "expected_cases": 33,
+        "git_blob": "2bbe0f3e55d2c1b7bc3c5ab3356c21c2fb5c89cd"
+      },
+      "tests/assistant/test_res06_review_to_studio.py": {
+        "expected_cases": 1,
+        "git_blob": "846cc5443bb8ddc63c4b0f5d87c111d20ce0f52a"
+      }
+    }
+  },
+  "actual_native": {
+    "status": "PASS",
+    "elapsed_seconds": 389.062,
+    "cases": [
+      {
+        "locale": "en",
+        "status": "PASS",
+        "model_posts": 1,
+        "seconds": 336.78100000000006,
+        "selected_fields": {
+          "format": "flac",
+          "input_kind": "narration",
+          "language": "en",
+          "stems": false,
+          "text": "A  fresh note.\nKeep its punctuation — 29!",
+          "title": "Archive draft — 29 Ω"
+        },
+        "selection_authority": {
+          "derived_argument_authority": {
+            "format": "flac",
+            "input_kind": "narration",
+            "language": "en",
+            "stems": false,
+            "text": "A  fresh note.\nKeep its punctuation — 29!",
+            "title": "Archive draft — 29 Ω"
+          },
+          "public_api": "AudioDraftSelection",
+          "source": "EXPLICIT_USER_BEFORE_REQUEST_APPROVAL",
+          "values": {
+            "format": "flac",
+            "language": "en",
+            "narration_text": "A  fresh note.\nKeep its punctuation — 29!",
+            "stems": false,
+            "title": "Archive draft — 29 Ω"
+          }
+        },
+        "selection_provenance": {
+          "raw_arguments_equal_reviewed": false,
+          "raw_differing_selected_fields": [],
+          "raw_model_arguments": {
+            "format": "flac",
+            "input_kind": "narration",
+            "stems": false,
+            "text": "A  fresh note.\nKeep its punctuation — 29!",
+            "title": "Archive draft — 29 Ω"
+          },
+          "raw_omitted_selected_fields": [
+            "language"
+          ],
+          "raw_response_modified": false,
+          "raw_response_sha256": "d055d4e80cdb801b7436e36086d2ac51e61098a79fea2eedb818b37c83b458e7",
+          "reviewed_arguments": {
+            "format": "flac",
+            "input_kind": "narration",
+            "language": "en",
+            "stems": false,
+            "text": "A  fresh note.\nKeep its punctuation — 29!",
+            "title": "Archive draft — 29 Ω"
+          },
+          "reviewed_selection_authority": "PUBLIC_AUDIO_DRAFT_SELECTION_API"
+        },
+        "separate_submit": true,
+        "jobs_before_separate_submit": 0,
+        "jobs_after": 1,
+        "saved_reopened_equal": true,
+        "literal_source_unchanged": true,
+        "job_checkpoint_unchanged": true,
+        "speech_or_audio_render": "NOT_RUN"
+      },
+      {
+        "locale": "uk",
+        "status": "PASS",
+        "model_posts": 1,
+        "seconds": 44.92199999999991,
+        "selected_fields": {
+          "format": "flac",
+          "input_kind": "narration",
+          "language": "uk",
+          "stems": false,
+          "text": "Новий  уривок.\nЗбережіть розділові знаки — 43!",
+          "title": "Новий нарис — 43 Ж"
+        },
+        "selection_authority": {
+          "derived_argument_authority": {
+            "format": "flac",
+            "input_kind": "narration",
+            "language": "uk",
+            "stems": false,
+            "text": "Новий  уривок.\nЗбережіть розділові знаки — 43!",
+            "title": "Новий нарис — 43 Ж"
+          },
+          "public_api": "AudioDraftSelection",
+          "source": "EXPLICIT_USER_BEFORE_REQUEST_APPROVAL",
+          "values": {
+            "format": "flac",
+            "language": "uk",
+            "narration_text": "Новий  уривок.\nЗбережіть розділові знаки — 43!",
+            "stems": false,
+            "title": "Новий нарис — 43 Ж"
+          }
+        },
+        "selection_provenance": {
+          "raw_arguments_equal_reviewed": true,
+          "raw_differing_selected_fields": [],
+          "raw_model_arguments": {
+            "format": "flac",
+            "input_kind": "narration",
+            "language": "uk",
+            "stems": false,
+            "text": "Новий  уривок.\nЗбережіть розділові знаки — 43!",
+            "title": "Новий нарис — 43 Ж"
+          },
+          "raw_omitted_selected_fields": [],
+          "raw_response_modified": false,
+          "raw_response_sha256": "ce4e59cbcf8b8d29d5dcaf39ab3bc6daadce18de5398f8906bd0e20d5346ef1d",
+          "reviewed_arguments": {
+            "format": "flac",
+            "input_kind": "narration",
+            "language": "uk",
+            "stems": false,
+            "text": "Новий  уривок.\nЗбережіть розділові знаки — 43!",
+            "title": "Новий нарис — 43 Ж"
+          },
+          "reviewed_selection_authority": "PUBLIC_AUDIO_DRAFT_SELECTION_API"
+        },
+        "separate_submit": true,
+        "jobs_before_separate_submit": 0,
+        "jobs_after": 1,
+        "saved_reopened_equal": true,
+        "literal_source_unchanged": true,
+        "job_checkpoint_unchanged": true,
+        "speech_or_audio_render": "NOT_RUN"
+      }
+    ]
+  },
+  "closure": {
+    "source_after_equal": true,
+    "runtime_after_equal": true,
+    "held_contexts_exited": true,
+    "original_run": {
+      "endpoint": "http://127.0.0.1:18089",
+      "owned_family_stopped": true,
+      "status": "STOPPED"
+    },
+    "native_owner": {
+      "admission_scope": "SOURCE_ONLY",
+      "argv": [
+        "D:\\a\\_temp\\resonance-qwen-source-narration-6e578\\native-temp\\resonance-qwen-owned-n5lep_kb\\native\\llama-server.exe",
+        "--model",
+        "D:\\a\\_temp\\resonance-qwen-source-narration-6e578\\qwen-runtime\\models\\model-00001-of-00002.gguf",
+        "--alias",
+        "qwen2.5-7b-instruct-q4_k_m",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18089",
+        "--ctx-size",
+        "4096",
+        "--parallel",
+        "1",
+        "--threads",
+        "2",
+        "--threads-batch",
+        "2",
+        "--n-gpu-layers",
+        "0",
+        "--chat-template",
+        "chatml",
+        "--no-webui",
+        "--override-tensor",
+        ".*=CPU",
+        "--batch-size",
+        "128",
+        "--ubatch-size",
+        "64",
+        "--no-warmup",
+        "--no-context-shift"
+      ],
+      "cwd": "D:\\a\\_temp\\resonance-qwen-source-narration-6e578\\native-temp\\resonance-qwen-owned-n5lep_kb\\native",
+      "environment": {
+        "COMSPEC": "C:\\Windows\\system32\\cmd.exe",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+        "HF_HUB_OFFLINE": "1",
+        "NUMBER_OF_PROCESSORS": "4",
+        "OMP_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PATH": "D:\\a\\_temp\\resonance-qwen-source-narration-6e578\\native-temp\\resonance-qwen-owned-n5lep_kb\\native;C:\\Windows\\System32",
+        "PROCESSOR_ARCHITECTURE": "AMD64",
+        "PROCESSOR_IDENTIFIER": "AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD",
+        "SYSTEMDRIVE": "C:",
+        "SYSTEMROOT": "C:\\Windows",
+        "TEMP": "D:\\a\\_temp\\resonance-qwen-source-narration-6e578\\native-temp\\resonance-qwen-owned-n5lep_kb",
+        "TMP": "D:\\a\\_temp\\resonance-qwen-source-narration-6e578\\native-temp\\resonance-qwen-owned-n5lep_kb",
+        "TRANSFORMERS_OFFLINE": "1",
+        "WINDIR": "C:\\Windows"
+      },
+      "native_observation_after_stop": {
+        "pid": 5032,
+        "returncode_after_owned_stop": 1,
+        "stopped": true
+      },
+      "native_reader_released_after_family": true,
+      "original_server_sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699",
+      "original_server_unchanged": true,
+      "original_start_delegations": 1,
+      "original_stop_delegations": 1,
+      "os_external_denial": "NOT_RUN",
+      "owned_family_stopped": true,
+      "pid": 5032,
+      "process_owner": "JobProcess",
+      "program": "D:\\a\\_temp\\resonance-qwen-source-narration-6e578\\native-temp\\resonance-qwen-owned-n5lep_kb\\native\\llama-server.exe",
+      "status": "STOPPED"
+    }
+  },
+  "unchanged_bounds": {
+    "source_contracts_seconds": 1920,
+    "source_module_seconds": 600,
+    "source_workers": 2,
+    "prepare_seconds": 1800,
+    "startup_seconds": 300,
+    "request_seconds": 600,
+    "native_seconds": 1680,
+    "threads": 2,
+    "ctx_size": 4096
+  },
+  "preserved_raw_evidence": {
+    "responses_modified": false,
+    "model_output_repaired": false,
+    "one_attempt_each": true,
+    "complete_records": 30,
+    "partial_records": 0,
+    "not_created_records": 0,
+    "original_bytes": 6673002
+  },
+  "scope_limits": {
+    "installed480": "NOT_RUN",
+    "os_external_denial": "NOT_RUN",
+    "speech_or_audio_render": "NOT_RUN",
+    "whole_product_acceptance": "NOT_CLAIMED",
+    "artifact_binary_fresh_download": "NOT_RUN"
+  },
+  "interpretation": "The ordinary public typed selection is bound before request approval. EN raw output omitted language; the API supplied the explicit en selection. Raw EN and UK narration text matched their originals in this run. Both unchanged six-field review and separate typed save/reopen oracles passed. This is source-only evidence, and it does not replace final installed product qualification.",
+  "earlier_failure_evidence_unchanged": [
+    "608c60125442ec3141d0b96b226eee755f4d23d2",
+    "e1351904151749f61113150be58531d394db8e32"
+  ]
+}
