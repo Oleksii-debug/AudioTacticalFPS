@@ -331,6 +331,203 @@ def _cleanup_request(context):
         authority="EXACT_ORIGINAL_DEVICE_PACKAGE_AND_ONE_ADMITTED_SERVICE_ONLY")
 
 
+SOURCE_ENTRY_SCHEMA = "resonance-source-interpreter-entry/1"
+SOURCE_CONFIG_MAX = 16384
+SOURCE_LAUNCHER_ENV = "__PYVENV_LAUNCHER__"
+
+
+def runtime_snapshot():
+    return dict(implementation=sys.implementation.name, platform=sys.platform,
+        version=list(sys.version_info[:3]),
+        executable=str(Path(sys.executable).resolve(strict=True)),
+        base_executable=str(Path(sys._base_executable).resolve(strict=True)),
+        prefix=str(Path(sys.prefix).resolve(strict=True)),
+        exec_prefix=str(Path(sys.exec_prefix).resolve(strict=True)),
+        base_prefix=str(Path(sys.base_prefix).resolve(strict=True)),
+        base_exec_prefix=str(Path(sys.base_exec_prefix).resolve(strict=True)),
+        flags=dict(isolated=sys.flags.isolated, no_user_site=sys.flags.no_user_site,
+                   utf8_mode=sys.flags.utf8_mode, dont_write_bytecode=sys.dont_write_bytecode))
+
+
+def require_source_environment(environment):
+    require(type(environment) is dict and all(type(key) is str and type(value) is str
+            for key, value in environment.items()), "The source child environment is not a string mapping.")
+    require(not any(key.upper() in ("PYTHONEXECUTABLE", SOURCE_LAUNCHER_ENV)
+                    for key in environment),
+            "An ambient source-interpreter override is outside the exact worker handoff.")
+
+
+def process_image_api(function, get_error):
+    """One bounded, read-only current-process image query; opens no handle."""
+    function.argtypes = [C.c_void_p, C.POINTER(C.c_uint16), C.c_uint32]
+    function.restype = C.c_uint32
+    maximum = 32768
+    buffer = (C.c_uint16 * maximum)(*([0xFFFF] * maximum))
+    count = function(None, buffer, maximum)
+    error = get_error()
+    require(type(count) is int and type(error) is int and 0 <= error <= 0xFFFFFFFF
+            and 0 < count < maximum,
+            "The current process image query failed or truncated: result=" + str(count)
+            + ", last_error=" + str(error) + ".")
+    require(buffer[count] == 0 and all(buffer[index] not in (0, 0xFFFF) for index in range(count)),
+            "The current process image has no complete bounded terminator.")
+    raw = bytes(byte for index in range(count)
+                for byte in (buffer[index] & 0xFF, buffer[index] >> 8))
+    path = raw.decode("utf-16-le", errors="strict")
+    require(path and "\0" not in path, "The current process image path is empty or contains NUL.")
+    return dict(api="GetModuleFileNameW", module=0, capacity_units=maximum,
+                returned_units=count, last_error=error, raw_path=path)
+
+
+def current_process_image(context):
+    windows = Path(context["windows"]).resolve(strict=True)
+    require(os.name == "nt" and C.sizeof(C.c_void_p) == 8
+            and windows == Path(os.environ["SystemRoot"]).resolve(strict=True)
+            and Path(context["windows"]) == windows,
+            "The read-only current-process image query has no exact system directory.")
+    kernel = C.WinDLL(str(windows / "System32" / "kernel32.dll"), use_last_error=True)
+    C.set_last_error(0)
+    return process_image_api(kernel.GetModuleFileNameW, C.get_last_error)
+
+
+def require_process_image(value, entry):
+    if entry["mode"] == "DIRECT_SOURCE_INTERPRETER":
+        require(value is None, "A direct source entry has an unexpected Windows image observation.")
+        return
+    require(type(value) is dict and set(value) ==
+            {"api", "module", "capacity_units", "returned_units", "last_error", "raw_path"}
+            and value["api"] == "GetModuleFileNameW" and type(value["module"]) is int
+            and value["module"] == 0 and type(value["capacity_units"]) is int
+            and value["capacity_units"] == 32768
+            and type(value["returned_units"]) is int and 0 < value["returned_units"] < 32768
+            and type(value["last_error"]) is int and 0 <= value["last_error"] <= 0xFFFFFFFF
+            and type(value["raw_path"]) is str and "\0" not in value["raw_path"]
+            and len(value["raw_path"].encode("utf-16-le")) // 2 == value["returned_units"],
+            "The actual Windows interpreter image observation is incomplete.")
+    path = value["raw_path"]
+    if path.startswith("\\\\?\\"):
+        path = path[4:]
+    require(PureWindowsPath(path).is_absolute()
+            and PureWindowsPath(path) == PureWindowsPath(entry["physical"]["path"]),
+            "The live physical interpreter image differs from the exact created executable.")
+
+
+def parse_source_configuration(raw, version):
+    require(type(raw) is bytes and 0 < len(raw) <= SOURCE_CONFIG_MAX,
+            "The complete source venv configuration exceeds its fixed bound.")
+    text = raw.decode("utf-8", errors="strict")
+    require("\0" not in text and len(text.splitlines()) <= 16,
+            "The source venv configuration is ambiguous or incomplete.")
+    fields = {}
+    for line in text.splitlines():
+        key, separator, value = line.partition("=")
+        key, value = key.strip().lower(), value.strip()
+        require(separator == "=" and key and value and key not in fields,
+                "The source venv configuration has an empty or duplicate field.")
+        fields[key] = value
+    require(set(fields) == {"home", "include-system-site-packages", "version", "executable", "command"}
+            and fields["include-system-site-packages"] == "false"
+            and fields["version"] == ".".join(map(str, version)),
+            "The exact isolated source venv configuration changed.")
+    return fields
+
+
+def require_no_source_shadow(logical):
+    shadow = Path(logical).parent / "pyvenv.cfg"
+    require(not shadow.exists() and not shadow.is_symlink(),
+            "An adjacent source venv configuration would override the retained parent config.")
+
+
+def source_runtime_entry(context):
+    require_source_environment(dict(os.environ))
+    snapshot = runtime_snapshot()
+    require(snapshot["implementation"] == "cpython"
+            and snapshot["platform"] in ("win32", "linux")
+            and snapshot["version"] == ([3, 11, 9] if snapshot["platform"] == "win32" else [3, 11, 18])
+            and snapshot["flags"] == dict(isolated=1, no_user_site=1, utf8_mode=1, dont_write_bytecode=True),
+            "The exact isolated source interpreter identity or flags changed.")
+    logical = Path(context["runtime"]).resolve(strict=True)
+    require(logical == Path(snapshot["executable"])
+            and logical == Path(os.environ["PROCESS_SOURCE_PYTHON"]).resolve(strict=True),
+            "The logical source interpreter differs from the original admitted source venv.")
+    originals = {}
+    def retain(path, maximum):
+        path = Path(path).resolve(strict=True)
+        raw = context["native_control"].original(path, maximum)
+        originals[str(path)] = (raw, maximum)
+        return dict(path=str(path), **digest(raw))
+    logical_identity = retain(logical, 8 * 1024 * 1024)
+    entry = dict(schema=SOURCE_ENTRY_SCHEMA, mode="DIRECT_SOURCE_INTERPRETER",
+        logical=logical_identity, physical=dict(logical_identity), configuration=None,
+        environment={}, runtime=snapshot)
+    image = None
+    if os.name == "nt":
+        require(snapshot["platform"] == "win32" and logical.name.lower() == "python.exe"
+                and logical.parent.name.lower() == "scripts",
+                "The logical Windows source entry is not the original Scripts/python.exe.")
+        root = logical.parent.parent
+        physical = Path(snapshot["base_executable"]).resolve(strict=True)
+        require(physical != logical and physical.name.lower() == "python.exe"
+                and Path(snapshot["prefix"]) == Path(snapshot["exec_prefix"]) == root
+                and Path(snapshot["base_prefix"]) == Path(snapshot["base_exec_prefix"]) == physical.parent
+                and physical.parent != root and not physical.is_relative_to(root),
+                "The physical source base interpreter or exact virtual environment layout changed.")
+        require_no_source_shadow(logical)
+        configuration_path = root / "pyvenv.cfg"
+        require(configuration_path == configuration_path.resolve(strict=True)
+                and not configuration_path.is_symlink(),
+                "The source venv configuration is not its exact owned parent file.")
+        configuration = retain(configuration_path, SOURCE_CONFIG_MAX)
+        raw = originals[str(configuration_path)][0]
+        fields = parse_source_configuration(raw, snapshot["version"])
+        home, executable = Path(fields["home"]), Path(fields["executable"])
+        require(home.is_absolute() and executable.is_absolute()
+                and home == home.resolve(strict=True) == physical.parent
+                and executable == executable.resolve(strict=True) == physical,
+                "The source venv home/executable does not name the live physical base interpreter.")
+        configuration.update(raw_base64=base64.b64encode(raw).decode("ascii"), fields=fields)
+        entry.update(mode="WINDOWS_VENV_BASE_PROCESS", physical=retain(physical, 8 * 1024 * 1024),
+                     configuration=configuration, environment={SOURCE_LAUNCHER_ENV: str(logical)})
+        image = current_process_image(context)
+        require_process_image(image, entry)
+    else:
+        require(snapshot["platform"] == "linux",
+                "Only the original Linux direct source entry is admitted without a Windows handoff.")
+    return entry, originals, image
+
+
+def recheck_runtime_entry(context):
+    entry, originals, image = source_runtime_entry(context)
+    require(same(entry, context["runtime_entry"])
+            and originals == context["runtime_originals"],
+            "The exact physical/logical source interpreter or retained config changed.")
+    require_process_image(image, entry)
+    return entry
+
+
+def worker_environment(entry, command):
+    environment = dict(os.environ)
+    require_source_environment(environment)
+    require(type(entry) is dict and set(entry) ==
+            {"schema", "mode", "logical", "physical", "configuration", "environment", "runtime"}
+            and entry["schema"] == SOURCE_ENTRY_SCHEMA
+            and same(entry["runtime"], runtime_snapshot())
+            and type(command) is list and command and command[0] == entry["physical"]["path"],
+            "The source worker command does not retain its admitted physical/logical entry.")
+    if entry["mode"] == "WINDOWS_VENV_BASE_PROCESS":
+        require(entry["runtime"]["platform"] == "win32"
+                and same(entry["environment"], {SOURCE_LAUNCHER_ENV: entry["logical"]["path"]}),
+                "The Windows source worker has an unbound environment handoff.")
+        environment[SOURCE_LAUNCHER_ENV] = entry["logical"]["path"]
+    else:
+        require(entry["mode"] == "DIRECT_SOURCE_INTERPRETER"
+                and entry["runtime"]["platform"] == "linux"
+                and same(entry["logical"], entry["physical"])
+                and entry["configuration"] is None and entry["environment"] == {},
+                "The direct source worker entry was expanded.")
+    return environment
+
+
 def admit(stage, evidence, product, helpers, control_commit, driver, native_control, current):
     require(stage in ("cleanup", "baseline", "finalize", "readmission"),
             "The fixed owned-service receiver stage differs.")
@@ -421,6 +618,7 @@ def admit(stage, evidence, product, helpers, control_commit, driver, native_cont
         for number, (relative, expected) in enumerate(PROCESS_SOURCE_PINS):
             _source(context, "prerequisite_source_" + str(number), helpers / "carr-library" / relative,
                     expected, 256 * 1024)
+        context["runtime_entry"], context["runtime_originals"], context["runtime_image"] = source_runtime_entry(context)
         context["outer_spec"] = _cleanup_request(context)
         if stage != "cleanup":
             snapshot = _read(context, "owned-service/cleanup.audio.json")
@@ -478,6 +676,7 @@ def validate_deadline(value, phase):
 
 
 def recheck(context):
+    recheck_runtime_entry(context)
     for name, (raw, maximum, empty) in context["originals"].items():
         require(context["native_control"].original(context["evidence"] / name, maximum,
             allow_empty=empty) == raw, "An original owned service admission input changed: " + name)
@@ -586,13 +785,13 @@ def _operation_request(context, phase, deadline, audio_raw):
     if phase == "finalize":
         require(same(deadline, context["deadline"]),
                 "The finalizer request shifted the authenticated original post-package deadline.")
-    return dict(schema="resonance-owned-vbcable-service-request/1", phase=phase,
+    return dict(schema="resonance-owned-vbcable-service-request/2", phase=phase,
         binding=_binding(context), deadline=deadline, sources=context["sources"],
         inputs=_operation_inputs(context, phase, audio_raw),
         ordinary_commands={} if phase == "baseline" else context["ordinary_commands"],
         work_originals={} if phase == "baseline" else {
             Path(name).name: digest(raw) for name, (raw, _, _) in context["work_originals"].items()},
-        executable=str(context["runtime"]),
+        executable=context["runtime_entry"]["physical"]["path"], runtime_entry=context["runtime_entry"],
         arguments=["-I", "-B", "-X", "utf8", context["sources"]["controller"]["path"],
                    "--owned-service-worker", phase],
         maximum_stream_bytes=MAX_STREAM, maximum_attempts=1,
@@ -629,15 +828,12 @@ def require_operation(record, request_raw, request, streams, claim_raw, context,
             and same(record.get("process_family_sources"), list(context["family"].records))
             and record.get("error") is None and record.get("secondary_notes") == [],
             "The exact service worker or its original source/receipt owner did not complete.")
-    executable = record.get("system_executable")
-    require(type(executable) is dict and set(executable) == {"path", "bytes", "sha256"}
-            and executable["path"] == str(context["runtime"]) and type(executable["bytes"]) is int
-            and 0 < executable["bytes"] <= 8 * 1024 * 1024
-            and type(executable["sha256"]) is str and re.fullmatch(r"[0-9a-f]{64}", executable["sha256"]),
-            "The complete exact source-interpreter witness changed.")
-    runtime_raw = context["native_control"].original(context["runtime"], 8 * 1024 * 1024)
-    require(same(executable, dict(path=str(context["runtime"]), **digest(runtime_raw))),
-            "The actual source interpreter changed from its retained worker witness.")
+    entry = recheck_runtime_entry(context)
+    require(same(request.get("runtime_entry"), entry) and request.get("executable") == entry["physical"]["path"]
+            and same(record.get("system_executable"), entry["physical"])
+            and same(record.get("worker_environment"), entry["environment"]),
+            "The exact physical interpreter, logical venv or worker-only handoff changed.")
+    require_process_image(record.get("runtime_image"), entry)
     claim = require_claim(claim_raw, request_raw, request, record["owned_pid"], context["core"])
     require(same(record.get("worker_claim"), digest(claim_raw))
             and base64.b64decode(record["worker_claim_base64"], validate=True) == claim_raw
@@ -653,11 +849,13 @@ def require_operation(record, request_raw, request, streams, claim_raw, context,
                 "A complete service stream was relabelled or no longer matches its actual counted spool.")
     require(streams["stderr"] == b"", "A successful exact service worker emitted unexpected stderr.")
     output = json.loads(streams["stdout"])
-    require(type(output) is dict and set(output) == {"schema", "phase", "request", "claim", "native_result", "error", "secondary_notes"}
-            and output["schema"] == "resonance-owned-vbcable-service-output/1"
+    require(type(output) is dict and set(output) == {"schema", "phase", "request", "claim", "native_result", "error", "secondary_notes", "runtime", "runtime_image"}
+            and output["schema"] == "resonance-owned-vbcable-service-output/2"
+            and same(output["runtime"], entry["runtime"])
             and output["phase"] == phase and same(output["request"], digest(request_raw))
             and same(output["claim"], digest(claim_raw)) and output["error"] is None
             and output["secondary_notes"] == [], "The worker output differs from its exact creation request.")
+    require_process_image(output["runtime_image"], entry)
     native = require_complete_api(output["native_result"], phase, context["service_target"],
         request["deadline"], context["core"], baseline=context.get("baseline"))
     require(same(record.get("native_result"), native) and record.get("status") == native["status"]
@@ -778,24 +976,27 @@ class SharedWindow:
             and self.outer.value["started_ticks"] <= value["ticks"] < self.outer.value["deadline_ticks"])
         return value
 
-def execute_owned(command, work, family, diagnostic, record, deadline, *, stream_cap=MAX_STREAM):
+def execute_owned(command, work, family, diagnostic, record, deadline, *, stream_cap=MAX_STREAM, worker_entry=None):
     require(type(command) is list and 1 <= len(command) <= 8
             and all(type(item) is str and 0 < len(item) <= 4096 and "\0" not in item for item in command)
             and Path(command[0]).is_absolute() and stream_cap in (MAX_STREAM, MAX_JSON),
             "The fixed service/cleanup command or complete stream cap differs.")
     deadline.check()
+    environment = dict(os.environ) if worker_entry is None else worker_environment(worker_entry, command)
     limits = dict(stdout=stream_cap, stderr=MAX_STREAM)
     work = Path(work)
     work.mkdir()
     process, first, streams, observed = None, None, {}, {}
     record.update(attempts=1, status="FAIL", family_settlement="NOT_CONFIRMED",
                   stdout_complete=False, stderr_complete=False)
+    if worker_entry is not None:
+        record["worker_environment"] = dict(worker_entry["environment"])
     try:
         for name in ("stdout", "stderr"):
             streams[name] = (work / (name + ".spool")).open("x+b")
         try:
             deadline.check()
-            process = family.process.start_owned_process(command, cwd=work, env=dict(os.environ),
+            process = family.process.start_owned_process(command, cwd=work, env=environment,
                 stdout=streams["stdout"], stderr=streams["stderr"])
             record["owned_pid"] = process.pid
             while True:
@@ -871,6 +1072,9 @@ def hold_sources(retained, context, executable):
     for row in context["family"].records:
         retained.enter_context(caller.held_file(context["helpers"] / "carr-library" / row["path"],
             256 * 1024, {key: row[key] for key in ("bytes", "sha256")}))
+    for path, (raw, maximum) in context["runtime_originals"].items():
+        if Path(path) != Path(executable):
+            retained.enter_context(caller.held_file(Path(path), maximum, digest(raw)))
     return dict(path=str(executable), **identity)
 
 
@@ -899,11 +1103,12 @@ def operation(phase, evidence, product, helpers, control_commit, driver, native_
             **context["caller"].write_new(directory / (phase + ".request.json"), request_raw))
         with ExitStack() as retained:
             try:
-                record["system_executable"] = hold_sources(retained, context, context["runtime"])
+                record["system_executable"] = hold_sources(retained, context, request["executable"])
+                record["runtime_image"] = context["runtime_image"]
                 recheck(context)
-                streams, first = execute_owned([str(context["runtime"]), *request["arguments"]],
+                streams, first = execute_owned([request["executable"], *request["arguments"]],
                     directory / (phase + "-work"), context["family"], context["diagnostic"],
-                    record, deadline)
+                    record, deadline, worker_entry=context["runtime_entry"])
                 require(record.get("family_settlement") == "SETTLED",
                         "The exact new service worker has no positive family settlement.")
                 if first is None and record.get("exit_code") != 0:
@@ -984,7 +1189,7 @@ def worker(phase, evidence, product, helpers, control_commit, driver, native_con
     try:
         with ExitStack() as retained:
             try:
-                hold_sources(retained, context, context["runtime"])
+                hold_sources(retained, context, request["executable"])
                 recheck(context)
                 deadline.check()
                 claim = dict(schema="resonance-owned-vbcable-service-claim/1", phase=phase,
@@ -1018,7 +1223,8 @@ def worker(phase, evidence, product, helpers, control_commit, driver, native_con
                 first = keep(first, error, "Service API before retained original/source close")
     except BaseException as error:
         first = keep(first, error, "Service API retained source close")
-    output = dict(schema="resonance-owned-vbcable-service-output/1", phase=phase,
+    output = dict(schema="resonance-owned-vbcable-service-output/2", phase=phase,
+        runtime=context["runtime_entry"]["runtime"], runtime_image=context["runtime_image"],
         request=digest(request_raw), claim=digest(claim_raw) if claim_raw is not None else None,
         native_result=result, error=None if first is None else type(first).__name__ + ": " + str(first),
         secondary_notes=list(getattr(first, "__notes__", ())) if first is not None else [])

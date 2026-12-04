@@ -1,9 +1,9 @@
 """Whole receiver contracts over real source loaders, files and finite children.
 
 SCM/CM work uses the already-reviewed core's real ctypes buffer callbacks.
-No Windows DLL, service, driver, PnP command or registry operation is executed.
-The fixed Windows API boundary and ordinary child payload are inert; exclusive
-source loading, complete raw admission, process ownership and retention stay real.
+No service, driver, PnP command or registry operation is executed.
+Windows uses the existing owned-process APIs and a read-only current-process image
+query. SCM/CM callbacks stay inert; source loading, raw admission and owners stay real.
 """
 from contextlib import ExitStack, contextmanager
 from copy import deepcopy
@@ -213,46 +213,55 @@ def create_outer_request(scene):
 
 
 def finite_operation(scene, phase="baseline", *, change=None, exit_code=0, stderr=b"", mutate=None):
-    """Real owned child transports actual ctypes-core bytes and its own PID claim."""
+    """Real direct worker retains its own PID and actual logical/base venv state."""
     real_execute = REAL_EXECUTE
     invoked = []
     def execute(command, work, family, diagnostics, record, deadline, **kwargs):
-        expected = [str(Path(sys.executable).resolve(strict=True)), "-I", "-B", "-X", "utf8",
+        physical = sys._base_executable if os.name == "nt" else sys.executable
+        expected = [str(Path(physical).resolve(strict=True)), "-I", "-B", "-X", "utf8",
             str(control.CONTROL / "carr-library/scripts/qualify_current_product_nvda.py"),
             "--owned-service-worker", phase]
-        if command != expected or family is not wiring.family:
-            raise AssertionError("The selected fixed service worker or family changed.")
-        invoked.append(tuple(command))
         request_path = scene.evidence / "owned-service" / (phase + ".request.json")
         request_raw = request_path.read_bytes()
         request = json.loads(request_raw)
+        if command != expected or family is not wiring.family or kwargs.get("worker_entry") != request["runtime_entry"]:
+            raise AssertionError("The selected physical worker, logical entry or family changed.")
+        invoked.append(tuple(command))
         target = request["binding"]["target"]
         baseline = None if phase == "baseline" else prior.read_json(
             scene.evidence / "owned-service/baseline.json")["native_result"]
         native, fixture = api_result(phase, target=target, baseline=baseline,
             started=request["deadline"]["started_ticks"], change=change)
-        raw = receiver.packed(dict(native=native, stderr=base64.b64encode(stderr).decode("ascii"), exit=exit_code))
+        claim_path = scene.evidence / "owned-service" / (phase + ".claim.json")
+        raw = receiver.packed(dict(native=native, stderr=base64.b64encode(stderr).decode("ascii"),
+            exit=exit_code, request_path=str(request_path), claim_path=str(claim_path)))
         payload = scene.evidence / ("finite-service-" + phase + ".json")
         payload.write_bytes(raw)
-        claim_path = scene.evidence / "owned-service" / (phase + ".claim.json")
         code = (
-            "import base64,hashlib,json,os,pathlib,sys;"
-            "rp,pp,cp=map(pathlib.Path,sys.argv[1:4]);"
-            "rr=rp.read_bytes();r=json.loads(rr);p=json.loads(pp.read_bytes());"
+            "import base64,hashlib,json,os,pathlib,sys,types;"
+            "p=json.loads(pathlib.Path(sys.argv[1]).read_bytes());"
+            "rp=pathlib.Path(p['request_path']);cp=pathlib.Path(p['claim_path']);"
+            "rr=rp.read_bytes();r=json.loads(rr);"
             "d=lambda b:dict(bytes=len(b),sha256=hashlib.sha256(b).hexdigest());"
+            "s=r['sources']['service_receiver'];sp=pathlib.Path(s['path']);"
+            "assert 0<sp.stat().st_size<=512*1024;"
+            "sr=sp.read_bytes();assert d(sr)=={k:s[k] for k in ('bytes','sha256')};"
+            "m=types.ModuleType('_finite_service_runtime');m.__file__=str(sp);"
+            "assert m.__name__ not in sys.modules;sys.modules[m.__name__]=m;"
+            "exec(compile(sr,str(sp),'exec',dont_inherit=True),m.__dict__);"
             "c=dict(schema='resonance-owned-vbcable-service-claim/1',phase=r['phase'],"
             "request=d(rr),pid=os.getpid(),deadline=r['deadline'],"
             "qpc_ticks=r['deadline']['started_ticks'],native_calls_started=False);"
             "cr=(json.dumps(c,separators=(',',':'))+'\\n').encode('ascii');"
             "f=cp.open('xb');f.write(cr);f.close();"
-            "o=dict(schema='resonance-owned-vbcable-service-output/1',phase=r['phase'],request=d(rr),"
+            "image=m.current_process_image({'windows':os.environ['SystemRoot']}) if os.name=='nt' else None;"
+            "o=dict(schema='resonance-owned-vbcable-service-output/2',phase=r['phase'],request=d(rr),"
             "claim=d(cr),native_result=p['native'],error=p['native']['error'],"
-            "secondary_notes=p['native']['secondary_notes']);"
+            "secondary_notes=p['native']['secondary_notes'],runtime=m.runtime_snapshot(),runtime_image=image);"
             "sys.stdout.buffer.write((json.dumps(o,separators=(',',':'))+'\\n').encode('ascii'));"
             "sys.stderr.buffer.write(base64.b64decode(p['stderr']));"
             "raise SystemExit(p['exit'])")
-        child = [str(Path(sys.executable).resolve(strict=True)), "-I", "-B", "-c", code,
-                 str(request_path), str(payload), str(claim_path)]
+        child = [str(Path(physical).resolve(strict=True)), "-I", "-B", "-X", "utf8", "-c", code, str(payload)]
         output, first = real_execute(child, work, family, diagnostics, record, deadline, **kwargs)
         if mutate is not None:
             mutate()
@@ -986,6 +995,8 @@ class ServiceActualWorkerContracts(unittest.TestCase):
             value = json.loads(output.getvalue())
             self.assertIsNone(value["error"])
             self.assertEqual(value["native_result"]["status"], "COMPLETE_BASELINE")
+            self.assertEqual(value["runtime"], context["runtime_entry"]["runtime"])
+            receiver.require_process_image(value["runtime_image"], context["runtime_entry"])
             raw_claim = (scene.evidence / "owned-service/baseline.claim.json").read_bytes()
             claim = json.loads(raw_claim)
             self.assertEqual(claim["pid"], os.getpid())
@@ -1303,6 +1314,225 @@ class ServiceControllerContracts(unittest.TestCase):
                     record["compiled_sources"].update(record["interpreted_sources"])
                 with self.assertRaises(ValueError):
                     control.require_product_source(record, *values[1:])
+
+
+class ServiceRuntimeEntryContracts(unittest.TestCase):
+    def test_real_direct_worker_pid_logical_venv_base_and_prefix_match_admitted_originals(self):
+        with TemporaryDirectory() as tmp, service_fixture(Path(tmp)) as scene:
+            create_outer_request(scene)
+            environment_before = dict(os.environ)
+            value = finite_operation(scene)
+            self.assertEqual(value["status"], "COMPLETE_BASELINE", value)
+            record, request_raw, request, streams, claim_raw = operation_original(scene, "baseline")
+            output, claim = json.loads(streams["stdout"]), json.loads(claim_raw)
+            entry = request["runtime_entry"]
+            self.assertEqual(dict(os.environ), environment_before)
+            self.assertEqual(claim["pid"], value["owned_pid"])
+            self.assertNotEqual(claim["pid"], os.getpid())
+            self.assertEqual(output["runtime"], entry["runtime"])
+            self.assertEqual(output["runtime"]["executable"], str(Path(sys.executable).resolve(strict=True)))
+            self.assertEqual(output["runtime"]["base_executable"], str(Path(sys._base_executable).resolve(strict=True)))
+            self.assertEqual(output["runtime"]["prefix"], str(Path(sys.prefix).resolve(strict=True)))
+            self.assertEqual(output["runtime"]["flags"],
+                             dict(isolated=1, no_user_site=1, utf8_mode=1, dont_write_bytecode=True))
+            self.assertEqual(value["system_executable"], entry["physical"])
+            self.assertEqual(value["worker_environment"], entry["environment"])
+            receiver.require_process_image(output["runtime_image"], entry)
+            if os.name == "nt":
+                self.assertEqual(entry["mode"], "WINDOWS_VENV_BASE_PROCESS")
+                self.assertEqual(entry["physical"]["path"], output["runtime"]["base_executable"])
+                self.assertNotEqual(entry["physical"]["path"], entry["logical"]["path"])
+                self.assertEqual(entry["environment"],
+                                 {receiver.SOURCE_LAUNCHER_ENV: entry["logical"]["path"]})
+                raw = base64.b64decode(entry["configuration"]["raw_base64"], validate=True)
+                self.assertEqual(raw, (Path(sys.prefix) / "pyvenv.cfg").read_bytes())
+                self.assertEqual(entry["configuration"]["fields"],
+                                 receiver.parse_source_configuration(raw, list(sys.version_info[:3])))
+            else:
+                self.assertEqual(entry["mode"], "DIRECT_SOURCE_INTERPRETER")
+                self.assertEqual(entry["logical"], entry["physical"])
+                self.assertEqual(entry["environment"], {})
+                self.assertIsNone(entry["configuration"])
+            context = admission("baseline", scene.evidence, scene.driver)
+            self.assertEqual(receiver.original_operation(context, "baseline"), value)
+
+    def test_runtime_originals_are_actually_held_once_and_changed_witnesses_fail_fresh_readmission(self):
+        with TemporaryDirectory() as tmp, service_fixture(Path(tmp)) as scene:
+            create_outer_request(scene)
+            context = admission("baseline", scene.evidence, scene.driver)
+            entry, observed = context["runtime_entry"], []
+            real_held = context["caller"].held_file
+            @contextmanager
+            def held(path, *args, **kwargs):
+                with real_held(path, *args, **kwargs) as identity:
+                    observed.append(Path(path))
+                    yield identity
+            with patch.object(context["caller"], "held_file", side_effect=held), ExitStack() as retained:
+                witness = receiver.hold_sources(retained, context, entry["physical"]["path"])
+                self.assertEqual(witness, entry["physical"])
+            for path, (raw, maximum) in context["runtime_originals"].items():
+                self.assertEqual(observed.count(Path(path)), 1)
+                self.assertEqual(support.original(Path(path), maximum), raw)
+            changes = [
+                lambda value: value["logical"].update(sha256="0" * 64),
+                lambda value: value["physical"].update(bytes=value["physical"]["bytes"] + 1),
+                lambda value: value["runtime"].update(prefix=str(scene.root)),
+                lambda value: value["environment"].update(PYTHONPATH=str(scene.root)),
+            ]
+            if entry["configuration"] is not None:
+                changes.append(lambda value: value["configuration"].update(raw_base64="AA=="))
+            for change in changes:
+                with self.subTest(change=change):
+                    changed = deepcopy(entry)
+                    change(changed)
+                    with self.assertRaisesRegex(ValueError, "retained config changed"):
+                        receiver.recheck_runtime_entry(dict(context, runtime_entry=changed))
+            self.assertEqual(receiver.recheck_runtime_entry(context), entry)
+
+    def test_actual_config_bytes_reject_duplicate_isolation_version_and_adjacent_shadow(self):
+        raw = (Path(sys.prefix) / "pyvenv.cfg").read_bytes()
+        fields = receiver.parse_source_configuration(raw, list(sys.version_info[:3]))
+        self.assertEqual(fields["include-system-site-packages"], "false")
+        cases = [
+            b"", b"x" * (receiver.SOURCE_CONFIG_MAX + 1), b"\xef\xbb\xbf" + raw,
+            raw + b"\0", raw + b"HOME = duplicate\n", raw + b"unknown = foreign\n",
+            raw.replace(b"include-system-site-packages = false", b"include-system-site-packages = true"),
+            raw.replace(fields["version"].encode(), b"0.0.0"),
+            raw.replace(b"home = ", b"home = \nforeign = "),
+        ]
+        for changed in cases:
+            with self.subTest(raw=changed[:80]), self.assertRaises(ValueError):
+                receiver.parse_source_configuration(changed, list(sys.version_info[:3]))
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve(strict=True)
+            logical = root / "Scripts/python.exe"
+            logical.parent.mkdir()
+            logical.write_bytes(b"finite retained logical source fixture\n")
+            (root / "pyvenv.cfg").write_bytes(raw)
+            receiver.require_no_source_shadow(logical)
+            shadow = logical.parent / "pyvenv.cfg"
+            shadow.write_bytes(raw)
+            with self.assertRaisesRegex(ValueError, "adjacent"):
+                receiver.require_no_source_shadow(logical)
+            shadow.unlink()
+            shadow.mkdir()
+            with self.assertRaisesRegex(ValueError, "adjacent"):
+                receiver.require_no_source_shadow(logical)
+            shadow.rmdir()
+            receiver.require_no_source_shadow(logical)
+
+    def test_ambient_overrides_refuse_before_creation_and_only_bound_worker_environment_changes(self):
+        with TemporaryDirectory() as tmp, service_fixture(Path(tmp)) as scene:
+            create_outer_request(scene)
+            context = admission("baseline", scene.evidence, scene.driver)
+            entry = context["runtime_entry"]
+            before = dict(os.environ)
+            command = [entry["physical"]["path"], "-I"]
+            mapped = receiver.worker_environment(entry, command)
+            expected = dict(before, **entry["environment"])
+            self.assertEqual(mapped, expected)
+            self.assertEqual(dict(os.environ), before)
+            forged = deepcopy(entry)
+            forged["environment"]["PYTHONPATH"] = str(scene.root)
+            with self.assertRaises(ValueError):
+                receiver.worker_environment(forged, command)
+            for name in ("PYTHONEXECUTABLE", "pythonexecutable",
+                         "__PYVENV_LAUNCHER__", "__pyvenv_launcher__"):
+                with self.subTest(name=name), patch.object(receiver.os, "environ",
+                        dict(before, **{name: str(scene.root / "foreign-python.exe")})), \
+                        patch.object(receiver, "execute_owned") as launch, \
+                        patch.object(receiver, "service_libraries") as libraries:
+                    with self.assertRaisesRegex(ValueError, "ambient"):
+                        receiver.operation("baseline", *source_kwargs(scene.evidence, scene.driver))
+                    launch.assert_not_called()
+                    libraries.assert_not_called()
+                self.assertFalse((scene.evidence / "owned-service/baseline.request.json").exists())
+
+    def test_current_process_image_uses_real_ctypes_buffer_and_refuses_truncation_foreign_or_incomplete_path(self):
+        factory = getattr(C, "WINFUNCTYPE", C.CFUNCTYPE)
+        prototype = factory(C.c_uint32, C.c_void_p, C.POINTER(C.c_uint16), C.c_uint32)
+        target = r"C:\Finite\Python\python.exe"
+        for case in ("complete", "zero", "truncated", "unterminated", "embedded_nul", "surrogate"):
+            with self.subTest(case=case):
+                seen = []
+                last = 5 if case == "zero" else 122 if case == "truncated" else 0
+                def callback(module, buffer, maximum):
+                    seen.append((module, maximum))
+                    if case == "zero":
+                        return 0
+                    if case == "truncated":
+                        return maximum
+                    text = target.lower() if case == "complete" else target
+                    payload = (text + "\0").encode("utf-16-le")
+                    count = len(payload) // 2 - 1
+                    if case == "unterminated":
+                        payload = payload[:-2]
+                    elif case == "embedded_nul":
+                        payload = (target[:3] + "\0" + target[4:] + "\0").encode("utf-16-le")
+                    elif case == "surrogate":
+                        payload, count = b"\x00\xd8\x00\x00", 1
+                    C.memmove(buffer, payload, len(payload))
+                    return count
+                function = prototype(callback)
+                if case == "complete":
+                    value = receiver.process_image_api(function, lambda: last)
+                    entry = dict(mode="WINDOWS_VENV_BASE_PROCESS", physical=dict(path=target))
+                    receiver.require_process_image(value, entry)
+                    self.assertEqual(value["raw_path"], target.lower())
+                    changed = dict(value, raw_path=r"C:\Foreign\Python\python.exe")
+                    changed["returned_units"] = len(changed["raw_path"].encode("utf-16-le")) // 2
+                    with self.assertRaisesRegex(ValueError, "physical interpreter"):
+                        receiver.require_process_image(changed, entry)
+                else:
+                    with self.assertRaises(ValueError):
+                        receiver.process_image_api(function, lambda: last)
+                self.assertEqual(seen, [(None, 32768)])
+        receiver.require_process_image(None, dict(mode="DIRECT_SOURCE_INTERPRETER"))
+        with self.assertRaises(ValueError):
+            receiver.require_process_image({}, dict(mode="DIRECT_SOURCE_INTERPRETER"))
+
+    def test_changed_entry_request_or_actual_child_runtime_output_cannot_supply_worker_authority(self):
+        with TemporaryDirectory() as tmp, service_fixture(Path(tmp)) as scene:
+            create_outer_request(scene)
+            value = finite_operation(scene)
+            self.assertEqual(value["status"], "COMPLETE_BASELINE", value)
+            context = admission("baseline", scene.evidence, scene.driver)
+            original, request_raw, request, streams, claim_raw = operation_original(scene, "baseline")
+            path = scene.evidence / "owned-service/baseline.request.json"
+            changes = [
+                lambda item: item["runtime_entry"]["logical"].update(sha256="0" * 64),
+                lambda item: item["runtime_entry"]["physical"].update(path=str(scene.root / "foreign-python.exe")),
+                lambda item: item["runtime_entry"]["environment"].update(PYTHONEXECUTABLE=str(scene.root)),
+            ]
+            for change in changes:
+                with self.subTest(change=change):
+                    altered = deepcopy(request)
+                    change(altered)
+                    path.write_bytes(receiver.packed(altered, receiver.MAX_REQUEST))
+                    with self.assertRaisesRegex(ValueError, "complete source/input admission"):
+                        receiver.original_operation(context, "baseline")
+                    path.write_bytes(request_raw)
+            self.assertEqual(receiver.original_operation(context, "baseline"), value)
+            output_original = json.loads(streams["stdout"])
+            for field in ("executable", "base_executable", "prefix"):
+                with self.subTest(field=field):
+                    output = deepcopy(output_original)
+                    output["runtime"][field] = str(scene.root / "foreign")
+                    record, changed_streams = deepcopy(original), dict(streams)
+                    change_output(record, changed_streams, output)
+                    with self.assertRaisesRegex(ValueError, "worker output"):
+                        receiver.require_operation(record, request_raw, request,
+                            changed_streams, claim_raw, context, "baseline")
+            record, changed_streams, output = deepcopy(original), dict(streams), deepcopy(output_original)
+            if output["runtime_image"] is None:
+                output["runtime_image"] = {}
+            else:
+                output["runtime_image"]["raw_path"] = r"C:\Foreign\python.exe"
+                output["runtime_image"]["returned_units"] = len(output["runtime_image"]["raw_path"].encode("utf-16-le")) // 2
+            change_output(record, changed_streams, output)
+            with self.assertRaises(ValueError):
+                receiver.require_operation(record, request_raw, request,
+                    changed_streams, claim_raw, context, "baseline")
 
 
 if __name__ == "__main__":

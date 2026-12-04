@@ -38,15 +38,15 @@ LOADED_DRIVER_BLOB = "50971ca50108d92accd09ce7c983ee2666ab778f"
 OWNED_SERVICE_CORE_PATH = "carr-library/scripts/owned_vbcable_service.py"
 OWNED_SERVICE_CORE_BLOB = "f34765646e867af04a87aa4d1c81b32f229ec3f7"
 OWNED_SERVICE_PATH = "carr-library/scripts/qualify_owned_vbcable_cleanup.py"
-OWNED_SERVICE_BLOB = "15f9a2a0b07617b07ff3b4457c2bec019d1ab9f1"
+OWNED_SERVICE_BLOB = "8c6d97b1e9e38ce445226f92607a2146c4d05c9a"
 OWNED_SERVICE_CLEANUP_PATH = "carr-library/scripts/cleanup_current_product_vbcable.ps1"
 OWNED_SERVICE_CLEANUP_BLOB = "13cd686ba859d780f09f42ed84cc89255016cebc"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
 DRIVER_BLOB = "d721b47799cd18fef7a2bf03dd1fc39f80caa5f2"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "5c4f8034dc18f9bf7ad1e84db4080ca179d10383"
+MANIFEST_BLOB = "94ab45c5268c990a6bc296da80b4094b8884a4ff"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
-METHOD_COUNT = 260
+METHOD_COUNT = 266
 PRIOR_PRODUCT_GATE = {
     "product": {
         "commit": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d",
@@ -78,7 +78,7 @@ CURRENT_PRODUCT_SOURCE_GATE_REFERENCE = {
     "scope": "SEPARATE_FULL320_CURRENT_PRODUCT_SOURCE",
     "status": "PENDING_ROOT_ORIGINAL_REVIEW",
     "proof_readmission_in_this_run": "NOT_RUN",
-    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL320_AND_CURRENT423_ORIGINALS"
+    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL320_AND_CURRENT429_ORIGINALS"
 }
 MAX_JSON, CHUNK, MAX_FRAME = 8 * 1024 * 1024, 6144, 16384
 SOURCE_CLAIMS = dict(source_only=True, application_build="NOT_RUN", application_install="NOT_RUN",
