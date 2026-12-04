@@ -853,7 +853,18 @@ class ChunkCache:
         audio, meta = self.root / (key + '.wav'), self.root / (key + '.json')
         paths = (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json'))
         check_cancelled(self.cancelled)
-        if not any(path.exists() or path.is_symlink() for path in paths):
+        def entry_snapshot(path):
+            # lstat also binds dangling links and distinguishes a missing
+            # component from an inaccessible one. Never follow a bad link.
+            try:
+                entry = path.lstat()
+            except FileNotFoundError:
+                return None
+            return (file_identity(entry), entry.st_mode, entry.st_nlink,
+                    getattr(entry, 'st_file_attributes', 0))
+
+        admitted = {path: entry_snapshot(path) for path in paths}
+        if not any(value is not None for value in admitted.values()):
             check_cancelled(self.cancelled)
             return None
         try:
@@ -920,9 +931,19 @@ class ChunkCache:
             # preserve the original cache and let the caller retry verification.
             if isinstance(exc, OSError) and not isinstance(exc, FileNotFoundError):
                 raise
+            # A corrupt receipt or payload describes the inventory we
+            # admitted, not a replacement published during verification.
+            # Preflight the complete inventory before moving any component.
+            check_cancelled(self.cancelled)
+            if any(entry_snapshot(path) != admitted[path] for path in paths):
+                raise RuntimeError('A cached audio component changed during verification; retry.') from exc
             quarantine = checked_directory(self.root / 'quarantine', create=True)
+            if any(entry_snapshot(path) != admitted[path] for path in paths):
+                raise RuntimeError('A cached audio component changed during quarantine; retry.') from exc
             for path in paths:
-                if path.exists() or path.is_symlink():
+                if entry_snapshot(path) != admitted[path]:
+                    raise RuntimeError('A cached audio component changed during quarantine; retry.') from exc
+                if admitted[path] is not None:
                     # Move a bad link itself; never read or erase its target.
                     path.rename(quarantine / (path.name + '.' + uuid.uuid4().hex))
             # Corruption may change a file's size. Retaining it never releases
