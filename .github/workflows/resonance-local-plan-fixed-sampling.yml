@@ -1,0 +1,217 @@
+name: Resonance fixed local planning source and installed contracts
+
+on:
+  push:
+    branches: [resonance/local-plan-fixed-sampling-20261203-764ac38]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-local-plan-fixed-sampling-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  planning-contracts:
+    name: ${{ matrix.os }} fixed local sampling source and installed
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - name: Preserve committed source line endings
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit the complete combined application and scan all tracked wire contracts
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import ast, hashlib, json, os, subprocess
+          from pathlib import Path
+          root = Path.cwd().parent
+          app = '5339dd90f0600028c3a8adfe97d7d161b6a2ad47'
+          tree = '1d8174ddc6fbec7f67500a9a914c0368906c709b'
+          previous = 'd90f5a0b92839415a9042947260abb28aa788132'
+          workflow = '.github/workflows/resonance-local-plan-fixed-sampling.yml'
+          pins = {
+              'carr-library/src/carr_library/providers.py': 'ab2cc125e3d75efc2b857ae85a367c15f443d416',
+              'carr-library/src/carr_library/assistant/llm.py': 'd64237e0c34d80100eaad6f6b64e34c1b99a55dc',
+              'carr-library/tests/assistant/test_res06_json_object_planning.py': '14c16910dfde57c3bf3c9d76e6d53cb74ac067a4',
+              'carr-library/tests/loopback/test_local_planning.py': '3e2a8abfc3ceb3e488a96d9999aaf066ac838b22',
+              'carr-library/tests/assistant/test_res06_local_director_piper.py': 'dc955a2f676191fff947c304e35ede30986b2955',
+              'carr-library/scripts/qualify_local_director_piper.py': '136f1d2f1618be0c4d801a95eea01a28665a8b48',
+              'carr-library/scripts/ci_check.py': 'f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d',
+          }
+          def git(*args, codes=(0,)):
+              result = subprocess.run(['git', '--no-replace-objects', '-C', str(root), *args],
+                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60, check=False)
+              assert result.returncode in codes and len(result.stdout) <= 8*1024**2 and len(result.stderr) <= 1024**2
+              return result.stdout
+          def current(*args):
+              return git(*args).decode('utf-8').strip()
+          def all_leaves(ref):
+              rows = {}
+              for row in git('ls-tree', '-r', '-z', ref).split(b'\0'):
+                  if not row:
+                      continue
+                  meta, path = row.split(b'\t', 1)
+                  mode, kind, digest = meta.decode('ascii').split()
+                  name = path.decode('utf-8')
+                  assert name not in rows
+                  rows[name] = {'mode': mode, 'type': kind, 'sha': digest}
+              return rows
+          assert current('rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
+          assert current('rev-parse', 'HEAD^') == app and current('rev-parse', app+'^') == previous
+          assert current('rev-parse', app+'^{tree}') == tree
+          application = all_leaves(app)
+          actual = all_leaves('HEAD')
+          assert len(application) == 3258 and len(actual) == 3259
+          assert set(actual) == set(application) | {workflow}
+          assert all(actual[name] == row for name, row in application.items())
+          assert set(current('diff', '--name-only', previous, app, '--').splitlines()) == {
+              'carr-library/src/carr_library/providers.py',
+              'carr-library/src/carr_library/assistant/llm.py',
+              'carr-library/tests/assistant/test_res06_json_object_planning.py',
+              'carr-library/tests/loopback/test_local_planning.py',
+              'carr-library/tests/assistant/test_res06_local_director_piper.py'}
+          for name, digest in pins.items():
+              raw = (root/name).read_bytes()
+              assert actual[name]['sha'] == digest
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == digest
+              ast.parse(raw.decode('utf-8'), filename=name, feature_version=(3,11))
+          git('diff', '--exit-code', 'HEAD', '--')
+          output = Path('fixed-sampling-results')
+          output.mkdir()
+          terms = ('LocalPlanRequest', 'local_plan_request', 'response_format', 'temperature', 'ProviderRequest(')
+          scans = {}
+          for label, ref in (('previous', previous), ('application', app)):
+              args = ['grep', '-n', '-I', '-F']
+              for term in terms:
+                  args.extend(('-e', term))
+              raw = git(*args, ref, '--', codes=(0,1))
+              rows = []
+              for line in raw.decode('utf-8').split('\n'):
+                  if not line:
+                      continue
+                  recorded_ref, path, number, text = line.split(':', 3)
+                  assert recorded_ref == ref and number.isascii() and number.isdigit()
+                  rows.append({'path': path, 'line': int(number), 'text': text})
+              assert len(rows) <= 10000
+              scans[label] = {'commit': ref, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                  'matched_lines': len(rows), 'matched_files': len({row['path'] for row in rows}), 'matches': rows}
+          report = {'schema': 1, 'application_commit': app, 'application_tree': tree,
+              'qualification_commit': os.environ['GITHUB_SHA'], 'pins': pins,
+              'source_files': len(application), 'qualification_files': len(actual),
+              'all_application_leaves_and_modes_exact': True, 'terms': list(terms), 'scan': scans,
+              'remaining_match_semantics': 'REQUIRES_COMPLETE_REVIEW', 'model_execution': 'NOT_RUN'}
+          encoded = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2)
+          encoded = encoded.replace('#', r'\u0023').replace('::', r'\u003a\u003a')
+          assert json.loads(encoded) == report and len(encoded.encode('ascii')) <= 8*1024**2
+          (output/'source-and-wire-scan.json').write_text(encoded+'\n', encoding='utf-8')
+          print(encoded)
+          print(json.dumps({'status':'SOURCE_ADMITTED','application':app,
+              'tracked_files':len(application),'current_matches':scans['application']['matched_lines'],
+              'prior_matches':scans['previous']['matched_lines']}, sort_keys=True))
+          PY
+      - name: Install the existing application and test recipe
+        id: runtime
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test,sync]'
+          python -m pip check
+          python -m pip list --format=json > fixed-sampling-results/installed-packages.json
+      - name: Run complete source request, authority, ledger and literal contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_json_object_planning.py tests/assistant/test_local_llm.py tests/assistant/test_res06_local_director_piper.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | tee fixed-sampling-results/source-offline.txt
+      - name: Run the complete original source numeric loopback contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py 2>&1 | tee fixed-sampling-results/source-loopback.txt
+      - name: Run complete isolated installed request and authority contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed --jobs 2 tests/assistant/test_res06_json_object_planning.py tests/assistant/test_local_llm.py tests/assistant/test_res06_local_director_piper.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | tee fixed-sampling-results/installed-offline.txt
+      - name: Run the complete original isolated installed numeric loopback contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_local_planning.py 2>&1 | tee fixed-sampling-results/installed-loopback.txt
+      - name: Require every complete source and installed module with unchanged bytes
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import hashlib, json, re, subprocess
+          from pathlib import Path
+          output = Path('fixed-sampling-results')
+          admitted = json.loads((output/'source-and-wire-scan.json').read_text(encoding='utf-8'))
+          root = Path.cwd().parent
+          for name, expected in admitted['pins'].items():
+              raw = (root/name).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == expected
+          subprocess.run(['git','--no-replace-objects','-C',str(root),'diff','--exit-code','HEAD','--'],check=True,timeout=30)
+          required = {
+              'tests/assistant/test_res06_json_object_planning.py': 45,
+              'tests/assistant/test_local_llm.py': 81,
+              'tests/assistant/test_res06_local_director_piper.py': 25,
+              'tests/e2e/test_provider_gateway.py': None,
+              'tests/e2e/test_provider_transport_contract.py': None,
+              'tests/e2e/test_provider_ledger_lifetime.py': None,
+              'tests/e2e/test_res06_local_llm_wait.py': None,
+              'tests/loopback/test_local_planning.py': 17,
+          }
+          pattern = r'^PASS: ([^:]+): junit_passed=([0-9]+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$'
+          modes = {}
+          for mode in ('source','installed'):
+              raw = ''.join((output/(mode+'-'+part+'.txt')).read_text(encoding='utf-8') for part in ('offline','loopback'))
+              rows = re.findall(pattern, raw, flags=re.MULTILINE)
+              assert len(rows) == len(required) and {name for name,_ in rows} == set(required)
+              counts = {name:int(count) for name,count in rows}
+              assert all(counts[name] > 0 and (expected is None or counts[name] == expected)
+                  for name,expected in required.items())
+              modes[mode] = counts
+          assert modes['source'] == modes['installed']
+          report = {'status':'PASS','application_commit':admitted['application_commit'],
+              'qualification_commit':admitted['qualification_commit'],'modules':modes,
+              'source_cases':sum(modes['source'].values()),'installed_cases':sum(modes['installed'].values()),
+              'failures':0,'skipped':0,'all_source_pins_unchanged':True,
+              'model_execution':'NOT_RUN','whole_wire_scan_review':'REQUIRED_SEPARATELY'}
+          (output/'source-installed-verdict.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(report,sort_keys=True))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fixed-local-planning-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/fixed-sampling-results/
+          if-no-files-found: error
+          retention-days: 7
