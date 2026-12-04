@@ -130,6 +130,37 @@ jobs:
               (root / 'evidence' / 'physical-runtime.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf-8')
           print('PHYSICAL_RUNTIME_INVENTORY_PASS', identity, 'declared:', len(declared))
           PY
+      - name: Prepare the product-pinned FFmpeg runtime without installing the application
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, subprocess, sys
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res01-public-gguf'
+          sys.path.insert(0, str(pathlib.Path.cwd() / 'src'))
+          from carr_library.audio.runtime import (
+              FFMPEG_ARCHIVE_URL, FFMPEG_ARCHIVE_BYTES, FFMPEG_ARCHIVE_SHA256,
+              FFMPEG_WINDOWS_SHA256, file_sha256, verify_runtime)
+          archive = root / 'ffmpeg-pinned.zip'
+          target = root / 'audio-runtime'
+          subprocess.run(['curl.exe', '--fail', '--location', '--retry', '2',
+                          '--connect-timeout', '30', '--max-time', '480',
+                          '--max-filesize', str(FFMPEG_ARCHIVE_BYTES),
+                          '--proto', '=https', '--proto-redir', '=https',
+                          '--silent', '--show-error', '--output', str(archive),
+                          FFMPEG_ARCHIVE_URL], check=True)
+          if archive.stat().st_size != FFMPEG_ARCHIVE_BYTES or file_sha256(archive) != FFMPEG_ARCHIVE_SHA256:
+              raise RuntimeError('Pinned FFmpeg archive identity mismatch.')
+          subprocess.run([sys.executable, 'packaging/prepare_ffmpeg_runtime.py',
+                          '--archive', str(archive), '--destination', str(target),
+                          '--verify-native'], check=True, timeout=300)
+          manifest = verify_runtime(target)
+          if manifest['native_validation']['status'] != 'PASS' or file_sha256(target / 'ffmpeg.exe') != FFMPEG_WINDOWS_SHA256:
+              raise RuntimeError('Pinned FFmpeg native verification failed.')
+          (root / 'evidence' / 'ffmpeg-runtime.json').write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
+          print('PINNED_FFMPEG_NATIVE_PASS', FFMPEG_WINDOWS_SHA256)
+          PY
       - name: Create a monolingual synthetic English reference without private recordings
         shell: powershell
         run: |
@@ -159,10 +190,12 @@ jobs:
           output = root / 'synthetic-scene'
           reference = root / 'synthetic.wav'
           transcript = root / 'synthetic.txt'
-          ffmpeg = shutil.which('ffmpeg')
-          if ffmpeg is None:
-              raise RuntimeError('No FFmpeg executable in the runner image.')
-          ffmpeg = pathlib.Path(ffmpeg).resolve(strict=True)
+          sys.path.insert(0, str(pathlib.Path.cwd() / 'src'))
+          from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256, file_sha256, verify_runtime
+          ffmpeg = (root / 'audio-runtime' / 'ffmpeg.exe').resolve(strict=True)
+          manifest = verify_runtime(ffmpeg.parent)
+          if manifest['native_validation']['status'] != 'PASS' or file_sha256(ffmpeg) != FFMPEG_WINDOWS_SHA256:
+              raise RuntimeError('The explicit pinned FFmpeg runtime is not qualified.')
           with wave.open(str(reference), 'rb') as wav:
               assert (wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) == (24000, 1, 2)
               assert 72000 <= wav.getnframes() <= 720000

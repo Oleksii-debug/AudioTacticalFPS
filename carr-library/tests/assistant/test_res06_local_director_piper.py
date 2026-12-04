@@ -513,3 +513,89 @@ def test_complete_dry_fixture_semantics_rejects_typed_drift(case, variant):
     with pytest.raises(ValueError, match='The typed plan changed'):
         probe.check_plan(changed, script, VOICE)
     assert not engine.calls and not service.store.identities()
+
+
+@pytest.mark.parametrize('variant', [
+    'valid', 'plan', 'kind', 'marker-kind', 'source', 'run-key', 'duration',
+    'zero-duration', 'bool-duration', 'marker-bool-duration', 'nan-duration',
+    'incomplete', 'wrong-name', 'duplicate', 'missing', 'wrong-path',
+    'wrong-hash', 'bool-size', 'outside', 'symlink-marker', 'symlink-parent',
+])
+def test_direct_receipt_is_bound_to_reviewed_plan(case, tmp_path, variant):
+    from carr_library.audio.models import digest
+
+    probe, service, scope, _, _ = case
+    plan, _ = service.production.editable_plan(
+        probe.exact_arguments(probe.script_for(VOICE)), max_bytes=scope.max_bytes)
+    run = scope.output_root / 'run'
+    if variant == 'outside':
+        run = tmp_path / 'outside'
+    run.mkdir()
+    master = run / 'master.wav'
+    master.write_bytes(b'x')
+    sha256 = hashlib.sha256(b'x').hexdigest()
+    marker = {'status': 'complete', 'output_name': master.name, 'run_key': 'fixture',
+              'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,
+              'plan_sha256': digest(plan.to_dict()), 'duration_seconds': 1.0,
+              'files': [{'name': master.name, 'size': 1, 'sha256': sha256}],
+              'stem_names': []}
+    actual = {'output': str(master), 'run_key': 'fixture',
+              'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,
+              'duration_seconds': 1.0,
+              'artifacts': [{'path': str(master), 'size': 1, 'sha256': sha256}]}
+    if variant == 'plan':
+        marker['plan_sha256'] = '0' * 64
+    elif variant == 'kind':
+        actual['input_kind'] = 'text'
+    elif variant == 'marker-kind':
+        marker['input_kind'] = 'text'
+    elif variant == 'source':
+        actual['source_sha256'] = '0' * 64
+    elif variant == 'run-key':
+        actual['run_key'] = 'other'
+    elif variant == 'duration':
+        actual['duration_seconds'] = 2.0
+    elif variant == 'zero-duration':
+        actual['duration_seconds'] = marker['duration_seconds'] = 0
+    elif variant == 'bool-duration':
+        actual['duration_seconds'] = True
+    elif variant == 'marker-bool-duration':
+        marker['duration_seconds'] = True
+    elif variant == 'nan-duration':
+        actual['duration_seconds'] = marker['duration_seconds'] = float('nan')
+    elif variant == 'incomplete':
+        marker['status'] = 'pending'
+    elif variant == 'wrong-name':
+        marker['output_name'] = 'other.wav'
+    elif variant == 'duplicate':
+        actual['artifacts'].append(dict(actual['artifacts'][0]))
+    elif variant == 'missing':
+        actual['artifacts'].clear()
+    elif variant == 'wrong-path':
+        actual['artifacts'][0]['path'] = str(tmp_path / master.name)
+    elif variant == 'wrong-hash':
+        actual['artifacts'][0]['sha256'] = '0' * 64
+    elif variant == 'bool-size':
+        actual['artifacts'][0]['size'] = True
+    marker_path = run / 'complete.json'
+    if variant == 'symlink-marker':
+        target = tmp_path / 'actual-marker.json'
+        target.write_text(json.dumps(marker), encoding='utf-8')
+        try:
+            marker_path.symlink_to(target)
+        except (OSError, NotImplementedError):
+            pytest.skip('Creating symbolic links is unavailable on this host.')
+    else:
+        marker_path.write_text(json.dumps(marker), encoding='utf-8')
+    if variant == 'symlink-parent':
+        alias = scope.output_root / 'alias'
+        try:
+            alias.symlink_to(run, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            pytest.skip('Creating symbolic links is unavailable on this host.')
+        actual['output'] = str(alias / master.name)
+    if variant == 'valid':
+        assert probe.verify_direct_receipt(actual, scope, plan)['output'] == str(master)
+    else:
+        with pytest.raises(ValueError):
+            probe.verify_direct_receipt(actual, scope, plan)

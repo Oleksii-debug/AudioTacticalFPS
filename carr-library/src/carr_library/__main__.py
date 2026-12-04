@@ -325,7 +325,7 @@ def main(argv=None):
             except (OSError, ValueError, RuntimeError) as exc:
                 language = 'en'
                 notice = ('Could not read the interface language: ' + str(exc)
-                          + '. Choose Tools, Interface language to save a new choice.')
+                          + '. Choose Options, Interface language to save a new choice.')
                 app.semantic_notice = ' '.join(filter(None, (app.semantic_notice, notice)))
         desktop = wx.App(False)
         frame = DesktopFrame(app, remember_data_dir=remember_directory,

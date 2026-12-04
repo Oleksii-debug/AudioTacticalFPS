@@ -46,11 +46,25 @@ def decode_pcm(ffmpeg, path, stream='0:a:0'):
                           check=True, capture_output=True, timeout=20).stdout
 
 
-def run_native(source=None, output_format='flac', video=False):
+def make_stereo_fixture(root):
+    """Distinct, nonconstant signed channel samples detect swaps and downmixing."""
+    original = root / 'Стерео Ω.wav'
+    expected = b''.join(struct.pack('<hh', (i % 257) * 31 - 4000,
+                                   7000 - (i % 113) * 79) for i in range(6000))
+    with wave.open(str(original), 'wb') as output:
+        output.setparams((2, 2, 24000, 0, 'NONE', 'not compressed'))
+        output.writeframes(expected)
+    return original, expected
+
+
+def run_native(source=None, output_format='flac', video=False, stereo=False):
     if output_format not in NATIVE_FORMATS:
         raise ValueError('Unsupported native smoke format.')
     if video and output_format != 'flac':
         raise ValueError('The video signal-identity probe requires the FLAC profile.')
+    if stereo and (video or output_format not in ('flac', 'wav')):
+        raise ValueError('The stereo signal-identity probe requires WAV or FLAC, without video.')
+    channels = 2 if stereo else 1
     rate = 48000 if output_format == 'opus' else 24000
     lossless = output_format in ('flac', 'wav')
     bits = 24 if lossless else 16
@@ -112,6 +126,13 @@ def run_native(source=None, output_format='flac', video=False):
             check('fixture has two independently distinguishable audio signals',
                   decode_pcm(ffmpeg, original, '0:1') == struct.pack('<h', 1000) * 3000
                   and decode_pcm(ffmpeg, original, '0:2') == expected_pcm)
+        elif stereo:
+            original, expected_pcm = make_stereo_fixture(root)
+            check('stereo fixture contains distinct nonconstant interleaved channel samples',
+                  decode_pcm(ffmpeg, original) == expected_pcm
+                  and len(expected_pcm) == 6000 * 4
+                  and len(set(struct.iter_unpack('<hh', expected_pcm))) > 1
+                  and all(left != right for left, right in list(struct.iter_unpack('<hh', expected_pcm))[:8]))
         else:
             original = root / 'Незмінний оригінал Ω.wav'
             with wave.open(str(original), 'wb') as output:
@@ -240,7 +261,7 @@ def run_native(source=None, output_format='flac', video=False):
                     view.fields['format'].SetSelection(ui._CHOICES['format'].index(output_format))
                     view.fields['pcm_bits'].SetSelection(ui._CHOICES['pcm_bits'].index(bits))
                     view.fields['sample_rate'].SetSelection(ui._CHOICES['sample_rate'].index(rate))
-                    view.fields['channels'].SetSelection(0)
+                    view.fields['channels'].SetSelection(ui._CHOICES['channels'].index(channels))
                     if not lossless:
                         view.fields['bitrate_kbps'].SetValue(128)
                     view.fields['title'].ChangeValue('Результат Україна Ω')
@@ -248,7 +269,7 @@ def run_native(source=None, output_format='flac', video=False):
                     preset = view.setup.frozen_choices()[0].preset
                     check('native choices become the exact typed ' + output_format + ' request',
                           (preset.format, preset.pcm_bits, preset.sample_rate, preset.channels)
-                          == (output_format, bits, rate, 1)
+                          == (output_format, bits, rate, channels)
                           and (lossless or preset.bitrate_kbps == 128)
                           and preset.title == 'Результат Україна Ω')
                     if video:
@@ -279,7 +300,7 @@ def run_native(source=None, output_format='flac', video=False):
                     row = view.summary['outputs'][0]
                     check('verified output codec, sample rate, channels and depth match native selection',
                           (row['codec'], row['sample_rate'], row['channels'], row['pcm_bits'])
-                          == (codec, rate, 1, bits if lossless else 0))
+                          == (codec, rate, channels, bits if lossless else 0))
                     # Lossy codecs can have encoder/decoder padding; dedicated
                     # codec suites qualify presentation duration separately.
                     check('verified output contains decoded frames; lossless extent is exact',
@@ -303,6 +324,13 @@ def run_native(source=None, output_format='flac', video=False):
                         check('exported FLAC contains exactly the selected second soundtrack samples',
                               decode_pcm(ffmpeg, exported / state['output']['path']) == expected_pcm
                               and state['output']['decoded_frames'] == 6000
+                              and original.read_bytes() == original_bytes)
+                    if stereo:
+                        exported = service.export(identity, root / 'Стерео експорт Ω')
+                        check('exported lossless stereo preserves every interleaved signed sample',
+                              decode_pcm(ffmpeg, exported / state['output']['path']) == expected_pcm
+                              and state['output']['decoded_frames'] == 6000
+                              and state['output']['channels'] == 2
                               and original.read_bytes() == original_bytes)
                     press(view, 'new')
                     check('New unlocks controls without changing the saved complete job',
@@ -346,9 +374,10 @@ def run_native(source=None, output_format='flac', video=False):
                 nvda='NOT_RUN', physical_keyboard='NOT_RUN',
                 execution_mode='installed' if source is None else 'source',
                 output_format=output_format, output=state['output'],
-                input_kind='two-audio-track-video' if video else 'single-track-wav',
+                input_kind=('two-audio-track-video' if video else
+                            'stereo-wav' if stereo else 'single-track-wav'),
                 selected_stream_index=2 if video else 0,
-                exact_selected_signal='PASS' if video else 'NOT_APPLICABLE',
+                exact_selected_signal='PASS' if video or stereo else 'NOT_APPLICABLE',
                 expected_source_frames_at_output_rate=expected_frames,
                 exact_lossless_frames='PASS' if lossless else 'NOT_APPLICABLE',
                 scope='Actual Windows media controls, synthetic PCM conversion and lifecycle.')
@@ -362,6 +391,8 @@ def main():
                         help='Existing output profile for this isolated native round trip.')
     parser.add_argument('--video', action='store_true',
                         help='Use a synthetic video with two distinguishable audio tracks (FLAC only).')
+    parser.add_argument('--stereo', action='store_true',
+                        help='Use distinguishable left/right samples (WAV or FLAC only).')
     parser.add_argument('--source', type=Path,
                         help='Explicit carr-library checkout; the default tests the installed package.')
     options = parser.parse_args()
@@ -375,7 +406,7 @@ def main():
             parser.error('--source must name the carr-library checkout.')
         sys.path.insert(0, str(source))
     try:
-        result = run_native(source, options.format, options.video)
+        result = run_native(source, options.format, options.video, options.stereo)
     except Exception:
         result = {'status': 'FAIL', 'error': traceback.format_exc(),
                   'physical_audio': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN'}
