@@ -25,7 +25,7 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
       BASE_SOURCE: 'df4df7555201e030e46667670db54d0c7ee0f06c'
-      CANDIDATE_SOURCE: '89bd4a5279165ae4dd71eda36e5e066a91991d1b'
+      CANDIDATE_SOURCE: 'e09940b269e376bd8a2ea933ef31ff8f02d84770'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -86,8 +86,21 @@ jobs:
           python -B -m pytest -q -p no:cacheprovider tests/assistant/test_res06_completion_marker.py
           python -B -m pytest -q -p no:cacheprovider \
             tests/assistant/test_res06_renderer_identity.py \
+            tests/assistant/test_res06_render_dispatch_cancel.py \
             tests/assistant/test_res06_audio_production_boundary.py \
             tests/assistant/test_res06_direct_operation_receipt.py \
             tests/assistant/test_res06_json_object_planning.py \
             tests/assistant/test_res06_local_step_schema.py
           git diff --exit-code
+      - name: Real shared renderer and editable handoff on Linux
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          ffmpeg -version | head -n 1
+          python -B -m pytest -q -p no:cacheprovider tests/assistant/test_res06_real_studio_production.py -k 'voice_free_manual_and_agent_render_without_speech_runtime and wav' --junitxml=real-wav.xml
+          python -B - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('real-wav.xml').getroot().findall('.//testcase')
+          assert len(cases) == 4 and all(not list(c) for c in cases), 'Four actual WAV cases must pass without skip.'
+          PY
