@@ -1,0 +1,40 @@
+name: RES-10 exact archive flag qualification
+on:
+  push:
+    branches: [resonance/res10-ci-zip-flags-4218d59]
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4218d592283bd72606403ea8d64b1920b444c185
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest==9.0.2 defusedxml==0.7.1 python-docx==1.2.0
+      - working-directory: carr-library
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "4218d592283bd72606403ea8d64b1920b444c185"
+          git rev-parse HEAD
+          export PYTHONPATH=src
+          mkdir -p ../res10-evidence
+          python -B -m pytest -q -rs --junitxml=../res10-evidence/result.xml tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py tests/extract/test_docx_dynamic_content.py tests/extract/test_res10_docx_root_coverage.py tests/extract/test_res10_docx_text_paths.py tests/extract/test_res10_docx_cell_revisions.py tests/extract/test_res10_docx_grid.py tests/extract/test_res10_archive_extra.py tests/extract/test_res10_archive_extent.py tests/extract/test_res10_archive_flags.py | tee ../res10-evidence/pytest.txt
+          python -c "import xml.etree.ElementTree as E; r=E.parse('../res10-evidence/result.xml'); assert len(list(r.iter('testcase'))) == 543; assert not any(n.tag in {'failure','error','skipped'} for n in r.iter())"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: res10-archive-flags-${{ matrix.os }}
+          path: res10-evidence/
