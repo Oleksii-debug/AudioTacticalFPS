@@ -21,16 +21,17 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN, ATTEMPT, JOB = 47319001525, 1, 144993309736
-CONTROL = "f5ad0333abb103e6f7804007d1514db7072f0054"
-CONTROL_TREE = "6aa8f04671b3ac61846fb308d5a846a53e2e4516"
-BRANCH = "verification/res02-current-75ff-devnodes-idcase-native-20261204"
+RUN, ATTEMPT, JOB = 47334795196, 1, 145047327162
+CONTROL = "3208f8a8cac6c6df9769d0c727114eba24b879d5"
+CONTROL_TREE = "1a86d27aa91856cecb59a42fd19c0c90b7f36049"
+BRANCH = "verification/res02-current-75ff-loaded-driver-scope-native-20261204"
 WORKFLOW = ".github/workflows/res02-process-script-binding-native.yml"
-JOB_NAME = "Windows / helper163 + Reader43 + SetupAPI32 + Devnode53 + controller12 + prerequisite190"
+JOB_NAME = "Windows / helper163 + Reader43 + SetupAPI32 + Devnode53 + LoadedImage47 + controller12 + prerequi..."
 ARTIFACT = {
-    "id": 15831818402, "name": "current-product-nvda-native-47319001525-1",
-    "bytes": 3104420,
-    "sha256": "0de723c67f00f6873fd9e1a5c40de4fedba73cd30f6cd86e136ec495672eeb26",
+    "id": 15840513084,
+    "name": "current-product-nvda-native-47334795196-1",
+    "bytes": 3175494,
+    "sha256": "fe66f626b6113924a2586ba5c4d4536e70c90fe441af3647b9d28b1d42c03c99"
 }
 PRODUCT = {
     "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
@@ -48,11 +49,11 @@ CONTROL_IDENTITY = dict(commit=CONTROL, tree=CONTROL_TREE,
     source_tree=HELPERS["source_tree"], bootstrap_tree=HELPERS["bootstrap_tree"])
 # These are immutable expectations, not a source/native acceptance verdict.
 SOURCE_GATES = {
-    "scope": "EXPECTED_ORIGINAL_SOURCE291_BINDINGS",
-    "required_methods": 291,
-    "run_id": "47319001525",
+    "scope": "EXPECTED_ORIGINAL_SOURCE338_BINDINGS",
+    "required_methods": 338,
+    "run_id": "47334795196",
     "run_attempt": "1",
-    "control_commit": "f5ad0333abb103e6f7804007d1514db7072f0054",
+    "control_commit": "3208f8a8cac6c6df9769d0c727114eba24b879d5",
     "helper163": {
         "required_methods": 163,
         "receipt": "source163/qualification.json",
@@ -63,19 +64,19 @@ SOURCE_GATES = {
         "manifest_path": "carr-library/tests/res02_process_script_binding_source_cases.json",
         "manifest_git_blob_sha1": "7befca208f7cadbdb075e758e93913c47f607338"
     },
-    "current128": {
-        "required_methods": 128,
+    "current175": {
+        "required_methods": 175,
         "receipt": "product-source/qualification.json",
         "original_log": "product-source/unittest-original.log",
         "controller_path": "carr-library/scripts/qualify_current_product_nvda.py",
-        "controller_git_blob_sha1": "b665e4a10b731584e74a775b722c05a970301322",
-        "controller_sha256": "b536058863e77bd32481d79bcf425b28e0427ea6badb56d1619da0fac6d63651",
+        "controller_git_blob_sha1": "edb9de5ebfe9961509bbed525fe3bcc159c52ca9",
+        "controller_sha256": "ce22521cb7d088ee6992f2fbd09d98e467685b167019c592bfa631164a8c4bca",
         "manifest_path": "carr-library/tests/current_product_nvda_source_cases.json",
-        "manifest_git_blob_sha1": "9b6023a70d6a0b641cb0ec54298cb2d878575f79",
-        "manifest_sha256": "e4b788f92188ddd14a592b2fae320f8003cd79987bfd10ad1766cf8c6e8fa258"
+        "manifest_git_blob_sha1": "4cf119b7f6154d08947e2e8bd1677784c521efd6",
+        "manifest_sha256": "d7c3d71f1dabeaf0bd544a9e2bd41691a8b5f5d19560362962c9971e4e0a1964"
     }
 }
-# The frozen producer's complete95 paths, insertion order and original bounds.
+# The frozen producer's complete107 paths, insertion order and original bounds.
 ORIGINALS = {
     "native/report.json": 8388608,
     "native/nvda-events.ndjson": 8388608,
@@ -159,6 +160,18 @@ ORIGINALS = {
     "readonly-endpoint/devnodes-after-refusal.audio.json": 8388608,
     "readonly-endpoint/devnodes-after-refusal.stdout.bin": 65536,
     "readonly-endpoint/devnodes-after-refusal.stderr.bin": 65536,
+    "loaded-driver-before-removal.json": 8388608,
+    "loaded-driver-after-refusal.json": 8388608,
+    "readonly-endpoint/loaded-driver-before-removal.json": 65536,
+    "readonly-endpoint/loaded-driver-before-removal.request.json": 65536,
+    "readonly-endpoint/loaded-driver-before-removal.audio.json": 8388608,
+    "readonly-endpoint/loaded-driver-before-removal.stdout.bin": 65536,
+    "readonly-endpoint/loaded-driver-before-removal.stderr.bin": 65536,
+    "readonly-endpoint/loaded-driver-after-refusal.json": 65536,
+    "readonly-endpoint/loaded-driver-after-refusal.request.json": 65536,
+    "readonly-endpoint/loaded-driver-after-refusal.audio.json": 8388608,
+    "readonly-endpoint/loaded-driver-after-refusal.stdout.bin": 65536,
+    "readonly-endpoint/loaded-driver-after-refusal.stderr.bin": 65536,
     "native/reader-source.txt": 16384,
     "native/reader-state-before.json": 65536,
     "native/reader-state-after.json": 65536,
@@ -375,9 +388,9 @@ def validate_originals(selected):
             and final["product"] == PRODUCT and final["helpers"] == HELPERS,
             "The original product, helper or control identity changed.")
     rows = final["original_evidence"]
-    require(type(rows) is list and len(rows) == len(ORIGINALS) == 95
+    require(type(rows) is list and len(rows) == len(ORIGINALS) == 107
             and [row.get("path") for row in rows] == list(ORIGINALS),
-            "The complete fixed95 original inventory changed.")
+            "The complete fixed107 original inventory changed.")
     present = {"final.json"}
     for row in rows:
         name = row["path"]
@@ -411,7 +424,7 @@ def build_manifest(selected, inventory, collector):
         collector=collector, product=PRODUCT, helpers=HELPERS,
         source_gate_expectation=SOURCE_GATES, source_gate_readmission="NOT_RUN_BY_COLLECTOR",
         original_final_status=final["status"], native_acceptance="NOT_READMITTED_BY_COLLECTOR",
-        complete_product_acceptance="NOT_ESTABLISHED", primary_job_log="UNAVAILABLE_TRANSPORT_CLOSED",
+        complete_product_acceptance="NOT_ESTABLISHED", primary_job_log="NOT_REQUESTED_PRIOR_COMPARABLE_PRIMARY_OVERSIZED",
         original_inventory=final["original_evidence"], archive_inventory=inventory,
         files=files, chunks=chunk_total, shard_chunks=SHARD_CHUNKS, shards=shards,
         archive_extraction="NOT_RUN", archive_member_execution="NOT_RUN",

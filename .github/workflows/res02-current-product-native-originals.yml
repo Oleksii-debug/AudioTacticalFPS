@@ -1,7 +1,7 @@
 name: RES-02 collect exact completed current Reader originals
 on:
   push:
-    branches: [verification/res02-current-75ff-idcase-native-originals-20261204]
+    branches: [verification/res02-current-75ff-loaded-driver-native-originals-20261204]
 permissions:
   contents: read
   actions: read
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   inspect:
-    name: Admit exact failed native artifact and complete95 inventory
+    name: Admit exact failed native artifact and complete107 inventory
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
