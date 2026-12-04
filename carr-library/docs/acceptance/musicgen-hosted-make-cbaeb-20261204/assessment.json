@@ -1,0 +1,104 @@
+{
+  "schema": "resonance.musicgen-hosted-prerequisite-evidence/1",
+  "run_id": 47376440283,
+  "job_id": 145192681758,
+  "workflow_commit": "cbaeb3da19ad3d753f03d4c6b40bb3c28e6dfa96",
+  "status": "READY_FOR_ORIGINAL_SOURCE_BUILD",
+  "source_builder": "cb86df9254a7227f9f3792cbd2a8bdbadeccd58f",
+  "image_version": "20261129.381.1",
+  "powershell": "7.6.10",
+  "discovery_exit": 0,
+  "package": {
+    "url": "https://repo.msys2.org/msys/x86_64/make-4.4.1-3-x86_64.pkg.tar.zst",
+    "bytes": 514683,
+    "sha256": "af0bdba17f06fe037f0194069adaa31a8fe45f1a11381501896aea1fae37bd5d",
+    "held_recheck": "PASS"
+  },
+  "installed_inventory": {
+    "before": 83,
+    "after": 84,
+    "added": [
+      "make 4.4.1-3"
+    ],
+    "removed": []
+  },
+  "seven_original_tool_rows": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\cl.exe",
+      "bytes": 677736,
+      "sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe",
+      "bytes": 3252616,
+      "sha256": "49a5df25c3182a22684375b1d62a025016deffccea247894fe5ca2c85610c6a6"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\lib.exe",
+      "bytes": 23424,
+      "sha256": "69317eda3d44fd723b959c87d5a3b0617e3b7be70b02ff3f51ec45288ec559d2"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\dumpbin.exe",
+      "bytes": 23376,
+      "sha256": "e2c0ec987bb904acfe88c0685cbc836e695cf22007cb17f3ce9f39e785dec980"
+    },
+    {
+      "path": "C:\\msys64\\usr\\bin\\bash.exe",
+      "bytes": 2448614,
+      "sha256": "c33c40ebb006cdb5f0f651672d577fdf7c785f1141ba7ccdff9d6a1e32001417"
+    },
+    {
+      "path": "C:\\msys64\\usr\\bin\\make.exe",
+      "bytes": 236000,
+      "sha256": "91b7e155590d59db22e5eb0a3ffeec6350149f70f9ed2c242d133e584eb72fee"
+    },
+    {
+      "path": "C:\\msys64\\usr\\bin\\cygpath.exe",
+      "bytes": 29662,
+      "sha256": "eaf14a3c9f8a3a129d8f43918ffb049a7823c9b918b808ee8f60501f1f0e1135"
+    }
+  ],
+  "original_make_version": {
+    "program": "C:\\msys64\\usr\\bin\\make.exe",
+    "arguments": [
+      "--version"
+    ],
+    "exit_code": 0,
+    "lines": [
+      "GNU Make 4.4.1",
+      "Built for x86_64-pc-cygwin",
+      "Copyright (C) 1988-2023 Free Software Foundation, Inc.",
+      "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>",
+      "This is free software: you are free to change and redistribute it.",
+      "There is NO WARRANTY, to the extent permitted by law."
+    ]
+  },
+  "retained_warning": {
+    "command": [
+      "-U",
+      "--noconfirm",
+      "--needed",
+      "--noprogressbar",
+      "/d/a/_temp/musicgen-hosted-make-47376440283-1/toolchain-inputs/make-4.4.1-3-x86_64.pkg.tar.zst"
+    ],
+    "exit_code": 0,
+    "scope": "Post-transaction documentation info-directory hook",
+    "lines": [
+      ":: Running post-transaction hooks...",
+      "(1/1) Updating the info directory file...",
+      "error: command failed to execute correctly"
+    ],
+    "interpretation": "The hook error remains part of the original output. This evidence qualifies actual make execution, exact installed package inventory and original tool identities; it does not claim successful documentation-index maintenance."
+  },
+  "limits": {
+    "explicit_compiler_command": "NOT_RUN",
+    "sdk": "NOT_BUILT",
+    "core": "NOT_ACQUIRED",
+    "models": "NOT_ACQUIRED",
+    "generation": "NOT_RUN",
+    "native_product_acceptance": "NOT_INFERRED"
+  },
+  "prior_failure_evidence": "feed9e451d868cc3485d278d46268f8b5da270a4",
+  "prior_causal_evidence": "cbe2b3314eb9a0d2c5a6870f8ab4570d00d2a289"
+}
