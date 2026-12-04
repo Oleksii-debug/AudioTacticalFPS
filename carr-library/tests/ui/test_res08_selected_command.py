@@ -618,3 +618,82 @@ def test_invalid_setting_never_queues_a_media_request(scenario, command, control
     assert len(s.errors) == 1
     assert s.owner._content_request is None
     assert not s.progress._requests and not s.progress._holds and not s.devices
+
+
+
+@pytest.mark.parametrize('change', ['same-file-restart', 'paused-seek', 'queue-replacement',
+                                     'project', 'segment-mapping', 'different-recording'])
+def test_deferred_studio_resume_rejects_replaced_paused_session(scenario, change):
+    from unittest.mock import Mock
+
+    s = scenario
+    player = s.owner.playback
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    assert player.pause()
+    wait(player.native, lambda state: state.state == 'paused')
+    request = s.issue('pause_resume')
+    if change == 'paused-seek':
+        player.seek(.25)
+    elif change == 'project':
+        s.owner.controller.project_id = 'replacement'
+    elif change == 'segment-mapping':
+        player.set_segments([(.3, 'Replacement')])
+    else:
+        if change == 'queue-replacement':
+            player.set_playlist(s.paths)
+        player.play_index(1 if change == 'different-recording' else 0, device_id=42)
+        wait(player.native, lambda state: state.state == 'playing')
+        assert player.pause()
+    wait(player.native, lambda state: state.state == 'paused')
+    replacement = player.native._thread
+    action = Mock(wraps=player.resume)
+    player.resume = action
+    s.fire(request)
+    action.assert_not_called()
+    assert player.native._thread is replacement
+    assert player.status().state == 'paused'
+    assert len(s.errors) == 1 and 'Playback changed' in str(s.errors[0])
+    request.action()
+    action.assert_not_called()
+
+
+def test_deferred_studio_resume_dispatches_original_session_once(scenario):
+    from unittest.mock import Mock
+
+    s = scenario
+    player = s.owner.playback
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    assert player.pause()
+    wait(player.native, lambda state: state.state == 'paused')
+    original = player.native._thread
+    action = Mock(wraps=player.resume)
+    player.resume = action
+    request = s.issue('pause_resume')
+    s.fire(request)
+    wait(player.native, lambda state: state.state == 'playing')
+    assert player.native._thread is original and not s.errors
+    action.assert_called_once_with()
+    request.action()
+    action.assert_called_once_with()
+
+
+def test_deferred_studio_resume_never_turns_into_pause(scenario):
+    from unittest.mock import Mock
+
+    s = scenario
+    player = s.owner.playback
+    player.play_index(0, device_id=42)
+    wait(player.native, lambda state: state.state == 'playing')
+    assert player.pause()
+    wait(player.native, lambda state: state.state == 'paused')
+    request = s.issue('pause_resume')
+    assert player.resume()
+    wait(player.native, lambda state: state.state == 'playing')
+    player.resume = Mock(wraps=player.resume)
+    player.pause = Mock(wraps=player.pause)
+    s.fire(request)
+    player.resume.assert_not_called()
+    player.pause.assert_not_called()
+    assert not s.errors
