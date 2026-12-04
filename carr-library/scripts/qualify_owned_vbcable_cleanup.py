@@ -910,9 +910,11 @@ def operation(phase, evidence, product, helpers, control_commit, driver, native_
                     first = ValueError("The exact owned service worker exited " + str(record.get("exit_code")) + ".")
                 claim_path = directory / (phase + ".claim.json")
                 claim_raw = native_control.original(claim_path, 4096)
-                require_claim(claim_raw, request_raw, request, record["owned_pid"], context["core"])
+                # Retain the bounded actual bytes even if the unchanged claim
+                # predicate refuses them; raw retention is not worker authority.
                 record["worker_claim"] = digest(claim_raw)
                 record["worker_claim_base64"] = base64.b64encode(claim_raw).decode("ascii")
+                require_claim(claim_raw, request_raw, request, record["owned_pid"], context["core"])
                 if "stdout" in streams:
                     output = native_control.decode(streams["stdout"])
                     record["native_result"] = output.get("native_result")

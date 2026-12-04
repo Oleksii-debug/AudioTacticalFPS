@@ -87,6 +87,25 @@ def admission(stage, evidence, driver):
     return receiver.admit(stage, *source_kwargs(evidence, driver))
 
 
+@contextmanager
+def admitted_caller_fault(stage, method, make_fault):
+    """Inject only after the real exclusive admission returns its actual caller."""
+    real_admit, contexts = receiver.admit, []
+    with ExitStack() as patches:
+        def admit(actual_stage, *args, **kwargs):
+            context = real_admit(actual_stage, *args, **kwargs)
+            if actual_stage == stage:
+                caller = context["caller"]
+                if caller is wiring.caller:
+                    raise AssertionError("The real admission must return its freshly owned caller.")
+                fault = make_fault(context, getattr(caller, method))
+                patches.enter_context(patch.object(caller, method, side_effect=fault))
+                contexts.append(context)
+            return context
+        with patch.object(receiver, "admit", side_effect=admit):
+            yield contexts
+
+
 def phase_wrapper(evidence, phase, result, field="owned_service_observation"):
     original = prior.read_json(evidence / "cleanup-readonly-admission.json")
     return base.write(evidence / (phase + ".json"), dict(original, phase=phase,
@@ -818,6 +837,43 @@ class ServiceOriginalAdmissionContracts(unittest.TestCase):
                              context["deadline"])
 
     def test_original_operation_requires_claim_before_api_and_close_before_actual_family_settlement(self):
+        for corrupted in ("pid", "request", "deadline"):
+            with self.subTest(corrupted=corrupted), TemporaryDirectory() as tmp, service_fixture(Path(tmp)) as scene:
+                create_outer_request(scene)
+                changed = []
+                def corrupt_claim():
+                    path = scene.evidence / "owned-service/baseline.claim.json"
+                    value = json.loads(path.read_bytes())
+                    if corrupted == "pid":
+                        value["pid"] = 0
+                    elif corrupted == "request":
+                        value["request"]["sha256"] = "0" * 64
+                    else:
+                        value["deadline"]["started_ticks"] += 1
+                        value["deadline"]["deadline_ticks"] += 1
+                        value["qpc_ticks"] += 1
+                    raw = receiver.packed(value, 4096)
+                    path.write_bytes(raw)
+                    changed.append(raw)
+                value = finite_operation(scene, mutate=corrupt_claim)
+                self.assertEqual(len(changed), 1)
+                self.assertEqual(value["status"], "FAIL")
+                self.assertEqual(value["ordinary_cleanup_admission"], "REFUSED")
+                self.assertEqual(value["family_settlement"], "SETTLED")
+                self.assertEqual(value["exit_code"], 0)
+                self.assertIsNone(value["native_result"])
+                self.assertIn("worker creation claim", value["error"])
+                self.assertEqual(base64.b64decode(value["worker_claim_base64"], validate=True), changed[0])
+                self.assertEqual(value["worker_claim"], receiver.digest(changed[0]))
+                retained = prior.read_json(scene.evidence / "owned-service/baseline.json")
+                self.assertEqual(retained["worker_claim_base64"], value["worker_claim_base64"])
+                self.assertEqual(retained["worker_claim"], value["worker_claim"])
+                self.assertEqual(retained["error"], value["error"])
+                self.assertFalse((scene.work / "vbcable-remove-device.log.request.json").exists())
+                self.assertFalse((scene.evidence / "owned-service/finalize.request.json").exists())
+                context = admission("baseline", scene.evidence, scene.driver)
+                with self.assertRaises(ValueError):
+                    receiver.original_operation(context, "baseline")
         with TemporaryDirectory() as tmp, service_fixture(Path(tmp)) as scene:
             context, _, _ = completed_fixture(scene)
             original, request_raw, request, original_streams, original_claim = operation_original(scene, "finalize")
@@ -869,28 +925,38 @@ class ServiceOriginalAdmissionContracts(unittest.TestCase):
         for failure in ("close", "receipt"):
             with self.subTest(failure=failure), TemporaryDirectory() as tmp, service_fixture(Path(tmp)) as scene:
                 create_outer_request(scene)
-                original_held, original_write = wiring.caller.held_file, wiring.caller.write_new
-                @contextmanager
-                def held(path, *args, **kwargs):
-                    with original_held(path, *args, **kwargs) as identity:
-                        yield identity
-                    if Path(path) == Path(sys.executable).resolve(strict=True):
-                        raise OSError("finite secondary source close")
-                def write(path, raw):
-                    if Path(path).name == "baseline.json":
-                        raise OSError("finite secondary receipt write")
-                    return original_write(path, raw)
+                reached = []
+                def make_held(context, original_held):
+                    @contextmanager
+                    def held(path, *args, **kwargs):
+                        with original_held(path, *args, **kwargs) as identity:
+                            yield identity
+                        if Path(path) == Path(sys.executable).resolve(strict=True):
+                            reached.append(context["caller"])
+                            raise OSError("finite secondary source close")
+                    return held
+                def make_write(context, original_write):
+                    def write(path, raw):
+                        if Path(path) == scene.evidence / "owned-service/baseline.json":
+                            reached.append(context["caller"])
+                            raise OSError("finite secondary receipt write")
+                        return original_write(path, raw)
+                    return write
                 if failure == "close":
-                    with patch.object(wiring.caller, "held_file", side_effect=held):
+                    with admitted_caller_fault("baseline", "held_file", make_held) as contexts:
                         value = finite_operation(scene, exit_code=7)
                     self.assertIn("exited 7", value["error"])
                     self.assertTrue(any("finite secondary source close" in n for n in value["secondary_notes"]))
                 else:
-                    with patch.object(wiring.caller, "write_new", side_effect=write):
+                    with admitted_caller_fault("baseline", "write_new", make_write) as contexts:
                         with self.assertRaisesRegex(ValueError, "exited 7") as caught:
                             finite_operation(scene, exit_code=7)
                     self.assertTrue(any("finite secondary receipt write" in n for n in caught.exception.__notes__))
                     self.assertTrue((scene.evidence / "owned-service/baseline.stdout.bin").exists())
+                self.assertEqual(len(contexts), 1)
+                self.assertEqual(len(reached), 1)
+                self.assertIs(reached[0], contexts[0]["caller"])
+                self.assertIsNot(reached[0], wiring.caller)
 
 
 def worker_context(scene, phase="baseline"):
@@ -1077,12 +1143,21 @@ class ServiceAbsenceAndOuterContracts(unittest.TestCase):
             self.assertEqual(value["cleanup_acceptance"], "NOT_ESTABLISHED")
             self.assertIn("exited 7", value["error"])
             self.assertEqual(value["family_settlement"], "SETTLED")
-            self.assertIn("dependent", value["audio_first_error"].lower())
+            baseline = prior.read_json(scene.evidence / "owned-service/baseline.json")
+            final_audio = prior.read_json(scene.evidence / "owned-service/cleanup.final-audio.json")
+            self.assertIn("exited 7", value["audio_first_error"])
+            self.assertEqual(value["audio_first_error"], baseline["error"])
+            self.assertEqual(final_audio["cleanup_error"], baseline["error"])
+            self.assertIn("dependent", baseline["worker_first_error"].lower())
+            self.assertEqual(baseline["worker_first_error"], baseline["native_result"]["error"])
+            self.assertTrue(any("dependent" in note.lower() for note in baseline["secondary_notes"]))
+            self.assertEqual(baseline["ordinary_cleanup_admission"], "REFUSED")
             self.assertFalse((scene.work / "vbcable-remove-device.log.request.json").exists())
             self.assertFalse((scene.work / "vbcable-delete-package.log.request.json").exists())
             self.assertFalse((scene.evidence / "owned-service/finalize.handoff.json").exists())
             self.assertFalse((scene.evidence / "owned-service/finalize.request.json").exists())
             self.assertTrue((scene.evidence / "owned-service/cleanup.final-audio.json").exists())
+
 
     def test_late_outer_family_changed_final_audio_or_missing_parent_owner_cannot_be_readmitted(self):
         with TemporaryDirectory() as tmp, service_fixture(Path(tmp)) as scene:
@@ -1109,14 +1184,21 @@ class ServiceAbsenceAndOuterContracts(unittest.TestCase):
 
     def test_outer_exit_failure_remains_primary_when_its_final_owner_receipt_cannot_be_written(self):
         with TemporaryDirectory() as tmp, service_fixture(Path(tmp)) as scene:
-            original_write = wiring.caller.write_new
-            def write(path, raw):
-                if Path(path).name == "cleanup.owner.json":
-                    raise OSError("finite secondary outer receipt write")
-                return original_write(path, raw)
-            with patch.object(wiring.caller, "write_new", side_effect=write):
+            reached = []
+            def make_write(context, original_write):
+                def write(path, raw):
+                    if Path(path) == scene.evidence / "owned-service/cleanup.owner.json":
+                        reached.append(context["caller"])
+                        raise OSError("finite secondary outer receipt write")
+                    return original_write(path, raw)
+                return write
+            with admitted_caller_fault("cleanup", "write_new", make_write) as contexts:
                 with self.assertRaisesRegex(ValueError, "exited 7") as caught:
                     outer_simulation(scene, exit_code=7)
+            self.assertEqual(len(contexts), 1)
+            self.assertEqual(len(reached), 1)
+            self.assertIs(reached[0], contexts[0]["caller"])
+            self.assertIsNot(reached[0], wiring.caller)
             self.assertTrue(any("finite secondary outer receipt write" in note for note in caught.exception.__notes__))
             self.assertTrue((scene.evidence / "owned-service/cleanup.final-audio.json").exists())
             self.assertTrue((scene.evidence / "cleanup.txt").exists())
