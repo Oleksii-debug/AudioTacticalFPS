@@ -1,4 +1,4 @@
-"""Source-only qualification of the fixed public TranslateGemma Q6_K EN↔UK CPU model.
+"""Source-only qualification of the fixed public TranslateGemma 27B IQ3_XXS EN↔UK CPU model.
 
 Download selection is explicit. This script never installs an application or
 dependencies, changes a saved provider, uses an account, or certifies language

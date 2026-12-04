@@ -32,10 +32,22 @@ class TranslateGemmaControllerContracts(unittest.TestCase):
     def test_distinct_fixed_model_notices_runtime_and_prompt_are_bound(self):
         lock, raw = models.load_lock(PRODUCT)
         self.assertEqual(models.digest(raw), models.LOCK_SHA256)
-        self.assertEqual(lock['model']['revision'], 'd7d1d8cc4ff53d4bc883ef33eae3894f07833b63')
+        self.assertEqual(lock['model']['revision'], '8f9add8abb6e225774a4a25d1a86c79a76e57293')
+        self.assertEqual(lock['model']['repository'], 'mradermacher/translategemma-27b-it-i1-GGUF')
+        self.assertEqual(lock['model']['publisher_card_revision'], 'cfd0eeb71f384d79f07a33d3cb7b2a096e969e62')
+        self.assertEqual(lock['model']['upstream'], 'google/translategemma-27b-it')
+        self.assertEqual(models.MODEL_NAME, 'translategemma-27b-it.i1-IQ3_XXS.gguf')
+        self.assertEqual(models.MAX_FILE, 10 * 1024**3)
+        self.assertEqual(models.RESERVE, 512 * 1024**2)
+        self.assertEqual(lock['limits'], dict(context_tokens=2048,
+            max_input_tokens=1280, max_output_tokens=768, request_seconds=180,
+            readiness_seconds=600, probe_seconds=10800, total_seconds=14400))
+        self.assertEqual((subject.START_SECONDS, subject.PROBE_SECONDS,
+                          subject.TOTAL_SECONDS), (600, 10800, 14400))
         selected = lock['model']['files'][models.MODEL_NAME]
-        self.assertEqual(selected['bytes'], 9660826944)
-        self.assertEqual(selected['sha256'], 'bb867330f19324e4c82bef96ace5ce4bdcddd1ff1c49060828e74e453f97f954')
+        self.assertLessEqual(selected['bytes'], models.MAX_FILE)
+        self.assertEqual(selected['bytes'], 10716494592)
+        self.assertEqual(selected['sha256'], '04d71c3305c00b31ed367f509678cfdead487aac809421ef11a99c5a91e04fea')
         old = json.loads((ROOT / 'packaging/qwen3-setup/source-lock.json').read_bytes())
         self.assertEqual(lock['runtime'], old['runtime'])
         self.assertEqual(len(lock['runtime']['files']), 36)
@@ -52,7 +64,7 @@ class TranslateGemmaControllerContracts(unittest.TestCase):
             folder = Path(temporary).resolve()
             target = folder / 'carr-library/packaging/translategemma-qualification/source-lock.json'
             target.parent.mkdir(parents=True)
-            for changed in (raw + b' ', raw.replace(b'Q6_K', b'Q4_K'), b'x' * (models.MAX_SMALL + 1)):
+            for changed in (raw + b' ', raw.replace(b'IQ3_XXS', b'IQ2_M'), b'x' * (models.MAX_SMALL + 1)):
                 with self.subTest(bytes=len(changed)):
                     target.write_bytes(changed)
                     with self.assertRaisesRegex(ValueError, 'lock changed'):
@@ -271,6 +283,10 @@ class TranslateGemmaControllerContracts(unittest.TestCase):
         self.assertEqual(argv[argv.index('--port') + 1], '18095')
         self.assertEqual(argv[argv.index('--chat-template') + 1], 'gemma')
         self.assertEqual(argv[argv.index('--ctx-size') + 1], '2048')
+        for flag, expected in (('--threads', '2'), ('--threads-batch', '2'),
+                               ('--parallel', '1'), ('--batch-size', '128'),
+                               ('--ubatch-size', '64')):
+            self.assertEqual(argv[argv.index(flag) + 1], expected)
         self.assertNotIn('--jinja', argv)
         self.assertEqual(argv[argv.index('--override-tensor') + 1], '.*=CPU')
         self.assertEqual(argv[argv.index('--n-gpu-layers') + 1], '0')

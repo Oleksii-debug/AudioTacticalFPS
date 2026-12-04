@@ -1,0 +1,134 @@
+{
+  "schema": "res09-translategemma27b-iq3-prospective-candidate/1",
+  "status": "SOURCE_PREPARED_NATIVE_NOT_RUN",
+  "quality_acceptance": "NOT_ACCEPTED",
+  "selected": {
+    "repository": "mradermacher/translategemma-27b-it-i1-GGUF",
+    "revision": "8f9add8abb6e225774a4a25d1a86c79a76e57293",
+    "publisher_card_revision": "cfd0eeb71f384d79f07a33d3cb7b2a096e969e62",
+    "file": "translategemma-27b-it.i1-IQ3_XXS.gguf",
+    "bytes": 10716494592,
+    "sha256": "04d71c3305c00b31ed367f509678cfdead487aac809421ef11a99c5a91e04fea",
+    "pointer_url": "https://huggingface.co/mradermacher/translategemma-27b-it-i1-GGUF/raw/8f9add8abb6e225774a4a25d1a86c79a76e57293/translategemma-27b-it.i1-IQ3_XXS.gguf",
+    "pointer_fields": {
+      "version": "https://git-lfs.github.com/spec/v1",
+      "oid": "sha256:04d71c3305c00b31ed367f509678cfdead487aac809421ef11a99c5a91e04fea",
+      "size": 10716494592
+    },
+    "card_url": "https://huggingface.co/mradermacher/translategemma-27b-it-i1-GGUF/raw/cfd0eeb71f384d79f07a33d3cb7b2a096e969e62/README.md",
+    "license": "Gemma",
+    "upstream": "google/translategemma-27b-it",
+    "official_google_gguf": false,
+    "upstream_revision": "NOT_PUBLISHED_IN_INSPECTED_QUANT_CARD",
+    "conversion_reproduction": "NOT_REPRODUCED",
+    "imatrix_calibration_data": "NOT_PUBLISHED_IN_INSPECTED_QUANT_CARD"
+  },
+  "capacity_hypothesis": {
+    "source": "https://huggingface.co/google/translategemma-27b-it",
+    "full_publisher_model_metrics": {
+      "WMT24_MetricX": {
+        "twelve_b": 3.6,
+        "twenty_seven_b": 3.09
+      },
+      "WMT24_COMET": {
+        "twelve_b": 83.5,
+        "twenty_seven_b": 84.4
+      },
+      "WMT25_MQM": {
+        "twelve_b": 7.94,
+        "twenty_seven_b": 5.86
+      }
+    },
+    "limitation": "Aggregate publisher metrics are not EN-UK guarantees and do not measure this IQ3_XXS quantization. Larger model capacity might help context, names and tense; strong quantization might erase or reverse the gain."
+  },
+  "resource_boundary": {
+    "file_cap_bytes": 10737418240,
+    "file_margin_bytes": 20923648,
+    "existing_download_disk_preflight_bytes": 11306041622,
+    "additional_public_notice_maximum_bytes": 2162688,
+    "actual_disk_admission": "EXISTING_SHUTIL_FREE_SPACE_PREFLIGHT_AND_ONGOING_RESERVE",
+    "public_windows_runner": {
+      "cpu": 4,
+      "ram_advertised_GB": 16,
+      "ssd_advertised_GB": 14,
+      "label": "windows-2022",
+      "source": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners"
+    },
+    "native_threads": 2,
+    "native_batch_threads": 2,
+    "gpu_layers": 0,
+    "context_tokens": 2048,
+    "input_tokens": 1280,
+    "output_tokens": 768,
+    "request_seconds": 180,
+    "readiness_seconds": 600,
+    "probe_seconds": 10800,
+    "overall_seconds": 14400,
+    "model_resident_memory": "UNMEASURED",
+    "native_startup": "UNMEASURED",
+    "request_latency": "UNMEASURED",
+    "actual_gguf_admission": "NOT_RUN",
+    "private_runner": "NOT_SELECTED; advertised 8 GB RAM is below model file size",
+    "public_notice_bytes": "TO_BE_OBSERVED_DURING_ACQUISITION"
+  },
+  "native_backend": {
+    "repository": "ggml-org/llama.cpp",
+    "revision": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "release": "b6000",
+    "source_verified": [
+      {
+        "path": "src/llama-model.cpp",
+        "blob": "71f89e19072ded81e794f7c781ec0f077719475e",
+        "observation": "Gemma3 architecture handles 62 layers as 27B with model-specific attention scaling"
+      },
+      {
+        "path": "ggml/include/ggml.h",
+        "blob": "8a8775be365833d4c2b6faf7a9f5c8e8d68626db",
+        "observation": "GGML_TYPE_IQ3_XXS enum 18"
+      },
+      {
+        "path": "ggml/src/ggml-cpu/ggml-cpu.c",
+        "blob": "c5271b77572289a9dd670aac7014112882de9409",
+        "observation": "IQ3_XXS CPU vec-dot uses ggml_vec_dot_iq3_xxs_q8_K"
+      }
+    ],
+    "exact_weight_runtime_compatibility": "UNMEASURED; parser and actual native admission must decide, not publisher generic launch examples"
+  },
+  "frozen_comparator": {
+    "control": "f28a53a3d7b69b70e5108eaa3d4a0488ec15acee",
+    "product": "214c15dcb5e4ecf9b13caf9da7e202b013561140",
+    "run": 47194059534,
+    "native_job": 144567114133,
+    "original_primary_sha256": "c2f0bd1980a9e6c77090a4e26c9beb7b6217354842a5dbb328026d8d197262f7",
+    "original_pairs_blob": "e83a4ce8de66e3bc3d7b9feafb7fa6e7b6690518",
+    "original_pairs_sha256": "cc05c411b48d0fa2850939595984eb20d6b4b8df08a163dbdb640acb345ef307",
+    "evidence_commit": "d709821e2f63297bf91a04afa46944d62d4ea07b",
+    "protocol": "PASS",
+    "quality": "NOT_ACCEPTED",
+    "decisive_semantic_changes": 8,
+    "paragraph_losses": 2
+  },
+  "experiment": {
+    "design": "ONE_MODEL_SUBSTITUTION_SAME_FROZEN96_PROMPT_SAMPLING_AND_RUNTIME",
+    "corpus_changes": [],
+    "reference_text_sent": false,
+    "historical_evidence": "IMMUTABLE_UNCHANGED",
+    "source_contract_cases": 35,
+    "receiver_oracles": 6,
+    "source_gate_before_download": true,
+    "semantic_review": "ALL_96_ORIGINAL_SOURCE_OUTPUT_PAIRS_UNDER_EXISTING_UNCHANGED_QUALITY_BAR",
+    "known_failure_classes": [
+      "locked versus closed",
+      "software job sense",
+      "personal name fidelity",
+      "invented circumstances",
+      "silence versus unnoticed",
+      "endorsement versus evidence",
+      "counterfactual tense",
+      "invented physical placement",
+      "blank paragraph retention"
+    ],
+    "acceptance_promotion": "NEVER_AUTOMATIC_FROM_PROTOCOL_SUCCESS",
+    "on_failure": "RETAIN_ORIGINAL_FAILURE_EVIDENCE; no resource-bound increase or prompt/answer patch in this experiment"
+  }
+}

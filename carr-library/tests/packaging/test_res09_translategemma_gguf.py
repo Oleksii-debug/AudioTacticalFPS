@@ -29,7 +29,7 @@ def rows():
     return [
         ('general.architecture', 8, 'gemma3'),
         ('general.alignment', 4, 32),
-        ('gemma3.block_count', 4, 48),
+        ('gemma3.block_count', 4, 62),
         ('gemma3.context_length', 4, 131072),
         ('tokenizer.ggml.model', 8, 'llama'),
         ('tokenizer.ggml.tokens', 9, (8, tokens)),
@@ -107,6 +107,7 @@ class TranslateGemmaGgufContracts(unittest.TestCase):
         for key, kind, value in (
             ('general.architecture', 8, 'qwen3'),
             ('gemma3.block_count', 4, 34),
+            ('gemma3.block_count', 4, 48),
             ('gemma3.context_length', 4, 1024),
             ('tokenizer.ggml.model', 8, 'gpt2'),
             ('tokenizer.ggml.add_space_prefix', 7, 1),

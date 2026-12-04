@@ -13,7 +13,7 @@ import math
 import re
 import struct
 
-FAMILY = 'translategemma-12b-it-q6_k-public-prospective'
+FAMILY = 'translategemma-27b-it-i1-iq3_xxs-public-prospective'
 PROTOCOL = 'translategemma-native-text/1'
 HOST, PORT = '127.0.0.1', 18095
 ORIGIN = 'http://127.0.0.1:18095'
