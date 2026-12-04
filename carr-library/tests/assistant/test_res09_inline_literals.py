@@ -113,8 +113,12 @@ def test_new_capture_keeps_source_identity_and_separate_derivative():
     assert ''.join(row['translated'] for row in rows) == 'Використайте `A_B-09` зараз.'
 
 
-def test_inline_capture_does_not_change_heading_contract():
+def test_new_inline_capture_protects_heading_code_and_keeps_heading_level():
     value = '# Heading `A_B-09`\n'
+    doc = capture_text(value, markdown=True)
     rows = blocks(value, markdown=True)
-    assert ''.join(row['text'] for row in rows) == value
-    assert [row['text'] for row in rows if row['kind'] == 'heading'] == ['Heading `A_B-09`']
+    assert ''.join(row['text'] for row in rows) == value == source_text(doc)
+    assert [(row['text'], row['level']) for row in rows if row['kind'] == 'heading'] == [('Heading', 1)]
+    parts, mask = parts_and_mask(value, doc)
+    assert [part for part, send in zip(parts, mask) if send] == ['Heading']
+    assert ''.join(part for part, send in zip(parts, mask) if not send) == '#  `A_B-09`\n'
