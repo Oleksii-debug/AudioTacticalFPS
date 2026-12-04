@@ -12,7 +12,7 @@
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
-  "required_methods": 43,
+  "required_methods": 75,
   "unchanged_helper_source_methods": 163,
   "modules": [
     {
@@ -71,6 +71,45 @@
         "CurrentProductControlContracts.test_source_receipt_cannot_rebind_product_helpers_controller_or_current_attempt"
       ],
       "git_blob_sha1": "0ce92e75cdd0678085044754a739f17d28a16b4f"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owned_setupapi_removal_observer.py",
+      "required_methods": 32,
+      "test_methods": [
+        "SetupApiAdmissionContracts.test_absent_fixed_log_is_unobserved_and_does_not_replace_original_cleanup_failure",
+        "SetupApiAdmissionContracts.test_actual_settlement_validators_admit_both_original_queries_and_exact_owned_selectors",
+        "SetupApiAdmissionContracts.test_changed_validator_pin_is_refused_without_loading_an_alternative",
+        "SetupApiAdmissionContracts.test_cleanup_identity_ownership_and_every_command_family_guard_precedes_system_log_read",
+        "SetupApiAdmissionContracts.test_clock_offset_transition_does_not_assign_a_log_transaction_to_this_attempt",
+        "SetupApiAdmissionContracts.test_future_reversed_stale_or_non_utc_phase_intervals_are_refused",
+        "SetupApiAdmissionContracts.test_observe_keeps_original_cleanup_failure_and_only_publishes_selected_lossless_sections",
+        "SetupApiAdmissionContracts.test_original_phase_window_is_rounded_inward_and_converted_to_the_same_host_local_offset",
+        "SetupApiAdmissionContracts.test_original_receipt_change_during_log_read_discards_sections_and_preserves_first_failure",
+        "SetupApiAdmissionContracts.test_system_root_must_match_original_windows_directory_without_unc_relative_or_parent_paths",
+        "SetupApiFilesystemContracts.test_absent_empty_and_nonregular_fixed_log_are_not_observed",
+        "SetupApiFilesystemContracts.test_actual_fixed_file_is_read_twice_with_exact_tail_hash_and_no_unbounded_read",
+        "SetupApiFilesystemContracts.test_growing_log_is_incomplete_and_never_returned_as_stable",
+        "SetupApiFilesystemContracts.test_odd_utf16_and_utf32_file_formats_remain_unparseable",
+        "SetupApiFilesystemContracts.test_reader_close_replacement_is_not_labelled_stable",
+        "SetupApiFilesystemContracts.test_real_hardlink_and_reparse_attributes_are_rejected_before_open",
+        "SetupApiFilesystemContracts.test_replacement_before_open_is_rejected_before_reading_foreign_bytes",
+        "SetupApiFilesystemContracts.test_same_size_rewrite_with_restored_mtime_is_not_an_original_stable_snapshot",
+        "SetupApiParserContracts.test_ansi_bytes_remain_lossless_without_claiming_a_code_page",
+        "SetupApiParserContracts.test_body_mentions_installation_and_prefix_lookalikes_never_select_a_transaction",
+        "SetupApiParserContracts.test_documented_legacy_and_current_frames_are_complete_without_invented_success",
+        "SetupApiParserContracts.test_exact_device_and_oem_sections_retain_raw_hashes_offsets_and_restart_lines",
+        "SetupApiParserContracts.test_incomplete_or_unparseable_owned_sections_never_emit_partial_raw_sections",
+        "SetupApiParserContracts.test_invalid_wide_encoding_nul_and_line_count_limits_fail_without_widening_parser",
+        "SetupApiParserContracts.test_nested_foreign_header_ends_a_partial_owned_section_without_logging_foreign_body",
+        "SetupApiParserContracts.test_notable_index_cap_is_labelled_while_full_selected_raw_bytes_are_preserved",
+        "SetupApiParserContracts.test_reversed_or_outside_end_timestamp_cannot_complete_a_matching_transaction",
+        "SetupApiParserContracts.test_same_identifiers_outside_original_cleanup_interval_are_not_adopted",
+        "SetupApiParserContracts.test_section_size_limit_includes_the_final_footer_bytes",
+        "SetupApiParserContracts.test_selected_count_and_total_raw_output_are_bounded_without_discarding_earlier_complete_sections",
+        "SetupApiParserContracts.test_tail_boundary_never_promotes_a_partial_first_line_and_retains_only_complete_following_sections",
+        "SetupApiParserContracts.test_utf8_and_both_utf16_boms_preserve_original_byte_ranges"
+      ],
+      "git_blob_sha1": "5e703424d8ae4e8407cb491d6d50bcc2e5e73989"
     }
   ],
   "compile_files": [
@@ -193,6 +232,18 @@
       "path": "carr-library/bootstrap/__init__.py",
       "bytes": 42,
       "git_blob_sha1": "6981b7faa1cca8d29f37fe85751c110c693dae55"
+    },
+    {
+      "root": "control",
+      "path": "carr-library/scripts/observe_owned_setupapi_removal.py",
+      "bytes": 27132,
+      "git_blob_sha1": "0a85351093936a5f0d0a396471e8cac92c56a7c4"
+    },
+    {
+      "root": "control",
+      "path": "carr-library/tests/packaging/test_owned_setupapi_removal_observer.py",
+      "bytes": 36188,
+      "git_blob_sha1": "5e703424d8ae4e8407cb491d6d50bcc2e5e73989"
     }
   ]
 }

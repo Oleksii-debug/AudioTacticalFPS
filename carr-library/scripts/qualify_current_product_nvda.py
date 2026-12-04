@@ -29,12 +29,14 @@ from uuid import uuid4
 CONTROL = Path(__file__).resolve().parents[2]
 DRIVER_PATH = "carr-library/scripts/windows_current_product_nvda_reader.py"
 DIAGNOSTIC_PATH = "carr-library/scripts/observe_owned_endpoint_cleanup.py"
+SETUPAPI_PATH = "carr-library/scripts/observe_owned_setupapi_removal.py"
+SETUPAPI_BLOB = "0a85351093936a5f0d0a396471e8cac92c56a7c4"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
 DRIVER_BLOB = "f3230eb8bcdd703b1e8557c9b4ecf1f86e76ba28"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "f635780748a3d244e236bac54ce83ae6fdeadd48"
+MANIFEST_BLOB = "ed30fb89d6fc7c2700f340aa75788ff75e57f9f4"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
-METHOD_COUNT = 43
+METHOD_COUNT = 75
 PRIOR_PRODUCT_GATE = {
     "control": "3cf08eec61e5512f6df20089e62a5780b5a79f8d",
     "run_id": "47263274923", "run_attempt": "1",
@@ -57,6 +59,8 @@ EXTRA_ORIGINALS = {
     "current-product-reader.json": MAX_JSON,
     "device-relations.json": MAX_JSON, "service-after-refusal.json": MAX_JSON,
     "cleanup-readonly-admission.json": MAX_JSON,
+    "setupapi-after-refusal.json": MAX_JSON,
+    "readonly-endpoint/setupapi-after-refusal.json": 512 * 1024,
     "native/reader-source.txt": 16384,
     "native/reader-state-before.json": 65536,
     "native/reader-state-after.json": 65536,
@@ -549,7 +553,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase", required=True, choices=(
         "source-contracts", "native", "cleanup-admission", "cleanup-readonly-admission",
-        "device-relations", "service-after-refusal", "final"))
+        "device-relations", "service-after-refusal", "setupapi-after-refusal", "final"))
     parser.add_argument("--product", required=True, type=Path)
     parser.add_argument("--helpers", required=True, type=Path)
     parser.add_argument("--evidence", required=True, type=Path)
@@ -586,6 +590,12 @@ def main(argv=None):
             record["readonly_observation"] = diagnostic.observe(
                 args.phase, evidence, product, helpers, args.control_commit, driver, support)
             record["status"] = record["readonly_observation"]["status"]
+        elif args.phase == "setupapi-after-refusal":
+            cleanup_admission(args, evidence, driver, support, record)
+            observer = load_file(CONTROL / SETUPAPI_PATH, "_current_reader_owned_setupapi", SETUPAPI_BLOB)
+            record["setupapi_observation"] = observer.observe(
+                evidence, product, helpers, args.control_commit, driver, support, sys.modules[__name__])
+            record["status"] = record["setupapi_observation"]["status"]
         elif args.phase == "final":
             final(args, product, helpers, evidence, driver, support, gate, record)
         if record["status"] == "FAIL":
