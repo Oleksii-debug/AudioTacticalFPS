@@ -1,0 +1,95 @@
+name: RES-09 fixed Hy-MT2 metadata and runtime inventory
+on:
+  push:
+    branches: [verification/res09-hymt2-metadata-20261204]
+permissions:
+  contents: read
+concurrency:
+  group: res09-hymt2-metadata-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUTF8: '1'
+  PYTHONNOUSERSITE: '1'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/verification/res09-hymt2-metadata-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Prepare a fresh standard-library-only inspector environment
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import os, pathlib, sys
+          if sys.version_info[:3] != (3, 11, 9):
+              raise RuntimeError("Require the exact inspector CPython.")
+          destination = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hymt2-inspector-env"
+          if os.path.lexists(destination):
+              raise FileExistsError("The standard-library-only environment must be new.")
+          PY
+          python -I -B -X utf8 -m venv --without-pip "$RUNNER_TEMP/hymt2-inspector-env"
+      - name: Compile both complete files and require all 14 inert contracts
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hymt2-inspector-env/bin/python" -I -B -X utf8 - <<'PY' 2>&1 | tee "$RUNNER_TEMP/hymt2-source-original.log"
+          import importlib.util, json, pathlib, sys, unittest
+          root = pathlib.Path.cwd()
+          files = [root / 'carr-library/scripts/inspect_hymt2_inputs.py',
+                   root / 'carr-library/tests/test_inspect_hymt2_inputs.py']
+          for path in files:
+              compile(path.read_bytes(), str(path), 'exec', dont_inherit=True)
+          spec = importlib.util.spec_from_file_location('hymt2_complete_contracts', files[1])
+          tests = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(tests)
+          before = tests.subject.source_identity()
+          suite = unittest.defaultTestLoader.loadTestsFromModule(tests)
+          if suite.countTestCases() != 14:
+              raise RuntimeError('Require the complete fixed 14-method inspector module.')
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          after = tests.subject.source_identity()
+          if (result.testsRun != 14 or not result.wasSuccessful() or result.skipped
+                  or result.expectedFailures or result.unexpectedSuccesses or after != before):
+              raise RuntimeError('The complete inert source contracts or exact source identity failed.')
+          print('HYMT2_INSPECTOR_SOURCE ' + json.dumps(dict(status='PASS', tests=14,
+              failures=0, errors=0, skipped=0, source_before=before, source_after=after,
+              compiled_files=[str(path.relative_to(root)) for path in files],
+              native_execution='NOT_RUN', model_download='NOT_RUN'), sort_keys=True), flush=True)
+          PY
+      - name: Inspect only fixed small metadata and the exact public runtime ZIP
+        timeout-minutes: 6
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hymt2-inspector-env/bin/python" -I -B -X utf8 \
+            carr-library/scripts/inspect_hymt2_inputs.py \
+            2>&1 | tee "$RUNNER_TEMP/hymt2-inspection-original.log"
+      - name: Optionally retain the same original primary observations
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: hymt2-read-only-inputs-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/hymt2-source-original.log
+            ${{ runner.temp }}/hymt2-inspection-original.log
+          if-no-files-found: error
+          retention-days: 14
