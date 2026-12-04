@@ -53,4 +53,10 @@ def bind_render_receipts(result, expected, scope, cancelled, collect):
         if file_identity(regular_file(path)) != identity:
             raise PermissionError('An audio artifact changed during assistant receipt verification.')
     check()
+    # The cancellation callback is external code: it can invalidate an earlier
+    # snapshot, even when it returns False. Finish with a metadata-only pass
+    # that does not invoke it again. This remains a non-atomic boundary check.
+    for path, identity in snapshots:
+        if file_identity(regular_file(path)) != identity:
+            raise PermissionError('An audio artifact changed during assistant receipt verification.')
     return actual
