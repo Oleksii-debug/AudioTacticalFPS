@@ -36,7 +36,12 @@ def _carrier(registry, identity, language, cancelled):
     _stopped(cancelled)
     engine = registry._engine(identity)
     _stopped(cancelled)
-    if isinstance(engine, NamedOpenVoiceEngine):
+    # The configured OpenVoice carrier registry contains only base engines.
+    # Reject derived profiles here as well, before preparing an unusable
+    # registration from the broader, user-facing voice registry.
+    from .kx47_omnivoice import OmniVoiceEngine
+    from .voice_profiles import ManagedVoiceEngine
+    if isinstance(engine, (NamedOpenVoiceEngine, OmniVoiceEngine, ManagedVoiceEngine)):
         raise EngineUnavailable('Choose a base speech voice as the OpenVoice carrier.')
     review = getattr(engine, 'review_voice', None)
     paired = _invoke(review, identity, cancelled=cancelled) if callable(review) else None
