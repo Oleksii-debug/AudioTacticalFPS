@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 import stat
 import tempfile
+import unicodedata
 
 
 class TrustError(ValueError):
@@ -27,7 +28,8 @@ class BusyError(TrustError):
 def component(value: str) -> str:
     if (not isinstance(value, str) or not value or len(value) > 240
             or value in ('.', '..') or value[-1] in ' .'
-            or any(ord(c) < 32 or c in '/\\:<>"|?*' for c in value)
+            or any(unicodedata.category(c) in ('Cc', 'Cs') or c in '/\\:<>"|?*' for c in value)
+            or len(value.encode('utf-16-le')) // 2 > 240
             or re.fullmatch(r'CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³]',
                             value.partition('.')[0].rstrip(' '), re.I)):
         raise TrustError('Unsafe local filename.')
@@ -228,8 +230,8 @@ def json_value(raw: bytes, *, maximum=65536):
 
 @contextmanager
 def locked(root, name='.trust.lock'):
-    root = directory(root, create=True)
     component(name)
+    root = directory(root, create=True)
     path = root / name
     before = file_info(path) if os.path.lexists(path) else None
     fd = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)

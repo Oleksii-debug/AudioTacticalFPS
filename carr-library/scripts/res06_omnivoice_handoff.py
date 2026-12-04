@@ -277,6 +277,27 @@ def render_checked(handoff, voice, languages):
             'waveform_parity': 'NOT_REQUIRED'}
 
 
+
+def admit_handoff_paths(library, ffmpeg, output, repo):
+    """Admit explicit local paths before resolving aliases or opening a profile."""
+    from carr_library.audio.jobs import checked_directory, regular_file
+    from carr_library.audio.model_manifest import local_path
+
+    private = local_path(library)
+    binary = local_path(ffmpeg)
+    output = local_path(output, must_exist=False)
+    require(private.is_dir() and binary.is_file() and not output.exists()
+            and not output.is_relative_to(private) and not private.is_relative_to(output)
+            and not private.is_relative_to(repo) and not repo.is_relative_to(private)
+            and not output.is_relative_to(repo)
+            and not repo.is_relative_to(output), 'Choose a new isolated local output outside the checkout and library.')
+    # Also reject mapped network drives via the shared audio directory boundary.
+    # No directory is created and no model/profile content is opened here.
+    checked_directory(private)
+    regular_file(binary)
+    checked_directory(output.parent)
+    return private, binary, output
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('library', 'ffmpeg', 'output'):
@@ -310,14 +331,7 @@ def main():
     require(Path(carr_library.__file__).resolve().is_relative_to(repo / 'carr-library' / 'src'),
             'Use the exact source checkout.')
     source_sha = clean_source(repo)
-    require(all(not str(p).startswith(('\\\\', '//')) for p in (args.library, args.ffmpeg, args.output)),
-            'Network paths are not permitted.')
-    private, binary, output = args.library.resolve(strict=True), args.ffmpeg.resolve(strict=True), args.output.resolve()
-    require(private.is_dir() and binary.is_file() and not output.exists()
-            and not output.is_relative_to(private) and not private.is_relative_to(output)
-            and not private.is_relative_to(repo) and not repo.is_relative_to(private)
-            and not output.is_relative_to(repo)
-            and not repo.is_relative_to(output), 'Choose a new isolated local output outside the checkout and library.')
+    private, binary, output = admit_handoff_paths(args.library, args.ffmpeg, args.output, repo)
     store = EngineProfileStore(private)
     profile = store.snapshot().profile(args.profile)
     require(profile.enabled and profile.engine == ENGINE, 'Choose an enabled reviewed OmniVoice profile.')

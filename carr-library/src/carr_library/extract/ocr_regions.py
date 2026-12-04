@@ -175,8 +175,8 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
             if not candidate_blocks:
                 result['status'] = 'empty_page_candidate'
                 return result, None
-            from .ocr_page_coverage import page_coverage_status
-            coverage = page_coverage_status(blocks, candidate_blocks, extra_remaining)
+            from .ocr_page_coverage import page_replacement_status
+            coverage = page_replacement_status(blocks, candidate_blocks, extra_remaining)
             evidence = {'status': coverage, 'first_pass_raw_text': raw,
                         'first_pass_raw_tsv': tsv, 'candidate_raw_text': candidate_raw,
                         'candidate_raw_tsv': candidate_tsv}

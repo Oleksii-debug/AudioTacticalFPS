@@ -94,7 +94,7 @@ def test_runtime_option_drift_fails_closed(field,value):
     ([{'start': 100, 'end': 1000}], 4000, [{'start': 100, 'end': 2920}]),
     ([{'start': 100, 'end': 1000}], 1100, [{'start': 100, 'end': 1100}]),
     ([{'start': 0, 'end': 1000}, {'start': 1400, 'end': 2000}], 4000,
-     [{'start': 0, 'end': 1400}, {'start': 1400, 'end': 3920}]),
+     [{'start': 0, 'end': 1400}, {'start': 1400, 'end': 4000}]),
     ([{'start': 0, 'end': 1000}, {'start': 1000, 'end': 2000}], 2000,
      [{'start': 0, 'end': 1000}, {'start': 1000, 'end': 2000}]),
 ])
@@ -120,3 +120,43 @@ def test_context_does_not_hide_unresolved_model_overrun():
     span = S.extend_span_tails(raw, 32000)[0]
     out = S.summarize_spans([fake_span(end=span['end'], segment_end=1.3)],32000)
     assert out['chunk_boundary_check'] == 'FAIL' and out['segments'][0]['end'] == 1.3
+
+
+def test_observed_terminal_176ms_overrun_has_real_pcm_context():
+    # Windows 47227654591 / 144686111381, UK→EN auto. Original VAD
+    # geometry and decoded end (3.6 s), not a new inference result.
+    raw = [{'start': 9152, 'end': 104000},
+           {'start': 126400, 'end': 166464},
+           {'start': 178112, 'end': 230976}]
+    actual = S.extend_span_tails(raw, 241920)
+    assert actual[:2] == [{'start': 9152, 'end': 105920},
+                          {'start': 126400, 'end': 168384}]
+    assert actual[2] == {'start': 178112, 'end': 236096}
+    old_duration = (232896 - 178112) / S.RATE
+    assert 3.6 - old_duration == pytest.approx(.176)
+    out = S.summarize_spans([fake_span(start=178112, end=236096,
+                                      language='en', segment_end=3.6)], 241920)
+    assert out['chunk_boundary_check'] == 'PASS'
+    assert out['segments'][0]['end'] == pytest.approx(178112 / S.RATE + 3.6)
+
+
+@pytest.mark.parametrize('frames,expected_end', [(26000, 22120), (20000, 20000), (17000, 17000)])
+def test_final_multi_span_tail_is_limited_by_actual_recording(frames, expected_end):
+    spans = [{'start': 0, 'end': 1000}, {'start': 10000, 'end': 17000}]
+    actual = S.extend_span_tails(spans, frames)
+    assert actual[0] == {'start': 0, 'end': 2920}
+    assert actual[1] == {'start': 10000, 'end': expected_end}
+
+
+def test_single_span_tail_keeps_original_noise_control_geometry():
+    assert S.extend_span_tails([{'start': 100, 'end': 1000}], 10000) == [
+        {'start': 100, 'end': 2920}]
+
+
+def test_insufficient_final_context_retains_explicit_failure():
+    spans = S.extend_span_tails([{'start': 0, 'end': 1000},
+                                 {'start': 10000, 'end': 17000}], 17500)
+    assert spans[-1]['end'] == 17500
+    out = S.summarize_spans([fake_span(start=10000, end=17500, segment_end=.7)], 17500)
+    assert out['chunk_boundary_check'] == 'FAIL'
+    assert out['max_chunk_overrun_seconds'] == pytest.approx(.7 - 7500/S.RATE)
