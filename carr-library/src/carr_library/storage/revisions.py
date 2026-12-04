@@ -491,10 +491,13 @@ class Storage:
         path = Path(path)
         if os.path.lexists(path) or _sidecars(path):
             raise FileExistsError(path)
-        with TemporaryDirectory(prefix='.carr-backup-', dir=path.parent) as work:
-            staged = Path(work) / 'snapshot.db'
-            dst = sqlite3.connect(staged)
-            try:
+        from ..audio.jobs import _close_stage_resource, publish_noreplace
+        with _close_stage_resource(
+                TemporaryDirectory(prefix='.carr-backup-', dir=path.parent),
+                label='SQLite snapshot stage', close=lambda directory: directory.cleanup()) as directory:
+            staged = Path(directory.name) / 'snapshot.db'
+            with _close_stage_resource(sqlite3.connect(staged), label='SQLite snapshot writer',
+                                       close_errors=(OSError, sqlite3.Error)) as dst:
                 page_size = self.db.execute('PRAGMA page_size').fetchone()[0]
                 def progress(status, remaining, total):
                     check()
@@ -505,33 +508,30 @@ class Storage:
                 # Convert only the private snapshot to a standalone database.
                 if dst.execute('PRAGMA journal_mode=DELETE').fetchone()[0] != 'delete':
                     raise ValueError('snapshot journal mode is not DELETE')
-            finally:
-                dst.close()
             check()
             if maximum_bytes is not None and staged.stat().st_size > maximum_bytes:
                 raise ValueError('database exceeds the selected backup byte budget')
-            copy = Storage(staged)
-            try:
+            with _close_stage_resource(Storage(staged), label='SQLite snapshot verifier',
+                                       close_errors=(OSError, sqlite3.Error)) as copy:
                 copy.db.set_progress_handler(lambda: int(bool(cancelled())), 10000)
-                try:
-                    copy.check()
-                except sqlite3.Error:
+                with _close_stage_resource(copy.db, label='SQLite snapshot progress handler',
+                                           close=lambda db: db.set_progress_handler(None, 0),
+                                           close_errors=(OSError, sqlite3.Error)):
+                    try:
+                        copy.check()
+                    except sqlite3.Error:
+                        check()
+                        raise
                     check()
-                    raise
-                check()
-            finally:
-                copy.db.set_progress_handler(None, 0)
-                copy.close()
             if _sidecars(staged):
                 raise ValueError('snapshot has sidecars')
-            with staged.open('r+b') as file:
+            with _close_stage_resource(staged.open('r+b'), label='SQLite snapshot flush file') as file:
                 os.fsync(file.fileno())
             # Atomic no-replace publication, including a competing writer.
             # Unsupported filesystems fail closed; no overwrite/copy fallback.
             if _sidecars(path):
                 raise FileExistsError(path)
             check()
-            from ..audio.jobs import publish_noreplace
             publish_noreplace(staged, path, cancelled=cancelled)
 
 
