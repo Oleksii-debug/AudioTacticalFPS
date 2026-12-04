@@ -199,7 +199,7 @@ def test_inline_destination_and_markers_are_literal(url, label):
     'Before [label](https://) after.',
     'Before [label](https://a.invalid after.',
     'Before [label](https://a.invalid "title") after.',
-    'Before [label](https://a.invalid/a(b)) after.',
+    'Before [label](https://a.invalid/a(b) after.',
     'Before [label](ftp://a.invalid) after.',
     'Before [label](relative/path) after.',
     'Before [label](https://a.invalid/\x7f) after.',
@@ -253,6 +253,7 @@ def test_inline_mixed_lossless():
 @pytest.mark.parametrize('url', [
     'https://example.invalid/path?n=42', 'mailto:editor@example.invalid',
     '<https://example.invalid/a(b)?n=42>', '<mailto:editor@example.invalid>',
+    'https://example.invalid/a(b(c))?n=42',
 ])
 def test_inline_structure_preserves_destinations_and_old_receipt_numbering(url):
     from carr_library.assistant.translation_structure import (
@@ -345,6 +346,81 @@ def test_angle_mixed_roundtrip():
     fragments = ['text', 'текст', '[label](<https://a.invalid/a(b)>)',
                  '[label](https://a.invalid)', '<a@b>', '[', ']', '(', ')',
                  '[label](<https://broken', ' ', '\n', '\\', 'QX-17', '`code`']
+    for _ in range(1000):
+        value = ''.join(rng.choices(fragments, k=rng.randrange(1, 50)))
+        assert ''.join(part for _, part in literals.inline_parts(value)) == value
+
+
+@pytest.mark.parametrize('url', [
+    'https://example.invalid/a(b)',
+    'https://example.invalid/a(b(c))',
+    'https://example.invalid/a(b)(c)?n=42#x',
+    'HTTP://example.invalid/українська(текст)',
+    'https://example.invalid/(a)/%28b%29',
+    'mailto:editor(comment)@example.invalid',
+    'https://example.invalid/' + '(' * 32 + 'x' + ')' * 32,
+])
+@pytest.mark.parametrize('label', ['Read more', 'Докладніше'])
+def test_balanced_destination(url, label):
+    value = f'Before [{label}]({url}) after.'
+    parts = literals.inline_parts(value)
+    assert parts == ((False, 'Before'), (True, ' ['), (False, label),
+                     (True, f']({url}) '), (False, 'after.'))
+    assert ''.join(part if literal else 'X' for literal, part in parts) == f'X [X]({url}) X'
+
+
+@pytest.mark.parametrize('value', [
+    'Before [label](https://a.invalid/(a) after.',
+    'Before [label](https://a.invalid/(a(b)) after.',
+    'Before [label](https://a.invalid/(a b)) after.',
+    'Before [label](https://a.invalid/(a\n b)) after.',
+    r'Before [label](https://a.invalid/\(a\)) after.',
+    'Before [label](https://a.invalid/(a) "title") after.',
+    'Before [label](https://a.invalid/' + '(' * 33 + 'x' + ')' * 34 + ' after.',
+])
+def test_balanced_unsupported_unchanged(value):
+    assert literals.inline_parts(value) == ((False, value),)
+
+
+def test_balanced_first_close_is_authoritative():
+    value = 'Before [label](https://a.invalid/(a))) after.'
+    assert literals.inline_parts(value) == (
+        (False, 'Before'), (True, ' ['), (False, 'label'),
+        (True, '](https://a.invalid/(a))'), (False, ') after.'))
+
+
+def test_balanced_code_precedence_and_adjacent_links():
+    value = 'Read `[skip](https://a.invalid/(x))` [one](https://b.invalid/(a)) [two](<https://c.invalid/(b)>) now.'
+    parts = literals.inline_parts(value)
+    assert tuple(part for literal, part in parts if not literal) == ('Read', 'one', 'two', 'now.')
+    assert ''.join(part for _, part in parts) == value
+
+
+def test_balanced_share_link_budget(monkeypatch):
+    monkeypatch.setattr(literals, 'MAX_INLINE_LINK_SPANS', 1)
+    with pytest.raises(ValueError, match='inline link allowance'):
+        literals.inline_parts('[one](https://a.invalid/(a)) [two](<https://b.invalid/(b)>)')
+
+
+@pytest.mark.parametrize('suffix', ['))', ')', ''])
+def test_balanced_long_scan_cancels(suffix):
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 24
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('[label](https://a.invalid/(' + 'x' * 65536 + suffix, cancelled=stop)
+    assert calls == 24
+
+
+def test_balanced_mixed_lossless():
+    rng = random.Random(9015)
+    fragments = ['text', 'текст', '[label](https://a.invalid/(a))',
+                 '[label](https://a.invalid/(a(b)))', '[label](<https://a.invalid/(a)>)',
+                 '[label](https://a.invalid/(', '(', ')', '[', ']', ' ', '\n', '\\', '`code`']
     for _ in range(1000):
         value = ''.join(rng.choices(fragments, k=rng.randrange(1, 50)))
         assert ''.join(part for _, part in literals.inline_parts(value)) == value
