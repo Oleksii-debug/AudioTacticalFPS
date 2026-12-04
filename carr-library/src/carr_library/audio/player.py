@@ -6,6 +6,7 @@ metadata; it does not manufacture a playhead position from elapsed wall time.
 """
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, replace
+from decimal import Decimal
 import math
 import os
 from pathlib import Path
@@ -135,9 +136,13 @@ class WavePlayer:
             if executable is None:
                 raise ValueError('Local playback is unavailable. Open the exported WAV in your audio player.')
             self._halt()
-            limit = [] if end_seconds is None else ['-t', str(float(end_seconds - start_seconds))]
+            # FFplay parses decimal time strings, not scientific notation.
+            # Preserve the existing values while admitting single-frame ranges.
+            limit = [] if end_seconds is None else [
+                '-t', format(Decimal(str(float(end_seconds - start_seconds))), 'f')]
+
             self.process = subprocess.Popen([executable, '-hide_banner', '-nodisp', '-autoexit',
-                '-loglevel', 'error', '-nostats', '-ss', str(float(start_seconds)),
+                '-loglevel', 'error', '-nostats', '-ss', format(Decimal(str(float(start_seconds))), 'f'),
                 '-protocol_whitelist', 'file,pipe', '-i', str(selected), *limit],
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 shell=False, start_new_session=True)

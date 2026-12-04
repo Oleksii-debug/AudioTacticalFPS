@@ -363,6 +363,8 @@ class StudioController:
         return self._saved_value != _json_text(self.to_dict())
 
     def _write_checked(self, selected, value, expected, *, cancelled=lambda: False, approval=None):
+        if cancelled():
+            raise TimeoutError('Export cancelled; the destination was not changed.')
         if expected is not None or approval is not None:
             if approval is None:
                 approval = capture_export_destination(selected, private_root=self.private_root, cancelled=cancelled)
@@ -385,18 +387,31 @@ class StudioController:
         # then stage through the existing text-export safeguards and publish
         # with the OS's atomic no-replace operation.
         _filename(selected.name)
-        target, parent_identity, previous = _destination(selected, self.private_root)
+        target, parent_identity, previous = _destination(
+            selected, self.private_root, reject_existing=FileExistsError(
+                'The destination appeared while saving. Choose another filename.'))
         if previous is not None:
             raise FileExistsError('The destination appeared while saving. Choose another filename.')
+        if cancelled():
+            raise TimeoutError('Export cancelled; the destination was not changed.')
+
+        def final_check():
+            if unchanged():
+                raise TimeoutError('Export cancelled; the destination was not changed.')
+            checked, parent, current = _destination(
+                selected, self.private_root, reject_existing=FileExistsError(
+                    'The destination appeared while saving. Choose another filename.'),
+                expected=(target, parent_identity, None))
+            if checked != target or parent != parent_identity or current is not None:
+                raise ValueError('The save destination changed. Choose another filename.')
+            if cancelled():
+                raise TimeoutError('Export cancelled; the destination was not changed.')
+            return False
+
         with TemporaryDirectory(prefix='.audio-save-', dir=target.parent) as folder:
             stage = Path(folder) / 'document.json'
             write_export(stage, value, private_root=self.private_root, cancelled=unchanged)
-            if unchanged():
-                raise TimeoutError('Export cancelled; the destination was not changed.')
-            checked, parent, current = _destination(selected, self.private_root)
-            if checked != target or parent != parent_identity or current is not None:
-                raise ValueError('The save destination changed. Choose another filename.')
-            publish_noreplace(stage, target)
+            publish_noreplace(stage, target, cancelled=final_check)
 
     def save(self, path=None, *, overwrite=False, cancelled=lambda: False, approval=None):
         def check_stop():

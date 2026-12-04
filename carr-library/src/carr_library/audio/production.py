@@ -20,7 +20,8 @@ from .peak_guard import encode_peak_guard, peak_guard_matches
 from .engines import speech_segment_limit
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
-                   publish_noreplace, read_json, regular_file, sha256_file)
+                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader, _json_bytes)
+from ..native_file_metadata import stream_change_time
 from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
@@ -641,12 +642,70 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
+def _verify_output_snapshots(snapshots):
+    # Reopen using the original identity and compare Windows native change
+    # time as well as stat. Do not retain one descriptor per chapter.
+    for path, identity, native_time in snapshots:
+        with verified_reader(path, expected_identity=identity) as stream:
+            if stream_change_time(stream) != native_time:
+                raise RuntimeError('A completed production artifact changed during verification.')
+
+
+def _collect_output_records(directory, *, cancelled):
+    files, snapshots = [], []
+    for path in sorted(directory.iterdir()):
+        check_cancelled(cancelled)
+        with verified_reader(path) as stream:
+            info = os.fstat(stream.fileno())
+            identity = file_identity(info)
+            native_time = stream_change_time(stream)
+            checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
+            files.append({'name': path.name, 'size': info.st_size, 'sha256': checksum})
+            snapshots.append((path, identity, native_time))
+    return files, snapshots
+
+
+def _write_output_receipt(marker, result, *, cancelled):
+    check_cancelled(cancelled)
+    expected = hashlib.sha256(_json_bytes(result)).hexdigest()
+    atomic_json(marker, result)
+    with verified_reader(marker) as stream:
+        identity = file_identity(os.fstat(stream.fileno()))
+        native_time = stream_change_time(stream)
+        if sha256_file(marker, cancelled=cancelled, expected_identity=identity) != expected:
+            raise RuntimeError('The production completion receipt changed during publication.')
+        return marker, identity, native_time
+
+
+def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled, source_guard):
+    expected_names = {path.name for path, _, _ in snapshots}
+
+    def publication_guard():
+        if cancelled():
+            return True
+        source_guard()
+        if cancelled():
+            return True
+        if {path.name for path in staged_output.iterdir()} != expected_names:
+            raise RuntimeError('The staged production artifact inventory changed during publication.')
+        _verify_output_snapshots(snapshots)
+        return bool(cancelled())
+
+    publish_noreplace(staged_output, output_dir, cancelled=publication_guard)
+
+
 def _verified_output(directory, run_key, cancelled, *, plan):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
     try:
-        result = _read_json(marker)
+        check_cancelled(cancelled)
+        # A completion receipt binds the entire set, not just independently
+        # valid files. Keep bounded snapshots rather than one open descriptor
+        # per chapter (a plan may contain up to 100,000 chapters).
+        with verified_reader(marker) as stream:
+            snapshots = [(marker, file_identity(os.fstat(stream.fileno())), stream_change_time(stream))]
+            result = _read_json(marker)
         if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
@@ -684,13 +743,24 @@ def _verified_output(directory, run_key, cancelled, *, plan):
             return None
         for record in records:
             path = directory / record['name']
-            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
-                return None
+            with verified_reader(path) as stream:
+                info = os.fstat(stream.fileno())
+                identity = file_identity(info)
+                native_time = stream_change_time(stream)
+                if (info.st_size != record['size'] or sha256_file(
+                        path, cancelled=cancelled, expected_identity=identity) != record['sha256']):
+                    return None
+                snapshots.append((path, identity, native_time))
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
                     result.get('encoded_measurements'), expected_output, records)
                 or not peak_guard_matches(result.get('encoded_peak_guard'), result.get('encoded_measurements'))):
             return None
+        check_cancelled(cancelled)
+        # A previously hashed file or the receipt may have changed while a
+        # later artifact was being inspected.
+        _verify_output_snapshots(snapshots)
+        check_cancelled(cancelled)
         return result
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
@@ -787,6 +857,20 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
                     music_manifest_resolver=admitted_music, source_guard=source_guard, pause_requested=pause_requested)
         except ResourceCancelled as exc:
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
+
+
+def _dry_music_stem(core, music, output, *, ffmpeg, gain, cancelled):
+    """Export the generated bed without speech placement or ducking."""
+    from .clip_audio import mix_tracks
+    return mix_tracks(core, (), output, ffmpeg=ffmpeg, music=music,
+                      music_gain=gain, duck=False, cancelled=cancelled)
+
+
+def _music_stem_cache_identity(plan):
+    """Do not reuse completed exports made with mono voice placement."""
+    if plan.export_stems and any(scene.music is not None for scene in plan.scenes):
+        return {'music_stem_revision': 1}
+    return {}
 
 
 def _auxiliary_stem_labels(role_names):
@@ -930,11 +1014,17 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     # A completed master must not bypass a newer clip DSP recipe. Keep the
     # legacy identity of clip-free renders and leave historical outputs intact.
     if any(scene.clips for scene in plan.scenes):
-        from .clip_audio import CLIP_MIX_REVISION
+        from .clip_audio import CLIP_MIX_REVISION, positioned_music_mix_identity
         run_settings['clip_revision'] = CLIP_MIX_REVISION
+        run_settings.update(positioned_music_mix_identity(
+            any(scene.clips and scene.music is not None for scene in plan.scenes)))
+    run_settings.update(_music_stem_cache_identity(plan))
     subtitle_revision = _subtitle_run_revision(plan, cancelled=cancelled)
     if subtitle_revision is not None:
         run_settings['subtitle_revision'] = subtitle_revision
+    run_settings.update(audio.limiter_cache_identity(effect for role in plan.roles for effect in role.effects))
+    if plan.master_mix != 0:
+        run_settings.update(audio.limiter_cache_identity(plan.master_effects))
     metadata_revision = _chapter_metadata_revision(plan, cancelled=cancelled)
     if metadata_revision is not None:
         run_settings['chapter_metadata_revision'] = metadata_revision
@@ -1085,6 +1175,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'gain': role.volume * gain,
                                 'effects': [asdict(e) for e in effects], 'processor': processor}
                             take_settings.update(audio.loudness_cache_identity(effects))
+                            take_settings.update(audio.limiter_cache_identity(effects))
                             spoken_parts.append(cached(take_settings,
                                 lambda path: audio.process_voice(asset, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                     pan=role.pan, gain=role.volume * gain, effects=effects, cancelled=cancelled,
@@ -1108,6 +1199,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'effects': [asdict(e) for e in effects],
                                 'processor': processor}
                             processing.update(audio.loudness_cache_identity(effects))
+                            processing.update(audio.limiter_cache_identity(effects))
                             if gain != 1:
                                 processing['gain'] = gain
                             processed = cached(processing,
@@ -1277,18 +1369,20 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                         estimate=scene_frames * 6 + 80, companions=companions)
                     music_companions.append((scene_index + 1, music_info))
                 if positioned:
-                    from .clip_audio import mix_tracks, CLIP_MIX_REVISION
+                    from .clip_audio import mix_tracks, CLIP_MIX_REVISION, positioned_music_mix_identity
                     mix_settings = {'kind': 'clip_scene_mix', 'voice_sha256': core_info['sha256'],
                         'clips': [{'sha256': info['sha256'], 'start_frame': window.start_frame,
                                    'track': clip.track} for clip, _, info, window in positioned],
                         'music_sha256': music_info['sha256'] if music_info else None,
                         'gain': scene.music.gain if scene.music else None, 'processor': processor,
                         'clip_revision': CLIP_MIX_REVISION, 'frames': scene_frames}
+                    mix_settings.update(positioned_music_mix_identity(music_file is not None))
                     mixed, mixed_info = cached(mix_settings,
                         lambda path: mix_tracks(core,
                             [(chunk, window.start_frame, clip.track) for clip, chunk, _, window in positioned],
                             path, ffmpeg=ffmpeg, music=music_file,
-                            music_gain=scene.music.gain if scene.music else 0, cancelled=cancelled),
+                            music_gain=scene.music.gain if scene.music else 0, fade_music=True,
+                            cancelled=cancelled),
                         estimate=scene_frames * 4 + 80,
                         dependencies=((core, core_info),) + tuple((chunk, info) for _, chunk, info, _ in positioned)
                                      + (((music_file, music_info),) if music_file else ()))
@@ -1311,12 +1405,15 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             estimate=scene_frames * 4 + 80, dependencies=parts)
                         stems[name] = (stem, metadata)
                     if music_file:
-                        # Music stem is dry, without ducking, for independent remixing.
-                        stem, metadata = cached({'kind': 'music_stereo', 'raw_sha256': music_info['sha256'],
-                            'gain': scene.music.gain, 'rate': plan.sample_rate, 'processor': processor},
-                            lambda path: audio.process_voice(music_file, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
+                        # Reuse the positioned mixer on silence: preserve stereo,
+                        # gain and exact chapter frames, without ducking or speech pan.
+                        empty, empty_info = quiet(scene_frames)
+                        stem, metadata = cached({'kind': 'music_stereo_dry', 'raw_sha256': music_info['sha256'],
+                            'gain': scene.music.gain, 'rate': plan.sample_rate, 'processor': processor,
+                            'frames': scene_frames, 'music_stem_revision': 1},
+                            lambda path: _dry_music_stem(empty, music_file, path, ffmpeg=ffmpeg,
                                 gain=scene.music.gain, cancelled=cancelled), estimate=scene_frames * 4 + 80,
-                            dependencies=((music_file, music_info),))
+                            dependencies=((empty, empty_info), (music_file, music_info)))
                         stems[music_stem] = (stem, metadata)
                     if positioned:
                         from .clip_audio import mix_tracks, CLIP_MIX_REVISION
@@ -1365,7 +1462,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     estimate=position * 4 + 80, dependencies=scene_audio)
                 mastered, mastered_info = cached({'kind': 'master_processing',
                     'input_sha256': assembled_info['sha256'], 'effects': [asdict(e) for e in plan.master_effects],
-                    'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION},
+                    'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION,
+                    **audio.limiter_cache_identity(plan.master_effects if plan.master_mix != 0 else ())},
                     lambda path: process_master(assembled, path, ffmpeg=ffmpeg,
                         effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled,
                         reserve=cache.reserve),
@@ -1439,8 +1537,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     on_status('The decoded listening-copy true peak could not be measured.')
                 elif encoded_peak_guard['status'] == 'corrected':
                     on_status(f"Listening-copy peak corrected with {encoded_peak_guard['gain_db']:.2f} dB gain; PCM master unchanged.")
-            files = [{'name': path.name, 'size': regular_file(path).st_size,
-                      'sha256': sha256_file(path, cancelled=cancelled)} for path in sorted(staged_output.iterdir())]
+            files, output_snapshots = _collect_output_records(staged_output, cancelled=cancelled)
             if encoded_measurements is not None and (not encoded_measurement_matches(
                     encoded_measurements, output_name, files) or not peak_guard_matches(
                         encoded_peak_guard, encoded_measurements)):
@@ -1473,16 +1570,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     if frame < end:
                         playback_markers.append({'frame': frame, 'label': marker.label})
                 result['playback_markers'] = playback_markers
-            atomic_json(staged_output / 'complete.json', result)
+            output_snapshots.append(_write_output_receipt(
+                staged_output / 'complete.json', result, cancelled=cancelled))
             wait_for_production()
             check_cancelled(cancelled)
             cache.reserve(0)
-            def publication_guard():
-                if cancelled():
-                    return True
-                source_guard()
-                return bool(cancelled())
-            publish_noreplace(staged_output, output_dir, cancelled=publication_guard)
+            _publish_verified_output(staged_output, output_dir, output_snapshots,
+                                     cancelled=cancelled, source_guard=source_guard)
             state.update(state='complete', output=str(output_dir / output_name), duration_seconds=result['duration_seconds'])
             atomic_json(journal, state)
             on_status(f"Audio production complete: {result['duration_seconds']:.2f} seconds.")

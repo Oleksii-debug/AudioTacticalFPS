@@ -832,6 +832,15 @@ class RecordingService:
                 return quiet
 
             try:
+                # State feedback and runtime verification may have received a
+                # control request. Do not acquire monitoring for a take that
+                # cannot start; recheck after opening for concurrent requests.
+                check()
+                if stop_requested():
+                    completion = 'stopped'
+                    break
+                if pause_requested():
+                    continue
                 if monitor_output is not None:
                     monitor = DryMonitor()
                     monitor.open(options.sample_rate, options.channels, monitor_output, cancelled=cancelled)
@@ -879,6 +888,7 @@ class RecordingService:
                         or reader.getframerate() != options.sample_rate
                         or reader.getnchannels() != options.channels or count > remaining):
                     raise ValueError('A recording segment differs from the selected PCM frame allowance.')
+            check()
             ended_by = ('stopped' if stop_requested() else 'duration-limit' if frames + count >= maximum
                         else 'paused' if pause_seen else 'device-ended')
             if count:

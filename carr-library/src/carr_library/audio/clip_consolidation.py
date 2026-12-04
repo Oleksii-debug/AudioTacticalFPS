@@ -103,7 +103,8 @@ def decode_receipt(value, *, name=None):
     return value
 
 
-def _asset(root, record, *, cancelled, expected_identity=None):
+def _asset(root, record, *, cancelled, readers, expected_identity=None):
+    check_cancelled(cancelled)
     path = checked_directory(root / 'assets') / record['asset']
     source_info = regular_file(path)
     if source_info.st_nlink != 1:
@@ -111,28 +112,40 @@ def _asset(root, record, *, cancelled, expected_identity=None):
     stamp = file_identity(source_info)
     if expected_identity is not None and stamp != expected_identity:
         raise ValueError('A retained consolidation input changed.')
-    with verified_reader(path, expected_identity=stamp):
-        info = audio.wav_info(path)
-        actual = {'asset': path.name, 'bytes': regular_file(path).st_size,
-                  'sha256': sha256_file(path, cancelled=cancelled, expected_identity=stamp),
-                  'sample_rate': info.rate, 'channels': info.channels, 'frames': info.frames}
-        if actual != record:
-            raise ValueError('Consolidation provenance differs from its retained audio bytes.')
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+    check_cancelled(cancelled)
+    info = audio.wav_info(path)
+    check_cancelled(cancelled)
+    actual = {'asset': path.name, 'bytes': regular_file(path).st_size,
+              'sha256': sha256_file(path, cancelled=cancelled, expected_identity=stamp),
+              'sample_rate': info.rate, 'channels': info.channels, 'frames': info.frames}
+    if actual != record:
+        raise ValueError('Consolidation provenance differs from its retained audio bytes.')
+    check_cancelled(cancelled)
     return path, stamp
 
 
 def verify_receipt(root, path, *, cancelled=lambda: False):
-    """Check all three retained audio identities without invoking FFmpeg."""
+    """Retain the receipt and all three PCM identities through final verification."""
+    check_cancelled(cancelled)
     root, path = checked_directory(root), Path(path)
     if path.parent != root or not is_receipt_name(path.name):
         raise ValueError('Choose a retained consolidation receipt in this project.')
-    if regular_file(path).st_nlink != 1:
+    receipt_info = regular_file(path)
+    if receipt_info.st_nlink != 1:
         raise ValueError('A consolidation receipt cannot have hard-link aliases.')
-    value = decode_receipt(read_json(path, limit=MAX_RECEIPT_BYTES), name=path.name)
-    for row in value['inputs']:
+    with ExitStack() as readers:
+        # A receipt is not a verified snapshot if an earlier input or the
+        # receipt itself can change while a later input is being checked.
+        readers.enter_context(verified_reader(path, expected_identity=file_identity(receipt_info)))
         check_cancelled(cancelled)
-        _asset(root, row['audio'], cancelled=cancelled)
-    _asset(root, value['output'], cancelled=cancelled)
+        value = decode_receipt(read_json(path, limit=MAX_RECEIPT_BYTES), name=path.name)
+        check_cancelled(cancelled)
+        for row in value['inputs']:
+            _asset(root, row['audio'], cancelled=cancelled, readers=readers)
+            check_cancelled(cancelled)
+        _asset(root, value['output'], cancelled=cancelled, readers=readers)
+        check_cancelled(cancelled)
     check_cancelled(cancelled)
     return value
 

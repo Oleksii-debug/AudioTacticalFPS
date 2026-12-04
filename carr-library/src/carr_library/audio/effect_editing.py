@@ -102,7 +102,8 @@ def _rewrite_script(script, plan, chains, *, master_effects, master_mix, voice, 
         if len(selected) != len(role.effects):
             raise ValueError('The effect directives no longer match the current plan.')
         insertion = (selected[0] if selected else declared[-1] + 1
-                     if declared else _before_line_directives(lines, first_speech.get(name, 0)))
+                     if declared else 0 if name == 'Narrator' else
+                     _before_line_directives(lines, first_speech.get(name, 0)))
         ending = (_ending(lines[insertion]) if insertion < len(lines) else '') or default_ending
         available = list(zip(role.effects, (lines[index] for index in selected)))
         added = []
