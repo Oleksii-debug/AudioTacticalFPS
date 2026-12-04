@@ -102,7 +102,7 @@ jobs:
               "carr-library/tests/qualification/test_gemma4_installed_probe.py": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
               "carr-library/tests/qualification/test_gemma4_owner_controller.py": "92e1adaea506db86498cb4e15c7874b0b9da053f",
               "carr-library/tests/qualification/test_gemma4_exports.py": "551cfa85a07e4ed5f458a54d8fe67c2379b8d9b0",
-              "carr-library/tests/qualification/test_gemma4_session.py": "135a72365fd202299965ea781627c62504142efa",
+              "carr-library/tests/qualification/test_gemma4_session.py": "9002fa94398ae7465aebed0247001a1b09ebcc5c",
               "carr-library/tests/qualification/test_gemma4_native_pe.py": "11a8cef932e868e956618af350ff071e27f7e6c4",
               "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
               "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
@@ -141,24 +141,13 @@ jobs:
               return result
           old,new=leaves(base),leaves("HEAD")
           assert git("rev-parse","HEAD")==os.environ["GITHUB_SHA"]
-          assert git("rev-list","--parents","-n","1","HEAD").split()[1:]==["d8f30e356734c04daab4db57c9c3b209b4656241"]
-          assert git("rev-list","--parents","-n","1","HEAD^").split()[1:]==["bc3a8a6714f6499947d72553040d1026389cf139"]
-          assert git("rev-list","--parents","-n","1","HEAD^^").split()[1:]==[base]
+          assert git("rev-list","--parents","-n","1","HEAD").split()[1:]==["3a28977f7db318c4e1124601eb21d1379bf4cfb7"]
+          assert git("rev-list","--parents","-n","1","HEAD^").split()[1:]==["d8f30e356734c04daab4db57c9c3b209b4656241"]
+          assert git("rev-list","--parents","-n","1","HEAD^^").split()[1:]==["bc3a8a6714f6499947d72553040d1026389cf139"]
+          assert git("rev-list","--parents","-n","1","HEAD^^^").split()[1:]==[base]
           assert set(git("diff","--name-only","HEAD^","HEAD").splitlines())=={
               ".github/workflows/resonance-gemma4-owner-native.yml",
-              "carr-library/packaging/build_gemma4_owner_kit.py",
-              "carr-library/packaging/qualified-windows-application-wheel-inputs.json",
-              "carr-library/packaging/setup-nvda-owner-inputs.json",
-              "carr-library/scripts/prepare_owner_engine_core.ps1",
-              "carr-library/scripts/qualification/gemma4/gemma4_core.py",
-              "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py",
-              "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py",
-              "carr-library/scripts/read_qualified_application_wheel.py",
-              "carr-library/scripts/read_setup_asset_bytes.py",
-              "carr-library/scripts/read_standard_setup_owner_assets.py",
-              "carr-library/tests/qualification/test_gemma4_protocol.py",
               "carr-library/tests/qualification/test_gemma4_session.py",
-              "carr-library/tests/qualification/test_gemma4_worker.py",
           }
           assert len(old)==3259 and len(new)==3305
           assert set(new)-set(old)=={*additions,workflow}
