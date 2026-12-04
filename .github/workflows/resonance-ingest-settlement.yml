@@ -40,6 +40,7 @@ on:
       - 'carr-library/tests/storage/test_res12_revision_savepoint_owners.py'
       - 'carr-library/tests/search/test_res11_gold_metadata_binding.py'
       - 'carr-library/tests/search/_res11_source_fixture.py'
+      - 'carr-library/tests/packaging/test_ci_check_spawn_origins.py'
       - 'carr-library/tests/conftest.py'
       - 'carr-library/scripts/ci_check.py'
       - 'carr-library/scripts/evaluate_retrieval.py'
@@ -139,8 +140,9 @@ jobs:
               'tests/storage/test_revisions.py',
               'tests/storage/test_res12_revision_savepoint_owners.py',
               'tests/search/test_res11_gold_metadata_binding.py',
+              'tests/packaging/test_ci_check_spawn_origins.py',
           ]
-          assert len(suites) == 27 and len(suites) == len(set(suites))
+          assert len(suites) == 28 and len(suites) == len(set(suites))
           assert all(Path(suite).is_file() and '::' not in suite for suite in suites)
           (result / 'required-suites.json').write_text(json.dumps(suites, indent=2) + '\n', encoding='utf-8')
           paths = ['src', 'bootstrap', 'scripts', 'pyproject.toml',
