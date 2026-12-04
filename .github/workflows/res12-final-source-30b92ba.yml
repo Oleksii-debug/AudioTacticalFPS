@@ -1,0 +1,294 @@
+name: RES12 final integrated source recovery qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-final-source-30b92ba.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 30b92ba1077c11a794ae745db1e7d6ae46253804
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source, dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = 30b92ba1077c11a794ae745db1e7d6ae46253804
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 9c1a78a7f5025b8a2e702c0f746b30d273bfa8d0
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_windows_json_rename_cleanup.py)" = 56536501ed1c0203b43260f0b7945bcc4b678749
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_read_descriptor_adoption.py)" = 0460252b04c9b2586d48c241ec98be8d96dc4796
+          test "$(git rev-parse HEAD:carr-library/packaging/prepare_windows_ocr.py)" = f663d828e8c17fcfe622bef53d9b1c579b2541b3
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/backup.py)" = 85e5663866019309604452d073c3f182dc241c22
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = 465051d14b498b37de0268d7f46fd390b64c912e
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/broker.py)" = 83f173333341636af559fd5f8264db05bddb6187
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_locks.py)" = d77c55b9e7ea741351be68f3e31af62631a4c236
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/pending_backup.py)" = c4869818dd4df14f68452a5e2521270e09a05dd3
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/ui/save_all.py)" = 6dc766fcee512623f8fdc8d60fe5625686737e1c
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_state.py)" = eb550c3b067f250043c12bfa45b2e5e475cfa741
+          test "$(git rev-parse HEAD:carr-library/packaging/windows-ocr.lock.json)" = 7311c6bed03dea727f63cd369d95be44a8bb93e3
+          test "$(git rev-parse HEAD:carr-library/scripts/windows_incremental_backup_smoke.py)" = c7734c4546aecd5538fc579747e09b9a3fe654f1
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_retained_lease_slots.py)" = 85ce0e17141f36a342614758bd6dedd841c3210a
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_legacy_lease_retirement.py)" = 8cd033c737a60ad840ba889e75f23e808f3b476c
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_per_lease_release_race.py)" = 1806157bec613b6c1656f606d8fd29aebf0a404b
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_ambiguous_runtime_restore.py)" = 65e5b54aeeb831754f3d6db9557255c24aea4001
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/extract/page_ocr.py)" = e57c3f7f75d8531dc1674e5133c85af73e88bd63
+          test "$(git rev-parse HEAD:carr-library/tests/extract/test_page_ocr.py)" = 53bd3d002bf4cc5631b0971bd742f11492d90dc1
+          test "$(git rev-parse HEAD:carr-library/tests/extract/test_res10_tsv_text_authority.py)" = 2040ee47d5155e334fd7f2eaabf55e2763dc8286
+          test "$(git rev-parse HEAD:carr-library/tests/ui/test_res12_final_stop_dirty_recheck.py)" = c76485896ae602718e1c377f6002d496a7ca4e11
+          test "$(git rev-parse HEAD:carr-library/tests/loopback/test_res12_qwen_versioned_backup.py)" = 3d10090218a91efcd5eefdedec9b07877e99b60a
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_retained_lock_admission.py)" = 5bc0da5fdd0351b452d0c4844ccef72b3e560b12
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Complete graph and Save All storage contracts
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/storage/test_res12_real_complete_graph.py tests/storage/test_res12_backup_writer_close.py tests/storage/test_library_backup.py tests/storage/test_pending_backup.py tests/storage/test_backup_boundary.py tests/storage/test_backup_pending_integration.py tests/ui/test_save_all.py tests/ui/test_save_all_current_drafts.py tests/ui/test_res12_dirty_predicate_boundary.py tests/ui/test_res12_save_final_stop.py tests/ui/test_res12_save_generation.py tests/ui/test_res12_save_admission.py tests/ui/test_save_all_receipt_delivery.py tests/ui/test_res12_final_stop_dirty_recheck.py --junitxml=res12-native-results/graph.xml
+      - name: Chunk rollback and ZIP manifest exact regressions
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/audio/test_res12_chunk_rollback_owner.py tests/audio/test_res12_chunk_rollback_primary.py tests/audio/test_res12_manifest_close.py tests/audio/test_res12_owned_stage_cleanup.py tests/audio/test_res12_owned_stage_stream.py tests/audio/test_res12_stage_close.py
+      - name: Descriptor recovery with explicit platform skips
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/storage/test_res12_descriptor_close.py --junitxml=res12-native-results/descriptor.xml
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/descriptor.xml').findall('.//testcase')
+          assert len(cases) == 10, len(cases)
+          skipped = sum(c.find('skipped') is not None for c in cases)
+          assert skipped == (6 if os.name == 'nt' else 0), skipped
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('Exact descriptor cases:', len(cases)-skipped, 'PASS,', skipped, 'platform SKIP')
+          PY
+      - name: Require Linux local FFmpeg and English OCR
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null || ! command -v tesseract >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg tesseract-ocr tesseract-ocr-eng
+          fi
+          ffmpeg_path="$(readlink -f "$(command -v ffmpeg)")"
+          test -x "$ffmpeg_path"
+          command -v ffprobe
+          tesseract --list-langs
+          tesseract --list-langs | grep -Fx eng
+          printf 'CARR_FFMPEG=%s\n' "$ffmpeg_path" >> "$GITHUB_ENV"
+      - name: Prepare the existing pinned Windows FFmpeg runtime (no app install)
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res12-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res12-native-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the existing pinned Windows OCR runtime (no app install)
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'res12-ocr'
+          $cache = Join-Path $root 'cache'
+          $ocr = Join-Path $root 'runtime'
+          New-Item -ItemType Directory -Force $cache | Out-Null
+          python packaging/prepare_windows_ocr.py --cache $cache --output $ocr --source-archive (Join-Path $root 'ocr-corresponding-source.tar') --download
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $ocr 'ocr-manifest.json') -Destination res12-native-results/ocr-manifest.json
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $ocr 'tesseract.exe') --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $languages = & (Join-Path $ocr 'tesseract.exe') --list-langs --tessdata-dir (Join-Path $ocr 'tessdata')
+          if ($LASTEXITCODE -ne 0 -or 'eng' -notin $languages -or 'ukr' -notin $languages) { throw 'Required pinned OCR languages unavailable.' }
+          $languages
+      - name: Combined reader, restore, broker and fixed gate regressions
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/audio/test_res12_reader_close.py tests/storage/test_res12_restore_writer_close.py tests/audio/test_chunk_cache_budget.py tests/test_res12_broker_io_cleanup.py tests/test_res12_persistent_admission_gate.py --junitxml=res12-native-results/new-regressions.xml
+      - name: Newly merged descriptor and Studio ZIP regressions plus candidate JSON rename
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/audio/test_res12_read_descriptor_adoption.py tests/audio/test_res12_windows_json_rename_cleanup.py tests/audio/test_res12_project_restore_close.py tests/test_res12_native_validation_cleanup.py tests/test_res12_resource_metadata_close.py --junitxml=res12-native-results/descriptor-adoption.xml
+      - name: POSIX non-truncating acquisition regressions
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Linux'
+        run: python scripts/ci_check.py tests/test_res12_native_lock_nontruncating.py
+      - name: Require real encoder and OCR identity
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, os, shutil, subprocess
+          from pathlib import Path
+          for name, env in (('ffmpeg', 'CARR_FFMPEG'), ('tesseract', '')):
+              raw = os.environ.get(env) if env else None
+              selected = raw or shutil.which(name)
+              if not selected or not Path(selected).is_file():
+                  raise SystemExit(name + ' NOT_RUN: executable unavailable')
+              p = Path(selected).resolve()
+              with p.open('rb') as stream:
+                  digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+              print(name, p, digest)
+              subprocess.run([str(p), '-version' if name == 'ffmpeg' else '--version'], check=True)
+          PY
+      - name: Crash, cache reuse, actual encoder and audio backup
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/audio/test_res12_real_export_recovery.py tests/audio/test_res12_media_recovery.py tests/audio/test_res12_chunk_recovery.py tests/audio/test_res12_uncertain_receipt.py tests/audio/test_audio_backup.py tests/audio/test_project_backup.py --junitxml=res12-native-results/audio-recovery.xml
+      - name: Import OCR, transcription, translation and SQLite crash recovery
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/storage/test_pending_backup_ocr.py tests/storage/test_res12_transcription_crash_links.py tests/storage/test_translation_structure_backup.py tests/storage/test_res12_historical_roundtrip.py tests/storage/test_crash_backup.py tests/test_res12_resource_boundaries.py --junitxml=res12-native-results/queue-recovery.xml
+      - name: Protected exchange and no inherited authorization
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -c "import cryptography; print('cryptography', cryptography.__version__)"
+          python -m pytest -ra -q tests/sync/test_res12_crypto_ownership.py tests/sync/test_res12_pending_transfer.py tests/sync/test_res12_portable_archive.py tests/sync/test_res12_portable_component_graph.py tests/sync/test_res12_portable_pending_binding.py tests/sync/test_res12_portable_restore_copy.py tests/sync/test_res12_portable_tree_admission.py tests/sync/test_res12_portable_zip_boundary.py tests/sync/test_res12_protected_archive.py tests/sync/test_res12_vault_manifest.py tests/sync/test_res12_vault_native_recovery.py tests/storage/test_backup_assistant_state.py --junitxml=res12-native-results/protected-transfer.xml
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/protected-transfer.xml').findall('.//testcase')
+          assert cases, 'No protected-transfer tests collected.'
+          skips = [c.find('skipped').get('message', '') for c in cases if c.find('skipped') is not None]
+          assert all(os.name == 'nt' and 'POSIX' in reason for reason in skips), skips
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('Protected transfer and approval boundary:', len(cases)-len(skips), 'PASS,', len(skips), 'platform SKIP')
+          PY
+      - name: Native Windows Save All and Ctrl+S in EN and UK
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -B tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit 30b92ba1077c11a794ae745db1e7d6ae46253804 --language en --output res12-native-results/save-en.json
+          python -B tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit 30b92ba1077c11a794ae745db1e7d6ae46253804 --language uk --output res12-native-results/save-uk.json
+      - name: Native Windows incremental backup and separate-root restore
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit 30b92ba1077c11a794ae745db1e7d6ae46253804 --output res12-native-results/incremental.json
+      - name: Isolated English incremental backup native control
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        run: python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit 30b92ba1077c11a794ae745db1e7d6ae46253804 --language en --output res12-native-results/incremental-en.json
+      - name: Isolated Ukrainian incremental backup native control
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        run: python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit 30b92ba1077c11a794ae745db1e7d6ae46253804 --language uk --output res12-native-results/incremental-uk.json
+      - name: Ensure actual OCR restore test was executed
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/queue-recovery.xml').findall('.//testcase')
+          matches = [c for c in cases if c.attrib['name'] == 'test_actual_reviewed_ocr_checkpoint_retains_attestation_and_resumes']
+          assert len(matches) == 1 and not any(matches[0].find(x) is not None for x in ('failure','error','skipped')), 'Actual OCR recovery did not pass.'
+          PY
+      - name: Integrated native reservation migration and publication
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/test_res12_legacy_lease_retirement.py tests/test_res12_per_lease_release_race.py tests/test_res12_retained_lease_slots.py tests/audio/test_res12_publication_flush_close.py --junitxml=res12-native-results/retained-slots.xml
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/retained-slots.xml').findall('.//testcase')
+          assert len(cases) == 32, len(cases)
+          assert sum(c.find('skipped') is not None for c in cases) == (8 if os.name == 'nt' else 0)
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          PY
+      - name: Four actual offline restore routes on the same integrated source
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/storage/test_res12_ambiguous_runtime_restore.py --junitxml=res12-native-results/ambiguous.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/ambiguous.xml').findall('.//testcase')
+          assert len(cases) == 4, len(cases)
+          assert not any(c.find(k) is not None for c in cases for k in ('failure','error','skipped'))
+          PY
+      - name: Adjacent changed OCR source regressions
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/extract/test_page_ocr.py tests/extract/test_res10_tsv_text_authority.py --junitxml=res12-native-results/ocr-adjacent.xml
+      - name: Newly accepted Qwen and native lock recovery contracts
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/loopback/test_res12_qwen_versioned_backup.py tests/test_res12_retained_lock_admission.py --junitxml=res12-native-results/late-recovery.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/late-recovery.xml').findall('.//testcase')
+          assert len(cases) == 8, len(cases)
+          assert not any(c.find(k) is not None for c in cases for k in ('failure','error','skipped'))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-integrated-${{ matrix.os }}-${{ github.run_attempt }}
+          path: carr-library/res12-native-results/
+          if-no-files-found: warn
+          retention-days: 7
