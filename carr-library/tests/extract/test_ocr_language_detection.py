@@ -232,3 +232,18 @@ def test_runtime_fingerprint_keeps_exact_detector_hash_cancellation(monkeypatch)
     with pytest.raises(InterruptedError) as caught:
         runtime_identity(Config(automatic_languages=True))
     assert caught.value is stopped
+
+
+@pytest.mark.parametrize('language,model', [('en', 'eng'), ('uk', 'ukr'), ('sk', 'slk')])
+@pytest.mark.parametrize('truncated', [False, True])
+def test_model_selection_requires_complete_language_sample(language, model, truncated):
+    decision = {'status': 'confident', 'language': language,
+                'confidence': .99, 'margin': .95, 'sample_truncated': truncated}
+    assert lid.choose_model(decision, ('eng', 'ukr', 'slk')) == (
+        (None, 'truncated_language_sample') if truncated else (model, 'selected'))
+
+
+@pytest.mark.parametrize('status', ['low_confidence', 'insufficient_text'])
+def test_truncated_sample_does_not_override_existing_abstention(status):
+    assert lid.choose_model({'status': status, 'language': None,
+                             'sample_truncated': True}, ('eng',)) == (None, status)

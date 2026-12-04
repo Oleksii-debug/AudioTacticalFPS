@@ -89,10 +89,14 @@ def _conflicting_line(words, language, detector, remaining, allowance):
             decision = detector.identify(text)
             reviewed += 1
             if decision['status'] == 'confident':
-                if decision['language'] != language:
+                if decision.get('sample_truncated'):
+                    reason = 'truncated_language_sample'
+                elif decision['language'] != language:
                     return {'source_line': list(line), 'detection': decision}, reviewed, False, unverified
-                continue
-            reason = decision['status']
+                else:
+                    continue
+            else:
+                reason = decision['status']
         if unverified is None:
             unverified = {'source_line': list(line), 'reason': reason}
     return None, reviewed, False, unverified
