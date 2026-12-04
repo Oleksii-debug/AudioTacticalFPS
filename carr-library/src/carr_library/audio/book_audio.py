@@ -1,5 +1,6 @@
 """Saved book reviews use only the current managed Studio and production engine."""
 from dataclasses import asdict, dataclass
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -13,6 +14,29 @@ from .book_export import output_parent, output_name, export_part
 from .jobs import checked_directory, read_json, project_lock
 from .managed import ManagedProjects
 from .runtime import resolve_ffmpeg
+
+
+def _retain_book_error_receipts(error, books):
+    """Keep acknowledged exports on the original failure, never grant retry authority."""
+    receipts = tuple({'plan': book['plan'], 'items': tuple(deepcopy(book['items']))}
+                     for book in books if book['items'])
+    if receipts:
+        error.book_audio_receipts = receipts
+    else:
+        # A caller may raise the same exception object in another invocation.
+        # Earlier receipts cannot stand in for exports acknowledged this time.
+        error.__dict__.pop('book_audio_receipts', None)
+
+
+def accepted_book_exports(error):
+    """Copy the invocation's acknowledged exports for failure reporting only."""
+    books = getattr(error, 'book_audio_receipts', ())
+    if not books:
+        return {}
+    books = deepcopy(books)
+    destinations = [item['destination'] for book in books for item in book['items']]
+    return {'accepted_books': books, 'accepted_parts': len(destinations),
+            'accepted_destinations': destinations}
 
 
 @dataclass(frozen=True)
@@ -210,15 +234,19 @@ class BookAudioService:
 
     def run(self, plan_id, destination, *, approval, cancelled=lambda: False,
             guard=lambda: None, progress=None):
-        plan = self.load(plan_id)
-        review = self.review(plan, destination, cancelled=cancelled, guard=guard)
-        if not review.prepared or approval != review.fingerprint:
-            raise ValueError('Prepare and review the current book destinations before Run.')
-        from ..operations import ResourceBroker, ResourceCancelled
-        from .jobs import RenderCancelled
-        from .production import render_project
-        renderer = self.renderer or render_project
-        broker = ResourceBroker.for_app(self.library.root, cancelled=cancelled)
+        try:
+            plan = self.load(plan_id)
+            review = self.review(plan, destination, cancelled=cancelled, guard=guard)
+            if not review.prepared or approval != review.fingerprint:
+                raise ValueError('Prepare and review the current book destinations before Run.')
+            from ..operations import ResourceBroker, ResourceCancelled
+            from .jobs import RenderCancelled
+            from .production import render_project
+            renderer = self.renderer or render_project
+            broker = ResourceBroker.for_app(self.library.root, cancelled=cancelled)
+        except BaseException as error:
+            _retain_book_error_receipts(error, ())
+            raise
         rows = []
         def notify(message):
             if progress is not None:
@@ -227,6 +255,7 @@ class BookAudioService:
                 except Exception:
                     pass
         for index in range(1, len(plan.parts) + 1):
+            acknowledged = False
             try:
                 def source_guard():
                     self._validate(plan, cancelled, guard)
@@ -248,6 +277,9 @@ class BookAudioService:
                         exported = export_part(plan, index, result, audio,
                             Path(review.output_parent), review.parent_identity, broker=broker,
                             cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+                        rows.append({'index': index, 'job': plan.job_id(index),
+                                     'retained_completion': True, **exported})
+                        acknowledged = True
                 if result is None:
                     ffmpeg = resolve_ffmpeg(self.ffmpeg)
                     if ffmpeg is None:
@@ -262,17 +294,22 @@ class BookAudioService:
                         exported = export_part(plan, index, result, audio,
                             Path(review.output_parent), review.parent_identity, broker=broker,
                             cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
-            except (InterruptedError, ResourceCancelled, RenderCancelled):
-                if not self._stopping(cancelled):
+                        rows.append({'index': index, 'job': plan.job_id(index),
+                                     'retained_completion': False, **exported})
+                        acknowledged = True
+                # Record publication before lock cleanup. A later stop withdraws
+                # only the next part; cleanup failure still propagates below.
+                if self._stopping(cancelled) and index < len(plan.parts):
+                    break
+            except (InterruptedError, ResourceCancelled, RenderCancelled) as error:
+                if acknowledged or not self._stopping(cancelled):
+                    _retain_book_error_receipts(error, ({'plan': plan.id, 'items': rows},))
                     raise
                 # Preserve earlier durable exports when a later part stops.
                 break
-            rows.append({'index': index, 'job': plan.job_id(index),
-                         'retained_completion': retained_completion, **exported})
-            # A completed publication remains acknowledged even if a stop
-            # arrives immediately afterwards; only the next part is withdrawn.
-            if self._stopping(cancelled) and index < len(plan.parts):
-                break
+            except BaseException as error:
+                _retain_book_error_receipts(error, ({'plan': plan.id, 'items': rows},))
+                raise
         return tuple(rows)
 
 
