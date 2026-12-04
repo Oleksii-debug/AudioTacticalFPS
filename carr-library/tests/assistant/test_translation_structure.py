@@ -261,3 +261,109 @@ def test_observer_exception_cannot_relabel_or_repeat_durable_structured_output(r
     assert len(text_calls(transport)) == 4
     service.resume(identity)
     assert len(text_calls(transport)) == 4
+
+
+
+@pytest.mark.parametrize('source,target,words', [
+    ('en', 'uk', ('Review', 'article', 'now', 'Olena 42: bank and bridge.')),
+    ('uk', 'en', ('Огляд', 'стаття', 'зараз', 'Олена 42: замок та міст.')),
+])
+def test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventory(
+        tmp_path, source, target, words):
+    # Reuse the actual numeric-loopback HTTP fixture, not a second fake gateway.
+    from carr_library.assistant.translation import language_approval
+    from carr_library.providers import BudgetLedger, ProfileStore, ProviderGateway, ProviderProfile
+    from tests.assistant.test_translation import Vault
+    from tests.assistant.test_res09_gateway_loopback import endpoint, encoded, assert_no_credential
+
+    root = tmp_path / 'local-heading'
+    root.mkdir()
+    catalog = [dict(code='en', name='English', targets=['uk']),
+               dict(code='uk', name='Українська', targets=['en'])]
+
+    def reply(method, path, body):
+        if (method, path) == ('GET', '/languages'):
+            return 200, 'application/json', encoded(catalog), None
+        if (method, path) == ('POST', '/translate'):
+            value = json.loads(body)
+            return 200, 'application/json', encoded({'translatedText': 'T: ' + value['q']}), None
+        return 404, 'application/json', b'{}', None
+
+    with endpoint(reply) as server:
+        vault = Vault()
+        vault.on_get = lambda: pytest.fail('Local translation must not retrieve credentials.')
+        profiles = ProfileStore(root / 'api-connections.json', vault)
+        profile = profiles.save(ProviderProfile(
+            'local-heading', 'Synthetic local model', 'libretranslate-local',
+            server.origin, 'fixture', ('translation',), local=True))
+        gateway = ProviderGateway(BudgetLedger(root / 'api-operations.sqlite'), vault=vault)
+        service = TranslationService(root, gateway=gateway, profiles=profiles)
+        service.refresh_languages(profile, approval=language_approval(profile))
+
+        code = chr(96) + 'keep_this(12)' + chr(96)
+        first, label, last, paragraph = words
+        value = (f'## {first} {code} QX-17 [{label}](https://a.invalid/a(b)) {last} ##\r\n'
+                 f'\r\n{paragraph}')
+        document = capture_text(value, markdown=True)
+        parts, mask = parts_and_mask(value, document)
+        expected = [part for part, remote in zip(parts, mask) if remote]
+        assert expected == list(words)
+
+        def posted():
+            return [json.loads(body) for method, path, _, body in server.requests
+                    if (method, path) == ('POST', '/translate')]
+
+        preview = service.preview(profile, value, source, target, structure=document)
+        assert preview['calls'] == len(expected) and preview['estimated_cost'] == '0'
+        approval = translation_approval(profile, value, source, target, 0, structure=document)
+        assert approval.mode == 'LOCAL_ONLY' and approval.budget_micros == 0
+        identity = service.submit(profile, value, source, target, approval=approval, structure=document)
+        assert not posted()
+
+        stop = Event()
+
+        def progress(*args):
+            if posted():
+                stop.set()
+
+        assert service.resume(identity, cancelled=stop.is_set, progress=progress)['status'] == 'paused'
+        assert [row['q'] for row in posted()] == expected[:1]
+        paused = deepcopy(service.jobs.load(identity))
+        accepted = deepcopy(paused['receipts'])
+
+        # A fresh, well-formed but changed inventory must not authorize remaining chunks.
+        catalog[0]['name'] = 'English changed'
+        service.refresh_languages(profile, approval=language_approval(profile))
+        with pytest.raises(ValueError, match='inventory changed'):
+            service.resume(identity)
+        assert service.jobs.load(identity) == paused
+        assert [row['q'] for row in posted()] == expected[:1]
+
+        catalog[0]['name'] = 'English'
+        service.refresh_languages(profile, approval=language_approval(profile))
+        reopened = TranslationService(root, gateway=gateway, profiles=profiles)
+        assert reopened.resume(identity)['status'] == 'complete'
+        reopened.resume(identity)
+        assert [row['q'] for row in posted()] == expected
+        assert all(row['source'] == source and row['target'] == target for row in posted())
+        job = reopened.jobs.load(identity)
+        assert job['receipts'][:len(accepted)] == accepted
+        assert job['source_text'] == value and job['structure'] == document
+        for part, remote, allocation, receipt in zip(parts, mask, job['allocations'], job['receipts']):
+            if remote:
+                assert allocation == 0 and receipt['operation_id'] is not None
+            else:
+                assert allocation is None and receipt['text'] == part and receipt['operation_id'] is None
+        ledger = gateway.ledger.report(identity)
+        assert len(ledger) == len(expected)
+        assert all(row['estimate_micros'] == 0 and row['state'] == 'complete' for row in ledger)
+        for _, _, headers, _ in server.requests:
+            assert_no_credential(headers)
+        destination = tmp_path / 'heading-export'
+        reopened.export(identity, destination)
+        assert (destination / 'original.txt').read_bytes() == value.encode('utf-8')
+        derivative = ''.join('T: ' + part if remote else part for part, remote in zip(parts, mask))
+        assert (destination / 'translated.txt').read_bytes() == derivative.encode('utf-8')
+        page = (destination / 'structured-bilingual.html').read_text(encoding='utf-8')
+        assert page.count('<section><h2>') == 1
+        assert code in page and 'https://a.invalid/a(b)' in page
