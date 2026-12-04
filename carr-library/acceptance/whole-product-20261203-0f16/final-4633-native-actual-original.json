@@ -1,0 +1,288 @@
+{
+  "schema": "res02-current-native-installer-outcome/1",
+  "status": "NATIVE_JOB_SUCCESS_RECEIVER_PENDING",
+  "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+  "product_tree_from_producer": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+  "branch": "resonance/res02-complete-integrated-20261203-0f16",
+  "workflow": ".github/workflows/carr-windows.yml",
+  "run_id": 47244949850,
+  "run_attempt": 1,
+  "event": "push",
+  "job_id": 144745737102,
+  "job_conclusion": "success",
+  "started_at": "2026-12-04T01:37:00Z",
+  "completed_at": "2026-12-04T02:08:38Z",
+  "raw_original": {
+    "path": "/tmp/resonance-native-4633-0f16/original.log",
+    "bytes": 300720,
+    "sha256": "cfb32e15f368313fa9dcb220044b92bf294fe82dfd6562bc63533c8c9a62c75a",
+    "git_blob": "bd3471bea33705afe2cd9cd3d789d8f2fdbd7511"
+  },
+  "api_originals": {
+    "attempt_jobs": "b9cd2c0ed54f5e68ba0bfff98417ff13457997ad",
+    "run_at_observation": "eb38fd01865d29c729f30407c3affe9a53c4996d",
+    "artifacts": "e3b73d73ece3d1a072278a1fb819941c5d9a6b7f"
+  },
+  "step_metadata_boundary": {
+    "terminal_job_success": "CONFIRMED",
+    "all_20_step_completion": "NOT_CLAIMED_FROM_INCOMPLETE_STEP_SNAPSHOTS",
+    "detail": "At collection, the attempt job and step-summary responses still exposed unfinished step rows while the job conclusion was success. Full original log independently contains standard and delivery PASS receipts, complete product uploads, and post-job cleanup. The unsupported generic /actions/jobs endpoint was not bypassed."
+  },
+  "separate_counts": {
+    "installed_pytest_modules": [
+      {
+        "path": "tests/e2e/test_semantic_runtime.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "tests/extract/test_ocr_language_detection.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "tests/packaging/test_ocr_language_detector_inventory.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "installed_pytest_total": 42,
+    "installed_package_files_verified": 481,
+    "desktop_native_checks": 14,
+    "acquisition_contract_tests": 9,
+    "prestandard_voice_phases": 15,
+    "installed_standard_voices": 3,
+    "standard_installed_NVDA_checks": {
+      "en": 36,
+      "uk": 36
+    },
+    "counts_are_distinct_scopes": "Do not add modules, checks, phases, voices, or repeated contexts into an invented test total."
+  },
+  "standard_lifecycle": {
+    "schema": 1,
+    "status": "PASS",
+    "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "setup_sha256": "d9c9cf06eafab56d851c5792ebd799d798398221a51a42c77a1360cd49ffe0aa",
+    "bundle_manifest_sha256": "d035ebf05fd625350b5d3b921f5ce256058ab3626e9710d2b10e6f67ab9d3a9e",
+    "actual_inno_install": true,
+    "actual_offline_runtime_bootstrap": true,
+    "per_user_start_menu": true,
+    "per_user_repair_uninstall_registration": true,
+    "fresh_shortcut_collision_refused": true,
+    "uninstaller_wrapper_removed": true,
+    "native_launcher_prelaunch_lease": true,
+    "live_job_preserved": true,
+    "repair_retains_modified_and_foreign_files": true,
+    "actual_repair": true,
+    "actual_uninstall": true,
+    "populated_library_bytes_preserved": true,
+    "actual_ordinary_native_launch": true,
+    "actual_saved_ukrainian_restart": true,
+    "desktop_semantic_inference": "PASS",
+    "ordinary_launch_sha256": "b384eb31a5c1866188da99d7c5d8c53dae3da783327bbd4496c2d97fdd7e7af7",
+    "desktop_first_run_sha256": "29f29452857bb263aeb27eafaa7a1ece27039f3a8ec756dc99170dc1662820eb",
+    "ukrainian_voice_setup": "PASS",
+    "installed_ukrainian_voices": 3,
+    "ukrainian_voice_receipt_sha256": "631dbbda6c1ebec35c4cff7d04705ba4cf3e71b025efa17ac1d7d24ad9303c0e",
+    "voice_native_runtime_admission": "system32",
+    "authenticode_verified": false,
+    "nvda_verified": true,
+    "actual_installed_nvda": "PASS",
+    "nvda_qualification_sha256": "e7ca1cb5e5e2b1b6ec6523ef6d636c76ab87a21ff266cc48e6d4a381ce4a6606",
+    "nvda_languages": [
+      "en",
+      "uk"
+    ],
+    "actual_installed_musicgen": "PASS",
+    "musicgen_qualification_sha256": "facab7ed963ee0d1d64e191f040a9c1c0cc3d490081bd175ae9609508056bc9b",
+    "musicgen_runtime_builder": {
+      "archive_bytes": 738210079,
+      "archive_sha256": "375ae824c2ad7ca97488f4286403e07101de754524e47bfeacd1a49f39b921d3",
+      "files": 32764,
+      "manifest_sha256": "eb84be824fe6976016cdda310e8acf6c1ebbd1940710d9bc084e37972a098b00",
+      "source_commit": "9a31f57fd68ca2f1bf777e18b9bf295df2e6bfd3",
+      "unpacked_bytes": 2441528207,
+      "workflow_run_id": 47083884069
+    },
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "braille": "NOT_RUN",
+    "unprivileged_account_qualification": "NOT_RUN",
+    "native_network_trace": "NOT_RUN",
+    "release_status": "unsigned-private-candidate"
+  },
+  "candidate_output": {
+    "manifest_sha256": "d035ebf05fd625350b5d3b921f5ce256058ab3626e9710d2b10e6f67ab9d3a9e",
+    "setup_bytes": 664882522,
+    "setup_sha256": "d9c9cf06eafab56d851c5792ebd799d798398221a51a42c77a1360cd49ffe0aa",
+    "first_party_wheel_sha256": "879b48ea80cb64aced833d86a9c9ca00883de530288a135642cb17aa39c3a859",
+    "base_runtime_components": 55,
+    "sealed_runtime_components": 56,
+    "runtime_sbom_sha256": "b64dcb151e29b6edc5d8e8ea3bef5dd4c83068c9bc4904011c5907a119978921",
+    "spelling_wheel_sha256": "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66",
+    "setup_status": "QUALIFIED_BY_PRODUCER",
+    "final_promotion": "PENDING_FULL_RUN_AND_RECEIVER"
+  },
+  "musicgen_original_receipt_summary": {
+    "status": "PASS",
+    "standard_installed_product": "PASS",
+    "setup_exit": 0,
+    "generation_exit": 0,
+    "actual_neural_seconds": 2,
+    "worker_launch_count": 1,
+    "worker_launch_errors": [],
+    "worker_launch_route": "carr_library.audio.engines.start_owned_process",
+    "actual_worker": {
+      "cwd": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\private\\relocated-components\\MusicGen-9b8d35b5",
+      "executable": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\private\\relocated-components\\MusicGen-9b8d35b5\\runtime\\python.exe",
+      "pid": 7600,
+      "worker_sha256": "6ccb59458b2ad6d45c11130f9e822de607b0301e032d9f6512662296710690e5"
+    },
+    "audio": {
+      "frames": 96000,
+      "integrated_lufs": -45.72,
+      "loudness_range_lu": 0,
+      "measurement": "FFmpeg loudnorm input measurements",
+      "path": "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\private\\outputs\\relocated-musicgen.wav",
+      "peak_pcm16": 1092,
+      "sample_rate": 48000,
+      "sha256": "b731a84d6d400f0f2d57415daf71bbd49f382ac74381b08593f879c819640ce4",
+      "true_peak_dbfs": -29.54
+    },
+    "selected_profile_name": "Music",
+    "profile_manifest": "92f3dea05c20d766874bab4bce1dc303ae5731a7465060c159ef36820d19faec",
+    "restarted_saved_profile_generation": "PASS",
+    "original_paths_absent": [
+      "D:\\a\\_temp\\native-preinstall-acceptance\\musicgen-runtime-input\\MusicGenRuntime-Windows-x64.zip",
+      "D:\\a\\_temp\\res05-musicgen-windows-0f16"
+    ],
+    "selected_archive_absent_before_restart": true,
+    "native_ffmpeg_picker": "PASS",
+    "configured_native_programs": 5,
+    "actual_python_denial_probes": 3,
+    "native_program_egress": "ENFORCED",
+    "owned_egress_cleanup": "PASS",
+    "seconds": 824.891,
+    "listening": "NOT_RUN",
+    "multi_hour_neural_generation": "NOT_RUN"
+  },
+  "artifacts": [
+    {
+      "id": 15798850326,
+      "name": "Resonance-Windows-semantic-ocr-core-4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "bytes": 676330903,
+      "digest": "sha256:707a26c97c02d3331ef0c169306848ffd8121eeb8122ec083ac50085ce9ae703",
+      "source": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "created_at": "2026-12-04T02:08:27Z",
+      "expires_at": "2026-12-18T02:08:21Z"
+    },
+    {
+      "id": 15797520786,
+      "name": "Resonance-Windows-complete-4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "bytes": 664927224,
+      "digest": "sha256:3a969d622260bcbafbf513f696979760f6ed579fb1652d6a0368fd8af23f3026",
+      "source": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "created_at": "2026-12-04T02:08:20Z",
+      "expires_at": "2026-12-18T02:08:15Z"
+    },
+    {
+      "id": 15797325814,
+      "name": "native-preinstall-qualification-4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "bytes": 376492,
+      "digest": "sha256:86c1400fd9179fc0acf45b66f0255ec8d3eab01b1663f8b3de59ef9446ef49eb",
+      "source": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "created_at": "2026-12-04T02:08:30Z",
+      "expires_at": "2026-12-11T02:08:29Z"
+    }
+  ],
+  "primary_artifact_boundary": {
+    "id": 15797520786,
+    "producer_upload_count": 9,
+    "expected_member_names": [
+      "ResonanceSetup.exe",
+      "START_HERE_UK.txt",
+      "setup-build.json",
+      "standard-installer-qualification.json",
+      "standard-ukrainian-voice-qualification.json",
+      "standard-nvda-qualification.json",
+      "standard-musicgen-qualification.json",
+      "core-installation-qualification.json",
+      "standard-delivery-verification.json"
+    ],
+    "membership_source": "Pinned producer file list and original upload log reports 9 files; primary archive has not been downloaded here.",
+    "downloaded_primary_zip": "NOT_RUN",
+    "receiver_validation": "PENDING"
+  },
+  "textual_artifact_readback": {
+    "id": 15797325814,
+    "bytes": 376492,
+    "sha256": "86c1400fd9179fc0acf45b66f0255ec8d3eab01b1663f8b3de59ef9446ef49eb",
+    "members": 93,
+    "total_uncompressed": 3475821,
+    "all_full_member_crc_sha": "PASS",
+    "bounded_read_only": "No archive member executed.",
+    "readback_blob": "d60cecc3839f471fc119ae7b79ef6be88b99d5a5",
+    "receipt_chain_blob": "b579747a272ae2f1c6b57a5512de975e66e7610e"
+  },
+  "exact_original_receipt_blobs": {
+    "receipt-delivery-standard-installer__musicgen-installed__generation.json": "8dea3c1efb9ca10bc41314eed93cf76552cb1e52",
+    "receipt-delivery-standard-installer__musicgen-installed__setup.json": "5ffaaae0bb17ba2a6a3bef12663114c3368d5c39",
+    "receipt-delivery-standard-installer__musicgen-installed__qualification.json": "c364f1ccfebc7e86d2106d61933fe16245ab1691",
+    "receipt-delivery-standard-installer__musicgen-installed__egress.json": "3445e443ccff7c621657ae577f77a4fbdbaf4c95",
+    "receipt-delivery-standard-installer__musicgen-installed__egress-plan.json": "a91600f83a2330c100edcf9fc7da378d29879dc7",
+    "receipt-delivery-standard-installer__result.json": "26d5b75d037a200a15df04051c68554935dad8df",
+    "receipt-delivery-standard-installer__setup-build.json": "2c0e0e494f4efc49528f8e060797a17647f5f92d",
+    "receipt-delivery-standard-installer__standard-nvda-qualification.json": "2e90afb09418e575d9d73690c6c3c275193ab578",
+    "receipt-delivery-standard-installer__ukrainian-voice-installed__installed-ukrainian-voices.json": "c8ed31a4ae4dad1f4eecc02e6c72f50f9c1c7d39",
+    "receipt-native-preinstall-qualification.json": "f3707ffc66899f5fa8bc976f897b3730a8094061",
+    "receipt-native-setup-help.json": "a652241d5f21f19eb66d292eff80dc5bb78a12fa",
+    "receipt-musicgen-runtime-acquisition.json": "47a5c5353c52bab67f3918d4bb2c374ac3be7f60",
+    "text-artifact-readback.json": "d60cecc3839f471fc119ae7b79ef6be88b99d5a5"
+  },
+  "printed_transcripts": {
+    "standard-installer": {
+      "blob": "041f748da5eb070805a3c29453d94c20d670aedd",
+      "source_start": 1427,
+      "source_end": 1480,
+      "representation": "PRINTED_LOG_TRANSCRIPT_WITH_GITHUB_TIMESTAMPS_REMOVED; NOT_ORIGINAL_ARTIFACT_BYTES"
+    },
+    "standard-delivery": {
+      "blob": "510fea965a5f15fb782f0123a5bbb7b1b2c8729a",
+      "source_start": 1888,
+      "source_end": 1941,
+      "representation": "PRINTED_LOG_TRANSCRIPT_WITH_GITHUB_TIMESTAMPS_REMOVED; NOT_ORIGINAL_ARTIFACT_BYTES"
+    },
+    "core-installation": {
+      "blob": "bae6e9597f19378da392525bfed8c72a16f76d89",
+      "source_start": 1942,
+      "source_end": 2032,
+      "representation": "PRINTED_LOG_TRANSCRIPT_WITH_GITHUB_TIMESTAMPS_REMOVED; NOT_ORIGINAL_ARTIFACT_BYTES"
+    },
+    "musicgen-acquisition": {
+      "blob": "85c76494a70d2c42721137df6e24b20f0129bd0b",
+      "source_start": 1274,
+      "source_end": 1274,
+      "representation": "PRINTED_LOG_TRANSCRIPT_WITH_GITHUB_TIMESTAMPS_REMOVED; NOT_ORIGINAL_ARTIFACT_BYTES"
+    },
+    "installed-desktop": {
+      "blob": "91469a319bbdf0f8b85a145ca7355189383c8d2b",
+      "source_start": 1048,
+      "source_end": 1048,
+      "representation": "PRINTED_LOG_TRANSCRIPT_WITH_GITHUB_TIMESTAMPS_REMOVED; NOT_ORIGINAL_ARTIFACT_BYTES"
+    }
+  },
+  "scope_limits": {
+    "entire_carr": "NOT_CLAIMED_IN_THIS_NATIVE_JOB_OUTCOME",
+    "final_manifest": "NOT_PROMOTED",
+    "private_components": "NOT_RUN_HERE",
+    "signing": "UNSIGNED_PRIVATE_CANDIDATE",
+    "physical_listening": "NOT_RUN",
+    "manual_NVDA": "NOT_RUN",
+    "no_historical_PASS_inheritance": true,
+    "no_tests_or_model_reruns_by_research_agent": true
+  }
+}

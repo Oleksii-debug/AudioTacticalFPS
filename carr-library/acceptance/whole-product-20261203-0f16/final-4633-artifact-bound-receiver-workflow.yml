@@ -1,0 +1,67 @@
+name: RES02 read-only final installer artifact verification
+
+on:
+  push:
+    branches:
+      - diagnostics/res02-final-artifact-receiver-20261203-0f16
+    paths:
+      - .github/workflows/res02-final-artifact-receiver.yml
+      - .github/scripts/res02_receive_final_artifact.py
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res02-final-artifact-receiver-20261203-0f16
+  cancel-in-progress: false
+
+jobs:
+  verify-retained-product:
+    name: Read-only exact standard installer bytes and four public gates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash --noprofile --norc -e -o pipefail {0}
+    env:
+      RECEIVER_WRAPPER_BLOB: e5a986cb9eb8dbf209ef37e2b825bec8342a94ec
+    steps:
+      - name: Check out only the exact verification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Select isolated CPython 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify and compile the reviewed read-only wrapper
+        timeout-minutes: 2
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, os, pathlib, sys
+          path = pathlib.Path(".github/scripts/res02_receive_final_artifact.py")
+          raw = path.read_bytes()
+          expected = os.environ["RECEIVER_WRAPPER_BLOB"]
+          actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+          if actual != expected:
+              raise SystemExit("The read-only wrapper differs from its reviewed source.")
+          compile(raw, str(path), "exec")
+          print("WRAPPER_SOURCE_COMPILE_PASS", actual, sys.version, flush=True)
+          PY
+      - name: Download and verify the retained source-qualified installer artifact
+        timeout-minutes: 27
+        env:
+          RES02_RECEIVER_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B -X utf8 "$GITHUB_WORKSPACE/.github/scripts/res02_receive_final_artifact.py" \
+            --work "$RUNNER_TEMP/res02-final-receiver-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Retain original API snapshots and the exact verification result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-final-installer-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/res02-final-receiver-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          if-no-files-found: warn
+          retention-days: 14

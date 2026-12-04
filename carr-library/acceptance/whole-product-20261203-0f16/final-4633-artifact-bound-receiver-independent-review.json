@@ -1,0 +1,191 @@
+{
+  "schema": "res-final-receiver-actual-artifact-independent-review/1",
+  "status": "APPROVED_SOURCE_AND_ACTUAL_ARTIFACT_METADATA_ONLY",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "root_tree": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+    "product_tree": "0ba174f0a808e64ce0c01e3f812a0d1180893e4c",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16"
+  },
+  "inputs": [
+    {
+      "name": "proof",
+      "blob": "5f3eec6722653f507ecdebc76c20433aa9c31a93",
+      "bytes": 2938,
+      "sha256": "4c33fe0938c5871358859be304a5f16ac6b015fa9e851f0eb25707d31869b44b"
+    },
+    {
+      "name": "wrapper",
+      "blob": "e5a986cb9eb8dbf209ef37e2b825bec8342a94ec",
+      "bytes": 21881,
+      "sha256": "88ad322b3b3593d5bc9be211ddb56298898b3760acb0ad302cae46249d9bbdf1"
+    },
+    {
+      "name": "oldwrapper",
+      "blob": "787b986be43c1a79f85a722d96dbc929e84ef774",
+      "bytes": 21727,
+      "sha256": "536a5b0bdb116214035a9d805bf6c07fa79b21245a3da33e5cd5409b53f509ed"
+    },
+    {
+      "name": "workflow",
+      "blob": "32e6a25ca4c87afbfa1952c253014c27bbd44a71",
+      "bytes": 2698,
+      "sha256": "0fb7248302bc2b8b8455f5b9e7165b60672ae7cf4af6c75818477ee5f9985c8e"
+    },
+    {
+      "name": "oldworkflow",
+      "blob": "9783a7eaf05f7d4b0523e2c92b45b82d4a9dbabd",
+      "bytes": 2698,
+      "sha256": "ae68931d36dcba4dce294af255e2b5dff377043eb9ddf71c664cfdeb8c739811"
+    },
+    {
+      "name": "artifact_metadata",
+      "blob": "e3b73d73ece3d1a072278a1fb819941c5d9a6b7f",
+      "bytes": 4033,
+      "sha256": "aa03c9ef0457f22508f00699e1a53dafde4a46407309db6dcdef4bca35e655b4"
+    },
+    {
+      "name": "run_metadata",
+      "blob": "eb38fd01865d29c729f30407c3affe9a53c4996d",
+      "bytes": 13712,
+      "sha256": "7f47c217393b2a5d3dfcf840214fe916404516934d64b1f2d6a6bfeb09d22e34"
+    },
+    {
+      "name": "offline",
+      "blob": "6da4ebb4eee858158e4043b9310278b4255936da",
+      "bytes": 76217,
+      "sha256": "81fefb5fc61656bdb8382589fd00646b950e5d4e2ca4c70ae53e83d1f96e2f66"
+    }
+  ],
+  "changes": [
+    {
+      "path": ".github/scripts/res02_receive_final_artifact.py",
+      "baseline": "787b986be43c1a79f85a722d96dbc929e84ef774",
+      "candidate": "e5a986cb9eb8dbf209ef37e2b825bec8342a94ec",
+      "change": "ARTIFACT_BINDING = None becomes the one exact independently observed artifact dictionary.",
+      "binding": {
+        "id": 15797520786,
+        "bytes": 664927224,
+        "sha256": "3a969d622260bcbafbf513f696979760f6ed579fb1652d6a0368fd8af23f3026",
+        "carr_run_attempt": 1
+      },
+      "assignment_occurrences": 1,
+      "reverse_whole_bytes_equal": true
+    },
+    {
+      "path": ".github/workflows/res02-final-artifact-receiver.yml",
+      "baseline": "9783a7eaf05f7d4b0523e2c92b45b82d4a9dbabd",
+      "candidate": "32e6a25ca4c87afbfa1952c253014c27bbd44a71",
+      "change": "Only one wrapper Git blob pin.",
+      "replacement_occurrences": 1,
+      "reverse_whole_bytes_equal": true
+    }
+  ],
+  "actual_metadata": {
+    "artifact_original": "e3b73d73ece3d1a072278a1fb819941c5d9a6b7f",
+    "run_original": "eb38fd01865d29c729f30407c3affe9a53c4996d",
+    "unique_selected_record": {
+      "id": 15797520786,
+      "node_id": "MDg6QXJ0aWZhY3QxNTc5NzUyMDc4Ng==",
+      "name": "Resonance-Windows-complete-4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "size_in_bytes": 664927224,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15797520786",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15797520786/zip",
+      "expired": false,
+      "digest": "sha256:3a969d622260bcbafbf513f696979760f6ed579fb1652d6a0368fd8af23f3026",
+      "created_at": "2026-12-04T02:08:20Z",
+      "updated_at": "2026-12-04T02:08:20Z",
+      "expires_at": "2026-12-18T02:08:15Z",
+      "workflow_run": {
+        "id": 47244949850,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "4633cfb4791dc081e58efd66fd77a0ae21f1c521"
+      }
+    },
+    "source_run": {
+      "id": 47244949850,
+      "head_sha": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+      "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+      "run_attempt": 1,
+      "path": ".github/workflows/carr-windows.yml",
+      "event": "push",
+      "tree": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "checked_fields": [
+      "unique artifact ID",
+      "exact complete artifact name",
+      "size_in_bytes integer and exact length",
+      "full SHA256 digest",
+      "expired false",
+      "source commit and branch",
+      "producer run47244949850",
+      "run attempt1 from original current run record",
+      "push event and exact CARR workflow path",
+      "repository and head-repository IDs",
+      "source root tree"
+    ],
+    "artifact_binary_read": false
+  },
+  "guard_review": {
+    "offline_receiver_blob_unchanged": "6da4ebb4eee858158e4043b9310278b4255936da",
+    "transport_blob_unchanged": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d",
+    "read_actual_workflow_gate": true,
+    "workflow_gate_requires": [
+      "exact repository/source/workflow path",
+      "complete current-attempt jobs response with total_count equality",
+      "unique positive job IDs, exact run/source/attempt",
+      "exact complete named job set, no unexpected names",
+      "workflow completed/success and every required job completed/success",
+      "actual runner identity and started/completed timestamps"
+    ],
+    "required_jobs": {
+      "CARR": 4,
+      "NVDA": 2,
+      "voices": 1,
+      "editions": 1,
+      "total": 8
+    },
+    "wrapper_control_flow": "Every role is resolved through current-attempt run_snapshot and the reviewed offline workflow_gate before the selected archive is downloaded. Non-PASS gates return code3 before binary GET. CARR attempt must equal bound attempt1.",
+    "source_pin_tree_admission_unchanged": true,
+    "archive_9_member_and_receipt_verifier_unchanged": true,
+    "private_join_approval_is_None": true,
+    "read_only_contents_and_actions_permissions_unchanged": true,
+    "download_token_only_in_acquisition_step": true,
+    "offline_receiver_subprocess_has_token_variables_removed": true,
+    "no_installer_model_or_archive_member_execution": true,
+    "no_archive_extraction": true,
+    "time_byte_output_limits_unchanged": true,
+    "CORE_M_only_derived_from_successful_offline_receipt_binding": true,
+    "whole_product_readiness_not_established_by_public_core_verification": true
+  },
+  "prepared_candidate": {
+    "commit": "51bec4a221b5b16e94669118f2d0298801b6baa6",
+    "root_tree": "963548406d98b091467317606a35781774addb07",
+    "parent": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "intended_branch": "diagnostics/res02-final-artifact-receiver-20261203-0f16",
+    "author_candidate_proof": "14c4429f86c6c75c07f4a54cc80dd6956668bf05",
+    "author_reports_exact_two_added_paths_and_3189_old_leaves_unchanged": true,
+    "candidate_identity_and_exact_two_file_blob_pins_match_this_review": true,
+    "full_candidate_tree_not_refetched_for_this_narrow_delta_review": true,
+    "status": "UNPUBLISHED_NOT_EXECUTED"
+  },
+  "execution": {
+    "independent_compile_or_tests": "NOT_RUN",
+    "author_compile_and_python311_grammar": "PASS_AS_RECORDED_IN_5f3e_PROOF",
+    "fresh_live_run_poll": "NOT_RUN",
+    "archive_download": "NOT_RUN",
+    "receiver_execution": "NOT_RUN",
+    "refs_changed": false,
+    "qualified_final_CORE_M": null,
+    "private_join": "UNBOUND",
+    "owner_archive": "NOT_RUN"
+  },
+  "publication_condition": "All four exact-current source4633 workflows and all eight required current-attempt jobs must be independently observed SUCCESS before publishing or executing this candidate. The original run snapshot used here is still in_progress and cannot satisfy that condition.",
+  "conclusion": "No concrete blocker in the exact artifact-binding and wrapper-pin delta. This approves prepared source and actual metadata only; it does not accept the artifact content or establish final delivery."
+}

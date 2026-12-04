@@ -1,0 +1,77 @@
+﻿{
+    "prefix":  "Res05-User-47244949850-1-1b53f885ce21428da54ad886a69645b3",
+    "native_syscall_trace":  "NOT_MEASURED",
+    "status":  "ENFORCED",
+    "scope":  "Five exact native program rules and three actual Python connect probes",
+    "machine_wide_sandbox":  "NOT_CLAIMED",
+    "rules":  [
+                  {
+                      "direction":  "Outbound",
+                      "enabled":  true,
+                      "name":  "Res05-User-47244949850-1-1b53f885ce21428da54ad886a69645b3-0",
+                      "program":  "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Scripts\\python.exe",
+                      "action":  "Block"
+                  },
+                  {
+                      "direction":  "Outbound",
+                      "enabled":  true,
+                      "name":  "Res05-User-47244949850-1-1b53f885ce21428da54ad886a69645b3-1",
+                      "program":  "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\runtime\\python.exe",
+                      "action":  "Block"
+                  },
+                  {
+                      "direction":  "Outbound",
+                      "enabled":  true,
+                      "name":  "Res05-User-47244949850-1-1b53f885ce21428da54ad886a69645b3-2",
+                      "program":  "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\private\\relocated-components\\MusicGen-9b8d35b5\\runtime\\python.exe",
+                      "action":  "Block"
+                  },
+                  {
+                      "direction":  "Outbound",
+                      "enabled":  true,
+                      "name":  "Res05-User-47244949850-1-1b53f885ce21428da54ad886a69645b3-3",
+                      "program":  "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\private\\relocated-components\\MusicGen-9b8d35b5\\runtime\\pythonw.exe",
+                      "action":  "Block"
+                  },
+                  {
+                      "direction":  "Outbound",
+                      "enabled":  true,
+                      "name":  "Res05-User-47244949850-1-1b53f885ce21428da54ad886a69645b3-4",
+                      "program":  "D:\\a\\_temp\\native-preinstall-acceptance\\musicgen-qualified-audio\\runtime\\ffmpeg.exe",
+                      "action":  "Block"
+                  }
+              ],
+    "negative_probes":  [
+                            {
+                                "observed":  {
+                                                 "status":  "DENIED",
+                                                 "python":  "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Scripts\\python.exe",
+                                                 "error":  "PermissionError"
+                                             },
+                                "status":  "DENIED",
+                                "program":  "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\.venv\\Scripts\\python.exe",
+                                "exit_code":  0
+                            },
+                            {
+                                "observed":  {
+                                                 "status":  "DENIED",
+                                                 "python":  "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\runtime\\python.exe",
+                                                 "error":  "PermissionError"
+                                             },
+                                "status":  "DENIED",
+                                "program":  "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\Resonance installed Ω\\app\\runtime\\python.exe",
+                                "exit_code":  0
+                            },
+                            {
+                                "observed":  {
+                                                 "status":  "DENIED",
+                                                 "python":  "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\private\\relocated-components\\MusicGen-9b8d35b5\\runtime\\python.exe",
+                                                 "error":  "PermissionError"
+                                             },
+                                "status":  "DENIED",
+                                "program":  "D:\\a\\_temp\\native-preinstall-acceptance\\standard-lifecycle\\musicgen-user-qualification\\private\\relocated-components\\MusicGen-9b8d35b5\\runtime\\python.exe",
+                                "exit_code":  0
+                            }
+                        ],
+    "schema":  "res05-owned-program-egress/1"
+}
