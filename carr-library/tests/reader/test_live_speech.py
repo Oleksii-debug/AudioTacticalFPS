@@ -470,3 +470,39 @@ def test_retained_payload_lease_prevents_false_completion_after_a_write(prepared
         assert SpeechPositionStore(session.root).load(session.text)['cursor'] == 0
     session.close()
     assert not excerpt.path.exists()
+
+
+@pytest.mark.parametrize('first,separator,second', [
+    ('The value is 3.14.', ' ', 'Next sentence.'),
+    ('Температура 36.6 градуса.', ' ', 'English follows.'),
+    ('«Версія 1.2.3.»', ' ', 'Нова версія.'),
+    ('The date is 03.12.2026.', '\r\n', 'Наступний рядок.'),
+    ('The value is ٣.١٤.', '\u2028', 'Another line.'),
+    ('Fullwidth value ３.１４!', '\u2029', 'Наступний абзац.'),
+    ('Ціна 7.50?', '\u0085', 'Yes.'),
+    ('3.14', '\n', 'No punctuation before line break.'),
+    ('Value 1..', ' ', '2 starts another sentence.'),
+    ('Step 1.', ' ', '2 follows.'),
+    ('Номер 2.', '', 'Далі.'),
+    ('«Value 1.»', ' ', '2 follows.'),
+])
+def test_sentence_navigation_retains_numeric_dots_and_exact_source(first, separator, second):
+    source = first + separator + second
+    original = text_hash(source)
+    for cursor in range(len(first)):
+        span = select_range(source, 'sentence', cursor=cursor)
+        assert (span.start, span.end) == (0, len(first))
+        assert source[span.start:span.end] == first
+    for cursor in range(len(first) + len(separator), len(source) + 1):
+        span = select_range(source, 'sentence', cursor=cursor)
+        expected_start = len(first) if separator == ' ' else len(first) + len(separator)
+        assert (span.start, span.end) == (expected_start, len(source))
+    assert text_hash(source) == original
+
+
+def test_sentence_navigation_streams_a_long_dotted_numeric_sequence():
+    first = '1.' * 100_000 + '2.'
+    source = first + ' Next.'
+    for cursor in (0, 100_001, len(first) - 1):
+        assert select_range(source, 'sentence', cursor=cursor) == SpeechSelection(0, len(first))
+    assert select_range(source, 'sentence', cursor=len(first)) == SpeechSelection(len(first), len(source))
