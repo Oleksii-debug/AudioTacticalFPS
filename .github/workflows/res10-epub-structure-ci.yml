@@ -23,7 +23,36 @@ jobs:
           git rev-parse HEAD | tee ../res10-evidence/head.txt
           git rev-parse HEAD:./src/carr_library/extract/epub_ordered.py | tee ../res10-evidence/blob.txt
           sha256sum src/carr_library/extract/epub_ordered.py tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py | tee ../res10-evidence/sha256.txt
+          git fetch --no-tags --depth=1 origin f8f69e66c8c3ac2efd9d9701255b05ff8ea70839
+          cp src/carr_library/extract/epub_ordered.py ../res10-evidence/candidate.py
+          git show f8f69e66c8c3ac2efd9d9701255b05ff8ea70839:carr-library/src/carr_library/extract/epub_ordered.py > src/carr_library/extract/epub_ordered.py
+          git hash-object src/carr_library/extract/epub_ordered.py | tee ../res10-evidence/baseline-blob.txt
+          set +e
+          python -B -m pytest -q -rs --junitxml=../res10-evidence/baseline.xml tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py > ../res10-evidence/baseline.txt 2>&1
+          baseline_code=$?
+          set -e
+          cat ../res10-evidence/baseline.txt
+          test "$baseline_code" -eq 1
+          cp ../res10-evidence/candidate.py src/carr_library/extract/epub_ordered.py
+          git diff --exit-code -- src/carr_library/extract/epub_ordered.py
           python -B -m pytest -q -rs --junitxml=../res10-evidence/result.xml tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py | tee ../res10-evidence/pytest.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          def cases(path):
+              return {(t.get('classname'),t.get('name')): t for t in ET.parse(path).iter('testcase')}
+          before = cases('../res10-evidence/baseline.xml')
+          after = cases('../res10-evidence/result.xml')
+          assert before.keys() == after.keys()
+          failed = [k for k,t in before.items() if t.find('failure') is not None]
+          assert len(failed) >= 20
+          assert all(any(name.startswith(prefix) for prefix in (
+              'test_head_cannot_', 'test_nested_document_', 'test_reversed_document_',
+              'test_navigation_label_cannot_', 'test_navigation_container_cannot_',
+              'test_navigation_head_uses_', 'test_ncx_nested_')) for _,name in failed)
+          assert not any(t.find('error') is not None or t.find('skipped') is not None for t in before.values())
+          assert not any(t.find('failure') is not None or t.find('error') is not None or t.find('skipped') is not None for t in after.values())
+          print('Baseline failures reproduced:',len(failed),'candidate passed:',len(after))
+          PY
           python - <<'PY'
           import xml.etree.ElementTree as ET
           root = ET.parse('../res10-evidence/result.xml').getroot()
