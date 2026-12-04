@@ -25,6 +25,7 @@ PRODUCT = "1eae3436afd9c7ea78c326e9651d53a6200c4a50"
 PRODUCT_TREE = "b9f51430941002b7f96ba1121909f03f26c93248"
 CARRIER_BLOB = "d9013cdb1771fdacd87d9eb34bec5e6536f9c512"
 PACKAGER_BLOB = "7a0775c648386aeea682732023d63a4700b32346"
+PUBLISHER_BLOB = "a6b1dbe00e48d887924c8780531898431fb40138"
 GUIDE_BLOB = "595293b0b493a2583c77cec4d0333be04f9b4d28"
 SCHEMA = "resonance.musicgen-installed-companion/1"
 DELIVERY_SCHEMA = "resonance.musicgen-installed-companion-delivery/1"
@@ -32,7 +33,7 @@ MIB = 1024**2
 MAX_ARCHIVE = 2 * 1024**3 - 1
 MAX_EVIDENCE = 64 * MIB
 MAX_SOURCE_EXPANDED = 192 * MIB
-SOURCE_CASES = 43
+SOURCE_CASES = 44
 DIAGNOSTICS = frozenset((
     ".github/scripts/musicgen_continuation_carrier.py",
     ".github/scripts/invoke-musicgen-continuation-offline.ps1",
@@ -229,13 +230,19 @@ def write_archive(path, entries, package, carrier):
 
 
 def verify_archive(path, expected, package, carrier):
-    """Read every ordinary raw ZIP member and require the complete inverse."""
+    """Require the original physical ZIP closure and every raw member's inverse."""
     package._rows(expected)
+    layout, _ = load_bound(package.SOURCE / "packaging/create_delivery.py", PUBLISHER_BLOB)
     info = package.plain(path)
     require(info.st_nlink == 1 and 0 < info.st_size <= MAX_ARCHIVE,
             "The complete ZIP is not a bounded independent file.")
     with package.verified_reader(path, expected_identity=package.file_identity(info)) as held:
         checksum = carrier.held_hash(held, info.st_size)
+        end = zipfile._EndRecData(held)
+        require(end is not None and end[zipfile._ECD_SIZE] <= 32 * MIB
+                and end[zipfile._ECD_ENTRIES_TOTAL] <= package.MAX_FILES
+                and not end[zipfile._ECD_DISK_NUMBER] and not end[zipfile._ECD_DISK_START],
+                "The physical ZIP directory exceeds its fixed bound.")
         held.seek(0)
         with zipfile.ZipFile(held, "r") as archive:
             members = archive.infolist()
@@ -250,10 +257,17 @@ def verify_archive(path, expected, package, carrier):
                 require(entry.orig_filename == entry.filename and not entry.is_dir()
                         and entry.create_system == 3
                         and stat.S_ISREG(entry.external_attr >> 16)
+                        and entry.external_attr & 0xffff == 0
                         and entry.flag_bits & ~0x800 == 0
                         and entry.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
                         and entry.file_size == wanted["bytes"],
                         "A ZIP member has an alias, unsupported type, flags or length.")
+            # Exact existing public producer functions close local/central
+            # headers, ZIP64 local sizes, inter-member gaps and deflate tails.
+            offsets = layout._zip_layout(held, end, members, lambda: False)
+            for entry in members:
+                layout._compressed_frame(held, entry, offsets[entry.filename], lambda: False)
+                wanted = expected[entry.filename]
                 digest, count = hashlib.sha256(), 0
                 with archive.open(entry, "r") as incoming:
                     while block := incoming.read(MIB):

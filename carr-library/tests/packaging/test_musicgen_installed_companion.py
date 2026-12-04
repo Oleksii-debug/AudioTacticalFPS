@@ -322,3 +322,13 @@ def test_late_earlier_file_mutation_is_denied_or_refused_before_publication_succ
     assert attempted == [output / "code.zip"]
     assert output.is_dir() and not stage.exists()
     assert not (root / "companion-delivery.json").exists()
+
+
+def test_original_physical_zip_guard_refuses_unlisted_trailer_despite_valid_members(tmp_path):
+    target, expected = archive(tmp_path.resolve(), {"MusicGen-CPU/code/a.dll": b"original code"})
+    with target.open("ab", buffering=0) as stream:
+        stream.write(b"unlisted trailing bytes")
+    with zipfile.ZipFile(target) as ordinary_reader:
+        assert ordinary_reader.read("MusicGen-CPU/code/a.dll") == b"original code"
+    with pytest.raises(ValueError, match="Unsupported ZIP envelope"):
+        API.verify_archive(target, expected, PACKAGE, CARRIER)
