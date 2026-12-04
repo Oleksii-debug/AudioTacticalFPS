@@ -32,13 +32,13 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15844729838
-          EXPECTED_SIZE = 852744
-          EXPECTED_SHA = "5cc8383264828d07e9eab56a342bca86dfa96391c82cea83caf2e589964154d3"
-          EXPECTED_FILES = 66
-          SOURCE = "eaa0d9138aefe9ccf3b407d83d9b09cdd719e7aa"
-          ORIGINAL_RUN = 47344753406
-          ORIGINAL_STATUS = "FAILURE"
+          ARTIFACT_ID = 15856263002
+          EXPECTED_SIZE = 1384710
+          EXPECTED_SHA = "6d75b70e4644c2588899cdc909f674731be8cdcb80d8fe7f764defed9f6cd33e"
+          EXPECTED_FILES = 276
+          SOURCE = "0f84beaee09d6350050f658528a926abf91c4ec6"
+          ORIGINAL_RUN = 47351833378
+          ORIGINAL_STATUS = "SUCCESS"
           REQUIRED_SUFFIXES = (
               "source/source-contracts.json",
               "core/source-wheel-before.json",
@@ -51,6 +51,7 @@ jobs:
               "reused-windows-application-wheel-original-receipt.json",
               "qualified-windows-application-wheel-requests.json",
               "qualified-windows-application-wheel-input.json",
+              "native/run/all64-review.json",
           )
           
           def require(value, message):
