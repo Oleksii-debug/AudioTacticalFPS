@@ -1,0 +1,310 @@
+{
+  "schema": "resonance-hymt3-installed-integration-preparation/1",
+  "status": "SOURCE_PREPARATION_ONLY_NOT_EXECUTED",
+  "candidate": {
+    "commit": "4647606c1643bc55647ad4e47927ffaf340aefeb",
+    "tree": "2a9518df91496214d0e03c64f2fe15f13edeac3a",
+    "leaf_count": 3694,
+    "workflow_count": 66
+  },
+  "purpose": "Prepare one genuine portable-installed base18 Hy3 integration qualification using only public source, dependency, build and installer inputs. Exercise the actual installed TranslationService, ResourceBroker, model HTTP gateway, durable job receipts, explicit Stop and Resume, and offline review draft.",
+  "scope": "PORTABLE_INSTALLED_BASE18_HY3_ONLY",
+  "product": {
+    "commit": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
+    "tree": "e49317e09374846497ce76060e9863627b54753d",
+    "source_tree": "ff704b4d98a73a0921bae0ec7708821c21641ca1",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+  },
+  "parent_preservation": {
+    "base_count": 3682,
+    "current_count": 3694,
+    "all_base_preserved": true,
+    "modified": [],
+    "deleted": [],
+    "added": [
+      {
+        "path": ".github/workflows/hymt3-installed-product-native.yml",
+        "sha": "98034897986f682e99191c695f12ce9e22f581a0",
+        "size": 13281,
+        "mode": "100644"
+      },
+      {
+        "path": ".github/workflows/hymt3-installed-product-source.yml",
+        "sha": "cfb06bc1d028ab38f5f14b70aad93964efb8cf9d",
+        "size": 10744,
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/docs/acceptance/HYMT3_EPHEMERAL_INSTALLED_CARRIER_20261204.md",
+        "sha": "35ca274f887fee9e690f7cddf42b9ea46fe03803",
+        "size": 4294,
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/docs/acceptance/hymt3-integration-source-admission.json",
+        "sha": "6166ed424332a02a8c9b13fe9c70a969a50048b3",
+        "size": 745,
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/packaging/hymt3-integration-source.lock",
+        "sha": "c9d0b46e18b3b5ceb843992ac3ec8aadc60ed30c",
+        "size": 1338,
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/scripts/hymt3_integration_carrier_inputs.json",
+        "sha": "aed444f7ec080499c4360cbd48b7e6806b999b9a",
+        "size": 170645,
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/scripts/prepare_hymt3_integration_carrier.py",
+        "sha": "1b04d62356757df3cad3fbfc580bacecc88ce847",
+        "size": 56410,
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/scripts/qualify_hymt3_integration_source.py",
+        "sha": "dcd73bc1eb6528e6023de08fd139eadc1935cd5d",
+        "size": 36067,
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/scripts/qualify_hymt3_product_integration.py",
+        "sha": "d8c4a9708990ff418ee667226a90a3d8715cc719",
+        "size": 116697,
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/tests/hymt3_integration_source_cases.json",
+        "sha": "23726a4b30ec42a6f7f759e1976377e94f613055",
+        "size": 12301,
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_hymt3_integration_carrier.py",
+        "sha": "44def7f878e5b2b0112a0fc39ff17704c85db44c",
+        "size": 58999,
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_hymt3_product_integration.py",
+        "sha": "a019ae74950b973fca79be12a8fe8ccaadee979c",
+        "size": 51721,
+        "mode": "100644"
+      }
+    ]
+  },
+  "executable_files": [
+    {
+      "path": "carr-library/scripts/qualify_hymt3_product_integration.py",
+      "git_blob": "d8c4a9708990ff418ee667226a90a3d8715cc719",
+      "bytes": 116697,
+      "sha256": "6a817c2e0b54663564ccd60bfee1e0e4b418d489283e6534915eac89d3649ae5"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_hymt3_product_integration.py",
+      "git_blob": "a019ae74950b973fca79be12a8fe8ccaadee979c",
+      "bytes": 51721,
+      "sha256": "ed3a45e863a8991dd9cc0b924571e7b8e89dc2d9cec87f587d1284e286c1e73b"
+    },
+    {
+      "path": "carr-library/scripts/prepare_hymt3_integration_carrier.py",
+      "git_blob": "1b04d62356757df3cad3fbfc580bacecc88ce847",
+      "bytes": 56410,
+      "sha256": "956daf1fab0c73a2b61e74af4f14b1e0d34a66b5862c2d09dc93198f733c7597"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_hymt3_integration_carrier.py",
+      "git_blob": "44def7f878e5b2b0112a0fc39ff17704c85db44c",
+      "bytes": 58999,
+      "sha256": "16217b2ac72e0fdd6ceed847d783ad7fc7b2463a6123b134f73f46d968c3cb68"
+    },
+    {
+      "path": "carr-library/scripts/hymt3_integration_carrier_inputs.json",
+      "git_blob": "aed444f7ec080499c4360cbd48b7e6806b999b9a",
+      "bytes": 170645,
+      "sha256": "0f3da2065d03f26b49272e4eee263da3d8503e73a75edfd5decb97d2948e836e"
+    },
+    {
+      "path": "carr-library/packaging/hymt3-integration-source.lock",
+      "git_blob": "c9d0b46e18b3b5ceb843992ac3ec8aadc60ed30c",
+      "bytes": 1338,
+      "sha256": "fa6b210239a3a8cdd749e29582ae68ade6e3d16b9ca5ea2c1b1210bec85aaa6a"
+    },
+    {
+      "path": "carr-library/scripts/qualify_hymt3_integration_source.py",
+      "git_blob": "dcd73bc1eb6528e6023de08fd139eadc1935cd5d",
+      "bytes": 36067,
+      "sha256": "02625ce0a696acdd25e25e181574a696de5509a1a7ce0d637b509992b7d92771"
+    },
+    {
+      "path": "carr-library/tests/hymt3_integration_source_cases.json",
+      "git_blob": "23726a4b30ec42a6f7f759e1976377e94f613055",
+      "bytes": 12301,
+      "sha256": "fa500fe8bef158addd525bc89bb1533d21b69b535824b37c40d25797b28c6c86"
+    },
+    {
+      "path": ".github/workflows/hymt3-installed-product-source.yml",
+      "git_blob": "cfb06bc1d028ab38f5f14b70aad93964efb8cf9d",
+      "bytes": 10744,
+      "sha256": "42f74bfc264c833b84e22568c049e2bec8aa4a5462a86ec432663d0f2a848c92"
+    },
+    {
+      "path": ".github/workflows/hymt3-installed-product-native.yml",
+      "git_blob": "98034897986f682e99191c695f12ce9e22f581a0",
+      "bytes": 13281,
+      "sha256": "3c432ab099c5b2cca68e6f9a271a4c7020e811f1b6e8765a6e6908bf64bb79be"
+    },
+    {
+      "path": "carr-library/docs/acceptance/hymt3-integration-source-admission.json",
+      "git_blob": "6166ed424332a02a8c9b13fe9c70a969a50048b3",
+      "bytes": 745,
+      "sha256": "915e7b5b7a3acba82e6d2f5c5629390506afa2d5b74785a7a2f9aba663587adc"
+    }
+  ],
+  "source60": {
+    "driver_blob": "dcd73bc1eb6528e6023de08fd139eadc1935cd5d",
+    "manifest_blob": "23726a4b30ec42a6f7f759e1976377e94f613055",
+    "whole_modules": [
+      {
+        "name": "carrier",
+        "path": "tests/packaging/test_hymt3_integration_carrier.py",
+        "count": 38,
+        "network": "offline",
+        "seconds": 600
+      },
+      {
+        "name": "qualifier",
+        "path": "tests/packaging/test_hymt3_product_integration.py",
+        "count": 22,
+        "network": "numeric-loopback",
+        "seconds": 600
+      }
+    ],
+    "total_literal_methods": 60,
+    "prior_carrier35_unchanged": true,
+    "carrier_redirect_methods_added": 3,
+    "prior_qualifier21_exact_prefix": true,
+    "qualifier_same_owner_method_added": 1,
+    "actual_execution": "NOT_RUN",
+    "skips_permitted": 0,
+    "required_phases_per_node": [
+      "setup",
+      "call",
+      "teardown"
+    ],
+    "expected_complete_phases": 180,
+    "runtime": {
+      "implementation": "CPython",
+      "version": "3.11.18",
+      "architecture_bits": 64,
+      "isolated": 1,
+      "utf8_mode": 1,
+      "dont_write_bytecode": true
+    },
+    "dependencies": {
+      "pytest": "9.0.2",
+      "pluggy": "1.7.0",
+      "iniconfig": "2.3.1",
+      "Pygments": "2.21.0",
+      "colorama": "0.4.6",
+      "setuptools": "84.2.1",
+      "wheel": "0.48.0",
+      "packaging": "26.4",
+      "filelock": "3.29.0"
+    },
+    "budgets": {
+      "module_seconds": 600,
+      "total_seconds": 1800,
+      "stream_bytes": 8388608,
+      "original_bytes": 33554432,
+      "frame_bytes": 16384,
+      "raw_chunk_bytes": 6144
+    },
+    "literal_inventory": "The two full source modules were compared with the manifest; all 38 + 22 top-level method names and order match exactly.",
+    "source_closure": {
+      "payloads": 585,
+      "required_runtime_python": 494,
+      "carrier_fixed_sources": 16,
+      "manifest_explicit_sources": 14,
+      "unique_compilation_inputs": 509,
+      "compilation_row_list_sha256": "6ae94568dde7e90c6a33ba5a7ecb24bef532071f7938a9fbcda850c67e000f63",
+      "verification": "Static immutable-tree path/blob/bytes/mode comparison only. No compile or test execution occurred during this review."
+    },
+    "child_authority": "The source child compiles and executes the already bounded and hash-verified helper bytes in a fresh non-main namespace. The exact admitted helper reader subsequently reads the contract and final source originals. There is no helper path reopen for execution.",
+    "pytest_policy": "The unchanged current ci_check PYTEST_CHILD policy supplies audit/network enforcement, traceback observers and complete collected/phase counters. Carrier is offline; the whole qualifier module is explicitly numeric-loopback. No skip, xfail, deselection or network-policy bypass was introduced.",
+    "retained_evidence": "Exact module stdout/stderr, JUnit, child receipt, before/after source inventories and owner records are retained under the unchanged 16 KiB frame/6144-byte raw chunk transport bounds. Failed originals retain first errors. Source artifacts contain only validated text.",
+    "application_build": false,
+    "application_install": false,
+    "model_acquisition": false,
+    "native_inference": false
+  },
+  "native_recipe": {
+    "acceptance": "UNBOUND_NOT_RUN",
+    "public_inputs_only": true,
+    "private_delivery_code_used": false,
+    "carrier": "Fixed public 18-distribution lock/SBOM, real source_wheel, native launcher builder, sealed bundle and official offline installer. Native checks, self-test, genuine installation-complete and actual portable application lease are required. No managed installation lock is claimed.",
+    "installed_authority": "All 585 installed payload files and 494 runtime modules are checked against exact source identities. File origins and 13 derived namespace directories use the admitted installed catalog. No source-tree injection or installed-origin monkeypatch is permitted.",
+    "physical_entry": "The reviewed 88ae individual runtime/config/image APIs bind the physical interpreter, logical installed venv, complete pyvenv.cfg and child-local __PYVENV_LAUNCHER__. CPython 3.11.18 consumes that override. The actual created PID must equal the worker claim; descendants are never adopted.",
+    "scenario": [
+      "Require the unchanged default 4 GiB setup refusal before download or registration, then explicitly configure only the fresh fixture library to 9 GiB and two CPU workers.",
+      "Prepare and pair the fixed model through the actual installed setup API; use actual language approval, declaration cache, profile, resource reservation and operation ledger.",
+      "Submit the synthetic EN-to-UK two-paragraph job with its literal separator. Request Stop only after the first actual durable receipt. Retain paused status, pending=None, closed STOPPED runtime originals and an empty broker lease set before Resume.",
+      "Explicitly Resume the remaining work. Require the first receipt and prior attempt to remain byte-identical and exactly the remaining tokenization/completion operation pair to be recorded.",
+      "Complete the separate short synthetic UK-to-EN job under the same inference/overall deadlines.",
+      "Disable only the freshly owned engine profile, verify that readback and preserve the connection. Obtain the actual offline review draft without new model calls, job or ledger mutation. Preserve source/machine text and the explicit human-review requirement."
+    ],
+    "loaded_token_admission": "Recompute the readiness-prefix metadata and final-log metadata separately from each actual retained raw stderr + LF + stdout original. Each object must equal its own raw-byte witness. Compare stable validated roles/EOG across the two observations, not their intentionally different original-log hashes or byte counts.",
+    "fixed_bounds": {
+      "overall_seconds": 14400,
+      "inference_seconds": 10800,
+      "request_seconds": 180,
+      "startup_seconds": 600,
+      "input_tokens": 1280,
+      "output_tokens": 768,
+      "cpu": 2,
+      "ram_bytes": 9663676416,
+      "context_tokens": 2048,
+      "model_or_protocol_changes": false
+    },
+    "workflow_job_minutes": 330,
+    "workflow_native_step_minutes": 245,
+    "process_owner": "The single existing capture_process family API owns all carrier and installed-worker commands. The returned-process correction preserves the same process, streams and held source scopes through escaped cleanup interruptions until the actual positive family marker; no execution restart or deadline reset.",
+    "first_error": "Observed nonzero exits precede fallible later clocks. Output and receipt retention preserve the first failure through later close/read/write/deadline failures. A retained immutable pending receipt is not itself a success claim.",
+    "originals": "Allowlisted exact UTF-8 synthetic request/response bodies, complete settled runtime streams, durable closed job receipts and draft texts remain individually retained with byte/SHA/Git identity. Summaries cannot substitute for original bodies.",
+    "binary_boundary": "Compiler, interpreter, model, executable, wheel, bundle and other binary bytes remain in the owned ephemeral runner workspace and are excluded from public logs/artifacts. There is no WAV in this Hy3 qualification.",
+    "delivery_acceptance": false,
+    "semantic_quality_acceptance": false
+  },
+  "remaining_admission": {
+    "source60": "NOT_EXECUTED; no run or result is invented.",
+    "full_product_source332": "UNBOUND. The previous product405 run failed on both platforms; prepared5d fixes language shape and runtime group, but is not source-accepted.",
+    "setup_performance": "Root owns the single published measured setup61 diagnostic at9e176960e66c6677ca488f00c63e8a0d1ead115d. Actual Windows timeout cause and any source successor are pending. No deadline, fsync or lock bypass is authorized.",
+    "creation_owner": "HOLD: the actual Windows JobProcess constructor can enter pending_cleanup before start_owned_process returns. An escaped Thread.start KeyboardInterrupt/SystemExit may leave a retained owner when the qualifier local process is still None. The reviewed returned-process loop does not prove that earlier boundary settled. Root/peer are preparing the narrow product-API remedy; no anonymous owner or foreign process adoption is permitted.",
+    "immutable_admission_file": {
+      "path": "carr-library/docs/acceptance/hymt3-integration-source-admission.json",
+      "git_blob": "6166ed424332a02a8c9b13fe9c70a969a50048b3",
+      "status": "UNBOUND",
+      "run_id": null,
+      "proof_commit": null
+    },
+    "required_next": "After the measured product fixes and complete full332 acceptance, explicitly rebind the product/source/CI/carrier catalog/manifest pins. Root must independently review the completed source60 originals and exact workflow/ref closure before any build, install or native qualification.",
+    "older_proofs": "The accepted raw96 model/protocol qualification and earlier75/NVDA outcomes remain separate. They do not establish this installed product qualification."
+  },
+  "trigger_audit": {
+    "path": "carr-library/docs/acceptance/HYMT3_INSTALLED_PRODUCT_SOURCE60_TRIGGER_AUDIT_20261204.json",
+    "git_blob": "772f8720e0f2b223f5df5d3284ad355d99b6b63f",
+    "workflow_count": 66,
+    "source_branch": "verification/hymt3-installed-product-source-20261204",
+    "native_branch": "verification/hymt3-installed-product-native-20261204"
+  },
+  "mutation_record": {
+    "published_refs": 0,
+    "workflow_runs": 0,
+    "model_or_build_actions": 0,
+    "repository_executable_changes_after4647606": 0
+  }
+}
