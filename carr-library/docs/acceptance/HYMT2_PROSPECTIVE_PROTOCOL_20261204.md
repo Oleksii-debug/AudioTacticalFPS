@@ -27,3 +27,7 @@ The official7B temperature0.7/top_p0.6/top_k20/repetition_penalty1.05 are select
 - [b6099 completion result](https://github.com/ggml-org/llama.cpp/blob/25726898e855ec6dffba227f2233a63c57184036/tools/server/server.cpp), Git bloba255d481a4d1c794ca4ff2f1a4cf21ae7a648bf4.
 
 The unit fixture's extra_0=40 and extra_4=41 values are deliberately synthetic and explicitly labelled. They are never represented as actual model IDs. The helper and its tests contain no model/HTTP/process execution. There is no workflow or execution branch in this donor.
+
+## Pinned API admission corrections
+
+The independent review against b6099 commit 25726898e855ec6dffba227f2233a63c57184036 found two receipt gaps. The helper now requires native `/models` metadata to declare strict integer `n_vocab=128167` and `n_embd=4096`, in addition to its existing BPE/context constraints. A successful completion must retain exactly the eight base timing fields emitted by this server when speculative decoding is not configured. Both timing token counts must equal the admitted completion counts; the other six fields must be finite nonnegative numbers with booleans refused. The existing complete model and timing methods include altered, missing, extra and wrong-type refusal cases. The module remains exactly twenty methods. These are prepared source changes: source execution, native runtime execution and translation quality remain NOT_RUN / NOT_ACCEPTED.

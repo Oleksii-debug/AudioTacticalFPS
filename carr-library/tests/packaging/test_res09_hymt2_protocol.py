@@ -31,7 +31,12 @@ def completion():
         prompt=wire.prompt(TEXT, "en", "uk"), stop=True, stop_type="eos",
         stopping_word="", truncated=False, tokens_evaluated=len(IDS),
         tokens_predicted=7, generation_settings=settings,
-        timings={"prompt_n": len(IDS), "predicted_n": 7, "predicted_ms": 100.0})
+        timings={"prompt_n": len(IDS), "prompt_ms": 50.0,
+                 "prompt_per_token_ms": 50.0 / len(IDS),
+                 "prompt_per_second": 1000.0 / 50.0 * len(IDS),
+                 "predicted_n": 7, "predicted_ms": 100.0,
+                 "predicted_per_token_ms": 100.0 / 7,
+                 "predicted_per_second": 70.0})
 
 
 def response(value=None, body=None, text=TEXT):
@@ -146,12 +151,20 @@ class HyMT2ProtocolContracts(unittest.TestCase):
             "type": "model", "capabilities": ["completion"],
             "details": {"format": "gguf"}}], "object": "list", "data": [{
                 "id": wire.FAMILY, "object": "model", "owned_by": "llamacpp",
-                "meta": {"vocab_type": 2, "n_ctx_train": 32768}}]}
+                "meta": {"vocab_type": 2, "n_ctx_train": 32768,
+                         "n_vocab": 128167, "n_embd": 4096}}]}
         self.assertEqual(wire.model_declaration(wire.encode(value)), value)
         for field, replacement in (("vocab_type", 1), ("vocab_type", True),
-                                    ("n_ctx_train", 2047), ("n_ctx_train", 2048.0)):
+                                    ("n_ctx_train", 2047), ("n_ctx_train", 2048.0),
+                                    ("n_vocab", 128166), ("n_vocab", 128167.0),
+                                    ("n_embd", 4095), ("n_embd", True)):
             wrong = copy.deepcopy(value)
             wrong["data"][0]["meta"][field] = replacement
+            with self.assertRaises(ValueError):
+                wire.model_declaration(wire.encode(wrong))
+        for field in ("n_vocab", "n_embd"):
+            wrong = copy.deepcopy(value)
+            del wrong["data"][0]["meta"][field]
             with self.assertRaises(ValueError):
                 wire.model_declaration(wire.encode(wrong))
         for change in ("extra_model", "wrong_alias", "wrong_format", "extra_key"):
@@ -280,6 +293,28 @@ class HyMT2ProtocolContracts(unittest.TestCase):
             with self.subTest(value=value):
                 with self.assertRaises(ValueError):
                     wire.response(raw, wire.request(IDS, META), META, TEXT, "en", "uk")
+        for field in completion()["timings"]:
+            for replacement in (True, "1", None):
+                record = completion()
+                record["timings"][field] = replacement
+                with self.subTest(field=field, replacement=replacement):
+                    with self.assertRaises(ValueError):
+                        response(record)
+        for change in ("empty", "missing", "extra", "prompt_count", "predicted_count"):
+            record = completion()
+            if change == "empty":
+                record["timings"] = {}
+            elif change == "missing":
+                del record["timings"]["prompt_ms"]
+            elif change == "extra":
+                record["timings"]["draft_n"] = 1
+            elif change == "prompt_count":
+                record["timings"]["prompt_n"] -= 1
+            else:
+                record["timings"]["predicted_n"] += 1
+            with self.subTest(change=change):
+                with self.assertRaises(ValueError):
+                    response(record)
 
     def test_context_input_bound_is_exact_and_cannot_be_bypassed_with_boolean_ids(self):
         ids = [127958] + [90] * (1280 - 2) + [40]

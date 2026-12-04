@@ -134,7 +134,9 @@ def model_declaration(raw):
             or type(entry.get('meta')) is not dict):
         raise ValueError('The native declarations do not match the fixed Hy-MT2 alias.')
     meta = entry['meta']
-    if (type(meta.get('vocab_type')) is not int or meta['vocab_type'] != 2
+    if (type(meta.get('n_vocab')) is not int or meta['n_vocab'] != VOCABULARY_SIZE
+            or type(meta.get('n_embd')) is not int or meta['n_embd'] != 4096
+            or type(meta.get('vocab_type')) is not int or meta['vocab_type'] != 2
             or type(meta.get('n_ctx_train')) is not int
             or meta['n_ctx_train'] < CONTEXT_TOKENS):
         raise ValueError('The native tokenizer/context is incompatible with the selected dense BPE model.')
@@ -216,9 +218,14 @@ def response(raw, body, metadata, source_text, source, target):
                        'repeat_penalty', 'presence_penalty', 'frequency_penalty'))
             or type(timings) is not dict):
         raise ValueError('The completion changed the fixed sampling, token or timing contract.')
-    for key, item in timings.items():
-        if type(item) in (int, float) and (item < 0 or (type(item) is float and not math.isfinite(item))):
-            raise ValueError('The native timing receipt is invalid.')
+    timing_fields = {'prompt_n', 'prompt_ms', 'prompt_per_token_ms', 'prompt_per_second',
+                     'predicted_n', 'predicted_ms', 'predicted_per_token_ms', 'predicted_per_second'}
+    if (set(timings) != timing_fields
+            or type(timings['prompt_n']) is not int or timings['prompt_n'] != evaluated
+            or type(timings['predicted_n']) is not int or timings['predicted_n'] != predicted
+            or any(type(timings[key]) not in (int, float) or not math.isfinite(timings[key])
+                   or timings[key] < 0 for key in timing_fields - {'prompt_n', 'predicted_n'})):
+        raise ValueError('The native timing receipt is incomplete, invalid or inconsistent.')
     output = plain(value['content'])
     if identifiers(source_text) != identifiers(output):
         raise ValueError('The result changed an exact source identifier.')
