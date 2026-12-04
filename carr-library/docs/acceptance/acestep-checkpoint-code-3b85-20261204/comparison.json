@@ -1,0 +1,120 @@
+{
+  "schema": "resonance-acestep-checkpoint-source-comparison/1",
+  "status": "SOURCE_COMPARISON_COMPLETE",
+  "run": {
+    "id": 47244307685,
+    "job_id": 144743407002,
+    "conclusion": "success",
+    "commit": "3b85e5e06a267ff337b66f0ad6abf30ecd9e7729",
+    "tree": "acbbc74447b6c2ae684acf5b7898a3389b693af8"
+  },
+  "receipt": {
+    "bytes": 101777,
+    "sha256": "8fc485f67db23a56bd0a4bcad8ca93a3fbeadb3c5f0de6ad3e7ca6b95b00b826"
+  },
+  "original": {
+    "bytes": 96036,
+    "git_blob": "fa1162a5a01cc45c7959f3c531e2a8272ca05104",
+    "path": "acestep-v15-turbo/modeling_acestep_v15_turbo.py",
+    "sha256": "c1ab0dd547124fee7ada449b2b86eae8201dc7d15889932643bbb67e3c982444",
+    "url": "https://huggingface.co/ACE-Music/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/acestep-v15-turbo/modeling_acestep_v15_turbo.py?download=true"
+  },
+  "loaded_repository_source": {
+    "bytes": 108712,
+    "git_blob": "013217ac1978b8a44c160df682997dc15f78238c",
+    "sha256": "71b22e01b490bd9e149e4c0c5da2e1f512126f3ab3316e0ae97779af84d19512",
+    "source": "acestep/models/turbo/modeling_acestep_v15_turbo.py"
+  },
+  "complete_line_diff": {
+    "hunks": 12,
+    "added_lines": 256,
+    "removed_lines": 12
+  },
+  "unchanged_computations": [
+    "create_4d_mask",
+    "pack_sequences",
+    "TimestepEmbedding",
+    "AceStepAttention.forward",
+    "AceStepEncoderLayer.forward",
+    "AceStepDiTLayer.forward",
+    "AceStepLyricEncoder.forward",
+    "AttentionPooler.forward",
+    "AudioTokenDetokenizer.forward",
+    "AceStepTimbreEncoder.forward",
+    "AceStepDiTModel.forward",
+    "AceStepConditionEncoder.forward",
+    "AceStepConditionGenerationModel.prepare_condition",
+    "AceStepConditionGenerationModel.prepare_noise",
+    "AceStepConditionGenerationModel.get_x0_from_noise",
+    "AceStepConditionGenerationModel.renoise"
+  ],
+  "changes": [
+    {
+      "area": "4B encoder configuration and projection width",
+      "observed_2b_scope": "The actual 2048-by-2048 condition projection and 2048 condition encoder retain the original 2B dimensions."
+    },
+    {
+      "area": "Variable inference-step schedule",
+      "observed_2b_scope": "The actual eight shift-3 timesteps agree with the original fixed eight-step schedule after float32 construction."
+    },
+    {
+      "area": "Retake noise and cover-noise initialization",
+      "observed_2b_scope": "The actual recorded retake variance and cover-noise strength are zero."
+    },
+    {
+      "area": "Non-cover context switching",
+      "observed_2b_scope": "The actual cover strength is 1.0, so neither version switches during the eight steps."
+    },
+    {
+      "area": "Heun, velocity norm clamp and EMA",
+      "observed_2b_scope": "The actual sampler is Euler, and both thresholds are zero."
+    },
+    {
+      "area": "DCW correction",
+      "observed_2b_scope": "The actual fixed runtime lacks optional pytorch_wavelets; original stderr records the corrector as a no-op."
+    },
+    {
+      "area": "Repaint and flow-edit helpers",
+      "observed_2b_scope": "The actual task is ordinary text2music with no repaint mask or flow-edit dispatch."
+    },
+    {
+      "area": "Explicit CFG argument declarations",
+      "observed_2b_scope": "Turbo continues without a conditional/unconditional twin pass; recorded effective guidance is 1.0."
+    }
+  ],
+  "interpretation": "The complete source difference supplies no changed first-step attention, conditioning, or decoder arithmetic for the observed 2B request. This static comparison does not establish a musical-quality result or numerical parity of independent runtime attention implementations.",
+  "actual_model_values_reference": {
+    "commit": "e70d17d49798d9b6e5b7be5afbdd03ce8b561d59",
+    "run": 47235301654,
+    "dit_tensors": 677,
+    "text_tensors": 310,
+    "status": "EXACT"
+  },
+  "prior_generation_reference": {
+    "commit": "00e9b0f7cf3b3c1e88695c017f70b069ffc4a5ad",
+    "run": 47220553464,
+    "observed_pcm16_peak": 7,
+    "quality": "NOT_ATTESTED"
+  },
+  "new_model_weights_acquired": false,
+  "acquired_code_executed": false,
+  "new_generation": "NOT_RUN",
+  "quality": "NOT_ATTESTED",
+  "retained_files": [
+    {
+      "path": "checkpoint-code.json",
+      "bytes": 101777,
+      "sha256": "8fc485f67db23a56bd0a4bcad8ca93a3fbeadb3c5f0de6ad3e7ca6b95b00b826"
+    },
+    {
+      "path": "original-modeling-acestep-v15-turbo.py.txt",
+      "bytes": 96036,
+      "sha256": "c1ab0dd547124fee7ada449b2b86eae8201dc7d15889932643bbb67e3c982444"
+    },
+    {
+      "path": "original-to-loaded.diff",
+      "bytes": 18908,
+      "sha256": "98fb5862819d53964396d2ad6540373ce3ed764dcea5a8cd8c3de28486edee14"
+    }
+  ]
+}
