@@ -1,7 +1,7 @@
-name: Inspect actual Qwen3 conversion and private handoff
+name: Inspect completed Qwen3 conversion and six private inputs
 on:
   push:
-    branches: [resonance/inspect-qwen3-converted-inputs-20261203-764ac38]
+    branches: [resonance/inspect-qwen3-published-inputs-20261203-764ac38]
     paths: [.github/workflows/resonance-inspect-qwen3-converted-inputs.yml]
   workflow_dispatch:
 permissions:
@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15783033915
-          EXPECTED_SIZE = 7158066
-          EXPECTED_SHA = "7b4dfc254a3f991d72407de2a69c3ad24410c6f147a208c0adcecc9843b37bbc"
-          SOURCE = "b8bd3ac95d5ac8befe2a643db36eb2ae96ce1474"
+          ARTIFACT_ID = 15787225262
+          EXPECTED_SIZE = 7161192
+          EXPECTED_SHA = "84903880dd4c405c9d9ac84d55b20ad9fcd9344aef042508a5c6f40ecf9e2896"
+          SOURCE = "93a4de07625f26f4403396cb1e0a142054dfe4f2"
           
           def require(value, message):
               if not value:
@@ -86,7 +86,7 @@ jobs:
           except (OSError, TimeoutError):
               raise RuntimeError("The original artifact download did not complete.") from None
           require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
-                  "The original artifact bytes differ from the actual conversion and failed handoff run.")
+                  "The original artifact bytes differ from the actual conversion and complete private handoff run.")
           
           with zipfile.ZipFile(io.BytesIO(raw)) as archive:
               entries = archive.infolist()
@@ -137,8 +137,8 @@ jobs:
                       retained[entry.filename] = data.decode("utf-8-sig")
               require(sum(len(value.encode("utf-8")) for value in retained.values()) <= 2 * 1024**2,
                       "Selected original conversion evidence exceeds its output bound.")
-              require(len(files) == 11, "The complete original eleven-file conversion inventory differs.")
-              required = ("private-input-retention.json", "private-input-publication.json", "conversion-owner.json", "abi-owner.json")
+              require(len(files) == 12, "The complete original twelve-file conversion inventory differs.")
+              required = ("private-input-retention.json", "private-input-publication.json", "conversion-owner.json", "abi-owner.json", "publication-request-observation.json")
               for suffix in required:
                   matches = [name for name in retained if name == suffix or name.endswith("/" + suffix)]
                   require(len(matches) == 1, "An exact original conversion or publication member is missing or ambiguous.")
@@ -147,8 +147,8 @@ jobs:
               print("QWEN3_CONVERSION_EVIDENCE_JSON_BEGIN", flush=True)
               output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47222915839,
-                  "original_status": "FAIL", "new_native_execution": "NOT_RUN",
+                  "original_qualification_commit": SOURCE, "original_run": 47229802930,
+                  "original_status": "SUCCESS", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained,
                   "selected_original_child_fields": selected},
                   ensure_ascii=True, sort_keys=True, indent=2)
@@ -166,8 +166,8 @@ jobs:
           python3 -I -B - <<'PY'
           import http.client, json, time
           paths = (
-              ("release_metadata", "/repos/Oleksii-debug/AudioTacticalFPS/releases/468465288"),
-              ("second_shard_metadata", "/repos/Oleksii-debug/AudioTacticalFPS/releases/assets/829471621"),
+              ("release_metadata", "/repos/Oleksii-debug/AudioTacticalFPS/releases/468499847"),
+              ("second_shard_metadata", "/repos/Oleksii-debug/AudioTacticalFPS/releases/assets/829611461"),
           )
           results = []
           for stage, path in paths:
@@ -191,5 +191,5 @@ jobs:
               results.append(row)
           print("QWEN3_CURRENT_ANONYMOUS_STATUS_JSON=" + json.dumps({
               "schema": 1, "scope": "Current bounded status observation; not a retrospective cause or a privacy admission.",
-              "original_handoff_status": "FAIL", "observations": results}, sort_keys=True))
+              "original_handoff_status": "PASS", "observations": results}, sort_keys=True))
           PY
