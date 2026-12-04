@@ -1,0 +1,2733 @@
+{
+  "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+  "fixture_changes": "TWO_SYNTHETIC_CHILD_B_FLAGS_AND_THREE_UTF8_EXPORT_READS",
+  "historical_run": 47332814684,
+  "historical_source": "1771dde9c662e3d781824a70a829d32bdf430300",
+  "historical_writer": "NOT_ESTABLISHED",
+  "interpretation": "All original 79 assertions passed with the explicit fixture correction; the original 4,019 runtime files remained byte-identical. The historical failed observation remains FAIL; no complete bundle or speaker-quality qualification is inherited.",
+  "limits": "One corrected whole 79-case module; no models or application bundle.",
+  "pytest_exit": 0,
+  "result": {
+    "after": {
+      "cache": {
+        "flags": 0,
+        "header_hex": "a70d0d0a00000000695bde6afd1d0000",
+        "magic_hex": "a70d0d0a",
+        "sha256": "3b13b531b6001c56b25b38358058fc21f04f220a570865932524bb7323406fe2",
+        "size": 8240,
+        "source_size": 7677,
+        "source_timestamp": 1792957289,
+        "timestamp_and_size_match": false
+      },
+      "source": {
+        "mtime_integer": 1704067200,
+        "mtime_ns": 1704067200000000000,
+        "sha256": "5499e1be7ba52d4715a911ae65ef2d703db9379d21fff2a07fad8877c318e070",
+        "size": 7677
+      }
+    },
+    "before": {
+      "cache": {
+        "flags": 0,
+        "header_hex": "a70d0d0a00000000695bde6afd1d0000",
+        "magic_hex": "a70d0d0a",
+        "sha256": "3b13b531b6001c56b25b38358058fc21f04f220a570865932524bb7323406fe2",
+        "size": 8240,
+        "source_size": 7677,
+        "source_timestamp": 1792957289,
+        "timestamp_and_size_match": false
+      },
+      "source": {
+        "mtime_integer": 1704067200,
+        "mtime_ns": 1704067200000000000,
+        "sha256": "5499e1be7ba52d4715a911ae65ef2d703db9379d21fff2a07fad8877c318e070",
+        "size": 7677
+      }
+    },
+    "case": {
+      "all_owned_families_settled": true,
+      "bootstrap_origin": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\corrected-source\\carr-library\\bootstrap\\__init__.py",
+      "collected": 79,
+      "dont_write_bytecode": true,
+      "errors": 0,
+      "failed": 0,
+      "fixture_changes": "TWO_SYNTHETIC_CHILD_B_FLAGS_AND_THREE_UTF8_EXPORT_READS",
+      "fixture_modified_in_memory": false,
+      "historical_run": 47332814684,
+      "historical_source": "1771dde9c662e3d781824a70a829d32bdf430300",
+      "historical_writer": "NOT_ESTABLISHED",
+      "isolated": 1,
+      "launches": [
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_owned_child_applie0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_owned_child_applie0\\library\\runtime\\diarization-7v_0wr4l\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_owned_child_applie0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_owned_child_applie0\\library\\runtime\\diarization-7v_0wr4l\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_owned_child_applie0\\library\\runtime\\diarization-7v_0wr4l\\native",
+          "pid": 5772,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_successful_empty_native_o0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_successful_empty_native_o0\\library\\runtime\\diarization-rj84clnt\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_successful_empty_native_o0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_successful_empty_native_o0\\library\\runtime\\diarization-rj84clnt\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_successful_empty_native_o0\\library\\runtime\\diarization-rj84clnt\\native",
+          "pid": 3344,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid0\\library\\runtime\\diarization-rz7sxq1r\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid0\\library\\runtime\\diarization-rz7sxq1r\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid0\\library\\runtime\\diarization-rz7sxq1r\\native",
+          "pid": 3384,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid1\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid1\\library\\runtime\\diarization-mixxffa9\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid1\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid1\\library\\runtime\\diarization-mixxffa9\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid1\\library\\runtime\\diarization-mixxffa9\\native",
+          "pid": 3776,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid2\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid2\\library\\runtime\\diarization-npeya7xv\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid2\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid2\\library\\runtime\\diarization-npeya7xv\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid2\\library\\runtime\\diarization-npeya7xv\\native",
+          "pid": 1016,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid3\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid3\\library\\runtime\\diarization-g8a132co\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid3\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid3\\library\\runtime\\diarization-g8a132co\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid3\\library\\runtime\\diarization-g8a132co\\native",
+          "pid": 4488,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid4\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid4\\library\\runtime\\diarization-8rbtoj_q\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid4\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid4\\library\\runtime\\diarization-8rbtoj_q\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_failure_or_invalid4\\library\\runtime\\diarization-8rbtoj_q\\native",
+          "pid": 4880,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc0\\library\\runtime\\diarization-bg9jku_p\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc0\\library\\runtime\\diarization-bg9jku_p\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc0\\library\\runtime\\diarization-bg9jku_p\\native",
+          "pid": 2788,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc1\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc1\\library\\runtime\\diarization-ae2rn85i\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc1\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc1\\library\\runtime\\diarization-ae2rn85i\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc1\\library\\runtime\\diarization-ae2rn85i\\native",
+          "pid": 2656,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc2\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc2\\library\\runtime\\diarization-9dtijih3\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc2\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc2\\library\\runtime\\diarization-9dtijih3\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc2\\library\\runtime\\diarization-9dtijih3\\native",
+          "pid": 2592,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc3\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc3\\library\\runtime\\diarization-7_15wjg0\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc3\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc3\\library\\runtime\\diarization-7_15wjg0\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_postprocess_stale_or_canc3\\library\\runtime\\diarization-7_15wjg0\\native",
+          "pid": 1224,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_native_child_cance0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_native_child_cance0\\library\\runtime\\diarization-dn086_2u\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_native_child_cance0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_native_child_cance0\\library\\runtime\\diarization-dn086_2u\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_native_child_cance0\\library\\runtime\\diarization-dn086_2u\\native",
+          "pid": 7756,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_native_child_deadl0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_native_child_deadl0\\library\\runtime\\diarization-eh04rj5o\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_native_child_deadl0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_native_child_deadl0\\library\\runtime\\diarization-eh04rj5o\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_actual_native_child_deadl0\\library\\runtime\\diarization-eh04rj5o\\native",
+          "pid": 1248,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt0\\library\\runtime\\diarization-7g6h9dzh\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt0\\library\\runtime\\diarization-7g6h9dzh\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt0\\library\\runtime\\diarization-7g6h9dzh\\native",
+          "pid": 2744,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt1\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt1\\library\\runtime\\diarization-kk2l_jp5\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt1\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt1\\library\\runtime\\diarization-kk2l_jp5\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt1\\library\\runtime\\diarization-kk2l_jp5\\native",
+          "pid": 2464,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt2\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt2\\library\\runtime\\diarization-nlxa1cru\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt2\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt2\\library\\runtime\\diarization-nlxa1cru\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt2\\library\\runtime\\diarization-nlxa1cru\\native",
+          "pid": 5400,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt3\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt3\\library\\runtime\\diarization-4xubp0oz\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt3\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt3\\library\\runtime\\diarization-4xubp0oz\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_native_provenance_corrupt3\\library\\runtime\\diarization-4xubp0oz\\native",
+          "pid": 5824,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_review_diarize_save_a0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_review_diarize_save_a0\\library\\runtime\\diarization-u9b3rulw\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_review_diarize_save_a0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_review_diarize_save_a0\\library\\runtime\\diarization-u9b3rulw\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_review_diarize_save_a0\\library\\runtime\\diarization-u9b3rulw\\native",
+          "pid": 1352,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_review_diarize_save_a1\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_review_diarize_save_a1\\library\\runtime\\diarization-03u3r0p8\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_review_diarize_save_a1\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_review_diarize_save_a1\\library\\runtime\\diarization-03u3r0p8\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_review_diarize_save_a1\\library\\runtime\\diarization-03u3r0p8\\native",
+          "pid": 3052,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_refuses_new_output_wh0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_refuses_new_output_wh0\\library\\runtime\\diarization-u3amp2zk\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_refuses_new_output_wh0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_refuses_new_output_wh0\\library\\runtime\\diarization-u3amp2zk\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_cli_refuses_new_output_wh0\\library\\runtime\\diarization-u3amp2zk\\native",
+          "pid": 5284,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k0\\decode.py",
+            "-hide_banner",
+            "-nostdin",
+            "-v",
+            "error",
+            "-n",
+            "-xerror",
+            "-max_alloc",
+            "268435456",
+            "-threads",
+            "1",
+            "-protocol_whitelist",
+            "file",
+            "-format_whitelist",
+            "wav,flac,mp3,ogg,mov,matroska,aac,aiff,asf,avi,mpeg,mpegts",
+            "-max_streams",
+            "64",
+            "-probesize",
+            "16777216",
+            "-analyzeduration",
+            "10000000",
+            "-f",
+            "mov",
+            "-enable_drefs",
+            "0",
+            "-use_absolute_path",
+            "0",
+            "-i",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k0\\library\\runtime\\diarization-vt0mnylb\\recording.wav",
+            "-map",
+            "0:4",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-map_metadata",
+            "-1",
+            "-map_chapters",
+            "-1",
+            "-threads",
+            "1",
+            "-c:a",
+            "pcm_s16le",
+            "-ar",
+            "16000",
+            "-ac",
+            "1",
+            "-f",
+            "wav",
+            "-rf64",
+            "auto",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k0\\library\\runtime\\diarization-vt0mnylb\\decoded.wav"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "None",
+          "pid": 4284,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k0\\library\\runtime\\diarization-vt0mnylb\\decoded.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_e667bf9b5052cbe19ad2e01415a4fec8",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k0\\library\\runtime\\diarization-vt0mnylb\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k0\\library\\runtime\\diarization-vt0mnylb\\native",
+          "pid": 1776,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k1\\decode.py",
+            "-hide_banner",
+            "-nostdin",
+            "-v",
+            "error",
+            "-n",
+            "-xerror",
+            "-max_alloc",
+            "268435456",
+            "-threads",
+            "1",
+            "-protocol_whitelist",
+            "file",
+            "-format_whitelist",
+            "wav,flac,mp3,ogg,mov,matroska,aac,aiff,asf,avi,mpeg,mpegts",
+            "-max_streams",
+            "64",
+            "-probesize",
+            "16777216",
+            "-analyzeduration",
+            "10000000",
+            "-f",
+            "mov",
+            "-enable_drefs",
+            "0",
+            "-use_absolute_path",
+            "0",
+            "-i",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k1\\library\\runtime\\diarization-liebl2n8\\recording.wav",
+            "-map",
+            "0:4",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-map_metadata",
+            "-1",
+            "-map_chapters",
+            "-1",
+            "-threads",
+            "1",
+            "-c:a",
+            "pcm_s16le",
+            "-ar",
+            "16000",
+            "-ac",
+            "1",
+            "-f",
+            "wav",
+            "-rf64",
+            "auto",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k1\\library\\runtime\\diarization-liebl2n8\\decoded.wav"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "None",
+          "pid": 5296,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k1\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k1\\library\\runtime\\diarization-liebl2n8\\decoded.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k1\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_e667bf9b5052cbe19ad2e01415a4fec8",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k1\\library\\runtime\\diarization-liebl2n8\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_common_media_conversion_k1\\library\\runtime\\diarization-liebl2n8\\native",
+          "pid": 1792,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_portable_observation_dige0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_portable_observation_dige0\\library\\runtime\\diarization-93rgmh0_\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_portable_observation_dige0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_portable_observation_dige0\\library\\runtime\\diarization-93rgmh0_\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_portable_observation_dige0\\library\\runtime\\diarization-93rgmh0_\\native",
+          "pid": 7296,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_empty_time_cue_does_not_a0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_empty_time_cue_does_not_a0\\library\\runtime\\diarization-juftleer\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_empty_time_cue_does_not_a0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_empty_time_cue_does_not_a0\\library\\runtime\\diarization-juftleer\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_empty_time_cue_does_not_a0\\library\\runtime\\diarization-juftleer\\native",
+          "pid": 1952,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_decoded_duration_uses_sou0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_decoded_duration_uses_sou0\\library\\runtime\\diarization-hnzl_lo0\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_decoded_duration_uses_sou0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_30b53e30a7e60852debcd4c3058f66cf",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_decoded_duration_uses_sou0\\library\\runtime\\diarization-hnzl_lo0\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_decoded_duration_uses_sou0\\library\\runtime\\diarization-hnzl_lo0\\native",
+          "pid": 5000,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_decoded_duration_uses_sou1\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_decoded_duration_uses_sou1\\library\\runtime\\diarization-wfe9io4t\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_decoded_duration_uses_sou1\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_6c91dcdf9c1aff9f40e0c90ae12ee4c6",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_decoded_duration_uses_sou1\\library\\runtime\\diarization-wfe9io4t\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_decoded_duration_uses_sou1\\library\\runtime\\diarization-wfe9io4t\\native",
+          "pid": 5340,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_auxiliary_runtime_replace0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_auxiliary_runtime_replace0\\library\\runtime\\diarization-oxwppro9\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_auxiliary_runtime_replace0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_auxiliary_runtime_replace0\\library\\runtime\\diarization-oxwppro9\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_auxiliary_runtime_replace0\\library\\runtime\\diarization-oxwppro9\\native",
+          "pid": 7208,
+          "utf8_environment": "1"
+        },
+        {
+          "argv": [
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+            "-B",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_pcm_direct_route_does_not0\\native_protocol.py",
+            "diarize",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_pcm_direct_route_does_not0\\library\\runtime\\diarization-hg5leynw\\recording.wav",
+            "--model",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_pcm_direct_route_does_not0\\reviewed-pack\\model.gguf",
+            "--backend",
+            "cpu",
+            "--preset",
+            "v3-offline",
+            "--no-batching",
+            "--format",
+            "rttm",
+            "--recording-id",
+            "recording_262d1f34f300560a4c82ba8127ddea9e",
+            "--output",
+            "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_pcm_direct_route_does_not0\\library\\runtime\\diarization-hg5leynw\\native\\speakers.rttm"
+          ],
+          "backend": "JobProcess",
+          "bytecode_environment": null,
+          "cwd": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp\\test_pcm_direct_route_does_not0\\library\\runtime\\diarization-hg5leynw\\native",
+          "pid": 3948,
+          "utf8_environment": "1"
+        }
+      ],
+      "locale_encoding": "cp1252",
+      "neural_inference_or_full_bundle": "NOT_RUN",
+      "nodeids": [
+        "tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process",
+        "tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted]",
+        "tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights]",
+        "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin]",
+        "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model]",
+        "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra]",
+        "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[setting]",
+        "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform]",
+        "tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation",
+        "tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence",
+        "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure]",
+        "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8]",
+        "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing]",
+        "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow]",
+        "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow]",
+        "tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes]",
+        "tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration]",
+        "tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch",
+        "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project]",
+        "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original]",
+        "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model]",
+        "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel]",
+        "tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release",
+        "tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[\\xff]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER wrong 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 2 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 -0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.0001 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 0.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 4.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 1.000 <NA> <NA> A;B <NA> <NA>\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 NaN 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_enforces_model_speaker_count_and_byte_budget",
+        "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256]",
+        "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope]",
+        "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime]",
+        "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation]",
+        "tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False]",
+        "tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True]",
+        "tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run",
+        "tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library]",
+        "tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli]",
+        "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[17]",
+        "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[39]",
+        "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[40]",
+        "tests/test_transcription_diarization.py::test_windows_native_preflight_checks_all_three_documented_features",
+        "tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable",
+        "tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False]",
+        "tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True]",
+        "tests/test_transcription_diarization.py::test_shared_or_linked_runtime_files_are_refused_before_execution",
+        "tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering",
+        "tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker",
+        "tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract",
+        "tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract",
+        "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True]",
+        "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True]",
+        "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False]",
+        "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False]",
+        "tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization",
+        "tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\r]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\r\\r\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[ \\t\\r\\r\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\r]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\r\\r\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 \\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\x00\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\xc2\\x85\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[]",
+        "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\\r\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[]",
+        "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\\r\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[ \\t\\r\\n\\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \\n]",
+        "tests/test_transcription_diarization.py::test_native_rttm_honors_cancel_before_decoding"
+      ],
+      "observer_errors": [],
+      "observer_restored": true,
+      "original_assertions": "UNCHANGED",
+      "original_family_settlement_observed": true,
+      "original_module_sha256": "f9df2735dd7e8ef9cc0b9f872deab3c86032e042325a9e6eba5d967c91a1658c",
+      "package_origin": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\corrected-source\\carr-library\\src\\carr_library\\__init__.py",
+      "package_scope": "EXACT_SOURCE_APIS_UNDER_ORIGINAL_STOCK_VENV",
+      "parent_base_prefix": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\runtime",
+      "parent_prefix": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv",
+      "parent_python": "D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\.venv\\Scripts\\python.exe",
+      "passed": 79,
+      "phase_reports": [
+        {
+          "duration": 0.05667420000000334,
+          "nodeid": "tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.014372799999989638,
+          "nodeid": "tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002685999999982869,
+          "nodeid": "tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04935760000000755,
+          "nodeid": "tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.004571800000007897,
+          "nodeid": "tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00021949999998582825,
+          "nodeid": "tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.049502399999994395,
+          "nodeid": "tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.004554000000013048,
+          "nodeid": "tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00020979999999326537,
+          "nodeid": "tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.0491595000000018,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.004151399999983596,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00020689999999490283,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04904369999999858,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.006785999999976866,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00020939999998859093,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04954240000000709,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.006050899999991088,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002428999999892767,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.05156940000000532,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[setting]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.004149200000000519,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[setting]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00020309999999312822,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[setting]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04958939999997369,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.008460599999978058,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00020029999998882886,
+          "nodeid": "tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.06472880000001169,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.3618400000000008,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002692000000195094,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04943870000002448,
+          "nodeid": "tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.3188092999999981,
+          "nodeid": "tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00026169999998160165,
+          "nodeid": "tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04898950000000468,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.27968470000001844,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.000254900000015823,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04903540000000817,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.2858319999999992,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002658999999880507,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04901909999998111,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.28194829999998205,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00025850000000104956,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.049195300000008046,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.27722049999999854,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00026230000000282416,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04973540000000298,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.2910272999999961,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00026479999999651227,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.048731399999979885,
+          "nodeid": "tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.128851300000008,
+          "nodeid": "tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00025460000000521177,
+          "nodeid": "tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04908919999999739,
+          "nodeid": "tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.13952360000001818,
+          "nodeid": "tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00024050000001807348,
+          "nodeid": "tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04960729999999103,
+          "nodeid": "tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.13502090000000067,
+          "nodeid": "tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00023619999998913954,
+          "nodeid": "tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.048752299999989646,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.3178814999999986,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002658999999880507,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.049778400000008105,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.2780654000000027,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00024899999999661304,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04926240000000348,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.2825796999999852,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00025990000000319924,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04907900000000609,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.3073082999999883,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00025529999999207575,
+          "nodeid": "tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.049109399999991865,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.33498550000001615,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00024310000000582477,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04952000000000112,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 1.1030149000000051,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.000247400000006337,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00022770000001059998,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[\\xff]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00013599999999769352,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[\\xff]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001343000000133543,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[\\xff]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.0003854999999930442,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER wrong 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00013460000002396555,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER wrong 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00013400000000274304,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER wrong 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00017270000000735308,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 2 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.0001194999999825086,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 2 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001302999999950316,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 2 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00016899999999964166,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 -0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00013129999999250686,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 -0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012890000002130364,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 -0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.0001656000000025415,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.0001 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00012169999999400716,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.0001 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012710000001447952,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.0001 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00016199999998889325,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 0.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00012499999999704414,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 0.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012570000001232984,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 0.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.0001637000000016542,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 4.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00012250000000335604,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 4.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012449999999830652,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 4.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00016080000000329164,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 1.000 <NA> <NA> A;B <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00011729999999943175,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 1.000 <NA> <NA> A;B <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012409999999363208,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 1.000 <NA> <NA> A;B <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00016180000000076689,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 NaN 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00011849999998503336,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 NaN 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012409999999363208,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 NaN 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00014609999999493084,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_enforces_model_speaker_count_and_byte_budget",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00031540000000518376,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_enforces_model_speaker_count_and_byte_budget",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00013409999999680622,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_enforces_model_speaker_count_and_byte_budget",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.049589700000012726,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.2854368000000136,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002704999999991742,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.049228900000002795,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.30351150000001326,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002699000000063734,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04906159999998749,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.2920387000000062,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00025030000000469954,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.051447600000017246,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.2829864999999927,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002564000000120359,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04914629999998965,
+          "nodeid": "tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.43222560000000954,
+          "nodeid": "tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0003062000000113585,
+          "nodeid": "tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04938580000001025,
+          "nodeid": "tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.43900220000000445,
+          "nodeid": "tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00029810000000907166,
+          "nodeid": "tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04896990000000301,
+          "nodeid": "tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.38417649999999526,
+          "nodeid": "tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00029820000000313485,
+          "nodeid": "tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04934409999998479,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.5081964999999968,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002709999999979118,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.049238199999990684,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.500208200000003,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002830999999900996,
+          "nodeid": "tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00022150000000920045,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[17]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00022090000001639964,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[17]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.000132400000012467,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[17]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00015970000001175322,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[39]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00011269999998830826,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[39]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001226999999914824,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[39]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00015289999998913117,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[40]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00011140000000864347,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[40]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012390000000550572,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[40]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00010580000000004475,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_checks_all_three_documented_features",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 9.570000000280743e-05,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_checks_all_three_documented_features",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00011359999999172032,
+          "nodeid": "tests/test_transcription_diarization.py::test_windows_native_preflight_checks_all_three_documented_features",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04942800000000602,
+          "nodeid": "tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.008583099999981414,
+          "nodeid": "tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00021459999999251522,
+          "nodeid": "tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04935129999998367,
+          "nodeid": "tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.3729608000000155,
+          "nodeid": "tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00027330000000347354,
+          "nodeid": "tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04979210000001899,
+          "nodeid": "tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.3721956999999918,
+          "nodeid": "tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002729000000272208,
+          "nodeid": "tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.0521690999999862,
+          "nodeid": "tests/test_transcription_diarization.py::test_shared_or_linked_runtime_files_are_refused_before_execution",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.006384199999985185,
+          "nodeid": "tests/test_transcription_diarization.py::test_shared_or_linked_runtime_files_are_refused_before_execution",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001995000000079017,
+          "nodeid": "tests/test_transcription_diarization.py::test_shared_or_linked_runtime_files_are_refused_before_execution",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04981549999999402,
+          "nodeid": "tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.29132110000000466,
+          "nodeid": "tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00026040000000193686,
+          "nodeid": "tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04961159999999154,
+          "nodeid": "tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.28644019999998704,
+          "nodeid": "tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00027570000000309847,
+          "nodeid": "tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.06268079999998122,
+          "nodeid": "tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.11999529999999936,
+          "nodeid": "tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00024179999999773827,
+          "nodeid": "tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04901900000001547,
+          "nodeid": "tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.1668711000000087,
+          "nodeid": "tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00024949999999535066,
+          "nodeid": "tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04886930000000689,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.31609470000000783,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002635000000168475,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04892050000000836,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.3209760000000017,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002722000000119351,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.049158500000004324,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.13230039999999121,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00027000000000043656,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.0488651999999945,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.1311364000000026,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002525999999818396,
+          "nodeid": "tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.051016199999992295,
+          "nodeid": "tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.2863971999999819,
+          "nodeid": "tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0002511000000140484,
+          "nodeid": "tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.04972720000000663,
+          "nodeid": "tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.31642300000001455,
+          "nodeid": "tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00026120000001128574,
+          "nodeid": "tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00023860000001718618,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\r]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.0001380999999867072,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\r]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00013400000000274304,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\r]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00017819999999346692,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\r\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00011090000000990585,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\r\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00013320000002181587,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\r\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00017370000000482833,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[ \\t\\r\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00010910000000308173,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[ \\t\\r\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001302999999950316,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[ \\t\\r\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00018009999999435422,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\r]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00011390000000233158,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\r]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001309999999818956,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\r]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00017230000000267864,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\r\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00010960000000181935,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\r\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012680000000386826,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\r\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00017750000000660293,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 \\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00011330000000953078,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 \\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00013649999999643114,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 \\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.0002198999999905027,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00014590000000680448,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00018489999999360407,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.0001791000000253007,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\x00\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00011209999999550746,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\x00\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012939999999161955,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\x00\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00017210000001455228,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\xc2\\x85\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00010860000000434411,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\xc2\\x85\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012639999999919382,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\xc2\\x85\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00016600000000721593,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00013109999997595878,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001270999999860578,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00017690000001380213,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00012200000000461841,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001266000000157419,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00017110000001707704,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00012159999999994398,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012840000002256602,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00022419999999101492,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00010299999999574538,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001272000000085427,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.0001667999999881431,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 9.829999999055872e-05,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001265999999873202,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00016499999998131898,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 9.620000000154505e-05,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012929999999755637,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\\r\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00016480000002161432,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[ \\t\\r\\n\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 9.940000001051885e-05,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[ \\t\\r\\n\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.00012350000000083128,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[ \\t\\r\\n\\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00016909999999370484,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.0001431000000025051,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0001297000000022308,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \\n]",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        },
+        {
+          "duration": 0.00012860000001069238,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_honors_cancel_before_decoding",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "setup"
+        },
+        {
+          "duration": 0.00010399999999322063,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_honors_cancel_before_decoding",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "call"
+        },
+        {
+          "duration": 0.0003954999999962183,
+          "nodeid": "tests/test_transcription_diarization.py::test_native_rttm_honors_cancel_before_decoding",
+          "outcome": "passed",
+          "wasxfail": null,
+          "when": "teardown"
+        }
+      ],
+      "preferred_encoding": "cp1252",
+      "pytest_argv": [
+        "-o",
+        "addopts=",
+        "-o",
+        "pythonpath=",
+        "-o",
+        "xfail_strict=true",
+        "--import-mode=importlib",
+        "-vv",
+        "--tb=long",
+        "-o",
+        "cache_dir=D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-cache",
+        "--basetemp=D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\pytest-temp",
+        "--junitxml=D:\\a\\_temp\\diarization-fixture-treatment\\corrected\\results.xml",
+        "tests/test_transcription_diarization.py"
+      ],
+      "pytest_exit": 0,
+      "schema": "resonance.diarization-fixture-case/1",
+      "skipped": 0,
+      "source": "f0f23b2e22f3252fe98435eb8876d9f072b43f48",
+      "source_tree": "6cfeac2f1a082457e5673dcf1c9191b97ad186a4",
+      "status": "OBSERVED_TEST_PASS",
+      "stdout_encoding": "cp1252",
+      "test_module": "tests/test_transcription_diarization.py",
+      "utf8_mode": 0
+    },
+    "changed": {},
+    "copyreg_rewritten": false,
+    "seconds": 16.389999999999986,
+    "status": "OBSERVED"
+  },
+  "schema": "resonance.diarization-causal-observation/1",
+  "source": "f0f23b2e22f3252fe98435eb8876d9f072b43f48",
+  "source_tree": "6cfeac2f1a082457e5673dcf1c9191b97ad186a4",
+  "status": "PASS"
+}
