@@ -138,3 +138,441 @@ def test_legacy_path_and_opt_in_receipt(tmp_path, inputs, languages, receipt):
         assert isinstance(result, Path)
         path = result
     assert path.is_file()
+
+
+
+# Keep the original 68 legacy authority cases above unchanged. These cases add
+# the fixed-family dialog over actual preparation, registration and admission.
+import os
+from unittest.mock import Mock
+
+from carr_library.audio import omnivoice_avx2 as avx2
+from carr_library.audio import omnivoice_avx2_contract as native
+from carr_library.audio.model_manifest import LocalModelManifest
+from carr_library.operations import ResourceBroker, ResourceLimits
+from tests.audio.test_omnivoice_avx2_handoff import local_toolkit
+
+
+@pytest.fixture
+def avx2_inputs(local_toolkit, tmp_path):
+    toolkit, python, reference = local_toolkit
+    library = tmp_path / 'dialog-library'
+    library.mkdir()
+    return toolkit, reference, library, python
+
+
+def enrollment_view(tmp_path, library, monkeypatch, *, language='en', mode=0, stop_at=None):
+    broker = ResourceBroker.for_app(library, limits=ResourceLimits(
+        cpu_slots=2, memory_bytes=64 * 1024**2, min_free_disk_bytes=0))
+    choices = SimpleNamespace(folder='dialog-profile', parent=tmp_path, subset='uk, en')
+    dialogs, captions, queued, messages = [], [], [], []
+    buttons = {identity: SimpleNamespace(SetLabel=Mock(), SetName=Mock()) for identity in (0, 1)}
+    def modal(kind, result, path=''):
+        item = SimpleNamespace(ShowModal=Mock(return_value=result),
+            GetPath=Mock(return_value=str(path)), Destroy=Mock())
+        dialogs.append((kind, item))
+        return item
+    def choose(parent, message, title, options):
+        captions.append(('mode', message, title, options))
+        item = modal('mode', 0 if stop_at == 'mode' else 1)
+        item.SetSelection = Mock()
+        item.GetSelection = Mock(return_value=mode)
+        item.FindWindow = Mock(side_effect=lambda identity: buttons.get(identity))
+        return item
+    def fields(parent, title, rows, explanation=''):
+        captions.append(('fields', title, rows, explanation))
+        if stop_at == 'fields':
+            return None
+        values = {key: value for key, _, value, _ in rows}
+        values.update(name='Prepared source voice', folder=choices.folder,
+                      transcript='Authorized reference text.')
+        if 'languages' in values:
+            values['languages'] = choices.subset
+        return values
+    def directory(parent, title, **options):
+        captions.append(('parent', title, options))
+        return modal('parent', 0 if stop_at == 'parent' else 1, choices.parent)
+    def consent(parent, question, title, style):
+        captions.append(('consent', question, title, style))
+        return modal('consent', 0 if stop_at == 'consent' else 2)
+    wx = SimpleNamespace(ID_OK=1, ID_CANCEL=0, ID_YES=2, DD_DIR_MUST_EXIST=4,
+        YES_NO=8, NO_DEFAULT=16, ICON_QUESTION=32,
+        SingleChoiceDialog=Mock(side_effect=choose), DirDialog=Mock(side_effect=directory),
+        MessageDialog=Mock(side_effect=consent))
+    studio = SimpleNamespace(busy=False, closed=False, wx=wx, dialog=object(),
+        parent=SimpleNamespace(ui_language=language), cancelled=Event(),
+        controller=SimpleNamespace(private_root=library,
+            _resource_broker=Mock(return_value=broker)))
+    def run(label, work, finished):
+        queued.append(SimpleNamespace(label=label, work=work, finished=finished))
+        return True
+    studio._run = run
+    studio._message = lambda message, focus=False: messages.append((message, focus))
+    monkeypatch.setattr(dialog.NativeDialogs, 'fields', lambda self, *a, **k: fields(*a, **k))
+    return SimpleNamespace(studio=studio, broker=broker, choices=choices,
+        dialogs=dialogs, captions=captions, queued=queued, messages=messages, buttons=buttons)
+
+
+def enrollment_dialogs_closed(view):
+    for _, item in view.dialogs:
+        item.Destroy.assert_called_once()
+
+
+@pytest.mark.parametrize('ui_language', ['en', 'uk'])
+@pytest.mark.parametrize('mode', [0, 1])
+def test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease(
+        avx2_inputs, tmp_path, monkeypatch, ui_language, mode):
+    toolkit, reference, library, _ = avx2_inputs
+    before = reference.read_bytes()
+    view = enrollment_view(tmp_path, library, monkeypatch, language=ui_language, mode=mode)
+    expected_languages = native.LANGUAGES if mode == 0 else ('uk', 'en')
+    observed, prepare = [], dialog.prepare_profile
+    def admitted_prepare(*args, **options):
+        assert options['device'] == 'CPU-AVX2'
+        assert options['languages'] == expected_languages
+        assert options['authorized'] is options['return_manifest_sha'] is True
+        assert options['cancelled']() is False
+        held, = view.broker.snapshot()['leases']
+        assert held['request']['cpu_slots'] == 1
+        assert held['request']['disk_path'] == str(tmp_path)
+        assert held['request']['disk_bytes'] == 4 * 1024**2
+        result = prepare(*args, **options)
+        path, intended = result
+        assert intended == sha256(path.read_bytes()).hexdigest()
+        observed.append((result, held['id']))
+        return result
+    monkeypatch.setattr(dialog, 'prepare_profile', admitted_prepare)
+    with monkeypatch.context() as foreground:
+        def heavy(*args, **kwargs):
+            pytest.fail('The UI thread attempted model inventory verification or runtime admission.')
+        foreground.setattr(LocalModelManifest, 'verify', heavy)
+        foreground.setattr(avx2, 'runtime', heavy)
+        assert dialog.show_omnivoice(view.studio, toolkit, reference) is True
+    assert observed == [] and len(view.queued) == 1
+    assert not (tmp_path / view.choices.folder).exists()
+    chooser = next(item for kind, item in view.dialogs if kind == 'mode')
+    chooser.SetSelection.assert_called_once_with(0)
+    field_rows = next(row[2] for row in view.captions if row[0] == 'fields')
+    defaults = {key: value for key, _, value, _ in field_rows}
+    assert 'device' not in defaults
+    if mode == 0:
+        assert 'languages' not in defaults
+    else:
+        assert defaults['languages'] == 'uk, en'
+    assert all(len(str(value)) < 128 for value in defaults.values())
+    profile = view.queued[0].work()
+    assert len(observed) == 1
+    assert profile.manifest_sha256 == observed[0][0][1]
+    registered, = EngineProfileStore(library).snapshot().profiles
+    assert registered == profile
+    manifest = EngineProfileStore(library).admit(profile.id, engine=omni.ENGINE).manifest
+    assert omni.profile_parameters(manifest) == expected_languages
+    assert manifest.settings['runtime_family'] == native.FAMILY
+    assert not os.path.samefile(reference, manifest.asset(avx2.WAV))
+    assert reference.read_bytes() == before == manifest.asset(avx2.WAV).read_bytes()
+    assert view.broker.snapshot()['leases'] == []
+    view.queued[0].finished(profile)
+    assert len(view.messages) == 1 and view.messages[0][1] is True
+    assert profile.name in view.messages[0][0] and profile.manifest_path in view.messages[0][0]
+    if ui_language == 'uk':
+        assert view.captions[0][1] == 'Виберіть мови, які пропонуватиме цей голос.'
+        assert view.captions[0][3][0] == 'Усі мови, оголошені цим рушієм (646)'
+        assert view.messages[0][0].startswith('Голос OmniVoice зареєстровано.')
+        assert view.queued[0].label == 'Перевірка й реєстрація локального голосу OmniVoice'
+        view.buttons[1].SetName.assert_called_once_with('Гаразд')
+        view.buttons[0].SetName.assert_called_once_with('Скасувати')
+    else:
+        assert view.captions[0][1] == 'Choose which languages this voice will offer.'
+        assert view.captions[0][3][0] == 'All languages declared by this engine (646)'
+        assert view.messages[0][0].startswith('OmniVoice voice registered.')
+        view.buttons[1].SetName.assert_called_once_with('OK')
+        view.buttons[0].SetName.assert_called_once_with('Cancel')
+    assert view.studio.wx.MessageDialog.call_args.args[-1] & view.studio.wx.NO_DEFAULT
+    enrollment_dialogs_closed(view)
+
+
+@pytest.mark.parametrize('stage', ['mode', 'fields', 'parent', 'consent'])
+def test_avx2_dialog_modal_cancel_never_dispatches_preparation_or_registration(
+        avx2_inputs, tmp_path, monkeypatch, stage):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch, stop_at=stage)
+    prepare = Mock(side_effect=AssertionError('Cancelled enrollment dispatched preparation.'))
+    monkeypatch.setattr(dialog, 'prepare_profile', prepare)
+    dialog.show_omnivoice(view.studio, toolkit, reference)
+    assert view.queued == view.messages == []
+    prepare.assert_not_called()
+    view.studio.controller._resource_broker.assert_not_called()
+    assert EngineProfileStore(library).snapshot().profiles == ()
+    assert not (tmp_path / view.choices.folder).exists()
+    enrollment_dialogs_closed(view)
+
+
+@pytest.mark.parametrize('state', ['busy', 'closed'])
+def test_enrollment_busy_or_closed_returns_before_toolkit_read_or_native_dialogs(
+        avx2_inputs, tmp_path, monkeypatch, state):
+    _, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    setattr(view.studio, state, True)
+    dialog.show_omnivoice(view.studio, tmp_path / 'not-an-installation', reference)
+    assert view.dialogs == view.captions == view.queued == []
+    view.studio.controller._resource_broker.assert_not_called()
+
+
+@pytest.mark.parametrize('ui_language', ['en', 'uk'])
+def test_legacy_enrollment_keeps_cpu_and_small_explicit_subset_defaults(
+        inputs, tmp_path, monkeypatch, ui_language):
+    toolkit, reference, library = inputs
+    view = enrollment_view(tmp_path, library, monkeypatch, language=ui_language, stop_at='fields')
+    dialog.show_omnivoice(view.studio, toolkit, reference)
+    view.studio.wx.SingleChoiceDialog.assert_not_called()
+    rows = view.captions[0][2]
+    defaults = {key: value for key, _, value, _ in rows}
+    assert defaults['device'] == 'CPU' and defaults['languages'] == 'uk, en'
+    assert view.captions[0][1] == ('Реєстрація локального голосу OmniVoice'
+        if ui_language == 'uk' else 'Register a local OmniVoice voice')
+    assert view.queued == view.messages == []
+
+
+
+@pytest.mark.parametrize('change', ['selection', 'directory'])
+def test_enrollment_rechecks_captured_library_before_queued_background_work(
+        avx2_inputs, tmp_path, monkeypatch, change):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    dialog.show_omnivoice(view.studio, toolkit, reference)
+    if change == 'selection':
+        other = tmp_path / 'other-library'
+        other.mkdir()
+        view.studio.controller.private_root = other
+    else:
+        library.rename(tmp_path / 'original-library')
+        library.mkdir()
+    prepare = Mock(side_effect=AssertionError('A changed library dispatched preparation.'))
+    monkeypatch.setattr(dialog, 'prepare_profile', prepare)
+    with pytest.raises(ValueError, match='library.*changed'):
+        view.queued[0].work()
+    prepare.assert_not_called()
+    view.studio.controller._resource_broker.assert_not_called()
+    assert not (tmp_path / view.choices.folder).exists()
+    assert EngineProfileStore(library).snapshot().profiles == ()
+    enrollment_dialogs_closed(view)
+
+
+def test_library_selection_change_during_actual_reference_copy_cannot_publish_or_register(
+        avx2_inputs, tmp_path, monkeypatch):
+    toolkit, reference, library, _ = avx2_inputs
+    before = reference.read_bytes()
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    other = tmp_path / 'other-library'
+    other.mkdir()
+    original_copy = avx2._copy_input
+    def change_after_copy(*args, **options):
+        result = original_copy(*args, **options)
+        assert len(view.broker.snapshot()['leases']) == 1
+        view.studio.controller.private_root = other
+        return result
+    monkeypatch.setattr(avx2, '_copy_input', change_after_copy)
+    dialog.show_omnivoice(view.studio, toolkit, reference)
+    with pytest.raises(ValueError, match='selected library changed'):
+        view.queued[0].work()
+    assert reference.read_bytes() == before
+    assert EngineProfileStore(library).snapshot().profiles == ()
+    assert EngineProfileStore(other).snapshot().profiles == ()
+    assert not (tmp_path / view.choices.folder).exists()
+    assert not list(tmp_path.glob('.omnivoice-avx2-profile-*'))
+    assert view.broker.snapshot()['leases'] == [] and view.messages == []
+
+
+def test_stop_during_actual_reference_copy_cleans_stage_and_releases_real_lease(
+        avx2_inputs, tmp_path, monkeypatch):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    original_copy = avx2._copy_input
+    def cancel_after_copy(*args, **options):
+        result = original_copy(*args, **options)
+        assert len(view.broker.snapshot()['leases']) == 1
+        view.studio.cancelled.set()
+        return result
+    monkeypatch.setattr(avx2, '_copy_input', cancel_after_copy)
+    dialog.show_omnivoice(view.studio, toolkit, reference)
+    with pytest.raises(InterruptedError):
+        view.queued[0].work()
+    assert EngineProfileStore(library).snapshot().profiles == ()
+    assert not (tmp_path / view.choices.folder).exists()
+    assert not list(tmp_path.glob('.omnivoice-avx2-profile-*'))
+    assert view.broker.snapshot()['leases'] == [] and view.messages == []
+
+
+@pytest.mark.parametrize('fault', ['family', 'asset-pin', 'oversized', 'trust'])
+def test_toolkit_header_refuses_an_invalid_fixed_family_before_language_dialog(
+        avx2_inputs, tmp_path, monkeypatch, fault):
+    toolkit, reference, library, _ = avx2_inputs
+    manifest = toolkit / native.TOOLKIT_MANIFEST
+    if fault == 'oversized':
+        manifest.write_bytes(b'x' * 65537)
+    else:
+        value = json.loads(manifest.read_text('utf-8'))
+        if fault == 'family':
+            value['model_id'] = 'unrecognized-family'
+        elif fault == 'asset-pin':
+            value['files']['native/libomnivoice.dll'] = '0' * 64
+        else:
+            value['trusted_weights'] = False
+        manifest.write_text(json.dumps(value), encoding='utf-8')
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    with pytest.raises(ModelManifestError):
+        dialog.show_omnivoice(view.studio, toolkit, reference)
+    assert view.dialogs == view.captions == view.queued == []
+    view.studio.controller._resource_broker.assert_not_called()
+    assert EngineProfileStore(library).snapshot().profiles == ()
+
+
+def test_toolkit_header_identity_is_rechecked_before_real_background_preparation(
+        avx2_inputs, tmp_path, monkeypatch):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    dialog.show_omnivoice(view.studio, toolkit, reference)
+    header = toolkit / native.TOOLKIT_MANIFEST
+    header.write_bytes(header.read_bytes() + b'\n')
+    prepare = Mock(side_effect=AssertionError('A changed toolkit header reached preparation.'))
+    monkeypatch.setattr(dialog, 'prepare_profile', prepare)
+    with pytest.raises(ModelManifestError, match='manifest has changed'):
+        view.queued[0].work()
+    prepare.assert_not_called()
+    assert view.broker.snapshot()['leases'] == []
+    assert EngineProfileStore(library).snapshot().profiles == ()
+    assert not (tmp_path / view.choices.folder).exists()
+
+
+@pytest.mark.parametrize('selection', [True, -1, 2])
+def test_language_choice_requires_a_real_in_range_native_selection(
+        avx2_inputs, tmp_path, monkeypatch, selection):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch, mode=selection)
+    with pytest.raises(ValueError, match='one language option'):
+        dialog.show_omnivoice(view.studio, toolkit, reference)
+    assert [row[0] for row in view.captions] == ['mode']
+    assert view.queued == [] and view.messages == []
+    enrollment_dialogs_closed(view)
+
+
+@pytest.mark.parametrize('subset', ['uk, zzz', 'en, en', '', 'uk-UA'])
+def test_explicit_subset_rejects_unknown_duplicate_empty_or_unmapped_regional_codes(
+        avx2_inputs, tmp_path, monkeypatch, subset):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch, mode=1)
+    view.choices.subset = subset
+    with pytest.raises(ValueError):
+        dialog.show_omnivoice(view.studio, toolkit, reference)
+    assert view.queued == [] and view.messages == []
+    view.studio.wx.DirDialog.assert_not_called()
+    view.studio.wx.MessageDialog.assert_not_called()
+    assert EngineProfileStore(library).snapshot().profiles == ()
+    enrollment_dialogs_closed(view)
+
+
+@pytest.mark.parametrize('subset,expected', [('en', ('en',)), ('kbt, aom', ('kbt', 'aom'))])
+def test_explicit_subset_registration_preserves_only_the_selected_native_codes(
+        avx2_inputs, tmp_path, monkeypatch, subset, expected):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch, mode=1)
+    view.choices.subset = subset
+    dialog.show_omnivoice(view.studio, toolkit, reference)
+    profile = view.queued[0].work()
+    engine = omni.OmniVoiceEngine(EngineProfileStore(library), profile)
+    assert engine.voices()[0].languages == expected
+    assert view.broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('folder', ['../escape', 'bad:name'])
+def test_private_profile_folder_name_is_validated_before_parent_or_consent_dialog(
+        avx2_inputs, tmp_path, monkeypatch, folder):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    view.choices.folder = folder
+    with pytest.raises(ValueError):
+        dialog.show_omnivoice(view.studio, toolkit, reference)
+    view.studio.wx.DirDialog.assert_not_called()
+    view.studio.wx.MessageDialog.assert_not_called()
+    assert view.queued == [] and view.messages == []
+    enrollment_dialogs_closed(view)
+
+
+def test_private_profile_destination_rejects_a_network_share_before_background_work(
+        avx2_inputs, tmp_path, monkeypatch):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    view.choices.parent = Path('//unavailable-host/share')
+    with pytest.raises(ModelManifestError, match='local path'):
+        dialog.show_omnivoice(view.studio, toolkit, reference)
+    view.studio.wx.MessageDialog.assert_not_called()
+    assert view.queued == [] and view.messages == []
+    enrollment_dialogs_closed(view)
+
+
+@pytest.mark.parametrize('relationship', ['same', 'inside', 'ancestor'])
+def test_private_profile_destination_cannot_overlap_the_selected_library(
+        avx2_inputs, tmp_path, monkeypatch, relationship):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    target = (library if relationship == 'same' else
+        library / 'profile' if relationship == 'inside' else library.parent)
+    view.choices.folder, view.choices.parent = target.name, target.parent
+    with pytest.raises(ValueError, match='separate from the library'):
+        dialog.show_omnivoice(view.studio, toolkit, reference)
+    assert view.queued == [] and view.messages == []
+    view.studio.wx.MessageDialog.assert_not_called()
+    assert EngineProfileStore(library).snapshot().profiles == ()
+    enrollment_dialogs_closed(view)
+
+
+def test_private_profile_destination_does_not_replace_an_existing_folder(
+        avx2_inputs, tmp_path, monkeypatch):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    destination = tmp_path / view.choices.folder
+    destination.mkdir()
+    marker = destination / 'existing.txt'
+    marker.write_text('Existing private data.', encoding='utf-8')
+    with pytest.raises(FileExistsError, match='new folder'):
+        dialog.show_omnivoice(view.studio, toolkit, reference)
+    assert marker.read_text('utf-8') == 'Existing private data.'
+    assert view.queued == [] and view.messages == []
+    view.studio.wx.MessageDialog.assert_not_called()
+    enrollment_dialogs_closed(view)
+
+
+def test_existing_four_mib_enrollment_reservation_covers_the_actual_maximum_reference_geometry(
+        avx2_inputs, tmp_path, monkeypatch):
+    toolkit, reference, library, _ = avx2_inputs
+    with wave.open(str(reference), 'wb') as audio:
+        audio.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+        audio.writeframes(b'\xe8\x03' * (30 * 24000))
+    original = sha256(reference.read_bytes()).hexdigest()
+    assert reference.stat().st_size <= avx2.MAX_REFERENCE_BYTES == 2 * 1024**2
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    dialog.show_omnivoice(view.studio, toolkit, reference)
+    profile = view.queued[0].work()
+    manifest = EngineProfileStore(library).admit(profile.id).manifest
+    with wave.open(str(manifest.asset(avx2.WAV)), 'rb') as audio:
+        assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) == (
+            30 * 24000, 24000, 1, 2)
+    assert sum(path.stat().st_size for path in manifest.root.iterdir()) < 4 * 1024**2
+    assert sha256(reference.read_bytes()).hexdigest() == original
+    assert view.broker.snapshot()['leases'] == []
+
+
+def test_completed_registration_is_not_presented_as_current_after_library_selection_changes(
+        avx2_inputs, tmp_path, monkeypatch):
+    toolkit, reference, library, _ = avx2_inputs
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    dialog.show_omnivoice(view.studio, toolkit, reference)
+    profile = view.queued[0].work()
+    assert EngineProfileStore(library).snapshot().profiles == (profile,)
+    other = tmp_path / 'another-library'
+    other.mkdir()
+    view.studio.controller.private_root = other
+    with pytest.raises(ValueError, match='selected library changed'):
+        view.queued[0].finished(profile)
+    assert view.messages == []
+    assert EngineProfileStore(other).snapshot().profiles == ()
