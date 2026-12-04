@@ -78,7 +78,6 @@ def test_linked_state_rejected_without_touching_original(tmp_path):
     assert original.read_bytes() == b'{"version":1}'
 
 
-
 @pytest.mark.parametrize('name', [
     'a\x7fb', 'a\x80b', 'a\x85b', 'a\x9fb', 'a\ud800b', 'a\udfffb',
     '😀' * 121, 'a' * 239 + '😀', 'a' * 241,
