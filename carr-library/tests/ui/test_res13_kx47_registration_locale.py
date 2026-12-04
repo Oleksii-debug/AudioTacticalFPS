@@ -319,3 +319,35 @@ def test_kx47_new_explicit_command_can_retry_after_previous_cancellation(monkeyp
     monkeypatch.setattr(omni, "show_omnivoice", selected)
     AudioStudioDialog.kx47_voice(studio)
     assert events == [(Path("engine"), Path("reference.wav"))]
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+@pytest.mark.parametrize("include_base", [False, True])
+def test_openvoice_carrier_picker_uses_same_base_only_admission(locale, include_base, tmp_path):
+    from carr_library.audio.kx47_named_voice import NamedOpenVoiceEngine
+    from carr_library.audio.kx47_omnivoice import OmniVoiceEngine
+    from carr_library.audio.voice_profiles import ManagedVoiceEngine
+
+    studio, events = harness(locale, tmp_path)
+    engines = {"openvoice": object.__new__(NamedOpenVoiceEngine),
+               "omnivoice": object.__new__(OmniVoiceEngine),
+               "managed": object.__new__(ManagedVoiceEngine)}
+    if include_base:
+        engines["base"] = object()
+    rows = [NS(available=True, languages=("uk-UA", "en-US"), engine=key,
+               name=key, id=key + ":voice") for key in engines]
+    studio.controller._registry = lambda: NS(engines=engines, voices=lambda **kw: rows)
+    def choice(parent, message, title, choices):
+        assert include_base
+        assert choices == ["uk-UA — base", "en-US — base"]
+        events.append(("choices", choices))
+        return NS(ShowModal=lambda: 2, Destroy=lambda: events.append(("destroy",)))
+    studio.wx = NS(MultiChoiceDialog=choice, ID_OK=1, ID_CANCEL=2,
+                   DirDialog=lambda *args, **kw: pytest.fail("No carrier was selected"))
+    if include_base:
+        named.show_named_voice(studio, Path("engine"), Path("reference.npz"))
+        assert events[-1] == ("destroy",)
+    else:
+        with pytest.raises(ValueError, match="local carrier voice"):
+            named.show_named_voice(studio, Path("engine"), Path("reference.npz"))
+        assert events == [("job", "Finding installed carrier voices")]
