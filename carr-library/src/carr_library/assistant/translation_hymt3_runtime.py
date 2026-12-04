@@ -99,8 +99,11 @@ def installed_origin():
 def source_readers(environment_path, *, cancelled=lambda: False):
     """Keep actual installed Python originals without using Git as runtime authority."""
     from .. import providers as provider_module
+    from . import translation as service_module, translation_state as state_module
+    from . import translation_hymt3_job as job_module
     package = environment_path / 'Lib/site-packages/carr_library'
-    modules = (sys.modules[__name__], provider_module, hy, hy.wire, assets, evidence,
+    modules = (sys.modules[__name__], provider_module, service_module, state_module,
+               job_module, hy, hy.wire, assets, evidence,
                model, model.inert, capture_process,
                sys.modules[LocalModelManifest.__module__],
                sys.modules[EngineProfileStore.__module__],

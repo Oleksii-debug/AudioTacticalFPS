@@ -20,6 +20,7 @@ from ..ingest.writer_guard import exclusive_writer
 from ..providers import (GoogleTranslationRequest, JobApproval, ProviderProfile,
                          GOOGLE_TRANSLATION_ENDPOINT, GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS,
                          LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER,
+                         HYMT3_TRANSLATION_PROVIDER,
                          decode_translation_response,
                          google_v3_parent, translation_request)
 
@@ -38,9 +39,13 @@ STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_SCHEMA = 'carr-translation-job/5'
 QWEN3_SCHEMA = 'carr-translation-job/7'
+HYMT3_SCHEMA = 'carr-translation-job/8'
+HYMT3_RECEIPT_RESERVE = 128 * 1024
+HYMT3_WIRE_RESERVE = 4 * 1024**2 + HYMT3_RECEIPT_RESERVE + 4096
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
 QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'
 QWEN3_CACHE_SCHEMA = 'carr-translation-languages/6'
+HYMT3_CACHE_SCHEMA = 'carr-translation-languages/7'
 ADVANCED_CACHE_SCHEMA = 'carr-translation-languages/2'
 _JOB = re.compile(r'([0-9a-f]{32})\.json')
 _CACHE = re.compile(r'languages-([a-zA-Z0-9_-]{1,100})\.json')
@@ -107,6 +112,9 @@ def job_parts(value):
 
 
 def profile_splitter(provider):
+    if provider == HYMT3_TRANSLATION_PROVIDER:
+        from .translation_hymt3 import split_text as hymt3_split_text
+        return hymt3_split_text
     if provider == QWEN3_TRANSLATION_PROVIDER:
         from .translation_qwen3 import split_text as qwen3_split_text
         return qwen3_split_text
@@ -148,8 +156,9 @@ def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
-    local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)
+    hymt3 = value.get('schema') == HYMT3_SCHEMA
+    local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA, HYMT3_SCHEMA)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA, HYMT3_SCHEMA)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -158,7 +167,9 @@ def validate_translation_job(value, *, identity=None):
         keys.add('glossary')
     if structured:
         keys.add('structure')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)
+    if hymt3:
+        keys.update(('runtime_binding', 'runtime_attempts', 'wire_reserve'))
+    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA, HYMT3_SCHEMA)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -185,12 +196,47 @@ def validate_translation_job(value, *, identity=None):
         profile = ProviderProfile.from_dict(value['profile'])
     except (TypeError, ValueError):
         raise ValueError('Invalid translation profile binding.') from None
-    expected_provider = (QWEN3_TRANSLATION_PROVIDER if value['schema'] == QWEN3_SCHEMA else
+    expected_provider = (HYMT3_TRANSLATION_PROVIDER if hymt3 else
+                         QWEN3_TRANSLATION_PROVIDER if value['schema'] == QWEN3_SCHEMA else
                          QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
                          LOCAL_TRANSLATION_PROVIDER if local else
                          'google-translation-v3' if advanced else 'google-translation-v2')
     if profile.provider != expected_provider or (not local and not profile.credential_ref):
         raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
+    if hymt3:
+        from . import translation_hymt3 as hy
+        from . import translation_hymt3_evidence as runtime_evidence
+        binding = hy.runtime_binding(value['runtime_binding'])
+        if binding['id'] != profile.id:
+            raise ValueError('The translation profile does not identify its exact registered Hy3 runtime.')
+    runtime_attempts = {}
+    if hymt3:
+        attempts = value['runtime_attempts']
+        if type(attempts) is not list or len(attempts) > MAX_JOBS:
+            raise ValueError('Invalid bounded Hy3 runtime-attempt inventory.')
+        for position, attempt in enumerate(attempts):
+            if type(attempt) is not dict or set(attempt) != {'originals', 'padding'}:
+                raise ValueError('Invalid original owned-runtime reservation.')
+            record = runtime_evidence.validate(attempt['originals'])
+            path_type = PureWindowsPath if PureWindowsPath(value['library_root']).drive else Path
+            intended_directory = str(path_type(value['library_root']) / 'runtime' / 'hymt3' / record['id'])
+            if record['evidence_directory'] != intended_directory:
+                raise ValueError('The owned evidence location changed from its explicit job intent.')
+            if record['binding'] != binding or record['id'] in runtime_attempts:
+                raise ValueError('A runtime attempt changed its exact binding or identity.')
+            if record['status'] == 'PENDING':
+                runtime_evidence.validate_padding(attempt)
+                if position != len(attempts) - 1 or value['status'] not in ('running', 'attention'):
+                    raise ValueError('Only the last active runtime attempt may retain a pending allowance.')
+            elif attempt['padding'] != '':
+                raise ValueError('A settled runtime cannot retain unused internal padding.')
+            runtime_attempts[record['id']] = record
+        reserve = value['wire_reserve']
+        if (type(reserve) is not str or len(reserve) not in (0, HYMT3_WIRE_RESERVE)
+                or reserve.strip('0') or reserve and value['status'] not in ('running', 'attention')):
+            raise ValueError('The internal Hy3 wire capacity reservation changed.')
+        if value['status'] == 'queued' and attempts:
+            raise ValueError('A queued job cannot invent prior runtime attempts.')
     glossary = value['glossary'] if advanced else ''
     if structured and not advanced and value['glossary'] != '':
         raise ValueError('Basic v2 does not support an Advanced glossary.')
@@ -206,7 +252,8 @@ def validate_translation_job(value, *, identity=None):
             continue
         if part not in hashes_by_text:
             request = translation_request(profile, part, value['source_language'],
-                                          value['target_language'], glossary=glossary)
+                                          value['target_language'], glossary=glossary,
+                                          runtime_binding=value['runtime_binding'] if hymt3 else None)
             hashes_by_text[part] = request.fingerprint(profile)
         part_hashes.append(hashes_by_text[part])
     request_hashes = tuple(digest for digest in part_hashes if digest is not None)
@@ -229,6 +276,8 @@ def validate_translation_job(value, *, identity=None):
                     'detected_source', 'operation_id', 'request_hash', 'response_sha256'}
     if advanced:
         receipt_keys.update(('reported_model', 'glossary'))
+    if hymt3:
+        receipt_keys.update(('originals', 'runtime_attempt'))
     for index, row in enumerate(receipts):
         if type(row) is not dict or set(row) != receipt_keys or type(row['index']) is not int or row['index'] != index:
             raise ValueError('Invalid translation receipt order.')
@@ -244,6 +293,17 @@ def validate_translation_job(value, *, identity=None):
                     or row['request_hash'] != part_hashes[index]):
                 raise ValueError('A translation receipt does not match its approved request.')
             _hash(row['response_sha256'])
+            if hymt3:
+                if type(row['runtime_attempt']) is not str or row['runtime_attempt'] not in runtime_attempts:
+                    raise ValueError('The machine receipt has no retained actual runtime attempt.')
+                raw_originals = hy.encoded_journal(row['originals'])
+                parsed = hy.decode_journal(raw_originals, text=parts[index],
+                    source=value['source_language'], target=value['target_language'],
+                    profile_sha256=profile.fingerprint, request_sha256=part_hashes[index])
+                if (parsed['text'] != translated
+                        or parsed['originals']['runtime'] != binding
+                        or sha256(raw_originals).hexdigest() != row['response_sha256']):
+                    raise ValueError('The Hy3 machine text differs from its exact original two-wire receipt.')
             language_pattern = _ADVANCED_LANGUAGE if advanced or local else _LANGUAGE
             if row['detected_source'] is not None and (
                     not isinstance(row['detected_source'], str) or not language_pattern.fullmatch(row['detected_source'])):
@@ -262,13 +322,46 @@ def validate_translation_job(value, *, identity=None):
             raise ValueError('Whitespace and literal structure must be preserved without a provider request.')
         elif advanced and (row['reported_model'] is not None or row['glossary'] is not None):
             raise ValueError('Whitespace cannot claim an Advanced v3 provider result.')
+        if hymt3 and not mask[index] and (row['originals'] is not None or row['runtime_attempt'] is not None):
+            raise ValueError('Literal source structure cannot claim a Hy3 machine receipt.')
     pending = value['pending']
     if pending is not None:
-        if (type(pending) is not dict or set(pending) != {'index', 'operation_id'}
+        pending_keys = {'index', 'operation_id'}
+        if hymt3:
+            pending_keys.update(('wire', 'padding', 'receipt_reserve', 'settled', 'runtime_attempt'))
+        if (type(pending) is not dict or set(pending) != pending_keys
                 or type(pending['index']) is not int or pending['index'] != len(receipts)
                 or len(receipts) >= len(parts) or not mask[len(receipts)]
                 or pending['operation_id'] != value['id'] + '_' + str(len(receipts))):
             raise ValueError('Invalid translation request intent.')
+        if hymt3:
+            if type(pending['runtime_attempt']) is not str or pending['runtime_attempt'] not in runtime_attempts or value['wire_reserve']:
+                raise ValueError('The Hy3 intent lost its runtime or double-counted its wire allowance.')
+            if type(pending['settled']) is not bool:
+                raise ValueError('The Hy3 intent has no typed owner-settlement state.')
+            if pending['settled']:
+                record = runtime_attempts[pending['runtime_attempt']]
+                if (value['status'] != 'attention' or pending['padding'] != '' or pending['receipt_reserve'] != ''
+                        or record['status'] == 'PENDING' or record['metadata'].get('owned_family_settled') is not True):
+                    raise ValueError('Only settled attention work can release its unused wire allowance.')
+            else:
+                hy.validate_padding({'wire': pending['wire'], 'padding': pending['padding']})
+                if pending['receipt_reserve'] != '0' * HYMT3_RECEIPT_RESERVE:
+                    raise ValueError('The bounded final-receipt allowance changed.')
+            index = pending['index']
+            journal = pending['wire']
+            hy.validate_journal(journal, text=parts[index],
+                source=value['source_language'], target=value['target_language'])
+            if (journal['profile_sha256'] != profile.fingerprint
+                    or journal['request_sha256'] != part_hashes[index]
+                    or journal['runtime'] != binding):
+                raise ValueError('The retained Hy3 intent changed its approved request or runtime.')
+    if hymt3 and value['status'] == 'complete':
+        if value['wire_reserve'] or any(row['status'] == 'PENDING' for row in runtime_attempts.values()):
+            raise ValueError('A complete machine draft cannot retain an active runtime allowance.')
+        if any(runtime_attempts[row['runtime_attempt']]['status'] not in ('COMPLETE', 'STOPPED', 'CLOSED_WITH_CALLER_FAILURE')
+               for row in receipts if row['operation_id'] is not None):
+            raise ValueError('A complete machine draft needs every contributing runtime closed and rechecked.')
     if value['status'] == 'complete' and (len(receipts) != len(parts) or pending is not None):
         raise ValueError('A complete translation needs every accepted chunk.')
     if value['status'] == 'queued' and (receipts or pending is not None):
@@ -280,7 +373,7 @@ def validate_language_cache(value, *, profile_id=None):
     keys = {'schema', 'profile_id', 'profile_fingerprint', 'endpoint', 'model', 'fetched_at',
             'languages', 'languages_sha256', 'operation_id', 'request_hash', 'response_sha256'}
     if (type(value) is not dict or set(value) != keys
-            or value['schema'] not in (CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)
+            or value['schema'] not in (CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA, HYMT3_CACHE_SCHEMA)
             or not isinstance(value['profile_id'], str)
             or not re.fullmatch('[a-zA-Z0-9_-]{1,100}', value['profile_id'])
             or (profile_id is not None and value['profile_id'] != profile_id)
@@ -288,13 +381,20 @@ def validate_language_cache(value, *, profile_id=None):
             or not re.fullmatch('[0-9a-f]{32}', value['operation_id'])):
         raise ValueError('Invalid translation language cache.')
     advanced = value['schema'] == ADVANCED_CACHE_SCHEMA
-    local = value['schema'] in (LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)
+    local = value['schema'] in (LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA, HYMT3_CACHE_SCHEMA)
     if not advanced and not local and (value['endpoint'] != GOOGLE_TRANSLATION_ENDPOINT or value['model'] != 'nmt'):
         raise ValueError('Invalid Basic v2 language-cache endpoint or model.')
     _stamp(value['fetched_at'])
     for field in ('profile_fingerprint', 'languages_sha256', 'request_hash', 'response_sha256'):
         _hash(value[field])
-    if value['schema'] == QWEN3_CACHE_SCHEMA:
+    if value['schema'] == HYMT3_CACHE_SCHEMA:
+        from .translation_hymt3 import languages, language_response
+        ProviderProfile(value['profile_id'], 'Historical Hy3 machine-draft directions',
+            HYMT3_TRANSLATION_PROVIDER, value['endpoint'], value['model'], ('translation',), local=True)
+        parsed = languages()
+        if value['response_sha256'] != sha256(language_response()).hexdigest():
+            raise ValueError('The Hy3 adapter language declaration changed.')
+    elif value['schema'] == QWEN3_CACHE_SCHEMA:
         from .translation_qwen3 import languages
         ProviderProfile(value['profile_id'], 'Historical Qwen3 adapter directions',
             QWEN3_TRANSLATION_PROVIDER, value['endpoint'], value['model'], ('translation',), local=True)
@@ -439,7 +539,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA, HYMT3_SCHEMA):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')
@@ -477,7 +577,8 @@ class TranslationStore:
     def save_cache(self, profile, value, *, before_publish=None):
         path = self.cache_path(profile)
         validate_language_cache(value, profile_id=profile.id)
-        schema = (QWEN3_CACHE_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else
+        schema = (HYMT3_CACHE_SCHEMA if profile.provider == HYMT3_TRANSLATION_PROVIDER else
+                  QWEN3_CACHE_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else
                   QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
                   LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
                   ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)

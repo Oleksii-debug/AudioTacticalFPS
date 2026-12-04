@@ -10,7 +10,7 @@ from ..assistant.translation import (
 from ..assistant.translation_state import MAX_SOURCE_CHARACTERS
 from ..assistant.translation_review import job_digest
 from ..providers import (LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
-                         QWEN3_TRANSLATION_PROVIDER)
+                         QWEN3_TRANSLATION_PROVIDER, HYMT3_TRANSLATION_PROVIDER)
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
@@ -24,6 +24,7 @@ class TranslationController:
         if self.service.root != Path(root).absolute():
             raise ValueError('Translation belongs to the selected library root.')
         self.reviewed = None
+        self.reviewed_runtime = None
 
     @staticmethod
     def selection(profile, value, source, target, budget, title, rate, glossary='', structure=None):
@@ -32,6 +33,7 @@ class TranslationController:
 
     def preview(self, profile, value, source, target, budget, *, title='Translation', rate='', glossary='', structure=None):
         self.reviewed = None
+        self.reviewed_runtime = None
         chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
         if structure is not None:
@@ -40,6 +42,8 @@ class TranslationController:
         if result['estimated_cost'] is not None and Decimal(result['estimated_cost']) * 1000000 > chosen[4]:
             raise ValueError('The entered price estimate exceeds the chosen reservation budget.')
         self.reviewed = chosen
+        if profile.provider == HYMT3_TRANSLATION_PROVIDER:
+            self.reviewed_runtime = json.loads(json.dumps(result['runtime_binding']))
         return {**result, 'budget_micros': chosen[4], 'currency': 'USD',
                 'provider_name': profile.name, 'endpoint': profile.endpoint, 'model': profile.model}
 
@@ -48,7 +52,10 @@ class TranslationController:
         chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure)
         if approved is not True or chosen != self.reviewed:
             raise PermissionError('Preview and explicitly approve this exact account, text, pair and budget.')
-        approval = translation_approval(profile, value, source, target, chosen[4], glossary=glossary, structure=structure)
+        runtime_options = ({'runtime_binding': self.reviewed_runtime}
+                           if profile.provider == HYMT3_TRANSLATION_PROVIDER else {})
+        approval = translation_approval(profile, value, source, target, chosen[4],
+            glossary=glossary, structure=structure, **runtime_options)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
         if structure is not None:
             options['structure'] = structure
@@ -56,6 +63,7 @@ class TranslationController:
             options['cancelled'] = cancelled
         identity = self.service.submit(profile, value, source, target, approval=approval, title=title, **options)
         self.reviewed = None
+        self.reviewed_runtime = None
         return identity
 
 
@@ -118,7 +126,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
              ('preview', '&Preview'), ('run', 'T&ranslate / resume'), ('pause', 'Pa&use')],
             [('new', '&New translation'), ('jobs', 'Saved &jobs'), ('charges', 'Charge &history'),
              ('review', 'Review/edit reading &copy'), ('export', '&Export derivative'), ('close', 'Cl&ose')]):
-        row = wx.BoxSizer(wx.HORIZONTAL)
+        row = wx.WrapSizer(wx.HORIZONTAL)
         for name, label in entries:
             caption = t(label)
             button = wx.Button(dialog, id=wx.ID_CLOSE if name == 'close' else wx.ID_ANY, label=caption)

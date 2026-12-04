@@ -16,7 +16,7 @@ from .models import canonical, local_path
 from .state import now, read_json, regular
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
-    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_SCHEMA, QWEN3_CACHE_SCHEMA, profile_splitter,
+    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_SCHEMA, QWEN3_CACHE_SCHEMA, HYMT3_SCHEMA, HYMT3_CACHE_SCHEMA, profile_splitter,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, split_text, text_hash, validate_language_cache)
 from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
@@ -26,6 +26,7 @@ from ..providers import (
     ProviderGateway, ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT,
     GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
     LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER,
+    HYMT3_TRANSLATION_PROVIDER,
     decode_translation_response, translation_request)
 from ..reader.narration_text import NarrationDraft
 from ..research.export_file import ExportDestination, _destination, _filename, write_export
@@ -41,13 +42,15 @@ def _local_structure(profile, value, structure):
 
 
 def _cache_schema(profile):
-    return (QWEN3_CACHE_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else
+    return (HYMT3_CACHE_SCHEMA if profile.provider == HYMT3_TRANSLATION_PROVIDER else
+            QWEN3_CACHE_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else
             QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
             LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
             ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
 
 
-def translation_approval(profile, value, source, target, budget_micros, *, glossary='', structure=None):
+def translation_approval(profile, value, source, target, budget_micros, *, glossary='', structure=None,
+                         runtime_binding=None):
     """Only call after the user reviews these exact data and integer USD bound."""
     if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
         raise ValueError('Choose an installed translation adapter and explicit connection profile.')
@@ -56,7 +59,8 @@ def translation_approval(profile, value, source, target, budget_micros, *, gloss
         raise ValueError('The local translator uses zero remote reservation; enter a zero budget.')
     structure = _local_structure(profile, value, structure)
     parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
-    hashes = tuple(translation_request(profile, part, source, target, glossary=glossary).fingerprint(profile)
+    hashes = tuple(translation_request(profile, part, source, target, glossary=glossary,
+                                       runtime_binding=runtime_binding).fingerprint(profile)
                    for part, remote in zip(parts, mask) if remote)
     return JobApproval(uuid4().hex, profile.fingerprint, hashes,
                        budget_micros=budget_micros, max_calls=len(hashes),
@@ -108,6 +112,13 @@ class TranslationService:
                 or not current.local and not current.credential_ref):
             raise PermissionError('This account changed or was disconnected. Review the current profile before sending text.')
         return current
+
+    def runtime_binding(self, profile):
+        if profile.provider != HYMT3_TRANSLATION_PROVIDER:
+            return None
+        from .translation_hymt3_runtime import registered_binding
+        self._current_profile(profile)
+        return registered_binding(self.root, profile.id)
 
     def _languages_path(self, profile):
         return self.jobs.cache_path(profile)
@@ -177,7 +188,8 @@ class TranslationService:
         parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
         first = next(part for part, remote in zip(parts, mask) if remote)
         billable = sum(len(part) for part, remote in zip(parts, mask) if remote)
-        translation_request(profile, first, source, target, glossary=glossary)
+        binding = self.runtime_binding(profile)
+        translation_request(profile, first, source, target, glossary=glossary, runtime_binding=binding)
         rows = self.languages(profile)
         sources = {row['language'] for row in rows if row.get('source', True)}
         targets = {row['language'] for row in rows if row.get('target', True)}
@@ -201,7 +213,7 @@ class TranslationService:
                     Decimal('0.000001'), rounding=ROUND_UP))
             except (InvalidOperation, ValueError, TypeError):
                 raise ValueError('Enter a finite nonnegative price per million characters in USD.') from None
-        return {'source_sha256': text_hash(value), 'characters': len(value),
+        result = {'source_sha256': text_hash(value), 'characters': len(value),
             'calls': sum(mask), 'chunks': len(parts), 'billable_characters': billable,
             'structure_sha256': None if structure is None else structure_hash(structure),
             'documents': 1 if structure is None else len(structure['documents']),
@@ -212,6 +224,10 @@ class TranslationService:
             'glossary': glossary, 'provider': profile.provider, 'endpoint': profile.endpoint, 'model': profile.model,
             'preservation': ('plain-text derivative; original text is retained; document layout and translation quality are not guaranteed'
                 if structure is None else 'ordered documents, exact original sections, paragraph boundaries and explicit heading levels; other layout and translation quality are not qualified')}
+        if binding is not None:
+            result.update(runtime_binding=binding, output_kind='MACHINE_DRAFT_REQUIRES_REVIEW',
+                planning_scope='Conservative 512-byte source chunks; native input/output token limits remain enforced. Long-book throughput and semantic accuracy are not qualified.')
+        return result
 
     def submit(self, profile, value, source, target, *, approval, title='Translation', glossary='',
                structure=None, cancelled=lambda: False):
@@ -226,7 +242,8 @@ class TranslationService:
             raise PermissionError('Review a fresh exact translation approval.')
         parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
         stamp = now()
-        schema = (QWEN3_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else
+        schema = (HYMT3_SCHEMA if profile.provider == HYMT3_TRANSLATION_PROVIDER else
+                  QWEN3_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else
                   QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
                   LOCAL_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
                   STRUCTURED_SCHEMA if structure is not None else
@@ -238,7 +255,9 @@ class TranslationService:
             'language_catalog_sha256': preview['language_catalog_sha256'],
             'approval': _json_value(asdict(approval)), 'allocations': allocations(parts, approval.budget_micros, mask=mask),
             'receipts': [], 'pending': None}
-        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA):
+        if schema == HYMT3_SCHEMA:
+            job.update(runtime_binding=preview['runtime_binding'], runtime_attempts=[], wire_reserve='')
+        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA, HYMT3_SCHEMA):
             job['glossary'] = glossary
         if structure is not None:
             job['structure'] = structure
@@ -272,6 +291,8 @@ class TranslationService:
         if job['library_root'] != str(self.root) or job['ledger_identity'] != self._ledger_identity():
             raise PermissionError('The library or provider ledger was moved/restored. Review a new job; saved remote permission was not rebound.')
         profile = self._current_profile(ProviderProfile.from_dict(job['profile']))
+        if profile.provider == HYMT3_TRANSLATION_PROVIDER and self.runtime_binding(profile) != job['runtime_binding']:
+            raise PermissionError('The exact local runtime registration changed; review a new machine-draft job.')
         if profile.provider in GOOGLE_TRANSLATION_PROVIDERS:
             # Like the local adapter, remote jobs must not silently use a
             # changed or missing reviewed language inventory on continuation.
@@ -351,6 +372,9 @@ class TranslationService:
                 raise PermissionError('The reviewed translation job changed before run. Inspect and approve it again.')
             if job['status'] == 'complete':
                 return self._summary(job)
+            if job['schema'] == HYMT3_SCHEMA:
+                from .translation_hymt3_job import resume_owned
+                return resume_owned(self, job, cancelled=cancelled, progress=progress)
             profile = self._binding(job)
             operations = self._operations(job)
             self._check_receipts(job, operations)
@@ -523,7 +547,7 @@ class TranslationService:
                 'source_is_immutable': True, 'quotation_authority': False,
                 'automated_translation_quality': 'not independently qualified',
                 'billed_cost': 'unknown; local amounts are reservations only',
-                'chunks': [{key: value for key, value in row.items() if key != 'text'} for row in job['receipts']],
+                'chunks': [{key: value for key, value in row.items() if key not in ('text', 'originals')} for row in job['receipts']],
                 'files': hashes}
             if is_advanced_job(job):
                 report.update(schema='carr-translation-export/2', glossary=job['glossary'])
@@ -539,6 +563,19 @@ class TranslationService:
                         if job['profile']['provider'] == QWEN_TRANSLATION_PROVIDER else
                         'LibreTranslate selected loopback origin; credentials forbidden'),
                     billed_cost='zero remote reservation; runtime operating costs not measured')
+            if job['schema'] == HYMT3_SCHEMA:
+                from . import translation_hymt3 as hy
+                report.update(schema='carr-translation-export/5',
+                    local_runtime_identity=job['runtime_binding'],
+                    local_protocol=hy.PROTOCOL, local_recipe=hy.RECIPE,
+                    automated_translation_quality='MACHINE_DRAFT_REQUIRES_REVIEW',
+                    general_unattended_translation_accepted=False,
+                    raw_originals='Retained in the original private translation job; not replaced by edited text.',
+                    job_sha256=sha256(canonical(job).encode('utf-8')).hexdigest(),
+                    runtime_original_sha256=[sha256(canonical(row['originals']).encode('utf-8')).hexdigest()
+                                             for row in job['runtime_attempts']],
+                    wire_original_sha256=[row['response_sha256'] for row in job['receipts']
+                                          if row['operation_id'] is not None])
             # A provenance manifest is the final complete-export marker.
             payloads['translation-provenance.json'] = canonical(report) + '\n'
             if cancelled():
