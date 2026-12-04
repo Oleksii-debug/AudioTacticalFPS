@@ -165,6 +165,9 @@ def reseal(f, **changes):
 class ApplicationPayloadResealContracts(unittest.TestCase):
     def test_actual_git_wheels_and_all_original_bytes_bind_only_reviewed_successor(self):
         with fixture() as f:
+            unchanged = f.payload / "unchanged-runtime.bin"
+            os.utime(unchanged, ns=(1600000000000000000, 1600000000000000000))
+            original_mtime = unchanged.stat().st_mtime_ns
             before = original_maintenance.inventory(f.payload)[0]
             result = reseal(f)
             self.assertEqual(original_maintenance.inventory(f.payload)[0], before)
@@ -177,6 +180,8 @@ class ApplicationPayloadResealContracts(unittest.TestCase):
             self.assertEqual(result["unchanged_payload_files"], 1)
             self.assertEqual((f.output / "unchanged-runtime.bin").read_bytes(),
                              (f.payload / "unchanged-runtime.bin").read_bytes())
+            self.assertEqual((f.output / "unchanged-runtime.bin").stat().st_mtime_ns, original_mtime)
+            self.assertEqual(unchanged.stat().st_mtime_ns, original_mtime)
             new = FiniteMaintenance.bundle(f.output, result["manifest_sha256"])
             self.assertEqual((new["source_commit"], new["source_tree"]), (f.new_commit, f.new_tree))
             self.assertEqual(source_wheel.verify_application_wheel(

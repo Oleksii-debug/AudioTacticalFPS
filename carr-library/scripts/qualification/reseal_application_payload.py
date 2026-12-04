@@ -225,7 +225,8 @@ def reseal(payload, wheel, repository, successor_commit, successor_tree,
                     stream.write(replacements[name])
             else:
                 maintenance.plain(payload / name)
-                shutil.copyfile(payload / name, target)
+                # Retain timestamps used by the unchanged runtime's sealed bytecode.
+                shutil.copy2(payload / name, target)
             require(maintenance.sha(target) == successor["files"][name],
                     "A staged payload file differs from its admitted identity.")
         with (staged / "bundle-manifest.json").open("xb") as stream:

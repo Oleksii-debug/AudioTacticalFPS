@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -61,10 +61,12 @@ jobs:
           root = Path.cwd()
           base = "6556e370c7b179161148c03ee74c375ccdf99be5"
           base_tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          parent = "f134f5cfba95b0d17ead6b19b44386e5798ac24b"
+          parent_tree = "ed2d77151a9fe5844d7cd67c5975cf21043a53ae"
           workflow = ".github/workflows/resonance-application-reseal-source.yml"
           changed = {
-              "carr-library/scripts/qualification/reseal_application_payload.py": "12f707221dab39ecf7af5d10e02c3d39164afbd1",
-              "carr-library/tests/packaging/test_application_payload_reseal.py": "181968a49b74e7ca555f36dc8c7dc282e005d85c",
+              "carr-library/scripts/qualification/reseal_application_payload.py": "7458e54e101a45017adcc6d3a57291e5bf4c3e56",
+              "carr-library/tests/packaging/test_application_payload_reseal.py": "73ee241d84c2216e17a98155a6f53c5b1b61f462",
           }
           frozen = {
               "carr-library/packaging/source_wheel.py": "8e74ae23a7f299824dcee67c326580738be98651",
@@ -102,7 +104,9 @@ jobs:
           assert importlib.metadata.version("packaging") == "26.4"
           head = git("rev-parse", "HEAD").decode().strip()
           assert head == os.environ["GITHUB_SHA"]
-          assert git("show", "-s", "--format=%P", head).decode().strip() == base
+          assert git("show", "-s", "--format=%P", head).decode().strip() == parent
+          assert git("show", "-s", "--format=%P", parent).decode().strip() == base
+          assert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree
           assert git("rev-parse", base + "^{tree}").decode().strip() == base_tree
           old, new = tree(base), tree(head)
           added = set(changed) | {workflow}
@@ -111,6 +115,17 @@ jobs:
           for name, identity in changed.items():
               assert new[name] == ("100644", "blob", identity)
           assert new[workflow][:2] == ("100644", "blob")
+          prior = tree(parent)
+          prior_pins = {
+              "carr-library/scripts/qualification/reseal_application_payload.py": "12f707221dab39ecf7af5d10e02c3d39164afbd1",
+              "carr-library/tests/packaging/test_application_payload_reseal.py": "181968a49b74e7ca555f36dc8c7dc282e005d85c",
+              workflow: "314096d763ff9875d88c3115ff76ee7cbfd7e763",
+          }
+          assert set(prior) == set(new) and len(prior) == 3261
+          assert {name for name in new if new[name] != prior[name]} == added
+          assert all(prior[name] == ("100644", "blob", identity)
+                     for name, identity in prior_pins.items())
+          assert all(prior[name] == value for name, value in old.items())
           for name, identity in frozen.items():
               assert old[name] == new[name] == ("100644", "blob", identity)
           pins = {**changed, **frozen, workflow: new[workflow][2]}
@@ -121,6 +136,7 @@ jobs:
           report = {"schema": "resonance-application-reseal-source-contracts/1",
                     "status": "FAIL", "application_base": base, "application_tree": base_tree,
                     "qualification_commit": head, "qualification_tree": git("rev-parse", "HEAD^{tree}").decode().strip(),
+                    "qualification_parent": parent, "qualification_parent_tree": parent_tree,
                     "platform": sys.platform, "python": sys.version, "machine": platform.machine(),
                     "source_before": before, "packaging": importlib.metadata.version("packaging"),
                     "actual_successor_wheel": "NOT_ACQUIRED", "native_installation": "NOT_RUN",
