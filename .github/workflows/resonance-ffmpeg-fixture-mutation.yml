@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: qualification
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -42,7 +42,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: "3.11.18"
+          python-version: "3.11"
           architecture: x64
       - name: Admit only the test fixture and this isolated caller
         timeout-minutes: 3
@@ -50,7 +50,7 @@ jobs:
           $code = @'
           import ast, hashlib, json, os, pathlib, struct, subprocess, sys
           assert sys.platform == "win32" and struct.calcsize("P") == 8
-          assert sys.version_info[:3] == (3,11,18) and sys.flags.isolated and sys.dont_write_bytecode
+          assert sys.version_info[:2] == (3,11) and sys.flags.isolated and sys.dont_write_bytecode
           root = pathlib.Path(os.environ["GITHUB_WORKSPACE"]).resolve()
           new, old = root/"qualification", root/"original"
           base = "6556e370c7b179161148c03ee74c375ccdf99be5"
@@ -67,7 +67,9 @@ jobs:
                   result[path]=(mode,kind,sha)
               return result
           assert git(new,"rev-parse","HEAD")==os.environ["GITHUB_SHA"]
-          assert git(new,"rev-parse","HEAD^")==base
+          assert git(new,"rev-parse","HEAD^")=="1d21b211fd97e92eb0358f330443d1d77df65468"
+          assert git(new,"rev-parse","HEAD^^")==base
+          assert git(new,"rev-parse","HEAD^"+"^{tree}")=="e6fd1eb12103e68daea82feabc039737e0af12b1"
           assert git(new,"rev-parse",base+"^{tree}")==tree
           assert git(old,"rev-parse","HEAD")==base and git(old,"rev-parse","HEAD^{tree}")==tree
           before,after=leaves(old,"HEAD"),leaves(new,"HEAD")
@@ -77,6 +79,7 @@ jobs:
           assert before[test]==("100644","blob","eff03979fea784632d4ab20aab522710fe729baf")
           assert after[test]==("100644","blob","b1c2798ceceb42b94f278d10f08295ab1752a8ef")
           assert set(git(new,"diff","--name-status",base,"HEAD","--").splitlines())=={"M\t"+test,"A\t"+workflow}
+          assert git(new,"diff","--name-status","HEAD^","HEAD","--")=="M\t"+workflow
           pins={
               "carr-library/scripts/ci_audio_check.py":"a593876380427b181b3a7a23cb81afbbb9b817ec",
               "carr-library/packaging/prepare_ffmpeg_runtime.py":"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
@@ -112,6 +115,7 @@ jobs:
           evidence.mkdir()
           proof={"schema":"resonance-ffmpeg-identity-fixture-source/1","status":"PASS",
               "application":base,"tree":tree,"qualification":git(new,"rev-parse","HEAD"),
+              "runtime":{"version":sys.version,"executable":sys.executable,"selector":"3.11","architecture_bits":64},
               "original_cases":17,"fixed_cases":32,"original_test_functions":8,
               "original_test_bodies_exact":True,"all_other3257_leaves_exact":True,
               "source_before":states,"pins":pins,"test_path":test}
@@ -175,7 +179,7 @@ jobs:
               installed[name]={"path":str(actual),"sha256":hashlib.sha256(actual.read_bytes()).hexdigest()}
           report={"schema":"resonance-ffmpeg-identity-original-fixed-native/1","status":"RUNNING",
               "application":admission["application"],"qualification":admission["qualification"],
-              "installed_origins":installed,"results":[],"all_product_bytes_unchanged":True}
+              "runtime":admission["runtime"],"installed_origins":installed,"results":[],"all_product_bytes_unchanged":True}
           for label,folder,count in (("original",root/"original",17),("fixed",root/"qualification",32)):
               project=folder/"carr-library"
               junit=evidence/(label+"-junit.xml")
