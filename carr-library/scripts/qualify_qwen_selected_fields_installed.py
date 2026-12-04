@@ -154,7 +154,8 @@ def check_reviewed(plan, scope, arguments):
     require(plan.scope is scope and len(plan.steps) == 1,
             "The model did not return the one scoped editable draft.")
     step = plan.steps[0]
-    require(step.tool == "audio.plan" and dict(step.arguments) == arguments,
+    require(step.tool == "audio.plan" and dict(step.arguments) == arguments
+            and type(step.arguments.get("stems")) is bool,
             "The model changed a selected field or proposed another action.")
 
 
