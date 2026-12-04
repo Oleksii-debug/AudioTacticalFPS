@@ -1,0 +1,145 @@
+name: Original native-fixture bytecode observation
+
+on:
+  push:
+    branches:
+      - resonance/native-fixture-bytecode-4633-20261204
+    paths:
+      - .github/workflows/resonance-native-fixture-bytecode.yml
+      - .github/scripts/observe_native_fixture_bytecode.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-fixture-bytecode-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  original-runtime:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PIP_NO_INPUT: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - name: Preserve original checkout bytes
+        run: git config --global core.autocrlf false
+
+      - name: Check out the exact failed-run fixture and owner implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4633cfb4791dc081e58efd66fd77a0ae21f1c521
+          path: original-source
+          persist-credentials: false
+
+      - name: Check out the independently pinned observation tool
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 00429296a48acf260888adeb25dd5241e09fdc97
+          path: observation-tool
+          persist-credentials: false
+
+      - name: Original control Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+          check-latest: false
+
+      - name: Admit immutable source, tool and original dependency rows
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sourceCheckout = Join-Path $env:GITHUB_WORKSPACE 'original-source'
+          $toolCheckout = Join-Path $env:GITHUB_WORKSPACE 'observation-tool'
+          if ((git -C $sourceCheckout rev-parse HEAD).Trim() -cne '4633cfb4791dc081e58efd66fd77a0ae21f1c521' -or $LASTEXITCODE -ne 0) { throw 'Original source commit mismatch.' }
+          if ((git -C $sourceCheckout rev-parse 'HEAD^{tree}').Trim() -cne 'e1bea9c1614ef31c2ca944059edf3dd816b3c79c' -or $LASTEXITCODE -ne 0) { throw 'Original source tree mismatch.' }
+          if ((git -C $toolCheckout rev-parse HEAD).Trim() -cne '00429296a48acf260888adeb25dd5241e09fdc97' -or $LASTEXITCODE -ne 0) { throw 'Observation tool commit mismatch.' }
+          if ((git -C $toolCheckout rev-parse 'HEAD^{tree}').Trim() -cne '9ce24be1515029866415055f31ce1397fb6a6d96' -or $LASTEXITCODE -ne 0) { throw 'Observation tool tree mismatch.' }
+          $env:PYC_ORIGINAL_SOURCE = Join-Path $sourceCheckout 'carr-library'
+          $env:PYC_OBSERVATION_SCRIPT = Join-Path $toolCheckout '.github/scripts/observe_native_fixture_bytecode.py'
+          @'
+          from hashlib import sha1
+          from pathlib import Path
+          import os, sys
+          assert sys.version_info[:3] == (3, 11, 9) and sys.flags.isolated == 1 and sys.dont_write_bytecode
+          path = Path(os.environ["PYC_OBSERVATION_SCRIPT"])
+          data = path.read_bytes()
+          assert sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest() == "b6e511cb7111e9384df7f7643c82594a33f406f7"
+          compile(data, str(path), "exec")
+          print("Exact observation source compiled; no native case executed.")
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { throw 'Observation source admission failed.' }
+          $work = Join-Path $env:RUNNER_TEMP 'native-fixture-bytecode'
+          & python -I -B $env:PYC_OBSERVATION_SCRIPT prepare --source $env:PYC_ORIGINAL_SOURCE --work $work
+          if ($LASTEXITCODE -ne 0) { throw 'Original source/dependency admission failed.' }
+
+      - name: Acquire only the original synthetic-test dependencies outside runtime copies
+        timeout-minutes: 3
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'native-fixture-bytecode'
+          $dependencies = Join-Path $work 'test-dependencies'
+          if (Test-Path -LiteralPath $dependencies) { throw 'Test dependency destination already exists.' }
+          & python -I -B -m pip install --only-binary=:all: --no-compile --target $dependencies 'pytest==9.0.2' 'packaging>=25,<27'
+          if ($LASTEXITCODE -ne 0) { throw 'Original pytest dependency installation failed.' }
+          & python -I -B -m pip install --only-binary=:all: --no-compile --no-deps --require-hashes --target $dependencies -r (Join-Path $work 'fixture-deps.lock')
+          if ($LASTEXITCODE -ne 0) { throw 'Original locked fixture dependency installation failed.' }
+
+      - name: Acquire the exact public 25 MB CPython archive
+        timeout-minutes: 3
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $script = Join-Path $env:GITHUB_WORKSPACE 'observation-tool/.github/scripts/observe_native_fixture_bytecode.py'
+          & python -I -B $script download --work (Join-Path $env:RUNNER_TEMP 'native-fixture-bytecode')
+          if ($LASTEXITCODE -ne 0) { throw 'Original f317 runtime acquisition failed.' }
+
+      - name: Run the original positive native fixture in four disposable runtime arms
+        timeout-minutes: 5
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $script = Join-Path $env:GITHUB_WORKSPACE 'observation-tool/.github/scripts/observe_native_fixture_bytecode.py'
+          $source = Join-Path $env:GITHUB_WORKSPACE 'original-source/carr-library'
+          $work = Join-Path $env:RUNNER_TEMP 'native-fixture-bytecode'
+          & python -I -B $script run --source $source --work $work --dependencies (Join-Path $work 'test-dependencies')
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded native-fixture observation failed; preserve all fixed raw diagnostics.' }
+
+      - name: Retain only bounded source/cache/inventory text, including actual failures
+        if: always()
+        timeout-minutes: 2
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $script = Join-Path $env:GITHUB_WORKSPACE 'observation-tool/.github/scripts/observe_native_fixture_bytecode.py'
+          $work = Join-Path $env:RUNNER_TEMP 'native-fixture-bytecode'
+          if ((Test-Path -LiteralPath $script) -and (Test-Path -LiteralPath $work)) {
+            & python -I -B $script emit --work $work
+            if ($LASTEXITCODE -ne 0) { throw 'Fixed diagnostic text retention failed.' }
+          } else {
+            Write-Output 'PYC_DIAGNOSTIC_NOT_STARTED: source or work directory is absent.'
+          }
+
+      - name: Require both original source trees to remain unchanged
+        if: always()
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($name in @('original-source', 'observation-tool')) {
+            $checkout = Join-Path $env:GITHUB_WORKSPACE $name
+            if (Test-Path -LiteralPath (Join-Path $checkout '.git')) {
+              git -C $checkout diff --exit-code HEAD --
+              if ($LASTEXITCODE -ne 0) { throw "Tracked source changed: $name" }
+              $untracked = git -C $checkout ls-files --others --exclude-standard
+              if ($LASTEXITCODE -ne 0 -or $untracked) { throw "Unexpected source output: $name" }
+            }
+          }
