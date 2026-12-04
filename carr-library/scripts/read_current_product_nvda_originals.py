@@ -21,16 +21,16 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN, ATTEMPT, JOB = 47305423320, 1, 144947071055
-CONTROL = "14f234ac079d0a8a3c7e26bf159fb66695b56bc0"
-CONTROL_TREE = "1ee399c0c0b13ab1913b779ea5162515bf1f359e"
-BRANCH = "verification/res02-current-75ff-devnodes-fixture-native-20261204"
+RUN, ATTEMPT, JOB = 47319001525, 1, 144993309736
+CONTROL = "f5ad0333abb103e6f7804007d1514db7072f0054"
+CONTROL_TREE = "6aa8f04671b3ac61846fb308d5a846a53e2e4516"
+BRANCH = "verification/res02-current-75ff-devnodes-idcase-native-20261204"
 WORKFLOW = ".github/workflows/res02-process-script-binding-native.yml"
-JOB_NAME = "Windows / helper163 + Reader43 + SetupAPI32 + Devnode47 + controller12 + prerequisite190"
+JOB_NAME = "Windows / helper163 + Reader43 + SetupAPI32 + Devnode53 + controller12 + prerequisite190"
 ARTIFACT = {
-    "id": 15825803171, "name": "current-product-nvda-native-47305423320-1",
-    "bytes": 3070006,
-    "sha256": "295529e594db1d25cb1bfa137432ddb62a55cab43321d55b66ebe16416057321",
+    "id": 15831818402, "name": "current-product-nvda-native-47319001525-1",
+    "bytes": 3104420,
+    "sha256": "0de723c67f00f6873fd9e1a5c40de4fedba73cd30f6cd86e136ec495672eeb26",
 }
 PRODUCT = {
     "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
@@ -48,11 +48,11 @@ CONTROL_IDENTITY = dict(commit=CONTROL, tree=CONTROL_TREE,
     source_tree=HELPERS["source_tree"], bootstrap_tree=HELPERS["bootstrap_tree"])
 # These are immutable expectations, not a source/native acceptance verdict.
 SOURCE_GATES = {
-    "scope": "EXPECTED_ORIGINAL_SOURCE285_BINDINGS",
-    "required_methods": 285,
-    "run_id": "47305423320",
+    "scope": "EXPECTED_ORIGINAL_SOURCE291_BINDINGS",
+    "required_methods": 291,
+    "run_id": "47319001525",
     "run_attempt": "1",
-    "control_commit": "14f234ac079d0a8a3c7e26bf159fb66695b56bc0",
+    "control_commit": "f5ad0333abb103e6f7804007d1514db7072f0054",
     "helper163": {
         "required_methods": 163,
         "receipt": "source163/qualification.json",
@@ -63,16 +63,16 @@ SOURCE_GATES = {
         "manifest_path": "carr-library/tests/res02_process_script_binding_source_cases.json",
         "manifest_git_blob_sha1": "7befca208f7cadbdb075e758e93913c47f607338"
     },
-    "current122": {
-        "required_methods": 122,
+    "current128": {
+        "required_methods": 128,
         "receipt": "product-source/qualification.json",
         "original_log": "product-source/unittest-original.log",
         "controller_path": "carr-library/scripts/qualify_current_product_nvda.py",
-        "controller_git_blob_sha1": "89ed5061720844b5db93fbecb57536f390d6bde6",
-        "controller_sha256": "ed396264b0400496bd1e7af6356976a6a3891c8419438fa0213177931dd799ae",
+        "controller_git_blob_sha1": "b665e4a10b731584e74a775b722c05a970301322",
+        "controller_sha256": "b536058863e77bd32481d79bcf425b28e0427ea6badb56d1619da0fac6d63651",
         "manifest_path": "carr-library/tests/current_product_nvda_source_cases.json",
-        "manifest_git_blob_sha1": "81a8481e595745e5a5e672662c669ece3dd8f1ae",
-        "manifest_sha256": "a7f8492aa7e59b95ea3fb367d227945dd42539192b7a289db5bfa765812d405c"
+        "manifest_git_blob_sha1": "9b6023a70d6a0b641cb0ec54298cb2d878575f79",
+        "manifest_sha256": "e4b788f92188ddd14a592b2fae320f8003cd79987bfd10ad1766cf8c6e8fa258"
     }
 }
 # The frozen producer's complete95 paths, insertion order and original bounds.

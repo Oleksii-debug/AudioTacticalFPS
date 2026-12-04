@@ -472,7 +472,7 @@ class NativeOriginalCollectionContracts(unittest.TestCase):
             self.assertEqual(manifest["original_inventory"], subject.decode(selected["final.json"])["original_evidence"])
             self.assertEqual(len(manifest["original_inventory"]), 95)
             self.assertEqual(manifest["source_gate_expectation"], subject.SOURCE_GATES)
-            self.assertEqual(manifest["source_gate_expectation"]["required_methods"], 285)
+            self.assertEqual(manifest["source_gate_expectation"]["required_methods"], 291)
             self.assertEqual(manifest["source_gate_readmission"], "NOT_RUN_BY_COLLECTOR")
             self.assertEqual(manifest["original_final_status"], "FAIL")
             self.assertEqual(manifest["native_acceptance"], "NOT_READMITTED_BY_COLLECTOR")
