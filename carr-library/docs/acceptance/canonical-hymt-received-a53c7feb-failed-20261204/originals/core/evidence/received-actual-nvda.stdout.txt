@@ -1,0 +1,19 @@
+ACTUAL_NVDA_CHILD_FAILURE {
+  "schema": 1,
+  "status": "FAIL",
+  "source_commit": "14003785610c18b625a24cdd12f6ce65115f8159",
+  "scope": "Installed desktop, library creation/cancel and Search Center keyboard navigation",
+  "selected_synthesizer": "oneCore",
+  "manual_nvda": "NOT_RUN",
+  "auditory_quality": "NOT_RUN",
+  "physical_braille": "NOT_RUN",
+  "language": "uk",
+  "app_pid": 3720,
+  "nvda_pid": 7712,
+  "speech_checks": [],
+  "keyboard": [],
+  "failed_phase": "library_name",
+  "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 443, in main\n    app_child(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 328, in app_child\n    require(not state['errors'], '\\n'.join(state['errors']))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 31, in require\n    raise AssertionError(message)\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 254, in tick\n    key(ord('N'), wx.MOD_CONTROL)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 207, in key\n    owned_foreground()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 204, in owned_foreground\n    require(owner.value == os.getpid(), 'Refusing keyboard input outside the owned app.')\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 31, in require\n    raise AssertionError(message)\nAssertionError: Refusing keyboard input outside the owned app.\n\n"
+}
+
+{"schema": 1, "status": "FAIL", "source_commit": "14003785610c18b625a24cdd12f6ce65115f8159", "scope": "Installed desktop, library creation/cancel and Search Center keyboard navigation", "selected_synthesizer": "oneCore", "manual_nvda": "NOT_RUN", "auditory_quality": "NOT_RUN", "physical_braille": "NOT_RUN", "nvda_pin": {"schema": 1, "version": "2026.3.2", "url": "https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe", "bytes": 70215952, "sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e", "source": "https://github.com/nvaccess/nvda/tree/release-2026.3.2", "license": "https://github.com/nvaccess/nvda/blob/release-2026.3.2/copying.txt", "use": "Temporary private accessibility qualification; not a shipped product dependency."}, "nvda_exe_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871", "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 455, in main\n    report['languages'] = [run_language(args, args.output, language) for language in ('en', 'uk')]\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 455, in <listcomp>\n    report['languages'] = [run_language(args, args.output, language) for language in ('en', 'uk')]\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 396, in run_language\n    require(app_status == 0, 'The installed keyboard/NVDA child failed; inspect its report.')\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\windows_nvda_smoke.py\", line 31, in require\n    raise AssertionError(message)\nAssertionError: The installed keyboard/NVDA child failed; inspect its report.\n"}
