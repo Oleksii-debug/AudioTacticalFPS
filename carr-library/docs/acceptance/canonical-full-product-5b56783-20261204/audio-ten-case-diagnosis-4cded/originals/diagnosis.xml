@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="10" time="1.520" timestamp="2026-12-04T07:50:05.424901+00:00" hostname="runnervmoglh7"><testcase classname="tests.audio.test_clip_crossfade" name="test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]" time="0.015"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">src\carr_library\audio\jobs.py:431: in _close_stage_resource
+    yield resource
+src\carr_library\audio\jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests\audio\test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src\carr_library\audio\clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src\carr_library\audio\clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\carr_library\audio\clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src\carr_library\audio\jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src\carr_library\audio\jobs.py:438: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'</failure></testcase><testcase classname="tests.audio.test_clip_crossfade" name="test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error]" time="0.012"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">src\carr_library\audio\jobs.py:431: in _close_stage_resource
+    yield resource
+src\carr_library\audio\jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests\audio\test_clip_crossfade.py:257: in test_final_callback_preserves_original_control_exception_and_closes_real_readers
+    editor.apply(request(first, second), cancelled=cancelled)
+src\carr_library\audio\clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src\carr_library\audio\clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\carr_library\audio\clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src\carr_library\audio\jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src\carr_library\audio\jobs.py:438: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'</failure></testcase><testcase classname="tests.audio.test_omnivoice_output_signal" name="test_old_admission_cache_identity_is_not_reused" time="0.001"><failure message="KeyError: 'runtime'">tests\audio\test_omnivoice_output_signal.py:112: in test_old_admission_cache_identity_is_not_reused
+    identity = engine.cache_identity(engine.voice_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\carr_library\audio\kx47_omnivoice.py:312: in cache_identity
+    runtime=cfg['runtime']) as (_, _, _, codes):
+            ^^^^^^^^^^^^^^
+E   KeyError: 'runtime'</failure></testcase><testcase classname="tests.audio.test_res01_copy_enrollment" name="test_enrollment_counts_distinct_reference_bytes[distinct]" time="0.050"><failure message="ModuleNotFoundError: No module named 'test_openvoice_direct_semantics'">tests\audio\test_res01_copy_enrollment.py:133: in test_enrollment_counts_distinct_reference_bytes
+    result = module.create_voice_profile(root, [a, b], output, python=os.path.realpath(sys.executable))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\carr_library\audio\kx47_voice_profile.py:371: in create_voice_profile
+    return _run(root, sources, output, action='enroll', python=python, cancelled=cancelled, progress=progress,
+src\carr_library\audio\kx47_voice_profile.py:326: in _run
+    run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
+tests\audio\test_res01_copy_enrollment.py:124: in fake_child
+    from test_openvoice_direct_semantics import profile
+E   ModuleNotFoundError: No module named 'test_openvoice_direct_semantics'</failure></testcase><testcase classname="tests.audio.test_res01_omnivoice_final_admission" name="test_wrong_worker_geometry[24000-22050-1]" time="0.025"><failure message="KeyError: 'runtime'">tests\audio\test_res01_omnivoice_final_admission.py:88: in test_wrong_worker_geometry
+    engine.synthesize('test', target, voice=engine.voice_id, language='pl')
+src\carr_library\audio\kx47_omnivoice.py:349: in synthesize
+    runtime=cfg['runtime']) as (root, python, _, codes):
+            ^^^^^^^^^^^^^^
+E   KeyError: 'runtime'</failure></testcase><testcase classname="tests.audio.test_res01_omnivoice_final_admission" name="test_valid_two_language_routes[pl-0]" time="0.025"><failure message="KeyError: 'runtime'">tests\audio\test_res01_omnivoice_final_admission.py:137: in test_valid_two_language_routes
+    assert engine.synthesize('Контроль', target, voice=engine.voice_id,
+src\carr_library\audio\kx47_omnivoice.py:349: in synthesize
+    runtime=cfg['runtime']) as (root, python, _, codes):
+            ^^^^^^^^^^^^^^
+E   KeyError: 'runtime'</failure></testcase><testcase classname="tests.audio.test_res03_master_playback_preflight" name="test_valid_studio_navigation_starts_once[8000-1-wav]" time="0.070"><failure message="assert ['choices', 'status', NameError(&quot;name '_studio_text' is not defined&quot;)] == ['choices', 'status', 'message']&#10;  &#10;  At index 2 diff: NameError(&quot;name '_studio_text' is not defined&quot;) != 'message'&#10;  &#10;  Full diff:&#10;    [&#10;        'choices',&#10;        'status',&#10;  -     'message',&#10;  +     NameError(&quot;name '_studio_text' is not defined&quot;),&#10;    ]">tests\audio\test_res03_master_playback_preflight.py:149: in test_valid_studio_navigation_starts_once
+    assert events == ['choices', 'status', 'message']
+E   assert ['choices', 'status', NameError("name '_studio_text' is not defined")] == ['choices', 'status', 'message']
+E     
+E     At index 2 diff: NameError("name '_studio_text' is not defined") != 'message'
+E     
+E     Full diff:
+E       [
+E           'choices',
+E           'status',
+E     -     'message',
+E     +     NameError("name '_studio_text' is not defined"),
+E       ]</failure></testcase><testcase classname="tests.audio.test_res04_output_inventory" name="test_extra_output_is_not_reused[last-snapshot-stem-8000]" time="0.059"><failure message="AssertionError: Do not delete an unreceipted file on verification&#10;assert (0 == 1)&#10; +  where 0 = len([])">tests\audio\test_res04_output_inventory.py:46: in test_extra_output_is_not_reused
+    assert len(added) == 1 and added[0].exists(), 'Do not delete an unreceipted file on verification'
+E   AssertionError: Do not delete an unreceipted file on verification
+E   assert (0 == 1)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.audio.test_res04_output_inventory" name="test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000]" time="0.010"><failure message="ModuleNotFoundError: No module named 'test_res04_completed_output_set'">tests\audio\test_res04_output_inventory.py:96: in test_inventory_scan_does_not_open_a_post_hash_mutation_window
+    from test_res04_completed_output_set import change
+E   ModuleNotFoundError: No module named 'test_res04_completed_output_set'</failure></testcase><testcase classname="tests.audio.test_res12_audio_snapshot_reads" name="test_reads_only_admitted_bytes_plus_one[json]" time="0.004"><failure message="AttributeError: '_GeneratorContextManager' object has no attribute 'close'">src\carr_library\audio\jobs.py:431: in _close_stage_resource
+    yield resource
+src\carr_library\audio\jobs.py:203: in read_json_bytes
+    opened = os.fstat(stream.fileno())
+                      ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests\audio\test_res12_audio_snapshot_reads.py:74: in test_reads_only_admitted_bytes_plus_one
+    assert jobs.read_json_bytes(path, limit=1024 * 1024) == raw
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\carr_library\audio\jobs.py:202: in read_json_bytes
+    with _close_stage_resource(_open_json_file(path), label='JSON snapshot reader') as stream:
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src\carr_library\audio\jobs.py:438: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'</failure></testcase></testsuite></testsuites>

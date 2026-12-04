@@ -1,0 +1,243 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\qa\carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+COLLECTION_PREFLIGHT {"collected": 10, "limit_utf16_units": 32767, "max_assignment_utf16_units_with_nul": 186, "max_value_utf16_units_with_nul": 166, "oversized_count": 0, "oversized_labels": []}
+
+tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first] 
+CASE_START 001 tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+
+tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first] FAILED [ 10%]
+
+CASE_END 001 0.141s
+
+tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error] 
+CASE_START 002 tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers
+
+tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error] FAILED [ 20%]
+
+CASE_END 002 0.078s
+
+tests/audio/test_omnivoice_output_signal.py::test_old_admission_cache_identity_is_not_reused 
+CASE_START 003 tests/audio/test_omnivoice_output_signal.py::test_old_admission_cache_identity_is_not_reused
+
+tests/audio/test_omnivoice_output_signal.py::test_old_admission_cache_identity_is_not_reused FAILED [ 30%]
+
+CASE_END 003 0.015s
+
+tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct] 
+CASE_START 004 tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes
+
+tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct] FAILED [ 40%]
+
+CASE_END 004 0.063s
+
+tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1] 
+CASE_START 005 tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry
+
+tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1] FAILED [ 50%]
+
+CASE_END 005 0.031s
+
+tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0] 
+CASE_START 006 tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes
+
+tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0] FAILED [ 60%]
+
+CASE_END 006 0.031s
+
+tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-wav] 
+CASE_START 007 tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once
+
+tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-wav] FAILED [ 70%]
+
+CASE_END 007 0.078s
+
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-8000] 
+CASE_START 008 tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused
+
+tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-8000] FAILED [ 80%]
+
+CASE_END 008 0.063s
+
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000] 
+CASE_START 009 tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window
+
+tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000] FAILED [ 90%]
+
+CASE_END 009 0.016s
+
+tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json] 
+CASE_START 010 tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one
+
+tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json] FAILED [100%]
+
+CASE_END 010 0.062s
+
+================================== FAILURES ===================================
+_ test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first] _
+src\carr_library\audio\jobs.py:431: in _close_stage_resource
+    yield resource
+src\carr_library\audio\jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests\audio\test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit
+    editor.apply(request(first, second), cancelled=cancelled)
+src\carr_library\audio\clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src\carr_library\audio\clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\carr_library\audio\clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src\carr_library\audio\jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src\carr_library\audio\jobs.py:438: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_ test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error] _
+src\carr_library\audio\jobs.py:431: in _close_stage_resource
+    yield resource
+src\carr_library\audio\jobs.py:82: in verified_reader
+    if file_identity(os.fstat(stream.fileno())) != before:
+                              ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests\audio\test_clip_crossfade.py:257: in test_final_callback_preserves_original_control_exception_and_closes_real_readers
+    editor.apply(request(first, second), cancelled=cancelled)
+src\carr_library\audio\clips.py:456: in apply
+    first, second, left, right, extent = self._crossfaded(
+src\carr_library\audio\clips.py:355: in _crossfaded
+    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\carr_library\audio\clips.py:267: in _retained
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:517: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src\carr_library\audio\jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src\carr_library\audio\jobs.py:438: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+_______________ test_old_admission_cache_identity_is_not_reused _______________
+tests\audio\test_omnivoice_output_signal.py:112: in test_old_admission_cache_identity_is_not_reused
+    identity = engine.cache_identity(engine.voice_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\carr_library\audio\kx47_omnivoice.py:312: in cache_identity
+    runtime=cfg['runtime']) as (_, _, _, codes):
+            ^^^^^^^^^^^^^^
+E   KeyError: 'runtime'
+__________ test_enrollment_counts_distinct_reference_bytes[distinct] __________
+tests\audio\test_res01_copy_enrollment.py:133: in test_enrollment_counts_distinct_reference_bytes
+    result = module.create_voice_profile(root, [a, b], output, python=os.path.realpath(sys.executable))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\carr_library\audio\kx47_voice_profile.py:371: in create_voice_profile
+    return _run(root, sources, output, action='enroll', python=python, cancelled=cancelled, progress=progress,
+src\carr_library\audio\kx47_voice_profile.py:326: in _run
+    run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
+tests\audio\test_res01_copy_enrollment.py:124: in fake_child
+    from test_openvoice_direct_semantics import profile
+E   ModuleNotFoundError: No module named 'test_openvoice_direct_semantics'
+__________________ test_wrong_worker_geometry[24000-22050-1] __________________
+tests\audio\test_res01_omnivoice_final_admission.py:88: in test_wrong_worker_geometry
+    engine.synthesize('test', target, voice=engine.voice_id, language='pl')
+src\carr_library\audio\kx47_omnivoice.py:349: in synthesize
+    runtime=cfg['runtime']) as (root, python, _, codes):
+            ^^^^^^^^^^^^^^
+E   KeyError: 'runtime'
+____________________ test_valid_two_language_routes[pl-0] _____________________
+tests\audio\test_res01_omnivoice_final_admission.py:137: in test_valid_two_language_routes
+    assert engine.synthesize('Контроль', target, voice=engine.voice_id,
+src\carr_library\audio\kx47_omnivoice.py:349: in synthesize
+    runtime=cfg['runtime']) as (root, python, _, codes):
+            ^^^^^^^^^^^^^^
+E   KeyError: 'runtime'
+____________ test_valid_studio_navigation_starts_once[8000-1-wav] _____________
+tests\audio\test_res03_master_playback_preflight.py:149: in test_valid_studio_navigation_starts_once
+    assert events == ['choices', 'status', 'message']
+E   assert ['choices', 'status', NameError("name '_studio_text' is not defined")] == ['choices', 'status', 'message']
+E     
+E     At index 2 diff: NameError("name '_studio_text' is not defined") != 'message'
+E     
+E     Full diff:
+E       [
+E           'choices',
+E           'status',
+E     -     'message',
+E     +     NameError("name '_studio_text' is not defined"),
+E       ]
+__________ test_extra_output_is_not_reused[last-snapshot-stem-8000] ___________
+tests\audio\test_res04_output_inventory.py:46: in test_extra_output_is_not_reused
+    assert len(added) == 1 and added[0].exists(), 'Do not delete an unreceipted file on verification'
+E   AssertionError: Do not delete an unreceipted file on verification
+E   assert (0 == 1)
+E    +  where 0 = len([])
+_ test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000] _
+tests\audio\test_res04_output_inventory.py:96: in test_inventory_scan_does_not_open_a_post_hash_mutation_window
+    from test_res04_completed_output_set import change
+E   ModuleNotFoundError: No module named 'test_res04_completed_output_set'
+________________ test_reads_only_admitted_bytes_plus_one[json] ________________
+src\carr_library\audio\jobs.py:431: in _close_stage_resource
+    yield resource
+src\carr_library\audio\jobs.py:203: in read_json_bytes
+    opened = os.fstat(stream.fileno())
+                      ^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+During handling of the above exception, another exception occurred:
+tests\audio\test_res12_audio_snapshot_reads.py:74: in test_reads_only_admitted_bytes_plus_one
+    assert jobs.read_json_bytes(path, limit=1024 * 1024) == raw
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\carr_library\audio\jobs.py:202: in read_json_bytes
+    with _close_stage_resource(_open_json_file(path), label='JSON snapshot reader') as stream:
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+src\carr_library\audio\jobs.py:438: in _close_stage_resource
+    resource.close()
+    ^^^^^^^^^^^^^^
+E   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+- generated xml file: D:\a\AudioTacticalFPS\AudioTacticalFPS\canonical-audio-diagnosis-results\diagnosis.xml -
+============================ slowest 20 durations =============================
+0.06s setup    tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-wav]
+0.06s call     tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-8000]
+0.05s call     tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct]
+0.01s setup    tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1]
+0.01s setup    tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0]
+0.01s call     tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error]
+0.01s call     tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0]
+0.01s call     tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1]
+0.01s call     tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]
+0.01s setup    tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000]
+0.01s call     tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-wav]
+0.00s setup    tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]
+0.00s setup    tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct]
+0.00s setup    tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-8000]
+0.00s setup    tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json]
+0.00s call     tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json]
+0.00s setup    tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error]
+0.00s call     tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000]
+0.00s teardown tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]
+0.00s teardown tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json]
+============================= 10 failed in 1.53s ==============================

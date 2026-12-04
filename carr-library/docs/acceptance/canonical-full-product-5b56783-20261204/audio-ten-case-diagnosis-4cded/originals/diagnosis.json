@@ -1,0 +1,168 @@
+{
+  "collection": {
+    "collected": 10,
+    "limit_utf16_units": 32767,
+    "max_assignment_utf16_units_with_nul": 186,
+    "max_value_utf16_units_with_nul": 166,
+    "oversized_count": 0,
+    "oversized_labels": []
+  },
+  "errors": [],
+  "full_selection_or_product_acceptance": "NOT_QUALIFIED",
+  "junit": {
+    "bytes": 10628,
+    "cases": 10,
+    "errors": 0,
+    "failed": 10,
+    "passed": 0,
+    "records": [
+      {
+        "error": null,
+        "failure": {
+          "message": "AttributeError: '_GeneratorContextManager' object has no attribute 'close'",
+          "text": "src\\carr_library\\audio\\jobs.py:431: in _close_stage_resource\n    yield resource\nsrc\\carr_library\\audio\\jobs.py:82: in verified_reader\n    if file_identity(os.fstat(stream.fileno())) != before:\n                              ^^^^^^^^^^^^^\nE   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'\n\nDuring handling of the above exception, another exception occurred:\ntests\\audio\\test_clip_crossfade.py:203: in test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit\n    editor.apply(request(first, second), cancelled=cancelled)\nsrc\\carr_library\\audio\\clips.py:456: in apply\n    first, second, left, right, extent = self._crossfaded(\nsrc\\carr_library\\audio\\clips.py:355: in _crossfaded\n    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\audio\\clips.py:267: in _retained\n    readers.enter_context(verified_reader(path, expected_identity=stamp))\nC:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:517: in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\nC:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:137: in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\nsrc\\carr_library\\audio\\jobs.py:81: in verified_reader\n    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:\nC:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:158: in __exit__\n    self.gen.throw(typ, value, traceback)\nsrc\\carr_library\\audio\\jobs.py:438: in _close_stage_resource\n    resource.close()\n    ^^^^^^^^^^^^^^\nE   AttributeError: '_GeneratorContextManager' object has no attribute 'close'"
+        },
+        "nodeid": "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]",
+        "outcome": "FAILED"
+      },
+      {
+        "error": null,
+        "failure": {
+          "message": "AttributeError: '_GeneratorContextManager' object has no attribute 'close'",
+          "text": "src\\carr_library\\audio\\jobs.py:431: in _close_stage_resource\n    yield resource\nsrc\\carr_library\\audio\\jobs.py:82: in verified_reader\n    if file_identity(os.fstat(stream.fileno())) != before:\n                              ^^^^^^^^^^^^^\nE   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'\n\nDuring handling of the above exception, another exception occurred:\ntests\\audio\\test_clip_crossfade.py:257: in test_final_callback_preserves_original_control_exception_and_closes_real_readers\n    editor.apply(request(first, second), cancelled=cancelled)\nsrc\\carr_library\\audio\\clips.py:456: in apply\n    first, second, left, right, extent = self._crossfaded(\nsrc\\carr_library\\audio\\clips.py:355: in _crossfaded\n    _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\audio\\clips.py:267: in _retained\n    readers.enter_context(verified_reader(path, expected_identity=stamp))\nC:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:517: in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\nC:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:137: in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\nsrc\\carr_library\\audio\\jobs.py:81: in verified_reader\n    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:\nC:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:158: in __exit__\n    self.gen.throw(typ, value, traceback)\nsrc\\carr_library\\audio\\jobs.py:438: in _close_stage_resource\n    resource.close()\n    ^^^^^^^^^^^^^^\nE   AttributeError: '_GeneratorContextManager' object has no attribute 'close'"
+        },
+        "nodeid": "tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error]",
+        "outcome": "FAILED"
+      },
+      {
+        "error": null,
+        "failure": {
+          "message": "KeyError: 'runtime'",
+          "text": "tests\\audio\\test_omnivoice_output_signal.py:112: in test_old_admission_cache_identity_is_not_reused\n    identity = engine.cache_identity(engine.voice_id)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\audio\\kx47_omnivoice.py:312: in cache_identity\n    runtime=cfg['runtime']) as (_, _, _, codes):\n            ^^^^^^^^^^^^^^\nE   KeyError: 'runtime'"
+        },
+        "nodeid": "tests/audio/test_omnivoice_output_signal.py::test_old_admission_cache_identity_is_not_reused",
+        "outcome": "FAILED"
+      },
+      {
+        "error": null,
+        "failure": {
+          "message": "ModuleNotFoundError: No module named 'test_openvoice_direct_semantics'",
+          "text": "tests\\audio\\test_res01_copy_enrollment.py:133: in test_enrollment_counts_distinct_reference_bytes\n    result = module.create_voice_profile(root, [a, b], output, python=os.path.realpath(sys.executable))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\audio\\kx47_voice_profile.py:371: in create_voice_profile\n    return _run(root, sources, output, action='enroll', python=python, cancelled=cancelled, progress=progress,\nsrc\\carr_library\\audio\\kx47_voice_profile.py:326: in _run\n    run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,\ntests\\audio\\test_res01_copy_enrollment.py:124: in fake_child\n    from test_openvoice_direct_semantics import profile\nE   ModuleNotFoundError: No module named 'test_openvoice_direct_semantics'"
+        },
+        "nodeid": "tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct]",
+        "outcome": "FAILED"
+      },
+      {
+        "error": null,
+        "failure": {
+          "message": "KeyError: 'runtime'",
+          "text": "tests\\audio\\test_res01_omnivoice_final_admission.py:88: in test_wrong_worker_geometry\n    engine.synthesize('test', target, voice=engine.voice_id, language='pl')\nsrc\\carr_library\\audio\\kx47_omnivoice.py:349: in synthesize\n    runtime=cfg['runtime']) as (root, python, _, codes):\n            ^^^^^^^^^^^^^^\nE   KeyError: 'runtime'"
+        },
+        "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1]",
+        "outcome": "FAILED"
+      },
+      {
+        "error": null,
+        "failure": {
+          "message": "KeyError: 'runtime'",
+          "text": "tests\\audio\\test_res01_omnivoice_final_admission.py:137: in test_valid_two_language_routes\n    assert engine.synthesize('\u041a\u043e\u043d\u0442\u0440\u043e\u043b\u044c', target, voice=engine.voice_id,\nsrc\\carr_library\\audio\\kx47_omnivoice.py:349: in synthesize\n    runtime=cfg['runtime']) as (root, python, _, codes):\n            ^^^^^^^^^^^^^^\nE   KeyError: 'runtime'"
+        },
+        "nodeid": "tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0]",
+        "outcome": "FAILED"
+      },
+      {
+        "error": null,
+        "failure": {
+          "message": "assert ['choices', 'status', NameError(\"name '_studio_text' is not defined\")] == ['choices', 'status', 'message']\n  \n  At index 2 diff: NameError(\"name '_studio_text' is not defined\") != 'message'\n  \n  Full diff:\n    [\n        'choices',\n        'status',\n  -     'message',\n  +     NameError(\"name '_studio_text' is not defined\"),\n    ]",
+          "text": "tests\\audio\\test_res03_master_playback_preflight.py:149: in test_valid_studio_navigation_starts_once\n    assert events == ['choices', 'status', 'message']\nE   assert ['choices', 'status', NameError(\"name '_studio_text' is not defined\")] == ['choices', 'status', 'message']\nE     \nE     At index 2 diff: NameError(\"name '_studio_text' is not defined\") != 'message'\nE     \nE     Full diff:\nE       [\nE           'choices',\nE           'status',\nE     -     'message',\nE     +     NameError(\"name '_studio_text' is not defined\"),\nE       ]"
+        },
+        "nodeid": "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-wav]",
+        "outcome": "FAILED"
+      },
+      {
+        "error": null,
+        "failure": {
+          "message": "AssertionError: Do not delete an unreceipted file on verification\nassert (0 == 1)\n +  where 0 = len([])",
+          "text": "tests\\audio\\test_res04_output_inventory.py:46: in test_extra_output_is_not_reused\n    assert len(added) == 1 and added[0].exists(), 'Do not delete an unreceipted file on verification'\nE   AssertionError: Do not delete an unreceipted file on verification\nE   assert (0 == 1)\nE    +  where 0 = len([])"
+        },
+        "nodeid": "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-8000]",
+        "outcome": "FAILED"
+      },
+      {
+        "error": null,
+        "failure": {
+          "message": "ModuleNotFoundError: No module named 'test_res04_completed_output_set'",
+          "text": "tests\\audio\\test_res04_output_inventory.py:96: in test_inventory_scan_does_not_open_a_post_hash_mutation_window\n    from test_res04_completed_output_set import change\nE   ModuleNotFoundError: No module named 'test_res04_completed_output_set'"
+        },
+        "nodeid": "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000]",
+        "outcome": "FAILED"
+      },
+      {
+        "error": null,
+        "failure": {
+          "message": "AttributeError: '_GeneratorContextManager' object has no attribute 'close'",
+          "text": "src\\carr_library\\audio\\jobs.py:431: in _close_stage_resource\n    yield resource\nsrc\\carr_library\\audio\\jobs.py:203: in read_json_bytes\n    opened = os.fstat(stream.fileno())\n                      ^^^^^^^^^^^^^\nE   AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'\n\nDuring handling of the above exception, another exception occurred:\ntests\\audio\\test_res12_audio_snapshot_reads.py:74: in test_reads_only_admitted_bytes_plus_one\n    assert jobs.read_json_bytes(path, limit=1024 * 1024) == raw\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\audio\\jobs.py:202: in read_json_bytes\n    with _close_stage_resource(_open_json_file(path), label='JSON snapshot reader') as stream:\nC:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:158: in __exit__\n    self.gen.throw(typ, value, traceback)\nsrc\\carr_library\\audio\\jobs.py:438: in _close_stage_resource\n    resource.close()\n    ^^^^^^^^^^^^^^\nE   AttributeError: '_GeneratorContextManager' object has no attribute 'close'"
+        },
+        "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json]",
+        "outcome": "FAILED"
+      }
+    ],
+    "sha256": "e3f577d4c6021dd99493a503cc78e7309d766ab4493af8df810c6c70812237bb",
+    "skipped": 0
+  },
+  "model_acquisition": false,
+  "original_audio_job": 144845511500,
+  "original_audio_run": 47274699150,
+  "original_failed_records": 141,
+  "original_failures": "PRESERVED",
+  "outcomes": {
+    "AUDIO_OUTCOME": "success",
+    "TEST_OUTCOME": "failure"
+  },
+  "product_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+  "product_tree": "9693dd478440b531950d87b06655c2620129a6c7",
+  "pytest_exit": 1,
+  "qa_commit": "6f3bef26a158cdf288d592e7f5abba66f9dc96d6",
+  "qa_tree": "2dc866287550ca381f5227519769d5c23d283af3",
+  "schema": "resonance.audio-original-failures-diagnosis/1",
+  "selected_nodes": [
+    "tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]",
+    "tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error]",
+    "tests/audio/test_omnivoice_output_signal.py::test_old_admission_cache_identity_is_not_reused",
+    "tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct]",
+    "tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1]",
+    "tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0]",
+    "tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-wav]",
+    "tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-8000]",
+    "tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000]",
+    "tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json]"
+  ],
+  "source_or_oracle_changes": false,
+  "source_pins_unchanged": {
+    "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+    "packaging/windows-cp311.lock": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+    "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "scripts/ci_audio_check.py": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+    "scripts/ci_check.py": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+    "scripts/final_core_selectors.py": "edd9d9106a534e17fbf5d9c11ca004f1a3de10e7",
+    "scripts/final_core_windows_selectors.json": "2b41487c75bdbc9952282ff80fd5201b269375ec",
+    "src/carr_library/audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+    "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+    "tests/audio/test_clip_crossfade.py": "be0a785a8a29710b31f2d3c0fc316b4a489fc5f0",
+    "tests/audio/test_dordiai_discovery.py": "2b579fc2486cc39d64c914d9bf3f6d06fd0f5599",
+    "tests/audio/test_dordiai_native_child.py": "8992da753b66357d1d13c902c8376476aaf7e963",
+    "tests/audio/test_dordiai_output_identity.py": "68263134bdc7b1ed006fafce21af947ce0f4021c",
+    "tests/audio/test_local_setup_runtime.py": "b2c1440e43017170de820ca88e9c14ca2bdd0dd2",
+    "tests/audio/test_omnivoice_output_signal.py": "37af5d87935233a246137e7eedf6a62b14a0e709",
+    "tests/audio/test_owned_audio_processes.py": "7933c55f8e7240766e18ec2c5b803411648055d0",
+    "tests/audio/test_res01_copy_enrollment.py": "39aa301608104d4d0ea60e3cf63f6197088e06c0",
+    "tests/audio/test_res01_omnivoice_final_admission.py": "647f8a6972fac4f414697d367fee1eaad3a3c50c",
+    "tests/audio/test_res03_master_playback_preflight.py": "b6234d17b9e8d0ea02f8fa7d1f8991d2a367e902",
+    "tests/audio/test_res04_output_inventory.py": "8668851a5ea3381369bb3362c1c2b975f5487b3c",
+    "tests/audio/test_res12_audio_snapshot_reads.py": "12b0fc76cdd5158f96e20be33f62382b25081a3e"
+  },
+  "status": "OBSERVED_ORIGINAL_TEST_FAILURES",
+  "unchanged_production_files": 550,
+  "unchanged_production_python_files": 476,
+  "workflow_commit": "4cded0e3be5a80ca9135fa915be363c520c4bab1"
+}

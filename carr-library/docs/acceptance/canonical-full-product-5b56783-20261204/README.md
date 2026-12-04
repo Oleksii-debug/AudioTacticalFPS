@@ -49,3 +49,11 @@ The original artifact (15818342246, 9,411,730 bytes, SHA256 `b3b93a505a100fe2c5c
 The focused producer remains held. The next useful action is source-grounded diagnosis of the seven failing modules with the unchanged runtime and assertions, followed by concrete reviewed corrections. The original full audio failure and integrated failure remain historical failures.
 
 For bounded GitHub readback, `audio-source-composite-6e562/stdout-parts/` contains ten contiguous raw text parts of the full original stdout, each below 1 MiB. Their exact offsets, lengths, SHA256 and Git blobs are in `recovery.json`. Concatenation reproduces the complete original byte-for-byte; this is a storage/readback partition, not normalized or selected output.
+
+## Ten original failures — actual complete causal diagnosis
+
+Run `47292240387` / job `144903167501` at `4cded0e3be5a80ca9135fa915be363c520c4bab1` completed all ten original selected nodes: **10 FAILED, 0 errors, 0 skipped, pytest exit 1**. The job remains failed. All 550 production files / 476 Python files and the original QA source remained unchanged; dependency and FFmpeg receipts exactly match the earlier full selection.
+
+`audio-ten-case-diagnosis-4cded/` retains the complete 603,477-byte job log, all eleven original source/traceback/XML/exit records and their independent length/SHA256 checks. The observed tracebacks identify raw-file fixtures returning context-manager wrappers, missing explicit Omni runtime settings, missing AST localization globals and bare sibling imports under importlib collection. The output-snapshot example retained its actual empty-callback assertion; its keyword mismatch is established by exact source comparison, not represented as an emitted TypeError.
+
+The seven whole modules contain exactly 920 historical node IDs: 773 passed, 141 failed and six original POSIX FIFO/symlink cases skipped on Windows. `audio-source-composite-6e562/seven-module-baseline.json` binds every node, module and the exact six existing skip IDs. That historical population is the required scope for corrected-fixture verification; no corrected PASS or final product result is claimed here.
