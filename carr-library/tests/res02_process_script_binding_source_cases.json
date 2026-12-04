@@ -1,12 +1,12 @@
 {
   "schema": "carr-process-script-binding-source-cases/1",
   "source": {
-    "commit": "3ed7236ae010bca135618e339266a57a6138cb45",
-    "tree": "e47abb800c5e1453fc7839b708b7441b3d715e17",
+    "commit": "023ae371d42e5ea43ffcec931ff1a79437132387",
+    "tree": "e2dda9a10a95d67e5042f36e1e1aab3a6214bd26",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
-  "required_methods": 158,
+  "required_methods": 163,
   "modules": [
     {
       "path": "carr-library/tests/ui/test_windows_process_loopback.py",
@@ -142,8 +142,8 @@
     },
     {
       "path": "carr-library/tests/ui/test_nvda_process_loopback_binding.py",
-      "git_blob_sha1": "8d240aac9d9213141e9c3b4891e70ce5b41e2282",
-      "required_methods": 41,
+      "git_blob_sha1": "c33489bfa5466d87d57f5078bc6901e6cdfacc47",
+      "required_methods": 46,
       "test_methods": [
         "CallerOwnershipContracts.test_actual_configuration_and_route_readback_remain_exact",
         "CallerOwnershipContracts.test_new_profile_keeps_source_plugin_bytes_and_only_child_environment",
@@ -151,6 +151,11 @@
         "CallerOwnershipContracts.test_real_owned_process_and_file_survive_repeated_settlement_interrupts",
         "CallerOwnershipContracts.test_real_retained_input_preserves_body_error_over_late_mutation",
         "CallerOwnershipContracts.test_transcript_complete_partial_duplicate_and_original_bytes",
+        "EmptyContinuationContracts.test_actual_observer_empty_same_reader_continuation_binds_and_stop_stays_admitted",
+        "EmptyContinuationContracts.test_actual_observer_foreign_or_modified_callback_cannot_supply_continuation",
+        "EmptyContinuationContracts.test_empty_continuation_preserves_cancel_final_index_owner_and_gesture_guards",
+        "EmptyContinuationContracts.test_empty_continuation_refuses_text_redaction_mixed_commands_and_synth",
+        "EmptyContinuationContracts.test_empty_continuation_requires_every_exact_selected_callback_field",
         "FocusAdmissionContracts.test_closed_original_focus_prefixes_and_keyboard_clocks_are_revalidated",
         "FocusAdmissionContracts.test_exact_latest_nvda_focus_is_required_and_later_contrary_observation_revokes_it",
         "FocusAdmissionContracts.test_focus_loss_after_modifier_refuses_command_and_releases_only_owned_modifier",

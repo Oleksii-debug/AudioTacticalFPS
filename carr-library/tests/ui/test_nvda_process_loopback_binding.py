@@ -36,6 +36,23 @@ observer = load("nvda_process_loopback_observer")
 caller = load("windows_nvda_process_loopback_smoke")
 
 
+def origin_functions(archive):
+    """Several selected functions share one actual module dictionary."""
+    modules, functions = {}, {}
+    for name, (module_name, qualified) in evidence.ORIGIN_SPEC.items():
+        module = modules.get(module_name)
+        if module is None:
+            module = types.ModuleType(module_name)
+            module.__file__ = str(archive / (module_name.replace(".", "/") + ".pyc"))
+            module.__spec__ = types.SimpleNamespace(origin=module.__file__)
+            modules[module_name] = module
+        exec(compile("def entry():\n    return 1\n", "fixture-" + name + ".py", "exec"), vars(module))
+        function = module.entry
+        function.__qualname__ = qualified
+        functions[name] = function
+    return modules, functions
+
+
 class Frames:
     """A real Python call chain exercising the shipped frame observer."""
     def __init__(self, callback=None):
@@ -90,7 +107,8 @@ def origin_fixture():
     return {name: dict(module=module, qualname=qualified,
         module_file="C:/owned/library.zip/" + module.replace(".", "/") + ".pyc",
         spec_origin="C:/owned/library.zip/" + module.replace(".", "/") + ".pyc",
-        code_file=module.replace(".", "/") + ".py", code_sha256="a" * 64,
+        code_file=module.replace(".", "/") + ".py", code_hash_format=evidence.CODE_HASH_FORMAT,
+        code_sha256="a" * 64,
         origin_file=dict(relative_path="library.zip", bytes=99, sha256="b" * 64))
         for name, (module, qualified) in evidence.ORIGIN_SPEC.items()}
 
@@ -103,13 +121,13 @@ def fixture():
     marker = "amber birch cedar daisy elm fern garden hazel"
     origins = origin_fixture()
     callback = dict(type="speech.commands.CallbackCommand", role="selected_say_all_line",
-                    owner_token="42", code_sha256="c" * 64)
+                    owner_token="42", code_hash_format=evidence.CODE_HASH_FORMAT, code_sha256="c" * 64)
     witness = dict(status=evidence.SCRIPT_STATUS,
         script="globalCommands.GlobalCommands.script_sayAll", dispatch="scriptHandler.executeScript",
         reader="speech.sayAll._TextReader.nextLine", reader_token="42",
         started_from_script=True, cursor="CARET",
         frame_depths=dict(manager_speak=2, next_line=5, read_text=7, say_all_script=9, execute_script=10),
-        code_hashes={name: "a" * 64 for name in origins},
+        code_hash_format=evidence.CODE_HASH_FORMAT, code_hashes={name: "a" * 64 for name in origins},
         gesture=dict(type="keyboardHandler.KeyboardInputGesture",
             normalized_identifiers=["kb(desktop):nvda+downarrow", "kb:nvda+downarrow"],
             vk_code=0x28, is_modifier=False))
@@ -704,18 +722,41 @@ class PassiveObserverContracts(unittest.TestCase):
         with TemporaryDirectory() as folder:
             root = Path(folder).resolve()
             archive = root / "library.zip"
-            archive.write_bytes(b"explicit inert archive fixture")
+            initial = b"explicit inert archive fixture"
+            changed = b"changed explicit fixture bytes"
+            self.assertEqual(len(initial), len(changed))
+            archive.write_bytes(initial)
+            before = archive.stat()
+            modules, functions = origin_functions(archive)
             origins = observer.OriginFiles(root)
-            row = origins.member(str(archive / "speech" / "manager.pyc"))
-            self.assertEqual(row["sha256"], sha256(archive.read_bytes()).hexdigest())
-            held = origins.rows["library.zip"]["stream"]
-            self.assertFalse(held.closed)
-            self.assertEqual(origins.member(str(archive / "scriptHandler.pyc")), row)
-            archive.write_bytes(b"changed explicit fixture bytes")
-            with self.assertRaises(ValueError):
-                origins._hash(origins.rows["library.zip"])
-            self.assertFalse(held.closed)
-            origins.close()
+            held = None
+            try:
+                row = origins.member(str(archive / "speech" / "manager.pyc"))
+                self.assertEqual(row["sha256"], sha256(archive.read_bytes()).hexdigest())
+                held = origins.rows["library.zip"]["stream"]
+                self.assertFalse(held.closed)
+                self.assertEqual(origins.member(str(archive / "scriptHandler.pyc")), row)
+                with patch.dict(sys.modules, modules):
+                    origins.observe(functions, evidence)
+                    try:
+                        archive.write_bytes(changed)
+                    except PermissionError as error:
+                        # A real Windows sharing refusal is prevention, not an
+                        # observed mutation. Keep that distinct and prove bytes.
+                        self.assertEqual(getattr(error, "winerror", None), 32)
+                        self.assertEqual(archive.read_bytes(), initial)
+                        origins.observe(functions, evidence)
+                    else:
+                        self.assertEqual(archive.read_bytes(), changed)
+                        # Exercise the saved-digest comparison even when the
+                        # file length and metadata remain the original values.
+                        os.utime(archive, ns=(before.st_atime_ns, before.st_mtime_ns))
+                        with self.assertRaises(ValueError):
+                            origins.observe(functions, evidence)
+                    self.assertFalse(held.closed)
+            finally:
+                origins.close()
+            self.assertIsNotNone(held)
             self.assertTrue(held.closed)
 
     def test_concrete_function_module_loader_and_code_identity_are_recorded(self):
@@ -723,22 +764,14 @@ class PassiveObserverContracts(unittest.TestCase):
             root = Path(folder).resolve()
             archive = root / "library.zip"
             archive.write_bytes(b"inert code-origin container")
-            modules, functions = {}, {}
-            for name, (module_name, qualified) in evidence.ORIGIN_SPEC.items():
-                module = types.ModuleType(module_name)
-                module.__file__ = str(archive / (module_name.replace(".", "/") + ".pyc"))
-                module.__spec__ = types.SimpleNamespace(origin=module.__file__)
-                exec(compile("def entry():\n    return 1\n", "fixture-" + name + ".py", "exec"), vars(module))
-                function = module.entry
-                function.__qualname__ = qualified
-                modules[module_name], functions[name] = module, function
+            modules, functions = origin_functions(archive)
             origins = observer.OriginFiles(root)
             try:
                 with patch.dict(sys.modules, modules):
                     actual = origins.observe(functions, evidence)
                     self.assertEqual(set(actual), set(evidence.ORIGIN_SPEC))
                     self.assertEqual(actual["read_text"]["code_sha256"],
-                        sha256(marshal.dumps(functions["read_text"].__code__)).hexdigest())
+                        sha256(marshal.dumps(functions["read_text"].__code__, 2)).hexdigest())
                     self.assertEqual(len(origins.rows), 1)
                     modules["scriptHandler"].__spec__.origin = "different"
                     with self.assertRaises(ValueError):
@@ -971,6 +1004,646 @@ class CallerOwnershipContracts(unittest.TestCase):
                 process.kill()
             process.wait(timeout=10)
             process.stdin.close()
+
+
+
+@contextmanager
+def owned_focus_scenario(*, owned_after=5, lose_after_modifier=False, kind_after_modifier=None):
+    """Real shipped caller/key-release code; only wx/native boundaries are fixtures."""
+    reader_module = load("windows_nvda_reader_smoke")
+    with TemporaryDirectory() as folder:
+        path = Path(folder).resolve() / "events.ndjson"
+        output = path.open("xb")
+        state = dict(now=100.0, yields=0, trace=[], rows=[], text=None, frame=None,
+                     native_foreground=True, owned_event=None, modifier=False)
+        nvda_pid, target_pid = os.getpid() + 1000, os.getpid()
+        qpc = lambda: dict(ticks=str(round(state["now"] * 10000000)), frequency="10000000")
+        def emit(kind, **values):
+            row = dict(sequence=len(state["rows"]) + 1, kind=kind, qpc=qpc(),
+                       nvda_pid=nvda_pid, target_pid=target_pid, **values)
+            raw = (json.dumps(row, ensure_ascii=True) + "\n").encode("ascii")
+            output.write(raw)
+            output.flush()
+            state["rows"].append(row)
+            return row
+        def focused():
+            return dict(owned=True, process_id=target_pid, hwnd=333,
+                        role="EDITABLETEXT", text_info=state["text"].value,
+                        states=["FOCUSABLE", "FOCUSED", "MULTILINE", "READONLY"])
+        emit("ready")
+        class App:
+            def __init__(self, unused):
+                pass
+            def Yield(self):
+                state["yields"] += 1
+                state["now"] += .02
+                if state["yields"] == 1:
+                    emit("focus", focus=dict(owned=False))
+                if state["yields"] == 2:
+                    # Source text in an ordinary queue is not a gain-focus event.
+                    emit("queued", focus=focused(), text=[state["text"].value],
+                         execution=dict(status="NOT_SELECTED_EXECUTION"))
+                if state["yields"] == owned_after:
+                    state["owned_event"] = emit("focus", focus=focused())
+            def ProcessPendingEvents(self):
+                state["trace"].append("pending")
+            def Destroy(self):
+                state["trace"].append("app-destroy")
+        class Frame:
+            def __init__(self, parent, **kwargs):
+                state["frame"] = self
+            def Show(self):
+                state["trace"].append("show")
+            def Raise(self):
+                state["trace"].append("raise")
+            def GetHandle(self):
+                return 222
+            def Destroy(self):
+                state["trace"].append("frame-destroy")
+        class Text:
+            def __init__(self, frame, *, value, style):
+                self.value, self.position = value, 0
+                state["text"] = self
+            def SetName(self, value):
+                pass
+            def SetInsertionPoint(self, value):
+                self.position = value
+            def SetFocus(self):
+                pass
+            def GetHandle(self):
+                return 333
+            def GetInsertionPoint(self):
+                return self.position
+            def GetValue(self):
+                return self.value
+        class Simulator:
+            def KeyDown(self, key):
+                state["trace"].append(("down", key, state["yields"]))
+                state["modifier"] = True
+                state["now"] += .001
+                if lose_after_modifier:
+                    emit("focus", focus=dict(owned=False))
+                if kind_after_modifier is not None:
+                    emit(kind_after_modifier, error="explicit observer-boundary fixture")
+                return True
+            def Char(self, key):
+                state["trace"].append(("char", key, state["yields"]))
+                source = state["text"].value
+                for kind, values in (
+                    ("queued", dict(text=[source], execution=dict(status=evidence.SCRIPT_STATUS))),
+                    ("synth", dict(text=[source], indices=[7], synth_token="44")),
+                    ("index", dict(index=7, synth_token="44")),
+                    ("done", dict(synth_token="44")),
+                ):
+                    state["now"] += .001
+                    emit(kind, **values)
+                return True
+            def KeyUp(self, key):
+                state["trace"].append(("up", key, state["yields"]))
+                state["modifier"] = False
+                return True
+        wx = types.ModuleType("wx")
+        vars(wx).update(Platform="__WXMSW__", App=App, GUIEventLoop=lambda: object(),
+            EventLoopActivator=lambda loop: object(), Frame=Frame, TextCtrl=Text,
+            UIActionSimulator=Simulator, Window=types.SimpleNamespace(FindFocus=lambda: state["text"]),
+            WXK_DOWN=40, WXK_INSERT=45, TE_MULTILINE=1, TE_READONLY=2,
+            MilliSleep=lambda milliseconds: state.update(now=state["now"] + milliseconds / 1000))
+        reader = types.SimpleNamespace(spoken_source_marker=reader_module.spoken_source_marker,
+            window_pid=lambda native, hwnd: target_pid, press_nvda_key=reader_module.press_nvda_key)
+        native = types.SimpleNamespace(GetForegroundWindow=lambda: 222 if state["native_foreground"] else 0)
+        nvda = types.SimpleNamespace(pid=nvda_pid, poll=lambda: None)
+        report = dict(owned_nvda_pid=nvda_pid)
+        state.update(path=path, report=report,
+            run=lambda: caller.exercise_owned_text(reader, native, nvda, path, report, qpc))
+        try:
+            with patch.dict(sys.modules, {"wx": wx}), patch.object(caller.time, "monotonic",
+                                                                  side_effect=lambda: state["now"]):
+                yield state
+        finally:
+            output.close()
+
+
+class FocusAdmissionContracts(unittest.TestCase):
+    def test_exact_latest_nvda_focus_is_required_and_later_contrary_observation_revokes_it(self):
+        source = "Process audio observation amber birch cedar daisy elm fern garden hazel."
+        focus = dict(owned=True, process_id=222, hwnd=333, role="EDITABLETEXT", text_info=source,
+                     states=["FOCUSABLE", "FOCUSED", "MULTILINE", "READONLY"])
+        def row(kind, **values):
+            return dict(sequence=0, kind=kind, qpc=dict(ticks="123456789", frequency="10000000"),
+                        nvda_pid=111, target_pid=222, **values)
+        rows = [row("ready"), row("focus", focus=dict(owned=False)),
+                row("queued", focus=deepcopy(focus), text=[source]),
+                row("focus", focus=deepcopy(focus)), row("synth", focus=deepcopy(focus))]
+        resequence(rows)
+        arguments = dict(nvda_pid=111, target_pid=222, hwnd=333, source=source, after_sequence=1)
+        original = deepcopy(rows)
+        self.assertIsNone(caller.observed_owned_edit(rows[:3], **arguments))
+        self.assertIs(caller.observed_owned_edit(rows, **arguments), rows[3])
+        self.assertEqual(rows, original)
+        for change in (
+            lambda value: value.update(owned=False),
+            lambda value: value.update(process_id=999),
+            lambda value: value.update(process_id=True),
+            lambda value: value.update(hwnd=334),
+            lambda value: value.update(role="WINDOW"),
+            lambda value: value.update(text_info=source + " altered"),
+            lambda value: value.update(states=["FOCUSABLE", "MULTILINE", "READONLY"]),
+            lambda value: value.update(states=focus["states"] + ["OFFSCREEN"]),
+            lambda value: value.update(states=focus["states"] + ["FOCUSED"]),
+        ):
+            changed = deepcopy(rows)
+            change(changed[3]["focus"])
+            with self.subTest(change=repr(change)):
+                self.assertIsNone(caller.observed_owned_edit(changed, **arguments))
+        for tail in (row("focus", focus=dict(owned=False)),
+                     row("queued", focus=dict(owned=False)), row("error"), row("stopped")):
+            changed = deepcopy(rows) + [tail]
+            resequence(changed)
+            self.assertIsNone(caller.observed_owned_edit(changed, **arguments))
+        for key, value in (("nvda_pid", 999), ("target_pid", 333), ("sequence", True)):
+            changed = deepcopy(rows)
+            changed[3][key] = value
+            self.assertIsNone(caller.observed_owned_edit(changed, **arguments))
+        self.assertIsNone(caller.observed_owned_edit(rows, **dict(arguments, after_sequence=4)))
+        changed = deepcopy(rows)
+        changed[3]["qpc"]["ticks"] = True
+        with self.assertRaises(ValueError):
+            caller.observed_owned_edit(changed, **arguments)
+        for kind in ("observer_error", "unknown_observer_event", "ready", "stopped"):
+            changed = [row("ready"), row(kind), row("focus", focus=deepcopy(focus))]
+            resequence(changed)
+            for baseline in (1, 2):
+                with self.subTest(kind=kind, baseline=baseline):
+                    self.assertIsNone(caller.observed_owned_edit(
+                        changed, **dict(arguments, after_sequence=baseline)))
+        # Exercise the exact shipped producer, not only a hand-spelled error fixture.
+        stream = io.BytesIO()
+        recorder = observer.Recorder(stream, lambda: dict(ticks="123456789", frequency="10000000"),
+                                     111, 222)
+        recorder.emit("ready")
+        recorder.started = True
+        failure = RuntimeError("actual passive recorder failure")
+        recorder.problem(failure)
+        recorder.emit("focus", focus=deepcopy(focus))
+        actual_rows = [json.loads(line) for line in stream.getvalue().splitlines()]
+        self.assertEqual(actual_rows[1]["kind"], "observer_error")
+        for baseline in (1, 2):
+            self.assertIsNone(caller.observed_owned_edit(
+                actual_rows, **dict(arguments, after_sequence=baseline)))
+        with self.assertRaises(RuntimeError) as caught:
+            recorder.close(lambda: {})
+        self.assertIs(caught.exception, failure)
+        self.assertTrue(stream.closed)
+
+    def test_shipped_caller_waits_for_observed_focus_before_one_real_key_protocol(self):
+        with owned_focus_scenario(owned_after=5) as state:
+            state["run"]()
+            keys = [item for item in state["trace"] if isinstance(item, tuple)]
+            self.assertEqual([item[:2] for item in keys], [("down", 45), ("char", 40), ("up", 45)])
+            self.assertTrue(all(item[2] >= 5 for item in keys))
+            self.assertFalse(state["modifier"])
+            admission = state["report"]["focus_admission"]
+            self.assertEqual([item["phase"] for item in admission["checks"]],
+                             ["focus_ready", "before_modifier", "before_command"])
+            self.assertTrue(all(item["focus_event"] == state["owned_event"] for item in admission["checks"]))
+            self.assertIs(caller.require_focus_admission(state["report"], state["rows"]), admission)
+            self.assertTrue(state["report"]["keyboard"]["sent"])
+            self.assertEqual(state["report"]["observed_done"]["kind"], "done")
+            self.assertEqual(state["trace"][-3:], ["frame-destroy", "pending", "app-destroy"])
+            self.assertLess(state["now"], 104)
+
+    def test_native_foreground_and_nonce_queue_alone_cannot_extend_four_second_focus_budget(self):
+        for owned_after, native_foreground in ((1000, True), (5, False)):
+            with self.subTest(native_foreground=native_foreground), owned_focus_scenario(
+                    owned_after=owned_after) as state:
+                state["native_foreground"] = native_foreground
+                with self.assertRaisesRegex(ValueError, "both native and observed NVDA focus"):
+                    state["run"]()
+                self.assertFalse(any(isinstance(item, tuple) for item in state["trace"]))
+                self.assertNotIn("keyboard", state["report"])
+                self.assertEqual(state["report"]["focus_admission"]["status"], "WAITING")
+                self.assertEqual(state["report"]["focus_admission"]["checks"], [])
+                self.assertGreaterEqual(state["now"], 104)
+                self.assertLess(state["now"], 104.05)
+                self.assertEqual(state["trace"][-3:], ["frame-destroy", "pending", "app-destroy"])
+
+    def test_focus_loss_after_modifier_refuses_command_and_releases_only_owned_modifier(self):
+        for options in (dict(lose_after_modifier=True), dict(kind_after_modifier="observer_error"),
+                        dict(kind_after_modifier="unknown_observer_event")):
+            with self.subTest(options=options), owned_focus_scenario(**options) as state:
+                with self.assertRaisesRegex(ValueError, "both native and observed NVDA focus") as caught:
+                    state["run"]()
+                self.assertEqual([item[:2] for item in state["trace"] if isinstance(item, tuple)],
+                                 [("down", 45), ("up", 45)])
+                self.assertFalse(state["modifier"])
+                self.assertFalse(state["report"]["keyboard"]["sent"])
+                self.assertEqual(len(state["report"]["focus_admission"]["checks"]), 2)
+                self.assertEqual(state["trace"][-3:], ["frame-destroy", "pending", "app-destroy"])
+                self.assertNotIn("cleanup", str(caught.exception).lower())
+
+    def test_closed_original_focus_prefixes_and_keyboard_clocks_are_revalidated(self):
+        with owned_focus_scenario() as state:
+            state["run"]()
+            original, rows = deepcopy(state["report"]), deepcopy(state["rows"])
+            self.assertEqual(caller.require_focus_admission(original, rows), original["focus_admission"])
+            for change in (
+                lambda r: r["focus_admission"].update(maximum_focus_wait_seconds=5),
+                lambda r: r["focus_admission"].update(maximum_focus_wait_seconds=True),
+                lambda r: r["focus_admission"].update(maximum_action_seconds=17),
+                lambda r: r["focus_admission"].update(status="NATIVE_FOREGROUND_ONLY"),
+                lambda r: r["focus_admission"].update(extra="unbounded"),
+                lambda r: r["focus_admission"]["checks"].pop(),
+                lambda r: r["focus_admission"]["checks"].append(deepcopy(r["focus_admission"]["checks"][-1])),
+                lambda r: r["focus_admission"]["checks"][1].update(phase="after_command"),
+                lambda r: r["focus_admission"]["checks"][1].update(through_sequence=len(rows)),
+                lambda r: r["focus_admission"]["checks"][1]["focus_event"]["focus"].update(hwnd=999),
+                lambda r: r["focus_admission"]["checks"][1]["checked_qpc"].update(ticks="0"),
+                lambda r: r["focus_admission"]["checks"][1]["checked_qpc"].update(frequency="999"),
+                lambda r: r["keyboard"].update(sent=False),
+                lambda r: r["keyboard"]["after_qpc"].update(ticks="0"),
+                lambda r: r.update(after_sequence=0),
+            ):
+                changed = deepcopy(original)
+                change(changed)
+                with self.subTest(change=repr(change)), self.assertRaises(ValueError):
+                    caller.require_focus_admission(changed, rows)
+            changed_rows = deepcopy(rows)
+            number = original["focus_admission"]["checks"][0]["focus_event"]["sequence"]
+            changed_rows[number - 1]["focus"] = dict(owned=False)
+            with self.assertRaises(ValueError):
+                caller.require_focus_admission(original, changed_rows)
+            self.assertEqual(state["report"], original)
+
+
+class StableCodeIdentityContracts(unittest.TestCase):
+    def test_static_nested_callback_lifetime_changes_reference_tags_without_changing_code_content(self):
+        observed = {}
+
+        def outer(visit):
+            def nested():
+                return "unchanged nested code"
+            visit(sys._getframe(), nested)
+
+        code = outer.__code__
+        original_code_bytes = bytes(bytearray(code.co_code))
+        before = marshal.dumps(code)
+        complete_content = marshal.dumps(code, 2)
+
+        def visit(frame, callback):
+            self.assertIs(frame.f_code, code)
+            self.assertIs(callback.__globals__, outer.__globals__)
+            observed["default"] = marshal.dumps(code)
+            observed["content"] = marshal.dumps(code, 2)
+            observed["same_code_bytes"] = frame.f_code.co_code == original_code_bytes
+            self.assertTrue(any(callback.__code__ is value for value in code.co_consts
+                                if type(value) is types.CodeType))
+
+        outer(visit)
+        self.assertNotEqual(before, observed["default"])
+        self.assertEqual(marshal.dumps(code), before)
+        self.assertEqual(observed["content"], complete_content)
+        self.assertEqual(marshal.dumps(code, 2), complete_content)
+        self.assertTrue(observed["same_code_bytes"])
+        # Decode only our bounded, ordinary code objects in this interpreter.
+        # The two default encodings represent identical complete code content.
+        self.assertEqual(marshal.dumps(marshal.loads(before), 2), complete_content)
+        self.assertEqual(marshal.dumps(marshal.loads(observed["default"]), 2), complete_content)
+
+    def test_all_five_real_selected_frame_hashes_remain_equal_with_a_live_nested_callback(self):
+        frames, retained = Frames(), []
+
+        def nextLine(self):
+            def _onLineReached():
+                return self
+            retained.append(_onLineReached)
+            return frames.manager.speak()
+
+        type(frames.reader).nextLine = nextLine
+        frames.functions["next_line"] = nextLine
+        expected = {name: sha256(marshal.dumps(function.__code__, 2)).hexdigest()
+                    for name, function in frames.functions.items()}
+        default_before = marshal.dumps(nextLine.__code__)
+        row = frames.run()
+        self.assertEqual(row["status"], evidence.SCRIPT_STATUS)
+        self.assertEqual(row["code_hashes"], expected)
+        self.assertEqual(row["code_hash_format"], evidence.CODE_HASH_FORMAT)
+        self.assertEqual(set(row["frame_depths"]), set(evidence.ORIGIN_SPEC))
+        depths = row["frame_depths"]
+        self.assertTrue(depths["manager_speak"] < depths["next_line"] < depths["read_text"]
+                        < depths["say_all_script"] < depths["execute_script"])
+        self.assertEqual(row["reader_token"], str(id(frames.reader)))
+        self.assertEqual(len(retained), 1)
+        self.assertNotEqual(marshal.dumps(nextLine.__code__), default_before)
+        retained.clear()
+        self.assertEqual(marshal.dumps(nextLine.__code__), default_before)
+        self.assertEqual(row["code_hashes"], expected)
+        self.assertNotIn("frame", json.dumps({key: value for key, value in row.items()
+                                            if key != "frame_depths"}))
+
+    def test_dynamic_origin_and_callback_producers_use_the_same_stable_complete_encoding(self):
+        class IndexCommand:
+            pass
+        class CallbackCommand:
+            def __init__(self, callback):
+                self._callback = callback
+        commands = types.SimpleNamespace(IndexCommand=IndexCommand, CallbackCommand=CallbackCommand)
+        with TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            archive = root / "library.zip"
+            archive.write_bytes(b"inert retained origin for ordinary nested-code fixture")
+            modules, functions = origin_functions(archive)
+            module = modules["speech.sayAll"]
+            exec(compile("def entry(self):\n"
+                         "    def _onLineReached():\n"
+                         "        return self\n"
+                         "    return _onLineReached\n",
+                         "dynamic-nested-fixture.py", "exec"), vars(module))
+            function = module.entry
+            function.__qualname__ = evidence.ORIGIN_SPEC["next_line"][1]
+            functions["next_line"] = function
+            original = marshal.dumps(function.__code__)
+            stable = marshal.dumps(function.__code__, 2)
+            origins = observer.OriginFiles(root)
+            try:
+                with patch.dict(sys.modules, modules):
+                    before = origins.observe(functions, evidence)
+                    reader = object()
+                    callback = function(reader)
+                    self.assertNotEqual(marshal.dumps(function.__code__), original)
+                    self.assertEqual(origins.observe(functions, evidence), before)
+                    self.assertEqual(before["next_line"]["code_sha256"], sha256(stable).hexdigest())
+                    self.assertTrue(all(row["code_hash_format"] == evidence.CODE_HASH_FORMAT
+                                        for row in before.values()))
+                    sequence = observer.sequence_record([CallbackCommand(callback)], owned=True,
+                        commands=commands, stop_function=functions["read_text"], next_line_function=function)
+                    item = sequence["commands"][0]
+                    self.assertEqual(item["role"], "selected_say_all_line")
+                    self.assertEqual(item["owner_token"], str(id(reader)))
+                    self.assertEqual(item["code_hash_format"], evidence.CODE_HASH_FORMAT)
+                    self.assertEqual(item["code_sha256"],
+                                     sha256(marshal.dumps(callback.__code__, 2)).hexdigest())
+                    self.assertEqual(marshal.dumps(marshal.loads(original), 2), stable)
+                    self.assertEqual(marshal.dumps(
+                        marshal.loads(marshal.dumps(function.__code__)), 2), stable)
+                    del callback
+                    self.assertEqual(marshal.dumps(function.__code__), original)
+                    self.assertEqual(origins.observe(functions, evidence), before)
+            finally:
+                origins.close()
+
+    def test_complete_code_content_or_mixed_hash_formats_cannot_pass_binding(self):
+        original = compile("value = (1.5, -2.25j, 'retained text', b'bytes')\n",
+                           "content-fixture.py", "exec")
+        expected = sha256(marshal.dumps(original, 2)).hexdigest()
+        changed = (
+            original.replace(co_consts=original.co_consts + (b"changed unused constant",)),
+            original.replace(co_filename="another-origin.py"),
+            original.replace(co_firstlineno=original.co_firstlineno + 1),
+            compile("value = (2.5, -2.25j, 'retained text', b'bytes')\n",
+                    "content-fixture.py", "exec"),
+        )
+        for code in changed:
+            with self.subTest(code_file=code.co_filename, first_line=code.co_firstlineno):
+                actual = sha256(marshal.dumps(code, 2)).hexdigest()
+                self.assertNotEqual(actual, expected)
+                data = fixture()
+                data[3]["expected_origins"]["next_line"]["code_sha256"] = expected
+                data[1][-1]["code_origins"]["next_line"]["code_sha256"] = expected
+                data[1][2]["execution"]["code_hashes"]["next_line"] = actual
+                with self.assertRaisesRegex(evidence.EvidenceError, "frames/code changed"):
+                    bind(data)
+
+        # Even identical digest spelling cannot mix an untagged/default-format
+        # origin, live frame, or nested callback into a format-2 transcript.
+        for target in ("origin", "execution", "callback"):
+            for replacement in (None, "marshal-default", "cpython-marshal-v3", 2, True):
+                with self.subTest(target=target, replacement=replacement):
+                    data = fixture()
+                    if target == "origin":
+                        rows = [data[3]["expected_origins"]["next_line"],
+                                data[1][-1]["code_origins"]["next_line"]]
+                    elif target == "execution":
+                        rows = [data[1][2]["execution"]]
+                    else:
+                        rows = [data[1][2]["commands"][0]]
+                    for row in rows:
+                        if replacement is None:
+                            row.pop("code_hash_format")
+                        else:
+                            row["code_hash_format"] = replacement
+                    with self.assertRaises(evidence.EvidenceError):
+                        bind(data)
+
+
+
+class EmptyContinuationContracts(unittest.TestCase):
+    def continuation_fixture(self):
+        """Actual frame and callback producers; inert transcript/PCM boundary."""
+        data = fixture()
+        callbacks, selected, callback_only = [], {}, [False]
+
+        class IndexCommand:
+            def __init__(self, index):
+                self.index = index
+
+        class CallbackCommand:
+            def __init__(self, callback):
+                self._callback = callback
+
+        for command in (IndexCommand, CallbackCommand):
+            command.__module__, command.__qualname__ = "speech.commands", command.__name__
+        commands = types.SimpleNamespace(IndexCommand=IndexCommand, CallbackCommand=CallbackCommand)
+
+        def observe_selected():
+            selected["execution"] = evidence.script_context(sys._getframe(), **frames.arguments())
+            selected.update(record([CallbackCommand(callbacks[-1]), data[3]["source"]]))
+
+        frames = Frames(callback=observe_selected)
+
+        def nextLine(self):
+            def _onLineReached():
+                return self
+            callbacks.append(_onLineReached)
+            if callback_only[0]:
+                return _onLineReached
+            return frames.manager.speak()
+
+        def record(sequence, *, owned=True):
+            return observer.sequence_record(sequence, owned=owned, commands=commands,
+                stop_function=type(frames.reader).stop, next_line_function=nextLine)
+
+        type(frames.reader).nextLine = nextLine
+        frames.functions["next_line"] = nextLine
+        frames.run()
+        self.assertEqual(selected["execution"]["status"], evidence.SCRIPT_STATUS)
+        self.assertEqual(selected["execution"]["reader_token"], str(id(frames.reader)))
+        self.assertEqual(selected["commands"][0]["owner_token"], str(id(frames.reader)))
+        for name, function in frames.functions.items():
+            actual = sha256(marshal.dumps(function.__code__, 2)).hexdigest()
+            self.assertEqual(selected["execution"]["code_hashes"][name], actual)
+            data[3]["expected_origins"][name]["code_sha256"] = actual
+            data[1][-1]["code_origins"][name]["code_sha256"] = actual
+        data[1][2].update(selected)
+        callback_only[0] = True
+        continuation = frames.reader.nextLine()
+        self.assertIsNot(continuation, callbacks[0])
+        self.assertIs(continuation.__code__, callbacks[0].__code__)
+        row = dict(kind="queued", qpc=dict(ticks="9007199255240993", frequency="10000000"),
+            nvda_pid=111, target_pid=222,
+            execution=dict(status="NOT_SELECTED_EXECUTION",
+                           reason="Ordinary callback continuation outside the script dispatch."),
+            focus=deepcopy(data[1][2]["focus"]),
+            **record([CallbackCommand(continuation)]))
+        data[1].insert(4, row)
+        resequence(data[1])
+        return dict(data=data, row=row, selected_callback=data[1][2]["commands"][0],
+                    continuation=continuation, frames=frames, record=record, commands=commands)
+
+    def test_actual_observer_empty_same_reader_continuation_binds_and_stop_stays_admitted(self):
+        case = self.continuation_fixture()
+        data, row = case["data"], case["row"]
+        self.assertEqual(row["text"], [])
+        self.assertIs(row["redacted_text"], False)
+        self.assertEqual(row["commands"], [case["selected_callback"]])
+        self.assertFalse(evidence.control_only(row, str(id(case["frames"].reader))))
+        before = deepcopy(data)
+        result = bind(data)
+        self.assertEqual(result["control_only_intervening_sequences"], [5])
+        self.assertEqual(result["complete_signal_packet_numbers"], list(range(1, 12)))
+        self.assertEqual(data, before)
+        self.assertEqual(result["acoustic_text_identity"], "NOT_ESTABLISHED")
+        self.assertEqual(result["product_reader_acceptance"], "NOT_RUN")
+
+        stop = dict(kind="queued", qpc=dict(ticks="9007199255340993", frequency="10000000"),
+            nvda_pid=111, target_pid=222,
+            **case["record"]([case["commands"].CallbackCommand(case["frames"].reader.stop)]))
+        data[1].insert(5, stop)
+        resequence(data[1])
+        self.assertTrue(evidence.control_only(stop, str(id(case["frames"].reader))))
+        self.assertEqual(bind(data)["control_only_intervening_sequences"], [5, 6])
+
+    def test_empty_continuation_requires_every_exact_selected_callback_field(self):
+        case = self.continuation_fixture()
+        original = deepcopy(case["data"])
+        changes = [
+            ("owner_token", "43"), ("owner_token", 42), ("role", "unadmitted_callback"),
+            ("code_hash_format", "cpython-marshal-v3"), ("code_hash_format", 2),
+            ("code_sha256", "f" * 64), ("code_sha256", None),
+            ("type", "speech.commands.ForeignCallbackCommand"), ("extra", "not in selected callback"),
+        ]
+        for key, value in changes:
+            data = deepcopy(original)
+            data[1][4]["commands"][0][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+        for key in tuple(case["selected_callback"]):
+            data = deepcopy(original)
+            data[1][4]["commands"][0].pop(key)
+            with self.subTest(missing=key), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+        # Equality includes additional fields, not just a digest/role allowlist.
+        data = deepcopy(original)
+        data[1][2]["commands"][0]["selected_extra"] = "only on the selected original"
+        with self.assertRaises(evidence.EvidenceError):
+            bind(data)
+        # Missing/wrong identity on both records cannot bootstrap admission.
+        for key in ("owner_token", "code_hash_format", "code_sha256"):
+            data = deepcopy(original)
+            for row in (data[1][2], data[1][4]):
+                row["commands"][0].pop(key)
+            with self.subTest(missing_from_both=key), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+
+    def test_empty_continuation_refuses_text_redaction_mixed_commands_and_synth(self):
+        case = self.continuation_fixture()
+        original = deepcopy(case["data"])
+        changes = [
+            lambda row: row.update(text=[""]),
+            lambda row: row.update(text=[" \t\r\n"]),
+            lambda row: row.update(text=["other audible text"]),
+            lambda row: row.update(redacted_text=True),
+            lambda row: row.update(redacted_text=0),
+            lambda row: row.update(kind="synth"),
+            lambda row: row["commands"].append(dict(type="speech.commands.IndexCommand", index=8)),
+            lambda row: row["commands"].append(deepcopy(row["commands"][0])),
+            lambda row: row["commands"].append(dict(type="speech.commands.PhonemeCommand")),
+            lambda row: row["commands"].append(dict(type="speech.commands.BeepCommand")),
+            lambda row: row["commands"].append(dict(type="speech.commands.CallbackCommand",
+                role="selected_say_all_stop", owner_token=row["commands"][0]["owner_token"])),
+            lambda row: row["commands"][0].update(role="unadmitted_callback"),
+        ]
+        for change in changes:
+            data = deepcopy(original)
+            change(data[1][4])
+            with self.subTest(change=change), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+        for kind in ("synth", "focus", "ready", "stopped", "index", "done", "cancel", "unknown"):
+            row = deepcopy(case["row"])
+            row["kind"] = kind
+            with self.subTest(kind=kind):
+                self.assertFalse(evidence.control_only(row, str(id(case["frames"].reader)),
+                    selected_line_callback=case["selected_callback"]))
+        redacted = case["record"]([case["commands"].CallbackCommand(case["continuation"]),
+                                   "foreign text"], owned=False)
+        self.assertEqual(redacted["text"], [])
+        self.assertTrue(redacted["redacted_text"])
+        self.assertNotIn("foreign text", json.dumps(redacted))
+        data = deepcopy(original)
+        data[1][4].update(redacted)
+        with self.assertRaises(evidence.EvidenceError):
+            bind(data)
+
+    def test_actual_observer_foreign_or_modified_callback_cannot_supply_continuation(self):
+        case = self.continuation_fixture()
+        callback, frames = case["continuation"], case["frames"]
+        other_reader = type(frames.reader)(frames.handler)
+        foreign_owner = other_reader.nextLine()
+        copied_globals = types.FunctionType(callback.__code__, dict(callback.__globals__),
+            callback.__name__, callback.__defaults__, callback.__closure__)
+        changed_code = types.FunctionType(callback.__code__.replace(
+            co_consts=callback.__code__.co_consts + ("changed callback content",)),
+            callback.__globals__, callback.__name__, callback.__defaults__, callback.__closure__)
+        unrelated = lambda: None
+        for candidate, expected_role in (
+            (foreign_owner, "selected_say_all_line"),
+            (copied_globals, "unadmitted_callback"),
+            (changed_code, "unadmitted_callback"),
+            (unrelated, "unadmitted_callback"),
+            (other_reader.stop, "selected_say_all_stop"),
+        ):
+            produced = case["record"]([case["commands"].CallbackCommand(candidate)])
+            self.assertEqual(produced["commands"][0]["role"], expected_role)
+            data = deepcopy(case["data"])
+            data[1][4].update(produced)
+            with self.subTest(role=expected_role), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+
+    def test_empty_continuation_preserves_cancel_final_index_owner_and_gesture_guards(self):
+        case = self.continuation_fixture()
+        original = deepcopy(case["data"])
+        changes = [
+            lambda data: data[1][5].update(kind="cancel"),
+            lambda data: data[1][5].update(index=8),
+            lambda data: data[1][5].update(synth_token="45"),
+            lambda data: data[1][5].update(is_current=False),
+            lambda data: data[1][6].update(synth_token="45"),
+            lambda data: data[1][3].update(indices=[]),
+            lambda data: data[1][2]["execution"]["code_hashes"].update(next_line="f" * 64),
+            lambda data: data[1][2]["execution"]["gesture"].update(vk_code=0x26),
+            lambda data: data[3]["gesture_window"]["before_qpc"].update(ticks="9007199256740993"),
+        ]
+        for change in changes:
+            data = deepcopy(original)
+            change(data)
+            with self.subTest(change=change), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+        data = deepcopy(original)
+        cancel = dict(kind="cancel", qpc=dict(ticks="9007199255340993", frequency="10000000"),
+                      nvda_pid=111, target_pid=222)
+        data[1].insert(5, cancel)
+        resequence(data[1])
+        with self.assertRaisesRegex(evidence.EvidenceError, "canceled"):
+            bind(data)
 
 
 if __name__ == "__main__":

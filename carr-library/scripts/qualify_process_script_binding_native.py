@@ -23,13 +23,13 @@ import unittest
 from uuid import uuid4
 
 SOURCE = {
-    "commit": "3ed7236ae010bca135618e339266a57a6138cb45",
-    "tree": "e47abb800c5e1453fc7839b708b7441b3d715e17",
+    "commit": "023ae371d42e5ea43ffcec931ff1a79437132387",
+    "tree": "e2dda9a10a95d67e5042f36e1e1aab3a6214bd26",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
 }
-GATE_BLOB = "6468938772f8061000eaed0fce9d814b9f5f3440"
-MANIFEST_BLOB = "c47fad74ed39ae5daefd501425ba81110d35324d"
+GATE_BLOB = "63eb3d33da443617a817d4f22e5e0b5127395b6b"
+MANIFEST_BLOB = "7befca208f7cadbdb075e758e93913c47f607338"
 CALLER_BLOB = "e051c893cb296a67b3c3e1f762043f6522969db1"
 CONTROL = Path(__file__).resolve().parents[2]
 GATE = CONTROL / "carr-library/scripts/qualify_process_script_binding_source.py"
@@ -66,13 +66,13 @@ ORIGINALS = {
     "dependencies.json": MAX_JSON, "pip-check.txt": MAX_JSON,
     "source-runtime.json": MAX_JSON, "source-inventory-before-prepare.txt": MAX_JSON,
     "source-inventory-final.txt": MAX_JSON,
-    "source158/qualification.json": MAX_JSON, "source158/unittest-original.log": MAX_JSON,
+    "source163/qualification.json": MAX_JSON, "source163/unittest-original.log": MAX_JSON,
     "vbcable-prerequisites/VBCABLE_Driver_Pack46.zip": 1324680,
     "vbcable-prerequisites/vbcable-cleanup-pending.json": MAX_JSON,
     **{"vbcable-prerequisites/" + command + suffix: MAX_JSON
        for command in COMMANDS for suffix in (".log", ".log.stderr", ".log.request.json", ".log.process.json")},
 }
-PHASES = ("identity", "source158", "control_contracts", "dependencies", "prerequisites",
+PHASES = ("identity", "source163", "control_contracts", "dependencies", "prerequisites",
           "driver_contracts", "wdk_contracts", "prepare", "native", "cleanup")
 
 def require(value, message):
@@ -192,25 +192,25 @@ def context(args):
 
 def require_source_gate(record, raw_log, manifest, gate_raw, control_commit):
     require(type(record) is dict and record.get("schema") == "carr-process-script-binding-portable-contracts/1"
-            and record.get("status") == "PASS" and record.get("required_methods") == 158
-            and same(record.get("tests"), dict(run=158, failures=0, errors=0, skipped=0,
+            and record.get("status") == "PASS" and record.get("required_methods") == 163
+            and same(record.get("tests"), dict(run=163, failures=0, errors=0, skipped=0,
                                               expected_failures=0, unexpected_successes=0)),
-            "The complete actual source158 result did not pass.")
+            "The complete actual source163 result did not pass.")
     require(record.get("identity_before") == record.get("identity_after")
             and record["identity_before"]["source"] == SOURCE
             and record["identity_before"]["control"]["commit"] == control_commit
             and record.get("driver_sha256") == sha256(gate_raw).hexdigest(),
-            "The source158 receipt belongs to another source or controller.")
+            "The source163 receipt belongs to another source or controller.")
     require(record.get("original_log") == dict(bytes=len(raw_log), sha256=sha256(raw_log).hexdigest())
             and blob(gate_raw) == GATE_BLOB and manifest["source"] == SOURCE
-            and manifest["required_methods"] == 158,
+            and manifest["required_methods"] == 163,
             "The source gate's original log or immutable controller differs.")
     expected = [dict(module=row["path"], required_methods=row["required_methods"],
                      test_methods=["_process_script_binding_portable_contracts_" + str(i) + "." + name
                                    for name in row["test_methods"]])
                 for i, row in enumerate(manifest["modules"])]
     require(same(record.get("module_inventories"), expected)
-            and sum(row["required_methods"] for row in expected) == 158
+            and sum(row["required_methods"] for row in expected) == 163
             and len(expected) == 6, "The source gate omitted or replaced a complete method inventory.")
     require(set(record.get("compiled_source_files", {})) == set(manifest["compile_files"])
             and len(manifest["compile_files"]) == 19,
@@ -218,13 +218,13 @@ def require_source_gate(record, raw_log, manifest, gate_raw, control_commit):
     for row in manifest["modules"]:
         require(record["compiled_source_files"][row["path"]]["git_blob_sha1"] == row["git_blob_sha1"],
                 "The source gate tested another module.")
-    return dict(status="PASS", methods=158, original_log=record["original_log"])
+    return dict(status="PASS", methods=163, original_log=record["original_log"])
 
 def source_gate(evidence, gate, control_commit):
     manifest_raw = original(MANIFEST, 65536)
     require(blob(manifest_raw) == MANIFEST_BLOB, "The complete source manifest changed.")
-    result = decode(original(evidence / "source158/qualification.json", MAX_JSON))
-    log = original(evidence / "source158/unittest-original.log", MAX_JSON)
+    result = decode(original(evidence / "source163/qualification.json", MAX_JSON))
+    log = original(evidence / "source163/unittest-original.log", MAX_JSON)
     return require_source_gate(result, log, decode(manifest_raw), original(GATE, 256 * 1024), control_commit)
 
 def require_prerequisites(record, raw_log, control_commit):
@@ -403,7 +403,7 @@ def run_suite(source, evidence, modules, expected, name, record):
         raise first
 
 def native(args, source, evidence, gate, record):
-    record["source158"] = source_gate(evidence, gate, args.control_commit)
+    record["source163"] = source_gate(evidence, gate, args.control_commit)
     require_receiver_contracts(decode(original(evidence / "control-contracts.json", MAX_JSON)),
                                original(evidence / "control-contracts-original.log", MAX_JSON), args.control_commit)
     require_prerequisites(decode(original(evidence / "prerequisites.json", MAX_JSON)),
@@ -602,7 +602,7 @@ def final(args, source, evidence, gate, record):
     record["outcomes"] = {name: os.environ.get("OUTCOME_" + name.upper(), "absent") for name in PHASES}
     require(all(value == "success" for value in record["outcomes"].values()),
             "A required source, preparation, native observation or owned cleanup phase failed.")
-    record["source158"] = source_gate(evidence, gate, args.control_commit)
+    record["source163"] = source_gate(evidence, gate, args.control_commit)
     require_receiver_contracts(decode(original(evidence / "control-contracts.json", MAX_JSON)),
                                original(evidence / "control-contracts-original.log", MAX_JSON), args.control_commit)
     require_prerequisites(decode(original(evidence / "prerequisites.json", MAX_JSON)),

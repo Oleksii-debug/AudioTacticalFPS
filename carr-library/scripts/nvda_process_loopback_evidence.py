@@ -20,6 +20,7 @@ MAX_STACK = 96
 MAX_PCM = 16 * 1024 * 1024
 MIN_SIGNAL_PACKETS = 10
 SIGNAL_THRESHOLD = 0.00001
+CODE_HASH_FORMAT = "cpython-marshal-v2"
 RATE, ALIGN = 44100, 4
 FORMAT = struct.pack("<HHIIHHH", 1, 2, RATE, RATE * ALIGN, ALIGN, 16, 0)
 SCRIPT_STATUS = "OBSERVED_EXECUTING_SELECTED_SAY_ALL"
@@ -128,12 +129,16 @@ def script_context(frame, *, execute_script, say_all_script, read_text, next_lin
         require(getattr(gesture, "vkCode", None) == 0x28
                 and getattr(gesture, "isModifier", None) is False,
                 "The native gesture does not contain the requested DownArrow command.")
+        # Format 2 serializes all code content without live reference-count or
+        # string-interning tags. A nested callback can change those tags while
+        # the exact selected code object and every constant remain unchanged.
         return dict(status=SCRIPT_STATUS, frame_depths=positions,
                     script="globalCommands.GlobalCommands.script_sayAll",
                     dispatch="scriptHandler.executeScript",
                     reader="speech.sayAll._TextReader.nextLine",
                     reader_token=str(id(reader)), started_from_script=True, cursor="CARET",
-                    code_hashes={name: sha256(marshal.dumps(function.__code__)).hexdigest()
+                    code_hash_format=CODE_HASH_FORMAT,
+                    code_hashes={name: sha256(marshal.dumps(function.__code__, 2)).hexdigest()
                                  for name, function in functions.items()},
                     gesture=dict(identifiers=list(identifiers),
                         normalized_identifiers=[value.casefold() for value in identifiers],
@@ -162,7 +167,23 @@ def command_types(row):
     return [value["type"] for value in values]
 
 
-def control_only(row, reader_token):
+def control_only(row, reader_token, *, selected_line_callback=None):
+    # A callback-only continuation is not another utterance. Admit only the
+    # exact concrete callback already validated in the selected script queue.
+    if (type(selected_line_callback) is dict
+            and selected_line_callback.get("type") == "speech.commands.CallbackCommand"
+            and selected_line_callback.get("role") == "selected_say_all_line"
+            and selected_line_callback.get("owner_token") == reader_token
+            and selected_line_callback.get("code_hash_format") == CODE_HASH_FORMAT
+            and type(selected_line_callback.get("code_sha256")) is str
+            and re.fullmatch(r"[0-9a-f]{64}", selected_line_callback["code_sha256"]) is not None
+            and row.get("kind") == "queued"
+            and type(row.get("text")) is list and row["text"] == []
+            and row.get("redacted_text") is False
+            and type(row.get("commands")) is list and len(row["commands"]) == 1
+            and type(row["commands"][0]) is dict
+            and row["commands"][0] == selected_line_callback):
+        return True
     if text_parts(row) or row.get("redacted_text") is not False:
         return False
     if not all(value in CONTROL_COMMANDS for value in command_types(row)):
@@ -193,6 +214,7 @@ def code_origins(value):
         row = value[name]
         require(type(row) is dict and row.get("module") == module
                 and row.get("qualname") == qualified
+                and row.get("code_hash_format") == CODE_HASH_FORMAT
                 and type(row.get("code_sha256")) is str
                 and re.fullmatch(r"[0-9a-f]{64}", row["code_sha256"]) is not None
                 and all(type(row.get(key)) is str and 0 < len(row[key]) <= 32768
@@ -410,6 +432,7 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
                 and all(type(value) is int and 0 <= value < MAX_STACK for value in positions.values())
                 and positions["manager_speak"] < positions["next_line"] < positions["read_text"]
                     < positions["say_all_script"] < positions["execute_script"]
+                and witness.get("code_hash_format") == CODE_HASH_FORMAT
                 and witness.get("code_hashes") == {
                     name: value["code_sha256"] for name, value in expected_origins.items()}
                 and type(witness.get("reader_token")) is str
@@ -431,12 +454,15 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
         require(len(callbacks) == 1
                 and callbacks[0].get("role") == "selected_say_all_line"
                 and callbacks[0].get("owner_token") == witness["reader_token"]
+                and callbacks[0].get("code_hash_format") == CODE_HASH_FORMAT
                 and type(callbacks[0].get("code_sha256")) is str
                 and re.fullmatch(r"[0-9a-f]{64}", callbacks[0]["code_sha256"]) is not None,
                 "The selected original queue lacks its actual reader line callback.")
         candidates.append(row)
     require(len(candidates) == 1, "Require exactly one actual selected say-all queued nonce.")
     queued = candidates[0]
+    selected_line_callback = next(value for value in queued["commands"]
+                                  if value["type"] == "speech.commands.CallbackCommand")
     require(gesture_before <= decimal(queued["qpc"]["ticks"]) <= gesture_after + 10 * frequency,
             "The actual script queue is outside the requested keyboard action budget.")
     synths = [row for row in events if row["sequence"] > queued["sequence"]
@@ -475,7 +501,8 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
         if row["kind"] == "cancel":
             raise EvidenceError("Speech was canceled before the bound interval completed.")
         if row["kind"] in ("queued", "synth") and row is not synth:
-            require(control_only(row, queued["execution"]["reader_token"]),
+            require(control_only(row, queued["execution"]["reader_token"],
+                                 selected_line_callback=selected_line_callback),
                     "Other text/phoneme/callback speech intervened in the bound interval.")
             intervening.append(row["sequence"])
     packets = verify_original_pcm(capture, wav)
