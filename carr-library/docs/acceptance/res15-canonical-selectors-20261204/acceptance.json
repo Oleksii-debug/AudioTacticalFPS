@@ -33,5 +33,24 @@
     }
   },
   "native_windows": "NOT_RUN for this candidate; inherited workflow pending after draft PR",
-  "product_release": "NOT_CLAIMED"
+  "product_release": "NOT_CLAIMED",
+  "workflow_admission": {
+    "status": "DONE",
+    "workflow": ".github/workflows/carr-windows.yml",
+    "only_change": "Delete original lines1705 and1706, the two second occurrences in one Linux portable command",
+    "original_occurrences": 229,
+    "original_unique": 227,
+    "fixed_occurrences": 227,
+    "fixed_unique": 227,
+    "original_unique_order_preserved": true,
+    "actual_controller_preflight_exit": 0,
+    "actual_controller_runner_admissions": 227,
+    "literal_workflow_scan_commands": 145,
+    "literal_workflow_scan_overlaps": 0,
+    "scan_base": "87c8fe83350176873314cf56e4623154aa9ae60d",
+    "static_scan_limits": "Literal Python and PowerShell commands only, including continuation and nearest literal @suites array; no full shell or dynamic expansion claim",
+    "installed_bulk_unchanged_blob": "23d47b54b1d984092065b77c71f0333ee95e1ce7",
+    "proof": "workflow-admission.json",
+    "script": "workflow-admission.py"
+  }
 }
