@@ -45,7 +45,20 @@ function Assert-CurrentServiceDeadline($Clock) {
         $Clock.deadline_ticks - $Clock.started_ticks -ne 15 * $Clock.frequency) {
         throw 'The original post-package QPC deadline changed.'
     }
+    if ($env:CURRENT_CLEANUP_QPC_STARTED -cnotmatch '^[0-9]{1,19}$' -or
+        $env:CURRENT_CLEANUP_QPC_FREQUENCY -cnotmatch '^[0-9]{1,19}$') {
+        throw 'The original three-minute cleanup step has no authenticated QPC start.'
+    }
+    [long]$outerStarted = $env:CURRENT_CLEANUP_QPC_STARTED
+    [long]$outerFrequency = $env:CURRENT_CLEANUP_QPC_FREQUENCY
+    if ($outerFrequency -ne $Clock.frequency -or $outerStarted -lt 0 -or
+        $outerStarted -gt ([long]::MaxValue - 180 * $outerFrequency)) {
+        throw 'The original cleanup step QPC domain changed.'
+    }
     [long]$tick = [Diagnostics.Stopwatch]::GetTimestamp()
+    if ($tick -lt $outerStarted -or $tick -ge $outerStarted + 180 * $outerFrequency) {
+        throw 'The original three-minute cleanup step deadline expired.'
+    }
     if ($tick -lt $Clock.started_ticks -or $tick -ge $Clock.deadline_ticks) {
         throw 'The original post-package 15-second deadline expired.'
     }

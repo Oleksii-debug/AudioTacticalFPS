@@ -9,9 +9,11 @@ independently. No failed baseline grants ordinary or service removal authority.
 from __future__ import annotations
 
 import base64
+import ctypes as C
 from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path, PureWindowsPath
 import re
@@ -25,7 +27,7 @@ CORE_PATH = "carr-library/scripts/owned_vbcable_service.py"
 CORE_BLOB = "f34765646e867af04a87aa4d1c81b32f229ec3f7"
 RECEIVER_PATH = "carr-library/scripts/qualify_owned_vbcable_cleanup.py"
 CLEANUP_PATH = "carr-library/scripts/cleanup_current_product_vbcable.ps1"
-CLEANUP_BLOB = "68ef71180588457cce565c650e418e1def832ece"
+CLEANUP_BLOB = "13cd686ba859d780f09f42ed84cc89255016cebc"
 HELPER_PATH = "carr-library/scripts/vbcable_audio.ps1"
 HELPER_BLOB = "ece0ea4366c1da1a4d83b3744640887bf257cbc7"
 BRIDGE_PATH = "carr-library/scripts/windows_prerequisite_command.py"
@@ -325,7 +327,7 @@ def _cleanup_request(context):
         binding=_binding(context), sources=context["sources"], inputs=_common_inputs(context),
         executable=str(context["powershell"]),
         arguments=["-NoProfile", "-NonInteractive", "-File", str(context["cleanup_script"])],
-        maximum_outer_seconds=180, post_package_seconds=15, maximum_attempts=1,
+        deadline=outer_window_value(), maximum_outer_seconds=180, post_package_seconds=15, maximum_attempts=1,
         authority="EXACT_ORIGINAL_DEVICE_PACKAGE_AND_ONE_ADMITTED_SERVICE_ONLY")
 
 
@@ -581,6 +583,9 @@ def _operation_inputs(context, phase, audio_raw):
 
 def _operation_request(context, phase, deadline, audio_raw):
     validate_deadline(deadline, phase)
+    if phase == "finalize":
+        require(same(deadline, context["deadline"]),
+                "The finalizer request shifted the authenticated original post-package deadline.")
     return dict(schema="resonance-owned-vbcable-service-request/1", phase=phase,
         binding=_binding(context), deadline=deadline, sources=context["sources"],
         inputs=_operation_inputs(context, phase, audio_raw),
@@ -616,14 +621,21 @@ def require_operation(record, request_raw, request, streams, claim_raw, context,
             and same(record.get("request"), request) and same(record.get("request_file"),
                 dict(path=phase + ".request.json", **digest(request_raw)))
             and record.get("family_settlement") == "SETTLED"
-            and type(record.get("owned_pid")) is int and record["owned_pid"] > 0
+            and type(record.get("attempts")) is int and record["attempts"] == 1
+            and type(record.get("owned_pid")) is int and 0 < record["owned_pid"] <= 0xFFFFFFFF
             and type(record.get("exit_code")) is int and record["exit_code"] == 0
             and record.get("settled_exit_code") == 0 and type(record.get("settled_exit_code")) is int
             and record.get("original_receipts_rechecked") is True
             and same(record.get("process_family_sources"), list(context["family"].records))
             and record.get("error") is None and record.get("secondary_notes") == [],
             "The exact service worker or its original source/receipt owner did not complete.")
-    require_claim(claim_raw, request_raw, request, record["owned_pid"], context["core"])
+    executable = record.get("system_executable")
+    require(type(executable) is dict and set(executable) == {"path", "bytes", "sha256"}
+            and executable["path"] == str(context["runtime"]) and type(executable["bytes"]) is int
+            and 0 < executable["bytes"] <= 8 * 1024 * 1024
+            and type(executable["sha256"]) is str and re.fullmatch(r"[0-9a-f]{64}", executable["sha256"]),
+            "The complete exact source-interpreter witness changed.")
+    claim = require_claim(claim_raw, request_raw, request, record["owned_pid"], context["core"])
     require(same(record.get("worker_claim"), digest(claim_raw))
             and base64.b64decode(record["worker_claim_base64"], validate=True) == claim_raw
             and record.get("stdout_complete") is True and record.get("stderr_complete") is True,
@@ -633,21 +645,33 @@ def require_operation(record, request_raw, request, streams, claim_raw, context,
                 and same(record.get(name + "_original"), dict(path=phase + "." + name + ".bin",
                                                               **digest(streams[name]))),
                 "A complete owned service command stream changed.")
+        require(same(record.get(name), dict(observed_total_bytes=len(streams[name]),
+                    retained_bytes=len(streams[name]), **digest(streams[name]), complete=True)),
+                "A complete service stream was relabelled or no longer matches its actual counted spool.")
     require(streams["stderr"] == b"", "A successful exact service worker emitted unexpected stderr.")
     output = json.loads(streams["stdout"])
-    require(type(output) is dict and set(output) == {"schema", "phase", "request", "claim", "native_result"}
+    require(type(output) is dict and set(output) == {"schema", "phase", "request", "claim", "native_result", "error", "secondary_notes"}
             and output["schema"] == "resonance-owned-vbcable-service-output/1"
             and output["phase"] == phase and same(output["request"], digest(request_raw))
-            and same(output["claim"], digest(claim_raw)), "The worker output differs from its exact creation request.")
+            and same(output["claim"], digest(claim_raw)) and output["error"] is None
+            and output["secondary_notes"] == [], "The worker output differs from its exact creation request.")
     native = require_complete_api(output["native_result"], phase, context["service_target"],
         request["deadline"], context["core"], baseline=context.get("baseline"))
     require(same(record.get("native_result"), native) and record.get("status") == native["status"]
             and record.get("ordinary_cleanup_admission") == (ALLOW_ORDINARY if phase == "baseline" else "NOT_A_BASELINE"),
             "The retained service result or baseline authority differs from actual original output.")
+    outer = context["outer_spec"]["deadline"]
+    require(request["deadline"]["frequency"] == outer["frequency"]
+            and outer["started_ticks"] <= request["deadline"]["started_ticks"],
+            "The phase clock differs from the original outer cleanup QPC domain.")
+    require(outer["started_ticks"] <= claim["qpc_ticks"] <= native["trace"][0]["clock"]["ticks"]
+            and all(row["clock"]["ticks"] < outer["deadline_ticks"] for row in native["trace"]),
+            "The worker creation claim occurs after its first actual API observation.")
     window = record.get("family_settled_clock")
     require(type(window) is dict and set(window) == {"ticks", "within_deadline"}
             and type(window["ticks"]) is int and window["within_deadline"] is True
-            and request["deadline"]["started_ticks"] <= window["ticks"] < request["deadline"]["deadline_ticks"],
+            and native["trace"][-1]["clock"]["ticks"] <= window["ticks"] < request["deadline"]["deadline_ticks"]
+            and window["ticks"] < outer["deadline_ticks"],
             "The actual service worker family did not settle inside the same original deadline.")
     return record
 
@@ -679,3 +703,315 @@ def original_operation(context, phase):
     # it is not silently substituted into its own serialized bytes.
     return dict(record, worker_receipt=dict(path=str(context["evidence"] / (prefix + ".json")),
                                            **digest(raw_record)))
+
+
+def system_clock(context):
+    require(os.name == "nt" and C.sizeof(C.c_void_p) == 8
+            and os.environ.get("GITHUB_ACTIONS") == "true"
+            and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
+            and os.environ.get("RUNNER_OS") == "Windows",
+            "The service APIs require the exact disposable x64 Windows receiver.")
+    windows = Path(context["windows"])
+    require(windows.is_absolute() and windows == windows.resolve(strict=True)
+            and windows == Path(os.environ["SystemRoot"]).resolve(strict=True)
+            and type(context["windows"]) is str and "\0" not in context["windows"],
+            "The fixed system DLL directory differs from the original prepared Windows directory.")
+    kernel = C.WinDLL(str(windows / "System32" / "kernel32.dll"), use_last_error=True)
+    return context["core"].QpcClock(kernel)
+
+
+def service_libraries(context):
+    windows = Path(context["windows"])
+    return (C.WinDLL(str(windows / "System32" / "advapi32.dll"), use_last_error=True),
+            C.WinDLL(str(windows / "System32" / "cfgmgr32.dll"), use_last_error=True))
+
+
+
+def outer_window_value():
+    values = [os.environ.get(name) for name in
+              ("CURRENT_CLEANUP_QPC_STARTED", "CURRENT_CLEANUP_QPC_FREQUENCY")]
+    require(all(type(value) is str and re.fullmatch(r"[0-9]{1,19}", value) for value in values),
+            "The unchanged three-minute cleanup step has no exact original QPC start.")
+    started, frequency = map(int, values)
+    require(0 <= started < 2**63 and 0 < frequency < 2**63
+            and started + 180 * frequency < 2**63, "The original cleanup step QPC fields overflow.")
+    return dict(clock="WINDOWS_QPC", frequency=frequency, started_ticks=started,
+                deadline_ticks=started + 180 * frequency, maximum_seconds=180)
+
+
+class OuterWindow:
+    def __init__(self, clock, value):
+        require(same(value, outer_window_value()) and value["frequency"] == clock.frequency,
+                "The outer cleanup window does not retain the actual step's QPC domain.")
+        self.clock, self.value = clock, value
+        self.check()
+
+    def require_tick(self, tick):
+        require(type(tick) is int and self.value["started_ticks"] <= tick < self.value["deadline_ticks"],
+                "The original three-minute cleanup step deadline expired.")
+        return tick
+
+    def check(self):
+        return self.require_tick(self.clock.ticks())
+
+    def observe(self):
+        tick = self.clock.ticks()
+        require(type(tick) is int and tick >= self.value["started_ticks"], "The cleanup QPC clock changed.")
+        return dict(ticks=tick, within_deadline=tick < self.value["deadline_ticks"])
+
+
+class SharedWindow:
+    def __init__(self, phase, outer):
+        require(phase.clock is outer.clock, "The service and cleanup deadlines use different clocks.")
+        self.phase, self.outer, self.clock, self.value = phase, outer, phase.clock, phase.value
+        self.check()
+
+    def check(self):
+        return self.outer.require_tick(self.phase.check())
+
+    def observe(self):
+        value = self.phase.observe()
+        value["within_deadline"] = (value["within_deadline"]
+            and self.outer.value["started_ticks"] <= value["ticks"] < self.outer.value["deadline_ticks"])
+        return value
+
+def execute_owned(command, work, family, diagnostic, record, deadline, *, stream_cap=MAX_STREAM):
+    require(type(command) is list and 1 <= len(command) <= 8
+            and all(type(item) is str and 0 < len(item) <= 4096 and "\0" not in item for item in command)
+            and Path(command[0]).is_absolute() and stream_cap in (MAX_STREAM, MAX_JSON),
+            "The fixed service/cleanup command or complete stream cap differs.")
+    deadline.check()
+    work = Path(work)
+    work.mkdir()
+    process, first, streams, observed = None, None, {}, {}
+    record.update(attempts=1, status="FAIL", family_settlement="NOT_CONFIRMED",
+                  stdout_complete=False, stderr_complete=False)
+    try:
+        for name in ("stdout", "stderr"):
+            streams[name] = (work / (name + ".spool")).open("x+b")
+        try:
+            deadline.check()
+            process = family.process.start_owned_process(command, cwd=work, env=dict(os.environ),
+                stdout=streams["stdout"], stderr=streams["stderr"])
+            record["owned_pid"] = process.pid
+            while True:
+                deadline.check()
+                counts = {name: os.fstat(stream.fileno()).st_size for name, stream in streams.items()}
+                require(all(0 <= count <= stream_cap for count in counts.values()),
+                        "The exact service/cleanup child exceeded its complete stream bound.")
+                if process.poll() is not None:
+                    record["exit_code"] = process.returncode
+                    break
+                try:
+                    process.wait(timeout=.02)
+                except subprocess.TimeoutExpired:
+                    pass
+        except BaseException as error:
+            first = error
+        finally:
+            # This existing owner remains live until actual family settlement.
+            # Time spent retaining it never grants a later API/absence window.
+            first = diagnostic.stop_retained(process, family, record, first)
+            try:
+                record["family_settled_clock"] = deadline.observe()
+                deadline.check()
+            except BaseException as error:
+                first = keep(first, error, "Original shared deadline after actual family settlement")
+        for name, stream in streams.items():
+            count = os.fstat(stream.fileno()).st_size
+            stream.seek(0)
+            raw = stream.read(min(count, stream_cap))
+            require(len(raw) == min(count, stream_cap), "A settled original command stream changed.")
+            observed[name] = raw
+            record[name + "_complete"] = count <= stream_cap
+            record[name] = dict(observed_total_bytes=count, retained_bytes=len(raw), **digest(raw),
+                                complete=count <= stream_cap)
+            if count > stream_cap:
+                first = keep(first, ValueError("The original " + name + " stream is incomplete."),
+                             "Bounded service command retention")
+        if first is None:
+            record["status"] = "COMPLETE_OWNED_COMMAND"
+    except BaseException as error:
+        first = keep(first, error, "Original owned service command retention")
+    finally:
+        if process is not None and record["family_settlement"] != "SETTLED":
+            first = diagnostic.stop_retained(process, family, record, first)
+        for stream in streams.values():
+            try:
+                stream.close()
+            except BaseException as error:
+                first = keep(first, error, "Owned service private stream close")
+    if first is not None:
+        record["status"] = "FAIL"
+        record["error"] = type(first).__name__ + ": " + str(first)
+        record["secondary_notes"] = list(getattr(first, "__notes__", ()))
+    return observed, first
+
+
+def hold_sources(retained, context, executable):
+    caller = context["caller"]
+    identity = retained.enter_context(caller.held_file(Path(executable), 8 * 1024 * 1024))
+    for source in context["sources"].values():
+        retained.enter_context(caller.held_file(Path(source["path"]), 512 * 1024,
+            {key: source[key] for key in ("bytes", "sha256")}))
+    for row in context["family"].records:
+        retained.enter_context(caller.held_file(context["helpers"] / "carr-library" / row["path"],
+            256 * 1024, {key: row[key] for key in ("bytes", "sha256")}))
+    return dict(path=str(executable), **identity)
+
+
+def operation(phase, evidence, product, helpers, control_commit, driver, native_control, current):
+    require(phase in PHASES, "Only the two literal service operation phases exist.")
+    context = admit(phase, evidence, product, helpers, control_commit, driver, native_control, current)
+    clock = system_clock(context)
+    if phase == "baseline":
+        started = clock.ticks()
+        context["deadline"] = dict(clock="WINDOWS_QPC", frequency=clock.frequency,
+            started_ticks=started, deadline_ticks=started + 5 * clock.frequency, maximum_seconds=5)
+    deadline = SharedWindow(context["core"].Deadline(clock, context["deadline"], phase),
+                            OuterWindow(clock, context["outer_spec"]["deadline"]))
+    request = _operation_request(context, phase, context["deadline"], context["live_audio_raw"])
+    request_raw = packed(request, MAX_REQUEST)
+    directory = context["evidence"] / "owned-service"
+    require(directory.is_dir(), "The exact outer cleanup owner did not create its private evidence directory.")
+    record = dict(schema="resonance-owned-vbcable-service-operation/1", phase=phase, status="FAIL",
+        binding=_binding(context), request=request, native_result=None, error=None, secondary_notes=[],
+        original_receipts_rechecked=False, ordinary_cleanup_admission="REFUSED",
+        process_family_sources=list(context["family"].records))
+    first, streams = None, {}
+    try:
+        context["caller"].write_new(directory / (phase + ".audio.json"), context["live_audio_raw"])
+        record["request_file"] = dict(path=phase + ".request.json",
+            **context["caller"].write_new(directory / (phase + ".request.json"), request_raw))
+        with ExitStack() as retained:
+            try:
+                record["system_executable"] = hold_sources(retained, context, context["runtime"])
+                recheck(context)
+                streams, first = execute_owned([str(context["runtime"]), *request["arguments"]],
+                    directory / (phase + "-work"), context["family"], context["diagnostic"],
+                    record, deadline)
+                require(record.get("family_settlement") == "SETTLED",
+                        "The exact new service worker has no positive family settlement.")
+                if first is None and record.get("exit_code") != 0:
+                    first = ValueError("The exact owned service worker exited " + str(record.get("exit_code")) + ".")
+                claim_path = directory / (phase + ".claim.json")
+                claim_raw = native_control.original(claim_path, 4096)
+                require_claim(claim_raw, request_raw, request, record["owned_pid"], context["core"])
+                record["worker_claim"] = digest(claim_raw)
+                record["worker_claim_base64"] = base64.b64encode(claim_raw).decode("ascii")
+                if "stdout" in streams:
+                    output = native_control.decode(streams["stdout"])
+                    record["native_result"] = output.get("native_result")
+                    if output.get("error") is not None:
+                        error = ValueError(str(output["error"]))
+                        for note in output.get("secondary_notes", ()):
+                            if type(note) is str:
+                                error.add_note(note)
+                        # The actual child's serialized first reason is retained,
+                        # as are the nonzero exit and the complete original stderr.
+                        record["worker_first_error"] = str(output["error"])
+                        first = keep(first, error, "Original service worker failure")
+                recheck(context)
+                require(native_control.original(directory / (phase + ".request.json"), MAX_REQUEST) == request_raw,
+                        "The service request changed during its actual owned child.")
+                record["original_receipts_rechecked"] = True
+            except BaseException as error:
+                first = keep(first, error, "Service operation before retained source close")
+    except BaseException as error:
+        first = keep(first, error, "Service operation source/original close")
+    for name in ("stdout", "stderr"):
+        try:
+            raw = streams.get(name, b"")
+            require(type(raw) is bytes and len(raw) <= MAX_STREAM, "A service original stream exceeded its bound.")
+            saved = context["caller"].write_new(directory / (phase + "." + name + ".bin"), raw)
+            record[name + "_original"] = dict(path=phase + "." + name + ".bin", **saved)
+            if name not in streams:
+                record[name + "_complete"] = False
+        except BaseException as error:
+            first = keep(first, error, "Complete original service stream retention")
+    if first is None:
+        try:
+            native = record["native_result"]
+            record["status"] = native["status"]
+            record["ordinary_cleanup_admission"] = ALLOW_ORDINARY if phase == "baseline" else "NOT_A_BASELINE"
+            require_operation(record, request_raw, request, streams, claim_raw, context, phase)
+            deadline.check()
+        except BaseException as error:
+            first = error
+    if first is not None:
+        record.update(status="FAIL", ordinary_cleanup_admission="REFUSED",
+            error=type(first).__name__ + ": " + str(first),
+            secondary_notes=list(getattr(first, "__notes__", ())))
+    try:
+        raw = packed(record)
+        saved = context["caller"].write_new(directory / (phase + ".json"), raw)
+    except BaseException as error:
+        first = keep(first, error, "Complete original service operation receipt retention")
+        raise first
+    return dict(record, worker_receipt=dict(path=str(directory / (phase + ".json")), **saved))
+
+
+def worker(phase, evidence, product, helpers, control_commit, driver, native_control, current):
+    require(phase in PHASES and sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode == 1,
+            "The exact service worker requires its literal phase and isolated interpreter.")
+    context = admit(phase, evidence, product, helpers, control_commit, driver, native_control, current)
+    directory = context["evidence"] / "owned-service"
+    request_path = directory / (phase + ".request.json")
+    request_raw = native_control.original(request_path, MAX_REQUEST)
+    request = native_control.decode(request_raw)
+    require(same(request, _operation_request(context, phase, request.get("deadline"), context["live_audio_raw"])),
+            "The actual service worker request differs from independently admitted originals.")
+    clock = system_clock(context)
+    deadline = SharedWindow(context["core"].Deadline(clock, request["deadline"], phase),
+                            OuterWindow(clock, context["outer_spec"]["deadline"]))
+    first, result, claim_raw = None, None, None
+    try:
+        with ExitStack() as retained:
+            try:
+                hold_sources(retained, context, context["runtime"])
+                recheck(context)
+                deadline.check()
+                claim = dict(schema="resonance-owned-vbcable-service-claim/1", phase=phase,
+                    request=digest(request_raw), pid=os.getpid(), deadline=request["deadline"],
+                    qpc_ticks=deadline.check(), native_calls_started=False)
+                claim_raw = packed(claim, 4096)
+                # This fixed, exclusive original is never removed or reused.
+                # The parent receipt embeds its complete bytes losslessly.
+                context["caller"].write_new(directory / (phase + ".claim.json"), claim_raw)
+                deadline.check()
+                advapi, cfgmgr = service_libraries(context)
+                native = context["core"].Native(advapi, cfgmgr, deadline, C.get_last_error)
+                try:
+                    result = context["core"].perform(native, phase, context["service_target"],
+                                                     baseline=context.get("baseline"))
+                except BaseException as error:
+                    result = getattr(error, "_owned_service_result", None)
+                    raise
+                if result["error"] is not None:
+                    first = ValueError(result["error"])
+                    for note in result["secondary_notes"]:
+                        first.add_note(note)
+                recheck(context)
+                require(native_control.original(request_path, MAX_REQUEST) == request_raw,
+                        "The exact service request changed after the native operation.")
+                if first is None:
+                    require_complete_api(result, phase, context["service_target"], request["deadline"],
+                        context["core"], baseline=context.get("baseline"))
+                    deadline.check()
+            except BaseException as error:
+                first = keep(first, error, "Service API before retained original/source close")
+    except BaseException as error:
+        first = keep(first, error, "Service API retained source close")
+    output = dict(schema="resonance-owned-vbcable-service-output/1", phase=phase,
+        request=digest(request_raw), claim=digest(claim_raw) if claim_raw is not None else None,
+        native_result=result, error=None if first is None else type(first).__name__ + ": " + str(first),
+        secondary_notes=list(getattr(first, "__notes__", ())) if first is not None else [])
+    try:
+        raw = packed(output, MAX_STREAM)
+        require(sys.stdout.buffer.write(raw) == len(raw), "The complete original service worker write was short.")
+        sys.stdout.buffer.flush()
+    except BaseException as error:
+        first = keep(first, error, "Original service worker output retention")
+    if first is not None:
+        raise first
+    return 0
