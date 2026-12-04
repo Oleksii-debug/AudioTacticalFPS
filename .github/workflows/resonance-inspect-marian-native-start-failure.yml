@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15814498607
-          EXPECTED_SIZE = 2463616
-          EXPECTED_SHA = "22b507923a70c1dd4d5e60b9b860331863b35ef89a3d942c4731bd4ca6361113"
-          SOURCE = "45a8e1e90ab2e5d2e95fdb240cc23d22e71f687e"
+          ARTIFACT_ID = 15815799341
+          EXPECTED_SIZE = 2464492
+          EXPECTED_SHA = "c0b980ac421db9e477f7e14d2ba165558eccd06127a97f600c2438939a557fe2"
+          SOURCE = "ec4ca44af3d3d79c59fb92f7205bf9d6e9010326"
           
           def require(value, message):
               if not value:
@@ -178,7 +178,7 @@ jobs:
               print("MARIAN_NATIVE_EVIDENCE_JSON_BEGIN", flush=True)
               output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47278390167,
+                  "original_qualification_commit": SOURCE, "original_run": 47282782854,
                   "original_status": "FAILURE", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained,
                   "quality_and_diagnostic_file_presence": evidence_presence,
