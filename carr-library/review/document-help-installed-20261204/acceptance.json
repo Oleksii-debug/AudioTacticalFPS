@@ -1,0 +1,139 @@
+{
+  "schema": "resonance-scoped-acceptance/1",
+  "scope": "RES-FINISH-DOCUMENT-HELP-INSTALLED",
+  "status": "DONE",
+  "source_commit": "cab016f45101dc6c6eb45ab8c27373bf835d869a",
+  "source_tree": "657b0ef5afadf2bbb5943bf1df6faa40caf65308",
+  "merge_commit": "8a0526236bf87da252b7a5cda7bb913113173786",
+  "merge_parents": [
+    "0891677355cf9ea7b89a1285fdb15485572cbd88",
+    "cab016f45101dc6c6eb45ab8c27373bf835d869a"
+  ],
+  "merged_tree": "447d82bebfd98e13003b0c448cbb24ed8c6f5bed",
+  "pull_request": 2145,
+  "source_blobs": {
+    ".github/workflows/res11-convergence-source.yml": {
+      "donor": "ead4f8d98597bb611cab94dba5214573032c7e65",
+      "merged": "1b126218a26369df49c8e1d2337530cf42ff5eaa"
+    },
+    "carr-library/src/carr_library/extract/document_formats.py": {
+      "donor": "d15eaecb3e16ec637b8d82015741e0953d073814",
+      "merged": "d15eaecb3e16ec637b8d82015741e0953d073814"
+    },
+    "carr-library/src/carr_library/ui/desktop_app.py": {
+      "donor": "c628c5a27053ebfc8a98e1c9fcb963a4f4d3078c",
+      "merged": "c628c5a27053ebfc8a98e1c9fcb963a4f4d3078c"
+    },
+    "carr-library/tests/citations/test_pdf_review_attestation.py": {
+      "donor": "921cdab8dc3c966b0d3364d55a3e6829b1745a17",
+      "merged": "921cdab8dc3c966b0d3364d55a3e6829b1745a17"
+    },
+    "carr-library/tests/ui/test_desktop_handlers.py": {
+      "donor": "245a06ff55ab378019cc75854714402f82901c93",
+      "merged": "245a06ff55ab378019cc75854714402f82901c93"
+    },
+    "carr-library/tests/ui/test_res13_job_status_locale.py": {
+      "donor": "826155f82ebe28c0acc5195f102b110996492229",
+      "merged": "826155f82ebe28c0acc5195f102b110996492229"
+    }
+  },
+  "readback": "Five source/test blobs are identical; merged workflow retains the donor selectors and the receiver's additional test_custom_workbench.py selector. Donor execution is not reassigned to the entire merged source.",
+  "runtime": {
+    "platform": "Linux",
+    "python": "3.11.18",
+    "pytest": "9.0.2"
+  },
+  "qualification": {
+    "runner": "carr-library/scripts/ci_check.py",
+    "arguments": [
+      "--jobs",
+      "1"
+    ],
+    "distinct_cases": 610,
+    "modules": 7,
+    "source": {
+      "passed": 610,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "log": "final-cab-source.log",
+      "sha256": "83e253cc91c0622d69deda03650bee3117cbc0da7481fcaa6b14d3f40df8f8b6"
+    },
+    "installed": {
+      "passed": 610,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "log": "final-cab-installed.log",
+      "sha256": "e507056babd054cdece721637352e75a522c473e803bb260cbf438ab6b9a98fa",
+      "identity_checks": 7,
+      "declared_runtime_files_each": 475
+    },
+    "selectors": [
+      "tests/ui/test_desktop_handlers.py",
+      "tests/ui/test_res13_job_control_state.py",
+      "tests/ui/test_res13_job_control_lifetime.py",
+      "tests/ui/test_res13_job_status_locale.py",
+      "tests/extract/test_document_formats_text.py",
+      "tests/extract/test_document_formats_xml.py",
+      "tests/citations/test_pdf_review_attestation.py"
+    ]
+  },
+  "wheel": {
+    "filename": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "sha256": "51bf41b6b8c5bbfd0c61210dab8a364e8f63bd5bf5f12635a1447c6894304681",
+    "payload_files": 547,
+    "required_runtime_files": 475,
+    "verification": "packaging/source_wheel.py::verify_application_wheel against exact cab016 source"
+  },
+  "reviews": [
+    {
+      "scope": "Five-file original implementation plus workflow",
+      "verdict": "ACCEPT",
+      "independent": true
+    },
+    {
+      "scope": "Sixth-file job-status qualified import",
+      "verdict": "ACCEPT",
+      "independent": true,
+      "unchanged_test_cases": 40
+    }
+  ],
+  "historical_runs": [
+    {
+      "source": "c76a1d4c53be30b03d357526b19a85564b221ae6",
+      "mode": "installed",
+      "status": "FAIL",
+      "passed": 570,
+      "uncollected": 40,
+      "exit_code": 1,
+      "cause": "Bare sibling import in tests/ui/test_res13_job_status_locale.py",
+      "log": "final-c76-installed-retry.log"
+    },
+    {
+      "source": "c76a1d4c53be30b03d357526b19a85564b221ae6",
+      "mode": "two parallel source/installed attempts",
+      "status": "INCOMPLETE",
+      "exit_code": 120,
+      "observation": "Filesystem storage pressure was observed; an exact causal attribution was not established. Both original logs are retained separately in the working evidence."
+    }
+  ],
+  "hosted_runs_at_merge": [
+    {
+      "id": 47429932506,
+      "status": "QUEUED",
+      "acceptance": "NOT_RUN"
+    },
+    {
+      "id": 47429946480,
+      "status": "QUEUED",
+      "acceptance": "NOT_RUN"
+    }
+  ],
+  "limitations": [
+    "No current Windows execution is claimed by this local receipt.",
+    "No native wx/NVDA, physical audio or complete final installer acceptance is claimed.",
+    "The two local modes execute the same610cases and must not be added as1220distinctcases.",
+    "Canonical and shipping-product ports require their own exact-source acceptance."
+  ]
+}
