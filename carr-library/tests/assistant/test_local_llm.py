@@ -214,7 +214,7 @@ def test_profile_changed_by_validation_cannot_escape_as_a_reviewable_plan(setup,
 def test_audio_prompt_argument_inventory_matches_the_unchanged_validator():
     from carr_library.assistant import llm
     from carr_library.assistant.validation import _KEYS
-    prefix = "Audio argument names: "
+    prefix = "Arguments for audio.plan and audio.produce: "
     row, = [line for line in llm.SYSTEM.splitlines() if line.startswith(prefix)]
     fields = set(row[len(prefix):].removesuffix(".").split(", "))
     assert fields == _KEYS["audio.plan"][1] == _KEYS["audio.produce"][1]

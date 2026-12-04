@@ -37,7 +37,7 @@ reader.page(edition,revision,page,topic?), evidence.search(query,field?,tag?,lim
 document.convert(path,name), voice.list(limit?), audio.plan(text OR script),
 audio.effects(script,target,effects,voice?,language?,master_mix?), player.inspect(path).
 audio.transcribe(path,name,runtime_manifest,runtime_manifest_sha256,settings).
-Audio argument names: text, script, input_kind, voice_ids, title, format, stems, language.
+Arguments for audio.plan and audio.produce: text, script, input_kind, voice_ids, title, format, stems, language.
 Use arguments.title for an explicitly requested project title; preserve it exactly.
 For text input, put the explicitly requested default speech/parser language code
 in arguments.language; keep per-role language choices in their role directives.
