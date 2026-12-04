@@ -4,6 +4,7 @@ The controller has no wx dependency. Native windows delegate synthesis and
 mixing to the reviewed local production service, never execute script text,
 and preserve original text separately from explicit performance edits.
 """
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from dataclasses import asdict, is_dataclass, replace
@@ -2501,6 +2502,10 @@ class AudioStudioDialog:
         path = self.playback.path
         labels = [_studio_text(self, '{seconds:.2f} seconds — {title}', seconds=seconds, title=title)
                   for seconds, title in segments]
+        # Distinguish adjacent frames with identical rounded, localized labels.
+        counts = Counter(labels)
+        labels = [f'{index + 1}. {label}' if counts[label] > 1 else label
+                  for index, label in enumerate(labels)]
         previous = getattr(self, '_displayed_segment_binding', None)
         same = previous is not None and previous[0] == path and previous[1] is segments
         selection = self.segment_choice.GetSelection() if same else 0
