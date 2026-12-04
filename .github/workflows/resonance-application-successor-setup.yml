@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 3
+          fetch-depth: 4
           path: qualification
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: 016373a0dbb7270d5f2da8ba45112a91b4d784fa
-          fetch-depth: 3
+          fetch-depth: 4
           path: successor
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -107,10 +107,20 @@ jobs:
               qualification_commit=os.environ["GITHUB_SHA"])
           source = helper["source_identity"](args, legacy)
           assert helper["APP"] == "016373a0dbb7270d5f2da8ba45112a91b4d784fa" and helper["APP_TREE"] == "a3f2de3c828f153484be9fb28efb37d6c1051203"
-          previous = "8c882afdadaa496988a0fc5291b48972a3673caf"
+          reseal_source_objects = {}
+          for commit, expected_tree in ((helper["ORIGINAL_APP"], helper["ORIGINAL_TREE"]),
+                                        (helper["APP"], helper["APP_TREE"])):
+              resolved = legacy.git(source["successor"], "rev-parse", "--verify", commit + "^{commit}").decode("ascii").strip()
+              resolved_tree = legacy.git(source["successor"], "rev-parse", "--verify", commit + "^{tree}").decode("ascii").strip()
+              assert resolved == commit and resolved_tree == expected_tree
+              reseal_source_objects[commit] = {"commit": resolved, "tree": resolved_tree}
+          previous = "ac440bb1ac9449ce46da88e15960b2fef64f61d2"
+          original_qualifier = "8c882afdadaa496988a0fc5291b48972a3673caf"
           assert legacy.git(root,"rev-list","--parents","-n","1","HEAD").decode().split()[1:] == [previous]
-          assert legacy.git(root,"rev-list","--parents","-n","1",previous).decode().split()[1:] == [helper["APP"]]
-          assert legacy.git(root,"rev-parse",previous+"^{tree}").decode().strip() == "d3599b10873cac00f4225f2fc3b143fe5f194c0f"
+          assert legacy.git(root,"rev-list","--parents","-n","1",previous).decode().split()[1:] == [original_qualifier]
+          assert legacy.git(root,"rev-list","--parents","-n","1",original_qualifier).decode().split()[1:] == [helper["APP"]]
+          assert legacy.git(root,"rev-parse",previous+"^{tree}").decode().strip() == "9dd97c77bdb48d650c457492a4c033890ad5fcc6"
+          assert legacy.git(root,"rev-parse",original_qualifier+"^{tree}").decode().strip() == "d3599b10873cac00f4225f2fc3b143fe5f194c0f"
           pins = {**helper["PINS"], **pins}
           workflow = ".github/workflows/resonance-application-successor-setup.yml"
           pins[workflow] = source["qualification_files"][workflow][2]
@@ -208,6 +218,7 @@ jobs:
                   "run":historical["run"],"scope":"ORIGINAL_48F_ONLY_NOT_REEXECUTED_OR_RELABELLED"},
               "current_source231":{"run":current["actual"]["run"],"scope":"ACTUAL_COMPLETE_AFFECTED_231_EACH_OS"},
               "source_lineage_exact_changes":{name:list(pair) for name,pair in changes.items()},"all_other_application_leaves_unchanged":True,
+              "reseal_source_objects":reseal_source_objects,
               "prior_reseal10":"ACTUAL_PASS_SAME_UNCHANGED_SOURCE",
               "current_build_contracts":contracts,"current_build_contracts_tests":sum(row["tests"] for row in contracts),
               "payload_acquisition":"NOT_RUN","native_installation":"NOT_RUN","model_acceptance":"PENDING"}
