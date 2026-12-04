@@ -1,0 +1,92 @@
+{
+  "schema": "resonance.musicgen-installed-source-evidence/1",
+  "status": "FAIL",
+  "run": 47305429784,
+  "workflow_commit": "9a5a7b55b20972c27aec85de1e372dfe56c9da9f",
+  "source_commit": "cf1f9beb2ef2c180f277d52ead76d4cbd05015f2",
+  "product_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+  "actual": [
+    {
+      "host": "windows",
+      "job": 144947092703,
+      "raw": {
+        "bytes": 212762,
+        "sha256": "566ef9f482afdad43e385d3281cb5bb6efb917927af6a357c07bb74b1a7b5a89"
+      },
+      "originals": [
+        {
+          "name": "source-before.json",
+          "bytes": 101734,
+          "sha256": "afbd7bef8470139e60c317ee964d34c7bb94a7f7e79bff6c1ae408f20ea85841"
+        },
+        {
+          "name": "dependencies.json",
+          "bytes": 862,
+          "sha256": "0d7333c1a147bc79c5eafb3cb91c758dc69f2b062f2f21d76e5cb7082b418cd6"
+        },
+        {
+          "name": "source-tests.txt",
+          "bytes": 9136,
+          "sha256": "61cc6edaf6dffe17135fe6096d203203464775b1950ef176e8d857dfba9addbc"
+        },
+        {
+          "name": "qualification.json",
+          "observation": "NOT_CREATED"
+        }
+      ],
+      "old_source_cases": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "installed_boundary_cases": {
+        "passed": 6,
+        "failed": 1,
+        "skipped": 0
+      }
+    },
+    {
+      "host": "linux",
+      "job": 144947093160,
+      "raw": {
+        "bytes": 204695,
+        "sha256": "622871fbedd52b6099f284e5f5d3718bdf8bfb79b742549d48c439af70487b5f"
+      },
+      "originals": [
+        {
+          "name": "source-before.json",
+          "bytes": 99478,
+          "sha256": "fe09e006011bb896607796bd7956e41599c6fa4288f1d25d5af456a50c7ebb20"
+        },
+        {
+          "name": "dependencies.json",
+          "bytes": 819,
+          "sha256": "fc1b5e039274e3e6d50a6447f9ba2c449c515a1dbd62fd220886f788071f6248"
+        },
+        {
+          "name": "source-tests.txt",
+          "bytes": 8958,
+          "sha256": "97e00f8cd7eb240a4c6ca00ed3bc436a4bcd4b1663f4d0b53f1d06a97de972e8"
+        },
+        {
+          "name": "qualification.json",
+          "observation": "NOT_CREATED"
+        }
+      ],
+      "old_source_cases": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "installed_boundary_cases": {
+        "passed": 6,
+        "failed": 1,
+        "skipped": 0
+      }
+    }
+  ],
+  "cause": "The source-shadow refusal fixture supplied Windows platform and environment but omitted the isolated interpreter precondition. Original ci_check's pytest process has sys.flags.isolated=0. The actual guard refused before the intended source-module origin assertion.",
+  "correction": "Test-only explicit inert API.sys context; actual imported module and shared sys.path assertions remain unchanged. No production guard or helper mutation.",
+  "models_sdk_archives_policy": "NOT_RUN",
+  "installed_native": "NOT_RUN"
+}
