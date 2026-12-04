@@ -37,6 +37,13 @@ class Locator:
             raise ValueError('unpaginated source cannot have printed page')
         if self.verified and not (isinstance(self.printed, str) and self.printed.strip()):
             raise ValueError('verified label required')
+        # Whitespace, format controls and nonspacing/enclosing marks alone
+        # cannot establish a printed page label. Preserve candidate text and
+        # legitimate labels containing these characters alongside a base.
+        if self.verified and not any(
+                not ch.isspace() and unicodedata.category(ch) not in ('Cf', 'Mn', 'Me')
+                for ch in self.printed):
+            raise ValueError('invalid printed label: no base character')
 
     def display(self):
         if self.kind == 'logical_segment':
