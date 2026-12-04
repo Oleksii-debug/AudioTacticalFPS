@@ -377,7 +377,7 @@ class NativeProbeContracts(unittest.TestCase):
         score = dict(media_sha256="2"*64, duration_ms=30000, reference_sha256="3"*64,
                      hypothesis_sha256="4"*64, metrics={})
         work, evidence = self._mocked_native_run(ProcessResult(b"fixture", b"", .25, 0),
-            admission=lambda *a: score, persistence=OSError("report disk full"))
+            admission=lambda *a, fixture_name: score, persistence=OSError("report disk full"))
         with self.assertRaisesRegex(OSError, "report disk full"):
             probe.qualify(work, evidence, "0"*64, "1"*40)
 
@@ -397,7 +397,7 @@ class NativeProbeContracts(unittest.TestCase):
         score = dict(media_sha256="2"*64, duration_ms=30000, reference_sha256="3"*64,
                      hypothesis_sha256="4"*64, metrics={})
         work, evidence = self._mocked_native_run(ProcessResult(b"fixture", b"", .25, 0),
-            admission=lambda *a: score)
+            admission=lambda *a, fixture_name: score)
         result = probe.qualify(work, evidence, "0"*64, "1"*40,
                                inference_mode="full-attention")
         args = probe.run_process.call_args.args[0]
@@ -427,7 +427,7 @@ class NativeProbeContracts(unittest.TestCase):
         score = dict(media_sha256="2"*64, duration_ms=30000, reference_sha256="3"*64,
                      hypothesis_sha256="4"*64, metrics={})
         work, evidence = self._mocked_native_run(ProcessResult(b"fixture", b"", .25, 0),
-            admission=lambda *a: score)
+            admission=lambda *a, fixture_name: score)
         result = probe.qualify(work, evidence, "0"*64, "1"*40,
                                inference_mode="full-attention", segmentation_profile="short-turns")
         self.assertIn("--min-duration-on", probe.run_process.call_args.args[0])
