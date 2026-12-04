@@ -1,0 +1,65 @@
+{
+  "schema": "resonance-madlad7-v2-owner-worker-runtime-binding/1",
+  "status": "SOURCE_ONLY_PENDING_FINAL_BINDING_PEER_AND_ACTUAL",
+  "baseline": {
+    "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+    "blob": "bf56832ad39d4309cd23430d1c456b81da470ed8",
+    "bytes": 27169,
+    "sha256": "a430ce13418a912d894589b98523ef2f3a8b77011ee60e395b8f881064ba78de",
+    "status": "DRAFT_SOURCE_ONLY_UNBOUND_INSTALLED_RUNTIME_PIN_TESTS_PENDING"
+  },
+  "source": {
+    "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+    "blob": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",
+    "bytes": 27181,
+    "sha256": "ab80c3ec89a3aa490721a98f511ee12a83c01dd2669fa35c29c2ebb4c603e8be"
+  },
+  "transforms": [
+    {
+      "old": "Source-only staging: the installed runtime-helper pin remains deliberately\nunbound. No model, UI or owner acceptance follows from this module alone.",
+      "new": "The installed runtime-helper pin binds the reviewed current CORE adapter.\nNo model, UI or owner acceptance follows from this module alone.",
+      "count": 1
+    },
+    {
+      "old": "    \"madlad7_owner_runtime.py\": {\"bytes\": 0,\n        \"sha256\": \"UNBOUND_INSTALLED_CORE_RUNTIME_HELPER_SHA256\",\n        \"blob\": \"UNBOUND_INSTALLED_CORE_RUNTIME_HELPER_BLOB\"},",
+      "new": "    \"madlad7_owner_runtime.py\": {\"bytes\": 65093,\n        \"sha256\": \"1607bc6feb5b2cc2cd6729710f2d170a996c2772324479e47f66e142a745a6af\",\n        \"blob\": \"7a0c68559d8e95500475b44d8f812d83e041c2ac\"},",
+      "count": 1
+    }
+  ],
+  "full_forward_and_inverse": true,
+  "worker_source_and_tests_peer": "e502480dc700149d0c59ac8e62b7de7c8477da35",
+  "runtime": {
+    "blob": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+    "bytes": 65093,
+    "sha256": "1607bc6feb5b2cc2cd6729710f2d170a996c2772324479e47f66e142a745a6af",
+    "source_packets": [
+      "2b5c48489773470e0d88cd9dba1707eee8830803",
+      "bb93e1b5a337ad16193475878f785e54411b831e"
+    ],
+    "full_source_review": "09a16db3f764ebbf354a9662f57da75deb51ac1b",
+    "provider_clear": "b122961d865ee4e6641b15002cd5c79fdb447365",
+    "contracts22": "5a00c0f95269f5f8bed839ec44667002a036e79c",
+    "contracts_peer": "f3a2c5ac2e594762d1e3f3306e45274c7d4d03ff"
+  },
+  "unchanged_worker_tests": {
+    "path": "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py",
+    "blob": "d8e023a92d57b7575f9dc1c84311130c785de06d",
+    "bytes": 25632,
+    "sha256": "c9f0d3c9ceced8a4c60a0f4fc31d9692d5d763a95c33e942622a0d6a2d7b015e",
+    "methods": 18,
+    "status": "SOURCE_ONLY_DRAFT_PENDING_PEER_AND_ACTUAL"
+  },
+  "launchers_packet": "2301d5da91a8acf5eba2ff8db6afd40dc3290082",
+  "unchanged": [
+    "Every worker function and all inference/HTTP/owned-lifetime/diagnostic behavior are byte-exact.",
+    "All 18 worker test methods and assertions remain byte-exact.",
+    "Core981f, backend49558, wheel auditorac847, model1150-file identity, 18093 endpoint and v2 recipe remain exact.",
+    "No owner source execution, model acceptance or promotion is claimed."
+  ],
+  "gate": {
+    "worker_methods": 18,
+    "runtime_methods": 22,
+    "total_new_owner_methods": 40,
+    "actual": "PENDING"
+  }
+}

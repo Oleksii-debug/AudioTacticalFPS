@@ -1,0 +1,63 @@
+{
+  "schema": "resonance-independent-madlad7-v2-installed-probe-peer/1",
+  "status": "CLEAR_SOURCE_API_AND_FIXTURE_ONLY",
+  "reviewer": "product_failures",
+  "packet": "64b3854f0697ecfeb6bb63aa06676b57bc4bc227",
+  "sources": [
+    {
+      "path": "carr-library/scripts/qualification/madlad7_v2/probe_installed_madlad7_v2.py",
+      "blob": "eba144fc9276e135af3e789bb960b0135299d9b9",
+      "bytes": 34393,
+      "sha256": "a97295993edc89f98dc414443f413cbffc84acfee2e8084a110829e258ea05d9",
+      "baseline": {
+        "blob": "75db8758a194bbf7a5e8bae979f81102f6d80895",
+        "bytes": 34196,
+        "sha256": "3f6539f13b8c68b80b9b674f54e715f898d297d104c71e5869a71dc9754837e9"
+      },
+      "full_forward_inverse_verified": true,
+      "transforms": 8
+    },
+    {
+      "path": "carr-library/tests/qualification/test_madlad7_v2_installed_probe.py",
+      "blob": "ddce55ba93588bdeb8e0454b57fc0edb7c025bda",
+      "bytes": 10086,
+      "sha256": "6b7f7af84efa08332b03415f3a236704f55f9cc6b7c9beef5b0c5471d3d201d2",
+      "baseline": {
+        "blob": "9ef8dbff7bfaffd290fece33a84bc444ea3f421b",
+        "bytes": 9838,
+        "sha256": "7955129cc45d2efc19ebcdda7c2bc36d99d276bbee2d8ae1835753bb85e9774c"
+      },
+      "full_forward_inverse_verified": true,
+      "transforms": 8
+    }
+  ],
+  "actual_application": {
+    "commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "providers": {
+      "path": "carr-library/src/carr_library/providers.py",
+      "blob": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+      "sha256": "cfe41c5b48f5e4cbab0f6bad76eb6394573a768c7d23529f9b635786ab1b9f95"
+    },
+    "state": {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "blob": "488c9c23209933b86d266e0548064cbf8171cb5e",
+      "sha256": "5942b866b134115c397b19a2ba0e3df1b01f44c172d4392dc4550e85ee8c59fa"
+    }
+  },
+  "findings": [
+    "All four full original/successor source identities were fetched and independently rehashed; exact eight plus eight counted transformations and complete inverses restore both baselines.",
+    "Read the complete observation boundary, full installed run/profile setup and output report, and all eight test methods. Remaining matrix/export implementation is byte-preserved by the complete inverses and retained baseline scope.",
+    "All FIXTURES, 64 authored corpus integration, complete note/long sources, operation approval, durable pause/reopen, no-repeat/cache/source and export assertions stay exact.",
+    "Actual APP016 ProviderProfile exposes id/name and computes fingerprint from all dataclass fields. Fresh v2 id/name plus separate numeric18093 therefore participate in the real fingerprint; no old acceptance is reused.",
+    "Actual APP016 state selects its unchanged lossless1000 splitter for the MADLAD model alias under libretranslate-local. Export recomputation uses the selected provider/model splitter exactly as the installed jobs do.",
+    "One monotonic sample precedes the original single transport.post and one follows its successful return. Request bytes, headers, options, cancellation and returned bytes are delegated unchanged. Actual DirectTransport still owns the unchanged600-second local translation deadline.",
+    "The finite original one-call test supplies10.0 and10.25 through the extracted method globals, retains all original call/file/hash assertions and checks0.25 elapsed. Failed calls retain original requests and propagate their original exception without inventing a response or successful elapsed field.",
+    "All eight methods remain; no newly observed native/model quality or latency result is claimed."
+  ],
+  "execution": {
+    "python_or_tests": "NOT_RUN",
+    "installed_CORE": "NOT_RUN",
+    "native_model": "NOT_RUN",
+    "remaining": "Fresh source8 in the composed owner caller, actual installed93/latency/full64+long semantic acceptance remain separate."
+  }
+}

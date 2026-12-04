@@ -1,0 +1,352 @@
+{
+  "schema": "resonance-current-finalizer-source12-caller/1",
+  "status": "SOURCE_ONLY_PENDING_INDEPENDENT_PEER",
+  "candidate": "c884db7fd30321b4f76b791ebff986b7bc110bb1",
+  "tree": "0a719099bc4a74ec0f0eff51dfde11fc4a619463",
+  "parent": "ba7d1f056e747907f6c1207ca61103910a2c75e0",
+  "parent_tree": "2d54abc499848ecd2b72f89c569453dead28dc7c",
+  "branch": "resonance/current-finalizer-source12-20261204-764ac38",
+  "workflow": {
+    "path": ".github/workflows/resonance-successor-setup-finalizer-source.yml",
+    "blob": "85fe8cc9b51de9d94980a79a0d688b29dd708207",
+    "bytes": 15821,
+    "sha256": "5e445ad955968a2047fce0a7df60d59d3e0eee318e41fc083f5b26e0175769f4"
+  },
+  "baseline_workflow": "dea1fefd023130c2f46f5f153a0ee76c94233d22",
+  "transforms": [
+    {
+      "label": "Dedicated current source12 branch",
+      "old": "resonance/successor-setup-finalizer-source-20261204-764ac38",
+      "new": "resonance/current-finalizer-source12-20261204-764ac38",
+      "count": 1
+    },
+    {
+      "label": "Current installed application identity",
+      "old": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+      "new": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+      "count": 3
+    },
+    {
+      "label": "Current application full tree",
+      "old": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+      "new": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+      "count": 1
+    },
+    {
+      "label": "All20 new source/data pins",
+      "old": "          expected = {\n              \"carr-library/scripts/finalize_successor_setup.py\": \"00e02950bad41b7f58789242c8ef2b70dd35bf41\",\n              \"carr-library/tests/packaging/test_successor_setup_finalization.py\": \"b5f08a9889d93d350be68f68d6a8ce08cbaae4b6\",\n              \"carr-library/scripts/read_successor_setup_finalization_inputs.py\": \"6d199e0838ca7f360271bc399ba201d8a595baff\",\n              \"carr-library/tests/packaging/test_successor_setup_finalization_inputs.py\": \"b6c83f082d3b1293a0df57bb4572e4fa4f42ef68\",\n              \"carr-library/scripts/rebuild_standard_setup_progress.py\": \"e837a7dca757d700f2fdc89c2efb57c40b230805\",\n              \"carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt\": \"636c2942c717dcc931531cfe5843733e1aa79e2e\",\n              \"carr-library/packaging/final-setup-evidence/native34-index.json\": \"c36cb4199a3f91db253b6045ccbd500953463fe2\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-000.txt\": \"8927145dfd22f754c738fd0e7e7fbbdaa6f5dd43\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-001.txt\": \"df4f91b18502088a850b680a9a005c115c7b8a4a\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-002.txt\": \"ebff587da7315a450ff4f0c56b2f130dc6572261\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-003.txt\": \"b725960bd7af829b2780aa3b271fa67e9802345f\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-004.txt\": \"041e24789066b767bb78c0a1b51db310e367c134\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-005.txt\": \"a9cba97a1c03fba4cc9a5b7fc6f995e65fa1d552\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-006.txt\": \"98a8559aa43a670fe8648b361c37a8548652f9b9\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-007.txt\": \"e7e83e8b15e923d47b43de1687a5ce60cf53c30a\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-008.txt\": \"9544747d3f01df649f478ac0a59a0a3ff03065b3\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-009.txt\": \"797b32d3d6d2228d8036736df6aae8e53b348d55\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-010.txt\": \"084214d19b9f4f3b9d4e97fa310e4fd05f4b5b68\",\n              \"carr-library/packaging/final-setup-evidence/native34/part-011.txt\": \"2570deb2bd43ff2404fe0bf7fcabfacc94a13c72\",\n          }\n",
+      "new": "          expected = {\n              \"carr-library/scripts/finalize_successor_setup.py\": \"ac54f30038205728b511ef233516bc696bb09a20\",\n              \"carr-library/tests/packaging/test_successor_setup_finalization.py\": \"c0239c5c55be96527416eef1e33744bdbcbd34ab\",\n              \"carr-library/scripts/read_successor_setup_finalization_inputs.py\": \"c076c08ade8a123759138534e7339348abc760ec\",\n              \"carr-library/tests/packaging/test_successor_setup_finalization_inputs.py\": \"79c623092fb20db4b56b0678c62023f075e74cb7\",\n              \"carr-library/scripts/rebuild_standard_setup_progress.py\": \"e837a7dca757d700f2fdc89c2efb57c40b230805\",\n              \"carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt\": \"126b0d92474aa41a2740fda070caee1cd86504f0\",\n              \"carr-library/packaging/final-setup-evidence/native36-index.json\": \"42831df411e13a59d75d7fe8d4133d4703a91c6e\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-000.txt\": \"95b76afb17fcde4a3e4eae4d49f79e8c48344425\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-001.txt\": \"6a3e20a16387ead4fe5f8ea588acaf606d507aa8\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-002.txt\": \"32d996ecb84fb132b4716131c98d146b37564f20\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-003.txt\": \"715c69b14efc2e8f10a56b635440702961ea4931\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-004.txt\": \"a34a539ee50de0be8823239ed4a697692c06a51c\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-005.txt\": \"9110c7bd4d5a3721950594ad9ee6bb5a64d267df\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-006.txt\": \"88c7e5d9873b92b789a4ffc8b8d31bf192f8586a\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-007.txt\": \"be589096ed0fda567a2429f9b1bc89ca70918a26\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-008.txt\": \"6f64c5032d7dfc3efa34adf5c7c53bab6dfcb1a8\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-009.txt\": \"48fdc025965ee901e44e704bb0435d4ba0ac9167\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-010.txt\": \"24afdf1ddb2e6b5b2590f444e8fd96daca23b2e0\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-011.txt\": \"36b66c9d9ee06b9e503084e793691db39eb26f22\",\n              \"carr-library/packaging/final-setup-evidence/native36/part-012.txt\": \"b01232ff150e46d79672d9385456d02a7fd8a114\",\n          }\n",
+      "count": 1
+    },
+    {
+      "label": "All12 unchanged current dependencies",
+      "old": "          frozen = {\n              \"carr-library/scripts/windows_setup_nvda_smoke.py\": \"92ba5c28acda4f82259dc7ef291d0cc4bbca4a74\",\n              \"carr-library/scripts/qualify_setup_nvda_installed_identity.py\": \"09f5183b17831999103db472617bca8ebb149a7d\",\n              \"carr-library/scripts/rebuild_application_successor_setup.py\": \"eaf208be01540bc4557b9fa898148dd7fbadb699\",\n              \"carr-library/scripts/read_successor_setup_owner_assets.py\": \"0d5ab3e1ff1d2fb16c3f1d534c000133168a2255\",\n              \"carr-library/scripts/read_setup_asset_bytes.py\": \"267df4222b79fc6e9e975a62bb308dc1348e3445\",\n              \"carr-library/scripts/publish_owner_draft.py\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n              \"carr-library/scripts/observe_owner_publisher.py\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n              \"carr-library/scripts/wait_owner_publisher.py\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n              \"carr-library/packaging/successor-setup-nvda-owner-inputs.json\": \"3c9ec5d44b897ab9774038d5fb6f934e24a75c5a\",\n              \"carr-library/scripts/qualification/setup_nvda_window_capture.py\": \"20733328fb80a8e8b2cff86b55e74c390aeaaedf\",\n              \"carr-library/scripts/qualification/setup_nvda_speech_spy.py\": \"994865f480671d1037ff8e2526063e5df74592a3\",\n              \"carr-library/scripts/qualification/COPYING\": \"014d8f7e9f95474cfa4e2705dee0486acf262700\",\n          }\n",
+      "new": "          frozen = {\n              \"carr-library/scripts/windows_setup_nvda_smoke.py\": \"25f00c2d30a803b92e562665a1107367588fbb47\",\n              \"carr-library/scripts/qualify_setup_nvda_installed_identity.py\": \"09f5183b17831999103db472617bca8ebb149a7d\",\n              \"carr-library/scripts/rebuild_application_successor_setup.py\": \"bf1d803900648938926a53467e1b1fee755580f5\",\n              \"carr-library/scripts/read_successor_setup_owner_assets.py\": \"7efefa20b00a6ffce1f85230eaf4adeec84ede36\",\n              \"carr-library/scripts/read_setup_asset_bytes.py\": \"267df4222b79fc6e9e975a62bb308dc1348e3445\",\n              \"carr-library/scripts/publish_owner_draft.py\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n              \"carr-library/scripts/observe_owner_publisher.py\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n              \"carr-library/scripts/wait_owner_publisher.py\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n              \"carr-library/packaging/successor-setup-nvda-owner-inputs.json\": \"1d49b650b129946041f3ee7607eb57edf30ab382\",\n              \"carr-library/scripts/qualification/setup_nvda_window_capture.py\": \"20733328fb80a8e8b2cff86b55e74c390aeaaedf\",\n              \"carr-library/scripts/qualification/setup_nvda_speech_spy.py\": \"994865f480671d1037ff8e2526063e5df74592a3\",\n              \"carr-library/scripts/qualification/COPYING\": \"014d8f7e9f95474cfa4e2705dee0486acf262700\",\n          }\n",
+      "count": 1
+    },
+    {
+      "label": "Current NVDA source parent",
+      "old": "6ac687994670b0be8889b58697f5c8eeaab4e20f",
+      "new": "ba7d1f056e747907f6c1207ca61103910a2c75e0",
+      "count": 1
+    },
+    {
+      "label": "Current NVDA full parent tree",
+      "old": "7a78208f8b7ec23d893bbd9f056fc544a99ab849",
+      "new": "2d54abc499848ecd2b72f89c569453dead28dc7c",
+      "count": 1
+    },
+    {
+      "label": "Complete pin cardinality",
+      "old": "len(expected) == 19 and len(frozen) == 12 and len(all_pins) == 32",
+      "new": "len(expected) == 20 and len(frozen) == 12 and len(all_pins) == 33",
+      "count": 1
+    },
+    {
+      "label": "Actual current Setup builder",
+      "old": "dff6ebaf23b7406f56289f3f6660dbefad13df4c",
+      "new": "0a11ef212be7a6f93ca5e236248fd6a2d869ea69",
+      "count": 1
+    },
+    {
+      "label": "Actual current Setup builder tree",
+      "old": "255171ae4600bd1ad547b9abbfd8b4068fb5e4bc",
+      "new": "8e0d0423baf5a427a4027c07580a66e92628c169",
+      "count": 1
+    },
+    {
+      "label": "Intentionally unbound v2 acceptance",
+      "old": "@@ACCEPTED_GEMMA_AUTHORITY_BLOB@@",
+      "new": "@@ACCEPTED_MADLAD7_V2_AUTHORITY_BLOB@@",
+      "count": 1
+    },
+    {
+      "label": "Current complete36 index assertion",
+      "old": "assert finalizer[\"NATIVE_INDEX_BLOB\"] == \"c36cb4199a3f91db253b6045ccbd500953463fe2\"",
+      "new": "assert finalizer[\"NATIVE_INDEX_BLOB\"] == \"42831df411e13a59d75d7fe8d4133d4703a91c6e\"",
+      "count": 1
+    },
+    {
+      "label": "Current source12 receipt schema",
+      "old": "resonance-successor-setup-finalizer-source12/1",
+      "new": "resonance-successor-setup-finalizer-source12/2",
+      "count": 1
+    },
+    {
+      "label": "Distinct current65 and original75/140 scope",
+      "old": "\"old_source140\": \"PRESERVED_ORIGINAL_PASS_NOT_RERUN\",\n              \"original_native34\": \"COMPLETE_ORIGINAL_DATA_ONLY_REPLAY\"}",
+      "new": "\"old_source140\": \"PRESERVED_ORIGINAL_PASS_NOT_RERUN\",\n              \"unchanged_historical75\": \"PRESERVED_ORIGINAL_PASS_NOT_RERUN\",\n              \"current_source65\": \"PRESERVED_COMPLETE_ORIGINAL_PASS_NOT_RERUN\",\n              \"original_native36\": \"COMPLETE_ORIGINAL_DATA_ONLY_REPLAY\"}",
+      "count": 1
+    }
+  ],
+  "whole_forward_inverse_exact": true,
+  "all_new20": {
+    "carr-library/scripts/finalize_successor_setup.py": "ac54f30038205728b511ef233516bc696bb09a20",
+    "carr-library/tests/packaging/test_successor_setup_finalization.py": "c0239c5c55be96527416eef1e33744bdbcbd34ab",
+    "carr-library/scripts/read_successor_setup_finalization_inputs.py": "c076c08ade8a123759138534e7339348abc760ec",
+    "carr-library/tests/packaging/test_successor_setup_finalization_inputs.py": "79c623092fb20db4b56b0678c62023f075e74cb7",
+    "carr-library/scripts/rebuild_standard_setup_progress.py": "e837a7dca757d700f2fdc89c2efb57c40b230805",
+    "carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt": "126b0d92474aa41a2740fda070caee1cd86504f0",
+    "carr-library/packaging/final-setup-evidence/native36-index.json": "42831df411e13a59d75d7fe8d4133d4703a91c6e",
+    "carr-library/packaging/final-setup-evidence/native36/part-000.txt": "95b76afb17fcde4a3e4eae4d49f79e8c48344425",
+    "carr-library/packaging/final-setup-evidence/native36/part-001.txt": "6a3e20a16387ead4fe5f8ea588acaf606d507aa8",
+    "carr-library/packaging/final-setup-evidence/native36/part-002.txt": "32d996ecb84fb132b4716131c98d146b37564f20",
+    "carr-library/packaging/final-setup-evidence/native36/part-003.txt": "715c69b14efc2e8f10a56b635440702961ea4931",
+    "carr-library/packaging/final-setup-evidence/native36/part-004.txt": "a34a539ee50de0be8823239ed4a697692c06a51c",
+    "carr-library/packaging/final-setup-evidence/native36/part-005.txt": "9110c7bd4d5a3721950594ad9ee6bb5a64d267df",
+    "carr-library/packaging/final-setup-evidence/native36/part-006.txt": "88c7e5d9873b92b789a4ffc8b8d31bf192f8586a",
+    "carr-library/packaging/final-setup-evidence/native36/part-007.txt": "be589096ed0fda567a2429f9b1bc89ca70918a26",
+    "carr-library/packaging/final-setup-evidence/native36/part-008.txt": "6f64c5032d7dfc3efa34adf5c7c53bab6dfcb1a8",
+    "carr-library/packaging/final-setup-evidence/native36/part-009.txt": "48fdc025965ee901e44e704bb0435d4ba0ac9167",
+    "carr-library/packaging/final-setup-evidence/native36/part-010.txt": "24afdf1ddb2e6b5b2590f444e8fd96daca23b2e0",
+    "carr-library/packaging/final-setup-evidence/native36/part-011.txt": "36b66c9d9ee06b9e503084e793691db39eb26f22",
+    "carr-library/packaging/final-setup-evidence/native36/part-012.txt": "b01232ff150e46d79672d9385456d02a7fd8a114"
+  },
+  "all_frozen12": {
+    "carr-library/scripts/windows_setup_nvda_smoke.py": "25f00c2d30a803b92e562665a1107367588fbb47",
+    "carr-library/scripts/qualify_setup_nvda_installed_identity.py": "09f5183b17831999103db472617bca8ebb149a7d",
+    "carr-library/scripts/rebuild_application_successor_setup.py": "bf1d803900648938926a53467e1b1fee755580f5",
+    "carr-library/scripts/read_successor_setup_owner_assets.py": "7efefa20b00a6ffce1f85230eaf4adeec84ede36",
+    "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "carr-library/packaging/successor-setup-nvda-owner-inputs.json": "1d49b650b129946041f3ee7607eb57edf30ab382",
+    "carr-library/scripts/qualification/setup_nvda_window_capture.py": "20733328fb80a8e8b2cff86b55e74c390aeaaedf",
+    "carr-library/scripts/qualification/setup_nvda_speech_spy.py": "994865f480671d1037ff8e2526063e5df74592a3",
+    "carr-library/scripts/qualification/COPYING": "014d8f7e9f95474cfa4e2705dee0486acf262700"
+  },
+  "tree_proof": {
+    "previous_leaves": 3285,
+    "current_leaves": 3306,
+    "all_prior_unchanged": true,
+    "all_current_application_leaves_unchanged": 3260,
+    "additions": [
+      {
+        "path": ".github/workflows/resonance-successor-setup-finalizer-source.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "85fe8cc9b51de9d94980a79a0d688b29dd708207",
+        "size": 15821,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/85fe8cc9b51de9d94980a79a0d688b29dd708207"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/START_SETUP_UK.base.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "126b0d92474aa41a2740fda070caee1cd86504f0",
+        "size": 28489,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/126b0d92474aa41a2740fda070caee1cd86504f0"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36-index.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "42831df411e13a59d75d7fe8d4133d4703a91c6e",
+        "size": 12783,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/42831df411e13a59d75d7fe8d4133d4703a91c6e"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-000.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "95b76afb17fcde4a3e4eae4d49f79e8c48344425",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/95b76afb17fcde4a3e4eae4d49f79e8c48344425"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-001.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6a3e20a16387ead4fe5f8ea588acaf606d507aa8",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/6a3e20a16387ead4fe5f8ea588acaf606d507aa8"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-002.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "32d996ecb84fb132b4716131c98d146b37564f20",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/32d996ecb84fb132b4716131c98d146b37564f20"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-003.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "715c69b14efc2e8f10a56b635440702961ea4931",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/715c69b14efc2e8f10a56b635440702961ea4931"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-004.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a34a539ee50de0be8823239ed4a697692c06a51c",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/a34a539ee50de0be8823239ed4a697692c06a51c"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-005.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9110c7bd4d5a3721950594ad9ee6bb5a64d267df",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/9110c7bd4d5a3721950594ad9ee6bb5a64d267df"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-006.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "88c7e5d9873b92b789a4ffc8b8d31bf192f8586a",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/88c7e5d9873b92b789a4ffc8b8d31bf192f8586a"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-007.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "be589096ed0fda567a2429f9b1bc89ca70918a26",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/be589096ed0fda567a2429f9b1bc89ca70918a26"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-008.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6f64c5032d7dfc3efa34adf5c7c53bab6dfcb1a8",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/6f64c5032d7dfc3efa34adf5c7c53bab6dfcb1a8"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-009.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "48fdc025965ee901e44e704bb0435d4ba0ac9167",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/48fdc025965ee901e44e704bb0435d4ba0ac9167"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-010.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "24afdf1ddb2e6b5b2590f444e8fd96daca23b2e0",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/24afdf1ddb2e6b5b2590f444e8fd96daca23b2e0"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-011.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "36b66c9d9ee06b9e503084e793691db39eb26f22",
+        "size": 190000,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/36b66c9d9ee06b9e503084e793691db39eb26f22"
+      },
+      {
+        "path": "carr-library/packaging/final-setup-evidence/native36/part-012.txt",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b01232ff150e46d79672d9385456d02a7fd8a114",
+        "size": 184350,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/b01232ff150e46d79672d9385456d02a7fd8a114"
+      },
+      {
+        "path": "carr-library/scripts/finalize_successor_setup.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ac54f30038205728b511ef233516bc696bb09a20",
+        "size": 49699,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/ac54f30038205728b511ef233516bc696bb09a20"
+      },
+      {
+        "path": "carr-library/scripts/read_successor_setup_finalization_inputs.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c076c08ade8a123759138534e7339348abc760ec",
+        "size": 14815,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/c076c08ade8a123759138534e7339348abc760ec"
+      },
+      {
+        "path": "carr-library/scripts/rebuild_standard_setup_progress.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e837a7dca757d700f2fdc89c2efb57c40b230805",
+        "size": 34135,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/e837a7dca757d700f2fdc89c2efb57c40b230805"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_successor_setup_finalization.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c0239c5c55be96527416eef1e33744bdbcbd34ab",
+        "size": 21403,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/c0239c5c55be96527416eef1e33744bdbcbd34ab"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_successor_setup_finalization_inputs.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "79c623092fb20db4b56b0678c62023f075e74cb7",
+        "size": 14396,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/79c623092fb20db4b56b0678c62023f075e74cb7"
+      }
+    ]
+  },
+  "helper8_packet": "aeb730835ec6e0436f7737347b8768d9e74659f4",
+  "input_reader4_guide_packet": "4dfe36e5973bf0a4b582a73b6974e943be52d819",
+  "input_reader4_guide_peer": "2ea0fad1e82baa04063b1e0df9114af59eb8c204",
+  "checkout_depths": {
+    "qualification": 2,
+    "original_application": 1,
+    "current_application": 1,
+    "reason": "Source-only original source_identity uses each HEAD/current blob; current successor_tools uses target HEAD/tree and651 current files plus original two package blobs. It does not call build source-chain ancestry; qualifier alone requires HEAD^."
+  },
+  "modules": [
+    {
+      "path": "carr-library/tests/packaging/test_successor_setup_finalization.py",
+      "contracts": 8
+    },
+    {
+      "path": "carr-library/tests/packaging/test_successor_setup_finalization_inputs.py",
+      "contracts": 4
+    }
+  ],
+  "limits": {
+    "job_minutes": 20,
+    "step_minutes": 15,
+    "module_seconds": 180,
+    "module_stdout_bytes": 2097152,
+    "receipt_bytes": 8388608
+  },
+  "scope": {
+    "current_native36": "COMPLETE_ORIGINAL_DATA_ONLY_REPLAY",
+    "actual_source65": "PRESERVED_NOT_RERUN",
+    "historical_source140": "PRESERVED_NOT_RERUN",
+    "historical_unchanged75": "PRESERVED_NOT_RERUN",
+    "translation_acceptance": "UNBOUND",
+    "native_execution": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "private_acquisition": "NOT_RUN",
+    "publication": "NOT_RUN"
+  }
+}

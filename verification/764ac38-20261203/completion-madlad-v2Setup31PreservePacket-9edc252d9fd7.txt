@@ -1,0 +1,30 @@
+{
+  "schema": "resonance-madlad7-v2-owner-setup-primary-error-tests/1",
+  "status": "SOURCE_ONLY_PENDING_INDEPENDENT_PEER",
+  "baseline": {
+    "blob": "735229a3f12c4c77765218525ea34cd3599d293d",
+    "packet": "3b2eb9b632bc6f9dbe8d770456c77f59df3ddf97",
+    "root_complete_original31_read": true
+  },
+  "source": {
+    "path": "carr-library/tests/qualification/test_madlad7_v2_owner_setup.py",
+    "blob": "209a55799e11609ac7e04ecb9f0541bb416719c8",
+    "bytes": 60896,
+    "sha256": "2dc705c253e9ec380d48ceba260e02b1154c8b6a3fccb242c9681ffd6d7fdba1",
+    "contracts": 31
+  },
+  "transforms": [
+    {
+      "name": "Preserve original owner failure across partial context and diagnostics callback failure",
+      "before": "        self.assertFalse(folders[0].exists())\n\n    def test_context_and_optional_sink_keep_exact_bytes_and_refuse_unlisted_or_partial_context(self):",
+      "after": "        self.assertFalse(folders[0].exists())\n        for primary_present in (True, False):\n            for kind in ('partial-context', 'callback'):\n                folders, captures = [], []\n                primary = RuntimeError('finite original owned session failure')\n                secondary = LookupError('finite optional diagnostics callback failure')\n                def owner(command, native, temporary, digest, cancelled, ready, diagnostics):\n                    folders.append(temporary)\n                    settlement = self.write_completion(temporary, destination, digest)\n                    if kind == 'partial-context':\n                        (temporary / 'runtime-context/runtime-after.json').write_bytes(b'{\"partial\":')\n                    if primary_present:\n                        raise primary\n                    return settlement\n                def capture(value):\n                    captures.append(value)\n                    if kind == 'callback':\n                        raise secondary\n                expected_type = RuntimeError if primary_present else (\n                    ValueError if kind == 'partial-context' else LookupError)\n                with self.subTest(primary_present=primary_present, kind=kind), patch.dict(self.ns, {\n                        '_reserve_endpoint': self.reserve(), '_own_session': owner}), \\\n                        self.assertRaises(expected_type) as caught:\n                    self.ns['run'](destination / self.ns['MANIFEST'], native_diagnostics=capture)\n                if primary_present:\n                    self.assertIs(caught.exception, primary)\n                    diagnostic_type = 'JSONDecodeError' if kind == 'partial-context' else 'LookupError'\n                    self.assertTrue(any(diagnostic_type in note for note in primary.__notes__))\n                elif kind == 'callback':\n                    self.assertIs(caught.exception, secondary)\n                self.assertEqual(len(captures), 0 if kind == 'partial-context' else 1)\n                self.assertTrue(all(not folder.exists() for folder in folders))\n        self.assertTrue((destination / 'payload/model/model.bin').exists())\n\n    def test_context_and_optional_sink_keep_exact_bytes_and_refuse_unlisted_or_partial_context(self):"
+    }
+  ],
+  "whole_forward_inverse_exact": true,
+  "template": "19e126b2f22bb54ed7917ae993213ffc5e316c3e",
+  "template_fix_packet": "e100e302a750a587d1e608902c7b96e0a26eb25e",
+  "base_template_source_root_peer": "509dec0696295842edd8614380d4dbdaa0523d2a",
+  "base_template_full_api_peer": "780c443184998e90ff588c12089852b3bd594b28",
+  "scope": "Extend one existing31 test only: primary present/absent crossed with partial runtime-context and observer callback failures; preserve original exception and diagnostic class note, reject standalone failure; temporary cleanup and original persistent model retained.",
+  "execution": "NOT_RUN"
+}

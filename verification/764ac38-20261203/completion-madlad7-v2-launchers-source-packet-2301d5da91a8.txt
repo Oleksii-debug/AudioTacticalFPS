@@ -1,0 +1,102 @@
+{
+  "schema": "resonance-madlad7-v2-owner-launchers-source/1",
+  "status": "SOURCE_ONLY_PENDING_PEER",
+  "purpose": "Dedicated, human-readable Setup/Start launchers for the separate MADLAD7 v2 owner. The original PowerShell interaction, installed-venv invocation, error handling and child status propagation remain byte-exact.",
+  "sources": [
+    {
+      "path": "carr-library/packaging/madlad7-v2-setup/madlad7-v2-owner.ps1",
+      "blob": "5c3c0212928297de9bc11828ad8516da2da113a8",
+      "bytes": 2097,
+      "sha256": "836763407da919aae9dbdae5fdf78d0efc74345e39d7c79d8f6705c54c349576",
+      "baseline": {
+        "blob": "4c475e785f1cbae993a1436ed5362139f9a50c43",
+        "bytes": 2083,
+        "sha256": "dcf8750ffc221fd471085d563aa1a2f246d5a74835e10524971a50a1aba22b25"
+      },
+      "transforms": [
+        {
+          "old": "Gemma 4 EN/UK",
+          "new": "MADLAD7 v2 EN/UK",
+          "count": 3
+        },
+        {
+          "old": "tools\\gemma4-setup\\setup_gemma4_translation.py",
+          "new": "tools\\madlad7-v2-setup\\setup_madlad7_translation.py",
+          "count": 1
+        }
+      ],
+      "full_forward_and_inverse": true
+    },
+    {
+      "path": "carr-library/packaging/madlad7-v2-setup/SetupMadlad7V2.cmd",
+      "blob": "439c0b06fe0c53dcc279e88f6a08d7252371fa84",
+      "bytes": 211,
+      "sha256": "d64d6ba903733cc3b713153c5dcf4a4c7c73bf26715330c3e3e03374b54de1c3",
+      "baseline": {
+        "blob": "ff6d6c6897ecb7d30fc8b9bde018d5a559a9d00e",
+        "bytes": 207,
+        "sha256": "d464828a15669d60febedaf9a143393b16bd917fac8aa1d19642f53d449a80f0"
+      },
+      "transforms": [
+        {
+          "old": "gemma4-owner.ps1",
+          "new": "madlad7-v2-owner.ps1",
+          "count": 1
+        }
+      ],
+      "full_forward_and_inverse": true
+    },
+    {
+      "path": "carr-library/packaging/madlad7-v2-setup/StartMadlad7V2.cmd",
+      "blob": "5e46358f981eab6dd15a10aec580c1e66de61fcd",
+      "bytes": 209,
+      "sha256": "baeb6d507e4b2025f4be8d3278df0ed71cc3f9f432aa3970884c5a9fc62ad929",
+      "baseline": {
+        "blob": "540016b285106d70720a43011f6148beebc41cc7",
+        "bytes": 205,
+        "sha256": "a322abac504247857ab90daefbf1989be4d5467208b435f6577aa3f6f3369fd0"
+      },
+      "transforms": [
+        {
+          "old": "gemma4-owner.ps1",
+          "new": "madlad7-v2-owner.ps1",
+          "count": 1
+        }
+      ],
+      "full_forward_and_inverse": true
+    }
+  ],
+  "interface": {
+    "setup": "SetupMadlad7V2.cmd",
+    "start": "StartMadlad7V2.cmd",
+    "powershell": "madlad7-v2-owner.ps1",
+    "generated_helper": "tools/madlad7-v2-setup/setup_madlad7_translation.py",
+    "actions": [
+      "Install",
+      "Start"
+    ],
+    "setup_argv": [
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "--interactive"
+    ],
+    "start_argv": [
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "--start-interactive"
+    ]
+  },
+  "unchanged": [
+    "The BOM of the PowerShell source is preserved.",
+    "No model or native process is launched by this source-only authoring step.",
+    "The generated helper retains ownership of current installed-CORE admission and the direct-base inference worker.",
+    "No change to process ownership, stdin, time budgets or failure handling."
+  ],
+  "tests": "No new tests for these label/path-only launcher changes; the eventual real owner controller must invoke both delivered launcher paths.",
+  "execution": "NOT_RUN",
+  "owner_qualification": "PENDING_COMPLETE_CURRENT_V2_SEMANTICS_AND_OWNER_GATE"
+}

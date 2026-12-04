@@ -1,0 +1,26 @@
+{
+  "schema": "resonance-madlad7-v2-owner-primary-error-addendum/1",
+  "status": "SOURCE_ONLY_PEER_PENDING",
+  "base": {
+    "blob": "455d4549e107acec2c93596a496b24ceda9256eb",
+    "bytes": 52609,
+    "sha256": "a029d1c5570189fc3a679c57dc378d8b9b9f62aadf10adeb02aee26300eb84ea",
+    "packet": "6746cfabb8d4a422dfd85fbec2ff760050a9b762",
+    "root_peer": "509dec0696295842edd8614380d4dbdaa0523d2a",
+    "api_peer": "780c443184998e90ff588c12089852b3bd594b28"
+  },
+  "current": {
+    "path": "carr-library/packaging/madlad7-v2-setup/setup_madlad7_translation.py.in",
+    "blob": "19e126b2f22bb54ed7917ae993213ffc5e316c3e",
+    "bytes": 53043,
+    "sha256": "d5e6e96e83e9ce9e25df0ad1eccb8f7231b05b91597a749744b270a2f71d776c"
+  },
+  "change": {
+    "before": "            try:\n                settlement = _own_session(command, runtime, temporary, manifest_sha256,\n                                          cancelled, on_ready, diagnostics)\n            finally:\n                # Persistent model/site/wheels are never copied into TEMP.\n                # Original diagnostics are read only after exact Job/readers settle.\n                observation = _optional_failure_diagnostics(temporary)\n                if native_diagnostics is not None:\n                    native_diagnostics(observation)\n",
+    "after": "            primary = None\n            try:\n                settlement = _own_session(command, runtime, temporary, manifest_sha256,\n                                          cancelled, on_ready, diagnostics)\n            except BaseException as error:\n                primary = error\n                raise\n            finally:\n                # Persistent model/site/wheels are never copied into TEMP.\n                # Original diagnostics are read only after exact Job/readers settle.\n                try:\n                    observation = _optional_failure_diagnostics(temporary)\n                    if native_diagnostics is not None:\n                        native_diagnostics(observation)\n                except BaseException as evidence_error:\n                    if primary is None:\n                        raise\n                    primary.add_note('Owned diagnostics retention also failed: '\n                                     + type(evidence_error).__name__)\n",
+    "forward_unique": true,
+    "inverse_unique": true,
+    "full_inverse_exact": true
+  },
+  "scope": "Preserve the original _own_session BaseException when optional diagnostics parsing/callback also fails; append only the evidence-error class. Propagate diagnostic error when no primary exists. All ownership, normal-success predicates, model/runtime/recipe/source pins remain exact. No execution or ref publication. Existing31 test addendum owned by root."
+}

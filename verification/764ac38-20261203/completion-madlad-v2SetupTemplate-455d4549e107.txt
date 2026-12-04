@@ -1,0 +1,1025 @@
+"""Prepare and own the fixed MADLAD7 v2 English/Ukrainian route.
+
+Setup copies four original wheels from the small kit and downloads five
+immutable Nextcloud-AI conversion files into a new persistent external payload.
+Start uses the admitted installed CORE base interpreter and holds that same
+payload through serving, normal CT2 unload and the complete after-audit.
+The parent grants an idle lease-close interval, then always settles its Job.
+Setup and source checks do not establish linguistic acceptance.
+"""
+
+
+from __future__ import annotations
+
+import argparse
+import base64
+from collections import deque
+from contextlib import ExitStack, contextmanager
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path, PurePosixPath
+import queue
+import re
+import shutil
+import socket
+import stat
+import struct
+import sys
+import tempfile
+import threading
+import time
+import types
+from uuid import uuid4
+
+from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+from carr_library.audio.jobs import checked_directory, verified_reader
+from carr_library.audio.model_manifest import local_path
+from carr_library.file_publication import publish_directory_no_replace
+from carr_library.installation_lease import installed_entrypoint, plain
+from carr_library.providers import LOCAL_TRANSLATION_PROVIDER
+from carr_library.assistant import translation_state as _translation_state
+
+HERE = Path(__file__).absolute().parent
+SUPPORT = HERE if HERE.name == 'madlad7-v2-setup' else HERE / 'madlad7-v2-setup'
+KIT_ROOT = SUPPORT.parent.parent
+LOCK_SHA256 = '__MADLAD7_V2_SOURCE_LOCK_SHA256__'
+ENGINE = 'madlad7-ct2-cpu-v2'
+PROTOCOL = 'madlad7b-ct2-translation/2'
+MODEL = 'madlad7b-mt-bt-int8_float32-3a41f00-translation-v1'
+PROFILE_ID = 'madlad7-local-v2'
+PROFILE_NAME = 'Local MADLAD7 translation v2'
+CORE_SHA256 = 'ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508'
+RECIPE_SHA256 = '9b87f6a61af2d572090c4f58a5035e72f5c4b054aef8afbd7e39d8a216352efb'
+ENDPOINT = 'http://127.0.0.1:18093'
+HOST, PORT = '127.0.0.1', 18093
+MANIFEST = 'madlad7-v2-runtime.json'
+MAX_SMALL = 16 * 1024**2
+MAX_FILES = 1024
+MAX_PATHS = 4096
+MAX_EXPANDED = 600 * 1024**2
+RESERVE = 256 * 1024**2
+START_SECONDS = 300
+IDLE_CLOSE_SECONDS = 30
+READY_BYTES = 2048
+APPLICATION = {'commit': '016373a0dbb7270d5f2da8ba45112a91b4d784fa',
+    'tree': 'a3f2de3c828f153484be9fb28efb37d6c1051203',
+    'wheel_bytes': 2737463,
+    'wheel_sha256': '24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46'}
+REPOSITORY = 'Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32'
+REVISION = '3a41f00d28a9018ca7106a47c5bb789f1b237718'
+METADATA = {'bytes': 20572,
+    'sha256': 'bb805950200114d3c03d3ad2d9bd08c176ba60e1b52298becfbb92eafd33b25a'}
+MODEL_FILES = {
+    "README.md": {
+        "bytes": 10733,
+        "sha256": "18c6b0586b759b10129e93bed4e4f7f8099aa983082d4b5875d5063b5c3aef62"
+    },
+    "config.json": {
+        "bytes": 224,
+        "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece"
+    },
+    "model.bin": {
+        "bytes": 8312279065,
+        "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5"
+    },
+    "shared_vocabulary.json": {
+        "bytes": 5477099,
+        "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8"
+    },
+    "spiece.model": {
+        "bytes": 4427844,
+        "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c"
+    }
+}
+WHEELS = [
+    {
+        "name": "pyyaml",
+        "version": "6.0.4",
+        "filename": "pyyaml-6.0.4-cp311-cp311-win_amd64.whl",
+        "bytes": 161819,
+        "sha256": "0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318",
+        "url": "https://files.pythonhosted.org/packages/7f/c6/ffe94f3159f3543b1ea1702519e1e0a74a67f3a255c286c1f00d51780b82/pyyaml-6.0.4-cp311-cp311-win_amd64.whl"
+    },
+    {
+        "name": "ctranslate2",
+        "version": "4.9.1",
+        "filename": "ctranslate2-4.9.1-cp311-cp311-win_amd64.whl",
+        "bytes": 23103840,
+        "sha256": "29b882c2b3e30e1a93b06b551263d8e469770ae9d6b1d02d9d5c2a998b304873",
+        "url": "https://files.pythonhosted.org/packages/56/0b/ff6c26d55f0a2d7ded8be4b9d183952d7568be94240a3227df00c9fed453/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl"
+    },
+    {
+        "name": "numpy",
+        "version": "2.4.6",
+        "filename": "numpy-2.4.6-cp311-cp311-win_amd64.whl",
+        "bytes": 12608406,
+        "sha256": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+        "url": "https://files.pythonhosted.org/packages/c5/31/7fc6239c12bce7e931463251cca4426c465e1876ba3cc785402ef4dd8f4e/numpy-2.4.6-cp311-cp311-win_amd64.whl"
+    },
+    {
+        "name": "sentencepiece",
+        "version": "0.2.3",
+        "filename": "sentencepiece-0.2.3-cp311-cp311-win_amd64.whl",
+        "bytes": 1653925,
+        "sha256": "a01e76cf49a0c1abc527c4e5fd6d3a87a3139a1d3ad2d5761567179a70805cce",
+        "url": "https://files.pythonhosted.org/packages/c1/ed/8c25ed68a0e9380813f880b0bc3d986f232191e0989d035253c8deb8cfbf/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl"
+    }
+]
+VERSIONS = {row["name"]: row["version"] for row in WHEELS}
+RUNTIME = {"ctranslate2": "4.9.1", "sentencepiece": "0.2.3",
+           "device": "cpu", "compute_type": "int8_float32",
+           "intra_threads": 2, "inter_threads": 1}
+MODEL_INPUT = {'repository': REPOSITORY, 'revision': REVISION, 'files': MODEL_FILES}
+RECIPE = {
+    'id': 'madlad7b-bt-sentence-beam4-dual-score-v2',
+    'segmentation': 'sentence-first-existing-generic-boundaries-v2',
+    'segment_characters': 200, 'segment_input_tokens': 256,
+    'reverse_input_tokens': 1024, 'beam_size': 4, 'num_hypotheses': 4,
+    'max_input_length': 0, 'return_end_token': True, 'return_scores': True,
+    'max_decoding_length': 'min(768,max(64,3*segment_input_tokens))',
+    'forward_weight': 0.5, 'reverse_weight': 0.5,
+    'normalization': 'mean native per-token log-probabilities including one EOS',
+    'tie_break': 'first original native candidate index', 'scoring_batch_size': 1,
+    'aggregate_selected_output_tokens': 4096, 'sampling': False, 'output_repair': False,
+}
+RUNTIME_FILES = frozenset(('worker.py', 'madlad7_v2_core.py',
+    'madlad7_v2_backend.py', 'madlad7_owner_runtime.py', 'wheel_admission.py'))
+PREPARATION_FILES = frozenset(('capacity-before.json', 'wheel-audit.json',
+    'capacity-before-model.json', 'preparation.json'))
+NATIVE_DIAGNOSTICS_LIMIT = 36 * 1024**2
+
+
+def _cancel(cancelled):
+    if cancelled():
+        raise InterruptedError('Local model operation cancelled.')
+
+def _unique(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError('Duplicate local model manifest field.')
+        result[key] = value
+    return result
+
+def _decode(raw):
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
+        parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite manifest value.')))
+
+def _read(path, maximum=MAX_SMALL):
+    info = plain(path)
+    if not 0 < info.st_size <= maximum:
+        raise ValueError('The local model metadata exceeds its byte limit.')
+    with verified_reader(path) as stream:
+        raw = stream.read(maximum + 1)
+    if len(raw) != info.st_size:
+        raise ValueError('The local model metadata changed while reading.')
+    return raw
+
+
+def _relative(value):
+    if (type(value) is not str or not value or len(value) > 240
+            or '\\' in value or any(c in value for c in ':*?"<>|\x00')
+            or any(ord(c) < 32 for c in value)):
+        raise ValueError('Invalid reviewed runtime member name.')
+    path = PurePosixPath(value)
+    if path.is_absolute() or path.as_posix() != value or any(
+            part in ('', '.', '..') or part.rstrip(' .') != part for part in path.parts):
+        raise ValueError('Invalid reviewed runtime member path.')
+    for part in path.parts:
+        stem = part.split('.', 1)[0].casefold()
+        if stem in {'con', 'prn', 'aux', 'nul'} or re.fullmatch(r'(?:com|lpt)[1-9]', stem):
+            raise ValueError('Reserved Windows runtime member name.')
+    return value
+
+
+def _row(value, *, empty=True):
+    if (type(value) is not dict or set(value) != {'bytes', 'sha256'}
+            or type(value['bytes']) is not int
+            or not (0 if empty else 1) <= value['bytes'] <= MAX_EXPANDED
+            or type(value['sha256']) is not str
+            or re.fullmatch('[0-9a-f]{64}', value['sha256']) is None):
+        raise ValueError('Incomplete reviewed file identity.')
+    return value
+
+
+def _application_profile():
+    """Require the installed application's exact lossless MADLAD7 weight/geometry dispatch."""
+    splitter = getattr(_translation_state, 'split_gemma4_v1_text', None)
+    dispatch = getattr(_translation_state, 'profile_splitter', None)
+    limit = getattr(_translation_state, '_GEMMA4_SOURCE_LIMIT', None)
+    if (getattr(_translation_state, 'MADLAD7_TRANSLATION_MODEL', None) != MODEL
+            or type(limit) is not int or limit != 1000
+            or not callable(splitter) or not callable(dispatch)
+            or dispatch(LOCAL_TRANSLATION_PROVIDER, MODEL) is not splitter):
+        raise ValueError('This translator needs a Resonance version with the exact MADLAD7 weight/geometry '
+                         '1000-character source profile. Install the supplied current application.')
+
+
+def inputs():
+    _application_profile()
+    raw = _read(SUPPORT / 'source-lock.json')
+    if hashlib.sha256(raw).hexdigest() != LOCK_SHA256:
+        raise ValueError('The reviewed MADLAD7 v2 source lock changed.')
+    lock = _decode(raw)
+    keys = {'schema', 'engine', 'protocol', 'revision', 'profile_id', 'profile_name',
+            'port', 'model', 'recipe', 'recipe_sha256', 'core_sha256', 'runtime',
+            'wheels', 'metadata', 'notices', 'application', 'provenance'}
+    if (type(lock) is not dict or set(lock) != keys
+            or lock['schema'] != 'resonance-madlad7-v2-owner-source/2'
+            or lock['engine'] != ENGINE or lock['protocol'] != PROTOCOL
+            or lock['revision'] != MODEL or lock['model'] != MODEL_INPUT
+            or lock['recipe'] != RECIPE or lock['recipe_sha256'] != RECIPE_SHA256
+            or lock['core_sha256'] != CORE_SHA256
+            or lock['profile_id'] != PROFILE_ID or lock['profile_name'] != PROFILE_NAME
+            or type(lock['port']) is not int or lock['port'] != PORT
+            or lock['wheels'] != WHEELS or lock['metadata'] != METADATA
+            or lock['application'] != APPLICATION
+            or LOCAL_TRANSLATION_PROVIDER != 'libretranslate-local'):
+        raise ValueError('The selected MADLAD7 v2 weights, recipe or installed application changed.')
+    canonical_recipe = json.dumps(lock['recipe'], ensure_ascii=True, sort_keys=True,
+                                  separators=(',', ':'), allow_nan=False).encode('ascii')
+    if hashlib.sha256(canonical_recipe).hexdigest() != RECIPE_SHA256:
+        raise ValueError('The exact MADLAD7 v2 recipe changed.')
+    runtime = lock['runtime']
+    if (type(runtime) is not dict or set(runtime) != {'files', 'python'}
+            or runtime['python'] != '3.11.18'
+            or type(runtime['files']) is not dict or set(runtime['files']) != RUNTIME_FILES):
+        raise ValueError('The complete isolated owner source inventory is required.')
+    if {path.name for path in checked_directory(SUPPORT / 'runtime').iterdir()} != RUNTIME_FILES:
+        raise ValueError('The delivered runtime source directory has unlisted or missing members.')
+    for name, row in runtime['files'].items():
+        _relative(name)
+        _row(row, empty=False)
+        source = _read(SUPPORT / 'runtime' / name)
+        if len(source) != row['bytes'] or hashlib.sha256(source).hexdigest() != row['sha256']:
+            raise ValueError('An admitted owner source changed.')
+    if runtime['files']['madlad7_v2_core.py']['sha256'] != CORE_SHA256:
+        raise ValueError('The inference core changed.')
+    metadata = _read(SUPPORT / 'runtime-inputs.json')
+    if len(metadata) != METADATA['bytes'] or hashlib.sha256(metadata).hexdigest() != METADATA['sha256']:
+        raise ValueError('The original model and wheel metadata changed.')
+    notices = lock['notices']
+    if type(notices) is not dict or not 2 <= len(notices) <= 32:
+        raise ValueError('Original model and runtime notices are required.')
+    if len({name.casefold() for name in notices if type(name) is str}) != len(notices):
+        raise ValueError('Case-colliding or invalid original notice names.')
+    for name, row in notices.items():
+        _relative(name)
+        if '/' in name:
+            raise ValueError('Original support notices must be flat.')
+        _row(row, empty=False)
+        notice = _read(SUPPORT / name)
+        if len(notice) != row['bytes'] or hashlib.sha256(notice).hexdigest() != row['sha256']:
+            raise ValueError('An original source notice changed.')
+    if type(lock['provenance']) is not dict or not lock['provenance']:
+        raise ValueError('Original source and conversion provenance is required.')
+    return lock, raw
+
+
+def _input_helper(lock):
+    path = SUPPORT / 'runtime/madlad7_owner_runtime.py'
+    raw = _read(path)
+    row = lock['runtime']['files']['madlad7_owner_runtime.py']
+    if len(raw) != row['bytes'] or hashlib.sha256(raw).hexdigest() != row['sha256']:
+        raise ValueError('The pinned installed-runtime admission source changed.')
+    module = types.ModuleType('resonance_madlad7_v2_pinned_runtime')
+    module.__file__ = str(path)
+    exec(compile(raw, str(path), 'exec'), module.__dict__)
+    if (module.MODEL_FILES != MODEL_FILES or module.WHEELS != WHEELS
+            or module.RUNTIME != RUNTIME or module.REPOSITORY != REPOSITORY
+            or module.REVISION != REVISION or module.ENGINE != ENGINE
+            or module.PROTOCOL != PROTOCOL or module.MODEL_ALIAS != MODEL
+            or module.PROFILE_ID != PROFILE_ID or module.PROFILE_NAME != PROFILE_NAME
+            or module.PORT != PORT or module.CORE_SHA256 != CORE_SHA256
+            or module.RECIPE_SHA256 != RECIPE_SHA256
+            or module.METADATA_BYTES != METADATA['bytes']
+            or module.METADATA_SHA256 != METADATA['sha256']
+            or module.APPLICATION_COMMIT != APPLICATION['commit']
+            or module.APPLICATION_TREE != APPLICATION['tree']
+            or module.APPLICATION_WHEEL_BYTES != APPLICATION['wheel_bytes']
+            or module.APPLICATION_WHEEL_SHA256 != APPLICATION['wheel_sha256']):
+        raise ValueError('The installed-runtime admission source has a different fixed profile.')
+    return module
+
+
+def _files(lock, raw):
+    result = {'source-lock.json': dict(bytes=len(raw), sha256=LOCK_SHA256),
+              'runtime-inputs.json': lock['metadata']}
+    result.update({'runtime/' + name: row for name, row in lock['runtime']['files'].items()})
+    result.update({'notices/' + name: row for name, row in lock['notices'].items()})
+    return result
+
+
+def _manifest(lock, raw, payload, preparation):
+    _row(payload, empty=False)
+    if payload['bytes'] > 4 * 1024**2:
+        raise ValueError('The admitted payload manifest exceeds its byte limit.')
+    if type(preparation) is not dict or set(preparation) != PREPARATION_FILES:
+        raise ValueError('Complete original Setup preparation evidence is required.')
+    for row in preparation.values():
+        _row(row, empty=False)
+        if row['bytes'] > MAX_SMALL:
+            raise ValueError('Original preparation evidence exceeds its byte limit.')
+    files = _files(lock, raw)
+    files['payload/manifest.json'] = payload
+    files.update({'preparation/' + name: row for name, row in preparation.items()})
+    return dict(schema='resonance-local-madlad7-owner/2', engine=ENGINE,
+        source_lock_sha256=LOCK_SHA256, protocol=PROTOCOL, revision=MODEL,
+        profile_id=PROFILE_ID, profile_name=PROFILE_NAME,
+        core_sha256=CORE_SHA256, recipe_sha256=RECIPE_SHA256,
+        model=MODEL_INPUT, runtime=RUNTIME, recipe=RECIPE, application=APPLICATION,
+        license_accepted=True, trusted_weights=True, payload_manifest=payload,
+        preparation=preparation, files=files, settings=dict(host=HOST, port=PORT, threads=2))
+
+
+def _payload_files(raw, helper):
+    value = _decode(raw)
+    if (type(value) is not dict or value.get('schema') != 'resonance-madlad7-owner-runtime/2'
+            or value.get('status') != 'PREPARED' or value.get('repository') != REPOSITORY
+            or value.get('revision') != REVISION or value.get('model') != MODEL_FILES
+            or value.get('wheels') != WHEELS or value.get('runtime') != RUNTIME
+            or value.get('metadata_sha256') != METADATA['sha256']
+            or value.get('owner') != helper.owner_identity()
+            or type(value.get('files')) is not dict or not 1 <= len(value['files']) < MAX_PATHS):
+        raise ValueError('The persistent payload has a different fixed owner identity.')
+    folded = set()
+    for name, row in value['files'].items():
+        _relative(name)
+        if (not name.startswith(('model/', 'wheels/', 'site/'))
+                or name.casefold() in folded or type(row) is not dict
+                or set(row) != {'bytes', 'sha256'} or type(row['bytes']) is not int
+                or not 0 <= row['bytes'] <= MODEL_FILES['model.bin']['bytes']
+                or type(row['sha256']) is not str
+                or re.fullmatch('[0-9a-f]{64}', row['sha256']) is None):
+            raise ValueError('The persistent payload inventory is unsafe or incomplete.')
+        folded.add(name.casefold())
+    return value['files']
+
+
+def _encoded(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True,
+                       indent=2, allow_nan=False) + '\n').encode('utf-8')
+
+
+def plan():
+    lock, raw = inputs()
+    copied = sum(row['bytes'] for row in _files(lock, raw).values())
+    wheel_bytes = sum(row['bytes'] for row in WHEELS)
+    model_bytes = sum(row['bytes'] for row in MODEL_FILES.values())
+    return dict(schema=2, action='PLAN_ONLY', model=MODEL_INPUT,
+        model_label=MODEL, profile_id=PROFILE_ID, profile_name=PROFILE_NAME,
+        protocol=PROTOCOL, endpoint=ENDPOINT, core_sha256=CORE_SHA256,
+        recipe_sha256=RECIPE_SHA256,
+        runtime='Pinned CTranslate2 4.9.1 CPU int8_float32 / admitted installed CPython3.11.18',
+        download_bytes=model_bytes, local_copy_bytes=copied + wheel_bytes,
+        required_free_bytes=model_bytes + copied + wheel_bytes + MAX_EXPANDED + 2 * 1024**3,
+        required_free_memory_bytes=MODEL_FILES['model.bin']['bytes'] + 3 * 1024**3,
+        required_available_commit_bytes=28 * 1024**3,
+        startup_model_copy_bytes=0, cpu_threads=2,
+        model_license='Apache-2.0; original Google model and Nextcloud-AI conversion provenance retained',
+        runtime_license='Four original wheel archives retain their original licenses and RECORD inventories',
+        scope='One immutable five-file model download during Setup; persistent audited payload; offline owned Start.',
+        quality='Machine translation requires review; setup does not certify linguistic quality.')
+
+
+def _windows():
+    if (sys.platform != 'win32' or struct.calcsize('P') != 8
+            or sys.version_info[:3] != (3, 11, 18)):
+        raise ValueError('Use the installed Windows x64 CPython 3.11.18 controller for this pinned runtime.')
+
+def _external(value, *, new=False):
+    path = Path(value)
+    if not path.is_absolute() or '..' in path.parts:
+        raise ValueError('Choose an absolute local path without parent traversal.')
+    path = local_path(path, must_exist=not new)
+    program = Path(sys.prefix).absolute().parent
+    installed = local_path(program.parent if program.name.casefold() == 'app' else program)
+    kit = local_path(KIT_ROOT)
+    if (path.is_relative_to(installed) or installed.is_relative_to(path)
+            or path.is_relative_to(kit) or kit.is_relative_to(path)):
+        raise ValueError('Keep the optional runtime separate from the application and the supplied kit.')
+    if new and os.path.lexists(path):
+        raise FileExistsError('The selected model folder already exists; choose a new folder.')
+    return path
+
+def _copy_asset(source, destination, row, cancelled):
+    _cancel(cancelled)
+    if plain(source).st_size != row['bytes']:
+        raise ValueError('A delivered local input changed size.')
+    count, digest = 0, hashlib.sha256()
+    with verified_reader(source) as incoming, destination.open('xb') as output:
+        while True:
+            _cancel(cancelled)
+            block = incoming.read(min(1024**2, row['bytes'] - count + 1))
+            if not block:
+                break
+            count += len(block)
+            if count > row['bytes'] or shutil.disk_usage(destination.parent).free < RESERVE:
+                raise OSError('The local import exceeded its size or free-space allowance.')
+            output.write(block)
+            digest.update(block)
+        output.flush()
+        os.fsync(output.fileno())
+    _cancel(cancelled)
+    if count != row['bytes'] or digest.hexdigest() != row['sha256']:
+        raise ValueError('A delivered local input differs from the pinned bytes.')
+
+def _hold(held, path, row, cancelled):
+    _cancel(cancelled)
+    if plain(path).st_size != row['bytes']:
+        raise ValueError('A local model asset changed size.')
+    stream = held.enter_context(verified_reader(path))
+    digest, count = hashlib.sha256(), 0
+    while True:
+        _cancel(cancelled)
+        block = stream.read(min(1024**2, row['bytes'] - count + 1))
+        if not block:
+            break
+        count += len(block)
+        if count > row['bytes']:
+            raise ValueError('A local model asset exceeded its size limit.')
+        digest.update(block)
+    if count != row['bytes'] or digest.hexdigest() != row['sha256']:
+        raise ValueError('A local model asset differs from the pinned upstream bytes.')
+    stream.seek(0)
+    return stream
+
+
+def _inventory(root, expected):
+    actual, count = set(), 0
+    for parent, folders, names in os.walk(checked_directory(root), followlinks=False):
+        count += len(folders) + len(names)
+        if count > MAX_PATHS:
+            raise ValueError('The local runtime exceeds its reviewed path allowance.')
+        for name in folders:
+            checked_directory(Path(parent) / name)
+        for name in names:
+            path = Path(parent) / name
+            plain(path)
+            actual.add(path.relative_to(root).as_posix())
+    if actual != expected:
+        raise ValueError('The runtime has missing or unlisted files.')
+
+
+@contextmanager
+def verified_runtime(manifest, *, cancelled=lambda: False):
+    lock, raw = inputs()
+    helper = _input_helper(lock)
+    manifest = _external(manifest)
+    if manifest.name != MANIFEST:
+        raise ValueError('Choose the prepared madlad7-v2-runtime.json file.')
+    with ExitStack() as held:
+        plain(manifest)
+        stream = held.enter_context(verified_reader(manifest))
+        size = os.fstat(stream.fileno()).st_size
+        if not 0 < size <= MAX_SMALL:
+            raise ValueError('The prepared owner manifest exceeds its allowance.')
+        data = stream.read(MAX_SMALL + 1)
+        if len(data) != size:
+            raise ValueError('The prepared owner manifest changed while reading.')
+        value = _decode(data)
+        if (type(value) is not dict or 'payload_manifest' not in value
+                or 'preparation' not in value):
+            raise ValueError('The prepared owner manifest is incomplete.')
+        expected = _manifest(lock, raw, value['payload_manifest'], value['preparation'])
+        if value != expected:
+            raise ValueError('The selected manifest differs from this exact MADLAD7 v2 profile.')
+        streams = {name: _hold(held, manifest.parent / name, row, cancelled)
+                   for name, row in expected['files'].items()}
+        payload_stream = streams['payload/manifest.json']
+        payload_raw = payload_stream.read(4 * 1024**2 + 1)
+        payload_stream.seek(0)
+        payload_files = _payload_files(payload_raw, helper)
+        expected_names = set(expected['files']) | {MANIFEST}
+        expected_names.update('payload/' + name for name in payload_files)
+        _inventory(manifest.parent, expected_names)
+        primary = None
+        try:
+            # The owned worker separately admits and holds every model/site/wheel
+            # file through normal unload. This parent holds only immutable source,
+            # manifests and preparation receipts; it never copies model bytes.
+            yield lock, streams
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                _inventory(manifest.parent, expected_names)
+                stream.seek(0)
+                if stream.read(MAX_SMALL + 1) != data:
+                    raise ValueError('The held owner manifest changed after the session.')
+                for name, source in streams.items():
+                    source.seek(0)
+                    row = expected['files'][name]
+                    count, digest = 0, hashlib.sha256()
+                    while True:
+                        block = source.read(min(1024**2, row['bytes'] - count + 1))
+                        if not block:
+                            break
+                        count += len(block)
+                        if count > row['bytes']:
+                            raise ValueError('A held owner source exceeded its size after the session.')
+                        digest.update(block)
+                    if count != row['bytes'] or digest.hexdigest() != row['sha256']:
+                        raise ValueError('A held owner source changed after the session.')
+                    source.seek(0)
+            except BaseException as error:
+                if primary is None:
+                    raise
+                primary.add_note('Owner source after-audit also failed: ' + type(error).__name__)
+
+
+def prepare(output, *, cancelled=lambda: False):
+    _windows()
+    lock, raw = inputs()
+    helper = _input_helper(lock)
+    output = _external(output, new=True)
+    checked_directory(output.parent, create=True)
+    with tempfile.TemporaryDirectory(prefix='.madlad7-v2-prepare-', dir=output.parent) as temporary:
+        stage = Path(temporary) / 'prepared'
+        stage.mkdir(mode=0o700)
+        for folder in ('runtime', 'notices', 'preparation'):
+            (stage / folder).mkdir()
+        for name, row in lock['runtime']['files'].items():
+            _copy_asset(SUPPORT / 'runtime' / name, stage / 'runtime' / name, row, cancelled)
+        _copy_asset(SUPPORT / 'runtime-inputs.json', stage / 'runtime-inputs.json',
+                    lock['metadata'], cancelled)
+        with (stage / 'source-lock.json').open('xb') as output_file:
+            output_file.write(raw)
+            output_file.flush()
+            os.fsync(output_file.fileno())
+        for name, row in lock['notices'].items():
+            _copy_asset(SUPPORT / name, stage / 'notices' / name, row, cancelled)
+        # The four original wheels are local kit inputs. Only the immutable five
+        # model files are downloaded; target site extraction stays outside CORE.
+        payload = helper.prepare(stage / 'payload', stage / 'runtime-inputs.json',
+            stage / 'preparation', wheel_sources=SUPPORT / 'wheels', cancelled=cancelled)
+        if {path.name for path in (stage / 'preparation').iterdir()} != PREPARATION_FILES:
+            raise ValueError('The original successful preparation inventory differs.')
+        preparation = {}
+        for name in PREPARATION_FILES:
+            data = _read(stage / 'preparation' / name)
+            preparation[name] = {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+        preparation_result = _decode(_read(stage / 'preparation/preparation.json'))
+        if (preparation_result.get('schema') != 'resonance-madlad7-owner-runtime-preparation/2'
+                or preparation_result.get('status') != 'PASS'
+                or preparation_result.get('manifest') != payload
+                or preparation_result.get('owner') != helper.owner_identity()
+                or preparation_result.get('model_import') != 'NOT_RUN'
+                or preparation_result.get('inference') != 'NOT_RUN'):
+            raise ValueError('The actual preparation receipt does not admit this exact payload.')
+        with (stage / MANIFEST).open('xb') as output_file:
+            output_file.write(_encoded(_manifest(lock, raw, payload, preparation)))
+            output_file.flush()
+            os.fsync(output_file.fileno())
+        with verified_runtime(stage / MANIFEST, cancelled=cancelled):
+            pass
+        _cancel(cancelled)
+        publish_directory_no_replace(stage, output)
+    return dict(status='PREPARED', manifest=str(output / MANIFEST), endpoint=ENDPOINT,
+        model_label=MODEL, profile_id=PROFILE_ID, profile_name=PROFILE_NAME,
+        core_sha256=CORE_SHA256, recipe_sha256=RECIPE_SHA256, registered=False,
+        payload_manifest=payload, preparation=preparation_result,
+        persistent_model=True, startup_model_copy_bytes=0)
+
+
+def _worker_interpreter():
+    """Admit the direct bundled CPython image, not its venv redirector."""
+    _windows()
+    values = [getattr(sys, name, None) for name in
+              ('prefix', 'base_prefix', 'executable', '_base_executable')]
+    if any(type(value) is not str or not Path(value).is_absolute()
+           or '..' in Path(value).parts for value in values):
+        raise ValueError('The installed interpreter paths are not explicit local identities.')
+    prefix, base, launcher, executable = map(Path, values)
+    checked_directory(prefix)
+    checked_directory(base)
+    plain(launcher)
+    plain(executable)
+    prefix, base, launcher, executable = (
+        path.resolve(strict=True) for path in (prefix, base, launcher, executable))
+    if (prefix.name.casefold() != '.venv' or base != prefix.parent / 'runtime'
+            or launcher != prefix / 'Scripts/python.exe'
+            or executable != base / 'python.exe' or executable == launcher):
+        raise ValueError('Use the direct interpreter from this installed application bundle.')
+    manifest_path = prefix.parent / 'bundle-manifest.json'
+    raw = _read(manifest_path)
+    manifest = _decode(raw)
+    files = manifest.get('files') if type(manifest) is dict else None
+    if (type(manifest) is not dict or type(manifest.get('schema')) is not int
+            or manifest['schema'] != 1 or manifest.get('target') != 'Windows x64 / CPython 3.11'
+            or manifest.get('bundled_python') is not True or type(files) is not dict
+            or not 1 <= len(files) <= 50000
+            or [name for name in files if name.casefold() == 'runtime/python.exe']
+                != ['runtime/python.exe']):
+        raise ValueError('The installed bundle does not admit one direct CPython interpreter.')
+    expected = files['runtime/python.exe']
+    if (type(expected) is not str or re.fullmatch('[0-9a-f]{64}', expected) is None
+            or hashlib.sha256(_read(executable)).hexdigest() != expected):
+        raise ValueError('The direct installed CPython interpreter bytes changed.')
+    if _read(manifest_path) != raw:
+        raise ValueError('The installed interpreter manifest changed during admission.')
+    return executable
+
+
+def _command(root, manifest_sha256, payload):
+    # Launch the admitted base image so the unchanged owned-process PID equals
+    # the in-process CT2 bridge PID; no venv redirector or second native server.
+    return [str(_worker_interpreter()), '-I', '-S', '-B',
+            str(root / 'worker.py'), str(payload), manifest_sha256]
+
+def _environment(native, temporary):
+    allowed = {'systemroot', 'windir', 'systemdrive', 'comspec', 'number_of_processors',
+               'processor_architecture', 'processor_identifier'}
+    result = {key: value for key, value in os.environ.items() if key.casefold() in allowed}
+    system = os.environ.get('SystemRoot', r'C:\Windows')
+    result.update(PATH=str(Path(system) / 'System32'), TEMP=str(temporary), TMP=str(temporary),
+        OMP_NUM_THREADS='2', MKL_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2',
+        HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1')
+    return result
+
+
+@contextmanager
+def _reserve_endpoint():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        try:
+            reservation.bind((HOST, PORT))
+        except OSError as error:
+            raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+        yield reservation
+
+
+class _Output:
+    """Bounded pipe draining with one exact stdout readiness declaration."""
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.blocks, self.size = deque(), 0
+        self.error, self.threads = None, []
+        self.ready = queue.Queue(maxsize=1)
+
+    def start(self, stream, *, readiness=False):
+        def read():
+            pending, first = b'', readiness
+            try:
+                while True:
+                    block = stream.read1(4096) if hasattr(stream, 'read1') else stream.read(4096)
+                    if not block:
+                        if first:
+                            self.ready.put_nowait(b'')
+                        return
+                    with self.lock:
+                        self.blocks.append(block)
+                        self.size += len(block)
+                        while self.size > 256 * 1024:
+                            self.size -= len(self.blocks.popleft())
+                    if first:
+                        pending += block
+                        if b'\n' in pending:
+                            line = pending.split(b'\n', 1)[0] + b'\n'
+                            if len(line) > READY_BYTES:
+                                raise ValueError('The owned readiness line exceeded its allowance.')
+                            self.ready.put_nowait(line)
+                            first = False
+                        elif len(pending) > READY_BYTES:
+                            raise ValueError('The owned readiness line exceeded its allowance.')
+            except Exception as error:
+                self.error = error
+        thread = threading.Thread(target=read, name='madlad7-v2-owned-output', daemon=True)
+        self.threads.append(thread)
+        thread.start()
+
+    def finish(self, process):
+        for thread in self.threads:
+            thread.join(timeout=5)
+        if any(thread.is_alive() for thread in self.threads):
+            raise RuntimeError('The stopped translator still has an unsettled output reader.')
+        for stream in (process.stdin, process.stdout, process.stderr):
+            if stream is not None:
+                stream.close()
+
+    def snapshot(self):
+        with self.lock:
+            return b''.join(self.blocks)
+
+
+def _health(expected):
+    connection = http.client.HTTPConnection(HOST, PORT, timeout=2)
+    try:
+        connection.request('GET', '/health/' + expected['nonce'])
+        response = connection.getresponse()
+        raw = response.read(READY_BYTES + 1)
+        if (response.status != 200 or len(raw) > READY_BYTES
+                or _decode(raw) != expected):
+            raise RuntimeError('The exact owned translator health identity changed.')
+    finally:
+        connection.close()
+
+
+def _own_session(command, native, temporary, manifest_sha256, cancelled, on_ready, diagnostics):
+    output, process = _Output(), None
+    nonce = uuid4().hex
+    settlement = {'stdin_lease_closed': False, 'idle_wait_limit_seconds': IDLE_CLOSE_SECONDS,
+        'idle_wait_seconds': 0.0, 'graceful_child_exit': False,
+        'exit_code_before_family_stop': None, 'forced_family_stop_required': False,
+        'owned_family_stopped': False, 'output_readers_settled': False}
+    try:
+        process = start_owned_process(command, cwd=native,
+            env=_environment(native, temporary), stdin_pipe=True)
+        output.start(process.stdout, readiness=True)
+        output.start(process.stderr)
+        expected = dict(schema='resonance-madlad7-owner/2', nonce=nonce,
+            manifest_sha256=manifest_sha256, revision=MODEL, engine=ENGINE,
+            protocol=PROTOCOL, profile_id=PROFILE_ID, core_sha256=CORE_SHA256,
+            recipe_sha256=RECIPE_SHA256, port=PORT, pid=process.pid)
+        settlement['health'] = expected
+        process.stdin.write(json.dumps({'nonce': nonce, 'threads': 2}).encode('utf-8') + b'\n')
+        process.stdin.flush()
+        deadline, ready = time.monotonic() + START_SECONDS, False
+        while not cancelled():
+            if process.poll() is not None:
+                raise RuntimeError('The owned translator exited before it was stopped.')
+            if output.error is not None:
+                raise RuntimeError('Cannot read the owned translator output.') from output.error
+            if not ready:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError('The owned translator did not become ready within five minutes.')
+                try:
+                    line = output.ready.get_nowait()
+                except queue.Empty:
+                    line = None
+                if line is not None:
+                    if not line or _decode(line) != expected or process.poll() is not None:
+                        raise RuntimeError('The child did not return the exact owned readiness identity.')
+                    _health(expected)
+                    if process.poll() is not None:
+                        raise RuntimeError('The owned translator exited during readiness.')
+                    ready = True
+                    on_ready(dict(endpoint=ENDPOINT, model_label=MODEL, pid=process.pid,
+                        source_lock_sha256=LOCK_SHA256, manifest_sha256=manifest_sha256,
+                        protocol=PROTOCOL, nonce=nonce, engine=ENGINE,
+                        profile_id=PROFILE_ID, profile_name=PROFILE_NAME,
+                        core_sha256=CORE_SHA256, recipe_sha256=RECIPE_SHA256,
+                        api_weight_attestation=False))
+            time.sleep(.1)
+    finally:
+        if process is not None:
+            try:
+                # Idle EOF permits the worker's real CT2 unload and held-file
+                # after-audit. Active work has its explicit fatal-stop path.
+                try:
+                    process.stdin.close()
+                    settlement['stdin_lease_closed'] = True
+                except (BrokenPipeError, OSError):
+                    settlement['stdin_lease_closed'] = False
+                started = time.monotonic()
+                deadline = started + IDLE_CLOSE_SECONDS
+                code = process.poll()
+                while code is None and time.monotonic() < deadline:
+                    time.sleep(min(.1, max(0.0, deadline - time.monotonic())))
+                    code = process.poll()
+                settlement['idle_wait_seconds'] = time.monotonic() - started
+                settlement['exit_code_before_family_stop'] = code
+                settlement['graceful_child_exit'] = code is not None
+                settlement['forced_family_stop_required'] = code is None
+            finally:
+                try:
+                    # This stock call always retains ownership until the entire
+                    # Job is settled; 30 seconds bounds only the idle grace wait.
+                    stop_owned_process(process)
+                    settlement['owned_family_stopped'] = True
+                finally:
+                    output.finish(process)
+                    settlement['output_readers_settled'] = True
+        if diagnostics is not None:
+            diagnostics(output.snapshot())
+    return settlement
+
+
+def _runtime_context_diagnostics(temporary):
+    directory = temporary / 'runtime-context'
+    if not os.path.lexists(directory):
+        return {'status': 'NOT_AVAILABLE', 'files': {}, 'parsed': {}}
+    checked_directory(directory)
+    allowed = {'capacity-before.json': 64 * 1024,
+        'runtime-admission.json': MAX_SMALL, 'runtime-after.json': MAX_SMALL,
+        'runtime-after-failure.json': MAX_SMALL}
+    paths = list(directory.iterdir())
+    if len(paths) > len(allowed) or any(path.name not in allowed for path in paths):
+        raise ValueError('The bounded runtime context contains an unlisted evidence member.')
+    files, parsed = {}, {}
+    for path in sorted(paths):
+        data = _read(path, allowed[path.name])
+        text = data.decode('utf-8', errors='strict')
+        files[path.name] = {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),
+                           'raw_utf8': text}
+        parsed[path.name] = _decode(data)
+    return {'status': 'RETAINED_ORIGINAL_BYTES', 'files': files, 'parsed': parsed}
+
+
+def _optional_failure_diagnostics(temporary):
+    """Preserve original child/context bytes; completion flags remain separate."""
+    context = _runtime_context_diagnostics(temporary)
+    path = temporary / 'madlad7-v2-native-diagnostics.json'
+    if not os.path.lexists(path):
+        return {'schema': 'resonance-madlad7-v2-optional-diagnostics/2',
+                'status': 'NOT_AVAILABLE', 'complete': False, 'runtime_context': context}
+    size = plain(path).st_size
+    if size > NATIVE_DIAGNOSTICS_LIMIT:
+        raise ValueError('Optional native diagnostics exceed their byte allowance.')
+    raw = b'' if size == 0 else _read(path, NATIVE_DIAGNOSTICS_LIMIT)
+    result = {'schema': 'resonance-madlad7-v2-optional-diagnostics/2',
+              'status': 'NOT_COMPLETED', 'complete': False,
+              'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+              'runtime_context': context}
+    if not raw:
+        return result
+    result['status'] = 'PARTIAL'
+    try:
+        text = raw.decode('utf-8', errors='strict')
+    except UnicodeError:
+        result['raw_base64'] = base64.b64encode(raw).decode('ascii')
+        return result
+    result['raw_utf8'] = text
+    try:
+        value = _decode(raw)
+    except (ValueError, RecursionError):
+        return result
+    if type(value) is dict:
+        result.update(status='COMPLETE_JSON', complete=True, report=value)
+    return result
+
+
+def run(manifest, *, cancelled=lambda: False, on_ready=lambda info: None, diagnostics=None,
+        native_diagnostics=None):
+    _windows()
+    manifest = _external(manifest)
+    settlement = observation = None
+    with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+        payload = manifest.parent / 'payload'
+        runtime = manifest.parent / 'runtime'
+        stream = streams['payload/manifest.json']
+        stream.seek(0)
+        manifest_sha256 = hashlib.sha256(stream.read(4 * 1024**2 + 1)).hexdigest()
+        stream.seek(0)
+        with tempfile.TemporaryDirectory(prefix='resonance-madlad7-v2-owned-') as temporary:
+            temporary = checked_directory(temporary)
+            if shutil.disk_usage(temporary).free < RESERVE:
+                raise OSError('The owned evidence needs ' + str(RESERVE) + ' free temporary bytes.')
+            _cancel(cancelled)
+            command = _command(runtime, manifest_sha256, payload)
+            reservation.close()
+            try:
+                settlement = _own_session(command, runtime, temporary, manifest_sha256,
+                                          cancelled, on_ready, diagnostics)
+            finally:
+                # Persistent model/site/wheels are never copied into TEMP.
+                # Original diagnostics are read only after exact Job/readers settle.
+                observation = _optional_failure_diagnostics(temporary)
+                if native_diagnostics is not None:
+                    native_diagnostics(observation)
+            report = observation.get('report')
+            context = observation.get('runtime_context', {}).get('parsed', {})
+            after = context.get('runtime-after.json')
+            admitted = context.get('runtime-admission.json')
+            if (type(settlement) is not dict
+                    or settlement.get('stdin_lease_closed') is not True
+                    or settlement.get('graceful_child_exit') is not True
+                    or settlement.get('exit_code_before_family_stop') != 0
+                    or settlement.get('forced_family_stop_required') is not False
+                    or settlement.get('owned_family_stopped') is not True
+                    or settlement.get('output_readers_settled') is not True
+                    or type(report) is not dict
+                    or report.get('schema') != 'resonance-madlad7-native-diagnostics/2'
+                    or report.get('health') != settlement.get('health')
+                    or report.get('startup_admission') != 'PASS'
+                    or report.get('forced_process_exit') is not False
+                    or report.get('terminal_error_type') is not None
+                    or report.get('normal_runtime_after_audit') is not True
+                    or report.get('normal_source_after_audit') is not True
+                    or type(admitted) is not dict
+                    or report.get('runtime_admission') != admitted
+                    or admitted.get('manifest_sha256') != manifest_sha256
+                    or admitted.get('schema') != 'resonance-madlad7-owner-admitted-runtime/2'
+                    or admitted.get('admission') != 'PASS'
+                    or type(after) is not dict
+                    or after.get('schema') != 'resonance-madlad7-owner-runtime-after/2'
+                    or after.get('status') != 'PASS_INPUTS_AND_NATIVE_IDLE'
+                    or after.get('manifest_sha256') != manifest_sha256
+                    or after.get('session_returned') is not True
+                    or after.get('session_error_type') is not None
+                    or after.get('held_input_after_audit') is not True
+                    or after.get('model_unloaded') is not True
+                    or after.get('native_pending_before_unload') != {'queued': 0, 'active': 0}
+                    or after.get('files') != admitted.get('input_files')
+                    or 'runtime-after-failure.json' in context):
+                raise RuntimeError('The owned bridge stopped without complete normal unload and after-audit.')
+    return dict(status='STOPPED', endpoint=ENDPOINT, profile_id=PROFILE_ID,
+        owned_family_stopped=True, output_readers_settled=True,
+        complete_runtime_after_audit=True, complete_model_after_audit=True,
+        complete_source_after_audit=True, startup_model_copy_bytes=0,
+        shutdown=settlement,
+        runtime_after_identity={key: observation['runtime_context']['files']['runtime-after.json'][key]
+                                for key in ('bytes', 'sha256')})
+
+
+def _default_root():
+    base = os.environ.get('LOCALAPPDATA')
+    if not base:
+        raise ValueError('LOCALAPPDATA is unavailable; choose an explicit absolute folder.')
+    return Path(base) / 'Resonance/runtimes/madlad7-v2'
+
+
+def _choose(prompt, default):
+    value = input(prompt + '\n[' + str(default) + ']\n> ').strip()
+    return Path(value) if value else default
+
+
+def _announce(info):
+    print('\nГотово / Ready: ' + info['endpoint'], flush=True)
+    print('Профіль / Profile: ' + info['profile_name'], flush=True)
+    print('Модель / Model: ' + info['model_label'], flush=True)
+    print('Залиште це вікно відкритим. Ctrl+C або закриття вікна зупиняє сервер.\n'
+          'Keep this window open. Ctrl+C or closing this window stops the server.', flush=True)
+
+
+@installed_entrypoint
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--interactive', action='store_true')
+    action.add_argument('--install', action='store_true')
+    action.add_argument('--start-interactive', action='store_true')
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--manifest', type=Path)
+    parser.add_argument('--accept-licenses', action='store_true')
+    parser.add_argument('--pause', action='store_true')
+    args = parser.parse_args(argv)
+    if args.install and not args.accept_licenses:
+        parser.error('Review the original notices and use --accept-licenses for the pinned model download.')
+    if args.manifest is not None and not args.start_interactive:
+        parser.error('--manifest belongs to --start-interactive.')
+    if args.start_interactive and args.output is not None:
+        parser.error('--output belongs to setup.')
+    try:
+        if not (args.interactive or args.install or args.start_interactive):
+            print(json.dumps(plan(), ensure_ascii=False, indent=2))
+            return 0
+        if args.start_interactive:
+            manifest = args.manifest or _choose(
+                'Виберіть madlad7-v2-runtime.json / Choose madlad7-v2-runtime.json',
+                _default_root() / MANIFEST)
+            manifest = _external(manifest)
+            print('Локальний перекладач MADLAD7 v2 EN ↔ UK / Local MADLAD7 v2 EN ↔ UK: ' + ENDPOINT)
+            print('Перевірка збережених файлів; без завантаження та копіювання моделі.\n'
+                  'Verify the existing files; no download or model copy.')
+            if input('Запустити? / Start? Enter YES: ').strip() != 'YES':
+                return 0
+            run(manifest, on_ready=_announce)
+            return 0
+        output = args.output or (_choose(
+            'Нова папка перекладача / New translator folder', _default_root())
+            if args.interactive else _default_root())
+        output = _external(output, new=True)
+        if args.interactive:
+            info = plan()
+            print('MADLAD7 v2 / Google source model, Nextcloud-AI CT2 conversion / English ↔ Ukrainian / Windows x64 CPU')
+            print('Одноразове завантаження моделі / One-time model download: ' + str(info['download_bytes']) + ' bytes.')
+            print('Потрібно вільного місця / Free bytes required: ' + str(info['required_free_bytes']))
+            print('Потрібно вільної RAM / Free RAM bytes required: ' + str(info['required_free_memory_bytes']))
+            print('Доступна пам’ять RAM + файл підкачування / Available RAM + page-file commit bytes: '
+                  + str(info['required_available_commit_bytes']))
+            print('Модель / Model: Apache-2.0. Оригінальна ліцензія й картка / Original license and card: ' + str(SUPPORT))
+            print('Папка / Folder: ' + str(output))
+            print('Після встановлення створіть окремий профіль Local MADLAD7 translation v2 на ' + ENDPOINT + '.\n'
+                  'After Setup, create the separate Local MADLAD7 translation v2 profile at ' + ENDPOINT + '.')
+            if input('Прийняти ліцензії та встановити? / Accept licenses and install? Enter YES: ').strip() != 'YES':
+                return 0
+        result = prepare(output)
+        print(json.dumps({key: result[key] for key in
+            ('status', 'manifest', 'endpoint', 'profile_id', 'profile_name', 'model_label')},
+            ensure_ascii=False, indent=2))
+        print('Далі відкрийте StartMadlad7V2.cmd / Next open StartMadlad7V2.cmd.')
+        return 0
+    except EOFError:
+        print('Скасовано / Cancelled.')
+        return 0
+    except (KeyboardInterrupt, InterruptedError):
+        print('\nЗупинено / Stopped. Provider registration was not changed.', file=sys.stderr)
+        return 130
+    except Exception as error:
+        print('Не виконано / Not completed: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr)
+        return 1
+    finally:
+        if args.pause:
+            try:
+                input('Натисніть Enter, щоб закрити / Press Enter to close: ')
+            except (EOFError, KeyboardInterrupt):
+                pass
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

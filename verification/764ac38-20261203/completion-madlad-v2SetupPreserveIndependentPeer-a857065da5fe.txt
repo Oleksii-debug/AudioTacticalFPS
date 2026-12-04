@@ -1,0 +1,43 @@
+{
+  "schema": "resonance-madlad7-v2-owner-template-error-preservation-peer/1",
+  "status": "CLEAR_SOURCE_AND_FOCUSED_API_ONLY",
+  "reviewer": "runtime_completion",
+  "complements_prior_full_template_peer": "780c443184998e90ff588c12089852b3bd594b28",
+  "acknowledged_prior_gap": "The original455d run-finally could mask an existing owned-session error when runtime-context parsing or the optional observer callback failed. It did not create false normal success or release an unsettled Job. This addendum explicitly closes the reporting gap; the prior no-blocker statement alone is superseded for that exception path.",
+  "template_packet": "e100e302a750a587d1e608902c7b96e0a26eb25e",
+  "test_packet": "9edc252d9fd7910d8b0883ff74995c5f7009df3e",
+  "sources": [
+    {
+      "role": "template",
+      "blob": "19e126b2f22bb54ed7917ae993213ffc5e316c3e",
+      "bytes": 53043,
+      "sha256": "d5e6e96e83e9ce9e25df0ad1eccb8f7231b05b91597a749744b270a2f71d776c",
+      "baseline": "455d4549e107acec2c93596a496b24ceda9256eb",
+      "unique_regions": 1,
+      "whole_forward_inverse_exact": true
+    },
+    {
+      "role": "focused_tests31",
+      "blob": "209a55799e11609ac7e04ecb9f0541bb416719c8",
+      "bytes": 60896,
+      "sha256": "2dc705c253e9ec380d48ceba260e02b1154c8b6a3fccb242c9681ffd6d7fdba1",
+      "baseline": "735229a3f12c4c77765218525ea34cd3599d293d",
+      "unique_regions": 1,
+      "whole_forward_inverse_exact": true,
+      "methods_before": 31,
+      "methods_after": 31
+    }
+  ],
+  "checked": [
+    "Both full baseline/current files fetched; whole UTF8 byte lengths/SHA hashes and exact unique1+1 complete forward/inverses independently verified.",
+    "The template retains the original BaseException object from _own_session, preserves its active re-raise, and catches only secondary retention failures inside finally. With a primary, it appends the fixed context plus the secondary class name. With no primary it re-raises that secondary failure. Successful source/lifetime/model/after-audit predicates and all other template bytes remain exact.",
+    "The sole existing31 method gains four finite subcases: primary present/absent crossed with partial original runtime-after JSON or a LookupError callback. Actual _optional_failure_diagnostics/_runtime_context_diagnostics parse real temporary files; no fabricated parser exception is injected.",
+    "With a primary, assertions require that identical RuntimeError object and JSONDecodeError/LookupError class note. Without a primary, actual JSON ValueError subclass or identical LookupError remains visible. Callback count distinguishes failure before parsing completes from callback failure afterward.",
+    "The prepared persistent payload is reused unchanged; every run receives a fresh owned temporary directory. Assertions require temporary directories removed and persistent model file still present. The original partial-sink assertions, all other30 method bodies and supporting fixture definitions remain unchanged.",
+    "The test loads the actual template path using its existing AST fixture, with no stale hardcoded455d source pin. No worker49c55/helper7a0c/source40 change, model call, network access, deadline change or extra test method is introduced."
+  ],
+  "full_original31_peer": "ROOT_OWNS_SEPARATE_FULL_REVIEW",
+  "blockers": [],
+  "execution": "NOT_RUN",
+  "quality_or_installed_owner_acceptance": "NOT_CLAIMED"
+}

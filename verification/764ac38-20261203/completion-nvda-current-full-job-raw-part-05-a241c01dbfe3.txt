@@ -1,0 +1,2372 @@
+l_checked_sources": receipt["checked_sources"]},[0m
+2026-12-04T20:39:40.8986495Z [36;1m    "reused_unchanged_source75": {"status": "PRESERVED_ORIGINAL_PASS", "contracts": 75,[0m
+2026-12-04T20:39:40.8986949Z [36;1m        "modules": reused_modules, "rerun": False},[0m
+2026-12-04T20:39:40.8987335Z [36;1m    "fresh_source65": {"status": "NOT_RUN", "contracts": 65, "modules": []},[0m
+2026-12-04T20:39:40.8987881Z [36;1m    "exact_normalization_count": 19, "normalized_historical_source": receipt["source_before"],[0m
+2026-12-04T20:39:40.8988367Z [36;1m    "source_sha256": before, "source_before": before,[0m
+2026-12-04T20:39:40.8988871Z [36;1m    "checked_target_sources": checked_sources, "current_target_sources_sha256": current_source_sha256,[0m
+2026-12-04T20:39:40.8989443Z [36;1m    "contract_blob": contract_blob, "contract_sha256": contract_sha256,[0m
+2026-12-04T20:39:40.8989903Z [36;1m    "stage": "AFTER_NATIVE" if after_native else "BEFORE_ACQUISITION",[0m
+2026-12-04T20:39:40.8990316Z [36;1m    "python": sys.version, "model_acquisition": "NOT_RUN",[0m
+2026-12-04T20:39:40.8991213Z [36;1m    "scope": "Fresh current61+4; original75 source scenarios reused by exact bytes; current651 target and original6556 driver admitted independently. Historical140 and its old651 digest remain historical."}[0m
+2026-12-04T20:39:40.8992029Z [36;1mchild = r'''[0m
+2026-12-04T20:39:40.8992256Z [36;1mimport json, runpy, sys, types, unittest[0m
+2026-12-04T20:39:40.8992691Z [36;1mnamespace = runpy.run_path(sys.argv[1], run_name="_successor_nvda_contract_module")[0m
+2026-12-04T20:39:40.8993330Z [36;1msuite = unittest.defaultTestLoader.loadTestsFromModule(types.SimpleNamespace(**namespace))[0m
+2026-12-04T20:39:40.8993813Z [36;1mexpected = int(sys.argv[2])[0m
+2026-12-04T20:39:40.8994094Z [36;1massert suite.countTestCases() == expected[0m
+2026-12-04T20:39:40.8994527Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-04T20:39:40.8995036Z [36;1mvalue = {"run": result.testsRun, "failed": len(result.failures), "errors": len(result.errors),[0m
+2026-12-04T20:39:40.8995643Z [36;1m         "skipped": len(result.skipped), "expected_failures": len(result.expectedFailures),[0m
+2026-12-04T20:39:40.8996169Z [36;1m         "unexpected_successes": len(result.unexpectedSuccesses)}[0m
+2026-12-04T20:39:40.8996680Z [36;1mprint("SUCCESSOR_NVDA_CONTRACT_RESULT " + json.dumps(value, sort_keys=True), flush=True)[0m
+2026-12-04T20:39:40.8997309Z [36;1mraise SystemExit(0 if result.wasSuccessful() and result.testsRun == expected[0m
+2026-12-04T20:39:40.8997804Z [36;1m    and not result.skipped and not result.expectedFailures else 1)[0m
+2026-12-04T20:39:40.8998141Z [36;1m'''[0m
+2026-12-04T20:39:40.8998306Z [36;1merror = None[0m
+2026-12-04T20:39:40.8998481Z [36;1mtry:[0m
+2026-12-04T20:39:40.8998653Z [36;1m    if after_native:[0m
+2026-12-04T20:39:40.8999012Z [36;1m        prior = json.loads((out / "result.json").read_bytes(), object_pairs_hook=unique)[0m
+2026-12-04T20:39:40.8999539Z [36;1m        assert prior["status"] == "PASS" and prior["qualification_commit"] == head[0m
+2026-12-04T20:39:40.9000120Z [36;1m        for key in ("application_commit", "application_tree", "source_sha256", "checked_target_sources",[0m
+2026-12-04T20:39:40.9000714Z [36;1m                    "current_target_sources_sha256", "contract_sha256", "actual_source140",[0m
+2026-12-04T20:39:40.9001315Z [36;1m                    "reused_unchanged_source75", "exact_normalization_count", "normalized_historical_source"):[0m
+2026-12-04T20:39:40.9001815Z [36;1m            assert prior[key] == report[key], key[0m
+2026-12-04T20:39:40.9002192Z [36;1m        assert (out / "source140-actual.json").read_bytes() == receipt_raw[0m
+2026-12-04T20:39:40.9002575Z [36;1m        fresh = prior["fresh_source65"][0m
+2026-12-04T20:39:40.9003015Z [36;1m        assert fresh["status"] == "PASS" and fresh["contracts"] == 65 and len(fresh["modules"]) == 2[0m
+2026-12-04T20:39:40.9003526Z [36;1m        for row, (name, count) in zip(fresh["modules"], fresh_modules):[0m
+2026-12-04T20:39:40.9003934Z [36;1m            assert row["module"] == name and row["run"] == count[0m
+2026-12-04T20:39:40.9004381Z [36;1m            assert all(row[key] == 0 for key in ("errors", "expected_failures", "failed",[0m
+2026-12-04T20:39:40.9004835Z [36;1m                "returncode", "skipped", "unexpected_successes"))[0m
+2026-12-04T20:39:40.9005209Z [36;1m            raw = ordinary(out / (Path(name).stem + ".log"))[0m
+2026-12-04T20:39:40.9005610Z [36;1m            assert hashlib.sha256(raw).hexdigest() == row["log_sha256"][0m
+2026-12-04T20:39:40.9006026Z [36;1m            assert raw.decode("utf-8") == row["complete_output"][0m
+2026-12-04T20:39:40.9006368Z [36;1m        report["fresh_source65"] = fresh[0m
+2026-12-04T20:39:40.9006624Z [36;1m    else:[0m
+2026-12-04T20:39:40.9006894Z [36;1m        with (out / "source140-actual.json").open("xb") as stream:[0m
+2026-12-04T20:39:40.9007245Z [36;1m            stream.write(receipt_raw)[0m
+2026-12-04T20:39:40.9007542Z [36;1m        for relative, count in fresh_modules:[0m
+2026-12-04T20:39:40.9007873Z [36;1m            path = out / (Path(relative).stem + ".log")[0m
+2026-12-04T20:39:40.9008190Z [36;1m            with path.open("xb") as stream:[0m
+2026-12-04T20:39:40.9008593Z [36;1m                result = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c",[0m
+2026-12-04T20:39:40.9009059Z [36;1m                    child, str(root / relative), str(count)], cwd=root,[0m
+2026-12-04T20:39:40.9018292Z [36;1m                    stdout=stream, stderr=subprocess.STDOUT, timeout=180)[0m
+2026-12-04T20:39:40.9018699Z [36;1m            raw = path.read_bytes()[0m
+2026-12-04T20:39:40.9018989Z [36;1m            assert len(raw) <= 2 * 1024**2[0m
+2026-12-04T20:39:40.9019313Z [36;1m            prefix = "SUCCESSOR_NVDA_CONTRACT_RESULT "[0m
+2026-12-04T20:39:40.9019942Z [36;1m            values = [json.loads(line[len(prefix):]) for line in raw.decode("utf-8").splitlines()[0m
+2026-12-04T20:39:40.9020411Z [36;1m                      if line.startswith(prefix)][0m
+2026-12-04T20:39:40.9020713Z [36;1m            assert len(values) == 1[0m
+2026-12-04T20:39:40.9020973Z [36;1m            row = values[0][0m
+2026-12-04T20:39:40.9021448Z [36;1m            report["fresh_source65"]["modules"].append({"module": relative, **row, "returncode": result.returncode,[0m
+2026-12-04T20:39:40.9022223Z [36;1m                "log_sha256": hashlib.sha256(raw).hexdigest(), "complete_output": raw.decode("utf-8")})[0m
+2026-12-04T20:39:40.9022840Z [36;1m            assert result.returncode == 0 and row == {"run": count, "failed": 0, "errors": 0,[0m
+2026-12-04T20:39:40.9023373Z [36;1m                "skipped": 0, "expected_failures": 0, "unexpected_successes": 0}[0m
+2026-12-04T20:39:40.9023872Z [36;1m        assert sum(row["run"] for row in report["fresh_source65"]["modules"]) == 65[0m
+2026-12-04T20:39:40.9024303Z [36;1m        report["fresh_source65"]["status"] = "PASS"[0m
+2026-12-04T20:39:40.9024599Z [36;1m    report["status"] = "PASS"[0m
+2026-12-04T20:39:40.9024871Z [36;1mexcept BaseException as problem:[0m
+2026-12-04T20:39:40.9025132Z [36;1m    error = problem[0m
+2026-12-04T20:39:40.9025394Z [36;1m    report["error_type"] = type(problem).__name__[0m
+2026-12-04T20:39:40.9025679Z [36;1mfinally:[0m
+2026-12-04T20:39:40.9025860Z [36;1m    try:[0m
+2026-12-04T20:39:40.9026046Z [36;1m        after = snapshot()[0m
+2026-12-04T20:39:40.9026374Z [36;1m        _, sources_after = helper["successor_tools"](args, shared)[0m
+2026-12-04T20:39:40.9027207Z [36;1m        assert after == before and sources_after == checked_sources[0m
+2026-12-04T20:39:40.9027589Z [36;1m        shared["source_identity"](args)[0m
+2026-12-04T20:39:40.9028313Z [36;1m        assert not git(root, "diff", "--name-only", "HEAD", "--")[0m
+2026-12-04T20:39:40.9028922Z [36;1m        report["source_after"] = after[0m
+2026-12-04T20:39:40.9029473Z [36;1m        report["source_unchanged"] = True[0m
+2026-12-04T20:39:40.9030011Z [36;1m    except BaseException as problem:[0m
+2026-12-04T20:39:40.9030498Z [36;1m        report["status"] = "FAIL"[0m
+2026-12-04T20:39:40.9030989Z [36;1m        report["source_unchanged"] = False[0m
+2026-12-04T20:39:40.9031460Z [36;1m        if error is None:[0m
+2026-12-04T20:39:40.9031854Z [36;1m            error = problem[0m
+2026-12-04T20:39:40.9032576Z [36;1m    text = json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True, allow_nan=False) + "\n"[0m
+2026-12-04T20:39:40.9033833Z [36;1m    with (out / ("after.json" if after_native else "result.json")).open("x", encoding="utf-8", newline="\n") as stream:[0m
+2026-12-04T20:39:40.9034702Z [36;1m        stream.write(text)[0m
+2026-12-04T20:39:40.9035351Z [36;1m    safe = text.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T20:39:40.9036476Z [36;1m    assert json.loads(safe) == report and len(safe.encode("ascii")) <= 8 * 1024**2[0m
+2026-12-04T20:39:40.9036907Z [36;1m    print(safe, flush=True)[0m
+2026-12-04T20:39:40.9037166Z [36;1mif error is not None:[0m
+2026-12-04T20:39:40.9037385Z [36;1m    raise error[0m
+2026-12-04T20:39:40.9037709Z [36;1m'@ | Set-Content -Encoding utf8 'wizard-source-evidence/admit.py'[0m
+2026-12-04T20:39:40.9038355Z [36;1mpython -I -B -X utf8 'wizard-source-evidence/admit.py' 2>&1 | Tee-Object 'wizard-source-evidence/source-admission.log'[0m
+2026-12-04T20:39:40.9039126Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Current65 source contracts or historical75 byte admission differ.' }[0m
+2026-12-04T20:39:40.9039598Z [36;1m$tokens = $null[0m
+2026-12-04T20:39:40.9039819Z [36;1m$parseErrors = $null[0m
+2026-12-04T20:39:40.9040456Z [36;1m[System.Management.Automation.Language.Parser]::ParseFile([0m
+2026-12-04T20:39:40.9041511Z [36;1m  (Join-Path (Get-Location) 'carr-library/scripts/prepare_setup_nvda_core.ps1'),[0m
+2026-12-04T20:39:40.9042152Z [36;1m  [ref]$tokens, [ref]$parseErrors) | Out-Null[0m
+2026-12-04T20:39:40.9042608Z [36;1mif (@($parseErrors).Count -ne 0) { throw 'The unchanged CORE caller no longer parses.' }[0m
+2026-12-04T20:39:40.9082317Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T20:39:40.9082653Z env:
+2026-12-04T20:39:40.9082841Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T20:39:40.9083077Z   PYTHONUTF8: 1
+2026-12-04T20:39:40.9083261Z   PYTHONUNBUFFERED: 1
+2026-12-04T20:39:40.9083468Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T20:39:40.9084409Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:39:40.9084907Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T20:39:40.9085361Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:39:40.9085750Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:39:40.9086150Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T20:39:40.9086539Z   SETUP_RUN_ROOT: D:\a\_temp\resonance-setup-nvda-47420155399-1
+2026-12-04T20:39:40.9086951Z   SETUP_EVIDENCE: D:\a\_temp\resonance-setup-nvda-47420155399-1\evidence
+2026-12-04T20:39:40.9087293Z ##[endgroup]
+2026-12-04T20:39:56.4571306Z {
+2026-12-04T20:39:56.4575428Z   "actual_source140": {
+2026-12-04T20:39:56.4578413Z     "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+2026-12-04T20:39:56.4581308Z     "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+2026-12-04T20:39:56.4584453Z     "full_contracts": 140,
+2026-12-04T20:39:56.4587507Z     "historical_checked_sources": {
+2026-12-04T20:39:56.4590815Z       "canonical_format": "UTF-8 JSON; sort_keys=True, ensure_ascii=True, separators=(',', ':'); object is full original report.checked_target_sources",
+2026-12-04T20:39:56.4593181Z       "canonical_sha256": "4ff9f404b824c53c9c32ae2648722a393e91ac7a8ffae208131f8f0f846a38f0",
+2026-12-04T20:39:56.4595725Z       "original_package_files": 2,
+2026-12-04T20:39:56.4598540Z       "target_files": 651
+2026-12-04T20:39:56.4601278Z     },
+2026-12-04T20:39:56.4604108Z     "job_id": 145051089199,
+2026-12-04T20:39:56.4606973Z     "qualification_commit": "8fd51cb1f76a170e366843344c2fc571f93f92bb",
+2026-12-04T20:39:56.4611608Z     "qualification_tree": "d0fb32d792efcc5e7f1ee32f79af983df854d2bc",
+2026-12-04T20:39:56.4614205Z     "receipt_blob": "c45e921f83c21e22581d25c696414ad5a2adb227",
+2026-12-04T20:39:56.4616755Z     "receipt_sha256": "418807de435ed2fd15c1e04042e3f2d35f57869f3b8e15cc3e9a87a564ee3a49",
+2026-12-04T20:39:56.4618769Z     "rerun": false,
+2026-12-04T20:39:56.4621178Z     "run_id": 47335909906,
+2026-12-04T20:39:56.4623593Z     "status": "PRESERVED_ORIGINAL_PASS"
+2026-12-04T20:39:56.4625879Z   },
+2026-12-04T20:39:56.4628425Z   "application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+2026-12-04T20:39:56.4630765Z   "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+2026-12-04T20:39:56.4633054Z   "build_commit": "0a11ef212be7a6f93ca5e236248fd6a2d869ea69",
+2026-12-04T20:39:56.4635439Z   "build_tree": "8e0d0423baf5a427a4027c07580a66e92628c169",
+2026-12-04T20:39:56.4637679Z   "checked_target_sources": {
+2026-12-04T20:39:56.4639959Z     "original_package_sources": {
+2026-12-04T20:39:56.4642445Z       "carr-library/src/carr_library/assistant/translation.py": {
+2026-12-04T20:39:56.4644579Z         "bytes": 35855,
+2026-12-04T20:39:56.4647107Z         "git_blob": "b407ae875ff13d06614941a49a0126aa1572c316",
+2026-12-04T20:39:56.4649842Z         "sha256": "75f05bc7b035ad6341de0c8857c611d3adf73418a57c9a650b79e2cbe9c40641"
+2026-12-04T20:39:56.4651877Z       },
+2026-12-04T20:39:56.4654428Z       "carr-library/src/carr_library/assistant/translation_state.py": {
+2026-12-04T20:39:56.4656530Z         "bytes": 36994,
+2026-12-04T20:39:56.4659158Z         "git_blob": "140f2d78305add67cf2c1d3efbbad012766c2bf3",
+2026-12-04T20:39:56.4661502Z         "sha256": "68977ca1e2582147dc8d73021a53a7cbeb5ee843f7f2aff3f31d2ff0e6b45c6f"
+2026-12-04T20:39:56.4663682Z       }
+2026-12-04T20:39:56.4666086Z     },
+2026-12-04T20:39:56.4668433Z     "target_sources": {
+2026-12-04T20:39:56.4670968Z       "carr-library/packaging/.gitattributes": {
+2026-12-04T20:39:56.4673411Z         "bytes": 101,
+2026-12-04T20:39:56.4675886Z         "git_blob": "342045ec1c63b31f284582913ccd1aed80d37efd",
+2026-12-04T20:39:56.4678388Z         "sha256": "f4969efe2d5a572a608245a8196fd5d44ccca0308402b6a5d6963524221c1fcb"
+2026-12-04T20:39:56.4680661Z       },
+2026-12-04T20:39:56.4683232Z       "carr-library/packaging/CI_ENTRYPOINT.md": {
+2026-12-04T20:39:56.4686340Z         "bytes": 9361,
+2026-12-04T20:39:56.4687934Z         "git_blob": "8b5a30c63df62426348ab4b3c2fa289304e8950d",
+2026-12-04T20:39:56.4690589Z         "sha256": "362d0e8b6f7a6efa7204e9538c8006a26df10c959f93b7ebe117a1bfbc6857d7"
+2026-12-04T20:39:56.4692590Z       },
+2026-12-04T20:39:56.4695119Z       "carr-library/packaging/CheckInstallation.cmd": {
+2026-12-04T20:39:56.4697168Z         "bytes": 825,
+2026-12-04T20:39:56.4699763Z         "git_blob": "740b75ba4edf930b7d7351f3df3148beb22aa9d1",
+2026-12-04T20:39:56.4701947Z         "sha256": "5ac486f0aee8edfb444758a89733f7e3a7d705712e2ecd98689d5f00a3bdb09e"
+2026-12-04T20:39:56.4704366Z       },
+2026-12-04T20:39:56.4706942Z       "carr-library/packaging/EPUB_XML_RUNTIME.md": {
+2026-12-04T20:39:56.4709115Z         "bytes": 3582,
+2026-12-04T20:39:56.4711384Z         "git_blob": "628f560a2974771add6f867b7dffba09f6421c96",
+2026-12-04T20:39:56.4715340Z         "sha256": "855f678fceadde8739b6928bc7f6b03843b543c1879066e956bfcb43ec29d974"
+2026-12-04T20:39:56.4716679Z       },
+2026-12-04T20:39:56.4717907Z       "carr-library/packaging/Install.cmd": {
+2026-12-04T20:39:56.4720619Z         "bytes": 508,
+2026-12-04T20:39:56.4723350Z         "git_blob": "0c87f92648c72138d5ffce17a14224f71924c4af",
+2026-12-04T20:39:56.4725898Z         "sha256": "0c73949f5262babc69979eb36b1c61ad054ade3c05c7aefab3db408a07cb529a"
+2026-12-04T20:39:56.4728005Z       },
+2026-12-04T20:39:56.4730448Z       "carr-library/packaging/LICENSES.md": {
+2026-12-04T20:39:56.4732732Z         "bytes": 2086,
+2026-12-04T20:39:56.4735201Z         "git_blob": "24ff019c9a45887107d1b03604d4699cdc077651",
+2026-12-04T20:39:56.4737802Z         "sha256": "6a2797bf84cdef8f6f4d5d94f411bb638517dcdcc9e6a665d6348ccf55326fb5"
+2026-12-04T20:39:56.4739830Z       },
+2026-12-04T20:39:56.4741957Z       "carr-library/packaging/MODEL_BUNDLE.md": {
+2026-12-04T20:39:56.4743912Z         "bytes": 8980,
+2026-12-04T20:39:56.4745900Z         "git_blob": "917844d50e07d98e73b8472b4f1106aa9cfe3ff5",
+2026-12-04T20:39:56.4747886Z         "sha256": "b8f5dc57f7752a03c1fca781b7aa3397b9549a09d320c9ca5c379df0db9d155c"
+2026-12-04T20:39:56.4749672Z       },
+2026-12-04T20:39:56.4751830Z       "carr-library/packaging/MODEL_LICENSE.txt": {
+2026-12-04T20:39:56.4753743Z         "bytes": 12853,
+2026-12-04T20:39:56.4755774Z         "git_blob": "ffa278e22bbffcd2d227d765e2a27e796c9fe259",
+2026-12-04T20:39:56.4757907Z         "sha256": "8df660d744f3731aa506c725238b1310ddc1b8a6791c2404c7f9566f721a3dbd"
+2026-12-04T20:39:56.4759843Z       },
+2026-12-04T20:39:56.4761870Z       "carr-library/packaging/NATIVE_RUNTIME.md": {
+2026-12-04T20:39:56.4763792Z         "bytes": 3637,
+2026-12-04T20:39:56.4765802Z         "git_blob": "57d8cbf36d9fe393547f6bfd026da15ecc80c54b",
+2026-12-04T20:39:56.4767977Z         "sha256": "0b253e5556c4a0fcb4e561d618147343eb761b42fb6cd0303f2b2190b7f7a192"
+2026-12-04T20:39:56.4769862Z       },
+2026-12-04T20:39:56.4771848Z       "carr-library/packaging/NEMO_DIARIZATION.md": {
+2026-12-04T20:39:56.4773701Z         "bytes": 9612,
+2026-12-04T20:39:56.4776204Z         "git_blob": "bdcef0b4358da6220c636614e07f304832c903d1",
+2026-12-04T20:39:56.4778201Z         "sha256": "663b48fdb751c4db408964f474edfcf6fc819f7bc23ba446cb4ced5aa59ac82a"
+2026-12-04T20:39:56.4780163Z       },
+2026-12-04T20:39:56.4782226Z       "carr-library/packaging/OCR_RUNTIME.md": {
+2026-12-04T20:39:56.4784341Z         "bytes": 3386,
+2026-12-04T20:39:56.4786393Z         "git_blob": "e52378dda491e86cb413e72cff33584998cf8c63",
+2026-12-04T20:39:56.4788410Z         "sha256": "0952c711e2ee1f5d12770994635fd0ad191cf304a81f8b4b8f5da42caf44a4d8"
+2026-12-04T20:39:56.4790308Z       },
+2026-12-04T20:39:56.4792390Z       "carr-library/packaging/README.md": {
+2026-12-04T20:39:56.4794252Z         "bytes": 3270,
+2026-12-04T20:39:56.4796170Z         "git_blob": "2491be3f56c39f776d3df05e6e7c290129b55a16",
+2026-12-04T20:39:56.4798163Z         "sha256": "84d4a2ad498b4f1553ab51fa1412d81a7a29a7a15d59ebd1c6e79bcc8c7c85ab"
+2026-12-04T20:39:56.4800136Z       },
+2026-12-04T20:39:56.4802825Z       "carr-library/packaging/RUNTIME_LAYOUT.md": {
+2026-12-04T20:39:56.4804310Z         "bytes": 3603,
+2026-12-04T20:39:56.4806195Z         "git_blob": "d1d7303d3d0e72c2b62a5cb2ae42a71b147aabaa",
+2026-12-04T20:39:56.4808220Z         "sha256": "7b65d75a7b8c298cc5e5bc0e3bc1f1e1deb670d0672c2f7d53c8f3d2a11cb811"
+2026-12-04T20:39:56.4810188Z       },
+2026-12-04T20:39:56.4812259Z       "carr-library/packaging/ResearchLibrary.cmd": {
+2026-12-04T20:39:56.4814096Z         "bytes": 917,
+2026-12-04T20:39:56.4816047Z         "git_blob": "8237cff7bee47d0aafea270700ce145b66d7f849",
+2026-12-04T20:39:56.4818042Z         "sha256": "9c9733de23d3fafe79d787345a847c17c04dd7ee48bf46d5d56cf135bc460e63"
+2026-12-04T20:39:56.4819919Z       },
+2026-12-04T20:39:56.4821980Z       "carr-library/packaging/Setup.cmd": {
+2026-12-04T20:39:56.4987477Z         "bytes": 738,
+2026-12-04T20:39:56.4988810Z         "git_blob": "9fdcf4766b317215442382cea368709d361c4013",
+2026-12-04T20:39:56.4991073Z         "sha256": "597b7e798477774c0eebb491bf7d771227530b6483d10b3b299740e2eb5bea09"
+2026-12-04T20:39:56.4993729Z       },
+2026-12-04T20:39:56.4996489Z       "carr-library/packaging/SetupLocalAudio.cmd": {
+2026-12-04T20:39:56.4998827Z         "bytes": 829,
+2026-12-04T20:39:56.5001396Z         "git_blob": "70d3abaf97eb1c72bfed143cd25ce2962360d46d",
+2026-12-04T20:39:56.5004076Z         "sha256": "446f936fd78444b72c1a08e66325bd033aee0b938a3befada5dea44782991439"
+2026-12-04T20:39:56.5006258Z       },
+2026-12-04T20:39:56.5008874Z       "carr-library/packaging/SetupLocalModel.cmd": {
+2026-12-04T20:39:56.5011155Z         "bytes": 578,
+2026-12-04T20:39:56.5013740Z         "git_blob": "5a5d4ef89b0285574b277c9137195f681bdf6e9b",
+2026-12-04T20:39:56.5016315Z         "sha256": "d1a1ff6b6d55c31b3def354267038e6e5dc48d60c8a273f542d56f057197844c"
+2026-12-04T20:39:56.5018469Z       },
+2026-12-04T20:39:56.5021083Z       "carr-library/packaging/SetupLocalMusicGen.cmd": {
+2026-12-04T20:39:56.5022964Z         "bytes": 595,
+2026-12-04T20:39:56.5024882Z         "git_blob": "3d98842c8fe676575180c03cfc3582c498fd1b61",
+2026-12-04T20:39:56.5027075Z         "sha256": "8664e72d94975ec63e88a2ef8deef2f3b0bd6f922d1850e06d44db82e8aaf3a6"
+2026-12-04T20:39:56.5029074Z       },
+2026-12-04T20:39:56.5031183Z       "carr-library/packaging/SetupLocalNative.cmd": {
+2026-12-04T20:39:56.5033221Z         "bytes": 485,
+2026-12-04T20:39:56.5035339Z         "git_blob": "e6227683a44d854fdb9c6a59f01fa27798d112eb",
+2026-12-04T20:39:56.5037281Z         "sha256": "a38e62d0a253fe81bf97180ab0e89ae9484e365af0213632d1e235e3186cff90"
+2026-12-04T20:39:56.5039030Z       },
+2026-12-04T20:39:56.5041177Z       "carr-library/packaging/SetupMicrosoftPrerequisite.cmd": {
+2026-12-04T20:39:56.5043082Z         "bytes": 758,
+2026-12-04T20:39:56.5045114Z         "git_blob": "fd3760d692af09794f656e4c3227176c7a632a85",
+2026-12-04T20:39:56.5047160Z         "sha256": "ea2c430d630c2e8ff98ea69032f072feecf3df54bfd55cf5cf428985ecadf3c0"
+2026-12-04T20:39:56.5048995Z       },
+2026-12-04T20:39:56.5051124Z       "carr-library/packaging/SetupUkrainianVoices.cmd": {
+2026-12-04T20:39:56.5053072Z         "bytes": 585,
+2026-12-04T20:39:56.5055138Z         "git_blob": "0f71d14e5958316ca9040f2536df08b5b246308f",
+2026-12-04T20:39:56.5057224Z         "sha256": "d9007e2c375d6fcad1dad53c20632b7251319c9b42883c5651166086e9483138"
+2026-12-04T20:39:56.5059242Z       },
+2026-12-04T20:39:56.5061284Z       "carr-library/packaging/StartLocalModel.cmd": {
+2026-12-04T20:39:56.5063062Z         "bytes": 573,
+2026-12-04T20:39:56.5065012Z         "git_blob": "5473817f86ebca7652ef30218ae383723e099b6c",
+2026-12-04T20:39:56.5067058Z         "sha256": "c8aac39a9b7a4ec2a713c33c41162bcde101d0f1a67141a91671830dea9cb8e9"
+2026-12-04T20:39:56.5068958Z       },
+2026-12-04T20:39:56.5070948Z       "carr-library/packaging/UV_SBOM.md": {
+2026-12-04T20:39:56.5072913Z         "bytes": 5748,
+2026-12-04T20:39:56.5075071Z         "git_blob": "4764c811c96d8b0f4892d92584b6e9d15015d792",
+2026-12-04T20:39:56.5077242Z         "sha256": "7627a28fbef0a4874e8e7afc8f338ec191bd438171c96f9b260c191ba984319a"
+2026-12-04T20:39:56.5078838Z       },
+2026-12-04T20:39:56.5080761Z       "carr-library/packaging/WINDOWS_WHEELHOUSE.md": {
+2026-12-04T20:39:56.5082484Z         "bytes": 7053,
+2026-12-04T20:39:56.5084460Z         "git_blob": "750c7fef53dcfe884f303c1dd974cf208d540ba5",
+2026-12-04T20:39:56.5086438Z         "sha256": "49cdfa725d553a91ad36544e426843232ce7ae7fd5e6e04986113742050c15c0"
+2026-12-04T20:39:56.5088348Z       },
+2026-12-04T20:39:56.5090446Z       "carr-library/packaging/add_native_runtime.py": {
+2026-12-04T20:39:56.5092421Z         "bytes": 10127,
+2026-12-04T20:39:56.5094474Z         "git_blob": "15d70e317bebe111c136910f091cbc2d02eeee2b",
+2026-12-04T20:39:56.5096611Z         "sha256": "56d8ba199d1b707001c377c2f2f394df17238973068d7d53bb4167773aeec9e0"
+2026-12-04T20:39:56.5098578Z       },
+2026-12-04T20:39:56.5100740Z       "carr-library/packaging/audio-runtime/source-lock.json": {
+2026-12-04T20:39:56.5102708Z         "bytes": 7780,
+2026-12-04T20:39:56.5104706Z         "git_blob": "53ab236497ca4644713a86714317198853ac9e17",
+2026-12-04T20:39:56.5106716Z         "sha256": "34992db6bd04f54e83a1ee3faa03c906b419f2c2289f8a86826106a71e163a86"
+2026-12-04T20:39:56.5108577Z       },
+2026-12-04T20:39:56.5110637Z       "carr-library/packaging/audio-test-cp311.lock": {
+2026-12-04T20:39:56.5112437Z         "bytes": 339,
+2026-12-04T20:39:56.5114392Z         "git_blob": "cf5eb835249079221e1d583456f13a3d70bf6aac",
+2026-12-04T20:39:56.5117023Z         "sha256": "7836d1394cbffb4dd5901d62cb77a538e7b9b16427956ba645b17f70e406b396"
+2026-12-04T20:39:56.5118997Z       },
+2026-12-04T20:39:56.5121062Z       "carr-library/packaging/audit_wheel_license_evidence.py": {
+2026-12-04T20:39:56.5122967Z         "bytes": 29744,
+2026-12-04T20:39:56.5125015Z         "git_blob": "0d81f3d9aa8acc9b094852eb9f93f2553bd9f28c",
+2026-12-04T20:39:56.5126906Z         "sha256": "876aa3f159793693ff8c71148ccec7aec0044c13579b6cbd89ffa2a4863b61a7"
+2026-12-04T20:39:56.5128854Z       },
+2026-12-04T20:39:56.5130974Z       "carr-library/packaging/build_supplied_asr_companion.py": {
+2026-12-04T20:39:56.5132867Z         "bytes": 25873,
+2026-12-04T20:39:56.5134893Z         "git_blob": "73cc59dcfdccbed9e9e2babe570293774af4d89d",
+2026-12-04T20:39:56.5136840Z         "sha256": "ff48d078cca99e71c01847206053bcfb0b93147207f840d5e6e69270a38c13f5"
+2026-12-04T20:39:56.5138764Z       },
+2026-12-04T20:39:56.5140720Z       "carr-library/packaging/build_windows_bundle.py": {
+2026-12-04T20:39:56.5142911Z         "bytes": 53848,
+2026-12-04T20:39:56.5144994Z         "git_blob": "6bc2b3e53b444c21c8d9009836ad9f493aa709e8",
+2026-12-04T20:39:56.5147076Z         "sha256": "8f8d31161fd066f5bb22398243aef45b9445cb91227c7f47c4aa746993d7f2da"
+2026-12-04T20:39:56.5149066Z       },
+2026-12-04T20:39:56.5151185Z       "carr-library/packaging/create_delivery.py": {
+2026-12-04T20:39:56.5152988Z         "bytes": 30353,
+2026-12-04T20:39:56.5155026Z         "git_blob": "a7bf913be687ef18b2135e296ed73ab4ec172156",
+2026-12-04T20:39:56.5157142Z         "sha256": "b7573beaa388fe43d1bb9093aea82c02c635870d1078580bbe441d7a39d36a2f"
+2026-12-04T20:39:56.5159114Z       },
+2026-12-04T20:39:56.5161168Z       "carr-library/packaging/daisy-validation-schemas.json": {
+2026-12-04T20:39:56.5163015Z         "bytes": 1239,
+2026-12-04T20:39:56.5165163Z         "git_blob": "b065cb7ede672ab7518dc78e16935da1e29cef52",
+2026-12-04T20:39:56.5167160Z         "sha256": "5d130fcdaa843b6a64330608db6cf0049b451910001b366572714956f0546699"
+2026-12-04T20:39:56.5169085Z       },
+2026-12-04T20:39:56.5171106Z       "carr-library/packaging/epubcheck.json": {
+2026-12-04T20:39:56.5172980Z         "bytes": 869,
+2026-12-04T20:39:56.5174931Z         "git_blob": "2c735b1bcdfb4710d41bec17eee8227e3b139279",
+2026-12-04T20:39:56.5176992Z         "sha256": "a8e1b142cba7879a08e25f98cebd0e40b13491af54a0fa24580b180089f30569"
+2026-12-04T20:39:56.5179014Z       },
+2026-12-04T20:39:56.5181295Z       "carr-library/packaging/install_windows.py": {
+2026-12-04T20:39:56.5183036Z         "bytes": 28090,
+2026-12-04T20:39:56.5185137Z         "git_blob": "d1d9314fd78cec4ece69398949018e8b79977ca9",
+2026-12-04T20:39:56.5187128Z         "sha256": "367eb5d816f83db6f3270dac10574b790a7afc3aea1d32e5917292f391fcb868"
+2026-12-04T20:39:56.5189023Z       },
+2026-12-04T20:39:56.5191052Z       "carr-library/packaging/model_bundle.py": {
+2026-12-04T20:39:56.5192905Z         "bytes": 5898,
+2026-12-04T20:39:56.5194977Z         "git_blob": "9108bcd44fd3ebedec4d288bd6927b0cb4caab0a",
+2026-12-04T20:39:56.5196919Z         "sha256": "04aa7ca357b69c7ec870c1edaaa8fd16dc625d9cc262d97219d59dc2007aca2e"
+2026-12-04T20:39:56.5198748Z       },
+2026-12-04T20:39:56.5200816Z       "carr-library/packaging/musicgen-setup/MUSICGEN_MODEL_CARD.md": {
+2026-12-04T20:39:56.5202747Z         "bytes": 12309,
+2026-12-04T20:39:56.5204785Z         "git_blob": "39a8aedec12016f9d880ff296fd473f6119d621f",
+2026-12-04T20:39:56.5206707Z         "sha256": "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d"
+2026-12-04T20:39:56.5208508Z       },
+2026-12-04T20:39:56.5210629Z       "carr-library/packaging/musicgen-setup/TRANSFORMERS_LICENSE.txt": {
+2026-12-04T20:39:56.5212444Z         "bytes": 11418,
+2026-12-04T20:39:56.5214531Z         "git_blob": "68b7d66c97d66c58de883ed0c451af2b3183e6f3",
+2026-12-04T20:39:56.5216471Z         "sha256": "77fd4710def9ec3c0f6225800e0235f15a425abd4a8b03559127fcd782612049"
+2026-12-04T20:39:56.5218352Z       },
+2026-12-04T20:39:56.5220445Z       "carr-library/packaging/musicgen-setup/source-lock.json": {
+2026-12-04T20:39:56.5222500Z         "bytes": 12720,
+2026-12-04T20:39:56.5224468Z         "git_blob": "049b39c46e9bb626f366ef6684a933d3527cdc88",
+2026-12-04T20:39:56.5226427Z         "sha256": "d94f76b3d4fd791ff98c44cc06c03b93f8b0e4c4edf122904474a2a5fa9d5c13"
+2026-12-04T20:39:56.5228259Z       },
+2026-12-04T20:39:56.5230388Z       "carr-library/packaging/native-launcher/README.md": {
+2026-12-04T20:39:56.5232256Z         "bytes": 4151,
+2026-12-04T20:39:56.5234307Z         "git_blob": "e42f7a12feaffb03f6d3063b7c368f59aa82d922",
+2026-12-04T20:39:56.5236444Z         "sha256": "9fa59c7c7724009ee32553984e38e59f6f78bf0344870e57d0fe5e27fa4f5f58"
+2026-12-04T20:39:56.5238287Z       },
+2026-12-04T20:39:56.5240381Z       "carr-library/packaging/native-launcher/build_launcher.py": {
+2026-12-04T20:39:56.5242352Z         "bytes": 5511,
+2026-12-04T20:39:56.5244307Z         "git_blob": "beb1c95f9ec999be261bda1c38593a4f849525d0",
+2026-12-04T20:39:56.5246306Z         "sha256": "bb47a3fb9b6e0ad73be48d6034b4cfd4452b3a6dbffb2a2dea3cc25447fab06c"
+2026-12-04T20:39:56.5248057Z       },
+2026-12-04T20:39:56.5250158Z       "carr-library/packaging/native-launcher/build_msvc.ps1": {
+2026-12-04T20:39:56.5252081Z         "bytes": 3335,
+2026-12-04T20:39:56.5254153Z         "git_blob": "5e4cb7103b78797fd46c1b0092b3b1c2d71b351d",
+2026-12-04T20:39:56.5256249Z         "sha256": "3bab5f4319b3f025ecb1aa027befd448bbf1cf567a660441e39744e2570255c8"
+2026-12-04T20:39:56.5258249Z       },
+2026-12-04T20:39:56.5260245Z       "carr-library/packaging/native-launcher/launcher.c": {
+2026-12-04T20:39:56.5262082Z         "bytes": 11448,
+2026-12-04T20:39:56.5264156Z         "git_blob": "ba94779d7d914fd3a32345fed4c3210cbd729a17",
+2026-12-04T20:39:56.5266097Z         "sha256": "76832fdb7cf75e7aabdce5dbe4c186aa17620ea1dde2c661de6598de2b304d87"
+2026-12-04T20:39:56.5268489Z       },
+2026-12-04T20:39:56.5270323Z       "carr-library/packaging/native-launcher/launcher.manifest": {
+2026-12-04T20:39:56.5272145Z         "bytes": 929,
+2026-12-04T20:39:56.5274142Z         "git_blob": "cfaea634d9705ae75f23b9423350e051cce7b732",
+2026-12-04T20:39:56.5276222Z         "sha256": "a1a68c930e5bd6380727f6fc88c49c4ba9b84dd8e688a48fb32857c58b6b1f1a"
+2026-12-04T20:39:56.5278223Z       },
+2026-12-04T20:39:56.5280287Z       "carr-library/packaging/native-launcher/launcher.rc": {
+2026-12-04T20:39:56.5282753Z         "bytes": 25,
+2026-12-04T20:39:56.5284693Z         "git_blob": "7cf42ebb63320940ad33bda24747a292bd67ed63",
+2026-12-04T20:39:56.5286711Z         "sha256": "1b5c2ee4213d3967649d8f2bb469081bbc910f0614125968e668a79c072a3db2"
+2026-12-04T20:39:56.5288722Z       },
+2026-12-04T20:39:56.5290689Z       "carr-library/packaging/native-launcher/launcher_core.h": {
+2026-12-04T20:39:56.5292584Z         "bytes": 2359,
+2026-12-04T20:39:56.5294674Z         "git_blob": "456ff2695b5b5749290e054d1f8031e483999374",
+2026-12-04T20:39:56.5296633Z         "sha256": "d6dcc488585e38acdc2d11ab014c18b0a38d3b23650b3eab1c3f2aa7310a0a1b"
+2026-12-04T20:39:56.5298515Z       },
+2026-12-04T20:39:56.5301240Z       "carr-library/packaging/native-launcher/probe_installed_windows.py": {
+2026-12-04T20:39:56.5303109Z         "bytes": 2149,
+2026-12-04T20:39:56.5305215Z         "git_blob": "5f34976bad8376469decfc5cfc5a00c5f13eec9e",
+2026-12-04T20:39:56.5307432Z         "sha256": "02c902c1e477addb0f38b978a2cfd1619bea0f8a964c8e57a6346330e68cf5fc"
+2026-12-04T20:39:56.5309439Z       },
+2026-12-04T20:39:56.5311493Z       "carr-library/packaging/native-launcher/probe_pe.py": {
+2026-12-04T20:39:56.5313487Z         "bytes": 8619,
+2026-12-04T20:39:56.5315566Z         "git_blob": "ca389c5a6289b7ad0e6e76c0f3330d6099402a8e",
+2026-12-04T20:39:56.5317530Z         "sha256": "2461eb9f89587ba6f3b1ddf57400faa05c652eea2e64311ba1f3cc19235f4bf7"
+2026-12-04T20:39:56.5319393Z       },
+2026-12-04T20:39:56.5321484Z       "carr-library/packaging/native-launcher/probe_windows.py": {
+2026-12-04T20:39:56.5323443Z         "bytes": 6744,
+2026-12-04T20:39:56.5325393Z         "git_blob": "c372e9dcfc39f72472483baac7bdedc285ab20ea",
+2026-12-04T20:39:56.5327373Z         "sha256": "d15478d091a9f74798c4c7e8af0b78cf7ce5b38ac71de2c91259b3257543e0d7"
+2026-12-04T20:39:56.5329263Z       },
+2026-12-04T20:39:56.5331369Z       "carr-library/packaging/native-launcher/test_launcher_core.c": {
+2026-12-04T20:39:56.5333231Z         "bytes": 1479,
+2026-12-04T20:39:56.5335232Z         "git_blob": "ad1da0c1511ec18b9a22cf9386062d0c5ecd3447",
+2026-12-04T20:39:56.5337237Z         "sha256": "851e7336ed86ba069ffc0e77906e0e505fdf7e5d0d05e42ad92d6a0500e8e4e4"
+2026-12-04T20:39:56.5339117Z       },
+2026-12-04T20:39:56.5341217Z       "carr-library/packaging/native-launcher/toolchain.lock.json": {
+2026-12-04T20:39:56.5343050Z         "bytes": 591,
+2026-12-04T20:39:56.5345115Z         "git_blob": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91",
+2026-12-04T20:39:56.5347285Z         "sha256": "8b54b661859effc9a0a4447da2636dbe5b4bf68918ac5d3ec1e2c163bb79bd50"
+2026-12-04T20:39:56.5349178Z       },
+2026-12-04T20:39:56.5351291Z       "carr-library/packaging/native-launcher/windows_child_probe.c": {
+2026-12-04T20:39:56.5353157Z         "bytes": 2526,
+2026-12-04T20:39:56.5355150Z         "git_blob": "0cd3039053be35eb3e9f76960eccc7557d73e46d",
+2026-12-04T20:39:56.5357197Z         "sha256": "2e7e8b2dae95b2a7a8b89675815a7804644ac4e90c02622290002729d3179b15"
+2026-12-04T20:39:56.5359185Z       },
+2026-12-04T20:39:56.5361236Z       "carr-library/packaging/native-launcher/windows_ci_steps.yml": {
+2026-12-04T20:39:56.5363039Z         "bytes": 1985,
+2026-12-04T20:39:56.5365105Z         "git_blob": "a2e2fad74517ed43523310f9acc97bdc6f1f8b6a",
+2026-12-04T20:39:56.5367126Z         "sha256": "8aeb8d44a489d9c9c1257a9682b6a80214f7ad7a79bdaba6d1c67ba673047fcf"
+2026-12-04T20:39:56.5368993Z       },
+2026-12-04T20:39:56.5370957Z       "carr-library/packaging/native-runtime/README.txt": {
+2026-12-04T20:39:56.5372929Z         "bytes": 992,
+2026-12-04T20:39:56.5374936Z         "git_blob": "3c1a278382b212452c98d6faf80b1eddaff15800",
+2026-12-04T20:39:56.5376868Z         "sha256": "e685c5510e456e5b4c36fd93b1f35e7df0cd3b74504903175a7b53035cdd37fc"
+2026-12-04T20:39:56.5378791Z       },
+2026-12-04T20:39:56.5380947Z       "carr-library/packaging/native-runtime/pe-compatibility.json": {
+2026-12-04T20:39:56.5382827Z         "bytes": 133207,
+2026-12-04T20:39:56.5384916Z         "git_blob": "62ba1121ae932c7fb7b24e0f853bf3f15dfa7f32",
+2026-12-04T20:39:56.5387176Z         "sha256": "dd2fe3da5bff6d0488f09cded05d9e8a5a87d54edd6ea75cb4084a13c55d9350"
+2026-12-04T20:39:56.5388754Z       },
+2026-12-04T20:39:56.5390915Z       "carr-library/packaging/native-runtime/source-lock.json": {
+2026-12-04T20:39:56.5392811Z         "bytes": 1975,
+2026-12-04T20:39:56.5394822Z         "git_blob": "f6452ed7bd1c13da81b04835edf546038e4ee1b6",
+2026-12-04T20:39:56.5396848Z         "sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad"
+2026-12-04T20:39:56.5398787Z       },
+2026-12-04T20:39:56.5400863Z       "carr-library/packaging/offline_pdf_smoke.py": {
+2026-12-04T20:39:56.5402624Z         "bytes": 4033,
+2026-12-04T20:39:56.5404545Z         "git_blob": "58d007760e9ae99deea02ddd59efcb11ac74e8e6",
+2026-12-04T20:39:56.5406534Z         "sha256": "886a8e02f62e162cba548bf79eaa936f5b48658cf0c235daba7cec2460cf135b"
+2026-12-04T20:39:56.5408527Z       },
+2026-12-04T20:39:56.5410550Z       "carr-library/packaging/piper-windows.lock.json": {
+2026-12-04T20:39:56.5412464Z         "bytes": 2879,
+2026-12-04T20:39:56.5414480Z         "git_blob": "3be20b1384a11cfbd7dfbb610dca7cad2e908a08",
+2026-12-04T20:39:56.5416582Z         "sha256": "3f0282878db14d2703b27987affacc7beda8ec1b43bf319daae27b89e7e66c9d"
+2026-12-04T20:39:56.5418407Z       },
+2026-12-04T20:39:56.5420484Z       "carr-library/packaging/prepare_ffmpeg_runtime.py": {
+2026-12-04T20:39:56.5422231Z         "bytes": 9055,
+2026-12-04T20:39:56.5424141Z         "git_blob": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+2026-12-04T20:39:56.5426238Z         "sha256": "d14ec8d07b4b6d6ad07674b270ef6c887c7add6655042c865c50cb0cee24992e"
+2026-12-04T20:39:56.5428150Z       },
+2026-12-04T20:39:56.5430078Z       "carr-library/packaging/prepare_native_runtime.py": {
+2026-12-04T20:39:56.5431915Z         "bytes": 5996,
+2026-12-04T20:39:56.5433806Z         "git_blob": "14c8d03bafe35778a57862e896e17da57ebc719e",
+2026-12-04T20:39:56.5435919Z         "sha256": "d925b6007daac83d993664731478456754b03b2a4a80274c90dea20d4c8e5cdf"
+2026-12-04T20:39:56.5437782Z       },
+2026-12-04T20:39:56.5440019Z       "carr-library/packaging/prepare_nemo_diarization.py": {
+2026-12-04T20:39:56.5441983Z         "bytes": 15548,
+2026-12-04T20:39:56.5444495Z         "git_blob": "51d5513449150122b776e821a1280ea28fcf7681",
+2026-12-04T20:39:56.5446528Z         "sha256": "63002fc35e703d24ad70ccdb0460c7bf533222159f9200c0bdb8dc57727c0d38"
+2026-12-04T20:39:56.5448313Z       },
+2026-12-04T20:39:56.5450475Z       "carr-library/packaging/prepare_piper_voice.py": {
+2026-12-04T20:39:56.5452303Z         "bytes": 13420,
+2026-12-04T20:39:56.5454219Z         "git_blob": "51190462ea568fa069576f253f6f50af0471763b",
+2026-12-04T20:39:56.5456517Z         "sha256": "83c3fa02e6b379b0d1ea0f6abfa2cf11391139e0d70cdcd0c9e295f29df4cb6e"
+2026-12-04T20:39:56.5458423Z       },
+2026-12-04T20:39:56.5460396Z       "carr-library/packaging/prepare_windows_ocr.py": {
+2026-12-04T20:39:56.5462436Z         "bytes": 10754,
+2026-12-04T20:39:56.5464321Z         "git_blob": "f663d828e8c17fcfe622bef53d9b1c579b2541b3",
+2026-12-04T20:39:56.5466497Z         "sha256": "cbd7512fe80a1310dcf7b994975264e8b21fafac669f54de0def303381da449d"
+2026-12-04T20:39:56.5468548Z       },
+2026-12-04T20:39:56.5470932Z       "carr-library/packaging/qwen-setup/LLAMA_LICENSE.txt": {
+2026-12-04T20:39:56.5472894Z         "bytes": 1078,
+2026-12-04T20:39:56.5474983Z         "git_blob": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a",
+2026-12-04T20:39:56.5477163Z         "sha256": "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d"
+2026-12-04T20:39:56.5479259Z       },
+2026-12-04T20:39:56.5481297Z       "carr-library/packaging/qwen-setup/LLVM_LICENSE.txt": {
+2026-12-04T20:39:56.5483083Z         "bytes": 15141,
+2026-12-04T20:39:56.5485125Z         "git_blob": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe",
+2026-12-04T20:39:56.5487056Z         "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+2026-12-04T20:39:56.5488946Z       },
+2026-12-04T20:39:56.5490986Z       "carr-library/packaging/qwen-setup/QWEN_LICENSE.txt": {
+2026-12-04T20:39:56.5493042Z         "bytes": 11343,
+2026-12-04T20:39:56.5494959Z         "git_blob": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+2026-12-04T20:39:56.5496922Z         "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+2026-12-04T20:39:56.5498803Z       },
+2026-12-04T20:39:56.5500789Z       "carr-library/packaging/qwen-setup/QWEN_MODEL_CARD.md": {
+2026-12-04T20:39:56.5502555Z         "bytes": 6240,
+2026-12-04T20:39:56.5504443Z         "git_blob": "4e9536cebaeb5cac673952ad5d0eeae469900f81",
+2026-12-04T20:39:56.5506587Z         "sha256": "f366f33bbf6bcadbb7d87f0a21a7b65584a56b8d58b0743c77c88bee625b93a6"
+2026-12-04T20:39:56.5508588Z       },
+2026-12-04T20:39:56.5510617Z       "carr-library/packaging/qwen-setup/source-lock.json": {
+2026-12-04T20:39:56.5512435Z         "bytes": 7837,
+2026-12-04T20:39:56.5514472Z         "git_blob": "fe41486242086f745062a45c06d460fbad36c749",
+2026-12-04T20:39:56.5516401Z         "sha256": "de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e"
+2026-12-04T20:39:56.5518385Z       },
+2026-12-04T20:39:56.5520404Z       "carr-library/packaging/requirements-layout.lock": {
+2026-12-04T20:39:56.5522183Z         "bytes": 254,
+2026-12-04T20:39:56.5524318Z         "git_blob": "c9ba480fbc078edfc4a8d896e101b91433b44901",
+2026-12-04T20:39:56.5526243Z         "sha256": "413b35be3c20734eb88c9b0ba2ae4231019bae92f177cd8ea4ff705cc6737fae"
+2026-12-04T20:39:56.5528258Z       },
+2026-12-04T20:39:56.5530298Z       "carr-library/packaging/requirements-pdf-smoke.lock": {
+2026-12-04T20:39:56.5532173Z         "bytes": 190,
+2026-12-04T20:39:56.5534165Z         "git_blob": "53685172b2ea62d619a6c669fb65fb30615c6568",
+2026-12-04T20:39:56.5536221Z         "sha256": "9e3536c5b09e93be66aa6c57d9ef622402231c22f597dd013508f840830fb438"
+2026-12-04T20:39:56.5538105Z       },
+2026-12-04T20:39:56.5540074Z       "carr-library/packaging/res10_core_delivery.py": {
+2026-12-04T20:39:56.5541886Z         "bytes": 12985,
+2026-12-04T20:39:56.5543749Z         "git_blob": "dbe3f8dea3f333640869fb9e2cb0dd1817880478",
+2026-12-04T20:39:56.5545697Z         "sha256": "40419f39c1c89edb5144fc9abeb4d269f0204e30696c80cc014d0eb479bfa72e"
+2026-12-04T20:39:56.5547493Z       },
+2026-12-04T20:39:56.5549512Z       "carr-library/packaging/res10_private_package.py": {
+2026-12-04T20:39:56.5551266Z         "bytes": 20271,
+2026-12-04T20:39:56.5553179Z         "git_blob": "c8785ec354e04c488ef28ec27c8e6e076ee48e76",
+2026-12-04T20:39:56.5555149Z         "sha256": "1162f68b47d2527c298c11b3a7fe8d1900307776c0c3bb8b8e6c7d10126ede18"
+2026-12-04T20:39:56.5557060Z       },
+2026-12-04T20:39:56.5559109Z       "carr-library/packaging/retain_owner_draft.py": {
+2026-12-04T20:39:56.5560983Z         "bytes": 23066,
+2026-12-04T20:39:56.5563033Z         "git_blob": "6bc58bcfb811c6c85013ce6685dc26b6fbff14b7",
+2026-12-04T20:39:56.5565105Z         "sha256": "0a42643eba8bcb26ed7379969235d699d9a9f4340c16a5014f47b8a3183293b6"
+2026-12-04T20:39:56.5566994Z       },
+2026-12-04T20:39:56.5569062Z       "carr-library/packaging/runtime-notices/LICENSE.bzip2.txt": {
+2026-12-04T20:39:56.5571003Z         "bytes": 1780,
+2026-12-04T20:39:56.5572957Z         "git_blob": "cf96e1cb95cfcee7d762ba176bc5a953060e7003",
+2026-12-04T20:39:56.5575043Z         "sha256": "bd5628cc76fb0ebf9c657d1dd4d1a240a1a7b216c31663e7bbf1131c0b70a910"
+2026-12-04T20:39:56.5576962Z       },
+2026-12-04T20:39:56.5579061Z       "carr-library/packaging/runtime-notices/LICENSE.cpython.txt": {
+2026-12-04T20:39:56.5580904Z         "bytes": 36935,
+2026-12-04T20:39:56.5582935Z         "git_blob": "2308494de96a4a483e9aa7e9e1eb8dddb03f099d",
+2026-12-04T20:39:56.5584869Z         "sha256": "8fe98bf9822926d854f56ffd8d97877d8b942617aa44eb7ea77fd99e22f2537e"
+2026-12-04T20:39:56.5586774Z       },
+2026-12-04T20:39:56.5588843Z       "carr-library/packaging/runtime-notices/LICENSE.libffi.txt": {
+2026-12-04T20:39:56.5590745Z         "bytes": 1153,
+2026-12-04T20:39:56.5592779Z         "git_blob": "ad3c09a2dc506f8cdd6ef35cc11daa276c8d662c",
+2026-12-04T20:39:56.5595371Z         "sha256": "9afb8970cd29fc1031fa647278e4bef613399e2e3468a1e3a397f4d158c6101c"
+2026-12-04T20:39:56.5596742Z       },
+2026-12-04T20:39:56.5598663Z       "carr-library/packaging/runtime-notices/LICENSE.liblzma.txt": {
+2026-12-04T20:39:56.5600534Z         "bytes": 673,
+2026-12-04T20:39:56.5602582Z         "git_blob": "71bace856d56870590508924bea22e7c361ebb6b",
+2026-12-04T20:39:56.5604616Z         "sha256": "d87d218dd908b3243ec4cbc72af400e5b7437513ea9d9229291d0812b8464fec"
+2026-12-04T20:39:56.5606496Z       },
+2026-12-04T20:39:56.5608570Z       "carr-library/packaging/runtime-notices/LICENSE.libuuid.txt": {
+2026-12-04T20:39:56.5610808Z         "bytes": 1459,
+2026-12-04T20:39:56.5613023Z         "git_blob": "77dfae44b7606110a5535148c924f140c9e21086",
+2026-12-04T20:39:56.5614988Z         "sha256": "cbccaa3efe07a9a602751375085be572d4410a250b996716fbe8c5255c7ec6f2"
+2026-12-04T20:39:56.5616846Z       },
+2026-12-04T20:39:56.5619290Z       "carr-library/packaging/runtime-notices/LICENSE.openssl-3.txt": {
+2026-12-04T20:39:56.5621536Z         "bytes": 10352,
+2026-12-04T20:39:56.5623658Z         "git_blob": "3e705150955c622ca1e9d2c71a9c3dfe2c830fcb",
+2026-12-04T20:39:56.5625433Z         "sha256": "ed72ce2b51ee58f117e5a021e2e04af158857f40269fbc03491f0b2a99dbcc96"
+2026-12-04T20:39:56.5627217Z       },
+2026-12-04T20:39:56.5629282Z       "carr-library/packaging/runtime-notices/LICENSE.sqlite.txt": {
+2026-12-04T20:39:56.5631232Z         "bytes": 1504,
+2026-12-04T20:39:56.5633293Z         "git_blob": "f43ea61f9d596168ad892459091c8377dc4e2892",
+2026-12-04T20:39:56.5635309Z         "sha256": "d8eb9aba7ef6b5ed06cb3ec19a7242316af2e5933c638eb67fb781c13884e01d"
+2026-12-04T20:39:56.5637314Z       },
+2026-12-04T20:39:56.5639324Z       "carr-library/packaging/runtime-notices/LICENSE.tcl.txt": {
+2026-12-04T20:39:56.5641247Z         "bytes": 2295,
+2026-12-04T20:39:56.5643207Z         "git_blob": "393489a07af7eccf240029f62ce513e6fdc1e96e",
+2026-12-04T20:39:56.5645222Z         "sha256": "41613eabfc08921a7da9c4bfd7f3ce5d5406f55214b253d89f392ed86eebeb8f"
+2026-12-04T20:39:56.5647127Z       },
+2026-12-04T20:39:56.5649212Z       "carr-library/packaging/runtime-notices/LICENSE.tix.txt": {
+2026-12-04T20:39:56.5651130Z         "bytes": 2880,
+2026-12-04T20:39:56.5653178Z         "git_blob": "e9d1a6164d3d76c4c16637a8ecb50e13ca6745b6",
+2026-12-04T20:39:56.5655173Z         "sha256": "8cdff3addb9e9eb108c78e2cf5e05f26b216c098304945733bbec382b2eaef66"
+2026-12-04T20:39:56.5657060Z       },
+2026-12-04T20:39:56.5659127Z       "carr-library/packaging/runtime-notices/SOURCES.json": {
+2026-12-04T20:39:56.5660983Z         "bytes": 2181,
+2026-12-04T20:39:56.5663056Z         "git_blob": "145181f42f418ebb70624de52407ac85401e0756",
+2026-12-04T20:39:56.5665032Z         "sha256": "f534b5e6b531465c2a2de20c4a85541296cd1f95186e7ced618a411e0ee3c6b9"
+2026-12-04T20:39:56.5666923Z       },
+2026-12-04T20:39:56.5668978Z       "carr-library/packaging/runtime_layout.py": {
+2026-12-04T20:39:56.5670728Z         "bytes": 1261,
+2026-12-04T20:39:56.5672597Z         "git_blob": "0310bfcdb5d0ff29daad750887d285962b9a3469",
+2026-12-04T20:39:56.5674653Z         "sha256": "a2da9efd6fd0c592b8d6a4fe5c773f00c29702ecd3f17e5f3db7451d3634a186"
+2026-12-04T20:39:56.5676550Z       },
+2026-12-04T20:39:56.5678736Z       "carr-library/packaging/setup-dependencies.json": {
+2026-12-04T20:39:56.5680966Z         "bytes": 768,
+2026-12-04T20:39:56.5683145Z         "git_blob": "c113ee326e47b4df25c0d180cd305c7757a75676",
+2026-12-04T20:39:56.5685195Z         "sha256": "0314220c442ef844c165a7cd4c3e6df7b381fd6f4d5b10905f8ea6d98ee0277d"
+2026-12-04T20:39:56.5687243Z       },
+2026-12-04T20:39:56.5689172Z       "carr-library/packaging/setup_local_audio.py": {
+2026-12-04T20:39:56.5690973Z         "bytes": 22641,
+2026-12-04T20:39:56.5692824Z         "git_blob": "96d14c59b6a4eebce7f56c21e1f412a1016f782e",
+2026-12-04T20:39:56.5694905Z         "sha256": "5aad6b1c9b1084d3dd00b68c9f67a4fe858d77259d10adf803e7b8acca5a5f3f"
+2026-12-04T20:39:56.5696913Z       },
+2026-12-04T20:39:56.5699162Z       "carr-library/packaging/setup_local_model.py": {
+2026-12-04T20:39:56.5700943Z         "bytes": 26609,
+2026-12-04T20:39:56.5702933Z         "git_blob": "056417b51a8a61ae2d2783a532ae5830fc8d376f",
+2026-12-04T20:39:56.5704781Z         "sha256": "85dc6efe8b6bec21e0b76403004f2e54ab0f98cfb6c052cdee6c2105ccd98c36"
+2026-12-04T20:39:56.5706762Z       },
+2026-12-04T20:39:56.5708788Z       "carr-library/packaging/setup_local_musicgen.py": {
+2026-12-04T20:39:56.5710683Z         "bytes": 40813,
+2026-12-04T20:39:56.5712663Z         "git_blob": "a259def57ef305eaa7c2b6ff65b3bf9d787a86dc",
+2026-12-04T20:39:56.5714599Z         "sha256": "b217d6e75b56478f7aa0a36be3c45bf3799f4aabca09fe43d2f024e3c8daaca7"
+2026-12-04T20:39:56.5716501Z       },
+2026-12-04T20:39:56.5718599Z       "carr-library/packaging/setup_local_native.py": {
+2026-12-04T20:39:56.5720673Z         "bytes": 26235,
+2026-12-04T20:39:56.5722929Z         "git_blob": "23e320e961667c60231eb340ca7185dce556eedf",
+2026-12-04T20:39:56.5724878Z         "sha256": "04977a5b914b568c8a038b7200a8c5ddf24b5ea2205ff44d879fbfb30b8241cf"
+2026-12-04T20:39:56.5726805Z       },
+2026-12-04T20:39:56.5728911Z       "carr-library/packaging/setup_local_native_copy.py": {
+2026-12-04T20:39:56.5730750Z         "bytes": 41759,
+2026-12-04T20:39:56.5732812Z         "git_blob": "825c69ed367c9dd7aa32be55d527fb88f0079fcc",
+2026-12-04T20:39:56.5734673Z         "sha256": "e793470884b7d64799d88c1a4c696093259fe373306c5e219cb556b3151741eb"
+2026-12-04T20:39:56.5736625Z       },
+2026-12-04T20:39:56.5738578Z       "carr-library/packaging/setup_microsoft_prerequisite.py": {
+2026-12-04T20:39:56.5740516Z         "bytes": 26412,
+2026-12-04T20:39:56.5742521Z         "git_blob": "f677c6a7981800f7c73ab310fb7113bfa20f71c2",
+2026-12-04T20:39:56.5744479Z         "sha256": "64aeec113fd582cb3fc76fb236a8c1a23177119ac2cbf3520d52c898c8a55701"
+2026-12-04T20:39:56.5746335Z       },
+2026-12-04T20:39:56.5748292Z       "carr-library/packaging/setup_ukrainian_voices.py": {
+2026-12-04T20:39:56.5750184Z         "bytes": 17125,
+2026-12-04T20:39:56.5752154Z         "git_blob": "6f91f75971a980ea6223e2a8d059a42fddef7146",
+2026-12-04T20:39:56.5754177Z         "sha256": "7875083f9d50a7936e8a28c0d5188f39ae53715bf095262a2aac73d5c8587d9c"
+2026-12-04T20:39:56.5756153Z       },
+2026-12-04T20:39:56.5758246Z       "carr-library/packaging/source_wheel.py": {
+2026-12-04T20:39:56.5760029Z         "bytes": 14980,
+2026-12-04T20:39:56.5762036Z         "git_blob": "8e74ae23a7f299824dcee67c326580738be98651",
+2026-12-04T20:39:56.5763926Z         "sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
+2026-12-04T20:39:56.5765777Z       },
+2026-12-04T20:39:56.5768251Z       "carr-library/packaging/spellcheck-sbom.json": {
+2026-12-04T20:39:56.5770127Z         "bytes": 1548,
+2026-12-04T20:39:56.5772084Z         "git_blob": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+2026-12-04T20:39:56.5774178Z         "sha256": "013e3087790ac1e003c09c1e8195becbde5c786de37c92afcf902e845d6d2016"
+2026-12-04T20:39:56.5776196Z       },
+2026-12-04T20:39:56.5778276Z       "carr-library/packaging/spellcheck.lock": {
+2026-12-04T20:39:56.5788850Z         "bytes": 202,
+2026-12-04T20:39:56.5789250Z         "git_blob": "bfb377fc44e6b10a0645e0ed5c414431fa687d93",
+2026-12-04T20:39:56.5789697Z         "sha256": "48298b3334d9c85f80a7ac1432825d8f493cb6f696d658ee9697dd472106e6da"
+2026-12-04T20:39:56.5790283Z       },
+2026-12-04T20:39:56.5790800Z       "carr-library/packaging/supplied-asr-build-requirements.txt": {
+2026-12-04T20:39:56.5791404Z         "bytes": 114,
+2026-12-04T20:39:56.5791670Z         "git_blob": "ca4555842f98f51c6dd9f056ecee6440e1fc1027",
+2026-12-04T20:39:56.5793333Z         "sha256": "7a5c50936022278b544d673c6d7dd26f4f1993bb25989eec124c4f23e70ac723"
+2026-12-04T20:39:56.5795316Z       },
+2026-12-04T20:39:56.5797463Z       "carr-library/packaging/trusted-client-dependencies.json": {
+2026-12-04T20:39:56.5799454Z         "bytes": 4238,
+2026-12-04T20:39:56.5801635Z         "git_blob": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+2026-12-04T20:39:56.5803657Z         "sha256": "c93c997e9fda39686a485f90d983bc865f1fb01efb7da4279d4d5a83d5bff310"
+2026-12-04T20:39:56.5805510Z       },
+2026-12-04T20:39:56.5807566Z       "carr-library/packaging/trusted-client.lock": {
+2026-12-04T20:39:56.5809319Z         "bytes": 13946,
+2026-12-04T20:39:56.5811161Z         "git_blob": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+2026-12-04T20:39:56.5813155Z         "sha256": "51117188b2dbce9dac63c45ffdf0e913b19778eb8e44f1dcfb6a2a723d5ff856"
+2026-12-04T20:39:56.5815030Z       },
+2026-12-04T20:39:56.5817049Z       "carr-library/packaging/uv_sbom_smoke.py": {
+2026-12-04T20:39:56.5818862Z         "bytes": 4698,
+2026-12-04T20:39:56.5820695Z         "git_blob": "8077ada90c40d9cc4246eb3a293990f983c95e88",
+2026-12-04T20:39:56.5822681Z         "sha256": "d43b4326d9a74fc6c140e98dd162e009e1b3f05a3d7e5e9ee622e6db0ccea9d5"
+2026-12-04T20:39:56.5824521Z       },
+2026-12-04T20:39:56.5826596Z       "carr-library/packaging/wheel-notices/SOURCES.json": {
+2026-12-04T20:39:56.5828567Z         "bytes": 1050,
+2026-12-04T20:39:56.5830656Z         "git_blob": "2319eb12c065ee1631ac279ea4e51c1fb99e0b2b",
+2026-12-04T20:39:56.5832694Z         "sha256": "59c60335efc1d6d6da2336dd7939804d08e7ee272581244edfb49194f75d2b82"
+2026-12-04T20:39:56.5834674Z       },
+2026-12-04T20:39:56.5836728Z       "carr-library/packaging/wheel-notices/flatbuffers-LICENSE.txt": {
+2026-12-04T20:39:56.5838561Z         "bytes": 11358,
+2026-12-04T20:39:56.5840581Z         "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+2026-12-04T20:39:56.5842517Z         "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+2026-12-04T20:39:56.5844337Z       },
+2026-12-04T20:39:56.5846425Z       "carr-library/packaging/wheel-notices/loguru-LICENSE.txt": {
+2026-12-04T20:39:56.5848264Z         "bytes": 1056,
+2026-12-04T20:39:56.5850293Z         "git_blob": "5285f420ff222526f9afa7acf507362367132f9c",
+2026-12-04T20:39:56.5852226Z         "sha256": "b35d026cc7aca9d5859a02eb87ddf7a386a24c986838651bd1f283f94e003327"
+2026-12-04T20:39:56.5854118Z       },
+2026-12-04T20:39:56.5856189Z       "carr-library/packaging/wheel-notices/tokenizers-LICENSE.txt": {
+2026-12-04T20:39:56.5858156Z         "bytes": 11357,
+2026-12-04T20:39:56.5860304Z         "git_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+2026-12-04T20:39:56.5862325Z         "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+2026-12-04T20:39:56.5864179Z       },
+2026-12-04T20:39:56.5866256Z       "carr-library/packaging/windows-cp311.lock": {
+2026-12-04T20:39:56.5868077Z         "bytes": 34447,
+2026-12-04T20:39:56.5870011Z         "git_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+2026-12-04T20:39:56.5872116Z         "sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c"
+2026-12-04T20:39:56.5874069Z       },
+2026-12-04T20:39:56.5876153Z       "carr-library/packaging/windows-ocr.lock.json": {
+2026-12-04T20:39:56.5878085Z         "bytes": 442575,
+2026-12-04T20:39:56.5880092Z         "git_blob": "7311c6bed03dea727f63cd369d95be44a8bb93e3",
+2026-12-04T20:39:56.5882116Z         "sha256": "02aadefa97724ad5b1ab74fb7bd19b430f9a0d0a56c86bd71648376aa3f365bc"
+2026-12-04T20:39:56.5883964Z       },
+2026-12-04T20:39:56.5885973Z       "carr-library/packaging/windows-python.json": {
+2026-12-04T20:39:56.5888019Z         "bytes": 822,
+2026-12-04T20:39:56.5890030Z         "git_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+2026-12-04T20:39:56.5892043Z         "sha256": "5b182edde45a20c40e879e3f5d933ad34433ede426806e86c7b4417df1a8491b"
+2026-12-04T20:39:56.5893964Z       },
+2026-12-04T20:39:56.5896008Z       "carr-library/packaging/windows-roots.in": {
+2026-12-04T20:39:56.5897930Z         "bytes": 232,
+2026-12-04T20:39:56.5899940Z         "git_blob": "4624cc89fc3794f342a269c96608beaacec7718a",
+2026-12-04T20:39:56.5901852Z         "sha256": "05ac9d702fae6ee1e3e1b2eee495418708648ba3fce81edd56ff82883762a8b3"
+2026-12-04T20:39:56.5903658Z       },
+2026-12-04T20:39:56.5906002Z       "carr-library/packaging/windows-sbom.cdx.json": {
+2026-12-04T20:39:56.5907848Z         "bytes": 15736,
+2026-12-04T20:39:56.5909895Z         "git_blob": "9999ae35146cc13ffc070e9407829e795eb4df5f",
+2026-12-04T20:39:56.5911795Z         "sha256": "c850fa6e14e08b89311f753b755842275f343dd5c3f31c486cfba58e95f47ebe"
+2026-12-04T20:39:56.5913741Z       },
+2026-12-04T20:39:56.5915756Z       "carr-library/packaging/windows-semantic-cp311.lock": {
+2026-12-04T20:39:56.5917576Z         "bytes": 97313,
+2026-12-04T20:39:56.5919614Z         "git_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+2026-12-04T20:39:56.5921503Z         "sha256": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7"
+2026-12-04T20:39:56.5923335Z       },
+2026-12-04T20:39:56.5925780Z       "carr-library/packaging/windows-semantic-roots.in": {
+2026-12-04T20:39:56.5927675Z         "bytes": 342,
+2026-12-04T20:39:56.5929701Z         "git_blob": "2337475f04779ef026792ca43f3d605ec4987455",
+2026-12-04T20:39:56.5931784Z         "sha256": "8540b10018fe2f43ba24301d8f0b57288883e8b7bda923d501dd074bda283b6a"
+2026-12-04T20:39:56.5933598Z       },
+2026-12-04T20:39:56.5935734Z       "carr-library/packaging/windows-semantic-sbom.cdx.json": {
+2026-12-04T20:39:56.5937639Z         "bytes": 45986,
+2026-12-04T20:39:56.5939664Z         "git_blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+2026-12-04T20:39:56.5941592Z         "sha256": "3a20c90221460285c7e0a8a4bbd5a753c528936e4eb85c96500d6d6d19d65cc9"
+2026-12-04T20:39:56.5943537Z       },
+2026-12-04T20:39:56.5945531Z       "carr-library/packaging/windows-sync-cp311.lock": {
+2026-12-04T20:39:56.5947429Z         "bytes": 596,
+2026-12-04T20:39:56.5949439Z         "git_blob": "cd9c18a24d7a7ac203d81cf6a8d82d8bcb8f8ab3",
+2026-12-04T20:39:56.5951341Z         "sha256": "0a827bc66a49ddd698a97f4ae4e4d39006e734b2fefd0fc2994875e41275ebdf"
+2026-12-04T20:39:56.5953208Z       },
+2026-12-04T20:39:56.5955223Z       "carr-library/packaging/windows-sync-test-cp311.lock": {
+2026-12-04T20:39:56.5957061Z         "bytes": 961,
+2026-12-04T20:39:56.5959101Z         "git_blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+2026-12-04T20:39:56.5961227Z         "sha256": "ea8bab4a5fc3b7e579f75244439ddc1a38872070a46867f9f18719bec7af69fc"
+2026-12-04T20:39:56.5963071Z       },
+2026-12-04T20:39:56.5965100Z       "carr-library/packaging/windows_installer/README.md": {
+2026-12-04T20:39:56.5967070Z         "bytes": 6984,
+2026-12-04T20:39:56.5969036Z         "git_blob": "ecc11775260bfd7ea81715fa5025a78e6b291d4e",
+2026-12-04T20:39:56.5971062Z         "sha256": "867eb48a6213d61e521af4b5e9b1197710c18c55c1e0f63201920e4ce519bd03"
+2026-12-04T20:39:56.5973048Z       },
+2026-12-04T20:39:56.5975061Z       "carr-library/packaging/windows_installer/build_setup.py": {
+2026-12-04T20:39:56.5976934Z         "bytes": 8942,
+2026-12-04T20:39:56.5978933Z         "git_blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+2026-12-04T20:39:56.5980875Z         "sha256": "e897a8defc0c5c561a82a94c216be55e5246c788a6c739eed3b9a8662b0e041d"
+2026-12-04T20:39:56.5982638Z       },
+2026-12-04T20:39:56.5984770Z       "carr-library/packaging/windows_installer/create_update_target.py": {
+2026-12-04T20:39:56.5986555Z         "bytes": 9067,
+2026-12-04T20:39:56.5988572Z         "git_blob": "a8a706b177e0013578612ce97c74e21f485c6cd5",
+2026-12-04T20:39:56.5990484Z         "sha256": "7c0bddf16dde6749f22947ccf9428afd8e56f27e191091eb1036f9abe9e15b9f"
+2026-12-04T20:39:56.5992248Z       },
+2026-12-04T20:39:56.5994319Z       "carr-library/packaging/windows_installer/maintenance.py": {
+2026-12-04T20:39:56.5996271Z         "bytes": 39844,
+2026-12-04T20:39:56.5998252Z         "git_blob": "3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90",
+2026-12-04T20:39:56.6000294Z         "sha256": "705b462b26331dead99a99763264d13df7ab7e8a164765e745c7f92a0dba3c85"
+2026-12-04T20:39:56.6002235Z       },
+2026-12-04T20:39:56.6004350Z       "carr-library/packaging/windows_installer/prepare_inno.ps1": {
+2026-12-04T20:39:56.6006248Z         "bytes": 1905,
+2026-12-04T20:39:56.6008513Z         "git_blob": "8222437089386c87599299d45bf4ea2ce84f2db9",
+2026-12-04T20:39:56.6010529Z         "sha256": "06b5b37e667ca3dec40d470404c7cc3067c28a20571e45979095ec40ac794dc7"
+2026-12-04T20:39:56.6012425Z       },
+2026-12-04T20:39:56.6014438Z       "carr-library/packaging/windows_installer/setup.iss.in": {
+2026-12-04T20:39:56.6016427Z         "bytes": 12117,
+2026-12-04T20:39:56.6018474Z         "git_blob": "ec76a937afaf5b8288e93e556de9bcdf6bf22da3",
+2026-12-04T20:39:56.6020607Z         "sha256": "bcd8f927f88bf1f0d5d2bf2c1cb11a84d3ddc00ee5fa585a157239de76d14bf3"
+2026-12-04T20:39:56.6022492Z       },
+2026-12-04T20:39:56.6024655Z       "carr-library/packaging/windows_installer/toolchain.lock.json": {
+2026-12-04T20:39:56.6026507Z         "bytes": 478,
+2026-12-04T20:39:56.6028544Z         "git_blob": "5092ad9c032b5b497f00b841295263a997534f9c",
+2026-12-04T20:39:56.6030529Z         "sha256": "5e23b0faa37b56c39cd14598c929f18ff9e7d969a5c38d5517fb4a19feae0bb5"
+2026-12-04T20:39:56.6032445Z       },
+2026-12-04T20:39:56.6034661Z       "carr-library/packaging/windows_installer/windows_ci_steps.yml": {
+2026-12-04T20:39:56.6036445Z         "bytes": 3741,
+2026-12-04T20:39:56.6038463Z         "git_blob": "8cea4156701529e227e8fb2d48189e4b3e648751",
+2026-12-04T20:39:56.6040358Z         "sha256": "0946d3ce11c6b05bac9ec6aa909009fe27581a9827550fcafabee827a8cbe44b"
+2026-12-04T20:39:56.6042251Z       },
+2026-12-04T20:39:56.6044257Z       "carr-library/packaging/windows_wheelhouse.py": {
+2026-12-04T20:39:56.6046040Z         "bytes": 5949,
+2026-12-04T20:39:56.6047977Z         "git_blob": "86a8ea2b4a4d533d6e454f4477b7c75665292985",
+2026-12-04T20:39:56.6050050Z         "sha256": "066bc0d95a12c54071cae8743ed96de8b970ea393804334c4d7fae1341986a1f"
+2026-12-04T20:39:56.6051964Z       },
+2026-12-04T20:39:56.6053979Z       "carr-library/src/carr_library/__init__.py": {
+2026-12-04T20:39:56.6055646Z         "bytes": 181,
+2026-12-04T20:39:56.6057582Z         "git_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+2026-12-04T20:39:56.6059669Z         "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+2026-12-04T20:39:56.6061543Z       },
+2026-12-04T20:39:56.6063570Z       "carr-library/src/carr_library/__main__.py": {
+2026-12-04T20:39:56.6065418Z         "bytes": 21361,
+2026-12-04T20:39:56.6067431Z         "git_blob": "1bd8ca53f2e4b0df9914ea17614e2b7dda9c66a3",
+2026-12-04T20:39:56.6069323Z         "sha256": "928d5bee70119869037b34a29403799a07661291cb04e32074a65afc50fbfd9b"
+2026-12-04T20:39:56.6071256Z       },
+2026-12-04T20:39:56.6073258Z       "carr-library/src/carr_library/acquisition/__init__.py": {
+2026-12-04T20:39:56.6075159Z         "bytes": 144,
+2026-12-04T20:39:56.6077119Z         "git_blob": "4ae1a83dff75b13a59a226f15635eb0ce1929a3a",
+2026-12-04T20:39:56.6079065Z         "sha256": "0e9f4679b7c45f3f76cf86ce7adb0b91fa28cf5cf2d3c6b774942e38d5c47977"
+2026-12-04T20:39:56.6080989Z       },
+2026-12-04T20:39:56.6082912Z       "carr-library/src/carr_library/acquisition/cli.py": {
+2026-12-04T20:39:56.6084672Z         "bytes": 4801,
+2026-12-04T20:39:56.6086612Z         "git_blob": "f3f8cedf8dc019db912a90c59975bf36a1527a93",
+2026-12-04T20:39:56.6088610Z         "sha256": "675aa97e6da1ee2f726abb230705e15ca2303c44565499e834a3d85f9aebf3cf"
+2026-12-04T20:39:56.6090476Z       },
+2026-12-04T20:39:56.6092515Z       "carr-library/src/carr_library/acquisition/models.py": {
+2026-12-04T20:39:56.6094408Z         "bytes": 10374,
+2026-12-04T20:39:56.6097084Z         "git_blob": "31fdf106e9de3af17d1149a04da165d7864457e0",
+2026-12-04T20:39:56.6099068Z         "sha256": "61cb4137f8122a6a5585e93b546ceb5ff806d863543301279769e0dbf9cdaaae"
+2026-12-04T20:39:56.6100966Z       },
+2026-12-04T20:39:56.6103010Z       "carr-library/src/carr_library/acquisition/network_worker.py": {
+2026-12-04T20:39:56.6104929Z         "bytes": 2998,
+2026-12-04T20:39:56.6106993Z         "git_blob": "48541e7c9535d400faf26d89828b7f5296c1c832",
+2026-12-04T20:39:56.6109113Z         "sha256": "80e0c8c4dd5b3c3afa375cea68fc7abeeee2f31be63bbda3f4dd4477c099cac4"
+2026-12-04T20:39:56.6110719Z       },
+2026-12-04T20:39:56.6112691Z       "carr-library/src/carr_library/acquisition/providers.py": {
+2026-12-04T20:39:56.6114609Z         "bytes": 19666,
+2026-12-04T20:39:56.6116616Z         "git_blob": "18c38efeb7f2757f6733c752a330baece3fa5101",
+2026-12-04T20:39:56.6118727Z         "sha256": "a00f087d90cf2d3d5dd35611486bdf61c72498c8768261ff38f48447e8745f7c"
+2026-12-04T20:39:56.6120730Z       },
+2026-12-04T20:39:56.6122692Z       "carr-library/src/carr_library/acquisition/service.py": {
+2026-12-04T20:39:56.6124294Z         "bytes": 26704,
+2026-12-04T20:39:56.6126161Z         "git_blob": "9a112088eebf3e20a9b261c31933440e98f2786d",
+2026-12-04T20:39:56.6128205Z         "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+2026-12-04T20:39:56.6130210Z       },
+2026-12-04T20:39:56.6132209Z       "carr-library/src/carr_library/acquisition/transport.py": {
+2026-12-04T20:39:56.6134039Z         "bytes": 21903,
+2026-12-04T20:39:56.6136078Z         "git_blob": "469a0d4f43f64836423a1a68f564df698e70247d",
+2026-12-04T20:39:56.6138011Z         "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+2026-12-04T20:39:56.6139898Z       },
+2026-12-04T20:39:56.6141908Z       "carr-library/src/carr_library/application.py": {
+2026-12-04T20:39:56.6143910Z         "bytes": 83561,
+2026-12-04T20:39:56.6145934Z         "git_blob": "6366e63900e1e14d2590d4d24abed5ec606ce580",
+2026-12-04T20:39:56.6147848Z         "sha256": "01d0fc391e46e2061be6c4750c6ea678ad2e4585ed439486ecc70e3ba1f3d79b"
+2026-12-04T20:39:56.6149687Z       },
+2026-12-04T20:39:56.6151717Z       "carr-library/src/carr_library/assistant/__init__.py": {
+2026-12-04T20:39:56.6153637Z         "bytes": 267,
+2026-12-04T20:39:56.6155591Z         "git_blob": "6686f8a0eb25f839ac8a1f9b168b942040552cf0",
+2026-12-04T20:39:56.6157504Z         "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"
+2026-12-04T20:39:56.6159382Z       },
+2026-12-04T20:39:56.6161459Z       "carr-library/src/carr_library/assistant/backup_receipt.py": {
+2026-12-04T20:39:56.6163398Z         "bytes": 14483,
+2026-12-04T20:39:56.6165404Z         "git_blob": "13b1fc0d45e180d96db2b75a73e6866094f787d7",
+2026-12-04T20:39:56.6167337Z         "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"
+2026-12-04T20:39:56.6169141Z       },
+2026-12-04T20:39:56.6171155Z       "carr-library/src/carr_library/assistant/cli.py": {
+2026-12-04T20:39:56.6173071Z         "bytes": 9506,
+2026-12-04T20:39:56.6175042Z         "git_blob": "1d18d1264d0cf494c61a1de17e9ecd83344f102d",
+2026-12-04T20:39:56.6176933Z         "sha256": "7e9de9e055932ba5ec25515d2361a0e106a85ee4a7810596b8222a47053e0d5b"
+2026-12-04T20:39:56.6178910Z       },
+2026-12-04T20:39:56.6180938Z       "carr-library/src/carr_library/assistant/llm.py": {
+2026-12-04T20:39:56.6182750Z         "bytes": 27000,
+2026-12-04T20:39:56.6184795Z         "git_blob": "d64237e0c34d80100eaad6f6b64e34c1b99a55dc",
+2026-12-04T20:39:56.6186702Z         "sha256": "e9a1e65aa8c067c6084d579a7df0ef5551ad103c8b7191fb148637819ee44315"
+2026-12-04T20:39:56.6188512Z       },
+2026-12-04T20:39:56.6190590Z       "carr-library/src/carr_library/assistant/local_tools.py": {
+2026-12-04T20:39:56.6192484Z         "bytes": 13983,
+2026-12-04T20:39:56.6194592Z         "git_blob": "1b36d8fd93c4bf992893034f2551c7270beffc5e",
+2026-12-04T20:39:56.6196723Z         "sha256": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d"
+2026-12-04T20:39:56.6198575Z       },
+2026-12-04T20:39:56.6200488Z       "carr-library/src/carr_library/assistant/madlad_core.py": {
+2026-12-04T20:39:56.6202240Z         "bytes": 6636,
+2026-12-04T20:39:56.6204094Z         "git_blob": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+2026-12-04T20:39:56.6206010Z         "sha256": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36"
+2026-12-04T20:39:56.6207859Z       },
+2026-12-04T20:39:56.6210030Z       "carr-library/src/carr_library/assistant/models.py": {
+2026-12-04T20:39:56.6211805Z         "bytes": 10208,
+2026-12-04T20:39:56.6213815Z         "git_blob": "a7ca04dd22ed13df3776f7c5283443a36b36285d",
+2026-12-04T20:39:56.6215735Z         "sha256": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40"
+2026-12-04T20:39:56.6217540Z       },
+2026-12-04T20:39:56.6219610Z       "carr-library/src/carr_library/assistant/planner.py": {
+2026-12-04T20:39:56.6221477Z         "bytes": 6493,
+2026-12-04T20:39:56.6223456Z         "git_blob": "75020bbd0ad9de3239e1d658432b9a13da5e7635",
+2026-12-04T20:39:56.6225353Z         "sha256": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94"
+2026-12-04T20:39:56.6227215Z       },
+2026-12-04T20:39:56.6229212Z       "carr-library/src/carr_library/assistant/production.py": {
+2026-12-04T20:39:56.6231098Z         "bytes": 23022,
+2026-12-04T20:39:56.6233083Z         "git_blob": "8d9c769d2edd23b3bead4c976629d3ee224d6a5d",
+2026-12-04T20:39:56.6235015Z         "sha256": "3f2664f47cbc2ce59cb52c0ed7e990979393772820322ad3ee190a4e01ad9ebf"
+2026-12-04T20:39:56.6236823Z       },
+2026-12-04T20:39:56.6239127Z       "carr-library/src/carr_library/assistant/proposal_review.py": {
+2026-12-04T20:39:56.6241040Z         "bytes": 4761,
+2026-12-04T20:39:56.6243080Z         "git_blob": "a1bf9f58aac20a8efc72d3886c062c8eb5dd3512",
+2026-12-04T20:39:56.6245054Z         "sha256": "a12eaa31b12ece7c53b87aa3e0c16137e7e8c09e8cbf3cc9f4b09179c025bb3c"
+2026-12-04T20:39:56.6246915Z       },
+2026-12-04T20:39:56.6248943Z       "carr-library/src/carr_library/assistant/render_receipt.py": {
+2026-12-04T20:39:56.6250797Z         "bytes": 2640,
+2026-12-04T20:39:56.6252781Z         "git_blob": "08d794f586bfaba6909942ff7b75909dfdb4633a",
+2026-12-04T20:39:56.6255231Z         "sha256": "6e03f105993a6fbd4d55f10a12e3678772ee6c8b1e8a93d8d5dc569f07847d06"
+2026-12-04T20:39:56.6257159Z       },
+2026-12-04T20:39:56.6259185Z       "carr-library/src/carr_library/assistant/schedule_cli.py": {
+2026-12-04T20:39:56.6261082Z         "bytes": 5671,
+2026-12-04T20:39:56.6263044Z         "git_blob": "17fdb75cffc192c098de75df73066139207a8e91",
+2026-12-04T20:39:56.6264994Z         "sha256": "081ba42360249ddcdbb85c43f07ca64de72d342911b981cba523d6fa9c38e4bf"
+2026-12-04T20:39:56.6266857Z       },
+2026-12-04T20:39:56.6268847Z       "carr-library/src/carr_library/assistant/schedule_model.py": {
+2026-12-04T20:39:56.6270742Z         "bytes": 4585,
+2026-12-04T20:39:56.6272744Z         "git_blob": "a96e8fb8acd693165e5bc74e1870c6517477d48c",
+2026-12-04T20:39:56.6274685Z         "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"
+2026-12-04T20:39:56.6276533Z       },
+2026-12-04T20:39:56.6278553Z       "carr-library/src/carr_library/assistant/scheduling.py": {
+2026-12-04T20:39:56.6280410Z         "bytes": 15379,
+2026-12-04T20:39:56.6282434Z         "git_blob": "b6e5dc70c421f8b59a5f2b3ba407dd5bd2a87c66",
+2026-12-04T20:39:56.6284334Z         "sha256": "76c7c59d591901f9aa694f476bcd80dab56b30d7515e0e5d9e7366d070a93c84"
+2026-12-04T20:39:56.6286196Z       },
+2026-12-04T20:39:56.6288217Z       "carr-library/src/carr_library/assistant/service.py": {
+2026-12-04T20:39:56.6290147Z         "bytes": 37034,
+2026-12-04T20:39:56.6292137Z         "git_blob": "ff9203a0223b673d546b940462882ac9c4a59bdf",
+2026-12-04T20:39:56.6294068Z         "sha256": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14"
+2026-12-04T20:39:56.6295979Z       },
+2026-12-04T20:39:56.6297952Z       "carr-library/src/carr_library/assistant/snapshots.py": {
+2026-12-04T20:39:56.6299836Z         "bytes": 12249,
+2026-12-04T20:39:56.6301870Z         "git_blob": "730984bdf1c51bc2f0f9175f7da28c5f1456d128",
+2026-12-04T20:39:56.6303788Z         "sha256": "04264de851e9a650ece840df24ad7b1085a1130942a9f3088201d3e2a9570051"
+2026-12-04T20:39:56.6305672Z       },
+2026-12-04T20:39:56.6307643Z       "carr-library/src/carr_library/assistant/state.py": {
+2026-12-04T20:39:56.6309488Z         "bytes": 9927,
+2026-12-04T20:39:56.6311683Z         "git_blob": "7475995dda031eeb8ef9eb7683ea62036150d968",
+2026-12-04T20:39:56.6313671Z         "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"
+2026-12-04T20:39:56.6315544Z       },
+2026-12-04T20:39:56.6317584Z       "carr-library/src/carr_library/assistant/studio_handoff.py": {
+2026-12-04T20:39:56.6319495Z         "bytes": 1353,
+2026-12-04T20:39:56.6321478Z         "git_blob": "703a79fa37b4d5475c71349780830f918cbee886",
+2026-12-04T20:39:56.6323602Z         "sha256": "38c3ba7ff80928ffc626e6523a5903755c795434ee87d04dee80060c0122dc3a"
+2026-12-04T20:39:56.6325598Z       },
+2026-12-04T20:39:56.6327605Z       "carr-library/src/carr_library/assistant/templates.py": {
+2026-12-04T20:39:56.6329451Z         "bytes": 19558,
+2026-12-04T20:39:56.6331461Z         "git_blob": "3fb55551d1b035f2867a9d1ac50e5426f18fa2a0",
+2026-12-04T20:39:56.6333377Z         "sha256": "9ec2f805189b48c3d6008d6b89a5e1294adfe311f1636b4301934520f0c68e63"
+2026-12-04T20:39:56.6335202Z       },
+2026-12-04T20:39:56.6337474Z       "carr-library/src/carr_library/assistant/transcription.py": {
+2026-12-04T20:39:56.6339395Z         "bytes": 14814,
+2026-12-04T20:39:56.6341498Z         "git_blob": "67ce21cfec52b6af835478e656b677b3413297a6",
+2026-12-04T20:39:56.6343433Z         "sha256": "8c7106147598b60a9324dd3a604051398138b69d0c42006b6556a599193085b9"
+2026-12-04T20:39:56.6345262Z       },
+2026-12-04T20:39:56.6347348Z       "carr-library/src/carr_library/assistant/transcription_model.py": {
+2026-12-04T20:39:56.6349226Z         "bytes": 9049,
+2026-12-04T20:39:56.6351202Z         "git_blob": "0d29fb67bedf405ccd32559c334777fd32916d18",
+2026-12-04T20:39:56.6353092Z         "sha256": "8a6d555303581526634b5ea7e587050ba2013b5499071159b9ccaa5ce5ea9a95"
+2026-12-04T20:39:56.6355024Z       },
+2026-12-04T20:39:56.6356992Z       "carr-library/src/carr_library/assistant/translation.py": {
+2026-12-04T20:39:56.6358937Z         "bytes": 35925,
+2026-12-04T20:39:56.6360910Z         "git_blob": "732563c8c34108cd33702894375cf8c27c5001a5",
+2026-12-04T20:39:56.6362824Z         "sha256": "0bb503545b8d740db54f74aec765517bd617da7b2e1f3bee316f87f6d903c8a6"
+2026-12-04T20:39:56.6364679Z       },
+2026-12-04T20:39:56.6366690Z       "carr-library/src/carr_library/assistant/translation_assets.py": {
+2026-12-04T20:39:56.6368606Z         "bytes": 10239,
+2026-12-04T20:39:56.6370596Z         "git_blob": "f4d0b650afd8a17b2acdb4ff2094f0675fbc37d9",
+2026-12-04T20:39:56.6372546Z         "sha256": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe"
+2026-12-04T20:39:56.6374417Z       },
+2026-12-04T20:39:56.6376464Z       "carr-library/src/carr_library/assistant/translation_literals.py": {
+2026-12-04T20:39:56.6378271Z         "bytes": 5707,
+2026-12-04T20:39:56.6380305Z         "git_blob": "ae794ffb16428082e23805d9ff4a5fa0a2ebddd3",
+2026-12-04T20:39:56.6382229Z         "sha256": "c3c46402421c8a18960a7e0fb369df7d82824b31e4d0b5d05191b49fd13a3361"
+2026-12-04T20:39:56.6384111Z       },
+2026-12-04T20:39:56.6386183Z       "carr-library/src/carr_library/assistant/translation_local.py": {
+2026-12-04T20:39:56.6387978Z         "bytes": 7280,
+2026-12-04T20:39:56.6390027Z         "git_blob": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+2026-12-04T20:39:56.6392160Z         "sha256": "2b83ae7e4db533b9fc767de0ef423367585fd0f0335a7b5fea4e138cb1631174"
+2026-12-04T20:39:56.6394128Z       },
+2026-12-04T20:39:56.6396246Z       "carr-library/src/carr_library/assistant/translation_qwen.py": {
+2026-12-04T20:39:56.6398040Z         "bytes": 10420,
+2026-12-04T20:39:56.6400257Z         "git_blob": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+2026-12-04T20:39:56.6402211Z         "sha256": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce"
+2026-12-04T20:39:56.6404046Z       },
+2026-12-04T20:39:56.6406083Z       "carr-library/src/carr_library/assistant/translation_qwen3.py": {
+2026-12-04T20:39:56.6407913Z         "bytes": 10729,
+2026-12-04T20:39:56.6409933Z         "git_blob": "892dbbb514aa7439767daad1cd012d99e888c5ea",
+2026-12-04T20:39:56.6412556Z         "sha256": "5d0284b11adf7469e4bbc15da83e30eda00c8a3522e0b3922156f42f9bb8140c"
+2026-12-04T20:39:56.6414371Z       },
+2026-12-04T20:39:56.6416519Z       "carr-library/src/carr_library/assistant/translation_runtime.py": {
+2026-12-04T20:39:56.6418380Z         "bytes": 12406,
+2026-12-04T20:39:56.6420464Z         "git_blob": "11c366da446cceb6cdf41c69d3cdbb09d76778a1",
+2026-12-04T20:39:56.6422443Z         "sha256": "93602cd350415aa1fa47a261d8e8543bb9f77062cdd9f80be7b9fae30dbbd1b3"
+2026-12-04T20:39:56.6424479Z       },
+2026-12-04T20:39:56.6426526Z       "carr-library/src/carr_library/assistant/translation_setup.py": {
+2026-12-04T20:39:56.6428465Z         "bytes": 16956,
+2026-12-04T20:39:56.6430511Z         "git_blob": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58",
+2026-12-04T20:39:56.6432438Z         "sha256": "1fc61e2f0aa2b40e2dc0936e63f182be864c795420308d7370703a49567746a9"
+2026-12-04T20:39:56.6434294Z       },
+2026-12-04T20:39:56.6436359Z       "carr-library/src/carr_library/assistant/translation_state.py": {
+2026-12-04T20:39:56.6438233Z         "bytes": 41216,
+2026-12-04T20:39:56.6440195Z         "git_blob": "488c9c23209933b86d266e0548064cbf8171cb5e",
+2026-12-04T20:39:56.6442098Z         "sha256": "5942b866b134115c397b19a2ba0e3df1b01f44c172d4392dc4550e85ee8c59fa"
+2026-12-04T20:39:56.6443943Z       },
+2026-12-04T20:39:56.6446048Z       "carr-library/src/carr_library/assistant/translation_structure.py": {
+2026-12-04T20:39:56.6447849Z         "bytes": 24240,
+2026-12-04T20:39:56.6449898Z         "git_blob": "14180814455addc6e47f9dbb0bf74fa62a291078",
+2026-12-04T20:39:56.6451832Z         "sha256": "c38afa86df9be433942cb9755cb0976a7fd14fa0a7d6753307d99ee123873de3"
+2026-12-04T20:39:56.6453654Z       },
+2026-12-04T20:39:56.6455777Z       "carr-library/src/carr_library/assistant/translation_worker.py": {
+2026-12-04T20:39:56.6457623Z         "bytes": 11618,
+2026-12-04T20:39:56.6459641Z         "git_blob": "87e354e48cddb4175afdcbabc270a6852160ff6a",
+2026-12-04T20:39:56.6461694Z         "sha256": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff"
+2026-12-04T20:39:56.6463551Z       },
+2026-12-04T20:39:56.6465574Z       "carr-library/src/carr_library/assistant/validation.py": {
+2026-12-04T20:39:56.6467386Z         "bytes": 16583,
+2026-12-04T20:39:56.6469402Z         "git_blob": "2c6c9925fd3832212228462bfc447bc197448bdc",
+2026-12-04T20:39:56.6471370Z         "sha256": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004"
+2026-12-04T20:39:56.6473264Z       },
+2026-12-04T20:39:56.6475283Z       "carr-library/src/carr_library/audio/SAPI4_ABI.md": {
+2026-12-04T20:39:56.6477199Z         "bytes": 3835,
+2026-12-04T20:39:56.6479168Z         "git_blob": "7a9a14ebe4d0c97de43a817a70f3e4562770076a",
+2026-12-04T20:39:56.6481104Z         "sha256": "bf0718ec67da761bbcd954b573754093b1b41ff427703de147f1dfe4396ad7cb"
+2026-12-04T20:39:56.6482950Z       },
+2026-12-04T20:39:56.6484934Z       "carr-library/src/carr_library/audio/__init__.py": {
+2026-12-04T20:39:56.6486861Z         "bytes": 83,
+2026-12-04T20:39:56.6488867Z         "git_blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+2026-12-04T20:39:56.6490802Z         "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+2026-12-04T20:39:56.6492643Z       },
+2026-12-04T20:39:56.6494626Z       "carr-library/src/carr_library/audio/backup.py": {
+2026-12-04T20:39:56.6496756Z         "bytes": 46833,
+2026-12-04T20:39:56.6498746Z         "git_blob": "20c4bddb0ec84019665203ddb9ff4dbc9436b8bd",
+2026-12-04T20:39:56.6500755Z         "sha256": "1f19b877a14b3b36be3ceb99a00f56e2a1c257914cdad941595f6753e61a49cd"
+2026-12-04T20:39:56.6502624Z       },
+2026-12-04T20:39:56.6504706Z       "carr-library/src/carr_library/audio/book_audio.py": {
+2026-12-04T20:39:56.6506551Z         "bytes": 18654,
+2026-12-04T20:39:56.6508611Z         "git_blob": "06792bab77958ae32ac1363d72900c25d0a8e374",
+2026-12-04T20:39:56.6510547Z         "sha256": "03276803c3becb550fa38adf35e0b2bc22b4708ad9c505127a084ea0caaafa56"
+2026-12-04T20:39:56.6512586Z       },
+2026-12-04T20:39:56.6514557Z       "carr-library/src/carr_library/audio/book_batch.py": {
+2026-12-04T20:39:56.6516478Z         "bytes": 14883,
+2026-12-04T20:39:56.6518532Z         "git_blob": "0ac8e41af38559fd895001afb69aa858cb80ee0b",
+2026-12-04T20:39:56.6520479Z         "sha256": "6666648e03199c69458347f53df3fc898f9d9febb41ca4a1d866c415b4207748"
+2026-12-04T20:39:56.6522388Z       },
+2026-12-04T20:39:56.6524361Z       "carr-library/src/carr_library/audio/book_cli.py": {
+2026-12-04T20:39:56.6526224Z         "bytes": 18947,
+2026-12-04T20:39:56.6528264Z         "git_blob": "e2beaa12f9c069b2add6cbc85701de59f00167a5",
+2026-12-04T20:39:56.6530214Z         "sha256": "6c22f9ea272d78dbcf7f8cfd3cf36db276ff55e7e3148f53ad7235e096ccaa84"
+2026-12-04T20:39:56.6532110Z       },
+2026-12-04T20:39:56.6534101Z       "carr-library/src/carr_library/audio/book_export.py": {
+2026-12-04T20:39:56.6535979Z         "bytes": 10080,
+2026-12-04T20:39:56.6537952Z         "git_blob": "d064285074cbade3700d51580eb6c6fc460bfad5",
+2026-12-04T20:39:56.6539919Z         "sha256": "0475d1db6ccfd487af38e098bdb6ff0e40237acdcdf98bbf03bb4b18f1f0e420"
+2026-12-04T20:39:56.6541757Z       },
+2026-12-04T20:39:56.6543819Z       "carr-library/src/carr_library/audio/book_landmarks.py": {
+2026-12-04T20:39:56.6545733Z         "bytes": 9816,
+2026-12-04T20:39:56.6547751Z         "git_blob": "2049d5d9d872573d9b314ccc14470463a0c1a236",
+2026-12-04T20:39:56.6550292Z         "sha256": "9c9d8ee1af831488222446a2fcad06f5f307e8db64c01ab0197f3d47d4dd4903"
+2026-12-04T20:39:56.6553148Z       },
+2026-12-04T20:39:56.6555664Z       "carr-library/src/carr_library/audio/book_plan.py": {
+2026-12-04T20:39:56.6558574Z         "bytes": 23556,
+2026-12-04T20:39:56.6560402Z         "git_blob": "e226d35d1e253b98d37ffa297f9e18fc2da062ec",
+2026-12-04T20:39:56.6562036Z         "sha256": "5d8063e4ecfdd3c8c53c1cb8e063727c9d87f23237cefea82e8897bb6d7de756"
+2026-12-04T20:39:56.6563613Z       },
+2026-12-04T20:39:56.6565354Z       "carr-library/src/carr_library/audio/book_store.py": {
+2026-12-04T20:39:56.6566936Z         "bytes": 14009,
+2026-12-04T20:39:56.6568727Z         "git_blob": "c77ccb4f4f36a6dbc2992616a5ac13be8e3765e9",
+2026-12-04T20:39:56.6570511Z         "sha256": "fab45276aecf48e3b51dd4c4a8208db43a16781e46c754bfb6c23015ed232c07"
+2026-12-04T20:39:56.6572188Z       },
+2026-12-04T20:39:56.6574663Z       "carr-library/src/carr_library/audio/builtin_effect_presets.py": {
+2026-12-04T20:39:56.6576175Z         "bytes": 1483,
+2026-12-04T20:39:56.6577975Z         "git_blob": "c1e10b5480f354ae172c84004637f145262c3dfd",
+2026-12-04T20:39:56.6579760Z         "sha256": "88d13e0234c9ba9043e762a071a994547873042ac831534093d7e945249aebbd"
+2026-12-04T20:39:56.6581420Z       },
+2026-12-04T20:39:56.6583117Z       "carr-library/src/carr_library/audio/capture_process.py": {
+2026-12-04T20:39:56.6584702Z         "bytes": 18252,
+2026-12-04T20:39:56.6586355Z         "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+2026-12-04T20:39:56.6588199Z         "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6"
+2026-12-04T20:39:56.6589793Z       },
+2026-12-04T20:39:56.6591489Z       "carr-library/src/carr_library/audio/capture_types.py": {
+2026-12-04T20:39:56.6593130Z         "bytes": 3069,
+2026-12-04T20:39:56.6594799Z         "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+2026-12-04T20:39:56.6596621Z         "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+2026-12-04T20:39:56.6598255Z       },
+2026-12-04T20:39:56.6599903Z       "carr-library/src/carr_library/audio/cleanup.py": {
+2026-12-04T20:39:56.6601532Z         "bytes": 4261,
+2026-12-04T20:39:56.6603189Z         "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+2026-12-04T20:39:56.6605011Z         "sha256": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e"
+2026-12-04T20:39:56.6606629Z       },
+2026-12-04T20:39:56.6608300Z       "carr-library/src/carr_library/audio/clip_audio.py": {
+2026-12-04T20:39:56.6609905Z         "bytes": 12584,
+2026-12-04T20:39:56.6611745Z         "git_blob": "a132e9dc6ad28967cdf4672be821aadbfe289059",
+2026-12-04T20:39:56.6613356Z         "sha256": "7702c80c85aea45077b1ef7996e893053f739a157039515edb68d0311d9c94ec"
+2026-12-04T20:39:56.6615046Z       },
+2026-12-04T20:39:56.6616743Z       "carr-library/src/carr_library/audio/clip_consolidation.py": {
+2026-12-04T20:39:56.6618276Z         "bytes": 18871,
+2026-12-04T20:39:56.6619954Z         "git_blob": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+2026-12-04T20:39:56.6621773Z         "sha256": "b325d77d8966c021cf322e9b0105a4b3f44fd1ee00c9db38afed2a4f61591e26"
+2026-12-04T20:39:56.6623345Z       },
+2026-12-04T20:39:56.6625006Z       "carr-library/src/carr_library/audio/clips.py": {
+2026-12-04T20:39:56.6626704Z         "bytes": 29506,
+2026-12-04T20:39:56.6628325Z         "git_blob": "a1aef934fb195c2ceb50fb8cd4b2e0e8f26bcd12",
+2026-12-04T20:39:56.6630091Z         "sha256": "3b44cd1d201e19e4362aacdb5ccd5c638c69997a2c3ceec649433ac0f1e437b9"
+2026-12-04T20:39:56.6631725Z       },
+2026-12-04T20:39:56.6633348Z       "carr-library/src/carr_library/audio/daisy.py": {
+2026-12-04T20:39:56.6634934Z         "bytes": 22521,
+2026-12-04T20:39:56.6636601Z         "git_blob": "c5b79256b54cb23af7f5256043c01c62188b51fb",
+2026-12-04T20:39:56.6638399Z         "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+2026-12-04T20:39:56.6640011Z       },
+2026-12-04T20:39:56.6641747Z       "carr-library/src/carr_library/audio/dordiai_discovery.py": {
+2026-12-04T20:39:56.6643354Z         "bytes": 9620,
+2026-12-04T20:39:56.6644992Z         "git_blob": "950cb851039120f4b2051154dfd0a837db74eac3",
+2026-12-04T20:39:56.6646755Z         "sha256": "80e0570a277eb7002c1b72bec019fc998034ef73241d8264f41a5dc7431f0759"
+2026-12-04T20:39:56.6648381Z       },
+2026-12-04T20:39:56.6650054Z       "carr-library/src/carr_library/audio/dordiai_worker.py": {
+2026-12-04T20:39:56.6651669Z         "bytes": 10823,
+2026-12-04T20:39:56.6653390Z         "git_blob": "184fb64c0e66015455abab882973db95e133a53c",
+2026-12-04T20:39:56.6655223Z         "sha256": "b0762069838839e6456709bfb10700fd8c7c39db456b19da8ab3ccce660f1194"
+2026-12-04T20:39:56.6656851Z       },
+2026-12-04T20:39:56.6658662Z       "carr-library/src/carr_library/audio/effect_editing.py": {
+2026-12-04T20:39:56.6660381Z         "bytes": 13068,
+2026-12-04T20:39:56.6661961Z         "git_blob": "b75e83746328831afce5e7e777d1d70fe1f5a3c6",
+2026-12-04T20:39:56.6663745Z         "sha256": "cf0dc398c1b3db41961e6e746185b80d12c1ed9bc75a2c2dac69993b03c79e8b"
+2026-12-04T20:39:56.6665364Z       },
+2026-12-04T20:39:56.6667025Z       "carr-library/src/carr_library/audio/engines.py": {
+2026-12-04T20:39:56.6668670Z         "bytes": 63303,
+2026-12-04T20:39:56.6670442Z         "git_blob": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+2026-12-04T20:39:56.6672180Z         "sha256": "c3248e0e06934bc543e0bf9fa0f11b2032f2f8f7312d97934c5bebe94bac286a"
+2026-12-04T20:39:56.6673843Z       },
+2026-12-04T20:39:56.6675641Z       "carr-library/src/carr_library/audio/export_measurement.py": {
+2026-12-04T20:39:56.6677174Z         "bytes": 4535,
+2026-12-04T20:39:56.6678870Z         "git_blob": "3942e6281009b6ab91ce2798f5a1610f90792a6b",
+2026-12-04T20:39:56.6680679Z         "sha256": "ba69b039b910d2fab84ff4f1e072c9698682310d624e9dd78246cedbdc29efc0"
+2026-12-04T20:39:56.6682247Z       },
+2026-12-04T20:39:56.6683965Z       "carr-library/src/carr_library/audio/ffmpeg.py": {
+2026-12-04T20:39:56.6685585Z         "bytes": 38675,
+2026-12-04T20:39:56.6687248Z         "git_blob": "18d252e0d8a45eda56b96243861e275a94e89fa4",
+2026-12-04T20:39:56.6689039Z         "sha256": "e5ed190b600b4cc195f3856a0f27e57b767495c02e506d255a1c25bc90cafd2e"
+2026-12-04T20:39:56.6690672Z       },
+2026-12-04T20:39:56.6692357Z       "carr-library/src/carr_library/audio/jobs.py": {
+2026-12-04T20:39:56.6693912Z         "bytes": 48490,
+2026-12-04T20:39:56.6695602Z         "git_blob": "caf17087c45921044c027f4c232c02c8b8845299",
+2026-12-04T20:39:56.6697562Z         "sha256": "f5aef1da406f09333aa1b2f41dd1929c8fe8cc7be83f27359385e618e70dff18"
+2026-12-04T20:39:56.6699061Z       },
+2026-12-04T20:39:56.6700797Z       "carr-library/src/carr_library/audio/kx47_named_voice.py": {
+2026-12-04T20:39:56.6702427Z         "bytes": 15618,
+2026-12-04T20:39:56.6704098Z         "git_blob": "97df287beff6b4fef86dd7111bbf166e18e36aeb",
+2026-12-04T20:39:56.6707922Z         "sha256": "38a65a4eee4cb6ebff6c31e73d934ccb2ffa253c596fb98554982a16feca38f7"
+2026-12-04T20:39:56.6721455Z       },
+2026-12-04T20:39:56.6723579Z       "carr-library/src/carr_library/audio/kx47_omnivoice.py": {
+2026-12-04T20:39:56.6725353Z         "bytes": 18707,
+2026-12-04T20:39:56.6727612Z         "git_blob": "f4cba19b6fbbfa1a88856f6dd9acd9015a45afed",
+2026-12-04T20:39:56.6729838Z         "sha256": "f6997deeb3692f6439686dd040519aa082ed76a5aca92cc8d591012aab87ccd6"
+2026-12-04T20:39:56.6731629Z       },
+2026-12-04T20:39:56.6733835Z       "carr-library/src/carr_library/audio/kx47_voice_profile.py": {
+2026-12-04T20:39:56.6736140Z         "bytes": 20682,
+2026-12-04T20:39:56.6738091Z         "git_blob": "d1a527529ef3d79631736ddf68d3c99df163400c",
+2026-12-04T20:39:56.6740328Z         "sha256": "675142d64545dda6209e9a19d620c3350f32292dfbd8d9a34f59d1b2ea20ef58"
+2026-12-04T20:39:56.6742077Z       },
+2026-12-04T20:39:56.6744309Z       "carr-library/src/carr_library/audio/legacy_playlist.py": {
+2026-12-04T20:39:56.6745987Z         "bytes": 23076,
+2026-12-04T20:39:56.6748160Z         "git_blob": "9179e971917ca5b66ed662e6e3670415fc709f08",
+2026-12-04T20:39:56.6750583Z         "sha256": "733ac414dd34fcaafeee800adb7867e91de1a5deac3cfc5bd4e97e97e665c0cc"
+2026-12-04T20:39:56.6752198Z       },
+2026-12-04T20:39:56.6754613Z       "carr-library/src/carr_library/audio/legacy_playlist_state.py": {
+2026-12-04T20:39:56.6756445Z         "bytes": 16232,
+2026-12-04T20:39:56.6758718Z         "git_blob": "41046d29cf47b0c3ca66a95450c64ddf7360fd39",
+2026-12-04T20:39:56.6761102Z         "sha256": "41ced6e132599cf3264d75e18e26e5b4917e7b52a0c009de944a45bc648deefa"
+2026-12-04T20:39:56.6762885Z       },
+2026-12-04T20:39:56.6765154Z       "carr-library/src/carr_library/audio/legacy_project.py": {
+2026-12-04T20:39:56.6766958Z         "bytes": 25634,
+2026-12-04T20:39:56.6769257Z         "git_blob": "eb7d5a5858c63273e629461e40441a2f243d34d2",
+2026-12-04T20:39:56.6771376Z         "sha256": "8d44fc15b42b66e9035f9f11c544614cd869113ce7575b97670be9c606632034"
+2026-12-04T20:39:56.6773268Z       },
+2026-12-04T20:39:56.6775520Z       "carr-library/src/carr_library/audio/managed.py": {
+2026-12-04T20:39:56.6777376Z         "bytes": 6800,
+2026-12-04T20:39:56.6779829Z         "git_blob": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+2026-12-04T20:39:56.6782251Z         "sha256": "ce79f657b238dae30a683774a44674269a31689591d440c471f900d9d6952045"
+2026-12-04T20:39:56.6784079Z       },
+2026-12-04T20:39:56.6786463Z       "carr-library/src/carr_library/audio/markers.py": {
+2026-12-04T20:39:56.6788606Z         "bytes": 8874,
+2026-12-04T20:39:56.6791024Z         "git_blob": "bc468b08864fd20b6e210a11da62b134d5b59735",
+2026-12-04T20:39:56.6793294Z         "sha256": "8932e5d47e6dbfb3bf24281676723556531d0bb2ffa199ad5efda8fc3de9215e"
+2026-12-04T20:39:56.6795240Z       },
+2026-12-04T20:39:56.6797565Z       "carr-library/src/carr_library/audio/master_loudness.py": {
+2026-12-04T20:39:56.6799579Z         "bytes": 4811,
+2026-12-04T20:39:56.6801888Z         "git_blob": "49a1117b388c37a707a9c7c68096bf6c583416d8",
+2026-12-04T20:39:56.6804423Z         "sha256": "223684713bc854c871dbab206dcff55fd4dff2877b5c12ce3170a633b01c56ba"
+2026-12-04T20:39:56.6806164Z       },
+2026-12-04T20:39:56.6808621Z       "carr-library/src/carr_library/audio/mastering.py": {
+2026-12-04T20:39:56.6810695Z         "bytes": 7610,
+2026-12-04T20:39:56.6813122Z         "git_blob": "6522bc7e36182c190cef1d28e778cb4ebfd6a91c",
+2026-12-04T20:39:56.6815387Z         "sha256": "c84234224e67c64e898c0e564b360ab81f30eef90be19605804664111ec3ea34"
+2026-12-04T20:39:56.6817406Z       },
+2026-12-04T20:39:56.6820180Z       "carr-library/src/carr_library/audio/measured_audio.py": {
+2026-12-04T20:39:56.6822043Z         "bytes": 29868,
+2026-12-04T20:39:56.6824454Z         "git_blob": "0d0a6582562a70ff30c76cf993a9d7fecb6f8938",
+2026-12-04T20:39:56.6826748Z         "sha256": "7dd0faef356a796f29832905484edda5394f24c47c89db608d248b724b44d3bb"
+2026-12-04T20:39:56.6828700Z       },
+2026-12-04T20:39:56.6831249Z       "carr-library/src/carr_library/audio/media_backup.py": {
+2026-12-04T20:39:56.6833169Z         "bytes": 9829,
+2026-12-04T20:39:56.6835549Z         "git_blob": "68bc5828cdff3d0d4fec85abc92393da37f63b1b",
+2026-12-04T20:39:56.6837876Z         "sha256": "9b7d752ccc9024aed3358ea49acb8eb3d1a66b44ae84729286d0e3358df871a8"
+2026-12-04T20:39:56.6839849Z       },
+2026-12-04T20:39:56.6842278Z       "carr-library/src/carr_library/audio/media_conversion.py": {
+2026-12-04T20:39:56.6844232Z         "bytes": 25515,
+2026-12-04T20:39:56.6846794Z         "git_blob": "98f4baa8e023e202ee69b944624ce7396774e490",
+2026-12-04T20:39:56.6849122Z         "sha256": "01b6eb0e4f630d335c15a93ace42b6119e2fa6a8109dcb56a2fbb4ef49d2cf82"
+2026-12-04T20:39:56.6851043Z       },
+2026-12-04T20:39:56.6853428Z       "carr-library/src/carr_library/audio/media_types.py": {
+2026-12-04T20:39:56.6855317Z         "bytes": 17878,
+2026-12-04T20:39:56.6857704Z         "git_blob": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+2026-12-04T20:39:56.6860023Z         "sha256": "0cf95d4c1aff1e4886179d73aba365100eb09667f0ef3e67f8eb8227d6af36e9"
+2026-12-04T20:39:56.6862092Z       },
+2026-12-04T20:39:56.6865003Z       "carr-library/src/carr_library/audio/media_worker.py": {
+2026-12-04T20:39:56.6867155Z         "bytes": 32055,
+2026-12-04T20:39:56.6869408Z         "git_blob": "7a9b12c5bdd3d391fd3bbf7072bf34e8dc157127",
+2026-12-04T20:39:56.6871732Z         "sha256": "e5fd89fad3f6cda43e0863046f0199a025db301d0d4e34f858bfa37e093a93c7"
+2026-12-04T20:39:56.6873739Z       },
+2026-12-04T20:39:56.6876157Z       "carr-library/src/carr_library/audio/model_manifest.py": {
+2026-12-04T20:39:56.6878121Z         "bytes": 19208,
+2026-12-04T20:39:56.6880821Z         "git_blob": "8b4a3a7f9a3645a37730f9c6a285718e825045cd",
+2026-12-04T20:39:56.6883068Z         "sha256": "cdd682ea2f65563f0665eadb3eac2a82fe9bc77688305082b5ee4ab456bacf70"
+2026-12-04T20:39:56.6885107Z       },
+2026-12-04T20:39:56.6887412Z       "carr-library/src/carr_library/audio/models.py": {
+2026-12-04T20:39:56.6889483Z         "bytes": 33329,
+2026-12-04T20:39:56.6891803Z         "git_blob": "ac5ee95acb8ed49994e8b37e4c6d621354b7e0d3",
+2026-12-04T20:39:56.6894085Z         "sha256": "c45d55c3dc1d850af4b7d35b6859527758d176d030ef02b84d35be0dac991c16"
+2026-12-04T20:39:56.6895871Z       },
+2026-12-04T20:39:56.6898195Z       "carr-library/src/carr_library/audio/mp3_gapless.py": {
+2026-12-04T20:39:56.6900117Z         "bytes": 9130,
+2026-12-04T20:39:56.6902448Z         "git_blob": "655eda9fb6c8c098a4bda98b80f368a16e29f2f9",
+2026-12-04T20:39:56.6905044Z         "sha256": "77f29be3534319105498f3d337be0f3ea7c6b6aa2c00e1b4735b33c7f1e25985"
+2026-12-04T20:39:56.6906820Z       },
+2026-12-04T20:39:56.6909063Z       "carr-library/src/carr_library/audio/music.py": {
+2026-12-04T20:39:56.6911018Z         "bytes": 92087,
+2026-12-04T20:39:56.6913294Z         "git_blob": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+2026-12-04T20:39:56.6915454Z         "sha256": "42838a039899433592cc944ad5f2592827dee5b9d3fdc9d8dcf0e1d6f026e80c"
+2026-12-04T20:39:56.6917737Z       },
+2026-12-04T20:39:56.6919979Z       "carr-library/src/carr_library/audio/music_binary.py": {
+2026-12-04T20:39:56.6922004Z         "bytes": 2804,
+2026-12-04T20:39:56.6924426Z         "git_blob": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8",
+2026-12-04T20:39:56.6926642Z         "sha256": "51bc89e470907075236e33cbfe48b4106254b1498cf076f20f5d54f3a553ae7e"
+2026-12-04T20:39:56.6928685Z       },
+2026-12-04T20:39:56.6931018Z       "carr-library/src/carr_library/audio/musicgen_transformers.py": {
+2026-12-04T20:39:56.6932911Z         "bytes": 8172,
+2026-12-04T20:39:56.6935349Z         "git_blob": "ae1289547e66330db50716f317087cc7cf3bac3d",
+2026-12-04T20:39:56.6937437Z         "sha256": "85a4e206dc08e0e9df4e5671e9ad1e5866042d076683c5f502e328219309fbd7"
+2026-12-04T20:39:56.6939347Z       },
+2026-12-04T20:39:56.6941684Z       "carr-library/src/carr_library/audio/openvoice_npz.py": {
+2026-12-04T20:39:56.6943543Z         "bytes": 5852,
+2026-12-04T20:39:56.6945818Z         "git_blob": "00e867910fcb4e1dfbd815ac661220afe16f1a5b",
+2026-12-04T20:39:56.6947992Z         "sha256": "9d87521962dedd7c5190955ea700068ea0603e5d20dedf41ff5b24c2e4e4efa4"
+2026-12-04T20:39:56.6949944Z       },
+2026-12-04T20:39:56.6952200Z       "carr-library/src/carr_library/audio/paths.py": {
+2026-12-04T20:39:56.6954100Z         "bytes": 1191,
+2026-12-04T20:39:56.6956352Z         "git_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+2026-12-04T20:39:56.6958655Z         "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+2026-12-04T20:39:56.6960386Z       },
+2026-12-04T20:39:56.6962717Z       "carr-library/src/carr_library/audio/peak_guard.py": {
+2026-12-04T20:39:56.6964705Z         "bytes": 5697,
+2026-12-04T20:39:56.6967004Z         "git_blob": "23f34e12edabb7698dbba589e5fdb74a10515bc3",
+2026-12-04T20:39:56.6969272Z         "sha256": "ca31db270a4ae5d8e138da5dfa6d558fde296d9c8b4a5d110d2a025d4720554b"
+2026-12-04T20:39:56.6971281Z       },
+2026-12-04T20:39:56.6973734Z       "carr-library/src/carr_library/audio/piper_module_worker.py": {
+2026-12-04T20:39:56.6975645Z         "bytes": 11448,
+2026-12-04T20:39:56.6977817Z         "git_blob": "2ea7fe8e37a2e5e71c6e22ee23bd8bbcb45b413a",
+2026-12-04T20:39:56.6980007Z         "sha256": "99166071bb4b1ff4a78969ea665619c485845e1add8e813545a597e672b2404c"
+2026-12-04T20:39:56.6981887Z       },
+2026-12-04T20:39:56.6984176Z       "carr-library/src/carr_library/audio/playback.py": {
+2026-12-04T20:39:56.6986205Z         "bytes": 32815,
+2026-12-04T20:39:56.6988602Z         "git_blob": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051",
+2026-12-04T20:39:56.6990805Z         "sha256": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23"
+2026-12-04T20:39:56.6992767Z       },
+2026-12-04T20:39:56.6995077Z       "carr-library/src/carr_library/audio/playback_devices.py": {
+2026-12-04T20:39:56.6996959Z         "bytes": 7597,
+2026-12-04T20:39:56.6999270Z         "git_blob": "b19f73832dc205b6d6ba3e61b74537ece3638865",
+2026-12-04T20:39:56.7001549Z         "sha256": "0c22baf7a3fdc887a582591240f9a1dc48f5651a2321dd801a637cd486d4a242"
+2026-12-04T20:39:56.7003423Z       },
+2026-12-04T20:39:56.7005735Z       "carr-library/src/carr_library/audio/playback_processing.py": {
+2026-12-04T20:39:56.7007532Z         "bytes": 15490,
+2026-12-04T20:39:56.7009878Z         "git_blob": "fe11bf0c53e192af4d0e828d5fe5243b84240133",
+2026-12-04T20:39:56.7011952Z         "sha256": "8206d3c3bc276e62544d6d81448003a587c8bf6db4e40eae761d2b8991129625"
+2026-12-04T20:39:56.7013924Z       },
+2026-12-04T20:39:56.7016209Z       "carr-library/src/carr_library/audio/player.py": {
+2026-12-04T20:39:56.7018136Z         "bytes": 23294,
+2026-12-04T20:39:56.7020968Z         "git_blob": "9a36d67a2e36534264f60d32d79303f7368b8d04",
+2026-12-04T20:39:56.7023392Z         "sha256": "966f98aaf3b91726c8b5dd1c73d7d264a81b71b2c171e91b3e7876c5bbf5cea7"
+2026-12-04T20:39:56.7025251Z       },
+2026-12-04T20:39:56.7027663Z       "carr-library/src/carr_library/audio/playlist.py": {
+2026-12-04T20:39:56.7029680Z         "bytes": 26325,
+2026-12-04T20:39:56.7032018Z         "git_blob": "88e42b83b63c1edfa160e4bc067c5e7ae1aaebb5",
+2026-12-04T20:39:56.7034190Z         "sha256": "11aee9d80975b819faa02442082a61d1343178383f23a57b8c7e804971ee7488"
+2026-12-04T20:39:56.7036229Z       },
+2026-12-04T20:39:56.7038520Z       "carr-library/src/carr_library/audio/production.py": {
+2026-12-04T20:39:56.7051711Z         "bytes": 109128,
+2026-12-04T20:39:56.7052299Z         "git_blob": "adac75e1b50328d903c700ac9de39b6706e6e7f8",
+2026-12-04T20:39:56.7053379Z         "sha256": "2742d91b6f93aa8e9b4b88e28abffc3001572a82ce97a3eb32be7938b06d4e88"
+2026-12-04T20:39:56.7054105Z       },
+2026-12-04T20:39:56.7054567Z       "carr-library/src/carr_library/audio/production_markers.py": {
+2026-12-04T20:39:56.7055177Z         "bytes": 4177,
+2026-12-04T20:39:56.7055578Z         "git_blob": "19d31efe0e269e1d0386ba1cf7cf912c31a73fa0",
+2026-12-04T20:39:56.7056421Z         "sha256": "9245df72ed08cfd556dc5c0c00734e949f06a3c2846ef6759b46e5649c69a492"
+2026-12-04T20:39:56.7058636Z       },
+2026-12-04T20:39:56.7060997Z       "carr-library/src/carr_library/audio/publishing.py": {
+2026-12-04T20:39:56.7063006Z         "bytes": 75213,
+2026-12-04T20:39:56.7065277Z         "git_blob": "d257a7c7c2f2385a2b55206ef76b09670274021a",
+2026-12-04T20:39:56.7067450Z         "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+2026-12-04T20:39:56.7069346Z       },
+2026-12-04T20:39:56.7071828Z       "carr-library/src/carr_library/audio/recording.py": {
+2026-12-04T20:39:56.7073837Z         "bytes": 55966,
+2026-12-04T20:39:56.7076146Z         "git_blob": "21dcda296135e6b317975ae04e939bd97e234795",
+2026-12-04T20:39:56.7078366Z         "sha256": "63066d79bd6a23ddec9650ab474960eebb50551a9c06815996e2290a741de611"
+2026-12-04T20:39:56.7080278Z       },
+2026-12-04T20:39:56.7082665Z       "carr-library/src/carr_library/audio/recording_backup.py": {
+2026-12-04T20:39:56.7084717Z         "bytes": 7688,
+2026-12-04T20:39:56.7087052Z         "git_blob": "2c5d9ce21fb5cc6d4bb41a0cb2460ddf1aba4040",
+2026-12-04T20:39:56.7089475Z         "sha256": "5e58a2ddd77c189f71e790bc00bc5e540bdc3a67012b4fc3eb432c5a98cc28b4"
+2026-12-04T20:39:56.7091272Z       },
+2026-12-04T20:39:56.7093733Z       "carr-library/src/carr_library/audio/recording_monitor.py": {
+2026-12-04T20:39:56.7095653Z         "bytes": 11534,
+2026-12-04T20:39:56.7098101Z         "git_blob": "866847aa306e89df6bff1bed7a34ab997dccb027",
+2026-12-04T20:39:56.7100319Z         "sha256": "152602214d0c1b1fec3a11a49cfaa46ddfe3c99203cf47ff064ca1b371de1b5b"
+2026-12-04T20:39:56.7102296Z       },
+2026-12-04T20:39:56.7104634Z       "carr-library/src/carr_library/audio/runtime.py": {
+2026-12-04T20:39:56.7106683Z         "bytes": 13917,
+2026-12-04T20:39:56.7109144Z         "git_blob": "31d49f2133ac8fa66d96ec7f0e56896c6595d491",
+2026-12-04T20:39:56.7111426Z         "sha256": "86a9bfc78bc61fe8b250b2492a619358c7745ad827153c7af389921a9bc576b6"
+2026-12-04T20:39:56.7113437Z       },
+2026-12-04T20:39:56.7115773Z       "carr-library/src/carr_library/audio/sapi4.py": {
+2026-12-04T20:39:56.7117749Z         "bytes": 38841,
+2026-12-04T20:39:56.7120077Z         "git_blob": "fab3b2a21244c687812b49cc03c34fe1408b1b2a",
+2026-12-04T20:39:56.7122287Z         "sha256": "b238a959c9fdbe8019780860e8bd5713d515552f86bedf0c239d57aa87229b1d"
+2026-12-04T20:39:56.7124333Z       },
+2026-12-04T20:39:56.7126775Z       "carr-library/src/carr_library/audio/sapi4_worker.py": {
+2026-12-04T20:39:56.7128797Z         "bytes": 33902,
+2026-12-04T20:39:56.7131259Z         "git_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f",
+2026-12-04T20:39:56.7133518Z         "sha256": "ad285ff682fe1d33e929342997dde1571c0bccaa120cf5f1372b9adae80d2889"
+2026-12-04T20:39:56.7135509Z       },
+2026-12-04T20:39:56.7138027Z       "carr-library/src/carr_library/audio/sapi_native_worker.py": {
+2026-12-04T20:39:56.7139955Z         "bytes": 9085,
+2026-12-04T20:39:56.7142330Z         "git_blob": "d77613f4c55ece8f116fe8a9f67630e716add3d9",
+2026-12-04T20:39:56.7144550Z         "sha256": "3708d8b9c63b701f23a17942d78c4660b372320975ceda3ed8a1c222c2c735ce"
+2026-12-04T20:39:56.7146562Z       },
+2026-12-04T20:39:56.7148957Z       "carr-library/src/carr_library/audio/studio_document.py": {
+2026-12-04T20:39:56.7151041Z         "bytes": 6701,
+2026-12-04T20:39:56.7153415Z         "git_blob": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b",
+2026-12-04T20:39:56.7155652Z         "sha256": "9856e73d4a7d3af6a5bb0931891f8349ff4167c27ee14bce887f17e2e2225414"
+2026-12-04T20:39:56.7157535Z       },
+2026-12-04T20:39:56.7160126Z       "carr-library/src/carr_library/audio/voice_profile_backup.py": {
+2026-12-04T20:39:56.7161840Z         "bytes": 4738,
+2026-12-04T20:39:56.7164147Z         "git_blob": "05069e9a17d2adfb8fe8e8faa999d730045dd331",
+2026-12-04T20:39:56.7166372Z         "sha256": "b3333e729f241d6fb837ad1cb2ec8f3b6772f2410ffaa6b7c99cb50114c49725"
+2026-12-04T20:39:56.7168305Z       },
+2026-12-04T20:39:56.7170682Z       "carr-library/src/carr_library/audio/voice_profile_exchange.py": {
+2026-12-04T20:39:56.7172667Z         "bytes": 15226,
+2026-12-04T20:39:56.7175358Z         "git_blob": "21f12dee7440907a28f182819b7bba50cf390d12",
+2026-12-04T20:39:56.7177651Z         "sha256": "7177222474117f7d10bd4eb9d6e39e78648f143ce952cca551d15593e1f79a64"
+2026-12-04T20:39:56.7179670Z       },
+2026-12-04T20:39:56.7182263Z       "carr-library/src/carr_library/audio/voice_profiles.py": {
+2026-12-04T20:39:56.7184301Z         "bytes": 39336,
+2026-12-04T20:39:56.7186612Z         "git_blob": "e04ecbeb5376bf475d18b0ceb91faa7f7289525d",
+2026-12-04T20:39:56.7188795Z         "sha256": "884bd78f2665977b57f925501bcc19aec2674ef90fc9811035d49c0d0fa16382"
+2026-12-04T20:39:56.7190933Z       },
+2026-12-04T20:39:56.7193286Z       "carr-library/src/carr_library/audio/voiceworkshop_contour.py": {
+2026-12-04T20:39:56.7195340Z         "bytes": 6038,
+2026-12-04T20:39:56.7197644Z         "git_blob": "92d3b9ed45fd7a833c3a5b934b1bc751db7442a2",
+2026-12-04T20:39:56.7199906Z         "sha256": "780d6e6d5cddc5626d4f763e8e446957ae1ca9c478c524fae8794bee7da88d24"
+2026-12-04T20:39:56.7202005Z       },
+2026-12-04T20:39:56.7204505Z       "carr-library/src/carr_library/audio/voiceworkshop_review.py": {
+2026-12-04T20:39:56.7206339Z         "bytes": 39598,
+2026-12-04T20:39:56.7208693Z         "git_blob": "2417c7e0ba5e63a643d6e8432000be7c2668da4f",
+2026-12-04T20:39:56.7210897Z         "sha256": "8e945669c00baa920e2a78a7aad2fa7f0552462b66143cf41de4c3bd75ad0466"
+2026-12-04T20:39:56.7212939Z       },
+2026-12-04T20:39:56.7215376Z       "carr-library/src/carr_library/audio/windows_job.py": {
+2026-12-04T20:39:56.7217364Z         "bytes": 22256,
+2026-12-04T20:39:56.7219647Z         "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+2026-12-04T20:39:56.7221940Z         "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+2026-12-04T20:39:56.7223870Z       },
+2026-12-04T20:39:56.7226272Z       "carr-library/src/carr_library/audio/windows_recording.py": {
+2026-12-04T20:39:56.7228215Z         "bytes": 9354,
+2026-12-04T20:39:56.7230583Z         "git_blob": "032f3c647ddf9620f8f63f0330fb0796d7767a6d",
+2026-12-04T20:39:56.7232816Z         "sha256": "cdc002ea95199dbe72c90f6a9ecf483c55c1023c412a304d95a3bc2638b38848"
+2026-12-04T20:39:56.7234782Z       },
+2026-12-04T20:39:56.7237047Z       "carr-library/src/carr_library/audio_cli.py": {
+2026-12-04T20:39:56.7239128Z         "bytes": 9720,
+2026-12-04T20:39:56.7241414Z         "git_blob": "62ad63bb573ed4e465f82360ff58a13e6a6634ef",
+2026-12-04T20:39:56.7243658Z         "sha256": "26c4d287dd7d39e676ad1037aa1c9440b92788d99691559ef91ada0d061dbeaf"
+2026-12-04T20:39:56.7245546Z       },
+2026-12-04T20:39:56.7247917Z       "carr-library/src/carr_library/backup_capacity.py": {
+2026-12-04T20:39:56.7249858Z         "bytes": 1855,
+2026-12-04T20:39:56.7252192Z         "git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+2026-12-04T20:39:56.7254582Z         "sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5"
+2026-12-04T20:39:56.7256503Z       },
+2026-12-04T20:39:56.7258777Z       "carr-library/src/carr_library/backup_files.py": {
+2026-12-04T20:39:56.7260806Z         "bytes": 4327,
+2026-12-04T20:39:56.7263095Z         "git_blob": "fa2508198d9fcba91f410a909fa7f6f0cc9fcada",
+2026-12-04T20:39:56.7265452Z         "sha256": "56865e367342a44c89b3822dadf7517fe2ad2da4054d6ba426910f3377e68af0"
+2026-12-04T20:39:56.7267317Z       },
+2026-12-04T20:39:56.7269932Z       "carr-library/src/carr_library/backup_historical.py": {
+2026-12-04T20:39:56.7271841Z         "bytes": 15911,
+2026-12-04T20:39:56.7275431Z         "git_blob": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+2026-12-04T20:39:56.7276353Z         "sha256": "860658622ea83a6d5aa7f77d856ac50a3ebb81c718ca20f28216caa261da63fa"
+2026-12-04T20:39:56.7278633Z       },
+2026-12-04T20:39:56.7281042Z       "carr-library/src/carr_library/backup_legacy_state.py": {
+2026-12-04T20:39:56.7282899Z         "bytes": 12541,
+2026-12-04T20:39:56.7285331Z         "git_blob": "773d2a18400aaa9aeacdcd17190c4a8f1e3087c9",
+2026-12-04T20:39:56.7287692Z         "sha256": "48653ac2d6ae93bc887bd8ef00e8e6da9de284d5ebb8f4e0f82c8b9c4dbf45e8"
+2026-12-04T20:39:56.7289699Z       },
+2026-12-04T20:39:56.7292069Z       "carr-library/src/carr_library/bibliography_cli.py": {
+2026-12-04T20:39:56.7294149Z         "bytes": 7838,
+2026-12-04T20:39:56.7296631Z         "git_blob": "48e08487ab17ac4b7e4c27096c717075cae2992e",
+2026-12-04T20:39:56.7299149Z         "sha256": "f211e7255beff36273a89f8116bf6b8e605ee5f24e0e7583a4f09fbd13b4b87c"
+2026-12-04T20:39:56.7301121Z       },
+2026-12-04T20:39:56.7303468Z       "carr-library/src/carr_library/catalog/EPUB_METADATA_REUSE.md": {
+2026-12-04T20:39:56.7305348Z         "bytes": 2439,
+2026-12-04T20:39:56.7307575Z         "git_blob": "ae88aee78903ddafa6555edcce77d1ac334449be",
+2026-12-04T20:39:56.7309770Z         "sha256": "fefd567ccd6ceb3e0c99124ffb1bfa22f1f808f0f644e29e2dcdc22b60d0b1c4"
+2026-12-04T20:39:56.7311773Z       },
+2026-12-04T20:39:56.7314123Z       "carr-library/src/carr_library/catalog/MEMBERSHIP_REUSE.md": {
+2026-12-04T20:39:56.7316097Z         "bytes": 3169,
+2026-12-04T20:39:56.7318314Z         "git_blob": "20cd2383886836965e4003e3fb764ee15d3949a5",
+2026-12-04T20:39:56.7320647Z         "sha256": "cd89fa7c9a899135e5a767f33153576d16cbd9122d86bd4b556f76ebda9ec57c"
+2026-12-04T20:39:56.7322518Z       },
+2026-12-04T20:39:56.7324908Z       "carr-library/src/carr_library/catalog/METADATA_REUSE.md": {
+2026-12-04T20:39:56.7327063Z         "bytes": 3688,
+2026-12-04T20:39:56.7329400Z         "git_blob": "4594636bd5ccf4d352ddc2d3cfbb3a470e9fb675",
+2026-12-04T20:39:56.7331914Z         "sha256": "9e61fa1d8010ad56eb8fa407089c61b440142c145a0d3f3b350201f3e68706fd"
+2026-12-04T20:39:56.7333998Z       },
+2026-12-04T20:39:56.7336532Z       "carr-library/src/carr_library/catalog/READ_VIEWS_REUSE.md": {
+2026-12-04T20:39:56.7339434Z         "bytes": 2347,
+2026-12-04T20:39:56.7341944Z         "git_blob": "5d537a39b2c0c6dfa83cf6feadd0438556d7abf1",
+2026-12-04T20:39:56.7344336Z         "sha256": "23d4c4b3f587ddcd2cf04ad05a0a6c641082e9283488a3b0c2bcfd9314d37b2a"
+2026-12-04T20:39:56.7346536Z       },
+2026-12-04T20:39:56.7349049Z       "carr-library/src/carr_library/catalog/REFERENCE_EXCHANGE.md": {
+2026-12-04T20:39:56.7350953Z         "bytes": 2722,
+2026-12-04T20:39:56.7353300Z         "git_blob": "5d0d6e663559376c8f4d87781ba5ed8a5cebc47c",
+2026-12-04T20:39:56.7355720Z         "sha256": "69116bd4c13c00956844448e42276415d8e869ac2e9347ddc3ab8080a98510a9"
+2026-12-04T20:39:56.7357786Z       },
+2026-12-04T20:39:56.7360308Z       "carr-library/src/carr_library/catalog/REGISTRATION_REUSE.md": {
+2026-12-04T20:39:56.7362293Z         "bytes": 3641,
+2026-12-04T20:39:56.7364995Z         "git_blob": "910d0f3c11214f9f3688f7c90823ff35a82d2c0e",
+2026-12-04T20:39:56.7367361Z         "sha256": "d9a2433403c0a522814469aa8704a74f4a53d96c284a176efedac64d56766d1c"
+2026-12-04T20:39:56.7369469Z       },
+2026-12-04T20:39:56.7371867Z       "carr-library/src/carr_library/catalog/RIS_REUSE.md": {
+2026-12-04T20:39:56.7373978Z         "bytes": 2543,
+2026-12-04T20:39:56.7376317Z         "git_blob": "279ca69185e2fa250d29761a225770c6e4a33b2c",
+2026-12-04T20:39:56.7378493Z         "sha256": "09477611d024c9d24c0d6a9a8411525fa0d2f1e1cc529c92c4ae2754d3fca38c"
+2026-12-04T20:39:56.7380375Z       },
+2026-12-04T20:39:56.7382813Z       "carr-library/src/carr_library/catalog/_filetype/LICENSE": {
+2026-12-04T20:39:56.7384954Z         "bytes": 1082,
+2026-12-04T20:39:56.7387193Z         "git_blob": "d5dbb7e344c68026011fef2d937ddb940acd0e8a",
+2026-12-04T20:39:56.7389944Z         "sha256": "8e44e2aa35b371bdcc856bcf0d2442a410dd55fde66b0dfc2fcdf076d97946ac"
+2026-12-04T20:39:56.7391592Z       },
+2026-12-04T20:39:56.7394078Z       "carr-library/src/carr_library/catalog/_filetype/UPSTREAM.md": {
+2026-12-04T20:39:56.7395954Z         "bytes": 665,
+2026-12-04T20:39:56.7398220Z         "git_blob": "b0ace1ef47c0a9a0f92a22be628ad8b7bdfc1d20",
+2026-12-04T20:39:56.7400453Z         "sha256": "b7456a5a4c61a63db0570e4683e81db4ee29f959a9d9968c8f57ca9a6614db60"
+2026-12-04T20:39:56.7402372Z       },
+2026-12-04T20:39:56.7404730Z       "carr-library/src/carr_library/catalog/_filetype/archive.py": {
+2026-12-04T20:39:56.7406616Z         "bytes": 2223,
+2026-12-04T20:39:56.7408929Z         "git_blob": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+2026-12-04T20:39:56.7411148Z         "sha256": "2be41e49c62fb03c9e615c77f6f4ba32b545f850a65cdc884e347e2e8f65e0b3"
+2026-12-04T20:39:56.7413067Z       },
+2026-12-04T20:39:56.7415508Z       "carr-library/src/carr_library/catalog/_filetype/base.py": {
+2026-12-04T20:39:56.7417573Z         "bytes": 647,
+2026-12-04T20:39:56.7419874Z         "git_blob": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+2026-12-04T20:39:56.7421964Z         "sha256": "76fbea563b92ab0b5b876ab23fb42799e594594b1fac7c09feb384809983419f"
+2026-12-04T20:39:56.7423928Z       },
+2026-12-04T20:39:56.7426383Z       "carr-library/src/carr_library/catalog/_rispy_LICENSE": {
+2026-12-04T20:39:56.7428332Z         "bytes": 1070,
+2026-12-04T20:39:56.7430821Z         "git_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+2026-12-04T20:39:56.7433018Z         "sha256": "e22704b888033bf3ae2c740003266f879066e421c55795d6c693735c6216afc0"
+2026-12-04T20:39:56.7434987Z       },
+2026-12-04T20:39:56.7437343Z       "carr-library/src/carr_library/catalog/_rispy_parser.py": {
+2026-12-04T20:39:56.7439168Z         "bytes": 11668,
+2026-12-04T20:39:56.7441575Z         "git_blob": "f89d29b915c590ff530cc6f3cc65f6a97245a445",
+2026-12-04T20:39:56.7443893Z         "sha256": "3d4f950a14c6830ff9eda9dbafc7cad91bb1814703b07dc4d0251e623bdd551d"
+2026-12-04T20:39:56.7446025Z       },
+2026-12-04T20:39:56.7448362Z       "carr-library/src/carr_library/catalog/bibliography.py": {
+2026-12-04T20:39:56.7450282Z         "bytes": 9142,
+2026-12-04T20:39:56.7452540Z         "git_blob": "1c8547f11e78926b050c7caccfa5ce9bb1009b25",
+2026-12-04T20:39:56.7454772Z         "sha256": "00117c0ef176a139cd2021b4c20aa3969b4232d55ae685903f968a6ed49f149b"
+2026-12-04T20:39:56.7456624Z       },
+2026-12-04T20:39:56.7459006Z       "carr-library/src/carr_library/catalog/catalog_reports.py": {
+2026-12-04T20:39:56.7460848Z         "bytes": 19313,
+2026-12-04T20:39:56.7463211Z         "git_blob": "7e9111a7b8981b86a24af819073069cca9d8cf57",
+2026-12-04T20:39:56.7465430Z         "sha256": "1d0925d3af1d7e93dd12572984f2cd4ca3e8183ef061875b1f4612ce4c96ce73"
+2026-12-04T20:39:56.7467461Z       },
+2026-12-04T20:39:56.7470047Z       "carr-library/src/carr_library/catalog/epub_metadata.py": {
+2026-12-04T20:39:56.7471935Z         "bytes": 3354,
+2026-12-04T20:39:56.7474234Z         "git_blob": "f006f38332eac1544345f0e384d684c0f0ea5257",
+2026-12-04T20:39:56.7476555Z         "sha256": "50e25d7101ddd1f235015e430f6506a901590273316600c598c22a55444c3ea7"
+2026-12-04T20:39:56.7478494Z       },
+2026-12-04T20:39:56.7480903Z       "carr-library/src/carr_library/catalog/insights.py": {
+2026-12-04T20:39:56.7483028Z         "bytes": 21180,
+2026-12-04T20:39:56.7485567Z         "git_blob": "07d8337b85e82d4bd3dd81223243e76fa31e70c5",
+2026-12-04T20:39:56.7487988Z         "sha256": "4a26b578baeb862312e7618c904338767df7c4bdaf02ae059b30592fee087ecc"
+2026-12-04T20:39:56.7489927Z       },
+2026-12-04T20:39:56.7492266Z       "carr-library/src/carr_library/catalog/intake.py": {
+2026-12-04T20:39:56.7494477Z         "bytes": 5044,
+2026-12-04T20:39:56.7496744Z         "git_blob": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+2026-12-04T20:39:56.7499142Z         "sha256": "8e36c232bafb52a46b60cb521b033f30cfe28cb7babbfc01e6987ec0f8e14d72"
+2026-12-04T20:39:56.7500929Z       },
+2026-12-04T20:39:56.7503381Z       "carr-library/src/carr_library/catalog/membership.py": {
+2026-12-04T20:39:56.7505283Z         "bytes": 7839,
+2026-12-04T20:39:56.7507543Z         "git_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+2026-12-04T20:39:56.7509841Z         "sha256": "ba7794fded1d551c9c2fbaada7910ef122cde23d58f8acab9cbeec06dd051bc0"
+2026-12-04T20:39:56.7511781Z       },
+2026-12-04T20:39:56.7514223Z       "carr-library/src/carr_library/catalog/metadata_preview.py": {
+2026-12-04T20:39:56.7516130Z         "bytes": 2617,
+2026-12-04T20:39:56.7518400Z         "git_blob": "300732fcc195d6a30dcc1c190eea3b5cc2eb2542",
+2026-12-04T20:39:56.7520584Z         "sha256": "44f9399dbbaf7f7c6e027a6cf8ad143a424c39881e9de0300210db00fcac2f9d"
+2026-12-04T20:39:56.7522541Z       },
+2026-12-04T20:39:56.7524960Z       "carr-library/src/carr_library/catalog/office_archive.py": {
+2026-12-04T20:39:56.7526932Z         "bytes": 14730,
+2026-12-04T20:39:56.7529210Z         "git_blob": "2de9ecd7cd04408cc508ac8033818f5a666b0062",
+2026-12-04T20:39:56.7531376Z         "sha256": "46858ca6721ac0bc650e00dddbde47a1f0d05451c636e59603f3bea5c0a59593"
+2026-12-04T20:39:56.7533259Z       },
+2026-12-04T20:39:56.7535573Z       "carr-library/src/carr_library/catalog/quality.py": {
+2026-12-04T20:39:56.7537710Z         "bytes": 7592,
+2026-12-04T20:39:56.7539887Z         "git_blob": "08d2dfa557455a37e50def0d6ae73b63631977f0",
+2026-12-04T20:39:56.7542192Z         "sha256": "e770dc72c855be43bfba8095231f81fdefd3c41b02eedcbae655c91573dd5fab"
+2026-12-04T20:39:56.7544380Z       },
+2026-12-04T20:39:56.7546862Z       "carr-library/src/carr_library/catalog/read_views.py": {
+2026-12-04T20:39:56.7548865Z         "bytes": 5155,
+2026-12-04T20:39:56.7551271Z         "git_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+2026-12-04T20:39:56.7553493Z         "sha256": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746"
+2026-12-04T20:39:56.7555609Z       },
+2026-12-04T20:39:56.7557994Z       "carr-library/src/carr_library/catalog/reference_exchange.py": {
+2026-12-04T20:39:56.7559970Z         "bytes": 11701,
+2026-12-04T20:39:56.7562276Z         "git_blob": "022b328ffb99e22d8627c32176cb53443d365193",
+2026-12-04T20:39:56.7564615Z         "sha256": "8e39d888998cebf4811f3e1215e07514d7f7ca696cdce0dd33cc6b4af1129cdf"
+2026-12-04T20:39:56.7566839Z       },
+2026-12-04T20:39:56.7569245Z       "carr-library/src/carr_library/catalog/registration.py": {
+2026-12-04T20:39:56.7571211Z         "bytes": 3410,
+2026-12-04T20:39:56.7573435Z         "git_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+2026-12-04T20:39:56.7575646Z         "sha256": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1"
+2026-12-04T20:39:56.7577537Z       },
+2026-12-04T20:39:56.7579818Z       "carr-library/src/carr_library/catalog/ris_apply.py": {
+2026-12-04T20:39:56.7581864Z         "bytes": 5291,
+2026-12-04T20:39:56.7584138Z         "git_blob": "a23d4b076ac6d63f66a89a32664ea852aee4d1ca",
+2026-12-04T20:39:56.7586336Z         "sha256": "f34c3fa98df9fdbb7df8200032c98c37bff3d12713394a3c437f50cb1a686203"
+2026-12-04T20:39:56.7588285Z       },
+2026-12-04T20:39:56.7590647Z       "carr-library/src/carr_library/catalog/ris_preview.py": {
+2026-12-04T20:39:56.7592689Z         "bytes": 3629,
+2026-12-04T20:39:56.7595006Z         "git_blob": "96c00b2a713431cd3adbe4cee3338e83c5ed6129",
+2026-12-04T20:39:56.7597199Z         "sha256": "9ecfa50652d157722063b2668229a521471990d47e772a1c2e3efe7b829320cf"
+2026-12-04T20:39:56.7599161Z       },
+2026-12-04T20:39:56.7601497Z       "carr-library/src/carr_library/citations/AUTHORIZED_ACTION.md": {
+2026-12-04T20:39:56.7603460Z         "bytes": 3563,
+2026-12-04T20:39:56.7605774Z         "git_blob": "9e03315cec67847cee454476fee0315f9446c925",
+2026-12-04T20:39:56.7608133Z         "sha256": "8a9ddea2593dcdcae587577b67e735e7f2b0f3055a209f69de8e698221604dc4"
+2026-12-04T20:39:56.7610043Z       },
+2026-12-04T20:39:56.7612431Z       "carr-library/src/carr_library/citations/HISTORICAL.md": {
+2026-12-04T20:39:56.7614343Z         "bytes": 2030,
+2026-12-04T20:39:56.7616738Z         "git_blob": "12eece6ed05d3e1ac0fbf1720b2470a8451714d2",
+2026-12-04T20:39:56.7618858Z         "sha256": "b1cb6efaa4c7460d18d6ecd74f4fe60ba4909edc9cb5f8ed9e6b30505a2476aa"
+2026-12-04T20:39:56.7620891Z       },
+2026-12-04T20:39:56.7623406Z       "carr-library/src/carr_library/citations/PDF_REVIEW_ATTESTATION.md": {
+2026-12-04T20:39:56.7625100Z         "bytes": 2412,
+2026-12-04T20:39:56.7627558Z         "git_blob": "3d50ba86ea58901b73374e748beb3b97a7fbefbe",
+2026-12-04T20:39:56.7630071Z         "sha256": "c8cd955dc89926bcda92903104f831dd416ae405d43f4c3f8596143fdd5eeeb5"
+2026-12-04T20:39:56.7632832Z       },
+2026-12-04T20:39:56.7635237Z       "carr-library/src/carr_library/citations/PRINTED_LABEL_ATTESTATION.md": {
+2026-12-04T20:39:56.7637363Z         "bytes": 2458,
+2026-12-04T20:39:56.7639882Z         "git_blob": "e229a8b9a65069e0a12986634fb060962660c6bb",
+2026-12-04T20:39:56.7642382Z         "sha256": "50abb4f4dbb770af6add86d9b0c8588cfa61ac7b4be7204257cd11193dc15e4a"
+2026-12-04T20:39:56.7644809Z       },
+2026-12-04T20:39:56.7647287Z       "carr-library/src/carr_library/citations/README.md": {
+2026-12-04T20:39:56.7649491Z         "bytes": 6004,
+2026-12-04T20:39:56.7651818Z         "git_blob": "d383f90cd1e0a8a7b1d897d5d11de86595de568c",
+2026-12-04T20:39:56.7654353Z         "sha256": "e9a027d47f40d402d32a9775c275240295d13a1accf2c38b65d1f5ba858119c9"
+2026-12-04T20:39:56.7656251Z       },
+2026-12-04T20:39:56.7659119Z       "carr-library/src/carr_library/citations/SPAN_APPROVAL_INTEGRATION.md": {
+2026-12-04T20:39:56.7661249Z         "bytes": 3975,
+2026-12-04T20:39:56.7663767Z         "git_blob": "afbeb7e0d85623b448265044ff4eb82f6e922a66",
+2026-12-04T20:39:56.7666189Z         "sha256": "7faf93b7129933e36a645249664cd932c314307bac11b7d76bfe01ba90ed3ac3"
+2026-12-04T20:39:56.7668109Z       },
+2026-12-04T20:39:56.7670575Z       "carr-library/src/carr_library/citations/TEXT_ATTESTATION.md": {
+2026-12-04T20:39:56.7672659Z         "bytes": 2800,
+2026-12-04T20:39:56.7675124Z         "git_blob": "e1ac99268aa73da518ef301c1cb9dbc456fe8ed8",
+2026-12-04T20:39:56.7677358Z         "sha256": "3bf30006c6e1f38c00e3ad2fe5c56eb3bd82ac73eed88c9250f825ba22b677c3"
+2026-12-04T20:39:56.7679365Z       },
+2026-12-04T20:39:56.7681830Z       "carr-library/src/carr_library/citations/_vendor_citeproc/AGPLv3": {
+2026-12-04T20:39:56.7683889Z         "bytes": 34520,
+2026-12-04T20:39:56.7686458Z         "git_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+2026-12-04T20:39:56.7688888Z         "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6"
+2026-12-04T20:39:56.7690779Z       },
+2026-12-04T20:39:56.7693152Z       "carr-library/src/carr_library/citations/_vendor_citeproc/CPAL": {
+2026-12-04T20:39:56.7695116Z         "bytes": 28740,
+2026-12-04T20:39:56.7697540Z         "git_blob": "ff98dbf084cd8e8428976d84e9056e9876a4bec1",
+2026-12-04T20:39:56.7699927Z         "sha256": "a953615139d8c767eb5e95f14215bf5c356ea23397a15137f6e119babf3fe69b"
+2026-12-04T20:39:56.7701832Z       },
+2026-12-04T20:39:56.7704296Z       "carr-library/src/carr_library/citations/_vendor_citeproc/LICENSE": {
+2026-12-04T20:39:56.7706301Z         "bytes": 1017,
+2026-12-04T20:39:56.7708607Z         "git_blob": "dbc0a018c367d83f061e706d52007d988d083d2a",
+2026-12-04T20:39:56.7710790Z         "sha256": "b96ca8e1716f93449b480083c7510c18d129fa9afa4644d62c6347c06177ce30"
+2026-12-04T20:39:56.7712843Z       },
+2026-12-04T20:39:56.7715348Z       "carr-library/src/carr_library/citations/_vendor_citeproc/QUICKJS_CORE_NOTICES": {
+2026-12-04T20:39:56.7717383Z         "bytes": 15667,
+2026-12-04T20:39:56.7719827Z         "git_blob": "6e164400bb9b57f3f4d419371d9b912b4bd56b67",
+2026-12-04T20:39:56.7722236Z         "sha256": "2aaf0f987107f843d2eea75f53e331703738a7165a136f6db47cd4b610c4597f"
+2026-12-04T20:39:56.7724026Z       },
+2026-12-04T20:39:56.7726640Z       "carr-library/src/carr_library/citations/_vendor_citeproc/QUICKJS_NG_LICENSE": {
+2026-12-04T20:39:56.7728601Z         "bytes": 1075,
+2026-12-04T20:39:56.7731132Z         "git_blob": "e608446086584de7607482f2d4354be6f83c5769",
+2026-12-04T20:39:56.7733294Z         "sha256": "1d98bbf860c3c0f04281941e41e5534a4e5c3588daa7356b065c2a182de27c2a"
+2026-12-04T20:39:56.7735552Z       },
+2026-12-04T20:39:56.7738129Z       "carr-library/src/carr_library/citations/_vendor_citeproc/UPSTREAM.json": {
+2026-12-04T20:39:56.7739956Z         "bytes": 3275,
+2026-12-04T20:39:56.7742344Z         "git_blob": "5c9a42c08c1d9854f5aeb071672c8b25986e9761",
+2026-12-04T20:39:56.7744496Z         "sha256": "34906d835c9d38b21ad4cbc20c7c247917225df5caa48ff09019b2000aa68b8f"
+2026-12-04T20:39:56.7746577Z       },
+2026-12-04T20:39:56.7749364Z       "carr-library/src/carr_library/citations/_vendor_citeproc/citeproc.js": {
+2026-12-04T20:39:56.7751451Z         "bytes": 967493,
+2026-12-04T20:39:56.7753739Z         "git_blob": "42f0b50109fd0d3aec77b124ab6bb4c590286fb3",
+2026-12-04T20:39:56.7756088Z         "sha256": "55abba1a8b8b48c14323fd053f9646013b4b7a0c977938064ecf5195a502b9f1"
+2026-12-04T20:39:56.7758083Z       },
+2026-12-04T20:39:56.7760602Z       "carr-library/src/carr_library/citations/anchors.py": {
+2026-12-04T20:39:56.7763065Z         "bytes": 7937,
+2026-12-04T20:39:56.7765525Z         "git_blob": "861f926e10447ba59ae07b75954ee9b27028735f",
+2026-12-04T20:39:56.7767825Z         "sha256": "f36f7470025c6453607cbb1b87805c0e0c44e27af4d8555b037e9b206406bd60"
+2026-12-04T20:39:56.7769819Z       },
+2026-12-04T20:39:56.7772313Z       "carr-library/src/carr_library/citations/authorized_action.py": {
+2026-12-04T20:39:56.7774247Z         "bytes": 2517,
+2026-12-04T20:39:56.7776575Z         "git_blob": "58b6809cabf8f333d8aaba69af7544b3660f2a4b",
+2026-12-04T20:39:56.7778819Z         "sha256": "0edec0ad6cb9c550b088af4e400e8d6300789350e4cb77f6df78dcbe332c18e3"
+2026-12-04T20:39:56.7780756Z       },
+2026-12-04T20:39:56.7783250Z       "carr-library/src/carr_library/citations/bibliography_workbench.py": {
+2026-12-04T20:39:56.7785188Z         "bytes": 14645,
+2026-12-04T20:39:56.7787521Z         "git_blob": "ef8dce5e77408a4fb07b2b9cb429d4af3933299b",
+2026-12-04T20:39:56.7790181Z         "sha256": "0dce6ce297e9d2b9de1625d0729472f50b5dfd6e5d8ce670ababb578259c7f2d"
+2026-12-04T20:39:56.7792246Z       },
+2026-12-04T20:39:56.7794739Z       "carr-library/src/carr_library/citations/csl.py": {
+2026-12-04T20:39:56.7796861Z         "bytes": 49766,
+2026-12-04T20:39:56.7800749Z         "git_blob": "24e3b8fdf6cd5bb3f7f388f699b4cc008cd3ea3d",
+2026-12-04T20:39:56.7802061Z         "sha256": "03407f5f78fbc2b4ff37aed4d21cd19c12336c7130a3ee571f1497276af26fcb"
+2026-12-04T20:39:56.7804231Z       },
+2026-12-04T20:39:56.7806727Z       "carr-library/src/carr_library/citations/documents.py": {
+2026-12-04T20:39:56.7809146Z         "bytes": 14586,
+2026-12-04T20:39:56.7812020Z         "git_blob": "37841c21b535cd14eec6638d6f06faed35cac403",
+2026-12-04T20:39:56.7813704Z         "sha256": "8416afa84d655e1e48d15c9113d03f459e91c8d7667edbd4d55da5c7f356cc05"
+2026-12-04T20:39:56.7816469Z       },
+2026-12-04T20:39:56.7819015Z       "carr-library/src/carr_library/citations/file_pdf_attestation.py": {
+2026-12-04T20:39:56.7821713Z         "bytes": 2383,
+2026-12-04T20:39:56.7822586Z         "git_blob": "cd824341ee28464869a0a2d3df4e35b2ff57a133",
+2026-12-04T20:39:56.7825071Z         "sha256": "4566dd3ec5df73429f69deeda192bdc336018d05e55784eb443cbd2c9aec7037"
+2026-12-04T20:39:56.7827462Z       },
+2026-12-04T20:39:56.7830682Z       "carr-library/src/carr_library/citations/historical.py": {
+2026-12-04T20:39:56.7832617Z         "bytes": 2751,
+2026-12-04T20:39:56.7835712Z         "git_blob": "4438576d15534f2f72a361e1ff3ef5d84b49f528",
+2026-12-04T20:39:56.7838298Z         "sha256": "a4421f05e5c80c614219c4b4b00456d7f1ac6b66e2cd769045a0b9c711613d9e"
+2026-12-04T20:39:56.7840402Z       },
+2026-12-04T20:39:56.7843761Z       "carr-library/src/carr_library/citations/pdf_review_attestation.py": {
+2026-12-04T20:39:56.7845314Z         "bytes": 4420,
+2026-12-04T20:39:56.7847697Z         "git_blob": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+2026-12-04T20:39:56.7850913Z         "sha256": "adcd3a922a218e9aa4bf7aaebc1331bef5322f807383c37dced26dafbdbe14fd"
+2026-12-04T20:39:56.7852871Z       },
+2026-12-04T20:39:56.7855834Z       "carr-library/src/carr_library/citations/printed_label_attestation.py": {
+2026-12-04T20:39:56.7857872Z         "bytes": 1520,
+2026-12-04T20:39:56.7860373Z         "git_blob": "4c9a65a79a27ad068452e2eb9cb50df4998a51c9",
+2026-12-04T20:39:56.7862292Z         "sha256": "55014b472cbc4bbefbd5f69bb18de8d820068649511f2dc77b8c0e4bbc3ccaab"
+2026-12-04T20:39:56.7864679Z       },
+2026-12-04T20:39:56.7867869Z       "carr-library/src/carr_library/citations/regeneration.py": {
+2026-12-04T20:39:56.7870746Z         "bytes": 8446,
+2026-12-04T20:39:56.7873894Z         "git_blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+2026-12-04T20:39:56.7876564Z         "sha256": "804cd60e3cfe1007cf5d0cb64d834e11c5cb97bab6fdc57424f46f2a04d4dd3d"
+2026-12-04T20:39:56.7878516Z       },
+2026-12-04T20:39:56.7881226Z       "carr-library/src/carr_library/citations/streamed_text_attestation.py": {
+2026-12-04T20:39:56.7883161Z         "bytes": 3290,
+2026-12-04T20:39:56.7886978Z         "git_blob": "a5d82e441fd0d55eef539a20917880649c35a9da",
+2026-12-04T20:39:56.7890019Z         "sha256": "a4b5ea7fe158f90b2a06948a910f2e9fc4e75d8ea1d72c0a7238134906b218c2"
+2026-12-04T20:39:56.7892602Z       },
+2026-12-04T20:39:56.7895251Z       "carr-library/src/carr_library/citations/styles/UPSTREAM_LOCALES_README.md": {
+2026-12-04T20:39:56.7897558Z         "bytes": 1777,
+2026-12-04T20:39:56.7900383Z         "git_blob": "3dba681bd510d36184f317dc2431aeeb2b7cfb1f",
+2026-12-04T20:39:56.7903619Z         "sha256": "f8e1b34d3e1b66f101b45bc45e5fca0397aa923fe4abeab6f98139c8f731c320"
+2026-12-04T20:39:56.7905690Z       },
+2026-12-04T20:39:56.7908836Z       "carr-library/src/carr_library/citations/styles/UPSTREAM_STYLES_README.md": {
+2026-12-04T20:39:56.7911257Z         "bytes": 6573,
+2026-12-04T20:39:56.7913701Z         "git_blob": "d8eacace4110a4abb693fb4ca9c653654595a8cf",
+2026-12-04T20:39:56.7916446Z         "sha256": "eeda35e6ab1c71ef74ba98e8d63f3f5c07e1b1c458b92d54cdd7515afcb1b04e"
+2026-12-04T20:39:56.7918590Z       },
+2026-12-04T20:39:56.7921197Z       "carr-library/src/carr_library/citations/styles/apa.csl": {
+2026-12-04T20:39:56.7923464Z         "bytes": 85817,
+2026-12-04T20:39:56.7925923Z         "git_blob": "d663d1e1b728c5fbc70dea233e1c0d09121e8909",
+2026-12-04T20:39:56.7928539Z         "sha256": "3917def5fc951b104d64216c3373096042368b9704ba269ca83c14ebaba889fc"
+2026-12-04T20:39:56.7930465Z       },
+2026-12-04T20:39:56.7932838Z       "carr-library/src/carr_library/citations/styles/chicago-author-date.csl": {
+2026-12-04T20:39:56.7934734Z         "bytes": 167761,
+2026-12-04T20:39:56.7936907Z         "git_blob": "78652be4c1a2b5d7c47d5b74ffb7dcd94a67ed30",
+2026-12-04T20:39:56.7939099Z         "sha256": "002fade78d7e4fe9d42936a16b43a8066b097013f6255df40b1bfba6631eff9b"
+2026-12-04T20:39:56.7940944Z       },
+2026-12-04T20:39:56.7943399Z       "carr-library/src/carr_library/citations/styles/chicago-notes-bibliography.csl": {
+2026-12-04T20:39:56.7945293Z         "bytes": 242663,
+2026-12-04T20:39:56.7947480Z         "git_blob": "af4289099035133f51975bf133f235e85daf0eef",
+2026-12-04T20:39:56.7949708Z         "sha256": "4b6be4bceaf8f3c31b49331c9f9e38c977f666d6ab80e19a2ac8482c7511abeb"
+2026-12-04T20:39:56.7951691Z       },
+2026-12-04T20:39:56.7954243Z       "carr-library/src/carr_library/citations/styles/harvard-cite-them-right.csl": {
+2026-12-04T20:39:56.7956781Z         "bytes": 10569,
+2026-12-04T20:39:56.7958885Z         "git_blob": "b177f1bdc692f67e3279bd8e7f4a93c2f36bb51c",
+2026-12-04T20:39:56.7961245Z         "sha256": "0ca3d2c7c881cd98cdd81098b5349f5921edf430498aa9a5a41918621cf7cc45"
+2026-12-04T20:39:56.7963188Z       },
+2026-12-04T20:39:56.7965611Z       "carr-library/src/carr_library/citations/styles/ieee.csl": {
+2026-12-04T20:39:56.7967643Z         "bytes": 17587,
+2026-12-04T20:39:56.7969920Z         "git_blob": "7612c1512be1c1a5fa7c553b8a47a2170c0e52bd",
+2026-12-04T20:39:56.7972474Z         "sha256": "b4c7619fc16c45a31e4cc3271eab94ffe83192d3b4c7fc729470a3b459448de3"
+2026-12-04T20:39:56.7974252Z       },
+2026-12-04T20:39:56.7976661Z       "carr-library/src/carr_library/citations/styles/locales-en-GB.xml": {
+2026-12-04T20:39:56.7978570Z         "bytes": 32644,
+2026-12-04T20:39:56.7980816Z         "git_blob": "e30e7886bff6dea9e88cc55a2deb76d58fabeae1",
+2026-12-04T20:39:56.7983234Z         "sha256": "e4a1fed9cec04b5fed5e9027b4055925cd4d8f7c9fe233eb0ceca6d4be3999f6"
+2026-12-04T20:39:56.7984886Z       },
+2026-12-04T20:39:56.7987297Z       "carr-library/src/carr_library/citations/styles/locales-en-US.xml": {
+2026-12-04T20:39:56.7989283Z         "bytes": 32649,
+2026-12-04T20:39:56.7991595Z         "git_blob": "0d74676be4376660f43f2fdb4bf7cade9cf15fe6",
+2026-12-04T20:39:56.7993962Z         "sha256": "ac864c7c21166b4390d82c31792cdc509400727fa0060b43d8aa17e07f9cb079"
+2026-12-04T20:39:56.7995915Z       },
+2026-12-04T20:39:56.7998300Z       "carr-library/src/carr_library/citations/styles/locales-sk-SK.xml": {
+2026-12-04T20:39:56.8000179Z         "bytes": 25336,
+2026-12-04T20:39:56.8002401Z         "git_blob": "4f37a54b397f6cec0cff8576a23a8cf07fd187e9",
+2026-12-04T20:39:56.8004769Z         "sha256": "51600e20de1f57ab128af5f6a8b1a79b3a65bb1c03d39f075a73a484bdf573e0"
+2026-12-04T20:39:56.8006680Z       },
+2026-12-04T20:39:56.8009052Z       "carr-library/src/carr_library/citations/styles/locales-uk-UA.xml": {
+2026-12-04T20:39:56.8011031Z         "bytes": 26752,
+2026-12-04T20:39:56.8014267Z         "git_blob": "4934f2ab2b6974ac937b469cc791e18731b3b5e1",
+2026-12-04T20:39:56.8015701Z         "sha256": "e967c8d1a13606d918c1074e0fc4d10add62f5eff56eadb42c25b3dad78e580d"
+2026-12-04T20:39:56.8018401Z       },
+2026-12-04T20:39:56.8021051Z       "carr-library/src/carr_library/citations/styles/modern-language-association.csl": {
+2026-12-04T20:39:56.8023286Z         "bytes": 44381,
+2026-12-04T20:39:56.8025753Z         "git_blob": "233c13d8a6964849cb07803b857a564bfa331674",
+2026-12-04T20:39:56.8028147Z         "sha256": "e1432698ef28938d044b06bd45ddcc57d6b974cec25f71007075646a11f99484"
+2026-12-04T20:39:56.8030169Z       },
+2026-12-04T20:39:56.8032979Z       "carr-library/src/carr_library/citations/styles/nlm-citation-sequence.csl": {
+2026-12-04T20:39:56.8035053Z         "bytes": 18126,
+2026-12-04T20:39:56.8037615Z         "git_blob": "1285bd9316ccfda091777881d65d38552449913c",
+2026-12-04T20:39:56.8039928Z         "sha256": "492f7935df42054b33d515f7275122f419780df990ea35925dcbbff0fecf1137"
+2026-12-04T20:39:56.8042084Z       },
+2026-12-04T20:39:56.8044539Z       "carr-library/src/carr_library/citations/text_attestation.py": {
+2026-12-04T20:39:56.8046792Z         "bytes": 2745,
+2026-12-04T20:39:56.8048999Z         "git_blob": "f6455f37946c692a410740c0107f6a39cdb5ef69",
+2026-12-04T20:39:56.8051678Z         "sha256": "554a567d495d25125e4fa5f0b9a9ecd2ca4700d977bf75a9dd95cd75241af3a2"
+2026-12-04T20:39:56.8053651Z       },
+2026-12-04T20:39:56.8056232Z       "carr-library/src/carr_library/citations/word_bridge.py": {
+2026-12-04T20:39:56.8058318Z         "bytes": 34133,
+2026-12-04T20:39:56.8060736Z         "git_blob": "115b29a291dbc62bbef73b77d826667eb58becdc",
+2026-12-04T20:39:56.8063198Z         "sha256": "220a872f28508da31819cc90df6ca7449553916f9db6bf0edbf053b73e2b700d"
+2026-12-04T20:39:56.8065172Z       },
+2026-12-04T20:39:56.8067722Z       "carr-library/src/carr_library/citations/word_native.py": {
+2026-12-04T20:39:56.8069908Z         "bytes": 26260,
+2026-12-04T20:39:56.8072554Z         "git_blob": "667875de61deb484e761e45c532b43a890870cdf",
+2026-12-04T20:39:56.8075103Z         "sha256": "d1fec4a505aa5903db9b3846a04a10a991c9f2b9ed88a9e6ff4ed9ec074a04f8"
+2026-12-04T20:39:56.8077159Z       },
+2026-12-04T20:39:56.8079619Z       "carr-library/src/carr_library/citations/word_records.py": {
+2026-12-04T20:39:56.8081869Z         "bytes": 28110,
+2026-12-04T20:39:56.8084355Z         "git_blob": "98f59df5ea9e30a1bd73b326ec93312c9f3a5777",
+2026-12-04T20:39:56.8086831Z         "sha256": "03fe8ab0d31dbc1aa431ff6fad46ffefdc4dcd07a1e6d31d888d2a65abed170d"
+2026-12-04T20:39:56.8089453Z       },
+2026-12-04T20:39:56.8092134Z       "carr-library/src/carr_library/citations/word_transport.py": {
+2026-12-04T20:39:56.8094167Z         "bytes": 17404,
+2026-12-04T20:39:56.8096600Z         "git_blob": "fcdf91b215c0e0a5c7eaa0dbeed1feb23ef66c08",
+2026-12-04T20:39:56.8099039Z         "sha256": "9d581f953ffaa9bc8b3a5fd6463e77fbc06e93cb71ca7aa4d9c51e097c233b84"
+2026-12-04T20:39:56.8101089Z       },
+2026-12-04T20:39:56.8103538Z       "carr-library/src/carr_library/citations/word_worker.py": {
+2026-12-04T20:39:56.8105697Z         "bytes": 7767,
+2026-12-04T20:39:56.8108092Z         "git_blob": "e50a37dab5b657c70dacfcd717bcb60e3fc90ef5",
+2026-12-04T20:39:56.8110996Z         "sha256": "0a2e7d20585c055a4de94d5cfa0cfcc526da16927f69cb448ce78a6eb063da46"
+2026-12-04T20:39:56.8112988Z       },
+2026-12-04T20:39:56.8115518Z       "carr-library/src/carr_library/conversion/__init__.py": {
+2026-12-04T20:39:56.8117791Z         "bytes": 396,
+2026-12-04T20:39:56.8120092Z         "git_blob": "50d168925c3f9548ec6b72a234e152301ccea7e6",
+2026-12-04T20:39:56.8122618Z         "sha256": "f03ec241d7df3697d80f4b288fdaca70125b841410d8532665c2859f3448865f"
+2026-12-04T20:39:56.8124881Z       },
+2026-12-04T20:39:56.8127457Z       "carr-library/src/carr_library/conversion/adapters.py": {
+2026-12-04T20:39:56.8129620Z         "bytes": 17917,
+2026-12-04T20:39:56.8132140Z         "git_blob": "96310d6eeaf0ae134c51fa740beb8f7e93322bae",
+2026-12-04T20:39:56.8134591Z         "sha256": "374ea7706e0af301347946bb8e65ff1389620ceb99925178b887278769a95a43"
+2026-12-04T20:39:56.8136808Z       },
+2026-12-04T20:39:56.8139174Z       "carr-library/src/carr_library/conversion/calibre.py": {
+2026-12-04T20:39:56.8141736Z         "bytes": 19364,
+2026-12-04T20:39:56.8144318Z         "git_blob": "67a42e8f200b3220d3d5d2b83f7ccd59c2f6b339",
+2026-12-04T20:39:56.8146736Z         "sha256": "31208ff3c3320bb6e1ce662f962ed7d35ab58667f8789de878ddf38c27ed4696"
+2026-12-04T20:39:56.8148951Z       },
+2026-12-04T20:39:56.8151581Z       "carr-library/src/carr_library/conversion/capabilities.py": {
+2026-12-04T20:39:56.8153853Z         "bytes": 5817,
+2026-12-04T20:39:56.8156326Z         "git_blob": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903",
+2026-12-04T20:39:56.8158694Z         "sha256": "f72969b72764c2fe9696172687b0a60974147f3938ee51f9570d872bf8ddda80"
+2026-12-04T20:39:56.8160729Z       },
+2026-12-04T20:39:56.8163318Z       "carr-library/src/carr_library/conversion/models.py": {
+2026-12-04T20:39:56.8165644Z         "bytes": 1862,
+2026-12-04T20:39:56.8168074Z         "git_blob": "eedd0780c167f101b7493f0186fc406739c95f0e",
+2026-12-04T20:39:56.8170567Z         "sha256": "b59cc89a5363304c2490fc2e3cbad7eacc271b41b7bcc7b3134b4fe063c57384"
+2026-12-04T20:39:56.8172901Z       },
+2026-12-04T20:39:56.8175330Z       "carr-library/src/carr_library/conversion/office.py": {
+2026-12-04T20:39:56.8177783Z         "bytes": 21698,
+2026-12-04T20:39:56.8180251Z         "git_blob": "f25a8ab70f1c07d7913bc257e3d1db554e61e804",
+2026-12-04T20:39:56.8183128Z         "sha256": "002f1df757b793a41c56e5f056107045fd803b1ae608ec1e5b31f35117336bde"
+2026-12-04T20:39:56.8185296Z       },
+2026-12-04T20:39:56.8187748Z       "carr-library/src/carr_library/conversion/office_profile.py": {
+2026-12-04T20:39:56.8190202Z         "bytes": 3909,
+2026-12-04T20:39:56.8192694Z         "git_blob": "4cfa52c174ed16db4597a1380126224ae023ac2c",
+2026-12-04T20:39:56.8195090Z         "sha256": "495a8fbe4530e43eec7a9c0cf94230b648c5811d4717cc28ea34256de59b1327"
+2026-12-04T20:39:56.8197149Z       },
+2026-12-04T20:39:56.8199537Z       "carr-library/src/carr_library/conversion/service.py": {
+2026-12-04T20:39:56.8201723Z         "bytes": 20501,
+2026-12-04T20:39:56.8204114Z         "git_blob": "8755996e1b12f18ed5b0da52928f6fadfc179536",
+2026-12-04T20:39:56.8206808Z         "sha256": "214db9a8063ee7d99baf196cb09605072f698d8fda238c71e03f12c4b71f5212"
+2026-12-04T20:39:56.8208678Z       },
+2026-12-04T20:39:56.8211313Z       "carr-library/src/carr_library/conversion/worker.py": {
+2026-12-04T20:39:56.8213462Z         "bytes": 8876,
+2026-12-04T20:39:56.8216269Z         "git_blob": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad",
+2026-12-04T20:39:56.8218745Z         "sha256": "25d251932e51ba40276c0d416ece4e659f6abc14eb339a532120cd990aa16b0a"
+2026-12-04T20:39:56.8220725Z       },
+2026-12-04T20:39:56.8223207Z       "carr-library/src/carr_library/data_paths.py": {
+2026-12-04T20:39:56.8225797Z         "bytes": 2419,
+2026-12-04T20:39:56.8228305Z         "git_blob": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+2026-12-04T20:39:56.8231053Z         "sha256": "e7136a7538df7b3549c87ab1b2a260dee9677c9e4073f3d0d399dea0ced285c1"
+2026-12-04T20:39:56.8233069Z       },
+2026-12-04T20:39:56.8235804Z       "carr-library/src/carr_library/delivery_contract.py": {
+2026-12-04T20:39:56.8237821Z         "bytes": 15127,
+2026-12-04T20:39:56.8239745Z         "git_blob": "dbba328488f5d17daf27ef87aa140411052a375a",
+2026-12-04T20:39:56.8241339Z         "sha256": "436b48ec584f7a9554d5fa7ce35fa4d4d48bc44a7ef5245a4b772137f275d4be"
+2026-12-04T20:39:56.8242746Z       },
+2026-12-04T20:39:56.8244376Z       "carr-library/src/carr_library/evidence_drafts.py": {
+2026-12-04T20:39:56.8245814Z         "bytes": 13612,
+2026-12-04T20:39:56.8247427Z         "git_blob": "37cd55b5839baff7835e2925263d3a95922480be",
+2026-12-04T20:39:56.8248996Z         "sha256": "a2ab87f9b1fca0768b6e46dbb34cbe85fd84d584638d79d70b197dd14afb2cab"
+2026-12-04T20:39:56.8250383Z       },
+2026-12-04T20:39:56.8252055Z       "carr-library/src/carr_library/extract/DOCX_REUSE.md": {
+2026-12-04T20:39:56.8253611Z         "bytes": 4175,
+2026-12-04T20:39:56.8255251Z         "git_blob": "86ec06f080c16d056aafad9b98bce6178cf7ed91",
+2026-12-04T20:39:56.8256822Z         "sha256": "3a60c1ca1281f85201c8838aa78480689a138494fecb025ddb1e3ce3188c3fc8"
+2026-12-04T20:39:56.8258249Z       },
+2026-12-04T20:39:56.8259907Z       "carr-library/src/carr_library/extract/EPUB_REUSE.md": {
+2026-12-04T20:39:56.8261383Z         "bytes": 3892,
+2026-12-04T20:39:56.8262923Z         "git_blob": "65256e68133ca63f8c1d72f098bb0d69ba82238a",
+2026-12-04T20:39:56.8264612Z         "sha256": "af4c29e7f9d58705b347d20a5fad49c0f6935f10d3f375b16c3fe79c650aaff7"
+2026-12-04T20:39:56.8265990Z       },
+2026-12-04T20:39:56.8267897Z       "carr-library/src/carr_library/extract/OCR_MODELS.md": {
+2026-12-04T20:39:56.8269425Z         "bytes": 6701,
+2026-12-04T20:39:56.8270987Z         "git_blob": "4d70414af150f1eda4fe4752569264032e04065b",
+2026-12-04T20:39:56.8272589Z         "sha256": "daa3a85a1daad14a3b9506ee31b15a5c4c5bf8d23630ab99c8ff6cfc2ae2cda0"
+2026-12-04T20:39:56.8273940Z       },
+2026-12-04T20:39:56.8275615Z       "carr-library/src/carr_library/extract/OCR_MODEL_CATALOG_REUSE.md": {
+2026-12-04T20:39:56.8276964Z         "bytes": 10283,
+2026-12-04T20:39:56.8278609Z         "git_blob": "e7c4c50f34bb9b51f7a7d4d9277b9526af206ce4",
+2026-12-04T20:39:56.8280235Z         "sha256": "269e807142e8a7632e1574c5a888929aed39873f85194a048cc25e683f1778e5"
+2026-12-04T20:39:56.8281600Z       },
+2026-12-04T20:39:56.8283222Z       "carr-library/src/carr_library/extract/OCR_REUSE.md": {
+2026-12-04T20:39:56.8284568Z         "bytes": 6357,
+2026-12-04T20:39:56.8286169Z         "git_blob": "a2a6850e62bfe61d0ebef1e828c436792bb1f472",
+2026-12-04T20:39:56.8287775Z         "sha256": "99eae2aaeecd81cb4864cbd8ef5f06493ddb39223f9c05a9e921b3aec040604b"
+2026-12-04T20:39:56.8289370Z       },
+2026-12-04T20:39:56.8291313Z       "carr-library/src/carr_library/extract/ORIENTATION_REUSE.md": {
+2026-12-04T20:39:56.8292739Z         "bytes": 3442,
+2026-12-04T20:39:56.8294353Z         "git_blob": "81abfd86c2e74db02862fe1380b253807ea10e05",
+2026-12-04T20:39:56.8296059Z         "sha256": "6a86b57e83b9f0382bc57ac689d998b2e2833b2746199ff4ce793938ba1b4c54"
+2026-12-04T20:39:56.8297451Z       },
+2026-12-04T20:39:56.8299127Z       "carr-library/src/carr_library/extract/PY3LANGID_LICENSE": {
+2026-12-04T20:39:56.8300473Z         "bytes": 1676,
+2026-12-04T20:39:56.8302312Z         "git_blob": "0fe5497e6ec0c31a974783851d8b9d0a97cafd12",
+2026-12-04T20:39:56.8303837Z         "sha256": "1694ffed7731df5c6e3d95ad5aa2398bf64f9377636ead34a23f385dd3598a0c"
+2026-12-04T20:39:56.8305191Z       },
+2026-12-04T20:39:56.8306745Z       "carr-library/src/carr_library/extract/RUNTIME_IDENTITY.md": {
+2026-12-04T20:39:56.8308183Z         "bytes": 3200,
+2026-12-04T20:39:56.8309736Z         "git_blob": "d8a41e4f2274ae0604b47f11593b0933dfd24a86",
+2026-12-04T20:39:56.8311379Z         "sha256": "057c9fbb28fb5ce1a520a387e5d28c8bb2bd45620216a8d14db67e85db3dab4d"
+2026-12-04T20:39:56.8312752Z       },
+2026-12-04T20:39:56.8314389Z       "carr-library/src/carr_library/extract/TESSDATA_BEST_LICENSE": {
+2026-12-04T20:39:56.8315810Z         "bytes": 10173,
+2026-12-04T20:39:56.8317426Z         "git_blob": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+2026-12-04T20:39:56.8319036Z         "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+2026-12-04T20:39:56.8320307Z       },
+2026-12-04T20:39:56.8321930Z       "carr-library/src/carr_library/extract/TESSDATA_FAST_LICENSE": {
+2026-12-04T20:39:56.8323348Z         "bytes": 11358,
+2026-12-04T20:39:56.8324931Z         "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+2026-12-04T20:39:56.8326593Z         "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+2026-12-04T20:39:56.8327944Z       },
+2026-12-04T20:39:56.8329581Z       "carr-library/src/carr_library/extract/document_formats.py": {
+2026-12-04T20:39:56.8330995Z         "bytes": 14754,
+2026-12-04T20:39:56.8332698Z         "git_blob": "59ebe546aeaf8fbf82a383a54cf0ddbf340b1943",
+2026-12-04T20:39:56.8334373Z         "sha256": "96dcec60e3091c454607fbf0fb42bc80f4d1a16e4993436297ab62339737336c"
+2026-12-04T20:39:56.8335789Z       },
+2026-12-04T20:39:56.8338104Z       "carr-library/src/carr_library/extract/document_formats_text.py": {
+2026-12-04T20:39:56.8339543Z         "bytes": 29099,
+2026-12-04T20:39:56.8341118Z         "git_blob": "bceafaae881857d637f8dce7e0f9b9d6592d04e3",
+2026-12-04T20:39:56.8342825Z         "sha256": "b98956ef7b4c2eacb77750892c23c3abf32b5796008db222d3622b11a4266c52"
+2026-12-04T20:39:56.8344153Z       },
+2026-12-04T20:39:56.8345768Z       "carr-library/src/carr_library/extract/document_formats_xml.py": {
+2026-12-04T20:39:56.8347179Z         "bytes": 40665,
+2026-12-04T20:39:56.8348763Z         "git_blob": "0626a0f8b72a5b251eb6940788467b00c39c1630",
+2026-12-04T20:39:56.8350305Z         "sha256": "b649458025d373eb09b9416508a738b5c51c4f032217ca6d9ab4fc2327f4dc30"
+2026-12-04T20:39:56.8351701Z       },
+2026-12-04T20:39:56.8353306Z       "carr-library/src/carr_library/extract/docx_ordered.py": {
+2026-12-04T20:39:56.8354758Z         "bytes": 5061,
+2026-12-04T20:39:56.8356332Z         "git_blob": "e36807e1d579535bc9aa92d934fa3090581f5893",
+2026-12-04T20:39:56.8357882Z         "sha256": "514101ae9cc5b8c59d8a0f5452cfb201c7c21470b9d6b68aff745d3d439724ab"
+2026-12-04T20:39:56.8359313Z       },
+2026-12-04T20:39:56.8360941Z       "carr-library/src/carr_library/extract/epub_ordered.py": {
+2026-12-04T20:39:56.8362412Z         "bytes": 35682,
+2026-12-04T20:39:56.8363937Z         "git_blob": "187cd1aff490215e2fb54fed688e4caca82ee400",
+2026-12-04T20:39:56.8365527Z         "sha256": "716337dd7de8e64c2ea0e120fe147c653984bdfe2891c2723b143db446772f16"
+2026-12-04T20:39:56.8366963Z       },
+2026-12-04T20:39:56.8368596Z       "carr-library/src/carr_library/extract/language_detection.py": {
+2026-12-04T20:39:56.8370026Z         "bytes": 11195,
+2026-12-04T20:39:56.8371550Z         "git_blob": "20893d75c4bd5acf22a7c64017c9c2c56dd42372",
+2026-12-04T20:39:56.8373157Z         "sha256": "ee86f57017dd0315ff0b9d0a432d13c05c89fefda793ce6c38d4ecda941af9d6"
+2026-12-04T20:39:56.8374567Z       },
+2026-12-04T20:39:56.8376453Z       "carr-library/src/carr_library/extract/language_manager.py": {
+2026-12-04T20:39:56.8378103Z         "bytes": 13337,
+2026-12-04T20:39:56.8379853Z         "git_blob": "17381bcb40a7ed1fd92ee39c243c60cdd4de1b7c",
+2026-12-04T20:39:56.8381971Z         "sha256": "3abd63da47ce1d9dfce31fb782de9467566db490d0bddf25554f5389a7f38b5f"
+2026-12-04T20:39:56.8383440Z       },
+2026-12-04T20:39:56.8385122Z       "carr-library/src/carr_library/extract/managed_ocr.py": {
+2026-12-04T20:39:56.8386500Z         "bytes": 4486,
+2026-12-04T20:39:56.8388105Z         "git_blob": "70388de61362bb959ef9c4f1a10fb729b0764ebb",
+2026-12-04T20:39:56.8389773Z         "sha256": "ec19f288b36551a9e33808e1677b6e7533d5b8625a9ed605738d8260c63cb477"
+2026-12-04T20:39:56.8391200Z       },
+2026-12-04T20:39:56.8392836Z       "carr-library/src/carr_library/extract/model_catalog.py": {
+2026-12-04T20:39:56.8394207Z         "bytes": 5301,
+2026-12-04T20:39:56.8395784Z         "git_blob": "6c8765e3ebb83206903bc74e4fc3751e862056d1",
+2026-12-04T20:39:56.8397363Z         "sha256": "7e22c785eb0517d80e22d00f1342f2531e160b1c0fe9639b32e4a3782158fb12"
+2026-12-04T20:39:56.8398720Z       },
+2026-12-04T20:39:56.8400391Z       "carr-library/src/carr_library/extract/ocr-language-detector.json": {
+2026-12-04T20:39:56.8401718Z         "bytes": 1847,
+2026-12-04T20:39:56.8403270Z         "git_blob": "8b48a0322aa27d74433345317c417d8b679dfc89",
+2026-12-04T20:39:56.8404899Z         "sha256": "3ea64dd62399daf2a896b9376b61e02b1a0a26d084754314ac77b384440f01f5"
+2026-12-04T20:39:56.8406320Z       },
+2026-12-04T20:39:56.8407880Z       "carr-library/src/carr_library/extract/ocr-model-catalog.json": {
+2026-12-04T20:39:56.8409314Z         "bytes": 137251,
+2026-12-04T20:39:56.8410948Z         "git_blob": "620838122518996f48fe07cd888dddfb4eacd36f",
+2026-12-04T20:39:56.8412554Z         "sha256": "1e55383fc79da1ce2d72ffca2dcd4b4fb24d69e29cd23425562cc20af7775e0b"
+2026-12-04T20:39:56.8413974Z       },
+2026-12-04T20:39:56.8415567Z       "carr-library/src/carr_library/extract/ocr_languages.py": {
+2026-12-04T20:39:56.8416973Z         "bytes": 21490,
+2026-12-04T20:39:56.8418588Z         "git_blob": "9d2577bd48bd07fd5c8b320ffc289ea1d88882f6",
+2026-12-04T20:39:56.8420235Z         "sha256": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56"
+2026-12-04T20:39:56.8421612Z       },
+2026-12-04T20:39:56.8423462Z       "carr-library/src/carr_library/extract/ocr_model_catalog.py": {
+2026-12-04T20:39:56.8425810Z         "bytes": 16566,
+2026-12-04T20:39:56.8427888Z         "git_blob": "a7e7456206bad46345ba51bd9db86aaedbeb513a",
+2026-12-04T20:39:56.8429523Z         "sha256": "2f5d7660f7aeeb8c73f5d0a92aacfac0e81374389c0b84c99eb81c53c002ac0a"
+2026-12-04T20:39:56.8430790Z       },
+2026-12-04T20:39:56.8432465Z       "carr-library/src/carr_library/extract/ocr_model_store.py": {
+2026-12-04T20:39:56.8433925Z         "bytes": 19084,
+2026-12-04T20:39:56.8435568Z         "git_blob": "7b4530d1832de55be9af25fb5d078bc0b92b6367",
+2026-12-04T20:39:56.8437201Z         "sha256": "8cc86504d73e01caa941b5efcc7e2e57f2399e1940979dd5190d9cd7095b2343"
+2026-12-04T20:39:56.8438521Z       },
+2026-12-04T20:39:56.8440200Z       "carr-library/src/carr_library/extract/ocr_orientation_bridge.py": {
+2026-12-04T20:39:56.8441651Z         "bytes": 5231,
+2026-12-04T20:39:56.8443213Z         "git_blob": "4570018cda3fcbf1f132fea6d560a8b2cb972938",
+2026-12-04T20:39:56.8444824Z         "sha256": "e9d905341f842525ab945c6f951b0a064d676c01fc587a70095c4410ff3d5f34"
+2026-12-04T20:39:56.8446111Z       },
+2026-12-04T20:39:56.8447707Z       "carr-library/src/carr_library/extract/ocr_process.py": {
+2026-12-04T20:39:56.8449208Z         "bytes": 18382,
+2026-12-04T20:39:56.8450751Z         "git_blob": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+2026-12-04T20:39:56.8452384Z         "sha256": "9f7142d85bb8214a1e3c62bcbdab4e1cbc91a851b468e980d52bbd357860431e"
+2026-12-04T20:39:56.8453768Z       },
+2026-12-04T20:39:56.8455415Z       "carr-library/src/carr_library/extract/ocr_regions.py": {
+2026-12-04T20:39:56.8456864Z         "bytes": 10176,
+2026-12-04T20:39:56.8458409Z         "git_blob": "070bf272d67ab87ff7f8ce8c0c1a34c723f208c9",
+2026-12-04T20:39:56.8459983Z         "sha256": "1af7707779ace78b2cd113595c9e147bf6ebe5bc89ce9e969647ff063298826e"
+2026-12-04T20:39:56.8461510Z       },
+2026-12-04T20:39:56.8463005Z       "carr-library/src/carr_library/extract/ocr_runtime.py": {
+2026-12-04T20:39:56.8464413Z         "bytes": 20919,
+2026-12-04T20:39:56.8465984Z         "git_blob": "bc939724405ed6611e2567cc649143819baf2985",
+2026-12-04T20:39:56.8467540Z         "sha256": "ae66e7aa566ff89410a34db4781a003b6c866a713167cae6b87f29baae5bd6b8"
+2026-12-04T20:39:56.8468908Z       },
+2026-12-04T20:39:56.8470556Z       "carr-library/src/carr_library/extract/orientation.py": {
+2026-12-04T20:39:56.8472012Z         "bytes": 4056,
+2026-12-04T20:39:56.8473511Z         "git_blob": "9b669f1a1bdf885328aacb891245072d1a339aac",
+2026-12-04T20:39:56.8475132Z         "sha256": "7bfa45348fc830e251289de7b57984167cb2716cd6637094ba7ab5adaab255c1"
+2026-12-04T20:39:56.8476446Z       },
+2026-12-04T20:39:56.8478280Z       "carr-library/src/carr_library/extract/page_ocr.py": {
+2026-12-04T20:39:56.8479857Z         "bytes": 21416,
+2026-12-04T20:39:56.8481491Z         "git_blob": "361578ae3915ee798188128e48a954fd4ad7c951",
+2026-12-04T20:39:56.8483259Z         "sha256": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581"
+2026-12-04T20:39:56.8484758Z       },
+2026-12-04T20:39:56.8486440Z       "carr-library/src/carr_library/extract/pinned_tessdata.py": {
+2026-12-04T20:39:56.8487930Z         "bytes": 2862,
+2026-12-04T20:39:56.8489455Z         "git_blob": "13541a673d10fec4a9599879e7954ff90ec092e3",
+2026-12-04T20:39:56.8491064Z         "sha256": "02bbfccd560d26c42acfeaf6f0f7798c4a0ec025cf0bc70d2964b9894f2a1735"
+2026-12-04T20:39:56.8492416Z       },
+2026-12-04T20:39:56.8494039Z       "carr-library/src/carr_library/extract/runtime_identity.py": {
+2026-12-04T20:39:56.8495356Z         "bytes": 6675,
+2026-12-04T20:39:56.8496939Z         "git_blob": "7d3191efd8e6cf9b016d18a799be13a4bdb0ecc9",
+2026-12-04T20:39:56.8498519Z         "sha256": "4fa45ec5e1b301d56c45ab926de72ccda6ad421829c46afbcfd573efffe5d858"
+2026-12-04T20:39:56.8499837Z       },
+2026-12-04T20:39:56.8501465Z       "carr-library/src/carr_library/file_publication.py": {
+2026-12-04T20:39:56.8502866Z         "bytes": 2514,
+2026-12-04T20:39:56.8504491Z         "git_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+2026-12-04T20:39:56.8506097Z         "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+2026-12-04T20:39:56.8507440Z       },
+2026-12-04T20:39:56.8509048Z       "carr-library/src/carr_library/incremental_backup.py": {
+2026-12-04T20:39:56.8510438Z         "bytes": 13675,
+2026-12-04T20:39:56.8511998Z         "git_blob": "57fe2d9f25644fbc0cc472355e49537c2298ff7e",
+2026-12-04T20:39:56.8513657Z         "sha256": "c6a2ab58cae52ad7deea327eb71e78f6c76c60f37b7355f8de3a180ea4f72aea"
+2026-12-04T20:39:56.8514946Z       },
+2026-12-04T20:39:56.8516520Z       "carr-library/src/carr_library/incremental_backup_cli.py": {
+2026-12-04T20:39:56.8517953Z         "bytes": 5152,
+2026-12-04T20:39:56.8519544Z         "git_blob": "fc769085370fb44f796205b9d3efd20ed03af7a4",
+2026-12-04T20:39:56.8521150Z         "sha256": "b745604d5ff22d295e6f211f83975afa0cbff87a0a24c5bebd1773ee60da4ad3"
+2026-12-04T20:39:56.8522463Z       },
+2026-12-04T20:39:56.8523990Z       "carr-library/src/carr_library/ingest/ASSET_COPY.md": {
+2026-12-04T20:39:56.8525415Z         "bytes": 3725,
+2026-12-04T20:39:56.8526994Z         "git_blob": "ad826a9bdd6ac043a45ec6934ea55b60fbbabb32",
+2026-12-04T20:39:56.8528605Z         "sha256": "2c92f9d1675fa8ef3c496733230ebae088a52f608afbd4de29999708b2f85135"
+2026-12-04T20:39:56.8529922Z       },
+2026-12-04T20:39:56.8531439Z       "carr-library/src/carr_library/ingest/BUNDLE.md": {
+2026-12-04T20:39:56.8532889Z         "bytes": 3885,
+2026-12-04T20:39:56.8534456Z         "git_blob": "6a7eea093e1be4f94f1f297c30f89e0b7ba44557",
+2026-12-04T20:39:56.8536044Z         "sha256": "60b89e100977a9e4cd70275cd7da5f5785d47a1b3c7ec32d4fc8626d26dee482"
+2026-12-04T20:39:56.8537386Z       },
+2026-12-04T20:39:56.8539037Z       "carr-library/src/carr_library/ingest/CATALOG_ASSET_COPY.md": {
+2026-12-04T20:39:56.8540624Z         "bytes": 3962,
+2026-12-04T20:39:56.8542063Z         "git_blob": "06c53d9dcdfaf4d88bf4a93777b475fc2bc4f44b",
+2026-12-04T20:39:56.8543642Z         "sha256": "27a58af7ce69145c3b30fc70f89bacb6128d6f34b7639c14e69658e7a2bf85bf"
+2026-12-04T20:39:56.8544952Z       },
+2026-12-04T20:39:56.8546558Z       "carr-library/src/carr_library/ingest/GUARDED_ROUNDTRIP.md": {
+2026-12-04T20:39:56.8547979Z         "bytes": 2833,
+2026-12-04T20:39:56.8549562Z         "git_blob": "bb0492abe30357fdd07bd4b727972301f17e7d83",
+2026-12-04T20:39:56.8551114Z         "sha256": "c22cafbb6165ce6eb6073991df52444069c8a42e5405a7b6c205477f60510637"
+2026-12-04T20:39:56.8552497Z       },
+2026-12-04T20:39:56.8554138Z       "carr-library/src/carr_library/ingest/IMPORT_ROUNDTRIP.md": {
+2026-12-04T20:39:56.8555588Z         "bytes": 3988,
+2026-12-04T20:39:56.8557199Z         "git_blob": "41a1e483e835bdadcca1f6b55793040c5890d7c5",
+2026-12-04T20:39:56.8558747Z         "sha256": "c650402d452ba13921f192d62df3443a28a15cb3dd8ea84b3f202250d296cb9a"
+2026-12-04T20:39:56.8560117Z       },
+2026-12-04T20:39:56.8561688Z       "carr-library/src/carr_library/ingest/README.md": {
+2026-12-04T20:39:56.8563260Z         "bytes": 4823,
+2026-12-04T20:39:56.8564857Z         "git_blob": "7958c10e8f43c7836f764881816d84b71c2907dc",
+2026-12-04T20:39:56.8566371Z         "sha256": "8d0a3e2aaad75c838972b34ed9084a23430a6a5713136635acdac8904c4463d5"
+2026-12-04T20:39:56.8567725Z       },
+2026-12-04T20:39:56.8569291Z       "carr-library/src/carr_library/ingest/RESTORE.md": {
+2026-12-04T20:39:56.8570727Z         "bytes": 4009,
+2026-12-04T20:39:56.8572287Z         "git_blob": "52a4145df87708e2b6a04b22ae3a35996106df36",
+2026-12-04T20:39:56.8573803Z         "sha256": "71695d122db97f8e05e4896f72be401073d729781c0224b71540b887207b1f4e"
+2026-12-04T20:39:56.8575208Z       },
+2026-12-04T20:39:56.8576826Z       "carr-library/src/carr_library/ingest/RETAINED_ASSETS.md": {
+2026-12-04T20:39:56.8578242Z         "bytes": 4143,
+2026-12-04T20:39:56.8580245Z         "git_blob": "c2046e2d6bf95348870e7be6db148fa951db5d62",
+2026-12-04T20:39:56.8582318Z         "sha256": "878e77cc399e05dcb76572bda39ffb89248b303d856cabe4536c080b9f2c9f8d"
+2026-12-04T20:39:56.8584075Z       },
+2026-12-04T20:39:56.8585672Z       "carr-library/src/carr_library/ingest/WRITER_GUARD.md": {
+2026-12-04T20:39:56.8587204Z         "bytes": 3327,
+2026-12-04T20:39:56.8588747Z         "git_blob": "cbbbd94866596bc7b3fe9b7b94957b0a9da3a915",
+2026-12-04T20:39:56.8590355Z         "sha256": "8fd666294eddf9f0b93769b2ec9474df4c1fd64f00c7693dd8392252dc6cf093"
+2026-12-04T20:39:56.8591715Z       },
+2026-12-04T20:39:56.8593298Z       "carr-library/src/carr_library/ingest/asset_copy.py": {
+2026-12-04T20:39:56.8594745Z         "bytes": 3600,
+2026-12-04T20:39:56.8596278Z         "git_blob": "0e5df593a191b43983ad332a327d33151837709a",
+2026-12-04T20:39:56.8597904Z         "sha256": "db1c5d742fa265feea81177f731c504b3e5eaba6c7c786c5e882ead7011daf96"
+2026-12-04T20:39:56.8599241Z       },
+2026-12-04T20:39:56.8600847Z       "carr-library/src/carr_library/ingest/batch_scan.py": {
+2026-12-04T20:39:56.8602203Z         "bytes": 10678,
+2026-12-04T20:39:56.8603820Z         "git_blob": "fdcccfcf0947d1907dbd29a8c44d50ce44c9d95c",
+2026-12-04T20:39:56.8605404Z         "sha256": "cb4099d60b9811c97191b4d7c90a31813974b1e733b2828ca67ca275c695713d"
+2026-12-04T20:39:56.8606843Z       },
+2026-12-04T20:39:56.8608677Z       "carr-library/src/carr_library/ingest/batches.py": {
+2026-12-04T20:39:56.8610069Z         "bytes": 30006,
+2026-12-04T20:39:56.8611678Z         "git_blob": "3bbe75257cd0ac4bd4c6457a50ec3df7dc5a1151",
+2026-12-04T20:39:56.8613252Z         "sha256": "cc85b231b1360875774f869f1de46980b3c68537e294271d8fb525d682cc567e"
+2026-12-04T20:39:56.8614626Z       },
+2026-12-04T20:39:56.8616209Z       "carr-library/src/carr_library/ingest/bundle.py": {
+2026-12-04T20:39:56.8617560Z         "bytes": 4653,
+2026-12-04T20:39:56.8619120Z         "git_blob": "8c1189647da75d78e88209686e326c85d460c818",
+2026-12-04T20:39:56.8620872Z         "sha256": "2a277135bf517dcd63b954e883ddb28a443232da2dc10db902aaf5bf6e2b2008"
+2026-12-04T20:39:56.8622156Z       },
+2026-12-04T20:39:56.8623700Z       "carr-library/src/carr_library/ingest/catalog_asset_copy.py": {
+2026-12-04T20:39:56.8625065Z         "bytes": 6526,
+2026-12-04T20:39:56.8626687Z         "git_blob": "e7e4bd82687366dbaafb949e9dc21d0d1e082ca2",
+2026-12-04T20:39:56.8628303Z         "sha256": "6bf2c048b25176dda254f6ff53fb84d5854b4a11ebbd0cc404273dc6b18208c0"
+2026-12-04T20:39:56.8629628Z       },
+2026-12-04T20:39:56.8631184Z       "carr-library/src/carr_library/ingest/file_pdf.py": {
+2026-12-04T20:39:56.8632600Z         "bytes": 6654,
+2026-12-04T20:39:56.8634191Z         "git_blob": "fe75615e59b72130b22d2072ad6ccfec2816dba2",
+2026-12-04T20:39:56.8635766Z         "sha256": "49c498d973524576437b00c9834c825a751fcc227c215cfbf219aa81d5a933dd"
+2026-12-04T20:39:56.8637107Z       },
+2026-12-04T20:39:56.8638697Z       "carr-library/src/carr_library/ingest/file_pdf_ingest.py": {
+2026-12-04T20:39:56.8640118Z         "bytes": 12540,
+2026-12-04T20:39:56.8641704Z         "git_blob": "fc2c284bde5855b164aa0df2596a2c2f140a84f4",
+2026-12-04T20:39:56.8643292Z         "sha256": "192d6f034895d47d5d6864970103a947d3508e0bda59b7377a21b5896d114714"
+2026-12-04T20:39:56.8644629Z       },
+2026-12-04T20:39:56.8646237Z       "carr-library/src/carr_library/ingest/pipeline.py": {
+2026-12-04T20:39:56.8647670Z         "bytes": 14365,
+2026-12-04T20:39:56.8649210Z         "git_blob": "95e4eec9b7ec68bc4651d5901091af99a2531b2d",
+2026-12-04T20:39:56.8650865Z         "sha256": "46f36dc8601de8d9bd168004f986228c6d07c7d099172ea3431eb82fd3b4f865"
+2026-12-04T20:39:56.8652286Z       },
+2026-12-04T20:39:56.8654059Z       "carr-library/src/carr_library/ingest/publication_identity.py": {
+2026-12-04T20:39:56.8655455Z         "bytes": 6169,
+2026-12-04T20:39:56.8657054Z         "git_blob": "a08cc421ca6fdd3ee2224d35edfdcc00c022b2ce",
+2026-12-04T20:39:56.8658672Z         "sha256": "cdd492915d504b2a717800f186e049efb392ccfc9afb07ee9173e860dbebbbf4"
+2026-12-04T20:39:56.8660008Z       },
+2026-12-04T20:39:56.8661663Z       "carr-library/src/carr_library/ingest/restore.py": {
+2026-12-04T20:39:56.8663194Z         "bytes": 4847,
+2026-12-04T20:39:56.8664776Z         "git_blob": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+2026-12-04T20:39:56.8666329Z         "sha256": "d5c32b90c6abb1b516bb61a737c46563f109e8c05b271c97b12847ddcbbedb6d"
+2026-12-04T20:39:56.8667696Z       },
+2026-12-04T20:39:56.8669308Z       "carr-library/src/carr_library/ingest/retained_assets.py": {
+2026-12-04T20:39:56.8670691Z         "bytes": 14158,
+2026-12-04T20:39:56.8672272Z         "git_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+2026-12-04T20:39:56.8673830Z         "sha256": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7"
+2026-12-04T20:39:56.8675210Z       },
+2026-12-04T20:39:56.8676771Z       "carr-library/src/carr_library/ingest/scan_pages.py": {
+2026-12-04T20:39:56.8678226Z         "bytes": 22799,
+2026-12-04T20:39:56.8679785Z         "git_blob": "5741084ddb79bd94fe4ba97ef960a8fac60e6383",
+2026-12-04T20:39:56.8681325Z         "sha256": "fe1dcf684ab418cacf3dc52a7e6edd9ea6691d956a572ecd843eb5c4a9ec07df"
+2026-12-04T20:39:56.8682669Z       },
+2026-12-04T20:39:56.8684290Z       "carr-library/src/carr_library/ingest/source_profiles.py": {
+2026-12-04T20:39:56.8685792Z         "bytes": 5681,
+2026-12-04T20:39:56.8687348Z         "git_blob": "545d24b04c3a086f61cc9be801ba53f5dbf37d3c",
+2026-12-04T20:39:56.8688966Z         "sha256": "f2415185135869592d689e80c2399d50e25d2709436c2a491b88559c139aaa4b"
+2026-12-04T20:39:56.8690386Z       },
+2026-12-04T20:39:56.8691999Z       "carr-library/src/carr_library/ingest/streamed_ingest.py": {
+2026-12-04T20:39:56.8693470Z         "bytes": 10313,
+2026-12-04T20:39:56.8695021Z         "git_blob": "07d1083c3399c4eaa0288e2f09e00985595e8ea7",
+2026-12-04T20:39:56.8696618Z         "sha256": "0cc7c91a2bf47a98833f731437ec3b589d1ed4ac40d0144848b9c31ef1125360"
+2026-12-04T20:39:56.8698164Z       },
+2026-12-04T20:39:56.8699647Z       "carr-library/src/carr_library/ingest/streamed_text.py": {
+2026-12-04T20:39:56.8701060Z         "bytes": 10168,
+2026-12-04T20:39:56.8702607Z         "git_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+2026-12-04T20:39:56.8704235Z         "sha256": "3addaf5a07747285e0f3be60785c7b2ae01462b76f0ef0cbf94e2d11cdaf8f84"
+2026-12-04T20:39:56.8705654Z       },
+2026-12-04T20:39:56.8707254Z       "carr-library/src/carr_library/ingest/worker.py": {
+2026-12-04T20:39:56.8708645Z         "bytes": 54916,
+2026-12-04T20:39:56.8710210Z         "git_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+2026-12-04T20:39:56.8711816Z         "sha256": "497cdaef3f00ec11c488e97a9c2c92a864abf28fb1d5f1fd651612ec02a397fa"
+2026-12-04T20:39:56.8713137Z       },
+2026-12-04T20:39:56.8714715Z       "carr-library/src/carr_library/ingest/writer_guard.py": {
+2026-12-04T20:39:56.8716088Z         "bytes": 4226,
+2026-12-04T20:39:56.8717654Z         "git_blob": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+2026-12-04T20:39:56.8719267Z         "sha256": "4042fb16b57555aa94c40a8fd63ad06e4772d1f980f4d08d61bfdbff9b7f218c"
+2026-12-04T20:39:56.8720630Z       },
+2026-12-04T20:39:56.8722208Z       "carr-library/src/carr_library/installation_lease.py": {
+2026-12-04T20:39:56.8723567Z         "bytes": 12562,
+2026-12-04T20:39:56.8725128Z         "git_blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+2026-12-04T20:39:56.8726734Z         "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+2026-12-04T20:39:56.8728073Z       },
+2026-12-04T20:39:56.8729580Z       "carr-library/src/carr_library/keybindings.py": {
+2026-12-04T20:39:56.8730995Z         "bytes": 8061,
+2026-12-04T20:39:56.8732560Z         "git_blob": "cdf57b3cb0466e2cd02636fb343aa33b5db9a74d",
+2026-12-04T20:39:56.8734169Z         "sha256": "85a4c837ccc9880b15c1e39ae1534ce5fec432a52b0bac710e603b0068399ef6"
+2026-12-04T20:39:56.8735523Z       },
+2026-12-04T20:39:56.8737890Z       "carr-library/src/carr_library/keyboard_preferences.py": {
+2026-12-04T20:39:56.8739561Z         "bytes": 9403,
+2026-12-04T20:39:56.8741268Z         "git_blob": "27cbc621ef2147050e37f0aaaf0214364ed1e451",
+2026-12-04T20:39:56.8742972Z         "sha256": "227e349100dd6bd0f78579bf7c004ef2044f54e7e2bb821e29b79171f72eeb9b"
+2026-12-04T20:39:56.8744364Z       },
+2026-12-04T20:39:56.8746162Z       "carr-library/src/carr_library/language_qualification/__init__.py": {
+2026-12-04T20:39:56.8747547Z         "bytes": 768,
+2026-12-04T20:39:56.8749147Z         "git_blob": "f51435c8cd1e5070dd0fe64323013c447991a827",
+2026-12-04T20:39:56.8750767Z         "sha256": "179c764d00373e7d0d856c22f80c2a7bc91a557cb666e79ca38b3e4faf4b0955"
+2026-12-04T20:39:56.8752060Z       },
+2026-12-04T20:39:56.8753776Z       "carr-library/src/carr_library/language_qualification/catalog.py": {
+2026-12-04T20:39:56.8755182Z         "bytes": 27473,
+2026-12-04T20:39:56.8756803Z         "git_blob": "c918b98eabfe207a9ad5d42e2cab697b142e57e7",
+2026-12-04T20:39:56.8758373Z         "sha256": "55185c16306043843d0be8876bef83b95e4b9196c68d521bc4656456acfd8161"
+2026-12-04T20:39:56.8759687Z       },
+2026-12-04T20:39:56.8761460Z       "carr-library/src/carr_library/language_qualification/data/LANGUAGE_COVERAGE_DEV2_UK.md": {
+2026-12-04T20:39:56.8762735Z         "bytes": 5888,
+2026-12-04T20:39:56.8764393Z         "git_blob": "8081b24c7c33eff578e7896052d4221cfff8c684",
+2026-12-04T20:39:56.8766117Z         "sha256": "696dd21a89b30e3ef09c1b581aca4432386c2aea8e8073bc206e29bf41b01067"
+2026-12-04T20:39:56.8767385Z       },
+2026-12-04T20:39:56.8769110Z       "carr-library/src/carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md": {
+2026-12-04T20:39:56.8770452Z         "bytes": 12281,
+2026-12-04T20:39:56.8772027Z         "git_blob": "caea8c5a8a5698971d75a565cba9a5a9c00b411f",
+2026-12-04T20:39:56.8773566Z         "sha256": "bdfcdd8f03e52df649e74091f4481769a7e55479f76b9334b73788dd4fd83cbb"
+2026-12-04T20:39:56.8774899Z       },
+2026-12-04T20:39:56.8776645Z       "carr-library/src/carr_library/large_import_cli.py": {
+2026-12-04T20:39:56.8777988Z         "bytes": 4200,
+2026-12-04T20:39:56.8786814Z         "git_blob": "ced20df9ed70f69fdc5f1fc82a31937b7afea3cb",
+2026-12-04T20:39:56.8787437Z         "sha256": "8c86ee9a7b26a01fb3ab2653de323dc013ab74b69496edf654ff54c9cc30d75d"
+2026-12-04T20:39:56.8787581Z       },
+2026-12-04T20:39:56.8788193Z       "carr-library/src/carr_library/legacy_transcription.py": {
+2026-12-04T20:39:56.8788294Z         "bytes": 34924,
+2026-12-04T20:39:56.8788451Z         "git_blob": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+2026-12-04T20:39:56.8789770Z         "sha256": "72d8794c577e02a5ff9680ea7776f2ccca778514911ca0ee45b1846130e6ac54"
+2026-12-04T20:39:56.8791405Z       },
+2026-12-04T20:39:56.8793106Z       "carr-library/src/carr_library/legacy_transcription_schema.py": {
+2026-12-04T20:39:56.8794558Z         "bytes": 28593,
+2026-12-04T20:39:56.8796128Z         "git_blob": "fe727156b604bde5bde8c6d256e47833d9b31b59",
+2026-12-04T20:39:56.8797692Z         "sha256": "2e51774766e81d9396bd6d55a6dec48365a665753551f3150bb0575e7df895b4"
+2026-12-04T20:39:56.8799087Z       },
+2026-12-04T20:39:56.8800773Z       "carr-library/src/carr_library/legacy_transcription_values.py": {
+2026-12-04T20:39:56.8802192Z         "bytes": 9147,
+2026-12-04T20:39:56.8803720Z         "git_blob": "7a0a20daf75e87e03eb5b98222435f73a9673b9c",
+2026-12-04T20:39:56.8805379Z         "sha256": "55503ace0d026b6b1017017d56b6668c94fb21ca33db9f0147849f224518da81"
+2026-12-04T20:39:56.8806729Z       },
+2026-12-04T20:39:56.8808366Z       "carr-library/src/carr_library/legacy_ui_preferences.py": {
+2026-12-04T20:39:56.8809743Z         "bytes": 12201,
+2026-12-04T20:39:56.8811336Z         "git_blob": "b5a67c8a1cc0262ec646f9b4042355ba80dcf9f6",
+2026-12-04T20:39:56.8812917Z         "sha256": "869d39d0758cda2a6364170d145bfb5866d08e8b550ea87c015991cab8c60c7b"
+2026-12-04T20:39:56.8814270Z       },
+2026-12-04T20:39:56.8815894Z       "carr-library/src/carr_library/library_backup.py": {
+2026-12-04T20:39:56.8817288Z         "bytes": 97497,
+2026-12-04T20:39:56.8818862Z         "git_blob": "3ee4691401a549c49a56b8684df659ee49ae235d",
+2026-12-04T20:39:56.8820486Z         "sha256": "8aab4f7fff3ae4b082978f5ab30827cf37bb3b9b088e4e2f1bbff88914ddb0e9"
+2026-12-04T20:39:56.8821814Z       },
+2026-12-04T20:39:56.8823443Z       "carr-library/src/carr_library/managed_installation.py": {
+2026-12-04T20:39:56.8824805Z         "bytes": 4177,
+2026-12-04T20:39:56.8826426Z         "git_blob": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+2026-12-04T20:39:56.8828091Z         "sha256": "1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93"
+2026-12-04T20:39:56.8829474Z       },
+2026-12-04T20:39:56.8831104Z       "carr-library/src/carr_library/native_checks.py": {
+2026-12-04T20:39:56.8832550Z         "bytes": 7487,
+2026-12-04T20:39:56.8834130Z         "git_blob": "676c9bb01f2db33b6a01f7a56ab92d186e3390c6",
+2026-12-04T20:39:56.8835774Z         "sha256": "80590fa9df271bd0135eb91299f7b6dcd789e9878a6181f396ff6dccd02454f2"
+2026-12-04T20:39:56.8837153Z       },
+2026-12-04T20:39:56.8838706Z       "carr-library/src/carr_library/native_file_metadata.py": {
+2026-12-04T20:39:56.8840147Z         "bytes": 2292,
+2026-12-04T20:39:56.8841712Z         "git_blob": "148a20112a70b0543d14782061c83a9426246a18",
+2026-12-04T20:39:56.8843433Z         "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+2026-12-04T20:39:56.8844889Z       },
+2026-12-04T20:39:56.8846428Z       "carr-library/src/carr_library/native_runtime.py": {
+2026-12-04T20:39:56.8847878Z         "bytes": 16308,
+2026-12-04T20:39:56.8849480Z         "git_blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+2026-12-04T20:39:56.8851139Z         "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a"
+2026-12-04T20:39:56.8852459Z       },
+2026-12-04T20:39:56.8854036Z       "carr-library/src/carr_library/offline_policy.py": {
+2026-12-04T20:39:56.8855496Z         "bytes": 1534,
+2026-12-04T20:39:56.8857908Z         "git_blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+2026-12-04T20:39:56.8858917Z         "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"
+2026-12-04T20:39:56.8860188Z       },
+2026-12-04T20:39:56.8861844Z       "carr-library/src/carr_library/operations/__init__.py": {
+2026-12-04T20:39:56.8863334Z         "bytes": 659,
+2026-12-04T20:39:56.8864948Z         "git_blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+2026-12-04T20:39:56.8866647Z         "sha256": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7"
+2026-12-04T20:39:56.8867996Z       },
+2026-12-04T20:39:56.8869736Z       "carr-library/src/carr_library/operations/_locks.py": {
+2026-12-04T20:39:56.8871333Z         "bytes": 6624,
+2026-12-04T20:39:56.8873036Z         "git_blob": "7f38fb21d69d99f18b93d43ee4b0d92ae01ed3be",
+2026-12-04T20:39:56.8874655Z         "sha256": "6b2df1be2f194a7ec27157e46223243b0b9815959c0d978a9a43895411188b1e"
+2026-12-04T20:39:56.8876017Z       },
+2026-12-04T20:39:56.8877643Z       "carr-library/src/carr_library/operations/_state.py": {
+2026-12-04T20:39:56.8879097Z         "bytes": 6105,
+2026-12-04T20:39:56.8880680Z         "git_blob": "13ad19819a7ddc2fc8f1e5369edb1c9d8cd7e783",
+2026-12-04T20:39:56.8882198Z         "sha256": "e0930053ed5e38aa43bd3620e1258a53305ea4bfa39a98923b8cefac7df0153f"
+2026-12-04T20:39:56.8883557Z       },
+2026-12-04T20:39:56.8885205Z       "carr-library/src/carr_library/operations/admission.py": {
+2026-12-04T20:39:56.8886611Z         "bytes": 7831,
+2026-12-04T20:39:56.8888209Z         "git_blob": "821b046791e2d247acfce68d283be61119a7e380",
+2026-12-04T20:39:56.8889750Z         "sha256": "bd1fa54fcc3a29c661af1ecdf00b9e2c50183b2cb27fd0885f4cd1be47700627"
+2026-12-04T20:39:56.8891089Z       },
+2026-12-04T20:39:56.8893411Z       "carr-library/src/carr_library/operations/broker.py": {
+2026-12-04T20:39:56.8896138Z         "bytes": 23273,
+2026-12-04T20:39:56.8899439Z         "git_blob": "7e490f51850d38a0dcca2aaa727fd2eeac73067b",
+2026-12-04T20:39:56.8901725Z         "sha256": "49f3ec1ef2125a1de2c35a5b9a68cdfedba4ade4f5b6d7b9f24353eb0297a8f8"
+2026-12-04T20:39:56.8903310Z       },
+2026-12-04T20:39:56.8904995Z       "carr-library/src/carr_library/operations/facade.py": {
+2026-12-04T20:39:56.8906416Z         "bytes": 22706,
+2026-12-04T20:39:56.8907983Z         "git_blob": "5558d7e280505788ac100d1a406e92aa5126430b",
+2026-12-04T20:39:56.8909600Z         "sha256": "b917b4080154600653bbe7b636bed20fc5464973dfd23adf95716ee4828af893"
+2026-12-04T20:39:56.8910964Z       },
+2026-12-04T20:39:56.8912623Z       "carr-library/src/carr_library/operations/models.py": {
+2026-12-04T20:39:56.8914078Z         "bytes": 7463,
+2026-12-04T20:39:56.8915609Z         "git_blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543",
+2026-12-04T20:39:56.8917192Z         "sha256": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6"
+2026-12-04T20:39:56.8918568Z       },
+2026-12-04T20:39:56.8920211Z       "carr-library/src/carr_library/operations/policy_backup.py": {
+2026-12-04T20:39:56.8921772Z         "bytes": 4667,
+2026-12-04T20:39:56.8923880Z         "git_blob": "c77b32dce72afe867c852de15bbcd7a475c6947a",
+2026-12-04T20:39:56.8925552Z         "sha256": "7a5b9098bfbd1c8f23c69f9df45353ccb839dcea711c388dcd6e91cd7cc72e4c"
+2026-12-04T20:39:56.8926890Z       },
+2026-12-04T20:39:56.8928537Z       "carr-library/src/carr_library/operations_cli.py": {
+2026-12-04T20:39:56.8930002Z         "bytes": 2211,
+2026-12-04T20:39:56.8931571Z         "git_blob": "0ff177983859a801cf100a9fd8548a7586004f97",
+2026-12-04T20:39:56.8933162Z         "sha256": "296f4355c33a4a87db316e1c5390df8a25f347cc0bc513f7ad4eade4ad23385a"
+2026-12-04T20:39:56.8934513Z       },
+2026-12-04T20:39:56.8936117Z       "carr-library/src/carr_library/pending_backup.py": {
+2026-12-04T20:39:56.8937496Z         "bytes": 78394,
+2026-12-04T20:39:56.8939045Z         "git_blob": "c4869818dd4df14f68452a5e2521270e09a05dd3",
+2026-12-04T20:39:56.8940693Z         "sha256": "41556944497cf4d1a7d6f754e058d4034d06d76731a1d3c69b86858469bdbd36"
+2026-12-04T20:39:56.8942187Z       },
+2026-12-04T20:39:56.8943699Z       "carr-library/src/carr_library/preferences.py": {
+2026-12-04T20:39:56.8945079Z         "bytes": 8110,
+2026-12-04T20:39:56.8946682Z         "git_blob": "cd7cfd2c18d58ab461e68a4ab2731ea866f11419",
+2026-12-04T20:39:56.8948262Z         "sha256": "f2006836f77d8f82ee3e9a2c095550832c95dd831940095182592946077f68a6"
+2026-12-04T20:39:56.8949618Z       },
+2026-12-04T20:39:56.8951159Z       "carr-library/src/carr_library/progress.py": {
+2026-12-04T20:39:56.8952612Z         "bytes": 23211,
+2026-12-04T20:39:56.8954183Z         "git_blob": "f48403b4a62bce74a0d2b8419b3069b97de5a7d6",
+2026-12-04T20:39:56.8955833Z         "sha256": "0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4"
+2026-12-04T20:39:56.8957220Z       },
+2026-12-04T20:39:56.8958842Z       "carr-library/src/carr_library/progress_audio.py": {
+2026-12-04T20:39:56.8960537Z         "bytes": 17696,
+2026-12-04T20:39:56.8962138Z         "git_blob": "293a036a332693a3b4ceedb4fbb80476e2e4dac5",
+2026-12-04T20:39:56.8963762Z         "sha256": "28f485dcfeb663327c0183a30a2b7bd3a7f21ab9b6ededfd3621182924ec515f"
+2026-12-04T20:39:56.8965025Z       },
+2026-12-04T20:39:56.8966595Z       "carr-library/src/carr_library/providers.py": {
+2026-12-04T20:39:56.8968040Z         "bytes": 81565,
+2026-12-04T20:39:56.8969603Z         "git_blob": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+2026-12-04T20:39:56.8971211Z         "sha256": "cfe41c5b48f5e4cbab0f6bad76eb6394573a768c7d23529f9b635786ab1b9f95"
+2026-12-04T20:39:56.8972473Z       },
+2026-12-04T20:39:56.8974065Z       "carr-library/src/carr_library/reader/appearance.py": {
+2026-12-04T20:39:56.8975523Z         "bytes": 9682,
+2026-12-04T20:39:56.8977109Z         "git_blob": "8e611daf8a33b3c1332aa250a9222f1dde2b144f",
+2026-12-04T20:39:56.8978662Z         "sha256": "b157f77a420bb0640f319751378108673f77024ca00d9382d32db69f21e2b4c2"
+2026-12-04T20:39:56.8979968Z       },
+2026-12-04T20:39:56.8981589Z       "carr-library/src/carr_library/reader/book_source.py": {
+2026-12-04T20:39:56.8983020Z         "bytes": 18150,
+2026-12-04T20:39:56.8984583Z         "git_blob": "4c26927434a2ec2eea6c63cba80461c6de203f73",
+2026-12-04T20:39:56.8986142Z         "sha256": "bd2ca28f294f88ec5b66cd1d7fef88d0d4e19667da80124f63005e872b52487e"
+2026-12-04T20:39:56.8987458Z       },
+2026-12-04T20:39:56.8989094Z       "carr-library/src/carr_library/reader/braille_export.py": {
+2026-12-04T20:39:56.8990558Z         "bytes": 7673,
+2026-12-04T20:39:56.8992131Z         "git_blob": "adc3c669b2e3240e19f09ef7ed088e60059ae13a",
+2026-12-04T20:39:56.8993699Z         "sha256": "5849a4bb59411a59b5aa9a78c1072bcdc0029665514329366aa00e744a1c00c8"
+2026-12-04T20:39:56.8995057Z       },
+2026-12-04T20:39:56.8996648Z       "carr-library/src/carr_library/reader/context.py": {
+2026-12-04T20:39:56.8998077Z         "bytes": 3400,
+2026-12-04T20:39:56.8999643Z         "git_blob": "d185db9f86eddc98a31034422ce4e362a09e0192",
+2026-12-04T20:39:56.9001198Z         "sha256": "a0f5c24d1f67348c93eb95851d839cdc79a41450b8195ae67b1819f5c0c031e9"
+2026-12-04T20:39:56.9002542Z       },
+2026-12-04T20:39:56.9004108Z       "carr-library/src/carr_library/reader/ebook.py": {
+2026-12-04T20:39:56.9005591Z         "bytes": 11456,
+2026-12-04T20:39:56.9007091Z         "git_blob": "917b78f869ea4b1b59be95b461f437c20fd8a9fe",
+2026-12-04T20:39:56.9008749Z         "sha256": "762ddc70867cddb5678789d03d21022b4a8771a768ce40add215acaabed15591"
+2026-12-04T20:39:56.9010076Z       },
+2026-12-04T20:39:56.9011686Z       "carr-library/src/carr_library/reader/ebook_contents.py": {
+2026-12-04T20:39:56.9013103Z         "bytes": 19813,
+2026-12-04T20:39:56.9014617Z         "git_blob": "5e30bf0d225265b4e248c2413e35cf3dad0680de",
+2026-12-04T20:39:56.9016204Z         "sha256": "775090289588bbad23a4a1ec6700da5874e1596529e0b5826fc99caae047234d"
+2026-12-04T20:39:56.9017598Z       },
+2026-12-04T20:39:56.9019167Z       "carr-library/src/carr_library/reader/language_routing.py": {
+2026-12-04T20:39:56.9020629Z         "bytes": 1752,
+2026-12-04T20:39:56.9022265Z         "git_blob": "3b96791e94d0c8ad7b6ce6a8bcc23c54baa5c078",
+2026-12-04T20:39:56.9023802Z         "sha256": "e80ab51927f238c6d05a5d9dd05b404526f82006b89c25faf019dc96714cebe2"
+2026-12-04T20:39:56.9025210Z       },
+2026-12-04T20:39:56.9026934Z       "carr-library/src/carr_library/reader/legacy_reading.py": {
+2026-12-04T20:39:56.9028344Z         "bytes": 31575,
+2026-12-04T20:39:56.9029910Z         "git_blob": "4febcf8f23e3f5c6d61d0aff58add7d12fcd1916",
+2026-12-04T20:39:56.9031504Z         "sha256": "cbbd321133c1656b732eeee6ab186f96c6aba4c421e3d0161524a091835e4501"
+2026-12-04T20:39:56.9032903Z       },
+2026-12-04T20:39:56.9034467Z       "carr-library/src/carr_library/reader/live_speech.py": {
+2026-12-04T20:39:56.9035843Z         "bytes": 32492,
+2026-12-04T20:39:56.9037403Z         "git_blob": "46fcb034b08d6fe2a478645eb85513b8a7a370bf",
+2026-12-04T20:39:56.9039019Z         "sha256": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8"
+2026-12-04T20:39:56.9040375Z       },
+2026-12-04T20:39:56.9041970Z       "carr-library/src/carr_library/reader/media_overlay.py": {
+2026-12-04T20:39:56.9043319Z         "bytes": 26317,
+2026-12-04T20:39:56.9044877Z         "git_blob": "d495ebf3b7761c96e104a77a712cadfaab559880",
+2026-12-04T20:39:56.9046479Z         "sha256": "53b5bb70f8df3830b49f9f3f0ffaa3384602f94834863f544736eb69337ad091"
+2026-12-04T20:39:56.9047848Z       },
+2026-12-04T20:39:56.9050254Z       "carr-library/src/carr_library/reader/narration.py": {
+2026-12-04T20:39:56.9051942Z         "bytes": 41703,
+2026-12-04T20:39:56.9053566Z         "git_blob": "c12977f945c2d57fb030d95c3a621f75c922d62d",
+2026-12-04T20:39:56.9055163Z         "sha256": "26ae0829f7aa07b5bea1d496c48a60cc7b0b14ddf0e38e9bafbcb1905ccf36dd"
+2026-12-04T20:39:56.9056534Z       },
+2026-12-04T20:39:56.9058113Z       "carr-library/src/carr_library/reader/narration_text.py": {
+2026-12-04T20:39:56.9059561Z         "bytes": 19004,
+2026-12-04T20:39:56.9061137Z         "git_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34",
+2026-12-04T20:39:56.9062799Z         "sha256": "24688a902d2a41e1572577882b0681351b19812923e4a7056946ef2cbfd23b18"
+2026-12-04T20:39:56.9064229Z       },
+2026-12-04T20:39:56.9065771Z       "carr-library/src/carr_library/reader/pacing.py": {
+2026-12-04T20:39:56.9067215Z         "bytes": 4641,
+2026-12-04T20:39:56.9068840Z         "git_blob": "ab4b8be8420c45890b4ca966bbfe5306b7f832b0",
+2026-12-04T20:39:56.9070462Z         "sha256": "0ba1ec98fa315c8b65da82ced86bd110b31cde5c904443c0a25187288a750557"
+2026-12-04T20:39:56.9071839Z       },
+2026-12-04T20:39:56.9073981Z       "carr-library/src/carr_library/reader/pronunciation_worker.py": {
+2026-12-04T20:39:56.9075501Z         "bytes": 6865,
+2026-12-04T20:39:56.9077954Z         "git_blob": "0881666d6667d15ae95448c2c929d15a22ae5065",
+2026-12-04T20:39:56.9079195Z         "sha256": "3755197cc8010eca6dd7d26f813e60783fb6c6de5e48afa8116f8ef29ca49f78"
+2026-12-04T20:39:56.9080649Z       },
+2026-12-04T20:39:56.9082295Z       "carr-library/src/carr_library/reader/publication_state.py": {
+2026-12-04T20:39:56.9083793Z         "bytes": 4276,
+2026-12-04T20:39:56.9085456Z         "git_blob": "f3c3c12cc0434a2fc7071557311839c211d79e09",
+2026-12-04T20:39:56.9087069Z         "sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815"
+2026-12-04T20:39:56.9088337Z       },
+2026-12-04T20:39:56.9089978Z       "carr-library/src/carr_library/reader/reading_desk.py": {
+2026-12-04T20:39:56.9091419Z         "bytes": 12721,
+2026-12-04T20:39:56.9092999Z         "git_blob": "e888079dc1147a05352a5b60a34281f1d6940856",
+2026-12-04T20:39:56.9094512Z         "sha256": "c4c0a848218fa635ad3960e8f6b3f83384e8164bf72323977c4e3f70f0d65f8f"
+2026-12-04T20:39:56.9095866Z       },
+2026-12-04T20:39:56.9097469Z       "carr-library/src/carr_library/reader/reading_state.py": {
+2026-12-04T20:39:56.9098850Z         "bytes": 21033,
+2026-12-04T20:39:56.9100476Z         "git_blob": "ada140b39115589ba8dfb4dbea1aa3b0db8943e3",
+2026-12-04T20:39:56.9102141Z         "sha256": "6d8aeba239c4e542c8d7b9d7686d57ae1d5352e7bb5594c87892cec2f6ac0f7b"
+2026-12-04T20:39:56.9103395Z       },
+2026-12-04T20:39:56.9104998Z       "carr-library/src/carr_library/reader/source_file.py": {
+2026-12-04T20:39:56.9106447Z         "bytes": 18844,
+2026-12-04T20:39:56.9108014Z         "git_blob": "a2b964dd9323e830fe4d2f9f73b18ba808864c0c",
+2026-12-04T20:39:56.9109536Z         "sha256": "38854d62307c58be91c97a346f31a0247194444ba99d1025bcd1fb6ad654188c"
+2026-12-04T20:39:56.9110914Z       },
+2026-12-04T20:39:56.9112547Z       "carr-library/src/carr_library/reader/speech_normalization.py": {
+2026-12-04T20:39:56.9113920Z         "bytes": 42025,
+2026-12-04T20:39:56.9115485Z         "git_blob": "26a9f26de693cae8f3d7e41538204772c132ca75",
+2026-12-04T20:39:56.9117128Z         "sha256": "beba88203a13e9eecbf0d54258f7562b2ade7d5c238b918b0d1dba430136bc13"
+2026-12-04T20:39:56.9118483Z       },
+2026-12-04T20:39:56.9120082Z       "carr-library/src/carr_library/reader/spell_worker.py": {
+2026-12-04T20:39:56.9121508Z         "bytes": 10421,
+2026-12-04T20:39:56.9123033Z         "git_blob": "c41154915ad3a0871eaa66ecb514ccaa86fe4dae",
+2026-12-04T20:39:56.9124639Z         "sha256": "17b8a99e3a3c7176b8d40dfb862704bcd8f309df8b0f0775963c3c8f10faa103"
+2026-12-04T20:39:56.9126012Z       },
+2026-12-04T20:39:56.9127717Z       "carr-library/src/carr_library/reader/spellcheck.py": {
+2026-12-04T20:39:56.9129155Z         "bytes": 16382,
+2026-12-04T20:39:56.9130699Z         "git_blob": "79c89243fced81cbb8f45689dbc3d9496291422b",
+2026-12-04T20:39:56.9132356Z         "sha256": "bae8a8adc1edcfa1ae27ba67418487265eca70476bb212ed3ebd9c3f12995260"
+2026-12-04T20:39:56.9133713Z       },
+2026-12-04T20:39:56.9135349Z       "carr-library/src/carr_library/reader/spellcheck_backend.json": {
+2026-12-04T20:39:56.9136701Z         "bytes": 3021,
+2026-12-04T20:39:56.9138301Z         "git_blob": "f02de9d16fd8210a644ff383543081f63fb2a2c4",
+2026-12-04T20:39:56.9139887Z         "sha256": "6f5020e040603f8f29fc83c99c8d121b9ef80b1f855bc72904317c820809462b"
+2026-12-04T20:39:56.9141232Z       },
+2026-12-04T20:39:56.9142874Z       "carr-library/src/carr_library/reader/ukrainian_stress.py": {
+2026-12-04T20:39:56.9144217Z         "bytes": 5112,
+2026-12-04T20:39:56.9145767Z         "git_blob": "6e50b24e2ac171c1099d4cc6781b6d00683aae02",
+2026-12-04T20:39:56.9147405Z         "sha256": "ba594aad7167c2fca613d67e3e8f28bbae358939b932f3ad2052e4673fedb325"
+2026-12-04T20:39:56.9148779Z       },
+2026-12-04T20:39:56.9150395Z       "carr-library/src/carr_library/research/EXPORT_REUSE.md": {
+2026-12-04T20:39:56.9151740Z         "bytes": 3813,
+2026-12-04T20:39:56.9153314Z         "git_blob": "1afb5f5725602062603b23b168f90465b146834f",
+2026-12-04T20:39:56.9154972Z         "sha256": "a9ebdd41b8e850c2967f0b8463321dd61f4c2a41fe7037d2098aae1590da5c21"
+2026-12-04T20:39:56.9156331Z       },
+2026-12-04T20:39:56.9157896Z       "carr-library/src/carr_library/research/LITERATURE_MATRIX_REUSE.md": {
+2026-12-04T20:39:56.9159281Z         "bytes": 6225,
+2026-12-04T20:39:56.9160836Z         "git_bl

@@ -1,0 +1,863 @@
+﻿2026-12-04T21:01:32.8767451Z Current runner version: '2.338.2'
+2026-12-04T21:01:32.8785362Z ##[group]Runner Image Provisioner
+2026-12-04T21:01:32.8786040Z Hosted Compute Agent
+2026-12-04T21:01:32.8786441Z Version: 20261111.635
+2026-12-04T21:01:32.8786992Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T21:01:32.8787502Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T21:01:32.8788005Z Worker ID: {d4203668-9efa-4c38-81f6-a619f601ba4e}
+2026-12-04T21:01:32.8788536Z Region: us-west-2
+2026-12-04T21:01:32.8788910Z Cloud: AWS
+2026-12-04T21:01:32.8789314Z ##[endgroup]
+2026-12-04T21:01:32.8790357Z ##[group]Operating System
+2026-12-04T21:01:32.8790808Z Ubuntu
+2026-12-04T21:01:32.8791459Z 24.04.5
+2026-12-04T21:01:32.8791834Z LTS
+2026-12-04T21:01:32.8792267Z ##[endgroup]
+2026-12-04T21:01:32.8792665Z ##[group]Runner Image
+2026-12-04T21:01:32.8793301Z Image: ubuntu-24.04
+2026-12-04T21:01:32.8793707Z Version: 20261129.29.1
+2026-12-04T21:01:32.8794635Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T21:01:32.8795719Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T21:01:32.8796435Z ##[endgroup]
+2026-12-04T21:01:32.8797268Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T21:01:32.8798975Z Actions: read
+2026-12-04T21:01:32.8799382Z Contents: write
+2026-12-04T21:01:32.8799771Z Metadata: read
+2026-12-04T21:01:32.8800165Z ##[endgroup]
+2026-12-04T21:01:32.8801985Z Secret source: Actions
+2026-12-04T21:01:32.8802684Z Cache mode: write
+2026-12-04T21:01:32.8803282Z Prepare workflow directory
+2026-12-04T21:01:32.9029224Z Prepare all required actions
+2026-12-04T21:01:32.9106754Z Complete job name: inspect
+2026-12-04T21:01:32.9817181Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-04T21:01:32.9818610Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-04T21:01:32.9819156Z [36;1mimport base64[0m
+2026-12-04T21:01:32.9819579Z [36;1mimport hashlib[0m
+2026-12-04T21:01:32.9819989Z [36;1mimport io[0m
+2026-12-04T21:01:32.9820389Z [36;1mimport json[0m
+2026-12-04T21:01:32.9821059Z [36;1mimport os[0m
+2026-12-04T21:01:32.9821623Z [36;1mfrom pathlib import PurePosixPath, PureWindowsPath[0m
+2026-12-04T21:01:32.9822167Z [36;1mimport stat[0m
+2026-12-04T21:01:32.9822570Z [36;1mimport unittest[0m
+2026-12-04T21:01:32.9823053Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-04T21:01:32.9823613Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-04T21:01:32.9824261Z [36;1mfrom urllib.request import HTTPRedirectHandler, Request, build_opener[0m
+2026-12-04T21:01:32.9824879Z [36;1mimport zipfile[0m
+2026-12-04T21:01:32.9825303Z [36;1m[0m
+2026-12-04T21:01:32.9825682Z [36;1mARTIFACT_ID = 15884069703[0m
+2026-12-04T21:01:32.9826418Z [36;1mEXPECTED_SIZE = 568900[0m
+2026-12-04T21:01:32.9827078Z [36;1mEXPECTED_SHA = "ed5164184e10a9eb3c8b9b71770fa373e91005cf8d70d2ce786c2ec29ff19e2e"[0m
+2026-12-04T21:01:32.9827751Z [36;1mEXPECTED_FILES = 65[0m
+2026-12-04T21:01:32.9828271Z [36;1mSOURCE = "0a11ef212be7a6f93ca5e236248fd6a2d869ea69"[0m
+2026-12-04T21:01:32.9828835Z [36;1mORIGINAL_RUN = 47416641601[0m
+2026-12-04T21:01:32.9829365Z [36;1mORIGINAL_STATUS = "SUCCESS"[0m
+2026-12-04T21:01:32.9831765Z [36;1mREQUIRED_SUFFIXES = ("source/result.json", "execution/successor.json", "execution/private-owner.json", "lifecycle/result.json", "successor/reseal.json", "successor/build/setup-build.json", "successor/owner/successor-source-authority.json", "successor/owner/setup-owner-qualification.json", "successor/owner/qualified-windows-wheel.json", "successor/owner/owner-files.json", "successor/recovery.json", "inventory.json")[0m
+2026-12-04T21:01:32.9833848Z [36;1m[0m
+2026-12-04T21:01:32.9834253Z [36;1mdef require(value, message):[0m
+2026-12-04T21:01:32.9834725Z [36;1m    if not value:[0m
+2026-12-04T21:01:32.9835168Z [36;1m        raise RuntimeError(message)[0m
+2026-12-04T21:01:32.9835656Z [36;1m[0m
+2026-12-04T21:01:32.9836051Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-04T21:01:32.9836667Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-04T21:01:32.9837478Z [36;1m        return None[0m
+2026-12-04T21:01:32.9837865Z [36;1m[0m
+2026-12-04T21:01:32.9838245Z [36;1mdef unique(pairs):[0m
+2026-12-04T21:01:32.9838658Z [36;1m    result = {}[0m
+2026-12-04T21:01:32.9839065Z [36;1m    for key, value in pairs:[0m
+2026-12-04T21:01:32.9839700Z [36;1m        require(key not in result, "Duplicate JSON field in the original receipt.")[0m
+2026-12-04T21:01:32.9840337Z [36;1m        result[key] = value[0m
+2026-12-04T21:01:32.9840787Z [36;1m    return result[0m
+2026-12-04T21:01:32.9841382Z [36;1m[0m
+2026-12-04T21:01:32.9841760Z [36;1mdef bad_constant(value):[0m
+2026-12-04T21:01:32.9842366Z [36;1m    raise ValueError("Nonfinite JSON value in the original receipt.")[0m
+2026-12-04T21:01:32.9842945Z [36;1m[0m
+2026-12-04T21:01:32.9843525Z [36;1m# Every admitted artifact member is retained as exact original bytes in base64 chunks.[0m
+2026-12-04T21:01:32.9844175Z [36;1m[0m
+2026-12-04T21:01:32.9844607Z [36;1mrequire(type(ARTIFACT_ID) is int and ARTIFACT_ID > 0[0m
+2026-12-04T21:01:32.9845313Z [36;1m        and type(EXPECTED_SIZE) is int and 0 < EXPECTED_SIZE <= 16 * 1024**2[0m
+2026-12-04T21:01:32.9846131Z [36;1m        and len(EXPECTED_SHA) == 64 and all(char in "0123456789abcdef" for char in EXPECTED_SHA)[0m
+2026-12-04T21:01:32.9846944Z [36;1m        and len(SOURCE) == 40 and all(char in "0123456789abcdef" for char in SOURCE)[0m
+2026-12-04T21:01:32.9847670Z [36;1m        and type(EXPECTED_FILES) is int and 0 < EXPECTED_FILES <= 2000[0m
+2026-12-04T21:01:32.9848312Z [36;1m        and type(ORIGINAL_RUN) is int and ORIGINAL_RUN > 0[0m
+2026-12-04T21:01:32.9849014Z [36;1m        and ORIGINAL_STATUS in ("SUCCESS", "FAILURE")[0m
+2026-12-04T21:01:32.9849751Z [36;1m        and type(REQUIRED_SUFFIXES) is tuple and 0 < len(REQUIRED_SUFFIXES) <= 12,[0m
+2026-12-04T21:01:32.9850570Z [36;1m        "The actual current Setup artifact authority has not been bound.")[0m
+2026-12-04T21:01:32.9851292Z [36;1m[0m
+2026-12-04T21:01:32.9851873Z [36;1mREPOSITORY_API = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-04T21:01:32.9852572Z [36;1mCHUNK_BYTES = 190000[0m
+2026-12-04T21:01:32.9852998Z [36;1m[0m
+2026-12-04T21:01:32.9853373Z [36;1mdef blob_identity(raw):[0m
+2026-12-04T21:01:32.9854039Z [36;1m    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()[0m
+2026-12-04T21:01:32.9854724Z [36;1m[0m
+2026-12-04T21:01:32.9855144Z [36;1mdef chunks(text):[0m
+2026-12-04T21:01:32.9855720Z [36;1m    require(type(text) is str, "Complete original text must be a string.")[0m
+2026-12-04T21:01:32.9856357Z [36;1m    raw = text.encode("ascii")[0m
+2026-12-04T21:01:32.9857027Z [36;1m    require(0 < len(raw) <= 16 * 1024**2, "Complete original text exceeds its fixed bound.")[0m
+2026-12-04T21:01:32.9857900Z [36;1m    parts = [raw[offset:offset + CHUNK_BYTES] for offset in range(0, len(raw), CHUNK_BYTES)][0m
+2026-12-04T21:01:32.9858638Z [36;1m    require(parts and b"".join(parts) == raw[0m
+2026-12-04T21:01:32.9859346Z [36;1m            and all(0 < len(part) <= CHUNK_BYTES for part in parts),[0m
+2026-12-04T21:01:32.9859976Z [36;1m            "Exact original evidence chunking failed.")[0m
+2026-12-04T21:01:32.9860582Z [36;1m    return raw, parts[0m
+2026-12-04T21:01:32.9861153Z [36;1m[0m
+2026-12-04T21:01:32.9861579Z [36;1mdef blob_response(raw, status, expected):[0m
+2026-12-04T21:01:32.9862210Z [36;1m    require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,[0m
+2026-12-04T21:01:32.9862998Z [36;1m            "Immutable evidence blob creation did not return its bounded success.")[0m
+2026-12-04T21:01:32.9863763Z [36;1m    value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,[0m
+2026-12-04T21:01:32.9864410Z [36;1m                       parse_constant=bad_constant)[0m
+2026-12-04T21:01:32.9865025Z [36;1m    require(type(value) is dict and value.get("sha") == expected[0m
+2026-12-04T21:01:32.9865723Z [36;1m            and value.get("url") == REPOSITORY_API + "/git/blobs/" + expected,[0m
+2026-12-04T21:01:32.9866507Z [36;1m            "Immutable evidence blob identity or repository differs.")[0m
+2026-12-04T21:01:32.9867150Z [36;1m    return expected[0m
+2026-12-04T21:01:32.9867547Z [36;1m[0m
+2026-12-04T21:01:32.9867960Z [36;1mclass ChunkContracts(unittest.TestCase):[0m
+2026-12-04T21:01:32.9868530Z [36;1m    def test_exact_chunk_boundaries_and_roundtrip(self):[0m
+2026-12-04T21:01:32.9869208Z [36;1m        original = '{"original":"\\ufeff\\u0410::#"}\n' + "x" * (CHUNK_BYTES * 2 + 7)[0m
+2026-12-04T21:01:32.9869975Z [36;1m        raw, parts = chunks(original)[0m
+2026-12-04T21:01:32.9870622Z [36;1m        self.assertEqual(raw, original.encode("ascii"))[0m
+2026-12-04T21:01:32.9871505Z [36;1m        self.assertEqual(b"".join(parts).decode("utf-8"), original)[0m
+2026-12-04T21:01:32.9872342Z [36;1m        self.assertEqual([len(part) for part in parts[:2]], [CHUNK_BYTES, CHUNK_BYTES])[0m
+2026-12-04T21:01:32.9873038Z [36;1m        self.assertEqual(len(parts), 3)[0m
+2026-12-04T21:01:32.9873677Z [36;1m        self.assertTrue(0 < len(parts[-1]) < CHUNK_BYTES)[0m
+2026-12-04T21:01:32.9874382Z [36;1m        self.assertEqual(chunks("a" * CHUNK_BYTES)[1], [b"a" * CHUNK_BYTES])[0m
+2026-12-04T21:01:32.9875029Z [36;1m        for invalid in ("", b"x", "\u0410"):[0m
+2026-12-04T21:01:32.9875599Z [36;1m            with self.subTest(invalid=repr(invalid)):[0m
+2026-12-04T21:01:32.9876273Z [36;1m                with self.assertRaises((RuntimeError, UnicodeEncodeError)):[0m
+2026-12-04T21:01:32.9876943Z [36;1m                    chunks(invalid)[0m
+2026-12-04T21:01:32.9877417Z [36;1m[0m
+2026-12-04T21:01:32.9878055Z [36;1m    def test_blob_response_refuses_changed_status_repository_and_identity(self):[0m
+2026-12-04T21:01:32.9878828Z [36;1m        expected = blob_identity(b"retained original bytes\n")[0m
+2026-12-04T21:01:32.9879548Z [36;1m        value = {"sha": expected, "url": REPOSITORY_API + "/git/blobs/" + expected}[0m
+2026-12-04T21:01:32.9880260Z [36;1m        good = json.dumps(value).encode("utf-8")[0m
+2026-12-04T21:01:32.9881086Z [36;1m        self.assertEqual(blob_response(good, 201, expected), expected)[0m
+2026-12-04T21:01:32.9881702Z [36;1m        negatives = [[0m
+2026-12-04T21:01:32.9882132Z [36;1m            (good, 200),[0m
+2026-12-04T21:01:32.9882673Z [36;1m            (json.dumps(dict(value, sha="0" * 40)).encode("utf-8"), 201),[0m
+2026-12-04T21:01:32.9883653Z [36;1m            (json.dumps(dict(value, url="https://api.github.com/repos/foreign/repository/git/blobs/" + expected)).encode("utf-8"), 201),[0m
+2026-12-04T21:01:32.9884514Z [36;1m            (b'{"sha":"a","sha":"b"}', 201),[0m
+2026-12-04T21:01:32.9884984Z [36;1m            (b'{"sha":NaN}', 201),[0m
+2026-12-04T21:01:32.9885489Z [36;1m            (b'[]', 201),[0m
+2026-12-04T21:01:32.9885912Z [36;1m            (b'', 201),[0m
+2026-12-04T21:01:32.9886567Z [36;1m            (b'x' * 65537, 201),[0m
+2026-12-04T21:01:32.9887000Z [36;1m        ][0m
+2026-12-04T21:01:32.9887393Z [36;1m        for data, status in negatives:[0m
+2026-12-04T21:01:32.9887963Z [36;1m            with self.subTest(status=status, bytes=len(data)):[0m
+2026-12-04T21:01:32.9888591Z [36;1m                with self.assertRaises((RuntimeError, ValueError)):[0m
+2026-12-04T21:01:32.9889245Z [36;1m                    blob_response(data, status, expected)[0m
+2026-12-04T21:01:32.9889734Z [36;1m[0m
+2026-12-04T21:01:32.9890179Z [36;1msource_result = unittest.TextTestRunner(verbosity=2).run([0m
+2026-12-04T21:01:32.9891034Z [36;1m    unittest.defaultTestLoader.loadTestsFromTestCase(ChunkContracts))[0m
+2026-12-04T21:01:32.9891894Z [36;1mrequire(source_result.testsRun == 2 and source_result.wasSuccessful()[0m
+2026-12-04T21:01:32.9892686Z [36;1m        and not source_result.skipped and not source_result.expectedFailures[0m
+2026-12-04T21:01:32.9893388Z [36;1m        and not source_result.unexpectedSuccesses,[0m
+2026-12-04T21:01:32.9894029Z [36;1m        "The two source-only chunk/response contracts failed.")[0m
+2026-12-04T21:01:32.9894694Z [36;1m[0m
+2026-12-04T21:01:32.9895110Z [36;1mopener = build_opener(NoRedirect())[0m
+2026-12-04T21:01:32.9895624Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-04T21:01:32.9896138Z [36;1mevidence_token = token[0m
+2026-12-04T21:01:32.9896588Z [36;1mrequest = Request([0m
+2026-12-04T21:01:32.9897236Z [36;1m    "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"[0m
+2026-12-04T21:01:32.9897940Z [36;1m    + str(ARTIFACT_ID) + "/zip",[0m
+2026-12-04T21:01:32.9898671Z [36;1m    headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-04T21:01:32.9899653Z [36;1m             "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})[0m
+2026-12-04T21:01:32.9900416Z [36;1mresponse = None[0m
+2026-12-04T21:01:32.9900967Z [36;1mtry:[0m
+2026-12-04T21:01:32.9901449Z [36;1m    response = opener.open(request, timeout=30)[0m
+2026-12-04T21:01:32.9902041Z [36;1mexcept HTTPError as error:[0m
+2026-12-04T21:01:32.9902517Z [36;1m    if error.code != 302:[0m
+2026-12-04T21:01:32.9902952Z [36;1m        error.close()[0m
+2026-12-04T21:01:32.9903653Z [36;1m        raise RuntimeError("The GitHub artifact API did not return the expected download.") from None[0m
+2026-12-04T21:01:32.9904425Z [36;1m    location = error.headers.get("Location", "")[0m
+2026-12-04T21:01:32.9904923Z [36;1m    error.close()[0m
+2026-12-04T21:01:32.9905372Z [36;1m    parsed = urlsplit(location)[0m
+2026-12-04T21:01:32.9905994Z [36;1m    require(parsed.scheme == "https" and parsed.hostname and not parsed.username[0m
+2026-12-04T21:01:32.9906751Z [36;1m            and not parsed.password and not parsed.fragment,[0m
+2026-12-04T21:01:32.9907425Z [36;1m            "The artifact redirect is not an ordinary HTTPS download.")[0m
+2026-12-04T21:01:32.9908283Z [36;1m    request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})[0m
+2026-12-04T21:01:32.9909030Z [36;1m    try:[0m
+2026-12-04T21:01:32.9909463Z [36;1m        response = opener.open(request, timeout=30)[0m
+2026-12-04T21:01:32.9910144Z [36;1m    except (HTTPError, URLError, TimeoutError):[0m
+2026-12-04T21:01:32.9911065Z [36;1m        raise RuntimeError("The original artifact object could not be retrieved.") from None[0m
+2026-12-04T21:01:32.9911795Z [36;1mexcept (URLError, TimeoutError):[0m
+2026-12-04T21:01:32.9912564Z [36;1m    raise RuntimeError("The GitHub artifact API could not be reached.") from None[0m
+2026-12-04T21:01:32.9913206Z [36;1mfinally:[0m
+2026-12-04T21:01:32.9913591Z [36;1m    del token[0m
+2026-12-04T21:01:32.9914026Z [36;1mtry:[0m
+2026-12-04T21:01:32.9914418Z [36;1m    with response:[0m
+2026-12-04T21:01:32.9914907Z [36;1m        raw = response.read(EXPECTED_SIZE + 1)[0m
+2026-12-04T21:01:32.9915445Z [36;1mexcept (OSError, TimeoutError):[0m
+2026-12-04T21:01:32.9916100Z [36;1m    raise RuntimeError("The original artifact download did not complete.") from None[0m
+2026-12-04T21:01:32.9917048Z [36;1mrequire(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,[0m
+2026-12-04T21:01:32.9917900Z [36;1m        "The original artifact bytes differ from the actual finite diagnostic run.")[0m
+2026-12-04T21:01:32.9918544Z [36;1m[0m
+2026-12-04T21:01:32.9918998Z [36;1mwith zipfile.ZipFile(io.BytesIO(raw)) as archive:[0m
+2026-12-04T21:01:32.9919546Z [36;1m    entries = archive.infolist()[0m
+2026-12-04T21:01:32.9920110Z [36;1m    names = [row.filename for row in entries][0m
+2026-12-04T21:01:32.9920742Z [36;1m    require(0 < len(entries) <= 2000 and len(set(names)) == len(names),[0m
+2026-12-04T21:01:32.9921563Z [36;1m            "Unexpected original evidence inventory.")[0m
+2026-12-04T21:01:32.9922209Z [36;1m    require(sum(row.file_size for row in entries) <= 160 * 1024**2,[0m
+2026-12-04T21:01:32.9922871Z [36;1m            "Original evidence exceeds the read-only bound.")[0m
+2026-12-04T21:01:32.9924148Z [36;1m    files, retained, chunked, selected = {}, {}, {}, {}[0m
+2026-12-04T21:01:32.9924716Z [36;1m    for entry in entries:[0m
+2026-12-04T21:01:32.9925237Z [36;1m        name = PurePosixPath(entry.filename)[0m
+2026-12-04T21:01:32.9925939Z [36;1m        require(not name.is_absolute() and not PureWindowsPath(entry.filename).drive[0m
+2026-12-04T21:01:32.9926747Z [36;1m                and ".." not in name.parts and "\\" not in entry.filename[0m
+2026-12-04T21:01:32.9927386Z [36;1m                and not entry.flag_bits & 1[0m
+2026-12-04T21:01:32.9928068Z [36;1m                and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)[0m
+2026-12-04T21:01:32.9929702Z [36;1m                and 0 <= entry.file_size <= 64 * 1024**2,[0m
+2026-12-04T21:01:32.9930286Z [36;1m                "Unexpected original archive member.")[0m
+2026-12-04T21:01:32.9930829Z [36;1m        if entry.is_dir():[0m
+2026-12-04T21:01:32.9931424Z [36;1m            continue[0m
+2026-12-04T21:01:32.9931910Z [36;1m        data = archive.read(entry)[0m
+2026-12-04T21:01:32.9932512Z [36;1m        require(len(data) == entry.file_size, "Truncated evidence member.")[0m
+2026-12-04T21:01:32.9933400Z [36;1m        files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}[0m
+2026-12-04T21:01:32.9934231Z [36;1m        require(name.suffix in (".json", ".jsonl", ".txt", ".log", ".iss", ".xml"),[0m
+2026-12-04T21:01:32.9934973Z [36;1m                "An original Setup member is not an admitted evidence file.")[0m
+2026-12-04T21:01:32.9935573Z [36;1m        require(len(data) <= 32 * 1024**2,[0m
+2026-12-04T21:01:32.9936268Z [36;1m                "The complete original Setup member exceeds its output bound.")[0m
+2026-12-04T21:01:32.9936983Z [36;1m        encoded_member = base64.b64encode(data).decode("ascii")[0m
+2026-12-04T21:01:32.9937654Z [36;1m        require(base64.b64decode(encoded_member, validate=True) == data,[0m
+2026-12-04T21:01:32.9938345Z [36;1m                "Original bytes did not roundtrip through base64.")[0m
+2026-12-04T21:01:32.9938941Z [36;1m        pieces = [encoded_member[index:index + 4096][0m
+2026-12-04T21:01:32.9939885Z [36;1m                  for index in range(0, len(encoded_member), 4096)][0m
+2026-12-04T21:01:32.9940673Z [36;1m        require("".join(pieces) == encoded_member and all(len(piece) <= 4096 for piece in pieces),[0m
+2026-12-04T21:01:32.9941645Z [36;1m                "Setup output framing changed the complete original bytes.")[0m
+2026-12-04T21:01:32.9942273Z [36;1m        chunked[entry.filename] = pieces[0m
+2026-12-04T21:01:32.9942874Z [36;1m    require(sum(row["bytes"] for row in files.values()) <= 32 * 1024**2,[0m
+2026-12-04T21:01:32.9943657Z [36;1m            "Complete original Setup evidence exceeds its output bound.")[0m
+2026-12-04T21:01:32.9944442Z [36;1m    require(len(files) == EXPECTED_FILES and set(files) == set(retained) | set(chunked)[0m
+2026-12-04T21:01:32.9945262Z [36;1m            and not selected, "The exact complete original diagnostic inventory differs.")[0m
+2026-12-04T21:01:32.9945936Z [36;1m    for suffix in REQUIRED_SUFFIXES:[0m
+2026-12-04T21:01:32.9946585Z [36;1m        matches = [name for name in files if name == suffix or name.endswith("/" + suffix)][0m
+2026-12-04T21:01:32.9947481Z [36;1m        require(len(matches) == 1, "An exact original required native member is missing or ambiguous.")[0m
+2026-12-04T21:01:32.9948192Z [36;1m    evidence_presence = {}[0m
+2026-12-04T21:01:32.9948653Z [36;1m    for suffix in REQUIRED_SUFFIXES:[0m
+2026-12-04T21:01:32.9949310Z [36;1m        matches = [name for name in files if name == suffix or name.endswith("/" + suffix)][0m
+2026-12-04T21:01:32.9950204Z [36;1m        require(len(matches) <= 1, "Original partial native evidence is ambiguous.")[0m
+2026-12-04T21:01:32.9951095Z [36;1m        evidence_presence[suffix] = matches[0] if matches else None[0m
+2026-12-04T21:01:32.9951896Z [36;1m    output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,[0m
+2026-12-04T21:01:32.9952727Z [36;1m        "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-04T21:01:32.9953470Z [36;1m        "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,[0m
+2026-12-04T21:01:32.9954280Z [36;1m        "original_status": ORIGINAL_STATUS, "new_native_execution": "NOT_RUN",[0m
+2026-12-04T21:01:32.9954980Z [36;1m        "files": files, "retained_original_base64_chunks": chunked,[0m
+2026-12-04T21:01:32.9955618Z [36;1m        "base64_chunk_characters": 4096,[0m
+2026-12-04T21:01:32.9956294Z [36;1m        "chunk_framing": {"order": "JOIN_ARRAY_WITH_EMPTY_SEPARATOR_THEN_BASE64_DECODE"},[0m
+2026-12-04T21:01:32.9957063Z [36;1m        "setup_evidence_file_presence": evidence_presence,[0m
+2026-12-04T21:01:32.9957660Z [36;1m        "selected_original_child_fields": selected,[0m
+2026-12-04T21:01:32.9958323Z [36;1m        "native_lifecycle_and_nvda_verdict": "NOT_INFERRED_BY_DATA_READER"},[0m
+2026-12-04T21:01:32.9959019Z [36;1m        ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T21:01:32.9959687Z [36;1m    encoded = output.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T21:01:32.9960363Z [36;1m    require("##[" not in encoded and "::" not in encoded[0m
+2026-12-04T21:01:32.9961140Z [36;1m            and json.loads(encoded) == json.loads(output),[0m
+2026-12-04T21:01:32.9961830Z [36;1m            "Log transport changed the selected original evidence.")[0m
+2026-12-04T21:01:32.9962479Z [36;1m    complete, parts = chunks(encoded + "\n")[0m
+2026-12-04T21:01:32.9962979Z [36;1m    chunk_index = [][0m
+2026-12-04T21:01:32.9963388Z [36;1m    try:[0m
+2026-12-04T21:01:32.9963901Z [36;1m        for number, part in enumerate(parts):[0m
+2026-12-04T21:01:32.9964456Z [36;1m            expected = blob_identity(part)[0m
+2026-12-04T21:01:32.9965145Z [36;1m            request_body = json.dumps({"encoding": "utf-8", "content": part.decode("ascii")},[0m
+2026-12-04T21:01:32.9965972Z [36;1m                                      ensure_ascii=True, separators=(",", ":")).encode("ascii")[0m
+2026-12-04T21:01:32.9966776Z [36;1m            request = Request(REPOSITORY_API + "/git/blobs", data=request_body, method="POST",[0m
+2026-12-04T21:01:32.9967561Z [36;1m                headers={"Authorization": "Bearer " + evidence_token,[0m
+2026-12-04T21:01:32.9968340Z [36;1m                         "Accept": "application/vnd.github+json", "Content-Type": "application/json",[0m
+2026-12-04T21:01:32.9969074Z [36;1m                         "X-GitHub-Api-Version": "2022-11-28",[0m
+2026-12-04T21:01:32.9969791Z [36;1m                         "User-Agent": "Resonance-immutable-original-observation-retention"})[0m
+2026-12-04T21:01:32.9970472Z [36;1m            try:[0m
+2026-12-04T21:01:32.9971099Z [36;1m                with opener.open(request, timeout=30) as response:[0m
+2026-12-04T21:01:32.9971876Z [36;1m                    created = blob_response(response.read(65537), response.status, expected)[0m
+2026-12-04T21:01:32.9972563Z [36;1m            except HTTPError as error:[0m
+2026-12-04T21:01:32.9973051Z [36;1m                error.close()[0m
+2026-12-04T21:01:32.9973668Z [36;1m                raise RuntimeError("Immutable evidence blob creation failed.") from None[0m
+2026-12-04T21:01:32.9974447Z [36;1m            except (URLError, TimeoutError, OSError):[0m
+2026-12-04T21:01:32.9975230Z [36;1m                raise RuntimeError("Immutable evidence blob creation did not complete.") from None[0m
+2026-12-04T21:01:32.9976033Z [36;1m            chunk_index.append({"part": number, "bytes": len(part),[0m
+2026-12-04T21:01:32.9976741Z [36;1m                "sha256": hashlib.sha256(part).hexdigest(), "git_blob": created})[0m
+2026-12-04T21:01:32.9977327Z [36;1m    finally:[0m
+2026-12-04T21:01:32.9977758Z [36;1m        del evidence_token[0m
+2026-12-04T21:01:32.9978441Z [36;1m    index = {"schema": "resonance-original-native-evidence-chunks/1", "status": "PASS",[0m
+2026-12-04T21:01:32.9979274Z [36;1m        "inspection": "COMPLETE_ORIGINAL_CURRENT_SETUP_EVIDENCE",[0m
+2026-12-04T21:01:32.9980045Z [36;1m        "source_chunk_contracts": {"passed": 2, "failed": 0, "skipped": 0},[0m
+2026-12-04T21:01:32.9980793Z [36;1m        "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,[0m
+2026-12-04T21:01:32.9981738Z [36;1m        "original_status": ORIGINAL_STATUS, "new_native_execution": "NOT_RUN",[0m
+2026-12-04T21:01:32.9982652Z [36;1m        "artifact_id": ARTIFACT_ID, "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-04T21:01:32.9983538Z [36;1m        "encoding": "ASCII JSON carrying every exact original byte as base64; no projections",[0m
+2026-12-04T21:01:32.9984461Z [36;1m        "whole_bytes": len(complete), "whole_sha256": hashlib.sha256(complete).hexdigest(),[0m
+2026-12-04T21:01:32.9985328Z [36;1m        "whole_git_identity": blob_identity(complete), "max_chunk_bytes": CHUNK_BYTES,[0m
+2026-12-04T21:01:32.9986182Z [36;1m        "chunks": chunk_index, "original_files": files, "original_file_count": len(files),[0m
+2026-12-04T21:01:32.9987242Z [36;1m        "complete_original_bytes": "REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; join and base64-decode every member; no omitted members or projections",[0m
+2026-12-04T21:01:32.9988319Z [36;1m        "repository_mutations": "IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes",[0m
+2026-12-04T21:01:32.9989088Z [36;1m        "setup_evidence_file_presence": evidence_presence,[0m
+2026-12-04T21:01:32.9989736Z [36;1m        "selected_projection_files": sorted(selected),[0m
+2026-12-04T21:01:32.9990452Z [36;1m        "native_lifecycle_and_nvda_verdict": "NOT_INFERRED_BY_DATA_READER",[0m
+2026-12-04T21:01:32.9991412Z [36;1m        "transport_only_bounds": {"complete_ascii_json_bytes": 16 * 1024**2,[0m
+2026-12-04T21:01:32.9992087Z [36;1m                                  "compact_index_ascii_bytes": 65536}}[0m
+2026-12-04T21:01:32.9992783Z [36;1m    safe_index = json.dumps(index, ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T21:01:32.9993618Z [36;1m    safe_index = safe_index.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T21:01:32.9994310Z [36;1m    require(len(safe_index.encode("ascii")) <= 65536[0m
+2026-12-04T21:01:32.9994968Z [36;1m            and json.loads(safe_index) == index, "Compact retention index changed.")[0m
+2026-12-04T21:01:32.9995684Z [36;1m    print("CURRENT_SETUP_EVIDENCE_CHUNK_INDEX_BEGIN", flush=True)[0m
+2026-12-04T21:01:32.9996346Z [36;1m    print(safe_index, flush=True)[0m
+2026-12-04T21:01:32.9996940Z [36;1m    print("CURRENT_SETUP_EVIDENCE_CHUNK_INDEX_END", flush=True)[0m
+2026-12-04T21:01:32.9997760Z [36;1mPY[0m
+2026-12-04T21:01:34.5588027Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T21:01:34.5589387Z env:
+2026-12-04T21:01:34.5598812Z   GH_TOKEN: ***
+2026-12-04T21:01:34.5599494Z ##[endgroup]
+2026-12-04T21:01:34.6915946Z test_blob_response_refuses_changed_status_repository_and_identity (__main__.ChunkContracts.test_blob_response_refuses_changed_status_repository_and_identity) ... ok
+2026-12-04T21:01:34.6919327Z test_exact_chunk_boundaries_and_roundtrip (__main__.ChunkContracts.test_exact_chunk_boundaries_and_roundtrip) ... ok
+2026-12-04T21:01:34.6921223Z 
+2026-12-04T21:01:34.6921894Z ----------------------------------------------------------------------
+2026-12-04T21:01:34.6923408Z Ran 2 tests in 0.001s
+2026-12-04T21:01:34.6923975Z 
+2026-12-04T21:01:34.6924422Z OK
+2026-12-04T21:02:05.0041516Z CURRENT_SETUP_EVIDENCE_CHUNK_INDEX_BEGIN
+2026-12-04T21:02:05.0043248Z {
+2026-12-04T21:02:05.0043607Z   "artifact_bytes": 568900,
+2026-12-04T21:02:05.0044061Z   "artifact_id": 15884069703,
+2026-12-04T21:02:05.0044651Z   "artifact_sha256": "ed5164184e10a9eb3c8b9b71770fa373e91005cf8d70d2ce786c2ec29ff19e2e",
+2026-12-04T21:02:05.0045074Z   "chunks": [
+2026-12-04T21:02:05.0045411Z     {
+2026-12-04T21:02:05.0045692Z       "bytes": 190000,
+2026-12-04T21:02:05.0046026Z       "git_blob": "4136e74c615d144337c40e5813a4b0cc9f314dfb",
+2026-12-04T21:02:05.0046887Z       "part": 0,
+2026-12-04T21:02:05.0047256Z       "sha256": "b0514a19b629b477949f626c6b626b9edf291a7025e12f1ca3912c9494a91ac5"
+2026-12-04T21:02:05.0047686Z     },
+2026-12-04T21:02:05.0047933Z     {
+2026-12-04T21:02:05.0048184Z       "bytes": 190000,
+2026-12-04T21:02:05.0048513Z       "git_blob": "dcf80abadb4603f61d89587a7f6e4310f0f53342",
+2026-12-04T21:02:05.0048864Z       "part": 1,
+2026-12-04T21:02:05.0049257Z       "sha256": "2f74103d2df3932fb8df00061d333c3803260d1822efbaeb6a41ac9c33bbcf41"
+2026-12-04T21:02:05.0049687Z     },
+2026-12-04T21:02:05.0049982Z     {
+2026-12-04T21:02:05.0050252Z       "bytes": 190000,
+2026-12-04T21:02:05.0050578Z       "git_blob": "9a63663f1a51028a9ffab3388ab6ac01cda005ca",
+2026-12-04T21:02:05.0051215Z       "part": 2,
+2026-12-04T21:02:05.0051581Z       "sha256": "c4cfcd2f3b7205a9343b8cbf094286bbc7a8fbaf43d2d733f3b59abb127744b4"
+2026-12-04T21:02:05.0051952Z     },
+2026-12-04T21:02:05.0052222Z     {
+2026-12-04T21:02:05.0052493Z       "bytes": 190000,
+2026-12-04T21:02:05.0052890Z       "git_blob": "5d1651b5c88a825f9984f50e074e7ca717c242af",
+2026-12-04T21:02:05.0053257Z       "part": 3,
+2026-12-04T21:02:05.0053639Z       "sha256": "c80a7a92183bc218756d44fe70c55f3316ade6983c19bd51043d406837c2b084"
+2026-12-04T21:02:05.0054222Z     },
+2026-12-04T21:02:05.0054523Z     {
+2026-12-04T21:02:05.0054879Z       "bytes": 190000,
+2026-12-04T21:02:05.0055220Z       "git_blob": "4246412efda7a0d42557e56d03aabb44d7dfcfc6",
+2026-12-04T21:02:05.0055614Z       "part": 4,
+2026-12-04T21:02:05.0055992Z       "sha256": "95f13b4ca5b91f76c86c153e39626da973e39348513c5b15384591bb0df9dcb1"
+2026-12-04T21:02:05.0056397Z     },
+2026-12-04T21:02:05.0056681Z     {
+2026-12-04T21:02:05.0057185Z       "bytes": 190000,
+2026-12-04T21:02:05.0057551Z       "git_blob": "aef0eb27deee21ffb7dd8d6c76172240ec73cecf",
+2026-12-04T21:02:05.0058142Z       "part": 5,
+2026-12-04T21:02:05.0058544Z       "sha256": "537f10f1ccd71b07b881300a33e98f2f0a4f22c335129fdb33f61ca2e5cb1b85"
+2026-12-04T21:02:05.0059057Z     },
+2026-12-04T21:02:05.0059298Z     {
+2026-12-04T21:02:05.0059545Z       "bytes": 190000,
+2026-12-04T21:02:05.0059842Z       "git_blob": "2c932261dd5d1f38afaa1f7b3e36143209b0b807",
+2026-12-04T21:02:05.0060218Z       "part": 6,
+2026-12-04T21:02:05.0060588Z       "sha256": "889333bdf322f82b3e9c3b364750d12283a96023b7e311fbbebeb4dc16eca88e"
+2026-12-04T21:02:05.0061145Z     },
+2026-12-04T21:02:05.0061386Z     {
+2026-12-04T21:02:05.0061632Z       "bytes": 190000,
+2026-12-04T21:02:05.0061951Z       "git_blob": "ba9cabb55f20cffdeba5dcdfd62cebcb88a3db9f",
+2026-12-04T21:02:05.0062325Z       "part": 7,
+2026-12-04T21:02:05.0062665Z       "sha256": "6e02b37772c51d0a45eb0dc8d5306fa83134d7ef895c2647b93cc2b31d7da7d6"
+2026-12-04T21:02:05.0063043Z     },
+2026-12-04T21:02:05.0063280Z     {
+2026-12-04T21:02:05.0063524Z       "bytes": 190000,
+2026-12-04T21:02:05.0063826Z       "git_blob": "d80b08514b31f03de354cdc17d68d722248b7e53",
+2026-12-04T21:02:05.0064136Z       "part": 8,
+2026-12-04T21:02:05.0064468Z       "sha256": "c7d60a9fe5aed95e2ae3558503e30bae4c3efd0b933768c96586bfca7f139ed7"
+2026-12-04T21:02:05.0064873Z     },
+2026-12-04T21:02:05.0065139Z     {
+2026-12-04T21:02:05.0065380Z       "bytes": 190000,
+2026-12-04T21:02:05.0065676Z       "git_blob": "990fda6f9a5aa93bad7f741fe50a1b59c71e769a",
+2026-12-04T21:02:05.0065981Z       "part": 9,
+2026-12-04T21:02:05.0066339Z       "sha256": "f6a9e1d201e6366179f129ad97603162ead3c9acb68002c81229e7513afa896c"
+2026-12-04T21:02:05.0066716Z     },
+2026-12-04T21:02:05.0066942Z     {
+2026-12-04T21:02:05.0067177Z       "bytes": 190000,
+2026-12-04T21:02:05.0067478Z       "git_blob": "ce664ccef221ee85a440b7c25994efb0e9f6c9e4",
+2026-12-04T21:02:05.0067812Z       "part": 10,
+2026-12-04T21:02:05.0068198Z       "sha256": "3173e6c21c441a1ef0bf2516245c985fa2b3155a5d86b0edbcc1b1b68b0de66e"
+2026-12-04T21:02:05.0068573Z     },
+2026-12-04T21:02:05.0068808Z     {
+2026-12-04T21:02:05.0069037Z       "bytes": 190000,
+2026-12-04T21:02:05.0069348Z       "git_blob": "c30ef4321aab88fa6c6951449ee5b8a9b6ed854a",
+2026-12-04T21:02:05.0069786Z       "part": 11,
+2026-12-04T21:02:05.0070246Z       "sha256": "b6edff3979dd3f3ee2cbe918da646de8dd36c8f676369be5033549a0dcacb58c"
+2026-12-04T21:02:05.0070714Z     },
+2026-12-04T21:02:05.0071118Z     {
+2026-12-04T21:02:05.0071412Z       "bytes": 190000,
+2026-12-04T21:02:05.0071730Z       "git_blob": "4924e8cc29649695e2d43e99147e6e3478b85eab",
+2026-12-04T21:02:05.0072042Z       "part": 12,
+2026-12-04T21:02:05.0072412Z       "sha256": "ed7713c44c4d86b05d4858c6554313c32cd7e5bfb857e045ed77f7a451077b40"
+2026-12-04T21:02:05.0072795Z     },
+2026-12-04T21:02:05.0073025Z     {
+2026-12-04T21:02:05.0073280Z       "bytes": 190000,
+2026-12-04T21:02:05.0073580Z       "git_blob": "83de7102b061455199461693e6e5c77cdb8435b3",
+2026-12-04T21:02:05.0073905Z       "part": 13,
+2026-12-04T21:02:05.0074245Z       "sha256": "3fbc2b4bc1aa251c3ac94007738de11931b83a6d00f929ee547f98551adde9ff"
+2026-12-04T21:02:05.0074661Z     },
+2026-12-04T21:02:05.0074911Z     {
+2026-12-04T21:02:05.0075141Z       "bytes": 190000,
+2026-12-04T21:02:05.0075455Z       "git_blob": "282fae5893371467c9531def620cb46857959e6e",
+2026-12-04T21:02:05.0075770Z       "part": 14,
+2026-12-04T21:02:05.0076092Z       "sha256": "aa41b53045f48b69935615ed56275c7fceb20437f7869c207848314de42e9eb2"
+2026-12-04T21:02:05.0076494Z     },
+2026-12-04T21:02:05.0076716Z     {
+2026-12-04T21:02:05.0076945Z       "bytes": 190000,
+2026-12-04T21:02:05.0077276Z       "git_blob": "532e3fa0b8144fe3ab975803fec627e19edc6a85",
+2026-12-04T21:02:05.0077580Z       "part": 15,
+2026-12-04T21:02:05.0077948Z       "sha256": "11261f8b7135375ab80643c193b3da58a9e3621e3a3b19f4f94c6f89d721f9cf"
+2026-12-04T21:02:05.0078306Z     },
+2026-12-04T21:02:05.0078530Z     {
+2026-12-04T21:02:05.0078840Z       "bytes": 190000,
+2026-12-04T21:02:05.0079135Z       "git_blob": "aa0a92dad8213aa2f02542090bbd270264cf34f4",
+2026-12-04T21:02:05.0079485Z       "part": 16,
+2026-12-04T21:02:05.0079819Z       "sha256": "95fa8936839698709cf8391aba8ea14addfea95f63c55100ac45d1e695f24153"
+2026-12-04T21:02:05.0080209Z     },
+2026-12-04T21:02:05.0080443Z     {
+2026-12-04T21:02:05.0080688Z       "bytes": 190000,
+2026-12-04T21:02:05.0081158Z       "git_blob": "48434289b3a8e106c321b7f58d93ddd47c0d22ab",
+2026-12-04T21:02:05.0081491Z       "part": 17,
+2026-12-04T21:02:05.0081819Z       "sha256": "e652e987a3f4bebd84b1d1aacccc29c3a4402101450876de5236541ef7648f4b"
+2026-12-04T21:02:05.0082218Z     },
+2026-12-04T21:02:05.0082444Z     {
+2026-12-04T21:02:05.0082695Z       "bytes": 190000,
+2026-12-04T21:02:05.0083002Z       "git_blob": "e9e56b65d1eca906af43c07dbcd072c11bdc19ba",
+2026-12-04T21:02:05.0083342Z       "part": 18,
+2026-12-04T21:02:05.0083701Z       "sha256": "ad7daea629ee7e9b61f8dff81ad9f12436344850e2dd218da7caa1d569fad3d3"
+2026-12-04T21:02:05.0084094Z     },
+2026-12-04T21:02:05.0084315Z     {
+2026-12-04T21:02:05.0084556Z       "bytes": 190000,
+2026-12-04T21:02:05.0084845Z       "git_blob": "04fa2944feb32d1f2c57f76606cba08d790ce84f",
+2026-12-04T21:02:05.0085168Z       "part": 19,
+2026-12-04T21:02:05.0085739Z       "sha256": "4b0f57a1c7452ae3146a4c1733c7f390e7523d03189cf086bea9837360506935"
+2026-12-04T21:02:05.0086116Z     },
+2026-12-04T21:02:05.0086376Z     {
+2026-12-04T21:02:05.0086595Z       "bytes": 190000,
+2026-12-04T21:02:05.0086912Z       "git_blob": "cd599b8560c8fe4296a64509247781cf84d2f898",
+2026-12-04T21:02:05.0087243Z       "part": 20,
+2026-12-04T21:02:05.0087574Z       "sha256": "30656dfa68659f628a0e42d84442b97667f52647debbe4e251599791c0e3dbb8"
+2026-12-04T21:02:05.0087941Z     },
+2026-12-04T21:02:05.0088168Z     {
+2026-12-04T21:02:05.0088412Z       "bytes": 190000,
+2026-12-04T21:02:05.0088716Z       "git_blob": "af75656549ed7a1012e39cc13e70c2b38b9c29a4",
+2026-12-04T21:02:05.0089055Z       "part": 21,
+2026-12-04T21:02:05.0089404Z       "sha256": "09d4b76872d3360e7a6647ed74f959c5dc7d3cdde6a107d0ac4ca16c5cb66d2d"
+2026-12-04T21:02:05.0089771Z     },
+2026-12-04T21:02:05.0090002Z     {
+2026-12-04T21:02:05.0090247Z       "bytes": 190000,
+2026-12-04T21:02:05.0090527Z       "git_blob": "241b41389fbdb6be63714789c8ff47b99521f48d",
+2026-12-04T21:02:05.0091145Z       "part": 22,
+2026-12-04T21:02:05.0091535Z       "sha256": "130aeacce1e2e89f386fb8df5fa25df826fd9ed4f8eadea5c449fee66eb7bf44"
+2026-12-04T21:02:05.0091927Z     },
+2026-12-04T21:02:05.0092184Z     {
+2026-12-04T21:02:05.0092432Z       "bytes": 190000,
+2026-12-04T21:02:05.0092755Z       "git_blob": "194568da7f0a9eae8e8c6d1effc19c9e38a15f89",
+2026-12-04T21:02:05.0093092Z       "part": 23,
+2026-12-04T21:02:05.0093443Z       "sha256": "a0196eba2f6d891f1b7d990faa8dac13ddf2c64e00f31f5f6e0a7d178dd0d756"
+2026-12-04T21:02:05.0093846Z     },
+2026-12-04T21:02:05.0094079Z     {
+2026-12-04T21:02:05.0094324Z       "bytes": 190000,
+2026-12-04T21:02:05.0094621Z       "git_blob": "92637c119e2a87e863c911c61a960adfc71dafe4",
+2026-12-04T21:02:05.0094929Z       "part": 24,
+2026-12-04T21:02:05.0095327Z       "sha256": "879f241b0f9140a97ede9ee59c3decac4a6a710206744c11313d81b087c39df8"
+2026-12-04T21:02:05.0095729Z     },
+2026-12-04T21:02:05.0095975Z     {
+2026-12-04T21:02:05.0096209Z       "bytes": 190000,
+2026-12-04T21:02:05.0096493Z       "git_blob": "132ac10997e87327c635ca0ba5ff225205cfe846",
+2026-12-04T21:02:05.0096860Z       "part": 25,
+2026-12-04T21:02:05.0097207Z       "sha256": "3e59ce1edce2bc78f2b251e519939f9e082dde6f839ecb58c7de68da45953b8e"
+2026-12-04T21:02:05.0097642Z     },
+2026-12-04T21:02:05.0097889Z     {
+2026-12-04T21:02:05.0098126Z       "bytes": 190000,
+2026-12-04T21:02:05.0098478Z       "git_blob": "23c277a990215149242366aac77656cb5e264d00",
+2026-12-04T21:02:05.0098790Z       "part": 26,
+2026-12-04T21:02:05.0099127Z       "sha256": "8d1932e8b39f16b8c6a8465658c11c6b3781ffb88d63f0ce76461c9a2c832373"
+2026-12-04T21:02:05.0099497Z     },
+2026-12-04T21:02:05.0099724Z     {
+2026-12-04T21:02:05.0100051Z       "bytes": 190000,
+2026-12-04T21:02:05.0100346Z       "git_blob": "553618b3104bb1803c0f5825b2b0bc2759d4b44e",
+2026-12-04T21:02:05.0100648Z       "part": 27,
+2026-12-04T21:02:05.0101197Z       "sha256": "2dea21409d90dc03d6a210b4420c5ff6a693f8c5f567bcaac1841cdae882a167"
+2026-12-04T21:02:05.0101625Z     },
+2026-12-04T21:02:05.0101876Z     {
+2026-12-04T21:02:05.0102150Z       "bytes": 190000,
+2026-12-04T21:02:05.0102433Z       "git_blob": "6815b4d1635959372136873867b15ae1e45c4290",
+2026-12-04T21:02:05.0102775Z       "part": 28,
+2026-12-04T21:02:05.0103129Z       "sha256": "09b97eec30a332b174019044f6fb9fcab23fb55052034b069d55bed1d150f4d0"
+2026-12-04T21:02:05.0103502Z     },
+2026-12-04T21:02:05.0103734Z     {
+2026-12-04T21:02:05.0103964Z       "bytes": 190000,
+2026-12-04T21:02:05.0104268Z       "git_blob": "824a069a07867506abc3d33a62f6971a892fd862",
+2026-12-04T21:02:05.0104626Z       "part": 29,
+2026-12-04T21:02:05.0104966Z       "sha256": "8c3d5e1571e71bd8a1d479600edb320160cac4eb7d46ca3922078614f2626801"
+2026-12-04T21:02:05.0105339Z     },
+2026-12-04T21:02:05.0105562Z     {
+2026-12-04T21:02:05.0105807Z       "bytes": 190000,
+2026-12-04T21:02:05.0106110Z       "git_blob": "d547fde84f0954d7d76b499f16b1b363528e3d72",
+2026-12-04T21:02:05.0106413Z       "part": 30,
+2026-12-04T21:02:05.0106762Z       "sha256": "b595212825a3941d9e0b48011901a0e29949797d30bdd212ab8f1361936803fd"
+2026-12-04T21:02:05.0107123Z     },
+2026-12-04T21:02:05.0107383Z     {
+2026-12-04T21:02:05.0107624Z       "bytes": 190000,
+2026-12-04T21:02:05.0107909Z       "git_blob": "86aec67ee63e08ab9ec20c25e490a1a3c75ef33c",
+2026-12-04T21:02:05.0108251Z       "part": 31,
+2026-12-04T21:02:05.0108585Z       "sha256": "ed12b32ee22ea7972b16b8858d3aab031c3569d93e48db0c43d16896c4e399bb"
+2026-12-04T21:02:05.0108948Z     },
+2026-12-04T21:02:05.0109194Z     {
+2026-12-04T21:02:05.0109421Z       "bytes": 190000,
+2026-12-04T21:02:05.0109833Z       "git_blob": "1e1e6bce3dab63138042fc45db13dd7e073d5673",
+2026-12-04T21:02:05.0110169Z       "part": 32,
+2026-12-04T21:02:05.0110561Z       "sha256": "4acf58bdf65188674ca40cb54a414a4a661f47a2a8047d40c981bcb9494f4a3b"
+2026-12-04T21:02:05.0111129Z     },
+2026-12-04T21:02:05.0111370Z     {
+2026-12-04T21:02:05.0111616Z       "bytes": 190000,
+2026-12-04T21:02:05.0111912Z       "git_blob": "e13986464d267cdb231bc8951522eae42c043cd1",
+2026-12-04T21:02:05.0112322Z       "part": 33,
+2026-12-04T21:02:05.0112696Z       "sha256": "fb3041e2e9b15435e8db1020e79e4d860d9907cf2aab18cf889dcf9fb14c57aa"
+2026-12-04T21:02:05.0113060Z     },
+2026-12-04T21:02:05.0113285Z     {
+2026-12-04T21:02:05.0113523Z       "bytes": 190000,
+2026-12-04T21:02:05.0113830Z       "git_blob": "4548974001bad57d9e64be2ea37ea7243064e06e",
+2026-12-04T21:02:05.0114189Z       "part": 34,
+2026-12-04T21:02:05.0114525Z       "sha256": "b328c4a16749880bf37478d46d9d9bbed4d0ba41a9989b66aadac28c45cc3722"
+2026-12-04T21:02:05.0114893Z     },
+2026-12-04T21:02:05.0115124Z     {
+2026-12-04T21:02:05.0115349Z       "bytes": 190000,
+2026-12-04T21:02:05.0115668Z       "git_blob": "58221ce651441afcb6a1e01c96cc41f5d99505ad",
+2026-12-04T21:02:05.0115981Z       "part": 35,
+2026-12-04T21:02:05.0116305Z       "sha256": "54749b85d061b0f94791fee71bc0a9cddab8147a6152c076afd2e24ed0ac8f4d"
+2026-12-04T21:02:05.0116714Z     },
+2026-12-04T21:02:05.0116933Z     {
+2026-12-04T21:02:05.0117183Z       "bytes": 190000,
+2026-12-04T21:02:05.0117476Z       "git_blob": "820bd4a68a8f7bc7326617662ed4b343a0ac9675",
+2026-12-04T21:02:05.0117781Z       "part": 36,
+2026-12-04T21:02:05.0118127Z       "sha256": "0ec3a5484202f154608d26acae9ce8c94fcf1380c4a21b936ada46172f2f86d4"
+2026-12-04T21:02:05.0118492Z     },
+2026-12-04T21:02:05.0118733Z     {
+2026-12-04T21:02:05.0118967Z       "bytes": 190000,
+2026-12-04T21:02:05.0119261Z       "git_blob": "0b9c08efa7d72a1de892631ee337fcff69f1c9f5",
+2026-12-04T21:02:05.0119617Z       "part": 37,
+2026-12-04T21:02:05.0119942Z       "sha256": "73b1573016197250d581c96c49387d203c1c9de031f8c0ad9ea5944e8b7c865a"
+2026-12-04T21:02:05.0120317Z     },
+2026-12-04T21:02:05.0120549Z     {
+2026-12-04T21:02:05.0120979Z       "bytes": 190000,
+2026-12-04T21:02:05.0121353Z       "git_blob": "16a6c6a9bd2e8bf9be03e6b61511dfd8dafd64c1",
+2026-12-04T21:02:05.0121675Z       "part": 38,
+2026-12-04T21:02:05.0122010Z       "sha256": "0f3f51d164ad223e721f7cc19208d77b49e8537d8ded2b17874ee35a87575e61"
+2026-12-04T21:02:05.0122398Z     },
+2026-12-04T21:02:05.0122652Z     {
+2026-12-04T21:02:05.0122889Z       "bytes": 173971,
+2026-12-04T21:02:05.0123177Z       "git_blob": "01ffcc173222e3740eb91f82b31111c34089c9a3",
+2026-12-04T21:02:05.0123500Z       "part": 39,
+2026-12-04T21:02:05.0123862Z       "sha256": "15114fee5e290999afd6a8c46afa90e9c068eb9c09abc23c52f56e0b24b8b7ff"
+2026-12-04T21:02:05.0124224Z     }
+2026-12-04T21:02:05.0124446Z   ],
+2026-12-04T21:02:05.0124937Z   "complete_original_bytes": "REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; join and base64-decode every member; no omitted members or projections",
+2026-12-04T21:02:05.0125580Z   "encoding": "ASCII JSON carrying every exact original byte as base64; no projections",
+2026-12-04T21:02:05.0126071Z   "inspection": "COMPLETE_ORIGINAL_CURRENT_SETUP_EVIDENCE",
+2026-12-04T21:02:05.0126408Z   "max_chunk_bytes": 190000,
+2026-12-04T21:02:05.0126744Z   "native_lifecycle_and_nvda_verdict": "NOT_INFERRED_BY_DATA_READER",
+2026-12-04T21:02:05.0127122Z   "new_native_execution": "NOT_RUN",
+2026-12-04T21:02:05.0127436Z   "original_file_count": 65,
+2026-12-04T21:02:05.0127719Z   "original_files": {
+2026-12-04T21:02:05.0127999Z     "compiler/toolchain-receipt.json": {
+2026-12-04T21:02:05.0128281Z       "bytes": 284,
+2026-12-04T21:02:05.0128639Z       "sha256": "3f859e0605e679f57ce013586fc3f0253cc178c7728848dcb6d5ae0348acaf00"
+2026-12-04T21:02:05.0129050Z     },
+2026-12-04T21:02:05.0129304Z     "execution/assets.json": {
+2026-12-04T21:02:05.0129580Z       "bytes": 2053,
+2026-12-04T21:02:05.0129912Z       "sha256": "45b7e3cc80eaf6e40e6387e57620ca8fd9aefa3337141f2efaf3883502e6aaac"
+2026-12-04T21:02:05.0130302Z     },
+2026-12-04T21:02:05.0130581Z     "execution/core/core-native-checks.txt": {
+2026-12-04T21:02:05.0131051Z       "bytes": 390,
+2026-12-04T21:02:05.0131428Z       "sha256": "a565b50cdff9a099f873bdf4560d9e1fbfb6e05d2e02b387f1bef2d298732718"
+2026-12-04T21:02:05.0131805Z     },
+2026-12-04T21:02:05.0132116Z     "execution/core/core-native-plan.txt": {
+2026-12-04T21:02:05.0132413Z       "bytes": 877,
+2026-12-04T21:02:05.0132825Z       "sha256": "c57e19fb300f20851807406bd1b7620f98f4aa90de51f6af9b3f3b36fca6a96c"
+2026-12-04T21:02:05.0133195Z     },
+2026-12-04T21:02:05.0133509Z     "execution/core/core-native-prepare.txt": {
+2026-12-04T21:02:05.0133849Z       "bytes": 1049,
+2026-12-04T21:02:05.0134190Z       "sha256": "2119e029f669668d070a0c4e50d27b52e188272461bd05aa2338cb47bc84925e"
+2026-12-04T21:02:05.0134546Z     },
+2026-12-04T21:02:05.0134827Z     "execution/core/core-offline-install.txt": {
+2026-12-04T21:02:05.0135162Z       "bytes": 9928,
+2026-12-04T21:02:05.0135533Z       "sha256": "b0c8afad8e114a9ec5adc927da096438b76d7735ad9e55aeaf452800567338ab"
+2026-12-04T21:02:05.0135901Z     },
+2026-12-04T21:02:05.0136146Z     "execution/core/core-pip-check.txt": {
+2026-12-04T21:02:05.0136461Z       "bytes": 31,
+2026-12-04T21:02:05.0136793Z       "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+2026-12-04T21:02:05.0137232Z     },
+2026-12-04T21:02:05.0137479Z     "execution/core/core-self-test.txt": {
+2026-12-04T21:02:05.0137764Z       "bytes": 272,
+2026-12-04T21:02:05.0138136Z       "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"
+2026-12-04T21:02:05.0138502Z     },
+2026-12-04T21:02:05.0138771Z     "execution/core/core-state.json": {
+2026-12-04T21:02:05.0139061Z       "bytes": 692,
+2026-12-04T21:02:05.0139390Z       "sha256": "5bb7703bbe863a698a4eb8a8e5fd2b3e4b7c495dd2cf3cedbec75041e0f13d5e"
+2026-12-04T21:02:05.0139783Z     },
+2026-12-04T21:02:05.0140041Z     "execution/core/source-wheel-after.json": {
+2026-12-04T21:02:05.0140366Z       "bytes": 653,
+2026-12-04T21:02:05.0140761Z       "sha256": "e5902849d04529b3899e3757d5ebcc487653fbfa76ff7a6232916db7d1061f21"
+2026-12-04T21:02:05.0141333Z     },
+2026-12-04T21:02:05.0141644Z     "execution/core/source-wheel-after.json.txt": {
+2026-12-04T21:02:05.0141981Z       "bytes": 617,
+2026-12-04T21:02:05.0142319Z       "sha256": "4e2eae98fef77841127691fce3db9cee48437eac2f4434ae7e374ebba24f24f0"
+2026-12-04T21:02:05.0142699Z     },
+2026-12-04T21:02:05.0142969Z     "execution/core/source-wheel-before.json": {
+2026-12-04T21:02:05.0143286Z       "bytes": 653,
+2026-12-04T21:02:05.0143619Z       "sha256": "e5902849d04529b3899e3757d5ebcc487653fbfa76ff7a6232916db7d1061f21"
+2026-12-04T21:02:05.0143985Z     },
+2026-12-04T21:02:05.0144355Z     "execution/core/source-wheel-before.json.txt": {
+2026-12-04T21:02:05.0144672Z       "bytes": 617,
+2026-12-04T21:02:05.0145015Z       "sha256": "4e2eae98fef77841127691fce3db9cee48437eac2f4434ae7e374ebba24f24f0"
+2026-12-04T21:02:05.0145407Z     },
+2026-12-04T21:02:05.0145659Z     "execution/private-input-requests.json": {
+2026-12-04T21:02:05.0145988Z       "bytes": 27335,
+2026-12-04T21:02:05.0146342Z       "sha256": "84d0f181d3e7e031fe8abf807b17d7d560e7bf2fb1ad5bc4cfddc13e88717705"
+2026-12-04T21:02:05.0146720Z     },
+2026-12-04T21:02:05.0146987Z     "execution/private-owner-requests.json": {
+2026-12-04T21:02:05.0147325Z       "bytes": 55798,
+2026-12-04T21:02:05.0147685Z       "sha256": "9866d40c7b7aa4343ad534fb50d7852082014beacbef9d7a4804bf0140414e36"
+2026-12-04T21:02:05.0148079Z     },
+2026-12-04T21:02:05.0148326Z     "execution/private-owner.json": {
+2026-12-04T21:02:05.0148636Z       "bytes": 1561,
+2026-12-04T21:02:05.0148976Z       "sha256": "70ba84eb1f1d57bf2fa86a35845f53e1d57699fd8e5023f6e7fbe3f406428e5b"
+2026-12-04T21:02:05.0149354Z     },
+2026-12-04T21:02:05.0149673Z     "execution/recovery-console.log": {
+2026-12-04T21:02:05.0149988Z       "bytes": 194,
+2026-12-04T21:02:05.0150409Z       "sha256": "132686b8ef11809619870adeb5bdf0d481ca8cef2fff4352f899b80c1e83fcf7"
+2026-12-04T21:02:05.0150791Z     },
+2026-12-04T21:02:05.0151222Z     "execution/reseal-console.log": {
+2026-12-04T21:02:05.0151560Z       "bytes": 193,
+2026-12-04T21:02:05.0151884Z       "sha256": "6f30bcd2f7981f2d051cece277f06e1f947061909e97a69394fed5f4143c288a"
+2026-12-04T21:02:05.0152389Z     },
+2026-12-04T21:02:05.0152648Z     "execution/successor-console.log": {
+2026-12-04T21:02:05.0152942Z       "bytes": 221,
+2026-12-04T21:02:05.0153306Z       "sha256": "9ecc1a4b0a1ed2603f3958ab9caf7aaf698c9f079ef2ea3689c65a3e5e34bed5"
+2026-12-04T21:02:05.0153787Z     },
+2026-12-04T21:02:05.0154087Z     "execution/successor.json": {
+2026-12-04T21:02:05.0154372Z       "bytes": 3743,
+2026-12-04T21:02:05.0154778Z       "sha256": "423cfbcbd09fea3c119f2b148bf3d9916782204a9db361981b9e0cb781c80512"
+2026-12-04T21:02:05.0155175Z     },
+2026-12-04T21:02:05.0155430Z     "execution/wheel-assets.json": {
+2026-12-04T21:02:05.0155753Z       "bytes": 1676,
+2026-12-04T21:02:05.0156101Z       "sha256": "03696bcbf838607166186925b2ff10a474a1c7d15b9053c73ff4c5f9fef9f38e"
+2026-12-04T21:02:05.0156463Z     },
+2026-12-04T21:02:05.0156759Z     "execution/wheel-input-requests.json": {
+2026-12-04T21:02:05.0157098Z       "bytes": 20902,
+2026-12-04T21:02:05.0157486Z       "sha256": "521f9acaa9660c1d545f6ea1fc5b0d0dac3bdd8571363a121cb44467ceaca693"
+2026-12-04T21:02:05.0157865Z     },
+2026-12-04T21:02:05.0158095Z     "inventory.json": {
+2026-12-04T21:02:05.0158827Z       "bytes": 10531,
+2026-12-04T21:02:05.0159178Z       "sha256": "d67b63af4f1f80d5dd745a638a5c62117b5f088edd01462f59257e44a735aba2"
+2026-12-04T21:02:05.0159582Z     },
+2026-12-04T21:02:05.0159849Z     "lifecycle/busy-repair-process.log": {
+2026-12-04T21:02:05.0160154Z       "bytes": 0,
+2026-12-04T21:02:05.0160527Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0161042Z     },
+2026-12-04T21:02:05.0161339Z     "lifecycle/busy-repair.log": {
+2026-12-04T21:02:05.0161633Z       "bytes": 742816,
+2026-12-04T21:02:05.0161984Z       "sha256": "150d335ed0f28b8913ea3935553c9b6b505ceeb82cf90d3a091478dd3d98ad33"
+2026-12-04T21:02:05.0162366Z     },
+2026-12-04T21:02:05.0162710Z     "lifecycle/busy-uninstall-process.log": {
+2026-12-04T21:02:05.0163043Z       "bytes": 0,
+2026-12-04T21:02:05.0163406Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0163801Z     },
+2026-12-04T21:02:05.0164065Z     "lifecycle/busy-uninstall.log": {
+2026-12-04T21:02:05.0164383Z       "bytes": 3990,
+2026-12-04T21:02:05.0164720Z       "sha256": "6f9cd93a1925a99309438c58e3311a3717786bfea6f1b2cbf6543c70c98c3080"
+2026-12-04T21:02:05.0165172Z     },
+2026-12-04T21:02:05.0165419Z     "lifecycle/create-library.log": {
+2026-12-04T21:02:05.0165713Z       "bytes": 0,
+2026-12-04T21:02:05.0166249Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0166909Z     },
+2026-12-04T21:02:05.0167248Z     "lifecycle/foreign-shortcut-process.log": {
+2026-12-04T21:02:05.0167600Z       "bytes": 0,
+2026-12-04T21:02:05.0167952Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0168346Z     },
+2026-12-04T21:02:05.0168607Z     "lifecycle/foreign-shortcut.log": {
+2026-12-04T21:02:05.0168899Z       "bytes": 3865,
+2026-12-04T21:02:05.0169253Z       "sha256": "88bc5e8094bfb3bf0aa91b393ea0e102a19f45ad76ee3f40c688e3d3978cb096"
+2026-12-04T21:02:05.0169671Z     },
+2026-12-04T21:02:05.0170016Z     "lifecycle/install-process.log": {
+2026-12-04T21:02:05.0170355Z       "bytes": 0,
+2026-12-04T21:02:05.0170793Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0171434Z     },
+2026-12-04T21:02:05.0171717Z     "lifecycle/install.log": {
+2026-12-04T21:02:05.0172066Z       "bytes": 750281,
+2026-12-04T21:02:05.0172545Z       "sha256": "1d916c0b927fb9169135d6c86110ea07e7ea16897718f5d12fdb921c9c51df9c"
+2026-12-04T21:02:05.0172907Z     },
+2026-12-04T21:02:05.0173166Z     "lifecycle/installed-native-check.log": {
+2026-12-04T21:02:05.0173743Z       "bytes": 0,
+2026-12-04T21:02:05.0174097Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0174483Z     },
+2026-12-04T21:02:05.0174747Z     "lifecycle/installed-native-self-test.log": {
+2026-12-04T21:02:05.0175077Z       "bytes": 0,
+2026-12-04T21:02:05.0175456Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0175845Z     },
+2026-12-04T21:02:05.0176249Z     "lifecycle/modified-uninstall-process.log": {
+2026-12-04T21:02:05.0176568Z       "bytes": 0,
+2026-12-04T21:02:05.0176933Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0177303Z     },
+2026-12-04T21:02:05.0177576Z     "lifecycle/modified-uninstall.log": {
+2026-12-04T21:02:05.0177882Z       "bytes": 4348,
+2026-12-04T21:02:05.0178221Z       "sha256": "5a7db6326945e2d56dcc2048856372d09f7c8a28e6b5af655b29932505f337ce"
+2026-12-04T21:02:05.0178562Z     },
+2026-12-04T21:02:05.0178850Z     "lifecycle/native-prelaunch-refused.log": {
+2026-12-04T21:02:05.0179173Z       "bytes": 104,
+2026-12-04T21:02:05.0179515Z       "sha256": "72f7d996ac5d5fbecaa883cb4a8987cf0c055b15ed14ae92a086f1d71c1c65f3"
+2026-12-04T21:02:05.0179909Z     },
+2026-12-04T21:02:05.0180136Z     "lifecycle/repair-process.log": {
+2026-12-04T21:02:05.0180440Z       "bytes": 0,
+2026-12-04T21:02:05.0180778Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0181338Z     },
+2026-12-04T21:02:05.0181588Z     "lifecycle/repair.log": {
+2026-12-04T21:02:05.0181857Z       "bytes": 749947,
+2026-12-04T21:02:05.0182201Z       "sha256": "551032e6241349514a01e58bad4a874bb7f897d64a2f63dee570c89d409e1d4d"
+2026-12-04T21:02:05.0182575Z     },
+2026-12-04T21:02:05.0182859Z     "lifecycle/repaired-native-check.log": {
+2026-12-04T21:02:05.0183167Z       "bytes": 0,
+2026-12-04T21:02:05.0183495Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0183872Z     },
+2026-12-04T21:02:05.0184123Z     "lifecycle/result.json": {
+2026-12-04T21:02:05.0184383Z       "bytes": 968,
+2026-12-04T21:02:05.0184814Z       "sha256": "21692a8a8e1496fedb620fdcd236031fa7b0fb234896af6de67f092237eca3cd"
+2026-12-04T21:02:05.0185178Z     },
+2026-12-04T21:02:05.0185429Z     "lifecycle/shortcuts-process.log": {
+2026-12-04T21:02:05.0185741Z       "bytes": 0,
+2026-12-04T21:02:05.0186129Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0186515Z     },
+2026-12-04T21:02:05.0186755Z     "lifecycle/shortcuts.json": {
+2026-12-04T21:02:05.0187030Z       "bytes": 515,
+2026-12-04T21:02:05.0187389Z       "sha256": "931c9b5882f430a3abe2d8fe2c1aab8b580faab7aa3c6fa3fe3601c5868acd28"
+2026-12-04T21:02:05.0187759Z     },
+2026-12-04T21:02:05.0188014Z     "lifecycle/uninstall-process.log": {
+2026-12-04T21:02:05.0188300Z       "bytes": 0,
+2026-12-04T21:02:05.0188615Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0189034Z     },
+2026-12-04T21:02:05.0189272Z     "lifecycle/uninstall.log": {
+2026-12-04T21:02:05.0189557Z       "bytes": 7706,
+2026-12-04T21:02:05.0190006Z       "sha256": "1d32bc11b7e13460b3e4bc524bdf219fb43813823ce924ca2bf057d0f8b57955"
+2026-12-04T21:02:05.0190376Z     },
+2026-12-04T21:02:05.0190664Z     "source/result.json": {
+2026-12-04T21:02:05.0191092Z       "bytes": 14011,
+2026-12-04T21:02:05.0191453Z       "sha256": "2e0663ac306977d9bf5ff94d7ba675538f21232e7bcf6230c5b0124be73d9719"
+2026-12-04T21:02:05.0191846Z     },
+2026-12-04T21:02:05.0192137Z     "source/test_application_successor_setup.stderr.log": {
+2026-12-04T21:02:05.0192529Z       "bytes": 1859,
+2026-12-04T21:02:05.0192869Z       "sha256": "641189c1e657b4d7cdecb2a2954a7c35db016968969bbd39f2916995a9e5d331"
+2026-12-04T21:02:05.0193239Z     },
+2026-12-04T21:02:05.0193529Z     "source/test_application_successor_setup.stdout.log": {
+2026-12-04T21:02:05.0193875Z       "bytes": 46,
+2026-12-04T21:02:05.0194224Z       "sha256": "cf577866e517395d426a918a2db9abf5db4c9e34de3605970dbdf19cf3b9e85d"
+2026-12-04T21:02:05.0194600Z     },
+2026-12-04T21:02:05.0194897Z     "source/test_qualified_application_wheel_inputs.stderr.log": {
+2026-12-04T21:02:05.0195286Z       "bytes": 1011,
+2026-12-04T21:02:05.0195643Z       "sha256": "53ff905856e9d83742169f9197b43bbf60079e7688e3f99974be07a990dc7e48"
+2026-12-04T21:02:05.0196014Z     },
+2026-12-04T21:02:05.0196367Z     "source/test_qualified_application_wheel_inputs.stdout.log": {
+2026-12-04T21:02:05.0196784Z       "bytes": 46,
+2026-12-04T21:02:05.0197153Z       "sha256": "cc626caf26d080b84944f57a9ef59cb53242171e57e677befe0daf1919163d56"
+2026-12-04T21:02:05.0197555Z     },
+2026-12-04T21:02:05.0197812Z     "successor/build/ResonanceSetup.iss": {
+2026-12-04T21:02:05.0198134Z       "bytes": 1983622,
+2026-12-04T21:02:05.0198513Z       "sha256": "b5003e80d1ff6a5c5c0a8da638569529471aed79fa4936bcde674b21ad3a3980"
+2026-12-04T21:02:05.0198913Z     },
+2026-12-04T21:02:05.0199185Z     "successor/build/setup-build.json": {
+2026-12-04T21:02:05.0199488Z       "bytes": 1678,
+2026-12-04T21:02:05.0199854Z       "sha256": "6fb79b661bf890764996decc37cac24d418d18bfdc9a40d339eee5059c207bb7"
+2026-12-04T21:02:05.0200236Z     },
+2026-12-04T21:02:05.0200507Z     "successor/owner/SOURCE_IDENTITIES.txt": {
+2026-12-04T21:02:05.0201355Z       "bytes": 819,
+2026-12-04T21:02:05.0201712Z       "sha256": "baab8224b921b8d97d18811c4c1fec9b216a24f26e221977873a7822fc13766c"
+2026-12-04T21:02:05.0202148Z     },
+2026-12-04T21:02:05.0202397Z     "successor/owner/START_SETUP_EN.txt": {
+2026-12-04T21:02:05.0202708Z       "bytes": 659,
+2026-12-04T21:02:05.0203073Z       "sha256": "ec6bbe7ca7123f63a6b3cea32e1b6007ecc1da305c1a844c156c0272fd35755c"
+2026-12-04T21:02:05.0203493Z     },
+2026-12-04T21:02:05.0203759Z     "successor/owner/START_SETUP_UK.txt": {
+2026-12-04T21:02:05.0204049Z       "bytes": 998,
+2026-12-04T21:02:05.0204393Z       "sha256": "3d69ed9d7e791ee6c31fa274c3a8ae50757123187cdee93dd7f27bcb7f5c4910"
+2026-12-04T21:02:05.0204797Z     },
+2026-12-04T21:02:05.0205047Z     "successor/owner/owner-files.json": {
+2026-12-04T21:02:05.0205383Z       "bytes": 1545,
+2026-12-04T21:02:05.0205836Z       "sha256": "9e0332dc3c3fc6916bf25cde99e0260ec6f99859e1f3ba99f47c0f0bdaca026a"
+2026-12-04T21:02:05.0206229Z     },
+2026-12-04T21:02:05.0206530Z     "successor/owner/qualified-windows-wheel.json": {
+2026-12-04T21:02:05.0206911Z       "bytes": 2894,
+2026-12-04T21:02:05.0207276Z       "sha256": "cbf2649644196ee93cdd5a26a14bdea0ea1659f7248b700818e52b5227f01480"
+2026-12-04T21:02:05.0207652Z     },
+2026-12-04T21:02:05.0207919Z     "successor/owner/setup-owner-qualification.json": {
+2026-12-04T21:02:05.0208296Z       "bytes": 175891,
+2026-12-04T21:02:05.0208672Z       "sha256": "6aa64e10c802ee83b32664be0b832e001f158f198fecd27f4780d37c122c59bf"
+2026-12-04T21:02:05.0209058Z     },
+2026-12-04T21:02:05.0209340Z     "successor/owner/successor-source-authority.json": {
+2026-12-04T21:02:05.0209645Z       "bytes": 155450,
+2026-12-04T21:02:05.0210276Z       "sha256": "5b42abc60f124cade5740fd67065b4fdc6455b4cec359245e20cf360f410570a"
+2026-12-04T21:02:05.0210649Z     },
+2026-12-04T21:02:05.0211055Z     "successor/recovery-install-process.log": {
+2026-12-04T21:02:05.0211424Z       "bytes": 0,
+2026-12-04T21:02:05.0211763Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0212188Z     },
+2026-12-04T21:02:05.0212448Z     "successor/recovery-install.log": {
+2026-12-04T21:02:05.0212747Z       "bytes": 750019,
+2026-12-04T21:02:05.0213087Z       "sha256": "1571e83f6d4faac678c63e69413f24a471052140d2f72b4bc04625132d759fa5"
+2026-12-04T21:02:05.0213448Z     },
+2026-12-04T21:02:05.0213738Z     "successor/recovery-uninstall-process.log": {
+2026-12-04T21:02:05.0214049Z       "bytes": 0,
+2026-12-04T21:02:05.0214368Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T21:02:05.0214749Z     },
+2026-12-04T21:02:05.0215036Z     "successor/recovery-uninstall.log": {
+2026-12-04T21:02:05.0215331Z       "bytes": 6694,
+2026-12-04T21:02:05.0215655Z       "sha256": "84754e4c8f8991b5722017780a78f652a0afe43850fe157015ea1862e9632062"
+2026-12-04T21:02:05.0216009Z     },
+2026-12-04T21:02:05.0216272Z     "successor/recovery.json": {
+2026-12-04T21:02:05.0216550Z       "bytes": 158068,
+2026-12-04T21:02:05.0216905Z       "sha256": "8e1bb723a52094cecd0cb76191e76c56824666312f2fb74a61fca2fddc0997a5"
+2026-12-04T21:02:05.0217334Z     },
+2026-12-04T21:02:05.0217577Z     "successor/reseal.json": {
+2026-12-04T21:02:05.0217963Z       "bytes": 2696,
+2026-12-04T21:02:05.0218334Z       "sha256": "4ae52e825e44c5fe4e4e806cd0f23dcb37c921eca8c5a164ec09a3866f27afd6"
+2026-12-04T21:02:05.0218713Z     }
+2026-12-04T21:02:05.0218947Z   },
+2026-12-04T21:02:05.0219274Z   "original_qualification_commit": "0a11ef212be7a6f93ca5e236248fd6a2d869ea69",
+2026-12-04T21:02:05.0219669Z   "original_run": 47416641601,
+2026-12-04T21:02:05.0219967Z   "original_status": "SUCCESS",
+2026-12-04T21:02:05.0220333Z   "repository_mutations": "IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes",
+2026-12-04T21:02:05.0220809Z   "schema": "resonance-original-native-evidence-chunks/1",
+2026-12-04T21:02:05.0221388Z   "selected_projection_files": [],
+2026-12-04T21:02:05.0221709Z   "setup_evidence_file_presence": {
+2026-12-04T21:02:05.0222084Z     "execution/private-owner.json": "execution/private-owner.json",
+2026-12-04T21:02:05.0222483Z     "execution/successor.json": "execution/successor.json",
+2026-12-04T21:02:05.0222855Z     "inventory.json": "inventory.json",
+2026-12-04T21:02:05.0223187Z     "lifecycle/result.json": "lifecycle/result.json",
+2026-12-04T21:02:05.0223517Z     "source/result.json": "source/result.json",
+2026-12-04T21:02:05.0223917Z     "successor/build/setup-build.json": "successor/build/setup-build.json",
+2026-12-04T21:02:05.0224391Z     "successor/owner/owner-files.json": "successor/owner/owner-files.json",
+2026-12-04T21:02:05.0224928Z     "successor/owner/qualified-windows-wheel.json": "successor/owner/qualified-windows-wheel.json",
+2026-12-04T21:02:05.0225537Z     "successor/owner/setup-owner-qualification.json": "successor/owner/setup-owner-qualification.json",
+2026-12-04T21:02:05.0226227Z     "successor/owner/successor-source-authority.json": "successor/owner/successor-source-authority.json",
+2026-12-04T21:02:05.0226752Z     "successor/recovery.json": "successor/recovery.json",
+2026-12-04T21:02:05.0227108Z     "successor/reseal.json": "successor/reseal.json"
+2026-12-04T21:02:05.0227425Z   },
+2026-12-04T21:02:05.0227730Z   "source_chunk_contracts": {
+2026-12-04T21:02:05.0228037Z     "failed": 0,
+2026-12-04T21:02:05.0228307Z     "passed": 2,
+2026-12-04T21:02:05.0228558Z     "skipped": 0
+2026-12-04T21:02:05.0228809Z   },
+2026-12-04T21:02:05.0229041Z   "status": "PASS",
+2026-12-04T21:02:05.0229289Z   "transport_only_bounds": {
+2026-12-04T21:02:05.0229682Z     "compact_index_ascii_bytes": 65536,
+2026-12-04T21:02:05.0230018Z     "complete_ascii_json_bytes": 16777216
+2026-12-04T21:02:05.0230312Z   },
+2026-12-04T21:02:05.0230562Z   "whole_bytes": 7583971,
+2026-12-04T21:02:05.0231041Z   "whole_git_identity": "f222f391e9bf9bb337663f2b548e645beda83a28",
+2026-12-04T21:02:05.0231574Z   "whole_sha256": "d204561b79b89d33f565aa1373d40db94b38f35f27ede5e72179e8e9b6cc8255"
+2026-12-04T21:02:05.0231964Z }
+2026-12-04T21:02:05.0232231Z CURRENT_SETUP_EVIDENCE_CHUNK_INDEX_END
+2026-12-04T21:02:05.0358152Z Cleaning up orphan processes

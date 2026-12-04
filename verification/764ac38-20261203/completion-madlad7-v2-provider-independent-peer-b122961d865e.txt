@@ -1,0 +1,46 @@
+{
+  "schema": "resonance-madlad7-owner-runtime-provider-peer/1",
+  "status": "CLEAR_SOURCE_API",
+  "reviewer": "runtime_completion",
+  "scope": "Complete installed-runtime source/API review complemented by the exact known-native-provider correction; source-only, no owner execution or model-quality acceptance.",
+  "prior_full_review": {
+    "blob": "09a16db3f764ebbf354a9662f57da75deb51ac1b",
+    "finding": "Known shipped native basenames could previously take generic System32 admission before exact provider admission.",
+    "resolution": "Closed by this successor."
+  },
+  "packet": "bb93e1b5a337ad16193475878f785e54411b831e",
+  "baseline": {
+    "blob": "45a13bba463e79c3574490bc5d0c71e9bdf722d4",
+    "bytes": 64632,
+    "sha256": "1f12c34f495f43c6432edf73f32bb9dcaaae409102ea0b5c97e5c86da451f21e"
+  },
+  "source": {
+    "path": "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+    "blob": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+    "bytes": 65093,
+    "sha256": "1607bc6feb5b2cc2cd6729710f2d170a996c2772324479e47f66e142a745a6af"
+  },
+  "independent_verification": {
+    "full_blobs_fetched": true,
+    "forward_equal": true,
+    "inverse_equal": true,
+    "unique_whole_region_count": 1,
+    "other_source_bytes_unchanged": true
+  },
+  "api_review": [
+    "The native provider map is built only from the exact complete audited payload map and sealed installed-CORE map, and includes DLL/PYD/EXE names case-insensitively.",
+    "Every loaded image whose basename is in that map must use an exact admitted provider path before any System32 admission is considered. A System32 or unrelated host image with such a basename is refused.",
+    "An admitted site path retains its ordinary-file size and whole SHA checks; an admitted CORE path retains a deny-write held stream and the exact sealed size/SHA comparison.",
+    "Multiple genuinely declared providers with the same basename remain explicit exact paths in the set; this introduces no directory-prefix, PATH or host-runtime fallback.",
+    "Unrelated System32 images retain the prior resolved System32/system_image admission. Required actual CT2 and SentencePiece image checks are unchanged.",
+    "Installed CORE admission, direct-base isolated interpreter, persistent payload, held runtime directory activation, capacity checks, import/unload audits and owner identity from the full prior review are byte-exact."
+  ],
+  "limits": {
+    "python_execution": "NOT_RUN_BY_THIS_REVIEW",
+    "focused_runtime_contracts": "Product owns the separate concrete contracts and their peer/gate.",
+    "worker_pin": "May bind only this exact final helper once the focused contract peer is closed; provisional helper remains superseded.",
+    "model_quality": "No acceptance claim; current full93 diagnostic remains separate.",
+    "forced_exit": "No inference that forced termination runs normal unload/after-audit."
+  },
+  "execution": "SOURCE_ONLY"
+}

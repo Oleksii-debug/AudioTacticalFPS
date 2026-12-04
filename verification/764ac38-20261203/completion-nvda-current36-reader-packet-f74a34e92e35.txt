@@ -1,0 +1,162 @@
+{
+  "schema": "resonance-current-native36-reader-source-packet/1",
+  "status": "SOURCE_ONLY_READY_FOR_INDEPENDENT_PEER",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "purpose": "Lossless recovery of the exact completed current APP016 Setup/NVDA original36; no native rerun, model acquisition, ref or release mutation inside the reader.",
+  "baseline": {
+    "blob": "a4add33710b7f723e6bf93d3e93991908c0354e2",
+    "bytes": 23231,
+    "sha256": "d4a579e7725bf73677e504f7de6a20e5199ced59524f0d6366df255a15949197",
+    "packet": "a1d050b11afb8794eaf98eb147601374d96bed14",
+    "peer": "44bb7264488c0449e7219f40a4feb1f0ca511f5c",
+    "actual_reader_commit": "01b9443c4fe0d95b84a291783b8562e36fe89514"
+  },
+  "source": {
+    "path": ".github/workflows/resonance-retain-current-application-native36.yml",
+    "blob": "16e903b26987ea1ed901417fafdf431d7061b993",
+    "bytes": 27652,
+    "sha256": "93740fd39187530a16771652922d6ac8ef3d1faced7eed90a117d030e5a5940f",
+    "readback_exact": true
+  },
+  "transforms": [
+    {
+      "name": "Truthful reader title",
+      "before": "name: Retain all34 current successor Setup and NVDA observations",
+      "after": "name: Retain all36 current application Setup and NVDA observations",
+      "occurrences": 1
+    },
+    {
+      "name": "Fresh isolated branch",
+      "before": "branches: [resonance/retain-successor-native34-20261204-764ac38]",
+      "after": "branches: [resonance/retain-current-application-native36-20261204-764ac38]",
+      "occurrences": 1
+    },
+    {
+      "name": "Sole added workflow path",
+      "before": "paths: [.github/workflows/resonance-retain-successor-native34.yml]",
+      "after": "paths: [.github/workflows/resonance-retain-current-application-native36.yml]",
+      "occurrences": 1
+    },
+    {
+      "name": "Truthful step title",
+      "before": "- name: Validate two pure chunk contracts and retain all34 original observations as bounded data",
+      "after": "- name: Validate two pure chunk contracts and retain all36 original observations as bounded data",
+      "occurrences": 1
+    },
+    {
+      "name": "Exact original run job and artifact",
+      "before": "          ARTIFACT_ID = 15844602890\n          EXPECTED_SIZE = 427176\n          EXPECTED_SHA = \"38590ef37e1320cd3166a2d2c2712174d1b1b67a93ec59991957bcb8c97b4bfe\"\n          SOURCE = \"6ac687994670b0be8889b58697f5c8eeaab4e20f\"\n          RUN_ID = 47341706409\n          JOB_ID = 145070950899",
+      "after": "          ARTIFACT_ID = 15890305305\n          EXPECTED_SIZE = 444720\n          EXPECTED_SHA = \"ef4b78582df4dc76acef50ea8279160f750f9c3feb4e3adecb28524c64c7094e\"\n          SOURCE = \"ba7d1f056e747907f6c1207ca61103910a2c75e0\"\n          RUN_ID = 47420155399\n          JOB_ID = 145346249362",
+      "occurrences": 1
+    },
+    {
+      "name": "Complete current36 inventory",
+      "before": "require(len(files) == len(retained) == 34 and {",
+      "after": "require(len(files) == len(retained) == 36 and {",
+      "occurrences": 1
+    },
+    {
+      "name": "Two current source module outputs",
+      "before": "                      \"source/source-admission.log\", \"source/after-source-admission.log\",",
+      "after": "                      \"source/source-admission.log\", \"source/after-source-admission.log\",\n                      \"source/test_standard_setup_nvda.log\", \"source/test_successor_setup_inputs.log\",",
+      "occurrences": 1
+    },
+    {
+      "name": "Current inventory diagnostic",
+      "before": "\"The complete original34-file Setup observation differs.\"",
+      "after": "\"The complete original36-file Setup observation differs.\"",
+      "occurrences": 1
+    },
+    {
+      "name": "Actual current65 and historical75/140 source schema",
+      "before": "              for current, stage in ((source, \"BEFORE_ACQUISITION\"), (after, \"AFTER_NATIVE\")):\n                  require(current[\"schema\"] == \"resonance-successor-setup-nvda-source-binding/1\"\n                          and current[\"status\"] == \"PASS\" and current[\"stage\"] == stage\n                          and current[\"application_commit\"] == \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\n                          and current[\"application_tree\"] == \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"\n                          and current[\"driver_commit\"] == \"6556e370c7b179161148c03ee74c375ccdf99be5\"\n                          and current[\"driver_tree\"] == \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"\n                          and current[\"qualification_commit\"] == SOURCE and current[\"exact_binding_count\"] == 3\n                          and current[\"actual_source140\"] == {\n                              \"receipt_blob\": \"c45e921f83c21e22581d25c696414ad5a2adb227\",\n                              \"run_id\": 47335909906, \"job_id\": 145051089199,\n                              \"status\": \"PRESERVED_ORIGINAL_PASS\", \"full_contracts\": 140, \"rerun\": False}\n                          and len(current[\"source_sha256\"]) == 30\n                          and len(current[\"checked_target_sources\"][\"target_sources\"]) == 651\n                          and len(current[\"checked_target_sources\"][\"original_package_sources\"]) == 2,\n                          \"The original140 result or current target/driver source binding differs.\")\n              require(source[\"source_sha256\"] == after[\"source_sha256\"]\n                      and source[\"checked_target_sources\"] == after[\"checked_target_sources\"]\n                      and blob_identity(retained[\"source/source140-actual.json\"].encode(\"utf-8\")) ==\n                          \"c45e921f83c21e22581d25c696414ad5a2adb227\",\n                      \"The complete original source admission changed or lost its actual140 receipt.\")\n",
+      "after": "              historical = decoded[\"source/source140-actual.json\"]\n              require(blob_identity(retained[\"source/source140-actual.json\"].encode(\"utf-8\")) ==\n                          \"c45e921f83c21e22581d25c696414ad5a2adb227\"\n                      and hashlib.sha256(retained[\"source/source140-actual.json\"].encode(\"utf-8\")).hexdigest() ==\n                          \"418807de435ed2fd15c1e04042e3f2d35f57869f3b8e15cc3e9a87a564ee3a49\",\n                      \"The immutable historical140 receipt differs.\")\n              expected_fresh = ((\"carr-library/tests/packaging/test_standard_setup_nvda.py\", 61),\n                                (\"carr-library/tests/packaging/test_successor_setup_inputs.py\", 4))\n              for current, stage in ((source, \"BEFORE_ACQUISITION\"), (after, \"AFTER_NATIVE\")):\n                  require(current[\"schema\"] == \"resonance-current-application-setup-nvda-source-binding/1\"\n                          and current[\"status\"] == \"PASS\" and current[\"stage\"] == stage\n                          and current[\"application_commit\"] == \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\"\n                          and current[\"application_tree\"] == \"a3f2de3c828f153484be9fb28efb37d6c1051203\"\n                          and current[\"driver_commit\"] == \"6556e370c7b179161148c03ee74c375ccdf99be5\"\n                          and current[\"driver_tree\"] == \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"\n                          and current[\"qualification_commit\"] == SOURCE\n                          and current[\"build_commit\"] == \"0a11ef212be7a6f93ca5e236248fd6a2d869ea69\"\n                          and current[\"build_tree\"] == \"8e0d0423baf5a427a4027c07580a66e92628c169\"\n                          and current[\"contract_blob\"] == \"1d49b650b129946041f3ee7607eb57edf30ab382\"\n                          and current[\"contract_sha256\"] ==\n                              \"5baf54793c5f743836a9d055db50c90dd56c48cb67c468baff46e3609d3d7380\"\n                          and current[\"exact_normalization_count\"] == 19\n                          and current[\"actual_source140\"] == {\n                              \"receipt_blob\": \"c45e921f83c21e22581d25c696414ad5a2adb227\",\n                              \"receipt_sha256\": \"418807de435ed2fd15c1e04042e3f2d35f57869f3b8e15cc3e9a87a564ee3a49\",\n                              \"run_id\": 47335909906, \"job_id\": 145051089199,\n                              \"qualification_commit\": \"8fd51cb1f76a170e366843344c2fc571f93f92bb\",\n                              \"qualification_tree\": \"d0fb32d792efcc5e7f1ee32f79af983df854d2bc\",\n                              \"application_commit\": \"48f08eea2b57d42e83d45493fda24c9df9db3898\",\n                              \"application_tree\": \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\",\n                              \"status\": \"PRESERVED_ORIGINAL_PASS\", \"full_contracts\": 140, \"rerun\": False,\n                              \"historical_checked_sources\": historical[\"checked_sources\"]}\n                          and current[\"normalized_historical_source\"] == historical[\"source_before\"]\n                          and current[\"reused_unchanged_source75\"] == {\n                              \"status\": \"PRESERVED_ORIGINAL_PASS\", \"contracts\": 75,\n                              \"modules\": historical[\"modules\"][1:-1], \"rerun\": False}\n                          and len(current[\"source_sha256\"]) == 30\n                          and current[\"source_unchanged\"] is True\n                          and current[\"source_before\"] == current[\"source_after\"] == current[\"source_sha256\"]\n                          and len(current[\"checked_target_sources\"][\"target_sources\"]) == 651\n                          and len(current[\"checked_target_sources\"][\"original_package_sources\"]) == 2,\n                          \"The current65, historical75/140 or target/driver source binding differs.\")\n                  fresh = current[\"fresh_source65\"]\n                  require(fresh[\"status\"] == \"PASS\" and fresh[\"contracts\"] == 65\n                          and len(fresh[\"modules\"]) == 2, \"The complete current65 result differs.\")\n                  for row, (module, count) in zip(fresh[\"modules\"], expected_fresh):\n                      require(row[\"module\"] == module and row[\"run\"] == count\n                              and all(row[key] == 0 for key in (\"failed\", \"errors\", \"skipped\",\n                                  \"expected_failures\", \"unexpected_successes\", \"returncode\")),\n                              \"A current source module did not pass every original contract.\")\n                      text = retained[\"source/\" + PurePosixPath(module).stem + \".log\"]\n                      require(text == row[\"complete_output\"]\n                              and hashlib.sha256(text.encode(\"utf-8\")).hexdigest() == row[\"log_sha256\"],\n                              \"The complete current source module output differs.\")\n              require(source[\"source_sha256\"] == after[\"source_sha256\"]\n                      and source[\"checked_target_sources\"] == after[\"checked_target_sources\"]\n                      and source[\"current_target_sources_sha256\"] == after[\"current_target_sources_sha256\"]\n                      and source[\"fresh_source65\"] == after[\"fresh_source65\"],\n                      \"The complete current source admission changed after native execution.\")\n",
+      "occurrences": 1
+    },
+    {
+      "name": "Truthful complete original raw chunk identity",
+      "before": "\"original_full_job_log\": \"bb92e59375b78dcccf5484ca90dcc0a38f9d2f9c\",",
+      "after": "\"original_full_job_log\": {\"chunk_index_blob\": \"cae0b771a1f31f396e9ec05486a7c3534117f155\",\n                      \"whole_bytes\": 1489784,\n                      \"whole_sha256\": \"4dba5740e00a0f2817c6cab7e1b9069df0a0f9616577787f7ced156b95746521\",\n                      \"whole_git_identity\": \"4b0191e08255e2604830364f5c3d7a94d022ed0b\",\n                      \"whole_git_blob_created\": False},",
+      "occurrences": 2
+    },
+    {
+      "name": "Truthful chunk inspection count",
+      "before": "\"inspection\": \"COMPLETE_ALL_ORIGINAL34_BYTES\",",
+      "after": "\"inspection\": \"COMPLETE_ALL_ORIGINAL36_BYTES\",",
+      "occurrences": 1
+    },
+    {
+      "name": "Current source index summary",
+      "before": "                  \"source140\": source[\"actual_source140\"],",
+      "after": "                  \"source140\": source[\"actual_source140\"],\n                  \"source75\": {\"status\": source[\"reused_unchanged_source75\"][\"status\"], \"contracts\": 75, \"rerun\": False},\n                  \"source65\": {\"status\": source[\"fresh_source65\"][\"status\"], \"contracts\": 65,\n                      \"module_counts\": [row[\"run\"] for row in source[\"fresh_source65\"][\"modules\"]]},",
+      "occurrences": 1
+    },
+    {
+      "name": "Index begin marker",
+      "before": "\"SETUP_NATIVE34_CHUNK_INDEX_BEGIN\"",
+      "after": "\"SETUP_NATIVE36_CHUNK_INDEX_BEGIN\"",
+      "occurrences": 1
+    },
+    {
+      "name": "Index end marker",
+      "before": "\"SETUP_NATIVE34_CHUNK_INDEX_END\"",
+      "after": "\"SETUP_NATIVE36_CHUNK_INDEX_END\"",
+      "occurrences": 1
+    }
+  ],
+  "exact_forward_and_reverse": true,
+  "unchanged": "All transport/credential isolation/full ZIP hash+CRC/UTF8+BOM retention/chunk Git POST/response guards/two pre-network pure tests/deadlines/size bounds and complete16 success boundary remain byte-exact outside declared transforms.",
+  "original": {
+    "run_id": 47420155399,
+    "job_id": 145346249362,
+    "head": "ba7d1f056e747907f6c1207ca61103910a2c75e0",
+    "attempt": 1,
+    "conclusion": "success",
+    "metadata_receipt": "6d8302fc73e5a3cd70c218f38971e2a46d2adecc",
+    "artifact_id": 15890305305,
+    "artifact_bytes": 444720,
+    "artifact_sha256": "ef4b78582df4dc76acef50ea8279160f750f9c3feb4e3adecb28524c64c7094e",
+    "files": 36,
+    "raw_log_chunks": "cae0b771a1f31f396e9ec05486a7c3534117f155"
+  },
+  "source_admission": {
+    "current_schema": "resonance-current-application-setup-nvda-source-binding/1",
+    "current65": "Two complete61+4 outputs; no failed/error/skipped/unexpected result; before/after exact.",
+    "historical75": "Exact six module rows from immutable c45 historical140 receipt; not relabelled as current execution.",
+    "historical140_receipt": "c45e921f83c21e22581d25c696414ad5a2adb227",
+    "exact_normalizations": 19,
+    "current_source_pins": 30,
+    "current_target_sources": 651,
+    "original_package_sources": 2,
+    "actual_schema_validated_against_complete_raw_before_after": true
+  },
+  "candidate": {
+    "commit": "17c7cd37cc75b4fac80d98270b39b1f6a65dcdd6",
+    "tree": "b4631ecc3f1520d6137334c77c168422c61cf8ba",
+    "sole_parent": "ba7d1f056e747907f6c1207ca61103910a2c75e0",
+    "branch": "resonance/retain-current-application-native36-20261204-764ac38",
+    "commit_readback_exact": true,
+    "base_tree": "2d54abc499848ecd2b72f89c569453dead28dc7c",
+    "base_leaf_count": 3285,
+    "leaf_count": 3286,
+    "all_parent_modes_types_blobs_unchanged": true,
+    "exact_additions": [
+      {
+        "path": ".github/workflows/resonance-retain-current-application-native36.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "16e903b26987ea1ed901417fafdf431d7061b993",
+        "size": 27652,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/16e903b26987ea1ed901417fafdf431d7061b993"
+      }
+    ]
+  },
+  "scope": {
+    "current36_recovery": "NOT_RUN",
+    "independent16_replay": "NOT_RUN",
+    "new_native_execution": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "reader_mutations": "Immutable Git blobs only in the same fixed repository",
+    "new_refs": "Not yet created"
+  }
+}
