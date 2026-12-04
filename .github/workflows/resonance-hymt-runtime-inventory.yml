@@ -15,8 +15,8 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-      INVENTORY_SOURCE: 99b223f9bfd83db2f80694b26ff77e4c917a9018
-      INVENTORY_TREE: e4c2c789301e0d93bbc28328f8574cc7582f5ab8
+      INVENTORY_SOURCE: 89e28d6345d4a886191938395229da568b2f8891
+      INVENTORY_TREE: 0f9e835ba2a34bb37522a0cb3cd85a35f005e802
     defaults:
       run:
         shell: pwsh
@@ -55,7 +55,7 @@ jobs:
           assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['INVENTORY_SOURCE']
           assert subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()==os.environ['INVENTORY_TREE']
           pins={'.github/scripts/observe_hymt_runtime.py':'d441f38f59fbf40018f169062dfb8cf61fb3b679',
-                '.github/scripts/test_hymt_runtime_inventory.py':'ea23adf156e68145a91a6773a9bf3a26ab8c2be4'}
+                '.github/scripts/test_hymt_runtime_inventory.py':'760680f957b7c3cd4ec5064c38fcf02717c8621a'}
           for name,expected in pins.items():
               raw=(root/name).read_bytes()
               assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,name
