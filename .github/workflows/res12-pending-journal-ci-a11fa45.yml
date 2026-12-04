@@ -1,0 +1,106 @@
+name: RES12 pending journal resource adoption qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-pending-journal-ci-a11fa45.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 76053eddfcdf5e578ee652a4b34196d251043fa1
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact candidate and dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = 76053eddfcdf5e578ee652a4b34196d251043fa1
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/pending_backup.py)" = 7e2b2dbad8a2e877512bea84c5be15b76b069bc5
+          test "$(git rev-parse a11fa450bfdccda1109d46d19f470eed360d31c2:carr-library/src/carr_library/pending_backup.py)" = 2ba86a08dacfb2d715e0bff1ad3f07d54e4e2cf3
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_pending_backup.py)" = 126c0727028d8baf4663c3c5201f70d0b326b704
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+      - name: Reproduce baseline pending SQLite ownership gaps
+        run: |
+          set -euo pipefail
+          git checkout --detach a11fa450bfdccda1109d46d19f470eed360d31c2
+          test "$(git rev-parse HEAD)" = a11fa450bfdccda1109d46d19f470eed360d31c2
+          git show 76053eddfcdf5e578ee652a4b34196d251043fa1:carr-library/tests/storage/test_pending_backup.py > tests/storage/test_pending_backup.py
+          test "$(git hash-object tests/storage/test_pending_backup.py)" = 126c0727028d8baf4663c3c5201f70d0b326b704
+          set +e
+          python -m pytest -ra -q tests/storage/test_pending_backup.py -k "test_res12_pending_journal_adopts_before_progress_setup or test_res12_pending_snapshot_adopts_before_page_size" --junitxml=res12-native-results/baseline.xml
+          rc=$?
+          set -e
+          git restore tests/storage/test_pending_backup.py
+          test "$rc" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/baseline.xml').findall('.//testcase')
+          assert len(cases) == 4
+          failures = [c for c in cases if c.find('failure') is not None]
+          assert len(failures) == 4
+          assert all('close_calls' in (c.find('failure').text or '') and 'assert 0 == 1' in (c.find('failure').text or '') for c in failures)
+          assert not any(c.find(k) is not None for c in cases for k in ('error','skipped'))
+          PY
+      - name: Candidate and existing pending recovery regressions
+        if: '!cancelled()'
+        run: |
+          set -euo pipefail
+          git checkout --detach 76053eddfcdf5e578ee652a4b34196d251043fa1
+          test "$(git rev-parse HEAD)" = 76053eddfcdf5e578ee652a4b34196d251043fa1
+          python -m pytest -ra -q tests/storage/test_pending_backup.py -k "test_res12_pending_journal_adopts_before_progress_setup or test_res12_pending_snapshot_adopts_before_page_size" --junitxml=res12-native-results/target.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/target.xml').findall('.//testcase')
+          assert len(cases) == 4
+          assert not any(c.find(k) is not None for c in cases for k in ('failure','error','skipped'))
+          PY
+          python -m pytest -ra -q tests/storage/test_pending_backup.py tests/storage/test_res12_backup_writer_close.py tests/storage/test_backup_pending_integration.py --junitxml=res12-native-results/regression.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-pending-journal-${{ matrix.os }}-${{ github.run_attempt }}
+          path: carr-library/res12-native-results/
+          if-no-files-found: warn
+          retention-days: 7
