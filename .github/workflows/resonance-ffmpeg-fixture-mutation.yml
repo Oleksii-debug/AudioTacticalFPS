@@ -1,0 +1,251 @@
+name: Qualify the original and corrected FFmpeg identity fixture
+
+on:
+  push:
+    branches: ["resonance/ffmpeg-fixture-mutation-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-fixture:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      DO_NOT_TRACK: "1"
+      CARR_LONG_AUDIO_TESTS: "1"
+    steps:
+      - name: Preserve tracked source bytes on Windows
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: qualification
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6556e370c7b179161148c03ee74c375ccdf99be5
+          path: original
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.18"
+          architecture: x64
+      - name: Admit only the test fixture and this isolated caller
+        timeout-minutes: 3
+        run: |
+          $code = @'
+          import ast, hashlib, json, os, pathlib, struct, subprocess, sys
+          assert sys.platform == "win32" and struct.calcsize("P") == 8
+          assert sys.version_info[:3] == (3,11,18) and sys.flags.isolated and sys.dont_write_bytecode
+          root = pathlib.Path(os.environ["GITHUB_WORKSPACE"]).resolve()
+          new, old = root/"qualification", root/"original"
+          base = "6556e370c7b179161148c03ee74c375ccdf99be5"
+          tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          test = "carr-library/tests/audio/test_res05_ffmpeg_identity.py"
+          workflow = ".github/workflows/resonance-ffmpeg-fixture-mutation.yml"
+          def git(folder,*args):
+              return subprocess.check_output(["git","--no-replace-objects","-C",str(folder),*args],timeout=30).decode().strip()
+          def leaves(folder,ref):
+              result={}
+              for line in git(folder,"ls-tree","-r","--full-tree",ref).splitlines():
+                  meta,path=line.split("\t",1);mode,kind,sha=meta.split()
+                  assert kind=="blob" and path not in result
+                  result[path]=(mode,kind,sha)
+              return result
+          assert git(new,"rev-parse","HEAD")==os.environ["GITHUB_SHA"]
+          assert git(new,"rev-parse","HEAD^")==base
+          assert git(new,"rev-parse",base+"^{tree}")==tree
+          assert git(old,"rev-parse","HEAD")==base and git(old,"rev-parse","HEAD^{tree}")==tree
+          before,after=leaves(old,"HEAD"),leaves(new,"HEAD")
+          assert len(before)==3258 and len(after)==3259
+          assert set(after)-set(before)=={workflow}
+          assert all(after[p]==row for p,row in before.items() if p!=test)
+          assert before[test]==("100644","blob","eff03979fea784632d4ab20aab522710fe729baf")
+          assert after[test]==("100644","blob","b1c2798ceceb42b94f278d10f08295ab1752a8ef")
+          assert set(git(new,"diff","--name-status",base,"HEAD","--").splitlines())=={"M\t"+test,"A\t"+workflow}
+          pins={
+              "carr-library/scripts/ci_audio_check.py":"a593876380427b181b3a7a23cb81afbbb9b817ec",
+              "carr-library/packaging/prepare_ffmpeg_runtime.py":"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+              "carr-library/packaging/windows-cp311.lock":"70203838a49053d37fb3f3edc79bcdf223a40f4b",
+              "carr-library/pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+              "carr-library/tests/conftest.py":"2251b28b216497cf8a4b31a0bbef50d3c09ae58e",
+              "carr-library/src/carr_library/audio/runtime.py":"31d49f2133ac8fa66d96ec7f0e56896c6595d491",
+              "carr-library/src/carr_library/audio/music.py":"b77015a53183dbce074e0491b29609d5a24f5fb5",
+              "carr-library/src/carr_library/audio/engines.py":"f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+              "carr-library/src/carr_library/audio/music_binary.py":"eca9dcf9bc88e39facb4a92b4cc110d79fb949a8",
+              "carr-library/src/carr_library/audio/capture_process.py":"f55ee680c0d1e0924f030c60e1532dcd14670da6",
+              "carr-library/src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb",
+              "carr-library/src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473",
+              "carr-library/src/carr_library/audio/jobs.py":"caf17087c45921044c027f4c232c02c8b8845299",
+          }
+          def identity(folder,path,pin):
+              target=folder/path
+              assert target.is_file() and not target.is_symlink()
+              raw=target.read_bytes()
+              assert hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==pin
+              if path.endswith(".py"):
+                  ast.parse(raw.decode("utf-8"),filename=path,feature_version=(3,11))
+                  compile(raw,path,"exec")
+              return {"git_blob":pin,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()}
+          states={}
+          for label,folder,pin in (("original",old,before[test][2]),("fixed",new,after[test][2])):
+              states[label]={path:identity(folder,path,sha) for path,sha in {**pins,test:pin}.items()}
+              assert not git(folder,"diff","--name-only","HEAD","--")
+          old_text,new_text=(old/test).read_text(encoding="utf-8"),(new/test).read_text(encoding="utf-8")
+          original_tail=old_text[old_text.index("@pytest.mark.parametrize('kind'"):]
+          assert original_tail in new_text
+          evidence=root/"ffmpeg-fixture-evidence"
+          evidence.mkdir()
+          proof={"schema":"resonance-ffmpeg-identity-fixture-source/1","status":"PASS",
+              "application":base,"tree":tree,"qualification":git(new,"rev-parse","HEAD"),
+              "original_cases":17,"fixed_cases":32,"original_test_functions":8,
+              "original_test_bodies_exact":True,"all_other3257_leaves_exact":True,
+              "source_before":states,"pins":pins,"test_path":test}
+          (evidence/"source-admission.json").write_text(json.dumps(proof,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"status":"SOURCE_ADMITTED","application":base,"original17_fixed32":True},sort_keys=True))
+          '@
+          python -I -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install the original pinned desktop dependencies and pytest
+        timeout-minutes: 8
+        working-directory: qualification/carr-library
+        run: |
+          python -I -B -m pip install --only-binary=:all: --require-hashes --no-compile -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -m pip install pytest==9.0.2 --only-binary=:all: --no-compile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -m pip install --no-deps --no-compile .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the same exact native FFmpeg archive
+        timeout-minutes: 6
+        working-directory: qualification/carr-library
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP "carr-ffmpeg-fixture-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          if (Test-Path -LiteralPath $audioRoot) { throw 'The fixture runtime path already exists.' }
+          New-Item -ItemType Directory $audioRoot | Out-Null
+          $pin = python -I -B -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'ffmpeg-fixture-evidence'
+          $pin | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'ffmpeg-pin.json') -Encoding utf8
+          & $binary -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run complete original17 and fixed32 with actual native FFmpeg
+        timeout-minutes: 7
+        run: |
+          $code = @'
+          import hashlib, importlib, json, os, pathlib, subprocess, sys, sysconfig, xml.etree.ElementTree as ET
+          from carr_library.audio.capture_process import run_process, wait_for_cleanup
+          from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending
+          root=pathlib.Path(os.environ["GITHUB_WORKSPACE"]).resolve()
+          evidence=root/"ffmpeg-fixture-evidence"
+          admission=json.loads((evidence/"source-admission.json").read_text(encoding="utf-8"))
+          purelib=pathlib.Path(sysconfig.get_path("purelib")).resolve()
+          installed={}
+          for name in ("music","engines","music_binary","capture_process","capture_types","windows_job","jobs","runtime"):
+              module=importlib.import_module("carr_library.audio."+name)
+              actual=pathlib.Path(module.__file__).resolve()
+              assert actual.is_relative_to(purelib)
+              expected=root/"qualification"/"carr-library"/"src"/"carr_library"/"audio"/(name+".py")
+              assert actual.read_bytes()==expected.read_bytes()
+              installed[name]={"path":str(actual),"sha256":hashlib.sha256(actual.read_bytes()).hexdigest()}
+          report={"schema":"resonance-ffmpeg-identity-original-fixed-native/1","status":"RUNNING",
+              "application":admission["application"],"qualification":admission["qualification"],
+              "installed_origins":installed,"results":[],"all_product_bytes_unchanged":True}
+          for label,folder,count in (("original",root/"original",17),("fixed",root/"qualification",32)):
+              project=folder/"carr-library"
+              junit=evidence/(label+"-junit.xml")
+              args=[str(pathlib.Path(sys.executable).resolve()),"-B","scripts/ci_audio_check.py",
+                    "-vv","-rs","--durations=20","--tb=short","-o","faulthandler_timeout=90",
+                    "--junitxml="+str(junit),"tests/audio/test_res05_ffmpeg_identity.py","--import-mode=importlib"]
+              try:
+                  result=run_process(args,budget=AudioBudget(timeout=180,max_log_bytes=4*1024*1024),
+                                     cwd=str(project),owned_tree=True,allow_failure=True)
+              except AudioCleanupPending as error:
+                  wait_for_cleanup(error)
+                  raise
+              for kind,data in (("stdout",result.stdout),("stderr",result.stderr)):
+                  with (evidence/(label+"-"+kind+".txt")).open("xb") as stream:
+                      stream.write(data)
+              assert result.returncode in (0,1) and junit.stat().st_size<=4*1024*1024
+              tree=ET.fromstring(junit.read_bytes())
+              cases=list(tree.iter("testcase"))
+              counts={"tests":len(cases),"failures":sum(case.find("failure") is not None for case in cases),
+                      "errors":sum(case.find("error") is not None for case in cases),
+                      "skipped":sum(case.find("skipped") is not None for case in cases)}
+              assert counts["tests"]==count and counts["errors"]==counts["skipped"]==0
+              keys=[(case.get("classname"),case.get("name")) for case in cases]
+              assert len(set(keys))==count
+              failure_rows=[{"case":dict(case.attrib),"failure":ET.tostring(case.find("failure"),encoding="unicode")}
+                            for case in cases if case.find("failure") is not None]
+              collection=json.loads((project/"audio-ci-results"/"audio-collection.json").read_text(encoding="utf-8"))
+              assert collection["collected"]==count and collection["oversized_count"]==0
+              row={"label":label,"counts":counts,"exit_code":result.returncode,
+                   "elapsed_seconds":result.elapsed,"case_ids":[list(key) for key in keys],"failure_rows":failure_rows,
+                   "original_collection":collection,"command":args,
+                   "junit_sha256":hashlib.sha256(junit.read_bytes()).hexdigest(),
+                   "stdout_sha256":hashlib.sha256(result.stdout).hexdigest(),
+                   "stderr_sha256":hashlib.sha256(result.stderr).hexdigest()}
+              report["results"].append(row)
+              (evidence/"paired-native.json").write_text(json.dumps(report,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+              assert result.returncode==(1 if counts["failures"] else 0)
+              if label=="original":
+                  assert all("PermissionError" in row["failure"] and "WinError 5" in row["failure"]
+                             and "os.replace(replacement, path)" in row["failure"] for row in failure_rows)
+              else:
+                  assert counts["failures"]==0
+          original,fixed=report["results"]
+          assert set(map(tuple,original["case_ids"])).issubset(set(map(tuple,fixed["case_ids"])))
+          after={}
+          for label,folder in (("original",root/"original"),("fixed",root/"qualification")):
+              after[label]={}
+              for path,before in admission["source_before"][label].items():
+                  raw=(folder/path).read_bytes()
+                  row={"git_blob":hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest(),
+                       "bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()}
+                  assert row==before
+                  after[label][path]=row
+              subprocess.run(["git","--no-replace-objects","-C",str(folder),"diff","--exit-code","HEAD","--"],check=True,timeout=30)
+          report.update(status="PASS_FIXED32_ORIGINAL17_RETAINED",source_after=after,
+                        original_transient_failure_required=False,fixed_failures=0,fixed_skips=0)
+          (evidence/"paired-native.json").write_text(json.dumps(report,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+          encoded=json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2).replace("#",r"\u0023").replace("::",r"\u003a\u003a")
+          assert json.loads(encoded)==report and len(encoded)<=256*1024
+          print("FFMPEG_FIXTURE_NATIVE_JSON_BEGIN")
+          print(encoded)
+          print("FFMPEG_FIXTURE_NATIVE_JSON_END")
+          '@
+          python -I -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve the exact paired original evidence without runtime payloads
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ffmpeg-identity-fixture-${{ github.run_id }}
+          path: ffmpeg-fixture-evidence/
+          if-no-files-found: warn
+          retention-days: 14
