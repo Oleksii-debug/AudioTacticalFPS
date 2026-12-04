@@ -424,3 +424,89 @@ def test_balanced_mixed_lossless():
     for _ in range(1000):
         value = ''.join(rng.choices(fragments, k=rng.randrange(1, 50)))
         assert ''.join(part for _, part in literals.inline_parts(value)) == value
+
+
+
+@pytest.mark.parametrize('level', range(1, 7))
+@pytest.mark.parametrize('ending', ['\n', '\r\n', '\r', ''])
+@pytest.mark.parametrize('words', [('Review', 'article', 'now'), ('Огляд', 'стаття', 'зараз')])
+def test_heading_literal_chunks_and_single_semantic_heading(level, ending, words):
+    import html
+    import json
+    from carr_library.assistant.translation_structure import (
+        capture_text, export_structure, parts_and_mask, source_text)
+    from carr_library.assistant.translation_state import text_hash
+    first, label, last = words
+    code = chr(96) + 'keep_this(12)' + chr(96)
+    body = f'{first} {code} QX-17 [{label}](https://a.invalid/a(b)) <editor@example.invalid> {last}'
+    value = '  ' + '#' * level + ' ' + body + ' ##' + ending
+    doc = capture_text(value, markdown=True)
+    sections = doc['documents'][0]['sections']
+    assert source_text(doc) == value
+    assert [row['text'] for row in sections if row['kind'] == 'heading'] == list(words)
+    assert all(row['level'] == (level if row['kind'] == 'heading' else 0) for row in sections)
+    parts, mask = parts_and_mask(value, doc)
+    assert ''.join(parts) == value
+    assert tuple(part for part, send in zip(parts, mask) if send) == words
+    receipts = []
+    for index, (part, send) in enumerate(zip(parts, mask)):
+        output = 'X' if send else part
+        receipts.append({'index': index, 'source_sha256': text_hash(part),
+                         'translation_sha256': text_hash(output), 'text': output,
+                         'detected_source': None, 'operation_id': None,
+                         'request_hash': None, 'response_sha256': None})
+    rendered = export_structure(doc, receipts)
+    derivative = f'X {code} QX-17 [X](https://a.invalid/a(b)) <editor@example.invalid> X'
+    data = json.loads(rendered['structured-translation.json'])
+    rows = data['documents'][0]['sections']
+    assert ''.join(row['text'] for row in rows) == value
+    assert ''.join(row['translated'] for row in rows) == '  ' + '#' * level + ' ' + derivative + ' ##' + ending
+    page = rendered['structured-bilingual.html']
+    assert page.count(f'<section><h{level}>') == 1
+    assert f'<h{level}>{html.escape(derivative)}</h{level}>' in page
+    assert '<pre> ##</pre>' in page
+    # Even a rehashed literal response is not a permitted derivative.
+    bad_index = next(i for i, send in enumerate(mask) if not send)
+    receipts[bad_index]['text'] += 'changed'
+    receipts[bad_index]['translation_sha256'] = text_hash(receipts[bad_index]['text'])
+    with pytest.raises(ValueError, match='must remain unchanged'):
+        export_structure(doc, receipts)
+
+
+@pytest.mark.parametrize('body', [chr(96) + 'foo' + chr(96), 'QX-17', '<https://a.invalid/a>'])
+def test_all_literal_heading_keeps_semantics_without_provider_request(body):
+    import html
+    from carr_library.assistant.translation_structure import (
+        capture_text, export_structure, parts_and_mask)
+    from carr_library.assistant.translation_state import text_hash
+    value = '# ' + body + '\nText.'
+    doc = capture_text(value, markdown=True)
+    parts, mask = parts_and_mask(value, doc)
+    assert tuple(part for part, send in zip(parts, mask) if send) == ('Text.',)
+    receipts = [{'index': i, 'source_sha256': text_hash(part),
+                 'translation_sha256': text_hash(part), 'text': part,
+                 'detected_source': None, 'operation_id': None,
+                 'request_hash': None, 'response_sha256': None}
+                for i, part in enumerate(parts)]
+    assert '<section><h1>' + html.escape(body) + '</h1>' in export_structure(doc, receipts)['structured-bilingual.html']
+
+
+def test_historical_heading_chunks_are_not_resplit():
+    from carr_library.assistant.translation_structure import (
+        SCHEMA, export_structure, parts_and_mask, validate_structure)
+    from carr_library.assistant.translation_state import text_hash
+    body = 'Use ' + chr(96) + 'old' + chr(96)
+    parts = ('## ', body, '\n')
+    doc = {'schema': SCHEMA, 'documents': [{'title': 'Legacy heading', 'kind': 'selected-text',
+            'context': None, 'sections': [
+                {'kind': kind, 'level': level, 'text': part, 'origin': None}
+                for (kind, level), part in zip((('literal', 0), ('heading', 2), ('literal', 0)), parts)]}]}
+    value = ''.join(parts)
+    assert validate_structure(doc, value) == doc
+    assert parts_and_mask(value, doc) == (parts, (False, True, False))
+    receipts = [{'index': i, 'source_sha256': text_hash(part),
+                 'translation_sha256': text_hash(part), 'text': part,
+                 'detected_source': None, 'operation_id': None,
+                 'request_hash': None, 'response_sha256': None}
+                for i, part in enumerate(parts)]
+    assert '<section><h2>' + body + '</h2>' in export_structure(doc, receipts)['structured-bilingual.html']
