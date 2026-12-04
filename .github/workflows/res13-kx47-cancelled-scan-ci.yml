@@ -23,7 +23,7 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
       ORT_DISABLE_TELEMETRY: '1'
-      TESTED_SHA: dd2a135e0211f0cfc2c81d09bc305e72bfcb7070
+      TESTED_SHA: 4fdbfc77fc8be0438529f528ff0b6d444f27fcfc
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -69,12 +69,12 @@ jobs:
       - name: Strict source regression gate
         run: |
           $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
-          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_kx47_registration_locale.py tests/ui/test_res13_studio_remaining_locale.py tests/ui/test_res13_progress_voice_task.py tests/ui/test_res13_voice_locale.py tests/ui/test_res13_studio_progress_titles.py tests/ui/test_res03_studio_result_binding.py tests/ui/test_res13_project_lifecycle_locale.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_progress_labels.py tests/ui/test_operation_progress.py 2>&1 | Tee-Object res13-kx47-registration-results/source-tests.txt
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_kx47_registration_locale.py tests/ui/test_res13_studio_remaining_locale.py tests/ui/test_res13_progress_voice_task.py tests/ui/test_res13_voice_locale.py tests/ui/test_res13_studio_progress_titles.py tests/ui/test_res03_studio_result_binding.py tests/ui/test_res13_project_lifecycle_locale.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_progress_labels.py tests/ui/test_operation_progress.py tests/audio/test_res04_recording_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res08_selected_command.py tests/ui/test_res08_studio_deferred_resume.py 2>&1 | Tee-Object res13-kx47-registration-results/source-tests.txt
           if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
       - name: Retain evidence including failure
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-kx47-modal-dd2a135
+          name: res13-kx47-modal-4fdbfc7
           path: carr-library/res13-kx47-registration-results/
           if-no-files-found: warn

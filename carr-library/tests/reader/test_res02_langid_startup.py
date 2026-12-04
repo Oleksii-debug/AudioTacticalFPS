@@ -102,3 +102,49 @@ def test_process_control_exception_not_swallowed(monkeypatch):
     install(monkeypatch, fail_with(KeyboardInterrupt()))
     with pytest.raises(KeyboardInterrupt):
         routing.detect_language(SAMPLE)
+
+
+@pytest.mark.parametrize('error', [RuntimeError('backend state'), OSError('native state'),
+                                  ValueError('invalid model state'), MemoryError('allocation')])
+def test_failed_rank_instance_evicted_and_next_request_recovers(monkeypatch, error):
+    attempts, calls = [], []
+    def factory(model):
+        attempts.append(model)
+        instance = len(attempts)
+        def rank(text):
+            calls.append((instance, text))
+            if instance == 1:
+                raise error
+            return [('uk', -1.), ('en', -21.)]
+        return SimpleNamespace(rank=rank)
+    install(monkeypatch, factory)
+    with pytest.raises(ValueError, match='could not analyze.*explicitly selected voice') as exc:
+        routing.resolve_language(SAMPLE, 'en-US', {'uk': object()})
+    assert exc.value.__cause__ is error
+    assert len(attempts) == 1  # no hidden retry in a reading request
+    assert routing._ranker.cache_info().currsize == 0
+    assert routing.resolve_language(SAMPLE, 'en-US', {'uk': object()}) == 'uk'
+    assert routing.resolve_language(SAMPLE, 'uk-UA', {}) is None
+    assert len(attempts) == 2
+    assert calls == [(1, SAMPLE), (2, SAMPLE), (2, SAMPLE)]
+    assert routing._ranker.cache_info().currsize == 1
+
+
+def test_unassigned_route_does_not_evict_healthy_classifier(monkeypatch):
+    attempts = []
+    def factory(model):
+        attempts.append(model)
+        return SimpleNamespace(rank=lambda text: [('uk', -1.), ('en', -21.)])
+    install(monkeypatch, factory)
+    with pytest.raises(ValueError, match='No automatic reading voice'):
+        routing.resolve_language(SAMPLE, 'en-US', {})
+    assert routing.resolve_language(SAMPLE, 'en-US', {'uk': object()}) == 'uk'
+    assert len(attempts) == 1
+
+
+def test_rank_process_control_exception_not_swallowed(monkeypatch):
+    def rank(text):
+        raise KeyboardInterrupt()
+    install(monkeypatch, lambda model: SimpleNamespace(rank=rank))
+    with pytest.raises(KeyboardInterrupt):
+        routing.detect_language(SAMPLE)
