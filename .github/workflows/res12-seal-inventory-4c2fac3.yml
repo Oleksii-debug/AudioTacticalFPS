@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3bd8a30213c481a8fc64c389d7997567a4ee4219
+          ref: 892261a03111727c334d51a8667b3c326771f3ce
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -35,8 +35,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res12-native-results
-          test "$(git rev-parse HEAD)" = 3bd8a30213c481a8fc64c389d7997567a4ee4219
-          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 01a27162c2762eb8c86bed10b895644233dd6270
+          test "$(git rev-parse HEAD)" = 892261a03111727c334d51a8667b3c326771f3ce
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 4bce68f0fe72eeb0d774255cfb9b63a1e76e52b1
           test "$(git rev-parse ce77d1ced527caccb62d518a5250b4af6e70d8b3:carr-library/src/carr_library/audio/jobs.py)" = bfeaa261dd2168da7454ee4a7801c7e784306f41
           if [[ "$RUNNER_OS" == Windows ]]; then
             python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
@@ -79,17 +79,34 @@ jobs:
           assert all('DID NOT RAISE' in c.find('failure').attrib['message'] for c in failures)
           assert not any(c.find(k) is not None for c in cases for k in ('error','skipped'))
           PY
+          git show 892261a03111727c334d51a8667b3c326771f3ce:carr-library/tests/audio/test_res12_seal_stop_inventory.py > tests/audio/test_res12_seal_stop_inventory.py
+          test "$(git hash-object tests/audio/test_res12_seal_stop_inventory.py)" = c11b309e1cce920269eeda0dc27359e332d2119b
+          set +e
+          python -m pytest -ra -q tests/audio/test_res12_seal_stop_inventory.py --junitxml=res12-native-results/baseline-stop.xml
+          rc=$?
+          set -e
+          rm tests/audio/test_res12_seal_stop_inventory.py
+          test "$rc" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/baseline-stop.xml').findall('.//testcase')
+          assert len(cases) == 4
+          failures = [c for c in cases if c.find('failure') is not None]
+          assert len(failures) == 2
+          assert all('Stop erased edited payload' in c.find('failure').attrib['message'] for c in failures)
+          assert not any(c.find(k) is not None for c in cases for k in ('error','skipped'))
+          PY
       - name: Candidate and existing recovery regressions
         if: '!cancelled()'
         run: |
           set -euo pipefail
-          git checkout --detach 3bd8a30213c481a8fc64c389d7997567a4ee4219
-          test "$(git rev-parse HEAD)" = 3bd8a30213c481a8fc64c389d7997567a4ee4219
-          python -m pytest -ra -q tests/audio/test_res12_seal_inventory.py --junitxml=res12-native-results/target.xml
+          git checkout --detach 892261a03111727c334d51a8667b3c326771f3ce
+          test "$(git rev-parse HEAD)" = 892261a03111727c334d51a8667b3c326771f3ce
+          python -m pytest -ra -q tests/audio/test_res12_seal_inventory.py tests/audio/test_res12_seal_stop_inventory.py --junitxml=res12-native-results/target.xml
           python - <<'PY'
           import xml.etree.ElementTree as ET
           cases = ET.parse('res12-native-results/target.xml').findall('.//testcase')
-          assert len(cases) == 8
+          assert len(cases) == 12
           assert not any(c.find(k) is not None for c in cases for k in ('failure','error','skipped'))
           PY
           python -m pytest -ra -q tests/audio/test_chunk_cache_budget.py tests/audio/test_res03_cache_stop.py tests/audio/test_res12_cache_receipt_create_only.py tests/audio/test_res12_uncertain_receipt.py tests/audio/test_res12_cache_receipt_stop.py tests/audio/test_res12_cache_native_death.py tests/audio/test_res12_cache_miss_admission.py tests/audio/test_res12_cache_final_inventory.py tests/audio/test_res12_quarantine_inventory.py tests/audio/test_res12_chunk_rollback_owner.py tests/audio/test_res12_chunk_rollback_primary.py tests/audio/test_res12_owned_stage_cleanup.py tests/audio/test_res12_owned_stage_stream.py tests/audio/test_res12_stage_close.py tests/audio/test_res12_manifest_close.py tests/audio/test_res12_read_descriptor_adoption.py tests/audio/test_res12_windows_json_rename_cleanup.py --junitxml=res12-native-results/regression.xml
