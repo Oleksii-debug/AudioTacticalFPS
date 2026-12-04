@@ -161,6 +161,7 @@ class FilePdfIngest(RuntimeBoundIngest):
             raise IngestError('invalid file-backed PDF step limit')
         row = self._job(workspace, job)
         self._cancelled = cancelled
+        completion_write = False
         try:
             path = self._path(root, relative)
             with self._open(path, asset=row['asset'], cancelled=cancelled) as (reader, document, snapshot):
@@ -206,6 +207,7 @@ class FilePdfIngest(RuntimeBoundIngest):
             # Both parsers and both original readers settle and validate before
             # publication. No cancellation check after the catalog commits.
             if recovered:
+                completion_write = True
                 with self.transaction():
                     self._set(job, 'complete' if self._active(workspace, row['edition']) == job else 'superseded')
                 return self.inspect(workspace, job)
@@ -216,12 +218,14 @@ class FilePdfIngest(RuntimeBoundIngest):
                 return self.inspect(workspace, job)
             self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
                                           self._pages(row))
+            completion_write = True
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)
         except InterruptedError as primary:
-            self._record_failure(job, 'cancelled', None, primary)
+            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
             return self.inspect(workspace, job)
         except Exception as primary:
-            self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary)
+            self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary,
+                                 preserve_terminal=completion_write)
             raise
