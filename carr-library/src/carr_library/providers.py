@@ -54,7 +54,8 @@ GOOGLE_TRANSLATION_PROVIDERS = ('google-translation-v2', 'google-translation-v3'
 LOCAL_TRANSLATION_PROVIDER = 'libretranslate-local'
 QWEN_TRANSLATION_PROVIDER = 'qwen-local-translation'
 QWEN3_TRANSLATION_PROVIDER = 'qwen3-local-translation'
-LOCAL_TRANSLATION_PROVIDERS = (LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER)
+HYMT3_TRANSLATION_PROVIDER = 'hymt3-local-draft'
+LOCAL_TRANSLATION_PROVIDERS = (LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER, HYMT3_TRANSLATION_PROVIDER)
 TRANSLATION_PROVIDERS = (*GOOGLE_TRANSLATION_PROVIDERS, *LOCAL_TRANSLATION_PROVIDERS)
 
 
@@ -215,6 +216,11 @@ class ProviderProfile:
             from .assistant.translation_qwen3 import MODEL
             if self.model != MODEL:
                 raise ProviderError('Select the fixed Qwen3 8B Q6_K non-thinking model alias.')
+        if self.provider == HYMT3_TRANSLATION_PROVIDER:
+            from .assistant.translation_hymt3 import MODEL, ORIGIN
+            if (self.model != MODEL or self.endpoint != ORIGIN
+                    or re.fullmatch('[0-9a-f]{32}', self.id) is None):
+                raise ProviderError('Select the fixed Hy3 machine-draft runtime registered for this local profile.')
         if type(self.local) is not bool:
             raise ProviderError('Invalid local-service setting.')
         if (not isinstance(self.endpoint, str) or not 1 <= len(self.endpoint) <= 2048
@@ -681,6 +687,33 @@ def _qwen3_translation_wire(profile, request):
 
 
 @dataclass(frozen=True)
+class HyMT3TranslationRequest(GoogleTranslationRequest):
+    """One logical approved intent; native tokenization derives the second wire."""
+    runtime_sha256: str = ''
+
+    def __post_init__(self):
+        if self.operation == 'languages':
+            if ((self.text, self.source, self.target) != ('', 'auto', 'en')
+                    or self.runtime_sha256 != ''):
+                raise ProviderError('Hy3 language refresh reads only its fixed adapter declaration.')
+        elif self.operation == 'text':
+            from .assistant.translation_hymt3 import intent
+            intent(self.text, self.source, self.target, self.runtime_sha256)
+        else:
+            raise ProviderError('Unsupported Hy3 machine-draft operation.')
+
+    def fingerprint(self, profile):
+        from .assistant.translation_hymt3 import intent, language_response, PROTOCOL
+        if (profile.provider != HYMT3_TRANSLATION_PROVIDER
+                or type(self) is not HyMT3TranslationRequest):
+            raise ProviderError('Use the exact typed Hy3 machine-draft request.')
+        payload = (json.loads(language_response()) if self.operation == 'languages' else
+                   intent(self.text, self.source, self.target, self.runtime_sha256))
+        return _digest({'profile': profile.fingerprint, 'request': asdict(self),
+                        'protocol': PROTOCOL, 'logical_intent': payload})
+
+
+@dataclass(frozen=True)
 class GoogleAdvancedTranslationRequest(GoogleTranslationRequest):
     """Distinct payload keeps every existing Basic v2 approval hash unchanged."""
     glossary: str = ''
@@ -720,10 +753,24 @@ def google_glossary(profile, value, source):
     return value
 
 
-def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary=''):
+def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary='', runtime_binding=None):
     """One version-aware factory for gateway, approvals and durable checkpoints."""
     if not isinstance(profile, ProviderProfile):
         raise ProviderError('Choose a typed Google Translation profile.')
+    if profile.provider == HYMT3_TRANSLATION_PROVIDER:
+        from .assistant.translation_hymt3 import runtime_digest
+        if not isinstance(glossary, str) or glossary:
+            raise ProviderError('The fixed Hy3 machine-draft protocol does not accept a glossary.')
+        if operation == 'languages':
+            if runtime_binding is not None:
+                raise ProviderError('Hy3 language refresh does not bind or start a runtime.')
+            return HyMT3TranslationRequest(text, source, target, operation)
+        if runtime_binding is None:
+            raise ProviderError('Review the exact local Hy3 runtime before approving this source.')
+        return HyMT3TranslationRequest(text, source, target, operation,
+                                      runtime_digest(runtime_binding))
+    if runtime_binding is not None:
+        raise ProviderError('A Hy3 runtime binding cannot change an older provider request.')
     if profile.provider == QWEN3_TRANSLATION_PROVIDER:
         if not isinstance(glossary, str) or glossary:
             raise ProviderError('The fixed Qwen3 translation protocol does not accept a glossary.')
@@ -864,6 +911,22 @@ def decode_translation_response(request, raw, *, secret=None, profile=None):
     """
     if not isinstance(request, GoogleTranslationRequest) or not isinstance(raw, bytes):
         raise ProviderError('Invalid translation response.')
+    if type(request) is HyMT3TranslationRequest:
+        if (not isinstance(profile, ProviderProfile) or secret is not None
+                or profile.provider != HYMT3_TRANSLATION_PROVIDER):
+            raise ProviderError('Hy3 machine drafts require their exact local profile without credentials.')
+        from .assistant.translation_hymt3 import decode_journal, decode_languages
+        try:
+            if request.operation == 'languages':
+                return decode_languages(raw)
+            result = decode_journal(raw, text=request.text, source=request.source,
+                target=request.target, profile_sha256=profile.fingerprint,
+                request_sha256=request.fingerprint(profile))
+            if result['originals']['runtime_sha256'] != request.runtime_sha256:
+                raise ValueError('Runtime changed.')
+            return result
+        except (ValueError, TypeError, KeyError, IndexError, UnicodeError, RecursionError):
+            raise ProviderError('Unsupported or incomplete Hy3 machine-draft receipt; no result was accepted.') from None
     if not 0 < len(raw) <= MAX_TRANSLATION_RESPONSE:
         raise ProviderError('Translation response exceeds its resource budget.')
     if type(request) is Qwen3TranslationRequest:
@@ -1214,15 +1277,22 @@ class _ProviderResponseSocket:
 
 class DirectTransport:
     """DNS-checked and address-pinned HTTP. No proxy, redirect or automatic retry."""
-    def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None):
+    def post(self, profile, route, payload, headers, *, cancelled=lambda: False,
+             credential_expires_at=None, observe_body=None):
+        options = {} if observe_body is None else {'observe_body': observe_body}
         return self._send('POST', profile, route, payload, headers, cancelled=cancelled,
-                          credential_expires_at=credential_expires_at)
+                          credential_expires_at=credential_expires_at, **options)
 
     def get(self, profile, route, headers, *, cancelled=lambda: False, credential_expires_at=None):
         return self._send('GET', profile, route, None, headers, cancelled=cancelled,
                           credential_expires_at=credential_expires_at)
 
-    def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None):
+    def _send(self, method, profile, route, payload, headers, *, cancelled,
+              credential_expires_at=None, observe_body=None):
+        hymt3 = profile.provider == HYMT3_TRANSLATION_PROVIDER
+        if ((hymt3 and not callable(observe_body))
+                or (not hymt3 and observe_body is not None)):
+            raise ProviderError('Private body observation belongs only to an owned Hy3 exchange.')
         parts = urlsplit(profile.endpoint)
         port = parts.port or (443 if parts.scheme == 'https' else 80)
         google = profile.provider in GOOGLE_TRANSLATION_PROVIDERS
@@ -1238,6 +1308,13 @@ class DirectTransport:
             expected = '' if method == 'POST' else '/languages?target=en&model=nmt'
             if method not in ('GET', 'POST') or route != expected or (method == 'GET' and payload is not None):
                 raise ProviderError('Invalid Google Basic v2 adapter route.')
+        elif hymt3:
+            from .assistant.translation_hymt3 import ORIGIN
+            if (profile.endpoint != ORIGIN or method != 'POST'
+                    or route not in ('/tokenize', '/completion') or headers
+                    or credential_expires_at is not None
+                    or type(payload) is not bytes or not 0 < len(payload) <= MAX_REQUEST):
+                raise ProviderError('Hy3 permits only its two fixed credential-free loopback bodies.')
         elif local_translation:
             expected = (('/completion' if method == 'POST' else '/v1/models')
                         if profile.provider in (QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER) else
@@ -1252,10 +1329,11 @@ class DirectTransport:
         local_llm = (profile.local and profile.provider == 'openai-compatible'
                      and route == '/chat/completions')
         local_translation_post = local_translation and profile.local and method == 'POST'
-        total_seconds = (LOCAL_LLM_TOTAL_SECONDS if local_llm else
+        total_seconds = (180 if hymt3 else LOCAL_LLM_TOTAL_SECONDS if local_llm else
                          LOCAL_TRANSLATION_TOTAL_SECONDS if local_translation_post else 120)
         deadline = monotonic() + total_seconds
         sent = False
+        data, body_complete, primary_error = bytearray(), False, None
 
         def active(connection=None):
             if advanced and not sent and time() >= credential_expires_at:
@@ -1337,10 +1415,10 @@ class DirectTransport:
                 if (not re.fullmatch(r'[0-9]{1,20}', declared) or int(declared) > maximum):
                     raise ProviderError('Provider response exceeds its resource budget or has invalid framing.')
                 length = int(declared)
-            data = bytearray()
             while True:
                 active(connection)
-                block = response.read(min(65536, maximum + 1 - len(data)))
+                reader = response.read1 if hymt3 else response.read
+                block = reader(min(65536, maximum + 1 - len(data)))
                 if not block:
                     break
                 data.extend(block)
@@ -1351,26 +1429,54 @@ class DirectTransport:
                 raise ProviderError('Provider returned an empty result.')
             if length is not None and len(data) != length:
                 raise ProviderError('Provider response was truncated.')
+            body_complete = True
             return bytes(data)
         except _ProviderResponseAbort as stopped:
+            primary_error = stopped.provider_error
             raise stopped.provider_error from None
-        except ProviderError:
+        except ProviderError as error:
+            primary_error = error
             raise
-        except Exception:
-            raise ProviderError('Provider request failed; its charge status may be uncertain.') from None
+        except Exception as error:
+            if (hymt3 and isinstance(error, http.client.IncompleteRead)
+                    and type(error.partial) is bytes
+                    and len(data) + len(error.partial) <= maximum + 1):
+                # Include the existing one-byte over-limit probe only in a
+                # rejected observation; the accepted response limit is unchanged.
+                data.extend(error.partial)
+            primary_error = ProviderError('Provider request failed; its charge status may be uncertain.')
+            raise primary_error from None
+        except BaseException as error:
+            primary_error = error
+            raise
         finally:
+            final_error = primary_error
+            if hymt3:
+                from .assistant.translation_hymt3 import _secondary
+                try:
+                    observe_body(bytes(data), body_complete)
+                except BaseException as later:
+                    if final_error is None:
+                        final_error = later
+                    else:
+                        _secondary(final_error, later, 'Could not retain original Hy3 response bytes')
             # A close-delimited HTTPResponse can own the socket after
             # HTTPConnection.getresponse detaches it from the connection.
-            if 'response' in locals():
+            for resource in (locals().get('response'), locals().get('connection')):
+                if resource is None:
+                    continue
                 try:
-                    response.close()
-                except Exception:
-                    pass
-            if 'connection' in locals():
-                try:
-                    connection.close()
-                except Exception:
-                    pass
+                    resource.close()
+                except BaseException as later:
+                    if hymt3:
+                        if final_error is None:
+                            final_error = later
+                        else:
+                            _secondary(final_error, later, 'Hy3 HTTP close failed')
+                    elif not isinstance(later, Exception):
+                        raise
+            if hymt3 and primary_error is None and final_error is not None:
+                raise final_error
 
 
 def _validate_llm_response(raw, *, secret=None):
@@ -1429,7 +1535,7 @@ class ProviderGateway:
         self.transport = transport or DirectTransport()
 
     def perform(self, profile, request, *, approval, operation_id, estimated_micros,
-                cancelled=lambda: False):
+                cancelled=lambda: False, local_context=None, retain_original=None):
         if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest)) or not isinstance(approval, JobApproval):
             raise ProviderError('A typed profile, request and explicit job approval are required.')
         if approval.profile_fingerprint != profile.fingerprint or request.fingerprint(profile) not in approval.request_hashes:
@@ -1441,6 +1547,7 @@ class ProviderGateway:
                 or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) is not LocalTranslationRequest)
                 or (profile.provider == QWEN_TRANSLATION_PROVIDER and type(request) is not QwenTranslationRequest)
                 or (profile.provider == QWEN3_TRANSLATION_PROVIDER and type(request) is not Qwen3TranslationRequest)
+                or (profile.provider == HYMT3_TRANSLATION_PROVIDER and type(request) is not HyMT3TranslationRequest)
                 or (profile.provider not in TRANSLATION_PROVIDERS and isinstance(request, GoogleTranslationRequest))):
             raise ProviderError('Use the typed request for the selected provider adapter.')
         if isinstance(request, LocalPlanRequest) and (
@@ -1461,6 +1568,12 @@ class ProviderGateway:
             raise ProviderError('LOCAL ONLY blocks every remote provider request.')
         if cancelled():
             raise ProviderError('Provider operation cancelled before transmission.')
+        if type(request) is HyMT3TranslationRequest:
+            with self.ledger._operation_guard(operation_id):
+                return self._perform_hymt3(profile, request, approval, operation_id,
+                    estimated_micros, cancelled, local_context, retain_original)
+        if local_context is not None or retain_original is not None:
+            raise ProviderError('Hy3 owner/journal arguments cannot change an older provider operation.')
         if type(request) is Qwen3TranslationRequest:
             route, body = _qwen3_translation_wire(profile, request)
         elif type(request) is QwenTranslationRequest:
@@ -1496,6 +1609,55 @@ class ProviderGateway:
         with self.ledger._operation_guard(operation_id):
             return self._perform_reserved(profile, request, approval, operation_id,
                                           estimated_micros, route, raw, cancelled)
+
+    def _perform_hymt3(self, profile, request, approval, operation_id,
+                       estimated_micros, cancelled, context, retain_original):
+        from .assistant import translation_hymt3 as hy
+        if request.operation == 'text':
+            if type(context) is not hy.GatewayContext or not callable(retain_original):
+                raise ProviderError('The live owned Hy3 runtime and durable private journal are required.')
+            context.check(profile, request)
+        elif context is not None or retain_original is not None:
+            raise ProviderError('Adapter language declaration must not start an inference session.')
+        self.ledger.reserve(operation_id, approval, request.fingerprint(profile), estimated_micros)
+        submitted = False
+        try:
+            if cancelled():
+                raise InterruptedError('Hy3 operation stopped before transmission.')
+            if request.operation == 'languages':
+                output = hy.language_response()
+            else:
+                def checkpoint():
+                    if cancelled():
+                        raise InterruptedError('Hy3 machine-draft operation stopped.')
+                    context.check(profile, request)
+
+                def exchange(route, raw, *, observe):
+                    nonlocal submitted
+                    checkpoint()
+                    submitted = True
+                    return self.transport.post(profile, route, raw, {},
+                        cancelled=cancelled, observe_body=observe)
+
+                output = hy.two_wire(profile_sha256=profile.fingerprint,
+                    request_sha256=request.fingerprint(profile), binding=context.binding,
+                    metadata=context.metadata, text=request.text, source=request.source,
+                    target=request.target, exchange=exchange, retain=retain_original,
+                    checkpoint=checkpoint)
+            decode_translation_response(request, output, profile=profile)
+            self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest())
+            return output
+        except BaseException as primary:
+            try:
+                if submitted:
+                    self.ledger._finish_locked(operation_id)
+                else:
+                    self.ledger._cancel_before_send_locked(operation_id)
+            except BaseException as later:
+                hy._secondary(primary, later, 'Could not settle the original Hy3 ledger operation')
+            # This exact local family has no credentials. Retain the original
+            # cancellation/storage/transport error and all already received bytes.
+            raise
 
     def _perform_reserved(self, profile, request, approval, operation_id,
                           estimated_micros, route, raw, cancelled):
