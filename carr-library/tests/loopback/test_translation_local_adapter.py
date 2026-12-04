@@ -574,7 +574,8 @@ def test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports(loc
     code = 'unchanged_code_' + 'x' * 1200
     tick = chr(96)
     value = ('# Exact heading\r\n\r\n' + ' '.join((first, second, third))
-        + '\r\n\r\nKeep ' + tick + 'INLINE_ID_42' + tick + ' and https://example.org/a?b=1 exact.\r\n\r\n'
+        + '\r\n\r\nKeep ' + tick + 'INLINE_ID_42' + tick + ' and '
+        + tick + 'https://example.org/a?b=1' + tick + ' exact.\r\n\r\n'
         + tick * 3 + 'text\r\n' + code + '\r\n' + tick * 3 + '\r\n')
     document = capture_text(value, markdown=True)
     permit = translation_approval(selected, value, 'en', 'uk', 0, structure=document)
@@ -583,7 +584,8 @@ def test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports(loc
     parts, mask = job_parts(original)
     assert ''.join(parts) == value
     assert all(len(part) <= 1000 for part, send in zip(parts, mask) if send)
-    assert code in ''.join(part for part, send in zip(parts, mask) if not send)
+    protected = ''.join(part for part, send in zip(parts, mask) if not send)
+    assert all(item in protected for item in (code, 'INLINE_ID_42', 'https://example.org/a?b=1'))
     assert service.resume(identity)['status'] == 'complete'
     saved = service.jobs.load(identity)
     for index, (part, send) in enumerate(zip(parts, mask)):
