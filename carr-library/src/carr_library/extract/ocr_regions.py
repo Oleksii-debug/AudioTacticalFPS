@@ -17,6 +17,7 @@ from .language_detection import (Detector, DetectorUnavailable, POLICY, MODEL_SH
 
 MAX_MODELS = 8
 MAX_REGIONS = 12
+MAX_LINE_REVIEWS = 64
 MAX_REGION_WORDS = 1024
 MAX_EVIDENCE_BYTES = 1024 * 1024
 MAX_BASELINE_BYTES = 1024 * 1024
@@ -58,6 +59,43 @@ def _regions(blocks):
             group['bbox'] = [min(box[0], left), min(box[1], top),
                              max(box[2], right), max(box[3], bottom)]
     return tuple(groups[key] for key in order), truncated
+
+
+def _conflicting_line(words, language, detector, remaining, allowance):
+    """Require independent language evidence for every line of a multiline region.
+
+    A short, weak or abstaining line is not agreement. Keep the baseline rather
+    than guessing a model from script, borrowing the paragraph's language, or
+    lowering the pinned detector's threshold. Continue checking other lines
+    within the same budget so a known contradiction takes precedence.
+    """
+    lines = {}
+    for word in words:
+        lines.setdefault(tuple(word['line']), []).append(word)
+    if len(lines) < 2:
+        return None, 0, False, None
+    reviewed = 0
+    unverified = None
+    for line, items in lines.items():
+        remaining()
+        text = ' '.join(word['text'] for word in items)
+        if sum(char.isalpha() for char in text) < MIN_LETTERS:
+            reason = 'insufficient_text'
+        elif sum(max(0, word['confidence']) for word in items) / len(items) < 40:
+            reason = 'weak_first_pass_ocr'
+        else:
+            if reviewed >= allowance:
+                return None, reviewed, True, unverified
+            decision = detector.identify(text)
+            reviewed += 1
+            if decision['status'] == 'confident':
+                if decision['language'] != language:
+                    return {'source_line': list(line), 'detection': decision}, reviewed, False, unverified
+                continue
+            reason = decision['status']
+        if unverified is None:
+            unverified = {'source_line': list(line), 'reason': reason}
+    return None, reviewed, False, unverified
 
 
 def language_candidates(image, raw, tsv, config, remaining, recognize):
@@ -109,6 +147,7 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
         accepted_languages = set()
         deferred = bool(truncated or not grouped)
         total_pixels = 0
+        line_reviews = 0
         for index, group in enumerate(grouped, 1):
             extra_remaining()
             words, box = group['words'], group['bbox']
@@ -128,6 +167,23 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
             if group['word_limit'] or model is None or mean_confidence < 40:
                 observation['status'] = ('first_pass_word_limit' if group['word_limit'] else
                     'weak_first_pass_ocr' if mean_confidence < 40 else selection)
+                deferred = True
+                if not append_observation(observation):
+                    return result, None
+                continue
+            conflict, reviewed, limited, unverified = _conflicting_line(
+                words, decision['language'], detector, extra_remaining,
+                MAX_LINE_REVIEWS - line_reviews)
+            line_reviews += reviewed
+            observation['line_language_reviews'] = reviewed
+            if conflict is not None or limited or unverified is not None:
+                observation['status'] = ('mixed_paragraph_language_evidence'
+                                         if conflict is not None else 'line_language_review_limit'
+                                         if limited else 'unverified_line_language')
+                if unverified is not None:
+                    observation['unverified_line'] = unverified
+                if conflict is not None:
+                    observation['conflicting_line'] = conflict
                 deferred = True
                 if not append_observation(observation):
                     return result, None
