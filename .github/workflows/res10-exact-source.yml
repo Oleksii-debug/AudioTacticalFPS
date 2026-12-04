@@ -89,6 +89,10 @@ jobs:
             tests/extract/test_epub_resource_identity.py \
             tests/e2e/test_res10_archive_directory_import.py \
             tests/ingest/test_import_replay_identity.py \
+            tests/ingest/test_res10_existing_asset_inventory_bound.py \
+            tests/ingest/test_batch_scan.py \
+            tests/ingest/test_scan_pagination.py \
+            tests/ingest/test_res10_scan_lookup_integrity.py \
             2>&1 | tee res10-qualification-results/strict-source.txt
       - name: Preserve exact source receipts
         if: always()
