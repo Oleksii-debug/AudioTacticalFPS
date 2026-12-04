@@ -1,5 +1,8 @@
 """Real Git and CPython regressions for director diagnostic provenance."""
 import importlib.util
+import marshal
+import py_compile
+import struct
 from pathlib import Path
 import subprocess
 import sys
@@ -59,7 +62,7 @@ def test_product_root_executable_candidates_rejected(repository, name):
 
 
 @pytest.mark.parametrize('name', [
-    'carr-library/notes.txt', 'carr-library/__pycache__/wave.cpython-311.pyc',
+    'carr-library/notes.txt',
     'unrelated/private.py', 'carr-library/docs/readme.md',
 ])
 def test_nonexecutable_and_outside_product_artifacts_remain_allowed(repository, name):
@@ -80,4 +83,47 @@ def test_previous_source_roots_remain_protected(repository, name):
 
 def test_clean_source_still_returns_head(repository):
     root, git = repository
+    assert probe.clean_source(root) == git('rev-parse', 'HEAD')
+
+
+@pytest.mark.parametrize('mode,optimization', [
+    ('timestamp', 0), ('timestamp', 1), ('checked', 0), ('unchecked', 0),
+])
+def test_importable_cache_can_override_clean_source(repository, mode, optimization):
+    root, git = repository
+    source = root / 'carr-library/src/carr_library/voice.py'
+    original = source.read_bytes()
+    cache = Path(importlib.util.cache_from_source(str(source), optimization=optimization or ''))
+    cache.parent.mkdir(parents=True)
+    code = compile('value = 9\n', str(source), 'exec', optimize=optimization)
+    if mode == 'timestamp':
+        header = struct.pack('<III', 0, int(source.stat().st_mtime) & 0xffffffff, len(original))
+    else:
+        header = struct.pack('<I', 3 if mode == 'checked' else 1) + importlib.util.source_hash(original)
+    cache.write_bytes(importlib.util.MAGIC_NUMBER + header + marshal.dumps(code))
+    (root / '.git/info/exclude').write_text('__pycache__/\n', encoding='utf-8')
+    assert git('status', '--porcelain', '--untracked-files=no') == ''
+    command = [sys.executable, '-E', '-S', '-B'] + (['-O'] if optimization else [])
+    observed = subprocess.check_output(command + ['-c', 'import voice; print(voice.value)'],
+                                       cwd=source.parent, text=True).strip()
+    assert observed == '9'
+    assert source.read_bytes() == original
+    with pytest.raises(ValueError, match='untracked executable'):
+        probe.clean_source(root)
+
+
+@pytest.mark.parametrize('kind', ['ordinary', 'orphan', 'invalid'])
+def test_qualification_requires_cache_free_checkout(repository, kind):
+    root, git = repository
+    source = root / 'carr-library/src/carr_library/voice.py'
+    cache = Path(importlib.util.cache_from_source(str(source if kind != 'orphan' else source.with_name('orphan.py'))))
+    cache.parent.mkdir(parents=True)
+    if kind == 'ordinary':
+        py_compile.compile(str(source), cfile=str(cache), doraise=True)
+    else:
+        cache.write_bytes(b'synthetic')
+    with pytest.raises(ValueError, match='untracked executable'):
+        probe.clean_source(root)
+    assert cache.exists()  # The diagnostic never deletes user files.
+    cache.unlink()
     assert probe.clean_source(root) == git('rev-parse', 'HEAD')
