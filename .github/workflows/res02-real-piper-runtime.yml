@@ -1,7 +1,7 @@
 name: RES-02 real registered Ukrainian Piper runtime
 on:
   push:
-    branches: [resonance/piper-runtime-qualification-f1c8c1-20261203, resonance/piper-runtime-reader-555a5a7-authority, resonance/piper-runtime-reader-27f6dbc-accepted]
+    branches: [resonance/piper-runtime-qualification-f1c8c1-20261203, resonance/piper-runtime-reader-555a5a7-authority, resonance/piper-runtime-reader-27f6dbc-accepted, resonance/piper-runtime-reader-fc467e9-sapi4-recheck]
 permissions:
   contents: read
 concurrency:
@@ -60,7 +60,7 @@ jobs:
           python -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Attest the real reader and vendored ingest imports before model setup
-        if: github.ref_name == 'resonance/piper-runtime-reader-555a5a7-authority' || github.ref_name == 'resonance/piper-runtime-reader-27f6dbc-accepted'
+        if: github.ref_name == 'resonance/piper-runtime-reader-555a5a7-authority' || github.ref_name == 'resonance/piper-runtime-reader-27f6dbc-accepted' || github.ref_name == 'resonance/piper-runtime-reader-fc467e9-sapi4-recheck'
         run: |
           python -B -c "import os; from pathlib import Path; from carr_library import application; from bootstrap.vendor.cairn_extractors import hasher; root = Path(os.environ['PIPER_PRODUCT']).resolve(strict=True); assert Path(application.__file__).resolve(strict=True) == root / 'src/carr_library/application.py'; assert Path(hasher.__file__).resolve(strict=True) == root / 'bootstrap/vendor/cairn_extractors/hasher.py'; print('PASS: exact application and vendored ingest imports')" 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'reader-source-imports.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -71,7 +71,7 @@ jobs:
           python -B -m unittest discover -s diagnostic/carr-library/tests/packaging -p test_windows_bundle.py -v 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'sealed-setup-contracts.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Validate the synthetic reader PCM evidence contract
-        if: github.ref_name == 'resonance/piper-runtime-reader-555a5a7-authority' || github.ref_name == 'resonance/piper-runtime-reader-27f6dbc-accepted'
+        if: github.ref_name == 'resonance/piper-runtime-reader-555a5a7-authority' || github.ref_name == 'resonance/piper-runtime-reader-27f6dbc-accepted' || github.ref_name == 'resonance/piper-runtime-reader-fc467e9-sapi4-recheck'
         run: |
           python -B -m unittest discover -s diagnostic/carr-library/tests/reader -p test_res02_piper_reader_probe.py -v 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'reader-evidence-contracts.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -94,7 +94,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise actual registered Piper across imported reader source, stop and reopen
         timeout-minutes: 12
-        if: github.ref_name == 'resonance/piper-runtime-reader-555a5a7-authority' || github.ref_name == 'resonance/piper-runtime-reader-27f6dbc-accepted'
+        if: github.ref_name == 'resonance/piper-runtime-reader-555a5a7-authority' || github.ref_name == 'resonance/piper-runtime-reader-27f6dbc-accepted' || github.ref_name == 'resonance/piper-runtime-reader-fc467e9-sapi4-recheck'
         env:
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
