@@ -167,6 +167,7 @@ def enrollment_view(tmp_path, library, monkeypatch, *, language='en', mode=0, st
     choices = SimpleNamespace(folder='dialog-profile', parent=tmp_path, subset='uk, en')
     dialogs, captions, queued, messages = [], [], [], []
     buttons = {identity: SimpleNamespace(SetLabel=Mock(), SetName=Mock()) for identity in (0, 1)}
+    picker_buttons = {identity: SimpleNamespace(SetLabel=Mock(), SetName=Mock()) for identity in (0, 1)}
     def modal(kind, result, path=''):
         item = SimpleNamespace(ShowModal=Mock(return_value=result),
             GetPath=Mock(return_value=str(path)), Destroy=Mock())
@@ -191,7 +192,9 @@ def enrollment_view(tmp_path, library, monkeypatch, *, language='en', mode=0, st
         return values
     def directory(parent, title, **options):
         captions.append(('parent', title, options))
-        return modal('parent', 0 if stop_at == 'parent' else 1, choices.parent)
+        item = modal('parent', 0 if stop_at == 'parent' else 1, choices.parent)
+        item.FindWindow = Mock(side_effect=lambda identity: picker_buttons.get(identity))
+        return item
     def consent(parent, question, title, style):
         captions.append(('consent', question, title, style))
         return modal('consent', 0 if stop_at == 'consent' else 2)
@@ -210,7 +213,8 @@ def enrollment_view(tmp_path, library, monkeypatch, *, language='en', mode=0, st
     studio._message = lambda message, focus=False: messages.append((message, focus))
     monkeypatch.setattr(dialog.NativeDialogs, 'fields', lambda self, *a, **k: fields(*a, **k))
     return SimpleNamespace(studio=studio, broker=broker, choices=choices,
-        dialogs=dialogs, captions=captions, queued=queued, messages=messages, buttons=buttons)
+        dialogs=dialogs, captions=captions, queued=queued, messages=messages,
+        buttons=buttons, picker_buttons=picker_buttons)
 
 
 def enrollment_dialogs_closed(view):
@@ -281,12 +285,16 @@ def test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_und
         assert view.queued[0].label == 'Перевірка й реєстрація локального голосу OmniVoice'
         view.buttons[1].SetName.assert_called_once_with('Гаразд')
         view.buttons[0].SetName.assert_called_once_with('Скасувати')
+        view.picker_buttons[1].SetName.assert_called_once_with('Гаразд')
+        view.picker_buttons[0].SetName.assert_called_once_with('Скасувати')
     else:
         assert view.captions[0][1] == 'Choose which languages this voice will offer.'
         assert view.captions[0][3][0] == 'All languages declared by this engine (646)'
         assert view.messages[0][0].startswith('OmniVoice voice registered.')
         view.buttons[1].SetName.assert_called_once_with('OK')
         view.buttons[0].SetName.assert_called_once_with('Cancel')
+        view.picker_buttons[1].SetName.assert_called_once_with('OK')
+        view.picker_buttons[0].SetName.assert_called_once_with('Cancel')
     assert view.studio.wx.MessageDialog.call_args.args[-1] & view.studio.wx.NO_DEFAULT
     enrollment_dialogs_closed(view)
 
@@ -576,3 +584,73 @@ def test_completed_registration_is_not_presented_as_current_after_library_select
         view.queued[0].finished(profile)
     assert view.messages == []
     assert EngineProfileStore(other).snapshot().profiles == ()
+
+
+
+@pytest.mark.parametrize('change', ['grow', 'replace'])
+def test_foreground_manifest_snapshot_keeps_64k_bound_after_real_file_change(
+        avx2_inputs, tmp_path, monkeypatch, change):
+    toolkit, reference, library, _ = avx2_inputs
+    header = toolkit / native.TOOLKIT_MANIFEST
+    original = header.read_bytes()
+    payload = original + b' ' * (65537 - len(original))
+    assert len(original) < 65536 and len(payload) == 65537
+    view = enrollment_view(tmp_path, library, monkeypatch)
+    regular = dialog.regular_file
+    changed = []
+    def change_after_metadata(path):
+        before = regular(path)
+        if Path(path) == header and not changed:
+            if change == 'grow':
+                header.write_bytes(payload)
+            else:
+                replacement = toolkit / 'replacement.json'
+                replacement.write_bytes(payload)
+                replacement.replace(header)
+            changed.append(before.st_size)
+        return before
+    monkeypatch.setattr(dialog, 'regular_file', change_after_metadata)
+    with pytest.raises(ModelManifestError, match='bounded regular file'):
+        dialog.show_omnivoice(view.studio, toolkit, reference)
+    assert changed == [len(original)] and header.stat().st_size == 65537
+    assert view.dialogs == view.captions == view.queued == []
+    view.studio.controller._resource_broker.assert_not_called()
+    assert EngineProfileStore(library).snapshot().profiles == ()
+
+
+@pytest.mark.parametrize('budget', [True, False, None, 0, -1, 1.5, '65536', 16 * 1024**2 + 1],
+    ids=['true', 'false', 'none', 'zero', 'negative', 'fraction', 'string', 'above-supported-maximum'])
+def test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot(
+        avx2_inputs, monkeypatch, budget):
+    from carr_library.audio import model_manifest
+    toolkit, _, _, _ = avx2_inputs
+    snapshot = Mock(side_effect=AssertionError('An invalid byte budget reached the file reader.'))
+    monkeypatch.setattr(model_manifest, '_read_json_snapshot', snapshot)
+    with pytest.raises(ModelManifestError, match='byte budget'):
+        LocalModelManifest.load(toolkit / native.TOOLKIT_MANIFEST, max_bytes=budget)
+    snapshot.assert_not_called()
+
+
+def test_manifest_snapshot_admits_exact_caller_limit_and_refuses_one_byte_less(avx2_inputs):
+    toolkit, _, _, _ = avx2_inputs
+    header = toolkit / native.TOOLKIT_MANIFEST
+    raw = header.read_bytes()
+    selected = LocalModelManifest.load(header, max_bytes=len(raw))
+    assert selected.manifest_sha256 == sha256(raw).hexdigest()
+    with pytest.raises(ModelManifestError, match='bounded regular file'):
+        LocalModelManifest.load(header, max_bytes=len(raw) - 1)
+
+
+def test_shared_manifest_loader_preserves_the_existing_larger_default_for_other_callers(avx2_inputs):
+    from carr_library.audio.model_manifest import MAX_MODEL_MANIFEST_BYTES
+    toolkit, _, _, _ = avx2_inputs
+    header = toolkit / native.TOOLKIT_MANIFEST
+    raw = header.read_bytes()
+    extended = raw + b' ' * (65537 - len(raw))
+    header.write_bytes(extended)
+    assert MAX_MODEL_MANIFEST_BYTES == 16 * 1024**2
+    selected = LocalModelManifest.load(header)
+    assert selected.manifest_sha256 == sha256(extended).hexdigest()
+    assert selected.model_id == native.FAMILY
+    with pytest.raises(ModelManifestError, match='bounded regular file'):
+        LocalModelManifest.load(header, max_bytes=65536)

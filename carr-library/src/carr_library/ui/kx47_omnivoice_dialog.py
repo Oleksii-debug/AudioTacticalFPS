@@ -60,7 +60,7 @@ def _toolkit_header(toolkit, tr):
         return root, None
     if info.st_size > 65536 or info.st_nlink != 1:
         raise ModelManifestError(tr('The selected toolkit manifest is too large or has a hard-link alias.'))
-    return root, avx2._toolkit(LocalModelManifest.load(path, engine=avx2.ENGINE))
+    return root, avx2._toolkit(LocalModelManifest.load(path, engine=avx2.ENGINE, max_bytes=65536))
 
 
 def show_omnivoice(studio, toolkit, recording):
@@ -111,6 +111,7 @@ def show_omnivoice(studio, toolkit, recording):
     picker = wx.DirDialog(window, tr('Choose a private parent folder separate from the library'),
                           style=wx.DD_DIR_MUST_EXIST)
     try:
+        localize_dialog_buttons(picker, getattr(studio, 'parent', window), wx)
         if picker.ShowModal() != wx.ID_OK:
             return
         destination = local_path(Path(picker.GetPath()) / folder, must_exist=False)
@@ -148,7 +149,7 @@ def show_omnivoice(studio, toolkit, recording):
                 raise InterruptedError(tr('Voice registration cancelled.'))
             if header is not None:
                 avx2._toolkit(LocalModelManifest.load(header.path, engine=avx2.ENGINE,
-                    expected_sha256=header.manifest_sha256))
+                    expected_sha256=header.manifest_sha256, max_bytes=65536))
             manifest, manifest_sha = prepare_profile(recording, fields['transcript'], toolkit, destination,
                 name=fields['name'], languages=languages, device=device,
                 authorized=True, cancelled=cancelled, return_manifest_sha=True)
