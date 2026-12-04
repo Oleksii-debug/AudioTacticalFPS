@@ -110,7 +110,9 @@ jobs:
                        'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
                        'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation',
                        'carr_library.audio.sapi_native_worker', 'carr_library.audio.piper_module_worker',
-                       'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance'):
+                       'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance',
+                       'carr_library.reader.narration', 'carr_library.reader.pronunciation_worker',
+                       'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker'):
               path = Path(importlib.import_module(name).__file__).resolve(strict=True)
               expected = source.joinpath(*name.split('.'))
               expected = expected / '__init__.py' if name == 'carr_library' else expected.with_suffix('.py')
@@ -231,6 +233,8 @@ jobs:
             'tests/reader/test_res02_preview_boundaries.py',
             'tests/reader/test_res02_inline_code_spans.py',
             'tests/reader/test_scoped_pronunciation.py',
+            'tests/reader/test_pronunciation_worker_contract.py',
+            'tests/reader/test_pronunciation_preview_admission.py',
             'tests/reader/test_ukrainian_stress_integrity.py',
             'tests/reader/test_res02_stress_preview_binding.py',
             'tests/reader/test_res02_spelling_protocol.py',

@@ -85,6 +85,8 @@ def protect_original_path(original_path, destination):
 def _body(value):
     if not isinstance(value, str) or '\x00' in value:
         raise ValueError('Reading text must be Unicode text without NUL characters.')
+    if len(value) > MAX_TEXT_BYTES:
+        raise ValueError('This reading section exceeds the 8 MiB editing budget. Open a smaller section.')
     try:
         size = len(value.encode('utf-8'))
     except UnicodeError as exc:
@@ -378,7 +380,7 @@ def pronunciation_preview(text, rules, *, language='', voice_id='', cancelled=la
     _body(text)
     rules = validate_pronunciation_rules(rules)
     language, voice_id = _pronunciation_context(language, voice_id)
-    if type(timeout) not in (int, float) or not math.isfinite(timeout) or not .05 <= timeout <= 10:
+    if type(timeout) not in (int, float) or not .05 <= timeout <= 10 or not math.isfinite(timeout):
         raise ValueError('Pronunciation time budget must be between 0.05 and 10 seconds.')
     _check_pronunciation_cancelled(cancelled)
     selected = [(index, rule) for index, rule in enumerate(rules)
@@ -435,7 +437,10 @@ def pronunciation_preview(text, rules, *, language='', voice_id='', cancelled=la
             raise ValueError('Pronunciation expansion exceeds the reading-section budget.')
         pieces.extend((unchanged, replacement))
         cursor, position, count = matched_end, max(position + 1, matched_end), count + 1
-    pieces.append(text[cursor:])
+    tail = text[cursor:]
+    if size + len(tail.encode('utf-8')) > MAX_TEXT_BYTES:
+        raise ValueError('Pronunciation expansion exceeds the reading-section budget.')
+    pieces.append(tail)
     _check_pronunciation_cancelled(cancelled)
     return _body(''.join(pieces)), count
 
