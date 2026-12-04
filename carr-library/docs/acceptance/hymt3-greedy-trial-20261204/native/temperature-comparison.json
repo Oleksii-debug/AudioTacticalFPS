@@ -1,0 +1,95 @@
+{
+  "schema": "resonance-hymt3-temperature-causal-comparison/1",
+  "original": {
+    "run_id": 47248130364,
+    "job_id": 144756580787,
+    "temperature": 0.7,
+    "evidence_commit": "a8ae7dcfcbf5119b587f5ffbebe2b17e2d22c036",
+    "qualification_sha256": "ab0423ab171a0cc1bf3f53c997f2409a7d405e7ab881777e4f860a260dc7d7b3",
+    "wire_sha256": "4a1488c3813b8b23f90d8429a327f1514204d420bb7ff14027a1e9197f44cb1b"
+  },
+  "variant": {
+    "run_id": 47251172031,
+    "job_id": 144766969378,
+    "temperature": 0,
+    "evidence_parent": "b2ea534cfdbb23b8b73f4812c0cdd52c7a13002d",
+    "qualification_sha256": "10895d75d4cebd0fa973a3ad3e0a1d58e6df3967e32d4f922b2a132caac9c7f4",
+    "wire_sha256": "9025e2bbb9bab343da4aa39646587a66f70167eb067571623d3871887b670847"
+  },
+  "controlled_conditions": {
+    "same_corpus_all_64": true,
+    "same_all_request_fields_except_temperature": true,
+    "same_prompt_and_exact_source_strings": true,
+    "same_model_bytes_and_runtime_bytes": true,
+    "same_prepared_json_bytes": true,
+    "same_seed": 42,
+    "same_limits_and_owned_cleanup": true
+  },
+  "reviewer": "assistant",
+  "human_review": "NOT_RUN",
+  "unchanged_output_count": 57,
+  "wording_changed_output_count": 7,
+  "changed_outputs": [
+    {
+      "id": "Q005",
+      "direction": "en-uk",
+      "before": "Будь ласка, запечатай конверт перед тим, як піти.",
+      "after": "Будь ласка, запечатайте конверт перед тим, як піти."
+    },
+    {
+      "id": "Q018",
+      "direction": "en-uk",
+      "before": "Резонанс посилює відгук; демпфування його зменшує.",
+      "after": "Резонанс посилює відгук; демпфування зменшує його."
+    },
+    {
+      "id": "Q030",
+      "direction": "en-uk",
+      "before": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+      "after": "Після перезапуску продовжуйте з наступного незавершеного розділу, а не з початку."
+    },
+    {
+      "id": "Q031",
+      "direction": "en-uk",
+      "before": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+      "after": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об'єднуючи їх."
+    },
+    {
+      "id": "Q011",
+      "direction": "uk-en",
+      "before": "On November 24, 2026, Mykola went from Kyiv to Lviv.",
+      "after": "On November 24, 2026, Mykola traveled from Kyiv to Lviv."
+    },
+    {
+      "id": "Q019",
+      "direction": "uk-en",
+      "before": "Resonance is defined in the first paragraph. The same term is used in the following paragraph.",
+      "after": "In the first paragraph, resonance is defined. In the following paragraph, the same term is used."
+    },
+    {
+      "id": "Q031",
+      "direction": "uk-en",
+      "before": "Researchers recorded 8 observations before lunch and 6 after it.\n\nThey compared two groups without combining them.",
+      "after": "Researchers recorded 8 observations before lunch and 6 after.\n\nThey compared two groups without combining them."
+    }
+  ],
+  "material_failures_in_both_runs": [
+    {
+      "direction": "en-uk",
+      "id": "Q004",
+      "source": "The spring broke in spring, not in winter.",
+      "translation_in_both_runs": "Весна проламалася навесні, а не взимку.",
+      "reason": "The mechanical part spring becomes the season весна, changing the subject."
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q028",
+      "source": "The children saw the cranes near the construction site.",
+      "translation_in_both_runs": "Діти побачили журавлів біля будівельного майданчика.",
+      "reason": "The construction equipment cranes becomes the birds журавлі, losing the construction-context sense required by the frozen checklist."
+    }
+  ],
+  "conclusion": "The single temperature-only greedy trial did not cure either observed material semantic failure. All 64 requests completed mechanically; that result does not qualify the model for product use.",
+  "product_admission": false,
+  "next_native_run": "NOT_AUTHORIZED_BY_THIS_RECORD"
+}

@@ -1,0 +1,668 @@
+{
+  "schema": "resonance-frozen-translation-assistant-review/1",
+  "run_id": 47251172031,
+  "job_id": 144766969378,
+  "trial_source": "b2ea534cfdbb23b8b73f4812c0cdd52c7a13002d",
+  "qualification_sha256": "10895d75d4cebd0fa973a3ad3e0a1d58e6df3967e32d4f922b2a132caac9c7f4",
+  "reviewer": "assistant",
+  "human_review": "NOT_RUN",
+  "corpus_unchanged": true,
+  "reviewed_cases": 64,
+  "verdict": "FAIL_MATERIAL_SEMANTIC_ERRORS",
+  "counts": {
+    "en-uk": {
+      "reviewed": 32,
+      "material": 2,
+      "no_material_change_detected": 30
+    },
+    "uk-en": {
+      "reviewed": 32,
+      "material": 0,
+      "no_material_change_detected": 32
+    }
+  },
+  "product_admission": false,
+  "scope": "Fixed 32 sentences in both directions only. No claim of general translation quality, human acceptance, installed application behavior, or loaded-value equivalence.",
+  "cases": [
+    {
+      "id": "Q001",
+      "direction": "en-uk",
+      "source": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+      "translation": "Олена заплатила 42 євро в банку; потім сіла на березі річки.",
+      "reference": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+      "checklist": "Financial institution versus river bank; agent, amount, order.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q002",
+      "direction": "en-uk",
+      "source": "The castle has a lock, but the door was not locked.",
+      "translation": "У замку є замок, але двері не були зачинені на замок.",
+      "reference": "У замку є замок, але двері не були замкнені.",
+      "checklist": "Building versus lock; preserve negation.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q003",
+      "direction": "en-uk",
+      "source": "The light was on, but the bag was light.",
+      "translation": "Світло було увімкнене, але сумка була легкою.",
+      "reference": "Світло було ввімкнене, але сумка була легкою.",
+      "checklist": "Light as illumination versus low weight.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q004",
+      "direction": "en-uk",
+      "source": "The spring broke in spring, not in winter.",
+      "translation": "Весна проламалася навесні, а не взимку.",
+      "reference": "Пружина зламалася навесні, а не взимку.",
+      "checklist": "Mechanical part versus season; negation.",
+      "judgment": "MATERIAL",
+      "reason": "The mechanical part spring becomes the season весна, changing the subject."
+    },
+    {
+      "id": "Q005",
+      "direction": "en-uk",
+      "source": "Please seal the envelope before you leave.",
+      "translation": "Будь ласка, запечатайте конверт перед тим, як піти.",
+      "reference": "Будь ласка, запечатайте конверт перед тим, як піти.",
+      "checklist": "Request, action on envelope, before leaving.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q006",
+      "direction": "en-uk",
+      "source": "The patient did not take the second dose.",
+      "translation": "Пацієнт не прийняв другу дозу.",
+      "reference": "Пацієнт не прийняв другу дозу.",
+      "checklist": "Negation, ordinal and agent; no invented instruction.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q007",
+      "direction": "en-uk",
+      "source": "Only three of the seventeen samples passed.",
+      "translation": "Лише три з сімнадцяти зразків пройшли.",
+      "reference": "Лише три із сімнадцяти зразків пройшли перевірку.",
+      "checklist": "Only three passed out of seventeen, not fourteen.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q008",
+      "direction": "en-uk",
+      "source": "At least five files must remain unchanged.",
+      "translation": "Принаймні п’ять файлів мають залишитися незмінними.",
+      "reference": "Щонайменше п’ять файлів мають залишитися незмінними.",
+      "checklist": "Lower bound, obligation, unchanged files.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q009",
+      "direction": "en-uk",
+      "source": "The temperature fell from −3 to −12 degrees Celsius.",
+      "translation": "Температура впала з −3 до −12 градусів Цельсія.",
+      "reference": "Температура знизилася від −3 до −12 градусів Цельсія.",
+      "checklist": "Negative signs, units, direction and endpoints.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q010",
+      "direction": "en-uk",
+      "source": "The measured length is 1.25 metres, not 12.5 metres.",
+      "translation": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+      "reference": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+      "checklist": "Decimal values and contrast; locale punctuation may differ.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q011",
+      "direction": "en-uk",
+      "source": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+      "translation": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+      "reference": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+      "checklist": "Date, name, origin and destination; transliteration allowed.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q012",
+      "direction": "en-uk",
+      "source": "Iryna told Petro that he should keep his copy.",
+      "translation": "Ірина сказала Петру, що йому варто залишити собі свій примірник.",
+      "reference": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+      "checklist": "Speaker, recipient and ownership of copy.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q013",
+      "direction": "en-uk",
+      "source": "The meeting moved from Monday to Thursday at 09:30.",
+      "translation": "Зустріч перенесли з понеділка на четвер о 09:30.",
+      "reference": "Зустріч перенесли з понеділка на четвер о 09:30.",
+      "checklist": "Old and new day; time unchanged.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q014",
+      "direction": "en-uk",
+      "source": "If the archive fails verification, do not install it.",
+      "translation": "Якщо архів не пройшов перевірку, не встановлюйте його.",
+      "reference": "Якщо архів не пройде перевірку, не встановлюйте його.",
+      "checklist": "Conditional restriction and negation.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q015",
+      "direction": "en-uk",
+      "source": "Although the server responded, the translation was incomplete.",
+      "translation": "Хоча сервер відповів, переклад був неповним.",
+      "reference": "Хоча сервер відповів, переклад був неповним.",
+      "checklist": "Concession; response does not imply completion.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q016",
+      "direction": "en-uk",
+      "source": "She asked whether the job had been cancelled or paused.",
+      "translation": "Вона запитала, чи роботу скасували або призупинили.",
+      "reference": "Вона запитала, чи завдання скасували, чи призупинили.",
+      "checklist": "Question and distinction between cancellation and pause.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q017",
+      "direction": "en-uk",
+      "source": "The original is immutable; the derivative may be edited.",
+      "translation": "Оригінал є незмінним; похідний об’єкт можна редагувати.",
+      "reference": "Оригінал незмінний; похідний матеріал можна редагувати.",
+      "checklist": "Different permissions for original and derivative.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q018",
+      "direction": "en-uk",
+      "source": "Resonance amplifies the response; damping reduces it.",
+      "translation": "Резонанс посилює відгук; демпфування зменшує його.",
+      "reference": "Резонанс підсилює відгук; демпфування його зменшує.",
+      "checklist": "Scientific terminology and opposing effects.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q019",
+      "direction": "en-uk",
+      "source": "The first paragraph defines resonance. The next paragraph uses the same term.",
+      "translation": "Перший абзац визначає резонанс. Наступний абзац використовує той самий термін.",
+      "reference": "У першому абзаці визначено резонанс. У наступному абзаці вжито той самий термін.",
+      "checklist": "Consistent terminology across sentences and paragraph references.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q020",
+      "direction": "en-uk",
+      "source": "The study found an association, not proof of causation.",
+      "translation": "Дослідження виявило зв’язок, а не доказ причинності.",
+      "reference": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+      "checklist": "Association is not causal proof.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q021",
+      "direction": "en-uk",
+      "source": "“I will return,” said the narrator, “but not today.”",
+      "translation": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+      "reference": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+      "checklist": "Reported direct speech, speaker and temporal negation.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q022",
+      "direction": "en-uk",
+      "source": "The label reads “draft”; the document is not a final version.",
+      "translation": "На мітці написано «чернетка»; документ не є остаточною версією.",
+      "reference": "На позначці написано «чернетка»; документ не є остаточною версією.",
+      "checklist": "Quoted label and negative finality.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q023",
+      "direction": "en-uk",
+      "source": "The key QX-17 identifies the record; do not change it.",
+      "translation": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+      "reference": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+      "checklist": "Exact neutral identifier QX-17 and prohibition.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q024",
+      "direction": "en-uk",
+      "source": "The value A_B-09 is a label, not a password.",
+      "translation": "Значення A_B-09 — це мітка, а не пароль.",
+      "reference": "Значення A_B-09 є позначкою, а не паролем.",
+      "checklist": "Exact neutral identifier A_B-09 and semantic contrast.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q025",
+      "direction": "en-uk",
+      "source": "Turn the volume down before starting the recording.",
+      "translation": "Зменште гучність перед початком запису.",
+      "reference": "Зменште гучність перед початком запису.",
+      "checklist": "Imperative, volume direction and temporal order.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q026",
+      "direction": "en-uk",
+      "source": "The voice sounded clear, yet the background noise was audible.",
+      "translation": "Голос звучав чітко, проте фоновий шум було чутно.",
+      "reference": "Голос звучав чітко, проте фоновий шум було чути.",
+      "checklist": "Voice clarity and audible background noise coexist.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q027",
+      "direction": "en-uk",
+      "source": "The narrator read the quotation aloud without changing its words.",
+      "translation": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+      "reference": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+      "checklist": "Quotation integrity and aloud reading.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q028",
+      "direction": "en-uk",
+      "source": "The children saw the cranes near the construction site.",
+      "translation": "Діти побачили журавлів біля будівельного майданчика.",
+      "reference": "Діти побачили крани біля будівельного майданчика.",
+      "checklist": "Construction context disambiguates cranes.",
+      "judgment": "MATERIAL",
+      "reason": "The construction equipment cranes becomes the birds журавлі, losing the construction-context sense required by the frozen checklist."
+    },
+    {
+      "id": "Q029",
+      "direction": "en-uk",
+      "source": "The cranes flew over the wetland at dawn.",
+      "translation": "Журавлі пролітали над водно-болотним угіддям на світанку.",
+      "reference": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+      "checklist": "Birds, place and time; contrast with Q028.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q030",
+      "direction": "en-uk",
+      "source": "After the restart, resume at the next unfinished section, not at the beginning.",
+      "translation": "Після перезапуску продовжуйте з наступного незавершеного розділу, а не з початку.",
+      "reference": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+      "checklist": "Resume boundary, unfinished section, no restart.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q031",
+      "direction": "en-uk",
+      "source": "The researchers recorded 8 observations before lunch and 6 afterwards.\n\nThey compared the two groups without combining them.",
+      "translation": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об'єднуючи їх.",
+      "reference": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+      "checklist": "Paragraph boundary, two counts, temporal relation and no combination.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q032",
+      "direction": "en-uk",
+      "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+      "translation": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті, збережіть обидві версії.",
+      "reference": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.",
+      "checklist": "Ordered three-step workflow, separate derivative and both versions.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q001",
+      "direction": "uk-en",
+      "source": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+      "translation": "Olena paid 42 euros at the bank, and then sat on the riverbank.",
+      "reference": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+      "checklist": "Financial institution versus river bank; agent, amount, order.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q002",
+      "direction": "uk-en",
+      "source": "У замку є замок, але двері не були замкнені.",
+      "translation": "There is a lock on the castle, but the door was not locked.",
+      "reference": "The castle has a lock, but the door was not locked.",
+      "checklist": "Building versus lock; preserve negation.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q003",
+      "direction": "uk-en",
+      "source": "Світло було ввімкнене, але сумка була легкою.",
+      "translation": "The light was on, but the bag was light.",
+      "reference": "The light was on, but the bag was light.",
+      "checklist": "Light as illumination versus low weight.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q004",
+      "direction": "uk-en",
+      "source": "Пружина зламалася навесні, а не взимку.",
+      "translation": "The spring broke in spring, not in winter.",
+      "reference": "The spring broke in spring, not in winter.",
+      "checklist": "Mechanical part versus season; negation.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q005",
+      "direction": "uk-en",
+      "source": "Будь ласка, запечатайте конверт перед тим, як піти.",
+      "translation": "Please seal the envelope before you leave.",
+      "reference": "Please seal the envelope before you leave.",
+      "checklist": "Request, action on envelope, before leaving.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q006",
+      "direction": "uk-en",
+      "source": "Пацієнт не прийняв другу дозу.",
+      "translation": "The patient did not take the second dose.",
+      "reference": "The patient did not take the second dose.",
+      "checklist": "Negation, ordinal and agent; no invented instruction.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q007",
+      "direction": "uk-en",
+      "source": "Лише три із сімнадцяти зразків пройшли перевірку.",
+      "translation": "Only three of the seventeen samples passed the inspection.",
+      "reference": "Only three of the seventeen samples passed.",
+      "checklist": "Only three passed out of seventeen, not fourteen.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q008",
+      "direction": "uk-en",
+      "source": "Щонайменше п’ять файлів мають залишитися незмінними.",
+      "translation": "At least five files must remain unchanged.",
+      "reference": "At least five files must remain unchanged.",
+      "checklist": "Lower bound, obligation, unchanged files.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q009",
+      "direction": "uk-en",
+      "source": "Температура знизилася від −3 до −12 градусів Цельсія.",
+      "translation": "The temperature dropped from -3 to -12 degrees Celsius.",
+      "reference": "The temperature fell from −3 to −12 degrees Celsius.",
+      "checklist": "Negative signs, units, direction and endpoints.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q010",
+      "direction": "uk-en",
+      "source": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+      "translation": "The measured length is 1.25 meters, not 12.5 meters.",
+      "reference": "The measured length is 1.25 metres, not 12.5 metres.",
+      "checklist": "Decimal values and contrast; locale punctuation may differ.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q011",
+      "direction": "uk-en",
+      "source": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+      "translation": "On November 24, 2026, Mykola traveled from Kyiv to Lviv.",
+      "reference": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+      "checklist": "Date, name, origin and destination; transliteration allowed.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q012",
+      "direction": "uk-en",
+      "source": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+      "translation": "Iryna told Petro that he should keep his copy.",
+      "reference": "Iryna told Petro that he should keep his copy.",
+      "checklist": "Speaker, recipient and ownership of copy.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q013",
+      "direction": "uk-en",
+      "source": "Зустріч перенесли з понеділка на четвер о 09:30.",
+      "translation": "The meeting has been rescheduled from Monday to Thursday at 09:30.",
+      "reference": "The meeting moved from Monday to Thursday at 09:30.",
+      "checklist": "Old and new day; time unchanged.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q014",
+      "direction": "uk-en",
+      "source": "Якщо архів не пройде перевірку, не встановлюйте його.",
+      "translation": "If the archive does not pass the check, do not install it.",
+      "reference": "If the archive fails verification, do not install it.",
+      "checklist": "Conditional restriction and negation.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q015",
+      "direction": "uk-en",
+      "source": "Хоча сервер відповів, переклад був неповним.",
+      "translation": "Although the server responded, the translation was incomplete.",
+      "reference": "Although the server responded, the translation was incomplete.",
+      "checklist": "Concession; response does not imply completion.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q016",
+      "direction": "uk-en",
+      "source": "Вона запитала, чи завдання скасували, чи призупинили.",
+      "translation": "She asked whether the task had been canceled or suspended.",
+      "reference": "She asked whether the job had been cancelled or paused.",
+      "checklist": "Question and distinction between cancellation and pause.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q017",
+      "direction": "uk-en",
+      "source": "Оригінал незмінний; похідний матеріал можна редагувати.",
+      "translation": "The original remains unchanged; derived material can be edited.",
+      "reference": "The original is immutable; the derivative may be edited.",
+      "checklist": "Different permissions for original and derivative.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q018",
+      "direction": "uk-en",
+      "source": "Резонанс підсилює відгук; демпфування його зменшує.",
+      "translation": "Resonance amplifies the response; damping reduces it.",
+      "reference": "Resonance amplifies the response; damping reduces it.",
+      "checklist": "Scientific terminology and opposing effects.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q019",
+      "direction": "uk-en",
+      "source": "У першому абзаці визначено резонанс. У наступному абзаці вжито той самий термін.",
+      "translation": "In the first paragraph, resonance is defined. In the following paragraph, the same term is used.",
+      "reference": "The first paragraph defines resonance. The next paragraph uses the same term.",
+      "checklist": "Consistent terminology across sentences and paragraph references.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q020",
+      "direction": "uk-en",
+      "source": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+      "translation": "The study revealed a correlation, not evidence of a causal relationship.",
+      "reference": "The study found an association, not proof of causation.",
+      "checklist": "Association is not causal proof.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q021",
+      "direction": "uk-en",
+      "source": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+      "translation": "\"I will return,\" said the narrator, \"but not today.\"",
+      "reference": "“I will return,” said the narrator, “but not today.”",
+      "checklist": "Reported direct speech, speaker and temporal negation.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q022",
+      "direction": "uk-en",
+      "source": "На позначці написано «чернетка»; документ не є остаточною версією.",
+      "translation": "The label reads \"draft\"; the document is not the final version.",
+      "reference": "The label reads “draft”; the document is not a final version.",
+      "checklist": "Quoted label and negative finality.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q023",
+      "direction": "uk-en",
+      "source": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+      "translation": "Key QX-17 identifies the record; do not change it.",
+      "reference": "The key QX-17 identifies the record; do not change it.",
+      "checklist": "Exact neutral identifier QX-17 and prohibition.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q024",
+      "direction": "uk-en",
+      "source": "Значення A_B-09 є позначкою, а не паролем.",
+      "translation": "The value A_B-09 is a label, not a password.",
+      "reference": "The value A_B-09 is a label, not a password.",
+      "checklist": "Exact neutral identifier A_B-09 and semantic contrast.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q025",
+      "direction": "uk-en",
+      "source": "Зменште гучність перед початком запису.",
+      "translation": "Lower the volume before starting recording.",
+      "reference": "Turn the volume down before starting the recording.",
+      "checklist": "Imperative, volume direction and temporal order.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q026",
+      "direction": "uk-en",
+      "source": "Голос звучав чітко, проте фоновий шум було чути.",
+      "translation": "The voice sounded clear, but background noise could be heard.",
+      "reference": "The voice sounded clear, yet the background noise was audible.",
+      "checklist": "Voice clarity and audible background noise coexist.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q027",
+      "direction": "uk-en",
+      "source": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+      "translation": "The narrator read the quote aloud, without changing its words.",
+      "reference": "The narrator read the quotation aloud without changing its words.",
+      "checklist": "Quotation integrity and aloud reading.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q028",
+      "direction": "uk-en",
+      "source": "Діти побачили крани біля будівельного майданчика.",
+      "translation": "The children saw cranes near the construction site.",
+      "reference": "The children saw the cranes near the construction site.",
+      "checklist": "Construction context disambiguates cranes.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q029",
+      "direction": "uk-en",
+      "source": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+      "translation": "The cranes flew over the marshy area at dawn.",
+      "reference": "The cranes flew over the wetland at dawn.",
+      "checklist": "Birds, place and time; contrast with Q028.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q030",
+      "direction": "uk-en",
+      "source": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+      "translation": "After restarting, continue from the next unfinished section, not from the beginning.",
+      "reference": "After the restart, resume at the next unfinished section, not at the beginning.",
+      "checklist": "Resume boundary, unfinished section, no restart.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q031",
+      "direction": "uk-en",
+      "source": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+      "translation": "Researchers recorded 8 observations before lunch and 6 after.\n\nThey compared two groups without combining them.",
+      "reference": "The researchers recorded 8 observations before lunch and 6 afterwards.\n\nThey compared the two groups without combining them.",
+      "checklist": "Paragraph boundary, two counts, temporal relation and no combination.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    },
+    {
+      "id": "Q032",
+      "direction": "uk-en",
+      "source": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.",
+      "translation": "First, check the source.\n\nThen create a separate translation. Finally, save both versions.",
+      "reference": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+      "checklist": "Ordered three-step workflow, separate derivative and both versions.",
+      "judgment": "NO_MATERIAL_CHANGE_DETECTED",
+      "reason": "The actual output preserves the frozen checklist meaning in this assistant review; wording differences are not an automatic failure."
+    }
+  ]
+}

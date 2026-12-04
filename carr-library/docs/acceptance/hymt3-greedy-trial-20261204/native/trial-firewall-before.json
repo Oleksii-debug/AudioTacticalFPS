@@ -1,0 +1,71 @@
+{
+  "observed": {
+    "firewall_service": "Running",
+    "active_profiles": [
+      {
+        "enabled": "True",
+        "name": "Domain"
+      },
+      {
+        "enabled": "True",
+        "name": "Private"
+      },
+      {
+        "enabled": "True",
+        "name": "Public"
+      }
+    ],
+    "programs": [
+      {
+        "profile": "Any",
+        "local_address": [
+          "Any"
+        ],
+        "local_port": [
+          "Any"
+        ],
+        "action": "Block",
+        "remote_address": [
+          "0.0.0.0-126.255.255.255",
+          "128.0.0.0-255.255.255.255",
+          "::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
+        ],
+        "protocol": "Any",
+        "program": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "name": "resonance-hymt3-fixed-trial-f1f5cb29f5184d119463aa1ee6a7ec00",
+        "enabled": "True",
+        "remote_port": [
+          "Any"
+        ],
+        "direction": "Outbound"
+      },
+      {
+        "profile": "Any",
+        "local_address": [
+          "Any"
+        ],
+        "local_port": [
+          "Any"
+        ],
+        "action": "Block",
+        "remote_address": [
+          "0.0.0.0-126.255.255.255",
+          "128.0.0.0-255.255.255.255",
+          "::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
+        ],
+        "protocol": "Any",
+        "program": "D:\\a\\_temp\\hymt3-fixed-native-trial\\Кандидат Hy-MT3 — Ω\\server\\llama-server.exe",
+        "name": "resonance-hymt3-fixed-trial-41d377202b204a7fb6cb6ddd933fcd14",
+        "enabled": "True",
+        "remote_port": [
+          "Any"
+        ],
+        "direction": "Outbound"
+      }
+    ]
+  },
+  "source_tree": "9df4b94b3ddb2e6f8decfc8be7c18bec17c9198e",
+  "schema": "resonance-hymt3-trial-egress/1",
+  "source_commit": "8090f6d3b5edfff9bbc0870c8898456e9a6fe815",
+  "status": "ENFORCED_BEFORE"
+}
