@@ -856,6 +856,14 @@ class RecordingService:
                 return quiet
 
             try:
+                # State feedback may have requested a control action while the
+                # segment was opening. Do not acquire monitoring in that case.
+                check()
+                if stop_requested():
+                    completion = 'stopped'
+                    break
+                if pause_requested():
+                    continue
                 if monitor_output is not None:
                     monitor = DryMonitor()
                     monitor.open(options.sample_rate, options.channels, monitor_output, cancelled=cancelled)
