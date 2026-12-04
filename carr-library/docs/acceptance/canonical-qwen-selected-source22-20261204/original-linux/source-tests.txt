@@ -1,0 +1,173 @@
+RUN: required suite: tests/packaging/test_qwen_selected_fields_probe.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qa/carr-library
+configfile: pyproject.toml
+collecting ... collected 22 items
+
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_a_completed_model_call_cannot_be_repeated PASSED [  4%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_a_resealed_shipped_helper_cannot_replace_original_source_authority PASSED [  9%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_an_existing_diagnostic_record_is_never_replaced PASSED [ 13%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_changed_original_argv_or_environment_starts_no_native_child PASSED [ 18%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_dynamic_policy_precedes_the_only_original_start_and_hold_survives_stop FAILED [ 22%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_external_socket_requires_actual_integer_windows_access_denied PASSED [ 27%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_held_content_reads_real_original_bytes_and_restores_position PASSED [ 31%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_one_observed_delegate_preserves_exact_request_and_response_bytes PASSED [ 36%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_original_stop_error_after_settlement_is_preserved_without_second_stop FAILED [ 40%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_oversized_response_is_never_forwarded_or_retried PASSED [ 45%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_post_spawn_observation_failure_settles_before_reader_release FAILED [ 50%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_reader_reset_failure_does_not_replace_the_original_mismatch PASSED [ 54%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_real_entrypoint_dispatch_retains_and_releases_original_managed_lease PASSED [ 59%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_request_record_collision_refuses_before_model_dispatch PASSED [ 63%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_reviewed_plan_requires_every_exact_field_and_only_separate_draft_action 
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_reviewed_plan_requires_every_exact_field_and_only_separate_draft_action PASSED [ 68%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_same_size_overwrite_cannot_hide_in_a_primed_read_buffer PASSED [ 72%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_the_original_eight_setup_files_load_without_any_model_execution PASSED [ 77%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_two_fresh_public_fields_are_independent_and_outside_system_prompt PASSED [ 81%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_uncertain_delegate_failure_also_consumes_the_single_attempt PASSED [ 86%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_unlisted_or_missing_setup_members_refuse_the_complete_closure 
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_unlisted_or_missing_setup_members_refuse_the_complete_closure PASSED [ 90%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_wrong_policy_receipt_never_delegates_the_original_start FAILED [ 95%]
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_wrong_route_headers_and_payload_never_reach_delegate 
+tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_wrong_route_headers_and_payload_never_reach_delegate PASSED [100%]
+
+=================================== FAILURES ===================================
+_ ProbeContracts.test_dynamic_policy_precedes_the_only_original_start_and_hold_survives_stop _
+
+self = <test_qwen_selected_fields_probe.ProbeContracts testMethod=test_dynamic_policy_precedes_the_only_original_start_and_hold_survives_stop>
+
+    def test_dynamic_policy_precedes_the_only_original_start_and_hold_survives_stop(self):
+        value = self.native_fixture()
+        with value.guard:
+>           child = value.helper.start_owned_process(value.command, **value.options)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_qwen_selected_fields_probe.py:342: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/qualify_qwen_selected_fields_installed.py:468: in start
+    raise primary.with_traceback(primary.__traceback__)
+scripts/qualify_qwen_selected_fields_installed.py:445: in start
+    program = self.admit(command, options)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/qualify_qwen_selected_fields_installed.py:386: in admit
+    powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = environ({'SHELL': '/bin/bash', 'SELENIUM_JAR_PATH': '/usr/share/java/selenium-server.jar', 'CONDA': '/usr/share/minico..._fields_probe.py::ProbeContracts::test_dynamic_policy_precedes_the_only_original_start_and_hold_survives_stop (call)'})
+key = 'SystemRoot'
+
+>   ???
+E   KeyError: 'SystemRoot'
+
+<frozen os>:679: KeyError
+_ ProbeContracts.test_original_stop_error_after_settlement_is_preserved_without_second_stop _
+
+self = <test_qwen_selected_fields_probe.ProbeContracts testMethod=test_original_stop_error_after_settlement_is_preserved_without_second_stop>
+
+    def test_original_stop_error_after_settlement_is_preserved_without_second_stop(self):
+        value = self.native_fixture()
+        original_error = RuntimeError("explicit original stop observation failure")
+        def stopped_error(child):
+            value.stop(child)
+            raise original_error
+        value.guard.original_stop = stopped_error
+        with value.guard:
+>           child = value.helper.start_owned_process(value.command, **value.options)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_qwen_selected_fields_probe.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/qualify_qwen_selected_fields_installed.py:468: in start
+    raise primary.with_traceback(primary.__traceback__)
+scripts/qualify_qwen_selected_fields_installed.py:445: in start
+    program = self.admit(command, options)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/qualify_qwen_selected_fields_installed.py:386: in admit
+    powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = environ({'SHELL': '/bin/bash', 'SELENIUM_JAR_PATH': '/usr/share/java/selenium-server.jar', 'CONDA': '/usr/share/minico...d_fields_probe.py::ProbeContracts::test_original_stop_error_after_settlement_is_preserved_without_second_stop (call)'})
+key = 'SystemRoot'
+
+>   ???
+E   KeyError: 'SystemRoot'
+
+<frozen os>:679: KeyError
+_ ProbeContracts.test_post_spawn_observation_failure_settles_before_reader_release _
+
+self = <test_qwen_selected_fields_probe.ProbeContracts testMethod=test_post_spawn_observation_failure_settles_before_reader_release>
+
+    def test_post_spawn_observation_failure_settles_before_reader_release(self):
+        value = self.native_fixture()
+        original_error = RuntimeError("explicit post-spawn observation failure")
+        value.identity.NativeObservation = lambda *args: (_ for _ in ()).throw(original_error)
+        with value.guard, self.assertRaises(RuntimeError) as caught:
+>           value.helper.start_owned_process(value.command, **value.options)
+
+tests/packaging/test_qwen_selected_fields_probe.py:385: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/qualify_qwen_selected_fields_installed.py:468: in start
+    raise primary.with_traceback(primary.__traceback__)
+scripts/qualify_qwen_selected_fields_installed.py:445: in start
+    program = self.admit(command, options)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/qualify_qwen_selected_fields_installed.py:386: in admit
+    powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'SystemRoot'
+
+<frozen os>:679: KeyError
+_ ProbeContracts.test_wrong_policy_receipt_never_delegates_the_original_start __
+
+self = <test_qwen_selected_fields_probe.ProbeContracts testMethod=test_wrong_policy_receipt_never_delegates_the_original_start>
+
+    def test_wrong_policy_receipt_never_delegates_the_original_start(self):
+        value = self.native_fixture()
+        def wrong(command):
+            result = value.policy(command)
+            path = Path(command[command.index("-Response") + 1])
+            data = json.loads(path.read_bytes())
+            data["program_sha256"] = "0" * 64
+            path.write_bytes(self.module.document(data))
+            return result
+        with patch.object(self.module, "owned_policy", side_effect=wrong):
+            with value.guard, self.assertRaises(ValueError):
+>               value.helper.start_owned_process(value.command, **value.options)
+
+tests/packaging/test_qwen_selected_fields_probe.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/qualify_qwen_selected_fields_installed.py:468: in start
+    raise primary.with_traceback(primary.__traceback__)
+scripts/qualify_qwen_selected_fields_installed.py:445: in start
+    program = self.admit(command, options)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/qualify_qwen_selected_fields_installed.py:386: in admit
+    powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'SystemRoot'
+
+<frozen os>:679: KeyError
+------------- generated xml file: /tmp/carr-ci-ll_e9aqe/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.08s call     tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_the_original_eight_setup_files_load_without_any_model_execution
+0.01s call     tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_a_resealed_shipped_helper_cannot_replace_original_source_authority
+0.01s call     tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_real_entrypoint_dispatch_retains_and_releases_original_managed_lease
+0.01s call     tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_wrong_policy_receipt_never_delegates_the_original_start
+0.01s call     tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_dynamic_policy_precedes_the_only_original_start_and_hold_survives_stop
+=========================== short test summary info ============================
+FAILED tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_dynamic_policy_precedes_the_only_original_start_and_hold_survives_stop - KeyError: 'SystemRoot'
+FAILED tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_original_stop_error_after_settlement_is_preserved_without_second_stop - KeyError: 'SystemRoot'
+FAILED tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_post_spawn_observation_failure_settles_before_reader_release - KeyError: 'SystemRoot'
+FAILED tests/packaging/test_qwen_selected_fields_probe.py::ProbeContracts::test_wrong_policy_receipt_never_delegates_the_original_start - KeyError: 'SystemRoot'
+=============== 4 failed, 18 passed, 14 subtests passed in 0.57s ===============
+FAIL: tests/packaging/test_qwen_selected_fields_probe.py: junit_passed=18, failed=4, skipped=0, pytest_exit=1, elapsed_seconds=0.97
+Required suites complete: 1; passed=0; failed=1
